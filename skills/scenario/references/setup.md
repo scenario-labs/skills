@@ -142,6 +142,9 @@ upgrade prompt as the fix. Instead:
      ([re-authenticating](#re-authenticating)), signing in as that account when the browser prompts.
 4. After either, re-run `teams_list` and confirm the team appears before any other call.
 
+An API key (`caller.kind: "api_key"`) has no account to invite: it reaches only its own project. The
+fix there is a key created in the user's team and project ([API keys](#api-keys-headless-or-ci)).
+
 Never invite the account or change membership yourself to clear this: a team admin decides.
 Unattended: report the account (or that the tools could not show it) and both fixes, then stop.
 
