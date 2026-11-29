@@ -8,12 +8,16 @@ license: MIT
 
 ## Overview
 
-Gemini Omni, Google's video family on Scenario, splits its modes across catalog members: a generator
-(text, first and last frames, references), Reference to Video for subject consistency, Edit to
-restyle footage, Extend to append footage, and Upscale to raise a clip one tier. Every generating
-member returns audio in the same pass. Treat `model_schema_get` as the contract: caps and required
-fields change between lines. Gemini image models are the `scenario-gemini-image` skill's domain;
-Gemini TTS belongs to audio.
+Gemini Omni, Google's video family on Scenario, splits its modes across catalog members:
+
+- a generator (text, first and last frames, references);
+- Reference to Video for subject consistency;
+- Edit to restyle footage, and Extend to append footage;
+- Upscale to raise a clip one tier.
+
+Every generating member returns audio in the same pass. Treat `model_schema_get` as the contract:
+caps and required fields change between lines. Gemini image models are the `scenario-gemini-image`
+skill's domain; Gemini TTS belongs to audio.
 
 Connection and the core loop: see the `scenario` skill; model-agnostic video work: the
 `scenario-video` skill. If a sibling skill named here is missing from your available skills, load it
