@@ -312,7 +312,11 @@ What the setup and analysis scripts fetch, and how each source is pinned:
   commit.
 
 Regenerate the locks after any change to `requirements.in`, with uv 0.13.0: run the command in each
-lock's header, moving `--exclude-newer` to the date you resolve on. The offline checks in
+lock's header, moving `--exclude-newer` to the date you resolve on. When PyPI yanks a pinned
+version, a fresh resolve skips it and the replay fails. Let only that package past the cutoff with
+`--exclude-newer-package <name>=<date>` plus `--upgrade-package <name>` (uv otherwise keeps the
+existing pin). Drop the override once `--exclude-newer` passes its date. The linux lock carries one
+for `av`, whose 18.1.0 was yanked for a double free in audio decoding. The offline checks in
 `tests/scenario-kinetic-music-video/test_python_lock.py` run in `pnpm test`.
 `.github/workflows/kinetic-locks.yml` re-resolves both Python locks to prove they reproduce, then
 installs each on its platform and imports the tools' modules. It also installs the npm lock with
