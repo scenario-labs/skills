@@ -179,8 +179,9 @@ Uploading and filing alone are not publication.
   fill it. Unattended, use the task's pair, else stop and list.
   - The reply names one pair ("Resolved for you"): confirm, retry with both ids; no lookup.
   - It lists several: the user picks.
-- **403 Forbidden**: usually wrong scope, not missing; re-check the id pair. A private asset input
-  reads only from its own project:
+- **403 Forbidden**: usually wrong scope, not missing; re-check the id pair. Not a member:
+  [missing team](references/setup.md#missing-team). A private asset input reads only from its own
+  project:
   - ask which project holds it (unattended: the task names it, else stop);
   - run catalog `asset_copy` (write lane) with that project as `project_id`, plus `asset_id` and
     `target_project_id`;
@@ -203,8 +204,8 @@ Uploading and filing alone are not publication.
   CU are spent, so every job brings a wait.
   - The wait scales with the payload's cost: a heavy job (high effort tier, long video) can stay
     locked while a cheaper one runs. Never re-submit the same payload inside `remainingSeconds`.
-  - Any team member's job restarts the team's wait, and waits lengthen as the team keeps generating,
-    so a batch slows down. A refused attempt is free.
+  - Any team member's job restarts the team's wait, and waits lengthen as the team keeps generating.
+    A refused attempt is free.
   - Only this refusal reveals Relax mode. If no tool documents the wait, call it unknown.
   - Stop the batch. Offer a CU top-up (it ends Relax mode at once) or an upgrade; else a cheaper
     payload (`dry_run` it first), fewer outputs, or a later run (unattended: report and stop, never
