@@ -43,6 +43,8 @@ Two tool kinds:
 - Resolve scope first, then pass `team_id` and `project_id` on every call.
 - A team is the organization holding projects. "My organization" or "my studio" names it.
 - `teams_list` returns the teams with their projects. `projects_list` needs a `team_id`.
+- `teams_list` without the user's team, or a not-a-member error: the account is outside it. Never
+  retry, switch teams, or relay an upgrade: [missing team](references/setup.md#missing-team).
 - Confirm the pair with the user: a guess writes into someone else's project. Unattended, take the
   task's pair, else stop and list.
 - The server fills scope only for read-only tools with one candidate, so an omission fails once a
@@ -66,8 +68,8 @@ Two tool kinds:
 | Saved preferences | `memory_recall`                          | OAuth only; before generating in a project, again after switching            |
 
 - **Multi-step request** ("product video with voiceover", "concept to 3D"): catalog
-  `plan_generation` (read lane). Plain words in `description`, ordered steps out, each naming a tool
-  and an optional model hint. It runs nothing. A single step goes to `recommend`.
+  `plan_generation` (read lane). Plain words in `description`, ordered steps out, each naming a
+  tool. It runs nothing. A single step goes to `recommend`.
 - **Stated preference** ("always 9:16"): catalog `memory_set` (delete lane), `scope`
   `project_user_memory` (`user_memory` across projects). It replaces the whole layer: `memory_get`
   and merge first.
@@ -109,10 +111,8 @@ Generating a stylized game prop image:
    - On timeout (`in_progress`), re-call with `pending_job_ids` as `job_ids`; never re-run or
      cancel. No timeout argument exists.
    - Failed jobs are reimbursed, except xAI generations stopped by moderation.
-7. `asset_display` shows the asset inline. Its `format` picks the rendering:
-   - `display` (default): inline image, links, viewer data; does not disable the host widget.
-   - `viewer`: lighter payload for hosts rendering the interactive widget.
-   - `json`, `markdown`: metadata and links.
+7. `asset_display` shows the asset inline. `format: "viewer"` is lighter for hosts rendering the
+   interactive widget, which the `display` default does not disable.
 8. `asset_download` returns a file URL, one call per asset; save it with `curl -L` (it may
    redirect).
    - `format` converts images (`png`, `webp`, `jpg`; `gif` keeps an animated GIF animated, while the

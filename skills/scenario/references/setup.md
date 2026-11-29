@@ -113,6 +113,36 @@ Claude Desktop reopening the browser on every message is orphaned `mcp-remote` p
 app fully and reboot; if it persists, `pkill -f mcp-remote && rm -rf ~/.mcp-auth`; then switch to
 the Connectors setup above, which ends the problem for good.
 
+## Missing team
+
+A healthy connection can be signed in to an account outside the user's team. `teams_list` returns
+only the teams the signed-in account belongs to, so a team that account was never invited to is
+absent. `diagnostics_run` tests the connection, not membership of a team it cannot see.
+
+Symptoms:
+
+- `teams_list` returns no team, or only a personal one where the user expects their studio's.
+- A call fails with an error saying the user is not a member of any team.
+- Plan-gated work is refused with an upgrade prompt: the only team in reach is personal, on a lower
+  `plan` (a `teams_list` field).
+
+No call adds the account to a team. Never retry, pick another team, or relay the upgrade prompt as
+the fix. Instead:
+
+1. Name the connected account. Catalog `consumption_limit_get` (read lane) returns it as
+   `caller.email`; pass a `team_id` when the account reaches several teams. With no team at all, say
+   the tools cannot show it and ask which address the user signed in with.
+2. Tell the user the team is missing because that account is not a member.
+3. Give both fixes:
+   - a team admin invites that exact address, and the invitation takes effect once accepted from its
+     email;
+   - or the user reconnects with the account that is a member
+     ([re-authenticating](#re-authenticating)), signing in as that account when the browser prompts.
+4. After either, re-run `teams_list` and confirm the team appears before any other call.
+
+Never invite the account or change membership yourself to clear this: a team admin decides.
+Unattended: report the account and both fixes, then stop.
+
 ## API keys (headless or CI)
 
 Where nobody is present to complete the OAuth prompt, the same endpoint also authenticates with a
