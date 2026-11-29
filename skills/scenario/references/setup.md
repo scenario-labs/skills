@@ -66,7 +66,8 @@ Gemini CLI: the server in `~/.gemini/settings.json`, then `/mcp auth scenario`. 
 standard URL through their CLI or configuration file.
 
 Verify with a free call: "List my Scenario teams" should return `teams_list` output.
-`diagnostics_run` names the failing layer when it does not.
+`diagnostics_run` names the failing layer (`auth`, `tenant-scope`, `api-unreachable`, or `healthy`)
+when it does not.
 
 ## Claude connector symptoms
 

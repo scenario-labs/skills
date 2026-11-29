@@ -12,13 +12,12 @@ Scenario generates images, video, 3D, and audio across 500+ models, plus custom 
 
 ## Setup
 
-- Endpoint: `https://mcp.scenario.com/mcp` (Streamable HTTP). Prefer OAuth: no credentials pass
-  through the conversation.
-- Client config, headless API-key setup, and per-client re-authentication:
+- Endpoint: `https://mcp.scenario.com/mcp`; prefer OAuth.
+- Client config, headless API keys, and per-client re-authentication:
   [references/setup.md](references/setup.md).
 - Never ask an agent to collect, encode, or echo a secret.
 - A previously authenticated connection now failing: re-authenticate before debugging.
-  `diagnostics_run` names the layer (`auth`, `tenant-scope`, `api-unreachable`, or `healthy`).
+  `diagnostics_run` names the layer.
 
 Two tool kinds:
 
@@ -42,9 +41,9 @@ Two tool kinds:
 
 - Resolve scope first, then pass `team_id` and `project_id` on every call.
 - A team is the organization holding projects. "My organization" or "my studio" names it.
-- `teams_list` returns the teams with their projects. `projects_list` needs a `team_id`.
-- `teams_list` without the user's team, or a not-a-member error: the account is outside it. Never
-  retry, switch teams, or relay an upgrade: [missing team](references/setup.md#missing-team).
+- `teams_list` returns the account's teams and projects. Without the user's team, never retry,
+  switch teams, or relay upgrades: [missing team](references/setup.md#missing-team). `projects_list`
+  needs a `team_id`.
 - Confirm the pair with the user: a guess writes into someone else's project. Unattended, take the
   task's pair, else stop and list.
 - The server fills scope only for read-only tools with one candidate, so an omission fails once a
@@ -111,8 +110,10 @@ Generating a stylized game prop image:
    - On timeout (`in_progress`), re-call with `pending_job_ids` as `job_ids`; never re-run or
      cancel. No timeout argument exists.
    - Failed jobs are reimbursed, except xAI generations stopped by moderation.
-7. `asset_display` shows the asset inline. `format: "viewer"` is lighter for hosts rendering the
-   interactive widget, which the `display` default does not disable.
+7. `asset_display` shows the asset inline. Its `format` picks the rendering:
+   - `display` (default): inline image, links, viewer data; does not disable the host widget.
+   - `viewer`: lighter payload for hosts rendering the interactive widget.
+   - `json`, `markdown`: metadata and links.
 8. `asset_download` returns a file URL, one call per asset; save it with `curl -L` (it may
    redirect).
    - `format` converts images (`png`, `webp`, `jpg`; `gif` keeps an animated GIF animated, while the
@@ -204,8 +205,8 @@ Uploading and filing alone are not publication.
   CU are spent, so every job brings a wait.
   - The wait scales with the payload's cost: a heavy job (high effort tier, long video) can stay
     locked while a cheaper one runs. Never re-submit the same payload inside `remainingSeconds`.
-  - Any team member's job restarts the team's wait, and waits lengthen as the team keeps generating.
-    A refused attempt is free.
+  - Any team member's job restarts the team's wait, and waits lengthen as the team keeps generating,
+    so a batch slows down. A refused attempt is free.
   - Only this refusal reveals Relax mode. If no tool documents the wait, call it unknown.
   - Stop the batch. Offer a CU top-up (it ends Relax mode at once) or an upgrade; else a cheaper
     payload (`dry_run` it first), fewer outputs, or a later run (unattended: report and stop, never
