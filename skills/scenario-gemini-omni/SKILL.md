@@ -123,7 +123,8 @@ already shows.
 6. `asset_display` the draft and review it with sound: the audio is part of the deliverable.
 7. For the keeper, `model_schema_get` on the Upscale hit, then `model_run` with
    `parameters={"video": "<draft asset id>", "resolution": "1080p"}`, `dry_run` first under the same
-   budget rule.
+   budget rule. Run it as in step 5, `jobs_wait` until no `pending_job_ids` remain, then
+   `asset_display` the 1080p result.
 
 ## Common mistakes
 
