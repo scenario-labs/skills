@@ -189,8 +189,9 @@ listings, timestamps, or `search`.
   `jobs_wait` retires jobs (with none in flight at the refusal, report the items not launched and
   stop). Other classes follow the `scenario` skill, never a re-submit inside `remainingSeconds`.
   Some video lanes accept a burst and return failed, refunded jobs instead
-  ([directional cycles](references/directional-cycles.md)). Relaunch every failed item and every
-  `parallel-custom-jobs` refusal; never drop one.
+  ([directional cycles](references/directional-cycles.md)). Relaunch those failed items within the
+  same limit. Never drop an item silently: relaunch it under these rules or report it as not
+  launched.
 - Softening an attack brief after a moderation block: the filter is the provider's, so try another
   general image model first per `scenario-moderation`, grid spec unchanged; rewording the beats
   loses what the lane exists to honor.
