@@ -158,11 +158,11 @@ Record the mode in the brief card. Never switch silently.
    submit all the other proofs with `wait: false` and collect them with `jobs_wait`. Stop launching
    at the first 429. On `parallel-custom-jobs` the refused run created no job: keep at most
    `actionLimit` jobs in flight, launching it and the rest only as `jobs_wait` retires jobs (with
-   none in flight, report the items not launched and stop). Other classes follow the `scenario`
-   skill, never a re-submit inside `remainingSeconds`. A return of `in_progress` is not a failure:
-   call it again with the returned `pending_job_ids`, and never relaunch or cancel. Read the proofs,
-   fix the prompt text, then submit every final the same way at the top quality value from the same
-   prompts and references.
+   none in flight at the refusal, report the items not launched and stop). Other classes follow the
+   `scenario` skill, never a re-submit inside `remainingSeconds`. A return of `in_progress` is not a
+   failure: call it again with the returned `pending_job_ids`, and never relaunch or cancel. Read
+   the proofs, fix the prompt text, then submit every final the same way at the top quality value
+   from the same prompts and references.
 9. One review pass over all pages: three tiers plus the taste review, with crops of hands, faces and
    balloons and counts of repeated objects, then a cold read of the pages in order. Redraw each
    flagged page once by replacing the guilty clause, and `jobs_wait` on each redraw before comparing

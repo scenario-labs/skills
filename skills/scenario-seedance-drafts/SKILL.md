@@ -74,9 +74,9 @@ criteria and report the checks it did not get.
    with `"draft": true`, the shot's `duration` (in edit mode `-1`, which follows the source clip)
    and `wait=false`. Stop launching at the first 429. On `parallel-custom-jobs` the refused run
    created no job: keep at most `actionLimit` jobs in flight, launching it and the rest only as
-   `jobs_wait` retires jobs (with none in flight, report the items not launched and stop). Other
-   classes follow the `scenario` skill, never a re-submit inside `remainingSeconds`. Keep the
-   launched ids.
+   `jobs_wait` retires jobs (with none in flight at the refusal, report the items not launched and
+   stop). Other classes follow the `scenario` skill, never a re-submit inside `remainingSeconds`.
+   Keep the launched ids.
 3. `jobs_wait` with every launched job id; record each row's asset id as that take's draft id.
 4. Review as above. Present the ranked takes with their links and the defects found, then wait for
    the pick (unattended: the brief's acceptance criteria pick).

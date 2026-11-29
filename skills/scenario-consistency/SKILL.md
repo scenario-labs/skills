@@ -72,9 +72,9 @@ as its instruction (both are catalog tools; `asset_describe` prices with `dry_ru
 A set takes one `model_run` per item: a batch-count field repeats one prompt and cannot carry a
 per-item delta clause. Launch with `wait=false` and stop launching at the first 429. On
 `parallel-custom-jobs` the refused run created no job: keep at most `actionLimit` jobs in flight,
-launching it and the rest only as `jobs_wait` retires jobs (with none in flight, report the items
-not launched and stop), never dropping it. Other classes follow the `scenario` skill, never a
-re-submit inside `remainingSeconds`.
+launching it and the rest only as `jobs_wait` retires jobs (with none in flight at the refusal,
+report the items not launched and stop), never dropping it. Other classes follow the `scenario`
+skill, never a re-submit inside `remainingSeconds`.
 
 ## Locking a style without a subject
 

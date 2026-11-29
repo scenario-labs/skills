@@ -75,9 +75,9 @@ cost), then launch every family with `wait=false` and one `jobs_wait` over all t
 call), re-called with `pending_job_ids` on timeout rather than answered with a second `model_run`.
 Stop launching at the first 429. On `parallel-custom-jobs` the refused run created no job: keep at
 most `actionLimit` jobs in flight, launching it and the rest only as `jobs_wait` retires jobs (with
-none in flight, report the items not launched and stop). Other classes follow the `scenario` skill,
-never a re-submit inside `remainingSeconds`. On a transport error, `jobs_list` before re-running:
-the job usually landed.
+none in flight at the refusal, report the items not launched and stop). Other classes follow the
+`scenario` skill, never a re-submit inside `remainingSeconds`. On a transport error, `jobs_list`
+before re-running: the job usually landed.
 
 With the default five `maps` and `numOutputs` 1, a completed job carried six asset ids at authoring
 time: the base texture (`metadata.type` `inference-txt2img-texture`) and one asset per map, labeled

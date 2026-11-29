@@ -92,10 +92,10 @@ three need Python with Pillow and numpy. Each prints its usage when run without 
 
 7. `jobs_wait` in batches of 32 or fewer. On `parallel-custom-jobs` the refused run created no job:
    keep at most `actionLimit` jobs in flight, launching it and the rest only as `jobs_wait` retires
-   jobs (with none in flight, report the items not launched and stop). Other 429 classes follow the
-   `scenario` skill, never a re-submit inside `remainingSeconds`. `asset_download` every result and
-   build a contact sheet of all views. Regenerate only the views that fail; a fresh run of the same
-   prompt usually fixes a one-off.
+   jobs (with none in flight at the refusal, report the items not launched and stop). Other 429
+   classes follow the `scenario` skill, never a re-submit inside `remainingSeconds`.
+   `asset_download` every result and build a contact sheet of all views. Regenerate only the views
+   that fail; a fresh run of the same prompt usually fixes a one-off.
 8. Transparent set: `recommend` a background-removal model, read its image field from
    `model_schema_get`, run it on each repainted asset id (not on a new studio repaint), download,
    then `python3 studio_shadow.py views/clay_<key>.png cut_<key>.png studio_<key>.png`. It prints

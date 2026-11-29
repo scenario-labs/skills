@@ -103,8 +103,8 @@ Outcomes at authoring time, best first:
    `pending_job_ids` until every row is done (7 to 8 minutes), never a second launch. Stop launching
    at the first 429. On `parallel-custom-jobs` the refused run created no job: keep at most
    `actionLimit` jobs in flight, launching it and the rest only as `jobs_wait` retires jobs (with
-   none in flight, report the items not launched and stop). Other classes follow the `scenario`
-   skill, never a re-submit inside `remainingSeconds`.
+   none in flight at the refusal, report the items not launched and stop). Other classes follow the
+   `scenario` skill, never a re-submit inside `remainingSeconds`.
 6. Give each draft a music review copy (step 8 recipe at the draft's length), then review per
    `scenario-seedance-drafts`, adding a timing check: the reel and the draft side by side at four
    matched timestamps.

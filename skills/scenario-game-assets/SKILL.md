@@ -23,7 +23,7 @@ proceed from tool schemas and flag the gap.
 | -------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Find a model by asset type | `recommend` with the asset need in the user's own words (sprite, game icon, tileset, isometric, pixel art); `search` is for a member known by name |
 | Inspect inputs             | `model_schema_get` (always before `model_run`)                                                                                                     |
-| Generate                   | `model_run` (`dry_run=true` prices a batch; `wait=false`; a 429 stops the batch, see step 3), then `jobs_wait`                                     |
+| Generate                   | `model_run` (`dry_run=true` prices a batch; `wait=false`; step 3 on a 429), then `jobs_wait`                                                       |
 | Transparent background     | `recommend` for a native-alpha generator first; else for background removal on the asset                                                           |
 | Upscale or enhance         | `recommend` for upscaling (2x to 16x tools exist)                                                                                                  |
 | Pixel-art cleanup          | `recommend` for cleanup (grid snapping, palette reduction)                                                                                         |
@@ -49,8 +49,8 @@ Request: "four style-matched potion icons with transparent backgrounds for an RP
    Price with `dry_run=true` first (one dry run prices one leg; multiply across the batch), then
    launch with `wait=false`. Stop launching at the first 429. On `parallel-custom-jobs` the refused
    run created no job: keep at most `actionLimit` jobs in flight, launching it and the rest only as
-   `jobs_wait` retires jobs (with none in flight, report the items not launched and stop). Other
-   classes follow the `scenario` skill, never a re-submit inside `remainingSeconds`.
+   `jobs_wait` retires jobs (with none in flight at the refusal, report the items not launched and
+   stop). Other classes follow `scenario`, never a re-submit inside `remainingSeconds`.
 4. `jobs_wait` job_ids=["<returned job_id>"] (up to 32 ids, one call covers the batch); on timeout
    re-call with the returned `pending_job_ids`, never a second `model_run`. Then `asset_display` to
    review, one `asset_id` per call.

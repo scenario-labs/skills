@@ -97,7 +97,7 @@ Generating a stylized game prop image:
 5. `model_run` with `model_id` and schema-conformant `parameters`.
    - Unless the user says cost does not matter, price first with `dry_run: true`, top level beside
      `model_id`. No job is created; `creativeUnitsCost` prices this exact payload: budget by it.
-   - A `recommend` quote is a p50 of past runs.
+   - `recommend` quotes a p50 of past runs.
    - Run: inline assets (`status: success`) need no wait; otherwise pass `job_id` to `jobs_wait`.
    - Unfinished status: `in_progress` after a timed-out wait; with `wait=false`, `queued`,
      `in-progress`, or `warming-up`. All need `jobs_wait`.
@@ -189,8 +189,8 @@ Uploading and filing alone are not publication.
   one) unless its response says gating is `_degraded`.
 - **429 with `details.actionName` = `parallel-custom-jobs`**: the per-team concurrency ceiling. Keep
   at most `actionLimit` jobs in flight: launch with `wait=false`, and retire jobs with `jobs_wait`
-  before launching more. An immediate retry repeats the error. None of the batch in flight: report
-  the items not launched and stop.
+  before launching more. An immediate retry repeats the error. Refused with none of the batch in
+  flight: report the items not launched and stop.
 - **429 `custom-generation`, or naming a quota, plan limit, balance, or seat limit**:
   - `actionLimit` is the period's CU allowance (Free: 50 a day), `actionValue` what is already
     consumed. A run priced above the gap is refused, so a low `actionValue` means this payload costs

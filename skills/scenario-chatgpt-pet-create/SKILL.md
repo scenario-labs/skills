@@ -111,9 +111,9 @@ only the look rows are left, deliver v1 without them; otherwise stop and report.
    checks, then the rest with `wait: false` and one `jobs_wait` over the batch. Stop launching at
    the first 429. On `parallel-custom-jobs` the refused run created no job: keep at most
    `actionLimit` jobs in flight, launching it and the rest only as `jobs_wait` retires jobs (with
-   none in flight, report the items not launched and stop). Other classes follow the `scenario`
-   skill, never a re-submit inside `remainingSeconds`. Each row: `referenceImages` = the uploaded
-   `references/base.png` plus the user's photos, the job's `prompt` and `sizes`. After each
+   none in flight at the refusal, report the items not launched and stop). Other classes follow the
+   `scenario` skill, never a re-submit inside `remainingSeconds`. Each row: `referenceImages` = the
+   uploaded `references/base.png` plus the user's photos, the job's `prompt` and `sizes`. After each
    download, `extract`, read its JSON and look at the preview: an error (wrong count, a pose
    touching the image edge) or a wrong pose means regenerating that row now, with `retry_prompt` or
    a sentence added by `pet_prepare.py note RUN --jobs <id> --text "..."`. When the pet looks the
