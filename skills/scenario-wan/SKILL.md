@@ -70,6 +70,8 @@ Wan 3.0 contract (3.0 and Prime shared one schema at authoring time):
 - `dry_run` at authoring time, 5 s on 3.0: 30 CU at 480P, 60 at 720P, 120 at 1080P. 10 s at 720P,
   and `-1`, quoted 120. Prime quoted 100 for 5 s at 720P, though `recommend` modeled it cheaper than
   3.0: price the exact payload.
+- Default to 3.0, the member every `deprecated:` tag names at authoring time. Run Prime only when
+  the user asks for the higher tier.
 
 Specialist contracts:
 
