@@ -184,11 +184,12 @@ listings, timestamps, or `search`.
   down, local assembly then looks free, and the frames never become assets, leaving the collection
   holding a sheet nobody else can reach.
 - Ping-pong or loop flags set blind: watch the downloaded GIF and match the assembler to it.
-- Launching every frame, direction, or clip at once: past the team's concurrency ceiling (the
-  `parallel-custom-jobs` row in the `scenario` skill) a launch is refused with that 429 and creates
-  no job, and on some video lanes the burst is accepted and comes back as failed, refunded jobs
-  instead ([directional cycles](references/directional-cycles.md)). Either way, launch in waves and
-  relaunch every refused or failed item in the next one rather than dropping it.
+- Launching the rest of a batch after its first 429. On `parallel-custom-jobs` the refused run
+  created no job: keep at most `actionLimit` jobs in flight, launching it and the rest only as
+  `jobs_wait` retires jobs. Other classes follow the `scenario` skill, never a re-submit inside
+  `remainingSeconds`. Some video lanes accept a burst and return failed, refunded jobs instead
+  ([directional cycles](references/directional-cycles.md)). Relaunch every refused or failed item;
+  never drop one.
 - Softening an attack brief after a moderation block: the filter is the provider's, so try another
   general image model first per `scenario-moderation`, grid spec unchanged; rewording the beats
   loses what the lane exists to honor.

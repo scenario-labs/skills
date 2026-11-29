@@ -87,7 +87,10 @@ area.
    timing beyond that contract.
 4. Price each exact payload with `model_run` and `dry_run: true`. Fit submissions and any planned
    repairs inside the authorized ceiling. A quote is not payload or visual validation. Submit with
-   `wait: false`, save each job id and use `jobs_wait`; pending jobs keep their ids.
+   `wait: false`, save each job id and use `jobs_wait`; pending jobs keep their ids. Stop launching
+   at the first 429. On `parallel-custom-jobs` the refused run created no job: keep at most
+   `actionLimit` jobs in flight, launching it and the rest only as `jobs_wait` retires jobs. Other
+   classes follow the `scenario` skill, never a re-submit inside `remainingSeconds`.
 5. Inspect every exported variant at the hook boundaries, throughout the gameplay and on the end
    card. Check the frames immediately before, at and after the requested endpoint: a timeline field
    does not establish whether the rendered endpoint is inclusive. Compare measured runtime and shape

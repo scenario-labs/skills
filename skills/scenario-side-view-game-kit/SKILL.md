@@ -49,7 +49,7 @@ or when `--report` flags a loop.
 | Models             | `recommend` with `capability: "txt2img"` (stills, pose sheet, layers) or `"img2video"` plus `features: ["endImage"]` (clips), the user's words as `prompt`; then `model_schema_get` | You know each schema's field names, enums and caps           |
 | Reframe and upload | `reframe_stills.py`: figure 58% of a 960 square, feet at 82%; `upload_asset` + `upload_asset_complete` the rest frame, and the action frame for the hero's air spin                 | Headroom for a raised weapon or a somersault                 |
 | Pose sheet         | Text to image, chosen still as reference, 4 poses in a row on magenta                                                                                                               | Same design and palette as the strips                        |
-| Price and wait     | `dry_run: true` per distinct payload, then `wait: false` in waves under the concurrency ceiling and `jobs_wait`, re-called with `pending_job_ids` until done                        | The user heard the total before spending                     |
+| Price and wait     | `dry_run: true` per distinct payload, then `wait: false`, stopping at the first 429, and `jobs_wait`, re-called with `pending_job_ids` until done                                   | The user heard the total before spending                     |
 | Strips             | `side_sprites.py --report`, then without `--report`                                                                                                                                 | Loop seams (idle aside) under 0.6x baseline; no solid blocks |
 | Level layers       | Five renders per level, level 1 first                                                                                                                                               | Dark lower middle, empty midground center, props apart       |
 | Level finish       | `process_env.py --env env --out assets --levels N`                                                                                                                                  | Texture tiles, ledge trims flat, prop count matches          |
@@ -101,13 +101,14 @@ with a pickaxe, and two levels, a mushroom forest and a crystal mine." Pass `tea
 
    Idle and hurt pin like the attack; the air spin uses the action id as both frames. Price each
    distinct payload with `dry_run: true` (first frame only, pinned, changed guidance), give the user
-   the total, launch the clips with `"wait": false` in waves within the team's concurrency ceiling
-   (the `parallel-custom-jobs` row in the `scenario` skill: a launch refused with that 429 created
-   no job, so relaunch it in the next wave instead of dropping it), and collect them with one
+   the total. Launch the clips with `"wait": false` and collect them with one
    `jobs_wait { "job_ids": [...] }`, re-called with the returned `pending_job_ids` as `job_ids`
-   while any is in progress (never poll `job_get`). `asset_download` each (omit `format` on video)
-   and save as `clips/fox_<cycle>.mp4`, `<cycle>` being exactly the step 5 `--cycles` name (`run`,
-   `idle`, `atk1`, `spin`, `hurt`). Review each as a local contact sheet
+   while any is in progress (never poll `job_get`). Stop launching at the first 429. On
+   `parallel-custom-jobs` the refused run created no job: keep at most `actionLimit` jobs in flight,
+   launching it and the rest only as `jobs_wait` retires jobs. Other classes follow the `scenario`
+   skill, never a re-submit inside `remainingSeconds`. `asset_download` each (omit `format` on
+   video) and save as `clips/fox_<cycle>.mp4`, `<cycle>` being exactly the step 5 `--cycles` name
+   (`run`, `idle`, `atk1`, `spin`, `hurt`). Review each as a local contact sheet
    (`ffmpeg -i clips/fox_run.mp4 -vf "fps=6,scale=240:-1,tile=6x3" fox_run_sheet.png`), since
    `asset_display` shows no frames of a video; re-run only one that turns toward or away from the
    camera or travels.

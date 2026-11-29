@@ -65,7 +65,10 @@ schemas and flag the gap.
 3. `model_run` with
    `parameters={"prompt": "weathered red brick wall, moss in the mortar joints", "width": 1024, "height": 1024, "eraseSeam": true, "seed": 42}`.
    For a themed pack, price the batch with `dry_run=true` first, then launch the runs with
-   `wait=false`.
+   `wait=false`. Stop launching at the first 429. On `parallel-custom-jobs` the refused run created
+   no job: keep at most `actionLimit` jobs in flight, launching it and the rest only as `jobs_wait`
+   retires jobs. Other classes follow the `scenario` skill, never a re-submit inside
+   `remainingSeconds`.
 4. `jobs_wait` with `job_ids=["job_..."]` (the ids returned by `model_run`). A ~180s timeout is not
    an error: re-call with the returned `pending_job_ids` as `job_ids`, never a second `model_run`.
    Then `asset_display` the output asset.
