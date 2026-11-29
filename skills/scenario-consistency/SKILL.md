@@ -72,8 +72,9 @@ as its instruction (both are catalog tools; `asset_describe` prices with `dry_ru
 A set takes one `model_run` per item: a batch-count field repeats one prompt and cannot carry a
 per-item delta clause. Launch with `wait=false` and stop launching at the first 429. On
 `parallel-custom-jobs` the refused run created no job: keep at most `actionLimit` jobs in flight,
-launching it and the rest only as `jobs_wait` retires jobs, never dropping it. Other classes follow
-the `scenario` skill, never a re-submit inside `remainingSeconds`.
+launching it and the rest only as `jobs_wait` retires jobs (with none in flight, report the items
+not launched and stop), never dropping it. Other classes follow the `scenario` skill, never a
+re-submit inside `remainingSeconds`.
 
 ## Locking a style without a subject
 
@@ -176,9 +177,10 @@ instead of a generation per frame.
    byte-identical baseline, the pose alone in the final clause, the hero in the reference field
    shaped as the schema says: `["asset_hero"]` only under `array: true`. No seed. No control map: a
    pose map from the hero locks the pose being changed.
-4. `jobs_wait` on the launched ids, re-calling with `pending_job_ids`. After a 429, launch the next
-   pose only as a job retires, until all five are done. `asset_display` each against the hero; fix
-   drift by tightening the enumeration, not by chaining outputs.
+4. `jobs_wait` on the launched ids, re-calling with `pending_job_ids`. After a
+   `parallel-custom-jobs` 429, launch the next pose only as a job retires, until all five are done.
+   `asset_display` each against the hero; fix drift by tightening the enumeration, not by chaining
+   outputs.
 
 ## Common mistakes
 

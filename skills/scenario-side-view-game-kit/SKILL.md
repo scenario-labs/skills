@@ -105,10 +105,11 @@ with a pickaxe, and two levels, a mushroom forest and a crystal mine." Pass `tea
    `jobs_wait { "job_ids": [...] }`, re-called with the returned `pending_job_ids` as `job_ids`
    while any is in progress (never poll `job_get`). Stop launching at the first 429. On
    `parallel-custom-jobs` the refused run created no job: keep at most `actionLimit` jobs in flight,
-   launching it and the rest only as `jobs_wait` retires jobs. Other classes follow the `scenario`
-   skill, never a re-submit inside `remainingSeconds`. `asset_download` each (omit `format` on
-   video) and save as `clips/fox_<cycle>.mp4`, `<cycle>` being exactly the step 5 `--cycles` name
-   (`run`, `idle`, `atk1`, `spin`, `hurt`). Review each as a local contact sheet
+   launching it and the rest only as `jobs_wait` retires jobs (with none in flight, report the items
+   not launched and stop). Other classes follow the `scenario` skill, never a re-submit inside
+   `remainingSeconds`. `asset_download` each (omit `format` on video) and save as
+   `clips/fox_<cycle>.mp4`, `<cycle>` being exactly the step 5 `--cycles` name (`run`, `idle`,
+   `atk1`, `spin`, `hurt`). Review each as a local contact sheet
    (`ffmpeg -i clips/fox_run.mp4 -vf "fps=6,scale=240:-1,tile=6x3" fox_run_sheet.png`), since
    `asset_display` shows no frames of a video; re-run only one that turns toward or away from the
    camera or travels.

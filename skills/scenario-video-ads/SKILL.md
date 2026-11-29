@@ -62,8 +62,8 @@ approval.
    4 seconds, the bottle rests fixed in place"), `generateAudio: false` when the schema lists it,
    `wait=false`. Stop launching at the first 429. On `parallel-custom-jobs` the refused run created
    no job: keep at most `actionLimit` jobs in flight, launching it and the rest only as `jobs_wait`
-   retires jobs. Other classes follow the `scenario` skill, never a re-submit inside
-   `remainingSeconds`.
+   retires jobs (with none in flight, report the items not launched and stop). Other classes follow
+   the `scenario` skill, never a re-submit inside `remainingSeconds`.
 6. Gate every clip: frame-extract, then one `asset_analyze` call against the checklist. Label drift
    fails the clip; regenerate from the same still, never from the drifted output.
 7. Music at a stated BPM so cuts land on bars; compose the timeline, `scenario-text-overlay` renders

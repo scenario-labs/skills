@@ -55,9 +55,9 @@ the exact payload with `model_run` `dry_run=true` before running it.
 Launch every batch with `wait=false`, then `jobs_wait` on the ids, re-called with `pending_job_ids`
 on timeout. Stop launching at the first 429. On `parallel-custom-jobs` the refused run created no
 job: keep at most `actionLimit` jobs in flight, launching it and the rest only as `jobs_wait`
-retires jobs. Other classes follow the `scenario` skill, never a re-submit inside
-`remainingSeconds`. A world takes several minutes; a timeout is not a failure and never justifies a
-second `model_run`.
+retires jobs (with none in flight, report the items not launched and stop). Other classes follow the
+`scenario` skill, never a re-submit inside `remainingSeconds`. A world takes several minutes; a
+timeout is not a failure and never justifies a second `model_run`.
 
 ## Worked example: the user's living room, walkable, with things to throw
 

@@ -71,11 +71,11 @@ which returns `createdAt` and `updatedAt`; their difference on a finished job is
 latency including queue time, comparable across candidates launched within the same minute. Launch
 every candidate before waiting on any. Stop launching at the first 429. On `parallel-custom-jobs`
 the refused run created no job: keep at most `actionLimit` jobs in flight, launching it and the rest
-only as `jobs_wait` retires jobs. Other classes follow the `scenario` skill, never a re-submit
-inside `remainingSeconds`. Never infer the ceiling from this comparison's batch size. Re-call
-`jobs_wait` with `pending_job_ids` until every row is terminal. Record per candidate: model id, the
-exact `parameters` sent, its quote, seconds, delivered dimensions, asset ids, and any normalization
-it forced (a size, a cap, a flag).
+only as `jobs_wait` retires jobs (with none in flight, report the items not launched and stop).
+Other classes follow the `scenario` skill, never a re-submit inside `remainingSeconds`. Never infer
+the ceiling from this comparison's batch size. Re-call `jobs_wait` with `pending_job_ids` until
+every row is terminal. Record per candidate: model id, the exact `parameters` sent, its quote,
+seconds, delivered dimensions, asset ids, and any normalization it forced (a size, a cap, a flag).
 
 Video candidates are compared on contact sheets, never on a first frame: sweep each clip with
 `model_scenario-video-to-image-seq` (a fixed first-party id, Scenario's single deterministic frame

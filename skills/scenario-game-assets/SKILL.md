@@ -49,8 +49,8 @@ Request: "four style-matched potion icons with transparent backgrounds for an RP
    Price with `dry_run=true` first (one dry run prices one leg; multiply across the batch), then
    launch with `wait=false`. Stop launching at the first 429. On `parallel-custom-jobs` the refused
    run created no job: keep at most `actionLimit` jobs in flight, launching it and the rest only as
-   `jobs_wait` retires jobs. Other classes follow the `scenario` skill, never a re-submit inside
-   `remainingSeconds`.
+   `jobs_wait` retires jobs (with none in flight, report the items not launched and stop). Other
+   classes follow the `scenario` skill, never a re-submit inside `remainingSeconds`.
 4. `jobs_wait` job_ids=["<returned job_id>"] (up to 32 ids, one call covers the batch); on timeout
    re-call with the returned `pending_job_ids`, never a second `model_run`. Then `asset_display` to
    review, one `asset_id` per call.

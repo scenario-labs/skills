@@ -35,13 +35,12 @@ Two tool kinds:
     an executor.
   - The executor drops a misplaced key silently: `arguments` surfaces as a false scope error, and a
     top-level `dry_run` runs the job, billed.
-  - The lane is the result's own `permission`, not the verb: `asset_analyze` is write-class, since
-    it starts a billed job.
+  - The lane is the result's own `permission`, not the verb: `asset_analyze` is write-class.
 
 ## Scope first
 
 - Resolve scope first, then pass `team_id` and `project_id` on every call.
-- A team is the organization holding projects. "My organization" or "my studio" names it.
+- A team is the organization ("my studio") holding projects.
 - `teams_list` returns the teams with their projects. `projects_list` needs a `team_id`.
 - Confirm the pair with the user: a guess writes into someone else's project. Unattended, take the
   task's pair, else stop and list.
@@ -188,9 +187,10 @@ Uploading and filing alone are not publication.
 - **403 naming a plan**: never retry; relay its upgrade step; switch models or tools only if the
   user (unattended: the task) agrees. `recommend` flags these `requires_plan_upgrade` (never run
   one) unless its response says gating is `_degraded`.
-- **429 with `details.actionName` = `parallel-custom-jobs`**: the per-team generation concurrency
-  ceiling. Keep at most `actionLimit` jobs in flight: launch with `wait=false`, and retire jobs with
-  `jobs_wait` before launching more. An immediate retry repeats the error.
+- **429 with `details.actionName` = `parallel-custom-jobs`**: the per-team concurrency ceiling. Keep
+  at most `actionLimit` jobs in flight: launch with `wait=false`, and retire jobs with `jobs_wait`
+  before launching more. An immediate retry repeats the error. None of the batch in flight: report
+  the items not launched and stop.
 - **429 `custom-generation`, or naming a quota, plan limit, balance, or seat limit**:
   - `actionLimit` is the period's CU allowance (Free: 50 a day), `actionValue` what is already
     consumed. A run priced above the gap is refused, so a low `actionValue` means this payload costs
