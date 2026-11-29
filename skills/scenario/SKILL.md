@@ -35,12 +35,13 @@ Two tool kinds:
     an executor.
   - The executor drops a misplaced key silently: `arguments` surfaces as a false scope error, and a
     top-level `dry_run` runs the job, billed.
-  - The lane is the result's own `permission`, not the verb: `asset_analyze` is write-class.
+  - The lane is the result's own `permission`, not the verb: `asset_analyze` is write-class, since
+    it starts a billed job.
 
 ## Scope first
 
 - Resolve scope first, then pass `team_id` and `project_id` on every call.
-- A team is the organization ("my studio") holding projects.
+- A team is the organization holding projects. "My organization" or "my studio" names it.
 - `teams_list` returns the teams with their projects. `projects_list` needs a `team_id`.
 - Confirm the pair with the user: a guess writes into someone else's project. Unattended, take the
   task's pair, else stop and list.
@@ -79,7 +80,7 @@ Generating a stylized game prop image:
    - `recommend` for a capability, the user's own words as `prompt` (never `query`). Unscoped, it
      ranks models the team cannot run.
    - `search` requires `target` (`models`, `assets`, `workflows`); for a known name:
-     `target="models"`, `query="<model name>"`, `public=true`. It ranks by keyword and its `filters`
+     `target="models"`, `query="<model name>"`, `public=true`. It ranks by keyword; its `filters`
      hold no capability key, so a capability-worded query can rank the wrong output type first.
    - The user's own trained models: omit `public` on `search` (it has no private flag); pass
      `include_private_models: true` on `recommend`.
@@ -97,7 +98,7 @@ Generating a stylized game prop image:
 5. `model_run` with `model_id` and schema-conformant `parameters`.
    - Unless the user says cost does not matter, price first with `dry_run: true`, top level beside
      `model_id`. No job is created; `creativeUnitsCost` prices this exact payload: budget by it.
-   - `recommend` quotes a p50 of past runs.
+   - A `recommend` quote is a p50 of past runs.
    - Run: inline assets (`status: success`) need no wait; otherwise pass `job_id` to `jobs_wait`.
    - Unfinished status: `in_progress` after a timed-out wait; with `wait=false`, `queued`,
      `in-progress`, or `warming-up`. All need `jobs_wait`.
@@ -157,14 +158,14 @@ Local inputs go up with `upload_asset`:
 
 Filing is part of delivering:
 
-- `collection_create` takes a name and the scope pair only. `asset_ids` sent there is silently
-  ignored, so adding is always a second call: `collection_add_assets`.
+- `collection_create` takes a name and the scope pair only: it silently ignores `asset_ids`. Add
+  them with `collection_add_assets`.
 - It accepts any number of ids, batches by 49, and skips duplicates. Results separate
   `already_present_asset_ids` from `added_asset_ids`.
 - After a failure, resend the whole list.
 - Confirm from that reply: `search` `filters={"collection_ids": [...]}` lags on a fresh write.
-- `asset_add_tags` is additive, one `asset_id` per call. A tag the asset already carries returns 400
-  `Duplicated tag`: read `tags` via `assets_get_bulk` first and send only the missing ones.
+- `asset_add_tags` is additive, one `asset_id` per call. A tag already present returns 400
+  `Duplicated tag`: read `tags` via `assets_get_bulk`, then send only missing ones.
 
 Reusable templates and reference content follow the
 [shared asset lifecycle](references/shared-assets.md): resolve existing assets, stage new versions,
@@ -187,10 +188,10 @@ Uploading and filing alone are not publication.
 - **403 naming a plan**: never retry; relay its upgrade step; switch models or tools only if the
   user (unattended: the task) agrees. `recommend` flags these `requires_plan_upgrade` (never run
   one) unless its response says gating is `_degraded`.
-- **429 with `details.actionName` = `parallel-custom-jobs`**: the per-team concurrency ceiling. Keep
-  at most `actionLimit` jobs in flight: launch with `wait=false`, and retire jobs with `jobs_wait`
-  before launching more. An immediate retry repeats the error. Refused with none of the batch in
-  flight: report the items not launched and stop.
+- **429 with `details.actionName` = `parallel-custom-jobs`**: the per-team generation concurrency
+  ceiling. Keep at most `actionLimit` jobs in flight: launch with `wait=false`, and retire jobs with
+  `jobs_wait` before launching more. An immediate retry repeats the error. Refused with none of the
+  batch in flight: report the items not launched and stop.
 - **429 `custom-generation`, or naming a quota, plan limit, balance, or seat limit**:
   - `actionLimit` is the period's CU allowance (Free: 50 a day), `actionValue` what is already
     consumed. A run priced above the gap is refused, so a low `actionValue` means this payload costs
@@ -216,8 +217,8 @@ Uploading and filing alone are not publication.
 - **Transport error on `model_run` (no HTTP status)**: the request may still have landed. Run
   `jobs_list` before any re-run, or a lost response becomes a double charge. A `dry_run` retries
   safely.
-- **400 `Cannot cancel this type of job`**: `job_cancel` rejects most generation jobs, so plan
-  batches with no abort path.
+- **400 `Cannot cancel this type of job`**: `job_cancel` rejects most generation jobs: plan batches
+  with no abort path.
 - **404 on `asset_get`**: a guessed or mistyped id; no retry fixes it. Re-read `assetIds` off the
   `jobs_wait` or `job_get` row.
 - **400 `At least one of query, filter, image, or images must be provided`**: `search` never lists
@@ -231,8 +232,8 @@ Uploading and filing alone are not publication.
 ## Common mistakes
 
 - Pricing a later step with a placeholder id (`asset_placeholder`): file ids resolve before pricing,
-  so the `dry_run` returns 404 and quotes nothing. Quote it from `recommend`, then `dry_run` once
-  the real asset exists.
+  so the `dry_run` returns 404. Quote it from `recommend`, then `dry_run` once the real asset
+  exists.
 - A bare value where the schema says `array: true`: silently dropped, so the run ignores your
   reference or LoRA. `asset_get` on the output echoes what the run consumed
   (`metadata.referenceImages`, `parentId`).
