@@ -118,13 +118,14 @@ the Connectors setup above, which ends the problem for good.
 
 A healthy connection can be signed in to an account outside the user's team. `teams_list` returns
 only the teams the signed-in account belongs to, so a team that account was never invited to is
-absent. `diagnostics_run` checks only the team and project passed to it, so it cannot flag a team
-the account cannot see.
+absent. `diagnostics_run` checks only the team and project passed to it, so it never lists the team
+the user meant.
 
 Symptoms:
 
 - `teams_list` returns no team, or only a personal one where the user expects their studio's.
-- A call is refused because the account is not a member of any team.
+- A call is refused because the account is not a member of that team, or of any team.
+- `diagnostics_run` with the missing team's ids reports `tenant-scope`.
 - Plan-gated work is refused with an upgrade prompt: the only team in reach is personal, on a lower
   `plan` (a `teams_list` field).
 
@@ -132,9 +133,13 @@ No call this account can make adds it to the team. Never retry, pick another tea
 upgrade prompt as the fix. Instead:
 
 1. Name the connected account. Catalog `consumption_limit_get` (read lane) returns it as
-   `caller.email`. Pass any team the account reaches as `team_id`: a read there is not a switch.
-   With no team, or no `caller.email` in the reply, say the tools cannot show it and ask which
-   address the user signed in with.
+   `caller.email`, and `caller.kind` tells an account from an API key.
+   - Make this read even when the task authorizes one scope: it is free, writes nothing, and is part
+     of the diagnosis.
+   - Omit `team_id` when `teams_list` showed one team; otherwise pass any team it showed. A read
+     there is not a switch. `project_id` is not needed.
+   - With no team, or no `caller.email` in the reply, say the tools cannot show it and ask which
+     address the user signed in with.
 2. Tell the user the team is missing because that account is not a member.
 3. Give both fixes:
    - a team admin invites that exact address, and the invitation takes effect once accepted from its
@@ -147,7 +152,8 @@ An API key (`caller.kind: "api_key"`) has no account to invite: it reaches only 
 fix there is a key created in the user's team and project ([API keys](#api-keys-headless-or-ci)).
 
 Never invite the account or change membership yourself to clear this: a team admin decides.
-Unattended: report the account (or that the tools could not show it) and both fixes, then stop.
+Unattended: report the account (or that the tools could not show it) and the fixes that apply, then
+stop.
 
 ## API keys (headless or CI)
 
