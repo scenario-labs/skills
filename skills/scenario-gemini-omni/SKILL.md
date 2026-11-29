@@ -35,10 +35,15 @@ and the original unversioned Flash members were retired.
 - A retired id fails `model_schema_get` and `model_run` with a 410 whose
   `details.replacementModelId` names a successor. That successor may itself be deprecated: read its
   tags and follow the chain to an untagged member.
+- Read one id's tags with catalog `model_get` through `scenario_tool_execute_read`; a retired id
+  answers 410 there too.
 - `recommend` still ranked 1.1 Flash at authoring time: check every pick's tags.
 - A request or saved payload names an old id: propose the current member with the payload rebuilt
   from its schema, and run it only once the user agrees, in the request or in reply. Unattended
   without that approval, stop and report the proposal.
+- The proposal names every field the rebuild drops, clamps, or adds. Advance approval covers the
+  swap, not a changed value: a shorter `duration` or an Extend prompt the user never wrote still
+  needs the user. Unattended, report it and stop.
 
 Payload changes from 1.1 to 1.2, read from the schemas:
 
@@ -63,7 +68,8 @@ Payload changes from 1.1 to 1.2, read from the schemas:
 - **`resolution`** on every member but Upscale: `360p` draft, `720p` default, `1080p` and `4k`
   upscaled.
 - **Upscale**: `720p`, `1080p` (default), or `4k`, one step only: 360p to 720p or 1080p, 720p to
-  1080p or 4K, 1080p to 4K.
+  1080p or 4K, 1080p to 4K. An Extend output past 15 s cannot be upscaled: run Extend at the final
+  tier.
 - No seed, negative prompt, or audio field exists anywhere in the family.
 
 ## Cost
@@ -73,8 +79,8 @@ Payload changes from 1.1 to 1.2, read from the schemas:
 - **Generator, 8 s**: 38 CU at 360p, 112 at 720p, 168 at 1080p, 334 at 4K. Price scales with seconds
   times tier; 15 s at 720p quoted 210. A first frame and 1 or 2 references did not move it.
 - **Edit, 12 s source at 720p**: 188 CU, or 78 at 360p.
-- **Extend, same source**: 230 CU for 3 appended seconds, 328 for 10. The source length carries most
-  of the price.
+- **Extend, same source**: 230 CU for 3 appended seconds, 328 for 10. Each quote matched the
+  source's Edit price plus the generator's rate per appended second, so a longer source costs more.
 - **Upscale, 12 s at 720p**: 84 CU to 1080p, 334 to 4K.
 
 Draft at `360p`. Upscale keeps the approved take, while a regeneration at a higher tier rolls a new
