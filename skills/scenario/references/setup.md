@@ -136,8 +136,9 @@ upgrade prompt as the fix. Instead:
    `caller.email`, and `caller.kind` tells an account from an API key.
    - Make this read even when the task authorizes one scope: it is free, writes nothing, and is part
      of the diagnosis.
-   - Pass a `team_id` and `project_id` that `teams_list` showed, as on every call: a read there is
-     not a switch.
+   - Pass a `team_id` that `teams_list` showed, plus one of its `project_id`s when it lists any: a
+     read there is not a switch. A team with no project still answers: `project_id` only adds the
+     project's cap.
    - With no team, the read has no scope to run in. Then, or with no `caller.email` in the reply,
      say the tools cannot show it and ask which address the user signed in with.
 2. Tell the user the team is missing because that account is not a member.
