@@ -117,21 +117,23 @@ the Connectors setup above, which ends the problem for good.
 
 A healthy connection can be signed in to an account outside the user's team. `teams_list` returns
 only the teams the signed-in account belongs to, so a team that account was never invited to is
-absent. `diagnostics_run` tests the connection, not membership of a team it cannot see.
+absent. `diagnostics_run` checks only the team and project passed to it, so it cannot flag a team
+the account cannot see.
 
 Symptoms:
 
 - `teams_list` returns no team, or only a personal one where the user expects their studio's.
-- A call fails with an error saying the user is not a member of any team.
+- A call is refused because the account is not a member of any team.
 - Plan-gated work is refused with an upgrade prompt: the only team in reach is personal, on a lower
   `plan` (a `teams_list` field).
 
-No call adds the account to a team. Never retry, pick another team, or relay the upgrade prompt as
-the fix. Instead:
+No call this account can make adds it to the team. Never retry, pick another team, or relay the
+upgrade prompt as the fix. Instead:
 
 1. Name the connected account. Catalog `consumption_limit_get` (read lane) returns it as
-   `caller.email`; pass a `team_id` when the account reaches several teams. With no team at all, say
-   the tools cannot show it and ask which address the user signed in with.
+   `caller.email`. Pass any team the account reaches as `team_id`: a read there is not a switch.
+   With no team, or no `caller.email` in the reply, say the tools cannot show it and ask which
+   address the user signed in with.
 2. Tell the user the team is missing because that account is not a member.
 3. Give both fixes:
    - a team admin invites that exact address, and the invitation takes effect once accepted from its
@@ -141,7 +143,7 @@ the fix. Instead:
 4. After either, re-run `teams_list` and confirm the team appears before any other call.
 
 Never invite the account or change membership yourself to clear this: a team admin decides.
-Unattended: report the account and both fixes, then stop.
+Unattended: report the account (or that the tools could not show it) and both fixes, then stop.
 
 ## API keys (headless or CI)
 
