@@ -6,12 +6,14 @@ browser render offers, and rich layers are out of reach entirely. Fonts
 resolve in order: font_url (.ttf/.otf download), font_family via Google
 Fonts (TrueType variant), then a local system font as a last resort.
 
-Requires Pillow (pip install pillow).
+Requires Pillow (pip install pillow); Arabic text without libraqm also uses
+arabic-reshaper and python-bidi (pip install arabic-reshaper python-bidi).
 """
 
 import re
 import sys
 import tempfile
+import unicodedata
 import urllib.request
 from pathlib import Path
 
@@ -47,6 +49,7 @@ _ARABIC_FONT_CANDIDATES = (
 )
 
 _ARABIC_RESHAPER = None
+_WARNED_MISSING_ARABIC_DEPS = False
 
 
 def _has_raqm():
@@ -70,12 +73,41 @@ def _get_arabic_reshaper():
         import importlib
 
         arabic_reshaper = importlib.import_module("arabic_reshaper")
-        # Keep vowel marks and pre-shift them so visual-order reversal leaves
-        # each combining mark after its base glyph.
+        # Leave harakat after their base glyph so UAX #9 W1 gives each mark its
+        # base letter's bidi class instead of the preceding space or bracket.
         _ARABIC_RESHAPER = arabic_reshaper.ArabicReshaper(
-            configuration={"delete_harakat": False, "shift_harakat_position": True}
+            configuration={"delete_harakat": False, "shift_harakat_position": False}
         )
     return _ARABIC_RESHAPER
+
+
+def _has_nsm(text):
+    return any(unicodedata.bidirectional(ch) == "NSM" for ch in text)
+
+
+def _restore_rtl_marks(visual):
+    if not visual or not _has_nsm(visual):
+        return visual
+    out = list(visual)
+    idx = 0
+    length = len(out)
+    while idx < length:
+        if unicodedata.bidirectional(out[idx]) != "NSM":
+            idx += 1
+            continue
+        end = idx + 1
+        while end < length and unicodedata.bidirectional(out[end]) == "NSM":
+            end += 1
+        if (
+            end < length
+            and unicodedata.bidirectional(out[end]) in ("R", "AL")
+            and (idx == 0 or unicodedata.bidirectional(out[idx - 1]) != "L")
+        ):
+            out[idx : end + 1] = [out[end], *reversed(out[idx:end])]
+            idx = end + 1
+        else:
+            idx = end
+    return "".join(out)
 
 
 def _apply_l1_levels(classes, levels, para_level):
@@ -102,20 +134,23 @@ def _apply_l1_levels(classes, levels, para_level):
 
 
 def _reorder_and_mirror(text, get_display, mirrored):
-    if not text or not mirrored or not any(ch in mirrored for ch in text):
+    has_mirrored = bool(mirrored) and any(ch in mirrored for ch in text)
+    if not text or (not has_mirrored and not _has_nsm(text)):
         return get_display(text)
-    # python-bidi 0.6.x wraps unicode_bidi::reorder_line, which skips UAX #9 L4
-    # glyph mirroring; read its resolved levels so odd-level brackets mirror.
+    # python-bidi 0.6.x wraps unicode_bidi::reorder_line, which skips UAX #9 L3
+    # combining-mark order and L4 glyph mirroring; read its resolved levels so
+    # odd-level brackets mirror and base+mark clusters stay intact.
     dbg = get_display(text, debug=True)
     idx_cls = dbg.rfind("\n    original_classes: [") if isinstance(dbg, str) else -1
     match = _BIDI_DEBUG_RE.search(dbg, idx_cls) if idx_cls >= 0 else None
     if match is None:
-        return get_display(text)
-    byte_classes = _BIDI_CLASS_RE.findall(match.group(1))
-    byte_levels = [int(raw) for raw in _BIDI_LEVEL_RE.findall(match.group(2))]
+        return _restore_rtl_marks(get_display(text))
+    raw_classes, raw_levels, raw_paras = match.groups()
+    byte_classes = _BIDI_CLASS_RE.findall(raw_classes)
+    byte_levels = [int(raw) for raw in _BIDI_LEVEL_RE.findall(raw_levels)]
     paras = [
         (int(start), int(end), int(level))
-        for start, end, level in _BIDI_PARA_RE.findall(match.group(3))
+        for start, end, level in _BIDI_PARA_RE.findall(raw_paras)
     ]
     chars = list(text)
     byte_to_char = {}
@@ -127,7 +162,7 @@ def _reorder_and_mirror(text, get_display, mirrored):
         pos += len(ch.encode("utf-8"))
     byte_to_char[pos] = len(chars)
     if pos != len(byte_levels) or pos != len(byte_classes):
-        return get_display(text)
+        return _restore_rtl_marks(get_display(text))
 
     parts = []
     for start_b, end_b, para_level in paras:
@@ -136,25 +171,44 @@ def _reorder_and_mirror(text, get_display, mirrored):
         levels = [byte_levels[char_byte_start[i]] for i in range(c_start, c_end)]
         classes = [byte_classes[char_byte_start[i]] for i in range(c_start, c_end)]
         _apply_l1_levels(classes, levels, para_level)
-        p_chars = [
-            mirrored.get(ch, ch) if (levels[i] & 1) else ch for i, ch in enumerate(p_chars)
-        ]
-        if levels:
-            max_lv = max(levels)
-            min_odd = min((lv for lv in levels if lv & 1), default=None)
+        if mirrored:
+            p_chars = [
+                mirrored.get(ch, ch) if (levels[i] & 1) else ch for i, ch in enumerate(p_chars)
+            ]
+        clusters = []
+        cluster_levels = []
+        for i, ch in enumerate(p_chars):
+            if (
+                clusters
+                and classes[i] == "NSM"
+                and (levels[i] & 1)
+                and levels[i] == cluster_levels[-1]
+                and not _BIDI_CONTROLS_RE.match(clusters[-1][0])
+            ):
+                clusters[-1] += ch
+            else:
+                clusters.append(ch)
+                cluster_levels.append(levels[i])
+        if cluster_levels:
+            max_lv = max(cluster_levels)
+            min_odd = min((lv for lv in cluster_levels if lv & 1), default=None)
             if min_odd is not None:
                 for lv in range(max_lv, min_odd - 1, -1):
                     run_start = None
-                    for idx, clv in enumerate(levels):
+                    for idx, clv in enumerate(cluster_levels):
                         if clv >= lv:
                             if run_start is None:
                                 run_start = idx
                         elif run_start is not None:
-                            p_chars[run_start:idx] = reversed(p_chars[run_start:idx])
+                            clusters[run_start:idx] = reversed(clusters[run_start:idx])
+                            cluster_levels[run_start:idx] = reversed(
+                                cluster_levels[run_start:idx]
+                            )
                             run_start = None
                     if run_start is not None:
-                        p_chars[run_start:] = reversed(p_chars[run_start:])
-        parts.append("".join(p_chars))
+                        clusters[run_start:] = reversed(clusters[run_start:])
+                        cluster_levels[run_start:] = reversed(cluster_levels[run_start:])
+        parts.append("".join(clusters))
     return "".join(parts)
 
 
@@ -173,33 +227,42 @@ def _bidi_display(text):
         try:
             visual = _reorder_and_mirror(text, get_display, mirrored)
         except TypeError:
-            visual = get_display(text)
+            visual = _restore_rtl_marks(get_display(text))
         except AssertionError:
             try:
-                visual = get_display(_BIDI_CONTROLS_RE.sub("", text))
+                visual = _restore_rtl_marks(get_display(_BIDI_CONTROLS_RE.sub("", text)))
             except AssertionError:
                 return text
         return _BIDI_CONTROLS_RE.sub("", visual)
 
     legacy_get_display = importlib.import_module("bidi.algorithm").get_display
     try:
-        visual = legacy_get_display(text)
+        visual = _restore_rtl_marks(legacy_get_display(text))
     except AssertionError:
         # Legacy bidi.algorithm asserts on U+2066..U+2069 isolate controls.
         try:
-            visual = legacy_get_display(_BIDI_CONTROLS_RE.sub("", text))
+            visual = _restore_rtl_marks(legacy_get_display(_BIDI_CONTROLS_RE.sub("", text)))
         except AssertionError:
             return text
     return _BIDI_CONTROLS_RE.sub("", visual)
 
 
 def _shape_arabic_if_needed(text, font=None):
+    global _WARNED_MISSING_ARABIC_DEPS
     if not _ARABIC_RE.search(text) or _uses_raqm(font):
         return text
     try:
         reshaper = _get_arabic_reshaper()
         return _bidi_display(reshaper.reshape(text))
     except ImportError:
+        if not _WARNED_MISSING_ARABIC_DEPS:
+            _WARNED_MISSING_ARABIC_DEPS = True
+            print(
+                "warning: arabic-reshaper or python-bidi is not installed; "
+                "rendering Arabic text without BASIC shaping "
+                "(pip install arabic-reshaper python-bidi)",
+                file=sys.stderr,
+            )
         return text
 
 
