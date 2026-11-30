@@ -123,6 +123,7 @@ saved.
 # checked against scripting-pipeline__pymxs-renderer-2027.md (render camera:)
 import math
 
+# rt.geometry leaves out camera and light targets (Targetobject), so they never widen the frame
 boxes = [rt.nodeGetBoundingBox(o, rt.matrix3(1)) for o in rt.geometry if not o.isHidden]  # [verify] isHidden
 lo = [min(float(getattr(b[0], a)) for b in boxes) for a in "xyz"]
 hi = [max(float(getattr(b[1], a)) for b in boxes) for a in "xyz"]
