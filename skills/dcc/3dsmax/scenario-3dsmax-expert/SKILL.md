@@ -98,8 +98,9 @@ What to tell the user to set up:
 
 ## The expert loop
 
-1. **Inspect.** Run `stats.snapshot()` and `audit.all(expect=...)` before any change. Read findings
-   before planning.
+1. **Inspect.** Run `stats.snapshot()` and `audit.all(expect=...)` before any change. `expect` holds
+   what the user or project requires; leave out a key nobody stated: the values in the examples are
+   only examples. Read findings before planning.
 2. **State assumptions:** renderer, units, release, channel, target. Ask only what changes the plan.
 3. **Save a new increment before destructive work.** Never overwrite the user's file: save
    `<name>_v002.max` with `saveMaxFile ... useNewFile:false` so the open scene keeps its name.
