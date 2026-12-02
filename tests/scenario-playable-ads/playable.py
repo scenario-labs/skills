@@ -52,6 +52,21 @@ def build(project, *args, check=True):
     return run(SCRIPTS / "build.py", project, "--draft", *args, check=check)
 
 
+PRESETS = SKILL / "assets" / "presets"
+
+
+def new_preset_project(parent, genre, name="demo", config=None):
+    """A preset's Start: copy the preset and the runtime, take a config, draw placeholders, prepare the assets."""
+    project = Path(parent) / name
+    shutil.copytree(PRESETS / genre, project)
+    shutil.copy(project / (config or "config.example.json"), project / "config.json")
+    (project / "runtime").mkdir()
+    shutil.copy(RUNTIME, project / "runtime" / "runtime.js")
+    run(SCRIPTS / "preset_placeholders.py", project, "--font", FONT)
+    run(SCRIPTS / "prep_assets.py", project)
+    return project
+
+
 def new_project(parent, name="demo"):
     """The skill's Setup: copy the template and the runtime, draw placeholders, prepare the assets."""
     project = Path(parent) / name

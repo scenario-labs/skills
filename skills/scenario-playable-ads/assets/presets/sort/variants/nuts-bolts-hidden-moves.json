@@ -1,0 +1,108 @@
+{
+  "_about": "Config-only variant: nuts on bolts (capacity 4), a 3-color warm-up, then a main level the solver generates (5 colors, 2 empty bolts, optimum 10 to 13, at least 3 group moves) with one hidden nut, and a move-limit ending (MOVES = optimum + difficulty.spare). Bolt and nut are stills (one gray nut, tinted per color); no lid, the sparkle payoff.",
+  "seed": 11,
+  "world": { "plate": "bg", "top": 260, "bottom": 1090 },
+  "rules": {
+    "roundCap": 60,
+    "onto": "same",
+    "coins": 900,
+    "coinsPerContainer": 60
+  },
+  "difficulty": { "spare": 9 },
+  "parts": {
+    "input": "tapTap",
+    "rule": "run",
+    "level": "standard",
+    "payoff": "sparkle",
+    "win": "level"
+  },
+  "container": { "kind": "bolt", "capacity": 4, "image": "bolt", "lid": null },
+  "piece": { "kind": "nut", "image": "nut" },
+  "colors": {
+    "R": { "hue": "#ff5a4a" },
+    "O": { "hue": "#ff9d2e" },
+    "Y": { "hue": "#ffe14a" },
+    "G": { "hue": "#5ee05a" },
+    "B": { "hue": "#4aa3ff" }
+  },
+  "levels": [
+    {
+      "label": "WARM-UP",
+      "board": ["RROO", "BBRR", "OOBB", ""],
+      "layout": [4],
+      "ending": "sorted"
+    },
+    {
+      "label": "LEVEL 12",
+      "intro": { "text": "NOW THE REAL ONE", "sub": "ONE NUT IS HIDDEN" },
+      "generate": {
+        "colors": 5,
+        "empty": 2,
+        "optimal": [10, 13],
+        "minMulti": 3,
+        "hidden": 1,
+        "seed": 11
+      },
+      "layout": [4, 3],
+      "ending": "moves"
+    }
+  ],
+  "boosters": [
+    { "kind": "undo", "charges": 2 },
+    { "kind": "extra" },
+    { "kind": "restart" }
+  ],
+  "mascot": { "image": "mascot", "x": 84, "y": -150, "h": 220 },
+  "text": {
+    "hook": ["SORT THE NUTS", "IN ONE GO?"],
+    "promise": "CAN YOU SORT THE NUTS?",
+    "lastMove": "LAST MOVE!",
+    "lastMoveSub": "Screw the last {piece} on!",
+    "piece": "nut",
+    "pieces": "nuts",
+    "container": "bolt",
+    "containers": "bolts",
+    "callouts": ["TIGHT!", "NICE!", "LOCKED IN!", "PERFECT!"],
+    "statContainers": "BOLTS",
+    "extra": "+BOLT"
+  },
+  "theme": {
+    "ink": "#1f2a3d",
+    "plank": "#5b6b85",
+    "panel": "#3b4760",
+    "button": "#6d7f9c",
+    "hook": "#ffd23a",
+    "glass": "rgba(225,246,255,0.2)"
+  },
+  "hud": { "coin": "coin" },
+  "endcard": { "logo": "logo", "logoMaxH": 300 },
+  "tune": {
+    "speed": 8,
+    "knobs": [
+      {
+        "path": "difficulty.spare",
+        "bot": "active",
+        "lo": 24,
+        "hi": 4,
+        "target": [0.4, 0.7]
+      }
+    ]
+  },
+  "images": {
+    "bg": "{{bg.webp}}",
+    "logo": "{{logo.webp}}",
+    "coin": "{{coin.webp}}",
+    "mascot": "{{mascot.webp}}",
+    "nut": "{{nut.webp}}",
+    "bolt": "{{bolt.webp}}"
+  },
+  "sounds": {
+    "pick": "{{pick.mp3}}",
+    "drop": "{{drop.mp3}}",
+    "complete": "{{complete.mp3}}",
+    "error": "{{error.mp3}}",
+    "win": "{{win.mp3}}",
+    "fail": "{{fail.mp3}}",
+    "music": "{{music.mp3}}"
+  }
+}

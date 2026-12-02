@@ -78,5 +78,48 @@ class FullQaTests(unittest.TestCase):
         self.assertTrue(list(qa.glob("story_*.png")))
 
 
+@unittest.skipUnless(playable.HAS_FFMPEG and chromium_available(), "needs ffmpeg, Playwright and a Chromium build")
+class PresetTuneAndQaTests(unittest.TestCase):
+    """The sort preset from placeholders: tune.py sets its difficulty, then the full QA passes."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.tmp = tempfile.mkdtemp()
+        cls.project = playable.new_preset_project(cls.tmp, "sort")
+        cls.config = cls.project / "config.json"
+        cfg = json.loads(cls.config.read_text())
+        cfg["difficulty"]["spare"] = 3  # too few spare moves: the good bot wins with too little left
+        cls.config.write_text(json.dumps(cfg))
+        cls.dry = playable.run(playable.SCRIPTS / "tune.py", cls.project, "--dry", check=False)
+        cls.after_dry = json.loads(cls.config.read_text())["difficulty"]["spare"]
+        cls.tuned = playable.run(playable.SCRIPTS / "tune.py", cls.project, check=False)
+        # one target of each kind (a ZIP, a strict MRAID container, the preview): the template run above
+        # covers every network, and this one keeps the browser job short
+        playable.build(cls.project, "--networks", "web,meta,unity")
+        cls.out = playable.run(playable.SCRIPTS / "qa.py", cls.project, "--speed", "2", check=False)
+        cls.report = json.loads((cls.project / "qa" / "report.json").read_text())
+
+    @classmethod
+    def tearDownClass(cls):
+        shutil.rmtree(cls.tmp)
+
+    def test_a_dry_run_reports_and_leaves_the_config_alone(self):
+        self.assertEqual(self.after_dry, 3)
+        self.assertTrue((self.project / "qa" / "tune.json").is_file())
+
+    def test_tuning_converges_and_writes_the_knob(self):
+        self.assertEqual(self.tuned.returncode, 0, self.tuned.stdout + self.tuned.stderr)
+        self.assertIn("CONVERGED", self.tuned.stdout)
+        spare = json.loads(self.config.read_text())["difficulty"]["spare"]
+        self.assertGreater(spare, 3)
+        self.assertIn(f"wrote difficulty.spare = {spare} into config.json", self.tuned.stdout)
+
+    def test_the_tuned_preset_passes_every_check(self):
+        failed = [k for k, v in self.report["checks"].items() if not v]
+        self.assertEqual(failed, [], self.out.stdout)
+        self.assertEqual(self.report["runs"]["active"]["result"], "win")
+        self.assertEqual(self.report["runs"]["fail"]["result"], "close")
+
+
 if __name__ == "__main__":
     unittest.main()
