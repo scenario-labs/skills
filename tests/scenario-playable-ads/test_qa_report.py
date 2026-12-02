@@ -18,6 +18,7 @@ import zipfile
 from pathlib import Path
 import unittest.mock as mock
 
+import numpy  # noqa: F401  qa.py imports it; loaded here once, since patch.dict would unload and reload it
 from PIL import Image
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -28,8 +29,10 @@ QA = playable.SCRIPTS / "qa.py"
 MB = 1024 * 1024
 API = {"meta": "FbPlayableAd.onCTAClick", "google": "ExitApi.exit", "moloco": "FbPlayableAd.onCTAClick",
        "applovin": "mraid.open", "unity": "mraid.open", "mraid": "mraid.open", "mintegral": "install",
-       "liftoff": "postMessage:download", "pangle": "openAppStore"}
-GATED = ("applovin", "unity", "mraid", "mintegral")
+       "liftoff": "postMessage:download", "pangle": "openAppStore",
+       "ironsource": "dapi.openStoreUrl", "chartboost": "mraid.open"}
+STRICT = ("applovin", "unity", "mraid", "ironsource", "chartboost")  # the first tap and the pill wait for play
+GATED = ("applovin", "unity", "mraid", "mintegral", "ironsource", "chartboost")
 ZIPPED = ("meta", "google", "liftoff", "pangle")
 
 # One action per tick from 0.4 s: every action kind, each right after a joystick press so qa.py must
@@ -118,11 +121,20 @@ def expected_checks():
              "zero_network_requests", "no_console_errors"}
     for net, api in API.items():
         names |= {f"cta_{net}_endcard_calls_{api}", f"cta_{net}_pill_calls_{api}", f"{net}_size_ok"}
-    names |= {f"cta_{net}_first_tap_never_opens_store" for net in ("applovin", "unity", "mraid")}
+    for net in STRICT:
+        names |= {f"cta_{net}_first_tap_never_opens_store", f"cta_{net}_pill_waits_for_first_move"}
     for net in GATED:
         names |= {f"gate_{net}_{k}" for k in ("nothing_runs_before_viewable", "runs_after_viewable",
                                               "pauses_when_hidden", "resumes")}
     names |= {f"package_ok_{net}" for net in ZIPPED}
+    names |= {"analytics_funnel_active", "analytics_near_fail_tracked", "analytics_idle_timeout_tracked",
+              "analytics_cta_sources_tracked", "analytics_meta_logs_game_load", "analytics_moloco_logs_game_load",
+              "build_stamp_names_network", "no_missing_strings"}
+    names |= {"no_text_overlap_in_play", "endcard_no_text_overlap", "endcard_hero_clear_of_stats_and_button",
+              "labels_not_buried_under_sprites", "hud_numbers_move_in_play", "text_inside_view_in_play",
+              "endcard_text_inside_view", "tall_screen_no_seam"}
+    for lang in fake_playwright.LANGS:
+        names |= {f"lang_{lang}_picked", f"lang_{lang}_no_default_language_text", f"lang_{lang}_text_inside_view"}
     return names
 
 
@@ -166,7 +178,7 @@ class FullQaRunTests(unittest.TestCase):
 
     def test_first_party_and_allowed_external_requests_do_not_count(self):
         # every page requested its own file: and data: URLs, google and pangle their one allowed file
-        self.assertTrue(all(r["requests"] == [] for r in self.report["runs"].values()))
+        self.assertTrue(all(r.get("requests", []) == [] for r in self.report["runs"].values()))
 
     def test_the_mraid_first_tap_starts_the_game_without_opening_the_store(self):
         for net in ("applovin", "unity", "mraid"):
@@ -218,7 +230,8 @@ class FullQaRunTests(unittest.TestCase):
 
     def test_each_run_network_and_viewport_gets_a_fresh_page(self):
         self.assertTrue(self.pages)
-        self.assertEqual(len(self.pages), 4 + 2 + len(API) + len(GATED) + 3)
+        # one language probe and a page per language, then the four viewports (portrait, tall, landscape, tablet)
+        self.assertEqual(len(self.pages), 4 + 2 + len(API) + len(GATED) + 1 + len(fake_playwright.LANGS) + 4)
 
 
 class DataMatchTests(unittest.TestCase):
@@ -303,8 +316,8 @@ class PartialRunTests(unittest.TestCase):
         _, code, _ = run_qa(project, "--only", "cta", faults=("store_on_first_tap", "no_retry"))
         checks = self.report(project, "cta")["checks"]
         failed = {k for k, v in checks.items() if not v}
-        self.assertEqual(failed, {"cta_applovin_first_tap_never_opens_store", "cta_unity_first_tap_never_opens_store",
-                                  "cta_mraid_first_tap_never_opens_store", "cta_mintegral_replay_signals_gameRetry"})
+        self.assertEqual(failed, {f"cta_{net}_first_tap_never_opens_store" for net in STRICT}
+                         | {"cta_mintegral_replay_signals_gameRetry"})
         self.assertEqual(code, 1)
 
     def test_an_ad_that_ignores_the_container_fails_the_gate(self):
@@ -342,12 +355,25 @@ class PartialRunTests(unittest.TestCase):
             ("mute_starts_game", ("hook",), {"mute_button_toggles_without_starting"}),
             ("slow_idle", ("idle",), {"idle_timeout_endcard_by_15s"}),
             ("hangs_after_first_touch", ("touch_idle", "--timeout", "12"), {"touch_once_then_idle_reaches_endcard"}),
-            ("cant_win", ("active",), {"active_wins", "active_length_1_4s"}),
-            ("no_lose", ("fail",), {"fail_path_loses"}),
+            ("cant_win", ("active",), {"active_wins", "active_length_1_4s", "analytics_funnel_active"}),
+            ("no_lose", ("fail",), {"fail_path_loses", "analytics_near_fail_tracked"}),
             ("frozen_replay", ("replay",), {"replay_restarts_game"}),
             ("replay_ends_at_once", ("replay",), {"replay_restarts_game"}),
-            ("dead_pill", ("cta",), {f"cta_{n}_pill_calls_{a}" for n, a in API.items()}),
-            ("dead_endcard_cta", ("cta",), {f"cta_{n}_endcard_calls_{a}" for n, a in API.items()}),
+            ("dead_pill", ("cta",), {f"cta_{n}_pill_calls_{a}" for n, a in API.items()}
+             | {"analytics_cta_sources_tracked"}),
+            ("dead_endcard_cta", ("cta",), {f"cta_{n}_endcard_calls_{a}" for n, a in API.items()}
+             | {"analytics_cta_sources_tracked"}),
+            ("pill_before_play", ("cta",), {f"cta_{n}_pill_waits_for_first_move" for n in STRICT}),
+            ("unstamped", ("cta",), {"build_stamp_names_network"}),
+            ("no_game_load_log", ("cta",), {"analytics_meta_logs_game_load", "analytics_moloco_logs_game_load"}),
+            ("untracked", ("active",), {"analytics_funnel_active"}),
+            ("untracked", ("idle",), {"analytics_idle_timeout_tracked"}),
+            ("overlapping_text", ("active",), {"endcard_no_text_overlap"}),
+            ("clipped_text", ("active",), {"text_inside_view_in_play", "endcard_text_inside_view"}),
+            ("hero_on_button", ("active",), {"endcard_hero_clear_of_stats_and_button"}),
+            ("wrong_lang", ("lang",), {"lang_es_picked"}),
+            ("leaked_default_text", ("lang",), {"lang_es_no_default_language_text"}),
+            ("clipped_text", ("lang",), {"lang_en_text_inside_view", "lang_es_text_inside_view"}),
             ("no_game_ready", ("cta",), {"cta_mintegral_load_calls_gameReady"}),
             ("late_game_end", ("cta",), {"cta_mintegral_endcard_signals_gameEnd"}),
             ("no_complete", ("cta",), {"cta_liftoff_endcard_posts_complete"}),
@@ -356,8 +382,8 @@ class PartialRunTests(unittest.TestCase):
             ("silent_after_resume", ("gate",), {f"gate_{n}_resumes" for n in GATED}),
         )
         for fault, args, want in cases:
-            with self.subTest(fault):
-                parent = Path(self.tmp) / fault
+            with self.subTest(fault=fault, run=args[0]):
+                parent = Path(self.tmp) / f"{fault}-{args[0]}"
                 parent.mkdir()
                 project = new_project(parent)
                 _, code, out = run_qa(project, "--only", *args, faults=(fault,))
