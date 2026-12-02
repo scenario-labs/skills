@@ -1,6 +1,6 @@
 ---
 name: scenario
-description: Use when connecting an AI agent to Scenario (scenario.com) through MCP, or when a task involves generating images, video, 3D, audio, sprites, textures, or game assets. Also when picking a Scenario model, running a LoRA, refining a generation prompt, uploading reference images, waiting on generation jobs, checking credits or quota, hitting Scenario auth, scope, or Forbidden errors, or setting up mcp.scenario.com in Claude Code, Cursor, VSCode, or another agent.
+description: Use when connecting an AI agent to Scenario (scenario.com) through MCP, or when a task involves generating images, video, 3D, audio, sprites, textures, or game assets. Also when picking a Scenario model, running a LoRA, refining a generation prompt, uploading reference images, waiting on generation jobs, checking credits or quota, hitting Scenario auth, scope, Forbidden, or retired-model errors, or setting up mcp.scenario.com in Claude Code, Cursor, VSCode, or another agent.
 license: MIT
 ---
 
@@ -8,7 +8,7 @@ license: MIT
 
 ## Overview
 
-Scenario generates images, video, 3D, and audio across 500+ models, plus custom training.
+Images, video, 3D, and audio across 500+ models, plus custom training.
 
 ## Setup
 
@@ -40,7 +40,7 @@ Two tool kinds:
 
 ## Scope first
 
-- Resolve scope first, then pass `team_id` and `project_id` on every call.
+- Resolve scope, then pass `team_id` and `project_id` on every call.
 - A team is the organization holding projects. "My organization" or "my studio" names it.
 - `teams_list` returns the teams with their projects. `projects_list` needs a `team_id`.
 - Confirm the pair with the user: a guess writes into someone else's project. Unattended, take the
@@ -85,7 +85,7 @@ Generating a stylized game prop image:
    - The user's own trained models: omit `public` on `search` (it has no private flag); pass
      `include_private_models: true` on `recommend`.
    - Re-discover ids each time: availability differs per team.
-2. `model_schema_get` on the pick: exact field names, types, required flags, defaults, and caps.
+2. `model_schema_get` on the pick: field names, types, required flags, defaults, and caps.
    - Overrunning a cap such as the prompt's `max_length` is a 400, never a trim.
    - File fields take asset ids, even when named `...Url`.
    - `cost_impact: true` flags the fields that move the price.
@@ -96,28 +96,28 @@ Generating a stylized game prop image:
 4. Optional: `prompt_spark` rewrites a thin prompt into an on-model one. Pass the discovered id (a
    LoRA's own, not its base) and the draft `prompt`. Skip deliberate prompts.
 5. `model_run` with `model_id` and schema-conformant `parameters`.
-   - Unless the user says cost does not matter, price first with `dry_run: true`, top level beside
-     `model_id`. No job is created; `creativeUnitsCost` prices this exact payload: budget by it.
+   - Unless the user says cost does not matter, price first with `dry_run: true`, top level. No job
+     is created; `creativeUnitsCost` prices this exact payload: budget by it.
    - A `recommend` quote is a p50 of past runs.
    - Run: inline assets (`status: success`) need no wait; otherwise pass `job_id` to `jobs_wait`.
    - Unfinished status: `in_progress` after a timed-out wait; with `wait=false`, `queued`,
-     `in-progress`, or `warming-up`. All need `jobs_wait`.
-   - A 429: stop launching and find its class under Errors and recovery.
+     `in-progress`, or `warming-up`.
+   - A 429: stop launching; find its class under Errors and recovery.
 6. `jobs_wait` with `job_ids=[...]` (up to 32).
    - Each completed row carries `assetIds` and `cuCost`: no `job_get` follow-up. `cuCost` omits any
      quality-gate fee a project charges: sum charged jobs' quotes, else project-wide `usage`.
    - On timeout (`in_progress`), re-call with `pending_job_ids` as `job_ids`; never re-run or
      cancel. No timeout argument exists.
    - Failed jobs are reimbursed, except xAI generations stopped by moderation.
-7. `asset_display` shows the asset inline. Its `format` picks the rendering:
+7. `asset_display` shows the asset inline; `format` picks the rendering:
    - `display` (default): inline image, links, viewer data; does not disable the host widget.
    - `viewer`: lighter payload for hosts rendering the interactive widget.
    - `json`, `markdown`: metadata and links.
 8. `asset_download` returns a file URL, one call per asset; save it with `curl -L` (it may
    redirect).
-   - `format` converts images (`png`, `webp`, `jpg`; `gif` keeps an animated GIF animated, while the
-     `png` default flattens it to one frame) and meshes (`glb`, `fbx`, `obj`). Omit it for video and
-     audio, or it fails with 400 `Invalid target format`.
+   - `format` converts images (`png`, `webp`, `jpg`; `gif` keeps an animated GIF animated; the `png`
+     default flattens it) and meshes (`glb`, `fbx`, `obj`). Omit it for video and audio, or it fails
+     with 400 `Invalid target format`.
    - `curl` failing with `host_not_allowed` or `CONNECT tunnel failed, response 403` while MCP calls
      work points at the host's egress policy. A CDN 403 alone does not: fetch a fresh URL first.
    - [Sandbox network access](https://mcp.scenario.com/docs/troubleshooting#sandbox-network-access)
@@ -146,8 +146,8 @@ Local inputs go up with `upload_asset`:
 - Re-completing an `upload_id` never clears a completion error. Find the cause, then restart with a
   fresh `upload_asset`:
   - `Unable to complete upload` (400): the store got no usable part. A PUT was skipped, failed, sent
-    added headers, or hit egress policy (see `asset_download`). Confirm every PUT returned 200. A
-    blocked PUT means no shell: inline `data` under 100KB, else the app.
+    added headers, or hit egress policy (see `asset_download`). A blocked PUT means no shell: inline
+    `data` under 100KB, else the app.
   - `Upload upl_… failed:` with `Corrupt JPEG data`, `premature end of data segment`,
     `bad Huffman code`, or `libpng read error`: confirm the file opens under its content type; check
     for a truncated or re-encoded body, a missing part, or a wrong `file_size`.
@@ -176,7 +176,7 @@ Uploading and filing alone are not publication.
 
 - **`context_missing`**: nothing resolved. `teams_list`, `projects_list` if necessary.
 - **`context_ambiguous`**: scope omitted. Write-class tools (`search`, `model_run`, uploads) never
-  fill it. Unattended, use the task's pair, else stop and list.
+  fill it.
   - The reply names one pair ("Resolved for you"): confirm, retry with both ids; no lookup.
   - It lists several: the user picks.
 - **403 Forbidden**: usually wrong scope, not missing; re-check the id pair. A private asset input
@@ -188,13 +188,17 @@ Uploading and filing alone are not publication.
 - **403 naming a plan**: never retry; relay its upgrade step; switch models or tools only if the
   user (unattended: the task) agrees. `recommend` flags these `requires_plan_upgrade` (never run
   one) unless its response says gating is `_degraded`.
+- **410 `has been retired`**: never retry. `details.replacementModelId`, when present, names a
+  different model: rebuild the payload from its `model_schema_get`, `dry_run` it, and switch only if
+  the user (unattended: the task) agrees, else report and stop. Without one, `recommend` the
+  capability.
 - **429 with `details.actionName` = `parallel-custom-jobs`**: the per-team generation concurrency
   ceiling. Keep at most `actionLimit` jobs in flight: launch with `wait=false`, and retire jobs with
   `jobs_wait` before launching more. An immediate retry repeats the error.
 - **429 `custom-generation`, or naming a quota, plan limit, balance, or seat limit**:
-  - `actionLimit` is the period's CU allowance (Free: 50 a day), `actionValue` what is already
-    consumed. A run priced above the gap is refused, so a low `actionValue` means this payload costs
-    too much, not that credits ran out.
+  - `actionLimit` is the period's CU allowance (Free: 50 a day), `actionValue` what is consumed. A
+    run priced above the gap is refused, so a low `actionValue` means this payload costs too much,
+    not that credits ran out.
   - Stop the batch, `dry_run` the payload, offer a cheaper member or fewer outputs, or report the
     reset or upgrade (unattended: report and stop).
   - A per-user cap goes to the team admin; a seat-cap error can also block uploads. Never change
@@ -203,16 +207,16 @@ Uploading and filing alone are not publication.
   CU are spent, so every job brings a wait.
   - The wait scales with the payload's cost: a heavy job (high effort tier, long video) can stay
     locked while a cheaper one runs. Never re-submit the same payload inside `remainingSeconds`.
-  - Any team member's job restarts the team's wait, and waits lengthen as the team keeps generating,
-    so a batch slows down. A refused attempt is free.
+  - Any team member's job restarts the team's wait, and waits lengthen as the team keeps generating.
+    A refused attempt is free.
   - Only this refusal reveals Relax mode. If no tool documents the wait, call it unknown.
   - Stop the batch. Offer a CU top-up (it ends Relax mode at once) or an upgrade; else a cheaper
     payload (`dry_run` it first), fewer outputs, or a later run (unattended: report and stop, never
     relaunch).
   - Rules and plan caps:
     [Relax Mode](https://help.scenario.com/articles/2332232342-relax-mode-keep-generating-after-your-compute-units-run-out).
-- **Other 429, including an unfamiliar `actionName`**: never infer its behavior from the name.
-  Report it and run `diagnostics_run` in the same scope before choosing a recovery.
+- **Other 429, including an unfamiliar `actionName`**: never infer its behavior from the name;
+  report it and run `diagnostics_run` in the same scope first.
 - **Transport error on `model_run` (no HTTP status)**: the request may still have landed. Run
   `jobs_list` before any re-run, or a lost response becomes a double charge. A `dry_run` retries
   safely.
@@ -225,8 +229,8 @@ Uploading and filing alone are not publication.
   `sort_by=["createdAt:desc"]`.
 - **`recommend` client-side timeout**: it commonly runs 30 seconds to over a minute. Wait or re-call
   it; never fall back to `search` for a capability.
-- **`recommend`: `Provide a prompt describing the task…`**: re-send the need as `prompt`, not
-  `query` or another key (silently dropped), plus `capability` when known.
+- **`recommend`: `Provide a prompt describing the task…`**: re-send the need as `prompt` (any other
+  key is silently dropped), plus `capability` when known.
 
 ## Common mistakes
 
