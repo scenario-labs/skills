@@ -34,7 +34,8 @@ the page when more than a third of its cells fail. A page of one or two cells
 is regenerated only when a cell's verdict is regenerate. A cell repaired and
 inspected again takes the verdict fixed, keeps its defects as history and no
 longer counts as failing. --expect-panels N (or "expected_panels" in the
-report) compares the drawn panels with the script: a missing, extra or empty
+report) compares the drawn panels with the script (a cell merged across a
+gutter records "panels": 2): a missing, extra or empty
 panel, or any defect of class layout, regenerates the page, since a masked
 edit cannot change a layout.
 
@@ -383,6 +384,30 @@ def paste_back(original_path, edited_path, mask_path, out_path, feather=6):
     }
 
 
+def _panel_count(entry):
+    try:
+        return max(1, int(entry.get("panels", 1)))
+    except (TypeError, ValueError):
+        return 1
+
+
+def reject_aliases(outputs, inputs):
+    """Refuse to run when an output path is one of the input files."""
+    sources = {Path(name).resolve() for name in inputs if name}
+    for name in outputs:
+        if name and Path(name).resolve() in sources:
+            raise CellsError(f"output {name} is one of the inputs; choose another path")
+
+
+def crop_outputs(cells, out_dir, page=None):
+    """Every file crop_cells writes, so they can be checked before anything is written."""
+    out_dir = Path(out_dir)
+    prefix = f"p{page:02d}_" if page is not None else ""
+    names = [f"{prefix}c{entry.get('cell', position):02d}.png" for position, entry in enumerate(cells, start=1)]
+    names += [f"{prefix}sheet.png", "cell_report.json", "cell_checklist.md"]
+    return [out_dir / name for name in names]
+
+
 def check_report(report, expect_panels=None):
     cells = report.get("cells") if isinstance(report, dict) else None
     if not isinstance(cells, list) or not cells:
@@ -415,6 +440,11 @@ def check_report(report, expect_panels=None):
                 problems.append(f"{label}: defect class must be one of {', '.join(DEFECT_CLASSES)}")
             if not str(defect.get("fix", "")).strip():
                 problems.append(f"{label}: every defect needs a one-line fix instruction")
+            defect_box = defect.get("box")
+            if not (isinstance(defect_box, list) and len(defect_box) == 4):
+                problems.append(f"{label}: every defect needs its box [x, y, width, height] in page pixels")
+            if not str(defect.get("note", "")).strip():
+                problems.append(f"{label}: every defect needs a note")
         if entry.get("rounds", 0) > 2:
             problems.append(f"{label}: more than two edit rounds; regenerate or accept and log")
     # On a one- or two-cell page (a webtoon screen, a splash), one fixable cell is already more
@@ -425,8 +455,11 @@ def check_report(report, expect_panels=None):
         regenerate = failing * 3 > len(cells)
     layout = []
     expected = expect_panels if expect_panels is not None else report.get("expected_panels")
-    if expected is not None and int(expected) != len(cells):
-        layout.append(f"the page has {len(cells)} panels, the script has {int(expected)}")
+    # A cell merged across a gutter (a balloon crossing it) holds more than one drawn panel and
+    # records how many in "panels"; the script is compared with drawn panels, not cells.
+    drawn = sum(_panel_count(entry) for entry in cells)
+    if expected is not None and int(expected) != drawn:
+        layout.append(f"the page has {drawn} panels, the script has {int(expected)}")
     for entry in cells:
         if entry.get("verdict") in ("fix", "regenerate") and any(
             defect.get("class") == "layout" for defect in entry.get("defects") or []
@@ -486,6 +519,7 @@ def main(argv=None):
     args = parser.parse_args(argv)
     try:
         if args.command == "detect":
+            reject_aliases([args.out], [args.page])
             image = _open(args.page)
             cells = detect_cells(image, rtl=args.rtl, min_area=args.min_area)
             data = {
@@ -497,18 +531,23 @@ def main(argv=None):
             Path(args.out).write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
             print(f"{len(cells)} cells: {args.out}")
         elif args.command == "crop":
-            report = crop_cells(args.page, load_cells(args.cells), args.out_dir, args.pad, args.page_number)
+            cell_list = load_cells(args.cells)
+            reject_aliases(crop_outputs(cell_list, args.out_dir, args.page_number), [args.page, args.cells])
+            report = crop_cells(args.page, cell_list, args.out_dir, args.pad, args.page_number)
             print(f"{len(report['cells'])} crops, sheet, checklist and cell_report.json in {args.out_dir}")
         elif args.command == "zoom":
+            reject_aliases([args.out], [args.page])
             width, height = zoom(args.page, parse_box(args.box), args.scale, args.out)
             print(f"zoom {width}x{height}: {args.out}")
         elif args.command == "mask":
+            reject_aliases([args.out], [args.page])
             size = _open(args.page).size
             boxes = [parse_box(text) for text in args.box]
             excludes = [parse_box(text) for text in args.exclude]
             build_mask(size, boxes, excludes, args.grow, args.convention).save(args.out)
             print(f"mask {size[0]}x{size[1]} ({args.convention}): {args.out}")
         elif args.command == "paste":
+            reject_aliases([args.out], [args.original, args.edited, args.mask])
             print(json.dumps(paste_back(args.original, args.edited, args.mask, args.out, args.feather)))
         elif args.command == "check":
             try:
