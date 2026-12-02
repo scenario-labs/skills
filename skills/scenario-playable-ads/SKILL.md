@@ -163,6 +163,8 @@ Answer both in `analysis/brief.md`.
 8. **Orientation:** portrait first. Re-slice a landscape level along the portrait axis instead of
    letterboxing it, and collapse an on-screen pad to one finger (say it is drift and ask the user;
    unattended, ship the one-finger verb and record the drift in `notes.md`).
+9. **Detailed build,** only when the user asks to match the recording moment by moment:
+   [references/detailed-build.md](references/detailed-build.md).
 
 ## Archetype index
 
@@ -181,9 +183,8 @@ Each built guide, with its ad verb:
   again in the air
 - [Racing, real 3D](references/archetype-racing.md): drag to steer, tap to boost
 
-A new archetype gets `references/archetype-<name>.md` with these sections: Controls, Beat sheet,
-Tuning, QA bot pattern, Asset map with source frames, Mistakes seen. Then add it here and mark it
-built in `genres.md`.
+A new archetype gets `references/archetype-<name>.md` with the sections of the guides above. Then
+add it here and mark it built in `genres.md`.
 
 ## Rules every playable follows
 
@@ -236,7 +237,7 @@ the game contract: [references/qa-checks.md](references/qa-checks.md).
 
 ## Common mistakes
 
-- **An ad that plays itself.** A demo takes the move away from the viewer.
+- **An ad that plays itself,** demo included.
 - **A dead waiting screen,** which fails `hook_moves_without_input` and looks broken.
 - **A hint on the wrong spot.** The hand must point at a real good move from the solver or the level
   script.
