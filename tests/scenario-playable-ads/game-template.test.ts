@@ -474,6 +474,18 @@ describe("payoff", () => {
     while (game.qa().score < score) popOne();
   }
 
+  it("reports where the payoff is even when the tenth pop empties the screen", async () => {
+    // the fastest pieces (vy 239) show 0.84 s after they spawn, before the next one spawns at 0.9 s:
+    // a player who pops each piece as it shows reaches the payoff with nothing else in the level
+    vi.spyOn(Math, "random").mockReturnValue(0.99);
+    await load();
+    for (let i = 0; i < 10; i++) popOne();
+    expect(event("payoff").data.popped).toBe(0);
+    const rect = game.qa().payoffRect;
+    expect(rect).not.toBeNull();
+    expect([rect.w, rect.h]).toEqual([80, 80]);
+  });
+
   it("pops everything on screen at the tenth pop, once", () => {
     popTo(9);
     expect(event("payoff")).toBeUndefined();

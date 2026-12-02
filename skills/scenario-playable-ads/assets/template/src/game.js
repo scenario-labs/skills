@@ -89,27 +89,27 @@
     ufx.text(p.x, p.y - 40, "+1", { size: 44, color: "#ffd23a" });
     PA.audio.play("pop", 0.7, 0.9 + Math.random() * 0.25); // the runtime caps repeats at ~3 a second
     PA.emit("pop", { score: G.score });
-    if (!G.payoff && G.score >= PAYOFF_AT) payoff();
+    if (!G.payoff && G.score >= PAYOFF_AT) payoff(p);
   }
-  function payoff() {
+  function payoff(last) {
     // the signature moment: everything on screen pops, music ducks under the big sound
     G.payoff = true;
     const n = G.pieces.length;
-    // v6: where the payoff happens, so QA can check that no banner sits on it (qa().payoffRect)
-    if (n) {
-      const xs = G.pieces.map(function (p) {
-          return p.x;
-        }),
-        ys = G.pieces.map(function (p) {
-          return p.y;
-        });
-      G.payoffBox = {
-        x0: Math.min.apply(0, xs) - 40,
-        y0: Math.min.apply(0, ys) - 40,
-        x1: Math.max.apply(0, xs) + 40,
-        y1: Math.max.apply(0, ys) + 40,
-      };
-    }
+    // where the payoff happens, so QA can check that no banner sits on it (qa().payoffRect). The piece that
+    // triggered it counts: a fast player can reach the payoff with nothing else on screen.
+    const at = G.pieces.concat([last]),
+      xs = at.map(function (p) {
+        return p.x;
+      }),
+      ys = at.map(function (p) {
+        return p.y;
+      });
+    G.payoffBox = {
+      x0: Math.min.apply(0, xs) - 40,
+      y0: Math.min.apply(0, ys) - 40,
+      x1: Math.max.apply(0, xs) + 40,
+      y1: Math.max.apply(0, ys) + 40,
+    };
     G.pieces.slice().forEach(function (p, i) {
       PA.after(i * 0.06, function () {
         if (G.pieces.indexOf(p) >= 0) {
