@@ -16,7 +16,7 @@ Add to the parent's inspector instruction:
 ```
 reading: balloon order right to left, top to bottom; each tail to the right speaker
 effects: speed lines parallel to the motion and trailing it; focus lines converge on the subject
-tone: every middle value is a visible dot screen; no smooth gray; no moire bands
+tone (black and white pages): every middle value is a visible dot screen; no smooth gray; no moire bands
 script: transcribe every Japanese glyph and sound effect; any word not in the script fails
 ```
 
@@ -40,8 +40,8 @@ page. The manga defects add these masks and instructions:
 - **Focus lines across a face.** Mask the face and a margin around it: "the focus lines stop at a
   clear white area around the face".
 - **Invented script.** Mask the sound effect with room around it and name the exact characters.
-  After two failed rounds, draw an English sound effect instead, or letter the gloss alone in the
-  overlay.
+  After two failed rounds, draw an English sound effect instead, or blank the sound effect with a
+  masked edit and letter the gloss alone in the overlay.
 - **Gray mush in one cell.** Run the export conversion on a copy of the whole page, then paste only
   that cell's mask back with `cells.py paste`. Cells that already carry dots keep their own. Its
   collateral figure reads high, since the whole copy changed: only the mask is kept.

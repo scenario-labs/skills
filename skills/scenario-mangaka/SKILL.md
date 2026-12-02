@@ -16,7 +16,7 @@ replaces no parent rule. Lettering goes through `scenario-text-overlay`, connect
 `scenario` skill. If a sibling skill named here is missing from your available skills, load it with
 `skill_get` (Scenario MCP) or ask the user to install it
 (https://github.com/scenario-labs/skills#install); unattended, proceed from tool schemas and flag
-the gap.
+the gap, but start no paid work past the budget or page count the task states.
 
 Directions describe traits and conventions, never an artist, studio or title. The parent formula's
 two named influences become two named traditions ("printed weekly boys' action manga").

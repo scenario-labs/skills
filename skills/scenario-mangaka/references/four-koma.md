@@ -66,10 +66,11 @@ then the left strip.
 ```bash
 python3 -c "import json,sys; p=sys.argv[1]; d=json.load(open(p)); mid=d['size'][0]/2
 c=sorted(d['cells'], key=lambda e: (e['box'][0]+e['box'][2]/2 < mid, e['box'][1]))
-[e.update(cell=i) for i, e in enumerate(c, 1)]; d['cells']=c; json.dump(d, open(p,'w'), indent=2)" cells.json
+[e.update(cell=i) for i, e in enumerate(c, 1)]; d['cells']=c; json.dump(d, open(sys.argv[2],'x'), indent=2)" cells.json cells.renumbered.json
 ```
 
-Check the new order against the script's panel numbers before `cells.py crop`.
+Check the new order against the script's panel numbers, then pass `--cells cells.renumbered.json` to
+`cells.py crop`. The hand-corrected `cells.json` stays as it was.
 
 ## Review
 
