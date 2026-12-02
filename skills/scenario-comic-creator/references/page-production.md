@@ -42,11 +42,11 @@ every word is correct (a 16-book review flagged a whole book for it). Authoring-
 
 Write the size into the prompt ("bold lettering, capitals about 30 px tall on this 1600 x 2400 page,
 filling each balloon") and size balloons for it. When a balloon cannot hold its words at that size,
-keep the size: shorten the words of a story the agent wrote; in a finished script whose words are
-kept, split the balloon or move it, and ask the user before changing a word (unattended: split,
-never cut). On the lettering test pages and every final, crop one balloon per page, measure the
-capital height, and view the whole page scaled to a phone (about 1080 px tall): every balloon reads
-without zooming. A page that fails is relettered (overlay) or redrawn, never shipped.
+keep the size and shorten the words of a story the agent wrote. In a finished script whose words are
+kept, split the balloon or move it. Ask the user before changing a word (unattended: split, never
+cut). On the lettering test pages and every final, crop one balloon per page, measure the capital
+height, and view the whole page scaled to a phone (about 1080 px tall): every balloon reads without
+zooming. A page that fails is relettered (overlay) or redrawn, never shipped.
 
 ## Page prompt anatomy
 
@@ -110,8 +110,8 @@ Rules: no extra people, no lettering outside the balloons.
 - Say what is absent as well as present.
 - **Rebuild a page from rows or panels when the whole page fails.** Ask for the whole page first
   (panels from the start only for a vertical scroll or animation). When a page drifts faces or a row
-  holds a crowd, generate each row (or a single panel when a row holds more than four characters) at
-  its final size with only the sheets of the people in it, then assemble the page. A whole-page
+  holds a crowd, generate each row at its final size with only the sheets of the people in it, then
+  assemble the page. A row with more than four characters is split into single panels. A whole-page
   generation drifts faces; repeated masked edits on a whole page wear down its texture and distort
   heads. When a panel fails twice, redraw that panel fresh and swap it in.
 - **Fit a panel by even scaling and a trim, never by squashing.** A generated panel that comes back
