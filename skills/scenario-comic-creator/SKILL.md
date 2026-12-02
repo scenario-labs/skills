@@ -1,6 +1,6 @@
 ---
 name: scenario-comic-creator
-description: "Use when a user wants to make their own comic, manga, BD, graphic novel or illustrated book with Scenario: a short personalized story from a photo or an idea, a branded or training comic, an album, or a book of hundreds of pages adapted from a text. Keywords: comic book, manga, webtoon, graphic novel, personalized comic, book adaptation, comic pages, speech balloons."
+description: "Use when a user wants to make their own comic, manga, BD, graphic novel or illustrated book with Scenario, from an idea, a script, photos or a video clip: a personalized gift, a branded or training comic, an album, a book adapted from a text, or changes to a finished one (reletter, recast, restyle). Keywords: comic book, manga, webtoon, graphic novel, video to comic, image to comic, photo to manga, comic pages, speech balloons, CBZ."
 license: MIT
 ---
 
@@ -13,18 +13,20 @@ character invented on page 20, lettering proofread only at the end. Lock decisio
 direction, style, cast, script, pages, review, delivery. The size of the book changes how much is
 locked and recorded, never the order. A comic can pass every check and still be stock: slop that
 nothing ties to this story or this hand. Taste is a phase here, with a gate:
-[art-direction.md](references/art-direction.md). Taste serves the reader: a comic that employees or
-customers must understand puts clarity first ([clear-first.md](references/clear-first.md)). A short
-comic is also under an hour of work, held there by gates:
+[art-direction.md](references/art-direction.md). A whole page also hides slop a reader sees at once,
+a hand with no thumb or an oar through a lap, so every cell gets its own inspection:
+[cell-inspection.md](references/cell-inspection.md). Taste serves the reader: a comic that employees
+or customers must understand puts clarity first ([clear-first.md](references/clear-first.md)). A
+short comic takes under an hour, held there by gates:
 [budget-and-gates.md](references/budget-and-gates.md).
 
-Three lanes cover a three-page gift and a nine-hundred-page adaptation. Connection and the core
-loop: `scenario` skill. Identity across pages: `scenario-consistency`. Reference roles:
-`scenario-multi-reference`. Exact text: `scenario-text-overlay`. Iteration: `scenario-refine-loop`.
-Storyboards and animatics for film, games or ads stay in `scenario-storyboards`. If a sibling skill
-named here is missing from your available skills, load it with `skill_get` (Scenario MCP) or ask the
-user to install it (https://github.com/scenario-labs/skills#install); unattended, proceed from tool
-schemas and flag the gap.
+Connection and the core loop: `scenario` skill. Identity across pages: `scenario-consistency`.
+Reference roles: `scenario-multi-reference`. Exact text: `scenario-text-overlay`. Iteration:
+`scenario-refine-loop`. Storyboards and animatics for film, games or ads stay in
+`scenario-storyboards`. If a sibling skill named here is missing from your available skills, load it
+with `skill_get` (Scenario MCP) or ask the user to install it
+(https://github.com/scenario-labs/skills#install); unattended, proceed from tool schemas and flag
+the gap.
 
 ## Pick the lane
 
@@ -57,60 +59,75 @@ the defaults, pick where the user would pick (style, likeness) and choose the bo
 log each choice with two reasons in the brief card. Spend is the exception: proceed past the
 estimate only when the user gave a ceiling it fits or said to spend; otherwise stop at the brief
 card with the number. If the user has no story or no look, propose options instead of asking an open
-question.
+question. A finished script, images or a video clip each have their own route:
+[starting-points.md](references/starting-points.md). A comic from a film asks its choices one at a
+time.
 
 ## Quick reference
 
-| Phase        | Do                                                                | Gate                        |
-| ------------ | ----------------------------------------------------------------- | --------------------------- |
-| 1. Brief     | Brief card: mode, reader, takeaways, lane, pages, estimate, clock | Mode and reader written     |
-| 2. Story     | Five loglines cut to one, beats, one script per page              | Script check, cover-the-art |
-| 3. Direction | Look bible: two named influences, hard rules, FORBIDDEN list      | Rules are facts about pages |
-| 4. Style     | Two or three directions, each staged differently, run at once     | Lettering readable at 100%  |
-| 5. Cast      | One sheet per character, all at once: its face is on every page   | Faces differ, not generic   |
-| 6. Pages     | Proofs at a low-cost quality, then finals, each batch at once     | Proofs read, finals drawn   |
-| 7. Review    | One pass: defects in tiers, the cold read, the taste review       | Cold reader follows it      |
-| 8. Fix       | Redraw only flagged pages, fresh from the originals, one round    | Residuals listed            |
-| 9. Deliver   | Manifest, PDF, collection, clock log                              | PDF read in order           |
+| Phase        | Do                                                                                                 | Gate                        |
+| ------------ | -------------------------------------------------------------------------------------------------- | --------------------------- |
+| 1. Brief     | Brief card: mode, reader, takeaways, lane, pages, estimate, clock                                  | Mode and reader written     |
+| 2. Story     | Story card, short story, bible, story in prose, sense and consistency check, user OK, page scripts | Cold reads pass, user OK    |
+| 3. Direction | Look bible: two named influences, hard rules, FORBIDDEN list                                       | Rules are facts about pages |
+| 4. Style     | Two or three directions, each staged differently, run at once                                      | Lettering readable at 100%  |
+| 5. Cast      | Character sheets, height lineup, a place sheet per staged place, at once                           | Faces differ, sizes fixed   |
+| 6. Pages     | Proofs at a low-cost quality, then finals, each batch at once                                      | Proofs read, finals drawn   |
+| 7. Review    | Every cell inspected by two readers, the cold read, the taste                                      | Every cell has a verdict    |
+| 8. Fix       | Masked cell edits; redraw a page when a third of its cells fail                                    | Edits re-inspected          |
+| 9. Deliver   | Manifest, PDF, CBZ or strip, collection, clock log                                                 | PDF read in order           |
 
 ## Rules that carry the quality
 
 - Never edit in a chain. Editing an edit melts faces and costumes. Every page and every redraw
-  starts from the original sheets and the original prompt.
+  starts from the original sheets and the original prompt. A masked cell repair starts from the
+  unedited page and pastes back only its mask.
+- Check every page as it lands: the major checks on the whole page
+  ([cell-inspection.md](references/cell-inspection.md)), then every cell with `scripts/cells.py`.
+  Confirm a defect on the whole panel; acting is not a defect. Two readers, never the prompt. A
+  flagged cell gets a masked edit of the defect region, at most two rounds, then a re-roll of the
+  cell; a page is redrawn only when more than a third of its cells fail.
+- Decide hard cells at script time. A hand gripping a small prop, oars, ropes, crowds, mirrors,
+  watches and screens get a reference or a staging that avoids the failure.
 - Reference by role: style anchor, identity, costume state, prop, place. The prompt says what each
   image sets and what it never sets. The style anchor sets line, color, paper and lettering, never
   characters or compositions.
 - Ask for the whole page, not panels, unless the comic scrolls vertically or will be animated.
 - Decide the lettering mode by test, never by assumption (next section).
-- State is per panel: costume, injuries, held objects, time of day. Write it into each panel.
+- Write into each panel its state (costume, injuries, held objects), who is in frame, where each
+  figure sits or stands, and where each looks and moves.
 - Fix through the prompt. A defect traces to one clause: replace that clause, never append a history
   of corrections.
 - Direct before drawing. Name two influences, a material, three hard rules and a FORBIDDEN list. A
   mood or a bare genre label returns stock.
 - Name one light source per scene and where its shadows fall. Even light is stock.
-- Make every page readable cold. Write plain full sentences, add caption rectangles only where they
-  carry what the picture and balloons cannot (usually one or two a page, almost never one per
-  panel), label each character at first appearance, and keep pages mostly light
-  ([clear-first.md](references/clear-first.md)). Cover the art and read the words alone: the story
-  must survive. This matters most in clear-first mode and still applies to a gift.
+- Check the story before showing it. A fresh agent reads the prose cold, and a fact ledger catches
+  names, props, time of day and counts that change with no cause
+  ([story-and-script.md](references/story-and-script.md)).
+- Write dialogue inside each panel beat, after the action and the image, and only for what the
+  picture cannot show. Read it aloud, then a fresh dialogue reviewer reads the script cold
+  ([dialogue.md](references/dialogue.md)).
+- Make every page readable cold: plain sentences, captions only where the picture and balloons
+  cannot carry it (one or two a page), names labeled at first appearance in clear-first mode only,
+  pages mostly light ([clear-first.md](references/clear-first.md)). Cover the art and read the words
+  alone: the story must survive.
 - Run the taste review. In showpiece mode aim to ship only distinctive pages, anchor first. In
   clear-first mode a competent page ships when it reads. When the attempt cap runs out below the
   bar, show the best try and ask, or unattended ship the strongest and record the gap.
-- Keep a clock. Quick lane: about 50 minutes for six to eight pages. Run independent work at once,
+- Keep a clock. Quick lane: about 60 minutes for six to eight pages. Run independent work at once,
   give each reviewer an evidence pack, check each gate, and take the cuts when one runs late. Never
   answer a late gate with a longer run ([budget-and-gates.md](references/budget-and-gates.md)).
 - Use the top-ranked model at the highest quality value its schema offers for the style round,
   sheets and final pages, even when `recommend` suggests a lower tier. Prompts run 600 to 1,000
   words once a template exists.
-- Proof before the final. Draw every page once at a middle quality value, read words, beats and
-  layout, fix the prompt text, then submit the same prompt and references at the top value. A final
-  is a fresh generation: never edit a proof or attach it as a reference
-  ([page-production.md](references/page-production.md)).
+- Proof before the final. Draw every page once at the lowest quality value that keeps balloons
+  readable at 100% (never `auto`), read words, beats and layout, fix the prompt text, then submit
+  the same prompt and references at the top value. A final is a fresh generation: never edit a proof
+  or attach it as a reference ([page-production.md](references/page-production.md)).
 - Cap attempts by lane. Quick: one proof, the final plus one fresh alternative per page, at most
   four top-quality generations per page across the job. Album and Book: up to four fresh tries per
   page until pages pass on the first try, then the first plus one alternative. Later rounds hold
   only pages with a confirmed defect.
-- Settle style before sheets, and sheets before pages. A late style change reaches everything.
 - Keep the model validated on the first pages. Switching mid-book shifts the look.
 
 ## Lettering mode
@@ -123,6 +140,12 @@ at 100%.
   with empty balloons, then add exact text with `scenario-text-overlay`.
 
 Record the mode in the brief card. Never switch silently.
+
+## After delivery
+
+Sort change requests by tier: words, one panel, pages, the whole book. Each starts from the
+manifest, script and sheets, never from an edited page, and ends in a new manifest version
+([revisions.md](references/revisions.md)).
 
 ## Worked example: a six-page personalized comic from one photo
 
@@ -141,73 +164,74 @@ Record the mode in the brief card. Never switch silently.
 4. Price a representative page payload with `dry_run: true`, using the uploaded asset id as the
    reference: the real size, a prompt of realistic length. Write the brief card with the estimate:
    pages, sheets, style round and a redraw margin.
-5. Script: five loglines cut to one that keeps every fact given (the bicycle, her grandfather,
-   Sundays), six beats, six page scripts in her grandfather's voice with the exact French words,
-   accents included. Cover the art and read the words alone. Write the look bible: one light source
-   per scene, a four-color palette, a refuse list, a camera plan.
+5. Story: five loglines cut to one that keeps every fact given (the bicycle, her grandfather,
+   Sundays), six beats, the story in prose. A cold reader and the fact ledger pass it, and the user
+   confirms it. Then six page scripts in her grandfather's voice with the exact French words,
+   accents included, each line inside its panel beat. Read them aloud, cover the art, run the
+   dialogue reviewer. Write the look bible: one light source per scene, a four-color palette, a
+   refuse list, a camera plan.
 6. Style round on the page with the most words. Draw the hero from a written description, not the
    photo. Three directions from the style library, each with two named influences and hard rules and
    its own staging of the same beat, run at once with a plain-prompt stock twin of the same page.
    Show them side by side and run the taste review. The user picks one (unattended: pick and log two
    reasons). Record its asset IDs as the style anchor.
-7. Cast: settle outfit details first (coat, scarf, helmet, the bicycle's colors). Draw Ines's sheet
-   from the photo in the chosen style, then her grandfather's. The user approves the likeness
-   (unattended: compare it with the photo at crop size and log the check). From here pages use the
-   sheet, not the photo. With no photo, draw the sheet from the written description.
+7. Cast: settle outfit details first (coat, scarf, helmet, the bicycle's colors). Redesign Ines from
+   her photo's signature traits, written as words, in the chosen style; the photo stays out of the
+   request. Then her grandfather. The user approves the likeness (unattended: check each trait
+   against the photo and log it). Pages use the sheet, not the photo.
 8. Proof the two densest pages together at a middle quality value and apply the lettering test. Then
    submit all the other proofs at once with `wait: false` and collect them with `jobs_wait`. A
    return of `in_progress` is not a failure: call it again with the returned `pending_job_ids`, and
    never relaunch or cancel. Read the proofs, fix the prompt text, then submit every final at once
    at the top quality value from the same prompts and references.
-9. One review pass over all pages: three tiers plus the taste review, with crops of hands, faces and
-   balloons and counts of repeated objects, then a cold read of the pages in order. Redraw each
-   flagged page once by replacing the guilty clause, and `jobs_wait` on each redraw before comparing
-   it with the old page.
+9. One review pass, run at once: `scripts/cells.py` crops every panel, the inspector and a second
+   reader fill each page's `cell_report.json`, the taste review reads the contact sheet, and a cold
+   reader reads the pages in order. Each flagged cell gets a masked edit pasted back with
+   `cells.py paste`, then a second inspection. A page with more than a third of its cells failing is
+   redrawn once from the guilty clause; `jobs_wait` on each job before comparing.
 10. Build the manifest, then the lossless PDF, a light PDF to send and a contact sheet with
-    `scripts/build_book.py`. Read the contact sheet in order. Report where the PDF, the page files
-    and the collection are.
+    `scripts/build_book.py build`, and a CBZ with `export` when asked. Read the contact sheet in
+    order. Report where the files and the collection are.
 
 ## Read next
 
 - [intake.md](references/intake.md): the questions, photos, formats, estimate, brief card.
-- [clear-first.md](references/clear-first.md): comics for readers who must understand a message:
-  lettering kit, plain dialogue, light pages, the cold read.
+- [starting-points.md](references/starting-points.md): from a finished script, an image set or a
+  video clip.
+- [clear-first.md](references/clear-first.md): comics a reader must understand.
 - [budget-and-gates.md](references/budget-and-gates.md): the clock, attempt budget, gates, cuts.
-- [story-and-script.md](references/story-and-script.md): beats, page craft, dialogue, page script
-  format, adapting a text.
-- [art-direction.md](references/art-direction.md): the direction formula, finding the specific
-  story, the look bible, camera, acting, the taste review.
+- [story-and-script.md](references/story-and-script.md): story card, short story, page craft, the
+  story checks, page script format.
+- [art-direction.md](references/art-direction.md): direction, look bible, camera, acting, taste
+  review.
+- [style-menu.md](references/style-menu.md): named style presets, the side-by-side preview.
 - [style-library.md](references/style-library.md): paste-ready directions that name artists.
-- [transformations.md](references/transformations.md): plain versus directed prompts on the same
-  stories.
+- [transformations.md](references/transformations.md): plain versus directed prompts.
 - [style-and-cast.md](references/style-and-cast.md): style round, sheets, cast gate, places, props,
   state ledger.
-- [page-production.md](references/page-production.md): lettering test, prompt anatomy,
-  defect-to-clause table, running pages.
+- [dialogue.md](references/dialogue.md): speech rules, voice cards, jokes, balloon order, the
+  dialogue reviewer.
+- [page-production.md](references/page-production.md): lettering test, prompt anatomy, hard cells,
+  defect-to-clause table.
+- [cell-inspection.md](references/cell-inspection.md): defect classes, the inspector instruction,
+  `cell_report.json`, the fix ladder. The cell cropper and mask tool is
+  [scripts/cells.py](scripts/cells.py), run by an agent.
 - [review-and-fix.md](references/review-and-fix.md): tiers, mechanism checks, redraws, fix rounds.
-- [assembly-and-delivery.md](references/assembly-and-delivery.md): manifest, covers, trim, PDF,
-  languages, filing. The PDF builder is [scripts/build_book.py](scripts/build_book.py), run by an
-  agent.
-- [book-scale.md](references/book-scale.md): the Book lane: coverage plan, project files, ledger,
-  sessions.
+- [assembly-and-delivery.md](references/assembly-and-delivery.md): manifest, covers, PDF, CBZ,
+  strip, languages. The builder is [scripts/build_book.py](scripts/build_book.py), run by an agent.
+- [revisions.md](references/revisions.md): change requests after delivery, by tier.
+- [book-scale.md](references/book-scale.md): the Book lane.
 - [personalized-and-branded.md](references/personalized-and-branded.md): gift comics and company
   comics.
 
 ## Common mistakes
 
 - Writing "same character as before": runs have no memory. Attach the sheet every time.
-- Feeding the raw photo into every page: pages drift toward photographic rendering.
-- Judging by score: crop and compare against the sheet.
-- Naming a genre as the style ("watercolor", "manga"): it returns the average of the genre. Name
-  influences and write hard rules.
-- Describing a mood and leaving the rendering free: it returns the dark cinematic painting every
-  moody prompt ends in.
+- Attaching the photo to sheets or pages: every style returns the same realistic face. Redesign from
+  its traits.
 - Adding a sheet to fix one page: the style drifts everywhere. Fix the clause.
 - Skipping the cast gate: unnamed recurring figures get treated as extras and change page to page.
 - Reviewing a page alone: check the previous and next page for state and place.
 - Keeping printable words only in the prompt: keep them in the script file and paste them unchanged
   into every redraw.
-- Calling a finished PDF proof: open it and read pages in order.
-- Letting art ambition cost the reader: clipped lines, no caption rectangles, near-black pages. A
-  reader who cannot follow the page never sees the art.
-- Treating the first run as a place to chase one more verdict: a late gate triggers the cuts.
+- Judging the page at reading size: hand and contact defects only show in a cell crop.

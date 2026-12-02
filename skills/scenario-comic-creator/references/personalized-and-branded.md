@@ -9,15 +9,15 @@ company's message. The Quick lane covers both. This file adds what each needs on
   occasion, a dedication.
 - Use only facts the buyer supplied. Never invent biography, health, family or events for a real
   person. Unattended, with few details, use what the brief gives and invent no shared jokes.
-- The hero sheet comes from the photo, approved by the buyer before any page. The sheet carries the
-  likeness. Pages use the sheet.
+- The hero sheet is redesigned from the photo's signature traits, with the photo left out of the
+  request ([style-and-cast.md](style-and-cast.md)), and approved by the buyer before any page. The
+  sheet carries the likeness. Pages use the sheet.
 - Offer the buyer creative directions for title and plot, not only a style. Three loglines with
   titles is enough.
 - Keep the story to one clear arc and a last page that lands on the person.
 - Build the story on one true detail from the facts supplied, and take an angle on it that a
   template would not. See [art-direction.md](art-direction.md).
 - Check the printed name on every page. A name is the one word a reader will not forgive.
-- A child's photo: the buyer is the parent or guardian.
 
 ## Branded or training comic
 
@@ -46,8 +46,6 @@ A change at the storyboard costs a line in the script. The same change after the
   as a reference, check the label at crop, and composite exact brand assets over the art
   (`scenario-product-shots` for products, `scenario-text-overlay` for exact text).
 - Write a one-page brand sheet: palette in hex, tone of voice, forbidden topics, logo rules.
-- Employees, founders or customers as characters need their written consent. A mascot avoids the
-  question.
 
 ### Facts and compliance
 
