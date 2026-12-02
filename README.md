@@ -307,7 +307,7 @@ per-member caps and costs.
 | [scenario-seedance](skills/scenario-seedance/SKILL.md)                     | Seedance video: mode selection (first frame, references, edit, extend), conditioning traps, native sound, cost                                             |
 | [scenario-kling](skills/scenario-kling/SKILL.md)                           | Kling video: picking a current V4 or V3 member over deprecated ones (multi-shot, references, editing, motion control, lipsync, avatar), audio, cost        |
 | [scenario-vidu](skills/scenario-vidu/SKILL.md)                             | Vidu video: tier and mode selection (text, image, start/end frames, references), per-tier caps, two prompt shapes, music toggle traps                      |
-| [scenario-wan](skills/scenario-wan/SKILL.md)                               | Wan video: member-per-job selection (T2V, I2V, edit, Animate, reframe, outpainting), parameter drift across generations, multi-shot prompts, audio sources |
+| [scenario-wan](skills/scenario-wan/SKILL.md)                               | Wan video: routing to Wan 3.0 over deprecated members (text, first/last frames, references, documents), Video Edit and Animate specialists, audio settings |
 | [scenario-runway](skills/scenario-runway/SKILL.md)                         | Runway video: Gen4.5 generation (text, first frame), Aleph 2 footage edits (swap, remove, restyle), keyframe pinning, aspect ratio traps, cost             |
 | [scenario-luma-video](skills/scenario-luma-video/SKILL.md)                 | Luma Ray video: member routing (generate, edit, reframe, modify), option vetoes (10s, loop, HDR, anchors), twin editor ladders, cost                       |
 
