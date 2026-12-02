@@ -20,8 +20,9 @@ tone (black and white pages): every middle value is a visible dot screen; no smo
 script: transcribe every Japanese glyph and sound effect; any word not in the script fails
 ```
 
-P1 off the top right, a plus-shaped gutter crossing, or a reveal on its setup's spread is a page
-defect: redraw from a corrected layout clause.
+P1 off the top right, a plus-shaped gutter crossing (except the aligned strip gutters of a two-strip
+4-koma page), or a reveal on its setup's spread is a page defect: redraw from a corrected layout
+clause.
 
 - The cold reader is told the book reads right to left, and lists any panel or balloon it read out
   of order.
@@ -40,11 +41,13 @@ page. The manga defects add these masks and instructions:
 - **Focus lines across a face.** Mask the face and a margin around it: "the focus lines stop at a
   clear white area around the face".
 - **Invented script.** Mask the sound effect with room around it and name the exact characters.
-  After two failed rounds, draw an English sound effect instead, or blank the sound effect with a
-  masked edit and letter the gloss alone in the overlay.
-- **Gray mush in one cell.** Run the export conversion on a copy of the whole page, then paste only
-  that cell's mask back with `cells.py paste`. Cells that already carry dots keep their own. Its
-  collateral figure reads high, since the whole copy changed: only the mask is kept.
+  After two failed rounds, take the parent's next step: re-roll the cell. Name either the exact
+  characters, or an English sound effect written into the script first, or no sound effect, with the
+  gloss then lettered alone in the overlay.
+- **Gray mush in one cell.** Run the export conversion on a copy of the whole page, then paste back
+  with `cells.py paste` a mask of only the cell's smooth-gray areas. Dots already on the page, in
+  that cell or any other, keep their own screen. Its collateral figure reads high, since the whole
+  copy changed: only the mask is kept.
 - **Mirrored hand or prop.** A masked edit naming the hand in screen terms and against the sheet
   ("his right hand, the far hand, thumb on top of the bar").
 - **Mirrored layout.** A page redraw from a layout clause that names every panel's position.

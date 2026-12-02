@@ -78,8 +78,10 @@ panel the first balloon sits at the top right, the first speaker on the right.
   flat dots in two or three densities, gradient dots for skies and light, solid black for hair and
   night, the lit side white. Each lead's hair gets its own value (black, toned, white).
 - **Gray mush.** Convert smooth gray to dots once at print size, as manga software does at export:
-  `magick page.png -colorspace Gray -ordered-dither h6x6a page-tone.png`. It is the parent's one
-  logged print pass: never chained, never on a page that already has dots (moire).
+  `magick p03.png -colorspace Gray -ordered-dither h6x6a p03-tone.png`, always to a new file named
+  for the page. It is the parent's one logged print pass: never chained, never over dots already
+  drawn (moire). A page that mixes both repairs only its gray areas
+  ([manga-checks.md](references/manga-checks.md)).
 - **Speed lines** run parallel to the motion and trail the mover. On the background: the camera
   follows a sharp figure. On the figure: the camera stays still.
 - **Focus lines** converge on the subject and never cross the face.
