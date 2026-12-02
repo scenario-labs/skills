@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.63.1](https://github.com/scenario-labs/skills/compare/skills-v0.63.0...skills-v0.63.1) (2026-12-02)
+
+
+### Bug Fixes
+
+* **scenario-kinetic-music-video:** unpin yanked av 18.1.0 in the linux lock ([#469](https://github.com/scenario-labs/skills/issues/469)) ([b1354d7](https://github.com/scenario-labs/skills/commit/b1354d7893b63bc0667f6b4bcae0f0ee1eaac99d))
+
+
+### Documentation
+
+* **scenario-workflows:** drop stale 200 limit ceiling note ([#456](https://github.com/scenario-labs/skills/issues/456)) ([90a863e](https://github.com/scenario-labs/skills/commit/90a863e445c8db41c580fd489842c4e905474efe)), closes [#447](https://github.com/scenario-labs/skills/issues/447)
+
 ## [0.63.0](https://github.com/scenario-labs/skills/compare/skills-v0.62.0...skills-v0.63.0) (2026-11-22)
 
 
