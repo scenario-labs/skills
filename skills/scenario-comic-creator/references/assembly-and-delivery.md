@@ -56,17 +56,55 @@ stay filed and are excluded from the manifest.
 ## Several languages
 
 - Use overlay mode. Art stays fixed, and each language is a lettering pass.
-- Text in many languages runs longer than English. Leave balloon room, and check accents and line
-  breaks in each language.
 - Integrated mode needs a fresh generation per language, and the layout drifts. Re-review every
   page's lettering and anatomy.
 - A reader fluent in the language proofreads every balloon.
+- Page order follows the edition, not the language: a translated manga still reads right to left.
 
-## Web delivery
+| Language             | Text in balloons          | Watch for                                  |
+| -------------------- | ------------------------- | ------------------------------------------ |
+| English              | Horizontal                | Crossbar I only for the pronoun I          |
+| Japanese             | Vertical in tall balloons | No spaces; rare kanji get furigana         |
+| Korean               | Horizontal, word spaces   | Webtoons scroll; pages read left to right  |
+| Chinese, traditional | Often vertical in manga   | Match the edition's direction              |
+| Chinese, simplified  | Mostly horizontal         | Match the edition's direction              |
+| French               | Horizontal                | Space before ! ? : ; and around guillemets |
+| Spanish              | Horizontal                | Opening ¡ and ¿ marks                      |
+| German               | Horizontal                | Long compounds; ß in caps is SS or ẞ       |
+| Italian, Portuguese  | Horizontal                | Accents on capitals                        |
 
-- A vertical-scroll comic is one panel per generation, stacked at assembly. Cut long images at
-  gutters, not through faces.
-- Export slices at the width the platform asks for.
+- Text runs longer than English in most European languages: plan about a fifth more in French,
+  Spanish, Italian and Portuguese, and about a third more in German. Size balloons for the longest
+  edition, or shorten the line with the translator, never the font below the book's minimum.
+- Horizontal text in a balloon drawn for vertical Japanese needs more, shorter lines. Hyphenate
+  rather than shrink.
+- Use one font family per script for the whole book, with every glyph the language needs. Test
+  accents and CJK glyphs on the densest page before lettering the book.
+
+## Web, reader and platform files
+
+`scripts/build_book.py export` writes them from the accepted manifest, after `check` passes:
+
+```bash
+python3 scripts/build_book.py export book/manifest.json --cbz out/book.cbz \
+  --png-dir out/png --webtoon-dir out/strip --slice-width 800 --slice-height 1280
+```
+
+- **CBZ**: the page files unchanged, in reading order and named by page number like the PNGs, with a
+  `ComicInfo.xml` (title, page count, language, cover), plus the manifest keys `series`, `number`,
+  `summary`, `writer` and `language`: put a license credit in `writer` and `summary`. Comic reader
+  apps open it as a book. Add `--rtl` for a manga: it writes `<Manga>YesAndRightToLeft</Manga>`.
+- **PNG**: one file per page, `000.png` for the cover, for social posts and platform uploads.
+- **Vertical strip**: every page at one width, stacked, then cut into slices no taller than
+  `--slice-height`. Each cut moves up to the nearest blank row (a gutter) within about a third of
+  the slice, so faces are not cut in half. The 800 by 1280 default is one platform's upload limit at
+  authoring time: check the platform's own page before uploading.
+- A vertical-scroll comic is one panel per generation, stacked at assembly. Slicing a page-format
+  book into a strip keeps its tiers: offer it as a preview, not as a webtoon edition
+  ([revisions.md](revisions.md)).
+- `build --rtl` marks both PDFs right to left (`/Direction /R2L`), so two-page view opens as a
+  manga.
+- Output folders must be new or empty; the script refuses to write over an input.
 
 ## Filing in Scenario
 
@@ -83,5 +121,6 @@ stay filed and are excluded from the manifest.
 1. Every exported page's asset ID and hash match the manifest.
 2. The PDF page count matches.
 3. The user opens the PDF and reads a few pages at full size.
-4. Report where each deliverable is: the PDF, the page folder, the collection. State which pages
-   carry known residual findings, and add the clock log with the elapsed time at each gate.
+4. Report where each deliverable is: the PDF, the reader and platform files, the page folder, the
+   collection. State which pages carry known residual findings, and add the clock log with the
+   elapsed time at each gate.
