@@ -232,5 +232,186 @@ class CacheFontTests(unittest.TestCase):
         self.assertEqual(len(handles), 1)
 
 
+class ArabicShapingAndFontTests(unittest.TestCase):
+    def setUp(self):
+        self.original_download = pillow_render._download
+        pillow_render._download = offline
+
+    def tearDown(self):
+        pillow_render._download = self.original_download
+
+    def test_basic_layout_preserves_harakat_and_placement(self):
+        from PIL import ImageFont
+
+        basic_font = mock.Mock(layout_engine=ImageFont.Layout.BASIC)
+        shaped = pillow_render._shape_arabic_if_needed("بُ", font=basic_font)
+        self.assertIn("\u064f", shaped)
+        self.assertEqual(list(shaped), ["\ufe8f", "\u064f"])
+
+        mixed_short = pillow_render._shape_arabic_if_needed("A بُ", font=basic_font)
+        self.assertEqual(list(mixed_short), ["A", " ", "\ufe8f", "\u064f"])
+
+        mixed_parens = pillow_render._shape_arabic_if_needed(
+            "Hello (بُ) world", font=basic_font
+        )
+        self.assertEqual(mixed_parens, "Hello (\ufe8f\u064f) world")
+
+        vocalized = pillow_render._shape_arabic_if_needed("مَرْحَبًا", font=basic_font)
+        for mark in ("\u064e", "\u0652", "\u064b"):
+            self.assertIn(mark, vocalized)
+        mixed_vocalized = pillow_render._shape_arabic_if_needed(
+            "A مَرْحَبًا B", font=basic_font
+        )
+        self.assertEqual(mixed_vocalized, f"A {vocalized} B")
+
+        shadda_isolated = pillow_render._shape_arabic_if_needed("بَّ", font=basic_font)
+        self.assertEqual(list(shadda_isolated), ["\ufe8f", "\u064e", "\u0651"])
+        self.assertEqual(
+            pillow_render._shape_arabic_if_needed("A بَّ B", font=basic_font),
+            f"A {shadda_isolated} B",
+        )
+
+        ligature_allah = pillow_render._shape_arabic_if_needed("اللَّهِ", font=basic_font)
+        self.assertEqual(list(ligature_allah), ["\ufdf2", "\u064e", "\u0651", "\u0650"])
+        self.assertEqual(
+            pillow_render._shape_arabic_if_needed("A اللَّهِ B", font=basic_font),
+            f"A {ligature_allah} B",
+        )
+
+    def test_missing_arabic_shaping_packages_warns_once_on_stderr(self):
+        from PIL import ImageFont
+
+        basic_font = mock.Mock(layout_engine=ImageFont.Layout.BASIC)
+        stderr = io.StringIO()
+        with (
+            mock.patch.object(pillow_render, "_ARABIC_RESHAPER", None),
+            mock.patch.object(pillow_render, "_WARNED_MISSING_ARABIC_DEPS", False),
+            mock.patch("importlib.import_module", side_effect=ImportError("missing")),
+            redirect_stderr(stderr),
+        ):
+            first = pillow_render._shape_arabic_if_needed("مرحبا", font=basic_font)
+            second = pillow_render._shape_arabic_if_needed("عالم", font=basic_font)
+        self.assertEqual(first, "مرحبا")
+        self.assertEqual(second, "عالم")
+        lines = stderr.getvalue().strip().splitlines()
+        self.assertEqual(len(lines), 1)
+        self.assertIn("arabic-reshaper", lines[0])
+        self.assertIn("python-bidi", lines[0])
+
+    def test_raqm_layout_passes_logical_text_unchanged(self):
+        from PIL import ImageFont
+
+        raqm_font = mock.Mock(layout_engine=ImageFont.Layout.RAQM)
+        text = "مرحبا بالعالم"
+        self.assertEqual(pillow_render._shape_arabic_if_needed(text, font=raqm_font), text)
+
+    def test_load_font_prefers_explicit_face_when_raqm_available(self):
+        sentinel = object()
+        seen = []
+
+        def fake_truetype(path, size):
+            seen.append(path)
+            return sentinel
+
+        with (
+            mock.patch.object(pillow_render, "_has_raqm", return_value=True),
+            mock.patch("PIL.ImageFont.truetype", side_effect=fake_truetype),
+        ):
+            loaded = pillow_render._load_font("/custom/Brand.ttf", 36, is_arabic=True)
+        self.assertIs(loaded, sentinel)
+        self.assertEqual(seen, ["/custom/Brand.ttf"])
+
+        seen.clear()
+        with (
+            mock.patch.object(pillow_render, "_has_raqm", return_value=False),
+            mock.patch("PIL.ImageFont.truetype", side_effect=fake_truetype),
+        ):
+            pillow_render._load_font("/custom/Brand.ttf", 36, is_arabic=True)
+        self.assertEqual(seen, [pillow_render._ARABIC_FONT_CANDIDATES[0]])
+
+    def test_arabic_with_bidi_isolates_renders_and_handles_legacy_assertion(self):
+        with redirect_stderr(io.StringIO()):
+            image = pillow_render.render_text_payload(
+                payload(), "مرحبا \u2067عالم\u2069 123"
+            )
+        self.assertIsNotNone(image.getchannel("A").getbbox())
+
+        def legacy_get_display(value):
+            if any(ch in value for ch in "\u2066\u2067\u2068\u2069"):
+                raise AssertionError("isolate unsupported")
+            return value[::-1]
+
+        fake_bidi = mock.Mock(spec=[])
+        fake_algo = mock.Mock(get_display=legacy_get_display)
+
+        def fake_import(name):
+            if name == "bidi":
+                return fake_bidi
+            if name == "bidi.algorithm":
+                return fake_algo
+            raise ImportError(name)
+
+        with mock.patch("importlib.import_module", side_effect=fake_import):
+            out = pillow_render._bidi_display("abc\u2067def\u2069")
+        self.assertEqual(out, "fedcba")
+
+        def legacy_mixed(value):
+            return "A \u0651\u064e\ufe8f"
+
+        with mock.patch(
+            "importlib.import_module",
+            side_effect=lambda name: (
+                fake_bidi if name == "bidi" else mock.Mock(get_display=legacy_mixed)
+            ),
+        ):
+            self.assertEqual(
+                pillow_render._bidi_display("A \ufe8f\u064e\u0651"),
+                "A \ufe8f\u064e\u0651",
+            )
+
+    def test_basic_layout_mirrors_paired_punctuation_and_retains_isolates(self):
+        from PIL import ImageFont
+
+        basic_font = mock.Mock(layout_engine=ImageFont.Layout.BASIC)
+        shaped_parens = pillow_render._shape_arabic_if_needed("(مرحبا)", font=basic_font)
+        self.assertEqual(shaped_parens, "(ﺎﺒﺣﺮﻣ)")
+
+        shaped_mixed = pillow_render._shape_arabic_if_needed(
+            "مرحبا (Hello) عالم", font=basic_font
+        )
+        self.assertIn("(Hello)", shaped_mixed)
+        self.assertNotIn(")Hello(", shaped_mixed)
+
+        shaped_ltr = pillow_render._shape_arabic_if_needed(
+            "Hello (مرحبا) world", font=basic_font
+        )
+        self.assertEqual(shaped_ltr, "Hello (ﺎﺒﺣﺮﻣ) world")
+
+        shaped_rli = pillow_render._shape_arabic_if_needed(
+            "مرحبا \u2067(عالم)\u2069 123", font=basic_font
+        )
+        self.assertEqual(shaped_rli, "123 (ﻢﻟﺎﻋ) ﺎﺒﺣﺮﻣ")
+
+        shaped_lri = pillow_render._shape_arabic_if_needed(
+            "مرحبا \u2066(Hello)\u2069 عالم", font=basic_font
+        )
+        self.assertEqual(shaped_lri, "ﻢﻟﺎﻋ (Hello) ﺎﺒﺣﺮﻣ")
+
+        shaped_math = pillow_render._shape_arabic_if_needed(
+            "1 < 2 و 3 < 4", font=basic_font
+        )
+        self.assertEqual(shaped_math, "4 > 3 ﻭ 2 > 1")
+
+    def test_arabic_skips_positive_letter_spacing(self):
+        with redirect_stderr(io.StringIO()):
+            plain = pillow_render.render_text_payload(payload(), "مرحبا")
+            spaced = pillow_render.render_text_payload(
+                payload(letter_spacing=12.0), "مرحبا"
+            )
+        self.assertEqual(
+            plain.getchannel("A").getbbox(), spaced.getchannel("A").getbbox()
+        )
+
+
 if __name__ == "__main__":
     unittest.main()
