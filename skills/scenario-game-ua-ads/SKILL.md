@@ -20,7 +20,7 @@ the gap.
 
 ## Brief: ask once, then run
 
-Ask in one round, then run without stopping:
+Ask once, then run without stopping:
 
 - **Concept** or the game's core loop, and the **game name**. Invent a fictional name when none is
   given.
@@ -173,8 +173,8 @@ plan; uploads and compose runs stay MCP calls. Each takes a JSON spec; `--help` 
    the last: stone ramp, gold in the cart, miner in the cart.
 3. Clips: `model_schema_get`, then one run per step with `wait: false`, final tier, first and last
    frame pinned to consecutive states, one visible move each. The fail take starts from the board.
-   Then `jobs_wait` every job id, retrying `pending_job_ids`; a `parallel-custom-jobs` 429 created
-   no job: relaunch it after the wave (`scenario`).
+   Stop launching at the first 429: a `parallel-custom-jobs` one created no job, so relaunch it as
+   `jobs_wait` retires jobs, within `actionLimit`.
 4. Logic, with `check_take.py` on each take, never frame by frame: `sheet` for timing;
    `action --at 4.5 --box 270 600 540 540` tiles crops of the water hitting the lava; `ends` for
    counts; `motion --allow` the chamber boxes flags anything else moving. Nothing passes a closed
