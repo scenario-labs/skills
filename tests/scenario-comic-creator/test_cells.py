@@ -202,7 +202,7 @@ class CheckTest(unittest.TestCase):
         for index, verdict in enumerate(verdicts, start=1):
             entry = {"cell": index, "box": [0, 0, 10, 10], "verdict": verdict, "defects": []}
             if verdict != "ok":
-                entry["defects"] = [{"class": "hand", "box": [1, 1, 4, 4], "fix": "one thumb, on the inner side"}]
+                entry["defects"] = [{"class": "hand", "box": [1, 1, 4, 4], "note": "six fingers", "fix": "one thumb, on the inner side"}]
             entries.append(entry)
         return {"page": 1, "cells": entries}
 
@@ -251,9 +251,23 @@ class CheckTest(unittest.TestCase):
         report["expected_panels"] = 8
         self.assertEqual(cells.check_report(report)["decision"], "ship")
 
+    def test_defect_needs_box_and_note(self):
+        report = self.report(["ok", "fix", "ok"])
+        report["cells"][1]["defects"] = [{"class": "hand", "fix": "repair thumb"}]
+        problems = cells.check_report(report)["problems"]
+        self.assertTrue(any("needs its box" in p for p in problems))
+        self.assertTrue(any("needs a note" in p for p in problems))
+
+    def test_merged_cell_counts_its_drawn_panels(self):
+        report = self.report(["ok"] * 4)
+        report["cells"][1]["panels"] = 2
+        summary = cells.check_report(report, expect_panels=5)
+        self.assertEqual(summary["decision"], "ship")
+        self.assertNotIn("layout", summary)
+
     def test_layout_defect_regenerates(self):
         report = self.report(["ok", "ok", "ok", "ok", "ok", "ok", "fix"])
-        report["cells"][6]["defects"] = [{"class": "layout", "box": [0, 0, 10, 10], "fix": "remove the empty panel"}]
+        report["cells"][6]["defects"] = [{"class": "layout", "box": [0, 0, 10, 10], "note": "empty panel", "fix": "remove the empty panel"}]
         summary = cells.check_report(report)
         self.assertEqual(summary["decision"], "regenerate page")
         self.assertEqual(summary["layout"], ["cell 7: layout defect"])
@@ -265,6 +279,18 @@ class CheckTest(unittest.TestCase):
             code, out, _ = run(["check", str(path), "--expect-panels", "2"])
             self.assertEqual(code, 0)
             self.assertIn("regenerate page", out)
+
+    def test_cli_refuses_to_overwrite_an_input(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            page = pathlib.Path(tmp) / "page.png"
+            Image.new("RGB", (40, 40), "white").save(page)
+            before = page.read_bytes()
+            code, _, err = run(["detect", str(page), "--out", str(page)])
+            self.assertEqual(code, 2)
+            self.assertIn("one of the inputs", err)
+            code, _, err = run(["zoom", str(page), "--box", "0,0,10,10", "--out", str(page)])
+            self.assertEqual(code, 2)
+            self.assertEqual(page.read_bytes(), before)
 
     def test_cli_exit_code_follows_problems(self):
         with tempfile.TemporaryDirectory() as tmp:

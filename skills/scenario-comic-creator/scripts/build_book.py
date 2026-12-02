@@ -339,7 +339,7 @@ def build_cbz(manifest, cbz_path, rtl=False, language=None):
 
     Entries are named by page number, like the PNG export (000 is the cover)."""
     width = max(3, len(str(max(int(entry["page"]) for entry in manifest["pages"]))))
-    with zipfile.ZipFile(cbz_path, "w", compression=zipfile.ZIP_STORED) as archive:
+    with zipfile.ZipFile(cbz_path, "x", compression=zipfile.ZIP_STORED) as archive:
         for entry in manifest["pages"]:
             source = page_path(manifest, entry)
             archive.write(source, f"{int(entry['page']):0{width}d}{source.suffix.lower()}")
@@ -567,6 +567,25 @@ def main(argv=None):
     return 0
 
 
+def cbz_layout_problems(cbz, dirs, inputs):
+    """The archive must be a new file, outside the export folders, and no folder may sit inside it."""
+    if not cbz:
+        return []
+    target = Path(cbz).resolve()
+    if target in {Path(name).resolve() for name in inputs}:
+        return []  # output_clashes already reports it
+    problems = []
+    if target.exists():
+        problems.append(f"output {cbz} already exists; choose a new path or remove it first")
+    for name in dirs:
+        if not name:
+            continue
+        folder = Path(name).resolve()
+        if target == folder or folder in target.parents or target in folder.parents:
+            problems.append(f"output {cbz} overlaps the export folder {name}; keep the archive outside it")
+    return problems
+
+
 def ensure_parents(paths):
     for name in paths:
         if name:
@@ -585,6 +604,7 @@ def run_export(args, manifest, inputs):
     )
     if args.png_dir and args.webtoon_dir and Path(args.png_dir).resolve() == Path(args.webtoon_dir).resolve():
         problems.append("--png-dir and --webtoon-dir are the same folder; choose two folders")
+    problems += cbz_layout_problems(args.cbz, [args.png_dir, args.webtoon_dir], inputs)
     if problems:
         for problem in problems:
             print(f"error: {problem}", file=sys.stderr)

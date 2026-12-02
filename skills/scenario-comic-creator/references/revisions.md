@@ -17,8 +17,9 @@ once.
 | Restyle the whole book       | 3    | Style round, sheets, every page fresh             |
 | Change the format            | 3    | New layouts from the same script (webtoon, posts) |
 
-Tier 0 costs no generation, tier 1 one edit per panel, tier 2 one page per affected page, tier 3 a
-new book minus the writing.
+Tier 0 in overlay mode costs no generation; in integrated mode it costs one masked edit per changed
+balloon, or per page for a new language, and the estimate counts them before the user confirms. Tier
+1 costs one edit per panel, tier 2 one page per affected page, tier 3 a new book minus the writing.
 
 ## Tier 0: words
 

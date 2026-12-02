@@ -42,9 +42,11 @@ every word is correct (a 16-book review flagged a whole book for it). Authoring-
 
 Write the size into the prompt ("bold lettering, capitals about 30 px tall on this 1600 x 2400 page,
 filling each balloon") and size balloons for it. When a balloon cannot hold its words at that size,
-cut words, not size. On the lettering test pages and every final, crop one balloon per page, measure
-the capital height, and view the whole page scaled to a phone (about 1080 px tall): every balloon
-reads without zooming. A page that fails is relettered (overlay) or redrawn, never shipped.
+keep the size: shorten the words of a story the agent wrote; in a finished script whose words are
+kept, split the balloon or move it, and ask the user before changing a word (unattended: split,
+never cut). On the lettering test pages and every final, crop one balloon per page, measure the
+capital height, and view the whole page scaled to a phone (about 1080 px tall): every balloon reads
+without zooming. A page that fails is relettered (overlay) or redrawn, never shipped.
 
 ## Page prompt anatomy
 
@@ -106,13 +108,15 @@ Rules: no extra people, no lettering outside the balloons.
 - Restate the scene's blocking in every panel clause: who sits or stands where, and on which side
   ([style-and-cast.md](style-and-cast.md#blocking)).
 - Say what is absent as well as present.
-- **Build a page from rows or panels, not one generation.** Generate each row (or a single panel
-  when a row holds more than four characters) at its final size with only the sheets of the people
-  in it, then assemble the page. A whole-page generation drifts faces; repeated masked edits on a
-  whole page wear down its texture and distort heads. When a panel fails twice, redraw that panel
-  fresh and swap it in.
+- **Rebuild a page from rows or panels when the whole page fails.** Ask for the whole page first
+  (panels from the start only for a vertical scroll or animation). When a page drifts faces or a row
+  holds a crowd, generate each row (or a single panel when a row holds more than four characters) at
+  its final size with only the sheets of the people in it, then assemble the page. A whole-page
+  generation drifts faces; repeated masked edits on a whole page wear down its texture and distort
+  heads. When a panel fails twice, redraw that panel fresh and swap it in.
 - **Fit a panel by even scaling and a trim, never by squashing.** A generated panel that comes back
-  at a different aspect is scaled to the target width and trimmed top and bottom.
+  at a different aspect is scaled evenly until it covers the target box on both sides, then the side
+  that overflows is trimmed.
 - **A sheet fix that loses the likeness is rejected, not used.** Keep the original sheet and avoid
   its bad pose in every panel instead.
 - **A second style starts from the script, not the pictures.** Re-run every row from the final
@@ -150,9 +154,9 @@ Rules: no extra people, no lettering outside the balloons.
 - **Few references per page, and only the faces in it.** A page that attaches every cast sheet
   (eight or nine images) drifts every face toward generic: the lead looked like a stranger on every
   page. Attach the style page and the props sheet, then the sheets of the characters actually in
-  that page (four at most), with the lead's sheet first. Add the photo of anyone whose likeness
-  slipped. When a page needs more faces, split it into two generations or fix the rest with masked
-  edits.
+  that page (four at most), with the lead's sheet first. When a likeness slipped, fix that face with
+  a masked edit from the sheet; the photo stays out of page requests. When a page needs more faces,
+  split it into two generations or fix the rest with masked edits.
 - Say the panel count and the arrangement outright.
 - Write each text container as its own object, so the model never picks the shape: "a round white
   balloon, tail to Mara, reading: ...", "a square-cornered cream caption rectangle at the top left
@@ -275,8 +279,8 @@ of the clause leave a defect in place, record it as a residual and ship the stro
 ## Proof pass
 
 Draw every page once at a low-cost quality value before the final pass. Take the value from the
-schema: the lowest one that keeps every balloon readable at 100% (`medium` on the model tested),
-never `auto` and never the lowest.
+schema: the lowest one that keeps every balloon readable at 100%. On the model tested that was the
+middle value (`medium`); its lowest value failed the test. Never `auto`.
 
 - In one test, a proof kept the final's panel layout, scene content, balloon placement and every
   printed word. Figure scale, faces and some hand positions changed. The proof cost about a tenth of

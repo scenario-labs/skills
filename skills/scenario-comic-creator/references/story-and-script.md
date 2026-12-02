@@ -288,7 +288,9 @@ Run this on the finished script, before any art:
 
 ## Story check
 
-A story written from a one-line idea fails in the same few ways. Check each before any art:
+A story written from a one-line idea fails in the same few ways. Check each before any art. Run the
+items on `story.md` before the story review; three items need panels (the camera moves, each beat
+reads as meant, staging holds), so run those on the page scripts with the Script check:
 
 - **The cause is on the page.** Every turn shows what caused it: a knockdown shows the punch, a
   character who turns up somewhere new is seen heading there, a rescuer is planted before the
@@ -499,7 +501,7 @@ page holds one scripted panel: no empty panel, no extra panel.
 - Use only facts the user supplied about real people: names, pets, places, shared jokes.
 - When the user lists traits for several people in one message, confirm which person each trait
   belongs to before writing it in ("I ride a huge motorbike" in a list about the team was a
-  colleague's trait, not the user's).
+  colleague's trait, not the user's). Unattended, leave an unclear trait out and log the question.
 - A comic starring a real team or group of friends: nobody from the group causes the trouble unless
   the user asks. The antagonist causes it. A real colleague who leaks, loses or breaks the key
   object reads as blame, not a joke.

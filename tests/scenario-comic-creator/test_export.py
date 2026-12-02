@@ -99,6 +99,27 @@ class CbzTests(unittest.TestCase):
             self.assertEqual(size_of(root / "pages" / "001.png"), (400, 600))
 
 
+    def test_existing_cbz_is_refused(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = pathlib.Path(tmp)
+            manifest = make_book(root)
+            cbz = root / "book.cbz"
+            cbz.write_text("keep me")
+            code, _, err = run(["export", str(manifest), "--cbz", str(cbz)])
+            self.assertEqual(code, 2)
+            self.assertIn("already exists", err)
+            self.assertEqual(cbz.read_text(), "keep me")
+
+    def test_cbz_inside_an_export_folder_is_refused(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = pathlib.Path(tmp)
+            manifest = make_book(root)
+            out = root / "out"
+            code, _, err = run(["export", str(manifest), "--cbz", str(out / "001.png"), "--png-dir", str(out)])
+            self.assertEqual(code, 2)
+            self.assertIn("overlaps the export folder", err)
+            self.assertFalse(out.exists())
+
     def test_cbz_names_follow_page_numbers_without_a_cover(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = pathlib.Path(tmp)
