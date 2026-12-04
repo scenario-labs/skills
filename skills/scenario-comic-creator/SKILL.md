@@ -22,11 +22,11 @@ short comic takes under an hour, held there by gates:
 
 Connection and the core loop: `scenario` skill. Identity across pages: `scenario-consistency`.
 Reference roles: `scenario-multi-reference`. Exact text: `scenario-text-overlay`. Iteration:
-`scenario-refine-loop`. Storyboards and animatics for film, games or ads stay in
-`scenario-storyboards`. If a sibling skill named here is missing from your available skills, load it
-with `skill_get` (Scenario MCP) or ask the user to install it
-(https://github.com/scenario-labs/skills#install); unattended, proceed from tool schemas and flag
-the gap.
+`scenario-refine-loop`. Manga (right to left, screentone, 4-koma) adds `scenario-mangaka`.
+Storyboards and animatics for film, games or ads stay in `scenario-storyboards`. If a sibling skill
+named here is missing from your available skills, load it with `skill_get` (Scenario MCP) or ask the
+user to install it (https://github.com/scenario-labs/skills#install); unattended, proceed from tool
+schemas and flag the gap.
 
 ## Pick the lane
 
