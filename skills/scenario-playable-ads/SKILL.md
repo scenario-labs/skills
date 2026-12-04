@@ -273,13 +273,15 @@ the game contract: [references/qa-checks.md](references/qa-checks.md).
 - Reskins (seasons, holidays, another cast): [references/variations.md](references/variations.md),
   [scripts/variants.py](scripts/variants.py), [scripts/skin_check.py](scripts/skin_check.py),
   [scripts/recolor.py](scripts/recolor.py), [scripts/align_sheet.py](scripts/align_sheet.py).
-- Runtime, copied into each project: [assets/runtime/runtime.js](assets/runtime/runtime.js)
-  (`window.PA`).
+- Runtime, per project: [assets/runtime/runtime.js](assets/runtime/runtime.js) (`window.PA`).
 - Template game: [index.src.html](assets/template/src/index.src.html),
   [game.js](assets/template/src/game.js), [manifest.json](assets/template/assets/manifest.json),
   [intake.json](assets/template/intake/intake.json), [qa_bot.py](assets/template/qa_bot.py),
   [make_placeholders.py](assets/template/make_placeholders.py).
-- OFL fonts with their licenses: [Fredoka](assets/fonts/fredoka/Fredoka-Bold.woff2)
+- Also: [actors](references/sprite-motion.md), [languages](references/localization.md),
+  [analytics](references/analytics.md), [variants](references/variants.md),
+  [variants.example.json](assets/template/variants.example.json).
+- OFL fonts: [Fredoka](assets/fonts/fredoka/Fredoka-Bold.woff2)
   ([OFL](assets/fonts/fredoka/OFL.txt)), [Rajdhani](assets/fonts/rajdhani/Rajdhani-Bold.woff2)
   ([OFL](assets/fonts/rajdhani/OFL.txt)),
   [Lilita One](assets/fonts/lilita-one/LilitaOne-Regular.woff2)

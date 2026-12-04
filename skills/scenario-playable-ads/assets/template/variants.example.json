@@ -1,0 +1,37 @@
+{
+  "_note": "Copy to variants.json. One entry per cell; scripts/variants.py builds and QAs each one. cfg merges into window.GAME_CFG as the page assigns it, preset into config.json (presets only), lang picks the string table, skin names a folder in skins/. Name cells so a network report reads back: <hook>_<theme>_<lang>.",
+  "variants": [
+    {
+      "name": "promise_en",
+      "lang": "en",
+      "note": "control: the default hook in English"
+    },
+    {
+      "name": "promise_fr",
+      "lang": "fr",
+      "note": "same cut in French"
+    },
+    {
+      "name": "challenge_en",
+      "lang": "en",
+      "cfg": {
+        "strings": {
+          "en": {
+            "promise": "ONLY 5% POP {goal}!"
+          }
+        }
+      },
+      "note": "challenge hook on the end card promise"
+    },
+    {
+      "name": "nopill_en",
+      "lang": "en",
+      "cfg": {
+        "ctaPolicy": {
+          "pill": false
+        }
+      },
+      "note": "no in-play CTA pill; end card only"
+    }
+  ]
+}
