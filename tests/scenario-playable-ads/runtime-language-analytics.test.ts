@@ -104,6 +104,36 @@ describe("analytics funnel and build stamp", () => {
   });
 });
 
+describe("a variant's config", () => {
+  it("merges into the game's config key by key", async () => {
+    const env = await loadRuntime({
+      win: {
+        PA_VARIANT: {
+          name: "b",
+          cfg: { ctaLabel: "TRY IT", ctaPolicy: { pill: false } },
+        },
+      },
+    });
+    await boot(env, { ctaLabel: "GET IT", ctaPolicy: { storeOpenCap: 2 } });
+    expect(env.PA.cfg.ctaLabel).toBe("TRY IT");
+    expect(env.PA.cfg.ctaPolicy).toEqual({ storeOpenCap: 2, pill: false });
+  });
+
+  it("never copies a prototype key onto the page's objects", async () => {
+    const cfg = JSON.parse(
+      '{"__proto__": {"polluted": 1}, "constructor": {"prototype": {"polluted": 2}}}',
+    );
+    const env = await loadRuntime({
+      win: { PA_VARIANT: { name: "bad", cfg } },
+    });
+    await boot(env, { nested: {} });
+    expect(({} as any).polluted).toBeUndefined();
+    expect(Object.prototype.hasOwnProperty.call(env.PA.cfg, "polluted")).toBe(
+      false,
+    );
+  });
+});
+
 describe("actors from a prepared sheet", () => {
   // the shape prep_assets.py writes to sheets.js for a "sheets" entry of two rows of four frames
   const SHEET = {

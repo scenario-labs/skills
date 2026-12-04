@@ -258,6 +258,7 @@
   // hand after c.restore(), in view coordinates: those helpers center on PA.view, not on the world.
   const WORLD = null; // e.g. { w: 720, h: 1280 }
   function worldFit() {
+    if (!WORLD) return { s: 1, x: 0, y: 0 }; // a free layout: no world to fit
     const v = PA.view,
       s = Math.min(v.w / WORLD.w, v.h / WORLD.h);
     return { s: s, x: (v.w - WORLD.w * s) / 2, y: (v.h - WORLD.h * s) / 2 };

@@ -298,14 +298,17 @@ if _intake.exists():
         _in = json.loads(_intake.read_text())
         game_name = _in.get("game_name") or game_name
         orientation = orientation or _in.get("orientation")
-    except ValueError:
-        pass
+    except ValueError as e:
+        # the build goes on with the folder's name and the default orientation; say so, or a typo in intake.json
+        # ships a wrong game name in every build stamp
+        print(f"WARNING: intake/intake.json is not valid JSON ({e}); using the game name \"{game_name}\" "
+              "and the default orientation")
 # v6: Google's ad.orientation took "portrait" for every build in v3 to v5, so a playable that works in landscape was
 # served portrait-only there. Google accepts "portrait", "landscape" or "portrait,landscape".
 orientation = orientation or "both"
 ORIENT_VALUE = {"portrait": "portrait", "landscape": "landscape", "both": "portrait,landscape"}[orientation]
 VARIANT_SETTER = (
-    "(function(){var v,o=window.PA_VARIANT.cfg;function m(b,x){Object.keys(x||{}).forEach(function(k){var y=x[k];"
+    "(function(){var v,o=window.PA_VARIANT.cfg;function m(b,x){Object.keys(x||{}).forEach(function(k){if(k==='__proto__'||k==='constructor'||k==='prototype')return;var y=x[k];"
     "if(y&&typeof y==='object'&&!Array.isArray(y)&&b[k]&&typeof b[k]==='object')m(b[k],y);else b[k]=y;});}"
     "Object.defineProperty(window,'GAME_CFG',{configurable:true,get:function(){return v;},set:function(c){"
     "if(c&&typeof c==='object'&&!c.__paVariant){m(c,o);Object.defineProperty(c,'__paVariant',{value:true});}v=c;}});})();"
