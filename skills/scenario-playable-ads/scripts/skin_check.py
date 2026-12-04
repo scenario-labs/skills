@@ -1,0 +1,254 @@
+"""Check every skin cell of a project against its base build.
+
+Usage: python3 skin_check.py <project_dir> [--shots story_2-core-loop,story_3-payoff,story_5-end-card]
+
+Run it after variants.py. For each variant of variants.json that has a "skin", it compares the cell in
+variants/<project>-<name>/ with the project's own build and writes variants/skin_check.json, skin_check.md and
+skins.jpg (the base and every skin side by side at the same storyboard moments).
+
+Fails (exit 1):
+  same_sheets      a reskinned sheet has the animations, views and frame counts of the base sheet
+  same_size        each reskinned sprite's frame, and each cut-out, keeps its proportions (within 15%): the game's
+                   hit areas and layout were tuned for the base sizes. A cut-out named in skin.json "size_ok"
+                   ({"cannon": "why, and what compensates"}) is reported as a warning instead
+  same_layout      a full-frame picture (a plate) keeps its structure: the edges of the base picture are still
+                   where they were (score >= 0.35; an edit that moved the road scores near 0)
+  same_game        the careful bot and the careless bot end the same way as in the base build, and the careful
+                   bot's run is within 15% of the base length (a skin changes no rule)
+  teams_apart      pairs listed in variants.json "skin_check": {"pairs": [["blue", "red"]]} stay at least 40
+                   degrees of hue apart, or 25 points of lightness
+Warns:
+  stands_out       every sprite sheet still reads against the plate, by lightness (contrast at least 1.25) or by
+                   color (mean color at least 70 apart in RGB), and its contrast is at least 60% of the base's
+  no_new_art       a skin that replaces no file (palette and weather only)
+"""
+import argparse
+import colorsys
+import json
+import re
+import sys
+from pathlib import Path
+
+import numpy as np
+from PIL import Image, ImageDraw, ImageFilter
+
+ap = argparse.ArgumentParser()
+ap.add_argument("project")
+ap.add_argument("--shots", default=None, help="comma list of qa/story_<name>.png names for skins.jpg")
+args = ap.parse_args()
+root = Path(args.project).resolve()
+spec = json.loads((root / "variants.json").read_text())
+opts = spec.get("skin_check") or {}
+cells = [v for v in spec["variants"] if v.get("skin")]
+assert cells, "variants.json has no variant with a \"skin\""
+
+
+def manifest(d):
+    return json.loads((d / "assets" / "manifest.json").read_text())
+
+
+def sheets_js(d):
+    p = d / "assets" / "web" / "sheets.js"
+    if not p.exists():
+        return {}
+    m = re.search(r"window\.PA_SHEETS\s*=\s*(\{.*\});?\s*$", p.read_text().strip(), flags=re.S)
+    return json.loads(m.group(1)) if m else {}
+
+
+def web(d, name):
+    for ext in ("webp", "png", "jpg"):
+        p = d / "assets" / "web" / f"{name}.{ext}"
+        if p.exists():
+            return Image.open(p).convert("RGBA")
+    return None
+
+
+def edges(img):
+    g = np.asarray(img.convert("L").resize((180, 320)).filter(ImageFilter.GaussianBlur(1.2)), dtype=np.float32)
+    gx, gy = np.abs(np.diff(g, axis=1))[:-1, :], np.abs(np.diff(g, axis=0))[:, :-1]
+    m = np.hypot(gx, gy)
+    m = (255.0 * m / max(float(m.max()), 1e-6)).astype(np.uint8)
+    e = np.asarray(Image.fromarray(m).filter(ImageFilter.GaussianBlur(2.0)), dtype=np.float32)
+    return e - e.mean()
+
+
+def layout_score(a, b):
+    ea, eb = edges(a), edges(b)
+    den = float(np.sqrt((ea * ea).sum() * (eb * eb).sum()))
+    return round(float((ea * eb).sum()) / den, 3) if den else 0.0
+
+
+def mean_color(img):
+    a = np.asarray(img, dtype=np.float32)
+    w = a[..., 3:4] / 255.0
+    if w.sum() < 1:
+        return (0.0, 0.0, 0.0)
+    return tuple(float(x) for x in (a[..., :3] * w).sum(axis=(0, 1)) / w.sum())
+
+
+def luminance(rgb):
+    def lin(c):
+        c /= 255.0
+        return c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4
+    r, g, b = (lin(c) for c in rgb)
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b
+
+
+def contrast(c1, c2):
+    a, b = sorted((luminance(c1), luminance(c2)), reverse=True)
+    return round((a + 0.05) / (b + 0.05), 2)
+
+
+def hue_light(rgb):
+    h, l, s = colorsys.rgb_to_hls(*(c / 255.0 for c in rgb))
+    return h * 360.0, l * 100.0, s
+
+
+def bot_runs(d):
+    """The active and fail runs of a QA report: the full report if there is one, else the cell report."""
+    out = {}
+    for p in sorted((d / "qa").glob("report*.json")):
+        runs = json.loads(p.read_text()).get("runs", {})
+        for k in ("active", "fail"):
+            if k in runs and k not in out:
+                out[k] = {"result": runs[k].get("result"), "endcard_at": runs[k].get("endcard_at")}
+    return out
+
+
+base_man, base_sheets, base_runs = manifest(root), sheets_js(root), bot_runs(root)
+plate_names = [e["name"] for e in base_man.get("images", []) if e.get("size")]
+plate_name = opts.get("plate") or (plate_names[0] if plate_names else None)
+base_plate = web(root, plate_name) if plate_name else None
+report, failed = [], False
+for v in cells:
+    d = root / "variants" / f"{root.name}-{v['name']}"
+    row = {"variant": v["name"], "skin": v["skin"], "checks": {}, "warnings": [], "details": {}}
+    report.append(row)
+    if not (d / "dist").exists():
+        row["checks"]["built"] = False
+        failed = True
+        continue
+    C, D = row["checks"], row["details"]
+    man, sh = manifest(d), sheets_js(d)
+    sj = json.loads((root / "skins" / v["skin"] / "skin.json").read_text())
+    size_ok = sj.get("size_ok") or {}  # {"cannon": "why its proportions may differ, and what compensates"}
+    changed = sorted({e["name"] for k in ("images", "sheets", "audio") for e in man.get(k, []) if e.get("skin")})
+    D["replaced"] = changed
+    if not changed:
+        row["warnings"].append("no_new_art: palette and weather only")
+    # sheets: same animations, same frame proportions
+    C["same_sheets"], C["same_size"] = True, True
+    for name, b in base_sheets.items():
+        s = sh.get(name)
+        if not s:
+            C["same_sheets"] = False
+            D[f"sheet_{name}"] = "missing"
+            continue
+        same = {a: (x["frames"], sorted(x["views"])) for a, x in b["anims"].items()} == \
+               {a: (x["frames"], sorted(x["views"])) for a, x in s["anims"].items()}
+        C["same_sheets"] &= same
+        dw, dh = s["w"] / b["w"], s["h"] / b["h"]
+        D[f"sheet_{name}"] = {"frame": [s["w"], s["h"]], "base": [b["w"], b["h"]]}
+        if abs(dw / dh - 1) > 0.15 or abs(dh - 1) > 0.15:
+            C["same_size"] = False
+            D[f"sheet_{name}"]["problem"] = "frame proportions changed by more than 15%"
+    # images: plates keep their structure, cut-outs keep their proportions
+    C["same_layout"] = True
+    for e in man.get("images", []):
+        if not e.get("skin"):
+            continue
+        a, b = web(root, e["name"]), web(d, e["name"])
+        if a is None or b is None:
+            continue
+        if e.get("size"):
+            sc = layout_score(a, b)
+            D[f"layout_{e['name']}"] = sc
+            C["same_layout"] &= sc >= 0.35
+        else:
+            ra, rb = a.width / a.height, b.width / b.height
+            D[f"shape_{e['name']}"] = {"base": [a.width, a.height], "skin": [b.width, b.height]}
+            if abs(rb / ra - 1) > 0.15:
+                if e["name"] in size_ok:
+                    D[f"shape_{e['name']}"]["accepted"] = size_ok[e["name"]]
+                    row["warnings"].append(f"size_ok: {e['name']}: {size_ok[e['name']]}")
+                else:
+                    C["same_size"] = False
+                    D[f"shape_{e['name']}"]["problem"] = "proportions changed by more than 15%"
+    # readability against the plate
+    plate = web(d, plate_name) if plate_name else None
+    if plate is not None and base_plate is not None:
+        pc, bpc = mean_color(plate), mean_color(base_plate)
+        for name in sh:
+            if name in opts.get("skip_contrast", []):
+                continue
+            s_img, b_img = web(d, name), web(root, name)
+            if s_img is None or b_img is None:
+                continue
+            mc = mean_color(s_img)
+            k, kb = contrast(mc, pc), contrast(mean_color(b_img), bpc)
+            dist = round(float(np.sqrt(sum((x - y) ** 2 for x, y in zip(mc, pc)))))
+            D[f"contrast_{name}"] = {"skin": k, "base": kb, "color_distance": dist}
+            # a sprite reads by lightness or by color: warn only when it has neither
+            if (k < 1.25 and dist < 70) or k < 0.6 * kb:
+                row["warnings"].append(f"stands_out: {name} has contrast {k} and color distance {dist} "
+                                       f"with the plate (base contrast {kb})")
+    pairs = opts.get("pairs") or []
+    if pairs:
+        C["teams_apart"] = True
+        for x, y in pairs:
+            ix, iy = web(d, x), web(d, y)
+            if ix is None or iy is None:
+                continue
+            (hx, lx, _), (hy, ly, _) = hue_light(mean_color(ix)), hue_light(mean_color(iy))
+            dh = min(abs(hx - hy), 360 - abs(hx - hy))
+            D[f"pair_{x}_{y}"] = {"hue_apart": round(dh), "lightness_apart": round(abs(lx - ly))}
+            C["teams_apart"] &= dh >= 40 or abs(lx - ly) >= 25
+    # the same game
+    runs = bot_runs(d)
+    D["runs"] = {"base": base_runs, "skin": runs}
+    if base_runs and runs:
+        ok = all(runs.get(k, {}).get("result") == base_runs[k]["result"] for k in base_runs)
+        a, b = base_runs.get("active", {}).get("endcard_at"), runs.get("active", {}).get("endcard_at")
+        if a and b:
+            ok &= abs(b / a - 1) <= 0.15
+        C["same_game"] = bool(ok)
+    failed |= not all(C.values())
+
+# side by side: the base and every skin at the same storyboard moments
+shots = args.shots.split(",") if args.shots else None
+if shots is None:
+    have = [p.stem for p in sorted((root / "qa").glob("story_*.png"))]
+    pick = [n for n in have if any(t in n for t in ("core-loop", "payoff", "boss", "end-card")) and "idle" not in n]
+    shots = (pick or have)[:4]
+cols = [("base", root)] + [(v["skin"], root / "variants" / f"{root.name}-{v['name']}") for v in cells]
+W, PAD, HEAD = 300, 10, 34
+tiles = []
+for n in shots:
+    line = []
+    for label, d in cols:
+        p = d / "qa" / f"{n}.png"
+        line.append(Image.open(p).convert("RGB") if p.exists() else None)
+    tiles.append(line)
+ref = next((t for line in tiles for t in line if t is not None), None)
+if ref is not None:
+    H = round(W * ref.height / ref.width)
+    sheet = Image.new("RGB", (PAD + len(cols) * (W + PAD), HEAD + len(shots) * (H + PAD)), (24, 26, 32))
+    dr = ImageDraw.Draw(sheet)
+    for i, (label, _) in enumerate(cols):
+        dr.text((PAD + i * (W + PAD) + 4, 10), label, fill=(255, 255, 255))
+    for r, line in enumerate(tiles):
+        for i, t in enumerate(line):
+            if t is not None:
+                sheet.paste(t.resize((W, H)), (PAD + i * (W + PAD), HEAD + r * (H + PAD)))
+    sheet.save(root / "variants" / "skins.jpg", quality=86)
+
+(root / "variants" / "skin_check.json").write_text(json.dumps(report, indent=2))
+lines = ["| Variant | Skin | Replaced | Checks | Warnings |", "|---|---|---|---|---|"]
+for r in report:
+    bad = [k for k, ok in r["checks"].items() if not ok]
+    lines.append(f"| {r['variant']} | {r['skin']} | {', '.join(r['details'].get('replaced', [])) or 'nothing'} | "
+                 f"{'ok' if not bad else 'FAILED: ' + ', '.join(bad)} | {'; '.join(r['warnings']) or ''} |")
+(root / "variants" / "skin_check.md").write_text("\n".join(lines) + "\n")
+print("\n".join(lines))
+print(f"side by side: {root / 'variants' / 'skins.jpg'}")
+sys.exit(1 if failed else 0)

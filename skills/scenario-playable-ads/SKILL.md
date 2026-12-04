@@ -1,6 +1,6 @@
 ---
 name: scenario-playable-ads
-description: "Use when a mobile game's gameplay recording, screenshots, existing art and sound, or only an idea or a genre name should become a playable ad: an HTML5 interactive ad or end card for Meta, Google Ads App campaigns, AppLovin, Unity Ads, Mintegral, Moloco, Liftoff, TikTok Pangle or any MRAID network. Keywords: playable ad, HTML5 playable, MRAID, FbPlayableAd, ExitApi, crowd runner, merge, sort puzzle, survivor, tower defense, pin pull. Not for a video ad (scenario-game-ua-ads)."
+description: "Use when a mobile game's gameplay recording, screenshots, existing art and sound, or only an idea or a genre name should become a playable ad: an HTML5 interactive ad or end card for Meta, Google Ads App campaigns, AppLovin, Unity Ads, Mintegral, Moloco, Liftoff, TikTok Pangle or any MRAID network. Keywords: playable ad, HTML5 playable, MRAID, FbPlayableAd, ExitApi, crowd runner, merge, sort puzzle, survivor, tower defense, pin pull, reskin. Not for a video ad (scenario-game-ua-ads)."
 license: MIT
 ---
 
@@ -33,8 +33,7 @@ own tool has run on the current runtime. Google's Campaign Manager and Display &
 the `google` ZIP, which needs a `clickTag` there. Run each network's preview first, and say which
 tools ran when you hand a build over ([references/networks.md](references/networks.md)).
 
-Requirements: a local shell, Python 3.12 or later with Pillow, numpy, scipy, fontTools and brotli;
-Playwright for Python with Chromium; ffmpeg. Install with
+Requirements: a local shell, Python 3.12 or later and ffmpeg. Install with
 `pip install "pillow>=13,<14" "numpy>=2.5,<3" "scipy>=1.18,<2" "fonttools>=4.60,<5" "brotli>=1.1,<2" "playwright>=1.64,<2"`
 then `playwright install chromium`; check with `ffmpeg -version`. The agent needs file access to
 this skill's `scripts/` and `assets/` folders.
@@ -262,6 +261,9 @@ the game contract: [references/qa-checks.md](references/qa-checks.md).
   compress, subset fonts), [scripts/build.py](scripts/build.py) (inline and package per network),
   [scripts/qa.py](scripts/qa.py) (Playwright QA in fake containers),
   [scripts/pack_glb.py](scripts/pack_glb.py) (a GLB into a JS include for three.js).
+- Reskins (seasons, holidays, another cast): [references/variations.md](references/variations.md),
+  [scripts/variants.py](scripts/variants.py), [scripts/skin_check.py](scripts/skin_check.py),
+  [scripts/recolor.py](scripts/recolor.py), [scripts/align_sheet.py](scripts/align_sheet.py).
 - Runtime, copied into each project: [assets/runtime/runtime.js](assets/runtime/runtime.js)
   (`window.PA`).
 - Template game: [index.src.html](assets/template/src/index.src.html),
