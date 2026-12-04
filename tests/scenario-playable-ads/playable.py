@@ -15,7 +15,8 @@ TEMPLATE = SKILL / "assets" / "template"
 RUNTIME = SKILL / "assets" / "runtime" / "runtime.js"
 FONT = SKILL / "assets" / "fonts" / "fredoka" / "Fredoka-Bold.woff2"
 HAS_FFMPEG = shutil.which("ffmpeg") is not None
-NETWORKS = ["meta", "google", "applovin", "unity", "mraid", "moloco", "mintegral", "liftoff", "pangle", "web"]
+NETWORKS = ["meta", "google", "applovin", "unity", "mraid", "moloco", "mintegral", "liftoff", "pangle",
+            "ironsource", "chartboost", "web"]
 ZIPPED = ["meta", "google", "liftoff", "pangle"]
 EXITAPI = "https://tpc.googlesyndication.com/pagead/gadgets/html5/api/exitapi.js"
 PANGLE_SDK = "https://sf16-muse-va.ibytedtos.com/obj/union-fe-nc-i18n/playable/sdk/playable-sdk.js"
@@ -44,6 +45,11 @@ def rgba(path):
 
     with Image.open(path) as im:
         return np.asarray(im.convert("RGBA"))
+
+
+def build(project, *args, check=True):
+    """build.py as a test build: the placeholder art names no source frame, which a delivery build refuses."""
+    return run(SCRIPTS / "build.py", project, "--draft", *args, check=check)
 
 
 def new_project(parent, name="demo"):

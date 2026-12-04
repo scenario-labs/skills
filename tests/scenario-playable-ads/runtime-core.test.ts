@@ -41,7 +41,13 @@ describe("boot", () => {
     expect(env.PA.img.broken).toBeInstanceOf(FakeImage);
     expect(game.init).toHaveBeenCalledTimes(1);
     expect(env.win.__qa()).toEqual({ score: 7 });
-    expect(env.events().map((e: any) => e.name)).toEqual(["start", "viewable"]);
+    // "track" carries the analytics funnel, covered in runtime-network.test.ts
+    const lifecycle = env.events().filter((e: any) => e.name !== "track");
+    expect(lifecycle.map((e: any) => e.name)).toEqual(["start", "viewable"]);
+    expect(env.events("track").map((e: any) => e.data.event)).toEqual([
+      "load",
+      "viewable",
+    ]);
     expect(env.raf).toHaveLength(1);
   });
 

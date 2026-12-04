@@ -244,7 +244,11 @@ describe("hint hand", () => {
     PA.img.__hand = undefined;
     PA.draw.hand(vector.ctx, 30, 40);
     expect(vector.of("drawImage")).toEqual([]);
-    expect(vector.of("arcTo")).toHaveLength(8); // two rounded rects
+    // the vector fallback is a pointer arrow: one closed seven-point path, filled and outlined
+    expect(vector.of("moveTo")).toEqual([[0, 0]]);
+    expect(vector.of("lineTo")).toHaveLength(6);
+    expect(vector.of("fill")).toHaveLength(1);
+    expect(vector.of("stroke")).toHaveLength(1);
   });
 });
 
