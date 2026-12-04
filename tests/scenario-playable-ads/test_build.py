@@ -211,6 +211,24 @@ class BuildGuardTests(unittest.TestCase):
         self.assertIn("window.GAME_CFG", packed)  # the page config stays readable
         self.assertLess(len(packed), len(plain))
 
+    def test_a_broken_intake_file_is_reported_and_the_build_goes_on(self):
+        p = self.copy("badintake")
+        (p / "intake" / "intake.json").write_text('{"game_name": "X",', encoding="utf-8")
+        out = playable.build(p, "--networks", "web")
+        self.assertIn("WARNING: intake/intake.json is not valid JSON", out.stdout)
+        html = (p / "dist" / "web" / "index.html").read_text(encoding="utf-8")
+        stamp = json.loads(re.search(r"window\.PA_BUILD=(\{.*?\});", html).group(1))
+        self.assertEqual(stamp["game"], "badintake")
+
+    def test_a_variant_cannot_reach_object_prototypes(self):
+        p = self.copy("proto")
+        (p / "variants.json").write_text(
+            '{"variants": [{"name": "bad", "cfg": {"__proto__": {"polluted": 1}, "ctaLabel": "OK"}}]}',
+            encoding="utf-8")
+        playable.build(p, "--networks", "web", "--variant", "bad")
+        html = (p / "dist" / "web" / "index.html").read_text(encoding="utf-8")
+        self.assertIn("if(k==='__proto__'||k==='constructor'||k==='prototype')return;", html)
+
     def test_a_project_hand_image_is_inlined(self):
         p = self.copy("hand")
         shutil.copy(p / "assets" / "web" / "piece.webp", p / "assets" / "web" / "hand.webp")

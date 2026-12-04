@@ -2432,6 +2432,8 @@
   // cfg; objects merge key by key, everything else is replaced
   function deepMerge(base, over) {
     Object.keys(over || {}).forEach(function (k) {
+      // a config never sets these: copying them would change every object on the page
+      if (k === "__proto__" || k === "constructor" || k === "prototype") return;
       const v = over[k];
       if (
         v &&
