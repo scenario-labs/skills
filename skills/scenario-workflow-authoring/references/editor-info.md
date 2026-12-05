@@ -234,9 +234,10 @@ resolve it; reject cancels the workflow or the containing loop iteration.
   territory: ask before publishing.
 - Updating `editor_info` on an already `ready` workflow leaves it running the STALE previously
   compiled flow until you publish again; the response's publish hint is the only signal.
-- Unpublish a ready app with `workflow_update` and `status: "draft"`. It reverts the app to draft
-  without deleting the graph or compiled flow. Unpublishing is user-consent territory: ask before
-  doing it.
+- Unpublish a ready app with `workflow_update` and `status: "draft"`. Per the tool description,
+  setting draft unpublishes without deleting the graph or compiled flow. Unpublishing is
+  user-consent territory: ask before doing it; with consent granted in the task, proceed,
+    otherwise stop and report instead of unpublishing.
 - `workflow_update` includes `name` only when non-empty (renaming to `""` silently no-ops);
   `description: ""` does clear.
 - Statuses are exactly `draft`, `ready`, `deleted`. "Has an app" really means `flow` is non-empty.
