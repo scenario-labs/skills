@@ -98,10 +98,10 @@ projects the task names.
   `remaining`.
 
 `team_members_add` invites 1 to 32 emails at `role` (default `member`) and joins them to
-`project_ids` on acceptance. `project_id` grants nothing. Outcomes per email: `invited`; `skipped`
-(already a member or invited); `failed`, with a `PlanLimitReachedError` once members plus pending
-invitations fill the plan's seats: report it. Inviting takes the same identity as role changes; a
-project-scoped key gets a permission error.
+`project_ids` on acceptance. `project_id` grants nothing. Outcomes per email: `invited`, `skipped`,
+or `failed`, with a reason. An email already invited fails with `already invited`. A full team fails
+each email with a `PlanLimitReachedError`; pending invitations take seats. Report both. Inviting
+takes the same identity as role changes; a project-scoped key gets a permission error.
 
 Cap invitees on the invite itself:
 
@@ -109,11 +109,10 @@ Cap invitees on the invite itself:
   `-1` is unlimited, omitted leaves the team-wide default.
 - An invitee who joined another way first keeps their existing cap.
 - A cap sent through an API key never applies to an invitee joining as `admin`.
-- An email skipped as already invited keeps its old invitation, cap, and projects: report it. A
-  pending invitation has no member id, so `team_members_update` cannot change its cap, and the
-  roster does not show its projects. Never withdraw it to recap: `team_members_remove` removes a
-  member once the invitee accepts. After acceptance, cap it and add the project with
-  `project_members_add`.
+- An email already invited keeps its old invitation, cap, and projects: report it. A pending
+  invitation has no member id, so `team_members_update` cannot change its cap, and the roster does
+  not show its projects. Never withdraw it to recap: `team_members_remove` removes a member once the
+  invitee accepts. After acceptance, cap it and add the project with `project_members_add`.
 - `team_members_list` shows caps (`unlimited`, `max_consumption`) to a team admin over OAuth only.
   Members also carry this period's `consumption`, `remaining`, and `period {start, end}`. A pending
   invitation carries a cap only if its invite set one.
