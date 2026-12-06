@@ -114,6 +114,29 @@ if [ -n "$install_hits" ]; then
   fail=1
 fi
 
+# skill_get serves core skills only, so the sibling-install sentence sends an
+# agent missing an expert tool to a "No skill named" dead end. A core skill
+# naming one must also say skill_get cannot fetch it. Prose rewraps, so the
+# phrase is matched with every run of whitespace folded to one space.
+expert_names=$(node scripts/lib/skills.mjs --expert | sed 's|/$||; s|.*/||')
+local_hits=""
+if [ -n "$expert_names" ]; then
+  expert_pattern="(^|[^a-z0-9-])($(printf '%s\n' "$expert_names" | paste -sd'|' -))([^a-z0-9-]|\$)"
+  for dir in $(node scripts/lib/skills.mjs --core); do
+    f="${dir}SKILL.md"
+    named=$(grep -oE "$expert_pattern" "$f" | grep -oE 'scenario(-[a-z0-9]+)+' | sort -u | paste -sd' ' - || true)
+    [ -n "$named" ] || continue
+    tr -s '[:space:]' ' ' <"$f" | grep -qF '`skill_get` cannot fetch' && continue
+    local_hits="${local_hits}  $f: names ${named}
+"
+  done
+fi
+if [ -n "$local_hits" ]; then
+  echo 'A core skill naming an expert tool must say it installs locally, so `skill_get` cannot fetch it, per AGENTS.md "Scope and surface". Found:'
+  printf '%s' "$local_hits"
+  fail=1
+fi
+
 # 1000-word target, 2500-word hard cap; AGENTS.md "Authoring contract" carries
 # the why. The notice exists because two PRs that each pass can break main
 # together: #320 and #321 took skills/scenario/SKILL.md to 2548 words.
