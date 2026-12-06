@@ -109,9 +109,8 @@ Cap invitees on the invite itself:
   caps, `-1` is unlimited, and omitting it leaves them on the team-wide default.
 - An invitee who joined another way before accepting keeps the cap they already have.
 - A cap sent through an API key never applies to an invitee joining as `admin`.
-- An email skipped as already invited keeps its pending invitation and that invitation's cap. Report
-  it and leave the next step to the user: once the invitee accepts, the `team_members_remove` call
-  that would withdraw the invitation removes a member instead.
+- An email skipped as already invited keeps its old invitation and cap: report it to the user. Never
+  withdraw it to recap, since `team_members_remove` removes a member once the invitee accepts.
 - `team_members_list` shows a pending invitation's cap (`unlimited`, `max_consumption`) to a team
   admin over OAuth only; other callers, API keys included, never see cap fields.
 
