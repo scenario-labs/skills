@@ -26,6 +26,13 @@ owner"); each member then clicks Connect under Customize, Connectors and signs i
 Scenario account. Keep it on OAuth: a fixed API-key header on an organization connector gives every
 member that key's access.
 
+ChatGPT: Scenario is a published ChatGPT app,
+[Scenario in ChatGPT](https://www.scenario.com/plugins/chatgpt), on this endpoint and the same
+Scenario sign-in. Open it in ChatGPT and add it, connect a Scenario account when prompted, then
+describe the task. It works in the teams and projects that account reaches. Asset previews depend on
+ChatGPT's viewer. On a workspace plan, an admin may first need to allow it
+([ChatGPT workspace symptoms](#chatgpt-workspace-symptoms)).
+
 Claude Code without that connector (not signed in with that account, or nobody has added it yet;
 OAuth starts on first use, `/mcp` authenticates by hand):
 
@@ -93,6 +100,20 @@ itself.
     and a member cannot override it.
   - On Enterprise, a custom role sets the same three options per connector or tool, so an owner
     checks the member's role too (Organization settings, Roles).
+
+## ChatGPT workspace symptoms
+
+On ChatGPT Business, Enterprise, and Edu, workspace admins choose which apps members can install and
+use.
+
+- **Installing the app is disabled by an administrator, or access is unavailable**: the user's
+  ChatGPT workspace has not allowed the Scenario app.
+  - It is not a Scenario outage or a Scenario account problem. Skip `diagnostics_run` and
+    re-authentication: nothing on Scenario's side changes it.
+  - Only a ChatGPT workspace admin can allow the app. The user asks theirs to enable Scenario for
+    members, then adds it again.
+  - Until then, any other client in this file reaches the same Scenario account.
+  - Unattended: report that the workspace admin must allow the app, then stop.
 
 ## Re-authenticating
 
