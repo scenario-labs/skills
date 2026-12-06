@@ -101,7 +101,7 @@ Render Image and Render Video take no raw parameters. Every `render_form` call n
 
 1. `action: "configure"` with `"settings": {"model_id": "<id>", "look": "<style>"}`. An empty `look`
    with automatic Spark on needs its own paid `estimate_prompt` and `approve_prompt`;
-   `spark_enabled: false` skips it.
+   `"spark_enabled": false` in `settings` skips it.
 2. `action: "prepare"` with `role: "scene"` captures and uploads the scene.
 3. `action: "inspect"` until the uploads finish.
 4. `estimate_cost` and `generate` with that `lane` and `parameters` omitted.
