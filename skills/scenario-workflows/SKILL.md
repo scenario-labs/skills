@@ -89,7 +89,7 @@ contiguous nor ordered.
    - `cuCost` is a billing snapshot, not a consumption record, and omits any quality-gate fee.
    - When the user needs what the run consumed, call `usage` with `start_date` and `end_date`
      bounding the run and read `totals.totalCU`. Say that it also counts other activity in that
-     project and window.
+     project and window, and that a total read soon after the run can lag and grow.
    - Never call `usage` undated for a run's cost: it then covers the last 31 days.
 
 ## Common mistakes
