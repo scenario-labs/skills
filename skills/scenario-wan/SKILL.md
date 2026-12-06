@@ -97,9 +97,11 @@ Specialist contracts:
 
 - Wan 3.0 adds a soundtrack while `audio` (a boolean) stays true, the default, at the same price
   either way. It follows the prompt, so describe the ambience and any dialogue.
-- A track in `referenceAudios` guides the sound; the prompt says what it is ("Audio 1 is her voice",
-  "cuts land on the beats of Audio 1"). It cannot ride with `image`: pass the still in
-  `referenceImages` instead, which guides the look but does not pin the first frame.
+- A track in `referenceAudios` becomes the soundtrack itself. At authoring time, a 4-second track on
+  a 4-second clip came back aligned at full level, under a faint added noise layer, not as a remake.
+  The prompt still says what it is ("Audio 1 is her voice", "cuts land on the beats of Audio 1").
+- `referenceAudios` cannot ride with `image`: pass the still in `referenceImages` instead, which
+  guides the look but does not pin the first frame.
 - Video Edit's `audioSetting`: `origin` keeps the source track, `auto` (default) may regenerate it.
 - Animate keeps the source track while `mergeAudio` stays true (the default).
 
