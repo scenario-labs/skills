@@ -52,6 +52,7 @@ _ARABIC_FONT_CANDIDATES = (
 _ARABIC_RESHAPER = None
 _WARNED_MISSING_ARABIC_DEPS = False
 _WARNED_FONT_SWAP = False
+_WARNED_ROUGH_MARKS = False
 
 
 def _has_raqm():
@@ -227,12 +228,12 @@ def _bidi_display(text):
 
 
 def _shape_arabic_if_needed(text, font=None):
-    global _WARNED_MISSING_ARABIC_DEPS
+    global _WARNED_MISSING_ARABIC_DEPS, _WARNED_ROUGH_MARKS
     if not _ARABIC_RE.search(text) or _uses_raqm(font):
         return text
     try:
         reshaper = _get_arabic_reshaper()
-        return _bidi_display(reshaper.reshape(text))
+        shaped = _bidi_display(reshaper.reshape(text))
     except ImportError:
         if not _WARNED_MISSING_ARABIC_DEPS:
             _WARNED_MISSING_ARABIC_DEPS = True
@@ -243,6 +244,14 @@ def _shape_arabic_if_needed(text, font=None):
                 file=sys.stderr,
             )
         return text
+    if _has_nsm(text) and not _WARNED_ROUGH_MARKS:
+        _WARNED_ROUGH_MARKS = True
+        print(
+            "warning: no libraqm, so Arabic vowel marks are placed roughly; "
+            "install FriBiDi to enable it, or use the browser engine",
+            file=sys.stderr,
+        )
+    return shaped
 
 
 def _download(url):

@@ -311,6 +311,7 @@ DSPAV
 DSUB
 DWAA
 DWAB
+DYLD
 Damak
 Damiaan
 Damjanov
@@ -1079,6 +1080,7 @@ fcurves
 ffprobe
 floreo
 fract
+fribidi
 frontalis
 gacha
 gdext
@@ -1148,6 +1150,7 @@ layerize
 lerp
 lerped
 lerps
+libfribidi
 libil
 libmonobdwgc
 libmp
@@ -1252,6 +1255,7 @@ pymel
 pymxs
 qtmax
 ramus
+raqm
 rasterizer
 rasterizes
 rcedit

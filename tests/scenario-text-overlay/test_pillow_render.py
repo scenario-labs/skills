@@ -321,6 +321,21 @@ class ArabicShapingAndFontTests(unittest.TestCase):
         self.assertEqual(err.getvalue().count("instead of the payload font"), 1)
         self.assertIn(system_font, err.getvalue())
 
+    def test_basic_layout_warns_once_that_vowel_marks_are_rough(self):
+        from PIL import ImageFont
+
+        basic_font = mock.Mock(layout_engine=ImageFont.Layout.BASIC)
+        err = io.StringIO()
+        with (
+            mock.patch.object(pillow_render, "_WARNED_ROUGH_MARKS", False),
+            redirect_stderr(err),
+        ):
+            pillow_render._shape_arabic_if_needed("مرحبا", font=basic_font)
+            self.assertEqual(err.getvalue(), "")
+            pillow_render._shape_arabic_if_needed("مَرْحَبًا", font=basic_font)
+            pillow_render._shape_arabic_if_needed("بُ", font=basic_font)
+        self.assertEqual(err.getvalue().count("vowel marks are placed roughly"), 1)
+
     def test_missing_arabic_shaping_packages_warns_once_on_stderr(self):
         from PIL import ImageFont
 
