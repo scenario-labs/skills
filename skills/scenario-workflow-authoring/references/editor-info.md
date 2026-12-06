@@ -145,14 +145,18 @@ using one.
   canvas editor's rendering of the expression, observed at authoring time.
 - Concatenate with `+`:
   `'A portrait of ' + trim(text1_output) + ' in the style of ' + text2_output`.
-- Custom functions: `trim(string)`, `slice(list, start, end)`. Standard CEL is available (`size`,
-  `matches`, `startsWith`, `endsWith`, `contains`, `split`, `substring`, `lowerAscii`, `upperAscii`,
-  and the `has` / `all` / `exists` / `map` / `filter` macros). The ternary `condition ? a : b`
-  works, which is how a prompt varies with an input (see the `ifElse` section).
-  - `replace` is not available: `s.replace(old, new)` fails a real run with "found no matching
-    overload". A dry run does not catch a CEL runtime error.
-  - Confirm a `transformText` expression with a real run, inside the task's budget. Without one,
-    report the dry-run price and stop.
+- Custom functions: `trim(string)`, `slice(list, start, end)`.
+- Confirmed by a real run at authoring time: `trim(s)`, `size(x)`, `s.split(sep)` with list indexing
+  (`[0]`), and the ternary `condition ? a : b`, which is how a prompt varies with an input (see the
+  `ifElse` section).
+- Standard CEL not yet confirmed by a real run: `s.matches(re)`, `s.startsWith(p)`, `s.endsWith(p)`,
+  `s.contains(sub)`, `s.substring(start, end)`, `s.lowerAscii()`, `s.upperAscii()`, and the `has` /
+  `all` / `exists` / `map` / `filter` macros.
+- `replace` is not available: `s.replace(old, new)` fails a real run with "found no matching
+  overload". Substitute a token with `split` instead: `s.split('{T}')[0] + x + s.split('{T}')[1]`,
+  guarded by `size(s.split('{T}')) > 1`.
+- A dry run does not catch a CEL runtime error. Confirm a `transformText` expression with a real
+  run, inside the task's budget. Without one, report the dry-run price and stop.
 - Never feed a `splitText` output (a list) into `transformText` (single text); route lists through
   `forEach` or `sliceAssets`.
 
