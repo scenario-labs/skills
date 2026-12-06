@@ -88,7 +88,7 @@ Generating a stylized game prop image:
 2. `model_schema_get` on the pick: exact field names, types, required flags, defaults, and caps.
    - Overrunning a cap such as the prompt's `max_length` is a 400, never a trim.
    - File fields take asset ids, even when named `...Url`.
-   - `cost_impact: true` flags the fields that move the price.
+   - `cost_impact: true` flags price-moving fields.
 3. If the schema carries `runs_as` (`"lora"` or `"composition"`), never send that model's id to
    `model_run`. Its `run_with.required_arguments` holds the real call: `model_id` there is the base
    model, and its `parameters` (the `loras` or `modelId` wiring) merge with your inputs from the
@@ -121,9 +121,9 @@ Generating a stylized game prop image:
    - `curl` failing with `host_not_allowed` or `CONNECT tunnel failed, response 403` while MCP calls
      work points at the host's egress policy. A CDN 403 alone does not: fetch a fresh URL first.
    - [Sandbox network access](https://mcp.scenario.com/docs/troubleshooting#sandbox-network-access)
-     names the setting. On some hosts it is an organization allowlist the user may not control.
+     names the setting, on some hosts an organization allowlist the user may not control.
    - Meanwhile hand over `asset_display`'s `app_url`. The user downloads there and, for a mesh,
-     picks an export format `asset_download` does not offer.
+     picks an export format `asset_download` lacks.
    - The signed URL expires: a last resort, never the deliverable.
 
 Local inputs go up with `upload_asset`:
@@ -236,16 +236,16 @@ publication.
   reference or LoRA. `asset_get` on the output echoes what the run consumed
   (`metadata.referenceImages`, `parentId`).
 - Ignoring `recommend`'s `next_step.type`:
-  - `no_match`: stop generation, even with ranked partial options. Explain `unmet_requirements` and
+  - `no_match`: stop, even with ranked partial options. Explain `unmet_requirements` and
     `suggested_action`; never silently relax requirements. No schema check or dry run overrides it.
   - `ask_user`: present the options; the user's pick wins (unattended: the task, else `proceed`).
   - `proceed`: prefer `specialty.model_id`, else the first `ranked` entry not marked deprecated in
     its `caveats`, `tradeoff`, or `explanation`. Confirm the pick's `caveats` that change the result
     or need a missing input (unattended: the task, else a named default, else the next eligible
-    entry the task satisfies, else report and stop). Seed `parameters` with its schema-checked
-    `suggested_inputs`.
+    entry the task satisfies, else report and stop). Seed `parameters` with its `suggested_inputs`,
+    dropping keys the schema lacks; never rename them to near matches.
 - Debugging blind: the `diagnose` MCP prompt returns trace ids, as does `diagnostics_run` with the
-  failing call's scope pair and any `mcpt_` ids seen as `observed_trace_ids`.
+  failing call's scope pair and any `mcpt_` ids as `observed_trace_ids`.
 - Guessing a file field's name: 400 `Input image is required` (or `referenceImages`, `startImage`,
   `frontImage`, `video`: each model names its own) means the payload lacks the schema's `required`
   field. Copy it verbatim. A URL there reads as missing.
