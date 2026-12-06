@@ -52,7 +52,7 @@ Two tool kinds:
 
 | Step              | Tool                                     | Notes                                                                        |
 | ----------------- | ---------------------------------------- | ---------------------------------------------------------------------------- |
-| Resolve scope     | `teams_list`, then `projects_list`       | Once per session; pass the ids on every call                                 |
+| Resolve scope     | `teams_list`, then `projects_list`       | Once per session                                                             |
 | Find a model      | `search` or `recommend`                  | Free; `recommend` for a capability, `search` for a name                      |
 | Get the schema    | `model_schema_get`                       | Always before `model_run`; check `runs_as` and caps                          |
 | Generate          | `model_run`                              | Schema-conformant `parameters`; `dry_run` for cost                           |
@@ -138,11 +138,10 @@ Local inputs go up with `upload_asset`:
 - Inline base64 `data` only under 100KB (enforced) and when no shell can PUT parts. It returns the
   asset, or an `upload_id` (`timeout`, `in_progress`) to resume with `upload_asset_complete`.
 - Both calls take scope and nothing else: no parts list, no etags.
-- Inline `data` is decoded inside `upload_asset`: a decode error there (`libpng read error`,
-  `Corrupt JPEG data`, `unable to read pixels`) means the base64 string broke, not the file.
-  - The agent retypes every `data` character, so a long string breaks.
-  - Re-sending it repeats the error. With a shell, switch to the `file_size` path, even when the
-    user asked for inline, and say why.
+- A decode error in `upload_asset` (`libpng read error`, `Corrupt JPEG data`,
+  `unable to read pixels`) means the inline base64 `data` broke, not the file.
+  - The agent retypes every character, so a long string breaks; re-sending repeats the error.
+  - With a shell, switch to `file_size`, even when the user asked for inline, and say why.
 - Re-completing an `upload_id` never clears a completion error. Find the cause, then restart with a
   fresh `upload_asset`:
   - `Unable to complete upload` (400): the store got no usable part. A PUT was skipped, failed, sent
@@ -168,9 +167,9 @@ Filing is part of delivering:
   `Duplicated tag`: read `tags` via `assets_get_bulk` first and send only the missing ones.
 
 Reusable templates and reference content follow the
-[shared asset lifecycle](references/shared-assets.md): resolve existing assets, stage new versions,
-publish only through a supported operation, and verify public access before recording public ids.
-Uploading and filing alone are not publication.
+[shared asset lifecycle](references/shared-assets.md): publish only through a supported operation,
+and verify public access before recording public ids. Uploading and filing alone are not
+publication.
 
 ## Errors and recovery
 
@@ -236,18 +235,19 @@ Uploading and filing alone are not publication.
 - A bare value where the schema says `array: true`: silently dropped, so the run ignores your
   reference or LoRA. `asset_get` on the output echoes what the run consumed
   (`metadata.referenceImages`, `parentId`).
-- Taking `recommend`'s `ranked[0]` blindly. Read `next_step.type` first:
+- Ignoring `recommend`'s `next_step.type`:
   - `no_match`: stop generation, even with ranked partial options. Explain `unmet_requirements` and
-    `suggested_action`; never silently relax requirements. Schema checks or a successful dry run do
-    not override `no_match`.
+    `suggested_action`; never silently relax requirements. No schema check or dry run overrides it.
   - `ask_user`: present the options; the user's pick wins (unattended: the task, else `proceed`).
   - `proceed`: prefer `specialty.model_id`, else the first `ranked` entry not marked deprecated in
-    its `caveats`, `tradeoff`, or `explanation`.
+    its `caveats`, `tradeoff`, or `explanation`. Confirm the pick's `caveats` that change the result
+    or need a missing input (unattended: the task, else name the default taken). Seed `parameters`
+    with its schema-checked `suggested_inputs`.
 - Debugging blind: the `diagnose` MCP prompt returns trace ids, as does `diagnostics_run` with the
   failing call's scope pair and any `mcpt_` ids seen as `observed_trace_ids`.
 - Guessing a file field's name: 400 `Input image is required` (or `referenceImages`, `startImage`,
   `frontImage`, `video`: each model names its own) means the payload lacks the schema's `required`
-  field. Copy its name verbatim. A URL there reads as missing.
+  field. Copy it verbatim. A URL there reads as missing.
 - Feeding an image field a video, audio, or 3D asset: 400 `Unhandled image format` lists the
   accepted types. `asset_get` reports the asset's `mimeType`; pull a still with the clip's
   `firstFrame` when the model wants an image.
