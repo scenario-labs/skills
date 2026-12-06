@@ -112,9 +112,9 @@ Cap invitees on the invite itself:
 - An email skipped as already invited keeps its old invitation and cap: report it. A pending
   invitation has no member id, so `team_members_update` cannot change its cap. Never withdraw it to
   recap: `team_members_remove` removes a member once the invitee accepts.
-- `team_members_list` shows caps (`unlimited`, `max_consumption`) on members and pending invitations
-  to a team admin over OAuth only. Members also carry this period's `consumption`, `remaining`, and
-  `period {start, end}`. Other callers never see these fields.
+- `team_members_list` shows caps (`unlimited`, `max_consumption`) to a team admin over OAuth only,
+  never to other callers. Members also carry this period's `consumption`, `remaining`, and
+  `period {start, end}`. A pending invitation carries a cap only if its invite set one.
 
 `project_members_add` takes people already on the team, as user ids or emails (emails need `team_id`
 to resolve), with a required project role.
@@ -208,9 +208,8 @@ period, and a cap below a member's spend stops them at once.
    running as `admin` is narrowed with `api_key_update`, `role: "assets.read;models.run"`, and any
    key nobody can account for is deleted only after the user confirms it by name.
 6. Confirm: `model_access_get` with `project_id` shows the project list `configured` with the three
-   ids. `team_members_list` shows each pending invitation's cap. Later in the period, `usage` with
-   the date range and `include: ["usages.daily"]` shows the contractors' consumption against the
-   cap.
+   ids. `team_members_list` shows each contractor's cap and, later in the period, their
+   `consumption` and `remaining`.
 
 ## Common mistakes
 
