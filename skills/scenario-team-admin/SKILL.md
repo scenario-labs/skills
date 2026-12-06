@@ -8,8 +8,7 @@ license: MIT
 
 ## Overview
 
-Enterprise teams govern model access, membership, spend caps, and API keys from the agent that
-generates. Every tool here is catalog-only: `scenario_tools_search` returns the schema and lane, and
+Every tool here is catalog-only: `scenario_tools_search` returns the schema and lane, and
 `scenario_tool_execute_read` / `write` / `delete` runs it with `{name, parameters}`, scope ids
 inside `parameters` (see the `scenario` skill). Two facts decide most failures before any argument
 does:
@@ -110,6 +109,9 @@ Cap invitees on the invite itself:
   caps, `-1` is unlimited, and omitting it leaves them on the team-wide default.
 - An invitee who joined another way before accepting keeps the cap they already have.
 - A cap sent through an API key never applies to an invitee joining as `admin`.
+- An email skipped as already invited keeps its pending invitation and that invitation's cap.
+  Recapping it means withdrawing the invitation with `team_members_remove` and inviting again:
+  confirm first; unattended, report it.
 - `team_members_list` shows a pending invitation's cap (`unlimited`, `max_consumption`) to a team
   admin over OAuth only; other callers, API keys included, never see cap fields.
 
