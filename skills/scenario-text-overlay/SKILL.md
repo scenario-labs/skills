@@ -21,7 +21,9 @@ only), embeds the payload JSON into the PNG, and prints the path. Its modules:
 [scripts/html_render.py](scripts/html_render.py) (browser engine),
 [scripts/pillow_render.py](scripts/pillow_render.py) (fallback). The field-by-field contract and
 example payloads live in [references/payloads.md](references/payloads.md). The script needs
-`pip install chevron pillow`.
+`pip install chevron pillow`. Arabic text on the Pillow fallback also needs
+`arabic-reshaper>=3.1,<4` and `python-bidi>=0.6.12,<1` when Pillow lacks libraqm, and then uses a
+system Arabic font in place of the payload's.
 
 Connection and the core MCP loop: see the `scenario` skill. The overlay meets its content on the
 platform, never locally: `model_run` on the compose tool models, `model_scenario-compose-image` for

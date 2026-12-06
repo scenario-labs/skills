@@ -51,6 +51,7 @@ _ARABIC_FONT_CANDIDATES = (
 
 _ARABIC_RESHAPER = None
 _WARNED_MISSING_ARABIC_DEPS = False
+_WARNED_FONT_SWAP = False
 
 
 def _has_raqm():
@@ -86,31 +87,6 @@ def _has_nsm(text):
     return any(unicodedata.bidirectional(ch) == "NSM" for ch in text)
 
 
-def _restore_rtl_marks(visual):
-    if not visual or not _has_nsm(visual):
-        return visual
-    out = list(visual)
-    idx = 0
-    length = len(out)
-    while idx < length:
-        if unicodedata.bidirectional(out[idx]) != "NSM":
-            idx += 1
-            continue
-        end = idx + 1
-        while end < length and unicodedata.bidirectional(out[end]) == "NSM":
-            end += 1
-        if (
-            end < length
-            and unicodedata.bidirectional(out[end]) in ("R", "AL")
-            and (idx == 0 or unicodedata.bidirectional(out[idx - 1]) != "L")
-        ):
-            out[idx : end + 1] = [out[end], *reversed(out[idx:end])]
-            idx = end + 1
-        else:
-            idx = end
-    return "".join(out)
-
-
 def _apply_l1_levels(classes, levels, para_level):
     reset = True
     for idx in range(len(classes) - 1, -1, -1):
@@ -138,14 +114,14 @@ def _reorder_and_mirror(text, get_display, mirrored):
     has_mirrored = bool(mirrored) and any(ch in mirrored for ch in text)
     if not text or (not has_mirrored and not _has_nsm(text)):
         return get_display(text)
-    # python-bidi 0.6.x wraps unicode_bidi::reorder_line, which skips UAX #9 L3
-    # combining-mark order and L4 glyph mirroring; read its resolved levels so
-    # odd-level brackets mirror and base+mark clusters stay intact.
+    # python-bidi 0.6.x wraps unicode_bidi::reorder_line, which skips UAX #9 L4
+    # glyph mirroring; read its resolved levels so odd-level brackets mirror and
+    # base+mark clusters stay intact.
     dbg = get_display(text, debug=True)
     idx_cls = dbg.rfind("\n    original_classes: [") if isinstance(dbg, str) else -1
     match = _BIDI_DEBUG_RE.search(dbg, idx_cls) if idx_cls >= 0 else None
     if match is None:
-        return _restore_rtl_marks(get_display(text))
+        return get_display(text)
     raw_classes, raw_levels, raw_paras = match.groups()
     byte_classes = _BIDI_CLASS_RE.findall(raw_classes)
     byte_levels = [int(raw) for raw in _BIDI_LEVEL_RE.findall(raw_levels)]
@@ -163,7 +139,7 @@ def _reorder_and_mirror(text, get_display, mirrored):
         pos += len(ch.encode("utf-8"))
     byte_to_char[pos] = len(chars)
     if pos != len(byte_levels) or pos != len(byte_classes):
-        return _restore_rtl_marks(get_display(text))
+        return get_display(text)
 
     parts = []
     for start_b, end_b, para_level in paras:
@@ -184,9 +160,11 @@ def _reorder_and_mirror(text, get_display, mirrored):
                 and classes[i] == "NSM"
                 and (levels[i] & 1)
                 and levels[i] == cluster_levels[-1]
-                and not _BIDI_CONTROLS_RE.match(clusters[-1][0])
+                and not _BIDI_CONTROLS_RE.match(clusters[-1][-1])
             ):
-                clusters[-1] += ch
+                # BASIC layout draws a zero-advance mark at the pen, so in visual
+                # order a mark must precede its base glyph to land on it.
+                clusters[-1] = ch + clusters[-1]
             else:
                 clusters.append(ch)
                 cluster_levels.append(levels[i])
@@ -228,21 +206,21 @@ def _bidi_display(text):
         try:
             visual = _reorder_and_mirror(text, get_display, mirrored)
         except TypeError:
-            visual = _restore_rtl_marks(get_display(text))
+            visual = get_display(text)
         except AssertionError:
             try:
-                visual = _restore_rtl_marks(get_display(_BIDI_CONTROLS_RE.sub("", text)))
+                visual = get_display(_BIDI_CONTROLS_RE.sub("", text))
             except AssertionError:
                 return text
         return _BIDI_CONTROLS_RE.sub("", visual)
 
     legacy_get_display = importlib.import_module("bidi.algorithm").get_display
     try:
-        visual = _restore_rtl_marks(legacy_get_display(text))
+        visual = legacy_get_display(text)
     except AssertionError:
         # Legacy bidi.algorithm asserts on U+2066..U+2069 isolate controls.
         try:
-            visual = _restore_rtl_marks(legacy_get_display(_BIDI_CONTROLS_RE.sub("", text)))
+            visual = legacy_get_display(_BIDI_CONTROLS_RE.sub("", text))
         except AssertionError:
             return text
     return _BIDI_CONTROLS_RE.sub("", visual)
@@ -313,6 +291,7 @@ def resolve_font_file(payload):
 
 
 def _load_font(font_path, size, is_arabic=False):
+    global _WARNED_FONT_SWAP
     from PIL import ImageFont
 
     if is_arabic and not font_path:
@@ -325,10 +304,19 @@ def _load_font(font_path, size, is_arabic=False):
         candidates = [font_path] if font_path else list(_SYSTEM_FONT_CANDIDATES)
     for candidate in candidates:
         try:
-            return ImageFont.truetype(str(candidate), size)
+            font = ImageFont.truetype(str(candidate), size)
         except OSError:
             if font_path and candidate == font_path:
                 raise SystemExit(f"cannot load font {font_path!r}")
+            continue
+        if font_path and candidate != font_path and not _WARNED_FONT_SWAP:
+            _WARNED_FONT_SWAP = True
+            print(
+                f"warning: no libraqm, so Arabic text uses {candidate} "
+                "instead of the payload font",
+                file=sys.stderr,
+            )
+        return font
     try:
         return ImageFont.load_default(size=size)
     except TypeError:

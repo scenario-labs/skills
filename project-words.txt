@@ -981,6 +981,7 @@ baborub
 basisu
 bboxes
 betweener
+bidi
 bigonial
 biharmonic
 bilal
@@ -1150,6 +1151,7 @@ lerps
 libil
 libmonobdwgc
 libmp
+libraqm
 libvorbis
 libvpx
 libx264

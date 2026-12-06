@@ -246,15 +246,15 @@ class ArabicShapingAndFontTests(unittest.TestCase):
         basic_font = mock.Mock(layout_engine=ImageFont.Layout.BASIC)
         shaped = pillow_render._shape_arabic_if_needed("بُ", font=basic_font)
         self.assertIn("\u064f", shaped)
-        self.assertEqual(list(shaped), ["\ufe8f", "\u064f"])
+        self.assertEqual(list(shaped), ["\u064f", "\ufe8f"])
 
         mixed_short = pillow_render._shape_arabic_if_needed("A بُ", font=basic_font)
-        self.assertEqual(list(mixed_short), ["A", " ", "\ufe8f", "\u064f"])
+        self.assertEqual(list(mixed_short), ["A", " ", "\u064f", "\ufe8f"])
 
         mixed_parens = pillow_render._shape_arabic_if_needed(
             "Hello (بُ) world", font=basic_font
         )
-        self.assertEqual(mixed_parens, "Hello (\ufe8f\u064f) world")
+        self.assertEqual(mixed_parens, "Hello (\u064f\ufe8f) world")
 
         vocalized = pillow_render._shape_arabic_if_needed("مَرْحَبًا", font=basic_font)
         for mark in ("\u064e", "\u0652", "\u064b"):
@@ -265,18 +265,61 @@ class ArabicShapingAndFontTests(unittest.TestCase):
         self.assertEqual(mixed_vocalized, f"A {vocalized} B")
 
         shadda_isolated = pillow_render._shape_arabic_if_needed("بَّ", font=basic_font)
-        self.assertEqual(list(shadda_isolated), ["\ufe8f", "\u064e", "\u0651"])
+        self.assertEqual(list(shadda_isolated), ["\u0651", "\u064e", "\ufe8f"])
         self.assertEqual(
             pillow_render._shape_arabic_if_needed("A بَّ B", font=basic_font),
             f"A {shadda_isolated} B",
         )
 
         ligature_allah = pillow_render._shape_arabic_if_needed("اللَّهِ", font=basic_font)
-        self.assertEqual(list(ligature_allah), ["\ufdf2", "\u064e", "\u0651", "\u0650"])
+        self.assertEqual(list(ligature_allah), ["\u0650", "\u0651", "\u064e", "\ufdf2"])
         self.assertEqual(
             pillow_render._shape_arabic_if_needed("A اللَّهِ B", font=basic_font),
             f"A {ligature_allah} B",
         )
+
+    def test_basic_layout_draws_each_mark_over_its_base(self):
+        from PIL import Image, ImageChops, ImageDraw, ImageFont
+
+        font = None
+        for candidate in pillow_render._ARABIC_FONT_CANDIDATES:
+            try:
+                font = ImageFont.truetype(candidate, 96, layout_engine=ImageFont.Layout.BASIC)
+                break
+            except OSError:
+                continue
+        if font is None:
+            self.skipTest("no system Arabic font")
+
+        def ink(text):
+            image = Image.new("L", (400, 200))
+            ImageDraw.Draw(image).text((100, 40), text, font=font, fill=255)
+            return image
+
+        base = ink(pillow_render._shape_arabic_if_needed("ب", font=font))
+        marked = ink(pillow_render._shape_arabic_if_needed("بَ", font=font))
+        base_box = base.getbbox()
+        mark_box = ImageChops.subtract(marked, base).getbbox()
+        self.assertIsNotNone(mark_box)
+        self.assertLess(mark_box[0], base_box[2])
+        self.assertGreater(mark_box[2], base_box[0])
+
+    def test_basic_arabic_font_swap_warns_once_on_stderr(self):
+        system_font = next(
+            (c for c in pillow_render._ARABIC_FONT_CANDIDATES if pathlib.Path(c).exists()), None
+        )
+        if system_font is None:
+            self.skipTest("no system Arabic font")
+        err = io.StringIO()
+        with (
+            mock.patch.object(pillow_render, "_has_raqm", return_value=False),
+            mock.patch.object(pillow_render, "_WARNED_FONT_SWAP", False),
+            redirect_stderr(err),
+        ):
+            pillow_render._load_font("/missing/Payload.ttf", 40, is_arabic=True)
+            pillow_render._load_font("/missing/Payload.ttf", 41, is_arabic=True)
+        self.assertEqual(err.getvalue().count("instead of the payload font"), 1)
+        self.assertIn(system_font, err.getvalue())
 
     def test_missing_arabic_shaping_packages_warns_once_on_stderr(self):
         from PIL import ImageFont
@@ -366,7 +409,7 @@ class ArabicShapingAndFontTests(unittest.TestCase):
         ):
             self.assertEqual(
                 pillow_render._bidi_display("A \ufe8f\u064e\u0651"),
-                "A \ufe8f\u064e\u0651",
+                "A \u0651\u064e\ufe8f",
             )
 
     def test_basic_layout_mirrors_paired_punctuation_and_retains_isolates(self):
