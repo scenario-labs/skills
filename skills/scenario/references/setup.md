@@ -26,6 +26,13 @@ owner"); each member then clicks Connect under Customize, Connectors and signs i
 Scenario account. Keep it on OAuth: a fixed API-key header on an organization connector gives every
 member that key's access.
 
+ChatGPT: Scenario is a published ChatGPT app,
+[Scenario in ChatGPT](https://www.scenario.com/plugins/chatgpt), on this endpoint and the same
+Scenario sign-in. Open it in ChatGPT and add it, connect a Scenario account when prompted, then
+describe the task. It works in the teams and projects that account reaches. Asset previews depend on
+ChatGPT's viewer. On a workspace plan, an admin may first need to allow it
+([ChatGPT workspace symptoms](#chatgpt-workspace-symptoms)).
+
 Claude Code without that connector (not signed in with that account, or nobody has added it yet;
 OAuth starts on first use, `/mcp` authenticates by hand):
 
@@ -94,6 +101,22 @@ itself.
   - On Enterprise, a custom role sets the same three options per connector or tool, so an owner
     checks the member's role too (Organization settings, Roles).
 
+## ChatGPT workspace symptoms
+
+On ChatGPT Business, Enterprise, and Edu, workspace admins choose which apps members can install and
+use.
+
+- **Installing the app is disabled by an administrator, or access is unavailable**: when ChatGPT
+  shows this for the Scenario app itself, on a workspace plan, the workspace has not allowed it.
+  - An app that was added and connected, whose Scenario calls now fail, is not this case:
+    [re-authenticate](#re-authenticating) instead.
+  - It is not a Scenario outage or a Scenario account problem. Skip `diagnostics_run` and
+    re-authentication: nothing on Scenario's side changes it.
+  - Only a ChatGPT workspace admin can allow the app. The user asks theirs to enable Scenario for
+    members, then adds it again.
+  - Until then, any other client in this file reaches the same Scenario account.
+  - Unattended: report that the workspace admin must allow the app, then stop.
+
 ## Re-authenticating
 
 A connection that worked and then fails, or a server-side authentication fix, needs a fresh
@@ -108,6 +131,7 @@ handshake: clear the client's stored authorization and connect again before debu
   Developer, Edit Config, remove the entry and `rm -rf ~/.mcp-auth`, then re-add and restart.
 - Codex: `codex mcp logout scenario`, then `codex mcp login scenario`.
 - OpenCode: `opencode mcp logout scenario`, then `opencode mcp auth scenario`.
+- ChatGPT: disconnect the Scenario account from the Scenario app, then connect it again and sign in.
 
 Claude Desktop reopening the browser on every message is orphaned `mcp-remote` processes: quit the
 app fully and reboot; if it persists, `pkill -f mcp-remote && rm -rf ~/.mcp-auth`; then switch to
