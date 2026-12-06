@@ -86,10 +86,13 @@ contiguous nor ordered.
 5. `asset_display` each output asset, one per id.
 6. Report each node's `cuCost` beside the quote: `job_get` each child `jobId` listed in the workflow
    job's `metadata.flow`. A sum that differs from the quote is not an error.
+   - In a `forEach` run, each item's copy of a loop node is its own entry (`<node>__iter__<i>`) with
+     its own `jobId`; the loop's template entries are skipped and carry none.
    - `cuCost` is a billing snapshot, not a consumption record, and omits any quality-gate fee.
    - When the user needs what the run consumed, call `usage` with `start_date` and `end_date`
-     bounding the run and read `totals.totalCU`. Say that it also counts other activity in that
-     project and window, and that a total read soon after the run can lag and grow.
+     bounding the run and read `totals.totalCU`. Report it as the project's consumption in that
+     window, not the run's own: it also counts other activity, and a total read soon after the run
+     can lag and grow.
    - Never call `usage` undated for a run's cost: it then covers the last 31 days.
 
 ## Common mistakes
