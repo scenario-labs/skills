@@ -313,7 +313,7 @@ class ArabicShapingAndFontTests(unittest.TestCase):
         err = io.StringIO()
         with (
             mock.patch.object(pillow_render, "_has_raqm", return_value=False),
-            mock.patch.object(pillow_render, "_WARNED_FONT_SWAP", False),
+            mock.patch.object(pillow_render, "_WARNED", set()),
             redirect_stderr(err),
         ):
             pillow_render._load_font("/missing/Payload.ttf", 40, is_arabic=True)
@@ -321,13 +321,21 @@ class ArabicShapingAndFontTests(unittest.TestCase):
         self.assertEqual(err.getvalue().count("instead of the payload font"), 1)
         self.assertIn(system_font, err.getvalue())
 
+    def test_basic_layout_survives_zero_width_joiner_before_ligature(self):
+        from PIL import ImageFont
+
+        basic_font = mock.Mock(layout_engine=ImageFont.Layout.BASIC)
+        shaped = pillow_render._shape_arabic_if_needed("ب\u200dلا", font=basic_font)
+        self.assertEqual(list(shaped), ["\ufe8e", "\ufee0", "\ufe91"])
+        self.assertEqual(pillow_render._shape_arabic_if_needed("لا", font=basic_font), "\ufefb")
+
     def test_basic_layout_warns_once_that_vowel_marks_are_rough(self):
         from PIL import ImageFont
 
         basic_font = mock.Mock(layout_engine=ImageFont.Layout.BASIC)
         err = io.StringIO()
         with (
-            mock.patch.object(pillow_render, "_WARNED_ROUGH_MARKS", False),
+            mock.patch.object(pillow_render, "_WARNED", set()),
             redirect_stderr(err),
         ):
             pillow_render._shape_arabic_if_needed("مرحبا", font=basic_font)
@@ -342,8 +350,8 @@ class ArabicShapingAndFontTests(unittest.TestCase):
         basic_font = mock.Mock(layout_engine=ImageFont.Layout.BASIC)
         stderr = io.StringIO()
         with (
-            mock.patch.object(pillow_render, "_ARABIC_RESHAPER", None),
-            mock.patch.object(pillow_render, "_WARNED_MISSING_ARABIC_DEPS", False),
+            mock.patch.object(pillow_render, "_ARABIC_RESHAPERS", {}),
+            mock.patch.object(pillow_render, "_WARNED", set()),
             mock.patch("importlib.import_module", side_effect=ImportError("missing")),
             redirect_stderr(stderr),
         ):

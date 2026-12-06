@@ -49,10 +49,14 @@ _ARABIC_FONT_CANDIDATES = (
     "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
 )
 
-_ARABIC_RESHAPER = None
-_WARNED_MISSING_ARABIC_DEPS = False
-_WARNED_FONT_SWAP = False
-_WARNED_ROUGH_MARKS = False
+_ARABIC_RESHAPERS = {}
+_WARNED = set()
+
+
+def _warn_once(key, message):
+    if key not in _WARNED:
+        _WARNED.add(key)
+        print(f"warning: {message}", file=sys.stderr)
 
 
 def _has_raqm():
@@ -70,18 +74,30 @@ def _uses_raqm(font):
     return raqm is not None and getattr(font, "layout_engine", None) == raqm
 
 
-def _get_arabic_reshaper():
-    global _ARABIC_RESHAPER
-    if _ARABIC_RESHAPER is None:
+def _get_arabic_reshaper(ligatures=True):
+    if ligatures not in _ARABIC_RESHAPERS:
         import importlib
 
         arabic_reshaper = importlib.import_module("arabic_reshaper")
         # Leave harakat after their base glyph so UAX #9 W1 gives each mark its
         # base letter's bidi class instead of the preceding space or bracket.
-        _ARABIC_RESHAPER = arabic_reshaper.ArabicReshaper(
-            configuration={"delete_harakat": False, "shift_harakat_position": False}
+        _ARABIC_RESHAPERS[ligatures] = arabic_reshaper.ArabicReshaper(
+            configuration={
+                "delete_harakat": False,
+                "shift_harakat_position": False,
+                "support_ligatures": ligatures,
+            }
         )
-    return _ARABIC_RESHAPER
+    return _ARABIC_RESHAPERS[ligatures]
+
+
+def _reshape(text):
+    try:
+        return _get_arabic_reshaper().reshape(text)
+    except IndexError:
+        # arabic-reshaper 3.1 miscounts ligature offsets after a ZWJ it removed;
+        # without ligatures the contextual letter forms still come out.
+        return _get_arabic_reshaper(ligatures=False).reshape(text)
 
 
 def _has_nsm(text):
@@ -228,28 +244,23 @@ def _bidi_display(text):
 
 
 def _shape_arabic_if_needed(text, font=None):
-    global _WARNED_MISSING_ARABIC_DEPS, _WARNED_ROUGH_MARKS
     if not _ARABIC_RE.search(text) or _uses_raqm(font):
         return text
     try:
-        reshaper = _get_arabic_reshaper()
-        shaped = _bidi_display(reshaper.reshape(text))
+        shaped = _bidi_display(_reshape(text))
     except ImportError:
-        if not _WARNED_MISSING_ARABIC_DEPS:
-            _WARNED_MISSING_ARABIC_DEPS = True
-            print(
-                "warning: arabic-reshaper or python-bidi is not installed; "
-                "rendering Arabic text without BASIC shaping "
-                '(pip install "arabic-reshaper>=3.1,<4" "python-bidi>=0.6.12,<1")',
-                file=sys.stderr,
-            )
+        _warn_once(
+            "arabic-deps",
+            "arabic-reshaper or python-bidi is not installed; "
+            "rendering Arabic text without BASIC shaping "
+            '(pip install "arabic-reshaper>=3.1,<4" "python-bidi>=0.6.12,<1")',
+        )
         return text
-    if _has_nsm(text) and not _WARNED_ROUGH_MARKS:
-        _WARNED_ROUGH_MARKS = True
-        print(
-            "warning: no libraqm, so Arabic vowel marks are placed roughly; "
+    if _has_nsm(text):
+        _warn_once(
+            "rough-marks",
+            "no libraqm, so Arabic vowel marks are placed roughly; "
             "install FriBiDi to enable it, or use the browser engine",
-            file=sys.stderr,
         )
     return shaped
 
@@ -300,7 +311,6 @@ def resolve_font_file(payload):
 
 
 def _load_font(font_path, size, is_arabic=False):
-    global _WARNED_FONT_SWAP
     from PIL import ImageFont
 
     if is_arabic and not font_path:
@@ -318,12 +328,9 @@ def _load_font(font_path, size, is_arabic=False):
             if font_path and candidate == font_path:
                 raise SystemExit(f"cannot load font {font_path!r}")
             continue
-        if font_path and candidate != font_path and not _WARNED_FONT_SWAP:
-            _WARNED_FONT_SWAP = True
-            print(
-                f"warning: no libraqm, so Arabic text uses {candidate} "
-                "instead of the payload font",
-                file=sys.stderr,
+        if font_path and candidate != font_path:
+            _warn_once(
+                "font-swap", f"no libraqm, so Arabic text uses {candidate} instead of the payload font"
             )
         return font
     try:
