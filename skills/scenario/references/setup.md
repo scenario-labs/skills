@@ -106,8 +106,10 @@ itself.
 On ChatGPT Business, Enterprise, and Edu, workspace admins choose which apps members can install and
 use.
 
-- **Installing the app is disabled by an administrator, or access is unavailable**: the user's
-  ChatGPT workspace has not allowed the Scenario app.
+- **Installing the app is disabled by an administrator, or access is unavailable**: when ChatGPT
+  shows this for the Scenario app itself, on a workspace plan, the workspace has not allowed it.
+  - An app that was added and connected, whose Scenario calls now fail, is not this case:
+    [re-authenticate](#re-authenticating) instead.
   - It is not a Scenario outage or a Scenario account problem. Skip `diagnostics_run` and
     re-authentication: nothing on Scenario's side changes it.
   - Only a ChatGPT workspace admin can allow the app. The user asks theirs to enable Scenario for
