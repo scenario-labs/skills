@@ -237,7 +237,7 @@ resolve it; reject cancels the workflow or the containing loop iteration.
 - Unpublish a ready app with `workflow_update` and `status: "draft"`. Per the tool description,
   setting draft unpublishes without deleting the graph or compiled flow. Unpublishing is
   user-consent territory: ask before doing it; with consent granted in the task, proceed, otherwise
-stop and report instead of unpublishing.
+  stop and report instead of unpublishing.
 - `workflow_update` includes `name` only when non-empty (renaming to `""` silently no-ops);
   `description: ""` does clear.
 - Statuses are exactly `draft`, `ready`, `deleted`. "Has an app" really means `flow` is non-empty.
