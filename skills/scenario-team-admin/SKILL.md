@@ -8,19 +8,22 @@ license: MIT
 
 ## Overview
 
-Enterprise teams govern Scenario from the same agent that generates on it: which models anyone may
-run, who is on the team and in which projects, how much each member may spend, and which API keys
-exist with which roles. Every tool here is catalog-only: `scenario_tools_search` returns the schema
-and lane, and `scenario_tool_execute_read` / `write` / `delete` runs it with `{name, parameters}`,
-scope ids inside `parameters` (see the `scenario` skill). Two facts decide most failures before any
-argument does: the identity behind the call, since team-level writes need a human team admin over
-OAuth and refuse API keys, and the list mode the team runs, since the same model-access edit means
-the opposite thing in blocklist and allowlist mode. `teams_list` already tells you both: each team
-row carries `modelsManagement`, its model lists, `plan`, and `context.userRole`. A credential that
-reaches one team and one project has its scope; more than one is a stop-and-list, per the `scenario`
-skill. If a sibling skill named here is missing from your available skills, load it with `skill_get`
-(Scenario MCP) or ask the user to install it (https://github.com/scenario-labs/skills#install);
-unattended, proceed from tool schemas and flag the gap.
+Every tool here is catalog-only: `scenario_tools_search` returns the schema and lane, and
+`scenario_tool_execute_read` / `write` / `delete` runs it with `{name, parameters}`, scope ids
+inside `parameters` (see the `scenario` skill). Two facts decide most failures before any argument
+does:
+
+- the identity behind the call: team-level writes need a human team admin over OAuth and refuse API
+  keys;
+- the team's list mode: the same model-access edit means the opposite thing in blocklist and
+  allowlist mode.
+
+`teams_list` already tells you both: each team row carries `modelsManagement`, its model lists,
+`plan`, and `context.userRole`. A credential that reaches one team and one project has its scope;
+more than one is a stop-and-list, per the `scenario` skill. If a sibling skill named here is missing
+from your available skills, load it with `skill_get` (Scenario MCP) or ask the user to install it
+(https://github.com/scenario-labs/skills#install); unattended, proceed from tool schemas and flag
+the gap.
 
 ## Quick reference
 
@@ -29,7 +32,7 @@ unattended, proceed from tool schemas and flag the gap.
 | Read model access    | `model_access_get`                                                  | read                       | Mode and active lists; `include_models` lists per-model `access` (OAuth team admins) |
 | Change model access  | `model_access_update`                                               | write                      | `level` `team` or `project`; exactly one of `add_models`, `remove_models`            |
 | Team roster          | `team_members_list`                                                 | read                       | Members and pending invitations                                                      |
-| Invite               | `team_members_add`                                                  | write                      | 1 to 32 `emails`, `role`, optional `project_ids` joined on acceptance                |
+| Invite               | `team_members_add`                                                  | write                      | 1 to 32 `emails`, `role`; optional `max_consumption`, `project_ids` (on acceptance)  |
 | Roles and spend caps | `team_members_update`                                               | write                      | `member_ids` 1 to 32; `role` and/or `max_consumption`                                |
 | Remove from the team | `team_members_remove`                                               | delete                     | Also withdraws invitations; access ends immediately                                  |
 | Project roster       | `project_members_list`, `_add`, `_update`, `_remove`                | read, write, delete        | Roles `admin` (Owner), `editor` (Contributor), `reader` (Viewer)                     |
@@ -98,9 +101,23 @@ with its `remaining` list.
 `project_ids` on acceptance; outcomes are `invited`, `failed`, or `skipped` with the reason (already
 a member, already invited, seat limit reached). `project_id` on the call grants nothing. Like role
 changes, inviting takes a team admin over OAuth or a team-scoped key with `team.members.manage`; a
-project-scoped key gets a permission error. A pending invitation carries no member id, so its cap
-waits for acceptance. `project_members_add` takes people already on the team, as user ids or emails
-(emails need `team_id` to resolve), with a required project role.
+project-scoped key gets a permission error.
+
+Cap invitees on the invite itself:
+
+- `max_consumption` on `team_members_add` applies to every invitee when they accept: zero or more
+  caps, `-1` is unlimited, and omitting it leaves them on the team-wide default.
+- An invitee who joined another way first keeps their existing cap.
+- A cap sent through an API key never applies to an invitee joining as `admin`.
+- An email skipped as already invited keeps its old invitation and cap: report it. A pending
+  invitation has no member id, so `team_members_update` cannot change its cap. Never withdraw it to
+  recap: `team_members_remove` removes a member once the invitee accepts.
+- `team_members_list` shows caps (`unlimited`, `max_consumption`) on members and pending invitations
+  to a team admin over OAuth only. Members also carry this period's `consumption`, `remaining`, and
+  `period {start, end}`. Other callers never see these fields.
+
+`project_members_add` takes people already on the team, as user ids or emails (emails need `team_id`
+to resolve), with a required project role.
 
 Removal is the delete lane and immediate: `team_members_remove` ends the person's access everywhere
 and withdraws pending invitations, `project_members_remove` leaves team membership and other
@@ -159,8 +176,9 @@ project-lifetime figures, so always pass the range: `totals` and the per-user `c
 (`userId`, `total`) follow `start_date` and `end_date`, and a member ranking comes from those rows.
 The per-day series (`include: ["usages.daily"]` per usage type, `["modelUsages.daily"]` per model)
 carry no user dimension; `nsfwUsages` adds moderation totals and `activity` the raw event log. Never
-attribute spend by adding up your own calls. Read consumption before setting caps: both are in CU
-over the billing period, and a cap below what a member has already spent stops them at once.
+attribute spend by adding up your own calls. Before capping, read each member's `consumption` in
+`team_members_list`, not `consumption_limit_get` (the caller's own): both are CU over the billing
+period, and a cap below a member's spend stops them at once.
 
 ## Worked example: lock a project to approved models and cap the contractors
 
@@ -183,13 +201,16 @@ over the billing period, and a cap below what a member has already spent stops t
 4. `scenario_tool_execute_read` with `name: "team_members_list"`: the two contractors' member ids.
    `scenario_tool_execute_write` with `name: "team_members_update"`,
    `parameters: {"team_id", "project_id", "member_ids": [<two ids>], "max_consumption": 2000}`. On
-   `status: "partial"`, call again with `remaining`.
+   `status: "partial"`, call again with `remaining`. A contractor not yet on the team is invited
+   capped in one call: `team_members_add` with `emails`, `max_consumption: 2000`, and
+   `project_ids: [<project id>]`.
 5. `scenario_tool_execute_read` with `name: "api_keys_list"` for the project. A render-farm key
    running as `admin` is narrowed with `api_key_update`, `role: "assets.read;models.run"`, and any
    key nobody can account for is deleted only after the user confirms it by name.
 6. Confirm: `model_access_get` with `project_id` shows the project list `configured` with the three
-   ids; later in the period, `usage` with the date range and `include: ["usages.daily"]` shows the
-   contractors' consumption against the cap.
+   ids. `team_members_list` shows each pending invitation's cap. Later in the period, `usage` with
+   the date range and `include: ["usages.daily"]` shows the contractors' consumption against the
+   cap.
 
 ## Common mistakes
 
@@ -205,7 +226,9 @@ over the billing period, and a cap below what a member has already spent stops t
   OAuth.
 - `arguments` instead of `parameters` on the executor: dropped silently and surfaced as a scope
   error (see `scenario`).
-- Setting caps with a `team.members.manage` key: it can change roles, not caps.
+- Setting caps through `team_members_update` with a `team.members.manage` key: it can change roles,
+  not caps.
+- Inviting now and capping after acceptance: pass `max_consumption` on `team_members_add`.
 - Reading an undated `usage` call as the period's spend: its figures are project-lifetime. Pass
   `start_date` and `end_date`, rank members from the dated `consumption` rows, and use the per-day
   series only to cross-check a period total, since it carries no user dimension.
