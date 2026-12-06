@@ -140,7 +140,7 @@ Local inputs go up with `upload_asset`:
 - Both calls take scope and nothing else: no parts list, no etags.
 - A decode error in `upload_asset` (`libpng read error`, `Corrupt JPEG data`,
   `unable to read pixels`) means the inline base64 `data` broke, not the file.
-  - The agent retypes every character, so a long string breaks; re-sending repeats the error.
+  - Retyping breaks a long string; re-sending repeats the error.
   - With a shell, switch to `file_size`, even when the user asked for inline, and say why.
 - Re-completing an `upload_id` never clears a completion error. Find the cause, then restart with a
   fresh `upload_asset`:
@@ -241,16 +241,16 @@ publication.
   - `ask_user`: present the options; the user's pick wins (unattended: the task, else `proceed`).
   - `proceed`: prefer `specialty.model_id`, else the first `ranked` entry not marked deprecated in
     its `caveats`, `tradeoff`, or `explanation`. Confirm the pick's `caveats` that change the result
-    or need a missing input (unattended: the task, else name the default taken). Seed `parameters`
-    with its schema-checked `suggested_inputs`.
+    or need a missing input (unattended: the task, else a named default, else the next eligible
+    entry the task satisfies, else report and stop). Seed `parameters` with its schema-checked
+    `suggested_inputs`.
 - Debugging blind: the `diagnose` MCP prompt returns trace ids, as does `diagnostics_run` with the
   failing call's scope pair and any `mcpt_` ids seen as `observed_trace_ids`.
 - Guessing a file field's name: 400 `Input image is required` (or `referenceImages`, `startImage`,
   `frontImage`, `video`: each model names its own) means the payload lacks the schema's `required`
   field. Copy it verbatim. A URL there reads as missing.
 - Feeding an image field a video, audio, or 3D asset: 400 `Unhandled image format` lists the
-  accepted types. `asset_get` reports the asset's `mimeType`; pull a still with the clip's
-  `firstFrame` when the model wants an image.
+  accepted types. `asset_get` reports its `mimeType`; pass a clip's `firstFrame` id instead.
 - `filters.kind` on `search` with `target="models"`: a 400 `"kind" is not a filterable field`.
   Narrow models by `filters.type` (architecture) or `tags`, or `recommend` a capability.
 - Filtering `models_list` by `type` without `privacy: "public"`: a 400 says so. A private listing
