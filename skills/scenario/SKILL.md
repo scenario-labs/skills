@@ -41,9 +41,9 @@ Two tool kinds:
 
 - Resolve scope first, then pass `team_id` and `project_id` on every call.
 - A team is the organization holding projects. "My organization" or "my studio" names it.
-- `teams_list` returns the account's teams and projects. Without the user's team, never retry,
-  switch teams, or relay upgrades: [missing team](references/setup.md#missing-team). `projects_list`
-  needs a `team_id`.
+- `teams_list` returns the account's teams and their projects. `projects_list` needs a `team_id`.
+- The user's team absent: never retry, switch teams, or relay an upgrade.
+  [Missing team](references/setup.md#missing-team).
 - Confirm the pair with the user: a guess writes into someone else's project. Unattended, take the
   task's pair, else stop and list.
 - The server fills scope only for read-only tools with one candidate, so an omission fails once a
@@ -180,13 +180,12 @@ Uploading and filing alone are not publication.
   fill it. Unattended, use the task's pair, else stop and list.
   - The reply names one pair ("Resolved for you"): confirm, retry with both ids; no lookup.
   - It lists several: the user picks.
-- **403 Forbidden**: usually wrong scope, not missing; re-check the id pair. Not a member:
-  [missing team](references/setup.md#missing-team). A private asset input reads only from its own
-  project:
-  - ask which project holds it (unattended: the task names it, else stop);
-  - run catalog `asset_copy` (write lane) with that project as `project_id`, plus `asset_id` and
-    `target_project_id`;
-  - use the returned id. `asset_copy` copies only between projects of one team.
+- **403 Forbidden**: usually wrong scope, not missing; re-check the id pair. A private asset input
+  reads only from its own project:
+- ask which project holds it (unattended: the task names it, else stop);
+- run catalog `asset_copy` (write lane) with that project as `project_id`, plus `asset_id` and
+  `target_project_id`;
+- use the returned id. `asset_copy` copies only between projects of one team.
 - **403 naming a plan**: never retry; relay its upgrade step; switch models or tools only if the
   user (unattended: the task) agrees. `recommend` flags these `requires_plan_upgrade` (never run
   one) unless its response says gating is `_degraded`.
