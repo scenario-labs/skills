@@ -107,12 +107,14 @@ Cap invitees on the invite itself:
 
 - `max_consumption` on `team_members_add` applies to every invitee when they accept: zero or more
   caps, `-1` is unlimited, and omitting it leaves them on the team-wide default.
-- An invitee who joined another way before accepting keeps the cap they already have.
+- An invitee who joined another way first keeps their existing cap.
 - A cap sent through an API key never applies to an invitee joining as `admin`.
-- An email skipped as already invited keeps its old invitation and cap: report it to the user. Never
-  withdraw it to recap, since `team_members_remove` removes a member once the invitee accepts.
-- `team_members_list` shows a pending invitation's cap (`unlimited`, `max_consumption`) to a team
-  admin over OAuth only; other callers, API keys included, never see cap fields.
+- An email skipped as already invited keeps its old invitation and cap: report it. A pending
+  invitation has no member id, so `team_members_update` cannot change its cap. Never withdraw it to
+  recap: `team_members_remove` removes a member once the invitee accepts.
+- `team_members_list` shows caps (`unlimited`, `max_consumption`) on members and pending invitations
+  to a team admin over OAuth only. Members also carry this period's `consumption`, `remaining`, and
+  `period {start, end}`. Other callers never see these fields.
 
 `project_members_add` takes people already on the team, as user ids or emails (emails need `team_id`
 to resolve), with a required project role.
@@ -174,8 +176,9 @@ project-lifetime figures, so always pass the range: `totals` and the per-user `c
 (`userId`, `total`) follow `start_date` and `end_date`, and a member ranking comes from those rows.
 The per-day series (`include: ["usages.daily"]` per usage type, `["modelUsages.daily"]` per model)
 carry no user dimension; `nsfwUsages` adds moderation totals and `activity` the raw event log. Never
-attribute spend by adding up your own calls. Read consumption before setting caps: both are in CU
-over the billing period, and a cap below what a member has already spent stops them at once.
+attribute spend by adding up your own calls. Before capping, read each member's `consumption` in
+`team_members_list`, not `consumption_limit_get` (the caller's own): both are CU over the billing
+period, and a cap below a member's spend stops them at once.
 
 ## Worked example: lock a project to approved models and cap the contractors
 
@@ -205,9 +208,9 @@ over the billing period, and a cap below what a member has already spent stops t
    running as `admin` is narrowed with `api_key_update`, `role: "assets.read;models.run"`, and any
    key nobody can account for is deleted only after the user confirms it by name.
 6. Confirm: `model_access_get` with `project_id` shows the project list `configured` with the three
-   ids. `team_members_list` (team admin over OAuth) shows each pending invitation's cap. Later in
-   the period, `usage` with the date range and `include: ["usages.daily"]` shows the contractors'
-   consumption against the cap.
+   ids. `team_members_list` shows each pending invitation's cap. Later in the period, `usage` with
+   the date range and `include: ["usages.daily"]` shows the contractors' consumption against the
+   cap.
 
 ## Common mistakes
 
