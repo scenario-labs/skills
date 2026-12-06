@@ -131,6 +131,7 @@ handshake: clear the client's stored authorization and connect again before debu
   Developer, Edit Config, remove the entry and `rm -rf ~/.mcp-auth`, then re-add and restart.
 - Codex: `codex mcp logout scenario`, then `codex mcp login scenario`.
 - OpenCode: `opencode mcp logout scenario`, then `opencode mcp auth scenario`.
+- ChatGPT: disconnect the Scenario account from the Scenario app, then connect it again and sign in.
 
 Claude Desktop reopening the browser on every message is orphaned `mcp-remote` processes: quit the
 app fully and reboot; if it persists, `pkill -f mcp-remote && rm -rf ~/.mcp-auth`; then switch to
