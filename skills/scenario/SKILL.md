@@ -53,7 +53,7 @@ Two tool kinds:
 
 | Step              | Tool                                     | Notes                                                                        |
 | ----------------- | ---------------------------------------- | ---------------------------------------------------------------------------- |
-| Resolve scope     | `teams_list`, then `projects_list`       | Once per session; pass the ids on every call                                 |
+| Resolve scope     | `teams_list`, then `projects_list`       | Once per session                                                             |
 | Find a model      | `search` or `recommend`                  | Free; `recommend` for a capability, `search` for a name                      |
 | Get the schema    | `model_schema_get`                       | Always before `model_run`; check `runs_as` and caps                          |
 | Generate          | `model_run`                              | Schema-conformant `parameters`; `dry_run` for cost                           |
@@ -190,10 +190,10 @@ Uploading and filing alone are not publication.
 - **403 naming a plan**: never retry; relay its upgrade step; switch models or tools only if the
   user (unattended: the task) agrees. `recommend` flags these `requires_plan_upgrade` (never run
   one) unless its response says gating is `_degraded`.
-- **410 `has been retired`**: never retry. `details.replacementModelId`, when present, names a
-  different model: rebuild the payload from its `model_schema_get`, `dry_run` it, and switch only if
-  the user (unattended: the task) agrees, else report and stop. Without one, `recommend` the
-  capability.
+- **410 `has been retired`**: never retry. `details.replacementModelId`, when present, names the
+  successor: rebuild the payload from its `model_schema_get` and `dry_run` it. Switch only once the
+  user approves the swap and every changed value (unattended: the task, within its budget); else
+  report and stop. Without one, `recommend` the capability.
 - **429 with `details.actionName` = `parallel-custom-jobs`**: the per-team generation concurrency
   ceiling. Keep at most `actionLimit` jobs in flight: launch with `wait=false`, and retire jobs with
   `jobs_wait` before launching more. An immediate retry repeats the error.
@@ -229,8 +229,8 @@ Uploading and filing alone are not publication.
 - **400 `At least one of query, filter, image, or images must be provided`**: `search` never lists
   bare. A newest-first asset listing is `target="assets"`, `filter="createdAt EXISTS"`,
   `sort_by=["createdAt:desc"]`.
-- **`recommend` client-side timeout**: it commonly runs 30 seconds to over a minute. Wait or re-call
-  it; never fall back to `search` for a capability.
+- **`recommend` client-side timeout**: it can run over a minute. Wait or re-call it; never fall back
+  to `search` for a capability.
 - **`recommend`: `Provide a prompt describing the task…`**: re-send the need as `prompt` (any other
   key is silently dropped), plus `capability` when known.
 
