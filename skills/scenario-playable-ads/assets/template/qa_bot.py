@@ -40,9 +40,10 @@ def fail(s, t):
 
 # storyboard frames from the active run, matched to real gameplay frames in COMPARE
 STORYBOARD = [
-    ("1-hook", {"time": 0.3}),
+    ("1-hook", {"time": 0.9}),   # v6: after the hook banner and the hand have faded in (0.3 s caught them mid-fade)
     ("2-core-loop", {"event": "pop", "nth": 3, "delay": 0.2}),
-    ("3-payoff", {"event": "payoff", "delay": 0.3}),
+    # v5: "best" keeps the frame where the payoff is biggest within "window" s; "min" is what it must beat
+    ("3-payoff", {"event": "payoff", "best": lambda s: s.get("payoff", 0), "window": 1.2, "min": 0.2}),
     ("3b-late-play", {"event": "pop", "data": {"score": {">=": 30}}, "delay": 0.2}),   # comparison filter
     ("4-result", {"event": "result", "delay": 0.8}),
     ("5-end-card", {"event": "endcard", "delay": 1.0}),
@@ -58,4 +59,4 @@ COMPARE = {
     # "3-payoff": "analysis/frames/f_5.5.png",
 }
 CTA_WAIT = "endcard"
-# ACTIVE_LENGTH = (33, 52)   # optional: the allowed end-card time of the active run, in seconds
+# ACTIVE_LENGTH = (28, 62)   # optional: the allowed end-card time of the active run, in seconds

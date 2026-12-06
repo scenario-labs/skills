@@ -39,7 +39,12 @@ async function net(
   return env;
 }
 
-const names = (env: any) => env.events().map((e: any) => e.name);
+// lifecycle events only: "track" repeats them as the analytics funnel and has its own tests below
+const names = (env: any) =>
+  env
+    .events()
+    .map((e: any) => e.name)
+    .filter((n: string) => n !== "track");
 
 describe("store link", () => {
   it.each([
@@ -66,7 +71,10 @@ describe("cta", () => {
     const env = await net("web");
     env.PA.net.cta();
     expect(env.win.open).toHaveBeenCalledWith(STORE.android, "_blank");
-    expect(env.events("cta")[0].data).toEqual({ network: "web" });
+    expect(env.events("cta")[0].data).toEqual({
+      network: "web",
+      source: "ingame",
+    });
   });
 
   it.each([
@@ -128,23 +136,76 @@ describe("cta", () => {
     expect(env.win.open).toHaveBeenCalledWith(STORE.android, "_blank");
   });
 
-  it.each(["applovin", "unity", "mraid"])(
-    "%s holds the first tap and opens the store through mraid after",
+  it.each(["applovin", "unity", "mraid", "chartboost"])(
+    "%s holds the store until the second tap and one real move",
     async (network) => {
       const mraid = fakeMraid();
       const env = await net(network, { mraid });
       env.PA.input.taps = 1;
       env.PA.net.cta();
       expect(mraid.open).not.toHaveBeenCalled();
-      expect(env.events("ctaHeld")[0].data).toEqual({ network });
+      expect(env.events("ctaHeld")[0].data).toEqual({
+        network,
+        source: "ingame",
+        played: false,
+      });
+      // a second tap with no move on the play area still opens nothing, from the game or from the pill
       env.PA.input.taps = 2;
       env.PA.net.cta();
+      env.PA.net.cta("pill");
+      expect(env.PA.net.ctaReady("pill")).toBe(false);
+      expect(mraid.open).not.toHaveBeenCalled();
+      expect(env.events("ctaHeld")).toHaveLength(3);
+      env.PA.input.plays = 1;
+      expect(env.PA.net.ctaReady("pill")).toBe(true);
+      env.PA.net.cta("pill");
       expect(mraid.open).toHaveBeenCalledWith(STORE.android);
+      expect(env.events("cta")[0].data).toEqual({ network, source: "pill" });
       expect(env.win.open).not.toHaveBeenCalled();
     },
   );
 
-  it("a pill tap counts toward the first-tap rule like any tap", async () => {
+  it("the end card opens the store on a strict network without a move", async () => {
+    const mraid = fakeMraid();
+    const env = await net("unity", { mraid });
+    env.PA.input.taps = 1;
+    env.PA.net.cta("endcard");
+    expect(mraid.open).not.toHaveBeenCalled();
+    env.PA.input.taps = 2;
+    env.PA.net.cta("endcard");
+    expect(mraid.open).toHaveBeenCalledTimes(1);
+  });
+
+  it("networks without the first-tap rule are always ready", async () => {
+    const env = await net("meta");
+    expect(env.PA.net.ctaReady()).toBe(true);
+    expect(env.PA.net.ctaReady("pill")).toBe(true);
+  });
+
+  it("ironsource opens the store through dapi", async () => {
+    const dapi = { openStoreUrl: vi.fn() };
+    const env = await net("ironsource", { dapi });
+    env.PA.input.taps = 2;
+    env.PA.input.plays = 1;
+    env.PA.net.cta();
+    expect(dapi.openStoreUrl).toHaveBeenCalledTimes(1);
+    expect(env.win.open).not.toHaveBeenCalled();
+  });
+
+  it("stops opening the store at cfg.ctaPolicy.storeOpenCap", async () => {
+    const env = await loadRuntime({ network: "web" });
+    await boot(env, { ctaPolicy: { storeOpenCap: 1 } });
+    env.PA.net.cta();
+    env.PA.net.cta();
+    expect(env.win.open).toHaveBeenCalledTimes(1);
+    expect(env.events("ctaCapped")[0].data).toEqual({
+      network: "web",
+      source: "ingame",
+      opens: 1,
+    });
+  });
+
+  it("the pill waits for a real move on a strict network", async () => {
     const mraid = fakeMraid();
     const env = await loadRuntime({ network: "applovin", win: { mraid } });
     await boot(
@@ -158,6 +219,11 @@ describe("cta", () => {
     expect(env.PA.pillRect).toEqual({ x: 180, y: 75 });
     expect(env.rec.of("fillText")[0][0]).toBe("GET IT");
     env.tap(180, 75);
+    env.tap(180, 75);
+    expect(mraid.open).not.toHaveBeenCalled();
+    expect(env.PA.input.plays).toBe(0);
+    env.tap(100, 400); // the play area: a real move
+    expect(env.PA.input.plays).toBe(1);
     expect(mraid.open).not.toHaveBeenCalled();
     env.tap(180, 75);
     expect(mraid.open).toHaveBeenCalledTimes(1);

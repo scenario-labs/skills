@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 // game.js is a classic script that reads window.PA and window.GAME_CFG. The fake PA below keeps the
@@ -6,6 +7,20 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 // at x = 360 with vy = 205, stacked 160 px apart from y = 470.
 const GAME = "../../skills/scenario-playable-ads/assets/template/src/game.js";
 const STEP = 1 / 60;
+
+// The template's own English strings, read from its page config, so the texts asserted below are the shipped ones.
+function englishStrings(): Record<string, string> {
+  const html = readFileSync(
+    new URL(
+      "../../skills/scenario-playable-ads/assets/template/src/index.src.html",
+      import.meta.url,
+    ),
+    "utf8",
+  );
+  const table = /strings:\s*\{\s*en:\s*(\{[\s\S]*?\n\s*\}),/.exec(html);
+  return new Function("return " + table![1])();
+}
+const EN = englishStrings();
 
 type Call = { k: string; a: any[] };
 type Tween = {
@@ -68,7 +83,13 @@ function makePA() {
       ctaPill: record("ctaPill"),
       hintHand: record("hintHand"),
       banner: record("banner"),
+      plate: record("plate"),
     },
+    // PA.t as the runtime resolves it for the default language: the string, with {name} filled from vars
+    t: (key: string, vars: Record<string, unknown> = {}) =>
+      (EN[key] ?? key).replace(/\{(\w+)\}/g, (_: string, k: string) =>
+        String(vars[k]),
+      ),
     audio: {
       play: (...a: any[]) => sounds.push(a),
       duck: (...a: any[]) => ducks.push(a),
@@ -452,6 +473,18 @@ describe("payoff", () => {
   function popTo(score: number) {
     while (game.qa().score < score) popOne();
   }
+
+  it("reports where the payoff is even when the tenth pop empties the screen", async () => {
+    // the fastest pieces (vy 239) show 0.84 s after they spawn, before the next one spawns at 0.9 s:
+    // a player who pops each piece as it shows reaches the payoff with nothing else in the level
+    vi.spyOn(Math, "random").mockReturnValue(0.99);
+    await load();
+    for (let i = 0; i < 10; i++) popOne();
+    expect(event("payoff").data.popped).toBe(0);
+    const rect = game.qa().payoffRect;
+    expect(rect).not.toBeNull();
+    expect([rect.w, rect.h]).toEqual([80, 80]);
+  });
 
   it("pops everything on screen at the tenth pop, once", () => {
     popTo(9);
