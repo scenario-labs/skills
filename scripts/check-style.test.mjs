@@ -585,7 +585,7 @@ test("accepts the skill_get note wrapped across lines", (t) => {
   write(
     SKILL,
     skill(
-      "scenario-demo-expert sculpts. It installs locally, so `skill_get`\ncannot fetch it.",
+      "scenario-demo-expert sculpts. It installs locally, so `skill_get`\ncannot fetch it: ask the user to install it; unattended, proceed\nwithout it and flag the gap.",
     ),
   );
   assert.ok(!style().includes(LOCAL));

@@ -27,9 +27,10 @@ never interchangeable with the hosted server's (`models_list`, `model_run`, `job
 collection rename or deletion, workflow authoring and usage stay on mcp.scenario.com: see the
 `scenario` skill, and connect both servers when a task needs both. Modeling, sculpting, rigging or
 shading through bpy is the `scenario-blender-expert` skill's work; exporting for an engine is
-`scenario-blender-export`'s. Those two and scenario-blender-blockout are expert tools: they install
-locally, so `skill_get` cannot fetch them. If a sibling skill named here is missing from your
-available skills, load it with `skill_get` (Scenario MCP) or ask the user to install it
+`scenario-blender-export`'s. Those two and scenario-blender-blockout are expert tools that install
+locally, so `skill_get` cannot fetch them: ask the user to install a missing one; unattended,
+proceed without it and flag the gap. If a sibling skill named here is missing from your available
+skills, load it with `skill_get` (Scenario MCP) or ask the user to install it
 (https://github.com/scenario-labs/skills#install); unattended, proceed from tool schemas and flag
 the gap.
 
