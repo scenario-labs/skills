@@ -12,13 +12,12 @@ Images, video, 3D, and audio across 500+ models, plus custom training.
 
 ## Setup
 
-- Endpoint: `https://mcp.scenario.com/mcp` (Streamable HTTP). Prefer OAuth: no credentials pass
-  through the conversation.
-- Client config, headless API-key setup, and per-client re-authentication:
+- Endpoint: `https://mcp.scenario.com/mcp`; prefer OAuth.
+- Client config, headless API keys, and per-client re-authentication:
   [references/setup.md](references/setup.md).
 - Never ask an agent to collect, encode, or echo a secret.
 - A previously authenticated connection now failing: re-authenticate before debugging.
-  `diagnostics_run` names the layer (`auth`, `tenant-scope`, `api-unreachable`, or `healthy`).
+  `diagnostics_run` names the layer.
 
 Two tool kinds:
 
@@ -42,7 +41,9 @@ Two tool kinds:
 
 - Resolve scope, then pass `team_id` and `project_id` on every call.
 - A team is the organization holding projects. "My organization" or "my studio" names it.
-- `teams_list` returns the teams with their projects. `projects_list` needs a `team_id`.
+- `teams_list` returns the account's teams and projects. `projects_list` needs a `team_id`.
+- User's team absent: never retry, switch teams, or relay upgrades.
+  [Missing team](references/setup.md#missing-team).
 - Confirm the pair with the user: a guess writes into someone else's project. Unattended, take the
   task's pair, else stop and list.
 - The server fills scope only for read-only tools with one candidate, so an omission fails once a
@@ -66,8 +67,8 @@ Two tool kinds:
 | Saved preferences | `memory_recall`                          | OAuth only; before generating in a project, again after switching            |
 
 - **Multi-step request** ("product video with voiceover", "concept to 3D"): catalog
-  `plan_generation` (read lane). Plain words in `description`, ordered steps out, each naming a tool
-  and an optional model hint. It runs nothing. A single step goes to `recommend`.
+  `plan_generation` (read lane). Plain words in `description`, ordered steps out, each naming a
+  tool. It runs nothing. A single step goes to `recommend`.
 - **Stated preference** ("always 9:16"): catalog `memory_set` (delete lane), `scope`
   `project_user_memory` (`user_memory` across projects). It replaces the whole layer: `memory_get`
   and merge first.
@@ -179,8 +180,9 @@ Uploading and filing alone are not publication.
   fill it.
   - The reply names one pair ("Resolved for you"): confirm, retry with both ids; no lookup.
   - It lists several: the user picks.
-- **403 Forbidden**: usually wrong scope, not missing; re-check the id pair. A private asset input
-  reads only from its own project:
+- **403 Forbidden**: usually wrong scope, not missing; re-check the id pair. Not a member:
+  [missing team](references/setup.md#missing-team). A private asset input reads only from its own
+  project:
   - ask which project holds it (unattended: the task names it, else stop);
   - run catalog `asset_copy` (write lane) with that project as `project_id`, plus `asset_id` and
     `target_project_id`;

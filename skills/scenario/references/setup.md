@@ -66,7 +66,8 @@ Gemini CLI: the server in `~/.gemini/settings.json`, then `/mcp auth scenario`. 
 standard URL through their CLI or configuration file.
 
 Verify with a free call: "List my Scenario teams" should return `teams_list` output.
-`diagnostics_run` names the failing layer when it does not.
+`diagnostics_run` names the failing layer (`auth`, `tenant-scope`, `api-unreachable`, or `healthy`)
+when it does not.
 
 ## Claude connector symptoms
 
@@ -112,6 +113,48 @@ handshake: clear the client's stored authorization and connect again before debu
 Claude Desktop reopening the browser on every message is orphaned `mcp-remote` processes: quit the
 app fully and reboot; if it persists, `pkill -f mcp-remote && rm -rf ~/.mcp-auth`; then switch to
 the Connectors setup above, which ends the problem for good.
+
+## Missing team
+
+A healthy connection can be signed in to an account outside the user's team. `teams_list` returns
+only the teams the signed-in account belongs to, so a team that account was never invited to is
+absent. `diagnostics_run` checks only the team and project passed to it, so it never lists the team
+the user meant.
+
+Symptoms:
+
+- `teams_list` returns no team, or only a personal one where the user expects their studio's.
+- A call is refused because the account is not a member of that team, or of any team.
+- `diagnostics_run` with the missing team's ids reports `tenant-scope`.
+- Plan-gated work is refused with an upgrade prompt: the only team in reach is personal, on a lower
+  `plan` (a `teams_list` field).
+
+No call this account can make adds it to the team. Never retry, pick another team, or relay the
+upgrade prompt as the fix. Instead:
+
+1. Name the connected account. Catalog `consumption_limit_get` (read lane) returns it as
+   `caller.email`, and `caller.kind` tells an account from an API key.
+   - Make this read even when the task authorizes one scope: it is free, writes nothing, and is part
+     of the diagnosis.
+   - Pass a `team_id` that `teams_list` showed, plus one of its `project_id`s when it lists any: a
+     read there is not a switch. A team with no project still answers: `project_id` only adds the
+     project's cap.
+   - With no team, the read has no scope to run in. Then, or with no `caller.email` in the reply,
+     say the tools cannot show it and ask which address the user signed in with.
+2. Tell the user the team is missing because that account is not a member.
+3. Give both fixes:
+   - a team admin invites that exact address, and the invitation takes effect once accepted from its
+     email;
+   - or the user reconnects with the account that is a member
+     ([re-authenticating](#re-authenticating)), signing in as that account when the browser prompts.
+4. After either, re-run `teams_list` and confirm the team appears before any other call.
+
+An API key (`caller.kind: "api_key"`) has no account to invite: it reaches only its own project. The
+fix there is a key created in the user's team and project ([API keys](#api-keys-headless-or-ci)).
+
+Never invite the account or change membership yourself to clear this: a team admin decides.
+Unattended: report the account (or that the tools could not show it) and the fixes that apply, then
+stop.
 
 ## API keys (headless or CI)
 
