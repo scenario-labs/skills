@@ -7,7 +7,8 @@ resolve in order: font_url (.ttf/.otf download), font_family via Google
 Fonts (TrueType variant), then a local system font as a last resort.
 
 Requires Pillow (pip install pillow); Arabic text without libraqm also uses
-arabic-reshaper and python-bidi (pip install arabic-reshaper python-bidi).
+arabic-reshaper and python-bidi
+(pip install "arabic-reshaper>=3.1,<4" "python-bidi>=0.6.12,<1").
 """
 
 import re
@@ -260,7 +261,7 @@ def _shape_arabic_if_needed(text, font=None):
             print(
                 "warning: arabic-reshaper or python-bidi is not installed; "
                 "rendering Arabic text without BASIC shaping "
-                "(pip install arabic-reshaper python-bidi)",
+                '(pip install "arabic-reshaper>=3.1,<4" "python-bidi>=0.6.12,<1")',
                 file=sys.stderr,
             )
         return text
