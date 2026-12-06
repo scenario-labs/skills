@@ -126,7 +126,9 @@ if [ -n "$expert_names" ]; then
     f="${dir}SKILL.md"
     named=$(grep -oE "$expert_pattern" "$f" | grep -oE 'scenario(-[a-z0-9]+)+' | sort -u | paste -sd' ' - || true)
     [ -n "$named" ] || continue
-    tr -s '[:space:]' ' ' <"$f" | grep -qF '`skill_get` cannot fetch' && continue
+    # Not grep -q: under pipefail, its early exit can SIGPIPE tr and fail a file
+    # that does carry the note.
+    tr -s '[:space:]' ' ' <"$f" | grep -F '`skill_get` cannot fetch' >/dev/null && continue
     local_hits="${local_hits}  $f: names ${named}
 "
   done
