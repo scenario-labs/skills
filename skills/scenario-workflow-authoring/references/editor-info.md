@@ -146,9 +146,11 @@ using one.
 - Concatenate with `+`:
   `'A portrait of ' + trim(text1_output) + ' in the style of ' + text2_output`.
 - Custom functions: `trim(string)`, `slice(list, start, end)`. Standard CEL is available (`size`,
-  `matches`, `startsWith`, `endsWith`, `contains`, `replace`, `split`, `substring`, `lowerAscii`,
+  `matches`, `startsWith`, `endsWith`, `contains`, `split`, `substring`, `lowerAscii`,
   `upperAscii`, and the `has` / `all` / `exists` / `map` / `filter` macros). The ternary
   `condition ? a : b` works, which is how a prompt varies with an input (see the `ifElse` section).
+  - `replace` is not available: the runtime reports no matching overload for it. A dry run does not
+  -   catch a CEL runtime error, so confirm a `transformText` expression with a real run.
 - Never feed a `splitText` output (a list) into `transformText` (single text); route lists through
   `forEach` or `sliceAssets`.
 
