@@ -2,8 +2,9 @@
 
 ## Who reviews
 
-A strong vision model reads every page for defects with the page prompt, the script and the cast
-sheets in context. It writes findings, crops included. Taste is graded by a separate reviewer who
+Every cell of every page gets its own inspection, two readers and a `cell_report.json`
+([cell-inspection.md](cell-inspection.md)). It is the defect review. Its readers see the cells and
+the expected facts from the script, never the prompt. Taste is graded by a separate reviewer who
 sees only the page, the look bible and the questions in [art-direction.md](art-direction.md), never
 the prompt. Review is one pass over every page: the reviewers run in parallel, one per page, with
 one cold reader for the sequence. A second pass follows only a fix round. Each reviewer reads only
@@ -27,7 +28,8 @@ small details. The tiers kept the human on the findings that mattered.
 1. Story: does the page deliver its beat and every "must be visible" item? Then the taste review in
    [art-direction.md](art-direction.md): the stock twin and the seven questions. A Generic verdict
    is an obvious finding in showpiece mode and a worth-a-look finding in clear-first mode.
-2. Identity, anatomy, costume and prop construction against the sheets.
+2. Cells: the cell inspection on every cell, then identity, costume and prop construction against
+   the sheets.
 3. State and geography across the previous, current and next page.
 4. Lettering: every word once, in order, right speaker, tails pointing at the speaker, accents
    intact.
@@ -45,12 +47,28 @@ one sentence per page, the point of the comic, who each character is, and every 
 guess. Compare it with the beats and the takeaways in the brief card. A page fails when its sentence
 misses its beat or the reviewer guessed.
 
+The cold reader also answers, from the pages alone:
+
+- The whole story in one sentence, and why the hero wins.
+- What each key panel means: the arrival, the plan, the turn, the look, the last panel. Compare with
+  the script's `READS AS` lines.
+- Each joke in one sentence, or "did not get it".
+- What the last line means.
+- Anything that looks physically wrong: a size that jumps, furniture that moves, a person sitting
+  the wrong way at a table or counter, a wall or object that cannot exist, a count that is off.
+- Any question the story raised and never answered.
+
+A wrong or missing answer is a failed page even when every cell passed inspection.
+
 - Fix with words first: rewrite or add a caption through a text repair, and redraw only when the art
   hides the beat.
 - After two failed cold reads, show the user the sentences and ask.
 - Details and the clear-first bar: [clear-first.md](clear-first.md).
 
 ## Mechanism checks
+
+The cell inspection asks these per cell; the defect classes and their fixes are in
+[cell-inspection.md](cell-inspection.md).
 
 - **Hands**: trace shoulder, elbow, wrist, palm or back, thumb, four fingers. No doubled hands,
   reversed thumbs, hand and face fusion.
@@ -76,10 +94,12 @@ misses its beat or the reviewer guessed.
 1. Read the page's lineage: exact prompt, exact references, job, asset ID.
 2. Replace the clause that caused the defect. Keep the printed words identical.
 3. Keep the same references. Add one only where text cannot carry the fact, and say why.
-4. Make one fresh generation from the originals. Never edit a rendered page (one deterministic print
-   pass for a limited-ink style is the exception, see [page-production.md](page-production.md)), and
-   never edit an edit. Run `jobs_wait` on its job (re-call with `pending_job_ids` while it is
-   `in_progress`) before the comparison, so the new asset is the one you compare.
+4. Make one fresh generation from the originals. Never edit a rendered page, and never edit an edit.
+   Two exceptions: one deterministic print pass for a limited-ink style
+   ([page-production.md](page-production.md)), and masked cell repairs, which start from the
+   unedited page and paste back only their mask ([cell-inspection.md](cell-inspection.md)). Run
+   `jobs_wait` on its job (re-call with `pending_job_ids` while it is `in_progress`) before the
+   comparison, so the new asset is the one you compare.
 5. Compare old and new at reading scale and at native scale. Keep the new page if the fix landed and
    nothing regressed. A partial fix with no regression is kept, and the residual is recorded. A fix
    that regressed something leaves the old page in place.

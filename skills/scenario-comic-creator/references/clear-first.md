@@ -64,6 +64,8 @@ is not a comic fan gets lost. With too many, the page reads like slides with pic
 - Use roles and plain nouns. A codename or an in-joke goes only where a caption explains it.
 - Keep each balloon under about 15 words and each panel at two balloons or fewer.
 - Banter sits beside facts, never in place of them.
+- Plain still sounds spoken: contractions, answers that follow their question, no line that
+  describes the picture ([dialogue.md](dialogue.md)).
 - One name per thing. A character, a bot or a tool keeps the same name in captions, cards and
   balloons.
 - A reply needs its question on the page. A "No." that answers nothing reads as a mistake.

@@ -8,6 +8,8 @@ webtoons, for animation, and for a single panel that keeps failing.
 
 ## Lettering mode test
 
+Printed words on props (a flier, a sign, a screen) count in the test like balloons.
+
 Do not assume the model letters well. Test it on the first two pages.
 
 1. Pick the two pages with the most printed words. Put every word in their prompts.
@@ -28,24 +30,43 @@ repair on an accepted page can use an in-place text-edit model found with `recom
 unchanged areas at native scale, keep the original if anything else moved, and never edit that page
 twice.
 
+## Lettering size
+
+Most readers see a page on a phone. Lettering a reader must zoom to read is too small, even when
+every word is correct (a 16-book review flagged a whole book for it). Authoring-time defaults:
+
+- **Page formats** (comic, manga, album): capital letters at least 1.25% of the page height (30 px
+  on a 2400 px page); captions the same as balloons, never smaller.
+- **Vertical webtoon**: capitals at least 2% of the strip width (16 px on 800 px).
+- **Square posts and 4-koma**: capitals at least 2% of the image height.
+
+Write the size into the prompt ("bold lettering, capitals about 30 px tall on this 1600 x 2400 page,
+filling each balloon") and size balloons for it. When a balloon cannot hold its words at that size,
+keep the size and shorten the words of a story the agent wrote. In a finished script whose words are
+kept, split the balloon or move it. Ask the user before changing a word (unattended: split, never
+cut). On the lettering test pages and every final, crop one balloon per page, measure the capital
+height, and view the whole page scaled to a phone (about 1080 px tall): every balloon reads without
+zooming. A page that fails is relettered (overlay) or redrawn, never shipped.
+
 ## Page prompt anatomy
 
 A page prompt runs about 300 to 1,700 words, median near 1,000 on a long project. Length is the
 checklist the model follows. Short prompts leave light, camera, acting, cast, state and geometry to
 chance, and chance returns the stock look. Aim for 600 to 1,000 words once a book has a template.
 
-| Section       | Holds                                                                     |
-| ------------- | ------------------------------------------------------------------------- |
-| Art direction | Named influences, hard rules, a FORBIDDEN list. Reference 1 is the anchor |
-| Anatomy       | Rules for bodies, hands, faces, creatures that failed before              |
-| Setting       | Place, time, fixed landmarks, what must never appear                      |
-| Light         | The motivated source, its color, where shadows fall, the darkest area     |
-| Cast          | Who is on the page, which sheet is theirs, their state                    |
-| Equipment     | What each character wears or holds, per panel when it changes             |
-| Layout        | Panel count, arrangement, reading order and direction                     |
-| Panels        | Camera, action phase, gaze, expression, exact words, speaker              |
-| References    | What each attached image is for, numbered in attachment order             |
-| Rules         | A short list of what must not be drawn                                    |
+| Section       | Holds                                                                             |
+| ------------- | --------------------------------------------------------------------------------- |
+| Art direction | Named influences, hard rules, a FORBIDDEN list. Reference 1 is the anchor         |
+| Anatomy       | Rules for bodies, hands, faces, creatures that failed before                      |
+| Setting       | Place, time, fixed landmarks, what must never appear                              |
+| Light         | The motivated source, its color, where shadows fall, the darkest area             |
+| Cast          | Who is on the page, which sheet is theirs, their state                            |
+| Continuity    | Ledger props with count and facing, light state, heights, what is not visible yet |
+| Equipment     | What each character wears or holds, per panel when it changes                     |
+| Layout        | Exact panel count, each box, reading order; every box has a panel                 |
+| Panels        | Camera, action phase, gaze, expression, exact words, speaker                      |
+| References    | What each attached image is for, numbered in attachment order                     |
+| Rules         | A short list of what must not be drawn                                            |
 
 Excerpt, a three-panel page:
 
@@ -59,6 +80,9 @@ backdrop. No title, no page number.
 Light: one oil lamp at the far end of the table, warm, left of frame.
 Beyond its reach everything falls to near black. The window is a flat cold
 gray rectangle with no sky detail. No glow, no gradients.
+Continuity: one folded letter, flat on the table under his two hands; the
+lamp lit; Ines barefoot in a white nightgown. The letter's stamps are not
+visible until P2.
 Three panels. P1 fills the top two thirds. Below it, two small panels.
 P1 (dominant): wide, from the doorway, low camera. A narrow night kitchen.
 Ines, small, foreground, back to us, her shadow reaching the table. Her
@@ -78,7 +102,61 @@ Rules: no extra people, no lettering outside the balloons.
 - Describe positions in screen terms. Keep one plan per location.
 - Groups of three or more moving figures: give each a different readable action phase, spacing and
   gaze. A copied pose reads as marching.
+- Background figures: one figure per chair and per desk, each seated square on its own seat. A
+  waving or pointing hand belongs to an arm drawn from that figure's own shoulder. Keep gesturing
+  extras to one or two per panel, and name which hand each one raises.
+- Restate the scene's blocking in every panel clause: who sits or stands where, and on which side
+  ([style-and-cast.md](style-and-cast.md#blocking)).
 - Say what is absent as well as present.
+- **Rebuild a page from rows or panels when the whole page fails.** Ask for the whole page first
+  (panels from the start only for a vertical scroll or animation). When a page drifts faces or a row
+  holds a crowd, generate each row at its final size with only the sheets of the people in it, then
+  assemble the page. A row with more than four characters is split into single panels. A whole-page
+  generation drifts faces; repeated masked edits on a whole page wear down its texture and distort
+  heads. When a panel fails twice, redraw that panel fresh and swap it in.
+- **Fit a panel by even scaling and a trim, never by squashing.** A generated panel that comes back
+  at a different aspect is scaled evenly until it covers the target box on both sides, then the side
+  that overflows is trimmed.
+- **A sheet fix that loses the likeness is rejected, not used.** Keep the original sheet and avoid
+  its bad pose in every panel instead.
+- **A second style starts from the script, not the pictures.** Re-run every row from the final
+  script with the new style's sheets; never restyle the finished pages.
+- **A style anchor taken from another story lends its look, nothing else.** When reference 1 is a
+  page from a different book, open every prompt with "image 1 is for drawing style only; copy no
+  character, creature, place or object from it", name what that page holds that must not appear (its
+  creatures, its stone walls and torches), and state this story's setting in every row. Check
+  screens, photos and posters inside the panel too: a leaked character can hide in a photo on a
+  laptop. In one authoring-time build, a fantasy style page put goblins at an office party and
+  dungeon walls in the corridor.
+- **Ask for sizes the model can make.** Read the size caps from `model_schema_get`: at authoring
+  time one member returned about 3:1 at most, and a 1152×304 request came back 1408×480. Request a
+  supported shape and fit it with scale and trim.
+- **A row the safety filter blocks twice gets new context, not new synonyms.** Frame it as office
+  comedy and drop the words that read as crime (hacking cameras from a van); if it still fails,
+  generate the art without lettering and letter it with a masked balloon edit.
+- **Face edits in a stylized book attach the sheet only.** Attaching the person's photo to a masked
+  face fix made the face photographic, out of place in the manga. The sheet already carries the
+  likeness; the photo is for drawing the sheet, not the pages.
+- **A trait expression never overrides the beat.** "Always smiling" is his default; the panel where
+  he fails gets worry. Write the beat's expression in each panel.
+- **A screen shown to someone faces them.** When a character shows a phone, tablet or laptop to
+  another, the screen faces the viewer in the story, and the camera sits over that viewer's shoulder
+  so the reader sees the screen too. Never a phone held up between two faces with its screen toward
+  the camera and away from the person meant to read it. The holder grips the device by its edges,
+  thumb on the side, fingers behind, never pinched by a corner or floating.
+- **What's on a screen is a prop.** Write the exact screen content (the post, the video frame, the
+  key object as on the props sheet) and check it on the image like lettering.
+- **The face fits the beat, not the trait.** A cheerful character showing evidence of a theft is
+  urgent or serious, not laughing. Write the expression per panel from what just happened.
+- **Prop states follow the story beat by beat.** A case stays closed until the panel that opens it,
+  and opens the way the prop works (a lid on top is lifted, things go in from above). Write the
+  state into every panel that shows the prop.
+- **Few references per page, and only the faces in it.** A page that attaches every cast sheet
+  (eight or nine images) drifts every face toward generic: the lead looked like a stranger on every
+  page. Attach the style page and the props sheet, then the sheets of the characters actually in
+  that page (four at most), with the lead's sheet first. When a likeness slipped, fix that face with
+  a masked edit from the sheet; the photo stays out of page requests. When a page needs more faces,
+  split it into two generations or fix the rest with masked edits.
 - Say the panel count and the arrangement outright.
 - Write each text container as its own object, so the model never picks the shape: "a round white
   balloon, tail to Mara, reading: ...", "a square-cornered cream caption rectangle at the top left
@@ -105,6 +183,66 @@ Rules: no extra people, no lettering outside the balloons.
 - Open every page prompt with the one-line style command from [style-library.md](style-library.md),
   and end the art direction with the FORBIDDEN list.
 
+## Contact, direction and hard cells
+
+Most shipped defects sit where two things meet: a hand and a prop, a body and its support, an oar
+and a boat ([cell-inspection.md](cell-inspection.md)). The panel clauses prevent them.
+
+- One subject, one action per clause, in a simple verb.
+- Every held or touched object gets contact words: which hand, how the fingers close, where the
+  thumb is, what carries the weight. "Her right hand grips the baton, four fingers round it, thumb
+  on top."
+- Directions in screen terms: "facing camera-left", "moving left to right", "looking at Teo, who
+  stands screen right".
+- Every vehicle and large object gets a facing and a view per panel: "the van seen from the rear
+  three-quarter, rear doors open toward camera, its left side running back to screen left, the front
+  not visible".
+
+- A speaker in a panel is named in it: a balloon with no scripted figure to point at means the
+  figure was dropped.
+- Copy each panel's `IN FRAME`, `LOOKS` and `MOVES` lines from the page script into its clause, in
+  those words: "Only Ziggy is in this panel." "Caleb looks down at Ziggy, at the bottom left." "He
+  runs left to right toward the open alley mouth at screen right."
+- End the layout section with the count: "Exactly seven panels. Every panel holds the scene its
+  clause describes; there is no empty panel and no extra panel."
+- Frame figures the way the story needs them. Unless the brief asks for it, no camera that poses a
+  body for display.
+- Rowing: the rower faces the stern, the bow points the way the boat moves, one oar per side, each
+  in an oarlock on the gunwale, blades in the water outside the hull.
+- Long objects get both ends and the pivot: "the rope runs from the hook, knotted, down to her two
+  hands".
+- Worn objects get their place: "a watch on his bare left wrist, above the glove cuff".
+- Shadows repeat the caster's pose and fall on the side the light clause names.
+- Anatomy in positive terms, since a word draws what it names: "each hand has one thumb and four
+  fingers", never "no extra fingers".
+- Write both limbs of a pair into any pose that moves them: "both feet up on the desk corner, two
+  trouser legs from the hips, left ankle crossed over the right". Feet on a desk, crossed legs and a
+  figure seen from the side often come back with one leg. A limb out of view is hidden by a named
+  object ("his right arm behind the desk").
+- A defect class that fails on two pages joins the template's Anatomy section, in positive form,
+  before the next page runs.
+
+Decide hard cells at script time. A cell is hard when it holds any of these:
+
+- a hand gripping a small prop, or two hands touching (a handshake, a baton pass);
+- more than three figures;
+- oars, ropes, reins or cables;
+- a mirror, a watch or a readable screen;
+- an animal standing on a person;
+- a carry or a lift (a suitcase carry, a fireman's carry, a figure held off the ground).
+
+For a carry or lift, write the carrier's arm, the grip point, where the carried body hangs and the
+side of the carrier it hangs on, and show it from the side: "Mara's right hand grips the back of
+Teo's jacket; Teo hangs horizontal at Mara's right hip, face down, like a suitcase."
+
+Write one choice per hard cell into the script:
+
+1. A reference: a hand-pose or prop sheet made with the cast
+   ([style-and-cast.md](style-and-cast.md)).
+2. A staging that avoids the failure: crop the hand out, show it in silhouette, set the prop on a
+   table, show the result instead of the act, cut the figure count.
+3. Accept the risk and budget one cell edit.
+
 ## Fix through the prompt first
 
 A defect usually traces to one clause. Replace that clause. Do not append a history of corrections.
@@ -127,6 +265,10 @@ A defect usually traces to one clause. Replace that clause. Do not append a hist
 | Wrong time of day                    | In the plan, absent from the prompt    | A TIME line, repeated in each affected panel                    |
 | Text that should go                  | The balloon was a quoted clause        | Delete the quote and write "X says nothing: no balloon"         |
 | Absent character appears (seen once) | Named in a shared clause as absent     | Say who is in the scene. Avoid naming the absent one            |
+| Hand with no thumb, or gripping air  | The hand action left vague             | Which hand, four fingers round the object, thumb on top         |
+| Oar through a seated figure          | Rowing staging left open               | Seats and facing per figure, one oar per side in an oarlock     |
+| Watch worn over a glove              | A worn item placed only by its name    | Its place on the body: "bare left wrist, above the glove cuff"  |
+| Stairs that land on a roof           | Two places stacked in one clause       | One vantage point, and what the stairs lead to                  |
 
 Before blaming one clause, search the whole prompt for words that contradict the fix. A "night" in
 the style paragraph defeats a morning TIME line.
@@ -137,13 +279,15 @@ of the clause leave a defect in place, record it as a residual and ship the stro
 ## Proof pass
 
 Draw every page once at a low-cost quality value before the final pass. Take the value from the
-schema: the middle of its range (`medium` on the model tested), never the lowest.
+schema: the lowest one that keeps every balloon readable at 100%. On the model tested that was the
+middle value (`medium`); its lowest value failed the test. Never `auto`.
 
 - In one test, a proof kept the final's panel layout, scene content, balloon placement and every
   printed word. Figure scale, faces and some hand positions changed. The proof cost about a tenth of
   the final and took nearly the same time.
-- Read the proofs for words, beats, layout and reading order. Run the lettering check and the cold
-  read on them.
+- Read the proofs for words, beats, layout and reading order. Run the lettering check, the cold read
+  and the staging classes of the cell inspection on them: an object through a body, a wrong
+  direction or impossible architecture on a proof returns on the final.
 - Fix what they show in the prompt text: a wrong word, a missing beat, a confusing panel, a hand
   over a label ("her finger stays below the button label").
 - The final is a fresh generation from the same prompt and references at the highest quality value.

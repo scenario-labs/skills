@@ -1079,11 +1079,13 @@ ffprobe
 floreo
 fract
 frontalis
+furigana
 gacha
 gdext
 gdshader
 gdshaderinc
 gdunit
+gekiga
 gltf
 godotneers
 gonial
@@ -1093,6 +1095,7 @@ gprims
 greeble
 greebles
 grilme
+guillemets
 gular
 hailuo
 hasattr
@@ -1138,6 +1141,7 @@ katsuhiro
 kbps
 kenzo
 kling
+koma
 krea
 kuaishou
 lacunarity
@@ -1166,6 +1170,8 @@ luma
 luts
 maketx
 mandatories
+mangaka
+manhua
 maxon
 maxtoa
 mayapy
@@ -1333,12 +1339,15 @@ scons
 scroller
 sdfgi
 segs
+seinen
 sempé
 sfar
 shengshu
 shfmt
 shiboken
 shmup
+shojo
+shonen
 sleitnick
 slerp
 smin
@@ -1362,6 +1371,7 @@ symbolicates
 taiko
 taiyō
 tampo
+tankobon
 tappable
 tardi
 texel
@@ -1497,6 +1507,7 @@ wflow
 wght
 winsor
 wltp
+wuxia
 xcarchive
 xcframework
 xcframeworks
