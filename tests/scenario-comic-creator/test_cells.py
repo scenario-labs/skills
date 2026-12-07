@@ -347,6 +347,19 @@ class CheckTest(unittest.TestCase):
         report["cells"][1]["final"] = ""
         self.assertTrue(any("logs the residual" in p for p in cells.check_report(report)["problems"]))
 
+    def test_reality_defects_are_never_accepted(self):
+        report = self.report(["ok", "accepted", "ok"])
+        report["cells"][1]["final"] = "budget spent"
+        report["cells"][1]["defects"] = [
+            {"class": "pass-through", "box": [1, 1, 4, 4], "note": "figure inside the wall", "fix": "redraw"}
+        ]
+        problems = cells.check_report(report)["problems"]
+        self.assertTrue(any("never accepted" in p for p in problems))
+        report["cells"][1]["defects"][0]["class"] = "place"
+        self.assertTrue(any("never accepted" in p for p in cells.check_report(report)["problems"]))
+        report["cells"][1]["defects"][0]["class"] = "worn-object"
+        self.assertEqual(cells.check_report(report)["problems"], [])
+
     def test_summary_counts_accepted_cells(self):
         report = self.report(["accepted", "accepted", "ok"])
         for entry in report["cells"][:2]:

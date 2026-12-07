@@ -74,10 +74,11 @@ again per panel.
 - **Places.** Every location a scene happens in. For each: what it is, its layout as fixed landmarks
   with sides ("the café door on the left, a bench at the bus stop on the right, the street running
   away from the camera between them"), the entrances, the size of the key furniture, the light and
-  the time of day. Each place where a scene is staged with two or more people, or that appears on
-  two or more pages, gets a place sheet: a wide establishing view in the book's style, empty of
-  cast, plus the plan (Places in [style-and-cast.md](style-and-cast.md)). A short story usually
-  needs one or two places; a place mentioned only in a caption needs none.
+  the time of day. Give the extent of any fixture the cast uses: a ladder's wall and how far it
+  reaches. Each place where a scene is staged with two or more people, or that appears on two or
+  more pages, gets a place sheet: a wide establishing view in the book's style, empty of cast, plus
+  the plan (Places in [style-and-cast.md](style-and-cast.md)). A short story usually needs one or
+  two places; a place mentioned only in a caption needs none.
 - **Props.** Every object the story uses: what it looks like, its size against a hand or a body, who
   owns it, where it is at the start and every change of state (in a pocket, held, put on the
   counter, broken).
