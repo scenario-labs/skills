@@ -4,7 +4,7 @@
 
 | Page        | Side in a right-to-left book                          |
 | ----------- | ----------------------------------------------------- |
-| Cover (0)   | Front, opened from the right edge                     |
+| Cover (0)   | Front, bound on the right edge                        |
 | 1           | Left-hand page, alone: the inside cover faces it      |
 | Even (2, 4) | Right-hand page, read first in its spread             |
 | Odd (3, 5)  | Left-hand page, read second; it ends on the turn      |
@@ -36,7 +36,8 @@ magick spread.png -gravity west -crop 50%x100%+0+0 +repage p009.png
 - Page files and the manifest stay in reading order, page 1 first (parent rule).
 - Print file: the spread as two split pages, with `trim_mm`.
 - Screen PDF: a second manifest that keeps each spread as one wide page under the even page's number
-  and skips the odd one, with no `trim_mm`, so the spread keeps its own proportions.
+  and skips the odd one, with no `trim_mm`, so the spread keeps its own proportions. It is for
+  single-page view: in two-page view the wide page shifts every later page to the wrong side.
   `build_book.py check` accepts the gap.
 - Build with `build_book.py build --rtl`. It sets the right-to-left reading direction on both PDFs
   (`/Direction /R2L`), so a viewer that honors it lays out two-page view right to left. A viewer

@@ -16,7 +16,7 @@ replaces no parent rule. Lettering goes through `scenario-text-overlay`, connect
 `scenario` skill. If a sibling skill named here is missing from your available skills, load it with
 `skill_get` (Scenario MCP) or ask the user to install it
 (https://github.com/scenario-labs/skills#install); unattended, proceed from tool schemas and flag
-the gap, but start no paid work past the budget or page count the task states.
+the gap. Without the parent, start no paid work past the budget or page count the task states.
 
 Directions describe traits and conventions, never an artist, studio or title. The parent formula's
 two named influences become two named traditions ("printed weekly boys' action manga").
@@ -81,7 +81,8 @@ panel the first balloon sits at the top right, the first speaker on the right.
   `magick p03.png -colorspace Gray -ordered-dither h6x6a p03-tone.png`, always to a new file named
   for the page. It is the parent's one logged print pass: never chained, never over dots already
   drawn (moire). A page that mixes both repairs only its gray areas
-  ([manga-checks.md](references/manga-checks.md)).
+  ([manga-checks.md](references/manga-checks.md)). Without ImageMagick, ship the gray and log the
+  gap: error-diffusion dithering reads as speckle, not tone.
 - **Speed lines** run parallel to the motion and trail the mover. On the background: the camera
   follows a sharp figure. On the figure: the camera stays still.
 - **Focus lines** converge on the subject and never cross the face.
@@ -123,7 +124,7 @@ defects and their fixes. Tell the cold reader the book reads right to left.
 3. Direction: low sun at screen right, tone falling left. Hero's hair black, rival's white.
 4. Style round: three cards on the densest page, each with the layout clause, plus a stock twin.
 5. Cast: turnarounds at 6.5 heads, a bicycle prop sheet with thumbs under the grips.
-6. The lettering test breaks two balloons, so overlay: empty tall balloons and drawn SFX in the art,
+6. The lettering test breaks two balloons, so overlay: empty wide ovals and drawn SFX in the art,
    English in right-to-left order with `scenario-text-overlay`, each SFX glossed beside it.
 7. Review: `cells.py detect --rtl`, hand-written boxes on the spread where the rider breaks the
    frame. Speed lines ahead of the rival and one garbled SFX each get a masked edit naming the

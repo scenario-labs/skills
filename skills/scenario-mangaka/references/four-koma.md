@@ -60,8 +60,9 @@ P5 ..., P6 ..., P7 ..., P8 ....
 ## Cells on a two-strip page
 
 `cells.py detect --rtl` numbers across the strips (right 1, left 1, right 2, ...), because the
-strips' horizontal gutters line up across the page. Renumber the boxes: right strip top to bottom,
-then the left strip.
+strips' horizontal gutters line up across the page. It also returns each strip's title as a cell:
+delete the title boxes from `cells.json` first, then renumber the boxes, right strip top to bottom,
+then the left strip. The command reads the `cells.json` that `detect` writes.
 
 ```bash
 python3 -c "import json,sys; p=sys.argv[1]; d=json.load(open(p)); mid=d['size'][0]/2

@@ -56,8 +56,9 @@ Measure each balloon interior on the page first and set the canvas and the block
 
 ## English localization
 
-- Keep the right-to-left page and its tall balloons. Letter horizontally, centered, and break the
-  lines into a diamond that fills the oval: short, longer, longest, longer, short.
+- Keep the right-to-left page. Letter horizontally and centered. In a tall balloon kept for a
+  Japanese edition, break the lines into a diamond that fills the oval: short, longer, longest,
+  longer, short.
 - Number balloons in the script in right-to-left order and check every tail: the text inside reads
   left to right, the balloons do not.
 - One case for the whole book, written in the script as it will print (parent rule).
@@ -73,7 +74,8 @@ Measure each balloon interior on the page first and set the canvas and the block
   art sized for the longest language.
 - Japanese and English editions can share art: localizations letter English into the original tall
   balloons.
-- Sound effects stay in the art in every mode. The overlay adds only a gloss.
+- Sound effects stay in the art in every mode, unless a repair removes one
+  ([manga-checks.md](manga-checks.md)). The overlay adds only a gloss.
 
 ## Sound effects
 
@@ -87,7 +89,8 @@ Measure each balloon interior on the page first and set the canvas and the block
   English SFX into the art as sound shapes. One choice per book, recorded in the brief.
 - **Never invented script.** Every SFX is a real word from the script, with its meaning. The
   inspector transcribes it; any mismatch fails as `lettering`. Repair with a masked edit that names
-  the exact characters (parent ladder, at most two rounds), then switch that SFX to English.
+  the exact characters (parent ladder, at most two rounds), then follow Invented script in
+  [manga-checks.md](manga-checks.md).
 - A few per page, and none for a silent action.
 
 Common words, each with its meaning and a gloss for an English edition:

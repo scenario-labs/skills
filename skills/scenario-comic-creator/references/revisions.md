@@ -42,7 +42,7 @@ balloon, or per page for a new language, and the estimate counts them before the
   and pass the cast gate. Then find every page the character is on in the state ledger. One or two
   panels: masked edits with the new sheet attached. More: page redraws.
 - New or moved pages: change the script, then check the turns. In a manga, reveals stay on even
-  pages and spreads on an even page. Renumber the manifest.
+  pages and spreads on an even page (`scenario-mangaka`). Renumber the manifest.
 
 ## Tier 3: recast, restyle, reformat
 
@@ -50,7 +50,8 @@ balloon, or per page for a new language, and the estimate counts them before the
   user's photo or description. Every page is a fresh generation: never swap faces on finished pages.
 - Restyle keeps the script and the cast descriptions. Run the style round again on the densest page,
   redraw the sheets in the new style, then every page. Black-and-white manga to color manga changes
-  the look bible's tone and palette rules ([art-direction.md](art-direction.md)).
+  the look bible's tone and palette rules ([art-direction.md](art-direction.md),
+  `scenario-mangaka`).
 - Pages to a vertical webtoon: one panel per generation, restaged for a phone screen, stacked at
   assembly. Cropping finished pages into a strip leaves gutters and tiers that read wrong scrolled.
 - Recast and restyle only the user's own book or a story they hold rights to.
