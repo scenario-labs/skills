@@ -25,22 +25,18 @@ risograph misregistration), and black and white or full color.
 
 Each line: the look, what it suits, and the full direction to start from when one exists.
 
-### Manga and Asian comics (right to left unless noted: `scenario-mangaka`)
+### Manga and Asian comics (right to left unless noted)
 
 - **Black-and-white manga**: crisp ink, dot screentone, speed lines, drawn sound effects. Action,
-  school, anything. Card: shonen.
+  school, anything.
 - **Shojo manga**: fine line, flowers and sparkles, tall panels, soft tone. Romance, friendship.
-  Card: shojo.
 - **Seinen manga**: realistic faces, heavy blacks, restrained tone. Drama, crime, adult stories.
-  Card: seinen.
-- **Gekiga**: rough brush, deep shadow, gritty streets. Noir, history. Card: seinen, pushed darker.
-- **Sports manga**: motion, sweat, impact frames. Competitions, training. Card: sports.
-- **Horror manga**: dense hatching, empty space, slow page turns. Ghost and dread stories. Card:
-  horror.
-- **4-koma**: four equal panels per strip, gag timing. Daily comedy. Card: gag and 4-koma.
+- **Gekiga**: rough brush, deep shadow, gritty streets. Noir, history.
+- **Sports manga**: motion, sweat, impact frames. Competitions, training.
+- **Horror manga**: dense hatching, empty space, slow page turns. Ghost and dread stories.
+- **4-koma**: four equal panels per strip, gag timing. Daily comedy.
 - **Chibi gag**: tiny round bodies, big heads, bold outlines. Silly comedy, mascots.
 - **Color manga**: manga line with soft cel color and painted skies. Fantasy, romance, adventure.
-  Card: full-color manga.
 - **Anime key frame**: clean line, two-tone cel shading, glowing light. Anime look for fans.
 - **Korean webtoon** (vertical scroll, top to bottom): clean digital line, soft gradients, one panel
   per screen with space between. Romance, fantasy, slice of life.
@@ -93,7 +89,8 @@ Each line: the look, what it suits, and the full direction to start from when on
 ## Rules
 
 - Offer presets that fit the reader: a children's book gets no horror manga unless asked.
-- A preset with a card or a library entry starts from it; the others are written with the direction
-  formula on first use, and the preview tests them like any direction.
-- Describe traits, never a living artist's name, unless the user names one ([intake.md](intake.md)).
+- A preset with a library entry starts from it; the others are written with the direction formula on
+  first use, and the preview tests them like any direction.
+- Presets describe traits. Naming artists follows [art-direction.md](art-direction.md) (Names,
+  traits and limits).
 - One preset for the whole book. A change after the sheets reaches everything: redraw the sheets.

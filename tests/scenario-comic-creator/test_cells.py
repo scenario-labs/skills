@@ -120,6 +120,35 @@ class CropTest(unittest.TestCase):
             self.assertEqual(report["cells"][0]["box"], [30, 300, 260, 270])
             self.assertIsNone(report["cells"][0]["verdict"])
 
+    def test_crop_refuses_a_filled_review_folder(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = pathlib.Path(tmp)
+            page = make_page(root / "page.png")
+            cells_path = root / "cells.json"
+            cells_path.write_text(json.dumps({"cells": [{"cell": 1, "box": [30, 300, 260, 270]}]}))
+            argv = ["crop", str(page), "--cells", str(cells_path), "--out-dir", str(root / "review")]
+            self.assertEqual(run(argv)[0], 0)
+            report_path = root / "review" / "cell_report.json"
+            report_path.write_text('{"filled": true}')
+            code, _, err = run(argv)
+            self.assertEqual(code, 2)
+            self.assertIn("--force", err)
+            self.assertEqual(report_path.read_text(), '{"filled": true}')
+            self.assertEqual(run(argv + ["--force"])[0], 0)
+            self.assertIn("cells", json.loads(report_path.read_text()))
+
+    def test_crop_reads_a_cell_number_written_as_text(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = pathlib.Path(tmp)
+            page = make_page(root / "page.png")
+            cells_path = root / "cells.json"
+            cells_path.write_text(json.dumps({"cells": [{"cell": "2", "box": [30, 300, 260, 270], "panels": 2}]}))
+            code, _, err = run(["crop", str(page), "--cells", str(cells_path), "--out-dir", str(root / "r")])
+            self.assertEqual(code, 0, err)
+            report = json.loads((root / "r" / "cell_report.json").read_text())
+            self.assertEqual(report["cells"][0]["cell"], 2)
+            self.assertEqual(report["cells"][0]["panels"], 2)
+
     def test_missing_cells_file_is_an_error(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = pathlib.Path(tmp)
@@ -291,6 +320,40 @@ class CheckTest(unittest.TestCase):
             code, _, err = run(["zoom", str(page), "--box", "0,0,10,10", "--out", str(page)])
             self.assertEqual(code, 2)
             self.assertEqual(page.read_bytes(), before)
+
+    def test_cli_refuses_to_overwrite_an_unrelated_file(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = pathlib.Path(tmp)
+            page = root / "page.png"
+            Image.new("RGB", (40, 40), "white").save(page)
+            other = root / "p04.png"
+            Image.new("RGB", (40, 40), "black").save(other)
+            before = other.read_bytes()
+            code, _, err = run(["zoom", str(page), "--box", "0,0,10,10", "--out", str(other)])
+            self.assertEqual(code, 2)
+            self.assertIn("already exists", err)
+            self.assertEqual(other.read_bytes(), before)
+            code, _, _ = run(["zoom", str(page), "--box", "0,0,10,10", "--out", str(other), "--force"])
+            self.assertEqual(code, 0)
+
+    def test_accepted_cells_no_longer_fail(self):
+        report = self.report(["ok", "accepted", "accepted", "ok", "ok"])
+        for entry in report["cells"][1:3]:
+            entry["final"] = "thumb still short; budget spent, logged for the delivery report"
+        summary = cells.check_report(report)
+        self.assertEqual(summary["decision"], "ship")
+        self.assertEqual(summary["failing"], 0)
+        self.assertEqual(summary["problems"], [])
+        report["cells"][1]["final"] = ""
+        self.assertTrue(any("logs the residual" in p for p in cells.check_report(report)["problems"]))
+
+    def test_malformed_values_are_reported_not_raised(self):
+        report = self.report(["ok", "fix", "ok"])
+        report["expected_panels"] = "six"
+        report["cells"][1]["defects"] = ["a hand"]
+        problems = cells.check_report(report)["problems"]
+        self.assertTrue(any("whole number" in p for p in problems))
+        self.assertTrue(any("list of objects" in p for p in problems))
 
     def test_cli_exit_code_follows_problems(self):
         with tempfile.TemporaryDirectory() as tmp:

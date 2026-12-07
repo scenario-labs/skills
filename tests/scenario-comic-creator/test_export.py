@@ -140,6 +140,17 @@ class PngTests(unittest.TestCase):
             self.assertEqual(code, 0, err)
             self.assertEqual(sorted(p.name for p in (root / "png").iterdir()), ["000.png", "001.png", "002.png"])
 
+    def test_png_names_widen_past_999_pages(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = pathlib.Path(tmp)
+            manifest = make_book(root, count=2)
+            data = json.loads(manifest.read_text())
+            data["pages"][1]["page"] = 1000
+            manifest.write_text(json.dumps(data))
+            code, _, err = run(["export", str(manifest), "--png-dir", str(root / "png")])
+            self.assertEqual(code, 0, err)
+            self.assertEqual(sorted(p.name for p in (root / "png").iterdir()), ["0001.png", "1000.png"])
+
     def test_non_empty_folder_is_refused(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = pathlib.Path(tmp)

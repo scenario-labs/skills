@@ -289,8 +289,9 @@ Run this on the finished script, before any art:
 ## Story check
 
 A story written from a one-line idea fails in the same few ways. Check each before any art. Run the
-items on `story.md` before the story review; three items need panels (the camera moves, each beat
-reads as meant, staging holds), so run those on the page scripts with the Script check:
+items on `story.md` before the story review. Six items need panels (cause before reaction, a reveal
+stays hidden, the camera moves, diagrams mean their words, each beat reads as meant, staging holds):
+run those on the page scripts with the Script check.
 
 - **The cause is on the page.** Every turn shows what caused it: a knockdown shows the punch, a
   character who turns up somewhere new is seen heading there, a rescuer is planted before the

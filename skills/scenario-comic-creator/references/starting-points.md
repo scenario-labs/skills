@@ -2,13 +2,14 @@
 
 Every start ends in the same place: a brief card, a script with every printable word, and cast
 sheets. Only the route to them changes. Ask the user's rights once in the intake round: they own the
-script, the images or the clip, and the people in them agreed to appear. Unattended, when the task
-gives no rights information, stop before adapting anything and report what is missing. A published
-work can be adapted only when it is in the public domain or its license allows adaptations (CC BY,
-CC BY-SA): carry the credit the license asks into the brief card, the manifest and the CBZ. A
-non-commercial license (NC) rules out commercial use, and a no-derivatives license (ND) rules out
-adapting at all. Otherwise never adapt pages, frames or characters of a published comic, film or
-show: offer the same story with an original cast instead.
+script, the images or the clip, and the people in them agreed to appear. For a child, the person
+asking is the parent or guardian. Unattended, when the task gives no rights information, stop before
+adapting anything and report what is missing. A published work can be adapted only when it is in the
+public domain or its license allows adaptations (CC BY, CC BY-SA): carry the credit the license asks
+into the brief card, the manifest and the CBZ. A non-commercial license (NC) rules out commercial
+use, and a no-derivatives license (ND) rules out adapting at all. Otherwise never adapt pages,
+frames or characters of a published comic, film or show: offer the same story with an original cast
+instead.
 
 | Start                  | First output                    | Then                                |
 | ---------------------- | ------------------------------- | ----------------------------------- |
@@ -173,7 +174,7 @@ Unattended, take the recommended option at each point and log it.
 
 8. Restage with words, never by flipping frames. For a right-to-left manga, a chase that runs left
    to right on screen keeps its direction only when the story allows it; otherwise rewrite the panel
-   clause (`scenario-mangaka`).
+   clause.
 
 From here the book runs the normal phases: style round, sheets, proofs, finals, review.
 

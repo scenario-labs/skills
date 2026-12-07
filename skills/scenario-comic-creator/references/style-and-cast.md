@@ -176,13 +176,14 @@ art is attached only when its look is the book's look.
 Sizes and layouts left to the model were the most frequent defect in a 16-book review: a counter
 that stretched to hold three leaves, a sofa that moved to the middle of the room, a kitchen merged
 into the bar, a plant that grew from a pot between two people to the glasshouse roof, a five-floor
-block drawn with four, a cab smaller than a street lamp. Each place gets a sheet, made with the cast
-sheets and shown at the cast gate.
+block drawn with four, a cab smaller than a street lamp. Each place that needs a sheet gets one,
+made with the cast sheets and shown at the cast gate.
 
-**Place sheet**, for every location used on two or more pages and for every vehicle people sit in. A
-place seen on a screen, in a photo or on a sign counts as an appearance: the rival's building on the
-war-room screen must be the building and the sign the team walks up to two pages later. Draw the
-place first, then attach that view wherever the place appears, in any form:
+**Place sheet**, for every location used on two or more pages or where a scene stages two or more
+people, and for every vehicle people sit in. A place seen on a screen, in a photo or on a sign
+counts as an appearance: the rival's building on the war-room screen must be the building and the
+sign the team walks up to two pages later. Draw the place first, then attach that view wherever the
+place appears, in any form:
 
 1. **One wide view** in the book's style, at eye level, empty of cast, with the key furniture and
    fixtures in place. Pages set there attach it.

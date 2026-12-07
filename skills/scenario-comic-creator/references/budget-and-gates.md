@@ -27,17 +27,17 @@ Measured on one 8-page comic, made twice with the same model:
 
 ## Defaults for the Quick lane
 
-| Item        | Default                                                                                 |
-| ----------- | --------------------------------------------------------------------------------------- |
-| Wall clock  | About 60 minutes for 6 to 8 pages, plus about 4 minutes per page after                  |
-| Hard stop   | 1.5 times the target, then ship what exists and list the gaps                           |
-| Generations | At most 4 top-quality images per page across the job, sheets and style round included   |
-| Style round | 3 directions (2 in clear-first mode), one image each, run at once                       |
-| Sheets      | All at once, one try each, one redo for a sheet that fails its gate                     |
-| Pages       | One proof per page, then one final; one fresh alternative for a flagged page            |
-| Review      | One pass over all pages, one fix round                                                  |
-| Cells       | One inspector call per page (up to 10 cells), one second opinion per page, in parallel  |
-| Cell fixes  | Up to 2 masked edits per flagged cell, all cells at once; past a third, redraw the page |
+| Item        | Default                                                                                                                  |
+| ----------- | ------------------------------------------------------------------------------------------------------------------------ |
+| Wall clock  | About 60 minutes for 6 to 8 pages, plus about 4 minutes per page after                                                   |
+| Hard stop   | 1.5 times the target, then ship what exists and list the gaps                                                            |
+| Generations | At most 4 top-quality images per page across the job, sheets and style round included                                    |
+| Style round | 3 directions (2 in clear-first mode), one image each, run at once                                                        |
+| Sheets      | All at once, one try each, one redo for a sheet that fails its gate                                                      |
+| Pages       | One proof per page, then one final; one fresh alternative for a flagged page                                             |
+| Review      | One pass over all pages, one fix round                                                                                   |
+| Cells       | One inspector call per page (up to 10 cells), a second opinion per hand or contact zoom, one image per call, in parallel |
+| Cell fixes  | Up to 2 masked edits per flagged cell, all cells at once; past a third, redraw the page                                  |
 
 Album and Book lanes take the maturing-template caps in [review-and-fix.md](review-and-fix.md) and
 add a gate per chapter.
@@ -66,7 +66,7 @@ elapsed time at every gate. Tell the user the expected duration with the estimat
   an evidence pack took about one minute.
 - For 6 to 8 pages, about twenty runs of about a minute each, most of them at once:
   - one reviewer for the style round and one dialogue reviewer on the script;
-  - one cell inspector pass and one second opinion per page;
+  - one cell inspector pass per page and one second-opinion call per hand or contact zoom;
   - a taste review on the contact sheet;
   - two cold reads, the script's words and then the pages.
 - A masked cell edit took about one minute on the precise editor and nearly two on the general one,
@@ -117,6 +117,14 @@ keep three style directions and move that cut to the end.
 2. The third style direction.
 3. The style round's quality (one step below the top).
 4. The alternative try per page.
+5. The style round down to two directions.
+6. The place sheet of a place seen on one page only.
+
+A cap on the number of generations cuts in the same order. Keep one fix generation per page in the
+plan: after style, sheets, proofs and finals, a cap with nothing left cannot honor a `regenerate`.
+When the cap is spent, cells still failing take the verdict `accepted` with the residual in `final`,
+and the delivery lists them. Lettering is the exception: a final under the size floor is relettered
+in overlay, which costs no generation, and never ships as it is.
 
 Never lower the quality of the sheets or the final pages. Masked and crop edits run one step below
 the top value; price them with `dry_run`, since a small crop at the top value can cost nearly a full
