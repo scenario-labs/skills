@@ -36,6 +36,7 @@ inspected again takes the verdict fixed, keeps its defects as history and no
 longer counts as failing. A cell whose residual is accepted and logged (the
 fix ladder or the budget ran out) takes the verdict accepted, keeps its
 defects and a "final" note, and no longer counts as failing either.
+The summary counts accepted cells and notes when they pass a third of the page.
 
 Every command refuses to write over an existing file (crop: an out-dir that
 already holds its files) unless --force is given: write each inspection round
@@ -504,6 +505,10 @@ def check_report(report, expect_panels=None):
         regenerate = True
     decision = "regenerate page" if regenerate else ("fix cells" if failing else "ship")
     summary = {"cells": len(cells), "failing": failing, "decision": decision, "problems": problems}
+    accepted = sum(1 for entry in cells if entry.get("verdict") == "accepted")
+    summary["accepted"] = accepted
+    if accepted * 3 > len(cells):
+        summary["accepted_note"] = "more than a third of the cells are accepted: redraw the page while budget remains"
     if layout:
         summary["layout"] = layout
     return summary

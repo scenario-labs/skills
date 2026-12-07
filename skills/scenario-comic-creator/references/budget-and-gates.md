@@ -117,8 +117,10 @@ keep three style directions and move that cut to the end.
 2. The third style direction.
 3. The style round's quality (one step below the top).
 4. The alternative try per page.
-5. The style round down to two directions.
+5. The second style direction: the style round runs one direction, and its page is the anchor.
 6. The place sheet of a place seen on one page only.
+
+A place on two or more pages keeps its sheet: cut the second style direction before it.
 
 A cap on the number of generations cuts in the same order. Keep one fix generation per page in the
 plan: after style, sheets, proofs and finals, a cap with nothing left cannot honor a `regenerate`.

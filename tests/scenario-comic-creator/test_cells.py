@@ -347,6 +347,16 @@ class CheckTest(unittest.TestCase):
         report["cells"][1]["final"] = ""
         self.assertTrue(any("logs the residual" in p for p in cells.check_report(report)["problems"]))
 
+    def test_summary_counts_accepted_cells(self):
+        report = self.report(["accepted", "accepted", "ok"])
+        for entry in report["cells"][:2]:
+            entry["final"] = "residual logged"
+        summary = cells.check_report(report)
+        self.assertEqual(summary["accepted"], 2)
+        self.assertIn("redraw the page", summary["accepted_note"])
+        report["cells"][1]["verdict"] = "ok"
+        self.assertNotIn("accepted_note", cells.check_report(report))
+
     def test_malformed_values_are_reported_not_raised(self):
         report = self.report(["ok", "fix", "ok"])
         report["expected_panels"] = "six"

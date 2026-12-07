@@ -47,7 +47,9 @@ kept, split the balloon or move it. Ask the user before changing a word (unatten
 cut). On the proofs and every final, crop one balloon per page, measure the capital height, and view
 the whole page scaled to a phone (about 1080 px tall): every balloon reads without zooming. A proof
 that fails gets a bigger size clause before its final. A final that fails is relettered (overlay,
-which costs no generation) or redrawn, never shipped.
+which costs no generation) or redrawn, never shipped. When `scenario-text-overlay` and its scripts
+are not installed (`skill_get` serves its text only), render the lettering layer with Pillow in a
+bold condensed face, composite it at the page's exact size, and log the substitution.
 
 ## Page prompt anatomy
 
@@ -280,10 +282,9 @@ of the clause leave a defect in place, record it as a residual and ship the stro
 ## Proof pass
 
 Draw every page once at a low-cost quality value before the final pass. Take the value from the
-schema: the lowest one that keeps every balloon readable at 100%. On the model tested that was the
-middle value (`medium`); its lowest value failed the test. On a model with more levels, proof the
-densest page once at the value below the middle and keep it only when every balloon reads at 100%.
-Never `auto`.
+schema: the lowest one that keeps every balloon readable at 100%. Count the levels by rank, `auto`
+excluded, and start at the second-lowest (`medium` on a scale from `low` to `max`). On the model
+tested the lowest level failed the readability test. Never `auto`.
 
 - In one test, a proof kept the final's panel layout, scene content, balloon placement and every
   printed word. Figure scale, faces and some hand positions changed. The proof cost about a tenth of
