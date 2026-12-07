@@ -71,7 +71,9 @@ Measure each balloon interior on the page first and set the canvas and the block
 
 - One language and every word exact on the lettering test: integrated.
 - Japanese text, several languages, or text that will change: overlay, with empty balloons in the
-  art sized for the longest language.
+  art sized for the longest language. Without the overlay scripts, follow the parent's Pillow
+  fallback (page production, lettering size): a bold condensed face for English, and a Japanese font
+  that carries every kana in the script.
 - Japanese and English editions can share art: localizations letter English into the original tall
   balloons.
 - Sound effects stay in the art in every mode, unless a repair removes one
