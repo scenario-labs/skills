@@ -35,7 +35,8 @@ is regenerated only when a cell's verdict is regenerate. A cell repaired and
 inspected again takes the verdict fixed, keeps its defects as history and no
 longer counts as failing. A cell whose residual is accepted and logged (the
 fix ladder or the budget ran out) takes the verdict accepted, keeps its
-defects and a "final" note, and no longer counts as failing either.
+defects and a "final" note, and no longer counts as failing either. A pass-through, layout or place defect
+is never accepted: check lists it as a problem.
 The summary counts accepted cells and notes when they pass a third of the page.
 
 Every command refuses to write over an existing file (crop: an out-dir that
@@ -64,6 +65,8 @@ SHEET_MAX_WIDTH = 1600
 COLLATERAL_DELTA = 24
 
 VERDICTS = ("ok", "fixed", "accepted", "fix", "regenerate")
+# Defects a reader sees at once; they are fixed or the page is redrawn, never accepted.
+NEVER_ACCEPTED = ("pass-through", "layout", "place")
 DEFECT_CLASSES = (
     "contact",
     "hand",
@@ -79,6 +82,7 @@ DEFECT_CLASSES = (
     "continuity",
     "composition",
     "layout",
+    "place",
     "face",
     "stray-mark",
     "other",
@@ -91,6 +95,7 @@ CHECKLIST = (
     "Worn objects: watch, glasses, straps, hats sit where they are worn",
     "Direction: gaze, head and motion match the script in screen terms",
     "Perspective: one vantage point, buildable architecture, one horizon",
+    "Place: each landmark on its side and at its size, as the place plan and the last panel show it",
     "Scale: hands, props, children, animals in proportion",
     "Shadows: each shadow has the shape and side of its caster",
     "Lettering: no clipping, right speaker, tail to the mouth, reading order",
@@ -464,6 +469,9 @@ def check_report(report, expect_panels=None):
                 problems.append(f"{label}: an accepted verdict keeps the defects it accepts")
             if not str(entry.get("final") or "").strip():
                 problems.append(f"{label}: an accepted verdict logs the residual in final")
+            for defect in defects:
+                if defect.get("class") in NEVER_ACCEPTED:
+                    problems.append(f"{label}: a {defect.get('class')} defect is never accepted; fix it or redraw the page")
             continue
         failing += 1
         if not defects:

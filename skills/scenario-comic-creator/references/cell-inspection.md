@@ -104,24 +104,25 @@ What the editor rejected, so never flag:
 
 ## Defect classes, most frequent first
 
-| Class        | Look for                                                                  |
-| ------------ | ------------------------------------------------------------------------- |
-| contact      | A hand that grips nothing, a lean with no support, a perch with no feet   |
-| hand         | No thumb, two thumbs, thumb on the wrong side, fused or extra fingers     |
-| pass-through | An oar, a sword, a strap or a rope running through a body                 |
-| long-object  | Oars with no oarlock, a rope with no knot, two strands merging into one   |
-| direction    | Gaze, head or motion against the script; a rower facing the bow           |
-| worn-object  | A watch over a glove, glasses on the nose and on a cord, a floating hat   |
-| perspective  | Two vantage points in one panel, stairs landing on a roof, rails in air   |
-| scale        | A palm wider than the torso; furniture or people resized between panels   |
-| shadow       | A shadow that is not its caster's shape, or falls against the light       |
-| lettering    | Clipped, garbled, a tail to the wrong speaker, balloons out of order      |
-| duplicate    | Two figures sharing one body, a background clone of the hero, extra limbs |
-| continuity   | Costume, held object, seat or screen side against the state and blocking  |
-| composition  | A head touching the border, a face cut by a balloon, a crop at the wrist  |
-| layout       | An empty, extra or missing panel; a 2-panel shot drawn as two panels      |
-| face         | Off-model against the sheet, eyes looking two ways                        |
-| stray-mark   | A line that belongs to nothing, a half-drawn object                       |
+| Class        | Look for                                                                                                        |
+| ------------ | --------------------------------------------------------------------------------------------------------------- |
+| contact      | A hand that grips nothing, a lean with no support, a perch with no feet                                         |
+| hand         | No thumb, two thumbs, thumb on the wrong side, fused or extra fingers                                           |
+| pass-through | An oar, a sword, a strap or a rope through a body; a figure inside a wall                                       |
+| long-object  | Oars with no oarlock, a rope with no knot, two strands merging into one                                         |
+| direction    | Gaze, head or motion against the script; a rower facing the bow                                                 |
+| worn-object  | A watch over a glove, glasses on the nose and on a cord, a floating hat                                         |
+| perspective  | Two vantage points in one panel, stairs landing on a roof, rails in air                                         |
+| scale        | A palm wider than the torso; furniture or people resized between panels                                         |
+| shadow       | A shadow that is not its caster's shape, or falls against the light                                             |
+| lettering    | Clipped, garbled, a tail to the wrong speaker, balloons out of order                                            |
+| duplicate    | Two figures sharing one body, a background clone of the hero, extra limbs                                       |
+| continuity   | Costume, held object, seat or screen side against the state and blocking                                        |
+| composition  | A head touching the border, a face cut by a balloon, a crop at the wrist                                        |
+| layout       | An empty, extra or missing panel; a 2-panel shot drawn as two panels                                            |
+| place        | A landmark on the wrong side, a building that changes shape or height, a ladder that moves walls or stops short |
+| face         | Off-model against the sheet, eyes looking two ways                                                              |
+| stray-mark   | A line that belongs to nothing, a half-drawn object                                                             |
 
 ## Steps
 
@@ -138,8 +139,9 @@ What the editor rejected, so never flag:
    the before and after crops survive. `--force` overwrites only when asked. Add `cells.py zoom`
    crops at 2 to 4 times for every hand, every contact point and every long object. Write the
    expected facts per cell from the script, never the prompt: who is in it, which hand holds what,
-   facing which way in screen terms, moving which way, the In and Out state. A reviewer who reads
-   the prompt sees what was asked, not what was drawn.
+   facing which way in screen terms, moving which way, the In and Out state. Add the place plan's
+   landmarks in frame with their sides ("ladder on the back wall, ground to roof, clock face on the
+   front"). A reviewer who reads the prompt sees what was asked, not what was drawn.
    - Add each character's sheet, detail sheet and kit list to the pack
      ([style-and-cast.md](style-and-cast.md)). For every figure in every cell, the reader compares
      the crop with the sheet side by side: face, hair, build, height, costume, and each kit item's
@@ -186,7 +188,9 @@ limbs: count arms and legs on every figure, two of each unless a named object hi
 props: every held or worn object: held, supported, worn in the right place, the right size
 direction: where each head and pair of eyes points and where each body or vehicle moves, in screen
   terms, against the script
-geometry: perspective, horizon, buildable architecture, objects passing through bodies
+geometry: perspective, horizon, buildable architecture, objects passing through bodies, a figure
+  half inside a wall or floor
+place: each landmark on its side and at its size, against the place plan and the previous panel
 shadows: does each shadow match the shape and side of its caster
 gaze: what each figure looks at and which way it faces, against the script's LOOKS line; in a
   conversation the two look toward each other's screen side, even when one is off panel
@@ -200,7 +204,7 @@ words: what the caption or the balloon says the panel shows is drawn (a lift, a 
 repairs: an edited or moved area matches the line weight and texture around it, and leaves no ghost
   at the old place
 blocking: where each figure sits or stands and on which side, against the blocking and the
-  previous panel; background figures each in their own seat, every hand on its own arm
+  previous panel; a climber is where the last panel left them, on the surface they hold; background figures each in their own seat, every hand on its own arm
 path: where each moving figure is headed; a path into a wall or a border is a defect
 framing: a camera that poses a body for display (not a figure simply seen from behind or seated)
 text: lettering cut off, misspelled or garbled; tails to the right speaker; balloons read in the
@@ -259,6 +263,12 @@ For each flagged cell, in order. Edits on different cells run at once.
 Rules:
 
 - Re-inspect every edited cell with the same instruction and the same expected facts.
+- Read each page's cells in order with the last panel of the page before, against the place plan.
+  The building keeps its shape and height, and each landmark its side. Each figure goes on from
+  where the last panel left it (on the ladder, at the top, never back at the door). A break is a
+  `place` or `continuity` defect.
+- A `pass-through`, `layout` or `place` defect is never accepted, whatever the budget: cut something
+  else to afford the fix (budget-and-gates.md).
 - When the two readers disagree, the stricter verdict wins on hands, layout and lettering. "Cannot
   verify" is not a verdict: zoom closer and ask again, or let the other reader's verdict stand. On
   gaze, path and who is in frame, the verdict that matches the script's `LOOKS`, `MOVES` and
