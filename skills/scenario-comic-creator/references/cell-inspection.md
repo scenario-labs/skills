@@ -26,8 +26,8 @@ repair. Each one, missed in a 16-book review, broke the page for a careful reade
 2. **Objects are possible.** A vehicle, building or prop is seen from one side only: a van does not
    show its front and its open rear doors to the camera at once.
 3. **Faces stay on model.** Every face, close-ups first, matches its sheet side by side. Check the
-   lead in every panel, not only the close-ups: in one build the CEO looked like a generic young man
-   on every page. Copies, clones and doubles are checked against the same sheet, including the
+   lead in every panel, not only the close-ups: in one build the lead looked like a generic young
+   man on every page. Copies, clones and doubles are checked against the same sheet, including the
    outfit pattern (the same four stripes, not any stripes). With the face, check against the sheet:
    **head size** relative to the body, **both hands** (count them; a left arm ends in a left hand,
    thumb on the correct side, no hand or arm without a body: trace every hand back to a shoulder,
@@ -127,17 +127,19 @@ What the editor rejected, so never flag:
 
 1. **Cells.** Write the panel boxes from the layout, or run
    `scripts/cells.py detect page.png --out cells.json` (`--rtl` for manga). A balloon that crosses a
-   gutter merges two cells: inspect the merged cell as one, or correct the boxes by hand. Then count
-   the drawn panels against the script's layout line, empty ones included. A missing, extra or empty
-   panel is a `layout` defect: the page is regenerated with the layout clause rewritten.
-   `cells.py check --expect-panels N` enforces it.
+   gutter merges two cells: inspect the merged cell as one and set `"panels": 2` on it in
+   `cells.json`, or correct the boxes by hand. Then count the drawn panels against the script's
+   layout line, empty ones included. A missing, extra or empty panel is a `layout` defect: the page
+   is regenerated with the layout clause rewritten. `cells.py check --expect-panels N` enforces it.
 2. **Evidence pack.**
    `cells.py crop page.png --cells cells.json --out-dir review/p03 --page-number 3` writes each cell
-   at native resolution, a crop sheet, a checklist and an empty `cell_report.json`. Add
-   `cells.py zoom` crops at 2 to 4 times for every hand, every contact point and every long object.
-   Write the expected facts per cell from the script, never the prompt: who is in it, which hand
-   holds what, facing which way in screen terms, moving which way, the In and Out state. A reviewer
-   who reads the prompt sees what was asked, not what was drawn.
+   at native resolution, a crop sheet, a checklist and an empty `cell_report.json`. It refuses a
+   folder that already holds them: write each inspection round to a new folder (`review/p03-r2`), so
+   the before and after crops survive. `--force` overwrites only when asked. Add `cells.py zoom`
+   crops at 2 to 4 times for every hand, every contact point and every long object. Write the
+   expected facts per cell from the script, never the prompt: who is in it, which hand holds what,
+   facing which way in screen terms, moving which way, the In and Out state. A reviewer who reads
+   the prompt sees what was asked, not what was drawn.
    - Add each character's sheet, detail sheet and kit list to the pack
      ([style-and-cast.md](style-and-cast.md)). For every figure in every cell, the reader compares
      the crop with the sheet side by side: face, hair, build, height, costume, and each kit item's
@@ -164,7 +166,9 @@ What the editor rejected, so never flag:
    defect its `class`, its `box` in page pixels, a `note` and a one-line `fix`. Then
    `cells.py check review/p03/cell_report.json`: it rejects a report with a missing field and prints
    the page decision. A cell repaired and inspected again takes the verdict `fixed`, keeps its
-   defects as history and no longer counts as failing.
+   defects as history and no longer counts as failing. A residual accepted at the end of the fix
+   ladder or the budget takes `accepted`, keeps its defects and logs the residual in `final`; it
+   does not count as failing either.
 
 Inspector instruction (fixed output shape, one block per image):
 
@@ -212,6 +216,7 @@ For each flagged cell, in order. Edits on different cells run at once.
    plain words ("change one region of a finished comic page, keep every other pixel and the line
    style"). It ranks purpose-built precise editors and general instruction editors that take a mask.
    On the first flagged cell, run the top one of each at once and keep the editor that fixes it.
+   Under a generation cap, run only the editor ranked first.
    - At authoring time, on four real defects, the precise editor changed only 4 to 21% of the masked
      pixels and left a thumbless hand and a watch on a glove in place. The general editor fixed both
      but repainted up to a third of the frame outside the mask.
@@ -219,8 +224,9 @@ For each flagged cell, in order. Edits on different cells run at once.
      transparency on another). Build the mask with
      `cells.py mask page.png --box X,Y,W,H --exclude <balloon box> --convention white|alpha` (repeat
      `--box` to cover a curved balloon with several rectangles), grown about 12 px past the defect.
-     For a long object, the mask covers the path the corrected object must take, not only the wrong
-     one: a fix drawn outside the mask is lost in the paste.
+     When the grown mask touches another figure, paste back through the defect box before it was
+     grown. For a long object, the mask covers the path the corrected object must take, not only the
+     wrong one: a fix drawn outside the mask is lost in the paste.
    - The instruction names the fix with contact and direction words, the style in one line, then
      "keep everything else exactly the same" plus what must survive.
    - Attach the cast sheet, and a hand or prop reference when one exists, within the mask's
@@ -248,14 +254,15 @@ For each flagged cell, in order. Edits on different cells run at once.
 Rules:
 
 - Re-inspect every edited cell with the same instruction and the same expected facts.
-- When the two readers disagree, the stricter verdict wins on hands, layout and lettering. On gaze,
-  path and who is in frame, the verdict that matches the script's `LOOKS`, `MOVES` and `IN FRAME`
-  lines wins. Log the disagreement in the review record.
+- When the two readers disagree, the stricter verdict wins on hands, layout and lettering. "Cannot
+  verify" is not a verdict: zoom closer and ask again, or let the other reader's verdict stand. On
+  gaze, path and who is in frame, the verdict that matches the script's `LOOKS`, `MOVES` and
+  `IN FRAME` lines wins. Log the disagreement in the review record.
 - A framing defect is fixed by a re-roll or a redraw with the camera clause rewritten, never by a
   masked edit.
 - At most two edit rounds per cell. Round two starts again from the unedited page with a changed
   instruction, never from round one's output. Then re-roll, regenerate within the page cap, or
-  accept and log the residual in the report's `final` field.
+  accept the residual: verdict `accepted`, logged in the report's `final` field.
 - Never let an edit touch lettering. In overlay mode, letter after the art is clean. In integrated
   mode, exclude every balloon and caption from the mask.
 - Fix through the prompt as well: a class that fails on two pages goes into the template's clauses

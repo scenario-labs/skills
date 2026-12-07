@@ -361,8 +361,9 @@ def export_pngs(manifest, out_dir):
     out_dir = Path(out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
     written = []
+    width = max(3, len(str(max(int(entry["page"]) for entry in manifest["pages"]))))
     for entry in manifest["pages"]:
-        target = out_dir / f"{int(entry['page']):03d}.png"
+        target = out_dir / f"{int(entry['page']):0{width}d}.png"
         _flat_rgb(page_path(manifest, entry)).save(target)
         written.append(target)
     return written

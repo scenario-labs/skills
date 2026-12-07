@@ -71,7 +71,7 @@ time.
 | 2. Story     | Story card, short story, bible, story in prose, sense and consistency check, user OK, page scripts | Cold reads pass, user OK    |
 | 3. Direction | Look bible: two named influences, hard rules, FORBIDDEN list                                       | Rules are facts about pages |
 | 4. Style     | Two or three directions, each staged differently, run at once                                      | Lettering readable at 100%  |
-| 5. Cast      | Character sheets, height lineup, a place sheet per staged place, at once                           | Faces differ, sizes fixed   |
+| 5. Cast      | Character sheets, height lineup, place sheets, at once                                             | Faces differ, sizes fixed   |
 | 6. Pages     | Proofs at a low-cost quality, then finals, each batch at once                                      | Proofs read, finals drawn   |
 | 7. Review    | Every cell inspected by two readers, the cold read, the taste                                      | Every cell has a verdict    |
 | 8. Fix       | Masked cell edits; redraw a page when a third of its cells fail                                    | Edits re-inspected          |

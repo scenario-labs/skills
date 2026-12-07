@@ -44,9 +44,10 @@ Write the size into the prompt ("bold lettering, capitals about 30 px tall on th
 filling each balloon") and size balloons for it. When a balloon cannot hold its words at that size,
 keep the size and shorten the words of a story the agent wrote. In a finished script whose words are
 kept, split the balloon or move it. Ask the user before changing a word (unattended: split, never
-cut). On the lettering test pages and every final, crop one balloon per page, measure the capital
-height, and view the whole page scaled to a phone (about 1080 px tall): every balloon reads without
-zooming. A page that fails is relettered (overlay) or redrawn, never shipped.
+cut). On the proofs and every final, crop one balloon per page, measure the capital height, and view
+the whole page scaled to a phone (about 1080 px tall): every balloon reads without zooming. A proof
+that fails gets a bigger size clause before its final. A final that fails is relettered (overlay,
+which costs no generation) or redrawn, never shipped.
 
 ## Page prompt anatomy
 
@@ -280,7 +281,9 @@ of the clause leave a defect in place, record it as a residual and ship the stro
 
 Draw every page once at a low-cost quality value before the final pass. Take the value from the
 schema: the lowest one that keeps every balloon readable at 100%. On the model tested that was the
-middle value (`medium`); its lowest value failed the test. Never `auto`.
+middle value (`medium`); its lowest value failed the test. On a model with more levels, proof the
+densest page once at the value below the middle and keep it only when every balloon reads at 100%.
+Never `auto`.
 
 - In one test, a proof kept the final's panel layout, scene content, balloon placement and every
   printed word. Figure scale, faces and some hand positions changed. The proof cost about a tenth of

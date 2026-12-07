@@ -11,14 +11,14 @@ choices come one at a time ([starting-points.md](starting-points.md), A video cl
    they know, do or feel afterwards? Employees, customers, students or a board make it clear-first
    mode, with at most three takeaways in the client's words ([clear-first.md](clear-first.md)).
    Default: write five loglines, cut the ones the average would write, and offer the best three.
-2. **Length**: story pages, plus cover and extras. Default: Quick lane, 8 story pages and a cover.
+2. **Length**: story pages, plus cover and extras. Default: Quick lane, 8 story pages.
 3. **Format**: trim and panels per page. Color and reading direction follow the chosen style (a
    manga style reads right to left in black and white; a webtoon scrolls in color); ask about them
    only to let the user override the style. Default: portrait, four to six panels. A PDF-only book
    with no trim keeps the proportions of the art, and both PDFs get the same page size.
 4. **Look**: a preset from the [style menu](style-menu.md), one comic, film or painting they love
    and one they dislike, or "show me options" (a preview of their story in three or four presets).
-   Default: a style round with four directions that differ by concept. Unattended with none given,
+   Default: a style round with three directions that differ by concept. Unattended with none given,
    take a loved and a disliked reference from the story's place, period and audience, and record
    them as assumptions.
 5. **Cast**: who appears, and for each a photo (the user, a partner, a friend, a child:
@@ -28,7 +28,7 @@ choices come one at a time ([starting-points.md](starting-points.md), A video cl
    user's language, one edition.
 7. **Deliverable**: reading PDF, print file, web strip. Default: reading PDF.
 8. **Budget and time**: a ceiling on spend and on duration. Default: price the plan, state the
-   number and the expected duration (Quick lane about 50 minutes,
+   number and the expected duration (Quick lane about 60 minutes,
    [budget-and-gates.md](budget-and-gates.md)). With the user present, wait for a yes. Unattended,
    proceed when the instructions give a ceiling the estimate fits or say to spend, and otherwise
    stop at the brief card with the estimate.
@@ -57,10 +57,10 @@ Album and Book lanes add:
 
 - Images the user supplies steer the style round only. The approved style anchor replaces them from
   then on.
-- A named comic, film or era: name the artists in the prompt and add the traits and one hard rule
-  ([art-direction.md](art-direction.md)). The name sets the family and the traits do the work. If a
-  team has IP detection on artist styles, or a model refuses a name, keep the traits and drop the
-  name (`scenario-moderation`). For a commercial deliverable, the buyer decides whether to name
+- A named comic, film or era: name the artists in the look bible and add the traits and one hard
+  rule ([art-direction.md](art-direction.md)). The name sets the family and the traits do the work.
+  If a team has IP detection on artist styles, or a model refuses a name, keep the traits and drop
+  the name (`scenario-moderation`). For a commercial deliverable, the buyer decides whether to name
   living artists. Movements and long-published masters give the same families.
 - For published or commercial work, the user confirms they hold the rights to any art they upload as
   a reference.
@@ -102,13 +102,13 @@ say "go". Unattended, take the default for the format and log it.
 
 **Length**:
 
-| Setting      | Story pages                     | Lane  |
-| ------------ | ------------------------------- | ----- |
-| Single page  | 1                               | Quick |
-| Short        | 4 to 8 (default: 8)             | Quick |
-| One chapter  | 12 to 24                        | Album |
-| Long chapter | 24 to 48                        | Album |
-| Series       | Several chapters, each 16 to 24 | Book  |
+| Setting      | Story pages                     | Lane                             |
+| ------------ | ------------------------------- | -------------------------------- |
+| Single page  | 1                               | Quick                            |
+| Short        | 2 to 12 (default: 8)            | Quick                            |
+| One chapter  | 13 to 24                        | Album                            |
+| Long chapter | 25 to 48                        | Album                            |
+| Series       | Several chapters, each 16 to 24 | Album to 120 pages, Book past it |
 
 A series sets the chapter count up front; each chapter ends on a hook and the user can add chapters
 later. A long script is split at its scene breaks into chapters, and the user may move a break.
