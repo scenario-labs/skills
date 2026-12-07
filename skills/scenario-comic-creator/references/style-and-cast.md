@@ -23,7 +23,8 @@ reaches every sheet and page.
    every later page. Each page prompt says it sets line, color, paper and lettering only, never its
    characters, poses or compositions. An anchor page that is also a story page repeats its staging
    only on purpose: the page script says whether to keep it or restage, and the prompt says the
-   same.
+   same. Before keeping it, inspect the anchor page's cells like a final: kept staging copies its
+   defects (a doubled prop, a gray panel ground) into the proof and the final.
    - The anchor's lettering travels with it: its sound effects and balloon words reappear in later
      pages, sheets and edits. Its words belong to its own story page only. Every other page, sheet
      and edit says the anchor's words are never repeated. Sheets carry no name labels.

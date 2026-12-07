@@ -168,7 +168,10 @@ What the editor rejected, so never flag:
    the page decision. A cell repaired and inspected again takes the verdict `fixed`, keeps its
    defects as history and no longer counts as failing. A residual accepted at the end of the fix
    ladder or the budget takes `accepted`, keeps its defects and logs the residual in `final`; it
-   does not count as failing either.
+   does not count as failing either. `check` reports the accepted count; a page with more than a
+   third of its cells accepted is redrawn while budget remains. Reletter lettering-size cells in
+   overlay first (no generation), mark them `fixed`, and run `check` again before deciding on a
+   redraw.
 
 Inspector instruction (fixed output shape, one block per image):
 
@@ -239,6 +242,8 @@ For each flagged cell, in order. Edits on different cells run at once.
      masks), or erase the subject it was meant to fix (a hand that vanishes). Run the same
      instruction on the crop without a mask and paste it through the same mask, or run the precise
      editor. Never ship the erased version.
+   - A pasted edit that shows a seam, or a part drawn twice (a second sleeve, a limb), is rejected:
+     re-roll the cell instead of a second masked round.
 2. **Re-roll the cell region** when two edits fail, or when the defect is staging: an object through
    a body, an object that needs room the figures occupy, mixed perspective, a wrong direction.
    - Mask the whole cell interior minus its balloons.
