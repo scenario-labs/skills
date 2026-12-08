@@ -47,7 +47,9 @@ authoring time: a standard member, cheaper and slower, and Prime, faster and dea
   Re-call `jobs_wait` with `pending_job_ids` until the job ends. Never resubmit a job that is still
   running.
 - Unattended, start billed work only inside a budget the task states. Otherwise report the `dry_run`
-  price and stop.
+  price and stop. Never lower a stated resolution, length, or aspect to fit a budget: report the
+  quotes and stop.
+- A job that ends in failure may be relaunched once, on Prime, when its quote still fits the budget.
 
 ### How long, and with which member
 
@@ -57,6 +59,11 @@ authoring time: a standard member, cheaper and slower, and Prime, faster and dea
 - For a longer story, write two or three clips of 15 to 20 seconds on the same references and join
   them (`scenario-video`), or let a blockout video carry the staging: a 35 second film held up that
   way.
+- Split into equal clips. Repeat the references block, the cast rule, and the light paragraph word
+  for word in each, and open each clip on the state the last one ended on. Joined clips are untested
+  here, so check the cut.
+- A subject seen in more than one clip needs its own image: make one first (`scenario-consistency`).
+  A subject described only in words is untested across clips.
 - Pick Prime when the job must finish or carries a video plus audio references. On release day the
   standard member dropped several long jobs after 80 minutes or more.
 

@@ -12,7 +12,8 @@ The prompt is a shooting script, not a caption. Long prompts are read: at author
 3. **Timed beats.** `0-3s:` or `Shot 2 [6-8s]:`, one action and one camera idea each. Start with "it
    opens on" an action already under way, so the first frame is never empty or black.
 4. **Dialogue.** `Name says, in a dry voice: "..."`. Short lines, one per shot. Describe the voice
-   in words (age, accent, tone): that is what the model uses.
+   in words (age, accent, tone): that is what the model uses. Lines of four to seven words sat in
+   shots of 1.5 to 2.5 seconds.
 5. **Light and grade.** Palette, one accent color, and what to avoid ("no bloom, no lens flares").
 6. **Sound.** The effects in order, then the music and its instruments, or "No music". Add "No
    dialogue" when none is wanted.
