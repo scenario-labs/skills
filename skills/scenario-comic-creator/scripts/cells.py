@@ -37,6 +37,10 @@ longer counts as failing. A cell whose residual is accepted and logged (the
 fix ladder or the budget ran out) takes the verdict accepted, keeps its
 defects and a "final" note, and no longer counts as failing either. A pass-through, layout or place defect
 is never accepted: check lists it as a problem.
+
+A defect may carry "severity": "minor" (a reader would not notice it at reading
+size). Only cells with a major defect count toward the third that sends a page
+back; pass-through, layout and place defects are always major.
 The summary counts accepted cells and notes when they pass a third of the page.
 
 Every command refuses to write over an existing file (crop: an out-dir that
@@ -443,6 +447,7 @@ def check_report(report, expect_panels=None):
         raise CellsError("the report holds no cells")
     problems = []
     failing = 0
+    major_failing = 0
     for entry in cells:
         label = f"cell {entry.get('cell', '?')}"
         verdict = entry.get("verdict")
@@ -474,9 +479,17 @@ def check_report(report, expect_panels=None):
                     problems.append(f"{label}: a {defect.get('class')} defect is never accepted; fix it or redraw the page")
             continue
         failing += 1
+        if verdict == "regenerate" or not defects or any(
+            defect.get("severity", "major") != "minor" for defect in defects
+        ):
+            major_failing += 1
         if not defects:
             problems.append(f"{label}: a {verdict} verdict needs at least one defect")
         for defect in defects:
+            if defect.get("severity", "major") not in ("major", "minor"):
+                problems.append(f"{label}: severity must be major or minor")
+            if defect.get("severity") == "minor" and defect.get("class") in NEVER_ACCEPTED:
+                problems.append(f"{label}: a {defect.get('class')} defect is always major")
             if defect.get("class") not in DEFECT_CLASSES:
                 problems.append(f"{label}: defect class must be one of {', '.join(DEFECT_CLASSES)}")
             if not str(defect.get("fix", "")).strip():
@@ -489,11 +502,12 @@ def check_report(report, expect_panels=None):
         if _int(entry.get("rounds", 0)) > 2:
             problems.append(f"{label}: more than two edit rounds; regenerate or accept and log")
     # On a one- or two-cell page (a webtoon screen, a splash), one fixable cell is already more
-    # than a third: only a regenerate verdict sends such a page back.
+    # than a third: only a regenerate verdict sends such a page back. Only cells with a major
+    # defect count toward the third: minor ones are fixed while budget remains.
     if len(cells) < 3:
         regenerate = any(entry.get("verdict") == "regenerate" for entry in cells)
     else:
-        regenerate = failing * 3 > len(cells)
+        regenerate = major_failing * 3 > len(cells)
     layout = []
     expected = expect_panels if expect_panels is not None else report.get("expected_panels")
     if expected is not None and _int(expected, None) is None:
@@ -513,6 +527,7 @@ def check_report(report, expect_panels=None):
         regenerate = True
     decision = "regenerate page" if regenerate else ("fix cells" if failing else "ship")
     summary = {"cells": len(cells), "failing": failing, "decision": decision, "problems": problems}
+    summary["major"] = major_failing
     accepted = sum(1 for entry in cells if entry.get("verdict") == "accepted")
     summary["accepted"] = accepted
     if accepted * 3 > len(cells):

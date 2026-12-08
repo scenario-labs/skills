@@ -165,7 +165,10 @@ What the editor rejected, so never flag:
    - Critics accept what they describe: "the grip clearly makes contact", "a watch over the glove,
      plausible". Put the expected facts in the call so a described defect reads as one.
 5. **Report.** Fill `cell_report.json` per cell: `verdict` (`ok`, `fix`, `regenerate`), and for each
-   defect its `class`, its `box` in page pixels, a `note` and a one-line `fix`. Then
+   defect its `class`, its `box` in page pixels, a `note` and a one-line `fix`. Mark a defect
+   `"severity": "minor"` when a reader would not notice it at reading size (a strap's style, a thumb
+   on a small prop); only cells with a major defect count toward the third that sends a page back.
+   `pass-through`, `layout` and `place` defects are always major. Then
    `cells.py check review/p03/cell_report.json`: it rejects a report with a missing field and prints
    the page decision. A cell repaired and inspected again takes the verdict `fixed`, keeps its
    defects as history and no longer counts as failing. A residual accepted at the end of the fix
@@ -247,7 +250,9 @@ For each flagged cell, in order. Edits on different cells run at once.
      instruction on the crop without a mask and paste it through the same mask, or run the precise
      editor. Never ship the erased version.
    - A pasted edit that shows a seam, or a part drawn twice (a second sleeve, a limb), is rejected:
-     re-roll the cell instead of a second masked round.
+     re-roll the cell instead of a second masked round. When the cap is spent and the edit removed a
+     `pass-through`, `layout` or `place` defect, keep it if the seam is minor and log the seam as an
+     accepted residual.
 2. **Re-roll the cell region** when two edits fail, or when the defect is staging: an object through
    a body, an object that needs room the figures occupy, mixed perspective, a wrong direction.
    - Mask the whole cell interior minus its balloons.

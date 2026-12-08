@@ -119,16 +119,21 @@ keep three style directions and move that cut to the end.
 4. The alternative try per page.
 5. The second style direction: the style round runs one direction, and its page is the anchor.
 6. The place sheet of a place seen on one page only.
+7. The height lineup and hand or prop pose sheets: write the heights and grips into the page prompts
+   instead.
 
 A place on two or more pages keeps its sheet: cut the second style direction before it.
 
-A cap on the number of generations cuts in the same order. Keep one fix generation per page in the
-plan: after style, sheets, proofs and finals, a cap with nothing left cannot honor a `regenerate`.
-When the cap is spent, cells still failing take the verdict `accepted` with the residual in `final`,
-and the delivery lists them. A body or object through a solid, a wrong panel count, or a place that
-changes between panels is never accepted: drop the alternative try, a minor cell's fix or the second
-style direction to pay for its redraw. Lettering is the other exception: a final under the size
-floor is relettered in overlay, which costs no generation, and never ships as it is.
+A cap on the number of generations cuts in the same order. Every image the model returns counts,
+masked edits included; text-only critic runs and local composites do not. Several defect regions on
+one page can share one masked edit when the mask covers them all. Keep one fix generation per page
+in the plan: after style, sheets, proofs and finals, a cap with nothing left cannot honor a
+`regenerate`. When the cap is spent, cells still failing take the verdict `accepted` with the
+residual in `final`, and the delivery lists them. A body or object through a solid, a wrong panel
+count, or a place that changes between panels is never accepted: drop the alternative try, a minor
+cell's fix or the second style direction to pay for its redraw. Lettering is the other exception: a
+final under the size floor is relettered in overlay, which costs no generation, and never ships as
+it is.
 
 Never lower the quality of the sheets or the final pages. Masked and crop edits run one step below
 the top value; price them with `dry_run`, since a small crop at the top value can cost nearly a full
