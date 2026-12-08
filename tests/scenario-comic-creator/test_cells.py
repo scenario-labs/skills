@@ -360,6 +360,22 @@ class CheckTest(unittest.TestCase):
         report["cells"][1]["defects"][0]["class"] = "worn-object"
         self.assertEqual(cells.check_report(report)["problems"], [])
 
+    def test_minor_defects_do_not_send_the_page_back(self):
+        report = self.report(["fix", "fix", "ok", "ok", "ok"])
+        for entry in report["cells"][:2]:
+            entry["defects"][0]["severity"] = "minor"
+        summary = cells.check_report(report)
+        self.assertEqual(summary["decision"], "fix cells")
+        self.assertEqual(summary["major"], 0)
+        report["cells"][0]["defects"][0]["severity"] = "major"
+        report["cells"][1]["defects"][0]["severity"] = "major"
+        self.assertEqual(cells.check_report(report)["decision"], "regenerate page")
+
+    def test_reality_defects_are_always_major(self):
+        report = self.report(["ok", "fix", "ok"])
+        report["cells"][1]["defects"][0].update({"class": "place", "severity": "minor"})
+        self.assertTrue(any("always major" in p for p in cells.check_report(report)["problems"]))
+
     def test_summary_counts_accepted_cells(self):
         report = self.report(["accepted", "accepted", "ok"])
         for entry in report["cells"][:2]:
