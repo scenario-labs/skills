@@ -1,0 +1,1148 @@
+{
+  "program": {
+    "era": "early_modern",
+    "standing": "common",
+    "stories": 2,
+    "people": {
+      "household": 5,
+      "bedspaces": 5,
+      "couples": 1,
+      "vehicles": 1
+    },
+    "rooms": [
+      {
+        "id": "hall",
+        "kind": "hall",
+        "level": "ground",
+        "area_m2": 24.52,
+        "side_m": 3.6,
+        "parent": null,
+        "main": true,
+        "functions": ["live"]
+      },
+      {
+        "id": "parlor",
+        "kind": "parlor",
+        "level": "ground",
+        "area_m2": 9.1,
+        "side_m": 2.7,
+        "parent": null,
+        "main": false,
+        "functions": ["sleep", "receive"]
+      },
+      {
+        "id": "chamber",
+        "kind": "chamber",
+        "level": "upper",
+        "area_m2": 7.58,
+        "side_m": 2.7,
+        "parent": null,
+        "main": false,
+        "functions": ["sleep"]
+      },
+      {
+        "id": "chamber_2",
+        "kind": "chamber",
+        "level": "upper",
+        "area_m2": 12.24,
+        "side_m": 2.7,
+        "parent": null,
+        "main": false,
+        "functions": ["sleep"]
+      },
+      {
+        "id": "chamber_3",
+        "kind": "chamber",
+        "level": "upper",
+        "area_m2": 7.6,
+        "side_m": 2.7,
+        "parent": null,
+        "main": false,
+        "functions": ["sleep"]
+      },
+      {
+        "id": "pantry",
+        "kind": "pantry",
+        "level": "ground",
+        "area_m2": 7.67,
+        "side_m": 1.8,
+        "parent": null,
+        "main": false,
+        "functions": ["store_food"]
+      },
+      {
+        "id": "buttery",
+        "kind": "buttery",
+        "level": "ground",
+        "area_m2": 4.26,
+        "side_m": 1.8,
+        "parent": null,
+        "main": false,
+        "functions": ["store_drink"]
+      }
+    ],
+    "pieces": [
+      {
+        "piece": "cauldron",
+        "room": "hall",
+        "function": "cook"
+      },
+      {
+        "piece": "washstand",
+        "room": "chamber",
+        "function": "wash_body"
+      },
+      {
+        "piece": "stair",
+        "room": "hall",
+        "function": "climb"
+      }
+    ],
+    "outside": [
+      {
+        "what": "well_or_stream",
+        "function": "wash_things"
+      },
+      {
+        "what": "privy",
+        "function": "relieve",
+        "level": "yard",
+        "count": 1
+      },
+      {
+        "what": "loft",
+        "function": "store_goods",
+        "level": "roof",
+        "count": 1
+      },
+      {
+        "what": "cart_shed",
+        "function": "keep_vehicle",
+        "level": "yard",
+        "count": 1
+      }
+    ],
+    "dropped": [
+      {
+        "kind": "dairy",
+        "rule": "none is counted: no rule counts it for a house"
+      },
+      {
+        "kind": "store",
+        "rule": "none is counted: no rule counts it for a house"
+      },
+      {
+        "kind": "cellar",
+        "rule": "none is counted: the rule cellar_house (counts_rules)"
+      }
+    ]
+  },
+  "id": "stone_house",
+  "status": "resolved",
+  "understood": {
+    "kind": "house",
+    "style": "vernacular",
+    "region": "wet_hills",
+    "people": "settled",
+    "plot_m": [14.0, 12.0],
+    "sides": {
+      "front": "street",
+      "back": "open",
+      "left": "open",
+      "right": "open"
+    },
+    "neighbors": {},
+    "stage": 2,
+    "seed": 4,
+    "constraints": {
+      "stories": 2,
+      "walls": "rubble_stone",
+      "covering": "slate"
+    },
+    "plan": null
+  },
+  "choices": {
+    "program": {
+      "value": "house",
+      "rule": "the brief's kind: a dwelling of one household: a heated hall or kitchen in the middle, a service room at one end, a private room at the other, chambers above"
+    },
+    "standing": {
+      "value": "common",
+      "rule": "the standing of a house (humble, common, notable, monumental, lowest first): it says which constructions serve it and whether it may take what the region imports"
+    },
+    "stage": {
+      "value": 2,
+      "rule": "the last one built, the brief names none: 2 of 2 (it grows by a lean-to, then by a story)"
+    },
+    "plot.sides": {
+      "value": {
+        "front": "street",
+        "back": "open",
+        "left": "open",
+        "right": "open"
+      },
+      "rule": "the brief's: what each side of the plot gives on (street, open, shared) at the stage 2, named as the plan names its walls; a street or an open side has a wall of the building's own with its free ground before it, a shared side a party wall astride the plot's line"
+    },
+    "region.pitch_min_deg": {
+      "value": 30.0,
+      "rule": "the climate of wet_hills, oceanic (mild and wet the year round, little snow, wind off the sea): rain wet asks 30 degrees at least, snow light asks 0"
+    },
+    "region.overhang_min_m": {
+      "value": 0.3,
+      "rule": "the climate of wet_hills, oceanic: rain wet asks an eave with no gutter to stand 0.3 m out at least"
+    },
+    "region.gables": {
+      "value": "plain",
+      "rule": "the climate of wet_hills: wind sheltered; nothing asks a gable to rise above its roof"
+    },
+    "walls.outer": {
+      "value": "rubble_stone",
+      "rule": "imposed by the brief"
+    },
+    "stories": {
+      "value": 2,
+      "rule": "imposed by the brief"
+    },
+    "walls.outer.thickness_m": {
+      "value": 0.51,
+      "rule": "the least a wall of rubble_stone takes for 2 stories (0.41 to 0.9 m)"
+    },
+    "walls.inner": {
+      "value": "rubble_stone",
+      "rule": "a partition is of the wall's construction: no rule and no constraint says another"
+    },
+    "walls.inner.thickness_m": {
+      "value": 0.3,
+      "rule": "the least a partition of rubble_stone takes (0.3 to 0.6 m)"
+    },
+    "walls.foot": {
+      "value": {
+        "kind": "footing"
+      },
+      "rule": "a wall of rubble_stone: large rough stones in a shallow trench, wider than the wall"
+    },
+    "walls.head": {
+      "value": "stone_lintel",
+      "rule": "the first way a wall of rubble_stone heads an opening (stone_lintel, timber_lintel, arch) that the style vernacular has and that bridges 1.04 m, the entrance (1.5 m at most)"
+    },
+    "floors.ground": {
+      "value": "flagstones",
+      "rule": "the first of what wet_hills has at hand in the order of the settled (flagstones, beaten_earth, planks_on_joists), that lies on the ground, that the style vernacular allows and that serves a common building; nothing imported"
+    },
+    "floors.upper": {
+      "value": "planks_on_joists",
+      "rule": "the first of what wet_hills has at hand in the order of the settled (flagstones, beaten_earth, planks_on_joists), that lies on the floors above, that the style vernacular allows and that serves a common building; nothing imported"
+    },
+    "roof.covering": {
+      "value": "slate",
+      "rule": "imposed by the brief"
+    },
+    "roof.age": {
+      "value": "old",
+      "rule": "drawn by the seed, as often as each age is met on a common building (new 0.15, weathered 0.6, old 0.25): a building someone lives in is kept, and most roofs are weathered"
+    },
+    "roof.family": {
+      "value": "courses",
+      "rule": "the covering's: slate is courses of units"
+    },
+    "roof.weight": {
+      "value": "light",
+      "rule": "slate weighs 35.5 kg a square metre: light (up to 45)"
+    },
+    "roof.pitch_deg": {
+      "value": 40.0,
+      "rule": "drawn by the seed within 4.0 degrees of the usual pitch of slate (40.0), inside its range (30 to 60) and never under the climate's least (30.0): 36.0 to 44.0"
+    },
+    "roof.ridge": {
+      "value": "ridge_stones",
+      "rule": "covering slate allows ridge_stones, ridge_tiles, lead_roll, lapped"
+    },
+    "roof.hip": {
+      "value": "mortar_roll",
+      "rule": "covering slate allows mortar_roll, hip_tiles, lead_roll"
+    },
+    "roof.verge": {
+      "value": "overhung",
+      "rule": "a gable rises above its roof for a reason (a wall that carries a coping: dressed_stone; a standing that shows its gables: notable or above; a wind that lifts a verge) and a common building of rubble_stone in wet_hills has none: the covering runs over the gable and past it, the common case; covering slate allows coped, overhung"
+    },
+    "roof.junction": {
+      "value": "fillet",
+      "rule": "covering slate allows flashing, fillet; wet_hills has no lead at hand"
+    },
+    "roof.eave_overhang_m": {
+      "value": 0.3,
+      "rule": "the look of wet_hills for slate (0.3 m), and never less than its wall asks; slate takes 0.05 to 0.45 m, a wall of rubble_stone asks 0.0 at least, the climate 0.3"
+    },
+    "age": {
+      "value": {
+        "share": 0.98,
+        "lean": 0.025,
+        "out": 0.7,
+        "wave_m": 0.06,
+        "wavelength_m": 3.0,
+        "tied": false,
+        "sag": 0.018,
+        "shared": []
+      },
+      "rule": "a building of rubble_stone goes 0.025 out of plumb a metre, 0.7 of it outward under the roof, and its face wanders 0.06 m over 3.0 m; a light roof sags 0.018 of a span; the building carries 0.98 of that movement, its age drawn by the seed (0.7 to 1.0)"
+    },
+    "plan.layout": {
+      "value": "one_unit",
+      "rule": "drawn by the seed among the layouts of a house that are built (one_unit, two_unit): the hall alone under the roof, entered straight from the street, its hearth on a gable (https://www.phmc.state.pa.us/Portal/Communities/Architecture/types/traditional-house-forms.html)"
+    },
+    "plan.footprint_m": {
+      "value": [8.8, 5.8],
+      "rule": "the ground rooms of the layout (hall) with their walls, 0.95 of their usual area and 1.52 times as wide as deep, both drawn by the seed, in the shape the catalog asks (1.0 to 2.0), within a plot of 14.0 m by 12.0 m less its free ground, of which a house takes 0.3 to 0.9; a front never narrower than its rooms in a row and its stair's flight take (6.5 m)"
+    },
+    "plan.heights": {
+      "value": {
+        "story_m": 2.95,
+        "eaves_m": 5.4
+      },
+      "rule": "a story of a house is 2.4 to 3.1 m high, drawn by the seed, and never lower than its entrance (2.08 m) under its head (0.30 m) and the floor above (0.55 m); the walls stand 2.2 to 2.8 m above the upper floor, drawn by the seed"
+    },
+    "frame.roof": {
+      "value": "king_post_truss",
+      "rule": "the first roof frame of the catalog that spans 4.8 m and carries a light covering (4.0 to 12.0 m, heavy)"
+    },
+    "frame.floor": {
+      "value": "beams_and_joists",
+      "rule": "the one floor frame of the catalog: main beams on posts and walls, joists across them, boards on the joists"
+    },
+    "rooms.hall": {
+      "value": {
+        "is": "hall",
+        "as": "house_hall"
+      },
+      "rule": "the layout one_unit has it (the heated room one enters and lives in), 37.2 m2; furnished as the first kind of room its program names"
+    },
+    "rooms.chamber": {
+      "value": {
+        "is": "chamber",
+        "as": "chamber"
+      },
+      "rule": "the layout one_unit has it (a room to sleep in), 37.2 m2; furnished as the first kind of room its program names"
+    },
+    "plan.stair": {
+      "value": {
+        "risers": 15,
+        "rise_m": 0.197,
+        "going_m": 0.24,
+        "width_m": 1.0,
+        "run_m": 3.36
+      },
+      "rule": "one straight flight in the room that is entered, along its back wall, rising toward the hearth's gable (https://www.phmc.state.pa.us/Portal/Communities/Architecture/types/traditional-house-forms.html); 15 risers, the fewest whose rise stays a stair's (0.20 m at most) for a story of 2.95 m; a stair of a house is 1.00 m wide with a going of 0.24 m"
+    },
+    "plan.hearth": {
+      "value": {
+        "room": "hall",
+        "mouth_m": [1.2, 1.1],
+        "breast_m": [2.1, 0.5],
+        "stack_m": [0.9, 0.3]
+      },
+      "rule": "the hearth of a house (its mouth, its breast, its stack: the programs catalog), in the heated room of its layout, on the gable at that room's end and astride the ridge: the stack the shell builds"
+    },
+    "roof.form": {
+      "value": "gable",
+      "rule": "drawn by the seed among the ends every rule leaves (gable, half_hip, hip), as often as each is met under slate (gable 0.6, half_hip 0.2, hip 0.2): covering slate is laid over gable, half_hip, hip; the style vernacular has the roof forms gable, hipped, half_hipped, lean_to"
+    },
+    "roof.end.left": {
+      "value": "gable",
+      "rule": "the roof's form (roof.form)"
+    },
+    "roof.end.right": {
+      "value": "gable",
+      "rule": "the roof's form (roof.form)"
+    },
+    "plan.windows": {
+      "value": {
+        "width_m": 0.95,
+        "height_m": 1.0,
+        "upper_height_m": 1.0,
+        "sill_m": 1.05
+      },
+      "rule": "one window a bay and a story, at the bay's middle: 0.28 to 0.4 of a bay wide, 1.0 to 1.6 times as high as wide and its sill 0.9 to 1.1 m above the floor, the three drawn by the seed (style vernacular); never wider than a stone_lintel bridges (1.5 m) and never higher than the floor above or the eaves leave; the entrance reads as the entrance (https://www.essexdesignguide.co.uk/design-details/architectural-details/placing-of-openings): beside a door of 1.04 m by 2.08 m no window of its story is headed above the door, and where the door's head stops a window it keeps its proportion and is narrower"
+    },
+    "plan.entrance": {
+      "value": {
+        "wall": "front",
+        "at_m": 2.38,
+        "width_m": 1.04,
+        "height_m": 2.08
+      },
+      "rule": "at the middle of the bay 2 of 2: a bay of the room that is entered, drawn by the seed; the sign house_door (its door is a house door): 1.0 to 1.2 times a house door of wet_hills (1.0 m by 2.0 m), 1.04 drawn by the seed"
+    },
+    "plan.frame": {
+      "value": {
+        "roof": "king_post_truss",
+        "trusses_at_m": [4.55],
+        "purlins_per_slope": 1,
+        "beams": 4
+      },
+      "rule": "a truss on every bay line, and purlins so that no rafter runs more than 2.7 m between two supports; a beam under the upper floor on every bay line no partition stands on, a post wherever it would span more than 5.0 m, and the stair's well trimmed"
+    },
+    "plan.lights": {
+      "value": 3,
+      "rule": "a lantern outside the entrance, 0.55 m past its jamb; in each room a hung light where the program asks for them, the floor is 20 m2 at least and the ceiling leaves the headroom under it, else a lantern 2.3 m up on the partition (on the back wall of a house of one room); a lantern at the stair's foot (hall on its wall, chamber on its wall)"
+    },
+    "plan.floor_over_ground_m": {
+      "value": 0.27,
+      "rule": "the floor of a house stands 0.1 to 0.35 m over the ground outside, drawn by the seed: what its door asks of whoever comes in (a threshold, a step, a flight)"
+    },
+    "plan.bays": {
+      "value": {
+        "count": 2,
+        "edges_m": [0.51, 4.25, 8.29],
+        "hall": 2,
+        "hearth_gable": "right"
+      },
+      "rule": "2 bays of 1.8 to 4.5 m (style vernacular; a house has 2 to 3; never wider than a joist spans under a floor), each drawn a little wider or narrower by the seed (0.15); the hall takes 2 of them, the larger part, at the hearth's gable, the right one by the seed"
+    },
+    "plan": {
+      "value": "stone_house",
+      "rule": "drawn from the program, the plot and the seed: the shape 2 of those the seed draws, the first every rule of the plan accepts (before it: a front 9.7 m wide takes no count of bays (2 to 3 bays of 1.8 to 4.0 m): 3 bays, 2 of them the hall's: the hall does not take a flight of 3.36 m with its landings)"
+    },
+    "plan.shape": {
+      "value": "L",
+      "rule": "drawn by the seed among the shapes a house takes, as often as each is met (plain 0.75, L 0.25)"
+    },
+    "bodies": {
+      "value": ["main", "wing"],
+      "rule": "a plan is a list of bodies: the main range, then the bodies a house takes by rule (a kind has its bodies: rear from stage 2; a shape may be asked; rooms the end cannot hold go behind; a body clears the doors and fits the plot)"
+    },
+    "body.wing": {
+      "value": [4.5, 5.02],
+      "rule": "a wing behind the main range, at the left end of the back, set in from the gable by a wall's thickness and the eave's overhang, its ridge square to the main one: 5.0 m across (no wider than a couple of rafters and a joist span, never wider than the main range is deep) by 4.5 m, its eaves the main eaves, so its two slopes meet the main roof by two valleys and its ridge stands under the main one; wing_store, one room open to its roof, entered from the yard by its own door (no spot of its clear width opens on a room of the main range on each floor, clear of the stair)"
+    }
+  },
+  "notes": [
+    "the layout three_unit of a house (service, hall and private room in a row, the hall in the middle under a stack on the ridge) is not drawn: it waits for the word axial_stack of the plan"
+  ],
+  "faults": [],
+  "left_standing": [],
+  "requests": [
+    {
+      "kind": "surface",
+      "slot": "wall.base",
+      "what": "a wall of rubble stone laid in rough courses in lime mortar, weathered",
+      "matter": ["stone", "rubble"],
+      "size_m": [1.5, 3.0],
+      "needs": {
+        "px_per_cm": 10,
+        "maps": ["basecolor", "normal", "roughness", "height"]
+      },
+      "variants": 1,
+      "tags": {
+        "region": "wet_hills"
+      },
+      "asked_by": "wall rubble_stone",
+      "worn": "granite_rubble"
+    },
+    {
+      "kind": "surface",
+      "slot": "wall.coat",
+      "what": "old lime render, hand-floated, stained and cracked",
+      "matter": ["lime", "render"],
+      "size_m": [1.5, 3.0],
+      "needs": {
+        "px_per_cm": 10,
+        "maps": ["basecolor", "normal", "roughness", "height"]
+      },
+      "variants": 1,
+      "tags": {
+        "region": "wet_hills"
+      },
+      "asked_by": "wall rubble_stone",
+      "worn": "lime_render"
+    },
+    {
+      "kind": "surface",
+      "slot": "dressing.base",
+      "what": "dressed stone, punched and tooled by hand: quoins, lintels, sills, jambs, copings",
+      "matter": ["stone", "dressed"],
+      "size_m": [1.0, 2.0],
+      "needs": {
+        "px_per_cm": 10,
+        "maps": ["basecolor", "normal", "roughness", "height"]
+      },
+      "variants": 1,
+      "tags": {
+        "region": "wet_hills"
+      },
+      "asked_by": "wall rubble_stone",
+      "worn": "granite_dressed"
+    },
+    {
+      "kind": "surface",
+      "slot": "iron.base",
+      "what": "wrought iron, forged black: the straps and the pull of a door",
+      "matter": ["iron"],
+      "size_m": [0.5, 1.0],
+      "needs": {
+        "px_per_cm": 10,
+        "maps": ["basecolor", "normal", "roughness"]
+      },
+      "variants": 1,
+      "tags": {
+        "region": "wet_hills"
+      },
+      "asked_by": "wall rubble_stone",
+      "worn": "wrought_iron"
+    },
+    {
+      "kind": "surface",
+      "slot": "flags.base",
+      "what": "a floor of worn irregular flagstones, their joints dark with earth",
+      "matter": ["stone", "flags"],
+      "size_m": [1.5, 3.0],
+      "needs": {
+        "px_per_cm": 10,
+        "maps": ["basecolor", "normal", "roughness", "height"]
+      },
+      "variants": 1,
+      "tags": {
+        "region": "wet_hills"
+      },
+      "asked_by": "floor flagstones",
+      "worn": "granite_flags"
+    },
+    {
+      "kind": "surface",
+      "slot": "boards.base",
+      "what": "a floor of wide old boards with their joints and nails",
+      "matter": ["timber", "boards"],
+      "size_m": [1.5, 3.0],
+      "needs": {
+        "px_per_cm": 10,
+        "maps": ["basecolor", "normal", "roughness", "height"]
+      },
+      "variants": 1,
+      "tags": {
+        "region": "wet_hills"
+      },
+      "asked_by": "floor planks_on_joists",
+      "worn": "oak_boards"
+    },
+    {
+      "kind": "surface",
+      "slot": "timber.base",
+      "what": "hewn oak, adze-marked, weathered grey: joists and beams",
+      "matter": ["timber", "hewn"],
+      "size_m": [0.5, 1.5],
+      "needs": {
+        "px_per_cm": 10,
+        "maps": ["basecolor", "normal", "roughness", "height"]
+      },
+      "variants": 1,
+      "tags": {
+        "region": "wet_hills"
+      },
+      "asked_by": "floor planks_on_joists",
+      "worn": "oak_beam"
+    },
+    {
+      "kind": "surface",
+      "slot": "slate.base",
+      "what": "the riven face of one roofing slate, dark blue grey, with no joint and no course",
+      "matter": ["slate"],
+      "shows": "unit",
+      "size_m": [0.5, 1.5],
+      "needs": {
+        "px_per_cm": 10,
+        "maps": ["basecolor", "normal", "roughness", "height"]
+      },
+      "variants": 1,
+      "tags": {
+        "region": "wet_hills"
+      },
+      "asked_by": "covering slate",
+      "worn": "slate_riven"
+    },
+    {
+      "kind": "piece",
+      "what": "table",
+      "says": "a long table of boards",
+      "size_m": [
+        [1.4, 2.6],
+        [0.6, 1.0],
+        [0.7, 0.9]
+      ],
+      "tags": {},
+      "variants": 2,
+      "asked_by": "kind of room house_hall"
+    },
+    {
+      "kind": "piece",
+      "what": "small_table",
+      "says": "a small table for two, that stands in a small room or against a wall",
+      "size_m": [
+        [0.9, 1.3],
+        [0.55, 0.85],
+        [0.68, 0.8]
+      ],
+      "tags": {},
+      "variants": 1,
+      "asked_by": "kind of room house_hall"
+    },
+    {
+      "kind": "piece",
+      "what": "bench",
+      "says": "a bench with no back",
+      "size_m": [
+        [1.0, 2.0],
+        [0.25, 0.45],
+        [0.4, 0.55]
+      ],
+      "tags": {},
+      "variants": 2,
+      "asked_by": "kind of room house_hall"
+    },
+    {
+      "kind": "piece",
+      "what": "stool",
+      "says": "a stool",
+      "size_m": [
+        [0.3, 0.5],
+        [0.3, 0.5],
+        [0.4, 0.55]
+      ],
+      "tags": {},
+      "variants": 2,
+      "asked_by": "kind of room house_hall"
+    },
+    {
+      "kind": "piece",
+      "what": "coffer",
+      "says": "a chest with a flat lid",
+      "size_m": [
+        [0.8, 1.4],
+        [0.4, 0.7],
+        [0.4, 0.7]
+      ],
+      "tags": {},
+      "variants": 2,
+      "asked_by": "kind of room house_hall"
+    },
+    {
+      "kind": "piece",
+      "what": "crockery",
+      "says": "bowls, jugs and plates left on a table",
+      "size_m": [
+        [0.3, 0.8],
+        [0.3, 0.8],
+        [0.1, 0.5]
+      ],
+      "tags": {},
+      "variants": 1,
+      "asked_by": "kind of room house_hall"
+    },
+    {
+      "kind": "piece",
+      "what": "candlestick",
+      "says": "a candlestick that stands on a table",
+      "size_m": [
+        [0.1, 0.3],
+        [0.1, 0.3],
+        [0.25, 0.6]
+      ],
+      "tags": {},
+      "variants": 1,
+      "asked_by": "kind of room house_hall"
+    },
+    {
+      "kind": "piece",
+      "what": "woodpile",
+      "says": "split firewood stacked against a wall",
+      "size_m": [
+        [1.0, 2.0],
+        [0.4, 0.8],
+        [0.5, 1.0]
+      ],
+      "tags": {},
+      "variants": 1,
+      "asked_by": "kind of room house_hall"
+    },
+    {
+      "kind": "piece",
+      "what": "barrel",
+      "says": "a standing barrel",
+      "size_m": [
+        [0.5, 0.9],
+        [0.5, 0.9],
+        [0.7, 1.1]
+      ],
+      "tags": {},
+      "variants": 1,
+      "asked_by": "kind of room house_hall"
+    },
+    {
+      "kind": "piece",
+      "what": "settle",
+      "says": "a bench with a high back, that stands by the hearth",
+      "size_m": [
+        [1.2, 2.0],
+        [0.4, 0.6],
+        [1.2, 1.7]
+      ],
+      "tags": {},
+      "variants": 1,
+      "asked_by": "kind of room house_hall"
+    },
+    {
+      "kind": "piece",
+      "what": "dresser",
+      "says": "a low cupboard under open shelves of crockery",
+      "size_m": [
+        [1.0, 1.8],
+        [0.4, 0.6],
+        [1.6, 2.1]
+      ],
+      "tags": {},
+      "variants": 1,
+      "asked_by": "kind of room house_hall"
+    },
+    {
+      "kind": "piece",
+      "what": "cauldron",
+      "says": "an iron pot hung over the fire on its crane",
+      "size_m": [
+        [0.4, 0.8],
+        [0.4, 0.8],
+        [0.5, 1.2]
+      ],
+      "tags": {},
+      "variants": 1,
+      "asked_by": "kind of room house_hall"
+    },
+    {
+      "kind": "piece",
+      "what": "bed",
+      "says": "a bed for one, boxed or framed",
+      "size_m": [
+        [1.9, 2.4],
+        [0.9, 1.5],
+        [0.5, 1.9]
+      ],
+      "tags": {},
+      "variants": 2,
+      "asked_by": "kind of room chamber"
+    },
+    {
+      "kind": "small_work",
+      "what": "firedogs",
+      "size_m": [
+        [0.6, 1.2],
+        [0.3, 0.7],
+        [0.3, 0.6]
+      ],
+      "variants": 1,
+      "tags": {},
+      "asked_by": "work hearth"
+    },
+    {
+      "kind": "small_work",
+      "what": "lantern",
+      "size_m": [
+        [0.15, 0.4],
+        [0.15, 0.4],
+        [0.3, 0.7]
+      ],
+      "variants": 1,
+      "tags": {},
+      "asked_by": "work wall_light"
+    }
+  ],
+  "plan": {
+    "id": "stone_house",
+    "sides": {
+      "front": "street",
+      "back": "open",
+      "left": "open",
+      "right": "open"
+    },
+    "bodies": [
+      {
+        "id": "stone_house",
+        "footprint_m": [8.8, 5.8],
+        "step_m": 0.27,
+        "eaves_m": 5.4,
+        "walls": {
+          "outer_m": 0.51,
+          "inner_m": 0.3,
+          "inner": []
+        },
+        "decks": [
+          {
+            "id": "ground",
+            "z_m": 0.0,
+            "box_m": [
+              [0.51, 0.51],
+              [8.29, 5.29]
+            ],
+            "on_ground": true
+          },
+          {
+            "id": "upper",
+            "z_m": 2.95,
+            "box_m": [
+              [0.51, 0.51],
+              [8.29, 5.29]
+            ],
+            "joists": "x",
+            "holes": [
+              {
+                "id": "stairwell",
+                "box_m": [
+                  [1.72, 4.29],
+                  [4.96, 5.29]
+                ],
+                "rail": ["y0", "x0"]
+              },
+              {
+                "id": "breast",
+                "box_m": [
+                  [7.79, 1.85],
+                  [8.29, 3.95]
+                ]
+              }
+            ]
+          }
+        ],
+        "rooms": [
+          {
+            "id": "hall",
+            "use": "house_hall",
+            "deck": "ground",
+            "box_m": [
+              [0.51, 0.51],
+              [8.29, 5.29]
+            ],
+            "height_m": 2.95,
+            "kind": "hall",
+            "main": true
+          },
+          {
+            "id": "chamber",
+            "use": "chamber",
+            "deck": "upper",
+            "box_m": [
+              [0.51, 0.51],
+              [8.29, 5.29]
+            ],
+            "open_to_roof": true,
+            "kind": "chamber",
+            "stair": true
+          }
+        ],
+        "openings": [
+          {
+            "id": "front_door",
+            "kind": "door",
+            "wall": "front",
+            "at_m": 2.38,
+            "width_m": 1.04,
+            "height_m": 2.08,
+            "z_m": 0.0,
+            "leaf": {
+              "hinge": "left",
+              "open_deg": 112.0
+            },
+            "entrance": true
+          },
+          {
+            "id": "f1g",
+            "kind": "window",
+            "wall": "front",
+            "at_m": 6.27,
+            "width_m": 0.95,
+            "height_m": 1.0,
+            "z_m": 1.05
+          },
+          {
+            "id": "f1u",
+            "kind": "window",
+            "wall": "front",
+            "at_m": 6.27,
+            "width_m": 0.95,
+            "height_m": 1.0,
+            "z_m": 4.0
+          },
+          {
+            "id": "f2u",
+            "kind": "window",
+            "wall": "front",
+            "at_m": 2.38,
+            "width_m": 0.95,
+            "height_m": 1.0,
+            "z_m": 4.0
+          },
+          {
+            "id": "gg",
+            "kind": "window",
+            "wall": "left",
+            "at_m": 2.9,
+            "width_m": 0.95,
+            "height_m": 1.0,
+            "z_m": 1.05
+          },
+          {
+            "id": "gu",
+            "kind": "window",
+            "wall": "left",
+            "at_m": 2.9,
+            "width_m": 0.95,
+            "height_m": 1.0,
+            "z_m": 4.0
+          }
+        ],
+        "stairs": [
+          {
+            "id": "main",
+            "from_deck": "ground",
+            "to_deck": "upper",
+            "foot_m": [1.56, 4.79],
+            "toward": "+x",
+            "width_m": 1.0,
+            "risers": 15,
+            "going_m": 0.24,
+            "rail": ["open_side"]
+          }
+        ],
+        "hearths": [
+          {
+            "id": "hearth",
+            "wall": "right",
+            "at_m": 2.9,
+            "breast_m": [2.1, 0.5],
+            "mouth_m": [1.2, 1.1],
+            "deck": "ground",
+            "hearth_stone_m": 0.6,
+            "fire": "hall_hearth",
+            "logs": "firedogs_a",
+            "chimney": {
+              "size_m": [0.9, 0.81],
+              "above_ridge_m": 0.9,
+              "smoke": "chimney"
+            }
+          }
+        ],
+        "frame": {
+          "beams": [
+            {
+              "id": "bay_1",
+              "deck": "upper",
+              "along": "y",
+              "at_m": 4.25,
+              "from_m": 0.21,
+              "to_m": 4.17,
+              "posts_at_m": []
+            },
+            {
+              "id": "well_side",
+              "deck": "upper",
+              "along": "x",
+              "at_m": 4.17,
+              "from_m": 0.21,
+              "to_m": 8.59,
+              "posts_at_m": [2.48, 5.06]
+            },
+            {
+              "id": "well_foot",
+              "deck": "upper",
+              "along": "y",
+              "at_m": 1.62,
+              "from_m": 4.17,
+              "to_m": 5.59,
+              "posts_at_m": []
+            },
+            {
+              "id": "well_head",
+              "deck": "upper",
+              "along": "y",
+              "at_m": 5.06,
+              "from_m": 4.17,
+              "to_m": 5.59,
+              "posts_at_m": []
+            }
+          ],
+          "trusses": {
+            "kind": "king_post",
+            "at_m": [4.25]
+          },
+          "purlins_per_slope": 1
+        },
+        "roof": {
+          "kind": "gable",
+          "ridge": "x",
+          "ends": {
+            "left": "gable",
+            "right": "gable"
+          }
+        },
+        "fixtures": [],
+        "lights": [
+          {
+            "id": "door_lantern",
+            "kind": "lantern",
+            "wall": "front",
+            "outside": true,
+            "at_m": 1.31,
+            "z_m": 2.23
+          },
+          {
+            "id": "hall_lantern",
+            "kind": "lantern",
+            "wall": "back",
+            "room": "hall",
+            "at_m": 7.52,
+            "z_m": 2.3
+          },
+          {
+            "id": "chamber_lantern",
+            "kind": "lantern",
+            "wall": "back",
+            "room": "chamber",
+            "at_m": 7.52,
+            "z_m": 5.25
+          }
+        ],
+        "furnish": {
+          "hall": {
+            "as": "house_hall",
+            "seed": 5421
+          },
+          "chamber": {
+            "as": "chamber",
+            "seed": 6346
+          }
+        },
+        "bays": [
+          {
+            "from_m": 0.51,
+            "to_m": 4.25,
+            "ground": "door",
+            "upper": "window"
+          },
+          {
+            "from_m": 4.25,
+            "to_m": 8.29,
+            "ground": "window",
+            "upper": "window"
+          }
+        ],
+        "body": "main"
+      },
+      {
+        "id": "stone_house.wing",
+        "body": "wing",
+        "at_m": [5.83, 5.29],
+        "turn": 1,
+        "joins": {
+          "left": {
+            "body": "main",
+            "wall": "back"
+          }
+        },
+        "footprint_m": [4.5, 5.02],
+        "step_m": 0.27,
+        "eaves_m": 5.4,
+        "walls": {
+          "outer_m": 0.51,
+          "inner_m": 0.3,
+          "inner": []
+        },
+        "decks": [
+          {
+            "id": "ground",
+            "z_m": 0.0,
+            "box_m": [
+              [0.51, 0.51],
+              [3.99, 4.51]
+            ],
+            "on_ground": true
+          }
+        ],
+        "rooms": [
+          {
+            "id": "wing_store",
+            "kind": "store",
+            "use": "store",
+            "deck": "ground",
+            "box_m": [
+              [0.51, 0.51],
+              [3.99, 4.51]
+            ],
+            "open_to_roof": true
+          }
+        ],
+        "openings": [
+          {
+            "id": "wing_door",
+            "kind": "door",
+            "wall": "front",
+            "at_m": 2.25,
+            "width_m": 1.0,
+            "height_m": 2.0,
+            "z_m": 0.0,
+            "leaf": {
+              "hinge": "right",
+              "open_deg": 105.0
+            }
+          },
+          {
+            "id": "wing_bg",
+            "kind": "window",
+            "wall": "back",
+            "at_m": 2.25,
+            "width_m": 0.95,
+            "height_m": 1.0,
+            "z_m": 1.05
+          },
+          {
+            "id": "wing_eg",
+            "kind": "window",
+            "wall": "right",
+            "at_m": 2.51,
+            "width_m": 0.95,
+            "height_m": 1.0,
+            "z_m": 1.05
+          }
+        ],
+        "stairs": [],
+        "hearths": [],
+        "frame": {
+          "beams": [],
+          "rafters": {
+            "kind": "coupled",
+            "collar_at": 0.4
+          }
+        },
+        "roof": {
+          "kind": "gable",
+          "ridge": "x",
+          "ends": {
+            "left": "gable",
+            "right": "gable"
+          }
+        },
+        "fixtures": [],
+        "lights": [
+          {
+            "id": "wing_store_lantern",
+            "kind": "lantern",
+            "wall": "left",
+            "room": "wing_store",
+            "at_m": 1.46,
+            "z_m": 2.3
+          }
+        ],
+        "furnish": {
+          "wing_store": {
+            "as": "store",
+            "seed": 924
+          }
+        }
+      }
+    ]
+  }
+}

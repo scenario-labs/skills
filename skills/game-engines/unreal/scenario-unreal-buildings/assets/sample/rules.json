@@ -1,0 +1,47 @@
+{
+  "player": {
+    "radius_m": 0.34,
+    "height_m": 1.8,
+    "step_m": 0.4
+  },
+  "door": {
+    "min_width_m": 1.0,
+    "min_height_m": 2.0,
+    "double_from_m": 1.22,
+    "way_in_m": 3.2
+  },
+  "headroom_m": 2.1,
+  "room": {
+    "min_side_m": 2.6
+  },
+  "stair": {
+    "rise_m": [0.15, 0.2],
+    "going_m": [0.24, 0.32],
+    "min_width_m": 1.0,
+    "landing_m": 1.0
+  },
+  "span": {
+    "joist_m": 4.0,
+    "beam_m": 5.0,
+    "purlin_m": 4.6,
+    "truss_m": 12.0,
+    "couple_m": 4.0
+  },
+  "wall": {
+    "pier_m": 0.4,
+    "head_m": 0.3,
+    "below_ground_m": 0.6
+  },
+  "deck": {
+    "depth_m": 0.55
+  },
+  "hearth": {
+    "jamb_m": 0.4
+  },
+  "roof": {
+    "stack_above_ridge_m": 0.4,
+    "upstand_m": [0.3, 0.5],
+    "coping_m": [0.15, 0.25],
+    "past_wall_m": 0.1
+  }
+}

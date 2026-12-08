@@ -1,0 +1,21 @@
+{
+  "id": "stone_house_dry",
+  "kind": "house",
+  "style": "vernacular",
+  "region": "dry_plateau",
+  "people": "settled",
+  "plot": {
+    "size_m": [14.0, 12.0],
+    "sides": {
+      "front": "street",
+      "back": "open",
+      "left": "open",
+      "right": "open"
+    }
+  },
+  "seed": 4,
+  "constraints": {
+    "stories": 2,
+    "walls": "rubble_stone"
+  }
+}
