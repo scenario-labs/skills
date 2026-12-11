@@ -1,2 +1,2 @@
-img2pdf
+img2pdf>=0.6,<1
 Pillow>=13,<14
