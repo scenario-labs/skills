@@ -35,7 +35,9 @@ upload.
 ## Per network: confirmed and unconfirmed
 
 Each **Unconfirmed** item below is not confirmed against the network's documentation; verify in the
-network's preview tool before sending.
+network's preview tool before sending. This file names a preview tool only for Meta, Google and
+AppLovin. For any other target, the handover says so and asks the buyer's account manager for the
+network's test tool.
 
 ### Meta
 
@@ -251,6 +253,10 @@ rest:
   `complete`); `PA.emit('replay')` calls `PA.net.gameRetry()` (Mintegral `gameRetry()`). A game
   needs no call of its own.
 - Outside a container (local preview) a tap opens the store link in a new tab.
+- **Funnel events** reach a network only through its own sink: `FbPlayableAd` logging on `meta` and
+  `moloco`, and AppLovin's script with `build.py --applovin-analytics`. On every other target they
+  leave the page only through `window.PA_ANALYTICS` or `cfg.analytics.postMessage`. Say so in the
+  handover.
 
 ## Rules for every target
 

@@ -910,7 +910,8 @@
     input.hold = !!on;
     if (input.hold) input.idleT = 0;
   };
-  // only what the recording shows; nothing is drawn in code instead of art. At init a preset:
+  // a preset draws only what the recording shows, and never a code stand-in for missing art (a game's own
+  // code may still draw what the recording shows, such as a scrolling level). At init a preset:
   //   PA.hasArt(slot)               the image is there
   //   PA.leaveOut(what, slot)       an optional element with no art leaves the level, and the game works without it
   //                                 (a console warning and a 'leftOut' event say so; never a stand-in)

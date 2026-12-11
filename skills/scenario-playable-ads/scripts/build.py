@@ -8,7 +8,7 @@ Reads <project_dir>/src/index.src.html:
                            (a genre preset's config.json) becomes window.PRESET_CONFIG = {...}
   <!-- network:head -->    replaced by the network's head tags
   {{name.ext}}            replaced by a data URI of assets/web/name.ext
-Writes dist/<network>/index.html for every network, plus the package each network takes (see NETWORKS):
+Writes dist/<network>/index.html for every network and for "web", the preview qa.py loads, plus the package each network takes (see NETWORKS):
   dist/google/<project>-google.zip, dist/meta/<project>-meta.zip, dist/liftoff/<project>-liftoff.zip,
   dist/pangle/<project>-pangle.zip (index.html + config.json). --bundle (or --networks all) also writes
   dist/<project>-networks.zip with one deliverable per network, named <project>-<network>.html|zip.
@@ -117,6 +117,8 @@ ap.add_argument("--orientation", choices=["portrait", "landscape", "both"], defa
 ap.add_argument("--applovin-analytics", action="store_true", help="load ALPlayableAnalytics in the applovin file")
 args = ap.parse_args()
 nets = ALL if args.networks == "all" else args.networks.split(",")
+if "web" not in nets:
+    nets.append("web")  # the local preview qa.py loads: a bare build once left dist/web missing
 unknown = [n for n in nets if n not in NETWORKS]
 assert not unknown, f"unknown network(s) {unknown}; known: {', '.join(ALL)}"
 root = Path(args.project).resolve()
