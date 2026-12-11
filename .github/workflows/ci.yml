@@ -15,9 +15,9 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: .nvmrc
           cache: pnpm
@@ -48,6 +48,105 @@ jobs:
       - name: Spec validation (skills-ref, the Agent Skills reference validator)
         run: pnpm spec
 
+  # Body words and description length per skill, against the PR's base. It only
+  # reports: `pnpm style` is the gate. skill-size-comment posts it on the PR.
+  skill-size:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      uploaded: ${{ steps.upload.outcome == 'success' }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+      - name: Measure skills
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          args=()
+          if [ -n "$BASE_SHA" ]; then
+            git fetch --no-tags --depth=1 origin "$BASE_SHA"
+            args+=(--base-ref "$BASE_SHA")
+          fi
+          mkdir -p skill-size
+          node scripts/skill-size-report.mjs "${args[@]}" > skill-size/report.json
+          node scripts/skill-size-report.mjs --markdown skill-size/report.json --head "$HEAD_SHA" >> "$GITHUB_STEP_SUMMARY"
+      - id: upload
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: skill-size
+          path: skill-size/report.json
+          if-no-files-found: error
+
+  # The only job that writes to the PR, so it installs nothing and checks out the
+  # dependency-free renderer alone. The report is parsed as data, and only
+  # validated names and bounded numbers reach the comment. A fork's or
+  # Dependabot's token cannot comment, so their PRs keep the job summary only.
+  skill-size-comment:
+    needs: skill-size
+    if: ${{ !cancelled() && needs.skill-size.outputs.uploaded == 'true' && github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && github.actor != 'dependabot[bot]' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    # One writer per PR at a time, so two runs never both create the comment
+    # and an older run cannot overwrite a newer one between its checks.
+    concurrency:
+      group: skill-size-comment-${{ github.event.pull_request.number }}
+      cancel-in-progress: false
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: scripts/lib/skill-size.mjs
+          sparse-checkout-cone-mode: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: skill-size
+          path: skill-size
+      - uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+        with:
+          script: |
+            const fs = require('node:fs');
+            const { MARKER, NO_CHANGE, readReport, renderComment } = await import(
+              `${process.env.GITHUB_WORKSPACE}/scripts/lib/skill-size.mjs`
+            );
+            const pr = context.payload.pull_request;
+            const report = JSON.parse(fs.readFileSync('skill-size/report.json', 'utf8'));
+            readReport(report, { expectedBase: pr.base.sha });
+            const rendered = renderComment(report, {
+              headSha: pr.head.sha,
+              runUrl: `${context.serverUrl}/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}`,
+            });
+            // A newer push runs its own report; this one must not overwrite it.
+            const latest = await github.rest.pulls.get({ ...context.repo, pull_number: pr.number });
+            if (latest.data.head.sha !== pr.head.sha || latest.data.state !== 'open') return;
+            const comments = await github.paginate(github.rest.issues.listComments, {
+              ...context.repo,
+              issue_number: pr.number,
+              per_page: 100,
+            });
+            const previous = comments.find(
+              (c) => c.user?.login === 'github-actions[bot]' && c.body?.startsWith(MARKER),
+            );
+            // A PR that changes no skill gets no comment; an earlier one is reset.
+            const body = rendered ?? (previous ? NO_CHANGE : null);
+            if (body === null || previous?.body === body) return;
+            if (previous) {
+              await github.rest.issues.updateComment({ ...context.repo, comment_id: previous.id, body });
+            } else {
+              await github.rest.issues.createComment({ ...context.repo, issue_number: pr.number, body });
+            }
+
   script-tests:
     # Each Ubuntu release ships its own apt ffmpeg: 6.1 on 24.04, 8.0 on 26.04. A suite that
     # passed on 6.1 broke on 7.0 (#262). Both are named because ubuntu-latest moves.
@@ -64,7 +163,7 @@ jobs:
         with:
           persist-credentials: false
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: .nvmrc
           cache: pnpm
@@ -170,7 +269,7 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: .nvmrc
           cache: pnpm
