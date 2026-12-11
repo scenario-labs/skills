@@ -125,28 +125,31 @@ Duik's Add Zero, then its cleanup, in native layers (Jake Bartlett, Y0RRBVnn2MA 
 ```javascript
 // channel: bridge | handoff
 // checked: live 27.0
-// ARGS: {"comp": "char", "controllers": ["CTRL_FOOT_R", "CTRL_FOOT_L"], "root": "CTRL_ROOT"}
-var c = AEK.core.comp(ARGS.comp), root = AEK.core.layer(c, ARGS.root), out = { zeroed: [], locked: 0 }, i, l;
+// ARGS: {"comp": "char", "controllers": ["CTRL_FOOT_R", "CTRL_FOOT_L"], "root": "CTRL_ROOT", "free": ["R upper arm", "R forearm"]}
+var c = AEK.core.comp(ARGS.comp), root = AEK.core.layer(c, ARGS.root), out = { zeroed: [], locked: 0 }, free = {}, i, l;
+for (i = 0; i < (ARGS.free || []).length; i++) { free[ARGS.free[i]] = true; }
 for (i = 0; i < ARGS.controllers.length; i++) {
     out.zeroed.push(AEX.rig.zero(AEK.core.layer(c, ARGS.controllers[i]), root));   // {zero, parent, position}
 }
 for (i = 1; i <= c.numLayers; i++) {
     l = c.layer(i);
-    if (l.name.indexOf("CTRL_") === 0) { continue; }
+    if (l.name.indexOf("CTRL_") === 0 || free[l.name]) { continue; }
     l.shy = true; l.locked = true; out.locked++;
 }
 c.hideShyLayers = true;
 return out;
 ```
 
-Check: every `zeroed` entry has position [0, 0]. Run it before any controller is keyed. `zero()`
-puts the `ZERO_` null under the controller's current parent (or the root when it has none), at the
-controller's Position, with anchor [0, 0], rotation 0 and scale 100. Measured: a controller under a
-parent moved to [500, 300] and rotated 20 degrees read [0, 0] after `zero()`, moved 0 px in the comp
-and kept its own 15 degree rotation. The earlier recipe (null created at the parent-space Position,
-then parented to the root) gave the controller [476.9, 331.2] and moved it. An expression on a
-locked art layer still followed its controller; `setValue` on a locked layer's Opacity was accepted,
-so a script must not rely on the lock to protect art.
+Check: every `zeroed` entry has position [0, 0]. Run it before any controller is keyed. `free` names
+the layers an animator rotates by hand (FK arms, head, torso): they stay unlocked. Measured on a
+31-layer shot: 24 locked, no controller and no `free` layer among them. `zero()` puts the `ZERO_`
+null under the controller's current parent (or the root when it has none), at the controller's
+Position, with anchor [0, 0], rotation 0 and scale 100. Measured: a controller under a parent moved
+to [500, 300] and rotated 20 degrees read [0, 0] after `zero()`, moved 0 px in the comp and kept its
+own 15 degree rotation. The earlier recipe (null created at the parent-space Position, then parented
+to the root) gave the controller [476.9, 331.2] and moved it. An expression on a locked art layer
+still followed its controller; `setValue` on a locked layer's Opacity was accepted, so a script must
+not rely on the lock to protect art.
 
 ## 2c. Character setup: proportions, squash, limits, pose test, rig check
 
@@ -255,7 +258,8 @@ time < key(1).time ? loopIn("cycle") : loopOut("cycle");
 The pixel-identical seam holds only where nothing travels. A character that travels 400 px per cycle
 is compared after cropping both frames by that offset (measured 0 pixels differ on a 1280 px shot).
 Frame N repeats frame 0, so a loop file renders frames 0 to N-1 (School of Motion walk: "I actually
-only want to play the first 23 frames").
+only want to play the first 23 frames"). Make the cycle comp longer than N frames, so frame N exists
+to compare.
 
 Compare frames outside After Effects:
 
@@ -362,13 +366,15 @@ Anthony Possobon drives every strand from master sliders (frequency, amplitude, 
 the gust as frequency first, amplitude keys slid later (oiEjz_-8wfk 00:28:16).
 
 Wave with anticipation (upper arm, FK), frames relative to the wave's start:
-`[[0, 0], [4, 8], [10, -133], [14, -125], [40, -125], [48, 0]]` measured overshoot 6.4 %, peak speed
-frame 7. Add the start frame to each key; the last key (start + 48) must be on or before the clip's
-last frame, duration x fps - 1 (frame 95 for 4 s at 24 fps). In a shorter window, cut the hold (14
-to 40) first: a wave starting on frame 56 of a 96-frame clip holds to 32 and returns 32 to 39
-(relative). Only then scale the other keys [added]; the forearm keyed plus or minus 25 degrees on a
-10-frame period. Raise a side-view arm forward and up (about -125 degrees): at -150 the arm crossed
-the face on the contact sheet.
+`[[0, 0], [4, 8], [10, -106], [14, -100], [40, -100], [48, 0]]`: a 6 % overshoot, then the hold. The
+same key times with a -125 hold measured a 6.4 % overshoot and a peak speed on frame 7. Add the
+start frame to each key; the last key (start + 48) must be on or before the clip's last frame,
+duration x fps - 1 (frame 95 for 4 s at 24 fps). In a shorter window, cut the hold (14 to 40) first:
+a wave starting on frame 56 of a 96-frame clip holds to 32 and returns 32 to 39 (relative). Only
+then scale the other keys [added]; the forearm keyed plus or minus 25 degrees on a 10-frame period.
+Hold a side-view near arm at about -100 degrees and let the forearm raise the hand. Measured on the
+kit character's hold frame: the upper arm covered the mouth at -125, touched the chin at -110 and
+cleared the head from -100. Capture the hold frame before any render.
 
 Front view: a limb drawn along +y (hanging) raises out and up with positive Rotation on the
 screen-left arm and negative on the screen-right arm, so the side-view keys are mirrored per arm.
@@ -402,6 +408,10 @@ for (i = 2; i <= s.numKeys; i++) { gap = Math.min(gap, Math.round((s.keyTime(i) 
 return { keys: s.numKeys, minGapFrames: gap, check: AEK.expr.check(c, 5) };
 ```
 
+The keys count from the voice file's first frame. For a voice that starts later in the shot, add the
+audio layer's start frame to each key. Then set a closed key (0) on the shot's first frame: a
+property holds its first key's value before that key.
+
 Measured on a 3.9 s voice line (macOS `say`, 48 kHz): 95 frames, 16 silent, threshold between mid
 and open -20.45 dB RMS, 24 hold keys, minimum gap 2 frames, the right mouth visible on 8 probed
 frames. The precomp route (one mouth per second, Time Remap from the slider, Ihor 00:02:28) gave the
@@ -430,12 +440,13 @@ var start = w * period + Math.floor(random(0.25, 0.75) * period);
 (f >= start && f < start + 3) ? 1 : 0;
 ```
 
-Measured: closed runs of 3 frames starting at 40, 77, 136, 200 (24 fps). Key blinks by hand where
-the acting needs them (before a head turn, on a thought). A keyed blink that reads on a contact
-sheet: `AEX.rig.blink(eye.property("ADBE Transform Group").property("ADBE Scale"), comp, [8, 54])`,
-hold keys at Scale Y 100, 45, 8, 8, 50, 100 (6 frames). Measured: 12 keys per eye for two blinks;
-the half-closed and the shut frames each hold 1 to 2 frames, so a sheet frame inside the blink shows
-it.
+Measured: closed runs of 3 frames starting at 40, 77, 136, 200 (24 fps). One blink per window, and
+the starts change with the layer: three layers gave 44, 85, 141, then 32, 94, then 36, 98 over 144
+frames. A 6 s shot gets 2 or 3 blinks. Key blinks by hand where the acting needs them (before a head
+turn, on a thought). A keyed blink that reads on a contact sheet:
+`AEX.rig.blink(eye.property("ADBE Transform Group").property("ADBE Scale"), comp, [8, 54])`, hold
+keys at Scale Y 100, 45, 8, 8, 50, 100 (6 frames). Measured: 12 keys per eye for two blinks; the
+half-closed and the shut frames each hold 1 to 2 frames, so a sheet frame inside the blink shows it.
 
 ```javascript
 // expression (JavaScript engine): eye or mouth layer > Position (joystick knob "JOY" parented to a 200 x 200 box)

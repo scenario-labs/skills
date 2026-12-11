@@ -371,13 +371,14 @@ AEX.rig = (function () {
     }
 
     // bounds(comp, t, skip): comp-space box around every visible shape or footage layer at time t (corners of
-    // sourceRectAtTime through toComp), skipping guide layers, nulls, unparented layers that cover the whole frame, and
+    // sourceRectAtTime through toComp), skipping guide layers, nulls, audio-only layers, unparented layers that cover the whole frame, and
     // names that start with an entry of skip (default CTRL_, ZERO_, ground, BG, shadow). Returns {left, top, right, bottom, height, heightPct of the comp}.
     function bounds(c, t, skip) {
         skip = skip || ["CTRL_", "ZERO_", "ground", "BG", "shadow"];
         var b = { left: 1e9, top: 1e9, right: -1e9, bottom: -1e9 }, i, j, l, r, pts, ok;
         for (i = 1; i <= c.numLayers; i++) {
-            l = c.layer(i); ok = l.enabled && !l.guideLayer && !l.nullLayer && (l instanceof ShapeLayer || l instanceof AVLayer);
+            // hasVideo: an audio-only layer is an enabled AVLayer with an empty rect at its Position (measured: a voice line put x 960 in the box)
+            l = c.layer(i); ok = l.enabled && l.hasVideo && !l.guideLayer && !l.nullLayer && (l instanceof ShapeLayer || l instanceof AVLayer);
             for (j = 0; ok && j < skip.length; j++) { if (l.name.indexOf(skip[j]) === 0) { ok = false; } }
             if (!ok || (l.property("ADBE Transform Group").property("ADBE Opacity").valueAtTime(t, false) === 0)) { continue; }
             r = l.sourceRectAtTime(t, false);
