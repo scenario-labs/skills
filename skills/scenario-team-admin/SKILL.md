@@ -14,14 +14,17 @@ inside `parameters` (see the `scenario` skill). None takes `dry_run`: list, then
 
 Two facts decide most failures:
 
-- the identity: team-level writes need a human team admin over OAuth and refuse API keys;
+- the identity: team-level model access, caps, and project creation need a human team admin over
+  OAuth and refuse API keys; roles and invitations also accept a team-scoped key with
+  `team.members.manage`;
 - the list mode (`model_access_get` returns it): the same model-access edit means opposite things in
   blocklist and allowlist mode.
 
-One team and one project reachable is the scope; more is a stop-and-list, per the `scenario` skill.
-If a sibling skill named here is missing from your available skills, load it with `skill_get`
-(Scenario MCP) or ask the user to install it (https://github.com/scenario-labs/skills#install);
-unattended, proceed from tool schemas and flag the gap.
+One team and one project reachable is the scope. Otherwise use the task's pair, else stop and list,
+per the `scenario` skill. If a sibling skill named here is missing from your available skills, load
+it with `skill_get` (Scenario MCP) or ask the user to install it
+(https://github.com/scenario-labs/skills#install); unattended, proceed from tool schemas and flag
+the gap.
 
 ## Quick reference
 
@@ -221,7 +224,7 @@ counts, and per-asset-kind counts.
 - Treating an unset project allowlist as inheriting the team list: in allowlist mode it denies every
   model.
 - Adding a model team-wide in allowlist mode as if it touched one project: every project gains it.
-- Team-level writes through an API key: refused by design.
+- Team-level model access, caps, or project creation through an API key: refused by design.
 - `arguments` instead of `parameters` on the executor: dropped silently, surfaced as a scope error
   (see `scenario`).
 - Setting caps through `team_members_update` with a `team.members.manage` key: it changes roles, not
