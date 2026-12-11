@@ -1,4 +1,4 @@
-"""Union a hue-based chroma key with the Vision matte for flat colour-cyc clips (keeps floor shadows as background).
+"""Union a hue-based chroma key with the clip's matte for flat color-cyc clips (keeps floor shadows as background).
 usage: python tools/fixmatte.py <clip> ; backs up originals to m_vision/"""
 import sys, os, glob, numpy as np, cv2
 if len(sys.argv) < 2: sys.exit(__doc__)

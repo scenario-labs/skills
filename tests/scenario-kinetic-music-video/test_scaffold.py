@@ -9,6 +9,8 @@ import tempfile
 import unittest
 from pathlib import Path
 
+import kinetic_host_stubs
+
 SKILL = Path(__file__).resolve().parents[2] / "skills" / "scenario-kinetic-music-video"
 SCAFFOLD = (SKILL / "scripts/scaffold.sh").read_text()
 FONTS_REV = re.search(r"^FONTS_REV=([0-9a-f]{40})$", SCAFFOLD, re.M)[1]
@@ -16,8 +18,18 @@ FONT_BASE = f"https://raw.githubusercontent.com/google/fonts/{FONTS_REV}/ofl/"
 # path under ofl/ -> (pinned sha256, destination under assets/fonts/)
 FONTS = {
     path: (sha, dest)
-    for path, sha, dest in re.findall(r"^(\S+) ([0-9a-f]{64}) (\S+)$", SCAFFOLD.split("<<'FONTS'")[1], re.M)
+    for path, sha, dest in re.findall(
+        r"^(\S+) ([0-9a-f]{64}) (\S+)$", SCAFFOLD.split("<<'FONTS'")[1].split("\nFONTS\n")[0], re.M
+    )
 }
+# file under models/ -> (pinned sha256, URL at one Hugging Face commit)
+MODELS = {
+    file: (sha, f"https://huggingface.co/litert-community/{repo}/resolve/{rev}/{file}")
+    for repo, rev, sha, file in re.findall(
+        r"^(\S+) ([0-9a-f]{40}) ([0-9a-f]{64}) (\S+)$", SCAFFOLD.split("<<'MODELS'")[1].split("\nMODELS\n")[0], re.M
+    )
+}
+SUMS = {FONT_BASE + path: sha for path, (sha, _) in FONTS.items()} | {url: sha for sha, url in MODELS.values()}
 
 
 class ScaffoldTest(unittest.TestCase):
@@ -36,7 +48,7 @@ class ScaffoldTest(unittest.TestCase):
             **os.environ,
             "PATH": str(bin_dir) + os.pathsep + os.environ["PATH"],
             "SCAFFOLD_TEST_LOG": str(self.log),
-            "SCAFFOLD_TEST_SUMS": json.dumps({FONT_BASE + path: sha for path, (sha, _) in FONTS.items()}),
+            "SCAFFOLD_TEST_SUMS": json.dumps(SUMS),
         }
         # curl writes the URL it fetched as the file, and sha256sum reports the pinned sum for exactly
         # that content, so a file the server changed (SCAFFOLD_TEST_TAMPER) gets its real, wrong sum.
@@ -53,6 +65,9 @@ class ScaffoldTest(unittest.TestCase):
                 "    print(os.environ.get('SCAFFOLD_TEST_OS', 'Linux') if sys.argv[1] == '-s' else os.environ.get('SCAFFOLD_TEST_ARCH', 'x86_64'))\n"
                 "elif tool == 'curl':\n"
                 "    url = next(a for a in sys.argv[1:] if a.startswith('https://'))\n"
+                "    if os.environ.get('SCAFFOLD_TEST_CURL_FAIL') and url.endswith(os.environ['SCAFFOLD_TEST_CURL_FAIL']):\n"
+                "        Path(sys.argv[sys.argv.index('-o') + 1]).write_text('partial')\n"
+                "        sys.exit(22)\n"
                 "    tampered = os.environ.get('SCAFFOLD_TEST_TAMPER') and url.endswith(os.environ['SCAFFOLD_TEST_TAMPER'])\n"
                 "    Path(sys.argv[sys.argv.index('-o') + 1]).write_text('tampered' if tampered else url)\n"
                 "elif tool == 'sha256sum':\n"
@@ -120,7 +135,7 @@ class ScaffoldTest(unittest.TestCase):
     def test_fonts_come_from_the_pinned_commit_with_their_licenses(self):
         result = self.run_scaffold()
         self.assertEqual(result.returncode, 0, result.stderr)
-        urls = [call[-3] for call in self.calls() if call[0] == "curl"]
+        urls = [call[-3] for call in self.calls() if call[0] == "curl" and "/google/fonts/" in call[-3]]
         self.assertEqual(sorted(urls), sorted(FONT_BASE + path for path in FONTS))
         for path, (_, dest) in FONTS.items():
             self.assertEqual((self.project / "assets/fonts" / dest).read_text(), FONT_BASE + path)
@@ -147,6 +162,45 @@ class ScaffoldTest(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual((fonts / "Anton.ttf").read_text(), "project copy")
         self.assertFalse(any(call[0] == "curl" and call[-3].endswith("Anton-Regular.ttf") for call in self.calls()))
+
+    def test_models_come_from_pinned_commits_into_the_folder_the_tools_read(self):
+        result = self.run_scaffold()
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(sorted(MODELS), sorted(kinetic_host_stubs.MODELS))
+        urls = [call[-3] for call in self.calls() if call[0] == "curl" and "huggingface.co" in call[-3]]
+        self.assertEqual(sorted(urls), sorted(url for _, url in MODELS.values()))
+        for file, (_, url) in MODELS.items():
+            self.assertEqual((self.project / "models" / file).read_text(), url)
+        self.assertEqual(list((self.project / "models").glob("*.part")), [])
+        # Every file mp_tasks.py asks for is one the scaffold fetches.
+        asked = re.findall(r"model\('([^']+)'\)", (SKILL / "scripts/mp_tasks.py").read_text())
+        self.assertEqual(sorted(asked), sorted(MODELS))
+
+    def test_model_checksum_mismatch_installs_nothing_and_stops(self):
+        self.env["SCAFFOLD_TEST_TAMPER"] = "face_landmarker.task"
+        result = self.run_scaffold()
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("Checksum mismatch for face_landmarker.task at litert-community/MediaPipe-FaceLandmarker", result.stderr)
+        models = self.project / "models"
+        self.assertFalse((models / "face_landmarker.task").exists())
+        self.assertEqual(list(models.glob("*.part")), [])
+        self.assertFalse(any(call[0] in ("npm", "uv") for call in self.calls()))
+
+    def test_failed_model_download_installs_nothing_and_stops(self):
+        self.env["SCAFFOLD_TEST_CURL_FAIL"] = "pose_landmarker_full.task"
+        result = self.run_scaffold()
+        self.assertNotEqual(result.returncode, 0)
+        self.assertEqual(list((self.project / "models").iterdir()), [])
+        self.assertFalse(any(call[0] in ("npm", "uv") for call in self.calls()))
+
+    def test_existing_models_are_kept_without_downloading(self):
+        models = self.project / "models"
+        models.mkdir()
+        (models / "face_landmarker.task").write_text("project copy")
+        result = self.run_scaffold()
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual((models / "face_landmarker.task").read_text(), "project copy")
+        self.assertFalse(any(call[0] == "curl" and call[-3].endswith("face_landmarker.task") for call in self.calls()))
 
     def test_python_installs_the_platform_lock_with_hashes_and_wheels_only(self):
         for system, arch, lock in (("Linux", "x86_64", "linux-x86_64"), ("Darwin", "arm64", "macos-arm64")):

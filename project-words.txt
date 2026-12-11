@@ -1103,6 +1103,7 @@ hergé
 hitem
 hlsl
 hsgrey
+hstack
 htdemucs
 humanik
 icosphere
@@ -1150,7 +1151,9 @@ layerize
 lerp
 lerped
 lerps
+libegl
 libfribidi
+libgles
 libil
 libmonobdwgc
 libmp
