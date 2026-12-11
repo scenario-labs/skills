@@ -27,7 +27,7 @@ try:
     import numpy as np
     from PIL import Image
 except ImportError:
-    sys.exit("vfx_measure.py needs numpy and Pillow: python3 -m pip install numpy pillow")
+    sys.exit('vfx_measure.py needs numpy and Pillow: python3 -m pip install "numpy>=2.5.4,<3" "Pillow>=13,<14"')
 
 # Gate limits (see procedures section 13, GATE 13). Flash: rise of the peak frame's mean luma over the calm frame, final comp.
 # Flash: share of the calm frame's headroom (1 - calm mean luma) that the brightest frame after the hit uses, and peak over calm.
