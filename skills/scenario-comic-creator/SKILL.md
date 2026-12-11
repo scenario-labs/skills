@@ -57,7 +57,7 @@ estimate only when the user gave a ceiling it fits or said to spend; otherwise s
 card with the number. If the user has no story or no look, propose options instead of asking an open
 question. A finished script, images or a video clip each have their own route:
 [starting-points.md](references/starting-points.md). A comic from a film asks its choices one at a
-time.
+time, and its leads are picked before the other sheets are drawn.
 
 ## Quick reference
 

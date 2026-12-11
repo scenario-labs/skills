@@ -341,9 +341,11 @@ class CheckTest(unittest.TestCase):
         for entry in report["cells"][1:3]:
             entry["final"] = "thumb still short; budget spent, logged for the delivery report"
         summary = cells.check_report(report)
-        self.assertEqual(summary["decision"], "ship")
+        self.assertEqual(summary["decision"], "redraw page while budget remains")
         self.assertEqual(summary["failing"], 0)
         self.assertEqual(summary["problems"], [])
+        report["cells"][2]["verdict"] = "ok"
+        self.assertEqual(cells.check_report(report)["decision"], "ship")
         report["cells"][1]["final"] = ""
         self.assertTrue(any("logs the residual" in p for p in cells.check_report(report)["problems"]))
 
@@ -375,6 +377,23 @@ class CheckTest(unittest.TestCase):
         report = self.report(["ok", "fix", "ok"])
         report["cells"][1]["defects"][0].update({"class": "place", "severity": "minor"})
         self.assertTrue(any("always major" in p for p in cells.check_report(report)["problems"]))
+
+    def test_accepted_defects_keep_their_fields(self):
+        report = self.report(["ok", "accepted", "ok", "ok"])
+        report["cells"][1]["final"] = "thumb still short; budget spent"
+        report["cells"][1]["defects"] = [{"class": "hand"}]
+        problems = cells.check_report(report)["problems"]
+        for field in ("box", "note", "fix instruction"):
+            self.assertTrue(any(field in p for p in problems), field)
+        report["cells"][1]["defects"] = [{"class": "elbow", "box": [1, 1, 4, 4], "note": "n", "fix": "f"}]
+        self.assertTrue(any("defect class" in p for p in cells.check_report(report)["problems"]))
+
+    def test_small_page_with_an_accepted_cell_ships(self):
+        report = self.report(["ok", "accepted"])
+        report["cells"][1]["final"] = "residual logged"
+        summary = cells.check_report(report)
+        self.assertEqual(summary["decision"], "ship")
+        self.assertNotIn("accepted_note", summary)
 
     def test_summary_counts_accepted_cells(self):
         report = self.report(["accepted", "accepted", "ok"])

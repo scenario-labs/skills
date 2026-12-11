@@ -47,11 +47,12 @@ kept, split the balloon or move it. Ask the user before changing a word (unatten
 cut). On the proofs and every final, crop one balloon per page, measure the capital height, and view
 the whole page scaled to a phone (about 1080 px tall): every balloon reads without zooming. A proof
 that fails gets a bigger size clause before its final. A final that fails is relettered (overlay,
-which costs no generation) or redrawn, never shipped. When `scenario-text-overlay` and its scripts
-are not installed (`skill_get` serves its text only), render the lettering layer with Pillow in a
-bold condensed face, composite it at the page's exact size, and log the substitution. Once any
-balloon is relettered in overlay, reletter every balloon and caption in the book in the same face,
-so the book keeps one lettering style.
+which costs no generation) or redrawn, never shipped. Before an overlay, paint each old balloon and
+caption blank in its own fill color so no generated word shows under the new one. When
+`scenario-text-overlay` and its scripts are not installed (`skill_get` serves its text only), render
+the lettering layer with Pillow in a bold condensed face, composite it at the page's exact size, and
+log the substitution. Once any balloon is relettered in overlay, reletter every balloon and caption
+in the book in the same face, so the book keeps one lettering style.
 
 ## Page prompt anatomy
 

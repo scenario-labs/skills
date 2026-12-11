@@ -457,9 +457,10 @@ Out: Ines in a nightgown, one hand on the table edge; grandfather seated,
 - A named pose, move or technique (a yoga pose, a dance step, a martial-arts throw) gets a body
   description in the panel: where each limb is, what carries the weight, which way the body faces.
   Models know the names less well than the bodies.
-- **CAMERA** places the camera on the place sheet's plan: position, height and direction. A wide
-  exterior adds the road's direction toward its vanishing point and which way each vehicle faces.
-  Sizes come from the place sheet, never from mood words (Page craft).
+- **CAMERA** places the camera on the place sheet's plan, or on the bible's layout for a place with
+  no sheet: position, height and direction. A wide exterior adds the road's direction toward its
+  vanishing point and which way each vehicle faces. Sizes come from the place sheet or the bible's
+  layout, never from mood words (Page craft).
 - **ACTING** gives each figure whose feeling matters two or three visible tells, copied into the
   image prompt word for word.
 - **READS AS** is what a cold reader should take from the panel, in one plain sentence. It is the
