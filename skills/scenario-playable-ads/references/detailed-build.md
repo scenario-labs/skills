@@ -14,6 +14,11 @@ simple.
 A detailed build never adds a mechanic the recording does not show, and never keeps one it cannot
 finish.
 
+When the checklist below and the recording disagree, the recording wins: a body the game draws
+without a shadow gets none, and a game that draws round shadows gets round ones. When the
+recording's timing and a QA check disagree (the end card's window), the check wins: move the moment,
+keep how it looks. Write each such call in `notes.md`.
+
 ## The detail pass
 
 Run it after the simple build passes QA, then run QA again.
@@ -30,14 +35,18 @@ Run it after the simple build passes QA, then run QA again.
      -vf "fps=6,crop=w:h:x:y,scale=270:-1,tile=6x5" -frames:v 1 "analysis/moment_$NAME.png"
    ```
 
-   Replace `crop=w:h:x:y` with the action's box, or drop it when the action fills the frame.
+   Replace `crop=w:h:x:y` with the action's box, or drop it when the action fills the frame. One
+   sheet holds 5 s at 6 fps: make one per 5 s of a longer moment.
 
    Write one line per visible behavior in `analysis/detail-pass.md`: the time, what moves and how,
    what it looks like, and which checklist item it falls under.
 
-2. **Build each line.** Capture the same moment from a copy of the build whose config brings it
-   forward (the boss at 3 s, or a boss with low health for its death), and put the frames beside the
-   recording's.
+2. **Build each line.** Capture the same moment from a copy of the project whose config constants
+   bring it forward (the boss at 3 s, or a boss with low health for its death). Give the copy's
+   `qa_bot.py` a `STORYBOARD` frame on the moment's event (add a `PA.emit("bossDeath")` where the
+   game has none), build it with `--networks web`, and run `qa.py <copy> --only active,shots`. Put
+   those frames beside the recording's, or, for a moment the recording does not show, beside its
+   nearest frame in the same style.
 3. **Say what the recording does not show.** When the game needs a moment that is missing, design it
    in the same style and write in `notes.md` that it is your design.
 4. **Add a storyboard frame for each new beat** (`STORYBOARD` in `qa_bot.py`), and check that the
@@ -56,13 +65,14 @@ ground lies on the ground. Never turn a prop to face the camera because it reads
 
 A prop the player can hit does in the ad what it does in the game. When its purpose needs a mechanic
 the slice leaves out, remove the prop. Never keep it as decoration the player wastes shots on, and
-never invent a new purpose for it.
+never invent a new purpose for it. Scenery the player never hits (a crate off the road, a hole units
+cross unharmed) stays as the recording shows it.
 
 ### 3. Shadows cast by each body's own shape
 
-Every body (units, enemies, the boss, gates, collectibles, the player's weapon, flying debris) casts
-its own silhouette onto the ground, in the recording's light direction and shadow color. A round
-blob alone is not enough.
+Every body the recording shows with a shadow (units, enemies, the boss, gates, collectibles, the
+player's weapon), and all flying debris, casts its own silhouette onto the ground, in the
+recording's light direction and shadow color. A round blob alone is not enough.
 
 - Draw each caster sheared and flattened from its feet into one offscreen layer at half size. Fill
   the layer with the shadow color (`source-in`) and lay it on the ground at one opacity. Overlapping
