@@ -315,8 +315,10 @@ AEX.batch = (function () {
         probe = new File(d.fsName + "/.aex_write_probe");
         if (probe.open("w")) { writable = probe.write("x") && probe.close(); probe.remove(); }
         var fs = freeSpace(path), needMB = Math.ceil(bytes * (margin || 2) / 1048576);
-        var ps = system.callSystem("/bin/ps -A -o comm"), n = 0, lines = ps.split(/\r?\n/), i;
-        for (i = 0; i < lines.length; i++) { if (/(^|\/)aerender$/.test(lines[i].replace(/\s+$/, ""))) { n++; } }
+        // pgrep prints one pid per match. callSystem never returns from a command that prints more than 65,536 bytes
+        // (measured on 27.0, macOS), and a whole process list can.
+        var pids = system.callSystem("/usr/bin/pgrep -x aerender"), n = 0, lines = pids.split(/\r?\n/), i;
+        for (i = 0; i < lines.length; i++) { if (/^\d+$/.test(lines[i].replace(/\s+$/, ""))) { n++; } }
         var why = "";   // if/else: a chained ?: returned its second branch here on 27.0
         if (!writable) { why = "cannot write in " + d.fsName; } else if (fs.freeMB === null || fs.freeMB < needMB) { why = fs.freeMB + " MB free, " + needMB + " MB needed"; }
         return { ok: why === "", why: why, freeMB: fs.freeMB, needMB: needMB, folder: fs.folder, writable: writable, aerenders: n };

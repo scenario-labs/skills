@@ -6,6 +6,8 @@
 - A comp named hasOwnProperty or __proto__ does not break the comp name lookup of rewriteRefs.
 - Review round 3: a line comment ends at CR, CRLF, LS and PS; a slash after postfix ++ or -- divides; a JSON
   field named hasOwnProperty gets its header column in AEX.batch.fromJson.
+- AEX.batch.diskCheck counts running aerender processes without reading the whole process list: on a machine
+  with many processes that list passed the pipe buffer and system.callSystem never returned.
 
 The module files are loaded as shipped in a Node vm with After Effects stand-ins. No After Effects, no network.
 """
@@ -53,6 +55,17 @@ const out = {};
 try {
   if (mode === "rename") { out.result = ctx.AEX.expressions.renameLayer(comps[0], S.from, S.to); }
   else if (mode === "rows") { out.result = ctx.AEX.batch.fromJson(S.rows); }
+  else if (mode === "disk") {
+    out.calls = [];
+    ctx.system = { callSystem: (cmd) => {
+      out.calls.push(cmd);
+      if (/\/df /.test(cmd)) { return "Filesystem 1024-blocks Used Available Capacity\n/dev/disk1 1000000 1 512000 1% /\n"; }
+      return /pgrep/.test(cmd) ? S.pgrep : S.ps;
+    } };
+    ctx.Folder = function (p) { this.fsName = p; this.exists = true; this.create = () => true; };
+    ctx.File = function () { this.open = () => true; this.write = () => true; this.close = () => true; this.remove = () => true; };
+    out.result = ctx.AEX.batch.diskCheck("/out", 1048576, 2);
+  }
   else { out.result = ctx.AEX.project.rewriteRefs(S.pairs); }
 } catch (e) { out.error = String(e); }
 out.exprs = comps.map((c) => c._layers.map((l) => l.props.map((p) => ({ text: p._ex, on: p.expressionEnabled }))));
@@ -181,6 +194,26 @@ class BatchFromJson(unittest.TestCase):
         self.assertEqual(out["result"]["rows"][1]["hasOwnProperty"], "")
         self.assertEqual(out["result"]["rows"][0]["toString"], "")
         self.assertEqual(out["result"]["rows"][1]["toString"], "x")
+
+
+@unittest.skipUnless(shutil.which("node"), "node is not installed")
+class BatchDiskCheck(unittest.TestCase):
+    PS = "/sbin/launchd\n/Applications/Adobe After Effects 2026/aerender\n/usr/local/bin/aerender\n/bin/zsh\n"
+
+    def disk(self, pgrep):
+        out = node(BATCH, "disk", {"comps": [], "ps": self.PS, "pgrep": pgrep})
+        self.assertNotIn("error", out)
+        return out
+
+    def test_never_reads_the_whole_process_list(self):
+        out = self.disk("")
+        self.assertEqual([c for c in out["calls"] if "/ps " in c], [])
+        self.assertTrue(out["result"]["ok"])
+        self.assertEqual(out["result"]["freeMB"], 500)
+
+    def test_counts_one_aerender_per_pid(self):
+        self.assertEqual(self.disk("4012\n4377\n")["result"]["aerenders"], 2)
+        self.assertEqual(self.disk("")["result"]["aerenders"], 0)
 
 
 if __name__ == "__main__":

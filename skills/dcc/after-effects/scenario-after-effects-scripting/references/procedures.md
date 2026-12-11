@@ -559,9 +559,12 @@ return { disk: d, manifest: AEX.batch.renderManifest(ARGS.manifest) };
 
 `diskCheck` reads `df -k` through `system.callSystem` (macOS, Linux), creates the folder and writes
 a probe file in it. It returns `ok`, `why`, `freeMB`, `needMB`, `writable` and `aerenders` (aerender
-processes already running). Measured: the 3 MB volume read 3 MB free and a 46 MB need was refused; a
-folder set to read-only returned `writable` false, `why` "cannot write in ...". `renderManifest`
-writes one "path, frames" line per output of each QUEUED item.
+processes already running). It counts them with `pgrep -x aerender`, never from a whole process
+list. Measured on 27.0, macOS: `system.callSystem` returned 60,000 bytes of output in 0.2 s and
+never returned from a command that printed more than 65,536, until that command was stopped.
+Measured: the 3 MB volume read 3 MB free and a 46 MB need was refused; a folder set to read-only
+returned `writable` false, `why` "cannot write in ...". `renderManifest` writes one "path, frames"
+line per output of each QUEUED item.
 
 ```bash
 # whole-queue render: free-space floor in MB, stall watchdog in seconds, logs off the output volume, then the manifest
