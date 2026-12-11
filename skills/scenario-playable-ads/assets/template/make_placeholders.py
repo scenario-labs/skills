@@ -12,8 +12,11 @@ Replace each one with the real file (a file the user supplied, a recording frame
 keep the names or update the manifest. Never ship a placeholder.
 """
 import argparse
+import hashlib
+import json
 import shutil
 import subprocess
+import time
 from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFont
@@ -23,6 +26,7 @@ ap.add_argument("project")
 ap.add_argument("--font", required=True)
 a = ap.parse_args()
 root = Path(a.project)
+START = time.time() - 1
 (root / "intake").mkdir(parents=True, exist_ok=True)
 raw = root / "assets" / "raw"
 raw.mkdir(parents=True, exist_ok=True)
@@ -113,4 +117,11 @@ if new(f):
     lic = Path(a.font).with_name("OFL.txt")   # the bundled fonts carry their license next to them
     if lic.exists():
         shutil.copy(lic, raw / "hud-font-OFL.txt")
+# build.py refuses a delivery build while any of these files is unchanged: record each one written by this run
+mark = raw / ".placeholders.json"
+marks = json.loads(mark.read_text()) if mark.exists() else {}
+for path in sorted(list(raw.iterdir()) + list((root / "intake").iterdir())):
+    if path.is_file() and path.suffix in (".png", ".wav", ".mp3") and path.stat().st_mtime >= START:
+        marks[path.relative_to(root).as_posix()] = hashlib.sha1(path.read_bytes()).hexdigest()
+mark.write_text(json.dumps(marks, indent=1) + "\n")
 print("placeholders ready in", root)

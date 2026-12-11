@@ -102,6 +102,20 @@ describe("analytics funnel and build stamp", () => {
     const cta = env.events("track").find((e: any) => e.data.event === "cta");
     expect(cta.data.source).toBe("endcard");
   });
+
+  it("posts every step to the parent as source playable, a CTA's button beside it", async () => {
+    const posted: any[] = [];
+    const parent = { postMessage: (m: any) => void posted.push(m) };
+    const env = await loadRuntime({ win: { parent } });
+    await boot(env, { analytics: { postMessage: true } }, makeGame());
+    env.PA.emit("endcard");
+    env.PA.net.cta("endcard");
+    expect(posted.map((m) => m.event)).toEqual(
+      expect.arrayContaining(["load", "endcard", "cta"]),
+    );
+    expect(posted.every((m) => m.source === "playable")).toBe(true);
+    expect(posted.find((m) => m.event === "cta").button).toBe("endcard");
+  });
 });
 
 describe("a variant's config", () => {

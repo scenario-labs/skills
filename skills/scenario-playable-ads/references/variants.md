@@ -23,7 +23,7 @@ asks for them.
        {
          "name": "challenge_en",
          "lang": "en",
-         "cfg": { "strings": { "en": { "promise": "ONLY 5% POP {goal}!" } } },
+         "cfg": { "strings": { "en": { "hook": "ONLY 5% POP {goal}!" } } },
          "note": "challenge hook"
        },
        {
@@ -37,7 +37,8 @@ asks for them.
    ```
 
    - `cfg` merges into `window.GAME_CFG` the moment the page assigns it, objects key by key, so game
-     code that reads its settings at load sees the cell's values.
+     code that reads its settings at load sees the cell's values. In the template, `hook` is the
+     line on the waiting screen and `promise` the end card's title: a hook test overrides `hook`.
    - `preset` merges into a preset's `config.json` before it is inlined: wave sizes, a color theme,
      the ending, the level's length.
    - `lang` picks the string table ([localization.md](localization.md)).
@@ -45,9 +46,11 @@ asks for them.
 
 2. Run `python3 "$SKILL/scripts/variants.py" "$P"`. Each cell is built in
    `variants/<project>-<name>/`, a mirror that links the project's files, and goes through `qa.py`.
-   Read `variants/summary.md`: one row per cell with its build, its QA score and its stamp.
-3. Hand over each cell's `dist/` bundle with the summary. Every file is named
-   `<project>-<name>-<network>`.
+   Read `variants/summary.md`: one row per cell with its build, its QA score and the build id of
+   each network file.
+3. Hand over each cell's files from `variants/<project>-<name>/dist/<network>/`. A ZIP is already
+   named `<project>-<name>-<network>.zip`. An HTML file is `index.html`: rename it
+   `<project>-<name>-<network>.html`, or two cells' files overwrite each other.
 
 A cell may change the hook line, the end-card tease, colors and theme art, the language, the CTA
 policy, and the level's length or difficulty. It may not change the mechanic: a cell that needs
@@ -59,10 +62,11 @@ play-length and near-fail checks run per cell and catch one that drifted.
 ## Build stamp
 
 Every file carries `window.PA_BUILD = {id, skill, game, variant, network, date}`. `id` is a hash of
-the built page, then the variant and the network: `21500440af-promise_fr-web`. The runtime adds it
-to every analytics event ([analytics.md](analytics.md)). List the ids handed over in `notes.md`, so
-a live ad's events and its creative trace back to one build. `qa.py` checks it as
-`build_stamp_names_network`.
+the game page, then the variant and the network: `21500440af-promise_fr-meta`. The hash is taken
+before the cell's `cfg` goes in, so cells that change only `cfg` share it and the variant name tells
+them apart. The runtime adds it to every analytics event ([analytics.md](analytics.md)). List the
+ids handed over in `notes.md`, from `summary.md`, so a live ad's events and its creative trace back
+to one build. `qa.py` checks it as `build_stamp_names_network`.
 
 ## CTA policy
 

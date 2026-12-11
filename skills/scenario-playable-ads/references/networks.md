@@ -279,5 +279,6 @@ These are the skill's rules. Where a network states the same rule, its section a
 
 Portrait first. Screens wider than 3:4 letterbox the play area to 9:16. The side panels show the
 blurred plate (`cfg.sideBg`, tinted by `cfg.sideTint`), the logo and a PLAY FREE button. `qa.py`
-saves `view_portrait.png`, `view_tablet.png` (768 x 1024) and `view_landscape.png` (844 x 390); look
-at all three. Pangle's `config.json` declares portrait only; Google's head declares portrait.
+saves `view_portrait.png`, `view_tall.png` (390 x 844), `view_tablet.png` (768 x 1024) and
+`view_landscape.png` (844 x 390); look at all four. Pangle's `config.json` declares portrait only;
+Google's head declares portrait.
