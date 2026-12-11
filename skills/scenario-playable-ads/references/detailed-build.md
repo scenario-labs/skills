@@ -23,8 +23,14 @@ Run it after the simple build passes QA, then run QA again.
    it, 4 to 6 frames a second and cropped to the action:
 
    ```bash
-   ffmpeg -ss intake/gameplay.mp4 -vf "fps=6,scale=270:-1,tile=6x5" -frames:v 1 analysis/moment_ <start >-to <end >-i <name >.png
+   S=31
+   E=36
+   NAME=boss_entry # the moment's window in seconds, and its name
+   ffmpeg -ss "$S" -to "$E" -i intake/gameplay.mp4 \
+     -vf "fps=6,crop=w:h:x:y,scale=270:-1,tile=6x5" -frames:v 1 "analysis/moment_$NAME.png"
    ```
+
+   Replace `crop=w:h:x:y` with the action's box, or drop it when the action fills the frame.
 
    Write one line per visible behavior in `analysis/detail-pass.md`: the time, what moves and how,
    what it looks like, and which checklist item it falls under.
