@@ -497,6 +497,21 @@ check(
       : JSON.stringify(e);
   },
 );
+check(
+  "pulse.build: the default push ends by the first held frame of a short shot",
+  () => {
+    const short = run(
+      'AEX.pulse.build(plateItem, { name: "SHORT", dur: 3, fps: 24 })',
+    ).o.settle;
+    const asked = run(
+      'AEX.pulse.build(plateItem, { name: "ASKED", dur: 3, fps: 24, settle: 2.9 })',
+    ).o.settle;
+    const long = run('AEX.pulse.build(plateItem, { name: "LONG" })').o.settle;
+    return short === 2.375 && asked === 2.9 && long === 4.5
+      ? null
+      : [short, asked, long].join();
+  },
+);
 let G = null;
 check(
   "pulse.gateFrames: every flash frame, hold on the camera comp, pngScale",

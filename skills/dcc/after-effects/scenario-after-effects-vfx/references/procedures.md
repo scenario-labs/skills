@@ -145,6 +145,9 @@ return AEX.vfx.cost(c, [0.5, 1, 1.5], ARGS.out, "rig");
 **GATE 2:** 0 pixels at 255 in all three channels on 8 frames; the GPU frame and the software frame
 identical; the core reads the high tone with the mid tone around it. Visual: the core has a radial
 falloff (bright center, then the mid tone, then the dark tone) and is the brightest thing in frame.
+For the software frame, set `app.project.gpuAccelType = GpuAccelType.SOFTWARE`, capture, then set
+the value read before. The project saves this setting. Measured on a pulse scene at its peak: 0
+pixels differ between Metal and software.
 
 Traps hit:
 
@@ -384,9 +387,10 @@ var m = AEX.motes.build(c, { name: "MOTES", L: 4, beam: [620, 360, 1180, 760], s
 return { atmo: r, motes: m, frames: AEX.vfx.cost(c, [0, 2, 4], ARGS.out, "atmo") };
 ```
 
-**GATE 5:** frame L against frame 0 differs by 0; visible particles (peak above 0.06) inside the
-title ellipse at least 2.5x fewer than outside per area at `titleDensity` 0.3. Visual: motes read as
-points of light inside the beam, a handful of large soft discs, nothing spins.
+**GATE 5:** frame L against frame 0 differs by 0, measured on the loop comp `<name>` (two frames
+longer than L): a host comp exactly L long has no frame L. Visible particles (peak above 0.06)
+inside the title ellipse at least 2.5x fewer than outside per area at `titleDensity` 0.3. Visual:
+motes read as points of light inside the beam, a handful of large soft discs, nothing spins.
 
 Traps: the faint version read as nothing (dust lost in the beam); 700 far motes read as sand; a
 Twirl on the beam drew concentric grooves. Judge the frame at viewing size.
@@ -752,10 +756,13 @@ Steps (`AEX.pulse.build(plateItem, o)`, one scene comp, every light layer in **S
 plate):
 
 1. **Subject matte.** On a dark plate, a luma key (black below 0.12, white above 0.2), cut above the
-   floor reflection. On any other plate the luma key selects the wrong pixels: pass `matte` (a
-   footage or comp item from a key, roto or 3D pass, white = subject; `matteMode: "alpha"` reads its
-   alpha). It is fitted to the frame; a supplied PNG came out of the matte comp unchanged (0.0
-   levels), a matte video followed its source within 0.2 levels.
+   floor reflection. The key holds only where the subject reads above 0.2: a speaker with a 0.16
+   body and 0.10 cones keyed to 46 % of its box. Measure the plate's luma inside `subjectBox` first.
+   On any other plate the luma key selects the wrong pixels: pass `matte` (a footage or comp item
+   from a key, roto or 3D pass, white = subject; `matteMode: "alpha"` reads its alpha). A white
+   shape drawn over the subject in its own comp serves. It is fitted to the frame; a supplied PNG
+   came out of the matte comp unchanged (0.0 levels), a matte video followed its source within 0.2
+   levels.
 2. **One envelope null.** A guide null `ENV` with Slider expressions of time from one hit time `at`:
    `hit` (0.75 on the hit frame, 1.0 one frame later, then exp(-t / 0.55 s)), `core` (tau 0.3 s),
    `flash` (exp(-t / 1.1 frames): 1, 0.40, 0.16, 0.07), `haze` (attack 4 frames, decay 0.8
@@ -769,7 +776,9 @@ plate):
    layer in Screen.
 4. **Hold out the BACK rig after its bloom** with the choked matte: blur the matte 4 px, Levels
    black 0.82 / white 0.98 (the edge moves about 2 px inward), feather 1.5 px, matte layer at 94 %.
-   Never blur the holdout outward.
+   Never blur the holdout outward. At 94 % a ring passing behind a flat, evenly toned subject reads
+   through it: 9.2 levels on a speaker at the peak. `holdout: 100` removed it and moved the edge
+   band by under 1 level; rerun the contour gate after the change.
 5. **Rim and light wrap from the BACK light.** Rim: the BACK gray sum above `rimThr` 0.35 (so only
    rings and streaks passing behind light it), mapped, blur 6, gain 3.2, through the matte minus its
    eroded copy (a band about 3 px inside the edge, feathered 1 px). Wrap: the same sum, blur 30,
@@ -862,12 +871,15 @@ return { layers: r.layers, rigs: r.rig, manifest: g.manifest, frames: AEX.vfx.co
 ```
 
 `subjectBox` is the subject's bounding box in comp px (from the matte or by eye): streaks and embers
-are born on its ellipse. **GATE 13** (every pixel gate is measured by `scripts/vfx_measure.py gates`
-on the manifest `AEX.pulse.gateFrames` writes; exit code 1 on a failure). A gate with nothing to
-measure (an empty band, region or tile set) is inconclusive and fails. `gateFrames` stops before
-writing when a frame or `manifest.json` already exists in the folder (pass `replace: true`), and
-refuses a time past the shot's last frame. Frames from a 32 bpc project are refused: capture at 16
-bpc.
+are born on its ellipse. The defaults describe a 5 s shot at 30 fps: pass `fps` and `dur`. The push
+ends at `settle`, by default the first held frame and 4.5 s at most; a `settle` past it fails the
+hold gate. The deliverable is the comp `<name>_FINAL`. Nothing looks it up by name: rename it after
+`gateFrames` when the brief names the comp. **GATE 13** (every pixel gate is measured by
+`scripts/vfx_measure.py gates` on the manifest `AEX.pulse.gateFrames` writes; exit code 1 on a
+failure). A gate with nothing to measure (an empty band, region or tile set) is inconclusive and
+fails. `gateFrames` stops before writing when a frame or `manifest.json` already exists in the
+folder (pass `replace: true`), and refuses a time past the shot's last frame. Frames from a 32 bpc
+project are refused: capture at 16 bpc.
 
 - Pixels at 255 in all channels: 0 % on every frame, flash included.
 - Contour ratio: mean luma of the pixels 1 to 3 px outside the matte edge over the mean of those 6

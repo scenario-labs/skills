@@ -2344,7 +2344,8 @@ AEX.pulse = (function () {
         R.warnings = RG.front.warnings.concat(R.dust && R.dust.warnings ? R.dust.warnings : []);
         return R;
     }
-    // camera(o, sceneComp): time remap frozen for the last o.hold frames, Motion Tile 112 % mirrored, push-in o.push to o.settle s, shake on
+    // camera(o, sceneComp): time remap frozen for the last o.hold frames, Motion Tile 112 % mirrored, push-in o.push to o.settle s (default: the
+    // first held frame, 4.5 s at most), shake on
     // the ENV shake slider (o.shake px, 0.35 degrees). Returns the comp <name>_CAM.
     function camera(o, sc, sfx) {
         var c = comp(o, sfx || "_CAM", P.ink);
@@ -2395,6 +2396,8 @@ AEX.pulse = (function () {
         var o = U.merge(DEFAULTS, opts), k;
         if (o.wave === "floor" && (!opts || opts.refract === undefined)) { o.refract = 0; }   // the refraction rides the screen circle
         if (o.hold === null || o.hold === undefined) { o.hold = plate.mainSource && plate.mainSource.isStill ? 15 : 0; }
+        // the default push ends by the first held frame: at 4.5 s it ran through the hold of a 3 s shot (hold gate 0.239)
+        if (!opts || opts.settle === undefined) { o.settle = Math.min(o.settle, (o.dur * o.fps - o.hold) / o.fps); }
         for (k in DEFAULTS) { if (Object.prototype.hasOwnProperty.call(DEFAULTS, k) && DEFAULTS[k] !== null && typeof DEFAULTS[k] === "object" && !(DEFAULTS[k] instanceof Array) && opts && opts[k]) { o[k] = U.merge(DEFAULTS[k], opts[k]); } }
         var sc = scene(o, plate), cam = camera(o, sc.comp), fin = finish(o, cam, sc.rig), em = sc.rig.embers;
         var rn = [sc.rig.front.light.name, sc.rig.back.light.name]; if (sc.rig.floor) { rn.push(sc.rig.floor.light.name); }
