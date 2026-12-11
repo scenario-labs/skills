@@ -45,6 +45,8 @@ of its checks as a separate step:
 
 - **`pnpm style`**: house style, the frontmatter contract, the body budget, the `AGENTS.md` size
   cap, and the near-cap, fan-out, table-cell, sentence-length, and wording notices.
+  - It reads the word and description caps from `scripts/lib/skill-size.mjs`, and fails when it
+    cannot.
   - It fails a frontmatter key other than `name`, `description`, and `license: MIT`, and a
     description of 500 characters or more (past 1024 for expert tools). It counts code points, as
     `pnpm groupings` does, and parses with `yaml`, so it needs `pnpm install` first.
@@ -109,8 +111,8 @@ pointing at this repository, and hook steps read the index through them.
 
 - `skill-size` measures every skill's body words and description length, and against a PR's base the
   change in each (`scripts/skill-size-report.mjs`).
-  - It fails a skill over a cap, as `pnpm style` does. The limits live in
-    `scripts/lib/skill-size.mjs`, and its test fails when they drift from `check-style.sh`.
+  - It only reports; `pnpm style` is the gate. Both read the caps from `scripts/lib/skill-size.mjs`,
+    their only source.
   - The tables go to the job summary. On a same-repository PR, `skill-size-comment` also posts them
     as one PR comment, updated on every push.
   - The comment lists the skills a PR changes, and folds the unchanged ones within 100 words of the

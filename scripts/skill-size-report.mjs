@@ -4,7 +4,6 @@
 //
 //   node scripts/skill-size-report.mjs [--base-ref <sha>]       JSON report on stdout
 //   node scripts/skill-size-report.mjs --markdown <report.json> [--head <sha>]
-//   node scripts/skill-size-report.mjs --check <report.json>    exit 1 when over a cap
 //
 // --base-ref measures that commit's skills too, for the deltas. It reads the
 // commit through git, so the commit must be fetched first.
@@ -14,12 +13,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { parse } from "yaml";
-import {
-  REPORT_VERSION,
-  overBudget,
-  readReport,
-  renderReport,
-} from "./lib/skill-size.mjs";
+import { REPORT_VERSION, readReport, renderReport } from "./lib/skill-size.mjs";
 import { listSkills } from "./lib/skills.mjs";
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -113,20 +107,12 @@ function option(args, name) {
 
 function main(args) {
   const markdown = option(args, "--markdown");
-  const check = option(args, "--check");
   if (markdown !== undefined) {
     const report = JSON.parse(readFileSync(markdown, "utf8"));
     process.stdout.write(
       renderReport(report, { headSha: option(args, "--head") }),
     );
     return 0;
-  }
-  if (check !== undefined) {
-    const problems = overBudget(JSON.parse(readFileSync(check, "utf8")));
-    for (const { name, problem } of problems) {
-      console.error(`${name}: ${problem}`);
-    }
-    return problems.length > 0 ? 1 : 0;
   }
   const base = option(args, "--base-ref");
   if (base !== undefined) {

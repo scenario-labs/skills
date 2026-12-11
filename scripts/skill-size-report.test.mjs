@@ -4,7 +4,6 @@ import {
   copyFileSync,
   mkdirSync,
   mkdtempSync,
-  readFileSync,
   rmSync,
   symlinkSync,
   writeFileSync,
@@ -132,32 +131,32 @@ test("the CLI measures core and expert skills against a base commit", (t) => {
   assert.match(markdown, /Removed: scenario-gone\./);
 });
 
-test("--check fails only past a cap, as pnpm style does", (t) => {
-  const { root, run } = repo(t);
-  const check = (rows) => {
-    const file = join(root, "report.json");
-    writeFileSync(
-      file,
-      JSON.stringify({ version: 1, base_ref: null, current: rows }),
-    );
-    return run("--check", file);
-  };
-  assert.equal(
-    check([
-      skill("scenario-a", WORD_CAP, DESCRIPTION_CAP.core),
-      skill("scenario-b", 1, DESCRIPTION_CAP.expert, true),
-    ]).status,
-    0,
+test("overBudget flags only what pnpm style fails", () => {
+  const report = (rows) => ({ version: 1, base_ref: null, current: rows });
+  assert.deepEqual(
+    overBudget(
+      report([
+        skill("scenario-a", WORD_CAP, DESCRIPTION_CAP.core),
+        skill("scenario-b", 1, DESCRIPTION_CAP.expert, true),
+      ]),
+    ),
+    [],
   );
-  const words = check([skill("scenario-a", WORD_CAP + 1)]);
-  assert.equal(words.status, 1);
-  assert.match(words.stderr, /scenario-a: body is 2501 words/);
+  assert.deepEqual(overBudget(report([skill("scenario-a", WORD_CAP + 1)])), [
+    {
+      name: "scenario-a",
+      problem: "body is 2501 words, over the 2500-word cap",
+    },
+  ]);
   assert.equal(
-    check([skill("scenario-a", 1, DESCRIPTION_CAP.core + 1)]).status,
+    overBudget(report([skill("scenario-a", 1, DESCRIPTION_CAP.core + 1)]))
+      .length,
     1,
   );
   assert.equal(
-    check([skill("scenario-a", 1, DESCRIPTION_CAP.expert + 1, true)]).status,
+    overBudget(
+      report([skill("scenario-a", 1, DESCRIPTION_CAP.expert + 1, true)]),
+    ).length,
     1,
   );
 });
@@ -238,12 +237,4 @@ test("a malformed report never reaches the comment", () => {
     /Invalid run URL/,
   );
   assert.deepEqual(overBudget(ok), []);
-});
-
-test("the limits match the ones pnpm style fails on", () => {
-  const style = readFileSync(join(scripts, "check-style.sh"), "utf8");
-  assert.match(style, new RegExp(`^word_cap=${WORD_CAP}$`, "m"));
-  assert.match(style, new RegExp(`^word_notice_at=${WORD_NOTICE}$`, "m"));
-  assert.match(style, new RegExp(`length > ${DESCRIPTION_CAP.expert}\\)`));
-  assert.match(style, new RegExp(`length >= ${DESCRIPTION_CAP.core + 1}\\)`));
 });

@@ -29,7 +29,11 @@ function repo(t, { modules = true } = {}) {
   if (modules) {
     symlinkSync(join(scripts, "../node_modules"), join(root, "node_modules"));
   }
-  for (const file of ["check-style.sh", "lib/skills.mjs"]) {
+  for (const file of [
+    "check-style.sh",
+    "lib/skill-size.mjs",
+    "lib/skills.mjs",
+  ]) {
     mkdirSync(dirname(join(root, "scripts", file)), { recursive: true });
     copyFileSync(join(scripts, file), join(root, "scripts", file));
   }
@@ -84,7 +88,7 @@ function repo(t, { modules = true } = {}) {
       encoding: "utf8",
       stdio: "pipe",
     });
-  return { write, git, style };
+  return { root, write, git, style };
 }
 
 const table = (...rows) =>
@@ -346,6 +350,17 @@ test("accepts a body of exactly 2500 words", (t) => {
   const { write, style } = repo(t);
   write(SKILL, skill(words(2500)));
   assert.ok(!style().includes(WORD_CAP));
+});
+
+// The caps come from scripts/lib/skill-size.mjs; without it the check must fail,
+// never run with empty caps.
+test("fails when it cannot read the caps", (t) => {
+  const { root, style } = repo(t);
+  rmSync(join(root, "scripts/lib/skill-size.mjs"));
+  assert.throws(style, (error) => {
+    assert.ok(error.stdout.includes("cannot read the word caps"), error.stdout);
+    return true;
+  });
 });
 
 test("fails a body of 2501 words", (t) => {

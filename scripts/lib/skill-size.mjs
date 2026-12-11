@@ -3,8 +3,8 @@
 // installs nothing, and so never runs the measuring job's dependencies with a
 // write token. That job's artifact is still read as untrusted data.
 //
-// The limits restate what `pnpm style` fails on (scripts/check-style.sh);
-// scripts/skill-size-report.test.mjs fails when the two drift apart.
+// The limits are the ones `pnpm style` fails on: scripts/check-style.sh reads
+// them from here, so this file is their only source.
 
 export const REPORT_VERSION = 1;
 export const MARKER = "<!-- skills-size-report -->";
@@ -223,10 +223,7 @@ export function renderReport(report, { headSha, runUrl } = {}) {
     );
   }
   if (changed.length > 0 || nearCap.length > 0) {
-    lines.push(
-      "",
-      "Negative headroom fails `pnpm style` and the skill size check.",
-    );
+    lines.push("", "Negative headroom fails `pnpm style`.");
   }
   if (compared) {
     const removed = [...baseline.keys()]

@@ -117,10 +117,15 @@ fi
 # 1000-word target, 2500-word hard cap; AGENTS.md "Authoring contract" carries
 # the why. The notice exists because two PRs that each pass can break main
 # together: #320 and #321 took skills/scenario/SKILL.md to 2548 words.
-# scripts/lib/skill-size.mjs repeats these limits and the description caps
-# below for the CI size report; its test fails when they drift.
-word_cap=2500
-word_notice_at=2400
+# The caps live in scripts/lib/skill-size.mjs, which the CI size report reads
+# too. It runs from the repository root; when it cannot run, the check fails.
+caps=$(node --input-type=module -e 'import { WORD_CAP, WORD_NOTICE } from "./scripts/lib/skill-size.mjs"; console.log(`${WORD_CAP} ${WORD_NOTICE}`);') || {
+  echo "check-style: cannot read the word caps from scripts/lib/skill-size.mjs"
+  exit 1
+}
+read -r word_cap word_notice_at <<EOF
+$caps
+EOF
 near_cap_hits=""
 
 for f in $skill_files; do
@@ -151,7 +156,8 @@ fi
 
 # The frontmatter contract, AGENTS.md "Frontmatter and budget": name,
 # description, and license: MIT, nothing else, and a description under 500
-# characters. Expert tools follow the spec's 1024 (docs/expert-tools.md).
+# characters. Expert tools follow the spec's 1024 (docs/expert-tools.md). Both
+# caps come from scripts/lib/skill-size.mjs.
 # skills-ref checks only 1024, for every skill. Lengths count code points, as
 # scripts/check-groupings.mjs does. It runs from the repository root so `yaml`
 # resolves from node_modules; when it cannot run or parse, it fails.
@@ -159,6 +165,7 @@ frontmatter_check=$(
   cat <<'EOF'
 import { readFileSync } from "node:fs";
 import { parse } from "yaml";
+import { DESCRIPTION_CAP } from "./scripts/lib/skill-size.mjs";
 import { listSkills } from "./scripts/lib/skills.mjs";
 
 const KEYS = ["name", "description", "license"];
@@ -192,10 +199,10 @@ for (const skill of listSkills()) {
     continue;
   }
   const length = [...description].length;
-  if (skill.expert && length > 1024) {
-    problems.push(`${file}: description is ${length} characters, over the spec's 1024`);
-  } else if (!skill.expert && length >= 500) {
-    problems.push(`${file}: description is ${length} characters; a core skill's stays under 500`);
+  if (skill.expert && length > DESCRIPTION_CAP.expert) {
+    problems.push(`${file}: description is ${length} characters, over the spec's ${DESCRIPTION_CAP.expert}`);
+  } else if (!skill.expert && length > DESCRIPTION_CAP.core) {
+    problems.push(`${file}: description is ${length} characters; a core skill's stays under ${DESCRIPTION_CAP.core + 1}`);
   }
 }
 for (const problem of problems) console.log(problem);

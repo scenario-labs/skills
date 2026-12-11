@@ -48,8 +48,8 @@ jobs:
       - name: Spec validation (skills-ref, the Agent Skills reference validator)
         run: pnpm spec
 
-  # Body words and description length per skill, against the PR's base. The caps
-  # fail here as in `pnpm style`; skill-size-comment posts the numbers on the PR.
+  # Body words and description length per skill, against the PR's base. It only
+  # reports: `pnpm style` is the gate. skill-size-comment posts it on the PR.
   skill-size:
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -85,8 +85,6 @@ jobs:
           name: skill-size
           path: skill-size/report.json
           if-no-files-found: error
-      - name: Skills within their caps
-        run: node scripts/skill-size-report.mjs --check skill-size/report.json
 
   # The only job that writes to the PR, so it installs nothing and checks out the
   # dependency-free renderer alone. The report is parsed as data, and only
