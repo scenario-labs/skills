@@ -121,7 +121,8 @@ export function changedSkills(report) {
     if (
       before !== undefined &&
       before.words === skill.words &&
-      before.description === skill.description
+      before.description === skill.description &&
+      before.expert === skill.expert
     ) {
       continue;
     }
@@ -230,7 +231,7 @@ function totals(skills, expert) {
 // The job summary: the comment, then every skill's totals and the unchanged
 // skills near the word cap, for anyone who wants the whole picture.
 export function renderSummary(report, { headSha } = {}) {
-  const { baseRef, current, baseline } = readReport(report);
+  const { current, baseline } = readReport(report);
   SHA_OR_NONE(headSha);
   const compared = baseline !== null;
   const lines = [];

@@ -95,6 +95,11 @@ jobs:
     if: ${{ !cancelled() && needs.skill-size.outputs.uploaded == 'true' && github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && github.actor != 'dependabot[bot]' }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    # One writer per PR at a time, so two runs never both create the comment
+    # and an older run cannot overwrite a newer one between its checks.
+    concurrency:
+      group: skill-size-comment-${{ github.event.pull_request.number }}
+      cancel-in-progress: false
     permissions:
       contents: read
       pull-requests: write

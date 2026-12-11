@@ -218,6 +218,14 @@ test("an edit over a cap fails, row and advice both", () => {
   );
 });
 
+test("a skill moved from expert to core is checked against the core cap", () => {
+  const report = oneEdit([1, 800], [1, 800]);
+  report.baseline[0].expert = true;
+  const [moved] = changedSkills(report);
+  assert.equal(moved.skill.name, "scenario-edited");
+  assert.equal(moved.status, "over");
+});
+
 test("a description warns only when the PR grew it near its cap", () => {
   const near = DESCRIPTION_CAP.core - DESCRIPTION_WARNING;
   assert.equal(

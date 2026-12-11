@@ -4,6 +4,7 @@ import {
   copyFileSync,
   mkdirSync,
   mkdtempSync,
+  readFileSync,
   rmSync,
   symlinkSync,
   writeFileSync,
@@ -358,10 +359,27 @@ test("fails when it cannot read the caps", (t) => {
   const { root, style } = repo(t);
   rmSync(join(root, "scripts/lib/skill-size.mjs"));
   assert.throws(style, (error) => {
-    assert.ok(error.stdout.includes("cannot read the word caps"), error.stdout);
+    assert.ok(error.stdout.includes("cannot read valid caps"), error.stdout);
     return true;
   });
 });
+
+for (const [name, from, to] of [
+  ["a word cap", "WORD_CAP = 2500", 'WORD_CAP = "2500x"'],
+  ["a description cap", "core: 499", "kore: 499"],
+]) {
+  test(`fails when ${name} is not a positive integer`, (t) => {
+    const { root, style } = repo(t);
+    const module = join(root, "scripts/lib/skill-size.mjs");
+    const text = readFileSync(module, "utf8");
+    assert.ok(text.includes(from));
+    writeFileSync(module, text.replace(from, to));
+    assert.throws(style, (error) => {
+      assert.ok(error.stdout.includes("cannot read valid caps"), error.stdout);
+      return true;
+    });
+  });
+}
 
 test("fails a body of 2501 words", (t) => {
   const { write, style } = repo(t);

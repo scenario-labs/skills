@@ -143,9 +143,15 @@ fi
 # the why. The notice exists because two PRs that each pass can break main
 # together: #320 and #321 took skills/scenario/SKILL.md to 2548 words.
 # The caps live in scripts/lib/skill-size.mjs, which the CI size report reads
-# too. It runs from the repository root; when it cannot run, the check fails.
-caps=$(node --input-type=module -e 'import { WORD_CAP, WORD_NOTICE } from "./scripts/lib/skill-size.mjs"; console.log(`${WORD_CAP} ${WORD_NOTICE}`);') || {
-  echo "check-style: cannot read the word caps from scripts/lib/skill-size.mjs"
+# too. It runs from the repository root. A missing module or a cap that is not
+# a positive integer fails the check: a bad cap would make every comparison pass.
+caps=$(node --input-type=module -e '
+import { WORD_CAP, WORD_NOTICE, DESCRIPTION_CAP } from "./scripts/lib/skill-size.mjs";
+const caps = [WORD_CAP, WORD_NOTICE, DESCRIPTION_CAP?.core, DESCRIPTION_CAP?.expert];
+if (!caps.every((cap) => Number.isSafeInteger(cap) && cap > 0) || WORD_NOTICE >= WORD_CAP) process.exit(1);
+console.log(`${WORD_CAP} ${WORD_NOTICE}`);
+') || {
+  echo "check-style: cannot read valid caps from scripts/lib/skill-size.mjs"
   exit 1
 }
 read -r word_cap word_notice_at <<EOF
