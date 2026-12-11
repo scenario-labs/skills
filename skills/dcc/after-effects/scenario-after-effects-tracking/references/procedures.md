@@ -143,20 +143,23 @@ never on fabric, a reflection or an edge that turns away from camera.
 patch around the point within a 128 px search (template match). It counts frames over 3 px and
 reports `jumps`: runs of 3 or more frames over 3 px, the sign of a track that moved to another
 feature. A repeated feature (a row of identical buttons) can give a single false spike at a small
-patch: keep the 240 px default. Measured on a 150-frame plate of a speaker turning in depth.
-`shake --corners` on the button panel: 71.4 px mean, 144.9 max, one jump from frame 11 to the end
-(79 px at frame 60). `plane --mode ref` on the same panel: 0.89 mean, 4.24 max, no jumps. Gate: mean
-under 1.5 px and `jumps` empty. Corners are UL, UR, LR, LL on the reference frame.
-`shake --corners "<quad>"` keeps only features inside that quad: the motion of one object about the
-frame center, for object stabilization (P15). A curved surface that turns (bottle, cylinder speaker)
-is not a plane. On a real 121-frame plate, the `plane` quad on a speaker's fabric skewed into a
-trapezoid (corners 94 px apart in x on one side). Track a flat rigid part of the object instead; use
-`shake --corners` only when it has none, and run `slide` on the result. `ref` registers every frame
-to the reference (warp back, measure the residual); `chain` is frame to frame; `hybrid` re-anchors
-every `--anchor` frames. Measured on a 72-frame shot with blur and noise: `ref` 0.657 px mean,
-`hybrid` 0.695, `chain` 1.414 (2.84 at the last frame). Shake: 0.43 px mean, 0.0014 degrees. `shake`
-rotation is clockwise-positive, as After Effects Rotation. Check `inliers` per frame: 0 on any frame
-but the reference means the pose was held; the reference frame always reads 0 in `plane`.
+patch: keep the 240 px default. On a render, a still graphic inside the patch breaks the match: a
+label beside the point read 6.82 px mean with eight jumps at 240 px, and 0 at 100 px, while the
+plate read 0. Shrink `--patch` until it holds only the tracked surface, or measure the marker with
+`locate` (P9). Measured on a 150-frame plate of a speaker turning in depth. `shake --corners` on the
+button panel: 71.4 px mean, 144.9 max, one jump from frame 11 to the end (79 px at frame 60).
+`plane --mode ref` on the same panel: 0.89 mean, 4.24 max, no jumps. Gate: mean under 1.5 px and
+`jumps` empty. Corners are UL, UR, LR, LL on the reference frame. `shake --corners "<quad>"` keeps
+only features inside that quad: the motion of one object about the frame center, for object
+stabilization (P15). A curved surface that turns (bottle, cylinder speaker) is not a plane. On a
+real 121-frame plate, the `plane` quad on a speaker's fabric skewed into a trapezoid (corners 94 px
+apart in x on one side). Track a flat rigid part of the object instead; use `shake --corners` only
+when it has none, and run `slide` on the result. `ref` registers every frame to the reference (warp
+back, measure the residual); `chain` is frame to frame; `hybrid` re-anchors every `--anchor` frames.
+Measured on a 72-frame shot with blur and noise: `ref` 0.657 px mean, `hybrid` 0.695, `chain` 1.414
+(2.84 at the last frame). Shake: 0.43 px mean, 0.0014 degrees. `shake` rotation is
+clockwise-positive, as After Effects Rotation. Check `inliers` per frame: 0 on any frame but the
+reference means the pose was held; the reference frame always reads 0 in `plane`.
 
 ## P5. Screen insert with Corner Pin
 
@@ -207,14 +210,17 @@ drift that grows steadily; a jump needs a split track (two tracks, new reference
 // checked: live 27.0
 // ARGS.shake from track_external.py shake; smooth 0 = locked, 25 = keep the move
 var l = AEK.core.comp(ARGS.comp).layer(ARGS.layer);
-return AEX.track.stabilize(l, ARGS.shake, { smooth: ARGS.smooth, autoScale: true, margin: 0 });
+return AEX.track.stabilize(l, ARGS.shake, { smooth: ARGS.smooth, autoScale: true, margin: 0.3 });
 ```
 
-Check: `scaleNeeded` against the delivery limit. Measured: locked 118.65 % (residual 0.03 px),
-25-frame two-pass smoothing 105.37 % (residual 0.15 px), one-pass 9 frames 103.54 % with 0.99 px
-jitter left. A locked result inherits the reference frame's tilt: pick a level reference frame. Keys
-go on Position and Rotation with the anchor at the layer center; a layer that already has keys there
-needs a precomp first.
+`margin` is a percent added to the scale. At 0 the scale is exact, and one frame of 72 kept 2 edge
+pixels at alpha 253; 0.3 cleared them. Count the pixels under full alpha on every frame.
+
+Check: `scaleNeeded` against the delivery limit. Measured at `margin: 0`: locked 118.65 % (residual
+0.03 px), 25-frame two-pass smoothing 105.37 % (residual 0.15 px), one-pass 9 frames 103.54 % with
+0.99 px jitter left. A locked result inherits the reference frame's tilt: pick a level reference
+frame. Keys go on Position and Rotation with the anchor at the layer center; a layer that already
+has keys there needs a precomp first.
 
 ## P8. Integration stack for a screen insert
 
@@ -224,6 +230,7 @@ needs a precomp first.
 var c = AEK.core.comp(ARGS.comp), it = AEK.core.item(ARGS.insert), l = c.layers.add(it);
 l.name = "insert_pinned";
 AEX.track.cornerPin(l, ARGS.plane, { motionBlur: true });
+// an effect added below invalidates a reference kept from cornerPin: read its keys first, or fetch it again
 AEK.build.effect(l, "ADBE Gaussian Blur 2", { "ADBE Gaussian Blur 2-0001": 0.8, "ADBE Gaussian Blur 2-0003": 0 }, "edge soften");
 AEK.build.effect(l, "ADBE Noise", { "ADBE Noise-0001": ARGS.grain }, "grain");
 var v = c.layers.addSolid([1, 1, 1], "glass veil", it.width, it.height, 1, c.duration);
@@ -235,10 +242,13 @@ return { bpc: app.project.bitsPerChannel, linearBlending: app.project.linearBlen
 
 Check: insert black level and grain against the plate. Measured at 8 bpc, linear blending off: navy
 (70, 40, 25) became (85, 57, 43) with an 8 % veil, exactly the Screen formula; Noise 2.5 % gave a
-high-pass deviation of 1.66 against 1.98 in the plate's flat screen. Read `bpc` and `linearBlending`
-with every level measurement: a run in an inherited project state gave (102, 88, 83).
-`AEK.core.fresh()` now resets the color engine, linear blending and gamma for test jobs; a person's
-open project keeps its own settings, so record them there too.
+high-pass deviation of 1.66 against 1.98 in the plate's flat screen. Read both with
+scenario-after-effects-compositing's `matte_metrics.py grain`, on a flat box with no edge inside: an
+edge inflates the number. Read the insert on a captured frame, before the encode: Noise 6 % read
+0.0048 per channel there against 0.0039 on the plate, and 0.0023 in the H.264 movie. Read `bpc` and
+`linearBlending` with every level measurement: a run in an inherited project state gave (102, 88,
+83). `AEK.core.fresh()` now resets the color engine, linear blending and gamma for test jobs; a
+person's open project keeps its own settings, so record them there too.
 
 ## P9. Null from a track and a slide test
 
@@ -268,8 +278,12 @@ null (corner centroid, top-edge angle and length) with a child on the button gav
 max: a similarity is wrong under perspective, and the error grows with the distance from the
 centroid. On a mildly tilted screen with the child at the center, the similarity gave 1.22 mean,
 1.86 max over 72 frames. Under perspective, give every element its own point instead of parenting it
-away from one null. Keep `--tol` low enough that the marker color is not found in the plate. The
-same frame test judges a 3D solve: a proof solid on the ground versus a ground feature.
+away from one null. Track the plane on the surface the point sits on. Measured on a phone turning on
+a desk: a desk point carried by the phone's plane slid 61.5 px mean, a jump from frame 2 to the end.
+A plane tracked on a desk quad around the point slid 0, and the rendered dot stayed 0.10 px mean,
+0.23 max from the true point over 72 frames. Keep `--tol` low enough that the marker color is not
+found in the plate. The same frame test judges a 3D solve: a proof solid on the ground versus a
+ground feature.
 
 ## P10. Audit pinned inserts and trackers (after a Mocha paste or a script)
 
