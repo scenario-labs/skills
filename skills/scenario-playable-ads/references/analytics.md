@@ -42,9 +42,14 @@ The runtime calls a sink only when the container defines it, so the ad makes no 
 
 ## What the game must do
 
-Nothing new. Emit `result` with `{result: 'win' | 'close'}` and `endcard` as the template does, and
-call `PA.net.cta(source)` for any game-owned CTA, with `"ingame"` or a short name of your own. A
-game that emits `result` twice in a round sends one step: the first counts.
+Nothing new. Emit `result` with `{result: 'win' | 'close', score, goal}` and `endcard` as the
+template does, and call `PA.net.cta(source)` for any game-owned CTA, with `"ingame"` or a short name
+of your own.
+
+- The funnel reads only `result`. `score` and `goal` are for QA's `fail_path_ends_close`
+  ([qa-checks.md](qa-checks.md)): measure both in one unit, like pops and the target, or moves made
+  and moves needed.
+- A game that emits `result` twice in a round sends one step: the first counts.
 
 ## QA
 
