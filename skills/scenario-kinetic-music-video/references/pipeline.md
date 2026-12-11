@@ -187,8 +187,8 @@ bash tools/prep_clip.sh                       # every assets/clips/*.mp4 → ass
 bash tools/prep_clip.sh lip_a dance_b         # or only some clips
 .venv/bin/python tools/fixmatte.py <clip>     # flat color-cyc clips: union a chroma key with the matte (keeps floor shadows out)
 .venv/bin/python tools/fixmatte.py <clip> --white   # white high-key clips (not when the subject wears white: a white hoodie reads as background and the matte gets holes)
-mkdir -p out/matte_<clip> && ffmpeg -framerate 24 -i assets/video/<clip>/f_%05d.jpg -framerate 24 -i assets/video/<clip>/m_%05d.png -filter_complex "[0]split=3[a][b][s];[b]drawbox=color=0x00FF00:t=fill[bg];[a][1]alphamerge[fg];[bg][fg]overlay,scale=270:-1[c];[s]curves=all='0/0 0.1/0.5 1/1',scale=270:-1[l];[l][c]hstack" -q:v 3 out/matte_<clip>/c_%05d.jpg   # matte check, every frame: brightened source | matte over green
-.venv/bin/python tools/sheet.py out/matte_<clip>_120.jpg 5 out/matte_<clip>/c_0012*.jpg out/matte_<clip>/c_0013*.jpg   # frames 120-139, labeled by frame; then Read it. One sheet per 20 frames covers a clip
+mkdir -p out/matte_<clip> && ffmpeg -y -framerate 24 -i assets/video/<clip>/f_%05d.jpg -framerate 24 -i assets/video/<clip>/m_%05d.png -filter_complex "[0]split=3[a][b][s];[b]drawbox=color=0x00FF00:t=fill[bg];[a][1]alphamerge[fg];[bg][fg]overlay,scale=270:-1[c];[s]curves=all='0/0 0.1/0.5 1/1',scale=270:-1[l];[l][c]hstack" -q:v 3 out/matte_<clip>/c_%05d.jpg   # matte check, every frame: brightened source | matte over green
+.venv/bin/python tools/sheet.py out/matte_<clip>_120.jpg 5 out/matte_<clip>/c_001[23]?.jpg --force   # frames 120-139, labeled by frame; then Read it. One sheet per 20 frames covers a clip
 .venv/bin/python tools/beatwarp.py <clip> <slot>                                     # dance clips: meta.warp time remap onto the song's accents
 .venv/bin/python tools/dance_sync_check.py assets/clips/<clip>.mp4 <slot>             # motion-onset vs beat correlation
 .venv/bin/python tools/lipsync_check.py assets/clips/<clip>.mp4 assets/audio_slices/<vocal>.wav out/ls_<clip>.png

@@ -4,7 +4,7 @@ Writes assets/video/<clip>/m_#####.png (white = subject) on the clip's own frame
 Keying a solid color works whether or not the container kept an alpha channel, which a transparent request
 does not guarantee. Refuses to replace existing mattes unless --force is given, and stops before writing
 when the render holds no key color (a wrong --key would turn the whole frame into subject)."""
-import sys, glob, json, shutil, subprocess, tempfile, numpy as np, cv2
+import os, sys, glob, json, shutil, subprocess, tempfile, numpy as np, cv2
 
 KEYS = {'magenta': (255, 0, 255), 'green': (0, 255, 0), 'blue': (0, 0, 255)}  # RGB
 
@@ -30,10 +30,12 @@ def main(argv):
                         f"fps={meta['fps']},scale={meta['w']}:{meta['h']}:flags=lanczos", f'{tmp}/k_%05d.png'], check=True)
         ks = sorted(glob.glob(f'{tmp}/k_*.png'))
         if not ks: sys.exit(f'no frames decoded from {keyed}')
-        probe = [key_matte(cv2.cvtColor(cv2.imread(ks[j]), cv2.COLOR_BGR2RGB), KEYS[key]).mean() for j in (0, len(ks) // 2, len(ks) - 1)]
-        if min(probe) > 0.98: sys.exit(f'{keyed} shows no {key} background: pass the --key the render used')
+        # Share of key-colored pixels, not subject coverage: a subject filling the frame leaves a small background.
+        probe = [(key_matte(cv2.cvtColor(cv2.imread(ks[j]), cv2.COLOR_BGR2RGB), KEYS[key]) < 0.5).mean() for j in (0, len(ks) // 2, len(ks) - 1)]
+        if max(probe) < 0.001: sys.exit(f'{keyed} shows no {key} background: pass the --key the render used')
         # fixmatte.py rebuilds from its m_vision backup when one exists, which would bring the replaced mattes back.
-        shutil.rmtree(f'{d}/m_vision', ignore_errors=True)
+        # A backup that cannot be removed stops the run here, before any matte is replaced.
+        if os.path.isdir(f'{d}/m_vision'): shutil.rmtree(f'{d}/m_vision')
         for i in range(1, meta['n'] + 1):  # the keyed render can be a frame short or long: clamp to its last frame
             k = cv2.cvtColor(cv2.imread(ks[min(i, len(ks)) - 1]), cv2.COLOR_BGR2RGB)
             m = cv2.GaussianBlur(key_matte(k, KEYS[key]), (0, 0), 0.8)

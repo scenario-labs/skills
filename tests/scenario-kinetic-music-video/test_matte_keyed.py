@@ -1,6 +1,7 @@
 """matte_keyed.py: a subject keyed on a solid color becomes a white-on-black matte on the clip's frame grid."""
 
 import json
+import os
 import shutil
 import subprocess
 import sys
@@ -92,6 +93,43 @@ class MatteKeyedTest(unittest.TestCase):
         self.assertIn("shows no green background", r.stderr)
         self.assertEqual(list(clip.glob("m_*.png")), [])
         self.assertNotIn("mask", json.loads((clip / "meta.json").read_text()))
+
+    def test_subject_filling_the_frame_still_keys_a_small_background(self):
+        import cv2
+
+        # 24 of 2304 pixels are key color: the subject covers 99% of every frame.
+        subprocess.run(
+            ["ffmpeg", "-loglevel", "error", "-y", "-f", "lavfi", "-i", "color=c=0x00FF00:s=64x36:r=24:d=0.25",
+             "-vf", "drawbox=x=0:y=0:w=64:h=30:color=white:t=fill,drawbox=x=4:y=30:w=60:h=6:color=white:t=fill",
+             "-c:v", "libx264", "-pix_fmt", "yuv420p", str(self.cwd / "tight.mp4")],
+            check=True,
+        )
+        r = self.run_script("c", "tight.mp4", "--key", "green")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        m = cv2.imread(str(self.cwd / "assets" / "video" / "c" / "m_00003.png"), cv2.IMREAD_GRAYSCALE)
+        self.assertGreater(m[18, 32], 230)
+        self.assertLess(m[34, 1], 60)
+
+    @unittest.skipIf(os.name == "nt" or (hasattr(os, "geteuid") and os.geteuid() == 0), "needs POSIX permissions")
+    def test_backup_that_cannot_be_removed_stops_before_writing(self):
+        import cv2
+        import numpy as np
+
+        clip = self.cwd / "assets" / "video" / "c"
+        for i in range(1, 7):
+            cv2.imwrite(str(clip / f"m_{i:05d}.png"), np.zeros((36, 64), np.uint8))
+        backup = clip / "m_vision"
+        backup.mkdir()
+        cv2.imwrite(str(backup / "m_00001.png"), np.zeros((36, 64), np.uint8))
+        backup.chmod(0o500)
+        try:
+            r = self.run_script("c", "keyed.mp4", "--force")
+        finally:
+            backup.chmod(0o700)
+        self.assertNotEqual(r.returncode, 0)
+        # The old mattes stay: fixmatte.py would otherwise rebuild them over the new ones from the backup.
+        self.assertEqual(int(cv2.imread(str(clip / "m_00003.png"), cv2.IMREAD_GRAYSCALE).max()), 0)
+        self.assertTrue((backup / "m_00001.png").exists())
 
     def test_key_without_a_value_prints_usage(self):
         r = self.run_script("c", "keyed.mp4", "--key")
