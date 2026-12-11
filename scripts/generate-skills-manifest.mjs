@@ -5,9 +5,10 @@
 // - one entry per skill, in skills.sh.json order: the name and description of
 //   its SKILL.md frontmatter, its grouping title, its folder, and whether it is
 //   an expert tool
-// - `genie` says whether Genie, Scenario's in-app agent, runs the skill: every
-//   skill except those genie.json excludes, by folder or by name. No rule about
-//   Genie lives in this script, so genie.json reads as the whole answer
+// - `scenarioAgent` says whether the Scenario agent, the one built into the
+//   Scenario app, runs the skill: every skill except those scenario-agent.json
+//   excludes, by folder or by name. No rule about that agent lives in this
+//   script, so scenario-agent.json reads as the whole answer
 // Never edit the manifest by hand; edit its sources and run
 // `pnpm skills-manifest`. By default regenerates the file in place and, for the
 // pre-commit hook, its staged copy from the staged sources. --check verifies
@@ -27,7 +28,7 @@ process.chdir(path.join(path.dirname(fileURLToPath(import.meta.url)), ".."));
 
 const MANIFEST_PATH = "skills-manifest.json";
 const GROUPINGS_PATH = "skills.sh.json";
-const GENIE_PATH = "genie.json";
+const AGENT_PATH = "scenario-agent.json";
 // Raise it when a field is removed or changes meaning, never for a new field.
 const SCHEMA_VERSION = 1;
 
@@ -52,15 +53,15 @@ function render(label, read, skills) {
       `${label}${GROUPINGS_PATH}: groupings must be a non-empty array (see pnpm groupings)`,
     );
   }
-  const genie = json(GENIE_PATH);
+  const agent = json(AGENT_PATH);
   const listOf = (key) => {
-    const list = genie?.[key];
+    const list = agent?.[key];
     if (!Array.isArray(list) || list.some((item) => typeof item !== "string")) {
-      bail(`${label}${GENIE_PATH}: ${key} must be an array of strings`);
+      bail(`${label}${AGENT_PATH}: ${key} must be an array of strings`);
     }
     const twice = list.find((item, index) => list.indexOf(item) !== index);
     if (twice !== undefined) {
-      bail(`${label}${GENIE_PATH}: "${twice}" is listed twice in ${key}`);
+      bail(`${label}${AGENT_PATH}: "${twice}" is listed twice in ${key}`);
     }
     return list;
   };
@@ -75,17 +76,17 @@ function render(label, read, skills) {
     excludedFolders.find((folder) => dir.startsWith(`${folder}/`));
   for (const folder of excludedFolders) {
     if (![...dirOf.values()].some((dir) => dir.startsWith(`${folder}/`))) {
-      bail(`${label}${GENIE_PATH}: no skill sits under "${folder}"`);
+      bail(`${label}${AGENT_PATH}: no skill sits under "${folder}"`);
     }
   }
   for (const name of excludedSkills) {
     if (!dirOf.has(name)) {
-      bail(`${label}${GENIE_PATH}: "${name}" has no skill directory`);
+      bail(`${label}${AGENT_PATH}: "${name}" has no skill directory`);
     }
     const folder = folderOf(dirOf.get(name));
     if (folder !== undefined) {
       bail(
-        `${label}${GENIE_PATH}: "${name}" is already excluded with "${folder}"`,
+        `${label}${AGENT_PATH}: "${name}" is already excluded with "${folder}"`,
       );
     }
   }
@@ -137,7 +138,8 @@ function render(label, read, skills) {
         group: title,
         path: dir,
         expert: isExpert(dir),
-        genie: folderOf(dir) === undefined && !excludedSkills.includes(name),
+        scenarioAgent:
+          folderOf(dir) === undefined && !excludedSkills.includes(name),
       });
     }
   }
@@ -226,12 +228,12 @@ if (inGit) {
   );
   const staged = readStaged([
     GROUPINGS_PATH,
-    GENIE_PATH,
+    AGENT_PATH,
     MANIFEST_PATH,
     ...skills.map((skill) => `${skill.dir}/SKILL.md`),
   ]);
   // Skipping here would pass a commit whose manifest nothing can regenerate.
-  for (const file of [GROUPINGS_PATH, GENIE_PATH]) {
+  for (const file of [GROUPINGS_PATH, AGENT_PATH]) {
     if (!staged.has(file)) {
       bail(
         `${file} is not in the index, so the commit would lack a source of ${MANIFEST_PATH}; run git add ${file}`,

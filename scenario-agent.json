@@ -1,5 +1,5 @@
 {
-  "$comment": "What Genie, Scenario's in-app agent, does not run: every skill under excludedFolders, plus each of excludedSkills. It runs every other skill. Feeds the genie field of skills-manifest.json: see docs/skills-manifest.md.",
+  "$comment": "What the Scenario agent, the one built into the Scenario app, does not run: every skill under excludedFolders, plus each of excludedSkills. It runs every other skill. Feeds the scenarioAgent field of skills-manifest.json: see docs/skills-manifest.md.",
   "excludedFolders": ["skills/dcc", "skills/game-engines"],
   "excludedSkills": [
     "scenario",

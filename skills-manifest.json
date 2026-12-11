@@ -105,7 +105,7 @@
       "group": "Getting started",
       "path": "skills/scenario",
       "expert": false,
-      "genie": false
+      "scenarioAgent": false
     },
     {
       "name": "scenario-inspiration",
@@ -113,7 +113,7 @@
       "group": "Finding a direction",
       "path": "skills/scenario-inspiration",
       "expert": false,
-      "genie": true
+      "scenarioAgent": true
     },
     {
       "name": "scenario-image",
@@ -121,7 +121,7 @@
       "group": "Images",
       "path": "skills/scenario-image",
       "expert": false,
-      "genie": true
+      "scenarioAgent": true
     },
     {
       "name": "scenario-multi-reference",
@@ -129,7 +129,7 @@
       "group": "Images",
       "path": "skills/scenario-multi-reference",
       "expert": false,
-      "genie": true
+      "scenarioAgent": true
     },
     {
       "name": "scenario-product-shots",
@@ -137,7 +137,7 @@
       "group": "Images",
       "path": "skills/scenario-product-shots",
       "expert": false,
-      "genie": true
+      "scenarioAgent": true
     },
     {
       "name": "scenario-brand-kit",
@@ -145,7 +145,7 @@
       "group": "Images",
       "path": "skills/scenario-brand-kit",
       "expert": false,
-      "genie": true
+      "scenarioAgent": true
     },
     {
       "name": "scenario-image-editing",
@@ -153,7 +153,7 @@
       "group": "Images",
       "path": "skills/scenario-image-editing",
       "expert": false,
-      "genie": true
+      "scenarioAgent": true
     },
     {
       "name": "scenario-text-overlay",
@@ -161,7 +161,7 @@
       "group": "Images",
       "path": "skills/scenario-text-overlay",
       "expert": false,
-      "genie": true
+      "scenarioAgent": true
     },
     {
       "name": "scenario-storyboards",
@@ -169,7 +169,7 @@
       "group": "Images",
       "path": "skills/scenario-storyboards",
       "expert": false,
-      "genie": true
+      "scenarioAgent": true
     },
     {
       "name": "scenario-comic-creator",
@@ -177,7 +177,7 @@
       "group": "Images",
       "path": "skills/scenario-comic-creator",
       "expert": false,
-      "genie": true
+      "scenarioAgent": true
     },
     {
       "name": "scenario-thumbnails",
@@ -185,7 +185,7 @@
       "group": "Images",
       "path": "skills/scenario-thumbnails",
       "expert": false,
-      "genie": true
+      "scenarioAgent": true
     },
     {
       "name": "scenario-game-assets",
@@ -193,7 +193,7 @@
       "group": "Game art and 3D",
       "path": "skills/scenario-game-assets",
       "expert": false,
-      "genie": true
+      "scenarioAgent": true
     },
     {
       "name": "scenario-sprite-animation",
@@ -201,7 +201,7 @@
       "group": "Game art and 3D",
       "path": "skills/scenario-sprite-animation",
       "expert": false,
-      "genie": true
+      "scenarioAgent": true
     },
     {
       "name": "scenario-side-view-game-kit",
@@ -209,7 +209,7 @@
       "group": "Game art and 3D",
       "path": "skills/scenario-side-view-game-kit",
       "expert": false,
-      "genie": true
+      "scenarioAgent": true
     },
     {
       "name": "scenario-blender-2d-animation",
@@ -217,7 +217,7 @@
       "group": "Game art and 3D",
       "path": "skills/scenario-blender-2d-animation",
       "expert": false,
-      "genie": false
+      "scenarioAgent": false
     },
     {
       "name": "scenario-textures",
@@ -225,7 +225,7 @@
       "group": "Game art and 3D",
       "path": "skills/scenario-textures",
       "expert": false,
-      "genie": true
+      "scenarioAgent": true
     },
     {
       "name": "scenario-skyboxes",
@@ -233,7 +233,7 @@
       "group": "Game art and 3D",
       "path": "skills/scenario-skyboxes",
       "expert": false,
-      "genie": true
+      "scenarioAgent": true
     },
     {
       "name": "scenario-3d",
@@ -241,7 +241,7 @@
       "group": "Game art and 3D",
       "path": "skills/scenario-3d",
       "expert": false,
-      "genie": true
+      "scenarioAgent": true
     },
     {
       "name": "scenario-video-to-motion",
@@ -249,7 +249,7 @@
       "group": "Game art and 3D",
       "path": "skills/scenario-video-to-motion",
       "expert": false,
-      "genie": true
+      "scenarioAgent": true
     },
     {
       "name": "scenario-blender",
@@ -257,7 +257,7 @@
       "group": "Game art and 3D",
       "path": "skills/scenario-blender",
       "expert": false,
-      "genie": false
+      "scenarioAgent": false
     },
     {
       "name": "scenario-patina-retexture",
@@ -265,7 +265,7 @@
       "group": "Game art and 3D",
       "path": "skills/scenario-patina-retexture",
       "expert": false,
-      "genie": false
+      "scenarioAgent": false
     },
     {
       "name": "scenario-orbit-views",
@@ -273,7 +273,7 @@
       "group": "Game art and 3D",
       "path": "skills/scenario-orbit-views",
       "expert": false,
-      "genie": false
+      "scenarioAgent": false
     },
     {
       "name": "scenario-walkable-room",
@@ -281,7 +281,7 @@
       "group": "Game art and 3D",
       "path": "skills/scenario-walkable-room",
       "expert": false,
-      "genie": true
+      "scenarioAgent": true
     },
     {
       "name": "scenario-playable-ads",
@@ -289,7 +289,7 @@
       "group": "Game art and 3D",
       "path": "skills/scenario-playable-ads",
       "expert": false,
-      "genie": true
+      "scenarioAgent": true
     },
     {
       "name": "scenario-video",
@@ -297,7 +297,7 @@
       "group": "Video and audio",
       "path": "skills/scenario-video",
       "expert": false,
-      "genie": true
+      "scenarioAgent": true
     },
     {
       "name": "scenario-video-editing",
@@ -305,7 +305,7 @@
       "group": "Video and audio",
       "path": "skills/scenario-video-editing",
       "expert": false,
-      "genie": true
+      "scenarioAgent": true
     },
     {
       "name": "scenario-video-color-grade",
@@ -313,7 +313,7 @@
       "group": "Video and audio",
       "path": "skills/scenario-video-color-grade",
       "expert": false,
-      "genie": true
+      "scenarioAgent": true
     },
     {
       "name": "scenario-seedance-music-video",
@@ -321,7 +321,7 @@
       "group": "Video and audio",
       "path": "skills/scenario-seedance-music-video",
       "expert": false,
-      "genie": true
+      "scenarioAgent": true
     },
     {
       "name": "scenario-seedance-storyboard",
@@ -329,7 +329,7 @@
       "group": "Video and audio",
       "path": "skills/scenario-seedance-storyboard",
       "expert": false,
-      "genie": true
+      "scenarioAgent": true
     },
     {
       "name": "scenario-seedance-drafts",
@@ -337,7 +337,7 @@
       "group": "Video and audio",
       "path": "skills/scenario-seedance-drafts",
       "expert": false,
-      "genie": true
+      "scenarioAgent": true
     },
     {
       "name": "scenario-video-ads",
@@ -345,7 +345,7 @@
       "group": "Video and audio",
       "path": "skills/scenario-video-ads",
       "expert": false,
-      "genie": true
+      "scenarioAgent": true
     },
     {
       "name": "scenario-game-ua-ads",
@@ -353,7 +353,7 @@
       "group": "Video and audio",
       "path": "skills/scenario-game-ua-ads",
       "expert": false,
-      "genie": true
+      "scenarioAgent": true
     },
     {
       "name": "scenario-ad-variants",
@@ -361,7 +361,7 @@
       "group": "Video and audio",
       "path": "skills/scenario-ad-variants",
       "expert": false,
-      "genie": true
+      "scenarioAgent": true
     },
     {
       "name": "scenario-audio",
@@ -369,7 +369,7 @@
       "group": "Video and audio",
       "path": "skills/scenario-audio",
       "expert": false,
-      "genie": true
+      "scenarioAgent": true
     },
     {
       "name": "scenario-video-assembly",
@@ -377,7 +377,7 @@
       "group": "Video and audio",
       "path": "skills/scenario-video-assembly",
       "expert": false,
-      "genie": true
+      "scenarioAgent": true
     },
     {
       "name": "scenario-motion-loops",
@@ -385,7 +385,7 @@
       "group": "Video and audio",
       "path": "skills/scenario-motion-loops",
       "expert": false,
-      "genie": true
+      "scenarioAgent": true
     },
     {
       "name": "scenario-kinetic-film",
@@ -393,7 +393,7 @@
       "group": "Video and audio",
       "path": "skills/scenario-kinetic-film",
       "expert": false,
-      "genie": true
+      "scenarioAgent": true
     },
     {
       "name": "scenario-caption-studio",
@@ -401,7 +401,7 @@
       "group": "Video and audio",
       "path": "skills/scenario-caption-studio",
       "expert": false,
-      "genie": true
+      "scenarioAgent": true
     },
     {
       "name": "scenario-ugc",
@@ -409,7 +409,7 @@
       "group": "Socials",
       "path": "skills/scenario-ugc",
       "expert": false,
-      "genie": true
+      "scenarioAgent": true
     },
     {
       "name": "scenario-fan-cam",
@@ -417,7 +417,7 @@
       "group": "Socials",
       "path": "skills/scenario-fan-cam",
       "expert": false,
-      "genie": true
+      "scenarioAgent": true
     },
     {
       "name": "scenario-reel-recast",
@@ -425,7 +425,7 @@
       "group": "Socials",
       "path": "skills/scenario-reel-recast",
       "expert": false,
-      "genie": true
+      "scenarioAgent": true
     },
     {
       "name": "scenario-kinetic-music-video",
@@ -433,7 +433,7 @@
       "group": "Socials",
       "path": "skills/scenario-kinetic-music-video",
       "expert": false,
-      "genie": false
+      "scenarioAgent": false
     },
     {
       "name": "scenario-chatgpt-pet-create",
@@ -441,7 +441,7 @@
       "group": "Socials",
       "path": "skills/scenario-chatgpt-pet-create",
       "expert": false,
-      "genie": false
+      "scenarioAgent": false
     },
     {
       "name": "scenario-chatgpt-pet-update",
@@ -449,7 +449,7 @@
       "group": "Socials",
       "path": "skills/scenario-chatgpt-pet-update",
       "expert": false,
-      "genie": false
+      "scenarioAgent": false
     },
     {
       "name": "scenario-consistency",
@@ -457,7 +457,7 @@
       "group": "Consistency and custom models",
       "path": "skills/scenario-consistency",
       "expert": false,
-      "genie": true
+      "scenarioAgent": true
     },
     {
       "name": "scenario-identity-library",
@@ -465,7 +465,7 @@
       "group": "Consistency and custom models",
       "path": "skills/scenario-identity-library",
       "expert": false,
-      "genie": true
+      "scenarioAgent": true
     },
     {
       "name": "scenario-model-training",
@@ -473,7 +473,7 @@
       "group": "Consistency and custom models",
       "path": "skills/scenario-model-training",
       "expert": false,
-      "genie": false
+      "scenarioAgent": false
     },
     {
       "name": "scenario-asset-analysis",
@@ -481,7 +481,7 @@
       "group": "Reviewing and organizing output",
       "path": "skills/scenario-asset-analysis",
       "expert": false,
-      "genie": true
+      "scenarioAgent": true
     },
     {
       "name": "scenario-quality-gate",
@@ -489,7 +489,7 @@
       "group": "Reviewing and organizing output",
       "path": "skills/scenario-quality-gate",
       "expert": false,
-      "genie": true
+      "scenarioAgent": true
     },
     {
       "name": "scenario-refine-loop",
@@ -497,7 +497,7 @@
       "group": "Reviewing and organizing output",
       "path": "skills/scenario-refine-loop",
       "expert": false,
-      "genie": true
+      "scenarioAgent": true
     },
     {
       "name": "scenario-model-comparison",
@@ -505,7 +505,7 @@
       "group": "Reviewing and organizing output",
       "path": "skills/scenario-model-comparison",
       "expert": false,
-      "genie": true
+      "scenarioAgent": true
     },
     {
       "name": "scenario-delete-restore",
@@ -513,7 +513,7 @@
       "group": "Reviewing and organizing output",
       "path": "skills/scenario-delete-restore",
       "expert": false,
-      "genie": false
+      "scenarioAgent": false
     },
     {
       "name": "scenario-formats",
@@ -521,7 +521,7 @@
       "group": "Formats and placements",
       "path": "skills/scenario-formats",
       "expert": false,
-      "genie": true
+      "scenarioAgent": true
     },
     {
       "name": "scenario-workflows",
@@ -529,7 +529,7 @@
       "group": "Workflows and apps",
       "path": "skills/scenario-workflows",
       "expert": false,
-      "genie": false
+      "scenarioAgent": false
     },
     {
       "name": "scenario-workflow-authoring",
@@ -537,7 +537,7 @@
       "group": "Workflows and apps",
       "path": "skills/scenario-workflow-authoring",
       "expert": false,
-      "genie": false
+      "scenarioAgent": false
     },
     {
       "name": "scenario-moderation",
@@ -545,7 +545,7 @@
       "group": "Troubleshooting",
       "path": "skills/scenario-moderation",
       "expert": false,
-      "genie": true
+      "scenarioAgent": true
     },
     {
       "name": "scenario-report",
@@ -553,7 +553,7 @@
       "group": "Troubleshooting",
       "path": "skills/scenario-report",
       "expert": false,
-      "genie": false
+      "scenarioAgent": false
     },
     {
       "name": "scenario-team-admin",
@@ -561,7 +561,7 @@
       "group": "Team administration",
       "path": "skills/scenario-team-admin",
       "expert": false,
-      "genie": false
+      "scenarioAgent": false
     },
     {
       "name": "scenario-admin-analytics",
@@ -569,7 +569,7 @@
       "group": "Team administration",
       "path": "skills/scenario-admin-analytics",
       "expert": false,
-      "genie": false
+      "scenarioAgent": false
     },
     {
       "name": "scenario-task-tracking",
@@ -577,7 +577,7 @@
       "group": "Team administration",
       "path": "skills/scenario-task-tracking",
       "expert": false,
-      "genie": false
+      "scenarioAgent": false
     },
     {
       "name": "scenario-gpt-image",
@@ -585,7 +585,7 @@
       "group": "Image model families",
       "path": "skills/scenario-gpt-image",
       "expert": false,
-      "genie": true
+      "scenarioAgent": true
     },
     {
       "name": "scenario-mai-image",
@@ -593,7 +593,7 @@
       "group": "Image model families",
       "path": "skills/scenario-mai-image",
       "expert": false,
-      "genie": true
+      "scenarioAgent": true
     },
     {
       "name": "scenario-seedream",
@@ -601,7 +601,7 @@
       "group": "Image model families",
       "path": "skills/scenario-seedream",
       "expert": false,
-      "genie": true
+      "scenarioAgent": true
     },
     {
       "name": "scenario-gemini-image",
@@ -609,7 +609,7 @@
       "group": "Image model families",
       "path": "skills/scenario-gemini-image",
       "expert": false,
-      "genie": true
+      "scenarioAgent": true
     },
     {
       "name": "scenario-reve",
@@ -617,7 +617,7 @@
       "group": "Image model families",
       "path": "skills/scenario-reve",
       "expert": false,
-      "genie": true
+      "scenarioAgent": true
     },
     {
       "name": "scenario-ideogram",
@@ -625,7 +625,7 @@
       "group": "Image model families",
       "path": "skills/scenario-ideogram",
       "expert": false,
-      "genie": true
+      "scenarioAgent": true
     },
     {
       "name": "scenario-grok-imagine-image",
@@ -633,7 +633,7 @@
       "group": "Image model families",
       "path": "skills/scenario-grok-imagine-image",
       "expert": false,
-      "genie": true
+      "scenarioAgent": true
     },
     {
       "name": "scenario-luma-image",
@@ -641,7 +641,7 @@
       "group": "Image model families",
       "path": "skills/scenario-luma-image",
       "expert": false,
-      "genie": true
+      "scenarioAgent": true
     },
     {
       "name": "scenario-minimax-video",
@@ -649,7 +649,7 @@
       "group": "Video model families",
       "path": "skills/scenario-minimax-video",
       "expert": false,
-      "genie": true
+      "scenarioAgent": true
     },
     {
       "name": "scenario-gemini-omni",
@@ -657,7 +657,7 @@
       "group": "Video model families",
       "path": "skills/scenario-gemini-omni",
       "expert": false,
-      "genie": true
+      "scenarioAgent": true
     },
     {
       "name": "scenario-grok-imagine-video",
@@ -665,7 +665,7 @@
       "group": "Video model families",
       "path": "skills/scenario-grok-imagine-video",
       "expert": false,
-      "genie": true
+      "scenarioAgent": true
     },
     {
       "name": "scenario-veo",
@@ -673,7 +673,7 @@
       "group": "Video model families",
       "path": "skills/scenario-veo",
       "expert": false,
-      "genie": true
+      "scenarioAgent": true
     },
     {
       "name": "scenario-seedance",
@@ -681,7 +681,7 @@
       "group": "Video model families",
       "path": "skills/scenario-seedance",
       "expert": false,
-      "genie": true
+      "scenarioAgent": true
     },
     {
       "name": "scenario-kling",
@@ -689,7 +689,7 @@
       "group": "Video model families",
       "path": "skills/scenario-kling",
       "expert": false,
-      "genie": true
+      "scenarioAgent": true
     },
     {
       "name": "scenario-vidu",
@@ -697,7 +697,7 @@
       "group": "Video model families",
       "path": "skills/scenario-vidu",
       "expert": false,
-      "genie": true
+      "scenarioAgent": true
     },
     {
       "name": "scenario-wan",
@@ -705,7 +705,7 @@
       "group": "Video model families",
       "path": "skills/scenario-wan",
       "expert": false,
-      "genie": true
+      "scenarioAgent": true
     },
     {
       "name": "scenario-runway",
@@ -713,7 +713,7 @@
       "group": "Video model families",
       "path": "skills/scenario-runway",
       "expert": false,
-      "genie": true
+      "scenarioAgent": true
     },
     {
       "name": "scenario-luma-video",
@@ -721,7 +721,7 @@
       "group": "Video model families",
       "path": "skills/scenario-luma-video",
       "expert": false,
-      "genie": true
+      "scenarioAgent": true
     },
     {
       "name": "scenario-minimax-music",
@@ -729,7 +729,7 @@
       "group": "Audio model families",
       "path": "skills/scenario-minimax-music",
       "expert": false,
-      "genie": true
+      "scenarioAgent": true
     },
     {
       "name": "scenario-elevenlabs",
@@ -737,7 +737,7 @@
       "group": "Audio model families",
       "path": "skills/scenario-elevenlabs",
       "expert": false,
-      "genie": true
+      "scenarioAgent": true
     },
     {
       "name": "scenario-ace-step",
@@ -745,7 +745,7 @@
       "group": "Audio model families",
       "path": "skills/scenario-ace-step",
       "expert": false,
-      "genie": true
+      "scenarioAgent": true
     },
     {
       "name": "scenario-sonilo",
@@ -753,7 +753,7 @@
       "group": "Audio model families",
       "path": "skills/scenario-sonilo",
       "expert": false,
-      "genie": true
+      "scenarioAgent": true
     },
     {
       "name": "scenario-meshy",
@@ -761,7 +761,7 @@
       "group": "3D model families",
       "path": "skills/scenario-meshy",
       "expert": false,
-      "genie": true
+      "scenarioAgent": true
     },
     {
       "name": "scenario-rodin",
@@ -769,7 +769,7 @@
       "group": "3D model families",
       "path": "skills/scenario-rodin",
       "expert": false,
-      "genie": true
+      "scenarioAgent": true
     },
     {
       "name": "scenario-sparc3d",
@@ -777,7 +777,7 @@
       "group": "3D model families",
       "path": "skills/scenario-sparc3d",
       "expert": false,
-      "genie": true
+      "scenarioAgent": true
     },
     {
       "name": "scenario-3d-worlds",
@@ -785,7 +785,7 @@
       "group": "3D model families",
       "path": "skills/scenario-3d-worlds",
       "expert": false,
-      "genie": true
+      "scenarioAgent": true
     },
     {
       "name": "scenario-zbrush-expert",
@@ -793,7 +793,7 @@
       "group": "Expert tools: ZBrush",
       "path": "skills/dcc/zbrush/scenario-zbrush-expert",
       "expert": true,
-      "genie": false
+      "scenarioAgent": false
     },
     {
       "name": "scenario-zbrush-automation",
@@ -801,7 +801,7 @@
       "group": "Expert tools: ZBrush",
       "path": "skills/dcc/zbrush/scenario-zbrush-automation",
       "expert": true,
-      "genie": false
+      "scenarioAgent": false
     },
     {
       "name": "scenario-zbrush-character-creature",
@@ -809,7 +809,7 @@
       "group": "Expert tools: ZBrush",
       "path": "skills/dcc/zbrush/scenario-zbrush-character-creature",
       "expert": true,
-      "genie": false
+      "scenarioAgent": false
     },
     {
       "name": "scenario-zbrush-hard-surface",
@@ -817,7 +817,7 @@
       "group": "Expert tools: ZBrush",
       "path": "skills/dcc/zbrush/scenario-zbrush-hard-surface",
       "expert": true,
-      "genie": false
+      "scenarioAgent": false
     },
     {
       "name": "scenario-zbrush-paint-render",
@@ -825,7 +825,7 @@
       "group": "Expert tools: ZBrush",
       "path": "skills/dcc/zbrush/scenario-zbrush-paint-render",
       "expert": true,
-      "genie": false
+      "scenarioAgent": false
     },
     {
       "name": "scenario-zbrush-pose-print",
@@ -833,7 +833,7 @@
       "group": "Expert tools: ZBrush",
       "path": "skills/dcc/zbrush/scenario-zbrush-pose-print",
       "expert": true,
-      "genie": false
+      "scenarioAgent": false
     },
     {
       "name": "scenario-zbrush-retopology-export",
@@ -841,7 +841,7 @@
       "group": "Expert tools: ZBrush",
       "path": "skills/dcc/zbrush/scenario-zbrush-retopology-export",
       "expert": true,
-      "genie": false
+      "scenarioAgent": false
     },
     {
       "name": "scenario-zbrush-sculpting",
@@ -849,7 +849,7 @@
       "group": "Expert tools: ZBrush",
       "path": "skills/dcc/zbrush/scenario-zbrush-sculpting",
       "expert": true,
-      "genie": false
+      "scenarioAgent": false
     },
     {
       "name": "scenario-zbrush-stylized",
@@ -857,7 +857,7 @@
       "group": "Expert tools: ZBrush",
       "path": "skills/dcc/zbrush/scenario-zbrush-stylized",
       "expert": true,
-      "genie": false
+      "scenarioAgent": false
     },
     {
       "name": "scenario-blender-expert",
@@ -865,7 +865,7 @@
       "group": "Expert tools: Blender",
       "path": "skills/dcc/blender/scenario-blender-expert",
       "expert": true,
-      "genie": false
+      "scenarioAgent": false
     },
     {
       "name": "scenario-blender-animation",
@@ -873,7 +873,7 @@
       "group": "Expert tools: Blender",
       "path": "skills/dcc/blender/scenario-blender-animation",
       "expert": true,
-      "genie": false
+      "scenarioAgent": false
     },
     {
       "name": "scenario-blender-blockout",
@@ -881,7 +881,7 @@
       "group": "Expert tools: Blender",
       "path": "skills/dcc/blender/scenario-blender-blockout",
       "expert": true,
-      "genie": false
+      "scenarioAgent": false
     },
     {
       "name": "scenario-blender-export",
@@ -889,7 +889,7 @@
       "group": "Expert tools: Blender",
       "path": "skills/dcc/blender/scenario-blender-export",
       "expert": true,
-      "genie": false
+      "scenarioAgent": false
     },
     {
       "name": "scenario-blender-geometry-nodes",
@@ -897,7 +897,7 @@
       "group": "Expert tools: Blender",
       "path": "skills/dcc/blender/scenario-blender-geometry-nodes",
       "expert": true,
-      "genie": false
+      "scenarioAgent": false
     },
     {
       "name": "scenario-blender-grease-pencil",
@@ -905,7 +905,7 @@
       "group": "Expert tools: Blender",
       "path": "skills/dcc/blender/scenario-blender-grease-pencil",
       "expert": true,
-      "genie": false
+      "scenarioAgent": false
     },
     {
       "name": "scenario-blender-hair",
@@ -913,7 +913,7 @@
       "group": "Expert tools: Blender",
       "path": "skills/dcc/blender/scenario-blender-hair",
       "expert": true,
-      "genie": false
+      "scenarioAgent": false
     },
     {
       "name": "scenario-blender-hard-surface",
@@ -921,7 +921,7 @@
       "group": "Expert tools: Blender",
       "path": "skills/dcc/blender/scenario-blender-hard-surface",
       "expert": true,
-      "genie": false
+      "scenarioAgent": false
     },
     {
       "name": "scenario-blender-lighting-rendering",
@@ -929,7 +929,7 @@
       "group": "Expert tools: Blender",
       "path": "skills/dcc/blender/scenario-blender-lighting-rendering",
       "expert": true,
-      "genie": false
+      "scenarioAgent": false
     },
     {
       "name": "scenario-blender-previs-storyboard",
@@ -937,7 +937,7 @@
       "group": "Expert tools: Blender",
       "path": "skills/dcc/blender/scenario-blender-previs-storyboard",
       "expert": true,
-      "genie": false
+      "scenarioAgent": false
     },
     {
       "name": "scenario-blender-retopology",
@@ -945,7 +945,7 @@
       "group": "Expert tools: Blender",
       "path": "skills/dcc/blender/scenario-blender-retopology",
       "expert": true,
-      "genie": false
+      "scenarioAgent": false
     },
     {
       "name": "scenario-blender-rigging",
@@ -953,7 +953,7 @@
       "group": "Expert tools: Blender",
       "path": "skills/dcc/blender/scenario-blender-rigging",
       "expert": true,
-      "genie": false
+      "scenarioAgent": false
     },
     {
       "name": "scenario-blender-sculpting",
@@ -961,7 +961,7 @@
       "group": "Expert tools: Blender",
       "path": "skills/dcc/blender/scenario-blender-sculpting",
       "expert": true,
-      "genie": false
+      "scenarioAgent": false
     },
     {
       "name": "scenario-blender-texturing-shading",
@@ -969,7 +969,7 @@
       "group": "Expert tools: Blender",
       "path": "skills/dcc/blender/scenario-blender-texturing-shading",
       "expert": true,
-      "genie": false
+      "scenarioAgent": false
     },
     {
       "name": "scenario-blender-uv-baking",
@@ -977,7 +977,7 @@
       "group": "Expert tools: Blender",
       "path": "skills/dcc/blender/scenario-blender-uv-baking",
       "expert": true,
-      "genie": false
+      "scenarioAgent": false
     },
     {
       "name": "scenario-maya-expert",
@@ -985,7 +985,7 @@
       "group": "Expert tools: Maya",
       "path": "skills/dcc/maya/scenario-maya-expert",
       "expert": true,
-      "genie": false
+      "scenarioAgent": false
     },
     {
       "name": "scenario-maya-animation",
@@ -993,7 +993,7 @@
       "group": "Expert tools: Maya",
       "path": "skills/dcc/maya/scenario-maya-animation",
       "expert": true,
-      "genie": false
+      "scenarioAgent": false
     },
     {
       "name": "scenario-maya-deformation",
@@ -1001,7 +1001,7 @@
       "group": "Expert tools: Maya",
       "path": "skills/dcc/maya/scenario-maya-deformation",
       "expert": true,
-      "genie": false
+      "scenarioAgent": false
     },
     {
       "name": "scenario-maya-fx",
@@ -1009,7 +1009,7 @@
       "group": "Expert tools: Maya",
       "path": "skills/dcc/maya/scenario-maya-fx",
       "expert": true,
-      "genie": false
+      "scenarioAgent": false
     },
     {
       "name": "scenario-maya-groom",
@@ -1017,7 +1017,7 @@
       "group": "Expert tools: Maya",
       "path": "skills/dcc/maya/scenario-maya-groom",
       "expert": true,
-      "genie": false
+      "scenarioAgent": false
     },
     {
       "name": "scenario-maya-lighting-rendering",
@@ -1025,7 +1025,7 @@
       "group": "Expert tools: Maya",
       "path": "skills/dcc/maya/scenario-maya-lighting-rendering",
       "expert": true,
-      "genie": false
+      "scenarioAgent": false
     },
     {
       "name": "scenario-maya-lookdev",
@@ -1033,7 +1033,7 @@
       "group": "Expert tools: Maya",
       "path": "skills/dcc/maya/scenario-maya-lookdev",
       "expert": true,
-      "genie": false
+      "scenarioAgent": false
     },
     {
       "name": "scenario-maya-modeling",
@@ -1041,7 +1041,7 @@
       "group": "Expert tools: Maya",
       "path": "skills/dcc/maya/scenario-maya-modeling",
       "expert": true,
-      "genie": false
+      "scenarioAgent": false
     },
     {
       "name": "scenario-maya-pipeline-scripting",
@@ -1049,7 +1049,7 @@
       "group": "Expert tools: Maya",
       "path": "skills/dcc/maya/scenario-maya-pipeline-scripting",
       "expert": true,
-      "genie": false
+      "scenarioAgent": false
     },
     {
       "name": "scenario-maya-retopology-uv",
@@ -1057,7 +1057,7 @@
       "group": "Expert tools: Maya",
       "path": "skills/dcc/maya/scenario-maya-retopology-uv",
       "expert": true,
-      "genie": false
+      "scenarioAgent": false
     },
     {
       "name": "scenario-maya-rigging",
@@ -1065,7 +1065,7 @@
       "group": "Expert tools: Maya",
       "path": "skills/dcc/maya/scenario-maya-rigging",
       "expert": true,
-      "genie": false
+      "scenarioAgent": false
     },
     {
       "name": "scenario-unreal-expert",
@@ -1073,7 +1073,7 @@
       "group": "Expert tools: Unreal Engine",
       "path": "skills/game-engines/unreal/scenario-unreal-expert",
       "expert": true,
-      "genie": false
+      "scenarioAgent": false
     },
     {
       "name": "scenario-unreal-animation",
@@ -1081,7 +1081,7 @@
       "group": "Expert tools: Unreal Engine",
       "path": "skills/game-engines/unreal/scenario-unreal-animation",
       "expert": true,
-      "genie": false
+      "scenarioAgent": false
     },
     {
       "name": "scenario-unreal-cinematics",
@@ -1089,7 +1089,7 @@
       "group": "Expert tools: Unreal Engine",
       "path": "skills/game-engines/unreal/scenario-unreal-cinematics",
       "expert": true,
-      "genie": false
+      "scenarioAgent": false
     },
     {
       "name": "scenario-unreal-gameplay",
@@ -1097,7 +1097,7 @@
       "group": "Expert tools: Unreal Engine",
       "path": "skills/game-engines/unreal/scenario-unreal-gameplay",
       "expert": true,
-      "genie": false
+      "scenarioAgent": false
     },
     {
       "name": "scenario-unreal-lighting-rendering",
@@ -1105,7 +1105,7 @@
       "group": "Expert tools: Unreal Engine",
       "path": "skills/game-engines/unreal/scenario-unreal-lighting-rendering",
       "expert": true,
-      "genie": false
+      "scenarioAgent": false
     },
     {
       "name": "scenario-unreal-materials",
@@ -1113,7 +1113,7 @@
       "group": "Expert tools: Unreal Engine",
       "path": "skills/game-engines/unreal/scenario-unreal-materials",
       "expert": true,
-      "genie": false
+      "scenarioAgent": false
     },
     {
       "name": "scenario-unreal-performance",
@@ -1121,7 +1121,7 @@
       "group": "Expert tools: Unreal Engine",
       "path": "skills/game-engines/unreal/scenario-unreal-performance",
       "expert": true,
-      "genie": false
+      "scenarioAgent": false
     },
     {
       "name": "scenario-unreal-pipeline-automation",
@@ -1129,7 +1129,7 @@
       "group": "Expert tools: Unreal Engine",
       "path": "skills/game-engines/unreal/scenario-unreal-pipeline-automation",
       "expert": true,
-      "genie": false
+      "scenarioAgent": false
     },
     {
       "name": "scenario-unreal-vfx",
@@ -1137,7 +1137,7 @@
       "group": "Expert tools: Unreal Engine",
       "path": "skills/game-engines/unreal/scenario-unreal-vfx",
       "expert": true,
-      "genie": false
+      "scenarioAgent": false
     },
     {
       "name": "scenario-unreal-world-building",
@@ -1145,7 +1145,7 @@
       "group": "Expert tools: Unreal Engine",
       "path": "skills/game-engines/unreal/scenario-unreal-world-building",
       "expert": true,
-      "genie": false
+      "scenarioAgent": false
     },
     {
       "name": "scenario-unity-expert",
@@ -1153,7 +1153,7 @@
       "group": "Expert tools: Unity",
       "path": "skills/game-engines/unity/scenario-unity-expert",
       "expert": true,
-      "genie": false
+      "scenarioAgent": false
     },
     {
       "name": "scenario-unity-2d",
@@ -1161,7 +1161,7 @@
       "group": "Expert tools: Unity",
       "path": "skills/game-engines/unity/scenario-unity-2d",
       "expert": true,
-      "genie": false
+      "scenarioAgent": false
     },
     {
       "name": "scenario-unity-animation",
@@ -1169,7 +1169,7 @@
       "group": "Expert tools: Unity",
       "path": "skills/game-engines/unity/scenario-unity-animation",
       "expert": true,
-      "genie": false
+      "scenarioAgent": false
     },
     {
       "name": "scenario-unity-architecture",
@@ -1177,7 +1177,7 @@
       "group": "Expert tools: Unity",
       "path": "skills/game-engines/unity/scenario-unity-architecture",
       "expert": true,
-      "genie": false
+      "scenarioAgent": false
     },
     {
       "name": "scenario-unity-gameplay",
@@ -1185,7 +1185,7 @@
       "group": "Expert tools: Unity",
       "path": "skills/game-engines/unity/scenario-unity-gameplay",
       "expert": true,
-      "genie": false
+      "scenarioAgent": false
     },
     {
       "name": "scenario-unity-mobile",
@@ -1193,7 +1193,7 @@
       "group": "Expert tools: Unity",
       "path": "skills/game-engines/unity/scenario-unity-mobile",
       "expert": true,
-      "genie": false
+      "scenarioAgent": false
     },
     {
       "name": "scenario-unity-performance",
@@ -1201,7 +1201,7 @@
       "group": "Expert tools: Unity",
       "path": "skills/game-engines/unity/scenario-unity-performance",
       "expert": true,
-      "genie": false
+      "scenarioAgent": false
     },
     {
       "name": "scenario-unity-pipeline-automation",
@@ -1209,7 +1209,7 @@
       "group": "Expert tools: Unity",
       "path": "skills/game-engines/unity/scenario-unity-pipeline-automation",
       "expert": true,
-      "genie": false
+      "scenarioAgent": false
     },
     {
       "name": "scenario-unity-rendering-lighting",
@@ -1217,7 +1217,7 @@
       "group": "Expert tools: Unity",
       "path": "skills/game-engines/unity/scenario-unity-rendering-lighting",
       "expert": true,
-      "genie": false
+      "scenarioAgent": false
     },
     {
       "name": "scenario-unity-shaders",
@@ -1225,7 +1225,7 @@
       "group": "Expert tools: Unity",
       "path": "skills/game-engines/unity/scenario-unity-shaders",
       "expert": true,
-      "genie": false
+      "scenarioAgent": false
     },
     {
       "name": "scenario-unity-ui",
@@ -1233,7 +1233,7 @@
       "group": "Expert tools: Unity",
       "path": "skills/game-engines/unity/scenario-unity-ui",
       "expert": true,
-      "genie": false
+      "scenarioAgent": false
     },
     {
       "name": "scenario-unity-vfx",
@@ -1241,7 +1241,7 @@
       "group": "Expert tools: Unity",
       "path": "skills/game-engines/unity/scenario-unity-vfx",
       "expert": true,
-      "genie": false
+      "scenarioAgent": false
     },
     {
       "name": "scenario-unity-web",
@@ -1249,7 +1249,7 @@
       "group": "Expert tools: Unity",
       "path": "skills/game-engines/unity/scenario-unity-web",
       "expert": true,
-      "genie": false
+      "scenarioAgent": false
     },
     {
       "name": "scenario-unity-world-building",
@@ -1257,7 +1257,7 @@
       "group": "Expert tools: Unity",
       "path": "skills/game-engines/unity/scenario-unity-world-building",
       "expert": true,
-      "genie": false
+      "scenarioAgent": false
     },
     {
       "name": "scenario-godot-expert",
@@ -1265,7 +1265,7 @@
       "group": "Expert tools: Godot",
       "path": "skills/game-engines/godot/scenario-godot-expert",
       "expert": true,
-      "genie": false
+      "scenarioAgent": false
     },
     {
       "name": "scenario-godot-2d",
@@ -1273,7 +1273,7 @@
       "group": "Expert tools: Godot",
       "path": "skills/game-engines/godot/scenario-godot-2d",
       "expert": true,
-      "genie": false
+      "scenarioAgent": false
     },
     {
       "name": "scenario-godot-3d-world",
@@ -1281,7 +1281,7 @@
       "group": "Expert tools: Godot",
       "path": "skills/game-engines/godot/scenario-godot-3d-world",
       "expert": true,
-      "genie": false
+      "scenarioAgent": false
     },
     {
       "name": "scenario-godot-animation",
@@ -1289,7 +1289,7 @@
       "group": "Expert tools: Godot",
       "path": "skills/game-engines/godot/scenario-godot-animation",
       "expert": true,
-      "genie": false
+      "scenarioAgent": false
     },
     {
       "name": "scenario-godot-architecture",
@@ -1297,7 +1297,7 @@
       "group": "Expert tools: Godot",
       "path": "skills/game-engines/godot/scenario-godot-architecture",
       "expert": true,
-      "genie": false
+      "scenarioAgent": false
     },
     {
       "name": "scenario-godot-audio",
@@ -1305,7 +1305,7 @@
       "group": "Expert tools: Godot",
       "path": "skills/game-engines/godot/scenario-godot-audio",
       "expert": true,
-      "genie": false
+      "scenarioAgent": false
     },
     {
       "name": "scenario-godot-gameplay",
@@ -1313,7 +1313,7 @@
       "group": "Expert tools: Godot",
       "path": "skills/game-engines/godot/scenario-godot-gameplay",
       "expert": true,
-      "genie": false
+      "scenarioAgent": false
     },
     {
       "name": "scenario-godot-multiplayer",
@@ -1321,7 +1321,7 @@
       "group": "Expert tools: Godot",
       "path": "skills/game-engines/godot/scenario-godot-multiplayer",
       "expert": true,
-      "genie": false
+      "scenarioAgent": false
     },
     {
       "name": "scenario-godot-performance-export",
@@ -1329,7 +1329,7 @@
       "group": "Expert tools: Godot",
       "path": "skills/game-engines/godot/scenario-godot-performance-export",
       "expert": true,
-      "genie": false
+      "scenarioAgent": false
     },
     {
       "name": "scenario-godot-pipeline-automation",
@@ -1337,7 +1337,7 @@
       "group": "Expert tools: Godot",
       "path": "skills/game-engines/godot/scenario-godot-pipeline-automation",
       "expert": true,
-      "genie": false
+      "scenarioAgent": false
     },
     {
       "name": "scenario-godot-rendering-lighting",
@@ -1345,7 +1345,7 @@
       "group": "Expert tools: Godot",
       "path": "skills/game-engines/godot/scenario-godot-rendering-lighting",
       "expert": true,
-      "genie": false
+      "scenarioAgent": false
     },
     {
       "name": "scenario-godot-shaders",
@@ -1353,7 +1353,7 @@
       "group": "Expert tools: Godot",
       "path": "skills/game-engines/godot/scenario-godot-shaders",
       "expert": true,
-      "genie": false
+      "scenarioAgent": false
     },
     {
       "name": "scenario-godot-ui",
@@ -1361,7 +1361,7 @@
       "group": "Expert tools: Godot",
       "path": "skills/game-engines/godot/scenario-godot-ui",
       "expert": true,
-      "genie": false
+      "scenarioAgent": false
     },
     {
       "name": "scenario-godot-vfx",
@@ -1369,7 +1369,7 @@
       "group": "Expert tools: Godot",
       "path": "skills/game-engines/godot/scenario-godot-vfx",
       "expert": true,
-      "genie": false
+      "scenarioAgent": false
     },
     {
       "name": "scenario-roblox-expert",
@@ -1377,7 +1377,7 @@
       "group": "Expert tools: Roblox Studio",
       "path": "skills/game-engines/roblox/scenario-roblox-expert",
       "expert": true,
-      "genie": false
+      "scenarioAgent": false
     },
     {
       "name": "scenario-roblox-animation",
@@ -1385,7 +1385,7 @@
       "group": "Expert tools: Roblox Studio",
       "path": "skills/game-engines/roblox/scenario-roblox-animation",
       "expert": true,
-      "genie": false
+      "scenarioAgent": false
     },
     {
       "name": "scenario-roblox-architecture",
@@ -1393,7 +1393,7 @@
       "group": "Expert tools: Roblox Studio",
       "path": "skills/game-engines/roblox/scenario-roblox-architecture",
       "expert": true,
-      "genie": false
+      "scenarioAgent": false
     },
     {
       "name": "scenario-roblox-assets",
@@ -1401,7 +1401,7 @@
       "group": "Expert tools: Roblox Studio",
       "path": "skills/game-engines/roblox/scenario-roblox-assets",
       "expert": true,
-      "genie": false
+      "scenarioAgent": false
     },
     {
       "name": "scenario-roblox-data",
@@ -1409,7 +1409,7 @@
       "group": "Expert tools: Roblox Studio",
       "path": "skills/game-engines/roblox/scenario-roblox-data",
       "expert": true,
-      "genie": false
+      "scenarioAgent": false
     },
     {
       "name": "scenario-roblox-environment",
@@ -1417,7 +1417,7 @@
       "group": "Expert tools: Roblox Studio",
       "path": "skills/game-engines/roblox/scenario-roblox-environment",
       "expert": true,
-      "genie": false
+      "scenarioAgent": false
     },
     {
       "name": "scenario-roblox-gameplay",
@@ -1425,7 +1425,7 @@
       "group": "Expert tools: Roblox Studio",
       "path": "skills/game-engines/roblox/scenario-roblox-gameplay",
       "expert": true,
-      "genie": false
+      "scenarioAgent": false
     },
     {
       "name": "scenario-roblox-luau",
@@ -1433,7 +1433,7 @@
       "group": "Expert tools: Roblox Studio",
       "path": "skills/game-engines/roblox/scenario-roblox-luau",
       "expert": true,
-      "genie": false
+      "scenarioAgent": false
     },
     {
       "name": "scenario-roblox-monetization",
@@ -1441,7 +1441,7 @@
       "group": "Expert tools: Roblox Studio",
       "path": "skills/game-engines/roblox/scenario-roblox-monetization",
       "expert": true,
-      "genie": false
+      "scenarioAgent": false
     },
     {
       "name": "scenario-roblox-networking",
@@ -1449,7 +1449,7 @@
       "group": "Expert tools: Roblox Studio",
       "path": "skills/game-engines/roblox/scenario-roblox-networking",
       "expert": true,
-      "genie": false
+      "scenarioAgent": false
     },
     {
       "name": "scenario-roblox-performance",
@@ -1457,7 +1457,7 @@
       "group": "Expert tools: Roblox Studio",
       "path": "skills/game-engines/roblox/scenario-roblox-performance",
       "expert": true,
-      "genie": false
+      "scenarioAgent": false
     },
     {
       "name": "scenario-roblox-tooling",
@@ -1465,7 +1465,7 @@
       "group": "Expert tools: Roblox Studio",
       "path": "skills/game-engines/roblox/scenario-roblox-tooling",
       "expert": true,
-      "genie": false
+      "scenarioAgent": false
     },
     {
       "name": "scenario-roblox-ui",
@@ -1473,7 +1473,7 @@
       "group": "Expert tools: Roblox Studio",
       "path": "skills/game-engines/roblox/scenario-roblox-ui",
       "expert": true,
-      "genie": false
+      "scenarioAgent": false
     },
     {
       "name": "scenario-roblox-vfx-audio",
@@ -1481,7 +1481,7 @@
       "group": "Expert tools: Roblox Studio",
       "path": "skills/game-engines/roblox/scenario-roblox-vfx-audio",
       "expert": true,
-      "genie": false
+      "scenarioAgent": false
     },
     {
       "name": "scenario-3dsmax-expert",
@@ -1489,7 +1489,7 @@
       "group": "Expert tools: 3ds Max",
       "path": "skills/dcc/3dsmax/scenario-3dsmax-expert",
       "expert": true,
-      "genie": false
+      "scenarioAgent": false
     },
     {
       "name": "scenario-3dsmax-animation-rigging",
@@ -1497,7 +1497,7 @@
       "group": "Expert tools: 3ds Max",
       "path": "skills/dcc/3dsmax/scenario-3dsmax-animation-rigging",
       "expert": true,
-      "genie": false
+      "scenarioAgent": false
     },
     {
       "name": "scenario-3dsmax-archviz",
@@ -1505,7 +1505,7 @@
       "group": "Expert tools: 3ds Max",
       "path": "skills/dcc/3dsmax/scenario-3dsmax-archviz",
       "expert": true,
-      "genie": false
+      "scenarioAgent": false
     },
     {
       "name": "scenario-3dsmax-fx",
@@ -1513,7 +1513,7 @@
       "group": "Expert tools: 3ds Max",
       "path": "skills/dcc/3dsmax/scenario-3dsmax-fx",
       "expert": true,
-      "genie": false
+      "scenarioAgent": false
     },
     {
       "name": "scenario-3dsmax-game-assets",
@@ -1521,7 +1521,7 @@
       "group": "Expert tools: 3ds Max",
       "path": "skills/dcc/3dsmax/scenario-3dsmax-game-assets",
       "expert": true,
-      "genie": false
+      "scenarioAgent": false
     },
     {
       "name": "scenario-3dsmax-generation",
@@ -1529,7 +1529,7 @@
       "group": "Expert tools: 3ds Max",
       "path": "skills/dcc/3dsmax/scenario-3dsmax-generation",
       "expert": true,
-      "genie": false
+      "scenarioAgent": false
     },
     {
       "name": "scenario-3dsmax-lighting-rendering",
@@ -1537,7 +1537,7 @@
       "group": "Expert tools: 3ds Max",
       "path": "skills/dcc/3dsmax/scenario-3dsmax-lighting-rendering",
       "expert": true,
-      "genie": false
+      "scenarioAgent": false
     },
     {
       "name": "scenario-3dsmax-materials",
@@ -1545,7 +1545,7 @@
       "group": "Expert tools: 3ds Max",
       "path": "skills/dcc/3dsmax/scenario-3dsmax-materials",
       "expert": true,
-      "genie": false
+      "scenarioAgent": false
     },
     {
       "name": "scenario-3dsmax-modeling",
@@ -1553,7 +1553,7 @@
       "group": "Expert tools: 3ds Max",
       "path": "skills/dcc/3dsmax/scenario-3dsmax-modeling",
       "expert": true,
-      "genie": false
+      "scenarioAgent": false
     },
     {
       "name": "scenario-3dsmax-scene",
@@ -1561,7 +1561,7 @@
       "group": "Expert tools: 3ds Max",
       "path": "skills/dcc/3dsmax/scenario-3dsmax-scene",
       "expert": true,
-      "genie": false
+      "scenarioAgent": false
     },
     {
       "name": "scenario-3dsmax-scripting",
@@ -1569,7 +1569,7 @@
       "group": "Expert tools: 3ds Max",
       "path": "skills/dcc/3dsmax/scenario-3dsmax-scripting",
       "expert": true,
-      "genie": false
+      "scenarioAgent": false
     },
     {
       "name": "scenario-3dsmax-uv-baking",
@@ -1577,7 +1577,7 @@
       "group": "Expert tools: 3ds Max",
       "path": "skills/dcc/3dsmax/scenario-3dsmax-uv-baking",
       "expert": true,
-      "genie": false
+      "scenarioAgent": false
     }
   ]
 }

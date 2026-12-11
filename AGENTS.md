@@ -375,7 +375,7 @@ servers, and command lines.
   outcome bullet when it leads one), and any goal it leads or serves. Add any sibling it names that
   a command lacks, then update the "N skills." counts.
 - An expert skill joins its family README's install command.
-- A core skill that Genie, Scenario's in-app agent, cannot run joins `genie.json`
+- A core skill the agent built into the Scenario app cannot run joins `scenario-agent.json`
   ([docs/skills-manifest.md](docs/skills-manifest.md)).
 - How skills.sh, the installer picker, and the install commands work:
   [docs/listing-and-install.md](docs/listing-and-install.md).

@@ -44,7 +44,7 @@ function repo(t) {
   };
   skill(EXPERT_DIR, "Use when ZBrush is the task → sculpt.");
   skill(`skills/${CORE}`, '"Use when a quoted: description applies."');
-  skill(`skills/${EXCLUDED}`, "Use when Genie cannot run it.");
+  skill(`skills/${EXCLUDED}`, "Use when the Scenario agent cannot run it.");
   const groupings = (core = [CORE, EXCLUDED]) =>
     writeFileSync(
       join(root, "skills.sh.json"),
@@ -56,15 +56,15 @@ function repo(t) {
       }),
     );
   groupings();
-  const genie = (
+  const agent = (
     excludedSkills = [EXCLUDED],
     excludedFolders = ["skills/dcc"],
   ) =>
     writeFileSync(
-      join(root, "genie.json"),
+      join(root, "scenario-agent.json"),
       JSON.stringify({ excludedFolders, excludedSkills }),
     );
-  genie();
+  agent();
   const git = (...args) =>
     execFileSync(
       "git",
@@ -80,14 +80,22 @@ function repo(t) {
   const manifest = () => JSON.parse(readFileSync(join(root, MANIFEST), "utf8"));
   const stagedManifest = () => JSON.parse(git("show", `:${MANIFEST}`));
   git("-c", "init.defaultBranch=main", "init", "-q");
-  git("add", "-A", "--", "skills", "skills.sh.json", "genie.json", "scripts");
+  git(
+    "add",
+    "-A",
+    "--",
+    "skills",
+    "skills.sh.json",
+    "scenario-agent.json",
+    "scripts",
+  );
   assert.equal(generate().status, 0);
   git("commit", "-q", "-m", "init");
   return {
     root,
     skill,
     groupings,
-    genie,
+    agent,
     git,
     generate,
     manifest,
@@ -117,15 +125,15 @@ test("every skill appears once, in grouping order, with its frontmatter", (t) =>
         group: "Core",
         path: `skills/${CORE}`,
         expert: false,
-        genie: true,
+        scenarioAgent: true,
       },
       {
         name: EXCLUDED,
-        description: "Use when Genie cannot run it.",
+        description: "Use when the Scenario agent cannot run it.",
         group: "Core",
         path: `skills/${EXCLUDED}`,
         expert: false,
-        genie: false,
+        scenarioAgent: false,
       },
       {
         name: EXPERT,
@@ -133,7 +141,7 @@ test("every skill appears once, in grouping order, with its frontmatter", (t) =>
         group: "Expert tools: ZBrush",
         path: EXPERT_DIR,
         expert: true,
-        genie: false,
+        scenarioAgent: false,
       },
     ],
   });
@@ -167,25 +175,29 @@ test("a staged description edit re-stages the manifest", (t) => {
 });
 
 test("an unstaged edit stays out of the staged manifest", (t) => {
-  const { skill, genie, git, generate, manifest, stagedManifest } = repo(t);
+  const { skill, agent, git, generate, manifest, stagedManifest } = repo(t);
   skill(`skills/${CORE}`, "Use when the description changed.");
-  genie([]);
+  agent([]);
   assert.equal(generate().status, 0);
   assert.equal(git("diff", "--cached", "--name-only"), "");
-  assert.equal(stagedManifest().skills[1].genie, false);
-  assert.equal(manifest().skills[1].genie, true);
+  assert.equal(stagedManifest().skills[1].scenarioAgent, false);
+  assert.equal(manifest().skills[1].scenarioAgent, true);
   assert.equal(
     manifest().skills[0].description,
     "Use when the description changed.",
   );
 });
 
-test("genie.json holds the whole rule: no folder excluded, no expert tool out", (t) => {
-  const { genie, generate, manifest } = repo(t);
-  genie([EXCLUDED], []);
+test("scenario-agent.json holds the whole rule: no folder excluded, no expert tool out", (t) => {
+  const { agent, generate, manifest } = repo(t);
+  agent([EXCLUDED], []);
   assert.equal(generate().status, 0);
   assert.deepEqual(
-    manifest().skills.map((skill) => [skill.name, skill.expert, skill.genie]),
+    manifest().skills.map((skill) => [
+      skill.name,
+      skill.expert,
+      skill.scenarioAgent,
+    ]),
     [
       [CORE, false, true],
       [EXCLUDED, false, false],
@@ -194,24 +206,33 @@ test("genie.json holds the whole rule: no folder excluded, no expert tool out", 
   );
 });
 
-test("genie.json names real folders and skills, once each", (t) => {
-  const { root, genie, generate } = repo(t);
-  genie(["scenario-gone"]);
-  failsWith(generate(), /genie\.json: "scenario-gone" has no skill directory/);
-  genie([EXPERT]);
+test("scenario-agent.json names real folders and skills, once each", (t) => {
+  const { root, agent, generate } = repo(t);
+  agent(["scenario-gone"]);
   failsWith(
     generate(),
-    /genie\.json: "scenario-zbrush-automation" is already excluded with "skills\/dcc"/,
+    /scenario-agent\.json: "scenario-gone" has no skill directory/,
   );
-  genie([EXCLUDED, EXCLUDED]);
+  agent([EXPERT]);
   failsWith(
     generate(),
-    /genie\.json: "scenario-excluded" is listed twice in excludedSkills/,
+    /scenario-agent\.json: "scenario-zbrush-automation" is already excluded with "skills\/dcc"/,
   );
-  genie([EXCLUDED], ["skills/dcc", "skills/gone"]);
-  failsWith(generate(), /genie\.json: no skill sits under "skills\/gone"/);
-  writeFileSync(join(root, "genie.json"), "{}");
-  failsWith(generate(), /genie\.json: excludedFolders must be an array/);
+  agent([EXCLUDED, EXCLUDED]);
+  failsWith(
+    generate(),
+    /scenario-agent\.json: "scenario-excluded" is listed twice in excludedSkills/,
+  );
+  agent([EXCLUDED], ["skills/dcc", "skills/gone"]);
+  failsWith(
+    generate(),
+    /scenario-agent\.json: no skill sits under "skills\/gone"/,
+  );
+  writeFileSync(join(root, "scenario-agent.json"), "{}");
+  failsWith(
+    generate(),
+    /scenario-agent\.json: excludedFolders must be an array/,
+  );
 });
 
 test("a skill outside every grouping fails", (t) => {
@@ -230,19 +251,22 @@ test("a frontmatter name that differs from the folder fails", (t) => {
 });
 
 test("a staged source that breaks the manifest blocks the commit", (t) => {
-  const { genie, git, generate } = repo(t);
-  genie(["scenario-gone"]);
-  git("add", "genie.json");
-  genie();
-  failsWith(generate(), /staged genie\.json: "scenario-gone" has no skill/);
+  const { agent, git, generate } = repo(t);
+  agent(["scenario-gone"]);
+  git("add", "scenario-agent.json");
+  agent();
+  failsWith(
+    generate(),
+    /staged scenario-agent\.json: "scenario-gone" has no skill/,
+  );
 });
 
 test("a source missing from the index fails instead of skipping the staged copy", (t) => {
   const { git, generate } = repo(t);
-  git("rm", "-q", "--cached", "genie.json");
+  git("rm", "-q", "--cached", "scenario-agent.json");
   failsWith(
     generate(),
-    /genie\.json is not in the index.*run git add genie\.json/,
+    /scenario-agent\.json is not in the index.*run git add scenario-agent\.json/,
   );
 });
 
