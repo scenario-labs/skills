@@ -103,11 +103,13 @@ Render Image and Render Video take no raw parameters. Every `render_form` call n
    with automatic Spark on adds the paid step 4; `"spark_enabled": false` in `settings` skips it.
 2. `action: "prepare"` with `role: "scene"` captures and uploads the scene. A Render Video first
    frame prepares with `role: "first_frame"` from a file the user chose in Blender, or binds a saved
-   image through `prepare_result_application` with `purpose: "video_first_frame"`.
+   image through `prepare_result_application` with `purpose: "video_first_frame"`, then
+   `apply_result_application` once the user approves.
 3. `action: "inspect"` until the uploads finish.
-4. Empty `look` only: `estimate_prompt`, then `approve_prompt` with its exact cost. Render Video
-   Spark needs the prepared first frame. Unattended, supply `look` instead: Spark is charged before
-   the render quote exists.
+4. Empty `look` only: `estimate_prompt`, show the user its exact cost, and call `approve_prompt`
+   with it after their yes. Render Video Spark needs the prepared first frame. Before quoting, wait
+   until `list_local_jobs` shows the Spark job `succeeded`. Unattended, supply `look` instead: Spark
+   is charged before the render quote exists.
 5. `estimate_cost` and `generate` with that `lane` and `parameters` omitted.
 
 The model copies the capture's motion, limbs included: for characters that must walk or run
