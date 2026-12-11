@@ -42,7 +42,8 @@ page ships with its residuals listed.
 
 A defect may carry "severity": "minor" (a reader would not notice it at reading
 size). Only cells with a major defect count toward the third that sends a page
-back; pass-through, layout and place defects are always major.
+back; pass-through, layout and place defects are always major. An ok cell
+records no defects: a minor left unfixed takes accepted, with its final note.
 The summary counts accepted cells and notes when they pass a third of the page.
 
 Every command refuses to write over an existing file (crop: an out-dir that
@@ -476,6 +477,8 @@ def check_report(report, expect_panels=None):
             problems.append(f"{label}: box must be [x, y, width, height]")
         defects = entry.get("defects") or []
         if verdict == "ok":
+            if defects:
+                problems.append(f"{label}: an ok verdict records no defects; a minor left unfixed is accepted, with final")
             continue
         if not isinstance(defects, list) or not all(isinstance(defect, dict) for defect in defects):
             problems.append(f"{label}: defects must be a list of objects")

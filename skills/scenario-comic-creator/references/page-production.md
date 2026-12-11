@@ -23,7 +23,10 @@ Then choose:
   one language.
 - **Overlay**: any word breaks, or the book ships in several languages, or the text will be edited
   later. Generate the art with empty balloons sized for the word count (or with no balloons), then
-  add exact text with `scenario-text-overlay` and measure each balloon interior first.
+  add exact text with `scenario-text-overlay` and measure each balloon interior first. Generated
+  balloons can come back smaller than the prompt asked. When an interior cannot hold its words at
+  the size floor, paint the balloon larger in its own fill and outline, or split it in two, before
+  lettering; never letter under the floor.
 
 Record the mode in the brief card. Never switch a book to empty balloons silently. A text-only
 repair on an accepted page can use an in-place text-edit model found with `recommend`. Compare
