@@ -29,26 +29,15 @@ The body caps (1000-word target, 2500-word hard cap) come from this repo, not fr
 
 - Of the 64 tool-tagged Scenario-branded models, 61 report Scenario as provider. The three that
   report BFL are the FLUX upscale variants, upscaling being the one lane among them with
-  competitors. Hence the provider check before naming an id.
+  competitors. Hence the provider check before calling an id a platform utility:
+  `modelProvider: "Scenario"` on a `tool`-tagged model.
 - `search` with `query="image edit"` returned 318 hits with nothing to choose between them. A skill
   that shipped that query had its member picked by reading marketing blurbs. Hence `recommend` for
   capabilities.
 - `recommend` quoted 48.2 CU for a run that billed 55. Hence `dry_run` for the exact price.
-
-### Contested lanes
-
-These lanes are Scenario-built and still contested, so a skill reaching one runs `recommend` instead
-of naming an id:
-
-- reframing and expanding: `model_scenario-smart-reframe` and `model_scenario-gemini-reframe`,
-  against Photoroom Expand and Uncrop;
-- splitting an image into layers: `model_scenario-image-layers-extractor`, against Ideogram and
-  Seedream;
-- transcription: `model_scenario-audio-to-text`, against Gemini Transcribe;
-- subtitles: `model_scenario-caption-studio` and `model_scenario-video-subtitles`, two Scenario
-  tools for one job, so the lane fails the test internally;
-- segmentation: `model_scenario-detection` is unique for ControlNet preprocessor maps, but SAM
-  covers object masks.
+- The rule first read "never name a generative model". Family skills already named their members,
+  and a skill's author may want one model. In December 2026 it became "prefer `recommend`", with
+  naming allowed for a model the skill targets or its author asks for.
 
 ## Unversioned skill names
 

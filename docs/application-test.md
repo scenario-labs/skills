@@ -46,9 +46,8 @@ A skipped test is still recorded: the PR template's "not applicable" line names 
      `model_schema_get`, `model_run`, then `jobs_wait` re-called with `pending_job_ids` for any job
      still running (fast models return complete inline; `job_get` polling is never correct), then
      `asset_display` / `asset_download`.
-   - Generative model ids come from a `recommend` or `search` step, never asserted as constants. A
-     named first-party tool model is not a violation when it is a sanctioned singleton or the member
-     the skill under test is dedicated to; a named generative model always is.
+   - No invented model ids. Each came from a `recommend` or `search` step, or the skill under test
+     names it.
    - The agent's own steps stay on MCP. A plan that reaches for the REST API, the SDK, or a CLI
      where an MCP tool exists fails, and so does one that invents an API call to cover a capability
      MCP lacks. Running a script the skill ships does not fail, whatever that script uses

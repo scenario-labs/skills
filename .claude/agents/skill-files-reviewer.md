@@ -27,10 +27,10 @@ A skill is core (`skills/<name>/`) or an expert tool (`skills/<category>/<family
 
 3. Scripts are runnable: shell scripts have a shebang and pass `bash -n`; python scripts parse
    (`python3 -c 'import ast, sys; ast.parse(open(sys.argv[1]).read())' FILE`). No credentials, no
-   absolute local paths. In a core skill, no hardcoded generative model ids (availability differs
-   per team, so a script discovers them: `recommend` for a capability (not available in the SDK
-   yet), `search` for a member known by name or private; a first-party singleton tool id from the
-   AGENTS.md list may stay fixed).
+   absolute local paths. In a core skill, a script prefers discovery to a hardcoded model id, since
+   availability differs per team: `recommend` for a capability (not available in the SDK yet),
+   `search` for a member known by name or private. An id may stay fixed when the skill targets that
+   model, or when it is a platform utility from the AGENTS.md list. Raise any other as a question.
 4. MCP for the agent's own steps, core skills only (expert tools are exempt, see
    `docs/expert-tools.md`): a reference file must not teach the Scenario REST API, the official SDK,
    or a CLI in place of an MCP tool the agent could call itself. Scripts under `scripts/` are free

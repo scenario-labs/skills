@@ -87,10 +87,9 @@ frontmatter extensions are excluded from strict spec validation.
 
 Read [AGENTS.md](AGENTS.md) before writing. It defines the frontmatter contract, the description
 format ("Use when..."), the 1000-word body target, the MCP-first rule, and the house style: no em
-dashes, no marketing language, and generative model ids discovered at runtime (`recommend` for a
-capability, `search` for a known name) rather than asserted as constants. The `skill-creator` dev
-skill vendored in `.claude/skills/` helps with drafting; where its generic guidance and AGENTS.md
-disagree, AGENTS.md wins.
+dashes, no marketing language, and `recommend` preferred to a named model, unless the skill targets
+that model. The `skill-creator` dev skill vendored in `.claude/skills/` helps with drafting; where
+its generic guidance and AGENTS.md disagree, AGENTS.md wins.
 
 ## Validating
 

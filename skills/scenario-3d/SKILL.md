@@ -156,14 +156,14 @@ Step 2's LLM-based members also edit an existing mesh, prop or character:
 - Some members surface in rigging and UV-unwrap `recommend` calls on their tags alone, with no
   schema field for either.
 
-Splitting a finished mesh into parts is a contested lane: a `recommend` pick. At authoring time
-vendors offered granularity controls or a bundled PBR retexture; image-to-parts members built parts
-from the picture instead. A convincing mesh is not a game-ready one: part separation, joints,
-materials, and animation are each their own pass. Polygon caps differ by topology: read the slider's
-`max` before promising a count. A named provider feature is a valid `search` target, but an empty
-result or one member's enum does not prove it absent platform-wide. `recommend` the unmet need (a
-hinged prop), inspect the returned schemas, and report it unverified if none exposes it. Never
-invent a call from the provider's site.
+Several models split a finished mesh into parts: a `recommend` pick. At authoring time vendors
+offered granularity controls or a bundled PBR retexture; image-to-parts members built parts from the
+picture instead. A convincing mesh is not a game-ready one: part separation, joints, materials, and
+animation are each their own pass. Polygon caps differ by topology: read the slider's `max` before
+promising a count. A named provider feature is a valid `search` target, but an empty result or one
+member's enum does not prove it absent platform-wide. `recommend` the unmet need (a hinged prop),
+inspect the returned schemas, and report it unverified if none exposes it. Never invent a call from
+the provider's site.
 
 ## A staged chain toward game-ready
 

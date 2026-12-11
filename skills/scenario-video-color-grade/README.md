@@ -17,7 +17,7 @@ brought to the repository's authoring contract.
   2400 words to about 1600.
 - The two LUT tool models are named by id. They fall under the `model_scenario-postprocessing-*`
   platform-utility rule in AGENTS.md. The segmentation model stays unnamed and is found with
-  `recommend`, because object masks are a contested lane.
+  `recommend`, because several models produce object masks.
 - `render_looks.py` skips a look whose mask video is missing, with a message, instead of crashing
   the whole run. Unmeasured `match` looks were already skipped the same way.
 - `showreel.py`: the intro panel's slide-in offset was not scaled with the frame, so below about

@@ -181,20 +181,19 @@ through. Two routes produce the stack; writing "layers" or "parallax" into one g
 produces neither, it returns a single picture of stacked layers, and on a style-trained model it
 returns several layers painted into one image.
 
-- **Split a painted background you already have.** The layer extractor is a contested lane
-  (Scenario's own tool competes with third-party splitters), so `recommend` with
-  `capability: "img2img"` and the need in the user's words ("separate this background into depth
-  planes for parallax"), then `model_schema_get` the pick. The purpose-built tool at authoring time
-  took a `separationInstruction`, a splitting rule and not a scene description ("four planes, front
-  to back: foreground bushes, near trees, far hills, sky"), a `maxLayers` cap that moves the price,
-  and an inpaint choice for filling the hole each cut leaves, also priced. It returns the cutouts
-  plus a rebuilt background (the rearmost plane), one asset each, so review them one at a time with
-  `asset_display`. A plane cut from a viewport-sized painting is only as wide as the viewport, and a
-  scrolling plane needs bleed past the camera on both sides. Canvas-expansion tools repaint an
-  opaque image and would fill a cutout's transparent gaps, so widen the painting before splitting it
-  (`recommend` with `capability: "img2img"` and the expand need; size the painting for the largest
-  required scroll range; all split planes inherit that width), or take the second route for the near
-  planes.
+- **Split a painted background you already have.** Scenario's layer extractor competes with
+  third-party splitters, so `recommend` with `capability: "img2img"` and the need in the user's
+  words ("separate this background into depth planes for parallax"), then `model_schema_get` the
+  pick. The purpose-built tool at authoring time took a `separationInstruction`, a splitting rule
+  and not a scene description ("four planes, front to back: foreground bushes, near trees, far
+  hills, sky"), a `maxLayers` cap that moves the price, and an inpaint choice for filling the hole
+  each cut leaves, also priced. It returns the cutouts plus a rebuilt background (the rearmost
+  plane), one asset each, so review them one at a time with `asset_display`. A plane cut from a
+  viewport-sized painting is only as wide as the viewport, and a scrolling plane needs bleed past
+  the camera on both sides. Canvas-expansion tools repaint an opaque image and would fill a cutout's
+  transparent gaps, so widen the painting before splitting it (`recommend` with
+  `capability: "img2img"` and the expand need; size the painting for the largest required scroll
+  range; all split planes inherit that width), or take the second route for the near planes.
 - **Generate one plane per run.** Fix the camera, horizon line, light direction and palette words,
   then vary only the plane's content: the sky and far plane as an ordinary opaque image, each nearer
   plane as a cutout (a native-alpha generator, or a plain field plus the removal pass above; never
