@@ -104,7 +104,8 @@ Render Image and Render Video take no raw parameters. Every `render_form` call n
 2. `action: "prepare"` with `role: "scene"` captures and uploads the scene. A Render Video first
    frame prepares with `role: "first_frame"` from a file the user chose in Blender, or binds a saved
    image through `prepare_result_application` with `purpose: "video_first_frame"`, then
-   `apply_result_application` once the user approves.
+   `apply_result_application` once the user approves. Unattended, stop there and report the prepared
+   review.
 3. `action: "inspect"` until the uploads finish.
 4. Empty `look` only: `estimate_prompt`, show the user its exact cost, and call `approve_prompt`
    with it after their yes. Render Video Spark needs the prepared first frame. Before quoting, wait
