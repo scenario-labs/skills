@@ -37,6 +37,14 @@ may stay only for a reason you can write down.
 | Buttons and panels   | colors only, through `GAME_CFG.theme`                     |
 | Weather              | `GAME_CFG.ambient`                                        |
 
+- `theme` takes `button` and `endCard` (each `[top, bottom]`, the end card's backdrop) and
+  `bannerPlate`.
+- A genre preset keeps its own colors and strings in `config.json`: a skin changes them through the
+  variant's `preset` overrides, not `GAME_CFG`.
+- A game that draws its units, enemies or machine in code changes those rows through
+  `GAME_CFG.palette`. A new creature there is new game code: out of scope, and said in the
+  hand-over.
+
 Count the rows that changed and put the count in the hand-over. A skin that changes two rows is a
 color theme, not a variation.
 
@@ -58,11 +66,15 @@ color theme, not a variation.
 1. **Move the colors that belong to the art into a palette.** Search the game for hex colors. A
    color that describes a picture (a team's burst colors, a sign drawn in code, a HUD pill, the
    shadow tint) goes into one `PAL` object, with the base values as defaults and `GAME_CFG.palette`
-   over them. Feedback colors every skin keeps (a white flash, the danger red) stay where they are.
+   over them. Feedback colors every skin keeps (a white flash, the danger red) stay where they are,
+   unless one vanishes on a skin's ground (a pale aim glow on snow): it goes into `PAL` too.
 2. **Draw the weather where it belongs.** The runtime draws `GAME_CFG.ambient` over the whole frame.
    A game with a HUD calls `PA.ambient.draw(c)` itself, after the world and before the HUD, in view
    units and outside any world transform. The runtime then skips its own pass.
-3. **Rebuild and QA the base.** Both changes must leave the base build exactly as it was.
+3. **Rebuild and QA the base.** Both changes must leave the base build exactly as it was. Copy the
+   accepted `qa/` and `dist/` first. Then prove it: the same checks pass, both bots end the same way
+   at the same times, and each `qa/story_*.png` matches the accepted one side by side. A visible
+   difference changes the accepted ad: show it to the user, unattended report it.
 
 ## How a skin is stored
 
@@ -122,6 +134,8 @@ Edit the base art; never generate from nothing. Pick the edit model the base art
 (`recommend` for `img2img`, per [scenario-assets.md](scenario-assets.md)), with the base file as the
 reference, at the same pixel size and the same background setting. `dry_run` each payload and state
 the sum first; unattended, run them only within the build's stated budget, else report and stop.
+When the budget cannot cover every layer, spend it on the plate first, then the player's units, then
+the enemies. The palette, `recolor.py` and the weather cost nothing.
 
 **A plate.** Say what must not move before saying what changes, then name a new material for each
 structure:
@@ -179,8 +193,9 @@ python3 "$SKILL/scripts/variants.py" "$P" --networks all # every cell: its asset
 python3 "$SKILL/scripts/skin_check.py" "$P"              # each skin against the base
 ```
 
-`variants.py` builds each cell in `variants/<project>-<cell>/`, a mirror of the project that links
-its files and never edits them. A skin with art gets its own `assets/`, run through
+`--networks` takes the same list as `build.py` (`meta,mintegral`); the `web` page QA loads is always
+built. `variants.py` builds each cell in `variants/<project>-<cell>/`, a mirror of the project that
+links its files and never edits them. A skin with art gets its own `assets/`, run through
 `prep_assets.py`. Per cell it runs the QA runs a cell can change; `--full-qa` runs them all. It
 writes `variants/summary.md`.
 
@@ -193,12 +208,14 @@ writes `variants/summary.md`.
 - `same_game`: the careful bot and the careless bot end as in the base, and the careful run is
   within 15% of its length;
 - `teams_apart`: each pair in `skin_check.pairs` stays 40 degrees of hue or 25 points of lightness
-  apart.
+  apart. A pair names web images, or `palette:<key>` for a color drawn in code
+  (`["palette:team", "palette:enemy"]`). A name it cannot find fails.
 
 It warns with `stands_out` when a sheet reads against the plate neither by lightness nor by color.
 It writes `variants/skin_check.md` and `variants/skins.jpg`: the base and every skin at the same
 storyboard moments. Look at that image yourself. The checks cannot see a pumpkin where the hint
-points, weather that hides the hook line, or a hat that reads as the other team.
+points, weather that hides the hook line, a hint or aim line drawn in code that vanishes on the new
+ground, or a hat that reads as the other team.
 
 ## Hand-over
 

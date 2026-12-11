@@ -157,6 +157,9 @@ class BuildGuardTests(unittest.TestCase):
 
     def test_refuses_art_without_a_source_unless_draft(self):
         p = self.copy("nosource")
+        for src in json.loads((p / "assets" / "raw" / ".placeholders.json").read_text()):
+            with open(p / src, "ab") as f:  # real art, but with no "from"
+                f.write(b"\0")
         out = playable.run(BUILD, p, "--networks", "meta", check=False)
         self.assertNotEqual(out.returncode, 0)
         self.assertIn("REFUSED: art without a source", out.stdout)
@@ -168,16 +171,36 @@ class BuildGuardTests(unittest.TestCase):
         playable.run(BUILD, p, "--networks", "web")
         self.assertTrue((p / "dist" / "web" / "index.html").is_file())
 
-    def test_art_with_a_source_frame_builds_for_delivery(self):
-        p = self.copy("sourced")
+    def test_every_build_also_writes_the_web_preview_qa_loads(self):
+        p = self.copy("withweb")
+        playable.build(p, "--networks", "meta")
+        self.assertTrue((p / "dist" / "meta" / "index.html").is_file())
+        self.assertTrue((p / "dist" / "web" / "index.html").is_file())
+
+    def sourced(self, name, replace_art):
+        p = self.copy(name)
         (p / "analysis").mkdir()
         shutil.copy(p / "assets" / "web" / "piece.webp", p / "analysis" / "f_1.0.webp")
         manifest = json.loads((p / "assets" / "manifest.json").read_text(encoding="utf-8"))
         for entry in manifest["images"]:
             entry["from"] = "analysis/f_1.0.webp"
         (p / "assets" / "manifest.json").write_text(json.dumps(manifest), encoding="utf-8")
+        if replace_art:  # stands in for the real art: any change to a placeholder's bytes
+            for src in json.loads((p / "assets" / "raw" / ".placeholders.json").read_text()):
+                with open(p / src, "ab") as f:
+                    f.write(b"\0")
+        return p
+
+    def test_art_with_a_source_frame_builds_for_delivery(self):
+        p = self.sourced("sourced", replace_art=True)
         playable.run(BUILD, p, "--networks", "meta")
         self.assertTrue((p / "dist" / "meta" / "index.html").is_file())
+
+    def test_refuses_the_template_placeholders_even_with_a_source(self):
+        p = self.sourced("stillplaceholder", replace_art=False)
+        out = playable.run(BUILD, p, "--networks", "meta", check=False)
+        self.assertNotEqual(out.returncode, 0)
+        self.assertIn("still the placeholder (assets/raw/plate.png)", out.stdout)
 
     def test_the_orientation_flag_overrides_intake(self):
         p = self.copy("orient")

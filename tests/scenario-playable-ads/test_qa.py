@@ -120,6 +120,41 @@ class PresetTuneAndQaTests(unittest.TestCase):
         self.assertEqual(self.report["runs"]["active"]["result"], "win")
         self.assertEqual(self.report["runs"]["fail"]["result"], "close")
 
+    def test_the_fail_run_ends_close_to_the_goal(self):
+        # the result event carries score and goal, so qa.py can prove "one step short", not a wipeout
+        self.assertIs(self.report["checks"].get("fail_path_ends_close"), True)
+        res = next(e["data"] for e in self.report["runs"]["fail"]["events"] if e["name"] == "result")
+        # goal is the ending level's optimum (LEVEL 24: 11 moves), not a count of containers, so a
+        # small board one move short still reads as close
+        self.assertEqual((res["score"], res["goal"]), (10, 11))
+
+
+@unittest.skipUnless(playable.HAS_FFMPEG and chromium_available(), "needs ffmpeg, Playwright and a Chromium build")
+class PresetVariantQaTests(unittest.TestCase):
+    """The nuts-and-bolts variant: its long intro and callouts must fit the view, and every check passes."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.tmp = tempfile.mkdtemp()
+        cls.project = playable.new_preset_project(cls.tmp, "sort", config="variants/nuts-bolts-hidden-moves.json")
+        playable.build(cls.project, "--networks", "web")
+        cls.out = playable.run(playable.SCRIPTS / "qa.py", cls.project, "--speed", "2", check=False)
+        cls.report = json.loads((cls.project / "qa" / "report.json").read_text())
+
+    @classmethod
+    def tearDownClass(cls):
+        shutil.rmtree(cls.tmp)
+
+    def test_no_text_leaves_the_view(self):
+        self.assertEqual(self.report.get("texts_cut_off_in_play"), [], self.out.stdout)
+
+    def test_the_variant_passes_every_check(self):
+        failed = [k for k, v in self.report["checks"].items() if not v]
+        self.assertEqual(failed, [], self.out.stdout)
+
+    def test_a_timed_out_round_holds_its_line_at_most_1_5s(self):
+        self.assertIs(self.report["checks"].get("touch_idle_line_at_most_1_5s"), True)
+
 
 if __name__ == "__main__":
     unittest.main()

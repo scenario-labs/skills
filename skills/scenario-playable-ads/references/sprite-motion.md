@@ -40,7 +40,7 @@ makes one still frame look alive, and 4 frames is enough at ad size (2 for a cro
 
 | Body, as the camera sees it                                 | Rows to generate                   | Frames | `PA.actor` options                                   |
 | ----------------------------------------------------------- | ---------------------------------- | ------ | ---------------------------------------------------- |
-| Biped or quadruped, high 3/4 camera (survivor, idle arcade) | `dr` walk, `ur` walk               | 4      | `step`; mirror gives `dl`, `ul`                      |
+| Biped or quadruped, high 3/4 camera (survivor, idle arcade) | `dr` walk; `ur` if it walks away   | 4      | `step`; mirror gives `dl`, `ul`                      |
 | Anything seen from the side (platformer, side runner)       | `r` walk (+ `r` jump, 1 to 2)      | 4      | `step`; mirror gives `l`                             |
 | Runner seen from behind (crowd runner, lane shooter)        | `u` run                            | 2 to 4 | `step`; `phase` per unit in a crowd                  |
 | Enemies coming at the camera (lane shooter, tower defense)  | `d` walk                           | 2 to 4 | `step`; add `r` when they turn on a path             |
@@ -63,7 +63,8 @@ makes one still frame look alive, and 4 frames is enough at ad size (2 for a cro
 One reference: the character cut out of the clearest recording frame, on white, upscaled about 3x.
 Use an image edit that returns a transparent background (`recommend` for `img2img`, then
 `model_schema_get` for its size and background fields), at 2048 x 1024 for 4 x 2 cells or 2048 x
-2048 for 4 x 4. `dry_run` the payload and state the price first; unattended, run it only within the
+2048 for 4 x 4. One row (4 x 1) keeps 2048 x 1024: each cell is 512 x 1024, tall enough for a
+standing body. `dry_run` the payload and state the price first; unattended, run it only within the
 build's stated budget, else report and stop.
 
 ```text
@@ -82,7 +83,9 @@ Keep colors, proportions, face and details identical to the reference; only <the
 the fins> and a small body <bob | rock> change between frames.
 ```
 
-- Name the beats of the cycle: "a walk cycle" alone gives four near-identical poses.
+- Name the beats of the cycle: "a walk cycle" alone gives four near-identical poses. For a 4-frame
+  walk: "left foot forward, legs passing, right foot forward, legs passing". Check that frames 1 and
+  3 put opposite feet forward: the same foot twice reads as a limp.
 - Name the moving parts in the last line, so the model keeps the rest frozen.
 - One character per sheet. Several small enemies can share a sheet only as separate rows of the same
   views.

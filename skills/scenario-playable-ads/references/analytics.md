@@ -27,8 +27,9 @@ from `window.PA_BUILD`, which `build.py` writes, so a network report maps back t
 
 The runtime calls a sink only when the container defines it, so the ad makes no request of its own:
 
-- **`meta`, `moloco`:** `FbPlayableAd.logGameLoad()` at load, `logLevelComplete(result)` at the
-  result, `logButtonClick(source, 0, 0)` on a CTA.
+- **`meta`, `moloco`:** `FbPlayableAd.logGameLoad()` at load, `logLevelComplete(step)` at the result
+  (`win` or `near_fail`), `logButtonClick(source, 0, 0)` on a CTA. None of them carries the build
+  id, the variant or the language: split a Meta report by the file each ad set runs.
 - **`applovin`:** `ALPlayableAnalytics.trackEvent(name)` with `STARTED` (first touch),
   `CHALLENGE_SOLVED` or `CHALLENGE_FAILED` (result), `COMPLETED` (end card) and `REDIRECT` (CTA).
   The script is AppLovin-hosted and loads only with `build.py --applovin-analytics`. It is not in
@@ -36,15 +37,22 @@ The runtime calls a sink only when the container defines it, so the ad makes no 
 - **Any network:** `window.PA_ANALYTICS(event, payload)` when the page defines it, a studio's own
   hook.
 - **Any network:** `parent.postMessage({source: 'playable', event, ...}, '*')` when
-  `cfg.analytics.postMessage` is `true`.
+  `cfg.analytics.postMessage` is `true`. A CTA's own source travels as `button`. The parent is
+  whatever frames the ad: the studio's page in a web embed or a test page, the network's container
+  in a live placement. Say so when a studio plans to listen for it.
 
 `cfg.analytics` is optional: `{ midwayAt: 18, postMessage: false }`.
 
 ## What the game must do
 
-Nothing new. Emit `result` with `{result: 'win' | 'close'}` and `endcard` as the template does, and
-call `PA.net.cta(source)` for any game-owned CTA, with `"ingame"` or a short name of your own. A
-game that emits `result` twice in a round sends one step: the first counts.
+Nothing new. Emit `result` with `{result: 'win' | 'close', score, goal}` and `endcard` as the
+template does, and call `PA.net.cta(source)` for any game-owned CTA, with `"ingame"` or a short name
+of your own.
+
+- The funnel reads only `result`. `score` and `goal` are for QA's `fail_path_ends_close`
+  ([qa-checks.md](qa-checks.md)): measure both in one unit, like pops and the target, or moves made
+  and moves needed.
+- A game that emits `result` twice in a round sends one step: the first counts.
 
 ## QA
 

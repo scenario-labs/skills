@@ -17,11 +17,11 @@
       "cfg": {
         "strings": {
           "en": {
-            "promise": "ONLY 5% POP {goal}!"
+            "hook": "ONLY 5% POP {goal}!"
           }
         }
       },
-      "note": "challenge hook on the end card promise"
+      "note": "challenge hook on the waiting screen"
     },
     {
       "name": "nopill_en",

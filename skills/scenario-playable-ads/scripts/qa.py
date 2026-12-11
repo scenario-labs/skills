@@ -1,6 +1,7 @@
 """Playwright QA for a built playable.
 
-Usage: python3 qa.py <project_dir> [--speed 2] [--only idle,active,fail,cta,shots]
+Usage: python3 qa.py <project_dir> [--speed 2]
+                    [--only hook,idle,touch_idle,active,fail,replay,cta,gate,lang,shots]  (the default: all)
 
 Needs <project_dir>/qa_bot.py with:
   def active(snap, t) -> action      # a good player
@@ -20,7 +21,8 @@ Needs <project_dir>/qa_bot.py with:
   ACTIVE_LENGTH = (33, 52)           # optional: allowed end-card time of the active run, in seconds
   PLAY_TAP = (0.5, 0.55)             # v7, optional: a viewport fraction where one tap is a real move (CTA test)
 Bots may read any field of the snapshot (game state such as vy, rest or ground, not only tap targets).
-Actions: {"move": (dx, dy)} joystick-style drag from a fixed origin (unit vector, 0 = hold still),
+Actions: {"move": (dx, dy)} joystick-style drag from a fixed origin, in units of 70 px x scale (1 = one
+         stick radius, more reaches further; 0 = hold still),
          {"click": (x, y)} client coords, {"tap_rel": (fx, fy)} fraction of the viewport,
          {"drag": ((x1, y1), (x2, y2))} press, move in steps, release (client coords),
          {"path": [(x1, y1), (x2, y2), ...]} v4: press, pass through every point in steps, release (a word wheel,
@@ -29,7 +31,9 @@ Actions: {"move": (dx, dy)} joystick-style drag from a fixed origin (unit vector
 The game exposes window.__qa() (snapshot with client-coordinate targets) and window.__events.
 
 Checks: the untouched hook moves within 1.5 s and stays silent, the idle run and a touch-once-then-idle
-run reach the end card (untouched: nothing plays, qa().progress stays 0, end card by 15 s), Replay restarts the game, the active run wins in 33-52 s, the fail run loses, both the in-play pill
+run reach the end card (untouched: nothing plays, qa().progress stays 0, end card by 15 s; a started round's line
+holds at most 1.5 s), Replay restarts the game, the active run wins in 33-52 s, the fail run loses (within a quarter
+of the goal when the result reports score and goal), both the in-play pill
 (PA.pillRect) and the end-card CTA call the network API, zero network
 requests, no console errors, file sizes under each network's limit. Writes qa/report.json and qa/*.png.
 A partial run (--only) writes qa/report_<only>.json and leaves the full report.json alone.
@@ -37,10 +41,10 @@ A partial run (--only) writes qa/report_<only>.json and leaves the full report.j
 Every network that was built (dist/<net>/index.html) gets its own fake container (FAKES_BY_NET): FbPlayableAd
 (meta, moloco), ExitApi (google), mraid with a delayed ready and viewable (applovin, unity, mraid), Mintegral's
 gameReady / gameStart / install / gameEnd / gameRetry, Liftoff's postMessage, the playable SDK's openAppStore (pangle).
-  cta    the pill and the end-card button call that network's CTA API (API map below); on applovin, unity and
-         mraid the viewer's first tap must not; mintegral also checks
+  cta    the pill and the end-card button call that network's CTA API (API map below); on FIRST_TAP_NO_STORE
+         the viewer's first tap must not; mintegral also checks
          gameReady at load, gameEnd at the end card and gameRetry on Replay; liftoff checks 'complete' at the end card
-  gate   (applovin, unity, mraid, mintegral) nothing runs before the container says viewable, it runs after,
+  gate   (GATED below) nothing runs before the container says viewable, it runs after,
          it pauses when the container hides the ad and resumes when it shows it again
   size / package   each built network's deliverable is under its cap; zip networks have index.html at the root
          (pangle also a config.json with playable_orientation)
@@ -697,6 +701,14 @@ if "idle" in R:
     C["idle_timeout_endcard_by_15s"] = R["idle"]["endcard_at"] is not None and R["idle"]["endcard_at"] <= 15
 if "touch_idle" in R:
     C["touch_once_then_idle_reaches_endcard"] = R["touch_idle"]["endcard_at"] is not None
+    # a started round that times out shows its honest line for at most 1.5 s before the end card; a result
+    # 10 s after the run's only tap is that timeout (a cap of 35 s or more comes later)
+    _evs = R["touch_idle"]["events"]
+    _tap = next((e["t"] for e in _evs if e["name"] == "firstTouch"), None)
+    _line = next((e["t"] for e in _evs if e["name"] == "result"), None)
+    if _tap is not None and _line is not None and _line - _tap >= 9.5:
+        C["touch_idle_line_at_most_1_5s"] = (R["touch_idle"]["endcard_at"] is not None
+                                             and R["touch_idle"]["endcard_at"] - _line <= 1.55)
 if "replay" in R:
     C["replay_restarts_game"] = R["replay"]["changed_pixels"] >= 0.15 and not R["replay"]["new_endcard_within_3s"]
 if "active" in R:
@@ -705,6 +717,10 @@ if "active" in R:
     C[f"active_length_{lo:g}_{hi:g}s"] = R["active"]["endcard_at"] is not None and lo <= R["active"]["endcard_at"] <= hi
 if "fail" in R:
     C["fail_path_loses"] = R["fail"]["result"] not in (None, "win")
+    # "one step short": when the result reports score and goal, a careless run still gets three quarters of the way
+    _res = next((e.get("data") or {} for e in R["fail"]["events"] if e["name"] == "result"), {})
+    if isinstance(_res.get("score"), (int, float)) and isinstance(_res.get("goal"), (int, float)) and _res["goal"] > 0:
+        C["fail_path_ends_close"] = _res["score"] >= 0.75 * _res["goal"]
 for net, api in API.items():
     if f"cta_{net}" in R:
         C[f"cta_{net}_endcard_calls_{api}"] = api in R[f"cta_{net}"]["calls"]

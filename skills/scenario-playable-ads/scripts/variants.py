@@ -2,7 +2,7 @@
 
 Usage: python3 variants.py <project_dir> [--networks all] [--speed 2] [--only NAME,NAME] [--no-qa]
 
-Reads <project_dir>/variants.json (references/variations.md):
+Reads <project_dir>/variants.json (references/variants.md; skins in references/variations.md):
   {"variants": [{"name": "hookB_fr", "cfg": {...GAME_CFG overrides...}, "preset": {...config.json overrides...},
                  "lang": "fr", "skin": "winter", "note": "what this cell tests"}]}
 "skin" names a folder skins/<skin>/ with skin.json and, when the skin brings art,
@@ -11,9 +11,10 @@ prep_assets.py) instead of a link to the project's.
 For each variant it makes variants/<project>-<name>/, a mirror of the project (src, assets, runtime, intake,
 qa_bot.py, config.json and variants.json are linked, or copied where the system refuses links, and never edited), runs
 build.py --variant <name> there, then qa.py, and writes variants/summary.json and variants/summary.md:
-one row per variant with its build stamp id, sizes and the QA result. The deliverables of variant X are in
-variants/<project>-X/dist/, each file named <project>-X-<network>; the stamp's "variant" field carries X into
-every analytics event, so a network report maps back to the cell.
+one row per variant with the build id of each network file, sizes and the QA result. The deliverables of variant
+X are in variants/<project>-X/dist/<network>/: a ZIP is named <project>-X-<network>.zip, an HTML file is
+index.html (rename it <project>-X-<network>.html on handover); the stamp's "variant" field carries X into every
+analytics event, so a network report maps back to the cell.
 """
 import argparse
 import json
@@ -165,18 +166,22 @@ for name in names:
         row.update({"qa_ok": q.returncode == 0, "passed": sum(checks.values()), "checks": len(checks),
                     "failed": [k for k, v in checks.items() if not v], "sizes": rep.get("sizes", {})})
         print(f"[{name}] qa {row['passed']}/{row['checks']}" + (f"  FAILED {row['failed']}" if row["failed"] else ""))
-    web = d / "dist" / "web" / "index.html"
-    if web.exists():
-        import re
-        m = re.search(r'window\.PA_BUILD=(\{.*?\});', web.read_text(encoding="utf-8"))
-        row["stamp"] = json.loads(m.group(1))["id"] if m else None
+    # every network's build id, so the ids handed over match a network report (the web preview's alone did not)
+    import re
+    row["stamps"] = {}
+    for page in sorted((d / "dist").glob("*/index.html")):
+        m = re.search(r'window\.PA_BUILD=(\{.*?\});', page.read_text(encoding="utf-8"))
+        if m:
+            row["stamps"][page.parent.name] = json.loads(m.group(1))["id"]
+    row["stamp"] = row["stamps"].get("web")
     rows.append(row)
 out = root / "variants"
 (out / "summary.json").write_text(json.dumps(rows, indent=2))
-lines = ["| Variant | Skin | Build | QA | Stamp | Note |", "|---|---|---|---|---|---|"]
+lines = ["| Variant | Skin | Build | QA | Build ids | Note |", "|---|---|---|---|---|---|"]
 for r in rows:
     qa = "skipped" if "passed" not in r else f"{r['passed']}/{r['checks']}"
-    lines.append(f"| {r['variant']} | {r.get('skin') or ''} | {'ok' if r['build_ok'] else 'FAILED'} | {qa} | {r.get('stamp')} | {r.get('note') or ''} |")
+    ids = ", ".join(i for n, i in sorted(r.get("stamps", {}).items()) if n != "web") or r.get("stamp")
+    lines.append(f"| {r['variant']} | {r.get('skin') or ''} | {'ok' if r['build_ok'] else 'FAILED'} | {qa} | {ids} | {r.get('note') or ''} |")
 (out / "summary.md").write_text("\n".join(lines) + "\n")
 print(f"summary: {out / 'summary.md'}")
 sys.exit(0 if all(r["build_ok"] and r.get("qa_ok", True) for r in rows) else 1)

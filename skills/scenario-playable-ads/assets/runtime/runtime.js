@@ -385,11 +385,13 @@
           al.trackEvent(AL_NAMES[event]);
         if (typeof window.PA_ANALYTICS === "function")
           window.PA_ANALYTICS(event, payload);
-        if (opts().postMessage && window.parent && window.parent !== window)
-          window.parent.postMessage(
-            Object.assign({ source: "playable" }, payload),
-            "*",
-          );
+        if (opts().postMessage && window.parent && window.parent !== window) {
+          // source stays "playable" so a listener can filter on it; a CTA's own source (pill, endcard...)
+          // moves to button (it overwrote "playable" on every cta message before)
+          const msg = Object.assign({}, payload, { source: "playable" });
+          if (payload.source != null) msg.button = payload.source;
+          window.parent.postMessage(msg, "*");
+        }
       } catch (e) {
         /* analytics never breaks the ad */
       }
@@ -910,7 +912,8 @@
     input.hold = !!on;
     if (input.hold) input.idleT = 0;
   };
-  // only what the recording shows; nothing is drawn in code instead of art. At init a preset:
+  // a preset draws only what the recording shows, and never a code stand-in for missing art (a game's own
+  // code may still draw what the recording shows, such as a scrolling level). At init a preset:
   //   PA.hasArt(slot)               the image is there
   //   PA.leaveOut(what, slot)       an optional element with no art leaves the level, and the game works without it
   //                                 (a console warning and a 'leftOut' event say so; never a stand-in)
@@ -1891,9 +1894,11 @@
     const w = view.w,
       h = view.h,
       t = (endFx.t += 1 / 60);
+    // a skin recolors the backdrop with GAME_CFG.theme.endCard: [top, bottom]
+    const ec = (PA.cfg.theme || {}).endCard || [];
     const g = c.createLinearGradient(0, 0, 0, h);
-    g.addColorStop(0, "rgba(20,50,120,0.78)");
-    g.addColorStop(1, "rgba(10,25,70,0.9)");
+    g.addColorStop(0, ec[0] || "rgba(20,50,120,0.78)");
+    g.addColorStop(1, ec[1] || "rgba(10,25,70,0.9)");
     c.fillStyle = g;
     c.fillRect(0, 0, w, h);
     // rotating light rays behind the hero keep the card alive
