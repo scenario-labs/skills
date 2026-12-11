@@ -280,6 +280,9 @@ From the 2026-11-21 application test (PR 431's report, defects 3 to 7), reproduc
 - Costs are the production's observed relative prices, not live quotes.
 - The engine and scripts need Node with Playwright, ffmpeg and a Python environment
   (`scripts/scaffold.sh` builds it); the matte tool needs macOS (Apple Vision).
+- On Linux the MediaPipe wheel links the system libEGL and libGLESv2 (Debian or Ubuntu: `libegl1`
+  and `libgles2`). The 0.10.14 wheel bundled its own copies. `mp_tasks.py` names the packages when
+  the library fails to load.
 - Tests cover the dependency-light scripts, the dynamism and rectify scripts on synthetic clips,
   `canvas.js`, `blur.js`, the clip and tracking logic in `core.js`, `render_lib.mjs` and
   `delivery_check.py`; the rest need the full environment and generated footage.
@@ -360,3 +363,5 @@ Remaining gaps:
   was not checked.
 - The MediaPipe tools load only the models in `models/`; nothing else downloads at run time as far
   as the scripts show. A model is checked when the scaffold fetches it, not on later runs.
+- On Linux the MediaPipe tools were checked only by the `Locks` workflow, which installs `libegl1`
+  and `libgles2` and runs each model on a blank frame. They have not run on real footage there.

@@ -3,8 +3,8 @@ name: Kinetic dependency locks
 # Proves the kinetic music-video Python locks reproduce from requirements.in, then installs
 # each on its platform with hash checks and wheels only, and imports what the tools import.
 # It also installs the npm lock and fetches the MediaPipe models the way scaffold.sh does, and
-# loads each model. The script-tests job in CI already runs the offline lock checks; this one
-# needs the network.
+# runs each model on a blank frame. The script-tests job in CI already runs the offline lock
+# checks; this one needs the network.
 on:
   pull_request:
     paths:
@@ -69,7 +69,10 @@ jobs:
       - name: Import what the tools import
         run: |
           .venv/bin/python -c "import beat_this.inference, cv2, demucs, faster_whisper, librosa, matplotlib, mediapipe, numpy, PIL, scipy, soundfile, torch, torchaudio"
-      - name: Fetch the MediaPipe models as scaffold.sh does, and load each
+      - name: Install the system libraries MediaPipe links on Linux
+        if: runner.os == 'Linux'
+        run: sudo apt-get update -q && sudo apt-get install -y -q --no-install-recommends libegl1 libgles2
+      - name: Fetch the MediaPipe models as scaffold.sh does, and run each on a blank frame
         run: |
           mkdir -p models
           sed -n "/<<'MODELS'/,/^MODELS$/p" skills/scenario-kinetic-music-video/scripts/scaffold.sh | sed '1d;$d' > models.txt
@@ -78,4 +81,10 @@ jobs:
             curl -fsSL "https://huggingface.co/litert-community/$repo/resolve/$rev/$file" -o "models/$file"
             echo "$sum  models/$file" | shasum -a 256 -c -
           done < models.txt
-          PYTHONPATH=skills/scenario-kinetic-music-video/scripts .venv/bin/python -c "import mp_tasks; mp_tasks.pose_landmarker(); mp_tasks.selfie_segmenter(); mp_tasks.face_landmarker()"
+          PYTHONPATH=skills/scenario-kinetic-music-video/scripts .venv/bin/python - <<'PY'
+          import numpy as np, mp_tasks
+          frame = mp_tasks.image(np.zeros((256, 256, 3), np.uint8))
+          assert mp_tasks.pose_landmarker().detect_for_video(frame, 0).pose_landmarks == []
+          assert mp_tasks.selfie_segmenter().segment(frame).confidence_masks[0].numpy_view().shape == (256, 256, 1)
+          assert mp_tasks.face_landmarker().detect_for_video(frame, 0).face_landmarks == []
+          PY

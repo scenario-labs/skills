@@ -119,7 +119,9 @@ defaults are the right place to start.
 - MediaPipe 1.x has no `mp.solutions` and its wheel ships no model. The tools call its Tasks API
   through `tools/mp_tasks.py`, on the models `scaffold.sh` fetches into `models/`. A project
   scaffolded before that needs `scaffold.sh` run again. The `Failed to register engine` line it
-  printed on stderr at authoring time is noise.
+  printed on stderr at authoring time is noise. On Linux its wheel links the system libEGL and
+  libGLESv2, which a server or container image often lacks (Debian or Ubuntu:
+  `apt-get install libegl1 libgles2`).
 
 ## Mattes, tracking and compositing
 

@@ -3,6 +3,7 @@
 # usage: bash <skill>/scripts/scaffold.sh /path/to/master.mp3
 # Needs: node >= 20, python3.11 via uv, ffmpeg/ffprobe, Google Chrome (Playwright drives it headless with GPU).
 # macOS: Xcode command-line tools (swiftc) to build the Apple Vision matte tool. Elsewhere mattes come from another source.
+# Linux: the system libEGL and libGLESv2 for the MediaPipe tools (Debian or Ubuntu: apt-get install libegl1 libgles2).
 set -euo pipefail
 SKILL="$(cd "$(dirname "$0")/.." && pwd)"
 MASTER_SRC="${1:?give the path to the song master}"

@@ -1150,7 +1150,9 @@ layerize
 lerp
 lerped
 lerps
+libegl
 libfribidi
+libgles
 libil
 libmonobdwgc
 libmp

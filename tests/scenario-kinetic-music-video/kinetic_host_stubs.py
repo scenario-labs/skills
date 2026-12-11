@@ -101,6 +101,8 @@ class _Task:
 
     @classmethod
     def create_from_options(cls, options):
+        if os.environ.get('STUB_MEDIAPIPE_NO_EGL'):  # what the Linux wheel raises without the system library
+            raise OSError('libEGL.so.1: cannot open shared object file: No such file or directory')
         return cls(options)
 
     def _frame(self, image, timestamp_ms=None):

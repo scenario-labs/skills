@@ -200,6 +200,17 @@ class TrackTest(Workdir):
         self.assertFalse((d / "track.json").exists())
         self.assertEqual(json.loads((d / "meta.json").read_text(encoding="utf-8")), {"fps": 30, "n": 1})
 
+    def test_a_missing_system_library_stops_with_the_packages_to_install(self):
+        d = self.clip()
+        cv2.imwrite(str(d / "f_00001.jpg"), np.full((96, 160, 3), 200, np.uint8))
+        (d / "meta.json").write_text(json.dumps({"fps": 30, "n": 1}), encoding="utf-8")
+        r = run("track.py", "take", cwd=self.cwd, env={**self.env, "STUB_MEDIAPIPE_NO_EGL": "1"})
+        self.assertNotEqual(r.returncode, 0)
+        self.assertIn("MediaPipe could not load: libEGL.so.1", r.stderr)
+        self.assertIn("apt-get install libegl1 libgles2", r.stderr)
+        self.assertNotIn("Traceback", r.stderr)
+        self.assertFalse((d / "track.json").exists())
+
 
 class MatteFallbackTest(Workdir):
     def test_usage_without_arguments(self):
