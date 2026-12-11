@@ -56,8 +56,14 @@ function repo(t) {
       }),
     );
   groupings();
-  const genie = (excluded = [EXCLUDED]) =>
-    writeFileSync(join(root, "genie.json"), JSON.stringify({ excluded }));
+  const genie = (
+    excludedSkills = [EXCLUDED],
+    excludedFolders = ["skills/dcc"],
+  ) =>
+    writeFileSync(
+      join(root, "genie.json"),
+      JSON.stringify({ excludedFolders, excludedSkills }),
+    );
   genie();
   const git = (...args) =>
     execFileSync(
@@ -174,19 +180,38 @@ test("an unstaged edit stays out of the staged manifest", (t) => {
   );
 });
 
-test("genie.json may list only core skills, once each", (t) => {
+test("genie.json holds the whole rule: no folder excluded, no expert tool out", (t) => {
+  const { genie, generate, manifest } = repo(t);
+  genie([EXCLUDED], []);
+  assert.equal(generate().status, 0);
+  assert.deepEqual(
+    manifest().skills.map((skill) => [skill.name, skill.expert, skill.genie]),
+    [
+      [CORE, false, true],
+      [EXCLUDED, false, false],
+      [EXPERT, true, true],
+    ],
+  );
+});
+
+test("genie.json names real folders and skills, once each", (t) => {
   const { root, genie, generate } = repo(t);
   genie(["scenario-gone"]);
   failsWith(generate(), /genie\.json: "scenario-gone" has no skill directory/);
   genie([EXPERT]);
   failsWith(
     generate(),
-    /genie\.json: "scenario-zbrush-automation" is an expert tool/,
+    /genie\.json: "scenario-zbrush-automation" is already excluded with "skills\/dcc"/,
   );
   genie([EXCLUDED, EXCLUDED]);
-  failsWith(generate(), /genie\.json: "scenario-excluded" is listed twice/);
+  failsWith(
+    generate(),
+    /genie\.json: "scenario-excluded" is listed twice in excludedSkills/,
+  );
+  genie([EXCLUDED], ["skills/dcc", "skills/gone"]);
+  failsWith(generate(), /genie\.json: no skill sits under "skills\/gone"/);
   writeFileSync(join(root, "genie.json"), "{}");
-  failsWith(generate(), /genie\.json: excluded must be an array/);
+  failsWith(generate(), /genie\.json: excludedFolders must be an array/);
 });
 
 test("a skill outside every grouping fails", (t) => {

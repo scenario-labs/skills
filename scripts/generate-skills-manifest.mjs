@@ -6,8 +6,8 @@
 //   its SKILL.md frontmatter, its grouping title, its folder, and whether it is
 //   an expert tool
 // - `genie` says whether Genie, Scenario's in-app agent, runs the skill: every
-//   core skill except those genie.json lists, and no expert tool, since those
-//   drive software on the user's machine
+//   skill except those genie.json excludes, by folder or by name. No rule about
+//   Genie lives in this script, so genie.json reads as the whole answer
 // Never edit the manifest by hand; edit its sources and run
 // `pnpm skills-manifest`. By default regenerates the file in place and, for the
 // pre-commit hook, its staged copy from the staged sources. --check verifies
@@ -52,28 +52,40 @@ function render(label, read, skills) {
       `${label}${GROUPINGS_PATH}: groupings must be a non-empty array (see pnpm groupings)`,
     );
   }
-  const excluded = json(GENIE_PATH)?.excluded;
-  if (
-    !Array.isArray(excluded) ||
-    excluded.some((name) => typeof name !== "string")
-  ) {
-    bail(`${label}${GENIE_PATH}: excluded must be an array of skill names`);
-  }
+  const genie = json(GENIE_PATH);
+  const listOf = (key) => {
+    const list = genie?.[key];
+    if (!Array.isArray(list) || list.some((item) => typeof item !== "string")) {
+      bail(`${label}${GENIE_PATH}: ${key} must be an array of strings`);
+    }
+    const twice = list.find((item, index) => list.indexOf(item) !== index);
+    if (twice !== undefined) {
+      bail(`${label}${GENIE_PATH}: "${twice}" is listed twice in ${key}`);
+    }
+    return list;
+  };
+  const excludedFolders = listOf("excludedFolders");
+  const excludedSkills = listOf("excludedSkills");
 
   const dirOf = new Map(
     skills.map((skill) => [skill.name, skill.dir.split(path.sep).join("/")]),
   );
   const isExpert = (dir) => EXPERT_CATEGORIES.includes(dir.split("/")[1]);
-  for (const [index, name] of excluded.entries()) {
-    if (excluded.indexOf(name) !== index) {
-      bail(`${label}${GENIE_PATH}: "${name}" is listed twice`);
+  const folderOf = (dir) =>
+    excludedFolders.find((folder) => dir.startsWith(`${folder}/`));
+  for (const folder of excludedFolders) {
+    if (![...dirOf.values()].some((dir) => dir.startsWith(`${folder}/`))) {
+      bail(`${label}${GENIE_PATH}: no skill sits under "${folder}"`);
     }
+  }
+  for (const name of excludedSkills) {
     if (!dirOf.has(name)) {
       bail(`${label}${GENIE_PATH}: "${name}" has no skill directory`);
     }
-    if (isExpert(dirOf.get(name))) {
+    const folder = folderOf(dirOf.get(name));
+    if (folder !== undefined) {
       bail(
-        `${label}${GENIE_PATH}: "${name}" is an expert tool, which Genie never runs; list core skills only`,
+        `${label}${GENIE_PATH}: "${name}" is already excluded with "${folder}"`,
       );
     }
   }
@@ -119,14 +131,13 @@ function render(label, read, skills) {
           `${label}${GROUPINGS_PATH}: "${name}" is listed twice (see pnpm groupings)`,
         );
       }
-      const expert = isExpert(dir);
       entries.set(name, {
         name,
         description: frontmatterOf(dir).description,
         group: title,
         path: dir,
-        expert,
-        genie: !expert && !excluded.includes(name),
+        expert: isExpert(dir),
+        genie: folderOf(dir) === undefined && !excludedSkills.includes(name),
       });
     }
   }
