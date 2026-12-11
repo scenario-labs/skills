@@ -128,7 +128,7 @@ sheet: roof first, walls 3 frames later, door last, no stroke wider than the oth
 // channel: bridge | handoff
 // checked: live 27.0
 var c = AEK.core.comp(ARGS.comp);
-return AEX.shapes.strokes(c, { width: 2, cap: "round", join: "round", scaleAware: true });
+return AEX.shapes.strokes(c, { width: ARGS.width || 2, cap: ARGS.cap || "round", join: ARGS.join || "round", scaleAware: true });
 ```
 
 Check: one row per stroke with stored `width`, `onScreen` (width through layer and parent Scale and
@@ -164,9 +164,10 @@ return AEX.shapes.order(l);
 ```
 
 Check: Copies x Rotation = 360; Repeater Position stays [0, 0]. Sheet at frames 0, 3, 6, 9, 12:
-empty, spokes shooting out, full ring, spokes leaving outward, dots, gone. For a spiral, Repeater
-Scale compounds: 85 % gives copy 9 at 0.85^9 = 23 %. For evenly spaced rings use Offset Paths
-instead (procedure 15).
+empty, spokes shooting out, full ring, spokes leaving outward, dots, gone. Every spoke fires at
+once. For one spoke after another, move `chase` below `ring` and set `ADBE Vector Trim Type` to 2
+(procedure 6). For a spiral, Repeater Scale compounds: 85 % gives copy 9 at 0.85^9 = 23 %. For
+evenly spaced rings use Offset Paths instead (procedure 15).
 
 ## 6. Operator order (measured on contact sheets)
 
@@ -338,6 +339,10 @@ Check (measured): the SVG comp held one `ADBE Vector Layer` with one group per e
 and correct colors. `ImportAsType.COMP` is refused for SVG; `FOOTAGE` gives a 200 x 200 raster
 still. An Illustrator file imported with `COMP_CROPPED_LAYERS` gives a comp with one footage layer
 per Illustrator layer.
+
+The SVG ids are not kept: the groups arrive as `Group 1`, `Group 2` and so on. Rename them from the
+art before the structure check. To use the art in another comp, `layer.copyToComp(target)`, then
+remove the import comp.
 
 Create Shapes from Vector Layer by command id never opened a dialog, but it converted in only 8 of
 35 attempts across 12 jobs. It failed silently in the other runs with the comp active and only the
