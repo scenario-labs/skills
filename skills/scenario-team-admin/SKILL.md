@@ -215,6 +215,14 @@ counts, and per-asset-kind counts.
    ids. `team_members_list` shows each contractor's cap and, later in the period, their
    `consumption` and `remaining`.
 
+## Related skills
+
+- `scenario-admin-analytics`: when spend questions need CU consumption by model, user or project,
+  exports or reports.
+- `scenario-task-tracking`: when a project attributes Creative Units to tasks and a billed call is
+  refused.
+- `scenario-delete-restore`: when deleted assets or models must be restored.
+
 ## Common mistakes
 
 - Editing model access without reading `models_management`: `add_models` blocks in one mode and

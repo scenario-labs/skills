@@ -122,6 +122,14 @@ a new environment.
 Trim, split and resize have their own tool models. Note `model_scenario-video-cut`'s
 `startTime`/`endTime` are source in and out points, not timeline placement.
 
+## Related skills
+
+- `scenario-video`: for the clips themselves.
+- `scenario-audio`: for the music bed or voiceover.
+- `scenario-sonilo`: to score a silent clip with music or sound effects.
+- `scenario-caption-studio`: for styled burned-in captions.
+- `scenario-text-overlay`: for letter-perfect title cards and end cards.
+
 ## Common mistakes
 
 - Reaching for an MCP tool like `video_compose`, or for local ffmpeg to do the edit itself. The

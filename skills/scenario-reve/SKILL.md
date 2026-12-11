@@ -69,6 +69,15 @@ use a model that exposes a `mask` field (see `scenario-image`).
    `pending_job_ids` on timeout, never a second `model_run`.
 6. `asset_display` to check the swap, then `asset_download` to save.
 
+## Related skills
+
+- `scenario-gpt-image`: when an edit needs an alpha mask or exact pixel size, which Reve has no
+  field for.
+- `scenario-flux-image`: when inpainting or outpainting with a mask, or placing an object with a
+  bounding box.
+- `scenario-ideogram`: when exact in-image typography is the main deliverable.
+- `scenario-multi-reference`: when several references each need one job.
+
 ## Common mistakes
 
 - Counting frames from 1: `<frame>1</frame>` is the second reference; the first is

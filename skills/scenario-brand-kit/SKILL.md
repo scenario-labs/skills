@@ -107,6 +107,14 @@ drawn once into the mark, gated letter by letter, and reused as artwork from the
    application, the board. Write each asset's role and rule into its `asset_update` description, and
    deliver the spec sheet as the kit's usage page.
 
+## Related skills
+
+- `scenario-recraft`: when the mark must be an editable SVG, drawn from a prompt or traced from a
+  raster.
+- `scenario-ideogram`: when a logo or application carries exact in-image text; it also has an SVG
+  member.
+- `scenario-riverflow`: when applications need text set from the brand's own font files.
+
 ## Common mistakes
 
 - Generating applications before a spec exists: without written hex values and rules there is

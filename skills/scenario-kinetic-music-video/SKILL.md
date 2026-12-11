@@ -22,9 +22,8 @@ The work splits by what each tool does best:
 - **Sub-agents** give each section a dedicated designer. A shared style bible and a verification
   loop keep them coherent.
 
-Connection and the generation loop: the `scenario` skill. For a song-to-video cut without the
-engine, see `scenario-seedance-music-video`. If a sibling skill named here is missing from your
-available skills, load it with `skill_get` (Scenario MCP) or ask the user to install it
+Connection and the generation loop: the `scenario` skill. If a sibling skill named here is missing
+from your available skills, load it with `skill_get` (Scenario MCP) or ask the user to install it
 (https://github.com/scenario-labs/skills#install); unattended, proceed from tool schemas and flag
 the gap.
 
@@ -43,15 +42,15 @@ Read `references/lessons.md` before starting: every item in it cost real time or
     color asks without references drift to safe palettes.
   - Decide the 2-4 looks and which sections own which.
   - Ask what must never appear.
-  - Defaults: generated footage shown clean (no filters on it), graphics layered on and around it, a
-    fast and upbeat showreel energy.
+  - Defaults: generated footage shown clean, graphics layered on and around it, fast and upbeat
+    showreel energy.
 - **Brand:** any logo, wordmark or credit. Use official files in their official colors, only where
   the director wants them.
 - **Budget:** lean (6-10 video generations), moderate (12-20) or big. Price each paid step with
   `dry_run` (one run per distinct payload, then total) before spending. Relative anchors at 720p: a
-  6 s clip costs about twenty style frames, a 10 s clip about thirty-five, and a full mixed video
-  about five hundred. A 1080p clip measured about 2.5 times its 720p price, so settle the footage
-  resolution before quoting.
+  6 s clip costs about twenty style frames, a 10 s clip thirty-five, a full mixed video five
+  hundred. A 1080p clip measured about 2.5 times its 720p price: settle the resolution before
+  quoting.
 - **Format:** one canvas per project, asked once: portrait 9:16 for TikTok, Reels or Shorts,
   landscape 16:9 for YouTube or X (unattended with no destination: landscape). It is `CANVAS` in
   `engine/timeline.js`, and style frames and footage are generated at that ratio, never cropped from
@@ -87,10 +86,9 @@ Linux x86_64 with glibc 2.28+: the Python lock covers those two), then follow
 ### 1a. Edit the soundtrack when requested
 
 For pronunciation repairs, lyric changes, section replacements or structural cuts, read
-[references/audio_editing.md](references/audio_editing.md). Use `scenario-ace-step` for its
-Cover/Repaint contracts. Keep the current cut and master until a candidate is selected; preserve
-audio outside the agreed window and rebuild affected timing data after applying it. A picture-only
-revision reuses the approved soundtrack.
+[references/audio_editing.md](references/audio_editing.md). Keep the current cut and master until a
+candidate is selected; preserve audio outside the agreed window and rebuild affected timing data
+after applying it. A picture-only revision reuses the approved soundtrack.
 
 ### 2. Research (parallel, background)
 
@@ -130,7 +128,7 @@ Save the condensed results as `analysis/research_*.md`. Scene agents read them a
   - one row per section: time range on downbeats, lyrics, look, must-have ideas
   - a footage map (filled in as clips land)
 - **PLAN.md:** a one-page version for the director to approve before you spend on footage
-  (unattended, this is the stop point if the budget is unstated).
+  (unattended, the stop point).
 
 ### 4. Subject, style frames and footage on Scenario
 
@@ -144,7 +142,7 @@ Skip this for a graphics-only video, apart from any stills or 3D props. Otherwis
   the type space inside the safe band), on a set that composites (black void with rim light, flat
   color cyc, or white high-key). No text. In a lip-sync frame nothing covers the mouth (no mic, hand
   or prop): a covered mouth fails the sync check and is paid again. Contact-sheet them and get the
-  look approved cheaply (unattended: proceed only inside a stated budget).
+  look approved cheaply.
 - **Footage routes:**
   - Image-to-video from the frame for actions.
   - A video model with reference images and reference audio, given a **synthesized beat track** for
@@ -178,7 +176,7 @@ Skip this for a graphics-only video, apart from any stills or 3D props. Otherwis
 - **Deliver clips as they land.** Message the agent that needs each one ("clip ready: content, key
   moments, slot").
 - **Review every report.** Contact-sheet the best stills and Read them. Fix engine-level problems
-  yourself (they affect everyone) and tell the agents what changed.
+  yourself (they affect everyone) and tell the agents.
 
 ### 6. Assemble, watch, iterate
 
@@ -203,7 +201,7 @@ Skip this for a graphics-only video, apart from any stills or 3D props. Otherwis
 - **Revisions:** map each director note (they arrive as timestamps) to its section and send it back
   to the owning agent via SendMessage. Resuming keeps its context. Fix a weak shot by replacing it
   with a new generation in a different look, or with code, never by adding effects. Offer
-  alternatives as timeline `variant`s (render with `--variant b`) instead of guessing.
+  alternatives as timeline `variant`s (`--variant b`) instead of guessing.
 - **Older projects:** without `tools/dynamism_check.py`, copy it and `rectify_screen.py` from
   `<skill>/scripts/` into `tools/`, and add the template's dynamism check to `AGENTS_BRIEF.md`.
   Replace `ENGINE_API.md` with `references/engine_api.md` only when `engine/canvas.js` exists;
@@ -243,6 +241,14 @@ Skip this for a graphics-only video, apart from any stills or 3D props. Otherwis
 - **Photosensitivity.** At most 3 full-frame flashes per second, end card included (WCAG flashes:
   pairs of opposing luminance changes).
 - **Watch it yourself** before calling it done, then take a second look at the first 3 seconds.
+
+## Related skills
+
+- `scenario-seedance-music-video`: a song-to-video cut without the engine.
+- `scenario-seedance`, `scenario-ltx`: footage from reference images and audio, or audio-to-video
+  from a vocal slice; `scenario-sync-labs` for lip-sync correction.
+- `scenario-lyria`, `scenario-minimax-music`, `scenario-ace-step`: generating the song, or editing
+  it (Cover and Repaint).
 
 ## Files in this skill
 

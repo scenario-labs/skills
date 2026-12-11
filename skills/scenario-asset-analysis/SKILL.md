@@ -104,6 +104,13 @@ Retrieval is `search` with `target="assets"`, and at least one of `query`, `filt
    failures rather than rebuilding a tag set. The set comes back later with `search`
    `filters={"collection_ids": [...]}`, and its lookalikes with `images={"like": [...]}`.
 
+## Related skills
+
+- `scenario-quality-gate`: for a stored pass/warn/fail verdict against a configured brand brief.
+- `scenario-consistency`: to turn a described look or a control map into the next batch.
+- `scenario-segmentation`: when the job is a mask, cutout or layer split of an asset, not a control
+  map.
+
 ## Common mistakes
 
 - One `asset_analyze` call per asset when 10 fit in a call.

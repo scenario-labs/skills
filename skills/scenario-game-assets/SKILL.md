@@ -10,12 +10,12 @@ license: MIT
 
 Scenario's public catalog carries purpose-trained models per asset type (sprites, icons, props,
 tilesets, isometric scenes, pixel art, concept art) plus utilities for background removal,
-upscaling, and pixel cleanup. Discover by asset type, inspect the schema, generate, post-process,
-export. A sheet whose cells are one character's animation frames, and any walk cycle, loop, or GIF,
-belongs to `scenario-sprite-animation`. Connection and core loop: see the `scenario` skill. If a
-sibling skill named here is missing from your available skills, load it with `skill_get` (Scenario
-MCP) or ask the user to install it (https://github.com/scenario-labs/skills#install); unattended,
-proceed from tool schemas and flag the gap.
+upscaling, and pixel cleanup. A sheet whose cells are one character's animation frames, and any walk
+cycle, loop, or GIF, belongs to `scenario-sprite-animation`. Connection and core loop: see the
+`scenario` skill. If a sibling skill named here is missing from your available skills, load it with
+`skill_get` (Scenario MCP) or ask the user to install it
+(https://github.com/scenario-labs/skills#install); unattended, proceed from tool schemas and flag
+the gap.
 
 ## Quick reference
 
@@ -212,18 +212,22 @@ outside both viewport edges. Equal-width split planes work when that bleed cover
 offset range. A second composite with the near planes shifted a few percent in `x` (a percent
 string) within its available bleed previews the parallax offset the engine will produce; a seam, a
 doubled horizon or a plane whose cutout edge shows a halo is visible here, before any engine work.
-Verify actual alpha, not just the thumbnail. Reject a stack with cutout seams, missing scenery, or
-foreground objects left in the rebuilt background: shifting the planes exposes those duplicates.
-Revise the separation or inpaint settings, or use the one-plane-per-run route, within the user's
-budget; otherwise report a failed preview instead of an engine-ready set. `asset_download` each
-accepted plane with `format="png"` (the far plane too, so the set shares one format), tag them with
-their depth order, and leave scroll speeds and looping to the engine.
+Reject a stack with cutout seams, missing scenery, or foreground objects left in the rebuilt
+background: shifting the planes exposes those duplicates. Revise the separation or inpaint settings,
+or use the one-plane-per-run route, within the user's budget; otherwise report a failed preview
+instead of an engine-ready set. `asset_download` each accepted plane with `format="png"` (the far
+plane too, so the set shares one format), tag them with their depth order, and leave scroll speeds
+and looping to the engine.
+
+## Related skills
+
+- `scenario-retro-diffusion`: when the art is pixel art, including its tile member for terrain sets.
+- `scenario-gpt-image`, `scenario-seedream`: when icons should come out transparent at the source.
+- `scenario-segmentation`: when a sprite needs an alpha cutout, or a painted background is split
+  into depth planes.
 
 ## Common mistakes
 
-- Prompting "transparent background" at a diffusion model: outputs are opaque. Cut the background
-  afterward with a removal tool, or pick a native-alpha model.
-- Exporting JPG sprites: JPG has no alpha channel; keep format="png".
 - Shipping AI pixel art with off-grid pixels or noisy palettes: post-process with a pixel cleanup
   tool (found with `recommend`) for grid snapping and a strict palette.
 - Skipping `model_schema_get`: specialty models (the pixel-art family) are txt2img-only with their

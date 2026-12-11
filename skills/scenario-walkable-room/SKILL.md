@@ -109,6 +109,13 @@ several minutes; a timeout is not a failure and never justifies a second `model_
    [references/viewer.md](references/viewer.md). Simplify the GLBs for the web (about 15,000 to
    20,000 triangles, 1K WebP textures, Meshopt) and load physics after the room is on screen.
 
+## Related skills
+
+- `scenario-3d-worlds`: the single-image world step.
+- `scenario-sam-3d`: when objects are rebuilt from the original photo instead of from cut-outs.
+- `scenario-trellis`, `scenario-hunyuan-3d`: when an object mesh is made from one image.
+- `scenario-sonilo`: the short impact sounds.
+
 ## Common mistakes
 
 - Treating the world as metric: it is not. Measure the camera's height above the fitted floor and

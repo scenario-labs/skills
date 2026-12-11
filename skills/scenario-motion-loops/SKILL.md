@@ -146,6 +146,12 @@ and optionally a version where the mascot waves.
 
 6. **Hand over** the HTML (the loop stays editable), the MP4, the stills and any composite.
 
+## Related skills
+
+- `scenario-image-editing`: to cut the mascot, product or character out as a PNG with alpha.
+- `scenario-segmentation`: when the subject needs a mask or matte, from a picture or a clip.
+- `scenario-video`: for a generated video shot to composite over the loop.
+
 ## Common mistakes
 
 - **A seam jump at 12 s.** A period that does not divide 12 (a 5 s cycle), or a scroll that moves

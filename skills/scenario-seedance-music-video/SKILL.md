@@ -95,6 +95,13 @@ clips' own audio: 0.1 to 0.3 under a mastered track, up to 1.0 when the clips ru
 takes 0 to 4); drop the line for the song alone. The build fails loudly on a clip too short, a mix
 that would clip, or delivered audio that is not the master.
 
+## Related skills
+
+- `scenario-seedance`: for the Seedance parameter contract and conditioning traps.
+- `scenario-image`: for the reference stills.
+- `scenario-consistency`: to hold one character across several shots.
+- `scenario-audio`: for lyric transcription, or a song when none is supplied.
+
 ## Common mistakes
 
 - Letting a shot score itself: its score restarts at every cut.

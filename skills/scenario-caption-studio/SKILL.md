@@ -136,6 +136,13 @@ that landed can be replayed exactly on the next video.
 7. File the master, variants, and SRT assets in a collection (`scenario` skill) so the delivery set
    stays findable.
 
+## Related skills
+
+- `scenario-video-assembly`: assemble the cut and balance the music bed before captioning.
+- `scenario-text-overlay`: exact unspoken text such as CTAs, prices and legal lines.
+- `scenario-elevenlabs`, `scenario-seed-audio`: generating the narration or a dub first; Seed Audio
+  can also return narration with word timings for subtitles.
+
 ## Common mistakes
 
 - Captioning each clip before assembly: caption the finished master once, or cues drift across cuts

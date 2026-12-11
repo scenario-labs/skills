@@ -182,6 +182,14 @@ instead of a generation per frame.
    `asset_display` each against the hero; fix drift by tightening the enumeration, not by chaining
    outputs.
 
+## Related skills
+
+- `scenario-gemini-image`: for identity or style from references and multi-image fusion.
+- `scenario-seedream`: for character sheets and sets of related images.
+- `scenario-krea`: for style references with a strength per image.
+- `scenario-seedance`: for reference-to-video with identity references.
+- `scenario-kling`: for reference-to-video with elements, images and clips.
+
 ## Common mistakes
 
 - Reaching for a seed to make two prompts match: it reproduces one generation and transfers nothing.

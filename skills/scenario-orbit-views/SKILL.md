@@ -103,6 +103,13 @@ three need Python with Pillow and numpy. Each prints its usage when run without 
    others, or with corners not clear, lost part of the subject or kept background, so rerun its
    removal.
 
+## Related skills
+
+- `scenario-tripo`, `scenario-sparc3d`: geometry-only image-to-3D for the clay mesh.
+- `scenario-gpt-image`, `scenario-gemini-image`: repainting each layout from reference images.
+- `scenario-segmentation`: the background cutout on a repainted frame.
+- `scenario-skyboxes`: the panorama behind the views.
+
 ## Common mistakes
 
 - Repainting each angle independently on a plain background: scale drifted 7 to 53 percent between

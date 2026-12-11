@@ -180,6 +180,13 @@ reads its asset.
 6. `asset_display` the result's `firstFrame` to confirm the look, then `asset_download` with no
    `format`.
 
+## Related skills
+
+- `scenario-segmentation`: masks, cutouts and alpha mattes for footage with no solid screen.
+- `scenario-luma-video`, `scenario-ltx-editing`: generative edits of a finished clip, such as
+  reframe, retake or extend.
+- `scenario-video`: generating, restyling and upscaling footage.
+
 ## Common mistakes
 
 - Grading each source clip and then concatenating: grade the finished master once, or the shots

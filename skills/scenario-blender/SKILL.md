@@ -127,6 +127,13 @@ panorama goes into the World through `prepare_result_application` with `purpose:
 9. `apply_result_application` with `context_id` and `application_id` imports one new model group at
    that cursor. `scene_summary` confirms it.
 
+## Related skills
+
+- `scenario-3d`: choosing an image-to-3D model for the `3d` lane.
+- `scenario-patina`: when the `material` lane returns PATINA models for PBR materials.
+- `scenario-skyboxes`: the `panorama` lane and a 360 environment for the World.
+- `scenario-video`: models for the `video` lane.
+
 ## Common mistakes
 
 - `generate` without a fresh `estimate_cost` and the user's yes. A changed lane, model, input, scene

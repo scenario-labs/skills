@@ -10,13 +10,12 @@ license: MIT
 
 Generate a concept image first, then run image-to-3D: it has a larger catalog and more art direction
 than text-to-3D (`txt23d`). Unattended, bill only inside the task's budget or count, else report the
-price and stop. Per-family contracts: `scenario-meshy`, `scenario-rodin`, `scenario-sparc3d`.
-Walkable scenes and Gaussian splats: `scenario-3d-worlds`. PBR retexture of a finished mesh or
-scene: `scenario-patina-retexture`. Inside Blender (the Scenario for Blender extension):
-`scenario-blender`. Connection and the core loop: the `scenario` skill. If a sibling skill named
-here is missing from your available skills, load it with `skill_get` (Scenario MCP) or ask the user
-to install it (https://github.com/scenario-labs/skills#install); unattended, proceed from tool
-schemas and flag the gap.
+price and stop. Walkable scenes and Gaussian splats: `scenario-3d-worlds`. PBR retexture of a
+finished mesh or scene: `scenario-patina-retexture`. Inside Blender (the Scenario for Blender
+extension): `scenario-blender`. Connection and the core loop: the `scenario` skill. If a sibling
+skill named here is missing from your available skills, load it with `skill_get` (Scenario MCP) or
+ask the user to install it (https://github.com/scenario-labs/skills#install); unattended, proceed
+from tool schemas and flag the gap.
 
 ## Quick reference
 
@@ -36,20 +35,19 @@ schemas and flag the gap.
   earlier steps were paid: settle the upgrade or pick another member first. If the `img23d` call
   asks (`ask_user`) about existing concepts, step 1 covers either answer.
 - **Batch price.** Price per asset from one real concept: `dry_run` each candidate on it (later legs
-  per step 4), times the count. At authoring time one LLM-based member quoted 1,300 CU at its
-  default effort, a single-image Tripo generator 45. Launch the set with `wait=false` and stop
-  launching at the first 429; recover per its class in the `scenario` skill (`parallel-custom-jobs`:
-  at most `actionLimit` jobs in flight).
+  per step 4), times the count. Launch the set with `wait=false` and stop launching at the first
+  429; recover per its class in the `scenario` skill (`parallel-custom-jobs`: at most `actionLimit`
+  jobs in flight).
 
 1. Generate the concept: pick a text-to-image model via `recommend`, then `model_schema_get` and
    `model_run`. Prompt a single centered subject on a plain background. Show a non-biped creature at
    eye level, from the side or three-quarters, every leg visible and clear of the body: top-down
    hides leg undersides and body height. A biped headed for a rig takes the pose in Rigging and
-   animation. Upload a user's reference with `upload_asset` and pass its ID instead. Keep a
-   reference on a plain background as is, and prefer it to a busy shot: removal keeps a glossy
-   subject's reflections of the scene, which image-to-3D bakes into the texture. Remove a busy one's
-   background first (`recommend` the removal) and pass that output. An isolated subject matters, a
-   transparent cutout does not, as an image field's `background_note` says when present.
+   animation. Upload a user's reference with `upload_asset` and pass its ID instead. Prefer a
+   reference on a plain background and keep it as is: removal keeps a glossy subject's reflections
+   of the scene, which image-to-3D bakes into the texture. Remove a busy one's background first
+   (`recommend` the removal) and pass that output. An isolated subject matters, a transparent cutout
+   does not, as an image field's `background_note` says when present.
 2. `recommend` with `capability="img23d"` and the user's own words as `prompt`. Live members include
    the Hunyuan 3D, Meshy, Tripo, and Trellis families, and several Scenario LLM-based members,
    priced far apart. The LLM-based members' schemas share `sceneFile`, `buildEffort`, `faceBudget`,
@@ -76,8 +74,7 @@ schemas and flag the gap.
    Check the output's triangle count against the budget. On quad output, `asset_get` `faceCount`
    counts quads: double it. At authoring time:
    - Tripo (`faceLimit`) and Meshy (`targetPolycount`, set where `scenario-meshy` says) reached both
-     ends. At 10k, an eight-legged creature kept every leg and claw, and a chest its padlock and
-     handles. Meshy's Smart Topology members capped lower, at 15k or 30k.
+     ends. Meshy's Smart Topology members capped lower, at 15k or 30k.
    - Hunyuan 3D (`faceCount`, from 40k) covers only the top of the range, and Trellis
      (`decimationTarget`, from 100k) starts above it. Remesh only for a target under the member's
      floor.
@@ -88,17 +85,16 @@ schemas and flag the gap.
    its input mesh exists: quote it from `recommend`, then `dry_run` the real asset before launching.
 5. `asset_display` the output `asset_id`, then `asset_download` and
    `curl -L -o chest.<format> "<url>"`. Omitting `format` returns the stored original; `format`
-   converts to `glb`, `fbx`, or `obj`. LLM-based members store a Blender original. At authoring
-   time, `format` set to their `glb`, `fbx`, or `obj` `properties.format` (from `asset_get`)
-   returned the delivered file, not a conversion; others had no download. Ask for `fbx` for a Unity
-   project without a glTF importer, and keep the GLB too: at authoring time the FBX embedded only
-   two images, so it may miss PBR maps. On LLM-based members, keep the Blender original: it held an
-   ORM map one's FBX and `glb` conversion lacked.
+   converts to `glb`, `fbx`, or `obj`. At authoring time, `format` set to their `glb`, `fbx`, or
+   `obj` `properties.format` (from `asset_get`) returned the delivered file, not a conversion;
+   others had no download. Ask for `fbx` for a Unity project without a glTF importer, and keep the
+   GLB too: at authoring time the FBX embedded only two images, so it may miss PBR maps. LLM-based
+   members store a Blender original: keep it, since it held an ORM map one's FBX and `glb`
+   conversion lacked.
 
 **Prompt-only build.** With no reference image and no concept to approve, skip step 1 and
 `recommend` `txt23d` in step 2: every LLM-based member supports it. Follow steps 3 to 5 with
-`images: []` on an LLM-based member; describe the object and name required parts in `prompt`. A
-chest's `lid`, `body`, and `padlock` returned as those node names.
+`images: []` on an LLM-based member; describe the object and name required parts in `prompt`.
 
 Multi-view models take several images of one subject; read the count and fields off
 `model_schema_get`. Side fields follow the subject: on the Tripo multi-view members at authoring
@@ -120,8 +116,7 @@ before promising a look. Authoring-time examples from the Tripo members:
 - `pbr`: the P2 generators defaulted it off (on forces texturing, billed as such); the 3.1
   generators and the texturing member defaulted it on, then ignored the texture parameters. Read its
   description and say which won.
-- No Tripo member exposed symmetry: a result unlike the vendor's own app may come from an app-only
-  setting.
+
 - Geometry and texture take separate seeds (`seed`, `textureSeed`): hold `seed` and the image, vary
   `textureSeed` for texture variants on one shape.
 - `autoSize` scales the output to real-world meters and defaulted to off: set `true` for a
@@ -237,6 +232,15 @@ Three schema details decide usability:
 
 When only motion is wanted, motion-transfer video models animate a still character image with no
 skeleton: see `scenario-video`.
+
+## Related skills
+
+- `scenario-3d-builder`: a mesh with named parts from 1 to 8 images or a brief, or an uploaded mesh
+  edited by instruction (the LLM-based members above).
+- `scenario-tripo`, `scenario-hunyuan-3d`, `scenario-meshy`, `scenario-rodin`, `scenario-trellis`,
+  `scenario-sparc3d`: image-to-3D families, each with its own controls and caps.
+- `scenario-rigging`: rig, skin or retarget a finished mesh. `scenario-segmentation`: split a mesh
+  into parts.
 
 ## Common mistakes
 

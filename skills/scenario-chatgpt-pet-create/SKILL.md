@@ -151,6 +151,13 @@ only the look rows are left, deliver v1 without them; otherwise stop and report.
    `${CODEX_HOME:-~/.codex}/pets/biscuit/`, refuses to replace an existing pet without `--force`,
    and backs it up into the run first.
 
+## Related skills
+
+- `scenario-gpt-image`: for the GPT Image member named above: references, transparent output, sizes.
+- `scenario-gemini-image`: for the Nano Banana fallback and its reference limits.
+- `scenario-consistency`: when one pet drifts between rows.
+- `scenario-chatgpt-pet-update`: to fix a row or frame of a finished sheet.
+
 ## Common mistakes
 
 - Generating the whole sheet in one image, or cutting a strip into equal slots: models do not draw

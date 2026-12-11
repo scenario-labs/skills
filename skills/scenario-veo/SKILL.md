@@ -73,6 +73,14 @@ lines work (`[00:00-00:02] Medium shot...`), spans fitting inside the chosen dur
 6. `asset_display` the output and review with sound. To iterate on wording alone, hold an explicit
    `seed` fixed across reruns.
 
+## Related skills
+
+- `scenario-video`: for other video families.
+- `scenario-seedance`: for another family with first and last frame, reference-to-video and
+  extending.
+- `scenario-kling`: for another family with multi-shot scenes and start and end frames.
+- `scenario-video-assembly`: to cut the finished clips together.
+
 ## Common mistakes
 
 - Combining `image` with `referenceImages`: mutually exclusive; pick the opening state or

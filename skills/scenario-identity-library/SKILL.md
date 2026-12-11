@@ -96,6 +96,14 @@ slot-starved; with slots to spare, prefer the individual approved shots.
    from `search`, the `hero`-tagged member and two on-model shots ride the reference field, prompt
    per `scenario-consistency`.
 
+## Related skills
+
+- `scenario-consistency`: for the reference field, baseline enumeration and video carry-over.
+- `scenario-quality-gate`: for the pass/fail gate every image clears before filing.
+- `scenario-orbit-views`: for extra camera angles of the hero without regenerating.
+- `scenario-gpt-image`: for character sheets and exact detail from references.
+- `scenario-seedream`: for a character sheet first, then sets of related images.
+
 ## Common mistakes
 
 - Generating before interviewing: a vague brief cannot be enumerated, and the library inherits the

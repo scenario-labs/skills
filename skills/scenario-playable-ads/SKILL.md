@@ -41,11 +41,10 @@ Playwright for Python with Chromium; ffmpeg. Install with
 then `playwright install chromium`; check with `ffmpeg -version`. The scripts, runtime and template
 sit in this skill's `scripts/` and `assets/` folders, so the agent needs file access to the skill.
 
-Connection, uploads and the core loop: the `scenario` skill. Image edits: `scenario-image`. Sheets
-and cut-outs: `scenario-game-assets`. SFX and music: `scenario-audio`. Image-to-3D: `scenario-3d`.
-If a sibling skill named here is missing from your available skills, load it with `skill_get`
-(Scenario MCP) or ask the user to install it (https://github.com/scenario-labs/skills#install);
-unattended, proceed from tool schemas and flag the gap.
+Connection, uploads and the core loop: the `scenario` skill. If a sibling skill named here is
+missing from your available skills, load it with `skill_get` (Scenario MCP) or ask the user to
+install it (https://github.com/scenario-labs/skills#install); unattended, proceed from tool schemas
+and flag the gap.
 
 ## Quick reference
 
@@ -234,13 +233,18 @@ the game contract: [references/qa-checks.md](references/qa-checks.md).
 7. Hand over the bundle ZIP with `notes.md`, naming the networks whose own tools ran
    ([references/networks.md](references/networks.md)); the rest ran only in fake containers.
 
+## Related skills
+
+- `scenario-image`, `scenario-game-assets`: image edits, sheets and cut-outs.
+- `scenario-audio`, `scenario-audio-studio`: SFX and music.
+- `scenario-3d`: image-to-3D for a free-camera 3D game.
+- `scenario-game-ua-ads`: when a video ad of the game is wanted instead of a playable.
+
 ## Common mistakes
 
-- **An ad that plays itself.** A demo takes the move away from the viewer.
 - **A dead waiting screen,** which fails `hook_moves_without_input` and looks broken.
 - **A hint on the wrong spot.** The hand must point at a real good move from the solver or the level
   script.
-- **Chattering sounds:** a tick per coin at 10 to 25 a second. One sound per event group.
 - **Paying for sound variants.** A rising or alternate version of a sound is the same take at
   another `rate` (`PA.audio.play(name, vol, rate)`), not a new job. Generate one take per event
   group, and a second only for a rejected take: the archetype tables' "2 takes each" records past
@@ -254,7 +258,6 @@ the game contract: [references/qa-checks.md](references/qa-checks.md).
 - **Units or zeros the game never shows** on the end card.
 - **An asset with no source frame** in the asset map.
 - **Editing the studio's files in place,** or generating a piece they supplied.
-- **Claiming a network passed** when only `qa.py` ran.
 
 ## Files
 

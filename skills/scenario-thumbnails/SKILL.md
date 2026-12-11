@@ -104,6 +104,14 @@ copy on the left. The authorized ceiling covers one generation and a bounded rep
    plate, exact text, font/layout settings and source/output identifiers so a copy change can reuse
    the art. State any unresolved defect rather than silently marking a failed variant complete.
 
+## Related skills
+
+- `scenario-multi-reference`: when a cover composes a character, a place and a logo, each with one
+  job.
+- `scenario-gpt-image`, `scenario-gemini-image`: when approved references must hold through the
+  redraw.
+- `scenario-segmentation`: when a subject is cut out to sit over a new background.
+
 ## Review, revisions and common mistakes
 
 For multiple outputs, give each concept or variant a stable label and retain its source roles,

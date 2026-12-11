@@ -40,7 +40,8 @@
         "./skills/scenario-text-overlay",
         "./skills/scenario-storyboards",
         "./skills/scenario-comic-creator",
-        "./skills/scenario-thumbnails"
+        "./skills/scenario-thumbnails",
+        "./skills/scenario-segmentation"
       ]
     },
     {
@@ -61,7 +62,8 @@
         "./skills/scenario-patina-retexture",
         "./skills/scenario-orbit-views",
         "./skills/scenario-walkable-room",
-        "./skills/scenario-playable-ads"
+        "./skills/scenario-playable-ads",
+        "./skills/scenario-rigging"
       ]
     },
     {
@@ -83,7 +85,8 @@
         "./skills/scenario-video-assembly",
         "./skills/scenario-motion-loops",
         "./skills/scenario-kinetic-film",
-        "./skills/scenario-caption-studio"
+        "./skills/scenario-caption-studio",
+        "./skills/scenario-lipsync-avatars"
       ]
     },
     {
@@ -177,7 +180,22 @@
         "./skills/scenario-reve",
         "./skills/scenario-ideogram",
         "./skills/scenario-grok-imagine-image",
-        "./skills/scenario-luma-image"
+        "./skills/scenario-luma-image",
+        "./skills/scenario-flux-image",
+        "./skills/scenario-bria",
+        "./skills/scenario-kling-image",
+        "./skills/scenario-krea",
+        "./skills/scenario-minimax-image",
+        "./skills/scenario-muse-image",
+        "./skills/scenario-phota",
+        "./skills/scenario-pruna-image",
+        "./skills/scenario-qwen-image",
+        "./skills/scenario-recraft",
+        "./skills/scenario-retro-diffusion",
+        "./skills/scenario-riverflow",
+        "./skills/scenario-wan-image",
+        "./skills/scenario-z-image",
+        "./skills/scenario-patina"
       ]
     },
     {
@@ -195,7 +213,17 @@
         "./skills/scenario-vidu",
         "./skills/scenario-wan",
         "./skills/scenario-runway",
-        "./skills/scenario-luma-video"
+        "./skills/scenario-luma-video",
+        "./skills/scenario-flux-video",
+        "./skills/scenario-kandinsky",
+        "./skills/scenario-ltx",
+        "./skills/scenario-ltx-editing",
+        "./skills/scenario-pixverse",
+        "./skills/scenario-pruna-video",
+        "./skills/scenario-heygen-video",
+        "./skills/scenario-sync-labs",
+        "./skills/scenario-veed",
+        "./skills/scenario-viggle-video"
       ]
     },
     {
@@ -207,7 +235,14 @@
         "./skills/scenario-minimax-music",
         "./skills/scenario-elevenlabs",
         "./skills/scenario-ace-step",
-        "./skills/scenario-sonilo"
+        "./skills/scenario-sonilo",
+        "./skills/scenario-audio-studio",
+        "./skills/scenario-gemini-tts",
+        "./skills/scenario-heygen-voice",
+        "./skills/scenario-lyria",
+        "./skills/scenario-minimax-speech",
+        "./skills/scenario-qwen-tts",
+        "./skills/scenario-seed-audio"
       ]
     },
     {
@@ -219,7 +254,16 @@
         "./skills/scenario-meshy",
         "./skills/scenario-rodin",
         "./skills/scenario-sparc3d",
-        "./skills/scenario-3d-worlds"
+        "./skills/scenario-3d-worlds",
+        "./skills/scenario-3d-builder",
+        "./skills/scenario-hunyuan-3d",
+        "./skills/scenario-tripo",
+        "./skills/scenario-trellis",
+        "./skills/scenario-sam-3d",
+        "./skills/scenario-sperid",
+        "./skills/scenario-cartwheel",
+        "./skills/scenario-uthana",
+        "./skills/scenario-viggle-3d"
       ]
     },
     {

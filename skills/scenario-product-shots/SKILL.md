@@ -67,6 +67,13 @@ that rebuilds shadows, or name one in the edit prompt ("soft contact shadow fall
    the delivery note.
 6. Upscale the keepers, `asset_download` with `format="png"`, file the set in a collection.
 
+## Related skills
+
+- `scenario-gpt-image`, `scenario-gemini-image`, `scenario-flux-image`: scene placement with the
+  product photo as reference.
+- `scenario-segmentation`: cutouts and mattes when a packshot is built from a removed background.
+- `scenario-video-ads`: animating an approved still into an ad.
+
 ## Common mistakes
 
 - Generating the product from a text description because the photo seems easy to describe: the one
