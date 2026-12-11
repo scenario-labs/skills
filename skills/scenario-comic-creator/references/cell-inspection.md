@@ -173,12 +173,13 @@ What the editor rejected, so never flag:
    the page decision. A cell repaired and inspected again takes the verdict `fixed`, keeps its
    defects as history and no longer counts as failing. A residual accepted at the end of the fix
    ladder or the budget takes `accepted`, keeps its defects and logs the residual in `final`; it
-   does not count as failing either. `check` reports the accepted count; a page of three or more
-   cells with more than a third of them accepted is redrawn while budget remains, and `check` prints
-   `redraw page while budget remains` for it. Budget remains when the ceiling left still holds the
-   redraw's `dry_run` price; otherwise the page ships and the delivery offers the redraw at that
-   price. Reletter lettering-size cells in overlay first (no generation), mark them `fixed`, and run
-   `check` again before deciding on a redraw.
+   does not count as failing either. `ok` means no defect: a minor left unfixed is `accepted`, never
+   `ok`, and `check` rejects an `ok` cell that lists a defect. `check` reports the accepted count; a
+   page of three or more cells with more than a third of them accepted is redrawn while budget
+   remains, and `check` prints `redraw page while budget remains` for it. Budget remains when the
+   ceiling left still holds the redraw's `dry_run` price; otherwise the page ships and the delivery
+   offers the redraw at that price. Reletter lettering-size cells in overlay first (no generation),
+   mark them `fixed`, and run `check` again before deciding on a redraw.
 
 Inspector instruction (fixed output shape, one block per image):
 

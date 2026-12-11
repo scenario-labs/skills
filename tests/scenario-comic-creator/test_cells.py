@@ -265,6 +265,17 @@ class CheckTest(unittest.TestCase):
         self.assertEqual(summary["failing"], 0)
         self.assertEqual(summary["problems"], [])
 
+    def test_ok_records_no_defects(self):
+        report = self.report(["ok", "ok", "ok"])
+        report["cells"][0]["defects"] = [{"class": "hand", "box": [1, 1, 4, 4], "note": "thumb", "fix": "redraw thumb", "severity": "minor"}]
+        problems = cells.check_report(report)["problems"]
+        self.assertTrue(any("ok verdict records no defects" in p for p in problems))
+        report["cells"][0]["verdict"] = "accepted"
+        report["cells"][0]["final"] = "minor thumb left: budget spent"
+        summary = cells.check_report(report)
+        self.assertEqual(summary["problems"], [])
+        self.assertEqual(summary["accepted"], 1)
+
     def test_fixed_needs_its_history(self):
         report = self.report(["fixed", "ok", "ok"])
         report["cells"][0]["defects"] = []
