@@ -266,10 +266,15 @@ Compressor match names (measured): `-0001` Threshold (dB, default -16), `-0002` 
 Knee (15), `-0004` Attack ms (6), `-0005` Release ms (440), `-0006` Auto Release (1), `-0007` Makeup
 Gain (0), `-0008` Output Limit (dB, -1). Passes at threshold -20, ratio 4, attack 1, release 100,
 limit -1.5: makeup 8 gave -20.3 LUFS; 14.3 gave -15.2 / -1.7 dBTP; 15.5 gave -14.3 / -1.6 dBTP.
-Makeup is not dB for dB once the limiter works: step, measure, step. Other audio effects present on
-27.0: `ADBE Aud BT`, `ADBE Aud Deesser`, `ADBE Aud Delay`, `ADBE Aud Distortion`, `ADBE Aud_Flange`,
-`ADBE Aud Gate`, `ADBE Aud HiLo`, `ADBE Aud Stereo Mixer`, `ADBE Aud Modulator`, `ADBE Aud Reverb`,
-`ADBE Aud Reverse`, `ADBE Aud Tone`. No limiter and no loudness meter among them.
+Makeup is not dB for dB once the limiter works: step, measure, step. Output Limit caps the sample
+peak, not the true peak. On a bed with hard transients (the file itself read 0.0 dBFS and +1.9 dBTP)
+the sample peak sat on the limit and the true peak 4 to 6 dB above it: limit -1.5 read +2.4 dBTP,
+and limit -8 with makeup 12.5 read -14.0 LUFS at -1.9 dBTP. Read the true peak of every render and
+lower the limit by the overshoot. One bus comp per setting, queued together, tries several settings
+in one render pass. Other audio effects present on 27.0: `ADBE Aud BT`, `ADBE Aud Deesser`,
+`ADBE Aud Delay`, `ADBE Aud Distortion`, `ADBE Aud_Flange`, `ADBE Aud Gate`, `ADBE Aud HiLo`,
+`ADBE Aud Stereo Mixer`, `ADBE Aud Modulator`, `ADBE Aud Reverb`, `ADBE Aud Reverse`,
+`ADBE Aud Tone`. No limiter and no loudness meter among them.
 
 ## 5. Safe zones per network
 
@@ -394,7 +399,10 @@ set the layer's `startTime` a few frames earlier.
 `adtools.py review --picture cell.mp4` reads the rendered movie: it fails a run of near-empty frames
 longer than 9 frames (under 3 % of the frame differs from its median), the opening included, and an
 end card whose median content is under 8 %. A movie ffmpeg cannot decode fails the review. Rule
-frame counts are at 30 fps; `review` scales them to the report's frame rate.
+frame counts are at 30 fps; `review` scales them to the report's frame rate. The builder's end card
+is sized on a 540-wide comp (the pill stays 64 px tall). At 1080x1920 with `ctaSize` 44: a logo 640
+wide over a 480 px pill read 6.0 %, 780 and 600 read 7.8 %, 830 and 680 read 8.7 %. Size `logoW` and
+`ctaW` to the side bands from the first build.
 `adtools.py contrast frame.png --box x,y,w,h --fill RRGGBB` measures text contrast against the frame
 behind it.
 
