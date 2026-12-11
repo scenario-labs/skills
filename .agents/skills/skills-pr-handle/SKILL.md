@@ -109,9 +109,8 @@ their three failure modes: `search` doing `recommend`'s job (a capability-worded
 string in a lane table), a `recommend` or `search` lookup for an operation covered by a first-party
 singleton tool whose id should be named instead, and a named model where the skill only needs a
 capability. The last is a question, not a violation: the id stays when the skill targets that model
-or its author wants it. The singleton list is what passes the test in `docs/decisions.md` "Contested
-lanes" today, not a grant: before treating an id outside it as a singleton, apply that test
-yourself.
+or its author wants it. The singleton list is what passes the AGENTS.md "Platform utility" test
+today, not a grant: before treating an id outside it as a singleton, apply that test yourself.
 
 Judge only lines this PR adds or changes: a pre-existing violation nearby goes in the report as a
 note, never as a fix smuggled into this PR. Fix findings the way step 6 fixes review comments
