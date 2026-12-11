@@ -134,10 +134,8 @@ gates, review renders or captures, audits), and the model-id and MCP bullets bel
   still running (fast models return complete inline, and `job_get` polling is never correct), then
   `asset_display` or `asset_download`. Skills built on other loops (workflows, training, reporting)
   are graded against their own.
-- **No constant generative model ids.** They came from a `recommend` step (a capability) or a
-  `search` step (a member known by name, or private). A named first-party tool model is not a
-  violation when it is a sanctioned singleton or the member the skill under test is dedicated to; a
-  named generative model always is.
+- **No invented model ids.** Each came from a `recommend` step (a capability), a `search` step (a
+  member known by name, or private), or the skill under test, which may name a model it targets.
 - **MCP for the agent's own steps.** The calls the tester made itself went through MCP tools.
   Reaching for the Scenario REST API, the official SDK, or a CLI in place of an MCP tool is a fail
   even when it produced the artifact, and inventing an API call to cover something MCP does not

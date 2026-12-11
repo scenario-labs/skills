@@ -34,21 +34,31 @@ The body caps (1000-word target, 2500-word hard cap) come from this repo, not fr
   that shipped that query had its member picked by reading marketing blurbs. Hence `recommend` for
   capabilities.
 - `recommend` quoted 48.2 CU for a run that billed 55. Hence `dry_run` for the exact price.
+- The rule first read "never name a generative model". Family skills already named their members,
+  and a skill's author may want one model. In December 2026 it became "prefer `recommend`", with
+  naming allowed for a model the skill targets or its author asks for.
 
 ### Contested lanes
 
-These lanes are Scenario-built and still contested, so a skill reaching one runs `recommend` instead
-of naming an id:
+A lane is one job, such as upscaling or transcription. It is contested when more than one catalog
+model does it. A platform utility is the opposite: a job only Scenario's own deterministic tool
+does, so a skill names that id.
 
-- reframing and expanding: `model_scenario-smart-reframe` and `model_scenario-gemini-reframe`,
-  against Photoroom Expand and Uncrop;
-- splitting an image into layers: `model_scenario-image-layers-extractor`, against Ideogram and
-  Seedream;
-- transcription: `model_scenario-audio-to-text`, against Gemini Transcribe;
-- subtitles: `model_scenario-caption-studio` and `model_scenario-video-subtitles`, two Scenario
-  tools for one job, so the lane fails the test internally;
-- segmentation: `model_scenario-detection` is unique for ControlNet preprocessor maps, but SAM
-  covers object masks.
+A skill that reaches a contested lane without targeting a model runs `recommend`. Two checks tell
+the two apart:
+
+- The provider. `modelProvider: "Scenario"` on a `tool`-tagged model marks Scenario's own tool. An
+  upstream vendor there means the operation is a market: the FLUX upscale variants report BFL.
+- The rivals. These lanes are Scenario-built and still contested:
+  - reframing and expanding: `model_scenario-smart-reframe` and `model_scenario-gemini-reframe`,
+    against Photoroom Expand and Uncrop;
+  - splitting an image into layers: `model_scenario-image-layers-extractor`, against Ideogram and
+    Seedream;
+  - transcription: `model_scenario-audio-to-text`, against Gemini Transcribe;
+  - subtitles: `model_scenario-caption-studio` and `model_scenario-video-subtitles`, two Scenario
+    tools for one job, so `recommend` picks between them;
+  - segmentation: `model_scenario-detection` is the only tool for ControlNet preprocessor maps, but
+    SAM also covers object masks.
 
 ## Unversioned skill names
 
