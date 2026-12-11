@@ -112,9 +112,13 @@ uvx --python 3.12 --from "git+https://github.com/agentskills/agentskills.git#sub
 
 - Ground every tool and parameter claim in the
   [tool reference](https://mcp.scenario.com/docs/tools).
-- Never name a generative model, whoever built it: availability differs per team, and the generation
-  named today is superseded within months.
-- Name a model id in two cases only:
+- Prefer `recommend` to a named model: availability differs per team, and the generation named today
+  is superseded within months.
+- Name a model when the skill targets it, or when the person asking for the skill wants one:
+  - **Model family**: a family skill names its family and members (`scenario-seedance`). Versions
+    stay data (see Scope and surface).
+  - **Dedicated member**: a skill built around one model names its id outright
+    (scenario-caption-studio runs `model_scenario-caption-studio`).
   - **Platform utility**: Scenario ships exactly one deterministic tool for the operation, and
     nothing third-party does the same job, so discovery would only re-derive the id. These are the
     compositors (`model_scenario-compose-video`, `model_scenario-compose-image`), the timeline tools
@@ -126,19 +130,12 @@ uvx --python 3.12 --from "git+https://github.com/agentskills/agentskills.git#sub
     `model_scenario-image-slicer`, `model_scenario-padding-remover`), and the
     `model_scenario-postprocessing-*` effects. Say in the body why the id is fixed, so the next
     author does not read it as an oversight.
-  - **Dedicated member**: a skill built around one first-party tool model names its id outright
-    (scenario-caption-studio runs `model_scenario-caption-studio`). Running that member is the
-    skill's whole purpose, so a discovery step would only re-derive the subject. The contested-lane
-    test below governs skills reaching the capability, never the skill dedicated to the member.
-- Being Scenario's own is necessary, not sufficient:
-  - Check the provider first. `modelProvider: "Scenario"` on a `tool`-tagged model is the marker,
-    and an upstream vendor there means the operation is a market: the FLUX upscale variants report
-    BFL, and upscaling has competitors.
-  - Then confirm nothing third-party does the job. Reframing and expanding, layer splitting,
-    transcription, subtitles, and segmentation are Scenario-built and still contested. Before naming
-    an id in one, read [docs/decisions.md](docs/decisions.md#contested-lanes).
-  - Ids split across `model_scenario-` and `model_sc-`: confirm one against the catalog, never
-    reconstruct it.
+- Confirm a named id against the catalog, never reconstruct it: ids split across `model_scenario-`
+  and `model_sc-`.
+- A Scenario-built tool is not always the only one for its job. Reframing and expanding, layer
+  splitting, transcription, subtitles, and segmentation have competitors: a skill that reaches one
+  without targeting a model runs `recommend`
+  ([the lanes, and how to tell](docs/decisions.md#contested-lanes)).
 - Discovery:
   - `recommend` when the skill needs a capability. It takes the capability plus the user's own
     words, ranks members on measured cost and latency, names the purpose-built pick, and warns when
