@@ -54,10 +54,13 @@ return res;
 `relink` reads `FileSource.missingFootagePath` and collects every file of that exact name under all
 roots, breadth first (6 levels). With exactly one, it calls `replace()` (or `replaceWithSequence()`
 for a numbered image file). With two or more, the item stays untouched and goes to `ambiguous` with
-its `candidates`: show them to the user. Read `relinked[].missingNow` (false) and `notFound`. Live:
-a clip moved to another folder after save came back missing on reopen; relink found it and
-`footageMissing` turned false. Check the relinked shot on the after sheet: same name does not mean
-same take.
+its `candidates`: show them to the user. Unattended: candidates with the same hash are one file, so
+call `replace()` on the item with one of them and log it; otherwise leave the item missing and list
+both. Read `relinked[].missingNow` (false) and `notFound`. Live: a clip moved to another folder
+after save came back missing on reopen; relink found it and `footageMissing` turned false. Check the
+relinked shot on the after sheet: same name does not mean same take. Before frames captured with
+footage missing show placeholder bars: capture a second set right after the relink, and compare the
+later stages against that one.
 
 ## 3. Missing fonts
 
@@ -94,6 +97,11 @@ return AEX.project.color({ bpc: ARGS.bpc, workingSpace: ARGS.workingSpace, linea
 Live read-backs: 16 bpc, `Rec.709 Gamma 2.4`, gamma 2.4; 32 bpc with linearize true kept the working
 space. An unknown name assigned directly (`app.project.workingSpace = "Not A Profile"`) threw
 nothing and read back "None": `color()` validates against `listColorProfiles()` and throws instead.
+
+This step changes the picture: never gate it at 0 pixels. Turning a working space on converts
+footage from its own profile. Measured on a handoff project (a video clip, stills, 3D solids) going
+from no working space at 8 bpc to sRGB at 16 bpc: mean change 1.0 %, largest 5.1 %, 5.7 % of pixels
+over 2 %, the same on six frames. Capture both states and report the shift with the brief's setting.
 
 A new project inherits the color settings of the project open before it: engine, bit depth, linear
 blending, gamma, linearize, and the working space in the Adobe engine. Live: after a project in OCIO
@@ -176,7 +184,9 @@ collapsed precomp, an outside 3D plane at z 0, camera at z -2000): collapsed, th
 over the plane; with a Glow on the precomp layer all three cards drew behind it; with the Glow
 disabled, still behind; with the Glow removed, 0 pixels different from the clean collapsed frame.
 Fix by deleting the effect from the precomp layer (or moving it onto the inner layers), or by
-turning collapse off when the effect must follow the layer.
+turning collapse off when the effect must follow the layer. Either fix changes the picture when the
+flattened frame is the approved one. With a brief to keep the look, change nothing unattended:
+record the risk as accepted, render the three states on one sheet, and list the choice for a person.
 
 To keep 3D through a precomp:
 
