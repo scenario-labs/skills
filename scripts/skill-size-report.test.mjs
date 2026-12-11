@@ -14,12 +14,14 @@ import test from "node:test";
 import { fileURLToPath } from "node:url";
 import {
   DESCRIPTION_CAP,
+  DESCRIPTION_WARNING,
   MARKER,
   WORD_CAP,
   WORD_NOTICE,
-  overBudget,
+  changedSkills,
   readReport,
-  renderReport,
+  renderComment,
+  renderSummary,
 } from "./lib/skill-size.mjs";
 import { bodyOf, countWords, descriptionChars } from "./skill-size-report.mjs";
 
@@ -124,80 +126,150 @@ test("the CLI measures core and expert skills against a base commit", (t) => {
   assert.equal(byName(report.baseline)["scenario-a"].words, 10);
   assert.ok(byName(report.baseline)["scenario-gone"]);
 
-  const markdown = renderReport(report, { headSha: HEAD });
-  assert.match(markdown, /\| core \| 2 \(0\) \| 16 \(\+3\) \| 34 \(0\) \|/);
-  assert.match(markdown, /\| scenario-a \| 12 \(\+2\) \|/);
-  assert.match(markdown, /\| scenario-new \| 4 \(new\) \|/);
+  const markdown = renderSummary(report, { headSha: HEAD });
+  assert.match(markdown, /\| core \| 2 \| 16 \(\+3\) \| 34 \|/);
+  assert.match(markdown, /\| ✅ \| scenario-a \| 12 \(\+2\) \|/);
+  assert.match(markdown, /\| ✅ \| scenario-new \| 4 \(new\) \|/);
   assert.match(markdown, /Removed: scenario-gone\./);
 });
 
-test("overBudget flags only what pnpm style fails", () => {
-  const report = (rows) => ({ version: 1, base_ref: null, current: rows });
-  assert.deepEqual(
-    overBudget(
-      report([
-        skill("scenario-a", WORD_CAP, DESCRIPTION_CAP.core),
-        skill("scenario-b", 1, DESCRIPTION_CAP.expert, true),
-      ]),
-    ),
-    [],
+const RUN = "https://github.com/scenario-labs/skills/actions/runs/1";
+// One edited skill, as most PRs are: [words, description] before and after.
+const oneEdit = (
+  [words, description],
+  [wordsAfter, descriptionAfter],
+  expert = false,
+) => ({
+  version: 1,
+  base_ref: BASE,
+  current: [
+    skill("scenario-edited", wordsAfter, descriptionAfter, expert),
+    skill("scenario-untouched", WORD_CAP - 1),
+  ],
+  baseline: [
+    skill("scenario-edited", words, description, expert),
+    skill("scenario-untouched", WORD_CAP - 1),
+  ],
+});
+
+test("an edit with room left gets one green row and no advice", () => {
+  const comment = renderComment(oneEdit([1461, 477], [1491, 477]), {
+    headSha: HEAD,
+    runUrl: RUN,
+  });
+  assert.ok(comment.startsWith(`${MARKER}\n### Skill size: 1 skill changed\n`));
+  assert.match(
+    comment,
+    /\| ✅ \| scenario-edited \| 1,491 \(\+30\) \| 1,009 \| 477 \| 22 \|/,
   );
-  assert.deepEqual(overBudget(report([skill("scenario-a", WORD_CAP + 1)])), [
-    {
-      name: "scenario-a",
-      problem: "body is 2501 words, over the 2500-word cap",
-    },
-  ]);
-  assert.equal(
-    overBudget(report([skill("scenario-a", 1, DESCRIPTION_CAP.core + 1)]))
-      .length,
-    1,
-  );
-  assert.equal(
-    overBudget(
-      report([skill("scenario-a", 1, DESCRIPTION_CAP.expert + 1, true)]),
-    ).length,
-    1,
+  assert.doesNotMatch(comment, /scenario-untouched|⚠️|❌/);
+  assert.match(
+    comment,
+    /<sub>Merge of `bbbbbbb` into `aaaaaaa` · \[run\]\(https:/,
   );
 });
 
-test("the report lists changed skills, and folds unchanged near-cap ones", () => {
+test("an edit within 100 words of the cap warns and says what to do", () => {
+  const comment = renderComment(oneEdit([2460, 484], [2490, 484]));
+  assert.match(comment, /### Skill size: 1 skill changed, 1 near a cap/);
+  assert.match(
+    comment,
+    /\| ⚠️ \| scenario-edited \| 2,490 \(\+30\) \| 10 \| 484 \| 15 \|/,
+  );
+  assert.match(
+    comment,
+    /⚠️ \*\*scenario-edited\*\* has 10 words left before the 2,500-word cap\. Trim it in this PR: another PR adding 11 words would fail/,
+  );
+  // The near-cap notice starts where pnpm style's does.
+  assert.equal(
+    changedSkills(oneEdit([1, 1], [WORD_NOTICE - 1, 1]))[0].status,
+    "ok",
+  );
+  assert.equal(
+    changedSkills(oneEdit([1, 1], [WORD_NOTICE, 1]))[0].status,
+    "near",
+  );
+  assert.equal(changedSkills(oneEdit([1, 1], [WORD_CAP, 1]))[0].status, "near");
+});
+
+test("an edit over a cap fails, row and advice both", () => {
+  const comment = renderComment(oneEdit([2460, 484], [2530, 484]));
+  assert.match(comment, /### Skill size: 1 skill over a cap/);
+  assert.match(comment, /\| ❌ \| scenario-edited \| 2,530 \(\+70\) \| -30 \|/);
+  assert.match(
+    comment,
+    /❌ \*\*scenario-edited\*\* is 30 words over the 2,500-word cap\. `pnpm style` fails until it is trimmed\./,
+  );
+  const core = DESCRIPTION_CAP.core;
+  assert.equal(changedSkills(oneEdit([1, core], [2, core]))[0].status, "ok");
+  assert.equal(changedSkills(oneEdit([1, 1], [1, core + 1]))[0].status, "over");
+  const expert = DESCRIPTION_CAP.expert;
+  assert.equal(
+    changedSkills(oneEdit([1, 1], [1, expert], true))[0].status,
+    "near",
+  );
+  assert.equal(
+    changedSkills(oneEdit([1, 1], [1, expert + 1], true))[0].status,
+    "over",
+  );
+  assert.match(
+    renderComment(oneEdit([1, 1], [1, core + 2])),
+    /description 2 characters too long \(core descriptions stay under 500\)/,
+  );
+});
+
+test("a description warns only when the PR grew it near its cap", () => {
+  const near = DESCRIPTION_CAP.core - DESCRIPTION_WARNING;
+  assert.equal(
+    changedSkills(oneEdit([1, near - 1], [1, near]))[0].status,
+    "near",
+  );
+  assert.equal(
+    changedSkills(oneEdit([1, near - 2], [1, near - 1]))[0].status,
+    "ok",
+  );
+  // Already near and untouched, or shortened: a body edit stays green.
+  assert.equal(changedSkills(oneEdit([1, 495], [2, 495]))[0].status, "ok");
+  assert.equal(changedSkills(oneEdit([1, 498], [1, 497]))[0].status, "ok");
+});
+
+test("several changes put the worst first", () => {
   const report = {
     version: 1,
     base_ref: BASE,
     current: [
+      skill("scenario-fine", 100),
+      skill("scenario-over", WORD_CAP + 1),
       skill("scenario-near", WORD_NOTICE),
-      skill("scenario-quiet", WORD_NOTICE - 1),
-      skill("scenario-edited", 50, 120),
-      skill("scenario-over", WORD_CAP + 3),
     ],
     baseline: [
-      skill("scenario-near", WORD_NOTICE),
-      skill("scenario-quiet", WORD_NOTICE - 1),
-      skill("scenario-edited", 50, 100),
-      skill("scenario-over", WORD_CAP),
+      skill("scenario-fine", 90),
+      skill("scenario-over", 10),
+      skill("scenario-near", 10),
     ],
   };
-  const markdown = renderReport(report, {
-    headSha: HEAD,
-    runUrl: "https://github.com/scenario-labs/skills/actions/runs/1",
-  });
-  assert.ok(markdown.startsWith(`${MARKER}\n`));
-  assert.match(markdown, /Tested merge for `bbbbbbb` against base `aaaaaaa`/);
-  assert.match(
-    markdown,
-    /\| scenario-edited \| 50 \(0\) \| 2450 \| 120 \(\+20\) \| 379 \|/,
+  assert.deepEqual(
+    changedSkills(report).map((entry) => entry.skill.name),
+    ["scenario-over", "scenario-near", "scenario-fine"],
   );
-  assert.match(markdown, /\| scenario-over \| 2503 \(\+3\) \| -3 \|/);
-  assert.match(markdown, /1 unchanged skill within 100 words/);
-  assert.match(markdown, /\| scenario-near \| 2400 \| 100 \|/);
-  assert.doesNotMatch(markdown, /scenario-quiet/);
-  assert.match(markdown, /Over budget, failing CI:\*\* scenario-over/);
-  assert.match(markdown, /\[JSON artifact and run\]\(https:\/\/github\.com\//);
+  assert.match(
+    renderComment(report),
+    /### Skill size: 3 skills changed, 1 over a cap, 1 near a cap/,
+  );
 });
 
-test("without a base, the report shows no deltas", () => {
-  const markdown = renderReport(
+test("a PR that changes no skill gets no comment, and a summary still", () => {
+  const report = oneEdit([10, 10], [10, 10]);
+  assert.equal(renderComment(report, { headSha: HEAD }), null);
+  const summary = renderSummary(report, { headSha: HEAD });
+  assert.match(summary, /No skill changed\./);
+  assert.match(summary, /1 other skill within 100 words of the 2,500-word cap/);
+  assert.match(summary, /\| scenario-untouched \| 2,499 \| 1 \|/);
+  assert.ok(!summary.includes(MARKER));
+});
+
+test("without a base, the summary shows totals and no deltas", () => {
+  const markdown = renderSummary(
     {
       version: 1,
       base_ref: null,
@@ -206,8 +278,9 @@ test("without a base, the report shows no deltas", () => {
     { headSha: HEAD },
   );
   assert.match(markdown, /Measured `bbbbbbb`\./);
-  assert.match(markdown, /\| core \| 1 \| 2400 \| 100 \|/);
-  assert.doesNotMatch(markdown, /\(0\)|changed by this PR/);
+  assert.match(markdown, /\| core \| 1 \| 2,400 \| 100 \|/);
+  assert.match(markdown, /\| scenario-near \| 2,400 \| 100 \|/);
+  assert.doesNotMatch(markdown, /\(|Skill size:/);
 });
 
 test("a malformed report never reaches the comment", () => {
@@ -231,10 +304,16 @@ test("a malformed report never reaches the comment", () => {
       what,
     );
   }
-  assert.throws(() => renderReport(ok, { headSha: "<b>" }), /Invalid head SHA/);
   assert.throws(
-    () => renderReport(ok, { runUrl: "https://example.com/x" }),
+    () => renderComment(ok, { headSha: "<b>" }),
+    /Invalid head SHA/,
+  );
+  assert.throws(
+    () => renderSummary(ok, { headSha: "<b>" }),
+    /Invalid head SHA/,
+  );
+  assert.throws(
+    () => renderComment(ok, { runUrl: "https://example.com/x" }),
     /Invalid run URL/,
   );
-  assert.deepEqual(overBudget(ok), []);
 });

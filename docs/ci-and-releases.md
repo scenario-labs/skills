@@ -113,10 +113,12 @@ pointing at this repository, and hook steps read the index through them.
   change in each (`scripts/skill-size-report.mjs`).
   - It only reports; `pnpm style` is the gate. Both read the caps from `scripts/lib/skill-size.mjs`,
     their only source.
-  - The tables go to the job summary. On a same-repository PR, `skill-size-comment` also posts them
-    as one PR comment, updated on every push.
-  - The comment lists the skills a PR changes, and folds the unchanged ones within 100 words of the
-    cap.
+  - On a same-repository PR, `skill-size-comment` posts one comment, updated on every push. It lists
+    only the skills the PR adds or edits: ❌ over a cap, ⚠️ near one, ✅ otherwise, with what to do.
+  - ⚠️ marks a body within 100 words of the cap, where `pnpm style` prints its notice, and a
+    description the PR grew to within 10 characters of its cap.
+  - A PR that changes no skill gets no comment. The job summary adds every skill's totals and the
+    other skills near the word cap.
   - Only `skill-size-comment` can write to the PR. It checks out the dependency-free renderer alone,
     installs nothing, and validates the report before rendering it.
 - `scripts/test-skill-scripts.sh` runs each Python test module, and each vitest suite, as a job of

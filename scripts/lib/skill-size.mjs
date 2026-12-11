@@ -88,34 +88,134 @@ export function readReport(report, { expectedBase } = {}) {
 const descriptionCap = (skill) =>
   DESCRIPTION_CAP[skill.expert ? "expert" : "core"];
 
-// [{ name, problem }] for every skill `pnpm style` fails on size.
-export function overBudget(report) {
-  const { current } = readReport(report);
-  const problems = [];
-  for (const skill of current.values()) {
-    if (skill.words > WORD_CAP) {
-      problems.push({
-        name: skill.name,
-        problem: `body is ${skill.words} words, over the ${WORD_CAP}-word cap`,
-      });
-    }
-    if (skill.description > descriptionCap(skill)) {
-      problems.push({
-        name: skill.name,
-        problem: `description is ${skill.description} characters, over the ${descriptionCap(skill)} allowed`,
-      });
-    }
-  }
-  return problems;
+// A description warns only when the PR grew it this close to its cap: most core
+// descriptions sit within a few characters of 499 by design.
+export const DESCRIPTION_WARNING = 10;
+
+const SHA_OR_NONE = (sha) => {
+  if (sha !== undefined && !SHA.test(sha)) throw new Error("Invalid head SHA");
+};
+const RUN_URL = /^https:\/\/github\.com\/[\w.-]+\/[\w.-]+\/actions\/runs\/\d+$/;
+
+const number = (value) => value.toLocaleString("en-US");
+const signed = (value) => (value > 0 ? `+${number(value)}` : number(value));
+const plural = (count, word) => `${count} ${word}${count === 1 ? "" : "s"}`;
+const short = (sha) => `\`${sha.slice(0, 7)}\``;
+
+// "2,490 (+30)", "484" when unchanged, "4 (new)" for a new skill.
+function withDelta(value, before) {
+  if (before === undefined) return `${number(value)} (new)`;
+  return value === before
+    ? number(value)
+    : `${number(value)} (${signed(value - before)})`;
 }
 
-const signed = (value) => (value > 0 ? `+${value}` : String(value));
+// Each skill the PR adds or edits, with what it means for its caps: "over"
+// fails `pnpm style`, "near" leaves another PR room to break main.
+export function changedSkills(report) {
+  const { current, baseline } = readReport(report);
+  if (baseline === null) return [];
+  const changed = [];
+  for (const skill of current.values()) {
+    const before = baseline.get(skill.name);
+    if (
+      before !== undefined &&
+      before.words === skill.words &&
+      before.description === skill.description
+    ) {
+      continue;
+    }
+    const wordsLeft = WORD_CAP - skill.words;
+    const descriptionLeft = descriptionCap(skill) - skill.description;
+    const descriptionGrew =
+      before === undefined || skill.description > before.description;
+    const notes = [];
+    if (wordsLeft < 0) {
+      notes.push({
+        status: "over",
+        text: `is ${number(-wordsLeft)} words over the ${number(WORD_CAP)}-word cap. \`pnpm style\` fails until it is trimmed.`,
+      });
+    } else if (skill.words >= WORD_NOTICE) {
+      notes.push({
+        status: "near",
+        text: `has ${plural(wordsLeft, "word")} left before the ${number(WORD_CAP)}-word cap. Trim it in this PR: another PR adding ${number(wordsLeft + 1)} words would fail \`pnpm style\`, even if each passes alone.`,
+      });
+    }
+    const limit = skill.expert
+      ? `expert descriptions stay at ${number(DESCRIPTION_CAP.expert)} or less`
+      : `core descriptions stay under ${number(DESCRIPTION_CAP.core + 1)}`;
+    if (descriptionLeft < 0) {
+      notes.push({
+        status: "over",
+        text: `has a description ${plural(-descriptionLeft, "character")} too long (${limit}). \`pnpm style\` fails until it is shortened.`,
+      });
+    } else if (descriptionGrew && descriptionLeft <= DESCRIPTION_WARNING) {
+      notes.push({
+        status: "near",
+        text: `has a description ${plural(descriptionLeft, "character")} short of its cap (${limit}).`,
+      });
+    }
+    const status = notes.some((note) => note.status === "over")
+      ? "over"
+      : notes.length > 0
+        ? "near"
+        : "ok";
+    changed.push({ skill, before, wordsLeft, descriptionLeft, status, notes });
+  }
+  const rank = { over: 0, near: 1, ok: 2 };
+  return changed.sort(
+    (a, b) =>
+      rank[a.status] - rank[b.status] ||
+      a.wordsLeft - b.wordsLeft ||
+      a.skill.name.localeCompare(b.skill.name),
+  );
+}
 
-function withDelta(value, before, compared) {
-  if (!compared) return String(value);
-  return before === undefined
-    ? `${value} (new)`
-    : `${value} (${signed(value - before)})`;
+const ICON = { over: "❌", near: "⚠️", ok: "✅" };
+
+export const NO_CHANGE = `${MARKER}\n### Skill size\n\nNo skill changed.\n`;
+
+// The PR comment: only the skills the PR changes, each with what to do. null
+// when it changes none, so the job posts nothing.
+export function renderComment(report, { headSha, runUrl } = {}) {
+  const { baseRef } = readReport(report);
+  SHA_OR_NONE(headSha);
+  if (runUrl !== undefined && !RUN_URL.test(runUrl)) {
+    throw new Error("Invalid run URL");
+  }
+  const changed = changedSkills(report);
+  if (changed.length === 0) return null;
+  const over = changed.filter((entry) => entry.status === "over").length;
+  const near = changed.filter((entry) => entry.status === "near").length;
+  const title =
+    over === changed.length
+      ? `${plural(over, "skill")} over a cap`
+      : [
+          `${plural(changed.length, "skill")} changed`,
+          ...(over > 0 ? [`${over} over a cap`] : []),
+          ...(near > 0 ? [`${near} near a cap`] : []),
+        ].join(", ");
+  const lines = [
+    MARKER,
+    `### Skill size: ${title}`,
+    "",
+    "| | Skill | Words | Left | Description | Left |",
+    "| --- | --- | ---: | ---: | ---: | ---: |",
+  ];
+  for (const { skill, before, wordsLeft, descriptionLeft, status } of changed) {
+    lines.push(
+      `| ${ICON[status]} | ${skill.name} | ${withDelta(skill.words, before?.words)} | ${number(wordsLeft)} | ${withDelta(skill.description, before?.description)} | ${number(descriptionLeft)} |`,
+    );
+  }
+  const notes = changed.flatMap(({ skill, notes }) =>
+    notes.map((note) => `${ICON[note.status]} **${skill.name}** ${note.text}`),
+  );
+  if (notes.length > 0) lines.push("", ...notes);
+  const footer = [];
+  if (headSha) footer.push(`Merge of ${short(headSha)} into ${short(baseRef)}`);
+  if (runUrl) footer.push(`[run](${runUrl})`);
+  if (footer.length > 0) lines.push("", `<sub>${footer.join(" · ")}</sub>`);
+  return `${lines.join("\n")}\n`;
 }
 
 function totals(skills, expert) {
@@ -127,35 +227,21 @@ function totals(skills, expert) {
   };
 }
 
-// The comment body, or the job summary when headSha is the commit measured.
-export function renderReport(report, { headSha, runUrl } = {}) {
+// The job summary: the comment, then every skill's totals and the unchanged
+// skills near the word cap, for anyone who wants the whole picture.
+export function renderSummary(report, { headSha } = {}) {
   const { baseRef, current, baseline } = readReport(report);
+  SHA_OR_NONE(headSha);
   const compared = baseline !== null;
-  if (headSha !== undefined && !SHA.test(headSha)) {
-    throw new Error("Invalid head SHA");
-  }
-  if (
-    runUrl !== undefined &&
-    !/^https:\/\/github\.com\/[\w.-]+\/[\w.-]+\/actions\/runs\/\d+$/.test(
-      runUrl,
-    )
-  ) {
-    throw new Error("Invalid run URL");
-  }
-  const short = (sha) => `\`${sha.slice(0, 7)}\``;
-  const lines = [MARKER, "### Skill size", ""];
-  if (headSha && compared) {
-    lines.push(
-      `Tested merge for ${short(headSha)} against base ${short(baseRef)}. Deltas in parentheses.`,
-    );
-  } else if (compared) {
-    lines.push(
-      `Measured against base ${short(baseRef)}. Deltas in parentheses.`,
-    );
+  const lines = [];
+  if (compared) {
+    const comment = renderComment(report, { headSha });
+    lines.push((comment ?? NO_CHANGE).replace(`${MARKER}\n`, "").trimEnd(), "");
   } else if (headSha) {
-    lines.push(`Measured ${short(headSha)}.`);
+    lines.push(`### Skill size`, "", `Measured ${short(headSha)}.`, "");
   }
   lines.push(
+    "#### All skills",
     "",
     "| Surface | Skills | Body words | Description chars |",
     "| --- | ---: | ---: | ---: |",
@@ -165,83 +251,36 @@ export function renderReport(report, { headSha, runUrl } = {}) {
     ["expert", true],
   ]) {
     const now = totals(current, expert);
-    const before = compared ? totals(baseline, expert) : {};
+    const before = compared ? totals(baseline, expert) : null;
     const cells = ["skills", "words", "description"].map((key) =>
-      withDelta(now[key], before[key], compared),
+      before ? withDelta(now[key], before[key]) : number(now[key]),
     );
     lines.push(`| ${label} | ${cells.join(" | ")} |`);
   }
-  lines.push(
-    "",
-    `Body words: the SKILL.md body after its frontmatter, counted as \`pnpm style\` counts it. Each body enters context when its skill triggers, and fails CI past ${WORD_CAP.toLocaleString("en-US")} words. Description chars: code points of every description an agent loads at startup. A core description stays under 500, an expert one at ${DESCRIPTION_CAP.expert.toLocaleString("en-US")} or less.`,
-  );
-
-  const header = [
-    "| Skill | Words | Word headroom | Description | Description headroom |",
-    "| --- | ---: | ---: | ---: | ---: |",
-  ];
-  const row = (skill, deltas) => {
-    const before = baseline?.get(skill.name);
-    return `| ${skill.name} | ${withDelta(skill.words, before?.words, deltas)} | ${WORD_CAP - skill.words} | ${withDelta(skill.description, before?.description, deltas)} | ${descriptionCap(skill) - skill.description} |`;
-  };
-  const byHeadroom = (a, b) =>
-    b.words - a.words || a.name.localeCompare(b.name);
-  const isChanged = (skill) => {
-    if (!compared) return false;
-    const before = baseline.get(skill.name);
-    return (
-      before === undefined ||
-      before.words !== skill.words ||
-      before.description !== skill.description
-    );
-  };
-  const changed = [...current.values()].filter(isChanged).sort(byHeadroom);
-  // Most core descriptions sit within a few characters of their cap by design,
-  // so only the word count decides what counts as near a cap.
+  const changedNames = new Set(changedSkills(report).map((e) => e.skill.name));
   const nearCap = [...current.values()]
-    .filter((skill) => !isChanged(skill) && skill.words >= WORD_NOTICE)
-    .sort(byHeadroom);
-  if (changed.length > 0) {
-    lines.push(
-      "",
-      "**Skills changed by this PR**",
-      "",
-      ...header,
-      ...changed.map((skill) => row(skill, true)),
-    );
-  }
+    .filter(
+      (skill) => !changedNames.has(skill.name) && skill.words >= WORD_NOTICE,
+    )
+    .sort((a, b) => b.words - a.words || a.name.localeCompare(b.name));
   if (nearCap.length > 0) {
     lines.push(
       "",
-      "<details>",
-      `<summary>${nearCap.length}${compared ? " unchanged" : ""} skill${nearCap.length === 1 ? "" : "s"} within ${WORD_CAP - WORD_NOTICE} words of the ${WORD_CAP.toLocaleString("en-US")}-word cap</summary>`,
+      `#### ${plural(nearCap.length, "other skill")} within ${WORD_CAP - WORD_NOTICE} words of the ${number(WORD_CAP)}-word cap`,
       "",
-      ...header,
-      ...nearCap.map((skill) => row(skill, false)),
-      "",
-      "</details>",
+      "| Skill | Words | Left |",
+      "| --- | ---: | ---: |",
+      ...nearCap.map(
+        (skill) =>
+          `| ${skill.name} | ${number(skill.words)} | ${number(WORD_CAP - skill.words)} |`,
+      ),
     );
-  }
-  if (changed.length > 0 || nearCap.length > 0) {
-    lines.push("", "Negative headroom fails `pnpm style`.");
   }
   if (compared) {
     const removed = [...baseline.keys()]
       .filter((name) => !current.has(name))
       .sort();
-    if (removed.length > 0) {
-      lines.push("", `Removed: ${removed.join(", ")}.`);
-    }
-  }
-  const problems = overBudget(report);
-  if (problems.length > 0) {
-    lines.push(
-      "",
-      `**Over budget, failing CI:** ${problems.map((entry) => `${entry.name} (${entry.problem})`).join("; ")}.`,
-    );
-  }
-  if (runUrl) {
-    lines.push("", `[JSON artifact and run](${runUrl})`);
+    if (removed.length > 0) lines.push("", `Removed: ${removed.join(", ")}.`);
   }
   return `${lines.join("\n")}\n`;
 }

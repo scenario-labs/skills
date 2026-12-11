@@ -3,7 +3,7 @@
 // report CI posts on pull requests (docs/ci-and-releases.md, "CI").
 //
 //   node scripts/skill-size-report.mjs [--base-ref <sha>]       JSON report on stdout
-//   node scripts/skill-size-report.mjs --markdown <report.json> [--head <sha>]
+//   node scripts/skill-size-report.mjs --markdown <report.json> [--head <sha>]   job summary
 //
 // --base-ref measures that commit's skills too, for the deltas. It reads the
 // commit through git, so the commit must be fetched first.
@@ -13,7 +13,11 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { parse } from "yaml";
-import { REPORT_VERSION, readReport, renderReport } from "./lib/skill-size.mjs";
+import {
+  REPORT_VERSION,
+  readReport,
+  renderSummary,
+} from "./lib/skill-size.mjs";
 import { listSkills } from "./lib/skills.mjs";
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -110,7 +114,7 @@ function main(args) {
   if (markdown !== undefined) {
     const report = JSON.parse(readFileSync(markdown, "utf8"));
     process.stdout.write(
-      renderReport(report, { headSha: option(args, "--head") }),
+      renderSummary(report, { headSha: option(args, "--head") }),
     );
     return 0;
   }

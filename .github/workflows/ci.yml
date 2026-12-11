@@ -112,13 +112,13 @@ jobs:
         with:
           script: |
             const fs = require('node:fs');
-            const { MARKER, readReport, renderReport } = await import(
+            const { MARKER, NO_CHANGE, readReport, renderComment } = await import(
               `${process.env.GITHUB_WORKSPACE}/scripts/lib/skill-size.mjs`
             );
             const pr = context.payload.pull_request;
             const report = JSON.parse(fs.readFileSync('skill-size/report.json', 'utf8'));
             readReport(report, { expectedBase: pr.base.sha });
-            const body = renderReport(report, {
+            const rendered = renderComment(report, {
               headSha: pr.head.sha,
               runUrl: `${context.serverUrl}/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}`,
             });
@@ -133,6 +133,9 @@ jobs:
             const previous = comments.find(
               (c) => c.user?.login === 'github-actions[bot]' && c.body?.startsWith(MARKER),
             );
+            // A PR that changes no skill gets no comment; an earlier one is reset.
+            const body = rendered ?? (previous ? NO_CHANGE : null);
+            if (body === null || previous?.body === body) return;
             if (previous) {
               await github.rest.issues.updateComment({ ...context.repo, comment_id: previous.id, body });
             } else {
