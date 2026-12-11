@@ -244,7 +244,7 @@ module (23.0+) for unattended runs.
 ```javascript
 // channel: bridge
 // checked: live 27.0
-app.project.save(new File(ARGS.out + "/batch.aep"));
+AEK.core.save(ARGS.out + "/batch.aep");
 return { saved: app.project.file.fsName, queued: app.project.renderQueue.numItems };
 ```
 
@@ -348,7 +348,7 @@ var mv = new MarkerValue("intro"); mv.duration = 0.5; mv.protectedRegion = true;
 c.markerProperty.setValueAtTime(0, mv);
 r.names = []; for (var i = 1; i <= c.motionGraphicsTemplateControllerCount; i++) { r.names.push(c.getMotionGraphicsTemplateControllerName(i)); }
 c.motionGraphicsTemplateName = ARGS.name;
-app.project.save(new File(ARGS.out + "/" + ARGS.name + "_src.aep"));
+AEK.core.save(ARGS.out + "/" + ARGS.name + "_src.aep");
 r.exported = c.exportAsMotionGraphicsTemplate(true, ARGS.out);
 r.bytes = new File(ARGS.out + "/" + ARGS.name + ".mogrt").length;
 return r;
@@ -514,7 +514,7 @@ R.ok = rep.ok; R.failed = rep.failed; R.skipped = skipped;
 R.disk = AEX.batch.diskCheck(ARGS.out, 15e6 / 8 * c.duration, 2);
 if (!R.disk.ok) { throw new Error("Not enough space: " + R.disk.freeMB + " MB free, " + R.disk.needMB + " MB needed"); }
 AEX.batch.queue(c, ARGS.out + "/" + AEX.batch.fill("chart_{n}rows_v001", { n: rep.ok.length }) + ".mp4", { om: "H.264 - Match Render Settings - 15 Mbps", rs: "Best Settings" });
-app.project.save(new File(ARGS.out + "/chart_batch.aep"));
+AEK.core.save(ARGS.out + "/chart_batch.aep");
 return R;
 ```
 
@@ -638,7 +638,7 @@ for (i = 0; i < data.rows.length; i++) {
     }
 }
 var manifest = AEX.batch.renderManifest(ARGS.manifest);
-app.project.save(new File(ARGS.aep));
+AEK.core.save(ARGS.aep);
 return { rows: rows, queued: manifest.length };
 ```
 

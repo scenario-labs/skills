@@ -317,7 +317,7 @@ template and reuse it with `render`.
 var c = AEK.core.comp(ARGS.comp);
 // the template stays in the person's preferences: prefixed name, listed in the report
 var t = AEX.delivery.saveTemplate(c, "H.264 - Match Render Settings - 15 Mbps", "Agent - H264 NoAudio", { "Output Audio": "Off" });
-app.project.save(new File(ARGS.aep));   // aerender reads the saved file only
+AEK.core.save(ARGS.aep);   // aerender reads the saved file only
 return t;
 ```
 
