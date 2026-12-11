@@ -122,8 +122,8 @@ three frames: the title 90 % visible or more and inside the frame; no letter int
 a 3D null at the subject, a one-node camera parented to it, Y rotation on the null, the push on the
 camera. Leave `height` out: the camera then sits at distance x tan(-tilt) and pushes along its view
 line, so the subject stays centered (measured: height 0 at tilt -9 put it 211 px high).
-`bezier: [0.25, 0, 0.35, 1]` spreads the move; [0.3, 0, 0.12, 1] spends it in the first two seconds.
-Constant drift: Create Orbit Null ([gui-paths](references/gui-paths.md)). GATE:
+`bezier: [0.25, 0, 0.35, 1]` holds through the last quarter; [0.3, 0, 0.12, 1] through the last
+half. Constant drift: Create Orbit Null ([gui-paths](references/gui-paths.md)). GATE:
 `AEX.threeD.screenPoint` of the null reads the comp center at both ends; no linear key; no frame
 crops the product. `AEX.threeD.parallax` of the subject against a far reference: 25 % of comp width
 or more over the shot, 3 % or more per 1 s window except a final hold.

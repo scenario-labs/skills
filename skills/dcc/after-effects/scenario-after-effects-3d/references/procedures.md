@@ -202,7 +202,7 @@ Warm up, three frames, one sheet, then aerender on the saved project.
 var c = AEK.core.comp(ARGS.comp), out = { ms: [] }, t0, i, times = [0, c.duration / 2, c.duration - c.frameDuration * 2];
 out.warmUpMs = AEX.threeD.warmUp(c, ARGS.out + "/warmup.png");
 for (i = 0; i < times.length; i++) { t0 = new Date().getTime(); AEK.capture.frame(c, times[i], ARGS.out + "/check_" + i + ".png"); out.ms.push(new Date().getTime() - t0); }
-app.project.save(new File(ARGS.project));
+AEK.core.save(ARGS.project);
 return out;
 ```
 
@@ -211,6 +211,10 @@ python3 ae.py sheet <out>/sheet.jpg <out>/check_0.png <out>/check_1.png <out>/ch
 python3 ae.py aerender --project <project>.aep --comp product_final --out <out>/product_v001.mp4 --template "H.264 - Match Render Settings - 15 Mbps"
 python3 ae.py probe <out>/product_v001.mp4
 ```
+
+Plan the render time before starting it. Measured at 1920x1080 with CC Force Motion Blur at 8
+samples: 96 frames in 671 s, 7 s a frame against 1.4 s at 960x540. Run a render that long in the
+background.
 
 Check: no frame is missing the model; probe shows the expected size, fps and frame count (72 frames
 for 3 s at 24 fps). Render Quality, Smoothness and the shadow casting box are set in the GUI only.
@@ -372,6 +376,11 @@ Check, measured on 27.0 with a generated speaker GLB at 960x540:
   the H.264 file with grain 1.2.
 - On the sheet: the base sits in a dark contact band, the reflection fades and softens away from the
   base, no floor edge or horizon shows, the product is never cropped.
+- A darker floor loses the spot shadow. Floor [0.06, 0.065, 0.075] with key 85 and darkness 55: 2.3
+  levels between the lit floor and the shadow at 8 bpc, not readable. Floor [0.13, 0.14, 0.16] with
+  key 140 and darkness 70: 9.4 levels, readable and still dark.
+- The contact shadow sizes above (0.9 and 0.42 of the width) fit a round base. A box base 0.7 as
+  deep as wide took 1.1 and 0.85.
 
 Scaling and the floor's far edge:
 
@@ -527,6 +536,9 @@ Check, measured at 1920x1080 on a generated speaker GLB:
 - After: title z 1500 at size 380, offset 160 px left, product shifted 25 px; orbit 14 to -14, push
   450, tilt -16, bezier [0.25, 0, 0.35, 1]. Title visible 1.0 and inside the frame at all three
   times, product offset -20 to 16 px, parallax 27.4 % (windows 7.7, 11.7, 6.3, 1.8 %).
+- On a 4 s shot, orbit 20 to -20 degrees, push 250 (34.8 %): bezier [0.25, 0, 0.35, 1] read 10.2,
+  14.8, 7.7 and 2.1 %, so its last second is the hold. `influence: 40` read 4.5, 12.4, 13.0 and 5.0
+  %: use it when the camera must still move on the last frame.
 - An orbit of 22 to -22 degrees measured 44 % but carried the title off the frame edge at both ends:
   the in-frame check catches it where the visible fraction does not.
 - Focus, aperture 130, Focus Area Width 300, focus on the product: title radius 0.5, 1.0, 2.5, 5.0,
