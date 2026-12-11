@@ -121,7 +121,9 @@ Editing an edit melts faces and costumes. Rendered pages are evidence, not refer
   count against a page. The anchor pages' tries are counted apart from the book's.
 - When the cap runs out below Distinctive, with the user present show the best try and ask whether
   to accept it or change the direction. Unattended, ship the strongest try, record its verdict and
-  residual defects, and report the gap. Do not start the next page on the hope of a later pass.
+  residual defects, and report the gap. A defect that is never accepted stops the run instead
+  ([budget-and-gates.md](budget-and-gates.md)). Do not start the next page on the hope of a later
+  pass.
 - An unattended run states a stop rule in the brief card: one fix round in the Quick lane and at
   most three in the others, then the strongest tries ship with their residual list.
 

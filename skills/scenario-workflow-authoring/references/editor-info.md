@@ -145,10 +145,22 @@ using one.
   canvas editor's rendering of the expression, observed at authoring time.
 - Concatenate with `+`:
   `'A portrait of ' + trim(text1_output) + ' in the style of ' + text2_output`.
-- Custom functions: `trim(string)`, `slice(list, start, end)`. Standard CEL is available (`size`,
-  `matches`, `startsWith`, `endsWith`, `contains`, `replace`, `split`, `substring`, `lowerAscii`,
-  `upperAscii`, and the `has` / `all` / `exists` / `map` / `filter` macros). The ternary
-  `condition ? a : b` works, which is how a prompt varies with an input (see the `ifElse` section).
+- Custom functions: `trim(string)`, `slice(list, start, end)`.
+- Confirmed by a real run at authoring time: `trim(s)`, `size(x)`, `s.split(sep)` with list indexing
+  (`[0]`), and the ternary `condition ? a : b`, which is how a prompt varies with an input (see the
+  `ifElse` section).
+- Standard CEL not yet confirmed by a real run: `s.matches(re)`, `s.startsWith(p)`, `s.endsWith(p)`,
+  `s.contains(sub)`, `s.substring(start, end)`, `s.lowerAscii()`, `s.upperAscii()`, and the `has` /
+  `all` / `exists` / `map` / `filter` macros.
+- `replace` is not available: `s.replace(old, new)` fails a real run with "found no matching
+  overload". Substitute a single token with `split` instead:
+  `s.split('{T}')[0] + x + s.split('{T}')[1]`, guarded by `size(s.split('{T}')) == 2`.
+  - A token that appears n times splits into n + 1 pieces. Indexing only `[0]` and `[1]` then drops
+    the text after the second token.
+  - For a fixed count, chain every piece with `+ x +` and guard on that size. Give any other count
+    its own ternary branch.
+- A dry run does not catch a CEL runtime error. Confirm a `transformText` expression with a real
+  run, inside the task's budget. Without one, report the dry-run price and stop.
 - Never feed a `splitText` output (a list) into `transformText` (single text); route lists through
   `forEach` or `sliceAssets`.
 
@@ -234,9 +246,10 @@ resolve it; reject cancels the workflow or the containing loop iteration.
   territory: ask before publishing.
 - Updating `editor_info` on an already `ready` workflow leaves it running the STALE previously
   compiled flow until you publish again; the response's publish hint is the only signal.
-- Unpublish (reverting a ready app to draft) is a webapp action: the underlying API accepts a
-  `status` field, but the MCP `workflow_update` tool does not expose one. Through MCP, fix a bad app
-  by editing `editor_info` and publishing over the top.
+- Unpublish a ready app with `workflow_update` and `status: "draft"`. Per the tool description,
+  setting draft unpublishes without deleting the graph or compiled flow. Unpublishing is
+  user-consent territory: ask before doing it; with consent granted in the task, proceed, otherwise
+  stop and report instead of unpublishing.
 - `workflow_update` includes `name` only when non-empty (renaming to `""` silently no-ops);
   `description: ""` does clear.
 - Statuses are exactly `draft`, `ready`, `deleted`. "Has an app" really means `flow` is non-empty.

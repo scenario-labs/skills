@@ -36,7 +36,9 @@ inspected again takes the verdict fixed, keeps its defects as history and no
 longer counts as failing. A cell whose residual is accepted and logged (the
 fix ladder or the budget ran out) takes the verdict accepted, keeps its
 defects and a "final" note, and no longer counts as failing either. A pass-through, layout or place defect
-is never accepted: check lists it as a problem.
+is never accepted: check lists it as a problem. When more than a third of a page of three or more
+cells is accepted, the decision is "redraw page while budget remains"; once the cap is spent the
+page ships with its residuals listed.
 
 A defect may carry "severity": "minor" (a reader would not notice it at reading
 size). Only cells with a major defect count toward the third that sends a page
@@ -441,6 +443,21 @@ def crop_outputs(cells, out_dir, page=None):
     return [out_dir / name for name in names]
 
 
+def _defect_field_problems(label, defect):
+    """The fields every recorded defect carries, whatever its cell's verdict."""
+    problems = []
+    if defect.get("class") not in DEFECT_CLASSES:
+        problems.append(f"{label}: defect class must be one of {', '.join(DEFECT_CLASSES)}")
+    if not str(defect.get("fix", "")).strip():
+        problems.append(f"{label}: every defect needs a one-line fix instruction")
+    defect_box = defect.get("box")
+    if not (isinstance(defect_box, list) and len(defect_box) == 4):
+        problems.append(f"{label}: every defect needs its box [x, y, width, height] in page pixels")
+    if not str(defect.get("note", "")).strip():
+        problems.append(f"{label}: every defect needs a note")
+    return problems
+
+
 def check_report(report, expect_panels=None):
     cells = report.get("cells") if isinstance(report, dict) else None
     if not isinstance(cells, list) or not cells:
@@ -475,6 +492,7 @@ def check_report(report, expect_panels=None):
             if not str(entry.get("final") or "").strip():
                 problems.append(f"{label}: an accepted verdict logs the residual in final")
             for defect in defects:
+                problems.extend(_defect_field_problems(label, defect))
                 if defect.get("class") in NEVER_ACCEPTED:
                     problems.append(f"{label}: a {defect.get('class')} defect is never accepted; fix it or redraw the page")
             continue
@@ -490,15 +508,7 @@ def check_report(report, expect_panels=None):
                 problems.append(f"{label}: severity must be major or minor")
             if defect.get("severity") == "minor" and defect.get("class") in NEVER_ACCEPTED:
                 problems.append(f"{label}: a {defect.get('class')} defect is always major")
-            if defect.get("class") not in DEFECT_CLASSES:
-                problems.append(f"{label}: defect class must be one of {', '.join(DEFECT_CLASSES)}")
-            if not str(defect.get("fix", "")).strip():
-                problems.append(f"{label}: every defect needs a one-line fix instruction")
-            defect_box = defect.get("box")
-            if not (isinstance(defect_box, list) and len(defect_box) == 4):
-                problems.append(f"{label}: every defect needs its box [x, y, width, height] in page pixels")
-            if not str(defect.get("note", "")).strip():
-                problems.append(f"{label}: every defect needs a note")
+            problems.extend(_defect_field_problems(label, defect))
         if _int(entry.get("rounds", 0)) > 2:
             problems.append(f"{label}: more than two edit rounds; regenerate or accept and log")
     # On a one- or two-cell page (a webtoon screen, a splash), one fixable cell is already more
@@ -525,12 +535,23 @@ def check_report(report, expect_panels=None):
             layout.append(f"cell {entry.get('cell', '?')}: layout defect")
     if layout:
         regenerate = True
-    decision = "regenerate page" if regenerate else ("fix cells" if failing else "ship")
+    accepted = sum(1 for entry in cells if entry.get("verdict") == "accepted")
+    # The small-page rule above applies to accepted cells too: one accepted cell is already more
+    # than a third of a one- or two-cell page.
+    too_many_accepted = len(cells) >= 3 and accepted * 3 > len(cells)
+    if regenerate:
+        decision = "regenerate page"
+    elif failing:
+        decision = "fix cells"
+    elif too_many_accepted:
+        # check cannot know the budget, so the decision names the condition instead of "ship".
+        decision = "redraw page while budget remains"
+    else:
+        decision = "ship"
     summary = {"cells": len(cells), "failing": failing, "decision": decision, "problems": problems}
     summary["major"] = major_failing
-    accepted = sum(1 for entry in cells if entry.get("verdict") == "accepted")
     summary["accepted"] = accepted
-    if accepted * 3 > len(cells):
+    if too_many_accepted:
         summary["accepted_note"] = "more than a third of the cells are accepted: redraw the page while budget remains"
     if layout:
         summary["layout"] = layout

@@ -11,14 +11,10 @@ license: MIT
 A comic fails when a late decision breaks early work: a style change after the cast sheets, a
 character invented on page 20, lettering proofread only at the end. Lock decisions in order: story,
 direction, style, cast, script, pages, review, delivery. The size of the book changes how much is
-locked and recorded, never the order. A comic can pass every check and still be stock: slop that
-nothing ties to this story or this hand. Taste is a phase here, with a gate:
-[art-direction.md](references/art-direction.md). A whole page also hides slop a reader sees at once,
-a hand with no thumb or an oar through a lap, so every cell gets its own inspection:
-[cell-inspection.md](references/cell-inspection.md). Taste serves the reader: a comic that employees
-or customers must understand puts clarity first ([clear-first.md](references/clear-first.md)). A
-short comic takes under an hour, held there by gates:
-[budget-and-gates.md](references/budget-and-gates.md).
+locked and recorded, never the order. A comic can pass every check and still be stock. Taste is a
+phase here, with a gate: [art-direction.md](references/art-direction.md). Every cell gets its own
+inspection: [cell-inspection.md](references/cell-inspection.md). A short comic takes under an hour,
+held there by gates: [budget-and-gates.md](references/budget-and-gates.md).
 
 Connection and the core loop: `scenario` skill. Identity across pages: `scenario-consistency`.
 Reference roles: `scenario-multi-reference`. Exact text: `scenario-text-overlay`. Iteration:
@@ -61,7 +57,7 @@ estimate only when the user gave a ceiling it fits or said to spend; otherwise s
 card with the number. If the user has no story or no look, propose options instead of asking an open
 question. A finished script, images or a video clip each have their own route:
 [starting-points.md](references/starting-points.md). A comic from a film asks its choices one at a
-time.
+time, and its leads are picked before the other sheets are drawn.
 
 ## Quick reference
 
@@ -180,10 +176,14 @@ manifest, script and sheets, never from an edited page, and ends in a new manife
    request. Then her grandfather. The user approves the likeness (unattended: check each trait
    against the photo and log it). Pages use the sheet, not the photo.
 8. Proof the two densest pages together at a middle quality value and apply the lettering test. Then
-   submit all the other proofs at once with `wait: false` and collect them with `jobs_wait`. A
-   return of `in_progress` is not a failure: call it again with the returned `pending_job_ids`, and
-   never relaunch or cancel. Read the proofs, fix the prompt text, then submit every final at once
-   at the top quality value from the same prompts and references.
+   submit all the other proofs with `wait: false` and collect them with `jobs_wait`. Stop launching
+   at the first 429. On `parallel-custom-jobs` the refused run created no job: keep at most
+   `actionLimit` jobs in flight, launching it and the rest only as `jobs_wait` retires jobs (with
+   none in flight at the refusal, report the items not launched and stop). Other classes follow the
+   `scenario` skill, never a re-submit inside `remainingSeconds`. A return of `in_progress` is not a
+   failure: call it again with the returned `pending_job_ids`, and never relaunch or cancel. Read
+   the proofs, fix the prompt text, then submit every final the same way at the top quality value
+   from the same prompts and references.
 9. One review pass, run at once: `scripts/cells.py` crops every panel, the inspector and a second
    reader fill each page's `cell_report.json`, the taste review reads the contact sheet, and a cold
    reader reads the pages in order. Each flagged cell gets a masked edit pasted back with

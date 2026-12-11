@@ -44,14 +44,16 @@ Write the size into the prompt ("bold lettering, capitals about 30 px tall on th
 filling each balloon") and size balloons for it. When a balloon cannot hold its words at that size,
 keep the size and shorten the words of a story the agent wrote. In a finished script whose words are
 kept, split the balloon or move it. Ask the user before changing a word (unattended: split, never
-cut). On the proofs and every final, crop one balloon per page, measure the capital height, and view
-the whole page scaled to a phone (about 1080 px tall): every balloon reads without zooming. A proof
-that fails gets a bigger size clause before its final. A final that fails is relettered (overlay,
-which costs no generation) or redrawn, never shipped. When `scenario-text-overlay` and its scripts
-are not installed (`skill_get` serves its text only), render the lettering layer with Pillow in a
-bold condensed face, composite it at the page's exact size, and log the substitution. Once any
-balloon is relettered in overlay, reletter every balloon and caption in the book in the same face,
-so the book keeps one lettering style.
+cut). On the proofs and every final, crop one balloon per page, measure one capital letter's height
+(not the text line's box), and view the whole page scaled to a phone (about 1080 px tall): every
+balloon reads without zooming. A proof that fails gets a bigger size clause before its final. A
+final that fails is relettered (overlay, which costs no generation) or redrawn, never shipped.
+Before an overlay, paint each old balloon and caption blank in its own fill color so no generated
+word shows under the new one. When `scenario-text-overlay` and its scripts are not installed
+(`skill_get` serves its text only), render the lettering layer with Pillow in a bold condensed face,
+composite it at the page's exact size, and log the substitution. Once any balloon is relettered in
+overlay, reletter every balloon and caption in the book in the same face, so the book keeps one
+lettering style.
 
 ## Page prompt anatomy
 

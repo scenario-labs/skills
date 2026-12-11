@@ -1,6 +1,6 @@
 ---
 name: scenario-gemini-omni
-description: "Use when generating, extending, or editing video with Gemini Omni models on Scenario via MCP: text-to-video, image-to-video from a first frame, reference-to-video keeping a character, product, or place consistent, appending footage to a clip, restyling footage by prompt (season, wardrobe, art style), native audio with dialogue and ambience, or picking between first-frame and reference conditioning. Keywords: Gemini Omni Flash, 1.1 Flash, Google, T2V, I2V, V2V, extend, subject consistency."
+description: "Use when generating, extending, editing, or upscaling video with Gemini Omni models on Scenario via MCP: text-to-video, image-to-video from first and last frames, reference-to-video keeping a character, product, or place consistent, appending footage to a clip, restyling footage by prompt, native audio with dialogue and ambience, or replacing a retired Gemini Omni member. Keywords: Gemini Omni 1.2 Flash, 1.1 Flash, Omni Flash, Google, T2V, I2V, R2V, V2V, extend, upscale, 4K."
 license: MIT
 ---
 
@@ -8,14 +8,16 @@ license: MIT
 
 ## Overview
 
-Gemini Omni, Google's video family on Scenario, splits its modes across catalog members instead of
-folding them into one model: a text and first-frame generator (ranked first for text-to-video in
-public arena voting at authoring time), a reference-to-video member for subject consistency, an edit
-member that restyles existing footage, and on the newer 1.1 Flash line an extend member that appends
-footage to a clip. Every member generates audio in the same pass. Pick the line and the member by
-mode with `search`, reading ids and descriptions rather than rank (the newer 1.1 members ranked
-below the original line at authoring time), then treat `model_schema_get` as the contract. Gemini
-image models are the `scenario-gemini-image` skill's domain; Gemini TTS belongs to audio.
+Gemini Omni, Google's video family on Scenario, splits its modes across catalog members:
+
+- a generator (text, first and last frames, references);
+- Reference to Video for subject consistency;
+- Edit to restyle footage, and Extend to append footage;
+- Upscale to raise a clip one tier.
+
+Every generating member returns audio in the same pass. Treat `model_schema_get` as the contract:
+caps and required fields change between lines. Gemini image models are the `scenario-gemini-image`
+skill's domain; Gemini TTS belongs to audio.
 
 Connection and the core loop: see the `scenario` skill; model-agnostic video work: the
 `scenario-video` skill. If a sibling skill named here is missing from your available skills, load it
@@ -23,74 +25,114 @@ with `skill_get` (Scenario MCP) or ask the user to install it
 (https://github.com/scenario-labs/skills#install); unattended, proceed from tool schemas and flag
 the gap.
 
+## Route to a current member
+
+Gemini Omni retires whole lines. At authoring time 1.2 Flash was current, 1.1 Flash was deprecated,
+and the original unversioned Flash members were retired.
+
+- A deprecated member carries `Deprecated` plus `deprecated:<successor id>` in its `search` tags.
+  Exclude them with the raw `filter='NOT tags = "Deprecated"'`.
+- A retired id fails `model_schema_get` and `model_run` with a 410 whose
+  `details.replacementModelId` names a successor. That successor may itself be deprecated: read its
+  tags and follow the chain to an untagged member.
+- Read one id's tags with catalog `model_get` through `scenario_tool_execute_read`; a retired id
+  answers 410 there too.
+- `recommend` still ranked 1.1 Flash at authoring time: check every pick's tags.
+- A request or saved payload names an old id: propose the current member with the payload rebuilt
+  from its schema, and run it only once the user agrees, in the request or in reply. Unattended
+  without that approval, stop and report the proposal.
+- The proposal names every field the rebuild drops, clamps, or adds. Advance approval covers the
+  swap, not a changed value: a shorter `duration` or an Extend prompt the user never wrote still
+  needs the user. Unattended, report it and stop.
+
+Payload changes from 1.1 to 1.2, read from the schemas:
+
+- Extend's `prompt` is now required.
+- `resolution` now moves price: 8 s quoted a flat 160 CU at any tier on 1.1, but 38 to 334 on 1.2.
+- Reference caps rose from 7 (5 on Edit) to 10; generator `duration` now reaches 15.
+
 ## Quick reference
 
-Two lines at authoring time, Flash and 1.1 Flash, one member per mode (names from the live schemas):
+| Member             | Mode                | Required                                        | Caps at authoring time                       |
+| ------------------ | ------------------- | ----------------------------------------------- | -------------------------------------------- |
+| 1.2 Flash          | text or frames      | `prompt` or `image`                             | `referenceImages` up to 10, frames included  |
+| Reference to Video | consistent subjects | `referenceImages` (1 to 10) or `referenceVideo` | clip 3 s or less, alone or beside the images |
+| Edit               | restyle a clip      | `video` (15 s or less) and `prompt`             | `referenceImages` 1 to 10                    |
+| Extend             | continue a clip     | `video` (30 s or less) and `prompt`             | `duration` 3 to 10 appended, default 6       |
+| Upscale            | one tier up         | `video` at exactly 360p, 720p, or 1080p         | 15 s or less; 16:9 or 9:16                   |
 
-| Member             | Mode                | Inputs                                                                                                                                          |
-| ------------------ | ------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
-| Gemini Omni        | text or first frame | `prompt` and/or `image`, plus optional `referenceImages` (up to 7); on 1.1 an optional `lastFrameImage` beside `image`                          |
-| Reference-to-Video | consistent subjects | `referenceImages` required (1 to 7), `prompt` optional; on 1.1 a `referenceVideo` of 3 s or less can replace the images or join up to 5 of them |
-| Edit               | restyle a clip      | `video` and a change `prompt`, both required; optional `referenceImages` (1 to 5)                                                               |
-| Extend (1.1 only)  | continue a clip     | `video` required, `prompt` optional                                                                                                             |
+- **Generators** (1.2 Flash, Reference to Video): `duration` 3 to 15 (default 8), `aspectRatio`
+  `16:9` or `9:16`. A `lastFrameImage` needs `image` and caps `duration` at 10.
+- **Edit and Extend**: no `aspectRatio`; the shape follows the source. Edit has no `duration`.
+  Extend's output is source plus appended seconds (8 s plus 6 returns about 14 s).
+- **`resolution`** on every member but Upscale: `360p` draft, `720p` default, `1080p` and `4k`
+  upscaled.
+- **Upscale**: `720p`, `1080p` (default), or `4k`, one step only: 360p to 720p or 1080p, 720p to
+  1080p or 4K, 1080p to 4K. An Extend output past 15 s cannot be upscaled: run Extend at the final
+  tier.
+- No seed, negative prompt, or audio field exists anywhere in the family.
 
-At authoring time both generators took `duration` 3 to 10 seconds (default 8) and `aspectRatio`
-`16:9` or `9:16`. Edit exposes neither knob: length and shape follow the source clip. Extend
-inherits the shape too (no `aspectRatio`) but takes `duration` 3 to 10 (default 6) as footage
-appended after the source, so an 8 s clip plus 6 returns about 14 s. The original Flash members
-render 720p only; the 1.1 Flash line adds `resolution` on every member: `360p` a faster draft tier,
-`720p` the default, `1080p` and `4k` upscaled. The tier does not move price (at authoring time a
-generation quoted the same at 360p and 1080p, and so did Extend), so a cheap draft is a shorter
-`duration`, not a lower tier. Seed and negative prompt exist nowhere in the family. Cost moves with
-`duration`, a first-frame `image`, Reference-to-Video's references, and Edit's and Extend's source
-clips; Edit spanned the family's widest cost range at authoring time and its jobs ran about twice as
-long, so `dry_run` before editing anything long.
+## Cost
 
-## Sound is prompted, not switched
+`dry_run` quotes on 2026-11-29 (re-quote before spending):
 
-No member has an audio parameter: every clip arrives with generated dialogue, ambience, and effects,
-and the prompt is the only lever. On the generators, end the prompt with an explicit audio line
-naming what should be heard ("crackling campfire, distant owls") and put spoken words in quotes;
-leave it out and the model chooses for you. On Edit, never prompt audio: it regenerates to match the
-new look on its own.
+- **Generator, 8 s**: 38 CU at 360p, 112 at 720p, 168 at 1080p, 334 at 4K. Price scales with seconds
+  times tier; 15 s at 720p quoted 210. A first frame and 1 or 2 references did not move it.
+- **Edit, 12 s source at 720p**: 188 CU, or 78 at 360p.
+- **Extend, same source**: 230 CU for 3 appended seconds, 328 for 10. Each quote matched the
+  source's Edit price plus the generator's rate per appended second, so a longer source costs more.
+- **Upscale, 12 s at 720p**: 84 CU to 1080p, 334 to 4K.
 
-## Identity from images, change from words
+Draft at `360p`. Upscale keeps the approved take, while a regeneration at a higher tier rolls a new
+one. Upscale goes one step per run, so a 360p draft reaches 4K in two runs.
 
-Reference-to-Video takes the subject's look from `referenceImages`, and re-describing it in the
-prompt fights the images. Call the subject "the character" or "the product" and spend the words on
-action, setting, camera, and sound; several angles of one subject tighten the hold, distinct
-subjects share one scene, and with no prompt at all the subjects still appear. There is no
-first-frame anchor here: when the clip must open on an exact composition, pass that still as `image`
-on the base member, which also accepts references alongside it and, on 1.1, a `lastFrameImage` to
-interpolate towards (it needs the first frame).
+## Prompting
 
-Edit is the inverse: motion, camera path, and timing are locked from the source `video`, only the
-look moves. Lead the prompt with the change ("make it winter", "swap the red car for a vintage blue
-Beetle"), name the target concretely, and never ask for new choreography, cuts, or camera moves:
-those instructions will not take.
+No member has an audio switch: the prompt is the only lever. On the generators:
+
+- Open with one continuous shot and the camera setup, then the subject and set.
+- Write the action as timed beats (`[0-4s] ...`) for anything past one movement.
+- End with an `Audio:` line naming what should be heard, spoken words in quotes. Leave it out and
+  the model chooses.
+
+Reference to Video takes the subject's look from `referenceImages`; re-describing it fights the
+images. Call the subject "the character" or "the product" and spend the words on action, setting,
+camera, and sound. Several angles of one subject tighten the hold, and distinct subjects share one
+scene. With no prompt the subjects still appear. For an exact opening composition, pass that still
+as `image` on 1.2 Flash, which also takes references beside it.
+
+Edit is the inverse: motion, camera path, and timing are locked from the source; only the look
+moves. Lead with the change ("make it winter", "swap the red car for a vintage blue Beetle"), then
+list what stays the same. Never ask for new choreography, cuts, or camera moves.
+
+Extend continues from the source's last frames. Its prompt says what happens next, not what the clip
+already shows.
 
 ## Worked example: a mascot short with a consistent character
 
-1. `search` with `target="models"`, `query="gemini omni"`, `public=true`. Pick the member by mode,
-   here `model_google-omni-flash-r2v` (a live hit at authoring time: re-discover each session).
-2. `model_schema_get` with that id: required fields, caps, and defaults before anything else.
+1. `search` with `target="models"`, `query="gemini omni"`, `public=true`,
+   `filter='NOT tags = "Deprecated"'`. Pick by mode, here `model_google-omni-1-2-flash-r2v` (a live
+   hit at authoring time: re-discover each session).
+2. `model_schema_get` with that id: required fields, caps, and defaults.
 3. `upload_asset` two or three angles of the mascot (see the `scenario` skill) to get asset ids.
 4. `model_run` with that `model_id`, `dry_run=true`, and
-   `parameters={"prompt": "The character skips across a rain-slick plaza, catches a falling leaf, and holds it up in triumph. Overcast soft light, low tracking shot. Audio: light rain, footsteps on wet stone, one bright chirp.", "referenceImages": ["asset_a", "asset_b"], "duration": 8, "aspectRatio": "16:9"}`;
-   references and duration move the cost, so re-estimate after changing either.
-5. Repeat `model_run` with `wait=false`, then `jobs_wait` with the returned job id, re-called with
-   `pending_job_ids` on timeout, never a second `model_run`.
-6. `asset_display` the output and review it with sound: the audio is part of the deliverable.
+   `parameters={"prompt": "One continuous low tracking shot across a rain-slick plaza, overcast soft light. [0-4s] The character skips forward and catches a falling leaf. [4-8s] It holds the leaf up in triumph. Audio: light rain, footsteps on wet stone, one bright chirp.", "referenceImages": ["asset_a", "asset_b"], "duration": 8, "aspectRatio": "16:9", "resolution": "360p"}`.
+   Unattended, continue only inside the task's budget; otherwise report the price and stop.
+5. Rerun `model_run` without `dry_run` and with `wait=false`, then `jobs_wait` with the returned job
+   id, re-called with `pending_job_ids` on timeout, never a second `model_run`.
+6. `asset_display` the draft and review it with sound: the audio is part of the deliverable.
+7. For the keeper, `model_schema_get` on the Upscale hit, then `model_run` with
+   `parameters={"video": "<draft asset id>", "resolution": "1080p"}`, `dry_run` first under the same
+   budget rule. Run it as in step 5, `jobs_wait` until no `pending_job_ids` remain, then
+   `asset_display` the 1080p result.
 
 ## Common mistakes
 
-- Describing the reference subject's appearance in the prompt: identity comes from the images; write
-  action and setting around "the character".
-- Asking Edit for new motion, cuts, or re-timing: they are locked to the source; prompt only the
-  look change.
-- Passing `duration` or `aspectRatio` to Edit, or `aspectRatio` to Extend: not in their schemas; the
-  output follows the source clip.
-- Hunting for an audio toggle: none exists; steer sound in the prompt or accept the model's choice.
-- Restating a first-frame `image` as a static scene: describe the motion continuing from it.
-- Packing a multi-scene story into one run: 3 to 10 seconds holds one continuous beat; carry a beat
-  past 10 seconds with Extend, or sequence shots with the `scenario-video-assembly` skill.
+- Running an id a note, `recommend`, or the user named without reading its tags: follow its
+  `deprecated:` successor to a current member.
+- Drafting at `4k`: the tier moved price nearly ninefold at authoring time.
+- Describing the reference subject's appearance in the prompt: identity comes from the images.
+- Asking Edit for new motion, cuts, or re-timing: they are locked to the source.
+- Passing `duration` or `aspectRatio` to Edit, or `aspectRatio` to Extend: not in their schemas.
+- Packing a multi-scene story into one run: one run holds one continuous shot; carry a beat further
+  with Extend, or sequence shots with the `scenario-video-assembly` skill.
