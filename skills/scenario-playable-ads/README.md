@@ -86,11 +86,16 @@ rewritten to name no game.
   of 67 checks in the same fake containers (`tests/scenario-playable-ads/test_qa.py`, run locally
   with Playwright 1.64.1).
 - A reskin of the template (a recolored plate and sheet, one skin cell) built for eleven networks,
-  passed 92 of 92 cell checks in headless Chromium and passed `skin_check.py`, run locally. No skin
-  with generated art has been built from this repository's copy.
+  passed 92 of 92 cell checks in headless Chromium and passed `skin_check.py`, run locally.
+- On 11 December 2026 a clean-room agent reskinned a finished crowd shooter into winter and
+  Halloween skins, each plate an `img2img` edit, for Meta and Mintegral. Each skin passed 42 of 42
+  cell checks and `skin_check.py`; looking at `skins.jpg` caught an aim glow lost on snow, which no
+  check saw.
 - After the eleven-network runtime, the funnel, language, text and layout checks, the template's
   placeholder game passed 118 of 118 checks in the same fake containers, run locally. No network's
   own tool has run on that runtime, and none has ever run for `ironsource` or `chartboost`.
+- With the near-fail and idle-line checks and a fail bot tuned one step short (it ends 37 of 40),
+  the template passed 120 of 120 checks in headless Chromium, run locally with Playwright 1.65.1.
 - On 2 November 2026 the template's placeholder game (built with these scripts) was run in two
   networks' own tools: AppLovin's playable preview (portrait; played to the end card, the CTA click
   registered) and Google's HTML5 validator on the App Campaigns profile (all checks passed, the CTA

@@ -32,13 +32,15 @@ Store links, font and colors stay in `src/index.src.html`.
   next move (or the best target for a lifted run); at the last move, that move.
 - **One solver for everything.** A BFS on the state (one string per container) drives the hint, the
   move limit (optimum + `difficulty.spare`, tuned so the optimum leaves 40 to 70% of the moves: a
-  person plays half as fast as the bot and wastes a few), the last-move moment, the generator and
-  the honest result text: "SO CLOSE! 1 jelly left!" only when one move remains, else "NICE TRY! 3
-  jars to go!"; "TIME'S UP!" for a timer or the round cap.
+  person plays half as fast as the bot and wastes a few). A MOVES count the recording shows is the
+  game's, not the ad's: keep the tuned limit and write both in `notes.md`. Then the last-move
+  moment, the generator and the honest result text: "SO CLOSE! 1 jelly left!" only when one move
+  remains, else "NICE TRY! 3 jars to go!"; "TIME'S UP!" for a timer or the round cap.
 - **Three endings:** the level's own ending (all sorted / move limit / timer), the round cap 60 s
   after the first touch (`rules.roundCap`; the good bot ends at about 32 s, so a slower player still
   finishes), 10 s without input (the end card at once when nothing was moved, else one honest line
-  first).
+  for 1.4 s). The `result` event carries `goal` (the ending level's optimum) and `score` (how much
+  of it the board covered), so `qa.py` checks that the careless run ends one move short.
 - **Sound:** one `drop` per move, pitched up by how many pieces traveled (never one per piece); no
   sound repeats faster than about 3 a second. The mute button is the runtime's.
 - **Sprites:** no sheets. Pieces and containers are stills from the recording (liquid layers are
@@ -55,7 +57,8 @@ made from its frame, named in the manifest entry's `"from"`.
 
 - **Core:** containers (`container.image`) and pieces (one image per color, or liquid colors);
   moving the top piece or run from one container to another.
-- **Optional:** the lid, the mascot, boosters, hidden, frozen and locked pieces, a second level.
+- **Optional:** the lid, the mascot, boosters, hidden, frozen and locked pieces, a second level. One
+  exception: a short board gets a warm-up board before it (What still needs code).
 
 ## What the config controls
 
@@ -126,6 +129,10 @@ untouched. Each part gets `api` (`api.G` is the live state, `G.st` one string pe
   load). Give a fixed `board` instead (search it offline with the same rules), or raise
   `generate.optimal`'s range.
 - A board that does not fit one screen (scrolling shelves, a camera): a full build.
+- A board whose optimum is under about 12 moves ends the good bot's run before 33 s
+  (`active_length_33_52s` fails; a 10-move board ended at 22.7 s). Put a warm-up board before it, as
+  `config.example.json` does, from the same pieces and containers, and say in the brief that the
+  recording shows no warm-up.
 - A board whose optimum is over about 15 moves does not fit the ad: the good bot needs about 2 s a
   move and must end near 35 s, inside the cap (a 22-move, 8-color board ran into it): give the ad a
   smaller board than the recording's level and say so in the brief.
@@ -138,20 +145,21 @@ untouched. Each part gets `api` (`api.G` is the live state, `G.st` one string pe
 lands at about 35 s. The longer cap lets a slower player finish, and lets the careless bot end one
 move short by its own moves, not by the clock. With `"roundCap": 45` the build still passes QA, but
 the careless run ends on "TIME'S UP!" at the cap. Choose with the user, and write the choice in the
-brief.
+brief. Unattended, keep 60 s and say so.
 
 ## What was run
 
-Run from this skill's copy in headless Chromium, in a fresh project with placeholder stills,
-`tune.py` then `build.py --networks all --draft` and `qa.py --speed 2`:
+Run on 11 December 2026 from this skill's copy in headless Chromium, in a fresh project with
+placeholder stills, `tune.py` then `build.py --networks all --draft` and `qa.py --speed 2`:
 
-- **Example** (LEVEL 24, optimum 11): `tune.py` converged with `spare` 9 (20 moves). QA 104 of 104.
-  The good bot won with 45% of the moves left, end card at 35.4 s. The careless bot ended one move
-  short, end card at 52.5 s. The Meta file is 328 KB.
+- **Example** (LEVEL 24, optimum 11): `tune.py` converged with `spare` 9 (20 moves). QA 106 of 106.
+  The good bot won with 45% of the moves left, end card at 35.6 s. The careless bot ended one move
+  short (`score` 10 of `goal` 11), end card at 53.2 s. The Meta file is 338 KB.
 - **`variants/nuts-bolts-hidden-moves.json`** (nuts on bolts, a generated main level, one hidden
-  nut, the sparkle payoff): `spare` 9. QA 104 of 104. The good bot won with 41% of the moves left,
-  end card at 39.9 s. The careless bot ended one move short at 56.7 s, 3 s before the cap: a main
-  level with an optimum over 13 needs a smaller board.
+  nut, the sparkle payoff): `spare` 9. QA 106 of 106, once long banners and callouts were fitted to
+  the view. The good bot won with 41% of the moves left, end card at 39.8 s. The careless bot ended
+  one move short at 57.1 s, 3 s before the cap: a main level with an optimum over 13 needs a smaller
+  board.
 - Untouched, both reach the end card at 10 s.
 
 Smoke-checked earlier without the full QA (the good bot to the end, no console errors): liquid in

@@ -18,8 +18,9 @@ import zipfile
 from pathlib import Path
 import unittest.mock as mock
 
-import numpy  # noqa: F401  qa.py imports it; loaded here once, since patch.dict would unload and reload it
 from PIL import Image
+
+importlib.import_module("numpy")  # qa.py imports it; loaded here once, since patch.dict would unload and reload it
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import fake_playwright  # noqa: E402
@@ -51,7 +52,18 @@ def active(snap, t):
 '''
 FAIL = '''
 
-def fail(snap, t):
+_fails = {"n": 0}
+
+
+def fail(snap, t):  # six of the seven taps: loses one step short of the goal
+    if t < 0.4 or _fails["n"] >= 6:
+        return None
+    _fails["n"] += 1
+    return {"click": (100, 200)}
+'''
+FAR_FAIL = '''
+
+def fail(snap, t):  # one tap, then nothing: loses far from the goal
     return {"click": (100, 200)} if 0.4 <= t < 0.5 else None
 '''
 STORY = '''
@@ -115,8 +127,8 @@ def run_qa(project, *args, faults=()):
 def expected_checks():
     names = {"hook_moves_without_input", "audio_off_before_first_touch", "mute_button_toggles_without_starting",
              "idle_reaches_endcard", "idle_never_autoplays", "idle_timeout_endcard_by_15s",
-             "touch_once_then_idle_reaches_endcard", "replay_restarts_game", "active_wins", "active_length_1_4s",
-             "fail_path_loses", "cta_mintegral_load_calls_gameReady", "cta_mintegral_endcard_signals_gameEnd",
+             "touch_once_then_idle_reaches_endcard", "touch_idle_line_at_most_1_5s", "replay_restarts_game", "active_wins", "active_length_1_4s",
+             "fail_path_loses", "fail_path_ends_close", "cta_mintegral_load_calls_gameReady", "cta_mintegral_endcard_signals_gameEnd",
              "cta_mintegral_replay_signals_gameRetry", "cta_liftoff_endcard_posts_complete",
              "zero_network_requests", "no_console_errors"}
     for net, api in API.items():
@@ -355,6 +367,7 @@ class PartialRunTests(unittest.TestCase):
             ("mute_starts_game", ("hook",), {"mute_button_toggles_without_starting"}),
             ("slow_idle", ("idle",), {"idle_timeout_endcard_by_15s"}),
             ("hangs_after_first_touch", ("touch_idle", "--timeout", "12"), {"touch_once_then_idle_reaches_endcard"}),
+            ("long_idle_line", ("touch_idle",), {"touch_idle_line_at_most_1_5s"}),
             ("cant_win", ("active",), {"active_wins", "active_length_1_4s", "analytics_funnel_active"}),
             ("no_lose", ("fail",), {"fail_path_loses", "analytics_near_fail_tracked"}),
             ("frozen_replay", ("replay",), {"replay_restarts_game"}),
@@ -391,6 +404,14 @@ class PartialRunTests(unittest.TestCase):
                 self.assertEqual({k for k, v in checks.items() if not v}, want, out)
                 self.assertGreater(len(checks), len(want))
                 self.assertEqual(code, 1)
+
+    def test_a_fail_run_far_from_the_goal_fails_ends_close(self):
+        project = new_project(self.tmp, bot=BOT + FAR_FAIL)
+        _, code, _ = run_qa(project, "--only", "fail")
+        checks = self.report(project, "fail")["checks"]
+        self.assertTrue(checks["fail_path_loses"])
+        self.assertFalse(checks["fail_path_ends_close"])
+        self.assertEqual(code, 1)
 
     def test_a_bot_without_fail_or_length_uses_the_default_window(self):
         project = new_project(self.tmp, bot=BOT)

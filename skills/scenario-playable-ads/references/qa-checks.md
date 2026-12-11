@@ -4,7 +4,7 @@
 network. A fake container proves the wiring, not the network's own validator: test in each network's
 preview tool (see [networks.md](networks.md)).
 
-## Base checks (19)
+## Base checks
 
 | Check                                        | Rule                                                                          |
 | -------------------------------------------- | ----------------------------------------------------------------------------- |
@@ -15,9 +15,11 @@ preview tool (see [networks.md](networks.md)).
 | `idle_never_autoplays`                       | untouched, `qa().progress` exists and stays 0 until the end card              |
 | `idle_timeout_endcard_by_15s`                | untouched, the end card shows within 15 s                                     |
 | `touch_once_then_idle_reaches_endcard`       | one tap at 0.8 s, then nothing: the idle timeout or the cap ends it           |
+| `touch_idle_line_at_most_1_5s`               | that run's `result` line holds at most 1.5 s before the end card              |
 | `replay_restarts_game`                       | Replay changes at least 15% of the screen, and no end card returns within 3 s |
 | `active_wins`, `active_length_33_52s`        | `qa_bot.active` wins, end card at 33 to 52 s                                  |
 | `fail_path_loses`                            | `qa_bot.fail` plays badly and does not win                                    |
+| `fail_path_ends_close`                       | the fail run's `result` reaches 75% of `goal`: one step short, not a wipeout  |
 | `cta_{meta,google}_{endcard,pill}_calls_...` | 4 checks: both buttons call the network's CTA                                 |
 | `zero_network_requests`, `no_console_errors` | across every run                                                              |
 | `meta_size_ok`, `google_size_ok`             | 2 MB HTML for Meta, 5 MB ZIP for Google                                       |
@@ -41,7 +43,7 @@ Run for every network built into `dist/`, on top of the base 19:
 ## Funnel, language, text and layout checks
 
 Run on every build, on top of the base and per-network checks. On the template with all eleven
-targets the total is 118 checks.
+targets the total is 120 checks.
 
 Analytics and the build stamp:
 
@@ -93,8 +95,8 @@ QA only; a shipped file never wraps the canvas.
 
 ## The QA bot (`qa_bot.py`)
 
-- `active(snap, t)` plays well; `fail(snap, t)` plays badly. A fail bot that returns `None` is the
-  idle run again, so the losing path stays untested.
+- `active(snap, t)` plays well; `fail(snap, t)` plays carelessly and ends one step short, not far
+  behind. A fail bot that returns `None` is the idle run again, so the losing path stays untested.
 - Bots make the first touch themselves and may read any field of the `qa()` snapshot.
 - `STORYBOARD` names frames of the active run; `STORYBOARD_IDLE` frames of the untouched run. Sample
   the hook at 0.6 s or later: the template tweens it in after 0.1 s.
@@ -132,7 +134,9 @@ and check by eye that compression did not damage the supplied art
 
 ## What the game must do
 
-- Emit `result` with `{result: 'win' | 'close'}` when play ends, then `endcard`.
+- Emit `result` with `{result: 'win' | 'close'}` when play ends, then `endcard`. Add `score` and
+  `goal` (a boss: damage dealt and its full health) so `fail_path_ends_close` can run. A started
+  round that times out holds its line at most 1.5 s; a played ending may hold its result longer.
 - Emit `replay` on Replay. The runtime calls `PA.net.gameEnd()` and `PA.net.gameRetry()` by itself.
 - Expose `qa()` with `phase`, `scale`, `progress`, client-coordinate targets and `cta`.
 - Call `PA.net.cta(source)` for every store exit, and nothing else. `source` names the button for

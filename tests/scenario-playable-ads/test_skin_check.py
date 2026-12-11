@@ -154,6 +154,35 @@ class SkinCheckTests(unittest.TestCase):
         self.assertEqual(bad, {"teams_apart"})
         self.assertLess(row["details"]["pair_blue_red"]["hue_apart"], 40)
 
+    def pairs(self, pairs):
+        spec = json.loads((self.root / "variants.json").read_text())
+        spec["skin_check"]["pairs"] = pairs
+        (self.root / "variants.json").write_text(json.dumps(spec), encoding="utf-8")
+
+    def test_code_drawn_teams_are_read_from_the_skin_palette(self):
+        self.pairs([["palette:team", "palette:enemy"]])
+        self.skin_json({"cfg": {"palette": {"team": "#e0322e", "enemy": "rgba(31,154,74,0.9)"}}})
+        self.cell()
+        out, row = self.check()
+        self.assertEqual(out.returncode, 0, out.stdout)
+        self.assertGreaterEqual(row["details"]["pair_palette:team_palette:enemy"]["hue_apart"], 40)
+
+    def test_the_cell_s_own_palette_goes_over_the_skin_s(self):
+        self.pairs([["palette:team", "palette:enemy"]])
+        self.skin_json({"cfg": {"palette": {"team": "#e0322e", "enemy": "#1f9a4a"}}})
+        spec = json.loads((self.root / "variants.json").read_text())
+        spec["variants"][1]["cfg"] = {"palette": {"enemy": "#e2382f"}}
+        (self.root / "variants.json").write_text(json.dumps(spec), encoding="utf-8")
+        bad, _ = self.failing()
+        self.assertEqual(bad, {"teams_apart"})
+
+    def test_a_pair_the_check_cannot_see_fails_instead_of_passing(self):
+        self.pairs([["palette:team", "ghost"]])
+        self.skin_json({"cfg": {"palette": {"team": "#e0322e"}}})
+        bad, row = self.failing()
+        self.assertEqual(bad, {"teams_apart"})
+        self.assertIn("ghost", row["details"]["pair_palette:team_ghost"]["problem"])
+
     def test_a_sprite_the_plate_swallows_is_a_warning_not_a_failure(self):
         self.cell(images={"blue": (flat((100, 100), (236, 240, 248)), False)})
         out, row = self.check()

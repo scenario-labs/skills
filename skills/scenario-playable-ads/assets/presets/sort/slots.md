@@ -35,6 +35,10 @@ The piece's drawn size is the container kind's `piece` [w, h] (times `piece.size
 still's aspect to it. Hidden pieces ("?") are the same still grayed in code; liquid layers are drawn
 in code (no slot).
 
+The tint darkens the gray still: a mid-gray `nut` comes out duller than the recording. Brighten it
+locally until its lightest face is near white (Pillow's `ImageEnhance.Brightness`; no new job), and
+say so in `notes.md`.
+
 ## Containers (stills, always)
 
 | Slot                              | Max px | Prompt template                                                                                                                                                                                                                                                                      |
