@@ -153,8 +153,12 @@ using one.
   `s.contains(sub)`, `s.substring(start, end)`, `s.lowerAscii()`, `s.upperAscii()`, and the `has` /
   `all` / `exists` / `map` / `filter` macros.
 - `replace` is not available: `s.replace(old, new)` fails a real run with "found no matching
-  overload". Substitute a token with `split` instead: `s.split('{T}')[0] + x + s.split('{T}')[1]`,
-  guarded by `size(s.split('{T}')) > 1`.
+  overload". Substitute a single token with `split` instead:
+  `s.split('{T}')[0] + x + s.split('{T}')[1]`, guarded by `size(s.split('{T}')) == 2`.
+  - A token that appears n times splits into n + 1 pieces. Indexing only `[0]` and `[1]` then drops
+    the text after the second token.
+  - For a fixed count, join every piece with `x` and guard on that size. Give any other count its
+    own ternary branch.
 - A dry run does not catch a CEL runtime error. Confirm a `transformText` expression with a real
   run, inside the task's budget. Without one, report the dry-run price and stop.
 - Never feed a `splitText` output (a list) into `transformText` (single text); route lists through
