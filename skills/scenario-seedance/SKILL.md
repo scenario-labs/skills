@@ -33,6 +33,9 @@ Mode follows from the inputs (names from the live schema):
 | Edit         | `referenceVideos` + edit prompt   | requires `duration: -1`; output follows the source                                                                                                                                                                                                                                                                                                                                                                         |
 | Extend       | `referenceVideos` + extend prompt | inferred from wording: "extend @video1", what holds (character, wardrobe, light), the action that continues, no cut; geometry follows the source; `duration` is the footage appended and the output holds only that tail (a 10 s source with `duration` 15 returned 15 s of new footage at authoring time; Auto priced as the source length), so concatenate source and tail and read the delivered length off `asset_get` |
 
+A `referenceVideos` job with a set `duration` and a prompt describing a new shot runs as reference
+motion; Edit needs `duration: -1` and a prompt that instructs a change to the source.
+
 `image` and the reference arrays are mutually exclusive. `referenceVideos` (motion conditioning) and
 `referenceAudio` (timing and energy, or a speaker's voice) combine with `referenceImages`; on the
 2.0 line reference audio also requires one image or video reference, where 2.5 takes it alone.
@@ -40,12 +43,13 @@ Reference parameters are arrays even for one asset. Prompt tags bind by array or
 `referenceImages[0]`, likewise `@video1` and `@audio1`, and the prompt says what each tag governs
 and what it leaves alone ("@image1 defines the bottle and label, nothing of the set"), for video and
 audio tags as much as for images. A 3D blockout playblast as `@video1` passes on every limb that
-moves in it, so a stepped or rigged walk comes back stiff or sliding. Legless capsule stand-ins
-(scenario-blender-blockout builds them), with a sentence saying they only mark position, height and
-pace, let the model invent the gait. No seed, mask, or camera parameter exists: camera moves live in
-the prompt, one dominant move and one action per shot. Several actions go as timecoded beats ("0-2s
-... 2-4s ..."), one per beat, the last ending inside `duration`, the shot named as one continuous
-take.
+moves in it, so a stepped or rigged walk comes back stiff or sliding. Legless capsule stand-ins,
+with a sentence saying they only mark position, height and pace, let the model invent the gait. The
+scenario-blender-blockout skill builds them in Blender. It installs locally, so `skill_get` cannot
+fetch it: unattended without it, run the playblast as given, still scope `@video1` in the prompt,
+and report the gait risk. No seed, mask, or camera parameter exists: camera moves live in the
+prompt, one dominant move and one action per shot. Several actions go as timecoded beats ("0-2s ...
+2-4s ..."), one per beat, the last ending inside `duration`, the shot named as one continuous take.
 
 A reference track the prompt does not claim is easily ignored, a generated voice line most of all,
 so bind it to a role in words: "@audio1 is her own voice; she speaks it to camera, lips in sync" for
@@ -101,15 +105,16 @@ render. The filter belongs to the family, so a Seedance sibling refuses the same
 identical retry renders it again. Handle it the way the `scenario-moderation` skill teaches: switch
 to another provider first, prompt unchanged apart from moving the `@image` tags to the alternative's
 own reference field per its schema. For `recommend`, text-to-video is `txt2video`, first-frame and
-reference jobs are `img2video`, edit and extend are `video2video`. Two observations at authoring
-time decide what comes after. A character the screen takes for existing intellectual property stays
-blocked whatever the wording: a studio's own well-known character failed while a lesser-known one
-from the same studio, prompt unchanged, passed. Weapon and harm vocabulary ("axe", "blade",
-"eliminated") tripped it even in a cartoon, which is where that skill's one honest rewrite belongs.
-When the block persists past the switch and that rewrite, on the team's own characters for example,
-tell the user they can write to support@scenario.com with the failed job id. Unattended, launch the
-switch only within the spend the task authorized; otherwise stop and report the block with the
-failed job id.
+reference jobs are `img2video`, edit and extend are `video2video`; with both image and video
+references, omit `capability` and let `recommend` infer it from the user's request. Two observations
+at authoring time decide what comes after. A character the screen takes for existing intellectual
+property stays blocked whatever the wording: a studio's own well-known character failed while a
+lesser-known one from the same studio, prompt unchanged, passed. Weapon and harm vocabulary ("axe",
+"blade", "eliminated") tripped it even in a cartoon, which is where that skill's one honest rewrite
+belongs. When the block persists past the switch and that rewrite, on the team's own characters for
+example, tell the user they can write to support@scenario.com with the failed job id. Unattended,
+launch the switch only within the spend the task authorized; otherwise stop and report the block
+with the failed job id.
 
 ## Worked example: a product shot from references
 

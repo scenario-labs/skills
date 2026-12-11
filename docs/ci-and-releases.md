@@ -55,6 +55,7 @@ of its checks as a separate step:
   - It counts body words under `LC_ALL=C.UTF-8`. GNU `wc` under `LC_ALL=C` skips a word made only of
     non-ASCII characters (a lone `→`), so an unpinned count drifted between machines.
   - It prints a notice, never a failure, once `AGENTS.md` passes 30 KiB, ahead of the 32 KiB cap.
+  - It fails a core skill that names an expert tool without saying `skill_get` cannot fetch it.
 - **`pnpm format:check`**: prettier.
 - **`pnpm sync:agent-commands:check`**: the command links and metadata (see
   [agent-commands.md](agent-commands.md)).

@@ -204,6 +204,8 @@ uvx --python 3.12 --from "git+https://github.com/agentskills/agentskills.git#sub
   dependencies (issue #49 tracks the upstream work), so this sentence is the mechanism. It names no
   install command; `pnpm style` fails on one in a skill
   ([why](docs/decisions.md#no-install-commands-in-skills)).
+  - `skill_get` serves core skills only. A core skill naming an expert tool says it installs
+    locally, so `skill_get` cannot fetch it (`pnpm style` checks).
 - Every ask, approval, and paid step says what happens unattended: the task's answer, else a named
   default or stop and report.
   - Unattended, billed work starts only inside a budget or count the task states; otherwise report

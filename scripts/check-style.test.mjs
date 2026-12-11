@@ -576,3 +576,49 @@ test("leaves the repository's own dev skills alone", (t) => {
   );
   assert.ok(!style().includes(FRONTMATTER));
 });
+
+const LOCAL = "A core skill naming an expert tool";
+const expertSkill = `---\nname: scenario-demo-expert\ndescription: Use when testing.\nlicense: MIT\n---\n\nBody.\n`;
+
+test("fails a core skill naming an expert tool without the skill_get note", (t) => {
+  const { write, style } = repo(t);
+  write(EXPERT, expertSkill);
+  write(SKILL, skill("Sculpting is the `scenario-demo-expert` skill's work."));
+  assert.throws(style, (error) => {
+    assert.ok(error.stdout.includes(LOCAL), error.stdout);
+    assert.ok(
+      error.stdout.includes(`${SKILL}: names scenario-demo-expert`),
+      error.stdout,
+    );
+    return true;
+  });
+});
+
+test("accepts the skill_get note wrapped across lines", (t) => {
+  const { write, style } = repo(t);
+  write(EXPERT, expertSkill);
+  write(
+    SKILL,
+    skill(
+      "scenario-demo-expert sculpts. It installs locally, so `skill_get`\ncannot fetch it: ask the user to install it; unattended, proceed\nwithout it and flag the gap.",
+    ),
+  );
+  assert.ok(!style().includes(LOCAL));
+});
+
+test("ignores a longer name that only starts with an expert tool's", (t) => {
+  const { write, style } = repo(t);
+  write(EXPERT, expertSkill);
+  write(SKILL, skill("See `scenario-demo-expert-notes`."));
+  assert.ok(!style().includes(LOCAL));
+});
+
+test("leaves expert tools naming each other alone", (t) => {
+  const { write, style } = repo(t);
+  write(EXPERT, expertSkill);
+  write(
+    "skills/dcc/demo/scenario-demo-rigging/SKILL.md",
+    `---\nname: scenario-demo-rigging\ndescription: Use when testing.\nlicense: MIT\n---\n\nImports \`scenario-demo-expert\`.\n`,
+  );
+  assert.ok(!style().includes(LOCAL));
+});
