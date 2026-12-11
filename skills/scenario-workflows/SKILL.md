@@ -121,8 +121,9 @@ contiguous nor ordered.
 - Calling `workflow_approve` or `workflow_reject` without all three of `workflow_id`,
   `workflow_job_id` and `node_id`: the gate is per node; a parked run never finishes on its own.
   - A parked run's `jobs_wait` row carries `awaiting_input`: one entry per waiting step, each with
-    its `node_id`. Inside a `forEach` loop each item parks its own copy (`<node>__iter__<i>`):
-    answer every one.
+    its `node_id`. Inside a `forEach` loop each item parks its own copy (`<node>__iter__<i>`).
+  - Answer every waiting step with the task's decision. With no decision in the task, leave the run
+    parked and report each pending step.
   - For an older run, find it with `jobs_list` and read it with `job_get` `verbose=true` (compact
     replies omit `metadata`): `metadata.flow` lists per-node statuses, and the pending approval
     node's id is `node_id`.
