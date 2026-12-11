@@ -168,6 +168,12 @@ class BuildGuardTests(unittest.TestCase):
         playable.run(BUILD, p, "--networks", "web")
         self.assertTrue((p / "dist" / "web" / "index.html").is_file())
 
+    def test_every_build_also_writes_the_web_preview_qa_loads(self):
+        p = self.copy("withweb")
+        playable.build(p, "--networks", "meta")
+        self.assertTrue((p / "dist" / "meta" / "index.html").is_file())
+        self.assertTrue((p / "dist" / "web" / "index.html").is_file())
+
     def test_art_with_a_source_frame_builds_for_delivery(self):
         p = self.copy("sourced")
         (p / "analysis").mkdir()

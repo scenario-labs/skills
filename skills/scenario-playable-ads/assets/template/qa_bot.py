@@ -1,14 +1,14 @@
 """QA policies for the playable (read by the skill's scripts/qa.py).
 
-active(snap, t) plays like a good player and must win; fail(snap, t) plays badly (slow, so it keeps touching
-but falls short) and must lose. Both make the first touch themselves: the game never plays a move for anyone.
+active(snap, t) plays like a good player and must win; fail(snap, t) plays carelessly (slow, so it keeps touching
+but falls one step short) and must lose. Both make the first touch themselves: the game never plays a move for anyone.
 Return one action per tick or None:
   {"click": (x, y)} | {"tap_rel": (fx, fy)} | {"drag": ((x1, y1), (x2, y2))} | {"move": (dx, dy)} | None
 All coordinates are client pixels; the game's qa() snapshot already converts its targets.
 """
 _last = {"active": -1.0, "fail": -1.0}
 PACE = 0.3        # seconds between taps for the good player (game time)
-FAIL_PACE = 1.6   # a slow, distracted player: ends about 10 pops short of the goal
+FAIL_PACE = 1.2   # a careless player: ends a few pops short ("SO CLOSE"), not far behind (fail_path_ends_close)
 
 
 def _ready(key, t, gap):

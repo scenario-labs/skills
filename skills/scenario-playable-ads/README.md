@@ -77,6 +77,8 @@ rewritten to name no game.
 - After the eleven-network runtime, the funnel, language, text and layout checks, the template's
   placeholder game passed 118 of 118 checks in the same fake containers, run locally. No network's
   own tool has run on that runtime, and none has ever run for `ironsource` or `chartboost`.
+- With the near-fail and idle-line checks and a fail bot tuned one step short (it ends 37 of 40),
+  the template passed 120 of 120 checks in headless Chromium, run locally with Playwright 1.65.1.
 - On 2 November 2026 the template's placeholder game (built with these scripts) was run in two
   networks' own tools: AppLovin's playable preview (portrait; played to the end card, the CTA click
   registered) and Google's HTML5 validator on the App Campaigns profile (all checks passed, the CTA
