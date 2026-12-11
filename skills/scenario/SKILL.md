@@ -123,8 +123,8 @@ Generating a stylized game prop image:
      work points at the host's egress policy. A CDN 403 alone does not: fetch a fresh URL first.
    - [Sandbox network access](https://mcp.scenario.com/docs/troubleshooting#sandbox-network-access)
      names the setting, on some hosts an organization allowlist the user may not control.
-   - Meanwhile hand over `asset_display`'s `app_url`. The user downloads there and, for a mesh,
-     picks an export format `asset_download` lacks.
+   - Meanwhile hand over `asset_display`'s `app_url`. The user downloads there, picking a mesh
+     export format `asset_download` lacks.
    - The signed URL expires: a last resort, never the deliverable.
 
 Local inputs go up with `upload_asset`:
