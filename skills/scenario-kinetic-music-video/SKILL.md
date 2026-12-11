@@ -153,10 +153,9 @@ Skip this for a graphics-only video, apart from any stills or 3D props. Otherwis
     reference-audio video plus a lip-sync correction model.
   - Code instead of generation for networks, charts, UI and particles.
 - Never send the song to a video model. Turn the model's native audio off when its schema offers it
-  (the render takes sound only from the master either way), and launch in waves within the team's
-  concurrency ceiling (`jobs_wait` re-called with `pending_job_ids`, never `job_get`). Relaunch only
-  a launch refused with 429 `parallel-custom-jobs`: it created no job, and dropping it leaves a hole
-  in the cut.
+  (the render takes sound only from the master either way). Stop launching at the first 429. A
+  `parallel-custom-jobs` refusal created no job, and dropping it leaves a hole in the cut: relaunch
+  it as `jobs_wait` retires jobs, at most `actionLimit` in flight. Other classes follow `scenario`.
 - **Prep** every clip with `tools/prep_clip.sh`: frames, a subject matte (Apple Vision, with
   Scenario background removal as the fallback; see `references/pipeline.md` §5) and tracking
   (MediaPipe pose plus the matte bbox). Inspect the mattes. Write each clip's content, key moments,

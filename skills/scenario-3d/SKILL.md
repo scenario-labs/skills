@@ -20,14 +20,14 @@ schemas and flag the gap.
 
 ## Quick reference
 
-| Step           | Tool                                                                           | Notes                                                                                  |
-| -------------- | ------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------- |
-| Find 3D models | `recommend` with the capability and the user's own words (`search` for a name) | Capabilities: `txt23d`, `img23d`, `3d23d`                                              |
-| Inspect inputs | `model_schema_get`                                                             | Always call before `model_run`                                                         |
-| Generate       | `model_run`                                                                    | Pass reference images as asset IDs                                                     |
-| Wait           | `jobs_wait`                                                                    | Any `job_id` returned without assets goes in `job_ids`; never poll `job_get` in a loop |
-| Preview        | `asset_display`                                                                | Interactive GLB/FBX/VOX/OBJ viewer on MCP App hosts                                    |
-| Download       | `asset_download`                                                               | Returns a URL; save with `curl -L`                                                     |
+| Step           | Tool                                                                           | Notes                                                        |
+| -------------- | ------------------------------------------------------------------------------ | ------------------------------------------------------------ |
+| Find 3D models | `recommend` with the capability and the user's own words (`search` for a name) | Capabilities: `txt23d`, `img23d`, `3d23d`                    |
+| Inspect inputs | `model_schema_get`                                                             | Always call before `model_run`                               |
+| Generate       | `model_run`                                                                    | Pass reference images as asset IDs                           |
+| Wait           | `jobs_wait`                                                                    | Every `job_id` returned without assets; never loop `job_get` |
+| Preview        | `asset_display`                                                                | Interactive GLB/FBX/VOX/OBJ viewer on MCP App hosts          |
+| Download       | `asset_download`                                                               | Returns a URL; save with `curl -L`                           |
 
 ## Worked example: game-ready treasure chest
 
@@ -37,8 +37,9 @@ schemas and flag the gap.
   asks (`ask_user`) about existing concepts, step 1 covers either answer.
 - **Batch price.** Price per asset from one real concept: `dry_run` each candidate on it (later legs
   per step 4), times the count. At authoring time one LLM-based member quoted 1,300 CU at its
-  default effort, a single-image Tripo generator 45. Past the plan's credits, each job's wait grows
-  with its cost.
+  default effort, a single-image Tripo generator 45. Launch the set with `wait=false` and stop
+  launching at the first 429; recover per its class in the `scenario` skill (`parallel-custom-jobs`:
+  at most `actionLimit` jobs in flight).
 
 1. Generate the concept: pick a text-to-image model via `recommend`, then `model_schema_get` and
    `model_run`. Prompt a single centered subject on a plain background. Show a non-biped creature at
@@ -239,7 +240,6 @@ skeleton: see `scenario-video`.
 
 ## Common mistakes
 
-- Running `model_run` without `model_schema_get`: 3D parameters differ between models.
 - Hardcoding model IDs: catalogs rotate (a `deprecated:<replacement_id>` tag names the successor).
 - Promising a named skeleton, an influence count, or bones for wings and extra limbs the chosen
   member does not document: pick the closest body plan, then finish in a DCC.

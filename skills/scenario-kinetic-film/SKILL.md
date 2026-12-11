@@ -48,8 +48,8 @@ node $K/scripts/snap.mjs stills 0.5 b4 b12 b20           # half-size stills at b
 .venv/bin/python $K/scripts/finish.py . --video out/video_1080.mp4 --audio out/mix.wav
 ```
 
-Then render and finish again at `--res 4k` with `--video out/video_4k.mp4`. Outputs are replaced, so
-the check run and the master share `out/final`.
+Unless the brief is 1080p only, render and finish again at `--res 4k` with
+`--video out/video_4k.mp4`. Outputs are replaced, so the check run and the master share `out/final`.
 
 Rules:
 
