@@ -26,6 +26,13 @@ owner"); each member then clicks Connect under Customize, Connectors and signs i
 Scenario account. Keep it on OAuth: a fixed API-key header on an organization connector gives every
 member that key's access.
 
+ChatGPT: Scenario is a published ChatGPT app,
+[Scenario in ChatGPT](https://www.scenario.com/plugins/chatgpt), on this endpoint and the same
+Scenario sign-in. Open it in ChatGPT and add it, connect a Scenario account when prompted, then
+describe the task. It works in the teams and projects that account reaches. Asset previews depend on
+ChatGPT's viewer. On a workspace plan, an admin may first need to allow it
+([ChatGPT workspace symptoms](#chatgpt-workspace-symptoms)).
+
 Claude Code without that connector (not signed in with that account, or nobody has added it yet;
 OAuth starts on first use, `/mcp` authenticates by hand):
 
@@ -66,7 +73,8 @@ Gemini CLI: the server in `~/.gemini/settings.json`, then `/mcp auth scenario`. 
 standard URL through their CLI or configuration file.
 
 Verify with a free call: "List my Scenario teams" should return `teams_list` output.
-`diagnostics_run` names the failing layer when it does not.
+`diagnostics_run` names the failing layer (`auth`, `tenant-scope`, `api-unreachable`, or `healthy`)
+when it does not.
 
 ## Claude connector symptoms
 
@@ -94,6 +102,22 @@ itself.
   - On Enterprise, a custom role sets the same three options per connector or tool, so an owner
     checks the member's role too (Organization settings, Roles).
 
+## ChatGPT workspace symptoms
+
+On ChatGPT Business, Enterprise, and Edu, workspace admins choose which apps members can install and
+use.
+
+- **Installing the app is disabled by an administrator, or access is unavailable**: when ChatGPT
+  shows this for the Scenario app itself, on a workspace plan, the workspace has not allowed it.
+  - An app that was added and connected, whose Scenario calls now fail, is not this case:
+    [re-authenticate](#re-authenticating) instead.
+  - It is not a Scenario outage or a Scenario account problem. Skip `diagnostics_run` and
+    re-authentication: nothing on Scenario's side changes it.
+  - Only a ChatGPT workspace admin can allow the app. The user asks theirs to enable Scenario for
+    members, then adds it again.
+  - Until then, any other client in this file reaches the same Scenario account.
+  - Unattended: report that the workspace admin must allow the app, then stop.
+
 ## Re-authenticating
 
 A connection that worked and then fails, or a server-side authentication fix, needs a fresh
@@ -108,10 +132,53 @@ handshake: clear the client's stored authorization and connect again before debu
   Developer, Edit Config, remove the entry and `rm -rf ~/.mcp-auth`, then re-add and restart.
 - Codex: `codex mcp logout scenario`, then `codex mcp login scenario`.
 - OpenCode: `opencode mcp logout scenario`, then `opencode mcp auth scenario`.
+- ChatGPT: disconnect the Scenario account from the Scenario app, then connect it again and sign in.
 
 Claude Desktop reopening the browser on every message is orphaned `mcp-remote` processes: quit the
 app fully and reboot; if it persists, `pkill -f mcp-remote && rm -rf ~/.mcp-auth`; then switch to
 the Connectors setup above, which ends the problem for good.
+
+## Missing team
+
+A healthy connection can be signed in to an account outside the user's team. `teams_list` returns
+only the teams the signed-in account belongs to, so a team that account was never invited to is
+absent. `diagnostics_run` checks only the team and project passed to it, so it never lists the team
+the user meant.
+
+Symptoms:
+
+- `teams_list` returns no team, or only a personal one where the user expects their studio's.
+- A call is refused because the account is not a member of that team, or of any team.
+- `diagnostics_run` with the missing team's ids reports `tenant-scope`.
+- Plan-gated work is refused with an upgrade prompt: the only team in reach is personal, on a lower
+  `plan` (a `teams_list` field).
+
+No call this account can make adds it to the team. Never retry, pick another team, or relay the
+upgrade prompt as the fix. Instead:
+
+1. Name the connected account. Catalog `consumption_limit_get` (read lane) returns it as
+   `caller.email`, and `caller.kind` tells an account from an API key.
+   - Make this read even when the task authorizes one scope: it is free, writes nothing, and is part
+     of the diagnosis.
+   - Pass a `team_id` that `teams_list` showed, plus one of its `project_id`s when it lists any: a
+     read there is not a switch. A team with no project still answers: `project_id` only adds the
+     project's cap.
+   - With no team, the read has no scope to run in. Then, or with no `caller.email` in the reply,
+     say the tools cannot show it and ask which address the user signed in with.
+2. Tell the user the team is missing because that account is not a member.
+3. Give both fixes:
+   - a team admin invites that exact address, and the invitation takes effect once accepted from its
+     email;
+   - or the user reconnects with the account that is a member
+     ([re-authenticating](#re-authenticating)), signing in as that account when the browser prompts.
+4. After either, re-run `teams_list` and confirm the team appears before any other call.
+
+An API key (`caller.kind: "api_key"`) has no account to invite: it reaches only its own project. The
+fix there is a key created in the user's team and project ([API keys](#api-keys-headless-or-ci)).
+
+Never invite the account or change membership yourself to clear this: a team admin decides.
+Unattended: report the account (or that the tools could not show it) and the fixes that apply, then
+stop.
 
 ## API keys (headless or CI)
 

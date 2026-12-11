@@ -70,9 +70,11 @@ the sub-element inventory comes from looking, or from `asset_analyze` with the e
 as its instruction (both are catalog tools; `asset_describe` prices with `dry_run`).
 
 A set takes one `model_run` per item: a batch-count field repeats one prompt and cannot carry a
-per-item delta clause. Launch in waves within the team's concurrency ceiling (the
-`parallel-custom-jobs` row in the `scenario` skill): a launch refused with that 429 created no job,
-so relaunch it in the next wave instead of dropping it.
+per-item delta clause. Launch with `wait=false` and stop launching at the first 429. On
+`parallel-custom-jobs` the refused run created no job: keep at most `actionLimit` jobs in flight,
+launching it and the rest only as `jobs_wait` retires jobs (with none in flight at the refusal,
+report the items not launched and stop), never dropping it. Other classes follow the `scenario`
+skill, never a re-submit inside `remainingSeconds`.
 
 ## Locking a style without a subject
 
@@ -171,13 +173,14 @@ instead of a generation per frame.
    to the ranked list, and when that holds nothing reference-capable either (`recommend` ranks
    community fine-tunes and can miss first-party models), take a family name from a sibling
    model-family skill (`scenario-gemini-image`, `scenario-seedream`) and `search` for it.
-3. One `model_run` per pose, five in all, launched with `wait=false` in waves within the concurrency
-   ceiling: the byte-identical baseline, the pose alone in the final clause, the hero in the
-   reference field shaped as the schema says: `["asset_hero"]` only under `array: true`. No seed. No
-   control map: a pose map from the hero locks the pose being changed.
-4. `jobs_wait` on each wave, re-calling with `pending_job_ids`, and launch the next pose as a slot
-   frees until all five are done. `asset_display` each against the hero; fix drift by tightening the
-   enumeration, not by chaining outputs.
+3. One `model_run` per pose, five in all, launched with `wait=false` under the 429 rule above: the
+   byte-identical baseline, the pose alone in the final clause, the hero in the reference field
+   shaped as the schema says: `["asset_hero"]` only under `array: true`. No seed. No control map: a
+   pose map from the hero locks the pose being changed.
+4. `jobs_wait` on the launched ids, re-calling with `pending_job_ids`. After a
+   `parallel-custom-jobs` 429, launch the next pose only as a job retires, until all five are done.
+   `asset_display` each against the hero; fix drift by tightening the enumeration, not by chaining
+   outputs.
 
 ## Common mistakes
 
