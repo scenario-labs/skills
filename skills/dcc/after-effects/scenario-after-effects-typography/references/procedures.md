@@ -270,6 +270,10 @@ starts from the last letter. `vary: 0.5` gives the last letter to move half the 
 with `order: "center", vary: 0.5` still passed rest by 16 px of 200 (8 %) and settled by frame 20 at
 24 fps; expressions clean on "TONDA".
 
+`vary` scales the whole selector Amount, every property of the animator with it. With Opacity 0 in
+`properties`, later letters are only partly hidden before they arrive: at `vary: 0.3` the last one
+shows at about 30 %. Keep the Opacity hide on a second animator without `vary`.
+
 For an overshoot of the whole line at once, a range selector is enough: key Amount 100, -8, 0
 (frames 0, 10, 18) with `AEX.type.amount`. Measured: the line rose 12 px past rest with a 150 px
 offset (8 %).
