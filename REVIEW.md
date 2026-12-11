@@ -52,7 +52,7 @@ Everything else is a Nit: wording, style, structure, refactoring.
 - A wrong-arguments finding on a call into a test suite's `helpers.py`. Each suite in
   `tests/<name>/` runs alone (`unittest discover -s`), so `import helpers` loads that suite's file,
   never another suite's file of the same name.
-- Generated or vendored files: `.claude-plugin/marketplace.json`, `.cursor/BUGBOT.md`,
-  `CHANGELOG.md`, `version.txt`, `.release-please-manifest.json`, `pnpm-lock.yaml`,
-  `skills-lock.json`, and the vendored skills in `.agents/skills/` (skill-creator,
+- Generated or vendored files: `.claude-plugin/marketplace.json`, `skills-manifest.json`,
+  `.cursor/BUGBOT.md`, `CHANGELOG.md`, `version.txt`, `.release-please-manifest.json`,
+  `pnpm-lock.yaml`, `skills-lock.json`, and the vendored skills in `.agents/skills/` (skill-creator,
   skill-development, pr-summary, pr-squash-message, pr-handle-comments).

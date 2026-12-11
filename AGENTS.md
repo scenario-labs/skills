@@ -348,8 +348,9 @@ servers, and command lines.
   2. `pnpm manifest`: regenerates `.claude-plugin/marketplace.json` from `skills.sh.json` and the
      skill folders, and stages the copy rendered from their staged versions, so unstaged moves and
      edits never reach the commit.
-  3. `pnpm bugbot`: the same for `.cursor/BUGBOT.md`, a copy of `REVIEW.md`.
-  4. `pnpm validate`: the checks CI runs as separate steps, spec validation on staged skills only.
+  3. `pnpm skills-manifest`: the same for `skills-manifest.json`, the list of skills consumers read.
+  4. `pnpm bugbot`: the same for `.cursor/BUGBOT.md`, a copy of `REVIEW.md`.
+  5. `pnpm validate`: the checks CI runs as separate steps, spec validation on staged skills only.
 - The husky `post-commit` hook runs `scripts/sync-generated-index.mjs`. A path-limited commit
   (`git commit <paths>`) stages those files in a temporary index, and this step copies them into the
   real one.
@@ -374,6 +375,8 @@ servers, and command lines.
   outcome bullet when it leads one), and any goal it leads or serves. Add any sibling it names that
   a command lacks, then update the "N skills." counts.
 - An expert skill joins its family README's install command.
+- A core skill that Genie, Scenario's in-app agent, cannot run joins `genie.json`
+  ([docs/skills-manifest.md](docs/skills-manifest.md)).
 - How skills.sh, the installer picker, and the install commands work:
   [docs/listing-and-install.md](docs/listing-and-install.md).
 
@@ -401,7 +404,7 @@ servers, and command lines.
     also refactor, test, style, and build. A release window holding only those cuts no release at
     all, so a change to shipped skill content must be typed feat, fix, or docs.
 - release-please owns `CHANGELOG.md`, `version.txt`, and `.release-please-manifest.json`, like the
-  marketplace manifest: never hand-edit them.
+  generated manifests: never hand-edit them.
 - Forcing a version, the tag format, the changelog post, and Dependabot:
   [docs/ci-and-releases.md](docs/ci-and-releases.md).
 
@@ -440,8 +443,8 @@ never its copy `.cursor/BUGBOT.md`.
     back to the bare `python3` only when uv is missing.
   - CI installs only hashed locks: after changing a suite's requirements, regenerate the locks
     covering it ([docs/ci-and-releases.md](docs/ci-and-releases.md#ci)).
-- `pnpm test` runs the command, plugin-manifest, Bugbot-copy, index-sync, style, skill-size, hook,
-  readme, and test-runner regression suites as well as the shipped-script suites.
+- `pnpm test` runs the command, plugin-manifest, skills-manifest, Bugbot-copy, index-sync, style,
+  skill-size, hook, readme, and test-runner regression suites as well as the shipped-script suites.
 - `pnpm test:coverage` runs the shipped-script suites with line coverage of core skills, report only
   ([docs/ci-and-releases.md](docs/ci-and-releases.md#ci)).
 - Before merging a new or changed skill, run the application test. Mechanical validation checks the

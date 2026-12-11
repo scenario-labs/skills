@@ -1,0 +1,21 @@
+{
+  "$comment": "Core skills that Genie, Scenario's in-app agent, does not run. Source of the genie field in skills-manifest.json: see docs/skills-manifest.md.",
+  "excluded": [
+    "scenario",
+    "scenario-admin-analytics",
+    "scenario-blender",
+    "scenario-blender-2d-animation",
+    "scenario-chatgpt-pet-create",
+    "scenario-chatgpt-pet-update",
+    "scenario-delete-restore",
+    "scenario-kinetic-music-video",
+    "scenario-model-training",
+    "scenario-orbit-views",
+    "scenario-patina-retexture",
+    "scenario-report",
+    "scenario-task-tracking",
+    "scenario-team-admin",
+    "scenario-workflow-authoring",
+    "scenario-workflows"
+  ]
+}
