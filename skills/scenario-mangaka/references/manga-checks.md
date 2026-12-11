@@ -51,7 +51,8 @@ page. The manga defects add these masks and instructions:
   area, never one box over the whole cell. When the gray wraps around figures and boxes would catch
   line work, build the mask from the smooth-gray pixels themselves (low local variance), grown by a
   few pixels. Dots already on the page, in that cell or any other, keep their own screen. Its
-  collateral figure reads high, since the whole copy changed: only the mask is kept.
+  collateral figure reads high, since the whole copy changed: only the mask is kept. After two
+  patchy tries, keep the drawn shading and log it as a residual.
 - **Mirrored hand or prop.** A masked edit naming the hand in screen terms and against the sheet
   ("his right hand, the far hand, thumb on top of the bar").
 - **Mirrored layout.** A page redraw from a layout clause that names every panel's position.

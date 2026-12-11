@@ -9,6 +9,10 @@
 - Each strip stands alone. A collection keeps one cast and one setting across strips.
 - One standalone strip is one image, so its cast needs no character sheet: the strip prompt
   describes each figure. A collection, or a cast that will return, draws the sheets first.
+- One strip keeps the parent's style round, proof, cell review and cold read; it has no spreads or
+  page sides.
+- Lettering size: the parent's 2%-of-height floor fits a page of two strips. One strip posted alone
+  scrolls on a phone like a webtoon, so it takes the webtoon floor: 2% of the strip's width.
 
 ## Structure
 

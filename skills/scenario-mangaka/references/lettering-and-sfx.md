@@ -31,6 +31,9 @@ its own object, as the parent does, so the model never picks the shape.
   thoughts in Mincho; shouts in heavy Gothic.
 - Books for young readers print small kana (furigana) beside every kanji.
 - Size: the parent's capital-height floor applies to one kana's full height, measured on the ink.
+- Drawn glyph by glyph (the Pillow fallback): use the vertical forms of 、。… (U+FE11, U+FE12,
+  U+FE19), turn ー and brackets a quarter turn clockwise, and set small kana toward the top right of
+  their square.
 - Proofread every glyph: a reader of Japanese, or a vision reader that transcribes each balloon
   against the script. One wrong stroke fails the lettering test.
 
