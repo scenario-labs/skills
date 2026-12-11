@@ -179,7 +179,8 @@ What the editor rejected, so never flag:
    remains, and `check` prints `redraw page while budget remains` for it. Budget remains when the
    ceiling left still holds the redraw's `dry_run` price; otherwise the page ships and the delivery
    offers the redraw at that price. Reletter lettering-size cells in overlay first (no generation),
-   mark them `fixed`, and run `check` again before deciding on a redraw.
+   mark them `fixed` with `rounds: 1` (a local repaint or overlay counts as a round), and run
+   `check` again before deciding on a redraw.
 
 Inspector instruction (fixed output shape, one block per image):
 
