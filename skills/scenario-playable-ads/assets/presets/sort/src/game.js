@@ -1160,8 +1160,10 @@
     G.near = L.near;
     PA.emit("result", {
       result: kind,
-      score: G.completed, // containers sorted against all of them, for qa.py's fail_path_ends_close
-      goal: totalSlots(),
+      // the ending level's optimum and how much of it the board has covered, for qa.py's fail_path_ends_close:
+      // one move short is optimum - 1 of optimum on any board (a count of sorted containers is 2 of 3 on a small one)
+      score: Math.max(0, G.optimal - L.dist),
+      goal: G.optimal,
       why: G.why,
       margin: marginOf(kind, L.dist),
       dist: L.dist,
@@ -2465,17 +2467,27 @@
           k.t > F.callout * 0.75
             ? 1 - (k.t - F.callout * 0.75) / (F.callout * 0.25)
             : 1;
+      const cx = Math.max(150, Math.min(v.w - 150, k.x)),
+        // a long callout ("LOCKED IN!") shrinks to the room on its side of the screen, never past the edge
+        mw = (2 * Math.min(cx, v.w - cx) - 24) / Math.max(1, k.s);
       c.save();
       c.globalAlpha = Math.max(0, a);
-      c.translate(Math.max(150, Math.min(v.w - 150, k.x)), k.y - k.t * 30);
+      c.translate(cx, k.y - k.t * 30);
       c.scale(k.s, k.s);
       D.text(c, k.text, 0, 0, {
         size: 64,
         color: k.color,
         stroke: "#fff",
         sw: 12,
+        maxW: mw,
       });
-      D.text(c, k.text, 0, 0, { size: 64, color: k.color, stroke: INK, sw: 5 });
+      D.text(c, k.text, 0, 0, {
+        size: 64,
+        color: k.color,
+        stroke: INK,
+        sw: 5,
+        maxW: mw,
+      });
       c.restore();
     }
     if (G.banner) {
@@ -2485,6 +2497,7 @@
         c.fillStyle = "rgba(25,30,70,0.42)";
         c.fillRect(0, y - 72, v.w, 172);
       }
+      const bw = (v.w - 40) / Math.max(1, b.s); // a long intro ("NOW THE REAL ONE") shrinks to the view
       c.save();
       c.translate(v.w / 2, y);
       c.scale(b.s, b.s);
@@ -2493,6 +2506,7 @@
         color: b.color,
         stroke: INK,
         sw: b.big ? 12 : 9,
+        maxW: bw,
       });
       if (b.sub)
         D.text(c, b.sub, 0, b.big ? 58 : 36, {
@@ -2500,6 +2514,7 @@
           color: "#fff",
           stroke: INK,
           sw: 7,
+          maxW: bw,
         });
       c.restore();
     }
