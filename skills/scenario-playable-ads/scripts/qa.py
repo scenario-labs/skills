@@ -20,7 +20,8 @@ Needs <project_dir>/qa_bot.py with:
   ACTIVE_LENGTH = (33, 52)           # optional: allowed end-card time of the active run, in seconds
   PLAY_TAP = (0.5, 0.55)             # v7, optional: a viewport fraction where one tap is a real move (CTA test)
 Bots may read any field of the snapshot (game state such as vy, rest or ground, not only tap targets).
-Actions: {"move": (dx, dy)} joystick-style drag from a fixed origin (unit vector, 0 = hold still),
+Actions: {"move": (dx, dy)} joystick-style drag from a fixed origin, in units of 70 px x scale (1 = one
+         stick radius, more reaches further; 0 = hold still),
          {"click": (x, y)} client coords, {"tap_rel": (fx, fy)} fraction of the viewport,
          {"drag": ((x1, y1), (x2, y2))} press, move in steps, release (client coords),
          {"path": [(x1, y1), (x2, y2), ...]} v4: press, pass through every point in steps, release (a word wheel,

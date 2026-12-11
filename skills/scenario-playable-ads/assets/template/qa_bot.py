@@ -4,6 +4,7 @@ active(snap, t) plays like a good player and must win; fail(snap, t) plays carel
 but falls one step short) and must lose. Both make the first touch themselves: the game never plays a move for anyone.
 Return one action per tick or None:
   {"click": (x, y)} | {"tap_rel": (fx, fy)} | {"drag": ((x1, y1), (x2, y2))} | {"move": (dx, dy)} | None
+  ("move" is a joystick offset in units of 70 px x scale; values past 1 push further)
 All coordinates are client pixels; the game's qa() snapshot already converts its targets.
 """
 _last = {"active": -1.0, "fail": -1.0}
