@@ -100,11 +100,15 @@ Render Image and Render Video take no raw parameters. Every `render_form` call n
 (`render_image` or `render_video`):
 
 1. `action: "configure"` with `"settings": {"model_id": "<id>", "look": "<style>"}`. An empty `look`
-   with automatic Spark on needs its own paid `estimate_prompt` and `approve_prompt`;
-   `"spark_enabled": false` in `settings` skips it.
-2. `action: "prepare"` with `role: "scene"` captures and uploads the scene.
+   with automatic Spark on adds the paid step 4; `"spark_enabled": false` in `settings` skips it.
+2. `action: "prepare"` with `role: "scene"` captures and uploads the scene. A Render Video first
+   frame prepares with `role: "first_frame"` from a file the user chose in Blender, or binds a saved
+   image through `prepare_result_application` with `purpose: "video_first_frame"`.
 3. `action: "inspect"` until the uploads finish.
-4. `estimate_cost` and `generate` with that `lane` and `parameters` omitted.
+4. Empty `look` only: `estimate_prompt`, then `approve_prompt` with its exact cost. Render Video
+   Spark needs the prepared first frame. Unattended, supply `look` instead: Spark is charged before
+   the render quote exists.
+5. `estimate_cost` and `generate` with that `lane` and `parameters` omitted.
 
 The model copies the capture's motion, limbs included: for characters that must walk or run
 naturally, block them as capsules (scenario-blender-blockout). A panorama goes into the World
@@ -126,7 +130,9 @@ through `prepare_result_application` with `purpose: "world"` and the image's `as
    `{"lane": "3d", "model_id": "<id>", "parameters": {"<image input>": "<asset_id>"}}` returns
    `quote_id` and `cu_cost_exact`. Tell the user the cost in CU and stop until they say yes.
    Unattended, generate only when the task states a ceiling at or above `cu_cost_exact`; otherwise
-   report the quote and stop. Count every paid call, `approve_prompt` included, against it.
+   report the quote and stop. Count every paid call, `approve_prompt` included, against it. Image
+   results can import into the scene by themselves, so unattended, generate on the Image lane only
+   when the task asks for the image in the scene.
 5. `generate` with the same `lane`, `model_id` and `parameters`, plus `quote_id` and `approved_cost`
    set to `cu_cost_exact` verbatim. It returns `local_id`.
 6. `wait_for_job` with `{"job_id": "<local_id>"}` (45 seconds by default), again while
