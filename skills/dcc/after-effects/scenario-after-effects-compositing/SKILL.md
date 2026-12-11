@@ -153,10 +153,10 @@ Goal: the foreground shares the plate's light, levels and texture.
 
 Goal: a matte without a screen. Routes ([procedure 8](references/procedures.md)): Object Matte
 strokes by a person, then a script sets Feather, Shift Edge and Reduce Chatter (8b); Difference
-Matte on a locked-off shot with a clean plate; unattended, an external matte from
-scenario-after-effects-generation as a Luma or Alpha track matte (8a); a rigid product, a tracked
-mask from scenario-after-effects-tracking. GATE: matte frame count equals plate frame count; alpha
-at first, middle and last frame on one sheet. One frame of slip doubles the error (8a).
+Matte on a locked-off shot with a clean plate; unattended, an external matte from a segmentation
+model as a Luma or Alpha track matte (8a); a rigid product, a tracked mask from
+scenario-after-effects-tracking. GATE: matte frame count equals plate frame count; alpha at first,
+middle and last frame on one sheet. One frame of slip doubles the error (8a).
 
 ### 9. Logo removal on a moving T-shirt
 
@@ -206,9 +206,8 @@ full-size frames: hair as gray, no core holes, no outline on the shade side.
 
 - Receives plates and track data from scenario-after-effects-tracking (point, planar or camera solve
   for masks, patches and corner pins).
-- Receives generated backgrounds, clean frames, mattes and elements through
-  scenario-after-effects-generation: raw input that needs level, grain and alpha checks here. Its
-  seated objects and 3D renders pass `integration_check.py` too.
+- Receives generated backgrounds, clean frames, mattes and elements as files: raw input that needs
+  level, grain and alpha checks here. Seated objects and 3D renders pass `integration_check.py` too.
 - Receives 3D precomps from scenario-after-effects-3d, procedural elements from
   scenario-after-effects-vfx.
 - Gives keyed and pre-rendered precomps to scenario-after-effects-color-delivery (grade, output with

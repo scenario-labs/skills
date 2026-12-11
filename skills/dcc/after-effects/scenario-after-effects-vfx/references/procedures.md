@@ -932,9 +932,8 @@ Traps hit:
 
 ### Generated element on black (realistic fire and smoke)
 
-Realistic fire or smoke that fills the frame comes from scenario-after-effects-generation as a clip
-on pure black; that skill covers the model and the prompt. Land it with
-`AEX.element.land(host, footageItem, o)`:
+Realistic fire or smoke that fills the frame is a generated clip on pure black (the Scenario MCP
+`recommend` tool picks the model). Land it with `AEX.element.land(host, footageItem, o)`:
 
 1. Interpret: a clip at another frame rate is conformed to the comp's (24 to 30 fps plays 1.25x
    faster and still reads as fire); the helper returns the speed in `warnings`.

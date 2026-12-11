@@ -430,12 +430,11 @@ light, blurred; it copies the layer with `copyToComp`, so a parented layer throw
 A wrap at 2.5 % and 45 % washed a thin navy strap pale.
 
 Build, fitted plate (gap above 90). Generate the same place and hour with the sun behind or beside
-the camera, soft warm light, long shadows going away, no sun disc in frame
-(scenario-after-effects-generation). No relight: one Levels gain per channel in the plate's light
-color, read on a lit gray rock (R:G:B 1 : 0.73 : 0.49). Exposure puts the skin near the lit rock
-(gains 0.90 / 0.73 / 0.56); input black 0.07 brings the key's floor toward the plate's. Wrap 1.5 %
-at 25 %; shared grain. Run the check with `--light front`: the finish must add no side light (change
-under 0.15; measured 0.08).
+the camera, soft warm light, long shadows going away, no sun disc in frame. No relight: one Levels
+gain per channel in the plate's light color, read on a lit gray rock (R:G:B 1 : 0.73 : 0.49).
+Exposure puts the skin near the lit rock (gains 0.90 / 0.73 / 0.56); input black 0.07 brings the
+key's floor toward the plate's. Wrap 1.5 % at 25 %; shared grain. Run the check with
+`--light front`: the finish must add no side light (change under 0.15; measured 0.08).
 
 `matte_metrics.py light` stays a reading (source in frame, rim hue, levels percentiles). Its key
 direction is a plane fit of raw luma, so a bright cap beside dark fabric reads as a light direction.
@@ -523,9 +522,9 @@ Routes, by shot:
   Reduce Chatter by match name and pre-renders (8b).
 - **Difference Matte:** locked-off camera with a clean plate, Effect > Keying > Difference Matte
   (K-uOFPoIm6U 00:30:48; keying doc).
-- **External matte (unattended):** segmentation or layer separation through
-  scenario-after-effects-generation, imported at the plate rate as a Luma or Alpha track matte (8a).
-  Measured: it reproduced the reference matte exactly.
+- **External matte (unattended):** segmentation or layer separation from a Scenario MCP model,
+  imported at the plate rate as a Luma or Alpha track matte (8a). Measured: it reproduced the
+  reference matte exactly.
 - **Rigid product:** a mask driven by a track from scenario-after-effects-tracking.
 
 ### 8a. External matte as a track matte
@@ -585,10 +584,9 @@ Routes:
 
 - **GUI:** Subtract mask around the logo, Window > Content-Aware Fill, Fill Method Surface, Alpha
   Expansion, Lighting Correction when light shifts (Content-Aware Fill doc).
-- **Hero frame:** clean one frame (paint, or an edit through scenario-after-effects-generation),
-  track it in with a corner pin, add a masked Levels for lighting drift (3tMsr8TRDP8 00:01:02,
-  00:06:07). The patch mask sits before the pin, so it lines up on the hero frame only: key it on
-  other frames (00:05:31).
+- **Hero frame:** clean one frame (paint, or a generated edit), track it in with a corner pin, add a
+  masked Levels for lighting drift (3tMsr8TRDP8 00:01:02, 00:06:07). The patch mask sits before the
+  pin, so it lines up on the hero frame only: key it on other frames (00:05:31).
 - **Scripted (below):** the plate itself as the patch.
 
 The plate itself, shifted so clean fabric covers the logo, shown only through a feathered matte that

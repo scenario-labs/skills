@@ -55,7 +55,7 @@ traps).
 | Live plate or graphic background    | tracked camera and shadow catcher, or free camera                                   | graphic background                       |
 | Renderer needs                      | extrusion, shadow color, Substance, models: Advanced 3D; layer motion blur: Classic | Advanced 3D for models                   |
 | Channel                             | bridge for build and frames; aerender for the final                                 | bridge                                   |
-| Generated inputs                    | model, HDRI, plate, depth map from scenario-after-effects-generation                | ask before generating                    |
+| Generated inputs                    | model, HDRI, plate, depth map, as files                                             | ask before generating                    |
 
 ## Procedure
 
@@ -155,14 +155,14 @@ integration: [critique](references/critique.md) item 10. GATE: checks in
 
 ### 10. 2.5D from a still
 
-Layers route: planes from scenario-after-effects-generation (depth thresholds, clean plates behind)
-in a Classic 3D comp, each pushed in Z, scale by
-`AEX.threeD.parallaxScale(base, z, zoom, 1.06 to 1.1)`, camera push with eased keys. Cap the push
-with `AEX.threeD.maxPush` so the foreground stays in frame through the hold; sway a plane with Wave
-Warp, Pinning 8 (procedure 14). Depth-map route: Displacement Map with the depth layer PRECOMPOSED
-with its blur, amount keyed from the maximum back to 0 (Matt Dombrowski PfVBb4ZEhq8 00:04:11). GATE:
-`screenRect` of every layer covers the frame at the last key; the foreground's inner edge stays 60
-px inside it (`screenPoint`); no doubled edges at the maximum displacement.
+Layers route: planes cut from the still (depth thresholds, clean plates behind) in a Classic 3D
+comp, each pushed in Z, scale by `AEX.threeD.parallaxScale(base, z, zoom, 1.06 to 1.1)`, camera push
+with eased keys. Cap the push with `AEX.threeD.maxPush` so the foreground stays in frame through the
+hold; sway a plane with Wave Warp, Pinning 8 (procedure 14). Depth-map route: Displacement Map with
+the depth layer PRECOMPOSED with its blur, amount keyed from the maximum back to 0 (Matt Dombrowski
+PfVBb4ZEhq8 00:04:11). GATE: `screenRect` of every layer covers the frame at the last key; the
+foreground's inner edge stays 60 px inside it (`screenPoint`); no doubled edges at the maximum
+displacement.
 
 ## Numbers
 
@@ -207,8 +207,8 @@ More rows: [critique](references/critique.md) section 5.
 
 ## Handoffs
 
-- Receives models, HDRIs, plates, layer separations and depth maps from
-  scenario-after-effects-generation.
+- Receives models, HDRIs, plates, layer separations and depth maps as files. Generated ones are raw
+  input.
 - Receives a solved camera and track from scenario-after-effects-tracking (3D Camera Tracker is GUI
   work).
 - Gives camera and null expression rigs to scenario-after-effects-expressions; easing detail to

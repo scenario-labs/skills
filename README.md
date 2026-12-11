@@ -515,11 +515,11 @@ Corona, archviz, animation and rigging, FX, scripting, generated assets from Sce
 
 ### Expert tools: After Effects
 
-Motion design software. A lead and fourteen specialists that drive Adobe After Effects 27.0 and 2026
+Motion design software. A lead and thirteen specialists that drive Adobe After Effects 27.0 and 2026
 through ExtendScript, a mailbox bridge in the open session, osascript, AfterFX.exe, or aerender:
 project hygiene, keyframe animation, shape layers, typography, expressions, scripting and batch
 versions, character rigging, compositing, tracking, 3D, effects, color and delivery, ads and
-variants, generated media from Scenario.
+variants.
 
 | Skill                                                                                                                  | Use it for                                                                                                                                |
 | ---------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
@@ -530,7 +530,6 @@ variants, generated media from Scenario.
 | [scenario-after-effects-color-delivery](skills/dcc/after-effects/scenario-after-effects-color-delivery/SKILL.md)       | Color and delivery in After Effects: color management, OCIO and ACES, banding, render settings, ProRes 4444 alpha, platform specs         |
 | [scenario-after-effects-compositing](skills/dcc/after-effects/scenario-after-effects-compositing/SKILL.md)             | Compositing in After Effects: keying green and blue screens, mattes, roto, object removal, clean plates, light wrap, grain match          |
 | [scenario-after-effects-expressions](skills/dcc/after-effects/scenario-after-effects-expressions/SKILL.md)             | After Effects expressions: sourceRectAtTime boxes, controllers, delays, loops, inertial bounce, counters, rigs that stay fast             |
-| [scenario-after-effects-generation](skills/dcc/after-effects/scenario-after-effects-generation/SKILL.md)               | Generated media in After Effects: style frames, cutouts, parallax layers, plates, 3D models, HDRIs, voice and music from Scenario         |
 | [scenario-after-effects-motion-production](skills/dcc/after-effects/scenario-after-effects-motion-production/SKILL.md) | Ads and commercial motion in After Effects: briefs, hooks, pacing to music, end cards, safe zones, variants for A/B tests                 |
 | [scenario-after-effects-project](skills/dcc/after-effects/scenario-after-effects-project/SKILL.md)                     | After Effects projects: inherited or messy projects, naming, missing footage and fonts, frame rates, precomps, proxies, handover          |
 | [scenario-after-effects-scripting](skills/dcc/after-effects/scenario-after-effects-scripting/SKILL.md)                 | After Effects scripting: versions from CSV or JSON, localized end cards, batch renders, aerender, templates, ExtendScript tools           |

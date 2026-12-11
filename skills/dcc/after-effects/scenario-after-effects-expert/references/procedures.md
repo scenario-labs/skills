@@ -107,8 +107,8 @@ What to check in the result:
   cover.
 - `shortByFrames` above 0: the clip ends before the placeholder does. Report it. The choices (freeze
   the last frame, loop, slow down, shorten the layer) belong to the person.
-- `upscaled` true (`scale` above 105): the clip is smaller than the placeholder. Report it, or route
-  to scenario-after-effects-generation for an upscale.
+- `upscaled` true (`scale` above 105): the clip is smaller than the placeholder. Report it, or ask
+  for a larger file.
 - `skipped` lists placeholders with no file or several files. Never guess between two files.
 - `fonts` rows give `from`, `to`, `widthBefore`, `widthAfter` and `growthPct`. A row above 0 % can
   overflow: check it with `AEK.text.inFrame(layer, comp, 0.05, t)` (margin as a fraction of the

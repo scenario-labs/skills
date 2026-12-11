@@ -191,8 +191,7 @@ More mistakes: [critique.md](references/critique.md), Common mistakes.
 
 ## Handoffs
 
-- Receives layered art and generated assets from scenario-after-effects-generation (generated media
-  lands there first) and from people.
+- Receives layered art and generated assets as files.
 - Delivers a clean, versioned project to every domain sibling: scenario-after-effects-animation,
   scenario-after-effects-typography, scenario-after-effects-compositing, scenario-after-effects-3d,
   scenario-after-effects-vfx.

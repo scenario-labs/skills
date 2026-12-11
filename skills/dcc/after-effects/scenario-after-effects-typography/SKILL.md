@@ -185,9 +185,8 @@ Full code in [references/procedures.md](references/procedures.md); helpers in
 
 ## Handoffs
 
-- Receives voiceover, music, letter textures and overlays (matted by the text here) from
-  scenario-after-effects-generation (Scenario MCP); brief, beats and copy from
-  scenario-after-effects-motion-production.
+- Receives voiceover, music, letter textures and overlays (matted by the text here) as files; brief,
+  beats and copy from scenario-after-effects-motion-production.
 - Receives project and comp settings from scenario-after-effects-project; sends font lists for
   collect and missing-font checks back to it.
 - Sends rigs that outgrow a selector (boxes that resize to text, counters) to

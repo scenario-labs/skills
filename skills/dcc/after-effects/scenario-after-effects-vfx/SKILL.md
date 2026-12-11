@@ -90,10 +90,10 @@ proceed from tool schemas and flag the gap. **REQUIRED BACKGROUND:** scenario-af
 
 **Routing rule for natural elements.** Built-in effects for stylized or energy looks, loops and
 small accents, a realistic wisp included (`vfx_measure.py wisp`: 8 % of the frame tall, 10 levels
-over the plate, 1 s). Realistic fire and smoke that fill the frame: an element on black from
-scenario-after-effects-generation (model picked by the Scenario MCP `recommend` tool), landed with
-`AEX.element.land` (procedures section 13). Dust stays built-in. GATE: each element reads in gray
-over black on 3 frames; its peak sits at the level planned.
+over the plate, 1 s). Realistic fire and smoke that fill the frame: a generated element on black
+(model picked by the Scenario MCP `recommend` tool), landed with `AEX.element.land` (procedures
+section 13). Dust stays built-in. GATE: each element reads in gray over black on 3 frames; its peak
+sits at the level planned.
 
 4. **Check the hierarchy.** Render start, peak and end. One hero, few large pieces, many small dim
    ones; sizes and brightness vary 5 to 10x; the core has a radial falloff; at least a third of the
@@ -180,8 +180,8 @@ Axis angle, `canAddProperty`): critique.md, More mistakes.
 ## Handoffs
 
 - Receives from scenario-after-effects-tracking: a null on the real point. From
-  scenario-after-effects-generation: elements on black and particle textures. From
-  scenario-after-effects-project: comp and plate settings.
+  scenario-after-effects-project: comp and plate settings. Generated elements on black and particle
+  textures arrive as files.
 - Delivers to scenario-after-effects-compositing (mattes, grain matching),
   scenario-after-effects-color-delivery (grade, render), scenario-after-effects-3d (real 3D scenes),
   scenario-after-effects-expressions and scenario-after-effects-animation.

@@ -130,5 +130,4 @@ hh:mm:ss. [added] marks rules from the live tests of this skill, not from an exp
 ## Where generated assets enter
 
 Textures inside letters, grain, dust and glitch overlays, style frames for a title look, and the
-voiceover itself can come from the Scenario MCP. Route the generation to
-scenario-after-effects-generation; this skill takes the file once it lands.
+voiceover itself can come from the Scenario MCP. This skill takes the file once it is on disk.

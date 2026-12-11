@@ -178,8 +178,8 @@ current spec and pass the numbers as parameters.
 
 - Receives from scenario-after-effects-project (project and comp settings, collected footage),
   scenario-after-effects-compositing (plates, grain match, alpha),
-  scenario-after-effects-motion-production (deliverable list, variants, platforms),
-  scenario-after-effects-generation (generated media, tagged Rec.709 or sRGB).
+  scenario-after-effects-motion-production (deliverable list, variants, platforms). Generated media
+  arrives tagged Rec.709 or sRGB.
 - Delivers to scenario-after-effects-scripting (templates and the `render` call for batch versions),
   scenario-after-effects-motion-production (checked files and the report), and the person (files,
   check report, assumptions).

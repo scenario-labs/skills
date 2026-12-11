@@ -4,7 +4,7 @@
   app.project.save(), a reserved word as a key or a name);
 - what each effects builder returns, through vfx_returns.cjs under node with a stand-in object model;
 - the beat finder on a synthetic click track (needs ffmpeg and ffprobe);
-- the layout and seat checks on synthetic mattes and plates (need ImageMagick 7, `magick`);
+- the layout check on synthetic mattes and plates (needs ImageMagick 7, `magick`);
 - glb_material.py on a minimal GLB: factors change in a new file, the source stays as it was.
 
 Each case that needs a missing tool skips, naming it.
@@ -30,7 +30,6 @@ LEAD = FAMILY / "scenario-after-effects-expert" / "scripts"
 ADTOOLS = FAMILY / "scenario-after-effects-motion-production" / "scripts"
 LAYOUT = FAMILY / "scenario-after-effects-3d" / "scripts" / "layout_check.py"
 GLB = FAMILY / "scenario-after-effects-3d" / "scripts" / "glb_material.py"
-SEAT = FAMILY / "scenario-after-effects-generation" / "scripts" / "seat_check.py"
 VFX_RETURNS = HERE / "vfx_returns.cjs"
 for folder in (LEAD, ADTOOLS):
     sys.path.insert(0, str(folder))
@@ -178,38 +177,6 @@ class LayoutCheck(Temp):
         rc, out, _ = run(LAYOUT, self.tmp / "read.png", self.tmp / "front.png")
         self.assertEqual(rc, 1)
         self.assertFalse(json.loads(out)["inFrame"])
-
-
-@unittest.skipUnless(HAS_MAGICK, "ImageMagick 7 (magick) not installed")
-class SeatCheck(Temp):
-    def plate(self, ground):
-        a = np.zeros((200, 400, 3), np.uint8)
-        a[:100] = (120, 160, 230)   # sky, excluded by --floor-top
-        a[100:] = ground
-        Image.fromarray(a, "RGB").save(self.tmp / "plate.png")
-
-    def test_same_light_color_passes(self):
-        self.plate((230, 200, 160))
-        rgba(self.tmp / "cut.png", 200, 200, (50, 50, 150, 150), (230, 200, 160))
-        rc, out, err = run(SEAT, self.tmp / "cut.png", self.tmp / "plate.png", "--floor-top", 100)
-        self.assertEqual(rc, 0, out + err)
-        self.assertLessEqual(abs(json.loads(out)["warmthGap"]), 0.15)
-
-    def test_cold_cutout_on_a_warm_plate_fails(self):
-        self.plate((240, 190, 130))
-        rgba(self.tmp / "cut.png", 200, 200, (50, 50, 150, 150), (130, 170, 250))
-        rc, out, _ = run(SEAT, self.tmp / "cut.png", self.tmp / "plate.png", "--floor-top", 100)
-        self.assertEqual(rc, 1)
-        self.assertGreater(json.loads(out)["warmthGap"], 0.15)
-
-    def test_contact_gap_gates_a_floating_object(self):
-        rgba(self.tmp / "obj.png", 200, 200, (60, 40, 140, 120))
-        rgba(self.tmp / "touch.png", 200, 200, (50, 120, 150, 130))
-        rgba(self.tmp / "float.png", 200, 200, (50, 130, 150, 140))
-        rc, out, err = run(SEAT, "--contact", self.tmp / "obj.png", self.tmp / "touch.png")
-        self.assertEqual(rc, 0, out + err)
-        rc, out, _ = run(SEAT, "--contact", self.tmp / "obj.png", self.tmp / "float.png")
-        self.assertEqual(rc, 1, out)
 
 
 def minimal_glb(path, materials):

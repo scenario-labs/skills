@@ -548,7 +548,7 @@ on the file, not the template name). Mix: -14.3 LUFS, -1.6 dBTP.
   the cut.
 - Captured game audio is muted (`audioEnabled = false`) and re-laid as designed sound.
 - Layer hits by frequency (deep, mid, high) instead of one perfect whoosh (Herman Huang, tzfzkTAQsnE
-  00:00:34). Generated SFX and music enter through scenario-after-effects-generation.
+  00:00:34).
 - Music exit and entry (Herman Huang, tzfzkTAQsnE 00:05:17 to 00:06:33): cut the bed before the next
   beat and let the last beat ring out through a reverb tail; to enter, reverse the first beat as a
   riser. A fade "slams the brakes". Prepare the bed with ffmpeg, then import it as `MUSIC`:

@@ -161,7 +161,7 @@ class Cli(unittest.TestCase):
 class ShippedSkills(unittest.TestCase):
     def test_every_shipped_skill_passes_its_own_check(self):
         skills = sorted(p for p in FAMILY.iterdir() if (p / "SKILL.md").is_file())
-        self.assertEqual(len(skills), 15)
+        self.assertEqual(len(skills), 14)
         for skill in skills:
             with self.subTest(skill=skill.name):
                 errors = [f for f in ae_check.check_skill(str(skill)) if f["severity"] == "error"]

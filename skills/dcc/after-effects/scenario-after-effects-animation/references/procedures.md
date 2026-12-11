@@ -443,8 +443,7 @@ Check before any key: `ae.py probe still.png` reports `"alpha": false` for an RG
 `item.mainSource.hasAlpha` reads false in a job. A still on a backdrop moves its backdrop, its floor
 shadow and its reflection with it. Routes, best first:
 
-1. A cutout with alpha from scenario-after-effects-generation (its procedure "Depth map and cutout
-   of a supplied still": a background-removal model through the Scenario MCP), then a new contact
+1. A cutout with alpha (a background-removal model through the Scenario MCP), then a new contact
    shadow under the subject. The baked floor reflection goes with the background; any of it left in
    the cutout rides up with the product.
 2. A key or roto from scenario-after-effects-compositing when the backdrop is flat or the subject

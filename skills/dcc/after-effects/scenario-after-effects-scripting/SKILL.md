@@ -187,8 +187,7 @@ More rows (resize, data cells, ES3, dialogs, output modules):
   scenario-after-effects-expressions.
 - Sends codec, color tags and platform specs to scenario-after-effects-color-delivery (H.264 at
   540x540 was tagged `smpte170m`, at 540x960 `bt709`).
-- Per-row generated images, voice or music arrive through scenario-after-effects-generation; this
-  skill only swaps the files in.
+- Per-row generated images, voice or music arrive as files; this skill only swaps them in.
 
 ## Version notes
 

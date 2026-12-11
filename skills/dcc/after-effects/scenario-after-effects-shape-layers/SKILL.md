@@ -73,8 +73,7 @@ Code for every stage is in [procedures.md](references/procedures.md); shipped jo
    reports `converted` and hands a person the GUI step when false. Illustrator text imports as
    editable text layers (27.0). Set type becomes shapes with Create Shapes from Text, which runs by
    script when the comp is open in the viewer (procedure 16). Prepare the `.ai` first (sublayers out
-   of their parent, spare empty layers). For generated artwork entering here, see
-   scenario-after-effects-generation. GATE: one shape layer per element to animate; group names
+   of their parent, spare empty layers). GATE: one shape layer per element to animate; group names
    meaningful; source layer kept and off.
 3. **Build or rebuild structure.** One group per moving part; paths, then operators, then Stroke,
    then Fill. `AEK.build.shape` builds static groups from a spec (rect, ellipse, star, path, fill,
@@ -162,9 +161,8 @@ Code for every stage is in [procedures.md](references/procedures.md); shipped jo
 
 ## Handoffs
 
-- Receives from scenario-after-effects-project: comp settings, naming, bins. From
-  scenario-after-effects-generation: generated vector-style art or SVG, already cleaned, as files to
-  import.
+- Receives from scenario-after-effects-project: comp settings, naming, bins. Generated vector-style
+  art or SVG arrives already cleaned, as files to import.
 - Delivers to scenario-after-effects-animation: built shape rigs whose timing and easing it refines.
   To scenario-after-effects-expressions: path and Trim rigs that need controllers. To and from
   scenario-after-effects-typography: set type converted with Create Shapes from Text (procedure 16).

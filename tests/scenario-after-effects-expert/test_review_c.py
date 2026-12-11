@@ -1,18 +1,16 @@
-"""Review round 1, group C: compositing and generation scripts fail closed and never wrap or overwrite.
+"""Review round 1, group C: compositing scripts fail closed and never wrap.
 
 integration_check.py: unknown --only names, empty selections, a matte that fills the frame, resting columns with no
 shadow, the material gate without a neutral. matte_metrics.py: no neighborhood wraps across the frame edge, empty
-plate selections. finish_putback.py: no write over an input or a file it did not write, size and emptiness checks.
-seat_check.py: resting columns from the object matte, mattes of different sizes.
+plate selections.
 
-numpy and Pillow only (seat_check.py needs ImageMagick 7). Each case builds its frames in a temporary folder.
+numpy and Pillow only. Each case builds its frames in a temporary folder.
 """
 
 import argparse
 import contextlib
 import io
 import json
-import shutil
 import subprocess
 import sys
 import tempfile
@@ -25,18 +23,11 @@ from PIL import Image
 HERE = Path(__file__).parent
 FAMILY = HERE.parents[1] / "skills" / "dcc" / "after-effects"
 COMPOSITING = FAMILY / "scenario-after-effects-compositing" / "scripts"
-GENERATION = FAMILY / "scenario-after-effects-generation" / "scripts"
 INTEGRATION = COMPOSITING / "integration_check.py"
-PUTBACK = GENERATION / "finish_putback.py"
-SEAT = GENERATION / "seat_check.py"
-for folder in (COMPOSITING, GENERATION):
-    sys.path.insert(0, str(folder))
+sys.path.insert(0, str(COMPOSITING))
 
-import finish_putback as fp  # noqa: E402
 import integration_check as ic  # noqa: E402
 import matte_metrics as mm  # noqa: E402
-
-HAS_MAGICK = shutil.which("magick") is not None
 
 
 def run(script, *args, timeout=120):
@@ -252,170 +243,6 @@ class MatteMetricsNoWrap(Temp):
         save(self.tmp / "bg.png", np.full((40, 40, 3), 0.5))
         res = mm.cmd_light(argparse.Namespace(fg=str(self.tmp / "fg.png"), bg=str(self.tmp / "bg.png"), alpha=None, ring=3))
         self.assertIn("error", res)
-
-
-# ---------------------------------------------------------------- finish_putback
-
-
-def call(argv):
-    buf = io.StringIO()
-    with contextlib.redirect_stdout(buf):
-        rc = fp.main(argv)
-    text = buf.getvalue().strip()
-    return rc, (json.loads(text) if text.startswith("{") else None)
-
-
-class PutbackNeverOverwrites(Temp):
-    H, W = 120, 200
-
-    def frames(self):
-        yy, xx = np.mgrid[: self.H, : self.W]
-        ell = ((xx - 100) / 40.0) ** 2 + ((yy - 60) / 20.0) ** 2 <= 1
-        comp = np.full((self.H, self.W, 3), 0.5)
-        comp[ell] = 0.3
-        elem = np.zeros((self.H, self.W, 4))
-        elem[ell] = [0.3, 0.3, 0.3, 1]
-        guide = save(self.tmp / "comp.png", comp)
-        el = save(self.tmp / "elem.png", elem, "RGBA")
-        return ell, comp, guide, el
-
-    def test_mask_refuses_a_file_it_did_not_write_unless_replace(self):
-        _, _, guide, el = self.frames()
-        out = self.tmp / "m"
-        out.mkdir()
-        (out / "guide.png").write_bytes(b"user file")
-        with self.assertRaises(SystemExit) as cm:
-            call(["mask", str(guide), str(el), str(out)])
-        self.assertIn("--replace", str(cm.exception))
-        self.assertEqual((out / "guide.png").read_bytes(), b"user file")
-        self.assertFalse((out / "region.png").exists())  # nothing written before the check
-        rc, res = call(["mask", str(guide), str(el), str(out), "--replace"])
-        self.assertEqual(rc, 0)
-        self.assertNotEqual((out / "guide.png").read_bytes(), b"user file")
-
-    def test_mask_rewrites_its_own_outputs(self):
-        _, _, guide, el = self.frames()
-        out = self.tmp / "m"
-        for _ in range(2):
-            rc, _ = call(["mask", str(guide), str(el), str(out)])
-            self.assertEqual(rc, 0)
-
-    def test_mask_refuses_to_write_over_its_input(self):
-        _, comp, _, el = self.frames()
-        guide = save(self.tmp / "guide.png", comp)
-        before = guide.read_bytes()
-        for flags in ([], ["--replace"]):
-            with self.subTest(flags=flags), self.assertRaises(SystemExit) as cm:
-                call(["mask", str(guide), str(el), str(self.tmp), *flags])
-            self.assertIn("is the input", str(cm.exception))
-        self.assertEqual(guide.read_bytes(), before)
-
-    def test_mask_with_no_element_writes_nothing(self):
-        _, comp, guide, _ = self.frames()
-        el = save(self.tmp / "empty.png", np.zeros((self.H, self.W, 4)), "RGBA")
-        rc, res = call(["mask", str(guide), str(el), str(self.tmp / "m")])
-        self.assertEqual((rc, res["elementPx"]), (1, 0))
-        self.assertIn("error", res)
-        self.assertFalse((self.tmp / "m").exists())
-
-    def mask(self):
-        ell, comp, guide, el = self.frames()
-        rc, _ = call(["mask", str(guide), str(el), str(self.tmp / "m")])
-        self.assertEqual(rc, 0)
-        return ell, comp, guide
-
-    def test_putback_refuses_an_output_that_is_an_input(self):
-        _, comp, guide = self.mask()
-        fin = save(self.tmp / "fin.png", comp)
-        before = guide.read_bytes()
-        with self.assertRaises(SystemExit) as cm:
-            call(["putback", str(guide), str(fin), str(self.tmp / "m" / "region.png"), str(guide), "--replace"])
-        self.assertIn("is the input", str(cm.exception))
-        self.assertEqual(guide.read_bytes(), before)
-
-    def test_putback_refuses_an_existing_user_file(self):
-        _, comp, guide = self.mask()
-        fin = save(self.tmp / "fin.png", comp)
-        (self.tmp / "out.png").write_bytes(b"keep me")
-        with self.assertRaises(SystemExit):
-            call(["putback", str(guide), str(fin), str(self.tmp / "m" / "region.png"), str(self.tmp / "out.png")])
-        self.assertEqual((self.tmp / "out.png").read_bytes(), b"keep me")
-
-    def test_putback_refuses_a_finished_frame_smaller_than_the_composite(self):
-        _, comp, guide = self.mask()
-        fin = save(self.tmp / "fin.png", comp[:100, :150])
-        with self.assertRaises(SystemExit) as cm:
-            call(["putback", str(guide), str(fin), str(self.tmp / "m" / "region.png"), str(self.tmp / "out.png")])
-        self.assertIn("smaller than COMP", str(cm.exception))
-        self.assertFalse((self.tmp / "out.png").exists())
-
-    def test_putback_accepts_a_padded_finished_frame(self):
-        _, comp, guide = self.mask()
-        pad = np.zeros((128, 208, 3))
-        pad[: self.H, : self.W] = comp
-        fin = save(self.tmp / "fin.png", pad)
-        rc, res = call(["putback", str(guide), str(fin), str(self.tmp / "m" / "region.png"), str(self.tmp / "out.png")])
-        self.assertEqual(rc, 0)
-        self.assertTrue(res["pass"])
-
-    def test_putback_with_an_empty_region_fails_and_writes_nothing(self):
-        _, comp, guide = self.mask()
-        fin = save(self.tmp / "fin.png", comp)
-        region = save(self.tmp / "region0.png", np.zeros((self.H, self.W)))
-        rc, res = call(["putback", str(guide), str(fin), str(region), str(self.tmp / "out.png")])
-        self.assertEqual(rc, 1)
-        self.assertFalse(res["pass"])
-        self.assertFalse((self.tmp / "out.png").exists())
-
-    def test_command_line_documents_replace(self):
-        rc, out, _ = run(PUTBACK, "mask", "--help")
-        self.assertEqual(rc, 0)
-        self.assertIn("--replace", out)
-
-
-# ---------------------------------------------------------------- seat_check
-
-
-def rgba(path, w, h, box):
-    a = np.zeros((h, w, 4), np.uint8)
-    x0, y0, x1, y1 = box
-    a[y0:y1, x0:x1] = (200, 200, 200, 255)
-    Image.fromarray(a, "RGBA").save(path)
-
-
-@unittest.skipUnless(HAS_MAGICK, "ImageMagick 7 (magick) not installed")
-class SeatContactCoverage(Temp):
-    def test_shadow_under_part_of_the_resting_columns_fails(self):
-        rgba(self.tmp / "obj.png", 200, 200, (60, 40, 140, 120))
-        rgba(self.tmp / "half.png", 200, 200, (50, 120, 100, 130))  # touches, but only under the left part
-        rc, out, err = run(SEAT, "--contact", self.tmp / "obj.png", self.tmp / "half.png")
-        r = json.loads(out)
-        self.assertEqual(rc, 1, out + err)
-        self.assertLess(r["coverage"], 0.9)
-        self.assertLessEqual(r["gapMax"], 2)  # the covered columns alone would pass
-
-    def test_full_shadow_passes_with_full_coverage(self):
-        rgba(self.tmp / "obj.png", 200, 200, (60, 40, 140, 120))
-        rgba(self.tmp / "touch.png", 200, 200, (50, 120, 150, 130))
-        rc, out, err = run(SEAT, "--contact", self.tmp / "obj.png", self.tmp / "touch.png")
-        self.assertEqual(rc, 0, out + err)
-        self.assertEqual(json.loads(out)["coverage"], 1.0)
-
-    def test_mattes_of_different_sizes_fail(self):
-        rgba(self.tmp / "obj.png", 200, 200, (60, 40, 140, 120))
-        rgba(self.tmp / "small.png", 100, 200, (0, 120, 100, 130))
-        rc, out, _ = run(SEAT, "--contact", self.tmp / "obj.png", self.tmp / "small.png")
-        r = json.loads(out)
-        self.assertEqual(rc, 1)
-        self.assertFalse(r["pass"])
-        self.assertIn("100x200", r["error"])
-
-    def test_empty_object_matte_fails(self):
-        rgba(self.tmp / "obj.png", 200, 200, (0, 0, 0, 0))
-        rgba(self.tmp / "touch.png", 200, 200, (50, 120, 150, 130))
-        rc, out, _ = run(SEAT, "--contact", self.tmp / "obj.png", self.tmp / "touch.png")
-        self.assertEqual(rc, 1)
-        self.assertIn("empty", json.loads(out)["error"])
 
 
 if __name__ == "__main__":

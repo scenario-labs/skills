@@ -168,11 +168,10 @@ is px per frame at the frame shown; settle is the first frame within 1 % of the 
 
 - Receives: a built comp and layer structure from scenario-after-effects-project; vector layers from
   scenario-after-effects-shape-layers; text layers and animators from
-  scenario-after-effects-typography; stills, cutouts and clips land through
-  scenario-after-effects-generation (alpha, rate and size fixed before keys). A still without alpha
-  goes back there for a cutout (its procedure "Depth map and cutout of a supplied still", Scenario
-  MCP), floor reflection included, or it rides up. No Scenario MCP access: `AEX.animation.ovalMask`
-  (procedure 16).
+  scenario-after-effects-typography; stills, cutouts and clips arrive as files (alpha, rate and size
+  fixed before keys). A still without alpha needs a cutout first (a background-removal model through
+  the Scenario MCP), floor reflection included, or it rides up. No Scenario MCP access:
+  `AEX.animation.ovalMask` (procedure 16).
 - Delivers: keyed comps with a motion report and a contact sheet to
   scenario-after-effects-motion-production for creative review; rigs that need controllers or loops
   to scenario-after-effects-expressions; character walk and IK work to

@@ -177,9 +177,8 @@ More mistakes: [critique.md](references/critique.md), Common mistakes.
 
 ## Handoffs
 
-- Receives: the brief and assets; generated clips, art, voice, music and SFX from
-  scenario-after-effects-generation (raw input, checked on import); project structure and frame-rate
-  decisions from scenario-after-effects-project.
+- Receives: the brief and assets; generated clips, art, voice, music and SFX (raw input, checked on
+  import); project structure and frame-rate decisions from scenario-after-effects-project.
 - Delivers the beat sheet, the master comp and the report to scenario-after-effects-animation (pops,
   overshoot, character entry), scenario-after-effects-typography (type looks, localization fit),
   scenario-after-effects-expressions (rigs beyond the variant set), scenario-after-effects-scripting

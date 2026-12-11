@@ -17,7 +17,6 @@ against the same model without them. Start with the lead skill, `scenario-after-
 | `scenario-after-effects-color-delivery`    | finishing or delivering from After Effects: color management, OCIO or ACES, log footage, LUTs, grade order, bit depth, banding, grain, safe zones...     |
 | `scenario-after-effects-compositing`       | keying a green or blue screen, cleaning a matte, roto or Object Matte, a cutout with no screen, removing a logo, wire or object, a clean plate, track... |
 | `scenario-after-effects-expressions`       | writing, fixing or speeding up After Effects expressions or rigs: a box that fits its text, delay from one controller, a loop that jumps, inertial...    |
-| `scenario-after-effects-generation`        | an After Effects project needs generated media from the Scenario MCP: style frames, transparent cutouts, parallax planes, depth maps, video plates...    |
 | `scenario-after-effects-motion-production` | an After Effects job is a commercial piece with a brief: a game UA ad, social cut, trailer, promo, store preview or end card. Triggers: variants for...  |
 | `scenario-after-effects-project`           | an After Effects project must be set up, inherited, cleaned or handed over: comps named Comp 1, missing footage, fonts or effects, mixed frame rates...  |
 | `scenario-after-effects-scripting`         | an After Effects task needs a script or a pipeline: versions from a CSV, JSON or sheet, localized end cards in many ratios, a comp built from a data...  |
@@ -28,7 +27,7 @@ against the same model without them. Start with the lead skill, `scenario-after-
 
 ## Status
 
-- 15 skills written from 206 expert videos and 100 documentation pages and articles, each listed in
+- 14 skills written from 200 expert videos and 97 documentation pages and articles, each listed in
   the skill's `references/sources.md`. Each skill has references, a review rubric, and scripts.
 - Each code block names its channel and how it was checked on a header line.
   - `checked: live 27.0`: run in After Effects 27.0 on macOS through the mailbox bridge.
@@ -36,12 +35,12 @@ against the same model without them. Start with the lead skill, `scenario-after-
 - Offline checks (`tests/scenario-after-effects-expert/`) need no After Effects:
   - every shipped Python script imports with system Python;
   - the host-side helpers run against planted inputs: runner, mailbox job files, offline
-    ExtendScript checker, ffprobe summary, delivery, timing, beat, layout, seat and effects
-    measuring tools;
+    ExtendScript checker, ffprobe summary, delivery, timing, beat, layout and effects measuring
+    tools;
   - the integration check fails each planted defect (light side, shadow density, hue, length,
     softness, contact, blacks, material) and passes physically lit reference renders;
-  - the mask and put-back tool, the environment builder and the model material editor run on planted
-    inputs, and the material editor refuses to write over its source;
+  - the environment builder and the model material editor run on planted inputs, and the material
+    editor refuses to write over its source;
   - each effects builder returns what its comment documents.
 
 ## Requirements
@@ -56,7 +55,7 @@ script the user runs.
 ## Install
 
 ```bash
-npx skills add scenario-labs/skills --skill scenario-after-effects-expert scenario-after-effects-3d scenario-after-effects-animation scenario-after-effects-character-rigging scenario-after-effects-color-delivery scenario-after-effects-compositing scenario-after-effects-expressions scenario-after-effects-generation scenario-after-effects-motion-production scenario-after-effects-project scenario-after-effects-scripting scenario-after-effects-shape-layers scenario-after-effects-tracking scenario-after-effects-typography scenario-after-effects-vfx
+npx skills add scenario-labs/skills --skill scenario-after-effects-expert scenario-after-effects-3d scenario-after-effects-animation scenario-after-effects-character-rigging scenario-after-effects-color-delivery scenario-after-effects-compositing scenario-after-effects-expressions scenario-after-effects-motion-production scenario-after-effects-project scenario-after-effects-scripting scenario-after-effects-shape-layers scenario-after-effects-tracking scenario-after-effects-typography scenario-after-effects-vfx
 ```
 
 The installer puts the skills side by side, which the specialists need: they load the lead skill's

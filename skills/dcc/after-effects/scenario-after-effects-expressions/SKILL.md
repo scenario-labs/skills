@@ -180,8 +180,7 @@ counter right-aligned with separators; theme colors legible.
   queues; this skill gives it the rig contract (layer and control names).
 - scenario-after-effects-character-rigging uses these patterns for controllers; puppet and IK stay
   there.
-- Data rows that need artwork or copy per variant: generated images enter through
-  scenario-after-effects-generation.
+- Data rows that need artwork or copy per variant: generated images arrive as files.
 
 ## Version notes
 

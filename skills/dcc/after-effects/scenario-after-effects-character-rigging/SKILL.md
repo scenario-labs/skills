@@ -47,9 +47,8 @@ proceed from tool schemas and flag the gap. **REQUIRED BACKGROUND:** scenario-af
 - **Proportions:** limbs about 0.14 of the body width, hands 1.4 x the arm, shoulders inside the
   body edge, arms visible at rest (procedures 2c).
 - **Art:** layered PSD or AI, one layer per segment, names R and L from the character's point of
-  view, art drawn large (Jake Bartlett draws on a 6000 px artboard, zbrO6GrxtQg 00:08:29). Generated
-  art arrives through scenario-after-effects-generation: ask for limb-separated layers with round
-  joint overlaps.
+  view, art drawn large (Jake Bartlett draws on a 6000 px artboard, zbrO6GrxtQg 00:08:29). For
+  generated art, ask for limb-separated layers with round joint overlaps.
 - **Frame rate and look:** 24 fps cycles are the default in every source; on twos means Posterize
   Time 12 fps.
 - **Cycle or shot:** a looping cycle (game, social loop) or a walk across a shot that stops.
@@ -177,9 +176,8 @@ More rows (Puppet, Time Remap, Stretch, zero nulls) and the version notes:
 
 ## Handoffs
 
-- Receives: layered character art and the voice file from scenario-after-effects-generation
-  (generated art is raw input: split, extended joints, checked) or from the person; the project and
-  comp settings from scenario-after-effects-project.
+- Receives: layered character art and the voice file as files (generated art is raw input: split,
+  extended joints, checked); the project and comp settings from scenario-after-effects-project.
 - Delivers to scenario-after-effects-animation: blocked poses on hold keys and cycles, for easing
   and graph work. To scenario-after-effects-expressions: rig expressions to bake (`AEK.expr.bake`)
   before export. To scenario-after-effects-motion-production: the cycle precomp and its loop length

@@ -1,11 +1,9 @@
-"""Runs the integration, put-back, environment and GLB tint tools on synthetic inputs, with no After Effects installed.
+"""Runs the integration, environment and GLB tint tools on synthetic inputs, with no After Effects installed.
 
 - integration_check.py: the script's own planted scene (a sphere on a textured ground, sun low on the left) passes every
   gate; each planted defect fails the gate it is named for and no other; a few physical back-light renders pass the light
   gate and the same renders mirrored or flipped fail it; the command line writes the JSON and returns 0, 1 or 2.
   The script's --selftest (85 s, the full reference grid) is not run here.
-- finish_putback.py: the edit mask pads to the step and opens a region that grows with --dilate; the put-back keeps the
-  composite outside the region and brings the finished pixels inside; the IoU readings; the selftest.
 - env_from_plate.py: size and format of the map, the peak it prints, the floor light hue against --sky-target, the sun clamp.
 - glb_material.py tint and linear-store (and normal-flatten) on a minimal GLB with embedded PNG textures.
 
@@ -29,15 +27,11 @@ from PIL import Image
 HERE = Path(__file__).parent
 FAMILY = HERE.parents[1] / "skills" / "dcc" / "after-effects"
 COMPOSITING = FAMILY / "scenario-after-effects-compositing" / "scripts"
-GENERATION = FAMILY / "scenario-after-effects-generation" / "scripts"
 INTEGRATION = COMPOSITING / "integration_check.py"
-PUTBACK = GENERATION / "finish_putback.py"
 ENV = FAMILY / "scenario-after-effects-3d" / "scripts" / "env_from_plate.py"
 GLB = FAMILY / "scenario-after-effects-3d" / "scripts" / "glb_material.py"
-for folder in (COMPOSITING, GENERATION):
-    sys.path.insert(0, str(folder))
+sys.path.insert(0, str(COMPOSITING))
 
-import finish_putback as fp  # noqa: E402
 import integration_check as ic  # noqa: E402
 
 
@@ -353,203 +347,6 @@ class IntegrationCli(Temp):
         rc, _, err = run(INTEGRATION, "--elem", "x.png")
         self.assertEqual(rc, 2)
         self.assertIn("--comp is required", err)
-
-
-# ---------------------------------------------------------------- finish_putback
-
-
-def call(argv):
-    """fp.main with its printed JSON line captured: (exit code, parsed JSON or None)."""
-    buf = io.StringIO()
-    with contextlib.redirect_stdout(buf):
-        rc = fp.main(argv)
-    text = buf.getvalue().strip()
-    return rc, (json.loads(text) if text.startswith("{") else None)
-
-
-class FinishPutback(Temp):
-    H, W = 120, 200
-
-    def frames(self):
-        """A gray plate with an ellipse element; returns the arrays."""
-        h, w = self.H, self.W
-        yy, xx = np.mgrid[:h, :w]
-        ell = ((xx - 100) / 40.0) ** 2 + ((yy - 60) / 20.0) ** 2 <= 1
-        comp = np.full((h, w, 3), 0.5)
-        comp[ell] = 0.3
-        elem = np.zeros((h, w, 4))
-        elem[ell] = [0.3, 0.3, 0.3, 1]
-        return ell, comp, elem
-
-    def write(self, name, a, mode=None):
-        path = self.tmp / name
-        Image.fromarray((np.clip(a, 0, 1) * 255 + 0.5).astype(np.uint8), mode).save(path)
-        return path
-
-    def make_mask(self, out, *extra):
-        ell, comp, elem = self.frames()
-        guide = self.write("comp.png", comp)
-        el = self.write("elem.png", elem, "RGBA")
-        rc, res = call(["mask", str(guide), str(el), str(out), *map(str, extra)])
-        self.assertEqual(rc, 0)
-        return ell, res
-
-    def test_mask_pads_to_the_step_and_cuts_the_region(self):
-        out = self.tmp / "m"
-        ell, res = self.make_mask(out, "--dilate", 6, "--blur", 1, "--threshold", 0.04, "--step", 16)
-        self.assertEqual(res["size"], [208, 128])
-        with Image.open(out / "guide.png") as g, Image.open(out / "mask.png") as m:
-            self.assertEqual(g.size, (208, 128))
-            self.assertEqual(m.size, (208, 128))
-            self.assertEqual(m.mode, "RGBA")
-            alpha = np.asarray(m.getchannel("A"))
-            guide = np.asarray(g.convert("RGB")).astype(float) / 255
-        self.assertEqual(alpha[60, 100], 0)  # inside the element
-        self.assertEqual(alpha[60, 100 + 40 + 4], 0)  # 4 px out, inside the 6 px dilation
-        self.assertEqual(alpha[60, 100 + 40 + 12], 255)  # beyond it
-        self.assertEqual(alpha[5, 5], 255)
-        self.assertEqual(alpha[125, 205], 255)  # the padding is outside the region
-        # the pad repeats the last column and the last row
-        np.testing.assert_allclose(guide[:, 205], guide[:, 199], atol=1 / 255)
-        np.testing.assert_allclose(guide[125, :200], guide[119, :200], atol=1 / 255)
-        self.assertEqual(res["elementPx"], int(ell.sum()))
-
-    def test_mask_padding_is_a_multiple_of_the_step(self):
-        for step in (8, 32):
-            with self.subTest(step=step):
-                _, res = self.make_mask(self.tmp / ("s%d" % step), "--step", step)
-                self.assertEqual(res["size"][0] % step, 0)
-                self.assertEqual(res["size"][1] % step, 0)
-                self.assertEqual(res["size"], [-(-self.W // step) * step, -(-self.H // step) * step])
-
-    def test_region_grows_with_dilate(self):
-        sizes = []
-        for px in (0, 4, 12):
-            _, res = self.make_mask(self.tmp / ("d%d" % px), "--dilate", px, "--blur", 0)
-            sizes.append(res["regionPx"])
-        self.assertEqual(sizes[0], int(self.frames()[0].sum()))
-        self.assertLess(sizes[0], sizes[1])
-        self.assertLess(sizes[1], sizes[2])
-
-    def test_dilate_follows_a_disk_of_that_radius(self):
-        m = np.zeros((61, 61), bool)
-        m[30, 30] = True
-        d = fp.dilate(m, 10)
-        ys, xs = np.nonzero(d)
-        dist = np.hypot(ys - 30, xs - 30)
-        # an octagon of radius 10 along the axes: the corners reach 11.18 (12 % past a disk, the docstring says 8 %)
-        self.assertLessEqual(dist.max(), 10 * 1.13)
-        self.assertGreaterEqual(dist.max(), 10.0)
-        self.assertTrue(d[30, 40] and d[40, 30] and not d[30, 41] and not d[41, 30])
-        self.assertEqual((ys.max() - ys.min(), xs.max() - xs.min()), (20, 20))
-
-    def test_threshold_decides_which_alpha_is_the_element(self):
-        ell, comp, elem = self.frames()
-        elem[..., 3] *= 0.3
-        guide = self.write("comp.png", comp)
-        el = self.write("elem.png", elem, "RGBA")
-        rc, res = call(["mask", str(guide), str(el), str(self.tmp / "t1"), "--threshold", "0.5"])
-        self.assertEqual((rc, res["elementPx"]), (1, 0))
-        rc, res = call(["mask", str(guide), str(el), str(self.tmp / "t2"), "--threshold", "0.2"])
-        self.assertEqual(res["elementPx"], int(ell.sum()))
-
-    def test_mask_refuses_a_guide_and_element_of_different_sizes(self):
-        _, comp, elem = self.frames()
-        guide = self.write("comp.png", comp[:100])
-        el = self.write("elem.png", elem, "RGBA")
-        with self.assertRaises(SystemExit) as cm:
-            call(["mask", str(guide), str(el), str(self.tmp / "o")])
-        self.assertIn("differ in size", str(cm.exception))
-
-    def putback(self, feather=2, shift=0.02, **extra):
-        ell, comp, elem = self.frames()
-        out = self.tmp / "m"
-        self.make_mask(out, "--dilate", 6, "--blur", 1, "--threshold", 0.04)
-        fin = comp + shift
-        fin[ell] = [0.8, 0.2, 0.1]
-        pad = np.zeros((128, 208, 3))
-        pad[: self.H, : self.W] = fin
-        paths = {"fin": self.write("fin.png", pad)}
-        argv = [
-            "putback",
-            str(self.tmp / "comp.png"),
-            str(paths["fin"]),
-            str(out / "region.png"),
-            str(self.tmp / "out.png"),
-        ]
-        argv += ["--feather", str(feather)]
-        if "matte" in extra:
-            paths["fm"] = self.write("fm.png", extra["matte"])
-            argv += ["--elem", str(self.tmp / "elem.png"), "--finish-matte", str(paths["fm"])]
-        rc, res = call(argv)
-        with Image.open(self.tmp / "out.png") as im:
-            o = np.asarray(im.convert("RGB")).astype(float) / 255
-        return rc, res, o, ell, comp
-
-    def test_putback_keeps_the_composite_outside_and_the_finish_inside(self):
-        rc, res, o, ell, comp = self.putback()
-        self.assertEqual(rc, 0)
-        self.assertTrue(res["pass"])
-        self.assertEqual(res["outsideDiff"], 0)
-        self.assertLess(res["outsideDiff"], res["outsideLimit"])
-        # the model redrew the plate by 0.02: read, not carried over
-        self.assertAlmostEqual(res["finishOutsideDiff"], 0.02, delta=0.002)
-        # outside the dilated region the output is the composite, to the byte
-        far = np.zeros(ell.shape, bool)
-        far[:, :40] = True
-        far[:10, :] = True
-        np.testing.assert_allclose(o[far], comp[far], atol=1 / 255)
-        # inside, the finished pixels
-        np.testing.assert_allclose(o[60, 100], [0.8, 0.2, 0.1], atol=0.01)
-        self.assertGreater(np.abs(o[60, 100] - comp[60, 100]).max(), 0.3)
-
-    def test_putback_without_feather_switches_hard_at_the_region_edge(self):
-        rc, _, o, ell, comp = self.putback(feather=0)
-        self.assertEqual(rc, 0)
-        np.testing.assert_allclose(o[ell][:, 0].mean(), 0.8, atol=0.01)
-        # a pixel past the 6 px dilation, still near the element, is the composite
-        np.testing.assert_allclose(o[60, 100 + 40 + 10], comp[60, 100 + 40 + 10], atol=1 / 255)
-
-    def test_iou_and_coverage_of_the_finished_matte(self):
-        ell, _, _ = self.frames()
-        rc, res, *_ = self.putback(matte=ell.astype(float))
-        self.assertEqual(rc, 0)
-        self.assertEqual(res["iou"], 1.0)
-        self.assertEqual(res["finishOverElement"], 1.0)
-        shifted = np.roll(ell, 12, axis=1)
-        rc, res, *_ = self.putback(matte=shifted.astype(float))
-        want = (ell & shifted).sum() / (ell | shifted).sum()
-        self.assertAlmostEqual(res["iou"], want, places=3)
-        self.assertLess(res["iou"], 0.9)
-        self.assertAlmostEqual(res["finishOverElement"], 1.0, places=3)
-        half = ell.copy()
-        half[:, 100:] = False
-        rc, res, *_ = self.putback(matte=half.astype(float))
-        self.assertAlmostEqual(res["finishOverElement"], half.sum() / ell.sum(), places=3)
-        self.assertAlmostEqual(res["iou"], half.sum() / ell.sum(), places=3)
-
-    def test_no_iou_without_both_matte_files(self):
-        _, res, *_ = self.putback()
-        self.assertNotIn("iou", res)
-
-    def test_selftest_exits_0(self):
-        rc, out, err = run(PUTBACK, "--selftest")
-        self.assertEqual(rc, 0, out + err)
-        self.assertIn("selftest pass", out)
-
-    def test_command_line_mask_then_putback(self):
-        ell, comp, elem = self.frames()
-        guide = self.write("comp.png", comp)
-        el = self.write("elem.png", elem, "RGBA")
-        rc, out, err = run(PUTBACK, "mask", guide, el, self.tmp / "cli", "--dilate", 4, "--step", 16)
-        self.assertEqual(rc, 0, err)
-        self.assertEqual(json.loads(out)["size"], [208, 128])
-        pad = np.zeros((128, 208, 3))
-        pad[:120, :200] = comp
-        fin = self.write("fin.png", pad)
-        rc, out, err = run(PUTBACK, "putback", guide, fin, self.tmp / "cli" / "region.png", self.tmp / "out.png")
-        self.assertEqual(rc, 0, err)
-        self.assertEqual(json.loads(out)["outsideDiff"], 0)
 
 
 # ---------------------------------------------------------------- env_from_plate

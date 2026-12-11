@@ -231,7 +231,6 @@ fonts, raw lookups: [references/traps.md](references/traps.md), Common mistakes.
 | energy, snow, dust, disintegration with built-in effects                  | scenario-after-effects-vfx               |
 | color management, banding, export, transparent background, platform specs | scenario-after-effects-color-delivery    |
 | ads, hooks, pacing to music, end cards, variants                          | scenario-after-effects-motion-production |
-| generated images, video, 3D, voice, music with the Scenario MCP           | scenario-after-effects-generation        |
 
 ## Handoffs
 
@@ -239,8 +238,8 @@ fonts, raw lookups: [references/traps.md](references/traps.md), Common mistakes.
   assumptions list.
 - Receives from siblings: job bodies and their `AEX.<domain>` helpers (`--lib`). The lead runs the
   loop and reports.
-- Generated assets enter through scenario-after-effects-generation, then `AEK.xio.importFile` and an
-  audit. Generated media is raw input.
+- Generated assets arrive as files: `AEK.xio.importFile`, then an audit. Generated media is raw
+  input.
 
 ## Version notes
 

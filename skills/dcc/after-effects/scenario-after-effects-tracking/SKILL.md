@@ -175,8 +175,8 @@ GATE: route stated with the reason; frame rate and size match; `slide` run on th
 
 ## Handoffs
 
-- Receives from scenario-after-effects-project: a comp that matches the footage. From
-  scenario-after-effects-generation: insert art at the screen's aspect, treated as raw input.
+- Receives from scenario-after-effects-project: a comp that matches the footage. Insert art arrives
+  at the screen's aspect; generated art is raw input.
 - Delivers to scenario-after-effects-compositing: the pinned insert and the track (null or Motion
   Tracker) for finger mattes, keys, light wrap and grain. Labels riding a track:
   scenario-after-effects-typography readability gate (procedure 10), contrast sampled from the plate

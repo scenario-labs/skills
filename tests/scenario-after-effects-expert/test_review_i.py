@@ -2,14 +2,12 @@
 
 - delivery_check.py: an image sequence with no key besides "file" fails, although its discovery adds a "gaps" row.
 - matte_metrics.py: a command whose result carries "error" exits 1 and still prints the reason.
-- seat_check.py: the object's height is read from the sampled columns, so a thin matte gives a verdict.
 - vfx_measure.py: the hold verdict reads the unrounded motion, and the flash frames are read for clipping.
 
-numpy and Pillow only (seat_check.py needs ImageMagick 7). Each case builds its frames in a temporary folder.
+numpy and Pillow only. Each case builds its frames in a temporary folder.
 """
 
 import json
-import shutil
 import subprocess
 import sys
 import tempfile
@@ -24,7 +22,6 @@ HERE = Path(__file__).parent
 FAMILY = HERE.parents[1] / "skills" / "dcc" / "after-effects"
 DELIVERY = FAMILY / "scenario-after-effects-color-delivery" / "scripts"
 MATTE = FAMILY / "scenario-after-effects-compositing" / "scripts" / "matte_metrics.py"
-SEAT = FAMILY / "scenario-after-effects-generation" / "scripts" / "seat_check.py"
 VFX = FAMILY / "scenario-after-effects-vfx" / "scripts"
 for folder in (DELIVERY, VFX):
     sys.path.insert(0, str(folder))
@@ -32,7 +29,6 @@ for folder in (DELIVERY, VFX):
 import delivery_check  # noqa: E402
 import vfx_measure as vm  # noqa: E402
 
-HAS_MAGICK = shutil.which("magick") is not None
 W, H = 1000, 700
 
 
@@ -115,38 +111,6 @@ class MatteMetricsExitCode(Temp):
         rc, out, err = run(MATTE, "diff", a, a)
         self.assertEqual(rc, 0, out + err)
         self.assertEqual(json.loads(out)["mean"], 0.0)
-
-
-# ---------------------------------------------------------------- seat_check
-
-
-def matte(path, w, h, boxes):
-    a = np.zeros((h, w, 4), np.uint8)
-    for x0, y0, x1, y1 in boxes:
-        a[y0:y1, x0:x1] = (200, 200, 200, 255)
-    Image.fromarray(a, "RGBA").save(path)
-
-
-@unittest.skipUnless(HAS_MAGICK, "ImageMagick 7 (magick) not installed")
-class SeatContactThinMatte(Temp):
-    def test_a_matte_whose_sampled_columns_sit_above_the_others_gives_a_verdict(self):
-        # column 0 is low in the frame, columns 1 to 3 and 10 are high: the sampled columns (1, 5, 9) see only the high part
-        matte(self.tmp / "obj.png", 12, 120, [(0, 90, 1, 100), (1, 10, 4, 20), (10, 10, 11, 20)])
-        matte(self.tmp / "shadow.png", 12, 120, [(0, 20, 12, 24)])
-        rc, out, err = run(SEAT, "--contact", self.tmp / "obj.png", self.tmp / "shadow.png")
-        self.assertNotIn("ZeroDivisionError", err)
-        r = json.loads(out)
-        self.assertEqual(r["objectBottom"], 19)
-        self.assertEqual(r["restingColumns"], 1)
-        self.assertEqual(rc, 0 if r["pass"] else 1)
-
-    def test_a_rectangular_matte_reads_as_before(self):
-        matte(self.tmp / "obj.png", 200, 200, [(60, 40, 140, 120)])
-        matte(self.tmp / "touch.png", 200, 200, [(50, 120, 150, 130)])
-        rc, out, err = run(SEAT, "--contact", self.tmp / "obj.png", self.tmp / "touch.png")
-        r = json.loads(out)
-        self.assertEqual(rc, 0, out + err)
-        self.assertEqual((r["objectBottom"], r["coverage"], r["gapMax"]), (119, 1.0, 1))
 
 
 # ---------------------------------------------------------------- vfx_measure gates
