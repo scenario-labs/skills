@@ -85,6 +85,7 @@ AEX.comp = (function () {
     // o: {screen:[r,g,b], view:"intermediate"|"final"|..., clipBlack, clipWhite, gain, balance, preBlur, shrink, softness,
     //     despotBlack, despotWhite, rollback, replace:"softColour"|..., cleaner:{radius, chatter, contrast, strength} | false,
     //     spill:{method:"standard"|"ultra", suppression, color:[r,g,b], tolerance, desaturate, range, correction, luma} | false}
+    // Spill numbers run 0 to 100. Defaults read on 27.0: suppression 100; tolerance, desaturate, range and correction 50; luma 0.
     // With spill on, View must be "intermediate": with "final" Keylight despills first and the suppressor has nothing left to do.
     function keyChain(l, o) {
         o = o || {};

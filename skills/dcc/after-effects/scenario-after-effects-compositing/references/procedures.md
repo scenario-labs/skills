@@ -165,10 +165,11 @@ Check: the numbers move the way the change intended; then read one sheet. A prev
 key is the reference when there is no truth matte. With no reference, `holes` replaces the body box:
 it erodes the matte 6 px (alpha above 0.5) and counts pixels under 0.95 inside, so a moving subject
 never puts the box across an edge. Measured on a 4:2:0 plate: 0.0 % holes, stray alpha at most
-0.0005 % on frames 0, 48 and 95. `rim` derives alpha from the two versions and compares each edge
-pixel's color with the surface 4 px inside. Measured on synthetic edges: clean 1.00, dark ring 0.50,
-bright rim 1.61; a real key 1.07 median. Run it on the key alone: a rim light added later reads as a
-bright edge by design.
+0.0005 % on frames 0, 48 and 95. Fine hair outside the core counts as stray: measured 0.13 to 0.21 %
+on a subject whose screen boxes all read 0. With hair, judge the screen by the boxes. `rim` derives
+alpha from the two versions and compares each edge pixel's color with the surface 4 px inside.
+Measured on synthetic edges: clean 1.00, dark ring 0.50, bright rim 1.61; a real key 1.07 median.
+Run it on the key alone: a rim light added later reads as a bright edge by design.
 
 ## 4. Track mattes: shared matte, boolean matte, Set Matte
 
@@ -360,7 +361,9 @@ side 90, back 135 or more. Gap = plate bound minus the foreground's angle.
 | above 90   | choose or generate a plate lit from the foreground's side; then levels, wrap and grain |
 
 Above 90 the photograph's lit side has to become its shade side. A relight darkens it but its baked
-highlights stay (nails, buttons): the frame passes the gates and still reads as a studio shot.
+highlights stay (nails, buttons): the frame passes the gates and still reads as a studio shot. With
+the plate imposed, the relight below is the fallback: build it, then report the route beside the
+verdict.
 
 Measured on a keyed hand holding a speaker, a soft studio photograph (route: highlight offset 0.40
 of the radius toward the top, 24 degrees from the camera), 1920x1080, last frame:
