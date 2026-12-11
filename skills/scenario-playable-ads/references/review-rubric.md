@@ -39,16 +39,17 @@ Hook:
   splash, a menu, a loading bar or an unclear target scores 0.
 - **H2. The first touch pays off within 1 s** with sound, motion and a number. Nothing happening
   scores 0.
-- **H3. One hint, then it goes.** It leaves after the first move and returns only after about 3 s
-  idle. A wall of text, or a hint that never leaves, scores 0.
+- **H3. One hint, then it goes.** It leaves after the first move and returns only after 2.5 s idle
+  (`PA.idle().hint`). A wall of text, or a hint that never leaves, scores 0.
 - **H4. The first 3 s carry an emotion or a task:** a rescue, a race against a clock, a choice, "can
   you beat this". A neutral board scores 0.
 
 Loop:
 
-- **L1, kill for "one tap, no play". The loop earns its length.** About 20 to 45 s to the end card,
-  something new every few seconds, no dead waits. One tap then the store, or many identical taps
-  with no escalation, scores 0. Touch count is a result, not a target.
+- **L1, kill for "one tap, no play". The loop earns its length.** A good run plays at least 20 s,
+  within the play cap (35 to 45 s, or the preset's own), with something new every few seconds and no
+  dead waits. One tap then the store, or many identical taps with no escalation, scores 0. Touch
+  count is a result, not a target.
 - **L2. Every action answers** with sound, motion, a number or particles, and no sound repeats
   faster than 3 times a second. Silent or flat scores 0.
 - **L3. Progress is visible:** a bar, a counter, "1/3", growth.
@@ -70,8 +71,9 @@ Call to action:
 
 Testing:
 
-- **T1. Steps are instrumented** (start, each step, completion, CTA), so a funnel can be read
-  ([analytics.md](analytics.md)).
+- **T1. The funnel reports:** the game emits `result` and `endcard` and sends every game-owned CTA
+  through `PA.net.cta(source)`, so each step in [analytics.md](analytics.md) fires and `qa.py`'s
+  `analytics_*` checks pass.
 - **T2. Variants are cheap:** speed, counts, lives and texts are settings, not buried in code
   ([variants.md](variants.md)).
 
