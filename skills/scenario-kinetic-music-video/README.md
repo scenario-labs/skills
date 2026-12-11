@@ -273,13 +273,64 @@ From the 2026-11-21 application test (PR 431's report, defects 3 to 7), reproduc
   that guessed backdrops from layer geometry would also catch a one-scene teaser with overlays, so
   the fix is guidance: end such a layer at 9999, like the HUD.
 
+## Matte sources
+
+Compared on 2026-12-11 on two generated 1080x1920, 24 fps clips of about 10 s on a black backdrop: a
+full-body take tossing a black bag (241 frames), and a sung close-up with a handheld microphone (225
+frames). Each matte was composited over bright green and read frame by frame.
+
+- A whole-clip Scenario video background removal, keyed with `matte_keyed.py`:
+  - kept the bag through the opening toss, where Apple Vision lost it on frames 1 to 13;
+  - faded it at frame 124, then lost it as it left the top of the frame (125 to 135) and as it fell
+    back in (240 and 241);
+  - clean hair, fingers and microphone, and the same matte as Apple Vision on the close-up;
+  - priced 36 and 33 CU.
+- Apple Vision (`tools/matte`): clean on the body. It lost the bag on frames 1 to 13 and 125 to 135,
+  and kept it on 240 and 241.
+- A frame-by-frame Scenario foreground extractor, priced 19 and 17 CU:
+  - lost the bag on about 33 frames in its matting mode and 52 in its people mode, flashing it back
+    for single frames;
+  - dropped part of the torso on 12 frames of the close-up.
+- A Scenario alpha-matte generator, priced 39 CU per cut:
+  - refused a 10 s clip (its limit was 6.33 s);
+  - on the 6 s cuts, the only source to follow the bag out of frame, but it dropped the microphone
+    and one hand on every frame of the close-up.
+- MediaPipe selfie segmentation (the former `matte_fallback.py`): dark halos around the subject,
+  ghost blobs around fast hands and the bag, floor shadow kept under the shoes.
+
+What changed:
+
+- Scenario video background removal became the default matte when the budget covers it, and Apple
+  Vision the free one. Before, Apple Vision came first and Scenario second.
+- On these two clips the gain over Apple Vision is the opening toss only. The order also serves
+  hosts without macOS, where the free matte was the MediaPipe one.
+- `matte_fallback.py`, its `selfie_segmenter` helper and its model download were removed. A matte
+  that bad gets designed around as if it were good.
+- `matte_keyed.py` now drops the `m_vision/` backup when it replaces mattes: `fixmatte.py` rebuilt
+  from that backup, so rerunning it brought the replaced matte back. It also stops before writing
+  when the render holds no key color, which a wrong `--key` used to turn into a full-frame matte.
+- `pipeline.md` §5 teaches the capability and the whole-clip preference, never a member: `recommend`
+  ranked the whole-clip member first for that wording at authoring time.
+
+After the change, on macOS arm64: a fresh scaffold fetched the two remaining models, and
+`prep_clip.sh`, `matte_keyed.py --force` and `track.py` ran on the toss clip with the Scenario
+result.
+
+Not tested:
+
+- clips on a busy or white backdrop, 720p clips, several people;
+- a green or blue key from a real member (the suite keys a synthetic green render);
+- `fixmatte.py` on a keyed matte, since the test clips had a black backdrop;
+- the Scenario matte steps on Linux;
+- Scenario's chroma key tool on a flat color cyc, which `fixmatte.py` already covers for free.
+
 ## What the record does not cover
 
 - The skill is the creator's own document, not distilled here, so it does not follow the house
   layout for recipe skills: its `references/lessons.md` plays the Common mistakes role.
 - Costs are the production's observed relative prices, not live quotes.
 - The engine and scripts need Node with Playwright, ffmpeg and a Python environment
-  (`scripts/scaffold.sh` builds it); the matte tool needs macOS (Apple Vision).
+  (`scripts/scaffold.sh` builds it); the free matte tool needs macOS (Apple Vision).
 - On Linux the MediaPipe wheel links the system libEGL and libGLESv2 (Debian or Ubuntu: `libegl1`
   and `libgles2`). The 0.10.14 wheel bundled its own copies. `mp_tasks.py` names the packages when
   the library fails to load.
@@ -313,10 +364,10 @@ What the setup and analysis scripts fetch, and how each source is pinned:
   only the name, beat_this would fetch it unverified and unpickle it.
 - **Whisper**: `lyrics_align.py` loads `Systran/faster-whisper-large-v3` at a fixed Hugging Face
   commit.
-- **MediaPipe models**: the wheel ships none. The scaffold downloads the pose, selfie segmentation
-  and face landmark models (Apache-2.0) from their `litert-community` Hugging Face repositories,
-  each at one commit, and checks each against SHA-256 like a font. `mp_tasks.py` loads them from
-  `models/` and stops when one is missing. Files already in `models/` are kept, unchecked.
+- **MediaPipe models**: the wheel ships none. The scaffold downloads the pose and face landmark
+  models (Apache-2.0) from their `litert-community` Hugging Face repositories, each at one commit,
+  and checks each against SHA-256 like a font. `mp_tasks.py` loads them from `models/` and stops
+  when one is missing. Files already in `models/` are kept, unchecked.
 
 Regenerate the locks after any change to `requirements.in`, with uv 0.13.0: run the command in each
 lock's header, moving `--exclude-newer` to the date you resolve on. When PyPI yanks a pinned
@@ -346,11 +397,10 @@ Verified on 2026-10-29, with no Scenario calls:
 Verified on 2026-12-11, on macOS arm64 only, with no Scenario calls, after the move to MediaPipe
 1.3.0 and the locks' new cutoff:
 
-- The real scaffold ran: the three models arrived with their pinned checksums and the hashed Python
+- The real scaffold ran: the models arrived with their pinned checksums and the hashed Python
   install succeeded.
-- `prep_video.py --pose`, `matte_fallback.py`, `track.py` and `lipsync_check.py` ran on a one-second
-  clip made from a public portrait photo: a body and a face on every frame, and a matte over the
-  subject.
+- `prep_video.py --pose`, `track.py` and `lipsync_check.py` ran on a one-second clip made from a
+  public portrait photo: a body and a face on every frame.
 - `audio_analysis.py` read a synthetic 120 BPM click track back as 120 BPM.
 - The scaffold's test suite checks that a model mismatch or a failed model download installs
   nothing.

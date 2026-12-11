@@ -2,7 +2,7 @@
 # Scaffold a kinetic music-video project in the CURRENT directory.
 # usage: bash <skill>/scripts/scaffold.sh /path/to/master.mp3
 # Needs: node >= 20, python3.11 via uv, ffmpeg/ffprobe, Google Chrome (Playwright drives it headless with GPU).
-# macOS: Xcode command-line tools (swiftc) to build the Apple Vision matte tool. Elsewhere mattes come from another source.
+# macOS: Xcode command-line tools (swiftc) to build the free Apple Vision matte tool. Mattes otherwise come from Scenario (references/pipeline.md §5).
 # Linux: the system libEGL and libGLESv2 for the MediaPipe tools (Debian or Ubuntu: apt-get install libegl1 libgles2).
 set -euo pipefail
 SKILL="$(cd "$(dirname "$0")/.." && pwd)"
@@ -34,9 +34,9 @@ cp -n "$SKILL/references/agent_brief_template.md" AGENTS_BRIEF.md || true
 
 # subject matte tool (Apple Vision foreground instance mask, ~0.1 s/frame, free)
 if [ "$(uname -s)" = "Darwin" ] && command -v swiftc >/dev/null; then
-  [ -x tools/matte ] || swiftc -O tools/matte.swift -o tools/matte || echo "note: swiftc failed (an unaccepted Xcode license is the usual cause: sudo xcodebuild -license accept). Mattes: Scenario background removal + tools/matte_keyed.py, or tools/matte_fallback.py."
+  [ -x tools/matte ] || swiftc -O tools/matte.swift -o tools/matte || echo "note: swiftc failed (an unaccepted Xcode license is the usual cause: sudo xcodebuild -license accept). Mattes then come from Scenario video background removal + tools/matte_keyed.py."
 else
-  echo "note: no swiftc/macOS, so tools/matte was not built. Provide mattes as assets/video/<clip>/m_#####.png another way."
+  echo "note: no swiftc/macOS, so tools/matte (the free Apple Vision matte) was not built. Mattes come from Scenario video background removal + tools/matte_keyed.py."
 fi
 
 # fonts (OFL), pinned to one google/fonts commit and checked against SHA-256 before use. Each family's
@@ -83,14 +83,13 @@ unbounded/OFL.txt 31e5d4e83955e7103c34570dd49b0570ef490800bd65b42923c0dd02445263
 instrumentserif/OFL.txt 129ed7618959716959f2941fdd5b49e0ad6e6c1d78726761786a00253d865521 licenses/InstrumentSerif-OFL.txt
 FONTS
 
-# MediaPipe models (Apache-2.0) for tracking, the fallback matte and the lip-sync check. The mediapipe
+# MediaPipe models (Apache-2.0) for tracking and the lip-sync check. The mediapipe
 # wheel ships none, so each comes from its Hugging Face repository at one commit, checked against
 # SHA-256 before use. tools/mp_tasks.py loads them from models/.
 while read -r repo rev sum file; do
   fetch "https://huggingface.co/litert-community/$repo/resolve/$rev/$file" "$sum" "models/$file" "$file at litert-community/$repo $rev"
 done <<'MODELS'
 MediaPipe-PoseLandmarker-Full e356612f3ba14ec42a14f14d0d7d0a14d450de59 4eaa5eb7a98365221087693fcc286334cf0858e2eb6e15b506aa4a7ecdcec4ad pose_landmarker_full.task
-MediaPipe-ImageSegmenter-Selfie-Square 051d3732aad8fd018433520029e00ade7463aaea 191ac9529ae506ee0beefa6b2c945a172dab9d07d1e802a290a4e4038226658b selfie_segmenter.tflite
 MediaPipe-FaceLandmarker cfb66f449dc5cb9f8dada3d52174d4cdae1c9ef1 64184e229b263107bc2b804c6625db1341ff2bb731874b0bcc2fe6544e0bc9ff face_landmarker.task
 MODELS
 

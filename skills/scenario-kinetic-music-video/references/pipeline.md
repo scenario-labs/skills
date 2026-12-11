@@ -183,9 +183,9 @@ timeout is not a failure: never relaunch on one, and never poll with `job_get`.
 ## 5. Footage prep: frames, mattes, tracking, checks
 
 ```bash
-bash tools/prep_clip.sh                       # every assets/clips/*.mp4 → assets/video/<clip>/ frames + m_*.png mattes + track.json
+bash tools/prep_clip.sh                       # every assets/clips/*.mp4 → assets/video/<clip>/ frames + m_*.png mattes (macOS) + track.json
 bash tools/prep_clip.sh lip_a dance_b         # or only some clips
-.venv/bin/python tools/fixmatte.py <clip>     # flat color-cyc clips: union a chroma key with the Vision matte (keeps floor shadows out)
+.venv/bin/python tools/fixmatte.py <clip>     # flat color-cyc clips: union a chroma key with the matte (keeps floor shadows out)
 .venv/bin/python tools/fixmatte.py <clip> --white   # white high-key clips (not when the subject wears white: a white hoodie reads as background and the matte gets holes)
 .venv/bin/python tools/beatwarp.py <clip> <slot>                                     # dance clips: meta.warp time remap onto the song's accents
 .venv/bin/python tools/dance_sync_check.py assets/clips/<clip>.mp4 <slot>             # motion-onset vs beat correlation
@@ -193,19 +193,35 @@ bash tools/prep_clip.sh lip_a dance_b         # or only some clips
 ffmpeg -i assets/clips/<clip>.mp4 -vf "fps=2,scale=320:-1,tile=6x4" -frames:v 1 out/sheet_<clip>.jpg   # then Read it
 ```
 
-- **Mattes:** `tools/matte` uses Apple Vision's foreground-instance mask. It is free and takes about
-  0.1 s per frame, writing 8-bit `m_#####.png` (white = subject).
-  - Open a few mattes and check them over a bright color, especially hair, fingers and anything near
-    a white background.
-  - Matte sources, in order. Apple Vision first: free, fast and good on people. When `tools/matte`
-    is missing (no macOS, or an unaccepted Xcode license blocks `swiftc`) or its matte fails on a
-    clip (white subject on a white set, props, hair), use Scenario: `recommend` with `video2video`
-    for video background removal, ask for a solid magenta background rather than transparency (a
-    transparent request can come back in a container without alpha), `dry_run` it, run it on the
-    clip's asset, `asset_download` the result, then
-    `.venv/bin/python tools/matte_keyed.py <clip> <keyed.mp4> --force`. MediaPipe last:
-    `.venv/bin/python tools/matte_fallback.py <clip> ...` is free but soft, keeps people and loses
-    props and fine detail.
+- **Mattes:** 8-bit `m_#####.png` beside the frames (white = subject), from two sources.
+  - **Scenario video background removal** is the default when the budget covers it.
+    - `recommend` with `video2video`: video background removal that keeps the subject and the props
+      it holds or throws, consistent across the whole clip, on a solid magenta background.
+    - Take a member that processes the clip as one video. At authoring time, on a black bag tossed
+      against a black backdrop, a frame-by-frame member lost the bag in the air and flashed it back
+      for single frames. A matte generator dropped a held microphone and capped clips near 6 s.
+    - Ask for solid magenta rather than transparency (a transparent request can come back in a
+      container without alpha). `model_schema_get` says which field takes the color and how long a
+      clip the member accepts. When the subject wears magenta, ask for green or blue and pass the
+      same `--key`.
+    - `dry_run` it, run it on the clip's asset, and `asset_download` the result to
+      `assets/keyed/<clip>.mp4`. Then run
+      `.venv/bin/python tools/matte_keyed.py <clip> assets/keyed/<clip>.mp4 --force` and
+      `.venv/bin/python tools/track.py <clip>`.
+    - Keep the keyed file. Re-prepping a clip deletes its mattes, and `prep_clip.sh` with no names
+      re-preps every clip: prep later clips by name, or key again after.
+    - It is priced per clip: about 36 CU for a 10 s 1080x1920 clip at authoring time. On a lean
+      budget, matte only the clips whose scenes put type behind the subject.
+    - Attended, add its quotes to the total the user approves. Unattended, run it only inside a CU
+      budget the task states. Otherwise keep the Apple Vision matte. With no matte at all, design
+      that clip without behind-the-subject layers and say so in the report.
+  - **Apple Vision** (`tools/matte`, macOS only, run by `prep_clip.sh`) is the free matte: about 0.1
+    s per frame and good on people. It can lose a prop that leaves the body, hair against white and
+    fine detail. When `tools/matte` is missing (no macOS, or an unaccepted Xcode license blocks
+    `swiftc`), a clip has no matte until the Scenario run.
+  - Open a few mattes and check them over a bright color, especially hair, fingers, props and
+    anything near a white background. Step through fast motion and every thrown prop: neither source
+    held one on every frame, and a one-frame dropout flashes in type layered behind the subject.
   - Rerun `fixmatte.py` on flat-cyc clips after replacing a matte, then `track.py`.
 - **Pixel-art subjects:** soft mattes look dirty on pixel edges. Threshold to a hard binary mask on
   the pixel grid and add a 1-cell ink outline.

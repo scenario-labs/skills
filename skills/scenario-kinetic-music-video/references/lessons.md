@@ -118,20 +118,26 @@ defaults are the right place to start.
 - Cut vocal slices as WAV, not mp3 (priming delay).
 - MediaPipe 1.x has no `mp.solutions` and its wheel ships no model. The tools call its Tasks API
   through `tools/mp_tasks.py`, on the models `scaffold.sh` fetches into `models/`. A project
-  scaffolded before that keeps running on its own `.venv` and `tools/`. Moving it to the new tools
-  means running `scaffold.sh` again, which recopies `engine/` and `tools/`: reapply the project's
-  fixes after, as `pipeline.md` §7 says for an older project. The `Failed to register engine` line
-  it printed on stderr at authoring time is noise. On Linux its wheel links the system libEGL and
-  libGLESv2, which a server or container image often lacks (Debian or Ubuntu:
-  `apt-get install libegl1 libgles2`).
+  scaffolded before that keeps running on its own `.venv` and `tools/`. Its
+  `tools/matte_fallback.py` is gone from the skill and stops working after a re-scaffold. Moving it
+  to the new tools means running `scaffold.sh` again, which recopies `engine/` and `tools/`: reapply
+  the project's fixes after, as `pipeline.md` §7 says for an older project. The
+  `Failed to register engine` line it printed on stderr at authoring time is noise. On Linux its
+  wheel links the system libEGL and libGLESv2, which a server or container image often lacks (Debian
+  or Ubuntu: `apt-get install libegl1 libgles2`).
 
 ## Mattes, tracking and compositing
 
+- **Step through every thrown prop.** On a black bag tossed against a black backdrop, neither Apple
+  Vision nor a whole-clip Scenario background removal held the bag on every frame. Scenario kept it
+  through the opening toss, where Apple Vision lost 13 frames, and both lost it leaving the frame. A
+  frame-by-frame member flashed it for single frames, which shows in type behind the subject. On a
+  sung close-up the first two matched, and a matte generator dropped the microphone.
 - **Apple Vision foreground masks** (`tools/matte`) are free, fast and good on people, but they miss
-  hair against white and fine detail such as fingers on keys. Inspect mattes over a bright color
-  before designing around them.
-- On flat color cycs, union a chroma key with the Vision matte (`fixmatte.py`); use `--white` on
-  white sets.
+  hair against white, fine detail such as fingers on keys, and a prop that leaves the body. Inspect
+  mattes over a bright color before designing around them.
+- On flat color cycs, union a chroma key with the matte (`fixmatte.py`); use `--white` on white
+  sets.
 - On pixel art, soft mattes look dirty. Use a hard binary mask on the pixel grid plus a 1-cell ink
   outline.
 - Where a cut-out is poor, don't ship it: show the full plate inside a window or shape, or

@@ -2,9 +2,9 @@
 demucs), none of which CI installs. Tests write them into a temp folder and put it first on the child's PYTHONPATH.
 
 Each fake is deterministic from its input, so a test can predict what the script under test does with it:
-- mediapipe (the Tasks API) reads the frame: pose landmarks on bright frames, a segmentation mask from the red channel,
-  a face whose mouth opens with the frame's brightness (no face on near-black frames). Like the real tasks, it wants
-  its own model file to exist, the running mode the call belongs to, and video timestamps that are whole and rising;
+- mediapipe (the Tasks API) reads the frame: pose landmarks on bright frames, a face whose mouth opens with the
+  frame's brightness (no face on near-black frames). Like the real tasks, it wants its own model file to exist, the
+  running mode the call belongs to, and video timestamps that are whole and rising;
 - librosa decodes for real (soundfile for .wav, ffmpeg otherwise) and computes a centered RMS; its spectral calls only
   return arrays of the right shape, for plots;
 - matplotlib records every axes call and savefig writes that record as JSON, so a test reads what was drawn."""
@@ -62,13 +62,12 @@ import numpy as np
 
 
 class ImageFormat:
-    SRGB, VEC32F1 = 1, 9
+    SRGB = 1
 
 
 class Image:
     def __init__(self, image_format, data):
-        want = (np.uint8, 3) if image_format == ImageFormat.SRGB else (np.float32, 1)
-        assert (data.dtype, data.shape[2]) == want, 'stub: image data does not match its format'
+        assert (image_format, data.dtype, data.shape[2]) == (ImageFormat.SRGB, np.uint8, 3), 'stub: image data does not match its format'
         self._data = data
 
     def numpy_view(self):
@@ -126,15 +125,6 @@ class _PoseLandmarker(_Task):
         return types.SimpleNamespace(pose_landmarks=[[_P(j / 33 + 0.0123456, mean / 255, 0.98765) for j in range(33)]])
 
 
-class _ImageSegmenter(_Task):
-    MODEL = 'selfie_segmenter.tflite'
-
-    def segment(self, image):
-        assert self.options.kw.get('output_confidence_masks', True), 'stub: no confidence masks were asked for'
-        mask = (self._frame(image)[..., :1] / 255.0).astype(np.float32)
-        return types.SimpleNamespace(confidence_masks=[Image(ImageFormat.VEC32F1, mask)])
-
-
 class _FaceLandmarker(_Task):
     MODEL = 'face_landmarker.task'
 
@@ -153,7 +143,6 @@ tasks = types.SimpleNamespace(
     vision=types.SimpleNamespace(
         RunningMode=types.SimpleNamespace(IMAGE='IMAGE', VIDEO='VIDEO'),
         PoseLandmarker=_PoseLandmarker, PoseLandmarkerOptions=_Options,
-        ImageSegmenter=_ImageSegmenter, ImageSegmenterOptions=_Options,
         FaceLandmarker=_FaceLandmarker, FaceLandmarkerOptions=_Options,
     ),
 )
@@ -242,7 +231,7 @@ FILES = {
 }
 
 
-MODELS = ("pose_landmarker_full.task", "selfie_segmenter.tflite", "face_landmarker.task")
+MODELS = ("pose_landmarker_full.task", "face_landmarker.task")
 
 
 def models(cwd):

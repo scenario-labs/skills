@@ -196,11 +196,11 @@ class ScaffoldTest(unittest.TestCase):
     def test_existing_models_are_kept_without_downloading(self):
         models = self.project / "models"
         models.mkdir()
-        (models / "selfie_segmenter.tflite").write_text("project copy")
+        (models / "face_landmarker.task").write_text("project copy")
         result = self.run_scaffold()
         self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertEqual((models / "selfie_segmenter.tflite").read_text(), "project copy")
-        self.assertFalse(any(call[0] == "curl" and call[-3].endswith("selfie_segmenter.tflite") for call in self.calls()))
+        self.assertEqual((models / "face_landmarker.task").read_text(), "project copy")
+        self.assertFalse(any(call[0] == "curl" and call[-3].endswith("face_landmarker.task") for call in self.calls()))
 
     def test_python_installs_the_platform_lock_with_hashes_and_wheels_only(self):
         for system, arch, lock in (("Linux", "x86_64", "linux-x86_64"), ("Darwin", "arm64", "macos-arm64")):

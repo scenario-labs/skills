@@ -1,5 +1,5 @@
-"""MediaPipe Tasks for the clip tools: pose, selfie matte and face landmarks, on the models scaffold.sh fetched into models/.
-usage: from mp_tasks import image, pose_landmarker   (also selfie_segmenter, face_landmarker)"""
+"""MediaPipe Tasks for the clip tools: pose and face landmarks, on the models scaffold.sh fetched into models/.
+usage: from mp_tasks import image, pose_landmarker   (also face_landmarker)"""
 import os, sys, cv2, mediapipe as mp
 
 V = mp.tasks.vision
@@ -25,11 +25,6 @@ def image(bgr):
 def pose_landmarker(**kw):
     """Video mode: detect_for_video(image(frame), ms) with rising timestamps -> .pose_landmarks, one list of 33 per body."""
     return task(V.PoseLandmarker, V.PoseLandmarkerOptions(base_options=model('pose_landmarker_full.task'), running_mode=V.RunningMode.VIDEO, **kw))
-
-
-def selfie_segmenter():
-    """Image mode: segment(image(frame)).confidence_masks[0].numpy_view() is float32 (h, w, 1), 1 = person."""
-    return task(V.ImageSegmenter, V.ImageSegmenterOptions(base_options=model('selfie_segmenter.tflite'), output_confidence_masks=True, output_category_mask=False))
 
 
 def face_landmarker():
