@@ -7,11 +7,14 @@ it copies the look of the game and misses how it behaves.
 Read motion from a dense sheet of the chosen stretch, not from the 4 fps contact sheet:
 
 ```bash
-ffmpeg -ss intake/gameplay.mp4 -vf "fps=6,scale=270:-1,tile=6x5" -frames:v 1 analysis/dense_ <start >-to <end >-i <start >.png
+S=12
+E=17 # the stretch to read, in seconds
+ffmpeg -ss "$S" -to "$E" -i intake/gameplay.mp4 \
+  -vf "fps=6,scale=270:-1,tile=6x5" -frames:v 1 "analysis/dense_$S.png"
 ```
 
-One sheet holds 30 frames, so 5 s at 6 fps. Crop to the action first (`crop=w:h:x:y` before `scale`)
-when the objects are small.
+One sheet holds 30 frames, so 5 s at 6 fps: make one sheet per 5 s of the section. Crop to the
+action first (`crop=w:h:x:y` before `scale`) when the objects are small.
 
 ## 1. The section
 
