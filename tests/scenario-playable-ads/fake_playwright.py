@@ -8,7 +8,7 @@ protocol shows up here instead of passing silently.
 
 FAULTS names the broken behaviors to play, so a test can prove the matching check fails:
 - hook and idle: frozen_hook, leak, audio_at_load, mute_starts_game, autoplay, no_progress, slow_idle,
-  hangs_after_first_touch;
+  hangs_after_first_touch, long_idle_line;
 - game and replay: cant_win, no_lose, frozen_replay, replay_ends_at_once;
 - CTA: store_on_first_tap, pill_before_play, dead_pill, dead_endcard_cta, no_game_ready, late_game_end, no_retry,
   no_complete;
@@ -24,7 +24,7 @@ from pathlib import Path
 from PIL import Image, ImageDraw
 
 GOAL = 7  # taps that win
-ROUND = 6.0  # seconds after the first touch before a slow player loses
+ROUND = 12.0  # seconds after the first touch before a slow player loses: past IDLE, as in a real game
 IDLE = 10.0  # the never-autoplay idle timeout that brings the end card
 GATED = ("applovin", "unity", "mraid", "mintegral", "ironsource", "chartboost")
 FIRST_TAP_NO_STORE = ("applovin", "unity", "mraid", "ironsource", "chartboost")
@@ -174,17 +174,22 @@ class Page:
                 self.finish("lose")
         idle = 20.0 if "slow_idle" in FAULTS else IDLE
         if self.result is None and self.t - (self.last_tap if self.touched else self.idle_from) >= idle:
-            if not self.touched:
+            if self.touched and "no_lose" not in FAULTS:  # a started round shows its line first (template: 1.4 s)
+                self.finish("lose", line=3.0 if "long_idle_line" in FAULTS else 1.4)
+            elif self.touched:
+                self.show_endcard()
+            else:
                 self.track("idle_timeout")
-            self.show_endcard()
+                self.show_endcard()
         if self.endcard_due is not None and self.t >= self.endcard_due:
             self.show_endcard()
 
-    def finish(self, result):
+    def finish(self, result, line=1.0):
         self.result = result
-        self.events.append({"name": "result", "t": self.t, "data": {"result": result}})
+        self.events.append({"name": "result", "t": self.t,
+                            "data": {"result": result, "score": self.score, "goal": GOAL}})
         self.track("win" if result == "win" else "near_fail")
-        self.endcard_due = self.t + 1.0
+        self.endcard_due = self.t + line
 
     def show_endcard(self):
         self.endcard, self.endcard_due = True, None

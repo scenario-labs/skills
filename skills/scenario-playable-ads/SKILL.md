@@ -26,7 +26,7 @@ what is missing in their style, or derives the rest from one key art
 **Output:** `dist/<network>/index.html` for eleven networks and a local preview, the ZIP each ZIP
 network takes, and a bundle of all of them. A build ships only when every QA check passes.
 
-**What was tested.** The scripts pass 118 of 118 checks on the template's placeholder game inside
+**What was tested.** The scripts pass 120 of 120 checks on the template's placeholder game inside
 fake containers in headless Chromium. On 2 November 2026 an earlier build passed AppLovin's and
 Meta's playable previews and Google's HTML5 validator; no network's own tool has run on the current
 runtime. Run each network's preview first, and say which tools ran when you hand a build over
@@ -52,8 +52,7 @@ unattended, proceed from tool schemas and flag the gap.
 3. **Assets:** plate, transparent sheets, HUD crops, logo, SFX, music in `assets/raw/`, or studio
    files
 4. **Build:** `src/game.js`; `assets/manifest.json` + `sounds` in `index.src.html`; `prep_assets.py`
-5. **Package:** `build.py --networks all` (the default is `meta,google`); each image entry names its
-   source (`"from"`)
+5. **Package:** `build.py --networks all`; each image entry names its source (`"from"`)
 6. **QA:** `qa.py --speed 2`, then look at every frame it writes
 7. **Report:** `notes.md`: job ids, the source frame of every asset, tuning, open questions
 
@@ -190,8 +189,8 @@ built in `genres.md`.
 - **Wait, alive, for the first touch.** The gameplay clock is held, the target glows, and the hand
   loops the exact gesture on a real good move. `qa()` exposes `progress`, which stays 0 until the
   first touch.
-- **Three endings:** the goal, a time cap of 35 to 45 s of play, and a 10 s idle timeout. After a
-  start, an honest line shows for at most 1.5 s before the end card.
+- **Three endings:** the goal, a time cap of 35 to 45 s of play, and a 10 s idle timeout. A started
+  round that times out shows an honest line for at most 1.5 s before the end card.
 - **Hint, never a move.** The hand returns after 2.5 s idle and only points.
 - **Mute button, always.** The runtime draws it and it cannot be turned off; `cfg.mute` only moves
   it. It never counts as the first touch.
