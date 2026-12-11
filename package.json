@@ -37,7 +37,8 @@
     "test:index-sync": "node --test scripts/sync-generated-index.test.mjs",
     "test:spec": "node --test scripts/validate-skills.test.mjs",
     "test:readme": "node --test scripts/check-readme.test.mjs",
-    "test:runner": "node --test scripts/test-skill-scripts.test.mjs"
+    "test:runner": "node --test scripts/test-skill-scripts.test.mjs",
+    "test:skill-size": "node --test scripts/skill-size-report.test.mjs"
   },
   "devDependencies": {
     "@commitlint/cli": "^21.2.4",

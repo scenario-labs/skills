@@ -117,6 +117,8 @@ fi
 # 1000-word target, 2500-word hard cap; AGENTS.md "Authoring contract" carries
 # the why. The notice exists because two PRs that each pass can break main
 # together: #320 and #321 took skills/scenario/SKILL.md to 2548 words.
+# scripts/lib/skill-size.mjs repeats these limits and the description caps
+# below for the CI size report; its test fails when they drift.
 word_cap=2500
 word_notice_at=2400
 near_cap_hits=""

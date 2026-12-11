@@ -107,6 +107,16 @@ pointing at this repository, and hook steps read the index through them.
 
 ## CI
 
+- `skill-size` measures every skill's body words and description length, and against a PR's base the
+  change in each (`scripts/skill-size-report.mjs`).
+  - It fails a skill over a cap, as `pnpm style` does. The limits live in
+    `scripts/lib/skill-size.mjs`, and its test fails when they drift from `check-style.sh`.
+  - The tables go to the job summary. On a same-repository PR, `skill-size-comment` also posts them
+    as one PR comment, updated on every push.
+  - The comment lists the skills a PR changes, and folds the unchanged ones within 100 words of the
+    cap.
+  - Only `skill-size-comment` can write to the PR. It checks out the dependency-free renderer alone,
+    installs nothing, and validates the report before rendering it.
 - `scripts/test-skill-scripts.sh` runs each Python test module, and each vitest suite, as a job of
   its own, one per CPU at a time (`SKILLS_TEST_JOBS` overrides the count).
   - So a test module never depends on another's side effects, and writes only under a temporary
