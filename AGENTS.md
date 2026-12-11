@@ -132,10 +132,8 @@ uvx --python 3.12 --from "git+https://github.com/agentskills/agentskills.git#sub
     author does not read it as an oversight.
 - Confirm a named id against the catalog, never reconstruct it: ids split across `model_scenario-`
   and `model_sc-`.
-- A Scenario-built tool is not always the only one for its job. Reframing and expanding, layer
-  splitting, transcription, subtitles, and segmentation have competitors: a skill that reaches one
-  without targeting a model runs `recommend`
-  ([the lanes, and how to tell](docs/decisions.md#contested-lanes)).
+- A `model_scenario-*` id outside that list may have competitors: a skill runs `recommend`, unless
+  it targets the id.
 - Discovery:
   - `recommend` when the skill needs a capability. It takes the capability plus the user's own
     words, ranks members on measured cost and latency, names the purpose-built pick, and warns when
