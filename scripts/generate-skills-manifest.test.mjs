@@ -236,3 +236,24 @@ test("a staged source that breaks the manifest blocks the commit", (t) => {
   genie();
   failsWith(generate(), /staged genie\.json: "scenario-gone" has no skill/);
 });
+
+test("a source missing from the index fails instead of skipping the staged copy", (t) => {
+  const { git, generate } = repo(t);
+  git("rm", "-q", "--cached", "genie.json");
+  failsWith(
+    generate(),
+    /genie\.json is not in the index.*run git add genie\.json/,
+  );
+});
+
+test("outside a git repository, the manifest is still written", (t) => {
+  const { root, skill, generate, manifest } = repo(t);
+  rmSync(join(root, ".git"), { recursive: true });
+  skill(`skills/${CORE}`, "Use when the description changed.");
+  const result = generate();
+  assert.equal(result.status, 0, result.stderr);
+  assert.equal(
+    manifest().skills[0].description,
+    "Use when the description changed.",
+  );
+});

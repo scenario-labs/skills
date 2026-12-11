@@ -212,8 +212,15 @@ function readStaged(files) {
   return staged;
 }
 
-let index;
+let inGit = true;
 try {
+  git(["rev-parse", "--is-inside-work-tree"]);
+} catch {
+  // Not in a git repository: there is no commit to prepare.
+  inGit = false;
+}
+let index;
+if (inGit) {
   const skills = listSkillsFromPaths(
     git(["ls-files", "-z", "--", "skills"]).toString("utf8").split("\0"),
   );
@@ -223,11 +230,15 @@ try {
     MANIFEST_PATH,
     ...skills.map((skill) => `${skill.dir}/SKILL.md`),
   ]);
-  if (staged.has(GROUPINGS_PATH) && staged.has(GENIE_PATH)) {
-    index = { skills, staged };
+  // Skipping here would pass a commit whose manifest nothing can regenerate.
+  for (const file of [GROUPINGS_PATH, GENIE_PATH]) {
+    if (!staged.has(file)) {
+      bail(
+        `${file} is not in the index, so the commit would lack a source of ${MANIFEST_PATH}; run git add ${file}`,
+      );
+    }
   }
-} catch {
-  // Not in a git repository.
+  index = { skills, staged };
 }
 if (index) {
   const staged = render(
