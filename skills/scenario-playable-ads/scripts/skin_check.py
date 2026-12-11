@@ -16,7 +16,9 @@ Fails (exit 1):
   same_game        the careful bot and the careless bot end the same way as in the base build, and the careful
                    bot's run is within 15% of the base length (a skin changes no rule)
   teams_apart      pairs listed in variants.json "skin_check": {"pairs": [["blue", "red"]]} stay at least 40
-                   degrees of hue apart, or 25 points of lightness
+                   degrees of hue apart, or 25 points of lightness. A name is a web image (a sprite sheet), or
+                   "palette:<key>" for a color the game draws in code: the cell's GAME_CFG.palette value, from
+                   skin.json "cfg" with the cell's own "cfg" over it. A name that resolves to neither fails
 Warns:
   stands_out       every sprite sheet still reads against the plate, by lightness (contrast at least 1.25) or by
                    color (mean color at least 70 apart in RGB), and its contrast is at least 60% of the base's
@@ -97,6 +99,36 @@ def luminance(rgb):
 def contrast(c1, c2):
     a, b = sorted((luminance(c1), luminance(c2)), reverse=True)
     return round((a + 0.05) / (b + 0.05), 2)
+
+
+def css_rgb(value):
+    """An (r, g, b) tuple from "#rgb", "#rrggbb", "#rrggbbaa" or "rgb(a)(r, g, b[, a])", else None."""
+    if not isinstance(value, str):
+        return None
+    v = value.strip()
+    m = re.fullmatch(r"#([0-9a-fA-F]{3}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})", v)
+    if m:
+        h = m.group(1)
+        if len(h) == 3:
+            h = "".join(c * 2 for c in h)
+        return tuple(float(int(h[i:i + 2], 16)) for i in (0, 2, 4))
+    m = re.fullmatch(r"rgba?\(\s*([\d.]+)\s*,\s*([\d.]+)\s*,\s*([\d.]+)\s*(?:,\s*[\d.]+\s*)?\)", v)
+    return tuple(float(m.group(i)) for i in (1, 2, 3)) if m else None
+
+
+def cell_palette(sj, v):
+    """The palette a skin cell runs with: skin.json "cfg" "palette", with the cell's own "cfg" "palette" over it."""
+    pal = dict(((sj.get("cfg") or {}).get("palette")) or {})
+    pal.update(((v.get("cfg") or {}).get("palette")) or {})
+    return pal
+
+
+def team_color(d, name, pal):
+    """The mean color of a pair member: a web image, or "palette:<key>" from the cell's palette."""
+    if name.startswith("palette:"):
+        return css_rgb(pal.get(name[len("palette:"):]))
+    img = web(d, name)
+    return None if img is None else mean_color(img)
 
 
 def hue_light(rgb):
@@ -195,11 +227,16 @@ for v in cells:
     pairs = opts.get("pairs") or []
     if pairs:
         C["teams_apart"] = True
+        pal = cell_palette(sj, v)
         for x, y in pairs:
-            ix, iy = web(d, x), web(d, y)
-            if ix is None or iy is None:
+            cx, cy = team_color(d, x, pal), team_color(d, y, pal)
+            if cx is None or cy is None:
+                # a pair the check cannot see would pass silently: fail it and say which name is missing
+                C["teams_apart"] = False
+                D[f"pair_{x}_{y}"] = {"problem": "no web image or palette color for "
+                                      + ", ".join(n for n, c in ((x, cx), (y, cy)) if c is None)}
                 continue
-            (hx, lx, _), (hy, ly, _) = hue_light(mean_color(ix)), hue_light(mean_color(iy))
+            (hx, lx, _), (hy, ly, _) = hue_light(cx), hue_light(cy)
             dh = min(abs(hx - hy), 360 - abs(hx - hy))
             D[f"pair_{x}_{y}"] = {"hue_apart": round(dh), "lightness_apart": round(abs(lx - ly))}
             C["teams_apart"] &= dh >= 40 or abs(lx - ly) >= 25

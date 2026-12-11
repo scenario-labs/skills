@@ -10,7 +10,10 @@ export type Call = { k: string; a: unknown[] };
 // A 2D context that records every method call and property write.
 export function recorder() {
   const calls: Call[] = [];
-  const gradient = { addColorStop: () => undefined };
+  const gradient = {
+    addColorStop: (...a: unknown[]) =>
+      void calls.push({ k: "addColorStop", a }),
+  };
   const ctx: any = new Proxy({} as Record<string, unknown>, {
     get: (target, k: string) => {
       if (k in target) return target[k];
