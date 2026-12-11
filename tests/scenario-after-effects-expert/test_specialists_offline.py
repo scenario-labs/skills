@@ -350,6 +350,37 @@ class BandCheck(Temp):
         self.assertIn("8 levels", run.stdout)
         self.assertIn("widest flat run 20 px", run.stdout)
 
+    def band(self, path, *args):
+        script = SCRIPTS["delivery_check"] / "band_check.py"
+        return subprocess.run([sys.executable, str(script), str(path), *args], capture_output=True, text=True, timeout=60)
+
+    def test_a_column_measures_a_vertical_gradient(self):
+        # a banded sky (steps 20 px tall) over 40 px of flat ground: every row of it is one level
+        column = np.concatenate([np.repeat(np.arange(0, 256, 32, dtype=np.uint8), 20), np.full(40, 9, np.uint8)])
+        path = self.tmp / "sky.png"
+        Image.fromarray(np.repeat(column[:, None], 6, axis=1)).save(path)
+        sky = self.band(path, "--col", "3", "--span", "0", "160", "--max-run", "16")
+        self.assertEqual(sky.returncode, 1, sky.stdout + sky.stderr)
+        self.assertIn("column 3, px 0 to 160: 8 levels", sky.stdout)
+        self.assertIn("widest flat run 20 px", sky.stdout)
+        self.assertIn("widest flat run 40 px", self.band(path, "--col", "3").stdout)
+        self.assertIn("row 30: 1 levels", self.band(path, "30").stdout)
+
+    def test_a_dithered_column_passes(self):
+        rng = np.random.default_rng(4)
+        column = np.clip(np.linspace(40, 200, 400) + rng.normal(0, 2.5, 400), 0, 255).astype(np.uint8)
+        path = self.tmp / "dither.png"
+        Image.fromarray(np.repeat(column[:, None], 6, axis=1)).save(path)
+        run = self.band(path, "--col", "2", "--max-run", "16")
+        self.assertEqual(run.returncode, 0, run.stdout + run.stderr)
+
+    def test_a_column_outside_the_frame_reads_nothing(self):
+        path = self.tmp / "small.png"
+        Image.fromarray(np.zeros((8, 8), np.uint8)).save(path)
+        run = self.band(path, "--col", "3", "--span", "20", "30")
+        self.assertNotEqual(run.returncode, 0)
+        self.assertIn("no pixel read", run.stderr)
+
 
 if __name__ == "__main__":
     unittest.main()

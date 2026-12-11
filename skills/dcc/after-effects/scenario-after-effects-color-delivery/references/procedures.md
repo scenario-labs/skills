@@ -139,6 +139,11 @@ Measured on a warm filmic grade of a product shot (Temperature 22, Faded Film 28
 Change Color on the cream brought it to delta E 0.86, hue -2.0. The web file against the source
 decode read cream 2.67, coral 2.57, all pass.
 
+Hue Transform takes the drift in HLS hue with its sign reversed, not the a\*b\* shift
+`color_protect.py` prints. Measured on a teal under Temperature 15, Contrast 12: a\*b\* hue -4.8
+degrees, HLS hue -2.3 (`colorsys.rgb_to_hls` on the box means, before and after). Hue Transform 2.3
+at tolerance 6, softness 8 brought delta E from 3.56 to 0.17.
+
 Change Color as a scripted secondary on an adjustment layer above the base grade (Lumetri's HSL
 Secondary is GUI only):
 
@@ -194,7 +199,13 @@ return r;
 # checked: live 27.0 (ffmpeg 8, macOS)
 python3 scripts/band_check.py <out>/band/band_00000.tif 270
 python3 scripts/band_check.py web_f00060.png 120 --max-run 16   # on the encoded web file, decoded per section 10
+python3 scripts/band_check.py web_f00060.png --col 500 --span 20 880 --max-run 16   # a vertical gradient: one column, the sky's rows only
 ```
+
+A gradient bands across its slope. On a vertical one (a sky) every row is one flat level, so measure
+a column with `--col X`, and keep the sky alone with `--span A B`. Measured on a sunset sky in a
+1080p H.264 file: 89 to 93 levels and a widest run of 6 to 10 px on five columns, where row 200 of
+the plate read 5 levels.
 
 `--max-run 16` exits 1 when the median run is over 2 px or the widest run is over 16 px (one x264
 macroblock). The encoder smooths grain in dark flats. Measured on a dark row: master widest run 6
@@ -259,9 +270,11 @@ return { title: title, platform: platform, guide: g.name };
 ```
 
 Check: every row `ok`. `safeCheck` measures text layers (or layers chosen by a test function) with
-`sourceRectAtTime`, scale, anchor and position; it ignores parents and rotation. Measured on
-540x960: the 10 % box is [54, 96, 486, 864]; a CTA at y 864 to 906 failed. The guide layer is absent
-from renders; switch `guideLayer` off for a review frame and back on.
+`sourceRectAtTime`, scale, anchor and position; it ignores parents and rotation. It reads only the
+layers of the comp it is given: with the titles in a precomp, run it on the precomp, which holds
+while the precomp layer sits unscaled at the comp's center. Measured on 540x960: the 10 % box is
+[54, 96, 486, 864]; a CTA at y 864 to 906 failed. The guide layer is absent from renders; switch
+`guideLayer` off for a review frame and back on.
 
 ## 7. One render, several files
 
@@ -291,6 +304,15 @@ Premultiplied (Matted). `High Quality`: ProRes 422 standard, RGB (fourcc `apcn`,
 about 139 Mbps at 1080p30), not 422 HQ; the opaque master. H.264: Main, yuv420p, AAC 48 kHz.
 `TIFF Sequence with Alpha`: 8-bit RGBA premultiplied, numbered from `_00000`. Output Audio Auto
 wrote the comp's audio into the ProRes files.
+
+No shipped template writes ProRes 422 HQ. For an opaque comp, render `High Quality with Alpha` and
+derive the HQ master from it (fourcc `apch`, 194 Mbps at 1080p25):
+
+```bash
+# checked: live 27.0 (ffmpeg 8, macOS)
+ffmpeg -i SPOT_PR4444_v001.mov -c:v prores_ks -profile:v 3 -pix_fmt yuv422p10le -vendor apl0 \
+  -color_primaries bt709 -color_trc bt709 -colorspace bt709 SPOT_PR422HQ_v001.mov
+```
 
 What `setSettings` can and cannot change (27.0): Format, Channels, Depth and Color (straight or
 premultiplied) are read-only. Audio (Output Audio, rate, depth, channels), Crop, Resize, Include
