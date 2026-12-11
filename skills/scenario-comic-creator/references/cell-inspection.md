@@ -276,10 +276,11 @@ Rules:
   `place` or `continuity` defect.
 - A `pass-through`, `layout` or `place` defect is never accepted, whatever the budget: cut something
   else to afford the fix (budget-and-gates.md).
-- When the two readers disagree, the stricter verdict wins on hands, layout and lettering. "Cannot
-  verify" is not a verdict: zoom closer and ask again, or let the other reader's verdict stand. On
-  gaze, path and who is in frame, the verdict that matches the script's `LOOKS`, `MOVES` and
-  `IN FRAME` lines wins. Log the disagreement in the review record.
+- When the two readers disagree, the stricter verdict and severity win on hands, layout and
+  lettering; the running agent never downgrades a reader's `major`. "Cannot verify" is not a
+  verdict: zoom closer and ask again, or let the other reader's verdict stand. On gaze, path and who
+  is in frame, the verdict that matches the script's `LOOKS`, `MOVES` and `IN FRAME` lines wins. Log
+  the disagreement in the review record.
 - A framing defect is fixed by a re-roll or a redraw with the camera clause rewritten, never by a
   masked edit.
 - At most two edit rounds per cell. Round two starts again from the unedited page with a changed
