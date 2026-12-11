@@ -73,7 +73,8 @@ Measure each balloon interior on the page first and set the canvas and the block
 - Japanese text, several languages, or text that will change: overlay, with empty balloons in the
   art sized for the longest language. Without the overlay scripts, follow the parent's Pillow
   fallback (page production, lettering size): a bold condensed face for English, and a Japanese font
-  that carries every kana in the script.
+  that carries every kana in the script. Draw Japanese one character at a time down each column, the
+  right column first, as above; never as horizontal lines.
 - Japanese and English editions can share art: localizations letter English into the original tall
   balloons.
 - Sound effects stay in the art in every mode, unless a repair removes one
