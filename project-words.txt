@@ -1103,6 +1103,7 @@ hergé
 hitem
 hlsl
 hsgrey
+hstack
 htdemucs
 humanik
 icosphere
