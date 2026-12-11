@@ -281,12 +281,12 @@ frames). Each matte was composited over bright green and read frame by frame.
 
 - A whole-clip Scenario video background removal, keyed with `matte_keyed.py`:
   - kept the bag through the opening toss, where Apple Vision lost it on frames 1 to 13;
-  - faded it at frame 124, then lost it as it left the top of the frame (125 to 135) and as it fell
-    back in (240 and 241);
+  - faded it at frame 124, then lost it as it left the top of the frame (125 to 136) and as it fell
+    back in (226 to 241): 28 frames;
   - clean hair, fingers and microphone, and the same matte as Apple Vision on the close-up;
   - priced 36 and 33 CU.
-- Apple Vision (`tools/matte`): clean on the body. It lost the bag on frames 1 to 13 and 125 to 135,
-  and kept it on 240 and 241.
+- Apple Vision (`tools/matte`): clean on the body. It lost the bag on frames 1 to 13, 125 to 136 and
+  226 to 239, 39 frames, and kept it on 240 and 241.
 - A frame-by-frame Scenario foreground extractor, priced 19 and 17 CU:
   - lost the bag on about 33 frames in its matting mode and 52 in its people mode, flashing it back
     for single frames;
@@ -313,6 +313,10 @@ What changed:
   when the render holds no key color, which a wrong `--key` used to turn into a full-frame matte.
 - `pipeline.md` §5 teaches the capability and the whole-clip preference, never a member: `recommend`
   ranked the whole-clip member first for that wording at authoring time.
+
+The first count gave the Scenario matte only two lost frames at the end. The bag is black on a black
+backdrop, so frames 226 to 239 looked empty in the frames as well. The application test's agent
+found them by brightening the source, and the counts above are the corrected ones.
 
 After the change, on macOS arm64: a fresh scaffold fetched the two remaining models, and
 `prep_clip.sh`, `matte_keyed.py --force` and `track.py` ran on the toss clip with the Scenario

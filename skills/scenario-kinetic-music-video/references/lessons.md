@@ -130,9 +130,12 @@ defaults are the right place to start.
 
 - **Step through every thrown prop.** On a black bag tossed against a black backdrop, neither Apple
   Vision nor a whole-clip Scenario background removal held the bag on every frame. Scenario kept it
-  through the opening toss, where Apple Vision lost 13 frames, and both lost it leaving the frame. A
-  frame-by-frame member flashed it for single frames, which shows in type behind the subject. On a
-  sung close-up the first two matched, and a matte generator dropped the microphone.
+  through the opening toss, where Apple Vision lost 13 frames. Both lost it leaving the frame and
+  falling back in. A frame-by-frame member flashed it for single frames, which shows in type behind
+  the subject. On a sung close-up the first two matched, and a matte generator dropped the
+  microphone.
+- **A dark prop on a dark set hides its own dropouts.** The first count of that bag missed 14 lost
+  frames, because the bag was invisible in the frames too. Brighten the source next to the matte.
 - **Apple Vision foreground masks** (`tools/matte`) are free, fast and good on people, but they miss
   hair against white, fine detail such as fingers on keys, and a prop that leaves the body. Inspect
   mattes over a bright color before designing around them.

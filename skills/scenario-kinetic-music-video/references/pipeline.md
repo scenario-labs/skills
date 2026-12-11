@@ -187,6 +187,8 @@ bash tools/prep_clip.sh                       # every assets/clips/*.mp4 → ass
 bash tools/prep_clip.sh lip_a dance_b         # or only some clips
 .venv/bin/python tools/fixmatte.py <clip>     # flat color-cyc clips: union a chroma key with the matte (keeps floor shadows out)
 .venv/bin/python tools/fixmatte.py <clip> --white   # white high-key clips (not when the subject wears white: a white hoodie reads as background and the matte gets holes)
+mkdir -p out/matte_<clip> && ffmpeg -framerate 24 -i assets/video/<clip>/f_%05d.jpg -framerate 24 -i assets/video/<clip>/m_%05d.png -filter_complex "[0]split[a][b];[b]drawbox=color=0x00FF00:t=fill[bg];[a][1]alphamerge[fg];[bg][fg]overlay,scale=270:-1" -q:v 3 out/matte_<clip>/c_%05d.jpg   # matte check: every frame over green
+.venv/bin/python tools/sheet.py out/matte_<clip>_120.jpg 10 out/matte_<clip>/c_0012*.jpg out/matte_<clip>/c_0013*.jpg   # frames 120-139, labeled by frame; then Read it
 .venv/bin/python tools/beatwarp.py <clip> <slot>                                     # dance clips: meta.warp time remap onto the song's accents
 .venv/bin/python tools/dance_sync_check.py assets/clips/<clip>.mp4 <slot>             # motion-onset vs beat correlation
 .venv/bin/python tools/lipsync_check.py assets/clips/<clip>.mp4 assets/audio_slices/<vocal>.wav out/ls_<clip>.png
@@ -204,9 +206,10 @@ ffmpeg -i assets/clips/<clip>.mp4 -vf "fps=2,scale=320:-1,tile=6x4" -frames:v 1 
       container without alpha). `model_schema_get` says which field takes the color and how long a
       clip the member accepts. When the subject wears magenta, ask for green or blue and pass the
       same `--key`.
-    - `dry_run` it, run it on the clip's asset, and `asset_download` the result to
-      `assets/keyed/<clip>.mp4`. Then run
-      `.venv/bin/python tools/matte_keyed.py <clip> assets/keyed/<clip>.mp4 --force` and
+    - `dry_run` it, run it on the clip's asset, and `asset_download` the result into
+      `assets/keyed/`, in the container the member returned (a member may offer no mp4, and
+      `matte_keyed.py` reads whatever ffmpeg decodes). Then run
+      `.venv/bin/python tools/matte_keyed.py <clip> assets/keyed/<clip>.<ext> --force` and
       `.venv/bin/python tools/track.py <clip>`.
     - Keep the keyed file. Re-prepping a clip deletes its mattes, and `prep_clip.sh` with no names
       re-preps every clip: prep later clips by name, or key again after.
@@ -219,9 +222,13 @@ ffmpeg -i assets/clips/<clip>.mp4 -vf "fps=2,scale=320:-1,tile=6x4" -frames:v 1 
     s per frame and good on people. It can lose a prop that leaves the body, hair against white and
     fine detail. When `tools/matte` is missing (no macOS, or an unaccepted Xcode license blocks
     `swiftc`), a clip has no matte until the Scenario run.
-  - Open a few mattes and check them over a bright color, especially hair, fingers, props and
-    anything near a white background. Step through fast motion and every thrown prop: neither source
-    held one on every frame, and a one-frame dropout flashes in type layered behind the subject.
+  - Check the mattes over a bright color with the two matte-check commands above, especially hair,
+    fingers, props and anything near a white background.
+    - Step through fast motion and every thrown prop: neither source held one on every frame, and a
+      one-frame dropout flashes in type layered behind the subject.
+    - A dark prop on a dark set does not show in the frames. Brighten a copy of the source beside
+      the composite to see where the prop really is.
+    - Write the frames a prop is lost on into the footage map.
   - Rerun `fixmatte.py` on flat-cyc clips after replacing a matte, then `track.py`.
 - **Pixel-art subjects:** soft mattes look dirty on pixel edges. Threshold to a hard binary mask on
   the pixel grid and add a 1-cell ink outline.
