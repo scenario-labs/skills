@@ -35,6 +35,21 @@ The body caps (1000-word target, 2500-word hard cap) come from this repo, not fr
   capabilities.
 - `recommend` quoted 48.2 CU for a run that billed 55. Hence `dry_run` for the exact price.
 
+### Contested lanes
+
+These lanes are Scenario-built and still contested, so a skill reaching one runs `recommend` instead
+of naming an id:
+
+- reframing and expanding: `model_scenario-smart-reframe` and `model_scenario-gemini-reframe`,
+  against Photoroom Expand and Uncrop;
+- splitting an image into layers: `model_scenario-image-layers-extractor`, against Ideogram and
+  Seedream;
+- transcription: `model_scenario-audio-to-text`, against Gemini Transcribe;
+- subtitles: `model_scenario-caption-studio` and `model_scenario-video-subtitles`, two Scenario
+  tools for one job, so the lane fails the test internally;
+- segmentation: `model_scenario-detection` is unique for ControlNet preprocessor maps, but SAM
+  covers object masks.
+
 ## Unversioned skill names
 
 A versioned name goes stale the day the next generation ships. It then forces either a breaking

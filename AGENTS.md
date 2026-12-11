@@ -22,7 +22,6 @@ skyboxes, 3D, and custom models, for games, entertainment, and any creative vert
 - `pnpm format && pnpm validate`: before committing. `format` rewrites files locally; `validate`
   runs the checks CI runs, `format:check` included.
 - `pnpm test`: after touching a script.
-
 - `/skills:validate <name>` (`$skills-validate` in Codex): the application test, before merging a
   skill change.
 
@@ -96,9 +95,8 @@ uvx --python 3.12 --from "git+https://github.com/agentskills/agentskills.git#sub
 - Why a budget: agents load only `name` and `description` at startup. The body enters context only
   when the skill triggers, and then every word competes with the user's task. Spend words on facts
   an agent would otherwise guess wrong, not on prose.
-- Why these numbers: after compaction, Claude Code re-attaches the first 5000 tokens of each invoked
-  skill from a 25,000-token pool they share. 2500 words is about 4400 tokens, inside that share. The
-  cap is the guardrail; the mean protects the pool. The full derivation, and why no line cap, is in
+- Why these numbers: after compaction, Claude Code re-attaches each invoked skill's first 5000
+  tokens from a shared 25,000-token pool. Derivation, and why no line cap:
   [docs/decisions.md](docs/decisions.md#word-budget).
 - Over budget? Trim first, split last.
   - The body loads on every trigger. A linked file loads only when the agent follows the link.
@@ -136,17 +134,9 @@ uvx --python 3.12 --from "git+https://github.com/agentskills/agentskills.git#sub
   - Check the provider first. `modelProvider: "Scenario"` on a `tool`-tagged model is the marker,
     and an upstream vendor there means the operation is a market: the FLUX upscale variants report
     BFL, and upscaling has competitors.
-  - Then confirm nothing third-party does the job. These lanes are Scenario-built and still
-    contested:
-    - reframing and expanding: `model_scenario-smart-reframe` and `model_scenario-gemini-reframe`,
-      against Photoroom Expand and Uncrop;
-    - splitting an image into layers: `model_scenario-image-layers-extractor`, against Ideogram and
-      Seedream;
-    - transcription: `model_scenario-audio-to-text`, against Gemini Transcribe;
-    - subtitles: `model_scenario-caption-studio` and `model_scenario-video-subtitles`, two Scenario
-      tools for one job, so the lane fails the test internally;
-    - segmentation: `model_scenario-detection` is unique for ControlNet preprocessor maps, but SAM
-      covers object masks.
+  - Then confirm nothing third-party does the job. Reframing and expanding, layer splitting,
+    transcription, subtitles, and segmentation are Scenario-built and still contested. Before naming
+    an id in one, read [docs/decisions.md](docs/decisions.md#contested-lanes).
   - Ids split across `model_scenario-` and `model_sc-`: confirm one against the catalog, never
     reconstruct it.
 - Discovery:
@@ -342,6 +332,8 @@ servers, and command lines.
   the `pr-name-linter` workflow on the PR title.
 - Valid scopes: the skill directory names (derived from `skills/`) plus `skills`, `agents`, `ci`,
   `deps`, `docs`, and `tooling`.
+- Never skip the hooks (`--no-verify`, another `core.hooksPath`). Claude Code's `guard-commit` hook
+  refuses such a commit; Codex has no guard.
 - The husky `pre-commit` hook runs, in order:
   1. `pnpm words:sort`: sorts `project-words.txt` in place, re-staging it only when it is part of
      the commit.
@@ -440,20 +432,15 @@ never its copy `.cursor/BUGBOT.md`.
     back to the bare `python3` only when uv is missing.
   - CI installs only hashed locks: after changing a suite's requirements, regenerate the locks
     covering it ([docs/ci-and-releases.md](docs/ci-and-releases.md#ci)).
-- `pnpm test` runs the command, plugin-manifest, Bugbot-copy, index-sync, style, skill-size, hook,
-  readme, and test-runner regression suites as well as the shipped-script suites.
+- `pnpm test` also runs `pnpm test:meta`, the regression suites of the repo's own scripts and hooks.
 - `pnpm test:coverage` runs the shipped-script suites with line coverage of core skills, report only
   ([docs/ci-and-releases.md](docs/ci-and-releases.md#ci)).
 - Before merging a new or changed skill, run the application test. Mechanical validation checks the
   format; the application test checks whether the skill actually teaches. When it may be skipped:
   [docs/application-test.md](docs/application-test.md#when-to-run-it).
-- `/skills:validate <name>` (`.claude/commands/skills/`) drives that test:
-  - it writes a use case for the skill;
-  - installs the working-tree copy into a clean-room agent with no repository context;
-  - runs it end to end against the real MCP server, in a team and project you choose;
-  - grades the transcript;
-  - posts the report to the current branch's PR, or asks what to do with it when there is none.
-  - `--plan-only` runs the zero-cost planning variant of the protocol instead of live generation.
+- `/skills:validate <name>` (`.claude/commands/skills/`) drives that test: a clean-room agent runs
+  the working-tree copy against the real MCP server, in a team and project you choose, and the
+  graded report goes to the branch's PR. `--plan-only` runs the zero-cost planning variant instead.
 - Before running or grading an application test, read
   [docs/application-test.md](docs/application-test.md): the protocol, plus the rules learned from
   past runs (MCP argument traps, `usage` and CU attribution, video checks, paid-run discipline).
@@ -472,7 +459,6 @@ never its copy `.cursor/BUGBOT.md`.
 
 ## Conventions
 
-- PRs target `main`, unless stacked; see Repo tooling.
 - `CLAUDE.md` is a symlink to this file, so Claude Code and Codex read the same conventions.
 - This file stays under 32 KiB, all Codex reads by default (`pnpm style` fails past it, and prints a
   notice past 30 KiB). Content only some tasks need goes in `docs/`, behind a pointer saying when to
