@@ -38,7 +38,9 @@ stay filed and are excluded from the manifest.
 - [scripts/build_book.py](../scripts/build_book.py) builds the PDFs from a manifest, writes a
   contact sheet, fills and checks page hashes, and builds a labeled contact sheet from any images
   (the style round). An agent runs it:
-  `uv run --with img2pdf --with pillow python3 scripts/build_book.py --help`.
+  `uv run --with img2pdf==0.6.3 --with pillow==13.0.0 python3 scripts/build_book.py --help`.
+  `scripts/cells.py` needs Pillow only:
+  `uv run --with pillow==13.0.0 python3 scripts/cells.py --help`.
 - The manifest is a JSON file. `trim_mm` is optional, `sha256` is filled by
   `build_book.py hash --write`, and page numbers run in order (0 is allowed for a cover):
 
