@@ -79,6 +79,11 @@ Also write what never touches: what passes over or under what without interactin
 from the table that meets in the build is a bug (units walking over a solid prop, shots passing
 through a wall).
 
+A contact the recording never shows but the ad needs (a hazard reaching the hero, for the losing
+path) follows the game's own logic: it costs the round, as
+[build-lessons.md](build-lessons.md#places-props-and-physics) says. Write it as a row marked "not
+shown" and list it in `notes.md` as an open question.
+
 ## 5. The camera and perspective
 
 - **View:** top-down, side-on, three-quarter from behind, isometric. One line.
@@ -88,6 +93,10 @@ through a wall).
   the top) and write both sizes. The build scales by the same curve, and speed on screen shrinks
   with it.
 - **Ground contact:** where each object's feet sit and where its shadow falls, so nothing floats.
+
+A generated plate drifts from the recording (a wider road, a higher horizon). Measure the vanishing
+point, the ground edges and the near and far sizes again on the plate, and build on the plate's
+numbers.
 
 The same look at the camera answers the 3D decision point in SKILL.md: write the answer here.
 
@@ -108,11 +117,14 @@ between layers.
 
 After the first playable build, before any polish:
 
-1. Pick three to five reference frames from the chosen section: the hook, mid-play, the busiest
+1. Run the checks in [build-lessons.md](build-lessons.md): every walker steps (at least two frames,
+   a bounce per footstep, cycles offset in a crowd), and "Places, props and physics", with the
+   footprint overlay saved as `analysis/placement.png`.
+2. Pick three to five reference frames from the chosen section: the hook, mid-play, the busiest
    moment, the payoff. Map each to a storyboard frame with `COMPARE` in `qa_bot.py`, so `qa.py`
    writes them side by side in `qa/storyboard_vs_real.jpg`.
-2. Compare in this order: layout (is everything where it is in the frame), sizes (near and far),
+3. Compare in this order: layout (is everything where it is in the frame), sizes (near and far),
    depth (who covers whom), then color and detail.
-3. Play one interaction from each row of the collision table and one mover from section 3, and
+4. Play one interaction from each row of the collision table and one mover from section 3, and
    compare with the dense sheet.
-4. Fix what differs, or write in `notes.md` what differs on purpose and why.
+5. Fix what differs, or write in `notes.md` what differs on purpose and why.
