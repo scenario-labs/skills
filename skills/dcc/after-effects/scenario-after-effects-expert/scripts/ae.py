@@ -130,6 +130,14 @@ function run(argv) {
 }"""
 
 
+def pick_main(wins):
+    """The project window: the largest window titled with a project file, else the largest window.
+    A floating extension panel can be as large as the project window, so size alone picks the panel."""
+    titled = [w for w in wins if re.search(r"\.aepx?\b", w.get("name") or "", re.I)]
+    pool = titled or wins
+    return max(pool, key=lambda w: w["w"] * w["h"]) if pool else None
+
+
 def windows(shot_dir=None):
     """On-screen windows of After Effects. One main window is normal; anything else is a dialog or a panel."""
     pid = ae_pid()
@@ -141,7 +149,7 @@ def windows(shot_dir=None):
     except Exception:
         return []
     wins = [w for w in wins if w["w"] > 60 and w["h"] > 40]
-    main = max(wins, key=lambda w: w["w"] * w["h"]) if wins else None
+    main = pick_main(wins)
     for w in wins:
         w["main"] = w is main
         if shot_dir:

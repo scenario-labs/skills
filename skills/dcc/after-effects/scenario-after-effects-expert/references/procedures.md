@@ -18,6 +18,9 @@ Check in the `doctor` output:
   `WARN scripting preference not readable`: check the setting by hand.
 - `status.age_s` is under 6. Above that, After Effects is busy or a dialog is open.
 - `windows` lists one main window. A second window is usually a dialog.
+- "After Effects is not running": a person starts it, or on macOS
+  `open -g -a "Adobe After Effects <year>"` starts it without taking the focus. Run `doctor` again
+  until the heartbeat is alive.
 
 If the bridge cannot be installed, use `--channel handoff`: the runner writes one `.jsx` and names
 the result file. The person runs it from File > Scripts > Run Script File.
@@ -89,7 +92,7 @@ map[ARGS.from] = ARGS.font; map[ARGS.fromBold] = ARGS.fontBold;
 R.fonts = AEK.session.setFont(ARGS.font, { map: map });
 R.diff = AEK.stats.diff(before, AEK.stats.snapshot());
 R.audit = AEK.audit.summary(AEK.audit.all());
-var main = app.project.itemByID(st.activeId);
+var main = app.project.itemByID(st.activeId || found[0].compId); // no comp is active right after a scripted open
 R.frames = AEK.capture.spread(main, 3, ARGS.out, "check");
 R.restored = AEK.session.restore(st);
 return R;

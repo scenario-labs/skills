@@ -85,6 +85,28 @@ class Mailbox(unittest.TestCase):
         return seen
 
 
+class MainWindow(unittest.TestCase):
+    """doctor warns on every window that is not the project window, so the pick decides what a person is told."""
+
+    def test_a_panel_as_large_as_the_project_window_is_not_the_main_window(self):
+        panel = {"id": 1, "name": "Extension Panel", "w": 2880, "h": 1590}
+        project = {"id": 2, "name": "promo.aep", "w": 2880, "h": 1590}
+        self.assertIs(ae.pick_main([panel, project]), project)
+
+    def test_a_larger_panel_still_loses_to_a_project_window(self):
+        panel = {"id": 1, "name": "Extension Panel", "w": 3000, "h": 1700}
+        project = {"id": 2, "name": "Untitled Project.aep *", "w": 1440, "h": 900}
+        self.assertIs(ae.pick_main([panel, project]), project)
+
+    def test_without_a_project_title_the_largest_window_wins(self):
+        small = {"id": 1, "name": "", "w": 400, "h": 300}
+        large = {"id": 2, "name": "Adobe After Effects 2027", "w": 1440, "h": 900}
+        self.assertIs(ae.pick_main([small, large]), large)
+
+    def test_no_window_gives_no_main(self):
+        self.assertIsNone(ae.pick_main([]))
+
+
 class Wrap(unittest.TestCase):
     def test_job_body_is_wrapped_in_one_undo_group_with_dialogs_shadowed(self):
         with unittest.mock.patch.object(ae, "bridge_dir", lambda: "/mailbox"):

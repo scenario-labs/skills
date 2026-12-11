@@ -26,6 +26,10 @@ return rep;
 
 Check: `rep.expressions` is 19 and `check.failed` is 0. Then run procedure 2.
 
+`rig` takes `{name, title, x, y}` only. Five bars, the Light, Dark and Brand palettes, the two
+paddings and the count target are fixed in its code. For another brief, copy the expressions below
+and change them.
+
 The expressions it writes, one per property:
 
 ```javascript
@@ -39,6 +43,10 @@ const w = r.width > 0 ? r.width + 2 * c.effect("Pad X")(1) / s[0] : 0;
 const h = r.height > 0 ? r.height + 2 * c.effect("Pad Y")(1) / s[1] : 0;
 [w, h]
 ```
+
+The padding is divided by the name layer's own scale only. Under a scaled parent it grows with the
+parent: when the whole lower third is scaled, take the scale in comp space, from `toComp` of two
+points one unit apart.
 
 ```javascript
 // expression (JavaScript engine): BOX > Contents > Rectangle Path > Position
@@ -180,7 +188,8 @@ String(v).replace(/\B(?=(\d{3})+(?!\d))/g, ",")
 
 Measured at 30 fps, 2 s count: frame 0 "0", frame 30 "625,000", frame 59 "1,248,970", frames 60
 onward "1,250,000". Right-justify the layer: the ink width changed from 425 to 521 px when the
-seventh digit arrived.
+seventh digit arrived. A Slider Control holds -1,000,000 to 1,000,000 and refuses 1,250,000: the
+target stays a constant here, or goes on the controller in thousands.
 
 Theme from one dropdown (the menu returns 1, 2, 3; arrays start at 0):
 

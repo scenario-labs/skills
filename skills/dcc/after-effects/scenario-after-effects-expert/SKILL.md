@@ -107,7 +107,7 @@ for (i = 0; i < found.length; i++) {
     l = app.project.itemByID(found[i].compId).layer(found[i].index);
     done.push(AEK.session.swap(l, items[k], { fit: "cover", bin: "agent_swap" }));
 }
-var frames = AEK.capture.spread(app.project.itemByID(st.activeId), 3, ARGS.out, "check");
+var frames = AEK.capture.spread(app.project.itemByID(found[0].compId), 3, ARGS.out, "check");
 AEK.session.restore(st);
 return { swapped: done, skipped: skipped, diff: AEK.stats.diff(before, AEK.stats.snapshot()), frames: frames };
 ```

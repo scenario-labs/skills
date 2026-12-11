@@ -96,7 +96,7 @@ for (i = 0; i < 3; i++) {
     var f0 = 18 + i * 3, y = 470 + i * 150;
     AEX.animation.move(T(ch, "ADBE Position"), c, f0, [660, y], f0 + 12, [600, y], "out_expo");
     AEX.animation.move(T(ch, "ADBE Scale"), c, f0, [0, 0], f0 + 10, [100, 100], "out_back");
-    AEX.animation.move(T(ch, "ADBE Opacity"), c, f0, 0, f0 + 4, 100, "linear");
+    AEX.animation.move(T(ch, "ADBE Opacity"), c, f0, 0, f0 + 4, 100, "linear"); // motionCheck excepts opacity from its linear rule
     AEK.expr.set(T(tx, "ADBE Opacity"), "value * thisLayer.parent.transform.opacity / 100"); // parenting passes no Opacity
     chips.push(ch);
 }
@@ -284,7 +284,8 @@ Samples: `motionBlurSamplesPerFrame` (2 to 64) sets the samples for Classic 3D l
 and some effects; 2D layer motion adds samples up to `motionBlurAdaptiveSampleLimit` (16 to 256)
 (doc `scripting-compitem-shutter`; -ZJKoNj4WpQ frame 00:05:30 shows 64 and 128). A fast shape layer
 at the 16 samples of a scripted comp can show stepped copies instead of a smooth smear: look at the
-fastest frame on the contact sheet and raise the samples until the steps merge.
+fastest frame on the contact sheet and raise the samples until the steps merge. Judge steps at full
+size on a shape edge: text strokes smeared along the move read as steps at sheet scale.
 
 ## 10. Bounce and an onion skin (24 fps)
 
@@ -425,9 +426,10 @@ Returns `frames`, `target`, `progress` and `speed` per frame, `peakSpeedFrame`, 
 (percent of travel past the target), `crossings` (strict sign changes of value minus target) and
 `settleFrame` (first frame that stays within 1 % of the target; null when the last sampled frame is
 still outside). The picture is a comp named `name`: white value line, orange speed line, gray target
-line, blue ticks on keys. It saves one PNG when `out` is set and then removes that comp (`removed`
-true; project items 2 before and 2 after, measured). Pass `keep: true` to keep it, or omit `out` to
-look at the comp itself; it then stays in the project until you remove it.
+line, blue ticks on keys. On a contact sheet, tile it without `--bg` or on a dark one: a light
+`--bg` hides the white line. It saves one PNG when `out` is set and then removes that comp
+(`removed` true; project items 2 before and 2 after, measured). Pass `keep: true` to keep it, or
+omit `out` to look at the comp itself; it then stays in the project until you remove it.
 
 Measured on the eased product move (X 2400 to 960, 6 % overshoot keyed with `overshoot()`, peak
 frame 16, rest 30): peak speed frame 2, overshoot 6 %, crossings 1, settle frame 24. Rotation keyed
