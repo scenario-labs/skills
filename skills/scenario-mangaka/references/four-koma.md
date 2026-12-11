@@ -7,6 +7,8 @@
   left strip.
 - A short title may sit above panel 1 of each strip.
 - Each strip stands alone. A collection keeps one cast and one setting across strips.
+- One standalone strip is one image, so its cast needs no character sheet: the strip prompt
+  describes each figure. A collection, or a cast that will return, draws the sheets first.
 
 ## Structure
 
