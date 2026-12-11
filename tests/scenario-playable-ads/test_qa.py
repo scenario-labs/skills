@@ -120,6 +120,13 @@ class PresetTuneAndQaTests(unittest.TestCase):
         self.assertEqual(self.report["runs"]["active"]["result"], "win")
         self.assertEqual(self.report["runs"]["fail"]["result"], "close")
 
+    def test_the_fail_run_ends_close_to_the_goal(self):
+        # the result event carries score and goal, so qa.py can prove "one step short", not a wipeout
+        self.assertIs(self.report["checks"].get("fail_path_ends_close"), True)
+
+    def test_a_timed_out_round_holds_its_line_at_most_1_5s(self):
+        self.assertIs(self.report["checks"].get("touch_idle_line_at_most_1_5s"), True)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -38,7 +38,8 @@ Store links, font and colors stay in `src/index.src.html`.
 - **Three endings:** the level's own ending (all sorted / move limit / timer), the round cap 60 s
   after the first touch (`rules.roundCap`; the good bot ends at about 32 s, so a slower player still
   finishes), 10 s without input (the end card at once when nothing was moved, else one honest line
-  first).
+  for 1.4 s). The `result` event carries `score` (containers sorted) and `goal` (all of them), so
+  `qa.py` checks that the careless run ends close.
 - **Sound:** one `drop` per move, pitched up by how many pieces traveled (never one per piece); no
   sound repeats faster than about 3 a second. The mute button is the runtime's.
 - **Sprites:** no sheets. Pieces and containers are stills from the recording (liquid layers are

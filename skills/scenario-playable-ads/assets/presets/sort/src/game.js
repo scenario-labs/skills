@@ -1160,6 +1160,8 @@
     G.near = L.near;
     PA.emit("result", {
       result: kind,
+      score: G.completed, // containers sorted against all of them, for qa.py's fail_path_ends_close
+      goal: totalSlots(),
       why: G.why,
       margin: marginOf(kind, L.dist),
       dist: L.dist,
