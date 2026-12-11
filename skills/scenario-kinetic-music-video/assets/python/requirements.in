@@ -7,7 +7,7 @@ demucs
 faster-whisper
 librosa
 matplotlib
-mediapipe==0.10.14
+mediapipe==0.10.21
 numpy
 opencv-python
 pillow

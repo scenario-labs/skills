@@ -316,7 +316,10 @@ lock's header, moving `--exclude-newer` to the date you resolve on. When PyPI ya
 version, a fresh resolve skips it and the replay fails. Let only that package past the cutoff with
 `--exclude-newer-package <name>=<date>` plus `--upgrade-package <name>` (uv otherwise keeps the
 existing pin). Drop the override once `--exclude-newer` passes its date. The linux lock carries one
-for `av`, whose 18.1.0 was yanked for a double free in audio decoding. The offline checks in
+for `av`, whose 18.1.0 was yanked for a double free in audio decoding. When PyPI deletes a pinned
+release outright, no override helps: repin it in `requirements.in` and regenerate. PyPI dropped
+`mediapipe` 0.10.14 and every older release, so the pin moved to 0.10.21, the newest release with
+CPython 3.11 wheels. It requires `numpy<2`, so both locks carry numpy 1.26.4. The offline checks in
 `tests/scenario-kinetic-music-video/test_python_lock.py` run in `pnpm test`.
 `.github/workflows/kinetic-locks.yml` re-resolves both Python locks to prove they reproduce, then
 installs each on its platform and imports the tools' modules. It also installs the npm lock with

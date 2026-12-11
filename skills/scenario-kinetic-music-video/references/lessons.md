@@ -115,8 +115,8 @@ defaults are the right place to start.
 - The audio-to-video member capped audio at 10 s at authoring time (an 11 s slice failed with a 400,
   and so did a slice of exactly 10.0 s), so cut slices of 9.9 s at most; clips come back a few
   frames shorter than the slice.
-- Cut vocal slices as WAV, not mp3 (priming delay). MediaPipe must be pinned to `0.10.14` (newer
-  versions dropped `mp.solutions`).
+- Cut vocal slices as WAV, not mp3 (priming delay). MediaPipe must be pinned to `0.10.21` (newer
+  versions dropped `mp.solutions`). That pin holds numpy below 2.
 
 ## Mattes, tracking and compositing
 
