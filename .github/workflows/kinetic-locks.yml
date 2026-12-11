@@ -2,14 +2,16 @@ name: Kinetic dependency locks
 
 # Proves the kinetic music-video Python locks reproduce from requirements.in, then installs
 # each on its platform with hash checks and wheels only, and imports what the tools import.
-# It also installs the npm lock the way scaffold.sh does. The script-tests job in CI already
-# runs the offline lock checks; this one needs the network.
+# It also installs the npm lock and fetches the MediaPipe models the way scaffold.sh does, and
+# runs each model on a blank frame. The script-tests job in CI already runs the offline lock
+# checks; this one needs the network.
 on:
   pull_request:
     paths:
       - "skills/scenario-kinetic-music-video/assets/python/**"
       - "skills/scenario-kinetic-music-video/assets/npm/**"
       - "skills/scenario-kinetic-music-video/scripts/scaffold.sh"
+      - "skills/scenario-kinetic-music-video/scripts/mp_tasks.py"
       - "tests/scenario-kinetic-music-video/test_python_lock.py"
       - ".github/workflows/kinetic-locks.yml"
   push:
@@ -18,6 +20,7 @@ on:
       - "skills/scenario-kinetic-music-video/assets/python/**"
       - "skills/scenario-kinetic-music-video/assets/npm/**"
       - "skills/scenario-kinetic-music-video/scripts/scaffold.sh"
+      - "skills/scenario-kinetic-music-video/scripts/mp_tasks.py"
       - "tests/scenario-kinetic-music-video/test_python_lock.py"
       - ".github/workflows/kinetic-locks.yml"
   workflow_dispatch:
@@ -41,10 +44,10 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: .nvmrc
-      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           # The lock headers were written by this uv; another version may format them differently.
           version: "0.13.0"
@@ -66,4 +69,21 @@ jobs:
       - name: Import what the tools import
         run: |
           .venv/bin/python -c "import beat_this.inference, cv2, demucs, faster_whisper, librosa, matplotlib, mediapipe, numpy, PIL, scipy, soundfile, torch, torchaudio"
-          .venv/bin/python -c "import mediapipe as mp; mp.solutions.pose.Pose(); mp.solutions.selfie_segmentation.SelfieSegmentation(); mp.solutions.face_mesh.FaceMesh()"
+      - name: Install the system libraries MediaPipe links on Linux
+        if: runner.os == 'Linux'
+        run: sudo apt-get update -q && sudo apt-get install -y -q --no-install-recommends libegl1 libgles2
+      - name: Fetch the MediaPipe models as scaffold.sh does, and run each on a blank frame
+        run: |
+          mkdir -p models
+          sed -n "/<<'MODELS'/,/^MODELS$/p" skills/scenario-kinetic-music-video/scripts/scaffold.sh | sed '1d;$d' > models.txt
+          [ "$(wc -l < models.txt)" -eq 2 ]
+          while read -r repo rev sum file; do
+            curl -fsSL "https://huggingface.co/litert-community/$repo/resolve/$rev/$file" -o "models/$file"
+            echo "$sum  models/$file" | shasum -a 256 -c -
+          done < models.txt
+          PYTHONPATH=skills/scenario-kinetic-music-video/scripts .venv/bin/python - <<'PY'
+          import numpy as np, mp_tasks
+          frame = mp_tasks.image(np.zeros((256, 256, 3), np.uint8))
+          assert mp_tasks.pose_landmarker().detect_for_video(frame, 0).pose_landmarks == []
+          assert mp_tasks.face_landmarker().detect_for_video(frame, 0).face_landmarks == []
+          PY

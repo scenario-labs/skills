@@ -153,13 +153,12 @@ Skip this for a graphics-only video, apart from any stills or 3D props. Otherwis
     reference-audio video plus a lip-sync correction model.
   - Code instead of generation for networks, charts, UI and particles.
 - Never send the song to a video model. Turn the model's native audio off when its schema offers it
-  (the render takes sound only from the master either way), and launch in waves within the team's
-  concurrency ceiling (`jobs_wait` re-called with `pending_job_ids`, never `job_get`). Relaunch only
-  a launch refused with 429 `parallel-custom-jobs`: it created no job, and dropping it leaves a hole
-  in the cut.
-- **Prep** every clip with `tools/prep_clip.sh`: frames, a subject matte (Apple Vision, with
-  Scenario background removal as the fallback; see `references/pipeline.md` §5) and tracking
-  (MediaPipe pose plus the matte bbox). Inspect the mattes. Write each clip's content, key moments,
+  (the render takes sound only from the master either way). Stop launching at the first 429. A
+  `parallel-custom-jobs` refusal created no job, and dropping it leaves a hole in the cut: relaunch
+  it as `jobs_wait` retires jobs, at most `actionLimit` in flight. Other classes follow `scenario`.
+- **Prep** every clip with `tools/prep_clip.sh`: frames, the Apple Vision matte on macOS, and
+  tracking (MediaPipe pose plus the matte bbox). Scenario background removal replaces it inside the
+  budget (`references/pipeline.md` §5). Inspect the mattes. Write each clip's content, key moments,
   slot and matte quality into the footage map.
 
 ### 5. Engine and scene agents
@@ -262,8 +261,8 @@ Skip this for a graphics-only video, apart from any stills or 3D props. Otherwis
   [beatwarp.py](scripts/beatwarp.py)
 - Footage prep: [prep_clip.sh](scripts/prep_clip.sh), [prep_video.py](scripts/prep_video.py),
   [matte.swift](scripts/matte.swift), [fixmatte.py](scripts/fixmatte.py),
-  [matte_keyed.py](scripts/matte_keyed.py), [matte_fallback.py](scripts/matte_fallback.py),
-  [track.py](scripts/track.py)
+  [matte_keyed.py](scripts/matte_keyed.py), [track.py](scripts/track.py),
+  [mp_tasks.py](scripts/mp_tasks.py)
 - Sync checks: [lipsync_check.py](scripts/lipsync_check.py),
   [dance_sync_check.py](scripts/dance_sync_check.py), [av_sync_check.py](scripts/av_sync_check.py)
 - Dynamism: [dynamism_check.py](scripts/dynamism_check.py),

@@ -204,6 +204,8 @@ uvx --python 3.12 --from "git+https://github.com/agentskills/agentskills.git#sub
   dependencies (issue #49 tracks the upstream work), so this sentence is the mechanism. It names no
   install command; `pnpm style` fails on one in a skill
   ([why](docs/decisions.md#no-install-commands-in-skills)).
+  - `skill_get` serves core skills only. A core skill naming an expert tool says it installs
+    locally, so `skill_get` cannot fetch it (`pnpm style` checks).
 - Every ask, approval, and paid step says what happens unattended: the task's answer, else a named
   default or stop and report.
   - Unattended, billed work starts only inside a budget or count the task states; otherwise report
@@ -438,8 +440,8 @@ never its copy `.cursor/BUGBOT.md`.
     back to the bare `python3` only when uv is missing.
   - CI installs only hashed locks: after changing a suite's requirements, regenerate the locks
     covering it ([docs/ci-and-releases.md](docs/ci-and-releases.md#ci)).
-- `pnpm test` runs the command, plugin-manifest, Bugbot-copy, index-sync, style, hook, readme, and
-  test-runner regression suites as well as the shipped-script suites.
+- `pnpm test` runs the command, plugin-manifest, Bugbot-copy, index-sync, style, skill-size, hook,
+  readme, and test-runner regression suites as well as the shipped-script suites.
 - `pnpm test:coverage` runs the shipped-script suites with line coverage of core skills, report only
   ([docs/ci-and-releases.md](docs/ci-and-releases.md#ci)).
 - Before merging a new or changed skill, run the application test. Mechanical validation checks the

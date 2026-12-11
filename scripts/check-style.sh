@@ -114,11 +114,49 @@ if [ -n "$install_hits" ]; then
   fail=1
 fi
 
+# skill_get serves core skills only, so the sibling-install sentence sends an
+# agent missing an expert tool to a "No skill named" dead end. A core skill
+# naming one must also say skill_get cannot fetch it. Prose rewraps, so the
+# phrase is matched with every run of whitespace folded to one space.
+expert_names=$(node scripts/lib/skills.mjs --expert | sed 's|/$||; s|.*/||')
+local_hits=""
+if [ -n "$expert_names" ]; then
+  expert_pattern="(^|[^a-z0-9-])($(printf '%s\n' "$expert_names" | paste -sd'|' -))([^a-z0-9-]|\$)"
+  for dir in $(node scripts/lib/skills.mjs --core); do
+    f="${dir}SKILL.md"
+    named=$(grep -oE "$expert_pattern" "$f" | grep -oE 'scenario(-[a-z0-9]+)+' | sort -u | paste -sd' ' - || true)
+    [ -n "$named" ] || continue
+    # Not grep -q: under pipefail, its early exit can SIGPIPE tr and fail a file
+    # that does carry the note.
+    tr -s '[:space:]' ' ' <"$f" | grep -F '`skill_get` cannot fetch' >/dev/null && continue
+    local_hits="${local_hits}  $f: names ${named}
+"
+  done
+fi
+if [ -n "$local_hits" ]; then
+  echo 'A core skill naming an expert tool must say it installs locally, so `skill_get` cannot fetch it, per AGENTS.md "Scope and surface". Found:'
+  printf '%s' "$local_hits"
+  fail=1
+fi
+
 # 1000-word target, 2500-word hard cap; AGENTS.md "Authoring contract" carries
 # the why. The notice exists because two PRs that each pass can break main
 # together: #320 and #321 took skills/scenario/SKILL.md to 2548 words.
-word_cap=2500
-word_notice_at=2400
+# The caps live in scripts/lib/skill-size.mjs, which the CI size report reads
+# too. It runs from the repository root. A missing module or a cap that is not
+# a positive integer fails the check: a bad cap would make every comparison pass.
+caps=$(node --input-type=module -e '
+import { WORD_CAP, WORD_NOTICE, DESCRIPTION_CAP } from "./scripts/lib/skill-size.mjs";
+const caps = [WORD_CAP, WORD_NOTICE, DESCRIPTION_CAP?.core, DESCRIPTION_CAP?.expert];
+if (!caps.every((cap) => Number.isSafeInteger(cap) && cap > 0) || WORD_NOTICE >= WORD_CAP) process.exit(1);
+console.log(`${WORD_CAP} ${WORD_NOTICE}`);
+') || {
+  echo "check-style: cannot read valid caps from scripts/lib/skill-size.mjs"
+  exit 1
+}
+read -r word_cap word_notice_at <<EOF
+$caps
+EOF
 near_cap_hits=""
 
 for f in $skill_files; do
@@ -149,7 +187,8 @@ fi
 
 # The frontmatter contract, AGENTS.md "Frontmatter and budget": name,
 # description, and license: MIT, nothing else, and a description under 500
-# characters. Expert tools follow the spec's 1024 (docs/expert-tools.md).
+# characters. Expert tools follow the spec's 1024 (docs/expert-tools.md). Both
+# caps come from scripts/lib/skill-size.mjs.
 # skills-ref checks only 1024, for every skill. Lengths count code points, as
 # scripts/check-groupings.mjs does. It runs from the repository root so `yaml`
 # resolves from node_modules; when it cannot run or parse, it fails.
@@ -157,6 +196,7 @@ frontmatter_check=$(
   cat <<'EOF'
 import { readFileSync } from "node:fs";
 import { parse } from "yaml";
+import { DESCRIPTION_CAP } from "./scripts/lib/skill-size.mjs";
 import { listSkills } from "./scripts/lib/skills.mjs";
 
 const KEYS = ["name", "description", "license"];
@@ -190,10 +230,10 @@ for (const skill of listSkills()) {
     continue;
   }
   const length = [...description].length;
-  if (skill.expert && length > 1024) {
-    problems.push(`${file}: description is ${length} characters, over the spec's 1024`);
-  } else if (!skill.expert && length >= 500) {
-    problems.push(`${file}: description is ${length} characters; a core skill's stays under 500`);
+  if (skill.expert && length > DESCRIPTION_CAP.expert) {
+    problems.push(`${file}: description is ${length} characters, over the spec's ${DESCRIPTION_CAP.expert}`);
+  } else if (!skill.expert && length > DESCRIPTION_CAP.core) {
+    problems.push(`${file}: description is ${length} characters; a core skill's stays under ${DESCRIPTION_CAP.core + 1}`);
   }
 }
 for (const problem of problems) console.log(problem);

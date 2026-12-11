@@ -45,6 +45,8 @@ of its checks as a separate step:
 
 - **`pnpm style`**: house style, the frontmatter contract, the body budget, the `AGENTS.md` size
   cap, and the near-cap, fan-out, table-cell, sentence-length, and wording notices.
+  - It reads the word and description caps from `scripts/lib/skill-size.mjs`, and fails when it
+    cannot or a cap is not a positive integer.
   - It fails a frontmatter key other than `name`, `description`, and `license: MIT`, and a
     description of 500 characters or more (past 1024 for expert tools). It counts code points, as
     `pnpm groupings` does, and parses with `yaml`, so it needs `pnpm install` first.
@@ -53,6 +55,7 @@ of its checks as a separate step:
   - It counts body words under `LC_ALL=C.UTF-8`. GNU `wc` under `LC_ALL=C` skips a word made only of
     non-ASCII characters (a lone `→`), so an unpinned count drifted between machines.
   - It prints a notice, never a failure, once `AGENTS.md` passes 30 KiB, ahead of the 32 KiB cap.
+  - It fails a core skill that names an expert tool without saying `skill_get` cannot fetch it.
 - **`pnpm format:check`**: prettier.
 - **`pnpm sync:agent-commands:check`**: the command links and metadata (see
   [agent-commands.md](agent-commands.md)).
@@ -107,6 +110,20 @@ pointing at this repository, and hook steps read the index through them.
 
 ## CI
 
+- `skill-size` measures every skill's body words and description length, and against a PR's base the
+  change in each (`scripts/skill-size-report.mjs`).
+  - It only reports; `pnpm style` is the gate. Both read the caps from `scripts/lib/skill-size.mjs`,
+    their only source.
+  - On a same-repository PR, `skill-size-comment` posts one comment, updated on every push. It lists
+    only the skills the PR adds or edits: ❌ over a cap, ⚠️ near one, ✅ otherwise, with what to do.
+  - ⚠️ marks a body within 100 words of the cap, where `pnpm style` prints its notice, and a
+    description the PR grew to within 10 characters of its cap.
+  - A PR that changes no skill gets no comment. The job summary adds every skill's totals and the
+    other skills near the word cap.
+  - Only `skill-size-comment` can write to the PR. It checks out the dependency-free renderer alone,
+    installs nothing, and validates the report before rendering it.
+  - Its runs for one PR are serialized, and a run whose head is no longer the PR's head writes
+    nothing, so an older report never replaces a newer one.
 - `scripts/test-skill-scripts.sh` runs each Python test module, and each vitest suite, as a job of
   its own, one per CPU at a time (`SKILLS_TEST_JOBS` overrides the count).
   - So a test module never depends on another's side effects, and writes only under a temporary

@@ -1,6 +1,6 @@
-"""The clip tools on synthetic frame sequences: beat warping, dance sync, matte repair, tracking, the MediaPipe matte
-fallback, and frame prep. MediaPipe is a fake (kinetic_host_stubs) where a script imports it; the math downstream of
-it is what these tests check."""
+"""The clip tools on synthetic frame sequences: beat warping, dance sync, matte repair, tracking, and frame prep.
+MediaPipe is a fake (kinetic_host_stubs) where a script imports it; the math downstream of it is what these tests
+check."""
 
 import json
 import re
@@ -32,6 +32,7 @@ class Workdir(unittest.TestCase):
         self.addCleanup(tmp.cleanup)
         self.cwd = Path(tmp.name)
         self.env = kinetic_host_stubs.install(self.cwd / "_stubs")
+        kinetic_host_stubs.models(self.cwd)
 
     def clip(self, name="take"):
         d = self.cwd / "assets" / "video" / name
@@ -188,34 +189,27 @@ class TrackTest(Workdir):
         meta = json.loads((d / "meta.json").read_text(encoding="utf-8"))
         self.assertEqual(meta, {"fps": 30, "n": 3, "track": True})
 
-
-class MatteFallbackTest(Workdir):
-    def test_usage_without_arguments(self):
-        r = run("matte_fallback.py", cwd=self.cwd, env=self.env)
+    def test_a_missing_model_stops_with_the_scaffold_hint_and_writes_no_track(self):
+        d = self.clip()
+        cv2.imwrite(str(d / "f_00001.jpg"), np.full((96, 160, 3), 200, np.uint8))
+        (d / "meta.json").write_text(json.dumps({"fps": 30, "n": 1}), encoding="utf-8")
+        (self.cwd / "models" / "pose_landmarker_full.task").unlink()
+        r = run("track.py", "take", cwd=self.cwd, env=self.env)
         self.assertNotEqual(r.returncode, 0)
-        self.assertIn("usage", r.stderr)
+        self.assertIn("models/pose_landmarker_full.task is missing: run the tool from the project folder", r.stderr)
+        self.assertFalse((d / "track.json").exists())
+        self.assertEqual(json.loads((d / "meta.json").read_text(encoding="utf-8")), {"fps": 30, "n": 1})
 
-    def test_mask_is_ramped_blurred_and_carried_into_the_next_frame(self):
-        for name in ("a", "b"):
-            d = self.clip(name)
-            first = np.zeros((64, 96, 3), np.uint8)
-            first[:, :48] = (0, 0, 255)  # red, BGR: the fake segmenter reads the red channel
-            cv2.imwrite(str(d / "f_00001.jpg"), first, [cv2.IMWRITE_JPEG_QUALITY, 100])
-            cv2.imwrite(str(d / "f_00002.jpg"), np.zeros((64, 96, 3), np.uint8))
-            (d / "meta.json").write_text(json.dumps({"fps": 24, "n": 2}), encoding="utf-8")
-        r = run("matte_fallback.py", "a", "b", cwd=self.cwd, env=self.env)
-        self.assertEqual(r.returncode, 0, r.stderr)
-        self.assertEqual(r.stdout.split(), ["a", "2", "b", "2"])
-        for name in ("a", "b"):
-            d = self.clip(name)
-            m1 = cv2.imread(str(d / "m_00001.png"), cv2.IMREAD_GRAYSCALE)
-            m2 = cv2.imread(str(d / "m_00002.png"), cv2.IMREAD_GRAYSCALE)
-            self.assertGreaterEqual(m1[32, 10], 250)
-            self.assertEqual(m1[32, 85], 0)
-            # The second frame segments nothing, so it keeps a quarter of the first frame's mask.
-            self.assertAlmostEqual(int(m2[32, 10]), 63, delta=2)
-            self.assertEqual(m2[32, 85], 0)
-            self.assertEqual(json.loads((d / "meta.json").read_text(encoding="utf-8")), {"fps": 24, "n": 2, "mask": True})
+    def test_a_missing_system_library_stops_with_the_packages_to_install(self):
+        d = self.clip()
+        cv2.imwrite(str(d / "f_00001.jpg"), np.full((96, 160, 3), 200, np.uint8))
+        (d / "meta.json").write_text(json.dumps({"fps": 30, "n": 1}), encoding="utf-8")
+        r = run("track.py", "take", cwd=self.cwd, env={**self.env, "STUB_MEDIAPIPE_NO_EGL": "1"})
+        self.assertNotEqual(r.returncode, 0)
+        self.assertIn("MediaPipe could not load: libEGL.so.1", r.stderr)
+        self.assertIn("apt-get install libegl1 libgles2", r.stderr)
+        self.assertNotIn("Traceback", r.stderr)
+        self.assertFalse((d / "track.json").exists())
 
 
 @unittest.skipUnless(FFMPEG, "needs ffmpeg and ffprobe")
