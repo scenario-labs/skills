@@ -262,7 +262,7 @@ Skip this for a graphics-only video, apart from any stills or 3D props. Otherwis
 - Footage prep: [prep_clip.sh](scripts/prep_clip.sh), [prep_video.py](scripts/prep_video.py),
   [matte.swift](scripts/matte.swift), [fixmatte.py](scripts/fixmatte.py),
   [matte_keyed.py](scripts/matte_keyed.py), [matte_fallback.py](scripts/matte_fallback.py),
-  [track.py](scripts/track.py)
+  [track.py](scripts/track.py), [mp_tasks.py](scripts/mp_tasks.py)
 - Sync checks: [lipsync_check.py](scripts/lipsync_check.py),
   [dance_sync_check.py](scripts/dance_sync_check.py), [av_sync_check.py](scripts/av_sync_check.py)
 - Dynamism: [dynamism_check.py](scripts/dynamism_check.py),

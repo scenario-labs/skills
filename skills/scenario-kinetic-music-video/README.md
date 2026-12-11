@@ -310,20 +310,26 @@ What the setup and analysis scripts fetch, and how each source is pinned:
   only the name, beat_this would fetch it unverified and unpickle it.
 - **Whisper**: `lyrics_align.py` loads `Systran/faster-whisper-large-v3` at a fixed Hugging Face
   commit.
+- **MediaPipe models**: the wheel ships none. The scaffold downloads the pose, selfie segmentation
+  and face landmark models (Apache-2.0) from their `litert-community` Hugging Face repositories,
+  each at one commit, and checks each against SHA-256 like a font. `mp_tasks.py` loads them from
+  `models/` and stops when one is missing. Files already in `models/` are kept, unchecked.
 
 Regenerate the locks after any change to `requirements.in`, with uv 0.13.0: run the command in each
 lock's header, moving `--exclude-newer` to the date you resolve on. When PyPI yanks a pinned
 version, a fresh resolve skips it and the replay fails. Let only that package past the cutoff with
 `--exclude-newer-package <name>=<date>` plus `--upgrade-package <name>` (uv otherwise keeps the
-existing pin). Drop the override once `--exclude-newer` passes its date. The linux lock carries one
-for `av`, whose 18.1.0 was yanked for a double free in audio decoding. When PyPI deletes a pinned
-release outright, no override helps: repin it in `requirements.in` and regenerate. PyPI dropped
-`mediapipe` 0.10.14 and every older release, so the pin moved to 0.10.21, the newest release with
-CPython 3.11 wheels. It requires `numpy<2`, so both locks carry numpy 1.26.4. The offline checks in
+existing pin). Drop the override once `--exclude-newer` passes its date. No lock carries one now:
+the linux lock had one for `av`, whose 18.1.0 was yanked for a double free in audio decoding. When
+PyPI deletes a pinned release outright, no override helps: move to a release it still serves and
+regenerate. PyPI dropped `mediapipe` 0.10.14, the last release whose `mp.solutions` worked with
+numpy 2. The releases left with `mp.solutions` require `numpy<2`, so the tools moved to the Tasks
+API of 1.x, and `mediapipe` is no longer pinned in `requirements.in`. The offline checks in
 `tests/scenario-kinetic-music-video/test_python_lock.py` run in `pnpm test`.
 `.github/workflows/kinetic-locks.yml` re-resolves both Python locks to prove they reproduce, then
 installs each on its platform and imports the tools' modules. It also installs the npm lock with
-`npm ci --ignore-scripts` and imports its three packages.
+`npm ci --ignore-scripts` and imports its three packages, then fetches the MediaPipe models at the
+scaffold's commits and checksums and loads each through `mp_tasks.py`.
 
 Verified on 2026-10-29, with no Scenario calls:
 
@@ -332,7 +338,17 @@ Verified on 2026-10-29, with no Scenario calls:
   `audio_analysis.py` on a synthetic 120 BPM click track (read back as 120 BPM).
 - A tampered checkpoint was rejected and removed. The test suites cover a tampered font.
 - The scaffold's test suite checks the platform choice, the hashed wheels-only install, and that a
-  font mismatch installs nothing.
+  font or model mismatch installs nothing.
+
+Verified on 2026-12-11, on macOS arm64 only, with no Scenario calls, after the move to MediaPipe
+1.3.0 and the locks' new cutoff:
+
+- The real scaffold ran: the three models arrived with their pinned checksums and the hashed Python
+  install succeeded.
+- `prep_video.py --pose`, `matte_fallback.py`, `track.py` and `lipsync_check.py` ran on a one-second
+  clip made from a public portrait photo: a body and a face on every frame, and a matte over the
+  subject.
+- `audio_analysis.py` read a synthetic 120 BPM click track back as 120 BPM.
 
 Remaining gaps:
 
@@ -342,5 +358,5 @@ Remaining gaps:
   hash prefix in the file name, then unpickles them.
 - The Whisper commit pins which files are fetched; whether huggingface_hub verifies their content
   was not checked.
-- MediaPipe's legacy solutions ship their models inside the hashed wheel; nothing else downloads at
-  run time as far as the scripts show.
+- The MediaPipe tools load only the models in `models/`; nothing else downloads at run time as far
+  as the scripts show. A model is checked when the scaffold fetches it, not on later runs.

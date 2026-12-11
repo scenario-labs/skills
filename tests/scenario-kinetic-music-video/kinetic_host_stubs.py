@@ -2,8 +2,9 @@
 demucs), none of which CI installs. Tests write them into a temp folder and put it first on the child's PYTHONPATH.
 
 Each fake is deterministic from its input, so a test can predict what the script under test does with it:
-- mediapipe reads the frame: pose landmarks on bright frames, a segmentation mask from the red channel, a face whose
-  mouth opens with the frame's brightness (no face on near-black frames);
+- mediapipe (the Tasks API) reads the frame: pose landmarks on bright frames, a segmentation mask from the red channel,
+  a face whose mouth opens with the frame's brightness (no face on near-black frames). Like the real tasks, it wants
+  its own model file to exist, the running mode the call belongs to, and video timestamps that are whole and rising;
 - librosa decodes for real (soundfile for .wav, ffmpeg otherwise) and computes a centered RMS; its spectral calls only
   return arrays of the right shape, for plots;
 - matplotlib records every axes call and savefig writes that record as JSON, so a test reads what was drawn."""
@@ -55,7 +56,35 @@ def amplitude_to_db(S, ref=None, **_):
 '''
 
 MEDIAPIPE = r'''
-import types
+import os, types
+
+import numpy as np
+
+
+class ImageFormat:
+    SRGB, VEC32F1 = 1, 9
+
+
+class Image:
+    def __init__(self, image_format, data):
+        want = (np.uint8, 3) if image_format == ImageFormat.SRGB else (np.float32, 1)
+        assert (data.dtype, data.shape[2]) == want, 'stub: image data does not match its format'
+        self._data = data
+
+    def numpy_view(self):
+        return self._data
+
+
+class _BaseOptions:
+    def __init__(self, model_asset_path):
+        if not os.path.isfile(model_asset_path):
+            raise FileNotFoundError(model_asset_path)
+        self.model_asset_path = model_asset_path
+
+
+class _Options:
+    def __init__(self, base_options, running_mode='IMAGE', **kw):
+        self.model, self.running_mode, self.kw = os.path.basename(base_options.model_asset_path), running_mode, kw
 
 
 class _P:
@@ -63,44 +92,68 @@ class _P:
         self.x, self.y, self.visibility = x, y, visibility
 
 
-class _Pose:
-    def __init__(self, **kw):
-        pass
+class _Task:
+    MODEL = None
 
-    def process(self, rgb):
-        mean = float(rgb.mean())
+    def __init__(self, options):
+        assert options.model == self.MODEL, f'stub: {type(self).__name__} was given {options.model}'
+        self.options, self.last = options, -1
+
+    @classmethod
+    def create_from_options(cls, options):
+        return cls(options)
+
+    def _frame(self, image, timestamp_ms=None):
+        mode = 'IMAGE' if timestamp_ms is None else 'VIDEO'
+        if self.options.running_mode != mode:
+            raise ValueError(f'Task is not initialized with the {mode.lower()} mode.')
+        if timestamp_ms is not None:
+            if not isinstance(timestamp_ms, int) or timestamp_ms <= self.last:
+                raise ValueError('Input timestamp must be monotonically increasing.')
+            self.last = timestamp_ms
+        return image.numpy_view()
+
+
+class _PoseLandmarker(_Task):
+    MODEL = 'pose_landmarker_full.task'
+
+    def detect_for_video(self, image, timestamp_ms):
+        mean = float(self._frame(image, timestamp_ms).mean())
         if mean <= 100:
-            return types.SimpleNamespace(pose_landmarks=None)
-        pts = [_P(j / 33 + 0.0123456, mean / 255, 0.98765) for j in range(33)]
-        return types.SimpleNamespace(pose_landmarks=types.SimpleNamespace(landmark=pts))
+            return types.SimpleNamespace(pose_landmarks=[])
+        return types.SimpleNamespace(pose_landmarks=[[_P(j / 33 + 0.0123456, mean / 255, 0.98765) for j in range(33)]])
 
 
-class _Selfie:
-    def __init__(self, **kw):
-        pass
+class _ImageSegmenter(_Task):
+    MODEL = 'selfie_segmenter.tflite'
 
-    def process(self, rgb):
-        return types.SimpleNamespace(segmentation_mask=rgb[..., 0] / 255.0)
+    def segment(self, image):
+        assert self.options.kw.get('output_confidence_masks', True), 'stub: no confidence masks were asked for'
+        mask = (self._frame(image)[..., :1] / 255.0).astype(np.float32)
+        return types.SimpleNamespace(confidence_masks=[Image(ImageFormat.VEC32F1, mask)])
 
 
-class _FaceMesh:
-    def __init__(self, **kw):
-        pass
+class _FaceLandmarker(_Task):
+    MODEL = 'face_landmarker.task'
 
-    def process(self, rgb):
-        mean = float(rgb.mean())
+    def detect_for_video(self, image, timestamp_ms):
+        mean = float(self._frame(image, timestamp_ms).mean())
         if mean < 8:
-            return types.SimpleNamespace(multi_face_landmarks=None)
+            return types.SimpleNamespace(face_landmarks=[])
         pts = [_P(0.5, 0.5) for _ in range(478)]
         pts[10], pts[152] = _P(0.5, 0.1), _P(0.5, 0.9)
         pts[13], pts[14] = _P(0.5, 0.5), _P(0.5, 0.5 + 0.8 * mean / 255)
-        return types.SimpleNamespace(multi_face_landmarks=[types.SimpleNamespace(landmark=pts)])
+        return types.SimpleNamespace(face_landmarks=[pts])
 
 
-solutions = types.SimpleNamespace(
-    pose=types.SimpleNamespace(Pose=_Pose),
-    selfie_segmentation=types.SimpleNamespace(SelfieSegmentation=_Selfie),
-    face_mesh=types.SimpleNamespace(FaceMesh=_FaceMesh),
+tasks = types.SimpleNamespace(
+    BaseOptions=_BaseOptions,
+    vision=types.SimpleNamespace(
+        RunningMode=types.SimpleNamespace(IMAGE='IMAGE', VIDEO='VIDEO'),
+        PoseLandmarker=_PoseLandmarker, PoseLandmarkerOptions=_Options,
+        ImageSegmenter=_ImageSegmenter, ImageSegmenterOptions=_Options,
+        FaceLandmarker=_FaceLandmarker, FaceLandmarkerOptions=_Options,
+    ),
 )
 '''
 
@@ -185,6 +238,16 @@ FILES = {
     "demucs/__init__.py": "",
     "demucs/__main__.py": DEMUCS_MAIN,
 }
+
+
+MODELS = ("pose_landmarker_full.task", "selfie_segmenter.tflite", "face_landmarker.task")
+
+
+def models(cwd):
+    """Stand in for the MediaPipe models scaffold.sh fetches into the project's models/ folder."""
+    (Path(cwd) / "models").mkdir(exist_ok=True)
+    for name in MODELS:
+        (Path(cwd) / "models" / name).write_bytes(b"")
 
 
 def install(root):

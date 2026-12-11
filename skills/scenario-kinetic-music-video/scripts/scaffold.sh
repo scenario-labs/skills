@@ -21,7 +21,7 @@ if { [ -f package.json ] && [ ! -f package-lock.json ]; } ||
   echo "Keep both package.json and package-lock.json, or use a new project folder." >&2
   exit 1
 fi
-mkdir -p audio engine/scenes engine/data assets/fonts assets/refs assets/gen assets/clips assets/video assets/audio_slices assets/brand analysis out tools
+mkdir -p audio engine/scenes engine/data assets/fonts assets/refs assets/gen assets/clips assets/video assets/audio_slices assets/brand analysis out tools models
 # the song may already sit at audio/master.<ext> (cp refuses identical files and set -e would abort)
 [ "$MASTER_SRC" -ef "audio/master.${MASTER_SRC##*.}" ] || cp "$MASTER_SRC" "audio/master.${MASTER_SRC##*.}"
 cp -R "$SKILL/assets/engine/." engine/
@@ -43,18 +43,21 @@ fi
 # project fonts the same way, with their own checksum.
 FONTS_REV=58466038e19d5a14053e0c9f863715e74af0fe0e
 sha256() { if command -v sha256sum >/dev/null; then sha256sum "$1"; else shasum -a 256 "$1"; fi | cut -c1-64; }
-fetch_font() { # <path under ofl/> <sha256> <destination>
+fetch() { # <url> <sha256> <destination> <what the mismatch message calls it>
   [ -f "$3" ] && return 0
-  curl -fsSL "https://raw.githubusercontent.com/google/fonts/$FONTS_REV/ofl/$1" -o "$3.part" || {
+  curl -fsSL "$1" -o "$3.part" || {
     rm -f "$3.part"
     return 1
   }
   if [ "$(sha256 "$3.part")" != "$2" ]; then
     rm -f "$3.part"
-    echo "Checksum mismatch for $1 at google/fonts $FONTS_REV: nothing installed under $3." >&2
+    echo "Checksum mismatch for $4: nothing installed under $3." >&2
     return 1
   fi
   mv "$3.part" "$3"
+}
+fetch_font() { # <path under ofl/> <sha256> <destination>
+  fetch "https://raw.githubusercontent.com/google/fonts/$FONTS_REV/ofl/$1" "$2" "$3" "$1 at google/fonts $FONTS_REV"
 }
 mkdir -p assets/fonts/licenses
 while read -r path sum dest; do
@@ -78,6 +81,17 @@ blackhansans/OFL.txt c324192c8b3a988bae45a9a7e4ac1258b684739003bda114e0523423440
 unbounded/OFL.txt 31e5d4e83955e7103c34570dd49b0570ef490800bd65b42923c0dd02445263b3 licenses/Unbounded-OFL.txt
 instrumentserif/OFL.txt 129ed7618959716959f2941fdd5b49e0ad6e6c1d78726761786a00253d865521 licenses/InstrumentSerif-OFL.txt
 FONTS
+
+# MediaPipe models (Apache-2.0) for tracking, the fallback matte and the lip-sync check. The mediapipe
+# wheel ships none, so each comes from its Hugging Face repository at one commit, checked against
+# SHA-256 before use. tools/mp_tasks.py loads them from models/.
+while read -r repo rev sum file; do
+  fetch "https://huggingface.co/litert-community/$repo/resolve/$rev/$file" "$sum" "models/$file" "$file at litert-community/$repo $rev"
+done <<'MODELS'
+MediaPipe-PoseLandmarker-Full e356612f3ba14ec42a14f14d0d7d0a14d450de59 4eaa5eb7a98365221087693fcc286334cf0858e2eb6e15b506aa4a7ecdcec4ad pose_landmarker_full.task
+MediaPipe-ImageSegmenter-Selfie-Square 051d3732aad8fd018433520029e00ade7463aaea 191ac9529ae506ee0beefa6b2c945a172dab9d07d1e802a290a4e4038226658b selfie_segmenter.tflite
+MediaPipe-FaceLandmarker cfb66f449dc5cb9f8dada3d52174d4cdae1c9ef1 64184e229b263107bc2b804c6625db1341ff2bb731874b0bcc2fe6544e0bc9ff face_landmarker.task
+MODELS
 
 # Keep a project's customized dependency pair on repeat runs.
 if [ ! -f package.json ]; then

@@ -2,18 +2,19 @@
 Measures mouth openness per frame (MediaPipe FaceMesh inner-lip distance / face height), correlates with the vocal RMS envelope,
 searches the best lag in +-400ms. Prints corr at lag 0, best lag, and writes a plot.
 usage: python tools/lipsync_check.py clip.mp4 vocal_slice.wav out.png"""
-import os, sys, numpy as np, cv2, librosa, mediapipe as mp, matplotlib; matplotlib.use('Agg'); import matplotlib.pyplot as plt
+import os, sys, numpy as np, cv2, librosa, matplotlib; matplotlib.use('Agg'); import matplotlib.pyplot as plt
+from mp_tasks import image, face_landmarker
 if len(sys.argv) < 4: sys.exit(__doc__)
 vid, wav, png = sys.argv[1:4]
 if os.path.abspath(png) in (os.path.abspath(vid), os.path.abspath(wav)): sys.exit('out.png must not be one of the inputs')
-cap = cv2.VideoCapture(vid); fps = cap.get(cv2.CAP_PROP_FPS); fm = mp.solutions.face_mesh.FaceMesh(static_image_mode=False, refine_landmarks=True, max_num_faces=1)
+cap = cv2.VideoCapture(vid); fps = cap.get(cv2.CAP_PROP_FPS); fm = face_landmarker()
 M = []
 while True:
     ok, fr = cap.read()
     if not ok: break
-    r = fm.process(cv2.cvtColor(fr, cv2.COLOR_BGR2RGB))
-    if r.multi_face_landmarks:
-        L = r.multi_face_landmarks[0].landmark; op = abs(L[13].y - L[14].y); fh = abs(L[10].y - L[152].y) + 1e-6; M.append(op / fh)
+    r = fm.detect_for_video(image(fr), round(len(M) * 1000 / fps))
+    if r.face_landmarks:
+        L = r.face_landmarks[0]; op = abs(L[13].y - L[14].y); fh = abs(L[10].y - L[152].y) + 1e-6; M.append(op / fh)
     else: M.append(np.nan)
 M = np.array(M); t = np.arange(len(M)) / fps
 y, sr = librosa.load(wav, sr=16000); hop = int(sr / fps)

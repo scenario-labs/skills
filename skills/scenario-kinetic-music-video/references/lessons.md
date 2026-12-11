@@ -115,8 +115,11 @@ defaults are the right place to start.
 - The audio-to-video member capped audio at 10 s at authoring time (an 11 s slice failed with a 400,
   and so did a slice of exactly 10.0 s), so cut slices of 9.9 s at most; clips come back a few
   frames shorter than the slice.
-- Cut vocal slices as WAV, not mp3 (priming delay). MediaPipe must be pinned to `0.10.21` (newer
-  versions dropped `mp.solutions`). That pin holds numpy below 2.
+- Cut vocal slices as WAV, not mp3 (priming delay).
+- MediaPipe 1.x has no `mp.solutions` and its wheel ships no model. The tools call its Tasks API
+  through `tools/mp_tasks.py`, on the models `scaffold.sh` fetches into `models/`. A project
+  scaffolded before that needs `scaffold.sh` run again. The `Failed to register engine` line it
+  printed on stderr at authoring time is noise.
 
 ## Mattes, tracking and compositing
 

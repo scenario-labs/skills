@@ -32,6 +32,7 @@ class Workdir(unittest.TestCase):
         self.addCleanup(tmp.cleanup)
         self.cwd = Path(tmp.name)
         self.env = kinetic_host_stubs.install(self.cwd / "_stubs")
+        kinetic_host_stubs.models(self.cwd)
 
     def clip(self, name="take"):
         d = self.cwd / "assets" / "video" / name
@@ -187,6 +188,17 @@ class TrackTest(Workdir):
         self.assertEqual(set(tr[2]), {"pose"})
         meta = json.loads((d / "meta.json").read_text(encoding="utf-8"))
         self.assertEqual(meta, {"fps": 30, "n": 3, "track": True})
+
+    def test_a_missing_model_stops_with_the_scaffold_hint_and_writes_no_track(self):
+        d = self.clip()
+        cv2.imwrite(str(d / "f_00001.jpg"), np.full((96, 160, 3), 200, np.uint8))
+        (d / "meta.json").write_text(json.dumps({"fps": 30, "n": 1}), encoding="utf-8")
+        (self.cwd / "models" / "pose_landmarker_full.task").unlink()
+        r = run("track.py", "take", cwd=self.cwd, env=self.env)
+        self.assertNotEqual(r.returncode, 0)
+        self.assertIn("models/pose_landmarker_full.task is missing: run scaffold.sh again", r.stderr)
+        self.assertFalse((d / "track.json").exists())
+        self.assertEqual(json.loads((d / "meta.json").read_text(encoding="utf-8")), {"fps": 30, "n": 1})
 
 
 class MatteFallbackTest(Workdir):
