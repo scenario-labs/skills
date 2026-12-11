@@ -267,6 +267,19 @@ describe("end card", () => {
     return env;
   }
 
+  it("keeps the navy backdrop unless a skin sets theme.endCard", async () => {
+    const base = await card({});
+    expect(base.rec.of("addColorStop").slice(0, 2)).toEqual([
+      [0, "rgba(20,50,120,0.78)"],
+      [1, "rgba(10,25,70,0.9)"],
+    ]);
+    const skin = await card({}, { theme: { endCard: ["#3a1060", "#14051f"] } });
+    expect(skin.rec.of("addColorStop").slice(0, 2)).toEqual([
+      [0, "#3a1060"],
+      [1, "#14051f"],
+    ]);
+  });
+
   it("scales the logo under logoMaxH and draws the hero in its slot", async () => {
     const env = await card({ logo: "logo", hero: "hero" });
     const logo = env.rec.of("drawImage").find((a) => a[0] === env.PA.img.logo)!;
