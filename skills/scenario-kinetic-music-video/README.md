@@ -302,8 +302,10 @@ What changed:
 
 - Scenario video background removal became the default matte when the budget covers it, and Apple
   Vision the free one. Before, Apple Vision came first and Scenario second.
-- On these two clips the gain over Apple Vision is the opening toss only. The order also serves
-  hosts without macOS, where the free matte was the MediaPipe one.
+- On these two clips the gain over Apple Vision is the opening toss only. Scenario still comes first
+  for auditability: its matte is a job and an asset on the platform, with its inputs and price,
+  where a local matte leaves no record. The order also serves hosts without macOS, where the free
+  matte was the MediaPipe one.
 - `matte_fallback.py`, its `selfie_segmenter` helper and its model download were removed. A matte
   that bad gets designed around as if it were good.
 - `matte_keyed.py` now drops the `m_vision/` backup when it replaces mattes: `fixmatte.py` rebuilt
