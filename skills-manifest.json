@@ -1,0 +1,1583 @@
+{
+  "schemaVersion": 1,
+  "groups": [
+    {
+      "title": "Getting started",
+      "description": "Connect the Scenario MCP server and learn the core generation loop every other skill builds on."
+    },
+    {
+      "title": "Finding a direction",
+      "description": "Turn a blank brief into references, options someone can choose between, and a moodboard the next batch runs from."
+    },
+    {
+      "title": "Images",
+      "description": "Generate and edit images: model choice, sizing, references, masked edits, post-processing tools, and letter-perfect text overlay cards."
+    },
+    {
+      "title": "Game art and 3D",
+      "description": "Sprites, icons, tilesets, textures, skyboxes, 3D models, and walkable spaces for games, the web, and interactive scenes."
+    },
+    {
+      "title": "Video and audio",
+      "description": "Video generation, editing, and color grading, kinetic-type launch films, seamless motion loops, music, sound effects, voice, and speech."
+    },
+    {
+      "title": "Socials",
+      "description": "Made for social feeds and chat apps: UGC-style creator videos, fan-cam reactions from a photo, trend reels recast with your own character, kinetic-typography lyric videos, and animated ChatGPT and Codex pets, new or updated."
+    },
+    {
+      "title": "Consistency and custom models",
+      "description": "Hold one character, product, or style across a whole set, and train custom models on your own art."
+    },
+    {
+      "title": "Reviewing and organizing output",
+      "description": "Read finished assets back: caption them, extract a style or a control map, check a batch against a brief or the Quality Gate, compare candidate models on one brief, file the keepers, and delete or restore what goes."
+    },
+    {
+      "title": "Formats and placements",
+      "description": "Ship one approved master, image or video, to every placement: ratios, safe zones, and platform specs from social feeds to shops, storefronts, and print."
+    },
+    {
+      "title": "Workflows and apps",
+      "description": "Discover, run, build, and publish Scenario workflows (apps), and migrate graphs from Weavy, ComfyUI, or other node editors."
+    },
+    {
+      "title": "Troubleshooting",
+      "description": "Get past a blocked generation, and turn a stuck session into a reproducible public issue."
+    },
+    {
+      "title": "Team administration",
+      "description": "Govern a team from the agent: which models it can run, who is on it and in which projects, per-member spend caps, API key roles, and who spent what."
+    },
+    {
+      "title": "Image model families",
+      "description": "The top image families in depth: generation and editing modes, reference rules, and the caps that differ per member."
+    },
+    {
+      "title": "Video model families",
+      "description": "The top video families in depth: conditioning modes, native audio, editing and extension, and per-member caps and costs."
+    },
+    {
+      "title": "Audio model families",
+      "description": "The top audio families in depth: music, covers and stems, sound effects, speech, dubbing, and video scoring."
+    },
+    {
+      "title": "3D model families",
+      "description": "The top 3D families in depth: mesh generation, retexture and rigging toolchains, portraits, and explorable worlds and splats."
+    },
+    {
+      "title": "Expert tools: ZBrush",
+      "description": "DCC software. A lead and eight specialists that drive Maxon ZBrush 2026 through its agent bridge: sculpting, characters and creatures, stylized work, hard surface, polypaint and renders, posing and 3D print, retopology and export, automation. The bridge was proven live; full live tests of every skill are still pending."
+    },
+    {
+      "title": "Expert tools: Blender",
+      "description": "DCC software. A lead and fourteen specialists that drive Blender 5.2 through Python, headless or in a live session: sculpting, retopology, UVs and baking, shading, hair, rigging, animation, previs, blockouts for render-to-real video, Geometry Nodes, lighting, Grease Pencil, hard surface, export to game engines. Twelve test suites pass headless on Blender 5.2.1."
+    },
+    {
+      "title": "Expert tools: Maya",
+      "description": "DCC software. A lead and ten specialists that drive Autodesk Maya 2027 through Python, batch or live: modeling, retopology and UVs, rigging, skinning, animation, groom, FX, look dev, Arnold lighting and rendering, pipeline scripting."
+    },
+    {
+      "title": "Expert tools: Unreal Engine",
+      "description": "Game engine. A lead and nine specialists that drive Unreal Engine 5.8 on macOS through Editor Python, headless jobs, and Epic's Unreal MCP server: world building, materials, lighting and rendering, gameplay, animation, cinematics, VFX, pipeline automation, performance."
+    },
+    {
+      "title": "Expert tools: Unity",
+      "description": "Game engine. A lead and thirteen specialists that drive Unity 6.3 LTS on macOS through batch mode, a live editor, and command-line builds: architecture, gameplay, 2D, animation, UI, VFX, shaders, rendering and lighting, world building, performance, mobile, Web, pipeline automation. Every procedure was run live in Unity 6.3."
+    },
+    {
+      "title": "Expert tools: Godot",
+      "description": "Game engine. A lead and thirteen specialists that drive Godot 4.7 on macOS through headless jobs, windowed captures, GUT and gdUnit4 tests, and command-line exports: architecture, gameplay, 2D, 3D worlds, animation, UI, VFX, shaders, rendering and lighting, audio, multiplayer, performance and export, pipeline automation. Every procedure was run live in Godot 4.7.2."
+    },
+    {
+      "title": "Expert tools: Roblox Studio",
+      "description": "Game engine. A lead and thirteen specialists that drive Roblox Studio on macOS through its built-in MCP server, playtests driven by code, offline Luau checks, and Rojo builds: architecture, Luau, networking and security, data, tooling, environment, VFX and audio, UI, animation, gameplay, assets and avatar items, performance, monetization. Procedures were run live in Roblox Studio 0.743."
+    },
+    {
+      "title": "Expert tools: 3ds Max",
+      "description": "DCC software. A lead and eleven specialists that drive Autodesk 3ds Max 2027 on Windows through pymxs and MAXScript, Autodesk's 3ds Max MCP server, community bridges, or 3dsmaxbatch: scenes, modeling, game assets, UVs and baking, materials, lighting and rendering with Arnold, V-Ray, and Corona, archviz, animation and rigging, FX, scripting, generated assets from Scenario."
+    }
+  ],
+  "skills": [
+    {
+      "name": "scenario",
+      "description": "Use when connecting an AI agent to Scenario (scenario.com) through MCP, or when a task involves generating images, video, 3D, audio, sprites, textures, or game assets. Also when picking a Scenario model, running a LoRA, refining a generation prompt, uploading reference images, waiting on generation jobs, checking credits or quota, hitting Scenario auth, scope, Forbidden, or retired-model errors, or setting up mcp.scenario.com in Claude Code, Cursor, VSCode, or another agent.",
+      "group": "Getting started",
+      "path": "skills/scenario",
+      "expert": false,
+      "scenarioAgent": false
+    },
+    {
+      "name": "scenario-inspiration",
+      "description": "Use when a creative task has no direction yet: finding inspiration, exploring looks or styles, proposing concept directions to pick between, building a moodboard or reference board, doing visual research, mining existing assets for a style, or escaping generic AI-looking output. Also when a saved Scenario collection should drive a new batch as art direction. Keywords: inspiration, moodboard, references, art direction, style exploration, concepts, serendipity, ideation, surprise me.",
+      "group": "Finding a direction",
+      "path": "skills/scenario-inspiration",
+      "expert": false,
+      "scenarioAgent": true
+    },
+    {
+      "name": "scenario-image",
+      "description": "Use when generating or editing images with Scenario through MCP: text-to-image, image-to-image, instruction editing, inpainting or outpainting with a mask, background control, aspect ratio or resolution sizing, several outputs per run, or choosing between Scenario image models. Also when a run fails on prompt length, a plan-restricted model, or a reference image that was silently ignored. Keywords: txt2img, img2img, image edit, inpaint, mask, reference image, aspect ratio.",
+      "group": "Images",
+      "path": "skills/scenario-image",
+      "expert": false,
+      "scenarioAgent": true
+    },
+    {
+      "name": "scenario-multi-reference",
+      "description": "Use when one image must be composed from several reference pictures through the Scenario MCP server, each lending one thing: the character from one, the place, pose, style, light, palette, material, outfit, or layout from others. Also when a reference leaks into the result (its object, colors, or face showing where it should not) or a reference's role is ignored. Keywords: multi-reference, reference roles, combine references, style reference, pose reference, give each picture a job.",
+      "group": "Images",
+      "path": "skills/scenario-multi-reference",
+      "expert": false,
+      "scenarioAgent": true
+    },
+    {
+      "name": "scenario-product-shots",
+      "description": "Use when producing product photography with Scenario from a real product photo: e-commerce packshots on white, transparent, or brand backgrounds, lifestyle scenes placing the product in an environment, hero shots for a landing page or marketplace listing, angle and colorway sets, relighting or shadow fixes, or any shot where the label, logo, and shape must stay exact. Keywords: product photo, packshot, e-commerce, lifestyle shot, compositing, relight, label fidelity, catalog.",
+      "group": "Images",
+      "path": "skills/scenario-product-shots",
+      "expert": false,
+      "scenarioAgent": true
+    },
+    {
+      "name": "scenario-brand-kit",
+      "description": "Use when building a visual identity or brand kit with Scenario: a logo, wordmark, or icon as editable SVG, a color palette and typography spec, logo variants (mono, reversed, favicon), and brand applications like social templates, avatars, banners, or merchandise mockups. Also for a rebrand or refreshing an existing mark. Keywords: brandkit, brand kit, visual identity, logo, monogram, wordmark, SVG, vectorize, color palette, typography, brand guidelines, brand board, launch kit.",
+      "group": "Images",
+      "path": "skills/scenario-brand-kit",
+      "expert": false,
+      "scenarioAgent": true
+    },
+    {
+      "name": "scenario-image-editing",
+      "description": "Use when editing an existing image on Scenario through MCP with a tool model, not a new generation: upscale or enhance to 2x, 4K, 8K, super resolution, 3D LUT color grade, color correction, posterize, solarize, vignette, film grain, blur, sharpen, glow, chromatic aberration, oilify, cubism, crystallize, dodge and burn, tint, desaturate, expand or uncrop, reframe an aspect ratio, resize to exact pixels, slice tiles, contact sheet, split into layers, remove a background or watermark, vectorize.",
+      "group": "Images",
+      "path": "skills/scenario-image-editing",
+      "expert": false,
+      "scenarioAgent": true
+    },
+    {
+      "name": "scenario-text-overlay",
+      "description": "Use when text must appear letter-perfect on generated media: taglines, CTAs, prices, legal supers, lower thirds, end cards, nameplates, or styled rich cards composited over Scenario images and video. Keywords: text overlay, text card, caption card, CTA, legal super, tagline, end card, lower third, price card, HUD text, transparent PNG.",
+      "group": "Images",
+      "path": "skills/scenario-text-overlay",
+      "expert": false,
+      "scenarioAgent": true
+    },
+    {
+      "name": "scenario-storyboards",
+      "description": "Use when a story must unfold across a sequence of Scenario images: a comic page or strip, manga or webtoon panels, a children's storybook, a film, game, or ad storyboard, animatic pre-viz frames, or any shot list where the same characters and world must persist from panel to panel and dialogue must stay legible. Keywords: storyboard, comic, panel, sequential art, storybook, shot list, pre-viz, animatic, scene to scene, character consistency.",
+      "group": "Images",
+      "path": "skills/scenario-storyboards",
+      "expert": false,
+      "scenarioAgent": true
+    },
+    {
+      "name": "scenario-comic-creator",
+      "description": "Use when a user wants to make their own comic, manga, BD, graphic novel or illustrated book with Scenario: a short personalized story from a photo or an idea, a branded or training comic, an album, or a book of hundreds of pages adapted from a text. Keywords: comic book, manga, webtoon, graphic novel, personalized comic, book adaptation, comic pages, speech balloons.",
+      "group": "Images",
+      "path": "skills/scenario-comic-creator",
+      "expert": false,
+      "scenarioAgent": true
+    },
+    {
+      "name": "scenario-thumbnails",
+      "description": "Use when creating or revising finished video thumbnails or cover images with Scenario: game trailers, boss reveals, patch updates, devlogs, or community videos needing readable composition, exact headline text and consistent characters. Not for title ideas or critique alone, in-video title cards, or a generic image without a thumbnail deliverable.",
+      "group": "Images",
+      "path": "skills/scenario-thumbnails",
+      "expert": false,
+      "scenarioAgent": true
+    },
+    {
+      "name": "scenario-game-assets",
+      "description": "Use when creating game art through Scenario MCP: sprites, sprite sheets, icons, props, loot, tilesets and autotile terrain transitions, seamless tiles, isometric buildings, top-down maps, pixel art, UI buttons and panels, parallax background layers or depth planes for side-scrollers, and character or concept art; or when assets need transparent backgrounds, background removal, style-consistent variation batches, upscaling, pixel-grid cleanup, or PNG export for Unity, Godot, or Unreal.",
+      "group": "Game art and 3D",
+      "path": "skills/scenario-game-assets",
+      "expert": false,
+      "scenarioAgent": true
+    },
+    {
+      "name": "scenario-sprite-animation",
+      "description": "Use when animating 2D game art with Scenario: walk, idle or attack cycles in 4 or 8 directions, isometric sprite sheets, animated GIFs, frame-by-frame pixel art animation, VFX loops such as fire or smoke, looping a sprite seamlessly, animating an existing character image, a full animation sheet from one prompt, extracting animation frames from a generated video, or slicing a sprite sheet into engine-ready frames for Unity, Godot, or Unreal. Keywords: spritesheet, keyframes, frame grid, GIF.",
+      "group": "Game art and 3D",
+      "path": "skills/scenario-sprite-animation",
+      "expert": false,
+      "scenarioAgent": true
+    },
+    {
+      "name": "scenario-side-view-game-kit",
+      "description": "Use when making the art for a side-scroller or 2D platformer: side-view pixel-art sprite sheets for a hero and ground enemies (run, walk, idle, attack, hurt cycles, air spin, jump and fall poses) and per-level layers (parallax background and midground, seamless wall texture, platform strip, props). Also use when a magenta key eats part of a sprite, a walk loop will not close, a slash trail keys into a solid block, generated textures do not tile, or poses on one sheet will not split.",
+      "group": "Game art and 3D",
+      "path": "skills/scenario-side-view-game-kit",
+      "expert": false,
+      "scenarioAgent": true
+    },
+    {
+      "name": "scenario-blender-2d-animation",
+      "description": "Use when a 2D side-scroller shot, platformer cutscene, game trailer or parallax animation has to be built in Blender from Scenario-generated pictures (flat image cards, an orthographic camera, keyed jumps, rigid-body props), or when a finished shot needs a new theme or look without re-animating. Also use when image planes in Blender float above the ground, a tiled parallax layer shows a seam, or physics props leave the picture plane.",
+      "group": "Game art and 3D",
+      "path": "skills/scenario-blender-2d-animation",
+      "expert": false,
+      "scenarioAgent": false
+    },
+    {
+      "name": "scenario-textures",
+      "description": "Use when a task involves game textures or materials through the Scenario MCP: seamless or tileable textures, themed texture packs (brick, wood, stone, floors, hand-painted), PBR materials (albedo, metallic, roughness, normal) on 3D assets, retexturing a mesh, material iteration from reference images, texture upscaling that must preserve tiling, or sizing textures for game engines. Keywords: seamless texture, tileable, PBR, material, retexture, texture upscale, surface.",
+      "group": "Game art and 3D",
+      "path": "skills/scenario-textures",
+      "expert": false,
+      "scenarioAgent": true
+    },
+    {
+      "name": "scenario-skyboxes",
+      "description": "Use when a task involves generating or iterating on skyboxes, 360 panoramas, equirectangular images, environment maps, HDRI-style backdrops, or VR backdrops through the Scenario MCP. Triggers include text-to-skybox, turning a photo into a 360 environment, restyling a panorama's mood, upscaling a skybox without breaking the seam wrap, or exporting equirectangular or cubemap layouts for game engines such as Unity, Unreal, or Godot.",
+      "group": "Game art and 3D",
+      "path": "skills/scenario-skyboxes",
+      "expert": false,
+      "scenarioAgent": true
+    },
+    {
+      "name": "scenario-3d",
+      "description": "Use when generating or handling 3D assets through the Scenario MCP server, including text-to-3D or image-to-3D meshes, editable meshes with named parts, GLB, FBX, OBJ, STL, or VOX files, PBR-textured or game-ready models, voxel models, multi-view reconstruction, editing a mesh by prompt, retexture, remesh, UV unwrap, auto-rigging a biped or quadruped, or retargeting an animation, previewing a mesh in the 3D viewer, or downloading a model for import into Unity, Unreal, Godot, or Blender.",
+      "group": "Game art and 3D",
+      "path": "skills/scenario-3d",
+      "expert": false,
+      "scenarioAgent": true
+    },
+    {
+      "name": "scenario-video-to-motion",
+      "description": "Use when turning a reference video into 3D character animation through the Scenario MCP: markerless motion capture from a phone clip or generated performance, auto-rigging an uploaded FBX, GLB, or OBJ character with the captured motion, raw motion on a Mixamo or MetaHuman skeleton to retarget yourself, in-place locomotion, looping clips, facial capture, several or occluded performers, or FBX exports for Blender, Maya, Unreal, Unity, or Roblox. Keywords: mocap, multi-person, video23d.",
+      "group": "Game art and 3D",
+      "path": "skills/scenario-video-to-motion",
+      "expert": false,
+      "scenarioAgent": true
+    },
+    {
+      "name": "scenario-blender",
+      "description": "Use when an agent works in an open Blender scene through the Scenario for Blender extension's local MCP server (scenario-blender on 127.0.0.1:9876): connecting Claude Code, Cursor, Claude Desktop or Codex to Blender, the headless scenario_blender command, quoting and generating Scenario images, PBR materials, 3D meshes, video, audio or 360 environments from the scene, capturing the viewport or selected meshes as references, placing saved results, Render Video camera paths, or execute_python.",
+      "group": "Game art and 3D",
+      "path": "skills/scenario-blender",
+      "expert": false,
+      "scenarioAgent": false
+    },
+    {
+      "name": "scenario-patina-retexture",
+      "description": "Use when retexturing an existing 3D asset with PATINA PBR materials through the Scenario MCP server: a GLB or Blender scene (an image-to-3D result with flat colors, a prop, a diorama) whose surfaces need basecolor, normal, roughness, metalness, and height maps per material family with geometry untouched, or a matched before-and-after comparison film rendered in Blender with one camera path, lighting, and cut. Keywords: PATINA, PBR retexture, material families, Blender EEVEE, comparison video.",
+      "group": "Game art and 3D",
+      "path": "skills/scenario-patina-retexture",
+      "expert": false,
+      "scenarioAgent": false
+    },
+    {
+      "name": "scenario-orbit-views",
+      "description": "Use when a single image of a character, creature, prop, vehicle, or building must be seen from new camera angles through the Scenario MCP server: turnarounds, a 360 orbit, views from behind, above, below, or straight down, consistent multi-angle renders on the same grounded background or on transparency, or novel views that go through a 3D intermediary instead of guessing.",
+      "group": "Game art and 3D",
+      "path": "skills/scenario-orbit-views",
+      "expert": false,
+      "scenarioAgent": false
+    },
+    {
+      "name": "scenario-walkable-room",
+      "description": "Use when one interior photo, uploaded or generated on Scenario, should become a room a visitor walks into in a web browser and plays with: props lifted out of the photo and rebuilt as 3D objects to grab, throw, and hear land, inside a Gaussian splat world, or restyled variants of one room. Keywords: image-blaster, walkable room, photo to 3D room, clean plate, object cut-out, splat world, physics props, grab and throw, impact sounds, heightfield collision.",
+      "group": "Game art and 3D",
+      "path": "skills/scenario-walkable-room",
+      "expert": false,
+      "scenarioAgent": true
+    },
+    {
+      "name": "scenario-playable-ads",
+      "description": "Use when a mobile game's gameplay recording, screenshots, existing art and sound, or only an idea or a genre name should become a playable ad: an HTML5 interactive ad or end card for Meta, Google Ads App campaigns, AppLovin, Unity Ads, Mintegral, Moloco, Liftoff, TikTok Pangle or any MRAID network. Keywords: playable ad, HTML5 playable, MRAID, FbPlayableAd, ExitApi, crowd runner, merge, sort puzzle, survivor, tower defense, pin pull. Not for a video ad (scenario-game-ua-ads).",
+      "group": "Game art and 3D",
+      "path": "skills/scenario-playable-ads",
+      "expert": false,
+      "scenarioAgent": true
+    },
+    {
+      "name": "scenario-video",
+      "description": "Use when generating or editing video on Scenario via MCP: text-to-video, a music video from a song, image-to-video (still animation, frame anchors), motion prompting, lipsync and talking avatars, dubbing a clip, video upscale to 4K, prompt-based editing, trim, split, concat, extend, reframe, resize, background removal, frame or audio extraction, long video jobs, or a clip over a duration limit. Keywords: txt2video, img2video, video2video, audio2video, I2V, T2V, V2V, localization.",
+      "group": "Video and audio",
+      "path": "skills/scenario-video",
+      "expert": false,
+      "scenarioAgent": true
+    },
+    {
+      "name": "scenario-video-editing",
+      "description": "Use when editing footage already on Scenario through MCP with a tool model, not a new generation: LUT grading, color correction, grain, vignette, blur, sharpen, glow, tint, desaturate, posterize, solarize, oilify, cubism, chromatic aberration, dodge and burn on a clip; trimming, splitting, reversing, resizing, re-encoding, frame extraction, image sequences; chroma key, green or blue screen removal to transparent WebM or ProRes MOV, background removal, segmentation masks, subjects as layers.",
+      "group": "Video and audio",
+      "path": "skills/scenario-video-editing",
+      "expert": false,
+      "scenarioAgent": true
+    },
+    {
+      "name": "scenario-video-color-grade",
+      "description": "Use when color grading, color correcting, or relighting an existing video or still with deterministic code instead of a generative model: cinematic looks (teal and orange, film stock, bleach bypass, noir, duotone, faded 70s), golden hour, blue hour or day-for-night, log footage (S-Log3) to Rec.709, matching a reference image's colors, black and white with one kept or swapped color, .cube LUT export, a look comparison grid, or a grading showreel.",
+      "group": "Video and audio",
+      "path": "skills/scenario-video-color-grade",
+      "expert": false,
+      "scenarioAgent": true
+    },
+    {
+      "name": "scenario-seedance-music-video",
+      "description": "Use when turning a song, track, or audio master into a finished music video with Scenario and Seedance: planning shots against beats and sections, transcribing lyrics, generating clips that cut to music, keeping the shots' own sound while the song stays the only score, assembling a delivery over the untouched master soundtrack, or verifying the final cut. Keywords: music video, beat sync, shot list, lyric transcription, reference frames, ffmpeg assembly, Seedance.",
+      "group": "Video and audio",
+      "path": "skills/scenario-seedance-music-video",
+      "expert": false,
+      "scenarioAgent": true
+    },
+    {
+      "name": "scenario-seedance-storyboard",
+      "description": "Use when a Seedance video must hold continuous movement across shots: dance choreography, fights, sports, or any performance where limbs teleport, feet slide, or motion resets at every cut, or when turning a storyboard and character sheet into a multi-shot sequence that plays as one take. Keywords: storyboard to video, choreography, movement control, pose chain, timecoded shot script, first and last frame chaining, character sheet, multi-shot continuity, Seedance 2.5 and 2.0.",
+      "group": "Video and audio",
+      "path": "skills/scenario-seedance-storyboard",
+      "expert": false,
+      "scenarioAgent": true
+    },
+    {
+      "name": "scenario-seedance-drafts",
+      "description": "Use when exploring several Seedance video takes before paying for a final: cheap 480p previews, variations of one shot to compare, reviewing and ranking takes before a pick, or finalizing a chosen preview to 1080p without regenerating it, including within its 7-day window. Keywords: Seedance draft, draft mode, draft complete, finalize, 480p preview, variations, takes, review, rank, pick, Seedance 2.5.",
+      "group": "Video and audio",
+      "path": "skills/scenario-seedance-drafts",
+      "expert": false,
+      "scenarioAgent": true
+    },
+    {
+      "name": "scenario-video-ads",
+      "description": "Use when producing a video ad with Scenario from a product shot or brand assets: a mobile 9:16 or landscape 16:9 commercial, a TikTok, Reels, Shorts, YouTube, or CTV spot, or campaign creative needing a creative brief, storyboard, cinematic camera work, brand-faithful product footage, music and voiceover, captions, ad variants, budget planning, or platform delivery specs. Keywords: video ad, commercial, product video, advert, hook, CTA, end card, campaign, ad creative.",
+      "group": "Video and audio",
+      "path": "skills/scenario-video-ads",
+      "expert": false,
+      "scenarioAgent": true
+    },
+    {
+      "name": "scenario-game-ua-ads",
+      "description": "Use when making a finished mobile game user-acquisition (UA) video ad with Scenario at an exact length for TikTok, Reels, Stories, Meta feed, YouTube Shorts, or ad networks: from a one-line concept or the game's own screenshots, screen recording, gameplay video, characters, icon, or UI kit. Pin-pull, parking jam, match-3, swallow hole, evolution runner, stacker, draw to protect, odd one out, gacha, merge. Also hook, hand, HUD counter, end card. Not for ads from a product photo.",
+      "group": "Video and audio",
+      "path": "skills/scenario-game-ua-ads",
+      "expert": false,
+      "scenarioAgent": true
+    },
+    {
+      "name": "scenario-ad-variants",
+      "description": "Use when making multiple independent ad or campaign edits from existing footage with Scenario: hook, CTA, copy, end-card, placement, or targeted visual variants. Also for revising one variant or resuming a partially completed batch. Not for a new commercial from a still image, ordinary single-clip grading, or automatic Cartesian combinations.",
+      "group": "Video and audio",
+      "path": "skills/scenario-ad-variants",
+      "expert": false,
+      "scenarioAgent": true
+    },
+    {
+      "name": "scenario-audio",
+      "description": "Use when generating or handling audio on Scenario via MCP. Triggers include music tracks, full-length songs with vocals written from lyrics, background scores, soundtracks, game sound effects, SFX, foley, ambience, looping audio, voiceover, narration, speech, TTS, text-to-speech, dialogue, voice cloning, re-voicing a recording, scoring or adding sound to a video, transcription, or requests to create, wait on, play, or download audio files (MP3, WAV) with Scenario tools.",
+      "group": "Video and audio",
+      "path": "skills/scenario-audio",
+      "expert": false,
+      "scenarioAgent": true
+    },
+    {
+      "name": "scenario-video-assembly",
+      "description": "Use when generated clips must become a finished video on Scenario via MCP: cutting a shot list together, laying a timeline, concatenating with transitions, overlaying a logo or title card, adding a music bed or voiceover, burning in or exporting captions and subtitles, trimming and splitting, or producing vertical and square variants of one master. Keywords: edit, assemble, stitch, concat, compositor, timeline, layers, overlay, captions, SRT, ad, UGC, social cut.",
+      "group": "Video and audio",
+      "path": "skills/scenario-video-assembly",
+      "expert": false,
+      "scenarioAgent": true
+    },
+    {
+      "name": "scenario-motion-loops",
+      "description": "Use when someone wants seamless looping motion graphics for video in their own brand colors: animated backgrounds behind titles, filler for the dead seconds between AI shots, bumpers, transitions or shape animations, built as code and rendered to MP4, optionally with their mascot, product or character from Scenario composited over the loop. Keywords: seamless loop, motion background, canvas animation, motion graphics, loop seam, motion blur, H.264 export, alpha composite.",
+      "group": "Video and audio",
+      "path": "skills/scenario-motion-loops",
+      "expert": false,
+      "scenarioAgent": true
+    },
+    {
+      "name": "scenario-kinetic-film",
+      "description": "Use when making a launch film, game teaser, trailer, product promo or brand film from a brief in kinetic typography: huge type on every beat, whip pans, 3D letters, key art cut in, beat sync to generated music and sound effects, a 1080p or 4K render with motion blur. Not for a song the user already has (scenario-kinetic-music-video).",
+      "group": "Video and audio",
+      "path": "skills/scenario-kinetic-film",
+      "expert": false,
+      "scenarioAgent": true
+    },
+    {
+      "name": "scenario-caption-studio",
+      "description": "Use when a video needs its spoken words on screen through Scenario via MCP: burned-in styled captions for a TikTok, Reels, or Shorts cut, ad captions for sound-off feeds, YouTube subtitles, an SRT sidecar, transcription of a clip's audio, captions translated into another language, karaoke or word-by-word styles, or restyling and correcting an existing transcript. Keywords: captions, subtitles, SRT, transcribe, karaoke, word-by-word, burn in, closed captions, translate video, caption style.",
+      "group": "Video and audio",
+      "path": "skills/scenario-caption-studio",
+      "expert": false,
+      "scenarioAgent": true
+    },
+    {
+      "name": "scenario-ugc",
+      "description": "Use when producing UGC-style creator video with Scenario: a talking-head ad or testimonial from a portrait and a script, a founder clip, a product demo or unboxing, a reaction or before-after cut, a faceless voiceover over b-roll, or vertical social video for TikTok, Reels, or Shorts that must feel filmed on a phone rather than produced. Keywords: UGC, creator ad, talking head, testimonial, avatar, lipsync, founder video, social proof, faceless voiceover, organic, vertical video.",
+      "group": "Socials",
+      "path": "skills/scenario-ugc",
+      "expert": false,
+      "scenarioAgent": true
+    },
+    {
+      "name": "scenario-fan-cam",
+      "description": "Use when putting a person from a photo into live-broadcast crowd footage with Scenario: a stadium or arena fan-cam reaction, a jumbotron or kiss-cam moment, a spectator cutaway at a match or concert, a courtside or front-row sighting, or a personalized sports-TV still that then animates into video. Keywords: fan cam, crowd reaction, jumbotron, stadium screen, kiss cam, broadcast cutaway, spectator, crowd shot, sports TV, courtside, arena.",
+      "group": "Socials",
+      "path": "skills/scenario-fan-cam",
+      "expert": false,
+      "scenarioAgent": true
+    },
+    {
+      "name": "scenario-reel-recast",
+      "description": "Use when recreating a trending reel, TikTok or Short with a different performer: the same dance, moves, timing and camera, performed by the user's own character from a reference sheet, optionally in another outfit or a redecorated room, keeping the original song in sync. Keywords: reel recast, trend remake, TikTok dance, replace the dancer, character swap, choreography transfer, video to video, keep the music, Seedance edit mode.",
+      "group": "Socials",
+      "path": "skills/scenario-reel-recast",
+      "expert": false,
+      "scenarioAgent": true
+    },
+    {
+      "name": "scenario-kinetic-music-video",
+      "description": "Use when turning a song into a kinetic-typography or motion-design music video, lyric video, visualizer or K-pop style MV with Scenario, landscape or vertical 9:16 for TikTok, Reels and Shorts: a generated subject sheet, style frames and footage, plus a deterministic JavaScript/three.js engine for lyric type, mattes and tracked graphics timed to sung onsets. Also for revising, recutting or cutting teasers from such a video. Not for a brief-led launch film (scenario-kinetic-film).",
+      "group": "Socials",
+      "path": "skills/scenario-kinetic-music-video",
+      "expert": false,
+      "scenarioAgent": false
+    },
+    {
+      "name": "scenario-chatgpt-pet-create",
+      "description": "Use when creating a ChatGPT pet or Codex pet with Scenario: hatching an animated companion from a text idea, a character, mascot or brand cue, or reference photos and art; making the 1536x2288 v2 pet sprite sheet with nine animation states and sixteen look directions, the 1536x1872 v1 sheet ChatGPT web uploads, a pixel-perfect pixel-art pet, an animated GIF of the pet, or a Codex pet.json package.",
+      "group": "Socials",
+      "path": "skills/scenario-chatgpt-pet-create",
+      "expert": false,
+      "scenarioAgent": false
+    },
+    {
+      "name": "scenario-chatgpt-pet-update",
+      "description": "Use when changing an existing ChatGPT pet or Codex pet sprite sheet with Scenario: fixing a broken row, frame, jump or edge, regenerating one animation state, adding the sixteen look directions to a 1536x1872 v1 sheet, giving the pet a new outfit, color or accessory, renaming it in its pet.json, or checking a pet sheet and previewing it as an animated GIF.",
+      "group": "Socials",
+      "path": "skills/scenario-chatgpt-pet-update",
+      "expert": false,
+      "scenarioAgent": false
+    },
+    {
+      "name": "scenario-consistency",
+      "description": "Use when one look must hold across Scenario generations: one character across scenes, a turnaround, or a video animated from its references, one product across angles, one style across icon sets, a character from an uploaded drawing, a variant off an approved baseline, or deciding when references stop scaling and a trained model is due. Triggers: make this match, same character, on-model, reference to video, style reference. Keywords: consistency, identity, control map, seed, LoRA.",
+      "group": "Consistency and custom models",
+      "path": "skills/scenario-consistency",
+      "expert": false,
+      "scenarioAgent": true
+    },
+    {
+      "name": "scenario-identity-library",
+      "description": "Use when a named character or prop must become a reusable identity in Scenario: creating a character or prop from a brief or interview, building its approved image collection (character: <name> or props: <name>), assembling a character sheet or turnaround, or generating new images of an established one. Triggers include create a new character, design a prop, character sheet, turnaround, more images of this character. Keywords: character design, identity, library, collection, grid.",
+      "group": "Consistency and custom models",
+      "path": "skills/scenario-identity-library",
+      "expert": false,
+      "scenarioAgent": true
+    },
+    {
+      "name": "scenario-model-training",
+      "description": "Use when generated assets must keep a consistent style, character, or product look and references stop scaling, or when a user asks to train a custom model through the Scenario MCP, fine-tune an image or video LoRA (MiniMax H3), clone a voice, curate a training dataset, choose a base model, set epochs and sample prompts, estimate training cost, diagnose a trained model that lost its identity or has one epoch, or generate with a trained model. Keywords: custom model, video clips, epoch previews.",
+      "group": "Consistency and custom models",
+      "path": "skills/scenario-model-training",
+      "expert": false,
+      "scenarioAgent": false
+    },
+    {
+      "name": "scenario-asset-analysis",
+      "description": "Use when finished Scenario assets have to give something back: a caption for a dataset or alt text, a reusable style description, a verdict against a brief, a canny, depth, pose, or segmentation control map for the next model, or the asset itself found again by text, tags, or visual similarity and filed into a collection. Keywords: caption, describe, analyze, QA, control map, find similar, reverse image search, semantic search, tag, collection.",
+      "group": "Reviewing and organizing output",
+      "path": "skills/scenario-asset-analysis",
+      "expert": false,
+      "scenarioAgent": true
+    },
+    {
+      "name": "scenario-quality-gate",
+      "description": "Use when a generated Scenario image needs a quality check or a brand-brief compliance verdict before it ships: pass/warn/fail scoring, on-brand review against a configured brief, QA gating a batch, pricing or refreshing a stored verdict, or iterating a generation until it clears the gate. Keywords: quality gate, quality check, QA, verdict, brief compliance, on-brand, brand brief, pass fail, score, review, asset_quality_gate_run.",
+      "group": "Reviewing and organizing output",
+      "path": "skills/scenario-quality-gate",
+      "expert": false,
+      "scenarioAgent": true
+    },
+    {
+      "name": "scenario-refine-loop",
+      "description": "Use when a Scenario output must be checked and improved rather than accepted first roll: iterating a generation until it matches the brief, fixing a batch that came back off-brief, retrying failed shots methodically, wiring an automated generate, review, revise loop, or deciding whether to re-prompt, swap references, inpaint, post-process, or change model. Keywords: refine, iterate, critique, review loop, QA, self-correction, verify, acceptance criteria, retry, drift.",
+      "group": "Reviewing and organizing output",
+      "path": "skills/scenario-refine-loop",
+      "expert": false,
+      "scenarioAgent": true
+    },
+    {
+      "name": "scenario-model-comparison",
+      "description": "Use when comparing Scenario models on the same brief through MCP: a bake-off with shared prompts and inputs, cost, generation time and quality measured side by side, choosing a default model, testing a new release against the incumbent, or finding which model handles a style, edit, or reference image best. Keywords: model comparison, benchmark, bake-off, A/B test, contact sheet, cost per asset, latency.",
+      "group": "Reviewing and organizing output",
+      "path": "skills/scenario-model-comparison",
+      "expert": false,
+      "scenarioAgent": true
+    },
+    {
+      "name": "scenario-delete-restore",
+      "description": "Use when deleting Scenario assets, models, or collections through MCP, or undoing a deletion: restoring images, videos, or LoRAs deleted by mistake, finding something a user says they deleted, listing what was deleted recently, or cleaning up a project before a bulk delete. Keywords: delete, undelete, restore, recover, undo, trash, bin, recently deleted, 30 days, deleted model, deleted asset, cleanup.",
+      "group": "Reviewing and organizing output",
+      "path": "skills/scenario-delete-restore",
+      "expert": false,
+      "scenarioAgent": false
+    },
+    {
+      "name": "scenario-formats",
+      "description": "Use when one approved visual, image or video, must ship at many sizes or placements through Scenario: adapting a master to 1:1, 4:5, 9:16, or 16:9, social formats for feeds and stories, YouTube thumbnails, storefront capsules and app store graphics, marketplace product images, link previews, display banners, a website hero, or choosing between crop, resize, expand, and generative reframe. Keywords: aspect ratio, resize, reframe, outpaint, expand, derivative, safe zone, thumbnail, banner.",
+      "group": "Formats and placements",
+      "path": "skills/scenario-formats",
+      "expert": false,
+      "scenarioAgent": true
+    },
+    {
+      "name": "scenario-workflows",
+      "description": "Use when a task involves running a Scenario workflow through MCP, including anything the user calls a Scenario app, a saved pipeline, or a multi-step generation graph. Triggers include listing workflows, building workflow_run's inputs object, pricing a run with a dry run, approving or rejecting a stuck approval node, a run rejected for input length, or a workflows_list reply flooding the context. Creating or editing graphs is scenario-workflow-authoring. Keywords: workflow, app, approval gate.",
+      "group": "Workflows and apps",
+      "path": "skills/scenario-workflows",
+      "expert": false,
+      "scenarioAgent": false
+    },
+    {
+      "name": "scenario-workflow-authoring",
+      "description": "Use when a task involves creating or editing a Scenario workflow graph through MCP: building an app from a brief, adding or rewiring nodes (models, prompts, approval gates, loops), authoring editor_info, publishing, unpublishing or renaming, importing an exported workflow JSON, migrating a graph built in Weavy, ComfyUI, or another node tool, copying a workflow, or turning a prompt chain into an app. Running or pricing a workflow is scenario-workflows. Keywords: node graph, editor_info, CEL.",
+      "group": "Workflows and apps",
+      "path": "skills/scenario-workflow-authoring",
+      "expert": false,
+      "scenarioAgent": false
+    },
+    {
+      "name": "scenario-moderation",
+      "description": "Use when a Scenario generation is blocked, refused, or returns a moderation or sensitive-content error, when a video is rejected after rendering or its audio track is flagged, when an output is flagged for likeness to a real person or for IP and copyright detection, when the same prompt passes on one model and fails on another, or when a team's own characters, weapons, or props get flagged. Keywords: blocked prompt, content moderation, refused generation, provider filter, false positive.",
+      "group": "Troubleshooting",
+      "path": "skills/scenario-moderation",
+      "expert": false,
+      "scenarioAgent": true
+    },
+    {
+      "name": "scenario-report",
+      "description": "Use when a Scenario user wants to report a bug or request a change, on the public tracker at github.com/scenario-labs/skills or by email to support@scenario.com: turning a failed generation, MCP tool error, or unclear skill into a reproducible report, collecting trace ids with diagnostics_run, stripping keys, signed asset URLs, and personal data, asking before sharing a team or project id, or building a prefilled issue URL. Keywords: file an issue, feature request, feedback.",
+      "group": "Troubleshooting",
+      "path": "skills/scenario-report",
+      "expert": false,
+      "scenarioAgent": false
+    },
+    {
+      "name": "scenario-team-admin",
+      "description": "Use when administering a Scenario team from an agent through MCP: restricting which models a team or project can run (model access control, allowlist, blocklist), inviting or removing team and project members, changing roles, capping a member's Creative Unit spend, creating or deleting projects, auditing API keys and their roles or scopes, or attributing consumption per user or model. Keywords: governance, model control, consumption cap, spend limit, API key hygiene, team admin, enterprise.",
+      "group": "Team administration",
+      "path": "skills/scenario-team-admin",
+      "expert": false,
+      "scenarioAgent": false
+    },
+    {
+      "name": "scenario-admin-analytics",
+      "description": "Use when answering Scenario admin analytics questions about Creative Unit consumption, most-used models, usage by user or project, AI adoption observability, cached usage data, CSV exports, enterprise PDF reports with charts, or a local analytics dashboard. Keywords: usage API, CU, analytics, adoption, reporting, consumption, cache.",
+      "group": "Team administration",
+      "path": "skills/scenario-admin-analytics",
+      "expert": false,
+      "scenarioAgent": false
+    },
+    {
+      "name": "scenario-task-tracking",
+      "description": "Use when a Scenario billed call is refused with task-id-required, when a project attributes Creative Units to tasks of the team's task tracker, when the user asks which task their generations are billed to, or when the user moves on to other work on such a project. Keywords: task_id, task tracker, task attribution, project tasks, cost attribution, time tracking, production tracking, enterprise.",
+      "group": "Team administration",
+      "path": "skills/scenario-task-tracking",
+      "expert": false,
+      "scenarioAgent": false
+    },
+    {
+      "name": "scenario-gpt-image",
+      "description": "Use when generating or editing images with OpenAI's GPT Image models on Scenario via MCP: text-to-image, edits from reference images, inpainting with an alpha mask, in-image text for logos and infographics, transparent cutouts, pixel sizing up to 4K, quality tiers up to xhigh and max, input fidelity for product or face detail, or choosing between Flare, Sunburst, GPT Image 2 and 1.5. Keywords: GPT Image 2.5, GPT Image 2, OpenAI, DALL-E, gpt-image, ChatGPT image, txt2img, img2img, background.",
+      "group": "Image model families",
+      "path": "skills/scenario-gpt-image",
+      "expert": false,
+      "scenarioAgent": true
+    },
+    {
+      "name": "scenario-mai-image",
+      "description": "Use when generating or editing images with Microsoft MAI Image models on Scenario via MCP: photoreal or stylized text-to-image with legible in-image typography, posters, packaging, magazine covers, ads, key art, or instruction-based editing such as text swaps, recoloring, object removal or replacement, background swaps, lighting changes, and full restyles. Keywords: MAI Image 2.5, 2.5 Pro, 2.5 Edit, 2.5 Pro Edit, Microsoft, txt2img, img2img, typography, text rendering, image edit.",
+      "group": "Image model families",
+      "path": "skills/scenario-mai-image",
+      "expert": false,
+      "scenarioAgent": true
+    },
+    {
+      "name": "scenario-seedream",
+      "description": "Use when generating or editing images with Seedream models on Scenario via MCP: text-to-image, reference-image editing, posters or packaging with exact in-image text, transparent PNG output, keeping a cutout's alpha through an edit, sets of related images in one run, splitting an image into transparent PNG layers with Layerize, or replacing a retired Seedream version. Keywords: Seedream 5.5, 5.0 Pro, Lite, Flash, 4.5, 4.0, Layerize, ByteDance, txt2img, img2img, layer extraction.",
+      "group": "Image model families",
+      "path": "skills/scenario-seedream",
+      "expert": false,
+      "scenarioAgent": true
+    },
+    {
+      "name": "scenario-gemini-image",
+      "description": "Use when generating or editing images with Google's Gemini image models (Nano Banana) on Scenario via MCP: text-to-image, natural-language instruction editing, identity locking or style transfer from reference images, multi-image fusion, pulling stills from a video clip, Google Search grounding, thinking level tuning, 512 to 4K output, or choosing between Flash, Pro, and Lite. Keywords: Gemini 3.1 Flash, Gemini 3.0 Pro, Gemini 3.1 Lite, Nano Banana 2, Nano Banana Pro, txt2img, img2img.",
+      "group": "Image model families",
+      "path": "skills/scenario-gemini-image",
+      "expert": false,
+      "scenarioAgent": true
+    },
+    {
+      "name": "scenario-reve",
+      "description": "Use when generating or editing images with Reve models on Scenario via MCP: text-to-image from a prompt alone, instruction edits (swap poster text, recolor a product, change materials, relight or restyle a scene), merging references with consistent subjects, blending up to 6 images into one composite, or choosing between Reve v2.1 and Reve Remix. Keywords: Reve v2.1, Reve Remix, Reve AI, txt2img, img2img, frame tags, compositing, style blending, text swap.",
+      "group": "Image model families",
+      "path": "skills/scenario-reve",
+      "expert": false,
+      "scenarioAgent": true
+    },
+    {
+      "name": "scenario-ideogram",
+      "description": "Use when generating or editing images with Ideogram models on Scenario via MCP: posters, logos, menus, packaging, or signage with exact in-image text, editing an image in place while keeping its exact size, transparent PNG generation, background removal that keeps hair and glass edges, editable text layers for localization, or one consistent character from a reference. Keywords: Ideogram 4.5, Precise Edit, V4, V3, typography, aspect ratio, layerize, character reference, inpainting.",
+      "group": "Image model families",
+      "path": "skills/scenario-ideogram",
+      "expert": false,
+      "scenarioAgent": true
+    },
+    {
+      "name": "scenario-grok-imagine-image",
+      "description": "Use when generating or editing images with Grok Imagine models on Scenario via MCP: text-to-image, instruction editing with up to three reference images, posters, packaging, ads, or infographics with exact in-image text, photoreal shots from camera and lighting cues, extended aspect ratios up to 20:9 and 9:20, quality and resolution tiers, or batches of variations. Keywords: Grok Imagine Image 2.0, Image Quality, xAI, Aurora, Grok, txt2img, img2img, typography, 2K.",
+      "group": "Image model families",
+      "path": "skills/scenario-grok-imagine-image",
+      "expert": false,
+      "scenarioAgent": true
+    },
+    {
+      "name": "scenario-luma-image",
+      "description": "Use when generating or editing images with Luma Uni-1 models on Scenario via MCP: text-to-image, prompt-based editing of an existing image, style or character reference images with named roles, web search grounding for real-world subjects, rendering exact title text into posters, aspect ratio control, or choosing between Uni-1 Max and Uni-1. Keywords: Luma Labs, Uni-1, Photon, txt2img, img2img, image edit, reference images, webSearch, reasoning image model.",
+      "group": "Image model families",
+      "path": "skills/scenario-luma-image",
+      "expert": false,
+      "scenarioAgent": true
+    },
+    {
+      "name": "scenario-minimax-video",
+      "description": "Use when generating or editing video with MiniMax Hailuo models on Scenario via MCP: text-to-video, image-to-video, first and last frame anchors, reference images, videos, or audio, native stereo audio, bracketed camera commands, extending a clip, inserting a new scene into one, or recasting the people in it from photos. Keywords: MiniMax, Hailuo 3.0, H3, H3 Max, Turbo, Extend Video, Insert Video, Recast, Hailuo 2.3, T2V, I2V, V2V, 2K.",
+      "group": "Video model families",
+      "path": "skills/scenario-minimax-video",
+      "expert": false,
+      "scenarioAgent": true
+    },
+    {
+      "name": "scenario-gemini-omni",
+      "description": "Use when generating, extending, editing, or upscaling video with Gemini Omni models on Scenario via MCP: text-to-video, image-to-video from first and last frames, reference-to-video keeping a character, product, or place consistent, appending footage to a clip, restyling footage by prompt, native audio with dialogue and ambience, or replacing a retired Gemini Omni member. Keywords: Gemini Omni 1.2 Flash, 1.1 Flash, Omni Flash, Google, T2V, I2V, R2V, V2V, extend, upscale, 4K.",
+      "group": "Video model families",
+      "path": "skills/scenario-gemini-omni",
+      "expert": false,
+      "scenarioAgent": true
+    },
+    {
+      "name": "scenario-grok-imagine-video",
+      "description": "Use when generating or editing video with Grok Imagine models on Scenario via MCP: text-to-video, image-to-video from a first frame, reference-to-video with @image tags for consistent people, products, or clothing, prompt-based editing, extending a clip from its last frame, native audio with lip-synced dialogue and sound effects, or choosing between first-frame and reference conditioning. Keywords: Grok Imagine Video 1.5, R2V, Grok Edit Video, Grok Extend Video, xAI, T2V, I2V, V2V.",
+      "group": "Video model families",
+      "path": "skills/scenario-grok-imagine-video",
+      "expert": false,
+      "scenarioAgent": true
+    },
+    {
+      "name": "scenario-veo",
+      "description": "Use when generating or extending video with Google Veo models on Scenario via MCP: text-to-video, image-to-video from a first frame, first and last frame transitions, reference-to-video (R2V) with asset or style reference images, native audio with dialogue, sound effects, and ambience, negative prompts, seeded reruns, extending a 16:9 clip, or choosing a quality, fast, or lite tier. Keywords: Veo 3.1, Veo 3.1 Fast, Veo 3.1 Lite, Extend Video, Google, T2V, I2V, V2V, 720p, 1080p.",
+      "group": "Video model families",
+      "path": "skills/scenario-veo",
+      "expert": false,
+      "scenarioAgent": true
+    },
+    {
+      "name": "scenario-seedance",
+      "description": "Use when generating or editing video with Seedance models on Scenario via MCP: text-to-video, image-to-video, first and last frame anchors, reference-to-video from identity, product, or world references, prompt-based editing, extending a clip, audio-conditioned motion or voice, shot sound without music, first-frame versus reference conditioning, or an output blocked by moderation. Keywords: Seedance 2.5 and 2.0, ByteDance, T2V, I2V, V2V, native audio, OutputVideoSensitiveContentDetected.",
+      "group": "Video model families",
+      "path": "skills/scenario-seedance",
+      "expert": false,
+      "scenarioAgent": true
+    },
+    {
+      "name": "scenario-kling",
+      "description": "Use when generating or editing video with Kling models on Scenario via MCP: text-to-video, image-to-video with start and end frames, multi-shot scenes, reference-to-video with elements, images, and clips, prompt-based video editing, motion control, lipsync, talking avatars, native audio and dialogue, 4K tiers, or replacing a deprecated Kling member. Keywords: Kling V4, 4.0, Flash, V3, O1, 2.6, 2.5, Omni, Kuaishou, T2V, I2V, R2V, V2V.",
+      "group": "Video model families",
+      "path": "skills/scenario-kling",
+      "expert": false,
+      "scenarioAgent": true
+    },
+    {
+      "name": "scenario-vidu",
+      "description": "Use when generating video with Vidu models on Scenario via MCP: text-to-video, image-to-video from a single still, start and end frame interpolation, reference-to-video keeping characters and props consistent from up to 7 reference images or reference videos, anime-style motion, movement amplitude control, or deciding between Q3, Q2, Q1, and 2.0 tiers. Keywords: Vidu Q3 Pro, Q2 Turbo, Shengshu Technology, T2V, I2V, R2V, Reference2V, start end frame, background music toggle.",
+      "group": "Video model families",
+      "path": "skills/scenario-vidu",
+      "expert": false,
+      "scenarioAgent": true
+    },
+    {
+      "name": "scenario-wan",
+      "description": "Use when generating or editing video with Wan models on Scenario via MCP: text-to-video, image-to-video with first and last frames, reference-to-video from images, clips, and audio, video from a document or web page, instruction-based video editing, character motion transfer or person replacement (Animate), native audio, or replacing a deprecated Wan member. Keywords: Wan 3.0, 3.0 Prime, 2.7, 2.6, 2.5, 2.2, 2.1, Alibaba, T2V, I2V, R2V, V2V.",
+      "group": "Video model families",
+      "path": "skills/scenario-wan",
+      "expert": false,
+      "scenarioAgent": true
+    },
+    {
+      "name": "scenario-runway",
+      "description": "Use when generating or editing video with Runway models on Scenario via MCP: text-to-video or image-to-video from a first frame with Gen4.5 (cinematic motion, sequenced actions, camera choreography), or video-to-video editing of real footage with Aleph 2 (remove objects, swap products, restyle or relight shots, keyframe-pinned reference images, motion and audio preserved). Keywords: Runway ML, Gen4.5, Gen-4.5, Aleph, T2V, I2V, V2V, first frame.",
+      "group": "Video model families",
+      "path": "skills/scenario-runway",
+      "expert": false,
+      "scenarioAgent": true
+    },
+    {
+      "name": "scenario-luma-video",
+      "description": "Use when generating or editing video with Luma Ray models on Scenario via MCP: cinematic text-to-video, image-to-video from a start frame, start plus end frame anchors, seamless looping clips, HDR output, restyling footage while preserving motion with edit strengths and face, pose, depth, or trajectory controls, reframing to another aspect ratio by outpainting, or budget prompt edits on real footage. Keywords: Luma, Dream Machine, Ray 3.2, Ray 3, Modify Video, Reframe, T2V, I2V, V2V, loop, HDR.",
+      "group": "Video model families",
+      "path": "skills/scenario-luma-video",
+      "expert": false,
+      "scenarioAgent": true
+    },
+    {
+      "name": "scenario-minimax-music",
+      "description": "Use when generating music with MiniMax models on Scenario via MCP: full songs with vocals from a lyric sheet, structure tags like [Verse] and [Chorus], auto-written lyrics from a plain-language brief, instrumental tracks from a style prompt, or covering an uploaded MP3 or WAV in a new genre while keeping the melody. Keywords: MiniMax Music 3.0, Music Cover, Hailuo, text-to-music, audio-to-audio, song generation, lyrics, vocals, instrumental, BPM, genre swap.",
+      "group": "Audio model families",
+      "path": "skills/scenario-minimax-music",
+      "expert": false,
+      "scenarioAgent": true
+    },
+    {
+      "name": "scenario-elevenlabs",
+      "description": "Use when generating or transforming audio with ElevenLabs models on Scenario via MCP: text-to-speech with inline emotion tags, music from a prompt or sectioned songs, sound effects and loops, dubbing audio or video into another language, re-voicing a recording with a preset or cloned voice, or isolating speech from noise. Keywords: ElevenLabs, Eleven v3, Multilingual v2, Turbo 2.5, Music v2, Sound Effects 2, Dubbing, Voice Changer, Speech to Speech, Voice Isolator, TTS, SFX, localization.",
+      "group": "Audio model families",
+      "path": "skills/scenario-elevenlabs",
+      "expert": false,
+      "scenarioAgent": true
+    },
+    {
+      "name": "scenario-ace-step",
+      "description": "Use when creating or editing music with ACE-Step models on Scenario via MCP: text-to-music songs with sung vocals from a lyric sheet, instrumental tracks, covering or restyling an existing song, repainting one section in place, changing sung lyrics, adding an instrument layer, completing a partial recording into a full arrangement, extracting stems, or choosing between Turbo and Quality lanes. Keywords: ACE-Step 1.5, cover strength, repaint, Vocal2BGM, stem separation, karaoke, BPM.",
+      "group": "Audio model families",
+      "path": "skills/scenario-ace-step",
+      "expert": false,
+      "scenarioAgent": true
+    },
+    {
+      "name": "scenario-sonilo",
+      "description": "Use when adding sound to a video or generating standalone audio with Sonilo models on Scenario via MCP: text-to-sound-effects, text-to-music, video-to-sound-effects or video-to-music from a clip, scoring silent AI video, foley, ambience, muxed video-to-video variants returning the clip with the new track mixed in, keeping speech while replacing music, or per-segment sound control. Keywords: Sonilo V1.1, SFX, soundtrack, score, keepSpeechVocal, segments, royalty-free.",
+      "group": "Audio model families",
+      "path": "skills/scenario-sonilo",
+      "expert": false,
+      "scenarioAgent": true
+    },
+    {
+      "name": "scenario-meshy",
+      "description": "Use when creating or refining 3D assets with Meshy models on Scenario via MCP: image-to-3D from one photo or 1-4 angles, text-to-3D, retexturing a GLB, remeshing to a target polycount, UV unwrapping, auto-rigging a humanoid or four-legged character (dog, horse), or applying a library animation clip. Keywords: Meshy 7.1, Meshy T2.5 Smart Topology, Ultra 2K or 4K geometry, PBR maps, texture prompt, triangle or quad topology, low-poly game-ready mesh, biped, quadruped, A-pose, T-pose, GLB.",
+      "group": "3D model families",
+      "path": "skills/scenario-meshy",
+      "expert": false,
+      "scenarioAgent": true
+    },
+    {
+      "name": "scenario-rodin",
+      "description": "Use when generating 3D assets with Rodin Hyper3D models on Scenario via MCP: image-to-3D from up to five multiview stills, text-to-3D from a prompt, fast prototyping versus full quality tiers, quad or triangle topology, PBR materials, HighPack 4K textures, T-pose or A-pose characters for rigging, or splitting a finished mesh into parts and retexturing it with Bang!. Keywords: Rodin Gen-2.5, Hyper3D, Deemos, image to 3D, text to 3D, part segmentation, texture delight.",
+      "group": "3D model families",
+      "path": "skills/scenario-rodin",
+      "expert": false,
+      "scenarioAgent": true
+    },
+    {
+      "name": "scenario-sparc3d",
+      "description": "Use when turning images or photos into 3D meshes with Sparc3D models on Scenario via MCP: single-image or multi-view image-to-3D, watertight meshes for game assets, AR/VR, or 3D printing, mesh-only versus PBR-textured output, face count targets, resolution tiers, or reconstructing human heads and busts with the Portrait variants. Keywords: Sparc3D 2.1 and 2.0, Hitem3D, image to 3D, img23d, multiview, watertight, PBR, GLB, OBJ, STL, FBX.",
+      "group": "3D model families",
+      "path": "skills/scenario-sparc3d",
+      "expert": false,
+      "scenarioAgent": true
+    },
+    {
+      "name": "scenario-3d-worlds",
+      "description": "Use when generating navigable 3D worlds or Gaussian splat scenes on Scenario via MCP: text-to-world, image-to-world, a 360 panorama or skybox turned into a walkable splat, multi-view photos or a video walkthrough reconstructed as a splat, or one object photo to splat. Keywords: World Labs Marble 1.1, 1.1 Plus, 1.0 Draft, Hunyuan World, HY World, image-to-skybox, skybox-to-splat, multiview-to-splat, TripoSplat, gaussian splatting, 3DGS, spz, world generation, explorable scene, VR.",
+      "group": "3D model families",
+      "path": "skills/scenario-3d-worlds",
+      "expert": false,
+      "scenarioAgent": true
+    },
+    {
+      "name": "scenario-zbrush-expert",
+      "description": "Use when an agent drives Maxon ZBrush 2026 for any task (sculpt in ZBrush, DynaMesh, ZRemesher, UVs, export, polypaint, posing, 3D print, clean up an AI mesh in ZBrush), when writing ZBrush Python (zbrush.commands) or ZScript, when the ZBrush bridge is not answering, a palette path or set() does nothing, a scripted stroke does not sculpt or a dialog blocks a script, or when a ZBrush result has to be judged the way a professional artist would.",
+      "group": "Expert tools: ZBrush",
+      "path": "skills/dcc/zbrush/scenario-zbrush-expert",
+      "expert": true,
+      "scenarioAgent": false
+    },
+    {
+      "name": "scenario-zbrush-automation",
+      "description": "Use when automating ZBrush 2026: batch processing a folder of OBJ or ZTL files, a ZBrush Python script or ZScript, recording a macro to learn a palette path, the ZBrush -script command line, scripting UV Master, Decimation Master or Multi Map Exporter, exporting every SubTool, GoZ or GoB round trips with Maya or Blender, renaming SubTools, or batch reports. Also when a plugin press never returns, a dialog stalls a batch, one file kills the whole run, or GoZ updates the wrong SubTool.",
+      "group": "Expert tools: ZBrush",
+      "path": "skills/dcc/zbrush/scenario-zbrush-automation",
+      "expert": true,
+      "scenarioAgent": false
+    },
+    {
+      "name": "scenario-zbrush-character-creature",
+      "description": "Use when sculpting a realistic head, face, portrait, body or creature in ZBrush (anatomy, landmarks, proportions, \"the face looks off\", eyes, lips, jaw), adding skin, pores, wrinkles or reptile and dragon scales with alphas, Surface Noise, layers or morph targets, planning subdivision or HD Geometry for a film close-up, reprojecting detail, sculpting cloth folds or running Dynamics cloth, growing FiberMesh fur or hair, making horns, or judging a character sculpt the way a senior character artist would.",
+      "group": "Expert tools: ZBrush",
+      "path": "skills/dcc/zbrush/scenario-zbrush-character-creature",
+      "expert": true,
+      "scenarioAgent": false
+    },
+    {
+      "name": "scenario-zbrush-hard-surface",
+      "description": "Use when modeling hard surface in ZBrush 2026 (sci-fi helmet, weapon, prop, armor plates, mechanical parts, kitbash, vents, panel lines, bolts, concept to game asset), when using ZModeler, Dynamic Subdivision and creasing, Live Boolean, Knife, Clip, Slice or Trim curves, IMM, ArrayMesh, NanoMesh or Panel Loops, or when edges look razor sharp, a Make Boolean Mesh fails or leaves holes, planes look wobbly, Mirror And Weld erased an edit, or ZRemesher ruins a hard-surface part.",
+      "group": "Expert tools: ZBrush",
+      "path": "skills/dcc/zbrush/scenario-zbrush-hard-surface",
+      "expert": true,
+      "scenarioAgent": false
+    },
+    {
+      "name": "scenario-zbrush-paint-render",
+      "description": "Use when polypainting in ZBrush (skin color zones, fills, cavity or AO passes, Spotlight), baking polypaint to a texture or vertex color, rendering a ZBrush model with BPR or Redshift, making render passes, a turntable or portfolio shots, or when paint looks like uniform beige or clown makeup, is blurry, is hidden under a texture or in Redshift, or a render is noisy, clipped, orthographic or bruised.",
+      "group": "Expert tools: ZBrush",
+      "path": "skills/dcc/zbrush/scenario-zbrush-paint-render",
+      "expert": true,
+      "scenarioAgent": false
+    },
+    {
+      "name": "scenario-zbrush-pose-print",
+      "description": "Use when posing a sculpt or preparing it for 3D printing in ZBrush: \"pose this character\", Transpose Master, TPoseMesh, Gizmo posing with masks, ZSphere rig, Proxy Pose, weapon in the hand, stretching after posing, \"3D print this\", 1/6 scale statue, miniature, resin or FDM, hollowing, wall thickness, drain holes, keys and pins, cutting into parts, 3D Print Hub, Scale Master, Decimation Master, STL or 3MF, size in millimeters.",
+      "group": "Expert tools: ZBrush",
+      "path": "skills/dcc/zbrush/scenario-zbrush-pose-print",
+      "expert": true,
+      "scenarioAgent": false
+    },
+    {
+      "name": "scenario-zbrush-retopology-export",
+      "description": "Use when a ZBrush sculpt, scan or AI-generated mesh must become production topology and files (ZRemesher and guides, the 2026 Retopo brush, reprojecting detail with Project All, rebuilding subdivision levels, UV Master or native unwrap, normal and displacement maps with Multi Map Exporter, GoZ, OBJ or FBX export, scale and axes, Decimation Master, \"clean up an AI mesh in ZBrush\"), or when detail is lost after ZRemesher, a map is upside down or an export arrives at the wrong size.",
+      "group": "Expert tools: ZBrush",
+      "path": "skills/dcc/zbrush/scenario-zbrush-retopology-export",
+      "expert": true,
+      "scenarioAgent": false
+    },
+    {
+      "name": "scenario-zbrush-sculpting",
+      "description": "Use when an agent sculpts organic forms in ZBrush 2026 (sculpt a head, bust or creature in ZBrush from a sphere, ZSpheres or primitives); when blocking primary and secondary forms, choosing DynaMesh, Sculptris Pro or subdivision levels, or setting ClayBuildup, Dam_Standard, Move or TrimDynamic; when using masks, polygroups, Morph Targets or layers; or when scripted strokes miss, do nothing, come out too strong or leave marks, or a re-DynaMesh does nothing or loses polygroups.",
+      "group": "Expert tools: ZBrush",
+      "path": "skills/dcc/zbrush/scenario-zbrush-sculpting",
+      "expert": true,
+      "scenarioAgent": false
+    },
+    {
+      "name": "scenario-zbrush-stylized",
+      "description": "Use when sculpting a stylized or cartoon character, bust, collectible or toy in ZBrush (Overwatch, Fortnite, Disney look), judging shape language (S and C curves, parallel lines, 70/30, silhouette read at a distance), exaggerating proportions on purpose, keeping stylized planes crisp through subdivision, sculpting stylized hair (chunky clumps, curve tube strands, ClayPolish), or designing a figure for toy production (articulation, wall thickness, scale).",
+      "group": "Expert tools: ZBrush",
+      "path": "skills/dcc/zbrush/scenario-zbrush-stylized",
+      "expert": true,
+      "scenarioAgent": false
+    },
+    {
+      "name": "scenario-blender-expert",
+      "description": "Use when doing any 3D work in Blender through Python or an MCP bridge, headless or in a live session: modeling, sculpting a character or head, retopology, UV unwrapping, baking, texturing, rigging, animating, previs, geometry nodes, lighting and rendering, grease pencil, or finishing an AI-generated mesh into a production asset. Also before exporting or handing off an asset, to check it is ready for a game engine, a render or a 3D print (floating parts, z-fighting, inside-out normals, unapplied scale, missing UVs). Also when a bpy script fails on Blender 5.x API changes, a brush or sculpt operator fails or crashes headless, or a result has to be judged like a professional 3D artist would.",
+      "group": "Expert tools: Blender",
+      "path": "skills/dcc/blender/scenario-blender-expert",
+      "expert": true,
+      "scenarioAgent": false
+    },
+    {
+      "name": "scenario-blender-animation",
+      "description": "Use when animating characters or objects in Blender through Python, a bouncing ball, walk or run cycle, jump, acting shot, lip sync, eye darts or facial animation, blocking in stepped keys, splining, polish, timing and spacing, arcs, overlap, squash and stretch, graph editor handles, slotted actions or NLA layers, staging a playblast, or when animation looks floaty, stiff, slides, pops, chatters, the subject is too small in frame, or a knee pops and needs an expert review.",
+      "group": "Expert tools: Blender",
+      "path": "skills/dcc/blender/scenario-blender-animation",
+      "expert": true,
+      "scenarioAgent": false
+    },
+    {
+      "name": "scenario-blender-blockout",
+      "description": "Use when a text brief or a reference image must become a Blender blockout whose playblast guides a render-to-real video pass (a video model that takes a reference clip, such as Seedance, or the Render Video lane of the Scenario Blender Plugin): graybox or previs built for a video model, color-coded proxies at metric scale from rough to detailed, density levels from a simple shot to an expert scene with crowds, traffic and many cuts, character stand-ins chosen per video model (colored capsules, capsules with signature features, rigged gray mannequins), a camera locked to the timeline, rail or tracking camera rigs, lens per shot, framing and occlusion checks, a playblast, a hand-off sheet for the video prompt. Also when a render-to-real pass renders the proxies as boxes, reads one figure as two people, gives runners a stiff, lockstep or sliding gait, swaps a car's front and rear, drifts at the end, or the guide camera pops on a cut.",
+      "group": "Expert tools: Blender",
+      "path": "skills/dcc/blender/scenario-blender-blockout",
+      "expert": true,
+      "scenarioAgent": false
+    },
+    {
+      "name": "scenario-blender-export",
+      "description": "Use when exporting a model, character or animation from Blender to a game engine, the web or a 3D printer: FBX, glTF/GLB, USD/USDZ or STL for Unity, Unreal Engine, Godot, Roblox, three.js or Apple AR Quick Look. Also when an export arrives at the wrong scale (100x, 0.01), rotated 90 degrees, facing backwards, with extra leaf bones, without its animation, blend shapes or textures; when an FBX loses its metallic or roughness map; when a generated model needs its real size and its pivot on the floor; when making LODs or collision meshes (UCX_, -colonly) for an engine; when converting a folder of models in batch; or when checking an exported file by re-importing it.",
+      "group": "Expert tools: Blender",
+      "path": "skills/dcc/blender/scenario-blender-export",
+      "expert": true,
+      "scenarioAgent": false
+    },
+    {
+      "name": "scenario-blender-geometry-nodes",
+      "description": "Use when building or debugging Geometry Nodes, headless or live: procedural modeling, scattering objects on a surface, arrays along a curve, repeat or for-each loops, simulation zones, 5.2 physics (cloth, colliders, forces, effectors), closures, bundles, matrices, node-group assets with gizmos. Also when a GN script links nothing, shows red links, ignores modifier inputs, loses instances in a bounding box, or a simulation resets or jumps.",
+      "group": "Expert tools: Blender",
+      "path": "skills/dcc/blender/scenario-blender-geometry-nodes",
+      "expert": true,
+      "scenarioAgent": false
+    },
+    {
+      "name": "scenario-blender-grease-pencil",
+      "description": "Use when drawing or animating with Grease Pencil in Blender 5.x from Python: 2D or 2.5D illustration, frame-by-frame animation, a cutout or part-based 2D character, strokes with pressure, filled shapes with holes, in-betweens and interpolation, onion skin, Line Art outlines, strokes on 3D meshes, NPR or hybrid motion graphics. Also when GP code fails (GPENCIL, frame.strokes, grease_pencil_modifiers), fills do not show, colors render dark, or draw brushes will not run from a script.",
+      "group": "Expert tools: Blender",
+      "path": "skills/dcc/blender/scenario-blender-grease-pencil",
+      "expert": true,
+      "scenarioAgent": false
+    },
+    {
+      "name": "scenario-blender-hair",
+      "description": "Use when grooming hair or fur in Blender with hair curves, such as a character hairstyle, animal fur, procedural fur in geometry nodes, or hair cards and mesh hair for games. Also covers the Essentials hair node assets (Interpolate, Clump, Curl, Frizz, Noise, Trim), density masks, bald spots, parting lines, strand shading in Cycles or EEVEE, and slow grooms. Use it too when a hair script misbehaves headless, for example stale modifier inputs or curve sculpt brushes that do nothing.",
+      "group": "Expert tools: Blender",
+      "path": "skills/dcc/blender/scenario-blender-hair",
+      "expert": true,
+      "scenarioAgent": false
+    },
+    {
+      "name": "scenario-blender-hard-surface",
+      "description": "Use when modeling hard-surface objects in Blender (sci-fi panels, props, weapons, vehicles, robots, machined or product parts) with booleans and cutters, bevel modifiers, weighted normals, or subdivision with support loops or creases. Also when shading is broken (smears on flat faces, stretching near a cut, pinching), a bevel shrinks or vanishes after a boolean, a boolean empties the mesh or leaves holes, choosing n-gons vs quads, or making a game-ready mid-poly.",
+      "group": "Expert tools: Blender",
+      "path": "skills/dcc/blender/scenario-blender-hard-surface",
+      "expert": true,
+      "scenarioAgent": false
+    },
+    {
+      "name": "scenario-blender-lighting-rendering",
+      "description": "Use when lighting, rendering or compositing in Blender: light a character, product or hero shot, interior at dusk or night, three-point or motivated lighting, sun and sky, HDRI, EEVEE vs Cycles settings, light leaks or noise, flat or muddy renders, subject not standing out, AgX/ACES color management, render passes, EXR, light groups, bloom and vignette in the 5.x compositor, rule of thirds and value checks, toon/NPR looks, or judging a render like a lighter.",
+      "group": "Expert tools: Blender",
+      "path": "skills/dcc/blender/scenario-blender-lighting-rendering",
+      "expert": true,
+      "scenarioAgent": false
+    },
+    {
+      "name": "scenario-blender-previs-storyboard",
+      "description": "Use when turning a script or story into previs, layout, storyboards or an animatic in Blender: beats to shot list, camera and lens per shot, staging, camera height, 180-degree rule, screen direction, shot sizes, when to cut, camera moves, timing stills in the Video Sequencer, markers bound to cameras, Story Tools, Grease Pencil or 2D/3D hybrid boards. Also when an animatic shows the wrong frame, blocking keys are not stepped, Rigify operators are missing, or viewport render fails headless.",
+      "group": "Expert tools: Blender",
+      "path": "skills/dcc/blender/scenario-blender-previs-storyboard",
+      "expert": true,
+      "scenarioAgent": false
+    },
+    {
+      "name": "scenario-blender-retopology",
+      "description": "Use when turning a dense sculpt, scan or AI-generated mesh into clean topology in Blender, for animation, subdivision or a game low poly with a triangle budget. Also when choosing between QuadriFlow or voxel remesh and manual retopo, placing loops around eyes, mouth and joints, deciding pole placement, setting up a Shrinkwrap cage, fixing volume loss after subdivision, preparing a low poly for baking, or auditing topology for spirals, 6-poles and triangles. Keywords: retopo, retopology, quad remesh, clean up an AI mesh, edge flow, low poly, bake prep.",
+      "group": "Expert tools: Blender",
+      "path": "skills/dcc/blender/scenario-blender-retopology",
+      "expert": true,
+      "scenarioAgent": false
+    },
+    {
+      "name": "scenario-blender-rigging",
+      "description": "Use when rigging a character, creature or prop in Blender through Python: \"rig this character\", Rigify metarig fitting or generation errors, automatic weights or \"Bone Heat Weighting failed\", weight painting fixes, clothes that do not follow, IK/FK switch, foot roll, twist bones, drivers and custom properties, corrective shape keys, a stylized face rig, ARKit 52 blend shapes or viseme shape keys for face capture, lip sync or a game engine, a mechanical or hard-surface rig, or testing how a rig deforms.",
+      "group": "Expert tools: Blender",
+      "path": "skills/dcc/blender/scenario-blender-rigging",
+      "expert": true,
+      "scenarioAgent": false
+    },
+    {
+      "name": "scenario-blender-sculpting",
+      "description": "Use when sculpting in Blender through Python: sculpt a head, face or bust, a stylized or cartoon character, a creature or a realistic portrait; block out from primitives; cut planes, a jaw or gonial angle, cheekbones; fix a jaw or face that looks like a ball or balloon; stylized hair clumps; eyelids; an expression or smirk; plan remesh or multires resolution; reproduce Clay Strips, Crease, Draw Sharp, Scrape, Grab or mask moves without a tablet; final clay renders; or when a sculpt operator crashes headless.",
+      "group": "Expert tools: Blender",
+      "path": "skills/dcc/blender/scenario-blender-sculpting",
+      "expert": true,
+      "scenarioAgent": false
+    },
+    {
+      "name": "scenario-blender-texturing-shading",
+      "description": "Use when texturing, shading or look-developing in Blender: building a PBR material from a texture set, displacement, procedural materials, edge wear, dirt, grime, color variation, decals, box or triplanar mapping on meshes without UVs, stylized character skin (subsurface, pores), eyes and cornea, hand-painted stylized textures, texture painting or painting masks headless. Also when a material looks plastic, CG, waxy or blown out, color spaces are wrong, or EEVEE and Cycles disagree.",
+      "group": "Expert tools: Blender",
+      "path": "skills/dcc/blender/scenario-blender-texturing-shading",
+      "expert": true,
+      "scenarioAgent": false
+    },
+    {
+      "name": "scenario-blender-uv-baking",
+      "description": "Use when UV unwrapping, placing seams, straightening or packing UVs, setting texel density, laying out UDIMs or mirrored UVs, or baking normal, AO, curvature, ID or displacement maps from a sculpt or high poly onto a low poly or retopo in Blender, including Multires bakes. Also when a bake has black or inverted patches, flat areas, cracks, seams, wavy lines or AO ghosts, bpy.ops.object.bake returns CANCELED, or uv.unwrap silently fails.",
+      "group": "Expert tools: Blender",
+      "path": "skills/dcc/blender/scenario-blender-uv-baking",
+      "expert": true,
+      "scenarioAgent": false
+    },
+    {
+      "name": "scenario-maya-expert",
+      "description": "Use when doing any Autodesk Maya task through Python or a bridge, headless or live: maya.cmds or OpenMaya 2.0 scripts, mayapy or maya.standalone batch jobs, a commandPort or MCP connection into a running Maya, \"Maya 2027\", validating or exporting scenes, or a maya.cmds script that fails after the 2025 to 2027 changes (PySide6, OpenPBR, renamed math nodes, removed flags). Also when a Maya model, rig, shot or render must be judged like a professional before it is called done, or a brief must be routed to the right Maya specialist.",
+      "group": "Expert tools: Maya",
+      "path": "skills/dcc/maya/scenario-maya-expert",
+      "expert": true,
+      "scenarioAgent": false
+    },
+    {
+      "name": "scenario-maya-animation",
+      "description": "Use when animating a character or prop in Maya through Python: a walk or run cycle, a jump or landing, a heavy lift, throw or punch, an acting or dialogue shot, lip sync, eye darts and blinks, stepped blocking, splining, polish, Graph Editor tangents, animation layers, mocap cleanup or retargeting, game clips and root motion, or reviewing a playblast. Also when motion looks floaty, weightless, mushy, poppy, posey, sliding or chattery, or feet slap or skate.",
+      "group": "Expert tools: Maya",
+      "path": "skills/dcc/maya/scenario-maya-animation",
+      "expert": true,
+      "scenarioAgent": false
+    },
+    {
+      "name": "scenario-maya-deformation",
+      "description": "Use when skinning a character in Maya (\"bind skin\", \"fix the weights\", weight painting, Skin Tools or ngSkinTools layers), when deformation looks wrong (pinching, candy-wrapper wrist, collapsing elbow or shoulder, volume loss, clothes poking through), when mirroring, copying or capping skin weights for Unreal or Unity, building blend shapes, corrective shapes or pose space deformation (Pose Editor on IK-driven joints), a face rig with shapes or joints, multiple skinClusters, Delta Mush or the ML Deformer, or running a range-of-motion deformation test.",
+      "group": "Expert tools: Maya",
+      "path": "skills/dcc/maya/scenario-maya-deformation",
+      "expert": true,
+      "scenarioAgent": false
+    },
+    {
+      "name": "scenario-maya-fx",
+      "description": "Use when a Maya task involves simulation or procedural effects: nCloth or Nucleus (a cape, skirt, flag or garment on an animated character, cloth through the body, jittery or stretchy cloth), nParticles, Bifrost graphs (Aero smoke, dust puff, mist, fire, liquids, MPM cloth, snow, sand, \"Bifrost smoke\"), MASH scattering or motion graphics, sim caches (nCache, Alembic, OpenVDB, file_cache, USD) or FX delivered to lighting or a game engine (flipbook sprites).",
+      "group": "Expert tools: Maya",
+      "path": "skills/dcc/maya/scenario-maya-fx",
+      "expert": true,
+      "scenarioAgent": false
+    },
+    {
+      "name": "scenario-maya-groom",
+      "description": "Use when grooming hair or fur in Maya with XGen (Interactive Groom splines or legacy descriptions): scalp hair, eyebrows, eyelashes, fur, guides, clumps, noise, parting, density maps, a fill layer, aiStandardHair shading, noisy or flickering hair renders, hair that must move (Linear Wire, nHair, Alembic caches), or a groom for Unreal (groom Alembic, cards). Also when XGen hair looks CG, clumps look uniform, the scalp shows through, or an XGen script fails.",
+      "group": "Expert tools: Maya",
+      "path": "skills/dcc/maya/scenario-maya-groom",
+      "expert": true,
+      "scenarioAgent": false
+    },
+    {
+      "name": "scenario-maya-lighting-rendering",
+      "description": "Use when lighting or rendering in Maya with Arnold: a product hero shot, a character close-up or a sequence (master and shot lighting), key, fill and rim placement, \"the Arnold render is noisy\" or fireflies, render settings and time budgets, AOVs, light groups and EXRs for Nuke, OIDN or noice denoising, ACES or OCIO color, renders that look flat or too dark, Render Setup layers, batch or command-line renders, or judging a lit frame like a lighting supervisor.",
+      "group": "Expert tools: Maya",
+      "path": "skills/dcc/maya/scenario-maya-lighting-rendering",
+      "expert": true,
+      "scenarioAgent": false
+    },
+    {
+      "name": "scenario-maya-lookdev",
+      "description": "Use when shading an asset in Maya with Arnold: OpenPBR or aiStandardSurface materials, hooking up Substance Painter or UDIM texture sets, color spaces (sRGB, Raw, ACEScg), a normal map that looks wrong, displacement with black holes or faceting, skin SSS, chrome and metals, glass or crystal, car paint, aiStandardHair, porting Standard Surface to OpenPBR, or a lookdev turntable with chrome and gray balls. Also when textures render washed out, too dark or plastic in Arnold.",
+      "group": "Expert tools: Maya",
+      "path": "skills/dcc/maya/scenario-maya-lookdev",
+      "expert": true,
+      "scenarioAgent": false
+    },
+    {
+      "name": "scenario-maya-modeling",
+      "description": "Use when modeling in Autodesk Maya, such as hard-surface props, weapons, vehicles, a sci-fi crate, a game-ready or SubD film model, or a character or creature base mesh, or when asked to \"clean up this model\" or a scene before rigging or UVs. Also for support loops vs bevels vs creases, Smart Bevel, weighted normals, hard edges, pinching or wobbly highlights, a faceted cage, flipped faces, a triangle budget, n-gons, non-manifold geometry, mirroring a half, a low poly from a high poly, or deformation-ready topology.",
+      "group": "Expert tools: Maya",
+      "path": "skills/dcc/maya/scenario-maya-modeling",
+      "expert": true,
+      "scenarioAgent": false
+    },
+    {
+      "name": "scenario-maya-pipeline-scripting",
+      "description": "Use when writing or fixing Maya pipeline code in Python: mayapy batch jobs over many scenes, validating and auto-fixing scenes, FBX export for Unreal or Unity (static, skeletal, animation clips, Game Exporter), Alembic or GPU caches, USD export, stages and layers, references and namespaces, PySide6 tool windows, OpenMaya 2.0 plug-ins, or slow playback. Also when an FBX lands with wrong scale, normals, tangents or extra takes, a USD export has one frame or smoothed meshes, or one bad file kills a batch.",
+      "group": "Expert tools: Maya",
+      "path": "skills/dcc/maya/scenario-maya-pipeline-scripting",
+      "expert": true,
+      "scenarioAgent": false
+    },
+    {
+      "name": "scenario-maya-retopology-uv",
+      "description": "Use when turning a dense sculpt, scan, ZBrush export or AI-generated mesh into animation-ready or game-ready topology in Maya without a mouse (\"clean up this AI mesh\", \"retopo this character\", Quad Draw, Retopologize), testing it deforms before rigging (bad elbow or wrist bend, lids popping through the eyes), or unwrapping UVs, cutting seams, setting texel density, mip-safe padding, UDIMs, lightmap UVs, stacking mirrored shells, or preparing a low poly and cage for baking. Keywords: edge flow, eye and mouth loops, Unfold3D, bake prep.",
+      "group": "Expert tools: Maya",
+      "path": "skills/dcc/maya/scenario-maya-retopology-uv",
+      "expert": true,
+      "scenarioAgent": false
+    },
+    {
+      "name": "scenario-maya-rigging",
+      "description": "Use when rigging a character, creature or prop in Maya: \"rig this character\", placing or orienting joints, Orient Joint doing nothing, IK/FK switch and matching, pole vector flips or elbow drift, space switching, foot roll, spline IK spine, offsetParentMatrix, blendMatrix or matrix rigging, controls and lockdown for animators, Quick Rig, HumanIK, AdvancedSkeleton or mGear, a game skeleton for Unreal or Unity, or a slow rig (parallel evaluation, profiling, GPU Override not kicking in).",
+      "group": "Expert tools: Maya",
+      "path": "skills/dcc/maya/scenario-maya-rigging",
+      "expert": true,
+      "scenarioAgent": false
+    },
+    {
+      "name": "scenario-unreal-expert",
+      "description": "Use when an agent drives Unreal Engine 5.8 on a Mac for any task: Editor Python (the unreal module), headless UnrealEditor-Cmd -run=pythonscript jobs, Epic's Unreal MCP server, the Remote Control API, console commands and cvars; when a script breaks on 5.8 (EditorLevelLibrary, Remote Control calls refused, Substrate materials black, MRQ presets); when a level, material, shot or build must be judged by numbers and a screenshot before it is called done; or when a brief must go to the right scenario-unreal-* specialist.",
+      "group": "Expert tools: Unreal Engine",
+      "path": "skills/game-engines/unreal/scenario-unreal-expert",
+      "expert": true,
+      "scenarioAgent": false
+    },
+    {
+      "name": "scenario-unreal-animation",
+      "description": "Use when a UE5 task involves characters in motion: \"import FBX from Maya\" with a skeleton, \"retarget animations\", IK Rig, IK Retargeter, feet sinking or floating after retarget, mocap cleanup, Motion Matching, Pose Search, Choosers, GASP, state machine vs motion matching, root motion, offset root bone, foot IK, Control Rig, Animation Blueprint cost, \"animation is expensive\", budget allocator, URO, MetaHuman LODs, ML Deformer, cloth.",
+      "group": "Expert tools: Unreal Engine",
+      "path": "skills/game-engines/unreal/scenario-unreal-animation",
+      "expert": true,
+      "scenarioAgent": false
+    },
+    {
+      "name": "scenario-unreal-cinematics",
+      "description": "Use when making a trailer, cutscene, cinematic or short film in Unreal Engine 5.8 with Sequencer: shot lists, master and shot sequences, cameras, lenses, depth of field, camera cuts, spawnables, character animation in shots, per-shot lighting, Movie Render Graph or Movie Render Queue EXR renders, \"render darker than the viewport\", \"first frames pop\", \"last frame missing\", ACES or OCIO to DaVinci Resolve, the 180-degree rule, Sequencer Python, or reviewing a cut.",
+      "group": "Expert tools: Unreal Engine",
+      "path": "skills/game-engines/unreal/scenario-unreal-cinematics",
+      "expert": true,
+      "scenarioAgent": false
+    },
+    {
+      "name": "scenario-unreal-gameplay",
+      "description": "Use when building or debugging UE5 gameplay: a character with double jump or dash, abilities with cooldowns, enemy AI that patrols, chases and attacks, a health bar or HUD; choosing Blueprint vs C++, GAS or not, StateTree vs Behavior Tree, EQS or Mass; setting up Enhanced Input, Common UI or UMG; replication, RepNotify, save games, World Partition state; \"Blueprints are slow\", Tick, casts and hard references; \"ability won't activate\", \"enemy ignores the player\"; or writing automated gameplay tests with injected input.",
+      "group": "Expert tools: Unreal Engine",
+      "path": "skills/game-engines/unreal/scenario-unreal-gameplay",
+      "expert": true,
+      "scenarioAgent": false
+    },
+    {
+      "name": "scenario-unreal-lighting-rendering",
+      "description": "Use when lighting or rendering in Unreal Engine 5.8: physical light units and exposure (EV100, lux, lumens), Lumen GI and reflections, MegaLights, virtual shadow maps, sky, fog and clouds, post process and color grading, the path tracer, or Movie Render Graph stills. Triggers: \"Lumen is noisy\", \"MegaLights noise\", \"the interior is too dark\", \"light leaks\", neon signs, a night or dusk scene, \"fireflies\", \"path tracer vs Lumen\", \"render a still\", EXR settings.",
+      "group": "Expert tools: Unreal Engine",
+      "path": "skills/game-engines/unreal/scenario-unreal-lighting-rendering",
+      "expert": true,
+      "scenarioAgent": false
+    },
+    {
+      "name": "scenario-unreal-materials",
+      "description": "Use when a UE5 task involves materials or textures: a master material and instances for a kit, Substrate or legacy, Blendable vs Adaptive GBuffer, glass, emissive screens, decals, edge wear and dirt, landscape layers and RVT, toon or cel shading, \"too many shaders\" or shader permutations, static switches, usage flags, texture compression (BC7, normal maps, ORM packing, sRGB), texture memory, or \"is this material expensive\".",
+      "group": "Expert tools: Unreal Engine",
+      "path": "skills/game-engines/unreal/scenario-unreal-materials",
+      "expert": true,
+      "scenarioAgent": false
+    },
+    {
+      "name": "scenario-unreal-performance",
+      "description": "Use when an Unreal Engine 5.8 project misses its frame rate or stutters: \"optimize to 60 fps\", \"we run at 38 fps\", CPU or GPU bound, game or render thread too long, hitches, traversal or shader stutter (PSO), GC spikes, camera-cut spikes, Lumen, Nanite, VSM, ray tracing, foliage, crowds or Niagara too expensive, async compute, stat unit, ProfileGPU, Unreal Insights, TraceQuery, snapshothitches, scalability and device profiles, dynamic resolution and TSR, streaming budgets, or proving a fix with before and after captures.",
+      "group": "Expert tools: Unreal Engine",
+      "path": "skills/game-engines/unreal/scenario-unreal-performance",
+      "expert": true,
+      "scenarioAgent": false
+    },
+    {
+      "name": "scenario-unreal-pipeline-automation",
+      "description": "Use when importing FBX, USD, OBJ or glTF from Maya, ZBrush or Blender into Unreal Engine 5.8 in bulk or reimporting changed files, writing Editor Python tools, Interchange pipelines or import presets, enforcing naming conventions, assigning material instances by script, setting Nanite, collision and LODs per asset class, writing data validators or automation tests, fixing redirectors, or cooking and packaging from the command line (BuildCookRun, RunUAT, CI, Perforce). Also when a scripted import ignores its settings or names, a Python validator never runs, or a Mac build will not package.",
+      "group": "Expert tools: Unreal Engine",
+      "path": "skills/game-engines/unreal/scenario-unreal-pipeline-automation",
+      "expert": true,
+      "scenarioAgent": false
+    },
+    {
+      "name": "scenario-unreal-vfx",
+      "description": "Use when a UE5 task involves Niagara or Chaos destruction: a Niagara fireball, projectile trail, impact explosion, muzzle flash, spell, smoke, sparks, debris, Niagara fluids or flipbooks; \"Niagara is too expensive\", stat NiagaraOverview, Effect Types, pooling, Data Channels, lightweight emitters, VFX scalability; judging an effect's readability, value, color, timing, white blowout or strobing; or a wall that shatters, geometry collection fracture, Dataflow, damage thresholds, floating chunks, debris cost, Chaos Visual Debugger.",
+      "group": "Expert tools: Unreal Engine",
+      "path": "skills/game-engines/unreal/scenario-unreal-vfx",
+      "expert": true,
+      "scenarioAgent": false
+    },
+    {
+      "name": "scenario-unreal-world-building",
+      "description": "Use when building or fixing an Unreal Engine 5 level or open world: World Partition, OFPA, Data Layers, Level Instances, Packed Level Actors, HLOD, landscape size, heightmap import or clipping, edit layers, terrain material rules, foliage and grass, a PCG forest or rock scatter, runtime GPU grass, Nanite and tessellation choices, modular kits, a river or village, streaming pop-in, cells not loading, landscape black spots, \"PCG shows nothing in the editor\", or a world too heavy to hand to lighting.",
+      "group": "Expert tools: Unreal Engine",
+      "path": "skills/game-engines/unreal/scenario-unreal-world-building",
+      "expert": true,
+      "scenarioAgent": false
+    },
+    {
+      "name": "scenario-unity-expert",
+      "description": "Use when an agent drives Unity 6.3 (6000.3) on a Mac for any task: batch mode and -executeMethod jobs, a running editor (the user's GUI editor or a headless one), the Unity CLI and com.unity.pipeline, MCP servers, the Test Framework, command-line builds; when a batch run fails silently, 'Scripts have compiler errors', a capture comes back black or pink, or a result must be proven with numbers and a frame; or when a Unity brief must go to the right scenario-unity-* specialist.",
+      "group": "Expert tools: Unity",
+      "path": "skills/game-engines/unity/scenario-unity-expert",
+      "expert": true,
+      "scenarioAgent": false
+    },
+    {
+      "name": "scenario-unity-2d",
+      "description": "Use when building a 2D game in Unity 6.3 URP: pixel-art or HD sprite import and PPU, sprite atlases, Tilemaps, Rule Tiles and reskins, the 2D Renderer and 2D lights with normal maps, 2D animation, a platformer or top-down controller (\"make a platformer controller that feels good\", coyote time, jump buffer, one-way platforms, spikes), Pixel Perfect Camera, a follow or room camera, hit stop and screen shake; or when pixel art looks blurry or shimmers, tiles show seams, 2D lights do nothing or cost too much, the jump feels floaty, or the camera loses the player when falling.",
+      "group": "Expert tools: Unity",
+      "path": "skills/game-engines/unity/scenario-unity-2d",
+      "expert": true,
+      "scenarioAgent": false
+    },
+    {
+      "name": "scenario-unity-animation",
+      "description": "Use when a Unity 6.3 task involves character animation or cameras: Mixamo or mocap humanoid import and retargeting, Animator Controllers, blend trees, layers and avatar masks, root motion, foot sliding, IK and Animation Rigging, Playables, Timeline cutscenes, custom tracks and markers, Cinemachine 3 cameras, camera jitter, flipping blends or cameras hitting walls; or when clips import with no animation, a character T-poses, an idle drifts, feet slide or the head misses its aim target.",
+      "group": "Expert tools: Unity",
+      "path": "skills/game-engines/unity/scenario-unity-animation",
+      "expert": true,
+      "scenarioAgent": false
+    },
+    {
+      "name": "scenario-unity-architecture",
+      "description": "Use when structuring Unity 6.3 C# code: ScriptableObject data vs runtime state, events and services, inventory, health, save and load, Input System actions and key rebinding, async with Awaitable, assembly definitions, Enter Play Mode and domain reload, .meta files, Git, Smart Merge and LFS. Also when 'my save works in the Editor but not in the build', statics keep values on the second Play, events fire twice or never, an await runs after its object died, rebinds are lost on relaunch, a renamed class loses its data, a scene merge breaks.",
+      "group": "Expert tools: Unity",
+      "path": "skills/game-engines/unity/scenario-unity-architecture",
+      "expert": true,
+      "scenarioAgent": false
+    },
+    {
+      "name": "scenario-unity-gameplay",
+      "description": "Use when building or debugging Unity gameplay systems: enemy AI that patrols, chases and attacks, NavMesh baking and agents (AI Navigation 2), feet sliding on agents, state machines or behavior trees, physics projectiles that tunnel, the physics spiral, layers and the collision matrix, CharacterController vs Rigidbody characters, object pooling, 'hundreds of enemies', DOTS, Burst or Jobs decisions, Netcode for GameObjects multiplayer, audio mixers, snapshots, volume sliders and 3D combat sounds.",
+      "group": "Expert tools: Unity",
+      "path": "skills/game-engines/unity/scenario-unity-gameplay",
+      "expert": true,
+      "scenarioAgent": false
+    },
+    {
+      "name": "scenario-unity-mobile",
+      "description": "Use when a Unity 6.3 game targets Android or iOS: phone frame budget, overheating after 20 minutes, 'my game stutters on phones', ASTC or ETC2 textures, audio import, URP mobile settings, touch controls, on-screen joystick, UI under the notch or safe area, slow startup, ANRs, 'Android build fails', AAB, keystore signing, target API 36, Google Play upload, iOS Xcode export or archive, privacy manifest, app size, in-app purchases (IAP 5), rewarded ads (LevelPlay), ad consent.",
+      "group": "Expert tools: Unity",
+      "path": "skills/game-engines/unity/scenario-unity-mobile",
+      "expert": true,
+      "scenarioAgent": false
+    },
+    {
+      "name": "scenario-unity-performance",
+      "description": "Use when a Unity 6.3 game is slow or stutters: low fps, frame spikes, hitches when entering areas or on first effects, GC spikes, too many draw calls or SetPass calls, CPU vs GPU bound questions, Profiler, Profile Analyzer, Memory Profiler, Frame Debugger or Project Auditor work, GPU Resident Drawer or SRP Batcher setup, LOD and Mesh LOD, shader warm-up and variants, memory or VRAM budgets, IL2CPP and build size, or proving a fix with numbers from a player.",
+      "group": "Expert tools: Unity",
+      "path": "skills/game-engines/unity/scenario-unity-performance",
+      "expert": true,
+      "scenarioAgent": false
+    },
+    {
+      "name": "scenario-unity-pipeline-automation",
+      "description": "Use when automating a Unity 6.3 content pipeline or build: importing an art drop (FBX, PNG) with AssetPostprocessor rules and naming conventions, generating prefabs or editing scenes from script with correct Undo and SetDirty, Addressables groups, labels and content builds, content-validation tests, batch-mode, command-line or CI builds (Build Profiles, GameCI, GitHub Actions, Accelerator), editor tools; or when textures import wrong or reimport every run, a scripted edit vanishes, bundles duplicate assets, a batch build ignores its defines, or CI cannot activate Unity.",
+      "group": "Expert tools: Unity",
+      "path": "skills/game-engines/unity/scenario-unity-pipeline-automation",
+      "expert": true,
+      "scenarioAgent": false
+    },
+    {
+      "name": "scenario-unity-rendering-lighting",
+      "description": "Use when setting up URP (or choosing URP vs HDRP), configuring URP assets and quality tiers for PC and phones, lighting a stylized or realistic Unity scene (sun, sky, baked or mixed lightmaps, Shadowmask, Adaptive Probe Volumes, reflection probes), or fixing blurry shadows, light leaks, gray bakes, washed-out images, tonemapping and grading, bloom too expensive on mobile, TAA, STP or MSAA choices, GPU Resident Drawer setup, shader warm-up hitches, or a custom shader that vanished or lost its baked light.",
+      "group": "Expert tools: Unity",
+      "path": "skills/game-engines/unity/scenario-unity-rendering-lighting",
+      "expert": true,
+      "scenarioAgent": false
+    },
+    {
+      "name": "scenario-unity-shaders",
+      "description": "Use when a Unity 6.3 URP task involves shaders: hand-written HLSL, Shader Graph water, toon, dissolve or outline, Custom Function nodes, a renderer feature or full-screen effect on Render Graph, compute shaders, shader variants, keywords, stripping, Shader Build Settings, PSO warm-up, or shader cost; or when a material turns pink or invisible, casts no shadow, ignores extra lights under Forward+, an effect 'does nothing', the game stutters the first time something appears, or builds bloat with variants.",
+      "group": "Expert tools: Unity",
+      "path": "skills/game-engines/unity/scenario-unity-shaders",
+      "expert": true,
+      "scenarioAgent": false
+    },
+    {
+      "name": "scenario-unity-ui",
+      "description": "Use when building or fixing game UI in Unity 6.3: main menu, settings screen (resolution, quality, volume, key rebinding), HUD, health bar, minimap frame; choosing uGUI or UI Toolkit or mixing both; 'UI scales wrong on phones', portrait to 4K, Canvas Scaler, anchors, layout groups collapsing, sort order, UXML/USS, data binding, TextMeshPro or UI Toolkit fonts missing glyphs, localized menus, gamepad navigation, UI draw calls, canvas rebuild spikes, UI tests, or capturing UI to check it.",
+      "group": "Expert tools: Unity",
+      "path": "skills/game-engines/unity/scenario-unity-ui",
+      "expert": true,
+      "scenarioAgent": false
+    },
+    {
+      "name": "scenario-unity-vfx",
+      "description": "Use when making or fixing real-time VFX in Unity 6.3: explosions, fireballs, projectiles with muzzle, trail and impact, spells, slashes, shockwaves, smoke, sparks, Particle System (Shuriken) or VFX Graph ('VFX Graph explosion', 'particles look bad', 'effect kills fps on mobile', 'too much overdraw'), mesh effects with scrolling textures, an uber VFX shader with LUT ramps, Custom Data and custom vertex streams, flipbooks and VFX textures, pink particles after URP upgrade, VFX budgets and readability.",
+      "group": "Expert tools: Unity",
+      "path": "skills/game-engines/unity/scenario-unity-vfx",
+      "expert": true,
+      "scenarioAgent": false
+    },
+    {
+      "name": "scenario-unity-web",
+      "description": "Use when a Unity 6.3 game must run in a browser: 'export to WebGL', Web build settings or Build Profiles, gzip or Brotli, Decompression Fallback, server headers, 'Unable to parse .framework.js.br', build too big or slow to load, itch.io, CrazyGames or Poki limits, Addressables or AssetBundles on the Web, 'Could not produce class with ID', Task.Run freezing the browser, WebGL 2 vs WebGPU, .jslib and SendMessage interop, a page text field that gets no keystrokes, mobile browsers crashing, HTTPS for sensors, hosting and rollout.",
+      "group": "Expert tools: Unity",
+      "path": "skills/game-engines/unity/scenario-unity-web",
+      "expert": true,
+      "scenarioAgent": false
+    },
+    {
+      "name": "scenario-unity-world-building",
+      "description": "Use when building a Unity 6.3 level or open world: terrain from code or heightmaps, procedural islands, erosion, splat and foliage rules, trees and grass, ProBuilder graybox, level gym, modular kit and prefab placement, set dressing, landmarks and player guidance, the island's edge, spline roads, WFC, fog, additive scene streaming, or a world that hitches, pops in, leaks memory or runs slow on mobile. Keywords: Terrain, TerrainData, ProBuilder, blockout, graybox, modular kit, NavMesh, LoadSceneAsync, open world.",
+      "group": "Expert tools: Unity",
+      "path": "skills/game-engines/unity/scenario-unity-world-building",
+      "expert": true,
+      "scenarioAgent": false
+    },
+    {
+      "name": "scenario-godot-expert",
+      "description": "Use when an agent drives Godot 4.7 on macOS or Windows for any task: headless --script jobs, --import, --check-only, command-line exports, GUT tests, windowed screenshots, the headless editor (-e) or an MCP server into a running editor; when a run hangs or fails silently, a capture is black, Godot 3 code breaks in 4.x, 'Identifier not found', export templates are missing; or when a Godot brief (2D, 3D, shaders, VFX, UI, multiplayer, export) must go to the right scenario-godot-* specialist.",
+      "group": "Expert tools: Godot",
+      "path": "skills/game-engines/godot/scenario-godot-expert",
+      "expert": true,
+      "scenarioAgent": false
+    },
+    {
+      "name": "scenario-godot-2d",
+      "description": "Use when building a 2D game in Godot 4.7: make a platformer or top-down controller that feels right (coyote time, jump buffer, jump height), TileMapLayer and TileSet in code, terrains and autotiles that pick wrong tiles, a dual grid, a camera that jitters or stutters, pixel art that looks blurry or uneven, stretch and integer scaling, 2D lights and shadows, y-sort order wrong, parallax gaps, or importing AI-generated sprites and tilesets from Scenario.",
+      "group": "Expert tools: Godot",
+      "path": "skills/game-engines/godot/scenario-godot-2d",
+      "expert": true,
+      "scenarioAgent": false
+    },
+    {
+      "name": "scenario-godot-3d-world",
+      "description": "Use when building 3D levels and worlds in Godot 4.7: third-person or FPS controller, player stuck on stairs, spring arm camera clipping, blockout with CSG, GridMap and MeshLibrary, terrain (heightmap, HeightMapShape3D, Terrain3D regions, textures, painting), scattering trees with MultiMesh, streaming a big world, procedural meshes with SurfaceTool, Jolt physics settings, importing GLB or glTF from Blender or AI generators (Scenario, Tripo, Meshy, Hitem3D), import scripts, name suffixes, model facing, collision generation, LODs.",
+      "group": "Expert tools: Godot",
+      "path": "skills/game-engines/godot/scenario-godot-3d-world",
+      "expert": true,
+      "scenarioAgent": false
+    },
+    {
+      "name": "scenario-godot-animation",
+      "description": "Use when animating characters or scenes in Godot 4.7: AnimationPlayer clips and RESET, AnimationTree state machines and blend spaces built in code, Mixamo or glTF import, loop settings, BoneMap retargeting and shared animation libraries, root motion, foot sliding, foot IK with TwoBoneIK3D or custom SkeletonModifier3D, tweens, SpringArm3D cameras, cutscenes; or when a character T-poses, slides, floats, freezes mid-blend or a transition never fires.",
+      "group": "Expert tools: Godot",
+      "path": "skills/game-engines/godot/scenario-godot-animation",
+      "expert": true,
+      "scenarioAgent": false
+    },
+    {
+      "name": "scenario-godot-architecture",
+      "description": "Use when structuring Godot 4.7 game code: folders, scenes and nodes, signals or an event bus autoload, custom Resources for item data, components (health, hitbox, hurtbox), an inventory, save and load, InputMap and key rebinding for keyboard, mouse and gamepad, GDScript static typing and style, or GDScript vs C#; or when code is spaghetti, a folder scan breaks in the export, a save loads wrong, the gamepad does nothing, or @onready is null.",
+      "group": "Expert tools: Godot",
+      "path": "skills/game-engines/godot/scenario-godot-architecture",
+      "expert": true,
+      "scenarioAgent": false
+    },
+    {
+      "name": "scenario-godot-audio",
+      "description": "Use when adding or fixing sound in Godot 4.7: audio buses and effects, volume sliders, 'too many sounds', combat audio with hundreds of enemies, sounds clipping or distorting, 3D sound too quiet or not panning, reverb zones not working, occlusion, adaptive or interactive music (AudioStreamInteractive, layers, stingers), music loops with gaps, SFX that repeat, AudioStreamRandomizer, AudioStreamGenerator, import settings, or importing AI-generated music, SFX and voice from Scenario or ElevenLabs.",
+      "group": "Expert tools: Godot",
+      "path": "skills/game-engines/godot/scenario-godot-audio",
+      "expert": true,
+      "scenarioAgent": false
+    },
+    {
+      "name": "scenario-godot-gameplay",
+      "description": "Use when building gameplay systems in Godot 4.7: enemy AI that patrols, chases and attacks, state machines, behavior trees (LimboAI), NavigationAgent3D pathfinding and avoidance for 100 to 1000 enemies, 'agents stack up' or 'path is empty', hitbox and hurtbox combat, fast bullets going through walls, save and load, inventory, quests, dialogue (Dialogue Manager), input remapping, procedural dungeons, or measuring agent counts and frame time headless.",
+      "group": "Expert tools: Godot",
+      "path": "skills/game-engines/godot/scenario-godot-gameplay",
+      "expert": true,
+      "scenarioAgent": false
+    },
+    {
+      "name": "scenario-godot-multiplayer",
+      "description": "Use when a Godot 4 game goes online or co-op: host and join with ENet, WebSocket for a web build, RPCs (@rpc, rpc_id, any_peer), MultiplayerSpawner and MultiplayerSynchronizer, player authority, lobbies and login, a dedicated or headless server export, lag, rubber-banding, prediction or netfox, cheating, bandwidth, Steam, Nakama or WebRTC. Symptoms: players do not appear on the client, 'rpc node checksum failed', 'node not found' on an RPC, desync, the server build is huge, a client never connects.",
+      "group": "Expert tools: Godot",
+      "path": "skills/game-engines/godot/scenario-godot-multiplayer",
+      "expert": true,
+      "scenarioAgent": false
+    },
+    {
+      "name": "scenario-godot-performance-export",
+      "description": "Use when a Godot game stutters, drops frames, hitches when entering new areas, overheats a phone, or must ship: profiling and Performance monitors, CPU or GPU bound, draw calls, MultiMesh, occlusion culling, LOD, shader compilation hitches, export to macOS, Windows, Linux, Steam, Android (APK, AAB, keystore), iOS (Xcode), web (itch.io, COOP/COEP headers, SharedArrayBuffer, JavaScript interop), build size budgets, demo and DLC builds, signing and notarization.",
+      "group": "Expert tools: Godot",
+      "path": "skills/game-engines/godot/scenario-godot-performance-export",
+      "expert": true,
+      "scenarioAgent": false
+    },
+    {
+      "name": "scenario-godot-pipeline-automation",
+      "description": "Use when Godot 4.7 work must run without a mouse or at scale: batch import of hundreds of GLB props or an AI image-to-3D art drop, naming rules, import presets and post-import scripts, editor plugins, EditorScript and @tool, EditorImportPlugin, GUT or gdUnit4 tests in CI, a GitHub Actions export workflow, GDExtension basics, or a Godot MCP server; also when --import is slow, textures stay uncompressed, tests pass locally but CI fails, or an export ships test folders.",
+      "group": "Expert tools: Godot",
+      "path": "skills/game-engines/godot/scenario-godot-pipeline-automation",
+      "expert": true,
+      "scenarioAgent": false
+    },
+    {
+      "name": "scenario-godot-rendering-lighting",
+      "description": "Use when lighting or rendering a Godot 4.7 3D scene: pick a renderer (Forward+, Mobile, Compatibility), choose GI (SDFGI, VoxelGI, LightmapGI, reflection probes), bake lightmaps without a mouse, tune WorldEnvironment, tonemapper (AgX, ACES, Filmic), glow, fog, volumetric fog and god rays, shadows and shadow acne, quality presets for PC and phones, Compositor post effects, or when 'my scene looks flat', 'too dark indoors', 'light leaks', 'lightmap is black', 'looks different on mobile'.",
+      "group": "Expert tools: Godot",
+      "path": "skills/game-engines/godot/scenario-godot-rendering-lighting",
+      "expert": true,
+      "scenarioAgent": false
+    },
+    {
+      "name": "scenario-godot-shaders",
+      "description": "Use when writing or fixing Godot 4.7 shaders: .gdshader code (spatial, canvas_item, particles, sky, fog), VisualShader graphs built in code, stylized or toon water, dissolve or burn effects, hit flash, outlines, X-ray or portals with the stencil buffer, depth or screen-texture post-processing, global or per-instance uniforms, compute shaders and Texture2DRD, the shader baker; or when 'shader compiles but looks wrong', 'black screen from my post effect', 'my Godot 3 shader breaks', 'colors look washed out', 'first-launch shader stutter'.",
+      "group": "Expert tools: Godot",
+      "path": "skills/game-engines/godot/scenario-godot-shaders",
+      "expert": true,
+      "scenarioAgent": false
+    },
+    {
+      "name": "scenario-godot-ui",
+      "description": "Use when building or fixing game UI in Godot 4.7: main menu, settings screen, HUD (health bar, ammo, minimap frame), Control layout, containers, anchors, themes in code, 'UI scales wrong on phones', 'text too small on 4K', notch or safe area, stretch mode and aspect, gamepad or keyboard menu navigation, focus lost, input rebinding screen, localization (CSV, PO, tr_n plurals, Arabic RTL, CJK fonts, pseudolocalization), screen reader accessibility, UI scale slider, or clicks not reaching the game.",
+      "group": "Expert tools: Godot",
+      "path": "skills/game-engines/godot/scenario-godot-ui",
+      "expert": true,
+      "scenarioAgent": false
+    },
+    {
+      "name": "scenario-godot-vfx",
+      "description": "Use when making or fixing particle effects and game feel in Godot 4.7: GPUParticles3D or GPUParticles2D explosion, fireball projectile with trail, impact, sparks, smoke, shockwave, ribbon trails, sub-emitters, particle collision, color curve does nothing, particles pop out or vanish, effect too heavy on mobile, CPUParticles fallback for Compatibility or web, overdraw, hit-stop, freeze frame, screen shake, juice.",
+      "group": "Expert tools: Godot",
+      "path": "skills/game-engines/godot/scenario-godot-vfx",
+      "expert": true,
+      "scenarioAgent": false
+    },
+    {
+      "name": "scenario-roblox-expert",
+      "description": "Use when an agent builds, fixes or tests anything in Roblox Studio: \"make a Roblox game\", \"Roblox Studio\", a Luau script, \"my Roblox game lags\", agent control of Studio, the Studio MCP server (execute_luau, start_stop_play, screen_capture), Rojo or Script Sync projects, offline Luau checks, playtests driven by code; when the MCP server lists no Studio, a playtest hangs, or 2019 to 2023 Roblox code breaks; or when a Roblox brief (UI, data, networking, combat, monetization, assets, performance) must go to the right scenario-roblox-* specialist.",
+      "group": "Expert tools: Roblox Studio",
+      "path": "skills/game-engines/roblox/scenario-roblox-expert",
+      "expert": true,
+      "scenarioAgent": false
+    },
+    {
+      "name": "scenario-roblox-animation",
+      "description": "Use when animating Roblox characters, NPCs or creatures: animation not playing, wrong animation wins, animation priority or weight, blending, animation events and markers, hit timing, import from Blender or FBX, custom rig or creature rig, Motor6D or AnimationConstraint joints, procedural animation, IKControl look-at or foot and hand IK, FaceControls and dynamic head expressions, replacing the default Animate animations, KeyframeSequence or CurveAnimation built in code, Animator replication, AnimationController NPCs, Character Controller Library abilities, adaptive animation for custom humanoids.",
+      "group": "Expert tools: Roblox Studio",
+      "path": "skills/game-engines/roblox/scenario-roblox-animation",
+      "expert": true,
+      "scenarioAgent": false
+    },
+    {
+      "name": "scenario-roblox-architecture",
+      "description": "Use when structuring Roblox game code: where scripts go (ServerScriptService, ReplicatedStorage, StarterPlayerScripts), Script vs LocalScript and RunContext, a module loader or framework (Knit or none), services and controllers, how systems talk (signals, BindableEvents, attributes), CollectionService tags, cleanup with Trove or Janitor, Rojo project layout, or a round-based game core. Also when code is spaghetti, a script runs twice, require errors with 'required recursively', a module is nil on the client, a tool stops working after respawn, or memory climbs from leaked connections.",
+      "group": "Expert tools: Roblox Studio",
+      "path": "skills/game-engines/roblox/scenario-roblox-architecture",
+      "expert": true,
+      "scenarioAgent": false
+    },
+    {
+      "name": "scenario-roblox-assets",
+      "description": "Use when bringing 3D assets into Roblox Studio or preparing avatar items: import from Blender, GLB, FBX or OBJ files, AI-generated or image-to-3D meshes (Scenario or other tools), wrong scale or size in studs, mesh faces the wrong way, too many triangles, mesh fails validation, holes or non-watertight meshes, textures too big or blurry, SurfaceAppearance and PBR maps, metalness or normal maps look wrong, rigid accessories and hats, UGC items, Accessory Fitting Tool, out of bounds, AvatarCreationService validation, EditableMesh or EditableImage previews, or generate_mesh.",
+      "group": "Expert tools: Roblox Studio",
+      "path": "skills/game-engines/roblox/scenario-roblox-assets",
+      "expert": true,
+      "scenarioAgent": false
+    },
+    {
+      "name": "scenario-roblox-data",
+      "description": "Use when a Roblox game saves or loads player data, or when players report data not saving, lost progress, rollbacks, duplicated items or a purchase granted twice. Triggers: DataStoreService, UpdateAsync, SetAsync, BindToClose, ProfileStore, ProfileService, DataStore2, session locking, data schema or migration, Developer Product ProcessReceipt, player trading, OrderedDataStore leaderboards, MemoryStore, MessagingService, TeleportService and reserved servers, DataStore budgets and throttling (errors 301 to 306), 'You must publish this place to the web to access DataStore', and testing data code in an unpublished place.",
+      "group": "Expert tools: Roblox Studio",
+      "path": "skills/game-engines/roblox/scenario-roblox-data",
+      "expert": true,
+      "scenarioAgent": false
+    },
+    {
+      "name": "scenario-roblox-environment",
+      "description": "Use when building or lighting a Roblox map: graybox or blockout, level layout, landmarks, doors and walls, parts versus unions (CSG), collision fidelity, terrain (generate, sculpt, paint, water, Part to Terrain), MaterialVariants, custom terrain materials, PBR textures from Scenario, skyboxes, Lighting, Atmosphere, Clouds, bloom, color correction, day or night moods, interior light, scattering rocks, bushes and trees, level of detail (SLIM, RenderFidelity), per-model streaming or a streaming test, collision overlays, invisible walls, or texture sizes. Also when a map looks flat, foggy, too dark or plastic, grass pokes through floors, a doorway blocks players, content pops in or never unloads, a custom material disappears, or the sun lights the wrong side.",
+      "group": "Expert tools: Roblox Studio",
+      "path": "skills/game-engines/roblox/scenario-roblox-environment",
+      "expert": true,
+      "scenarioAgent": false
+    },
+    {
+      "name": "scenario-roblox-gameplay",
+      "description": "Use when building Roblox gameplay systems: NPC or enemy AI that patrols, chases and attacks, state machines or behavior trees, 'NPC pathfinding stuck', 100 zombies lag the server, hitboxes, melee combos, M1 combat, 'hits register twice', raycasts, Spherecast, Shapecast, guns and projectiles, 'bullets go through walls', knockback and stun, LinearVelocity, VectorForce or AlignPosition movers, replacing BodyVelocity, cars and vehicles with suspension, 'car flips', VehicleSeat, network ownership of NPCs and vehicles, round loops, BindToSimulation logic.",
+      "group": "Expert tools: Roblox Studio",
+      "path": "skills/game-engines/roblox/scenario-roblox-gameplay",
+      "expert": true,
+      "scenarioAgent": false
+    },
+    {
+      "name": "scenario-roblox-luau",
+      "description": "Use when writing, reviewing or debugging Luau in a Roblox experience: task.spawn vs task.defer vs task.wait, replacing wait() or spawn(), Deferred events and SignalBehavior, handlers running in the wrong order or not at all, 'attempt to yield across metamethod/C-call boundary', --!strict and the new type solver, typed classes and metatables, Destroy and cleanup, 'server memory keeps growing' or memory leaks, Parallel Luau with Actors and SharedTable, 'not safe to write in parallel', --!native or 'make this script faster', buffers, coroutines.",
+      "group": "Expert tools: Roblox Studio",
+      "path": "skills/game-engines/roblox/scenario-roblox-luau",
+      "expert": true,
+      "scenarioAgent": false
+    },
+    {
+      "name": "scenario-roblox-monetization",
+      "description": "Use when a Roblox game sells something or plans live ops: Developer Products, game passes, experience subscriptions, Roblox Plus perks, ProcessReceipt or BindReceiptHandler, \"bought it but didn't get it\", a purchase granted twice, shop UI prices, eggs, crates or loot boxes with odds (paid random items, PolicyService), rewarded video ads, AnalyticsService funnels, economy or custom events, ConfigService live config, A/B experiments, price optimization or regional pricing, game thumbnails and icons, play-through rate, Creator Rewards, Ads Manager campaigns, or a launch and update plan.",
+      "group": "Expert tools: Roblox Studio",
+      "path": "skills/game-engines/roblox/scenario-roblox-monetization",
+      "expert": true,
+      "scenarioAgent": false
+    },
+    {
+      "name": "scenario-roblox-networking",
+      "description": "Use when securing a Roblox experience against exploiters or designing its networking: RemoteEvent, RemoteFunction or UnreliableRemoteEvent design, validating remote arguments on the server, remote spam and rate limits, speed hacks, teleport or fly hacks, kill aura or hitbox abuse, hit validation under lag, network ownership and fling exploits, ProximityPrompt or ClickDetector abuse, honeypots, kick and ban policy, Server Authority (AuthorityMode) setup, bandwidth or payload size problems, or after an exploit (free items, infinite money, duplicated items).",
+      "group": "Expert tools: Roblox Studio",
+      "path": "skills/game-engines/roblox/scenario-roblox-networking",
+      "expert": true,
+      "scenarioAgent": false
+    },
+    {
+      "name": "scenario-roblox-performance",
+      "description": "Use when a Roblox experience is slow, laggy, stuttering, crashing or out of memory, or before shipping or updating one: my game lags on mobile, low FPS, frame spikes, server lag or low heartbeat, physics lag, network lag or high KB/s, memory leaks or memory that keeps growing, crashes on phones, long join or load times, too many parts, instances, draw calls or triangles, MicroProfiler, Script Profiler, Luau heap, Developer Console memory, Scene Analysis, StreamingEnabled tuning, performance budgets, and publishing, releasing an update, restarting servers or rolling back a version.",
+      "group": "Expert tools: Roblox Studio",
+      "path": "skills/game-engines/roblox/scenario-roblox-performance",
+      "expert": true,
+      "scenarioAgent": false
+    },
+    {
+      "name": "scenario-roblox-tooling",
+      "description": "Use when setting up or repairing a Roblox team project outside Studio: Rojo or Script Sync, Wally packages, Rokit pins, luau-lsp type checking, Selene, StyLua, unit tests in Lune or the engine, GitHub Actions CI on pull requests, Open Cloud place publishing, Luau Execution or API key scopes, merging builders' Team Create map with code from files, Studio plugins, or proving a pipeline works. Also when users say \"set up Rojo\", \"CI for my Roblox game\", \"run tests in CI\", \"publish from GitHub\", \"Script Sync stopped syncing\", \"Rojo deleted my parts\", \"wally packages not found\", \"luau-lsp can't find ReplicatedStorage\", \"selene errors on types\", \"the release wiped the map\" or \"my LocalScript doesn't run\".",
+      "group": "Expert tools: Roblox Studio",
+      "path": "skills/game-engines/roblox/scenario-roblox-tooling",
+      "expert": true,
+      "scenarioAgent": false
+    },
+    {
+      "name": "scenario-roblox-ui",
+      "description": "Use when building or fixing Roblox game UI or input: HUD (health bar, currency, ability cooldowns), main menu, shop with a scrolling grid, settings screen, inventory, \"UI scales wrong on phone\", buttons hidden behind the jump button, UI too small on a tablet or TV, portrait and landscape, top bar and safe area, Scale vs Offset, UIListLayout, UIGridLayout, UIFlexItem, StyleSheets and themes, gamepad or console menu navigation, the Input Action System (InputContext, InputAction, InputBinding), ContextActionService migration, PreferredInput, reduced motion and accessibility, localization and AutoLocalize, React, Fusion or Vide, the Device Simulator, and testing UI without a phone.",
+      "group": "Expert tools: Roblox Studio",
+      "path": "skills/game-engines/roblox/scenario-roblox-ui",
+      "expert": true,
+      "scenarioAgent": false
+    },
+    {
+      "name": "scenario-roblox-vfx-audio",
+      "description": "Use when making or fixing Roblox visual effects or game audio: ParticleEmitter, Beam, Trail, flipbook sprite sheets, slash, hit, impact, explosion, fireball, aura or projectile VFX; effects only one player sees, effects that lag or pile up, particles invisible, popping or too bright; the Audio API (AudioPlayer, Wire, AudioEmitter, AudioListener, AudioDeviceOutput, effects), \"no sound\", \"3D sound not working\", music, ducking, footsteps, SoundGroup volumes; or importing Scenario-generated sound effects, music, voice or VFX sheets into a Roblox game.",
+      "group": "Expert tools: Roblox Studio",
+      "path": "skills/game-engines/roblox/scenario-roblox-vfx-audio",
+      "expert": true,
+      "scenarioAgent": false
+    },
+    {
+      "name": "scenario-3dsmax-expert",
+      "description": "Use when an agent must drive, inspect or change Autodesk 3ds Max (2027.3) through a script, the Autodesk 3ds Max MCP server, a community MCP bridge or 3dsmaxbatch, or when a 3ds Max request spans several domains and needs routing. Triggers: connect to 3ds Max, MCP server not working, Safe MAXScript refused a command, blocked dotNetObject, run a script in the open scene, batch convert max files, headless render, check my scene, audit the scene, what changed, capture the viewport, render test views, the script did nothing, the viewport did not update, a dialog blocks the render, 3ds Max crashed, undo the agent's change, pymxs or MAXScript snippet fails, which skill handles this.",
+      "group": "Expert tools: 3ds Max",
+      "path": "skills/dcc/3dsmax/scenario-3dsmax-expert",
+      "expert": true,
+      "scenarioAgent": false
+    },
+    {
+      "name": "scenario-3dsmax-animation-rigging",
+      "description": "Use when animating or rigging in 3ds Max: keyframes by script, tangents, Curve Editor, camera walkthrough on a path, choppy or jerky camera, LookAt or Path constraint flips, part spins or flips when linked, Reset XForm before linking, bones and IK solvers, mechanical rig with pistons that come apart, excavator or linkage, collision between moving parts, Skin modifier, voxel or heat map weights, bad deformation at shoulders or fingers, skin transfer to a new rig, CAT or Biped, Morpher lip sync, wire parameters and custom attributes, Reaction Manager, animation layers, mocap cleanup, foot sliding, retarget animation to another skeleton, rigged character from a generator with odd bone names or wrong scale, export animation FBX to Unreal or Unity, bones missing from bind pose.",
+      "group": "Expert tools: 3ds Max",
+      "path": "skills/dcc/3dsmax/scenario-3dsmax-animation-rigging",
+      "expert": true,
+      "scenarioAgent": false
+    },
+    {
+      "name": "scenario-3dsmax-archviz",
+      "description": "Use when producing an architectural visualization in 3ds Max from an architect's model to delivered stills or animation: exterior or interior renders, a Revit, SketchUp or DWG model to turn into marketing images, camera angles and composition, two-point perspective, \"my render looks fake\" or \"looks CG\", a client brief or revision round, material or season variants, scattering trees and grass with Forest Pack, RailClone or Chaos Scatter, lawns, entourage from Chaos Cosmos, people with Anima, matching a drone photo for an aerial, a walkthrough or Chaos Vantage animation, render time per frame, or a heavy exterior scene that no longer moves in the viewport.",
+      "group": "Expert tools: 3ds Max",
+      "path": "skills/dcc/3dsmax/scenario-3dsmax-archviz",
+      "expert": true,
+      "scenarioAgent": false
+    },
+    {
+      "name": "scenario-3dsmax-fx",
+      "description": "Use when doing FX or simulation in 3ds Max: tyFlow destruction, breaking a wall, fracture by impact, Voronoi debris, PhysX rigid bodies and glue binds, cloth drape on a bed or chair, cloth reveal, tearing, particles on a surface, scatter by texture, digging dirt or pouring sand, fire and smoke with tyFlow ZENITH or Inferno, tyCache or Alembic caches, rendering particles or volumes in Arnold or V-Ray, Hair and Fur that does not render, MassFX quick drops, or Phoenix questions. Also when a sim explodes, the wall falls on its own, debris looks like glass, cloth passes through the collider, the volume renders black, nothing renders, the cache will not load, or the sim is too slow.",
+      "group": "Expert tools: 3ds Max",
+      "path": "skills/dcc/3dsmax/scenario-3dsmax-fx",
+      "expert": true,
+      "scenarioAgent": false
+    },
+    {
+      "name": "scenario-3dsmax-game-assets",
+      "description": "Use when a 3ds Max model must become a game or real-time engine asset: high to low or mid-poly hard-surface props, smoothing groups, hard edges, weighted normals, chamfer or Smart Bevel shading, LOD chains, UCX collision, sockets, pivots, scale and axis, modular kits on a grid, vertex color masks, mesh cleanup, or turning a scan, CAD or generated GLB into an engine asset. Also when users say FBX comes in at the wrong scale in Unreal, rotated -90 in Unity, faceted or black shading in the engine, normal map shows seams on hard edges, collision does not work, LODs pop, export to Unreal, Unity, Datasmith or glTF, or clean up an AI-generated 3D model.",
+      "group": "Expert tools: 3ds Max",
+      "path": "skills/dcc/3dsmax/scenario-3dsmax-game-assets",
+      "expert": true,
+      "scenarioAgent": false
+    },
+    {
+      "name": "scenario-3dsmax-generation",
+      "description": "Use when generated AI assets must land in a 3ds Max scene or a 3ds Max scene must feed a generator: import a GLB or FBX from Scenario, AI props or furniture at the wrong scale, a generated model with too many polygons or no UVs, AI PBR textures or seamless materials, an HDRI or skybox from a site photo, a Gaussian splat world (SPZ, PLY), render enhancement, client variants, season or time-of-day versions, upscale to 4K, a viewport capture, playblast or render turned into an image edit or a video, or choosing between tyDiffusion, Chaos AI Enhancer, Veras, Cosmos AI, Autodesk Assistant and the Scenario MCP. Keywords: Scenario MCP, generative AI in 3ds Max, text to 3D, image to 3D, AI render, make it look like the reference.",
+      "group": "Expert tools: 3ds Max",
+      "path": "skills/dcc/3dsmax/scenario-3dsmax-generation",
+      "expert": true,
+      "scenarioAgent": false
+    },
+    {
+      "name": "scenario-3dsmax-lighting-rendering",
+      "description": "Use when lighting or rendering in 3ds Max with Arnold, V-Ray 7 or Corona: \"my render is noisy\", fireflies, blotches, flicker in an animation, a render that takes too long, washed-out, crushed or yellow renders, blown-out windows, ACES or OCIO looking wrong, double tone mapping, HDRI or sun and sky setup, interior day or night lighting, studio or product lighting, LightMix or light groups, render elements and AOVs, Cryptomatte masks, which denoiser, rendering big and downscaling, render settings or test renders by script, or estimating render time and cost before a long render.",
+      "group": "Expert tools: 3ds Max",
+      "path": "skills/dcc/3dsmax/scenario-3dsmax-lighting-rendering",
+      "expert": true,
+      "scenarioAgent": false
+    },
+    {
+      "name": "scenario-3dsmax-materials",
+      "description": "Use when creating, fixing or judging materials in 3ds Max: OpenPBR, Physical, glTF Material, VRayMtl or Corona Physical; building a material from a downloaded or generated PBR texture set; color space, OCIO, ACEScg, sRGB versus Raw maps; 'roughness looks wrong', 'material looks flat or CG', 'too shiny', 'texture is the wrong size', 'normal map looks inverted', 'glass renders black'; wear, dirt, dust, edge wear, curvature, VRayDirt, falloff masks; layered or blend materials, VRayBlendMtl, Corona Layered; glass, car paint, wood, concrete, metal, fabric; Slate Material Editor and compounds; Multi/Sub-Object; Scene Converter for legacy materials; a look-dev scene to compare against a reference photo.",
+      "group": "Expert tools: 3ds Max",
+      "path": "skills/dcc/3dsmax/scenario-3dsmax-materials",
+      "expert": true,
+      "scenarioAgent": false
+    },
+    {
+      "name": "scenario-3dsmax-modeling",
+      "description": "Use when modeling in 3ds Max: Editable Poly, the modifier stack, hard-surface cuts with the Boolean modifier, chamfer or Smart Bevel pinching after a boolean, OpenVDB merges, OpenSubdiv or TurboSmooth stretching, creases and crease sets, support loops, the Retopology modifier failing or giving messy quads, cleaning CAD or scan meshes into quads, Symmetry, Array, Conform, Displace wrinkles, splines with Loft, Sweep, Lathe or pipes, or furniture and product models from reference photos (chair, sofa cushion, tap, headphones). Also when users say 'model this from the reference', 'boolean leaves artifacts', 'the bevel looks wrong', 'subdivision ruins my edges', 'retopologize this', 'make it non-destructive'.",
+      "group": "Expert tools: 3ds Max",
+      "path": "skills/dcc/3dsmax/scenario-3dsmax-modeling",
+      "expert": true,
+      "scenarioAgent": false
+    },
+    {
+      "name": "scenario-3dsmax-scene",
+      "description": "Use when setting up, cleaning or organizing a 3ds Max scene: system units and scale, wrong scale after import or merge, Units Mismatch dialog, objects far from the origin, camera jitter or flipped normals, layers and naming, Box001 and Object237 names, nested groups, Scene Explorer, instance versus copy versus reference, XRef scenes and XRef objects, containers, proxies, missing maps or missing textures, Asset Tracking, relink or collect files, the file is too big, scene is slow or the viewport is laggy, CAD, DWG, Revit, SketchUp or FBX import and link cleanup, a client file from several freelancers, Gaussian splats (PLY, SPZ, LCC), point objects and Point Instance, or what changed for scene work in 3ds Max 2025 to 2027.3.",
+      "group": "Expert tools: 3ds Max",
+      "path": "skills/dcc/3dsmax/scenario-3dsmax-scene",
+      "expert": true,
+      "scenarioAgent": false
+    },
+    {
+      "name": "scenario-3dsmax-scripting",
+      "description": "Use when writing, fixing or shipping pymxs or MAXScript code for 3ds Max: a script fails with \"runtime object has no attribute\", an index is off by one, a name value or by-reference argument will not translate, a tool freezes 3ds Max or crashes from a thread, a PySide6 or qtmax dock panel, callbacks that fire twice, 3dsmaxbatch jobs over many .max files and their exit codes, import or export by script (FBX, OBJ, glTF, GLB, USD, PLY) without dialogs, viewport capture or render to file, pre-render callbacks, bitmaps that eat memory, PackageContents.xml plug-in packages, startup scripts and macroScripts, pip in the 3ds Max Python, or porting old MaxPlus, PySide2 or Python 2 tools to 3ds Max 2027.",
+      "group": "Expert tools: 3ds Max",
+      "path": "skills/dcc/3dsmax/scenario-3dsmax-scripting",
+      "expert": true,
+      "scenarioAgent": false
+    },
+    {
+      "name": "scenario-3dsmax-uv-baking",
+      "description": "Use when UVs, mapping or baking in 3ds Max are the task or the problem: unwrap a model, Unwrap UVW seams, Peel, Quick Peel, Reset Peel, relax, stitch, pack UVs, texel density, padding, UV coverage, a lightmap UV channel, map channels, UVW Map and real-world map size, texture looks stretched or blurry, texture repeats or tiles visibly, triplanar or UVW randomizer in V-Ray or Corona, bake high to low, Bake to Texture or Render to Texture, Projection modifier and cage, ray misses, normal map looks wrong, seams or flares in the normal map, MikkT, green channel flip, bake AO, curvature or PBR maps for Unreal, Unity or glTF, Shell material after a bake, preparing a model for Substance Painter texture sets, or checking the UVs of an imported or generated mesh.",
+      "group": "Expert tools: 3ds Max",
+      "path": "skills/dcc/3dsmax/scenario-3dsmax-uv-baking",
+      "expert": true,
+      "scenarioAgent": false
+    }
+  ]
+}

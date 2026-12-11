@@ -22,6 +22,7 @@ process.chdir(path.join(path.dirname(fileURLToPath(import.meta.url)), ".."));
 const GENERATED = [
   ".cursor/BUGBOT.md",
   ".claude-plugin/marketplace.json",
+  "skills-manifest.json",
   "project-words.txt",
 ];
 
