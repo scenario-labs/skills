@@ -77,6 +77,10 @@ surfaces `model_hunyuan-world-skybox-to-splat`, and a separate search (query="wo
 Marble world models; both turn a finished panorama into a navigable 3D Gaussian splat scene, the
 pipeline the `scenario-3d-worlds` skill teaches end to end.
 
+## Related skills
+
+- `scenario-3d-worlds`: to turn a finished panorama into a navigable splat scene.
+
 ## Common mistakes
 
 - Prompting a generic image model for a "360 panorama": edges will not wrap and poles smear. Use a

@@ -160,6 +160,14 @@ defect that fades in mid-shot. A clean encoder log is not visual approval.
    catalog tools, run through `scenario_tool_execute_write` with their arguments under
    `parameters`).
 
+## Related skills
+
+- `scenario-patina`: for the PATINA family itself: what the model takes and returns.
+- `scenario-textures`: for flat tileable textures and PBR maps from a flat image.
+- `scenario-3d`: to repaint a whole mesh with a 3D-to-3D texturing model.
+- `scenario-blender`: when the retexture runs in an open Blender session through the Scenario for
+  Blender extension.
+
 ## Common mistakes
 
 - Mapping outputs by position or by the `source` field alone: read `metadata.type`, and confirm the

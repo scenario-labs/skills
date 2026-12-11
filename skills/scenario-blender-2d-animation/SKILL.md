@@ -132,6 +132,14 @@ Pass `team_id` and `project_id` on every call (the `scenario` skill covers picki
 10. **Ledger.** One line per Scenario job with model, parameters, inputs, outputs, job id, cost,
     kept or not, and why.
 
+## Related skills
+
+- `scenario-image`: for the pictures: transparent layers from a reference.
+- `scenario-video`: for the run clip from a first frame.
+- `scenario-consistency`: when the concept frame must hold a look across all nine pictures.
+- `scenario-side-view-game-kit`: when the art ships as engine sprite strips, not a rendered film.
+- `scenario-sprite-animation`: for frame-by-frame cycles a game engine plays.
+
 ## Common mistakes
 
 - Trusting the grass tips as the ground line: every look's hero floated 3 to 8 cm plus the run bob

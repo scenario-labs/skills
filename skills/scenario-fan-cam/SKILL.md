@@ -92,6 +92,12 @@ prompting per the video family's contract keeps the turn inside one clip.
    when the subject sits off-center put the master on a 9:16 compositor canvas positioned to hold
    them instead. `asset_display` both.
 
+## Related skills
+
+- `scenario-gemini-image`, `scenario-gpt-image`: the identity still, with the photo as a reference.
+- `scenario-kling`, `scenario-seedance`: animating the approved still into the reaction.
+- `scenario-moderation`: a real face blocked by a provider filter.
+
 ## Common mistakes
 
 - Animating the uploaded photo directly: the mandatory stage is the broadcast still; skip it only

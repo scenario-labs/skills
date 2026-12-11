@@ -86,6 +86,12 @@ The mapping table, member resolution, and the report the user gets are in
 such an export, since its first rule is to reduce the file to a table locally rather than paste it
 into the conversation.
 
+## Related skills
+
+- `scenario-workflows`: running and pricing a workflow once it is published.
+- `scenario-image`, `scenario-video`, `scenario-audio`, `scenario-3d`: the model contract behind a
+  `model` node.
+
 ## Common mistakes
 
 - Writing UI palette names as node types: persisted types are the camelCase vocabulary in the

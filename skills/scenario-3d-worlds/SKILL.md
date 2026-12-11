@@ -76,6 +76,14 @@ cheap: best when the camera moved through a static scene with parallax.
 7. Rerun the identical parameters, same `seed`, on the 1.1 or 1.1 Plus id from step 1, then
    `asset_download` the final `.spz`.
 
+## Related skills
+
+- `scenario-skyboxes`: when the deliverable is a 360 backdrop or panorama with no splat stage.
+- `scenario-3d`: for polygon meshes, rigging and the inline 3D viewer.
+- `scenario-sperid`: for one object photo that should become a splat or a textured mesh, with an
+  optional rig.
+- `scenario-sam-3d`: to lift chosen objects out of a scene photo as separate meshes.
+
 ## Common mistakes
 
 - Passing `images` and `video` together: mutually exclusive on Marble and Multi-view to Splat.

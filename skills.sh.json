@@ -24,7 +24,8 @@
         "scenario-text-overlay",
         "scenario-storyboards",
         "scenario-comic-creator",
-        "scenario-thumbnails"
+        "scenario-thumbnails",
+        "scenario-segmentation"
       ]
     },
     {
@@ -43,7 +44,8 @@
         "scenario-patina-retexture",
         "scenario-orbit-views",
         "scenario-walkable-room",
-        "scenario-playable-ads"
+        "scenario-playable-ads",
+        "scenario-rigging"
       ]
     },
     {
@@ -63,7 +65,8 @@
         "scenario-video-assembly",
         "scenario-motion-loops",
         "scenario-kinetic-film",
-        "scenario-caption-studio"
+        "scenario-caption-studio",
+        "scenario-lipsync-avatars"
       ]
     },
     {
@@ -133,7 +136,22 @@
         "scenario-reve",
         "scenario-ideogram",
         "scenario-grok-imagine-image",
-        "scenario-luma-image"
+        "scenario-luma-image",
+        "scenario-flux-image",
+        "scenario-bria",
+        "scenario-kling-image",
+        "scenario-krea",
+        "scenario-minimax-image",
+        "scenario-muse-image",
+        "scenario-phota",
+        "scenario-pruna-image",
+        "scenario-qwen-image",
+        "scenario-recraft",
+        "scenario-retro-diffusion",
+        "scenario-riverflow",
+        "scenario-wan-image",
+        "scenario-z-image",
+        "scenario-patina"
       ]
     },
     {
@@ -149,7 +167,17 @@
         "scenario-vidu",
         "scenario-wan",
         "scenario-runway",
-        "scenario-luma-video"
+        "scenario-luma-video",
+        "scenario-flux-video",
+        "scenario-kandinsky",
+        "scenario-ltx",
+        "scenario-ltx-editing",
+        "scenario-pixverse",
+        "scenario-pruna-video",
+        "scenario-heygen-video",
+        "scenario-sync-labs",
+        "scenario-veed",
+        "scenario-viggle-video"
       ]
     },
     {
@@ -159,7 +187,14 @@
         "scenario-minimax-music",
         "scenario-elevenlabs",
         "scenario-ace-step",
-        "scenario-sonilo"
+        "scenario-sonilo",
+        "scenario-audio-studio",
+        "scenario-gemini-tts",
+        "scenario-heygen-voice",
+        "scenario-lyria",
+        "scenario-minimax-speech",
+        "scenario-qwen-tts",
+        "scenario-seed-audio"
       ]
     },
     {
@@ -169,7 +204,16 @@
         "scenario-meshy",
         "scenario-rodin",
         "scenario-sparc3d",
-        "scenario-3d-worlds"
+        "scenario-3d-worlds",
+        "scenario-3d-builder",
+        "scenario-hunyuan-3d",
+        "scenario-tripo",
+        "scenario-trellis",
+        "scenario-sam-3d",
+        "scenario-sperid",
+        "scenario-cartwheel",
+        "scenario-uthana",
+        "scenario-viggle-3d"
       ]
     },
     {

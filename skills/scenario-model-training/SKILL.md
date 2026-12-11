@@ -114,6 +114,12 @@ Nearly every `train` failure is dataset handling, not hyper-parameters.
   `Model is already training`: wait with `jobs_wait` or `train` `action: "stop"`. Repeated launches
   also hit a cooldown whose 429 names `remainingSeconds`: launch nothing until it has passed.
 
+## Related skills
+
+- `scenario-flux-image`: when a trained FLUX LoRA must run; LoRA types do not cross lines.
+- `scenario-z-image`: when a trained Z-Image LoRA is applied.
+- `scenario-qwen-image`: when Qwen Edit applies a trained LoRA or a fixed seed.
+
 ## Common mistakes
 
 - Training for a one-off. One on-style image is a prompt plus reference job; the public catalog

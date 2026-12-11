@@ -85,6 +85,11 @@ contiguous nor ordered.
    while it runs.
 5. `asset_display` each output asset, one per id.
 
+## Related skills
+
+- `scenario-workflow-authoring`: to create or edit the graph instead of running it.
+- `scenario-task-tracking`: when a run is refused with `task-id-required`.
+
 ## Common mistakes
 
 - Guessing input keys from labels or the node graph instead of reading `inputs[]`.

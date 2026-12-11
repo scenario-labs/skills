@@ -1,6 +1,6 @@
 ---
 name: scenario-ideogram
-description: "Use when generating or editing images with Ideogram models on Scenario via MCP: posters, logos, menus, packaging, or signage with exact in-image text, editing an image in place while keeping its exact size, transparent PNG generation, background removal that keeps hair and glass edges, editable text layers for localization, or one consistent character from a reference. Keywords: Ideogram 4.5, Precise Edit, V4, V3, typography, aspect ratio, layerize, character reference, inpainting."
+description: "Use when generating or editing images with Ideogram models on Scenario via MCP: posters, logos, menus, packaging, or signage with exact in-image text, editing in place at the source's own size, inpainting, combining references, transparent PNG, background removal that keeps hair and glass edges, editable text layers for localization, SVG logos, seamless tiles, or one character from a reference. Keywords: Ideogram 4.6, 4.5, V3, Precise Edit, Vector, Tiling, Character, Layerize, JSON prompt."
 license: MIT
 ---
 
@@ -8,127 +8,231 @@ license: MIT
 
 ## Overview
 
-Ideogram's image family on Scenario is a set of single-purpose members, not one model with modes:
-4.5 for generation where in-image text must read and for reference-guided edits, 4.5 Precise Edit
-for changing one thing and leaving the rest alone, V3 Generate Transparent for native alpha output,
-V3 Layerize Text for turning a flat graphic into editable text layers, Character for one identity
-held across scenes, and Remove Background for cutouts. V4 still answers searches but was tagged
-deprecated in favor of 4.5 at authoring time. The members agree on almost nothing mechanically: the
-same concept changes name, casing, and allowed values between them, so discover each with `search`
-and treat its `model_schema_get` as the contract.
+Ideogram's image family on Scenario is one unified member plus single-purpose members. The unified
+member generates with readable in-image copy, edits by instruction or mask, combines up to five
+images, and writes an alpha channel. Around it sit Precise Edit, Character, Generate Transparent,
+Remove Background, Layerize Text, Vector, and Tiling.
+
+Names, casing, allowed values, and mask polarity change between members: treat each
+`model_schema_get` as the contract.
 
 Connection and the core loop: see the `scenario` skill in this repo; model-agnostic image work
-(sizing families, reference cardinality, masks): the `scenario-image` skill; running a bake-off
-against another family: `scenario-model-comparison`. If a sibling skill named here is missing from
-your available skills, load it with `skill_get` (Scenario MCP) or ask the user to install it
+(sizing, reference cardinality, masks): the `scenario-image` skill; a same-input test against
+another family: `scenario-model-comparison`. If a sibling skill named here is missing from your
+available skills, load it with `skill_get` (Scenario MCP) or ask the user to install it
 (https://github.com/scenario-labs/skills#install); unattended, proceed from tool schemas and flag
 the gap.
 
 ## Quick reference
 
-Pick the member by the job (names from the live schemas, caps at authoring time):
+| Job                                          | Member               | Trigger                                                                    |
+| -------------------------------------------- | -------------------- | -------------------------------------------------------------------------- |
+| Text to image with exact copy                | Unified              | `prompt` alone, explicit `aspectRatio` and `resolution`                    |
+| Edit by instruction, restyle                 | Unified              | source first in `referenceImages`; `aspectRatio: "source"` keeps its shape |
+| Masked edit                                  | Unified              | source plus `mask`, `aspectRatio` left on `auto`                           |
+| Combine characters, product, location, style | Unified              | several `referenceImages`, each given a role by position                   |
+| Transparent output, cutout of a source       | Unified              | `background: "transparent"`                                                |
+| Edit in place at the input's pixel size      | Precise Edit         | `image` plus `prompt`; optional `mask`, `referenceImages`, `contextWindow` |
+| Insert a product, repose from a skeleton     | Precise Edit         | the guide image in `referenceImages`                                       |
+| Same character, new scene                    | Character            | `characterReferenceImage` plus `prompt`                                    |
+| Character placed in an existing picture      | Character            | add `image` and `mask` together                                            |
+| Transparent sticker or icon from text        | Generate Transparent | `prompt`, optional `negativePrompt`                                        |
+| Cutout of an existing image                  | Remove Background    | `image` only                                                               |
+| Flat graphic to text layers                  | Layerize Text        | `image`; optional `prompt` and one font per tier                           |
+| SVG logo, icon, illustration                 | Vector               | `prompt` alone                                                             |
+| Raster to SVG, redrawn or restyled           | Vector               | the raster first in `referenceImages`, plus a prompt                       |
+| Seamless tile from text or from an image     | Tiling               | `prompt`; or `image` plus `strength`; `mask` redoes a region               |
 
-| Member                  | Job                              | Inputs that matter                                                                                                                                                                                       |
-| ----------------------- | -------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 4.5                     | Text-heavy generation, ref edits | `prompt`, `referenceImages` (up to 5, the first is the source), `mask`, `aspectRatio` (auto, source, 25 ratios from 3:1 to 1:3), `resolution` (1K, 2K), `quality`, `magicPrompt`, `numOutputs` (up to 8) |
-| 4.5 Precise Edit        | Change one thing, keep the rest  | `image` (output keeps its size), `mask`, `referenceImages` (up to 4 guides), `quality` (default medium), `numOutputs` (up to 8)                                                                          |
-| V3 Generate Transparent | Native alpha output              | `prompt`, `negativePrompt`, `aspectRatio` (15 ratios), `renderingSpeed` (adds FLASH), `expandPrompt`, `numOutputs` (up to 8), `seed`                                                                     |
-| V3 Layerize Text        | Flat graphic to layers           | `image`, optional `prompt`, `fontName*` or `fontFile*` per tier (H1, H2, Body, Small), `seed`                                                                                                            |
-| Character               | Same character, new scenes       | `prompt`, `characterReferenceImage`, `styleType` (Auto, Fiction, Realistic), `aspectRatio` or `resolution`, `image` plus `mask`, `renderingSpeed` (Default, Turbo, Quality), `seed`                      |
-| Remove Background       | Cutout to transparent PNG        | `image` (10MB cap)                                                                                                                                                                                       |
+Limits per member (read live, the numbers are authoring-time):
 
-Nothing transfers between members. Masks flip between them: on 4.5 and Precise Edit white marks the
-region to edit, on Character black repaints and white stays. Only V3 Transparent takes a
-`negativePrompt`. `renderingSpeed` is uppercase on V3 Transparent and Title case on Character, whose
-middle tier is Default.
+| Member               | Size control                                            | Images in                       | Outputs | Tier dial                                | Prompt rewrite   | Mask           |
+| -------------------- | ------------------------------------------------------- | ------------------------------- | ------- | ---------------------------------------- | ---------------- | -------------- |
+| Unified              | `aspectRatio` (auto, source, 3:1 to 1:3) + `resolution` | 5, or 4 with a mask             | 1 to 8  | `quality`, four levels                   | `magicPrompt`    | white edits    |
+| Precise Edit         | the input's own size, up to 67 MP                       | 1 plus 4 guides (3 with a mask) | 1 to 8  | `quality`, four levels                   | none             | white edits    |
+| Character            | `aspectRatio` (15) or `resolution` (12 sizes)           | exactly 1 reference             | 1       | `renderingSpeed` Default, Turbo, Quality | none             | black repaints |
+| Generate Transparent | `aspectRatio` (15)                                      | none                            | 1 to 8  | `renderingSpeed` FLASH to QUALITY        | `expandPrompt`   | none           |
+| Vector               | `aspectRatio` (auto, 4:1 to 1:4)                        | 5                               | 1 to 8  | `quality`, three levels                  | none             | none           |
+| Tiling               | `imageSize` (six presets)                               | 1 source                        | 1 to 4  | `renderingSpeed` TURBO to QUALITY        | `expansionModel` | white redoes   |
 
-## 4.5: tiers, sizes, and what they cost
+- Layerize Text and Remove Background take one image and return one result, with no tier dial.
+  Remove Background caps the file at 10 MB.
+- Only Generate Transparent takes a `negativePrompt`.
+- `renderingSpeed` is uppercase on Generate Transparent and Tiling, Title case on Character.
+- `referenceImages` is always an array: a bare value is ignored.
+- A generated asset's id feeds any file input directly, no re-upload.
 
-`quality` is the price dial on both 4.5 members (very_low, low, medium, high; very_low needs an
-input image, which Precise Edit's `image` satisfies and 4.5 takes as a `referenceImages` entry). At
-authoring time `dry_run` quoted 7.75, 13.75, and 41.75 CU for low, medium, and high, Precise Edit's
-very_low 3.75, and the same figure at 1K and 2K and for a 0.4 MP, 4.3 MP, or 8.3 MP source; billed
-jobs came in 1.75 CU under each estimate. 4.5 defaults to high, its top and most expensive tier;
-Precise Edit defaults to medium, and its high picks the best of several candidates at three times
-the price. Tier names do not line up across families: Ideogram's high is its ceiling, while GPT
-Image 2.5's high is its third tier of five and priced near Ideogram's medium. Compare families at a
-matched price, never a matched tier name, and `dry_run` the exact payload.
+Replaced members:
 
-2K output observed at authoring time: 2048 by 2048 (1:1), 2560 by 1440 (16:9), 2880 by 1440 (2:1),
-2944 by 1152 (23:9), 3072 by 1024 (3:1), so the long edge tops out near 3072 and there is no 4K. 1K
-is about 1 MP (16:9 returned 1280 by 720) and exists only for 1:1, 4:5, 3:4, 2:3, 5:8, 9:16, 1:2 and
-their landscape counterparts; 3:1 at 1K passes `dry_run`, then fails at run time with a hint naming
-the fix. A ratio outside the list (4:1) is a 400 listing the allowed values. A `mask` requires
-`aspectRatio: "auto"`.
+| Old member                                                        | Successor            |
+| ----------------------------------------------------------------- | -------------------- |
+| 4.5, V4, V4 Image to Image, Ideogram 3 (Balanced, Quality, Turbo) | the unified member   |
+| 4.5 Precise Edit                                                  | current Precise Edit |
 
-## Edits that keep the canvas
+## Settings ladder
 
-For an edit, `aspectRatio: "source"` on 4.5 and every Precise Edit run return the source's exact
-pixel size, even one outside the ratio list: a 1326 by 313 (4.24:1) turnaround sheet came back 1326
-by 313 from both, while `auto` rebuilt it as a full 3072 by 1024 scene. Use this when the edited
-file must drop back into a layout, a sprite sheet, or a page template unchanged. A localized change
-such as a headline swap needs no `mask` on Precise Edit: maskless at the medium default left the
-rest of the scene untouched. The GPT Image family pads such a source with white bands instead (see
-`scenario-gpt-image`).
+- Read the `quality` default off the schema: on the previous generation the unified member defaulted
+  to its top tier, Precise Edit to medium. Draft low, finish on medium or high.
+- The lowest `quality` needs an input image: Precise Edit's `image`, or a `referenceImages` entry on
+  the unified member.
+- At authoring time the lowest tier held four references but garbled small text: judge copy on the
+  final tier.
+- Tier names do not line up across families. Compare families at a matched `dry_run` price, never a
+  matched tier name.
+- On the unified member `resolution` applies with an explicit ratio. The smallest resolution exists
+  only for 1:1, 4:5, 3:4, 2:3, 5:8, 9:16, 1:2 and their landscape counterparts. The largest is not
+  available at the lowest quality.
+- A pair outside that list can pass `dry_run`, then fail at run time. An unlisted ratio is a 400
+  listing the allowed values.
+- At authoring time the long edge topped out near 3072 pixels: there is no 4K.
+- `quality`, `resolution`, `numOutputs`, `referenceImages`, and `mask` move the price. A source over
+  2048 by 2048 pixels of area kept at its size bills at the top resolution tier. `dry_run` the exact
+  payload.
+- Precise Edit's top `quality` picks from several candidates and costs more.
+- Fix `seed` when comparing settings. `numOutputs` returns variations of one prompt, not a set.
 
-In a single-sample bake-off at authoring time against GPT Image 2.5 on the same sources, the 4.5
-members disturbed two to four times fewer pixels outside the edited region on a sign-text swap and
-an add-and-remove-objects edit, and read closer to a requested painterly medium (a watercolor
-restyle, a gouache landscape; hands-on use found the same for pencil sketches). GPT Image 2.5 led on
-photoreal product shots, on following a character brief, and on material and color changes: asked
-for burnished gold armor, both 4.5 members returned an olive brass, and Precise Edit also recolored
-the sword the prompt said to keep. Route by the job, and say "keep everything else exactly the same"
-plus the list of what must survive in every edit prompt.
+## Prompting
 
-## Exact text wants expansion off
+**Text that must render.** Quote the exact words, say where each line sits and what it looks like,
+in reading order from the top ('the headline reads "GRAND OPENING" in bold condensed capitals across
+the top'). Keep to titles and short lines: each extra word risks a typo. Describe letter weight and
+shape, not a font name. Turn the rewrite off, since it can paraphrase the copy or add lines:
+`magicPrompt: "off"`, `expandPrompt: false`, or `expansionModel: "None"`. `magicPrompt` applies to
+text-to-image only: an edit is turned into structured instructions regardless.
 
-The generators rewrite the prompt before generating by default, which helps a short exploratory
-prompt and hurts the family's specialty: the rewrite can paraphrase the exact copy that must render.
-When the image carries wording, disable it (`magicPrompt: "off"` on 4.5, `expandPrompt: false` on V3
-Transparent), quote each piece of copy, and give it a place and a style ('the headline reads "GRAND
-OPENING" in bold condensed capitals across the top'). `magicPrompt` applies to text-to-image only:
-4.5 turns every edit into structured instructions regardless.
+**Plain prompts.** Open with the kind of image, subject, and tone; then details, setting, light,
+framing, finish. Negation backfires: describe the scene without the thing. Name a medium, not a
+vague style word.
 
-## Two routes to transparency
+**Structured prompts.** The unified member takes a provider-documented JSON prompt, for one layout
+across many images.
 
-Native: V3 Generate Transparent writes the alpha channel directly, so icons, stickers, and UI
-elements arrive compositing-ready. Cutout: generate on 4.5, then run Remove Background on the
-result; it reconstructs edge pixels with partial transparency rather than segmenting, so hair, fur,
-and glass survive. Go native when the asset is designed as an isolated element; go cutout when
-typography or overall quality leads. 4.5 has no background field, so prompting "transparent
-background" there yields an opaque image.
+- Three top-level fields, in this order: `high_level_description`, `style_description`,
+  `compositional_deconstruction` (a `background` string and an `elements` list).
+- Each element is `"obj"` or `"text"` with a `desc`, the exact `text`, and an optional `bbox` as
+  `[y_min, x_min, y_max, x_max]` on a 0 to 1000 grid.
+- The Scenario schema does not mention it: send it minified, unfenced, as `prompt`, with
+  `magicPrompt: "off"`, most important elements first. Validate one draft before a batch.
 
-## Worked example: a localizable poster
+**References.** Give each image one job by position ("image 1 is the room, image 2 the character"),
+then what must match. At authoring time one still held two characters, a prop, and a location. The
+first image is the source: for a new picture, set an explicit ratio and describe the scene. For an
+edit, state the change, then list what stays ("Keep the sofa's shape and the rest of the room
+exactly the same").
 
-1. `search` with `target="models"`, `query="ideogram"`, `public=true`. Members return as separate
-   hits; match by name, e.g. `model_ideogram-v4-5` for typography (a live hit at authoring time:
-   re-discover each session).
-2. `model_schema_get` with that id: field names, allowed values, and defaults before anything else.
-3. `model_run` with that `model_id`, `dry_run=true`, and
-   `parameters={"prompt": "Retro travel poster, warm dusk palette. The headline reads \"KYOTO IN BLOOM\" in bold serif across the top; caption \"April 2027\" bottom right.", "aspectRatio": "9:16", "resolution": "2K", "quality": "high", "magicPrompt": "off", "numOutputs": 2}`
-   for the cost estimate.
-4. Repeat `model_run` with `wait=false`, then `jobs_wait` with the returned job id, re-called with
-   `pending_job_ids` on timeout, never a second `model_run`.
-5. `asset_display` the outputs and pick one.
-6. To make the copy editable, discover the Layerize member the same way
-   (`model_ideogram-v3-layerize-text` at authoring time), read its schema, and `model_run` with
-   `parameters={"image": "<poster asset id>"}`: a generated asset's id feeds a file input directly,
-   no re-upload. The output is a text-erased base plus text blocks with role, position, and content.
-7. `jobs_wait`, then `asset_display` and `asset_download`.
+**Characters.** Character wants one centered, front-facing image on a plain background and a prompt
+changing one thing at a time. `styleType` picks Fiction or Realistic. The unified member takes one
+to five images of the person as references.
+
+## Edits, masks, and files that must not move
+
+- Use Precise Edit, or `aspectRatio: "source"` on the unified member, when the edited file must drop
+  back into a layout, sprite sheet, or template unchanged. Both return the source's exact pixel
+  size, even one outside the ratio list.
+- `auto` re-renders: at authoring time a 4.24:1 turnaround sheet came back as a full 3:1 scene.
+- A headline swap needs no `mask` on Precise Edit: at authoring time maskless left the rest
+  untouched.
+- `contextWindow` empty or `auto` confines the work to a window around the mask or the place the
+  prompt names, which keeps a very large image at full resolution. `none` edits the whole image and
+  scales it down past 4096 by 4096 pixels of area.
+- A mask repaints a region; it does not position a second asset (one hard-masked poster placement on
+  Precise Edit missed its area).
+- Masks do not transfer. White marks the region to change on the unified member, Precise Edit, and
+  Tiling. Black repaints on Character.
+- Color and material changes are a weak spot: on the previous generation, burnished gold armor came
+  back olive brass, and Precise Edit recolored a sword the prompt said to keep. Check both.
+- Practitioners report that three stacked changes in one instruction dropped one, and a short second
+  edit fixed it (previous generation; check the first output).
+
+## Transparency, vectors, tiles, layers
+
+- Transparency has three routes:
+  - `background: "transparent"` on the unified member;
+  - Generate Transparent, native alpha, for an element designed as isolated (icon, sticker, UI);
+  - Remove Background on an image that exists, when typography or overall quality leads. It
+    reconstructs edge pixels with partial transparency, so hair, fur, and glass survive.
+- Check every transparent file over a strong color: practitioners report half-transparent areas on
+  glowing, many-colored designs.
+- Vector redraws from the prompt. It is not a trace, so compare the SVG with the source.
+- Tiling returns a color image only. At authoring time grass and dirt tiles came back with lettering
+  written into them twice: inspect each tile, and try `expansionModel: "None"`.
+- Layerize Text returns a text-free base plus text blocks with role, position, and content. Only
+  text becomes layers, and decorative lettering may go undetected. A tier's font comes from a font
+  name or a font file URL, never both.
+
+## When to pick this family, when to look elsewhere
+
+Pick it for wording in the image, a one-place change to an approved file, painterly restyles
+(watercolor, gouache, pencil), or a cutout, SVG, tile, or text layers. Many jobs have two lanes in
+the family, a single-purpose member and the unified one: run the cheaper first.
+
+Hard limits: no style preset, style-only reference, palette field, or unified strength dial; no
+exact pixel size, no ratio wider than 3:1 on raster or 4:1 on vector, no upscaler, no PBR maps, no
+list of prompts in one run. Body copy and dense small labels come out wrong. Non-Latin scripts and
+accented letters can fail. Small faces distort.
+
+Decide live: call `recommend` with `capability` (`txt2img` or `img2img`) and the user's own words. A
+member too new to be measured is not a weak one.
+
+## Worked example: a poster, then its localized headline
+
+1. `recommend` with `capability="txt2img"` and the user's request; on `no_match`, stop and report.
+   To run this family, `search` with `target="models"`, `query="ideogram"`, `public=true`, and match
+   by name, e.g. `model_ideogram-v4-6` and `model_ideogram-v4-6-precise-edit` (live hits at
+   authoring time: re-discover each session).
+2. `model_schema_get` on the unified id: ratios, `quality` values, defaults.
+3. `model_run` with `dry_run=true` and
+   `parameters={"prompt": "Retro travel poster, warm dusk palette, a temple roof under cherry branches. The headline reads \"KYOTO IN BLOOM\" in bold serif capitals across the top. The caption \"April 2027\" sits bottom right in small italic serif.", "aspectRatio": "2:3", "resolution": "2K", "quality": "low", "magicPrompt": "off", "numOutputs": 2}`.
+   Unattended, run only inside a budget or count the task states; otherwise report the price and
+   stop.
+4. Run it with `wait=false`, then `jobs_wait` on the job id, re-called with `pending_job_ids` on
+   timeout. Never send a second `model_run` for the same take.
+5. `asset_display` the drafts and read every string at full size against the quoted text: exact
+   spelling, no extra words, no JSON key drawn. Then rerun the chosen prompt at `quality: "high"`
+   with `numOutputs: 1`.
+6. Localize on the Precise Edit id: `model_schema_get`, then `dry_run`, then `model_run` with
+   `parameters={"image": "<poster asset id>", "prompt": "Change the headline to \"KYOTO EN FLEURS\" in the same lettering, size, and color. Keep the illustration, the caption, and the layout exactly the same."}`,
+   under the same budget rule.
+7. `jobs_wait`, `asset_display` (the rest unchanged?), and confirm with `asset_get` that the size
+   matches the source.
+8. If a word stays wrong after two takes, add a `mask` (white over the headline), or run Layerize
+   Text on the poster and typeset the line on the text-free base.
+
+## What you can control and keep consistent
+
+- **Reference images by position** (`referenceImages`, up to 5): one job each, the first is the
+  source; holds characters, a product or a look across a set.
+- **Mask** (`mask`; white edits, black on Character): confines a change to one region of an approved
+  file.
+- **Character reference** (`characterReferenceImage`, plus `image` and `mask` to place it in a
+  picture): one identity across scenes.
+- **Exact copy and layout** (quoted text with the rewrite off, or the JSON prompt's `bbox`): wording
+  and placement held across a series.
+- **Tiling mode** (`tilingMode` on Tiling): repeats both ways, or only horizontally or vertically.
+
+## Related skills
+
+- `scenario-segmentation`: when an object picked by name, click or box must be cut out, or the
+  source is video.
+- `scenario-recraft`: when palette values must be steered, or a raster traced into SVG.
+- `scenario-riverflow`: when copy must use a brand's own font files.
+- `scenario-patina`: when a tile needs PBR maps.
+- `scenario-image-editing`: to upscale a finished image.
 
 ## Common mistakes
 
-- Carrying one member's block to the next: `magicPrompt` and `resolution` are 4.5's; V3 Transparent
-  wants `aspectRatio` and `expandPrompt`; Precise Edit takes `image`, not `referenceImages`, for the
-  source.
-- Leaving 4.5 on its high default for drafts: low or medium first, high for the final.
-- Leaving expansion on with exact copy in the prompt: the rewrite can change the words before the
-  model sees them.
+- Carrying one member's block to the next: `magicPrompt`, `background`, and `resolution` belong to
+  the unified member; Precise Edit takes `image`, not `referenceImages`, for the source.
+- Drafting on a top-tier `quality` default: low or medium first, high for the final.
+- Asking for a transparent background in words: the image comes back opaque. Set the field, or use a
+  transparent member.
 - Editing with `aspectRatio: "auto"` when the canvas must not change: use `source`, or Precise Edit.
-- Prompting a transparent background on 4.5: generate on V3 Transparent or chain Remove Background
-  instead.
+- Setting a ratio together with a `mask` on the unified member: the mask needs `auto`.
+- Reusing a mask across members without inverting it.
+- Using a keep mask to outpaint around a kept center: on the previous generation the kept area was
+  redrawn and moved. Run `recommend` for an expand tool.
+- A title without quotes: at authoring time one returned "THE THE". Quote it once, add "written
+  exactly once", and fix any duplicate with a text-only edit.
 - Inpainting on Character with `image` but no `mask`: they go together, `characterReferenceImage`
-  stays required, and sizing fields are ignored while inpainting.
-- Setting `fontNameH1` and `fontFileH1` together on Layerize: a tier's font comes from a font name
-  or a font file, never both. `upload_asset` has no font kind, so with only a local font file use
-  the font name route and flag the gap.
+  stays required, and sizing fields are ignored.
+- Setting `fontNameH1` and `fontFileH1` together on Layerize Text. `upload_asset` has no font kind,
+  so with only a local font file use the font name route and flag the gap.

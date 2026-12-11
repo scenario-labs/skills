@@ -70,6 +70,13 @@ approval.
    the tagline card into the safe zone; caption the master.
 8. Pre-flight per delivery.md, then report spend from `usage` against the approved board.
 
+## Related skills
+
+- `scenario-product-shots`: the real-product stills the ad starts from.
+- `scenario-seedance`, `scenario-kling`: animating each approved still.
+- `scenario-elevenlabs`: music, voiceover and sound effects.
+- `scenario-ad-variants`: hook, CTA or end-card variants of the finished ad.
+
 ## Common mistakes
 
 - Reaching for local ffmpeg or a desktop editor for the cut: assembly is `model_run` on Scenario

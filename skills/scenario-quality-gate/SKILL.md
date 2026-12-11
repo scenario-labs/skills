@@ -113,6 +113,12 @@ number.
    Later reads of any scored asset are free stored reads.
 6. The brief changes next sprint: only then `rerun: true` on the assets that must be re-judged.
 
+## Related skills
+
+- `scenario-asset-analysis`: for the `asset_analyze` review when Quality Gate is not enabled.
+- `scenario-refine-loop`: to run the generate, review, revise loop around the verdict.
+- `scenario-image`: for the masked inpainting or regeneration the verdict points to.
+
 ## Common mistakes
 
 - Treating a plain call as a free read: without a usable stored verdict it silently runs and bills

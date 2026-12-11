@@ -101,8 +101,6 @@ Generating a stylized game prop image:
      is created; `creativeUnitsCost` prices this exact payload: budget by it.
    - A `recommend` quote is a p50 of past runs.
    - Run: inline assets (`status: success`) need no wait; otherwise pass `job_id` to `jobs_wait`.
-   - Unfinished status: `in_progress` after a timed-out wait; with `wait=false`, `queued`,
-     `in-progress`, or `warming-up`.
    - A 429: stop launching; find its class under Errors and recovery.
 6. `jobs_wait` with `job_ids=[...]` (up to 32).
    - Each completed row carries `assetIds` and `cuCost`: no `job_get` follow-up. `cuCost` omits any
@@ -122,7 +120,7 @@ Generating a stylized game prop image:
    - `curl` failing with `host_not_allowed` or `CONNECT tunnel failed, response 403` while MCP calls
      work points at the host's egress policy. A CDN 403 alone does not: fetch a fresh URL first.
    - [Sandbox network access](https://mcp.scenario.com/docs/troubleshooting#sandbox-network-access)
-     names the setting. On some hosts it is an organization allowlist the user may not control.
+     names the setting, sometimes an organization allowlist.
    - Meanwhile hand over `asset_display`'s `app_url`. The user downloads there and, for a mesh,
      picks an export format `asset_download` does not offer.
    - The signed URL expires: a last resort, never the deliverable.
@@ -141,7 +139,6 @@ Local inputs go up with `upload_asset`:
 - Both calls take scope and nothing else: no parts list, no etags.
 - Inline `data` is decoded inside `upload_asset`: a decode error there (`libpng read error`,
   `Corrupt JPEG data`, `unable to read pixels`) means the base64 string broke, not the file.
-  - The agent retypes every `data` character, so a long string breaks.
   - Re-sending it repeats the error. With a shell, switch to the `file_size` path, even when the
     user asked for inline, and say why.
 - Re-completing an `upload_id` never clears a completion error. Find the cause, then restart with a
@@ -152,8 +149,8 @@ Local inputs go up with `upload_asset`:
   - `Upload upl_… failed:` with `Corrupt JPEG data`, `premature end of data segment`,
     `bad Huffman code`, or `libpng read error`: confirm the file opens under its content type; check
     for a truncated or re-encoded body, a missing part, or a wrong `file_size`.
-- A phone's HEIC photo uploads as is (`content_type: "image/heic"`): do not convert it.
-  `Unhandled image format` lists what `kind: "image"` accepts; convert any other type locally.
+- A phone's HEIC photo uploads as is (`content_type: "image/heic"`). `Unhandled image format` lists
+  what `kind: "image"` accepts; convert any other type locally.
 - Without a shell, the user uploads at app.scenario.com (unattended: report and stop); continue from
   the asset id.
 
@@ -169,9 +166,8 @@ Filing is part of delivering:
   `Duplicated tag`: read `tags` via `assets_get_bulk`, then send only missing ones.
 
 Reusable templates and reference content follow the
-[shared asset lifecycle](references/shared-assets.md): resolve existing assets, stage new versions,
-publish only through a supported operation, and verify public access before recording public ids.
-Uploading and filing alone are not publication.
+[shared asset lifecycle](references/shared-assets.md). Uploading and filing alone are not
+publication.
 
 ## Errors and recovery
 
@@ -235,6 +231,16 @@ Uploading and filing alone are not publication.
 - **`recommend`: `Provide a prompt describing the task…`**: re-send the need as `prompt` (any other
   key is silently dropped), plus `capability` when known.
 
+## Related skills
+
+If a sibling skill named here is missing from your available skills, load it with `skill_get`
+(Scenario MCP) or ask the user to install it (https://github.com/scenario-labs/skills#install);
+unattended, proceed from tool schemas and flag the gap.
+
+- `scenario-image`, `scenario-video`, `scenario-audio`, `scenario-3d`: one medium.
+- `scenario-rigging`, `scenario-segmentation`, `scenario-lipsync-avatars`: rigging, masks and stems,
+  talking avatars.
+
 ## Common mistakes
 
 - Pricing a later step with a placeholder id (`asset_placeholder`): file ids resolve before pricing,
@@ -250,8 +256,8 @@ Uploading and filing alone are not publication.
   - `ask_user`: present the options; the user's pick wins (unattended: the task, else `proceed`).
   - `proceed`: prefer `specialty.model_id`, else the first `ranked` entry not marked deprecated in
     its `caveats`, `tradeoff`, or `explanation`.
-- Debugging blind: the `diagnose` MCP prompt returns trace ids, as does `diagnostics_run` with the
-  failing call's scope pair and any `mcpt_` ids seen as `observed_trace_ids`.
+- Debugging blind: `diagnostics_run` with the failing call's scope pair and any `mcpt_` ids seen as
+  `observed_trace_ids` returns trace ids, as does the `diagnose` MCP prompt.
 - Guessing a file field's name: 400 `Input image is required` (or `referenceImages`, `startImage`,
   `frontImage`, `video`: each model names its own) means the payload lacks the schema's `required`
   field. Copy its name verbatim. A URL there reads as missing.

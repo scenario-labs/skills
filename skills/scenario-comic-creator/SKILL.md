@@ -197,6 +197,13 @@ Record the mode in the brief card. Never switch silently.
 - [personalized-and-branded.md](references/personalized-and-branded.md): gift comics and company
   comics.
 
+## Related skills
+
+- `scenario-image`: image model contracts for the pages.
+- `scenario-storyboards`: panel-by-panel boards for film, games or ads.
+- `scenario-consistency`: holding a cast across pages, and `scenario-multi-reference` for reference
+  roles.
+
 ## Common mistakes
 
 - Writing "same character as before": runs have no memory. Attach the sheet every time.

@@ -203,6 +203,14 @@ Pick this lane for one pass over the whole track; beat-cut shots under per-shot 
 `scenario-seedance-music-video`. Launch with `wait=false` and `jobs_wait`, since the job scales with
 the song.
 
+## Related skills
+
+- `scenario-ltx`, `scenario-pixverse`, `scenario-flux-video`: further families, each with its own
+  duration, audio and reference contract.
+- `scenario-ltx-editing`: when a clip's time range, spoken line or sound is retaken.
+- `scenario-lipsync-avatars`: when a person must speak from a voice track.
+- `scenario-segmentation`: background removal or a matte across a clip.
+
 ## Common mistakes
 
 - Shipping a lipsync run on the strength of its completed status: the failure mode is a still mouth
@@ -214,6 +222,3 @@ the song.
   over: re-read the successor's schema rather than porting the old payload. A saved id answering 410
   `has been retired` follows the `scenario` skill's entry; on 404 `Model not found`, `search` the
   family name instead of retrying the id.
-- Excluding music in an audio-enabled prompt: the soundtrack is moderated on its own, and "no music"
-  or a named genre or instrument trips it even inside an exclusion. Describe diegetic sound
-  positively ("room tone, footsteps, one voice"), or turn the audio field off.

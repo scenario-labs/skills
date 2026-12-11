@@ -139,6 +139,12 @@ back flagged.
    reference image (see `scenario-consistency`).
 4. Still refused everywhere: stop and tell the user what the filter appears to be reacting to.
 
+## Related skills
+
+- `scenario-seedance`: a finished video blocked after rendering, and audio filter blocks.
+- `scenario-gpt-image`: refusals when a prompt or reference names a brand or shows a logo.
+- `scenario-consistency`: carrying a character's look by reference image instead of by name.
+
 ## Common mistakes
 
 - Retrying the identical prompt: near-threshold prompts pass intermittently, so a retry that happens

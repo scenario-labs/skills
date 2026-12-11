@@ -127,6 +127,13 @@ Before rewriting a line for an ignored job, `asset_get` the output: `metadata.re
 what the run consumed, and a reference sent as a bare string where the schema says `array: true` was
 dropped silently, so no wording brings its job back.
 
+## Related skills
+
+- `scenario-minimax-image`, `scenario-flux-image`, `scenario-krea`: when a job needs more references
+  than the first pick takes; each states its cap and how references are cited.
+- `scenario-gemini-image`, `scenario-gpt-image`: when identity or style must come from references.
+- `scenario-reve`: when a quick composite of up to six references is enough.
+
 ## Common mistakes
 
 - **The main subject copied the photo.** A green gecko photo came back as the same green gecko in a

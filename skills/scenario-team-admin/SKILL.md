@@ -191,6 +191,14 @@ over the billing period, and a cap below what a member has already spent stops t
    ids; later in the period, `usage` with the date range and `include: ["usages.daily"]` shows the
    contractors' consumption against the cap.
 
+## Related skills
+
+- `scenario-admin-analytics`: when spend questions need CU consumption by model, user or project,
+  exports or reports.
+- `scenario-task-tracking`: when a project attributes Creative Units to tasks and a billed call is
+  refused.
+- `scenario-delete-restore`: when deleted assets or models must be restored.
+
 ## Common mistakes
 
 - Editing model access without reading `models_management`: `add_models` blocks in one mode and
