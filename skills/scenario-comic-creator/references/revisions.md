@@ -25,10 +25,12 @@ balloon, or per page for a new language, and the estimate counts them before the
 
 - Overlay mode: edit the script file, then run the lettering pass again on that page
   (`scenario-text-overlay`). Proofread the balloon at 100%.
-- Integrated mode: a masked edit of the balloon only, with the exact new words in the instruction
-  ([cell-inspection.md](cell-inspection.md), fix ladder). Past two balloons on one page, or when the
-  new line is a third longer, switch that page to overlay: blank the balloons with a masked edit,
-  then letter them.
+- Integrated mode: a masked edit of the balloon only, with the exact new words and the size clause
+  in the instruction ([cell-inspection.md](cell-inspection.md), fix ladder). Measure its capitals
+  and crop the balloon's edge: letters under the floor, or old strokes or a tint left at the mask's
+  edge, fail it. Past two balloons on one page, a new line a third longer, or a failed edit, switch
+  to overlay: blank the balloons as [page-production.md](page-production.md) says, then letter them,
+  the whole book in one face.
 - A new language on an integrated book: blank every balloon once and letter in overlay. Never
   regenerate pages to change words.
 
