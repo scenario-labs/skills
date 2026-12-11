@@ -64,8 +64,8 @@ breaks one of these, fix the layout, not the check. The read that feeds them is
 - **Everything stands on solid ground.** Buildings, props and characters sit inside the platform,
   island, shelf or floor that holds them, with a margin from its edge, never over water or air.
   Their base touches the ground with a contact shadow, at a believable scale to each other.
-- **Check placement by footprint, by script.** Centers placed by eye on a coarse grid leave pieces
-  hanging off an edge.
+- **Check placement by footprint, with a short script of your own** (none ships). Centers placed by
+  eye on a coarse grid leave pieces hanging off an edge.
   1. Trace the walkable surface on the plate as a polygon, cut out what is not walkable, and shrink
      it by about 10 px.
   2. Measure each piece's ground footprint from its cut-out's alpha, at its largest size.

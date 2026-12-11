@@ -95,8 +95,8 @@ shown" and list it in `notes.md` as an open question.
 - **Ground contact:** where each object's feet sit and where its shadow falls, so nothing floats.
 
 A generated plate drifts from the recording (a wider road, a higher horizon). Measure the vanishing
-point, the ground edges and the near and far sizes again on the plate, and build on the plate's
-numbers.
+point and the ground edges again on the plate, in plate pixels. Scale the recording's near and far
+sizes by the plate's ground width at the same depth, and build on those numbers.
 
 The same look at the camera answers the 3D decision point in SKILL.md: write the answer here.
 
