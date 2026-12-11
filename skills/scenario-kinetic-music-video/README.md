@@ -341,7 +341,7 @@ Verified on 2026-10-29, with no Scenario calls:
   `audio_analysis.py` on a synthetic 120 BPM click track (read back as 120 BPM).
 - A tampered checkpoint was rejected and removed. The test suites cover a tampered font.
 - The scaffold's test suite checks the platform choice, the hashed wheels-only install, and that a
-  font or model mismatch installs nothing.
+  font mismatch installs nothing.
 
 Verified on 2026-12-11, on macOS arm64 only, with no Scenario calls, after the move to MediaPipe
 1.3.0 and the locks' new cutoff:
@@ -352,6 +352,8 @@ Verified on 2026-12-11, on macOS arm64 only, with no Scenario calls, after the m
   clip made from a public portrait photo: a body and a face on every frame, and a matte over the
   subject.
 - `audio_analysis.py` read a synthetic 120 BPM click track back as 120 BPM.
+- The scaffold's test suite checks that a model mismatch or a failed model download installs
+  nothing.
 
 Remaining gaps:
 

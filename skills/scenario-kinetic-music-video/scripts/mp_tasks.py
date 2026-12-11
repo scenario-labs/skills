@@ -8,7 +8,7 @@ V = mp.tasks.vision
 def model(name):
     path = f'models/{name}'
     # The mediapipe wheel ships no model, and scaffold.sh is where each one is checked against its SHA-256.
-    if not os.path.isfile(path): sys.exit(f'{path} is missing: run scaffold.sh again in this project, it fetches and checks the MediaPipe models.')
+    if not os.path.isfile(path): sys.exit(f'{path} is missing: run the tool from the project folder, or run scaffold.sh again there to fetch and check the MediaPipe models.')
     return mp.tasks.BaseOptions(model_asset_path=path)
 
 

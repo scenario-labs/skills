@@ -196,7 +196,7 @@ class TrackTest(Workdir):
         (self.cwd / "models" / "pose_landmarker_full.task").unlink()
         r = run("track.py", "take", cwd=self.cwd, env=self.env)
         self.assertNotEqual(r.returncode, 0)
-        self.assertIn("models/pose_landmarker_full.task is missing: run scaffold.sh again", r.stderr)
+        self.assertIn("models/pose_landmarker_full.task is missing: run the tool from the project folder", r.stderr)
         self.assertFalse((d / "track.json").exists())
         self.assertEqual(json.loads((d / "meta.json").read_text(encoding="utf-8")), {"fps": 30, "n": 1})
 

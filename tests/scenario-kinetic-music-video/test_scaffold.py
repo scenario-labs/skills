@@ -65,6 +65,9 @@ class ScaffoldTest(unittest.TestCase):
                 "    print(os.environ.get('SCAFFOLD_TEST_OS', 'Linux') if sys.argv[1] == '-s' else os.environ.get('SCAFFOLD_TEST_ARCH', 'x86_64'))\n"
                 "elif tool == 'curl':\n"
                 "    url = next(a for a in sys.argv[1:] if a.startswith('https://'))\n"
+                "    if os.environ.get('SCAFFOLD_TEST_CURL_FAIL') and url.endswith(os.environ['SCAFFOLD_TEST_CURL_FAIL']):\n"
+                "        Path(sys.argv[sys.argv.index('-o') + 1]).write_text('partial')\n"
+                "        sys.exit(22)\n"
                 "    tampered = os.environ.get('SCAFFOLD_TEST_TAMPER') and url.endswith(os.environ['SCAFFOLD_TEST_TAMPER'])\n"
                 "    Path(sys.argv[sys.argv.index('-o') + 1]).write_text('tampered' if tampered else url)\n"
                 "elif tool == 'sha256sum':\n"
@@ -181,6 +184,13 @@ class ScaffoldTest(unittest.TestCase):
         models = self.project / "models"
         self.assertFalse((models / "face_landmarker.task").exists())
         self.assertEqual(list(models.glob("*.part")), [])
+        self.assertFalse(any(call[0] in ("npm", "uv") for call in self.calls()))
+
+    def test_failed_model_download_installs_nothing_and_stops(self):
+        self.env["SCAFFOLD_TEST_CURL_FAIL"] = "pose_landmarker_full.task"
+        result = self.run_scaffold()
+        self.assertNotEqual(result.returncode, 0)
+        self.assertEqual(list((self.project / "models").iterdir()), [])
         self.assertFalse(any(call[0] in ("npm", "uv") for call in self.calls()))
 
     def test_existing_models_are_kept_without_downloading(self):

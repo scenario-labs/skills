@@ -106,9 +106,9 @@ defaults are the right place to start.
   most, at 1080p, with a camera motion option.
 - The alternative is reference-audio video with the vocal stem, then a **lip-sync correction** model
   (cut-off sync mode), replacing frames in place under the same clip name.
-- Measure it: `lipsync_check.py` correlates mouth openness (MediaPipe FaceMesh) with vocal RMS.
-  About 0.5 is good, and 0.1-0.2 is weak. Tracking fails on wide shots or when a hand crosses the
-  face. Held vowels read as "closed", so judge by eye too. Never shift a slot clip to chase a
+- Measure it: `lipsync_check.py` correlates mouth openness (MediaPipe face landmarks) with vocal
+  RMS. About 0.5 is good, and 0.1-0.2 is weak. Tracking fails on wide shots or when a hand crosses
+  the face. Held vowels read as "closed", so judge by eye too. Never shift a slot clip to chase a
   measured lag. Under 0.2, retake it in another look if the budget allows, or run a lip-sync
   correction pass on it (the `video2video` route in `pipeline.md` §4, about thirteen style frames);
   otherwise keep the shot wider or shorter so the mouth is not the focal point.
@@ -118,8 +118,10 @@ defaults are the right place to start.
 - Cut vocal slices as WAV, not mp3 (priming delay).
 - MediaPipe 1.x has no `mp.solutions` and its wheel ships no model. The tools call its Tasks API
   through `tools/mp_tasks.py`, on the models `scaffold.sh` fetches into `models/`. A project
-  scaffolded before that needs `scaffold.sh` run again. The `Failed to register engine` line it
-  printed on stderr at authoring time is noise. On Linux its wheel links the system libEGL and
+  scaffolded before that keeps running on its own `.venv` and `tools/`. Moving it to the new tools
+  means running `scaffold.sh` again, which recopies `engine/` and `tools/`: reapply the project's
+  fixes after, as `pipeline.md` §7 says for an older project. The `Failed to register engine` line
+  it printed on stderr at authoring time is noise. On Linux its wheel links the system libEGL and
   libGLESv2, which a server or container image often lacks (Debian or Ubuntu:
   `apt-get install libegl1 libgles2`).
 

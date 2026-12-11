@@ -1,5 +1,5 @@
 """Verify lip sync of a clip against its reference vocal slice.
-Measures mouth openness per frame (MediaPipe FaceMesh inner-lip distance / face height), correlates with the vocal RMS envelope,
+Measures mouth openness per frame (MediaPipe face landmarks, inner-lip distance / face height), correlates with the vocal RMS envelope,
 searches the best lag in +-400ms. Prints corr at lag 0, best lag, and writes a plot.
 usage: python tools/lipsync_check.py clip.mp4 vocal_slice.wav out.png"""
 import os, sys, numpy as np, cv2, librosa, matplotlib; matplotlib.use('Agg'); import matplotlib.pyplot as plt

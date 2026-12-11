@@ -19,8 +19,9 @@ bash "<skill>"/scripts/scaffold.sh /path/to/song.mp3 # run inside the new projec
 ```
 
 This creates `audio/master.*`, the `engine/` template, `tools/` (with the matte binary on macOS),
-fonts, npm deps (three, playwright) and a Python 3.11 `.venv`. On a machine that already has a
-project, you can symlink `.venv` and `node_modules` from it to save time.
+fonts, the MediaPipe models in `models/`, npm deps (three, playwright) and a Python 3.11 `.venv`. On
+a machine that already has a project, you can symlink `.venv` and `node_modules` from it to save
+time.
 
 ## 2. Audio and lyrics
 
