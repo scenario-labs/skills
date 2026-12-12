@@ -25,8 +25,14 @@ rewritten to name no game.
   file, and `qa.py` checks it.
 - **Pangle SDK placement.** TikTok documents the playable SDK at the bottom of `<body>`, before the
   developer's own JS. `build.py` inserts it right before the first script in `<body>`.
-- **Optional hand image.** The hint hand is drawn as a vector unless a project supplies
-  `assets/web/hand.webp`.
+- **Optional hand image.** The hint pointer is drawn as a vector arrow unless a project supplies
+  `assets/web/hand.webp`. A drawn finger read as off-model in review.
+- **Sources for every image.** `build.py` refuses a network build while an inlined image names no
+  source frame or supplied file (`"from"`), so no invented art ships. `--draft` is for test builds.
+- **Store only after play.** On the strict networks the pill waits for one real move, since Unity's
+  specification opens the store only after gameplay. The end card keeps the first-tap rule alone.
+- **Analytics without requests.** The runtime derives one funnel per round from events it already
+  has and hands it only to hooks the container defines. It makes no network request of its own.
 - **The studio's own files.** Studios often have the art, 3D, sound and music already, so the skill
   does not only start from a recording. `references/existing-assets.md` covers the intake (files in
   `intake/assets/`, never edited there), three modes per kind of asset (as supplied, complement,
@@ -68,6 +74,11 @@ rewritten to name no game.
 - After the first-tap guard and the Pangle SDK placement, the template's placeholder game passed 67
   of 67 checks in the same fake containers (`tests/scenario-playable-ads/test_qa.py`, run locally
   with Playwright 1.64.1).
+- After the eleven-network runtime, the funnel, language, text and layout checks, the template's
+  placeholder game passed 118 of 118 checks in the same fake containers, run locally. No network's
+  own tool has run on that runtime, and none has ever run for `ironsource` or `chartboost`.
+- With the near-fail and idle-line checks and a fail bot tuned one step short (it ends 37 of 40),
+  the template passed 120 of 120 checks in headless Chromium, run locally with Playwright 1.65.1.
 - On 2 November 2026 the template's placeholder game (built with these scripts) was run in two
   networks' own tools: AppLovin's playable preview (portrait; played to the end card, the CTA click
   registered) and Google's HTML5 validator on the App Campaigns profile (all checks passed, the CTA

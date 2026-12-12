@@ -1,12 +1,14 @@
 """Inline the runtime, game code and every {{asset}} into one self-contained playable per network.
 
-Usage: python3 build.py <project_dir> [--networks meta,google,web | all] [--bundle]
+Usage: python3 build.py <project_dir> [--networks meta,google,web | all] [--bundle] [--draft]
+                        [--variant NAME] [--pack] [--applovin-analytics]
 
 Reads <project_dir>/src/index.src.html:
-  <!-- include: path -->   replaced by a <script> with that file (path relative to project_dir)
+  <!-- include: path -->   replaced by a <script> with that file (path relative to project_dir); a .json file
+                           (a genre preset's config.json) becomes window.PRESET_CONFIG = {...}
   <!-- network:head -->    replaced by the network's head tags
   {{name.ext}}            replaced by a data URI of assets/web/name.ext
-Writes dist/<network>/index.html for every network, plus the package each network takes (see NETWORKS):
+Writes dist/<network>/index.html for every network and for "web", the preview qa.py loads, plus the package each network takes (see NETWORKS):
   dist/google/<project>-google.zip, dist/meta/<project>-meta.zip, dist/liftoff/<project>-liftoff.zip,
   dist/pangle/<project>-pangle.zip (index.html + config.json). --bundle (or --networks all) also writes
   dist/<project>-networks.zip with one deliverable per network, named <project>-<network>.html|zip.
@@ -18,15 +20,37 @@ Third-party bundles (an include whose path ends in .min.js or sits under vendor/
 three.js) are not scanned for fetch/XHR/storage: libraries carry unused loader code. The hard guard is
 still zero network requests at run time (qa.py zero_network_requests) and no external src/href here.
 
-{{hand.webp}} (the hint hand) is optional: without assets/web/hand.webp the runtime draws a vector hand.
+v4 additions:
+  every file carries a build stamp, window.PA_BUILD = {id, skill, game, variant, network, date}, so a live ad
+  traces back to its build and notes.md (the runtime adds it to every analytics event);
+  (v7.3: a variant with "skin": NAME also takes skins/NAME/skin.json's cfg)
+  --variant NAME reads variants.json: its "cfg" overrides merge into window.GAME_CFG at
+  boot (window.PA_VARIANT) and its "preset" overrides merge into config.json before it is inlined;
+  --pack deflates every included script (runtime, game, vendor such as three.js) into one base64 blob unpacked by
+  DecompressionStream at load: a 3D build saves most of its library size (media is already compressed and is not
+  packed); needs iOS 16.4+ / Chrome 80+, so it is opt-in;
+  --applovin-analytics adds AppLovin's ALPlayableAnalytics script to the applovin file (the one extra external
+  file that network hosts), so the runtime's AppLovin analytics sink has something to call;
+  two more targets: ironsource (DAPI: dapi.openStoreUrl, ready / viewableChange) and chartboost (MRAID 2.0).
+
+{{hand.webp}} (the hint hand) is optional: without assets/web/hand.webp the runtime draws an arrow pointer.
+
+Recording first: a network build (anything but web alone) ships only art with a source. Every image it inlines must
+have a manifest entry with "from": the recording frame(s) or client file(s) it was made from, all present in the
+project; and no image or sound may still be an unchanged placeholder (assets/raw/.placeholders.json). --draft skips this for test builds, which must never be delivered.
 """
 import argparse
 import base64
+import datetime
+import hashlib
 import json
 import re
 import sys
 import zipfile
+import zlib
 from pathlib import Path
+
+SKILL_VERSION = "7.5.0"
 
 MIME = {".webp": "image/webp", ".png": "image/png", ".jpg": "image/jpeg", ".mp3": "audio/mpeg",
         ".woff2": "font/woff2", ".glb": "model/gltf-binary", ".bin": "application/octet-stream",
@@ -34,6 +58,8 @@ MIME = {".webp": "image/webp", ".png": "image/png", ".jpg": "image/jpeg", ".mp3"
 FORBIDDEN = re.compile(r"localStorage|sessionStorage|XMLHttpRequest|fetch\(")
 EXITAPI = "https://tpc.googlesyndication.com/pagead/gadgets/html5/api/exitapi.js"
 PANGLE_SDK = "https://sf16-muse-va.ibytedtos.com/obj/union-fe-nc-i18n/playable/sdk/playable-sdk.js"
+# the script AppLovin's own playable templates load for ALPlayableAnalytics.trackEvent (seen in the teardown)
+AL_ANALYTICS = "https://artifacts.applovin.com/assets/analytics/ALPlayableAnalytics-1.0.0.js"
 MB = 1024 * 1024
 
 
@@ -52,7 +78,7 @@ NETWORKS = {
     # Meta: single HTML up to 2 MB, or a ZIP up to 5 MB whose index.html is also capped at 2 MB
     "meta":      {"head": net_tag("meta"), "package": "zip", "html_cap": 2 * MB, "cap": 5 * MB, "external": None},
     # Google App campaigns: ZIP up to 5 MB; orientation meta, exitapi.js and ExitApi.exit() for the CTA
-    "google":    {"head": ('<meta name="ad.orientation" content="portrait">\n'
+    "google":    {"head": ('<meta name="ad.orientation" content="__ORIENT__">\n'
                            f'<script src="{EXITAPI}"></script>\n' + net_tag("google")),
                   "package": "zip", "html_cap": None, "cap": 5 * MB, "external": EXITAPI},
     # MRAID containers inject window.mraid; the runtime waits for ready and for viewable
@@ -69,6 +95,11 @@ NETWORKS = {
     "pangle":    {"head": net_tag("pangle"), "body": f'<script src="{PANGLE_SDK}"></script>',
                   "package": "zip", "html_cap": 5 * MB, "cap": 5 * MB, "external": PANGLE_SDK,
                   "extra": {"config.json": json.dumps({"playable_orientation": 1})}},
+    # v4. ironSource / Unity LevelPlay DAPI: dapi.openStoreUrl(); cap from ironSource's MRAID guideline (4 MB,
+    # references/networks.md); not yet run in ironSource's own preview tool
+    "ironsource": {"head": net_tag("ironsource"), "package": "html", "html_cap": 4 * MB, "cap": 4 * MB, "external": None},
+    # v4. Chartboost serves playables through MRAID 2.0: the MRAID contract; cap unconfirmed, 5 MB assumed
+    "chartboost": {"head": net_tag("chartboost"), "package": "html", "html_cap": 5 * MB, "cap": 5 * MB, "external": None},
     "web":       {"head": net_tag("web"), "package": "html", "html_cap": None, "cap": None, "external": None},
 }
 ALL = list(NETWORKS)
@@ -77,12 +108,60 @@ ap = argparse.ArgumentParser()
 ap.add_argument("project")
 ap.add_argument("--networks", default="meta,google", help="comma list, or 'all'")
 ap.add_argument("--bundle", action="store_true", help="also write dist/<project>-networks.zip")
+ap.add_argument("--draft", action="store_true", help="test build: allow placeholders and art with no recorded source")
+ap.add_argument("--variant", default=None, help="a variant name from variants.json")
+ap.add_argument("--pack", action="store_true", help="deflate every included script into one blob (3D builds)")
+ap.add_argument("--orientation", choices=["portrait", "landscape", "both"], default=None,
+                help="v6: what the ad declares where a network asks (Google's ad.orientation); default: intake.json "
+                     "\"orientation\", else both, since the runtime letterboxes every game in landscape")
+ap.add_argument("--applovin-analytics", action="store_true", help="load ALPlayableAnalytics in the applovin file")
 args = ap.parse_args()
 nets = ALL if args.networks == "all" else args.networks.split(",")
+if "web" not in nets:
+    nets.append("web")  # the local preview qa.py loads: a bare build once left dist/web missing
 unknown = [n for n in nets if n not in NETWORKS]
 assert not unknown, f"unknown network(s) {unknown}; known: {', '.join(ALL)}"
 root = Path(args.project).resolve()
 src = (root / "src" / "index.src.html").read_text(encoding="utf-8")
+
+# v4 variant: variants.json {"variants": [{"name", "cfg": {...}, "preset": {...}, "lang": "fr"?}]}
+VARIANT = {"name": "base", "cfg": {}, "preset": {}}
+if args.variant:
+    vfile = root / "variants.json"
+    assert vfile.exists(), "--variant needs variants.json in the project"
+    vs = {v["name"]: v for v in json.loads(vfile.read_text())["variants"]}
+    assert args.variant in vs, f"unknown variant {args.variant}; variants.json has {', '.join(vs)}"
+    VARIANT = dict(vs[args.variant])
+    VARIANT.setdefault("cfg", {})
+    VARIANT.setdefault("preset", {})
+    if VARIANT.get("skin"):
+        # v7.3 variation build: the skin's cfg (palette, ambient, strings) comes first,
+        # the cell's own cfg on top. The skin's art is in this cell's assets/, prepared by variants.py.
+        sfile = root / "skins" / VARIANT["skin"] / "skin.json"
+        assert sfile.exists(), f"variant {args.variant}: no skins/{VARIANT['skin']}/skin.json"
+        skin = json.loads(sfile.read_text())
+        mark = root / "assets" / ".skin"
+        has_art = (sfile.parent / "raw").is_dir() or skin.get("manifest")
+        assert not has_art or (mark.exists() and mark.read_text().strip() == VARIANT["skin"]), \
+            f"skin {VARIANT['skin']} has its own art: build this cell with variants.py, which prepares its assets"
+        merged = json.loads(json.dumps(skin.get("cfg") or {}))
+        for k, v in VARIANT["cfg"].items():
+            if isinstance(v, dict) and isinstance(merged.get(k), dict):
+                merged[k] = {**merged[k], **v}
+            else:
+                merged[k] = v
+        VARIANT["cfg"] = merged
+    if VARIANT.get("lang"):
+        VARIANT["cfg"] = dict(VARIANT["cfg"], lang=VARIANT["lang"])
+
+
+def deep_merge(base, over):
+    for k, v in (over or {}).items():
+        if isinstance(v, dict) and isinstance(base.get(k), dict):
+            deep_merge(base[k], v)
+        else:
+            base[k] = v
+    return base
 
 
 OWN, VENDOR = [], []
@@ -94,19 +173,28 @@ def third_party(path):
 
 def include(m):
     path = m.group(1).strip()
+    if path == "assets/web/sheets.js" and not (root / path).exists():
+        return ""  # written by prep_assets.py; a project with no sprite sheets may not have run it
     code = (root / path).read_text(encoding="utf-8")
+    if path.endswith(".json"):
+        # a genre preset's level config (assets/presets/): window.PRESET_CONFIG; its {{asset}} tokens are inlined below
+        # (v4: a variant's "preset" overrides merge in first)
+        conf = deep_merge(json.loads(code), VARIANT.get("preset"))
+        code = "window.PRESET_CONFIG = " + json.dumps(conf, separators=(",", ":")) + ";"
     (VENDOR if third_party(path) else OWN).append((path, code))
     assert "</script" not in code.lower(), f"{m.group(1)} contains </script"
-    return f"<script>\n{code}\n</script>"
+    return f"<script>\n/*pa-include*/\n{code}\n</script>"
 
 
-OPTIONAL = {"hand.webp"}  # the runtime has a vector fallback for these
+OPTIONAL = {"hand.webp"}  # the runtime draws an arrow pointer without it
+INLINED = []  # every asset file inlined, for the source check
 
 
 def inline(m):
     path = root / "assets" / "web" / m.group(1)
     if not path.exists() and m.group(1) in OPTIONAL:
         return ""
+    INLINED.append(m.group(1))
     data = base64.b64encode(path.read_bytes()).decode("ascii")
     return f"data:{MIME[path.suffix]};base64,{data}"
 
@@ -130,15 +218,127 @@ for path, code in VENDOR:
         print(f"note: {path} (third-party) contains fetch/XHR/storage code; QA must still see zero requests")
 html = re.sub(r"\{\{([\w.-]+)\}\}", inline, html)
 assert "{{" not in html, "unresolved asset token"
+
+
+def pack_scripts(page):
+    """v4 --pack: every <script>...</script> from an include goes into one deflated, base64 blob, unpacked in order
+    by DecompressionStream; the inline GAME_CFG script and the network's head tags stay as they are."""
+    own = re.findall(r"<script>\n/\*pa-include\*/\n(.*?)\n</script>", page, flags=re.S)
+    if not own:
+        return page, 0
+    joined = "\n;\n".join(own)
+    page = re.sub(r"<script>\n/\*pa-include\*/\n.*?\n</script>", "", page, flags=re.S)
+    z = base64.b64encode(zlib.compress(joined.encode("utf-8"), 9)).decode("ascii")
+    loader = ('<script type="text/pa-packed" id="pa-packed">' + z + '</script>\n<script>\n(function () {\n'
+              '  var b = atob(document.getElementById("pa-packed").textContent), a = new Uint8Array(b.length);\n'
+              '  for (var i = 0; i < b.length; i++) a[i] = b.charCodeAt(i);\n'
+              '  if (!window.DecompressionStream) { console.error("packed build needs DecompressionStream"); return; }\n'
+              '  new Response(new Blob([a]).stream().pipeThrough(new DecompressionStream("deflate"))).text()\n'
+              '    .then(function (code) { var s = document.createElement("script"); s.text = code;'
+              ' document.body.appendChild(s); });\n})();\n</script>')
+    page = page.replace("</body>", loader + "\n</body>", 1)
+    return page, len(joined) - len(z)
+
+
+packed_saving = 0
+if args.pack:
+    html, packed_saving = pack_scripts(html)
+
+
+def source_check():
+    """Every inlined image has a recorded source ("from") that exists; nothing inlined is an unchanged placeholder."""
+    import hashlib
+    man_p = root / "assets" / "manifest.json"
+    man = json.loads(man_p.read_text()) if man_p.exists() else {}
+    # images and sounds may share a name (a "boss" image and a "boss" sound): look each up in its own list
+    pics = {e["name"]: e for e in man.get("images", []) + man.get("sheets", [])}
+    sounds = {e["name"]: e for e in man.get("audio", [])}
+    mark_p = root / "assets" / "raw" / ".placeholders.json"
+    marks = json.loads(mark_p.read_text()) if mark_p.exists() else {}
+    errs = []
+    for f in sorted(set(INLINED)):
+        stem, ext = f.rsplit(".", 1)
+        if f in OPTIONAL or ext in ("woff2", "ttf", "glb", "bin", "json"):
+            continue
+        e = (sounds if ext == "mp3" else pics).get(stem)
+        src = e and root / e.get("src", "")
+        if e and src.exists() and marks.get(e["src"]) == hashlib.sha1(src.read_bytes()).hexdigest():
+            errs.append(f"{f}: still the placeholder ({e['src']}); make it from the recording")
+            continue
+        if ext == "mp3":
+            continue  # sounds are generated to match, not cut from frames
+        if not e:
+            errs.append(f"{f}: not in assets/manifest.json, so it has no recorded source")
+            continue
+        refs = e.get("from")
+        refs = [refs] if isinstance(refs, str) else refs or []
+        missing = [r for r in refs if not (root / r).exists()]
+        if not refs:
+            errs.append(f"{f}: no \"from\" in its manifest entry: name the recording frame(s) or client file it was made from."
+                        " If no frame shows it, the game does not have it: take it out of the level (config) instead")
+        elif missing:
+            errs.append(f"{f}: \"from\" names files that are not in the project: {missing}")
+    return errs
+
+
+if not args.draft and any(n != "web" for n in nets):
+    errs = source_check()
+    if errs:
+        print("REFUSED: art without a source in the recording (a test build takes --draft; never deliver one)")
+        for e in errs:
+            print("  " + e)
+        sys.exit(1)
 assert "<!-- network:head -->" in html, "template needs a <!-- network:head --> marker"
 
 ok = True
 deliverables = {}  # network -> path of the file a network takes
+game_name = root.name
+_intake = root / "intake" / "intake.json"
+orientation = args.orientation
+if _intake.exists():
+    try:
+        _in = json.loads(_intake.read_text())
+        game_name = _in.get("game_name") or game_name
+        orientation = orientation or _in.get("orientation")
+    except ValueError as e:
+        # the build goes on with the folder's name and the default orientation; say so, or a typo in intake.json
+        # ships a wrong game name in every build stamp
+        print(f"WARNING: intake/intake.json is not valid JSON ({e}); using the game name \"{game_name}\" "
+              "and the default orientation")
+# v6: Google's ad.orientation took "portrait" for every build in v3 to v5, so a playable that works in landscape was
+# served portrait-only there. Google accepts "portrait", "landscape" or "portrait,landscape".
+orientation = orientation or "both"
+ORIENT_VALUE = {"portrait": "portrait", "landscape": "landscape", "both": "portrait,landscape"}[orientation]
+VARIANT_SETTER = (
+    "(function(){var v,o=window.PA_VARIANT.cfg;function m(b,x){Object.keys(x||{}).forEach(function(k){if(k==='__proto__'||k==='constructor'||k==='prototype')return;var y=x[k];"
+    "if(y&&typeof y==='object'&&!Array.isArray(y)&&b[k]&&typeof b[k]==='object')m(b[k],y);else b[k]=y;});}"
+    "Object.defineProperty(window,'GAME_CFG',{configurable:true,get:function(){return v;},set:function(c){"
+    "if(c&&typeof c==='object'&&!c.__paVariant){m(c,o);Object.defineProperty(c,'__paVariant',{value:true});}v=c;}});})();"
+)
+build_day = datetime.date.today().isoformat()
+content_id = hashlib.sha1(html.encode("utf-8")).hexdigest()[:10]
+if packed_saving:
+    print(f"pack      scripts deflated: {packed_saving / 1024:.0f} KB saved before base64 of media")
 for net in nets:
     spec = NETWORKS[net]
-    out_html = html.replace("<!-- network:head -->", spec["head"]).replace(BODY_MARK, spec.get("body", ""))
+    stamp = {"id": f"{content_id}-{VARIANT['name']}-{net}", "skill": SKILL_VERSION, "game": game_name,
+             "variant": VARIANT["name"], "network": net, "date": build_day}
+    if VARIANT.get("skin"):
+        stamp["skin"] = VARIANT["skin"]
+    head = spec["head"].replace("__ORIENT__", ORIENT_VALUE) + "\n<script>window.PA_BUILD=" + json.dumps(stamp) + ";"
+    if VARIANT.get("cfg"):
+        head += "window.PA_VARIANT=" + json.dumps({"name": VARIANT["name"], "cfg": VARIANT["cfg"]}, separators=(",", ":")) + ";"
+        # v5: merge the variant the moment the page assigns window.GAME_CFG, before any game code can read it
+        # (v4 merged inside PA.boot, so a game that read its hook settings at load showed the control's hook)
+        head += VARIANT_SETTER
+    head += "</script>"
+    allowed = {spec["external"]}
+    if net == "applovin" and args.applovin_analytics:
+        head += f'\n<script src="{AL_ANALYTICS}"></script>'
+        allowed.add(AL_ANALYTICS)
+    out_html = html.replace("<!-- network:head -->", head).replace(BODY_MARK, spec.get("body", ""))
     # a playable must not load anything from the network (each network's own SDK file is the one exception)
-    external = [u for u in re.findall(r'(?:src|href)=["\']((?:https?:)?//[^"\']+)', out_html) if u != spec["external"]]
+    external = [u for u in re.findall(r'(?:src|href)=["\']((?:https?:)?//[^"\']+)', out_html) if u not in allowed]
     assert not external, f"{net}: external resource reference: {external}"
     d = root / "dist" / net
     d.mkdir(parents=True, exist_ok=True)

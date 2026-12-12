@@ -7,19 +7,32 @@ Needs <project_dir>/qa_bot.py with:
   def fail(snap, t) -> action        # a player who loses (optional)
   STORYBOARD = [(name, trigger)]     # active run; trigger: {"time": s} | {"snap": fn} |
                                      #   {"event": n, "nth": k, "delay": s, "data": {key: value | {">=": v}}}
+                                     # v5: add "best": fn(snap) -> score and "window": s (default 1.5) to keep
+                                     #   the frame with the highest score in that window after the trigger
+                                     #   (the payoff at its biggest, not the instant it fires); "min": the score
+                                     #   it must beat, checked as story_<name>_payoff_on_screen
+                                     # v7: "payoff": key scores the beat on qa().payoffs[key] (and its box on
+                                     #   qa().payoffRects[key]) when no "best" is given: one score per beat, so
+                                     #   a hero beat cannot pass on a crowd that is bigger on screen
   STORYBOARD_IDLE = [(name, trigger)]  # optional: frames from the untouched run (near-fail ending)
   COMPARE = {storyboard_name: real_frame_path}   # paths relative to project_dir (optional)
   CTA_WAIT = "endcard"               # event after which the end-card CTA is clicked
   ACTIVE_LENGTH = (33, 52)           # optional: allowed end-card time of the active run, in seconds
+  PLAY_TAP = (0.5, 0.55)             # v7, optional: a viewport fraction where one tap is a real move (CTA test)
 Bots may read any field of the snapshot (game state such as vy, rest or ground, not only tap targets).
-Actions: {"move": (dx, dy)} joystick-style drag from a fixed origin (unit vector, 0 = hold still),
+Actions: {"move": (dx, dy)} joystick-style drag from a fixed origin, in units of 70 px x scale (1 = one
+         stick radius, more reaches further; 0 = hold still),
          {"click": (x, y)} client coords, {"tap_rel": (fx, fy)} fraction of the viewport,
          {"drag": ((x1, y1), (x2, y2))} press, move in steps, release (client coords),
+         {"path": [(x1, y1), (x2, y2), ...]} v4: press, pass through every point in steps, release (a word wheel,
+         a drawn line), client coords,
          None = no input (lift the finger).
 The game exposes window.__qa() (snapshot with client-coordinate targets) and window.__events.
 
 Checks: the untouched hook moves within 1.5 s and stays silent, the idle run and a touch-once-then-idle
-run reach the end card (untouched: nothing plays, qa().progress stays 0, end card by 15 s), Replay restarts the game, the active run wins in 33-52 s, the fail run loses, both the in-play pill
+run reach the end card (untouched: nothing plays, qa().progress stays 0, end card by 15 s; a started round's line
+holds at most 1.5 s), Replay restarts the game, the active run wins in 33-52 s, the fail run loses (within a quarter
+of the goal when the result reports score and goal), both the in-play pill
 (PA.pillRect) and the end-card CTA call the network API, zero network
 requests, no console errors, file sizes under each network's limit. Writes qa/report.json and qa/*.png.
 A partial run (--only) writes qa/report_<only>.json and leaves the full report.json alone.
@@ -34,6 +47,14 @@ gameReady / gameStart / install / gameEnd / gameRetry, Liftoff's postMessage, th
          it pauses when the container hides the ad and resumes when it shows it again
   size / package   each built network's deliverable is under its cap; zip networks have index.html at the root
          (pangle also a config.json with playable_orientation)
+v4 checks: every built file carries a build stamp (PA.build) naming its network; the analytics funnel fires each
+step once (load, viewable, first_touch, midway, win, endcard on the active run; near_fail on the fail run;
+idle_timeout with no first_touch on the untouched run; cta with its source on the CTA runs; Meta's logGameLoad);
+no run emits missingString; with cfg.strings, each language loads and renders (qa/lang_<code>.png); ironsource
+(fake DAPI) and chartboost (fake MRAID) get the same cta and gate checks as the MRAID targets.
+v7 checks: on those strict targets the pill also waits for one real move (cta_<net>_pill_waits_for_first_move);
+no text runs past the screen edge in play, on the end card or in any language (text_inside_view_*); a game that
+reports several payoffs (qa().payoffs) scores each "best" beat on its own one (story_beats_score_own_payoff).
 A fake container proves the wiring, not the network's own validator: test in each network's preview tool.
 Needs Playwright for Python with a Chromium build installed (python3 -m playwright install chromium).
 """
@@ -44,18 +65,26 @@ import sys
 import time
 from pathlib import Path
 
+import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 from playwright.sync_api import TimeoutError as PlaywrightTimeoutError, sync_playwright
 
 ap = argparse.ArgumentParser()
 ap.add_argument("project")
 ap.add_argument("--speed", type=float, default=2)
-ap.add_argument("--only", default="hook,idle,touch_idle,active,fail,replay,cta,gate,shots")
+ap.add_argument("--only", default="hook,idle,touch_idle,active,fail,replay,cta,gate,lang,shots")
 ap.add_argument("--timeout", type=float, default=95, help="max in-game seconds per run")
 args = ap.parse_args()
 root = Path(args.project).resolve()
 qa_dir = root / "qa"
 qa_dir.mkdir(exist_ok=True)
+# qa.py tests dist/ as it was last built: say so when the sources are newer (a refused or skipped build)
+_web = root / "dist" / "web" / "index.html"
+_src = [p for d in ("src", "assets/web", "runtime") for p in (root / d).rglob("*") if p.is_file()] + \
+       [p for p in (root / "config.json", root / "assets" / "manifest.json") if p.exists()]
+if _web.exists() and _src and max(p.stat().st_mtime for p in _src) > _web.stat().st_mtime + 1:
+    print(f"WARNING: {max(_src, key=lambda p: p.stat().st_mtime).relative_to(root)} is newer than dist/: "
+          "this QA tests the previous build. Run build.py first and check that it succeeded.")
 spec = importlib.util.spec_from_file_location("qa_bot", root / "qa_bot.py")
 bot = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(bot)
@@ -68,11 +97,33 @@ MB = 1024 * 1024
 # the call each network's container receives for a CTA tap
 API = {"meta": "FbPlayableAd.onCTAClick", "google": "ExitApi.exit", "moloco": "FbPlayableAd.onCTAClick",
        "applovin": "mraid.open", "unity": "mraid.open", "mraid": "mraid.open", "mintegral": "install",
-       "liftoff": "postMessage:download", "pangle": "openAppStore"}
-GATED = ("applovin", "unity", "mraid", "mintegral")  # containers that say when the ad may start
-FIRST_TAP_NO_STORE = ("applovin", "unity", "mraid")  # the viewer's first tap must not open the store
-BASE = "window.__cta = []; window.__fake = {};\n"
-FB = "window.FbPlayableAd = { onCTAClick: function () { window.__cta.push('FbPlayableAd.onCTAClick'); } };\n"
+       "liftoff": "postMessage:download", "pangle": "openAppStore",
+       "ironsource": "dapi.openStoreUrl", "chartboost": "mraid.open"}
+GATED = ("applovin", "unity", "mraid", "mintegral", "ironsource", "chartboost")  # containers that say when to start
+FIRST_TAP_NO_STORE = ("applovin", "unity", "mraid", "ironsource", "chartboost")  # first tap must not open the store
+BASE = "window.__cta = []; window.__fake = {}; window.__log = [];\n"
+# v4: Meta's logging calls go to window.__log, apart from the CTA calls
+FB = ("window.FbPlayableAd = { onCTAClick: function () { window.__cta.push('FbPlayableAd.onCTAClick'); },"
+      " logGameLoad: function () { window.__log.push('logGameLoad'); },"
+      " logLevelComplete: function (n) { window.__log.push('logLevelComplete:' + n); },"
+      " logButtonClick: function (n) { window.__log.push('logButtonClick:' + n); } };\n")
+# v4: a fake ironSource DAPI container: not ready -> ready at 600 ms, viewable at 2500 ms
+DAPI = """
+(function () {
+  var L = {}, ready = false, viewable = false;
+  function fire(e, v) { (L[e] || []).slice().forEach(function (h) { h(v); }); }
+  window.dapi = {
+    isReady: function () { return ready; }, isViewable: function () { return viewable; },
+    getAudioVolume: function () { return 0.5; }, getScreenSize: function () { return {width: 405, height: 720}; },
+    addEventListener: function (e, h) { (L[e] = L[e] || []).push(h); },
+    removeEventListener: function (e, h) { L[e] = (L[e] || []).filter(function (x) { return x !== h; }); },
+    openStoreUrl: function () { window.__cta.push('dapi.openStoreUrl'); }
+  };
+  setTimeout(function () { ready = true; fire('ready'); }, 600);
+  setTimeout(function () { viewable = true; fire('viewableChange', {isViewable: true}); }, 2500);
+  window.__fake.setViewable = function (v) { viewable = v; fire('viewableChange', {isViewable: v}); };
+})();
+"""
 # a fake MRAID container: loading -> ready at 600 ms, viewable at 2500 ms; setViewable() plays the container hiding the ad
 MRAID = """
 (function () {
@@ -117,6 +168,7 @@ FAKES_BY_NET = {
     "google": BASE + "window.__fakeExit = function () { window.ExitApi = { exit: function () { window.__cta.push('ExitApi.exit'); } }; };\n",
     "applovin": BASE + MRAID, "unity": BASE + MRAID, "mraid": BASE + MRAID,
     "mintegral": BASE + MINTEGRAL, "liftoff": BASE + LIFTOFF, "pangle": BASE,
+    "ironsource": BASE + DAPI, "chartboost": BASE + MRAID,
 }
 ALLOWED_EXTERNAL = {EXITAPI, PANGLE_SDK}
 report = {"project": root.name, "speed": args.speed, "runs": {}, "checks": {}, "sizes": {}}
@@ -127,10 +179,20 @@ def built(net):
 
 
 def chromium(pw):
-    return pw.chromium.launch()
+    # Playwright for Python looks for its own pinned build; fall back to any installed headless shell
+    # (Linux and macOS cache paths) so a version mismatch does not stop QA
+    try:
+        return pw.chromium.launch()
+    except Exception:
+        import glob
+        caches = [Path.home() / "Library/Caches/ms-playwright", Path.home() / ".cache/ms-playwright"]
+        exe = sorted(p for c in caches for p in glob.glob(str(c / "chromium_headless_shell-*/*/chrome-headless-shell")))
+        if not exe:
+            raise
+        return pw.chromium.launch(executable_path=exe[-1])
 
 
-def open_page(browser, net="web", viewport=PORTRAIT, speed=None):
+def open_page(browser, net="web", viewport=PORTRAIT, speed=None, lang=None):
     ctx = browser.new_context(viewport=viewport, device_scale_factor=2, has_touch=False)
     page = ctx.new_page()
     log = {"errors": [], "requests": []}
@@ -147,10 +209,22 @@ def open_page(browser, net="web", viewport=PORTRAIT, speed=None):
         page.route(PANGLE_SDK, lambda route: route.fulfill(
             status=200, content_type="text/javascript",
             body="window.openAppStore = function(){ window.__cta.push('openAppStore'); };"))
-    page.add_init_script(f"window.__QA = {{ speed: {speed or args.speed} }};" + FAKES_BY_NET.get(net, FAKES_BY_NET["web"]))
+    qa_init = {"speed": speed or args.speed, "track": True}  # v5: track: text rects for the overlap checks
+    if lang:
+        qa_init["lang"] = lang
+    page.add_init_script(f"window.__QA = {json.dumps(qa_init)};" + FAKES_BY_NET.get(net, FAKES_BY_NET["web"]))
     page.goto((root / "dist" / net / "index.html").as_uri())
     page.wait_for_function("typeof window.__qa === 'function'")
     return ctx, page, log
+
+
+def _cover(a, b):
+    """v6: the fraction of rect b that rect a covers (both {x, y, w, h}, client pixels)."""
+    if not a or not b or not b.get("w") or not b.get("h"):
+        return 0.0
+    ix = max(0, min(a["x"] + a["w"], b["x"] + b["w"]) - max(a["x"], b["x"]))
+    iy = max(0, min(a["y"] + a["h"], b["y"] + b["h"]) - max(a["y"], b["y"]))
+    return round(ix * iy / (b["w"] * b["h"]), 3)
 
 
 OPS = {">=": lambda a, b: a >= b, ">": lambda a, b: a > b, "<=": lambda a, b: a <= b, "<": lambda a, b: a < b,
@@ -198,17 +272,39 @@ def run(browser, mode, shots=False):
               "touch_idle": touch_once}.get(mode)
     taken, board = set(), (list(getattr(bot, "STORYBOARD_IDLE" if mode == "idle" else "STORYBOARD", []))
                            if shots else [])
+    pending, best_scores = {}, {}          # v5: "best" storyboard frames still being chosen
+    overlaps, next_ov, end_sample = [], 0.0, None  # v5: text overlaps sampled about once a second
+    offview, pkeys = [], set()                      # v7: texts cut off at the screen edge; payoff names seen
+    covers, huds, banner_hits = [], [], {}           # v6: buried labels, HUD numbers, banners on the payoff
     t0 = time.time()
     max_prog, prog_missing = 0, False
     while True:
         evs = events(page)
         snap = page.evaluate("window.__qa()")
+        if isinstance(snap.get("payoffs"), dict):
+            pkeys.update(snap["payoffs"].keys())
         if not has_event(evs, "endcard"):
             if snap.get("progress") is None:
                 prog_missing = True
             else:
                 max_prog = max(max_prog, snap["progress"])
         t = sim_time(page)
+        if t >= next_ov and not has_event(evs, "endcard"):
+            next_ov = t + 1.0
+            for o in page.evaluate("window.PA && PA.textOverlaps ? PA.textOverlaps() : []"):
+                overlaps.append(dict(o, t=round(t, 1)))
+            for o in page.evaluate("window.PA && PA.textOffView ? PA.textOffView() : []"):
+                offview.append(dict(o, t=round(t, 1)))
+            if has_event(evs, "firstTouch"):
+                smp = page.evaluate("window.PA && PA.labelCovers ? {c: PA.labelCovers(), "
+                                    "t: PA.textRects.filter(r => !r.f).map(r => [r.s, Math.round(r.x), Math.round(r.y)])} : null")
+                if smp:
+                    covers.extend(dict(o, t=round(t, 1)) for o in smp["c"])
+                    huds.append({"t": round(t, 1), "texts": smp["t"]})
+        if (end_sample is None and has_event(evs, "endcard")
+                and t - next(e["t"] for e in evs if e["name"] == "endcard") > 1.0):
+            end_sample = page.evaluate("({ov: PA.textOverlaps ? PA.textOverlaps() : [], lay: PA.endLayout || null,"
+                                       " off: PA.textOffView ? PA.textOffView() : []})")
         if has_event(evs, "endcard") and t - next(e["t"] for e in evs if e["name"] == "endcard") > 1.5:
             break
         if t > args.timeout or time.time() - t0 > args.timeout / args.speed + 30:
@@ -226,12 +322,36 @@ def run(browser, mode, shots=False):
                 fire = len(hits) > k and t >= hits[k]["t"] + trig.get("delay", 0)
             elif "snap" in trig:
                 fire = bool(trig["snap"](snap))
-            if fire:
+            if fire and "payoff" in trig and "best" not in trig:
+                key = trig["payoff"]
+                trig = dict(trig, best=lambda s_, k=key: (s_.get("payoffs") or {}).get(k, 0))
+            if fire and "best" in trig:
+                pending[name] = {"until": t + trig.get("window", 1.5), "best": None, "trig": trig}
+                taken.add(name)
+            elif fire:
                 # freeze the game so the bot does not lose time while Chromium captures
                 page.evaluate("window.__QA.pause = true")
                 page.screenshot(path=str(qa_dir / f"story_{name}.png"))
                 page.evaluate("window.__QA.pause = false")
                 taken.add(name)
+        for name, pd in list(pending.items()):
+            try:
+                sc = float(pd["trig"]["best"](snap) or 0)
+            except Exception:
+                sc = 0.0
+            if pd["best"] is None or sc > pd["best"]:
+                pd["best"] = sc
+                # v6: a banner on the payoff at its biggest hides what it announces
+                pr = ((snap.get("payoffRects") or {}).get(pd["trig"]["payoff"]) if "payoff" in pd["trig"]
+                      else None) or snap.get("payoffRect")
+                br = page.evaluate("PA.bannerRects || []")
+                banner_hits[name] = {"rect": pr, "cover": max([_cover(b, pr) for b in br] or [0]) if pr else None}
+                page.evaluate("window.__QA.pause = true")
+                page.screenshot(path=str(qa_dir / f"story_{name}.png"))
+                page.evaluate("window.__QA.pause = false")
+            if t >= pd["until"]:
+                best_scores[name] = {"score": pd["best"], "min": pd["trig"].get("min", 0)}
+                del pending[name]
         act = policy(snap, t) if policy else None
         if act and "click" in act:
             if pressed:
@@ -244,6 +364,15 @@ def run(browser, mode, shots=False):
             (x1, y1), (x2, y2) = act["drag"]
             page.mouse.move(x1, y1); page.mouse.down()
             page.mouse.move(x2, y2, steps=12)
+            page.mouse.up()
+        elif act and "path" in act:
+            # v4: one press through several points (word wheels, drawn paths)
+            if pressed:
+                page.mouse.up(); pressed = False
+            pts = act["path"]
+            page.mouse.move(*pts[0]); page.mouse.down()
+            for pt in pts[1:]:
+                page.mouse.move(*pt, steps=8)
             page.mouse.up()
         elif act and "tap_rel" in act:
             if pressed:
@@ -263,25 +392,48 @@ def run(browser, mode, shots=False):
     end = next((e["t"] for e in evs if e["name"] == "endcard"), None)
     out = {"result": res and res.get("result"), "endcard_at": end, "events": evs,
            "errors": log["errors"], "requests": log["requests"],
-           "max_progress": max_prog, "progress_missing": prog_missing}
+           "max_progress": max_prog, "progress_missing": prog_missing,
+           "story_best": dict(best_scores, **{n: {"score": pd["best"], "min": pd["trig"].get("min", 0)}
+                                              for n, pd in pending.items()}),
+           "overlaps": overlaps, "end_overlaps": (end_sample or {}).get("ov"),
+           "end_layout": (end_sample or {}).get("lay"),
+           "label_covers": covers, "hud_samples": huds, "banner_on_payoff": banner_hits,
+           "text_off_view": offview, "end_off_view": (end_sample or {}).get("off"),
+           "payoff_keys": sorted(pkeys)}
     ctx.close()
     return out
 
 
 def cta_check(browser, net):
     ctx, page, log = open_page(browser, net, speed=6)
-    page.wait_for_function("window.PA && PA.pillRect", timeout=20000)
+    # v4: cfg.ctaPolicy.pill === false means no in-play pill; the end card is then the only CTA to test
+    # (without a pill, wait until the container lets the ad run, or the first tap would be ignored, not counted)
+    page.wait_for_function("window.PA && PA.cfg && (PA.pillRect || ((PA.cfg.ctaPolicy || {}).pill === false"
+                           " && window.__events.some(e => e.name === 'viewable')))", timeout=20000)
     page.wait_for_timeout(300)
     boot_calls = page.evaluate("window.__cta.slice()")  # what the container saw at load (Mintegral: gameReady)
     pill = page.evaluate("PA.pillRect")
-    first_calls = None
+    first_calls, pill_calls, held_calls = None, None, None
+    vw, vh = page.viewport_size["width"], page.viewport_size["height"]
     if net in FIRST_TAP_NO_STORE:  # the first tap only starts the game; the second may open the store
-        page.mouse.click(pill["x"], pill["y"])
+        page.mouse.click(*((pill["x"], pill["y"]) if pill else (vw * 0.5, vh * 0.55)))
         page.wait_for_timeout(200)
         first_calls = page.evaluate("window.__cta.splice(0)")
-    page.mouse.click(pill["x"], pill["y"])
-    page.wait_for_timeout(200)
-    pill_calls = page.evaluate("window.__cta.splice(0)")
+        if pill:
+            # v7: the pill waits for a real move (Unity: the store opens only after gameplay), so a second tap on
+            # it with no play still opens nothing; then one tap on the play area, and the pill opens the store
+            page.mouse.click(pill["x"], pill["y"])
+            page.wait_for_timeout(200)
+            held_calls = page.evaluate("window.__cta.splice(0)")
+            fx, fy = getattr(bot, "PLAY_TAP", (0.5, 0.55))
+            page.mouse.click(vw * fx, vh * fy)
+            page.wait_for_timeout(200)
+            held_calls += page.evaluate("window.__cta.splice(0)")
+            pill = page.evaluate("PA.pillRect") or pill
+    if pill:
+        page.mouse.click(pill["x"], pill["y"])
+        page.wait_for_timeout(200)
+        pill_calls = page.evaluate("window.__cta.splice(0)")
     page.wait_for_function("window.__events.some(e => e.name === %s)" % json.dumps(getattr(bot, "CTA_WAIT", "endcard")),
                            timeout=60000)
     page.wait_for_timeout(500)
@@ -297,8 +449,11 @@ def cta_check(browser, net):
             page.mouse.click(rr["x"], rr["y"])
             page.wait_for_timeout(300)
             retry_calls = page.evaluate("window.__cta.slice()")
-    out = {"boot_calls": boot_calls, "first_calls": first_calls, "pill_calls": pill_calls, "end_calls": end_calls, "calls": calls,
+    out = {"boot_calls": boot_calls, "first_calls": first_calls, "held_calls": held_calls, "pill_calls": pill_calls,
+           "end_calls": end_calls, "calls": calls,
            "retry_calls": retry_calls, "errors": log["errors"],
+           "events": events(page), "log": page.evaluate("window.__log || []"), "stamp": page.evaluate("PA.build"),
+           "pill": bool(pill),
            "requests": [u for u in log["requests"] if u not in ALLOWED_EXTERNAL]}
     ctx.close()
     return out
@@ -342,6 +497,47 @@ def gate_check(browser, net):
     return {"before": before, "t_run": t_run, "t_hold_a": t_hold_a, "t_hold_b": t_hold_b, "t_resume": t_resume,
             "audio_held": audio_held, "audio_resumed": audio_resumed,
             "errors": log["errors"], "requests": [u for u in log["requests"] if u not in ALLOWED_EXTERNAL]}
+
+
+def lang_check(browser, lang):
+    """v4: one language loads, is picked, and draws its text without a missing key (qa/lang_<code>.png)."""
+    ctx, page, log = open_page(browser, lang=lang, speed=2)
+    page.wait_for_timeout(1500)
+    picked = page.evaluate("PA.lang")
+    page.evaluate("window.__QA.pause = true")
+    page.screenshot(path=str(qa_dir / f"lang_{lang}.png"))
+    off = page.evaluate("PA.textOffView ? PA.textOffView() : []")  # v7: a longer language runs off the edge
+    page.evaluate("window.__QA.pause = false")
+    # v5: let the untouched run reach its end card and read every word drawn there: a word from the default
+    # language (or the runtime's English) in another language's cell is a leak (v4 showed "Replay" in French)
+    drawn, info = [], {}
+    try:
+        page.wait_for_function("window.__events.some(e => e.name === 'endcard')", timeout=60000)
+        page.wait_for_timeout(700)
+        page.evaluate("window.__QA.pause = true")
+        page.screenshot(path=str(qa_dir / f"lang_{lang}_end.png"))
+        drawn = page.evaluate("PA.textRects.map(r => r.s)")
+        off += page.evaluate("PA.textOffView ? PA.textOffView() : []")
+        info = page.evaluate("""(() => { const c = PA.cfg || {}, t = c.strings || {}, k = Object.keys(t);
+          const def = c.defaultLang && t[c.defaultLang] ? c.defaultLang : k[0];
+          const ui = {}; Object.keys(PA.UI_STRINGS || {}).forEach(key => ui[key] = [PA.UI_STRINGS[key].en, PA.ui(key)]);
+          return {def: def, tables: t, ui: ui, cta: PA.ctaLabel()}; })()""")
+    except Exception as e:  # no end card in time: reported by the idle checks, not here
+        info = {"error": str(e)[:200]}
+    leaks = []
+    if info.get("def") and lang != info["def"]:
+        dt, lt = info["tables"].get(info["def"], {}), info["tables"].get(lang, {})
+        for s_ in set(drawn):
+            for key, val in dt.items():
+                if isinstance(val, str) and "{" not in val and s_ == val and lt.get(key) != val:
+                    leaks.append({"text": s_, "key": key})
+            for key, (en, here) in info.get("ui", {}).items():
+                if s_ == en and here != en:
+                    leaks.append({"text": s_, "key": "runtime:" + key})
+    out = {"picked": picked, "events": events(page), "errors": log["errors"], "requests": log["requests"],
+           "end_texts": sorted(set(drawn)), "default_text_leaks": leaks, "text_off_view": off}
+    ctx.close()
+    return out
 
 
 def hook_check(browser):
@@ -394,13 +590,37 @@ def replay_check(browser):
             "errors": log["errors"], "requests": log["requests"]}
 
 
+TALL = {"width": 390, "height": 844}  # v5: a 19.5:9 phone (every current iPhone); PORTRAIT is 16:9
+
+
+def seam_rows(path):
+    """v5: rows where the picture breaks across nearly the whole width in the top or bottom fifth: the edge of a
+    plate fitted inside a tall screen with a different picture (a dimmed cover-fit copy) in the band."""
+    a = np.asarray(Image.open(path).convert("L").resize((130, 282)), dtype=np.float32)
+    d = np.abs(np.diff(a, axis=0))
+    frac = (d > 22).mean(axis=1)
+    h = a.shape[0]
+    # v7: 0.9, not 0.65. A band's edge breaks the whole row (1.0 on a synthetic v4 seam); a HUD bar of pills with gaps
+    # reaches about 0.7, and the crowd-runner preset's HUD top paired with a line near the bottom by chance
+    rows = [int(i) / h for i in np.where(frac > 0.9)[0] if 3 < i < h * 0.2 or h * 0.8 < i < h - 4]
+    # a centered world leaves equal bands: its seam is a pair of rows at y and 1 - y. A lone full-width edge (a
+    # hook banner, a HUD bar) has no partner and is not a seam.
+    top, bot = [r for r in rows if r < 0.5], [r for r in rows if r > 0.5]
+    return sorted({round(r, 3) for r in top for q in bot if abs(r + q - 1) < 0.025}
+                  | {round(q, 3) for r in top for q in bot if abs(r + q - 1) < 0.025})
+
+
 def orientation_shots(browser):
-    for name, vp in (("portrait", PORTRAIT), ("landscape", {"width": 844, "height": 390}),
+    seams = {}
+    for name, vp in (("portrait", PORTRAIT), ("tall", TALL), ("landscape", {"width": 844, "height": 390}),
                      ("tablet", {"width": 768, "height": 1024})):
         ctx, page, log = open_page(browser, "web", vp, speed=1)
         page.wait_for_timeout(3500)
         page.screenshot(path=str(qa_dir / f"view_{name}.png"))
         ctx.close()
+        if name in ("tall", "tablet"):
+            seams[name] = seam_rows(qa_dir / f"view_{name}.png")
+    return seams
 
 
 def compare_sheet():
@@ -457,8 +677,14 @@ with sync_playwright() as pw:
         for net in GATED:
             if built(net):
                 report["runs"][f"gate_{net}"] = gate_check(browser, net)
+    if "lang" in only and built("web"):
+        ctx0, p0, _ = open_page(browser, speed=1)
+        langs = p0.evaluate("Object.keys((PA.cfg && PA.cfg.strings) || {})")
+        ctx0.close()
+        for lg in langs:
+            report["runs"][f"lang_{lg}"] = lang_check(browser, lg)
     if "shots" in only:
-        orientation_shots(browser)
+        report["runs"]["views"] = {"seams": orientation_shots(browser)}
         compare_sheet()
     browser.close()
 
@@ -474,6 +700,14 @@ if "idle" in R:
     C["idle_timeout_endcard_by_15s"] = R["idle"]["endcard_at"] is not None and R["idle"]["endcard_at"] <= 15
 if "touch_idle" in R:
     C["touch_once_then_idle_reaches_endcard"] = R["touch_idle"]["endcard_at"] is not None
+    # a started round that times out shows its honest line for at most 1.5 s before the end card; a result
+    # 10 s after the run's only tap is that timeout (a cap of 35 s or more comes later)
+    _evs = R["touch_idle"]["events"]
+    _tap = next((e["t"] for e in _evs if e["name"] == "firstTouch"), None)
+    _line = next((e["t"] for e in _evs if e["name"] == "result"), None)
+    if _tap is not None and _line is not None and _line - _tap >= 9.5:
+        C["touch_idle_line_at_most_1_5s"] = (R["touch_idle"]["endcard_at"] is not None
+                                             and R["touch_idle"]["endcard_at"] - _line <= 1.55)
 if "replay" in R:
     C["replay_restarts_game"] = R["replay"]["changed_pixels"] >= 0.15 and not R["replay"]["new_endcard_within_3s"]
 if "active" in R:
@@ -482,13 +716,21 @@ if "active" in R:
     C[f"active_length_{lo:g}_{hi:g}s"] = R["active"]["endcard_at"] is not None and lo <= R["active"]["endcard_at"] <= hi
 if "fail" in R:
     C["fail_path_loses"] = R["fail"]["result"] not in (None, "win")
+    # "one step short": when the result reports score and goal, a careless run still gets three quarters of the way
+    _res = next((e.get("data") or {} for e in R["fail"]["events"] if e["name"] == "result"), {})
+    if isinstance(_res.get("score"), (int, float)) and isinstance(_res.get("goal"), (int, float)) and _res["goal"] > 0:
+        C["fail_path_ends_close"] = _res["score"] >= 0.75 * _res["goal"]
 for net, api in API.items():
     if f"cta_{net}" in R:
         C[f"cta_{net}_endcard_calls_{api}"] = api in R[f"cta_{net}"]["calls"]
-        C[f"cta_{net}_pill_calls_{api}"] = api in R[f"cta_{net}"]["pill_calls"]
+        pc = R[f"cta_{net}"]["pill_calls"]
+        C[f"cta_{net}_pill_calls_{api}"] = (pc is None and not R[f"cta_{net}"].get("pill")) or (pc is not None and api in pc)
         if net in FIRST_TAP_NO_STORE:
             first = R[f"cta_{net}"]["first_calls"]
             C[f"cta_{net}_first_tap_never_opens_store"] = first is not None and api not in first
+            if R[f"cta_{net}"].get("pill"):
+                held = R[f"cta_{net}"].get("held_calls")
+                C[f"cta_{net}_pill_waits_for_first_move"] = held is not None and api not in held
 if "cta_mintegral" in R:
     C["cta_mintegral_load_calls_gameReady"] = "gameReady" in R["cta_mintegral"]["boot_calls"]
     C["cta_mintegral_endcard_signals_gameEnd"] = "gameEnd" in R["cta_mintegral"]["end_calls"]
@@ -504,6 +746,129 @@ for net in GATED:
         C[f"gate_{net}_pauses_when_hidden"] = (abs(g["t_hold_b"] - g["t_hold_a"]) < 0.02
                                                and g["audio_held"] == "suspended")
         C[f"gate_{net}_resumes"] = g["t_resume"] > g["t_hold_b"] + 0.3 and g["audio_resumed"] == "running"
+# ---- v4 checks ----
+def tracked(run):
+    return [e["data"]["event"] for e in (run or {}).get("events", []) if e["name"] == "track"]
+
+
+if "active" in R:
+    tr = tracked(R["active"])
+    C["analytics_funnel_active"] = all(tr.count(k) == 1 for k in
+                                       ("load", "viewable", "first_touch", "midway", "win", "endcard"))
+if "fail" in R:
+    C["analytics_near_fail_tracked"] = tracked(R["fail"]).count("near_fail") == 1
+if "idle" in R:
+    tr = tracked(R["idle"])
+    C["analytics_idle_timeout_tracked"] = "idle_timeout" in tr and "first_touch" not in tr
+cta_runs = {k: v for k, v in R.items() if k.startswith("cta_")}
+if cta_runs:
+    C["analytics_cta_sources_tracked"] = all(
+        ({"pill", "endcard"} if r.get("pill") else {"endcard"}) <= {
+            e["data"].get("source") for e in r["events"] if e["name"] == "track" and e["data"]["event"] == "cta"}
+        for r in cta_runs.values())
+    C["build_stamp_names_network"] = all((r.get("stamp") or {}).get("network") == k[4:]
+                                         and (r.get("stamp") or {}).get("id", "dev") != "dev"
+                                         for k, r in cta_runs.items())
+for fbnet in ("meta", "moloco"):
+    if f"cta_{fbnet}" in R:
+        C[f"analytics_{fbnet}_logs_game_load"] = "logGameLoad" in R[f"cta_{fbnet}"]["log"]
+C["no_missing_strings"] = all(not any(e["name"] == "missingString" for e in r.get("events", []))
+                              for r in R.values())
+for k, r in R.items():
+    if k.startswith("lang_"):
+        C[f"{k}_picked"] = r["picked"] == k[5:]
+# ---- v5 checks ----
+def _persistent(ovs, n=3):
+    """Overlaps seen in at least n samples at the same place (a label under a label), not a passing effect."""
+    seen = {}
+    for o in ovs or []:
+        k = (tuple(sorted((o["a"], o["b"]))), round(o["x"] / 24), round(o["y"] / 24))
+        seen.setdefault(k, set()).add(o["t"])
+    return [{"texts": list(k[0]), "x": k[1] * 24, "y": k[2] * 24, "samples": len(v)} for k, v in seen.items()
+            if len(v) >= n]
+
+
+def _hit(a, b, pad=2):
+    return a and b and (min(a["x"] + a["w"], b["x"] + b["w"]) - max(a["x"], b["x"]) > pad
+                        and min(a["y"] + a["h"], b["y"] + b["h"]) - max(a["y"], b["y"]) > pad)
+
+
+if "active" in R:
+    report["text_overlaps_in_play"] = _persistent(R["active"].get("overlaps"))
+    C["no_text_overlap_in_play"] = not report["text_overlaps_in_play"]
+    if R["active"].get("end_overlaps") is not None:
+        C["endcard_no_text_overlap"] = not R["active"]["end_overlaps"]
+    lay = R["active"].get("end_layout")
+    if lay:
+        C["endcard_hero_clear_of_stats_and_button"] = not (_hit(lay.get("hero"), lay.get("stats"))
+                                                          or _hit(lay.get("hero"), lay.get("button")))
+    for n, b in (R["active"].get("story_best") or {}).items():
+        C[f"story_{n}_payoff_on_screen"] = b["score"] is not None and b["score"] > b["min"]
+# ---- v6 checks ----
+import re as _re
+NUM = _re.compile(r"^[+\-]?[\d][\d.,]*\s?[KkMm%]?$")
+
+
+def _buried(covs, n=3):
+    seen = {}
+    for o in covs or []:
+        k = (o["s"], round(o["x"] / 24), round(o["y"] / 24))
+        seen.setdefault(k, set()).add(o["t"])
+    return [{"label": k[0], "x": k[1] * 24, "y": k[2] * 24, "samples": len(v)} for k, v in seen.items() if len(v) >= n]
+
+
+def _dead_numbers(samples):
+    """Numbers drawn at one place in at least 70% of the active run's samples that never change: a counter that
+    is on screen but dead (a coin count stuck at 0 for the whole battle)."""
+    if len(samples) < 6:
+        return []
+    spots = {}
+    for smp in samples:
+        for s_, x, y in smp["texts"]:
+            if NUM.match(s_.strip()):
+                spots.setdefault((round(x / 30), round(y / 30)), []).append(s_)
+    return [{"x": k[0] * 30, "y": k[1] * 30, "value": v[0], "samples": len(v)} for k, v in spots.items()
+            if len(v) >= 0.7 * len(samples) and len(set(v)) == 1]
+
+
+if "active" in R:
+    report["labels_buried_in_play"] = _buried(R["active"].get("label_covers"))
+    C["labels_not_buried_under_sprites"] = not report["labels_buried_in_play"]
+    # only the battle itself: a counter that jumps once at the result was still dead while the viewer played
+    _res_t = next((e["t"] for e in R["active"].get("events", []) if e["name"] == "result"), None)
+    report["dead_hud_numbers"] = _dead_numbers([h for h in R["active"].get("hud_samples") or []
+                                                if _res_t is None or h["t"] < _res_t])
+    C["hud_numbers_move_in_play"] = not report["dead_hud_numbers"]
+    for n, b in (R["active"].get("banner_on_payoff") or {}).items():
+        # a "best" frame must say where its payoff is (qa().payoffRect) and keep banners off it
+        C[f"story_{n}_banner_clear_of_payoff"] = b["rect"] is not None and (b["cover"] or 0) <= 0.25
+# ---- v7 checks ----
+def _cut_texts(offs, n=2):
+    seen = {}
+    for o in offs or []:
+        seen.setdefault((o["s"], round(o["x"] / 24)), set()).add(o["t"])
+    return [{"text": k[0], "x": k[1] * 24, "samples": len(v)} for k, v in seen.items() if len(v) >= n]
+
+
+if "active" in R:
+    report["texts_cut_off_in_play"] = _cut_texts(R["active"].get("text_off_view"))
+    C["text_inside_view_in_play"] = not report["texts_cut_off_in_play"]
+    if R["active"].get("end_off_view") is not None:
+        report["texts_cut_off_on_endcard"] = R["active"]["end_off_view"]
+        C["endcard_text_inside_view"] = not R["active"]["end_off_view"]
+    # a game that reports several payoffs (qa().payoffs) must score each "best" beat on its own one
+    if len(R["active"].get("payoff_keys") or []) > 1:
+        loose = [n for n, trig in getattr(bot, "STORYBOARD", []) if "best" in trig and "payoff" not in trig]
+        C["story_beats_score_own_payoff"] = not loose
+        if loose:
+            report["story_beats_without_own_payoff"] = loose
+for k, r in R.items():
+    if k.startswith("lang_") and "default_text_leaks" in r:
+        C[f"{k}_no_default_language_text"] = not r["default_text_leaks"]
+    if k.startswith("lang_") and "text_off_view" in r:
+        C[f"{k}_text_inside_view"] = not r["text_off_view"]
+if "views" in R:
+    C["tall_screen_no_seam"] = not R["views"]["seams"].get("tall")
 C["zero_network_requests"] = all(not r.get("requests") for r in R.values())
 C["no_console_errors"] = all(not r.get("errors") for r in R.values())
 # size: meta's HTML <= 2 MB, google's ZIP <= 5 MB, every other built network's deliverable <= 5 MB
@@ -517,6 +882,8 @@ for net in API:
         f, limit = d / "index.html", 2 * MB
     elif net == "google":
         f, limit = z, 5 * MB
+    elif net == "ironsource":
+        f, limit = d / "index.html", 4 * MB
     else:
         f, limit = (z if z.exists() else d / "index.html"), 5 * MB
     if f.exists():

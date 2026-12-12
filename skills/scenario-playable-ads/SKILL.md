@@ -23,23 +23,21 @@ studio already has art, 3D, sound or music, the build uses those files as they a
 what is missing in their style, or derives the rest from one key art
 ([references/existing-assets.md](references/existing-assets.md)).
 
-**Output:** `dist/<network>/index.html` for nine networks and a local preview, the ZIP each ZIP
-network takes, and a bundle of all of them. A build ships only when it passes the 19 base QA checks
-plus the per-network checks.
+**Output:** `dist/<network>/index.html` for eleven networks and a local preview, the ZIP each ZIP
+network takes, and a bundle of all of them. A build ships only when every QA check passes.
 
-**What was tested.** The scripts pass 67 of 67 checks on the template's placeholder game inside fake
-containers in headless Chromium. On 2 November 2026 that game also passed AppLovin's playable
-preview (portrait), Google's HTML5 validator (App Campaigns profile) and Meta's playable preview
-(spec checks and the CTA tap). Google's Campaign Manager and Display & Video 360 reject the `google`
-ZIP, which needs a `clickTag` there. No other network's own tool was run. Run each network's preview
-first, and say which tools ran when you hand a build over
-([references/networks.md](references/networks.md)).
+**What was tested.** The scripts pass 120 of 120 checks on the template's placeholder game inside
+fake containers in headless Chromium. On 2 November 2026 an earlier build passed AppLovin's playable
+preview, Google's HTML5 validator (App Campaigns profile) and Meta's playable preview; no network's
+own tool has run on the current runtime. Google's Campaign Manager and Display & Video 360 reject
+the `google` ZIP, which needs a `clickTag` there. Run each network's preview first, and say which
+tools ran when you hand a build over ([references/networks.md](references/networks.md)).
 
 Requirements: a local shell, Python 3.12 or later with Pillow, numpy, scipy, fontTools and brotli;
 Playwright for Python with Chromium; ffmpeg. Install with
 `pip install "pillow>=13,<14" "numpy>=2.5,<3" "scipy>=1.18,<2" "fonttools>=4.60,<5" "brotli>=1.1,<2" "playwright>=1.64,<2"`
-then `playwright install chromium`; check with `ffmpeg -version`. The scripts, runtime and template
-sit in this skill's `scripts/` and `assets/` folders, so the agent needs file access to the skill.
+then `playwright install chromium`; check with `ffmpeg -version`. The agent needs file access to
+this skill's `scripts/` and `assets/` folders.
 
 Connection, uploads and the core loop: the `scenario` skill. Image edits: `scenario-image`. Sheets
 and cut-outs: `scenario-game-assets`. SFX and music: `scenario-audio`. Image-to-3D: `scenario-3d`.
@@ -56,7 +54,7 @@ unattended, proceed from tool schemas and flag the gap.
 3. **Assets:** plate, transparent sheets, HUD crops, logo, SFX, music in `assets/raw/`, or studio
    files
 4. **Build:** `src/game.js`; `assets/manifest.json` + `sounds` in `index.src.html`; `prep_assets.py`
-5. **Package:** `build.py --networks all` (the default is `meta,google`)
+5. **Package:** `build.py --networks all`; each image entry names its source (`"from"`)
 6. **QA:** `qa.py --speed 2`, then look at every frame it writes
 7. **Report:** `notes.md`: job ids, the source frame of every asset, tuning, open questions
 
@@ -66,16 +64,16 @@ cp -Rn "$SKILL/assets/template/." "$P/" && mkdir -p "$P/runtime" && cp "$SKILL/a
 python3 "$P/make_placeholders.py" "$P" --font "$SKILL/assets/fonts/fredoka/Fredoka-Bold.woff2"  # optional
 python3 "$SKILL/scripts/asset_inventory.py" "$P"    # only with the studio's own files: analysis/assets_inventory.md
 python3 "$SKILL/scripts/prep_assets.py" "$P"        # assets/raw and intake/ to assets/web/
-python3 "$SKILL/scripts/build.py" "$P" --networks all
+python3 "$SKILL/scripts/build.py" "$P" --networks all --draft   # placeholder art only
 python3 "$SKILL/scripts/qa.py" "$P" --speed 2       # qa/report.json and qa/*.png
 ```
 
-- `cp -Rn` never overwrites what the project already has, such as `intake/`.
+- `cp -Rn` never overwrites what the project has, such as `intake/`.
 - Never edit the runtime or the scripts per game. Work around a gap in the game's own code and write
   it in `notes.md`.
 - Replace the template's game section with your genre. Keep its structure: config, reset, wait,
   play, result, input on pointerdown, draw, `qa()` with `progress`, boot.
-- The hint hand is a vector drawing unless the project adds `assets/web/hand.webp`.
+- The hint pointer is a vector arrow unless the project adds `assets/web/hand.webp`.
 
 ## Start here
 
@@ -87,7 +85,7 @@ once, in one message, for everything the build needs, then wait. Do not generate
    a round ends. Then follow "From an idea" below.
 2. The game name, the logo file, the App Store and Google Play links, and one line on what the
    player does.
-3. The ad networks they run, or "not sure" (the build covers nine).
+3. The ad networks they run, or "not sure" (the build covers eleven).
 4. Whether the game is 3D with a free camera (see the decision points below).
 5. Any art, 3D, sound or music they already have for the game, and whether they own it for ads
    ([references/existing-assets.md](references/existing-assets.md)).
@@ -193,13 +191,13 @@ built in `genres.md`.
 - **Wait, alive, for the first touch.** The gameplay clock is held, the target glows, and the hand
   loops the exact gesture on a real good move. `qa()` exposes `progress`, which stays 0 until the
   first touch.
-- **Three endings:** the goal, a time cap of 35 to 45 s of play, and a 10 s idle timeout. After a
-  start, an honest line shows for at most 1.5 s before the end card.
+- **Three endings:** the goal, a time cap of 35 to 45 s of play, and a 10 s idle timeout. A started
+  round that times out shows an honest line for at most 1.5 s before the end card.
 - **Hint, never a move.** The hand returns after 2.5 s idle and only points.
 - **Mute button, always.** The runtime draws it and it cannot be turned off; `cfg.mute` only moves
   it. It never counts as the first touch.
-- **The first tap never opens the store** on `applovin`, `unity` and `mraid`. The runtime enforces
-  it.
+- **The first tap never opens the store** on `applovin`, `unity`, `mraid`, `ironsource` and
+  `chartboost`, and the pill waits for one real move there (runtime-enforced).
 - **Calm sounds.** Nothing repeats faster than about 3 times a second (`cfg.soundGap`). Duck the
   music around each payoff (`PA.audio.duck`) and boost quiet takes with `boost_db`, never plain
   gain.

@@ -1,6 +1,6 @@
 # Networks: specs and CTA calls
 
-`build.py` writes nine network targets plus a local preview. Each fact below is either checked
+`build.py` writes eleven network targets plus a local preview. Each fact below is either checked
 against the network's own public documentation (with the page) or marked **not confirmed against the
 network's documentation; verify in the network's preview tool before sending**. Pages were read in
 November 2026; networks change their specs, so re-read the page before a first delivery.
@@ -17,23 +17,27 @@ upload.
 `dist/<network>/index.html` is always written. The deliverable is the HTML or the ZIP, as below.
 `--bundle` (implied by `all`) also writes `dist/<project>-networks.zip` with one file per network.
 
-| Target      | Deliverable                                                 | Cap in `build.py`   | CTA call                                | Extras                                                                       | Lifecycle                                                               |
-| ----------- | ----------------------------------------------------------- | ------------------- | --------------------------------------- | ---------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
-| `meta`      | ZIP with `index.html` at the root; the HTML is also written | HTML 2 MB, ZIP 5 MB | `FbPlayableAd.onCTAClick()`             | none                                                                         | none                                                                    |
-| `google`    | ZIP with `index.html` at the root                           | ZIP 5 MB            | `ExitApi.exit()`                        | `<meta name="ad.orientation" content="portrait">`, `exitapi.js`              | none                                                                    |
-| `applovin`  | single HTML                                                 | 5 MB                | `mraid.open(store)`                     | none                                                                         | wait for MRAID `ready`, then viewable                                   |
-| `unity`     | single HTML                                                 | 5 MB                | `mraid.open(store)`                     | none                                                                         | wait for `ready` and viewable; pause on `viewableChange(false)`         |
-| `mraid`     | single HTML, generic MRAID file                             | 5 MB                | `mraid.open(store)`                     | none                                                                         | same as `unity`                                                         |
-| `moloco`    | single HTML                                                 | 5 MB                | `FbPlayableAd.onCTAClick()`             | none                                                                         | none                                                                    |
-| `mintegral` | single HTML                                                 | 5 MB                | `install()`                             | none                                                                         | `gameReady()`, `gameStart()`, `gameEnd()`, `gameRetry()`, `gameClose()` |
-| `liftoff`   | ZIP with `index.html` at the root                           | 5 MB                | `parent.postMessage('download', '*')`   | none                                                                         | `postMessage('complete')` at the end card                               |
-| `pangle`    | ZIP: `index.html` and `config.json`                         | 5 MB                | `window.openAppStore()`                 | playable SDK script in `<body>`; `config.json` `{"playable_orientation": 1}` | none                                                                    |
-| `web`       | single HTML, local preview                                  | none                | a tap opens the store link in a new tab | none                                                                         | none                                                                    |
+| Target       | Deliverable                                                 | Cap in `build.py`   | CTA call                                | Extras                                                                        | Lifecycle                                                                                       |
+| ------------ | ----------------------------------------------------------- | ------------------- | --------------------------------------- | ----------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
+| `meta`       | ZIP with `index.html` at the root; the HTML is also written | HTML 2 MB, ZIP 5 MB | `FbPlayableAd.onCTAClick()`             | none                                                                          | none                                                                                            |
+| `google`     | ZIP with `index.html` at the root                           | ZIP 5 MB            | `ExitApi.exit()`                        | `<meta name="ad.orientation">` from `intake.json` `orientation`, `exitapi.js` | none                                                                                            |
+| `applovin`   | single HTML                                                 | 5 MB                | `mraid.open(store)`                     | none                                                                          | wait for MRAID `ready`, then viewable                                                           |
+| `unity`      | single HTML                                                 | 5 MB                | `mraid.open(store)`                     | none                                                                          | wait for `ready` and viewable; pause on `viewableChange(false)`                                 |
+| `mraid`      | single HTML, generic MRAID file                             | 5 MB                | `mraid.open(store)`                     | none                                                                          | same as `unity`                                                                                 |
+| `moloco`     | single HTML                                                 | 5 MB                | `FbPlayableAd.onCTAClick()`             | none                                                                          | none                                                                                            |
+| `mintegral`  | single HTML                                                 | 5 MB                | `install()`                             | none                                                                          | `gameReady()`, `gameStart()`, `gameEnd()`, `gameRetry()`, `gameClose()`                         |
+| `liftoff`    | ZIP with `index.html` at the root                           | 5 MB                | `parent.postMessage('download', '*')`   | none                                                                          | `postMessage('complete')` at the end card                                                       |
+| `pangle`     | ZIP: `index.html` and `config.json`                         | 5 MB                | `window.openAppStore()`                 | playable SDK script in `<body>`; `config.json` `{"playable_orientation": 1}`  | none                                                                                            |
+| `ironsource` | single HTML                                                 | 4 MB                | `dapi.openStoreUrl()`                   | none                                                                          | wait for `dapi` ready, then viewable; pause on `viewableChange`; start muted at device volume 0 |
+| `chartboost` | single HTML                                                 | 5 MB                | `mraid.open(store)`                     | none                                                                          | same as `unity` (MRAID 2.0)                                                                     |
+| `web`        | single HTML, local preview                                  | none                | a tap opens the store link in a new tab | none                                                                          | none                                                                                            |
 
 ## Per network: confirmed and unconfirmed
 
 Each **Unconfirmed** item below is not confirmed against the network's documentation; verify in the
-network's preview tool before sending.
+network's preview tool before sending. This file names a preview tool only for Meta, Google and
+AppLovin. For any other target, the handover says so and asks the buyer's account manager for the
+network's test tool.
 
 ### Meta
 
@@ -64,7 +68,9 @@ Confirmed on
 [About HTML5 ads for App campaigns](https://support.google.com/google-ads/answer/9981650):
 
 - a ZIP up to 5 MB and 512 files, with relative paths only;
-- `<meta name="ad.orientation" content="portrait">` declares the orientation;
+- `<meta name="ad.orientation">` declares the orientation: `portrait,landscape` by default, since
+  the runtime letterboxes every game in landscape. Set `"orientation": "portrait"` in `intake.json`,
+  or pass `build.py --orientation portrait`, only for a game that cannot letterbox;
 - the exit goes through `ExitApi.exit()` with `exitapi.js` from `tpc.googlesyndication.com`;
 - `exitapi.js` is optional: without it Google adds its own install button;
 - no local storage, and outside files only from Google-hosted libraries;
@@ -147,8 +153,19 @@ and
 
 - The `mraid` file is for MRAID buyers without a dedicated target. It behaves like `unity`,
   including the first-tap rule.
-- ironSource has no target here. Its DAPI page now redirects, so `dapi.openStoreUrl()` is
-  unconfirmed.
+- **ironSource has a target, `ironsource` (DAPI).** It uses `dapi.isReady()` and the `ready` event,
+  `dapi.isViewable()` and `viewableChange`, `dapi.getAudioVolume()` and `audioVolumeChange`, and
+  `dapi.openStoreUrl()` for the CTA. **Unconfirmed:** ironSource's DAPI page now redirects, so none
+  of this is checked against its documentation, and the target has not been run in ironSource's own
+  preview tool. The first-tap rule is applied, as the strict default.
+- **Chartboost has a target, `chartboost`.** It follows the MRAID contract: `mraid.open(store)`,
+  wait for ready and viewable, the first-tap rule. **Unconfirmed:** its size cap (5 MB assumed) and
+  any Chartboost-specific head tag. Check Chartboost's creative specs and its preview before
+  sending.
+- **`build.py --applovin-analytics`** adds AppLovin's `ALPlayableAnalytics-1.0.0.js` to the
+  `applovin` file and reports the funnel through its `trackEvent`. **Unconfirmed:** the script is
+  not in AppLovin's public playable spec. Check that AppLovin's preview accepts the external file
+  before delivering a build with it.
 - [ironSource Exchange's MRAID guidelines](https://docs.unity.com/en-us/grow/programmatic/ironsource-exchange/mraid-specifications-guidelines)
   state MRAID 2.0 and 4 MB for assets plus code. Keep a build for that exchange under 4 MB, below
   this file's 5 MB cap.
@@ -220,15 +237,26 @@ rest:
   `getState() !== 'loading'`, then `isViewable()`, `viewableChange(true)` or `exposureChange > 0`;
   Mintegral defines `gameStart`, calls `gameReady()` and waits. Until then nothing moves: no hook
   tween, no music clock (`PA.realTime` stays 0). Other targets start at once.
-- **First tap.** On `applovin`, `unity` and `mraid`, `PA.net.cta()` does nothing until the viewer
-  has touched the ad at least once before (the mute button never counts); it emits `ctaHeld`
-  instead. `qa.py` checks that the first tap on PLAY FREE opens nothing on those targets.
+- **First tap.** On `applovin`, `unity`, `mraid`, `ironsource` and `chartboost`, `PA.net.cta()` does
+  nothing until the viewer has touched the ad at least once before (the mute button never counts);
+  it emits `ctaHeld` instead. `qa.py` checks that the first tap on PLAY FREE opens nothing on those
+  targets.
+- **After gameplay.** On the same targets the pill, the side panel and any in-game CTA also wait for
+  one real move: a tap that reached the game, not a store button (`PA.input.plays`). Unity's page
+  above says the store opens only after gameplay interaction.
+  - The pill is drawn dimmed until `PA.net.ctaReady("pill")`.
+  - The end card keeps the first-tap rule only, so a viewer who never played can still install.
+  - `qa.py` checks it as `cta_<net>_pill_waits_for_first_move`.
 - Pause and resume: `viewableChange(false)`, `exposureChange(0)` or `gameClose()` hold the loop and
   suspend audio; the matching show event resumes. `visibilitychange` pauses too.
 - `PA.emit('endcard')` calls `PA.net.gameEnd()` once per round (Mintegral `gameEnd()`, Liftoff
   `complete`); `PA.emit('replay')` calls `PA.net.gameRetry()` (Mintegral `gameRetry()`). A game
   needs no call of its own.
 - Outside a container (local preview) a tap opens the store link in a new tab.
+- **Funnel events** reach a network only through its own sink: `FbPlayableAd` logging on `meta` and
+  `moloco`, and AppLovin's script with `build.py --applovin-analytics`. On every other target they
+  leave the page only through `window.PA_ANALYTICS` or `cfg.analytics.postMessage`. Say so in the
+  handover.
 
 ## Rules for every target
 

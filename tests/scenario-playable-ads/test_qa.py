@@ -35,7 +35,7 @@ class FullQaTests(unittest.TestCase):
     def setUpClass(cls):
         cls.tmp = tempfile.mkdtemp()
         cls.project = playable.new_project(cls.tmp)
-        playable.run(playable.SCRIPTS / "build.py", cls.project, "--networks", "all")
+        playable.build(cls.project, "--networks", "all")
         cls.out = playable.run(playable.SCRIPTS / "qa.py", cls.project, "--speed", "2", check=False)
         cls.report = json.loads((cls.project / "qa" / "report.json").read_text())
 
@@ -53,10 +53,18 @@ class FullQaTests(unittest.TestCase):
         for net in playable.NETWORKS[:-1]:
             self.assertTrue(any(k.startswith(f"cta_{net}_") for k in checks), net)
             self.assertIn(f"{net}_size_ok", checks)
-        for net in ("applovin", "unity", "mraid", "mintegral"):
+        for net in ("applovin", "unity", "mraid", "mintegral", "ironsource", "chartboost"):
             self.assertIn(f"gate_{net}_nothing_runs_before_viewable", checks)
-        for net in ("applovin", "unity", "mraid"):
+        for net in ("applovin", "unity", "mraid", "ironsource", "chartboost"):
             self.assertIn(f"cta_{net}_first_tap_never_opens_store", checks)
+            self.assertIn(f"cta_{net}_pill_waits_for_first_move", checks)
+
+    def test_the_funnel_languages_and_layout_are_checked(self):
+        checks = self.report["checks"]
+        for name in ("analytics_funnel_active", "build_stamp_names_network", "no_text_overlap_in_play",
+                     "endcard_text_inside_view", "tall_screen_no_seam"):
+            self.assertIn(name, checks)
+        self.assertTrue(any(k.startswith("lang_") and k.endswith("_picked") for k in checks))
 
     def test_the_untouched_viewer_reaches_the_end_card_without_play(self):
         idle = self.report["runs"]["idle"]
@@ -65,7 +73,7 @@ class FullQaTests(unittest.TestCase):
 
     def test_storyboard_frames_are_written(self):
         qa = self.project / "qa"
-        for name in ("hook_0.0s.png", "hook_1.5s.png", "view_portrait.png", "view_tablet.png", "view_landscape.png"):
+        for name in ("hook_0.0s.png", "hook_1.5s.png", "view_portrait.png", "view_tall.png", "view_tablet.png", "view_landscape.png"):
             self.assertTrue((qa / name).is_file(), name)
         self.assertTrue(list(qa.glob("story_*.png")))
 

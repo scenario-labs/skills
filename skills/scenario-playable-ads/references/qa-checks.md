@@ -4,7 +4,7 @@
 network. A fake container proves the wiring, not the network's own validator: test in each network's
 preview tool (see [networks.md](networks.md)).
 
-## Base checks (19)
+## Base checks
 
 | Check                                        | Rule                                                                          |
 | -------------------------------------------- | ----------------------------------------------------------------------------- |
@@ -15,9 +15,11 @@ preview tool (see [networks.md](networks.md)).
 | `idle_never_autoplays`                       | untouched, `qa().progress` exists and stays 0 until the end card              |
 | `idle_timeout_endcard_by_15s`                | untouched, the end card shows within 15 s                                     |
 | `touch_once_then_idle_reaches_endcard`       | one tap at 0.8 s, then nothing: the idle timeout or the cap ends it           |
+| `touch_idle_line_at_most_1_5s`               | that run's `result` line holds at most 1.5 s before the end card              |
 | `replay_restarts_game`                       | Replay changes at least 15% of the screen, and no end card returns within 3 s |
 | `active_wins`, `active_length_33_52s`        | `qa_bot.active` wins, end card at 33 to 52 s                                  |
 | `fail_path_loses`                            | `qa_bot.fail` plays badly and does not win                                    |
+| `fail_path_ends_close`                       | the fail run's `result` reaches 75% of `goal`: one step short, not a wipeout  |
 | `cta_{meta,google}_{endcard,pill}_calls_...` | 4 checks: both buttons call the network's CTA                                 |
 | `zero_network_requests`, `no_console_errors` | across every run                                                              |
 | `meta_size_ok`, `google_size_ok`             | 2 MB HTML for Meta, 5 MB ZIP for Google                                       |
@@ -26,25 +28,86 @@ preview tool (see [networks.md](networks.md)).
 
 Run for every network built into `dist/`, on top of the base 19:
 
-| Check                                     | Rule                                                                    |
-| ----------------------------------------- | ----------------------------------------------------------------------- |
-| `cta_{net}_{endcard,pill}_calls_{api}`    | the exact CTA call of that network, from both buttons                   |
-| `cta_{net}_first_tap_never_opens_store`   | applovin, unity, mraid: the first tap on PLAY FREE opens nothing        |
-| `cta_mintegral_load_calls_gameReady`      | plus `..._endcard_signals_gameEnd` and `..._replay_signals_gameRetry`   |
-| `cta_liftoff_endcard_posts_complete`      | Liftoff gets `complete` at the end card                                 |
-| `gate_{net}_nothing_runs_before_viewable` | applovin, unity, mraid, mintegral: no clock, no audio, no tap before go |
-| `gate_{net}_runs_after_viewable`          | plus `..._pauses_when_hidden` (clock and sound) and `..._resumes`       |
-| `{net}_size_ok`                           | the deliverable is under that network's cap                             |
-| `package_ok_{net}`                        | ZIP targets hold `index.html` at the root; pangle also `config.json`    |
+| Check                                     | Rule                                                                                            |
+| ----------------------------------------- | ----------------------------------------------------------------------------------------------- |
+| `cta_{net}_{endcard,pill}_calls_{api}`    | the exact CTA call of that network, from both buttons                                           |
+| `cta_{net}_first_tap_never_opens_store`   | applovin, unity, mraid, ironsource, chartboost: the first tap opens nothing                     |
+| `cta_{net}_pill_waits_for_first_move`     | the same five: the pill opens nothing until one tap on the play area                            |
+| `cta_mintegral_load_calls_gameReady`      | plus `..._endcard_signals_gameEnd` and `..._replay_signals_gameRetry`                           |
+| `cta_liftoff_endcard_posts_complete`      | Liftoff gets `complete` at the end card                                                         |
+| `gate_{net}_nothing_runs_before_viewable` | applovin, unity, mraid, mintegral, ironsource, chartboost: no clock, no audio, no tap before go |
+| `gate_{net}_runs_after_viewable`          | plus `..._pauses_when_hidden` (clock and sound) and `..._resumes`                               |
+| `{net}_size_ok`                           | the deliverable is under that network's cap                                                     |
+| `package_ok_{net}`                        | ZIP targets hold `index.html` at the root; pangle also `config.json`                            |
+
+## Funnel, language, text and layout checks
+
+Run on every build, on top of the base and per-network checks. On the template with all eleven
+targets the total is 120 checks.
+
+Analytics and the build stamp:
+
+- `analytics_funnel_active`: the active run tracks `load`, `viewable`, `first_touch`, `midway`,
+  `win` and `endcard`, each once.
+- `analytics_near_fail_tracked`: the fail run tracks `near_fail` once.
+- `analytics_idle_timeout_tracked`: the untouched run tracks `idle_timeout` and no `first_touch`.
+- `analytics_cta_sources_tracked`: each CTA run tracks `cta` with the sources `pill` and `endcard`.
+- `analytics_{meta,moloco}_logs_game_load`: the fake container saw `FbPlayableAd.logGameLoad()`.
+- `build_stamp_names_network`: every built file carries `PA_BUILD` with a real id and its own
+  network.
+
+Languages, only when `cfg.strings` holds tables:
+
+- `no_missing_strings`: no run emits `missingString`.
+- `lang_<code>_picked`: each language forced by QA is picked. Read `qa/lang_<code>.png` once.
+- `lang_<code>_no_default_language_text`: in a non-default language, the end card draws no word of
+  the default table or of the runtime's English.
+- `lang_<code>_text_inside_view`: no text runs past the screen edge in that language.
+
+Text and layout:
+
+- `no_text_overlap_in_play`: no two texts cover each other at one place in three or more of the
+  once-a-second samples of the active run. `report.json` lists them as `text_overlaps_in_play`.
+- `endcard_no_text_overlap`: the same on the end card, 1 s after it opens.
+- `endcard_hero_clear_of_stats_and_button`: the end card's hero image touches neither the stats
+  panel nor the button.
+- `text_inside_view_in_play` and `endcard_text_inside_view`: no text runs more than 4 px and 3% of
+  its width past the screen edge. Fit titles with `PA.draw.text(..., {maxW})`.
+- `labels_not_buried_under_sprites`: no text is more than 35% covered by sprites drawn after it, in
+  three or more samples.
+- `hud_numbers_move_in_play`: a number drawn in one place for most of the active run changes at
+  least once before the result. Draw a number that is meant to stay (a price, a cost) with
+  `{fixed: true}`.
+- `tall_screen_no_seam`: the 19.5:9 view (`qa/view_tall.png`) has no full-width break in its top or
+  bottom fifth. Fill the bands around a fitted world with `PA.draw.plate`.
+
+Storyboard frames with a `"best"` trigger:
+
+- `story_<name>_payoff_on_screen`: the best score in the frame's window beats its `"min"`.
+- `story_<name>_banner_clear_of_payoff`: `qa()` gives `payoffRect`, and no banner covers more than
+  25% of it.
+- `story_beats_score_own_payoff`: when `qa()` returns `payoffs` with two or more names, every
+  `"best"` beat names its own with `"payoff": "<name>"`.
+
+Texts are tracked only when drawn with `PA.draw.text` or a helper that uses it, and sprites only
+through `drawImage`. Raw `fillText` and shapes drawn with paths are not seen. The tracking runs in
+QA only; a shipped file never wraps the canvas.
 
 ## The QA bot (`qa_bot.py`)
 
-- `active(snap, t)` plays well; `fail(snap, t)` plays badly. A fail bot that returns `None` is the
-  idle run again, so the losing path stays untested.
+- `active(snap, t)` plays well; `fail(snap, t)` plays carelessly and ends one step short, not far
+  behind. A fail bot that returns `None` is the idle run again, so the losing path stays untested.
 - Bots make the first touch themselves and may read any field of the `qa()` snapshot.
 - `STORYBOARD` names frames of the active run; `STORYBOARD_IDLE` frames of the untouched run. Sample
   the hook at 0.6 s or later: the template tweens it in after 0.1 s.
 - Triggers filter on event data: `{"event": "bench", "data": {"count": {">=": 4}}}`.
+- A `"best"` trigger keeps the frame where the payoff peaks, instead of a fixed delay:
+  `("3-payoff", {"event": "payoff", "best": lambda s: s.get("payoff", 0), "window": 1.2, "min": 0.2})`.
+  `qa()` returns `payoff`, how big the payoff is on screen right now, 0 when there is none.
+- A bot action `{"path": [(x, y), ...]}` is one press through several points, for word wheels and
+  drawn lines.
+- `PLAY_TAP = (fx, fy)` names a spot on the play area that counts as a real move, for the pill
+  check. The default is (0.5, 0.55) of the view: keep the screen center free of buttons.
 - `COMPARE` maps storyboard frames to recording frames for `storyboard_vs_real.jpg`.
 - A level a good player clears faster can declare `ACTIVE_LENGTH = (lo, hi)`; the check is then
   named `active_length_<lo>_<hi>s`. Keep the ad itself 35 to 45 s, and never pad the level.
@@ -53,7 +116,12 @@ Run for every network built into `dist/`, on top of the base 19:
 
 ## What `build.py` refuses
 
-- External `src` or `href`, except `exitapi.js` on `google` and the playable SDK on `pangle`.
+- An inlined image whose manifest entry has no `"from"`, or whose `"from"` names a file that is not
+  in the project. `"from"` is the recording frame or the supplied file the image was made from.
+  `--draft` skips this for a test build, which is never delivered; the `web` preview alone always
+  builds.
+- External `src` or `href`, except `exitapi.js` on `google`, the playable SDK on `pangle`, and
+  AppLovin's analytics script with `--applovin-analytics`.
 - `fetch`, `XMLHttpRequest`, `localStorage` and `sessionStorage` in the game's own code.
 - Emoji code points in the source.
 - A deliverable over its network's size cap (exit code 1, `OVER LIMIT` in the log).
@@ -66,19 +134,26 @@ and check by eye that compression did not damage the supplied art
 
 ## What the game must do
 
-- Emit `result` with `{result: 'win' | 'close'}` when play ends, then `endcard`.
+- Emit `result` with `{result: 'win' | 'close'}` when play ends, then `endcard`. Add `score` and
+  `goal` (a boss: damage dealt and its full health) so `fail_path_ends_close` can run. A started
+  round that times out holds its line at most 1.5 s; a played ending may hold its result longer.
 - Emit `replay` on Replay. The runtime calls `PA.net.gameEnd()` and `PA.net.gameRetry()` by itself.
 - Expose `qa()` with `phase`, `scale`, `progress`, client-coordinate targets and `cta`.
-- Call `PA.net.cta()` for every store exit, and nothing else.
+- Call `PA.net.cta(source)` for every store exit, and nothing else. `source` names the button for
+  analytics; the runtime's own buttons pass `pill`, `endcard` and `side`.
+- Draw every word through `PA.t(key, vars)` when the game has `cfg.strings`, and every text through
+  `PA.draw.text`, so the language and text checks see it.
+- Add nothing for analytics: the runtime derives the funnel from the events above and from its own
+  buttons.
 
-## After 19 of 19
+## After every check passes
 
 All checks passing is the floor. Open these and fix anything unreadable, overlapping, too small or
 off-model:
 
 - `qa/hook_*.png`;
 - every `qa/story_*.png`;
-- the three `qa/view_*.png`;
+- the four `qa/view_*.png`;
 - `qa/storyboard_vs_real.jpg`.
 
 Each archetype build found 5 or 6 such bugs this way.

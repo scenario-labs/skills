@@ -1,4 +1,5 @@
 {
+  "_note": "Every image entry needs \"from\": the recording frame(s) or client file(s) it was made from, as paths in the project (e.g. \"analysis/frames/f_2.5.png\"); build.py refuses a network build without it, and refuses any placeholder not yet replaced (--draft for test builds only). An element no frame shows is not in the game: take it out of the level.",
   "images": [
     {
       "name": "bg",
@@ -79,7 +80,11 @@
       "fade_s": 0.3,
       "bitrate": "48k"
     },
-    { "name": "music", "src": "assets/raw/music.mp3", "bitrate": "40k" }
+    {
+      "name": "music",
+      "src": "assets/raw/music.mp3",
+      "bitrate": "40k"
+    }
   ],
   "fonts": [
     {

@@ -29,6 +29,12 @@ More keys:
   "mask": "ellipse" | "rrect:24"   alpha mask for round HUD icons and pills cropped from a screenshot.
   audio "boost_db": 10   makeup gain plus a -1 dBFS peak limiter (alimiter), for quiet payoff sounds.
       Plain gain_db clips peaky takes.
+  "sheets": [{"name": "hero", "src": "assets/raw/hero_sheet.png", "grid": [4, 2],
+      "rows": [{"anim": "walk", "view": "dr"}, {"anim": "walk", "view": "ur"}], "height": 200}]
+      a moving sprite (any body) for PA.actor: one atlas assets/web/<name>.webp with every frame on a
+      shared anchor ("anchor": "base" feet on one baseline, or "center" for flyers and top-down), plus
+      assets/web/sheets.js (always written; included before the runtime) and
+      assets/raw/<name>_sheet_check.png.
   "fonts": [{"name": "font", "src": "assets/raw/Font.ttf", "text": "ABC...", "wght": 700}]
       subset (and instance a variable font at wght) into assets/web/<name>.woff2.
 
@@ -223,6 +229,136 @@ for spec in man.get("images", []):
     total += path.stat().st_size
     print(f"{path.name:18s} {img.width}x{img.height}  {path.stat().st_size / 1024:6.1f} KB")
 
+VIEWS = {"r": 0, "dr": 45, "d": 90, "dl": 135, "l": 180, "ul": 225, "u": 270, "ur": 315}
+
+
+def frame_anchor(a, mode):
+    """Anchor of one frame (alpha mask a): the x of the body's core (the mask eroded, so swinging legs,
+    wings, tails and antennae do not move it) and, for "base", the lowest opaque row (where it touches
+    the ground); for "center", the core's center of mass."""
+    from scipy import ndimage
+    ys, xs = np.where(a)
+    h = ys.max() - ys.min() + 1
+    core = ndimage.binary_erosion(a, iterations=max(2, int(h * 0.08)))
+    if core.sum() < a.sum() * 0.08:
+        core = a
+    cy, cx = ndimage.center_of_mass(core)
+    return (cx, ys.max() + 1) if mode == "base" else (cx, cy)
+
+
+def make_sheet(spec):
+    """One sprite sheet (any body: biped, quadruped, blob, flyer, vehicle) into one atlas with equal cells,
+    every frame aligned on a shared anchor so feet stay planted and nothing jitters. Writes
+    assets/web/<name>.webp and returns the metadata the runtime's PA.actor reads."""
+    sheet = clear_grid_lines(Image.open(root / spec["src"]))[0].convert("RGBA")
+    cols, nrows = spec["grid"]
+    rows = spec["rows"]
+    assert len(rows) == nrows, f"{spec['name']}: grid has {nrows} rows, 'rows' lists {len(rows)}"
+    counts = [r.get("frames", cols) for r in rows]
+    found = blobs(sheet)
+    cw, ch = sheet.width // cols, sheet.height // nrows
+    use_blobs = len(found) == sum(counts) and spec.get("cut", "auto") != "grid"
+    frames, k = [], 0
+    for ri, n in enumerate(counts):
+        row = []
+        for ci in range(n):
+            if use_blobs:
+                b = found[k]; k += 1
+                pad = 8
+                box = (max(0, b[0] - pad), max(0, b[1] - pad), min(sheet.width, b[2] + pad), min(sheet.height, b[3] + pad))
+            else:
+                box = (ci * cw, ri * ch, (ci + 1) * cw, (ri + 1) * ch)
+            im = cutout(sheet.crop(box), {**spec, "trim": True})
+            row.append(im)
+        frames.append(row)
+    mode = spec.get("anchor", "base")
+    # one scale per row: rows drawn at slightly different sizes (front vs back view) are matched to the
+    # first row's median height, unless "normalize": false
+    heights = [np.median([f.height for f in row]) for row in frames]
+    norm = [heights[0] / h if spec.get("normalize", True) else 1 for h in heights]
+    items, warns = [], []
+    for ri, row in enumerate(frames):
+        med = np.median([f.height for f in row])
+        for ci, f in enumerate(row):
+            walker = mode == "base" and not rows[ri].get("fps")  # wings and fins change a flyer's size on purpose
+            if walker and abs(f.height - med) > med * 0.12:
+                warns.append(f"row {ri} frame {ci}: {f.height}px tall vs row median {med:.0f}px (a different pose or a cut problem)")
+            if norm[ri] != 1:
+                f = f.resize((max(1, round(f.width * norm[ri])), max(1, round(f.height * norm[ri]))), Image.LANCZOS)
+            ax, ay = frame_anchor(np.array(f)[:, :, 3] > 24, mode)
+            items.append((ri, ci, f, ax, ay))
+    # fit the tallest frame to "height" px; cells are symmetric about the anchor so a mirrored frame lines up
+    tall = max(it[2].height for it in items)
+    s = spec.get("height", 200) / tall
+    left = max(it[3] for it in items) * s
+    right = max(it[2].width - it[3] for it in items) * s
+    up = max(it[4] for it in items) * s
+    down = max(it[2].height - it[4] for it in items) * s
+    half = int(np.ceil(max(left, right))) + 2
+    W, Ay = half * 2, int(np.ceil(up)) + 2
+    H = Ay + int(np.ceil(down)) + 2
+    atlas = Image.new("RGBA", (W * max(counts), H * nrows), (0, 0, 0, 0))
+    for ri, ci, f, ax, ay in items:
+        g = f.resize((max(1, round(f.width * s)), max(1, round(f.height * s))), Image.LANCZOS)
+        atlas.alpha_composite(g, (ci * W + round(half - ax * s), ri * H + round(Ay - ay * s)))
+    # how still the body is within each row, in atlas px: a jump here shows as jitter in the game
+    for ri in range(nrows):
+        cells = [np.array(atlas.crop((ci * W, ri * H, (ci + 1) * W, (ri + 1) * H)))[:, :, 3] > 24
+                 for ci in range(counts[ri])]
+        tops = [np.where(c)[0].min() for c in cells if c.any()]
+        if mode == "base" and not rows[ri].get("fps") and len(tops) > 1 and max(tops) - min(tops) > H * 0.12:
+            warns.append(f"row {ri}: the top of the body moves {max(tops) - min(tops)}px between frames "
+                         f"({100 * (max(tops) - min(tops)) / H:.0f}% of the cell); fine for a hop, wrong for a walk")
+    path = out / f"{spec['name']}.webp"
+    atlas.save(path, "WEBP", quality=spec.get("quality", 82), method=6)
+    check_sheet(spec, atlas, W, H, half, Ay, counts)
+    anims = {}
+    for ri, r in enumerate(rows):
+        a = anims.setdefault(r.get("anim", "walk"), {"views": {}, "frames": counts[ri], "fps": r.get("fps")})
+        a["views"][r.get("view", "r")] = ri
+    meta = {"src": "{{" + path.name + "}}", "w": W, "h": H, "ax": half, "ay": Ay, "anchor": mode,
+            "anims": {k: {kk: vv for kk, vv in v.items() if vv is not None} for k, v in anims.items()}}
+    print(f"{path.name:18s} {atlas.width}x{atlas.height}  {path.stat().st_size / 1024:6.1f} KB  sheet {spec['name']}: "
+          f"{sum(counts)} frames, cell {W}x{H}, cut by {'blobs' if use_blobs else 'grid'}")
+    for w in warns:
+        print(f"  check {spec['name']}: {w}")
+    return meta, path.stat().st_size
+
+
+def check_sheet(spec, atlas, W, H, half, Ay, counts):
+    """assets/raw/<name>_sheet_check.png: each row's frames with the anchor and baseline drawn, then an
+    onion skin of the whole row stacked on the anchor (a sharp silhouette means a steady cycle). One small
+    image to look at instead of every frame."""
+    from PIL import ImageDraw
+    n = max(counts) + 1
+    img = Image.new("RGBA", (W * n, H * len(counts)), (236, 240, 246, 255))
+    d = ImageDraw.Draw(img)
+    for ri, cnt in enumerate(counts):
+        onion = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+        for ci in range(cnt):
+            cell = atlas.crop((ci * W, ri * H, (ci + 1) * W, (ri + 1) * H))
+            img.alpha_composite(cell, (ci * W, ri * H))
+            ghost = cell.copy()
+            ghost.putalpha(Image.fromarray((np.array(cell)[:, :, 3] * (0.9 / cnt + 0.1)).astype(np.uint8)))
+            onion.alpha_composite(ghost)
+        img.alpha_composite(onion, (cnt * W, ri * H))
+        for ci in range(cnt + 1):
+            x0, y0 = ci * W, ri * H
+            d.line((x0, y0 + Ay, x0 + W, y0 + Ay), fill=(255, 40, 160, 255), width=1)
+            d.line((x0 + half, y0 + Ay - 10, x0 + half, y0 + Ay + 4), fill=(255, 40, 160, 255), width=1)
+            d.rectangle((x0, y0, x0 + W - 1, y0 + H - 1), outline=(180, 190, 205, 255))
+    img.thumbnail((1400, 1400))
+    img.save((root / spec["src"]).with_name(spec["name"] + "_sheet_check.png"))
+
+
+# sprite sheets for PA.actor: always write assets/web/sheets.js (included before the runtime), even when empty
+sheets = {}
+for spec in man.get("sheets", []):
+    meta, size = make_sheet(spec)
+    sheets[spec["name"]] = meta
+    total += size
+(out / "sheets.js").write_text("window.PA_SHEETS = " + json.dumps(sheets, separators=(",", ":")) + ";\n")
+
 # trim leading/trailing silence on one-shots so they fire instantly
 TRIM = ("silenceremove=start_periods=1:start_threshold=-45dB,"
         "areverse,silenceremove=start_periods=1:start_threshold=-50dB,areverse")
@@ -257,8 +393,22 @@ for spec in man.get("fonts", []):
     opts.flavor = "woff2"
     opts.layout_features = ["kern", "liga"]
     sub = subset.Subsetter(opts)
-    sub.populate(text=spec.get("text") or "".join(chr(c) for c in range(32, 127)))
+    # v4: printable ASCII plus every other character the game's text uses (string tables in src/, config.json and
+    # variants.json), so French accents, Turkish or Vietnamese letters stay in the HUD font. A script the font has
+    # no glyphs for (Arabic, Thai, CJK in a Latin font) falls back to the device font: give that language its own
+    # font file in the manifest ("text" lists its characters).
+    used = set()
+    for f in list((root / "src").glob("*.js")) + list((root / "src").glob("*.html")) + \
+            [root / "config.json", root / "variants.json"]:
+        if f.exists():
+            used |= {ch for ch in f.read_text(encoding="utf-8", errors="ignore") if ord(ch) > 126 and ch.isprintable()}
+    base_text = spec.get("text") or "".join(chr(c) for c in range(32, 127))
+    sub.populate(text=base_text + "".join(sorted(used)))
     sub.subset(font)
+    missing = sorted(ch for ch in used if ord(ch) not in font.getBestCmap())
+    if missing:
+        print(f"note: {spec['name']} has no glyph for {len(missing)} character(s) the game uses "
+              f"({''.join(missing[:20])}...): they draw in the device font")
     path = out / f"{spec['name']}.woff2"
     font.flavor = "woff2"
     font.save(path)
