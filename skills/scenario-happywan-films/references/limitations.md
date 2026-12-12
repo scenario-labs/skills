@@ -31,7 +31,8 @@ Both members shared one schema.
 
 - Billed seconds were output seconds plus the seconds of every reference or source video.
 - On the standard member, 1080P cost four times 480P and twice 720P per second. Prime cost about 1.4
-  times the standard member at the same resolution.
+  times the standard member at the same resolution. A 10 second 480P clip with two images was quoted
+  100 CU on the standard member and 140 CU on Prime, and Prime billed the quote.
 - A Smart duration was quoted as a 10 second clip. The real bill is unknown.
 - `dry_run` quoted a payload that mixed `image` with `referenceImages`, so it does not validate.
 - Outputs were H.264 at 24 fps with stereo AAC. "1080P" meant about the pixel count of 1920 by 1080:
@@ -49,6 +50,7 @@ Render times, several jobs overlapping, so a range and not a benchmark:
 | 35 s, 10 images, a video, 3 audio | standard | failed after 83 |
 | 35 s, the same inputs             | Prime    | 22              |
 | 30 s, 7 images                    | Prime    | 10              |
+| 10 s at 480P, 2 images            | Prime    | 3               |
 
 Progress reached about 85% in the first quarter of a render and stayed there, on jobs that finished
 and on jobs that failed.
@@ -90,10 +92,18 @@ counts, and drift. It does not catch flicker, motion quality, or anything about 
 Two more Prime films, reviewed the same way, supplied the facing, setup, and added-parts findings in
 [prompting.md](prompting.md).
 
+- **Paper-cut test, Prime, 480P, 2 images, 10 s.** Exactly one fox from a two-view sheet, every beat
+  in order, the lamp switched on, flat shapes sharp at 480P. Each beat landed 1 to 2 seconds early,
+  leaving a 2.5 second hold. The fox gained a mouth, nose, arms, and legs for the actions it was
+  given, and a door described only in words gained a knob.
+
 ## 3. Limits to plan around
 
 - **Object permanence past 30 seconds.** No missing or doubled characters in eight clips of 20
   seconds or the one of 30; both problems in both clips of 45.
+- **Short clips run fast.** At 10 seconds, beats came early and left a hold at the end.
+- **Actions win over the design lock.** A part the action needs is added, however the prompt forbids
+  it.
 - **Medium follows the reference image**, not the world the character is in.
 - **Added parts and multiplied people.** The model embellishes a reference design.
 - **Facing and direction of travel** are not inferred from the action.
@@ -110,6 +120,15 @@ Make a sheet of one frame per second and read it against the prompt:
 
 ```bash
 ffmpeg -i out.mp4 -vf "fps=1,scale=-2:300,tile=5x4:padding=4" -q:v 5 sheet-%02d.jpg
+```
+
+Size the grid to the clip: `tile=5x2` for 10 seconds, `5x4` for 20. One frame per second at 300
+pixels misses small added parts (a mouth, a knob). For those, sheet the subject's region at 4 frames
+per second and full height, and put a frame beside its reference image:
+
+```bash
+ffmpeg -i out.mp4 -vf "fps=4,crop=iw/2:ih:iw/4:0,scale=-2:480,tile=5x4:padding=4" -q:v 3 dense-%02d.jpg
+ffmpeg -i ref.png -i out.mp4 -filter_complex "[1:v]trim=start=9,scale=-2:480[f];[0:v]scale=-2:480[r];[r][f]hstack" -frames:v 1 side.png
 ```
 
 - [ ] The first frame shows real content, not black, white, or an empty set.
@@ -134,7 +153,7 @@ ffmpeg -i out.mp4 -vf "fps=1,scale=-2:300,tile=5x4:padding=4" -q:v 5 sheet-%02d.
 ## 5. Not tested
 
 - `auto`, text-only generation, first and last frame, `extend`, Smart duration.
-- 480P quality, 3:4, more than ten images, more than one reference video.
+- 480P beyond flat shapes, 3:4, more than ten images, more than one reference video.
 - Voice references with one speaker, on either member. A song on Prime.
-- The three lock rules in [prompting.md](prompting.md).
+- Rule 3 of [prompting.md](prompting.md); rules 1 and 2 ran once, in the paper-cut test.
 - The same prompt on both members, or against another video family.

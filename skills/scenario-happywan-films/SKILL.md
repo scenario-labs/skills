@@ -1,6 +1,6 @@
 ---
 name: scenario-happywan-films
-description: "Use when making a long single-pass video, short film, animation, or music video with Alibaba's HappyWan or HappyWan Prime on Scenario via MCP: 15 to 45 second multi-shot clips with native sound and dialogue, many reference images, a blockout or playblast as video reference, a song as audio reference, a person or vehicle swap by video edit, or reviewing a result for its known limits. Keywords: HappyWan, Happy Wan, Wan 4.0, long-form, R2V, V2V, timed shot script."
+description: "Use when making a long single-pass video, short film, animation, or music video with Alibaba's HappyWan or HappyWan Prime on Scenario via MCP: 15 to 45 second multi-shot clips with native sound and dialogue, many reference images, a blockout or playblast as video reference, a song as audio reference, a person or vehicle swap by video edit, or reviewing a result for its known limits. Keywords: HappyWan, Happy Wan, long-form, R2V, V2V, timed shot script."
 license: MIT
 ---
 
@@ -14,8 +14,9 @@ This skill is for long-format work on that family: short films, animation, and m
 as one timed script. It teaches the prompt that works, what each reference type controls, and the
 limits to plan around. The older Wan members belong to the `scenario-wan` skill.
 
-Every claim here comes from eleven films of 20 to 45 seconds made at authoring time, each reviewed
-frame by frame. [references/limitations.md](references/limitations.md) holds the evidence.
+Every claim here comes from eleven films of 20 to 45 seconds and one 10 second test, made at
+authoring time and each reviewed frame by frame.
+[references/limitations.md](references/limitations.md) holds the evidence.
 
 Connection and the core generation loop: see the `scenario` skill in this repo. Assembly and
 lip-sync: `scenario-video`. Voices and music: `scenario-audio`. Reference images that hold a
@@ -35,6 +36,7 @@ authoring time: a standard member, cheaper and slower, and Prime, faster and dea
 | Swap a person, vehicle or prop | `taskType: "edit"`, source in `referenceVideos`, one image      |
 | Continue a clip                | `taskType: "extend"`; `duration` is the new part only           |
 | Open or close on a still       | `image`, `endImage`; never together with any reference input    |
+| Open on a still and keep refs  | no such payload: stage the still's composition in beat one      |
 | Song as the soundtrack         | `referenceAudios`, and the prompt says to keep it exactly       |
 | Camera and staging from previs | a blockout in `referenceVideos`, stand-ins named in the prompt  |
 | Cheap test of a risky idea     | `resolution: "480P"`, a quarter of the 1080P price at authoring |
@@ -43,6 +45,7 @@ authoring time: a standard member, cheaper and slower, and Prime, faster and dea
 - The prompt names inputs per type, in list order: Image 1, Video 1, Audio 1.
 - A reference or source video is billed per second on top of the output. Images and audio are not.
 - `edit` ignores `duration` and `aspectRatio`: the output follows the source.
+- `audio` is on by default and costs the same off: leave it on and script the sound in the prompt.
 - Renders are long: 18 to 64 minutes on the standard member and 3 to 30 on Prime at authoring time.
   Re-call `jobs_wait` with `pending_job_ids` until the job ends. Never resubmit a job that is still
   running.
@@ -54,6 +57,8 @@ authoring time: a standard member, cheaper and slower, and Prime, faster and dea
 ### How long, and with which member
 
 - Aim for 15 to 30 seconds per generation. Clips of 20 and 30 seconds held their cast and props.
+- A 10 second clip held its cast, but every beat landed 1 to 2 seconds early and left a 2.5 second
+  hold. Under 15 seconds, give the last beat an action that fills it, or trim the hold afterwards.
 - Both 45 second stories followed every beat but lost object permanence: openings vanished and
   returned, puppets changed places, copies of the heroine appeared.
 - For a longer story, write two or three clips of 15 to 20 seconds on the same references and join
@@ -134,13 +139,20 @@ The full prompt pattern, the three lock rules, and four prompts that ran:
 - Promising lip-sync to a supplied song, or exact voices from audio references.
 - Hanging the story on a number changing on screen. A counter ticked up, but lives never dropped and
   a progress bar did not fill on cue. Add exact interface elements afterwards.
+- Scripting an action the design cannot perform. A fox with no mouth or legs was told to speak and
+  run: the model gave her a mouth, a nose, arms, and legs, though the prompt forbade each by name.
+  Put the part in the reference image, or rewrite the action (a voice off screen, a slide instead of
+  a run).
+- Leaving a story element out of every reference. A door the location image lacked, described in
+  words, gained a knob halfway. Make an image of it first.
 - Leaving facing unstated. A robot flew forward through six doors with its eye toward the camera, so
   it entered each one backwards.
 - Leaving the rider and vehicle setup to one mention. An edit showed the pilot on an open saddle
   outside and in a closed cockpit in close-ups kept from the source.
 - Trusting a reference to stop additions. The model added ice spikes, struts, and extra copies of a
   person from a location image. Use the design lock in
-  [references/prompting.md](references/prompting.md); it is a proposal not yet confirmed by a run.
+  [references/prompting.md](references/prompting.md). In its one test it held the cast count and the
+  set, and lost to actions the design lacked.
 - Mixing `image` or `endImage` with reference inputs. `dry_run` still returns a quote for that
   payload, so a quote is not validation.
 - Reading progress as a health signal: it reached about 85% early and stayed there on good and

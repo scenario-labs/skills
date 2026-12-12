@@ -48,7 +48,13 @@ Sound: [effects in order]. [Music and instruments, or "No music".]
 - **Style images**: describe the medium as a physical process ("watercolor wash and grainy colored
   pencil on white paper, animated on twos") and end the palette with what to leave out.
 - **Sheets**: several views or several objects on one image work, and the prompt can point inside
-  them ("the bottom-left view", "the brass tool on the left of Image 9").
+  them ("the bottom-left view", "the brass tool on the left of Image 9"). For a sheet with two views
+  of one character, say so: "it shows the same single fox twice; one character, not two". With that
+  line and a cast rule, a 10 second test kept one fox.
+- **Opening on a still while keeping references**: `image` cannot ride with reference inputs. Open
+  beat one on "the full view of Image N, composed exactly like Image N". That gave a close match of
+  the composition, with the character already in it. For the exact still, make a separate clip from
+  `image` with no references and join the two (`scenario-video`).
 - **Readable text**: put it in a reference image and repeat it in the prompt in quotes. A logo on a
   sticker, a word on a radio, and a tag with five words all came out legible.
 - **Blockout video**: say it is a rough rehearsal, list every stand-in and what it stands for, say
@@ -61,11 +67,15 @@ Sound: [effects in order]. [Music and instruments, or "No music".]
   stay: cuts, camera, framing, performance, lip movement, light, grade, props, sound. Repeat the
   dialogue lines.
 
-## Three lock rules (a proposal, not yet confirmed by a run)
+## Three lock rules (tested once)
 
 Two failure modes recur: the model adds things the reference does not have, and it breaks scene
 logic and orientation. These rules aim to prevent both. Use them, check the result against the
 matching checklist items in [limitations.md](limitations.md), and keep what helps.
+
+One 10 second test used rules 1 and 2. The cast count, the set, and facing held. The design lock
+lost wherever the script asked for an action the design could not perform. A fox with no mouth was
+told to speak and gained a mouth. With no legs, she was told to run and gained legs and arms.
 
 ### 1. Lock the design to the reference
 
@@ -78,6 +88,11 @@ Match Image N exactly in every shot: same shape, parts, proportions, colors and 
 - When a beat changes the surface (frost, mud, damage), bound it: how much, and when it is gone. "A
   thin film of frost, no spikes or ice growths; it has melted by the next door."
 - When a location image contains a person or animal, say whether they are in the film and how many.
+- Give every story element its own image. A door the location image lacked, described as "a plain
+  gray rectangle, no handle", gained a knob from the middle of the clip.
+- Match the action to the design. A character that speaks needs a mouth in its image, and one that
+  runs needs legs. Otherwise rewrite the action: a voice off screen, a slide, a hop of the whole
+  shape.
 
 Seen without it: "frost forming on its shell" became a full coat of ice spikes that carried into the
 next world; one woman in a location image became two or three; a vehicle gained struts and a nose
