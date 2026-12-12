@@ -1,0 +1,309 @@
+{
+  "clear": {
+    "way_m": 0.55,
+    "pass_m": 0.4,
+    "door_m": 1.15,
+    "hearth_m": 1.3,
+    "wall_gap_m": [0.02, 0.07],
+    "between_m": 0.14,
+    "seat_out_m": [0.06, 0.34],
+    "askew_deg": [2.5, 11.0],
+    "edge_m": 0.14,
+    "post_m": 0.36
+  },
+  "pieces": {
+    "table_long_a": {
+      "kind": "table",
+      "size_m": [2.2, 0.83, 0.82],
+      "front_deg": 90.0,
+      "top_m": 0.81,
+      "solid": true
+    },
+    "chair_a": {
+      "kind": "chair",
+      "size_m": [0.56, 0.56, 0.95],
+      "front_deg": 116.0,
+      "solid": true
+    },
+    "bench_a": {
+      "kind": "bench",
+      "size_m": [1.5, 0.34, 0.48],
+      "front_deg": 90.0,
+      "solid": true
+    },
+    "stool_a": {
+      "kind": "stool",
+      "size_m": [0.43, 0.45, 0.46],
+      "front_deg": 90.0,
+      "solid": true
+    },
+    "shelf_a": {
+      "kind": "shelf",
+      "size_m": [1.29, 0.4, 2.0],
+      "front_deg": 90.0,
+      "solid": true
+    },
+    "coffer_a": {
+      "kind": "coffer",
+      "size_m": [1.1, 0.5, 0.5],
+      "front_deg": 90.0,
+      "top_m": 0.49,
+      "solid": true
+    },
+    "desk_a": {
+      "kind": "desk",
+      "size_m": [0.92, 0.69, 1.1],
+      "front_deg": 90.0,
+      "solid": true
+    },
+    "barrel_a": {
+      "kind": "barrel",
+      "size_m": [0.74, 0.74, 0.95],
+      "front_deg": 90.0,
+      "top_m": 0.94,
+      "solid": true
+    },
+    "stores_a": {
+      "kind": "stores",
+      "size_m": [1.8, 1.49, 1.07],
+      "front_deg": 90.0,
+      "solid": true
+    },
+    "woodpile_a": {
+      "kind": "woodpile",
+      "size_m": [1.6, 0.5, 0.76],
+      "front_deg": 90.0,
+      "solid": true
+    },
+    "box_bed_a": {
+      "kind": "bed",
+      "size_m": [2.3, 1.27, 1.73],
+      "front_deg": 90.0,
+      "solid": true,
+      "head_to_wall": true
+    },
+    "rug_a": {
+      "kind": "rug",
+      "size_m": [2.4, 1.6, 0.012],
+      "front_deg": 90.0,
+      "solid": false
+    },
+    "candlestick_a": {
+      "kind": "candlestick",
+      "size_m": [0.22, 0.2, 0.42],
+      "front_deg": 90.0,
+      "solid": false,
+      "light": "candle"
+    },
+    "books_a": {
+      "kind": "books",
+      "size_m": [0.55, 0.53, 0.25],
+      "front_deg": 90.0,
+      "solid": false
+    },
+    "crockery_a": {
+      "kind": "crockery",
+      "size_m": [0.6, 0.6, 0.38],
+      "front_deg": 90.0,
+      "solid": false
+    },
+    "firedogs_a": {
+      "kind": "firedogs",
+      "size_m": [0.9, 0.51, 0.45],
+      "front_deg": 90.0,
+      "solid": false
+    },
+    "lantern_a": {
+      "kind": "lantern",
+      "size_m": [0.25, 0.25, 0.5],
+      "front_deg": 90.0,
+      "solid": false
+    },
+    "chandelier_a": {
+      "kind": "chandelier",
+      "size_m": [1.3, 1.25, 0.88],
+      "front_deg": 90.0,
+      "solid": false
+    },
+    "counter_a": {
+      "kind": "counter",
+      "size_m": [2.8, 0.83, 1.1],
+      "front_deg": 90.0,
+      "solid": true
+    },
+    "notice_board_a": {
+      "kind": "board",
+      "size_m": [2.4, 1.01, 2.5],
+      "front_deg": 90.0,
+      "solid": true
+    },
+    "settle_a": {
+      "kind": "settle",
+      "size_m": [1.78, 0.6, 1.45],
+      "front_deg": 90.0,
+      "solid": true
+    },
+    "bed_b": {
+      "kind": "bed",
+      "size_m": [1.9, 1.03, 0.92],
+      "front_deg": 0.0,
+      "solid": true,
+      "head_to_wall": true
+    },
+    "small_table_a": {
+      "kind": "small_table",
+      "size_m": [1.28, 0.74, 0.74],
+      "front_deg": 90.0,
+      "top_m": 0.73,
+      "solid": true
+    },
+    "dresser_a": {
+      "kind": "dresser",
+      "size_m": [1.07, 0.57, 1.9],
+      "front_deg": 90.0,
+      "solid": true
+    },
+    "cauldron_a": {
+      "kind": "cauldron",
+      "size_m": [0.4, 0.63, 1.11],
+      "front_deg": 18.0,
+      "solid": true
+    },
+    "table_b": {
+      "kind": "table",
+      "size_m": [2.12, 0.82, 0.78],
+      "front_deg": 90.0,
+      "top_m": 0.78,
+      "solid": true
+    },
+    "chair_b": {
+      "kind": "chair",
+      "size_m": [0.46, 0.47, 0.95],
+      "front_deg": 175.0,
+      "solid": true
+    },
+    "coffer_b": {
+      "kind": "coffer",
+      "size_m": [1.18, 0.6, 0.55],
+      "front_deg": 90.0,
+      "top_m": 0.54,
+      "solid": true
+    },
+    "stool_b": {
+      "kind": "stool",
+      "size_m": [0.44, 0.3, 0.46],
+      "front_deg": 90.0,
+      "solid": true
+    },
+    "bench_b": {
+      "kind": "bench",
+      "size_m": [1.48, 0.38, 0.46],
+      "front_deg": 90.0,
+      "solid": true
+    }
+  },
+  "rooms": {
+    "house_hall": {
+      "must": [
+        ["table", "small_table"],
+        ["bench", "stool", "settle"]
+      ],
+      "sets": [
+        {
+          "set": "rug",
+          "piece": "rug",
+          "where": "hearth"
+        },
+        {
+          "set": "hearth",
+          "piece": "cauldron"
+        },
+        {
+          "set": "table",
+          "table": "table",
+          "seats": {
+            "piece": "bench",
+            "sides": "long",
+            "each": [1, 1]
+          },
+          "on": [
+            ["crockery", 1, 2],
+            ["candlestick", 1, 1]
+          ],
+          "count": [1, 1],
+          "wall_off_m": 0.9,
+          "or": {
+            "set": "table",
+            "table": "small_table",
+            "seats": {
+              "piece": "stool",
+              "sides": "long",
+              "each": [1, 1]
+            },
+            "on": [
+              ["crockery", 1, 1],
+              ["candlestick", 0, 1]
+            ],
+            "wall_off_m": 0.8
+          }
+        },
+        {
+          "set": "wall",
+          "pieces": ["settle"],
+          "count": [1, 1],
+          "by": "hearth"
+        },
+        {
+          "set": "wall",
+          "pieces": ["dresser", "woodpile", "coffer", "bench"],
+          "count": [2, 4]
+        },
+        {
+          "set": "corner",
+          "pieces": ["barrel", "stool", "stool"],
+          "count": [1, 3]
+        }
+      ]
+    },
+    "chamber": {
+      "must": ["bed"],
+      "sets": [
+        {
+          "set": "wall",
+          "pieces": ["bed", "bed"],
+          "count": [1, 2]
+        },
+        {
+          "set": "wall",
+          "pieces": ["coffer", "stool", "coffer"],
+          "count": [1, 3]
+        },
+        {
+          "set": "rug",
+          "piece": "rug",
+          "where": "open"
+        }
+      ]
+    },
+    "store": {
+      "must": [["stores", "barrel"]],
+      "sets": [
+        {
+          "set": "corner",
+          "pieces": ["barrel", "barrel", "coffer"],
+          "count": [2, 3]
+        },
+        {
+          "set": "wall",
+          "pieces": ["stores", "woodpile", "coffer", "barrel"],
+          "count": [2, 4]
+        },
+        {
+          "set": "corner",
+          "pieces": ["barrel", "stool"],
+          "count": [1, 2]
+        }
+      ]
+    }
+  }
+}

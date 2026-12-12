@@ -196,6 +196,7 @@ Adreno
 Agnieszka
 Aguiar
 Aguilera
+Akademisk
 Alessandro
 Alexa
 Alexandrov
@@ -231,6 +232,7 @@ BFECC
 BOTW
 BPOLY
 BPTC
+BRANZ
 BRDF
 BSDF
 Balatro
@@ -272,6 +274,7 @@ COEP
 CPJKU
 CTEO
 CUDA
+Cadw
 Caillaud
 Caillaud's
 Cappiello
@@ -300,6 +303,7 @@ Cristiana
 Crytek
 Csolver
 Csound
+Cupa
 Cura
 Cyanilux
 DALL-E
@@ -556,6 +560,7 @@ Manesh
 Manny
 Marko
 Markowski
+Marmion
 Matsumoto
 Mauna
 Maxime
@@ -596,6 +601,7 @@ Mykaiju
 Myzta
 NFOR
 NGSP
+NHBC
 NPOT
 NURBS
 Nachman
@@ -683,6 +689,7 @@ Piktiv
 Pitela
 Pixezy
 Pixologic
+Pizarras
 PlayableBehaviour
 Playz
 Plemya
@@ -772,6 +779,7 @@ SCAL
 SDFGI
 SMAA
 SMRT
+SPAB
 SPIR
 SRGB
 SSAO
@@ -798,6 +806,7 @@ Seumas
 Shao
 Sharma
 Shdw
+Shieling
 Shikong
 Shuriken
 Sidenvall
@@ -972,6 +981,7 @@ applovin
 archs
 areaa
 areab
+arrises
 artic
 asetpts
 asyncio
@@ -1002,6 +1012,7 @@ bluu
 bmap
 bmesh
 bokeh
+bressummer
 byref
 camo
 captioner
@@ -1078,6 +1089,7 @@ fbaipublicfiles
 fcurve
 fcurves
 ffprobe
+flaunches
 floreo
 fract
 fribidi
@@ -1146,6 +1158,7 @@ krea
 kuaishou
 lacunarity
 laggy
+laminations
 lanczos
 layerize
 lerp
@@ -1161,6 +1174,8 @@ libraqm
 libvorbis
 libvpx
 libx264
+ligger
+liggers
 ligne
 limboai
 lkfs
@@ -1337,6 +1352,7 @@ riso
 risograph
 roas
 rrect
+sarking
 scipy
 scons
 scroller
@@ -1347,6 +1363,7 @@ sfar
 shengshu
 shfmt
 shiboken
+shippon
 shmup
 sleitnick
 slerp
@@ -1499,6 +1516,7 @@ vrimg
 vsync
 washi
 wdth
+weatherings
 webrtc
 webtoon
 webtoons

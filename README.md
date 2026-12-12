@@ -401,14 +401,15 @@ lighting and rendering, pipeline scripting.
 
 ### Expert tools: Unreal Engine
 
-Game engine. A lead and nine specialists that drive Unreal Engine 5.8 on macOS through Editor
-Python, headless jobs, and Epic's Unreal MCP server: world building, materials, lighting and
-rendering, gameplay, animation, cinematics, VFX, pipeline automation, performance.
+Game engine. A lead and ten specialists that drive Unreal Engine 5.8 on macOS through Editor Python,
+headless jobs, and Epic's Unreal MCP server: world building, buildings from a plan, materials,
+lighting and rendering, gameplay, animation, cinematics, VFX, pipeline automation, performance.
 
 | Skill                                                                                                          | Use it for                                                                                                                                                   |
 | -------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | [scenario-unreal-expert](skills/game-engines/unreal/scenario-unreal-expert/SKILL.md)                           | Unreal lead: Editor Python, headless UnrealEditor-Cmd jobs, Epic's Unreal MCP server, the Remote Control API, console commands, 5.8 traps                    |
 | [scenario-unreal-animation](skills/game-engines/unreal/scenario-unreal-animation/SKILL.md)                     | Unreal animation: skeletal import, IK Rig and Retargeter, Motion Matching and Pose Search, root motion, foot IK, Control Rig                                 |
+| [scenario-unreal-buildings](skills/game-engines/unreal/scenario-unreal-buildings/SKILL.md)                     | Unreal buildings from data: brief to plan, walls and roofs built as their trades build them, Geometry Script meshes, Lumen interiors, furniture by rule      |
 | [scenario-unreal-cinematics](skills/game-engines/unreal/scenario-unreal-cinematics/SKILL.md)                   | Unreal cinematics with Sequencer: shot lists, master and shot sequences, cameras and lenses, per-shot lighting, Movie Render Graph output                    |
 | [scenario-unreal-gameplay](skills/game-engines/unreal/scenario-unreal-gameplay/SKILL.md)                       | Unreal gameplay: characters and abilities, enemy AI, HUD, Blueprint vs C++, GAS, StateTree vs Behavior Tree, Enhanced Input, replication                     |
 | [scenario-unreal-lighting-rendering](skills/game-engines/unreal/scenario-unreal-lighting-rendering/SKILL.md)   | Unreal lighting and rendering: physical units and exposure, Lumen, MegaLights, virtual shadow maps, sky and fog, post process, path tracer                   |

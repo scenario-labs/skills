@@ -13,6 +13,7 @@ Start with the lead skill, `scenario-unreal-expert`.
 | Skill                                 | Use it when                                                                                                                                              |
 | ------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `scenario-unreal-animation`           | a UE5 task involves characters in motion: "import FBX from Maya" with a skeleton, "retarget animations", IK Rig, IK Retargeter, feet sinking or...       |
+| `scenario-unreal-buildings`           | a building for an Unreal Engine 5 game must be made from data instead of placed by hand: a house, inn, farm, town hall, workshop, gatehouse or shrine... |
 | `scenario-unreal-cinematics`          | making a trailer, cutscene, cinematic or short film in Unreal Engine 5.8 with Sequencer: shot lists, master and shot sequences, cameras, lenses...       |
 | `scenario-unreal-expert`              | an agent drives Unreal Engine 5.8 on a Mac for any task: Editor Python (the unreal module), headless UnrealEditor-Cmd -run=pythonscript jobs, Epic's...  |
 | `scenario-unreal-gameplay`            | building or debugging UE5 gameplay: a character with double jump or dash, abilities with cooldowns, enemy AI that patrols, chases and attacks, a...      |
@@ -39,6 +40,12 @@ Start with the lead skill, `scenario-unreal-expert`.
   command in the skills is marked "not yet run in Unreal"; C++ builds and the MCP toolsets are
   untested. Treat the in-engine code paths as unverified until a first live run
   (`tests/OPEN_ISSUES.md` in the build project).
+- `scenario-unreal-buildings` was added afterward and stands apart from the three points above. It
+  is a method that ran in Unreal Engine 5.8.4 on Windows 11, in one game project, and not on macOS.
+  It ships reference sheets (data shapes, rules, checks and their broken cases) and one sample of
+  its data files (`assets/sample/`: a brief, its resolved file with the plan, a look, the rules, the
+  furniture library and catalog entries of one house, then the same house in a second region): no
+  `ue_<domain>.py` module, no offline check, no graded scenario.
 
 ## Requirements
 
@@ -50,7 +57,7 @@ console commands, commandlets and UAT. The offline layers of the modules run wit
 ## Install
 
 ```bash
-npx skills add scenario-labs/skills --skill scenario-unreal-expert scenario-unreal-animation scenario-unreal-cinematics scenario-unreal-gameplay scenario-unreal-lighting-rendering scenario-unreal-materials scenario-unreal-performance scenario-unreal-pipeline-automation scenario-unreal-vfx scenario-unreal-world-building
+npx skills add scenario-labs/skills --skill scenario-unreal-expert scenario-unreal-animation scenario-unreal-buildings scenario-unreal-cinematics scenario-unreal-gameplay scenario-unreal-lighting-rendering scenario-unreal-materials scenario-unreal-performance scenario-unreal-pipeline-automation scenario-unreal-vfx scenario-unreal-world-building
 ```
 
 The installer puts the skills side by side, which the specialists need: they import the lead skill's
@@ -64,6 +71,7 @@ Ported from
 built on 2026-09-24, with these changes: the `scenario-` prefix on every skill name, this
 repository's frontmatter (`name`, `description`, `license`), no version line in the skill bodies,
 the sibling-install line in each `SKILL.md`, and paths into the build project made relative.
+`scenario-unreal-buildings` is not part of that port: it was written for this repository.
 
 Mentions of v0.1, v0.2, v1 or v2 inside the references and code comments name the internal drafts of
 2026-09-24.

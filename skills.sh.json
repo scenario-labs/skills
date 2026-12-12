@@ -227,10 +227,11 @@
     },
     {
       "title": "Expert tools: Unreal Engine",
-      "description": "Game engine. A lead and nine specialists that drive Unreal Engine 5.8 on macOS through Editor Python, headless jobs, and Epic's Unreal MCP server: world building, materials, lighting and rendering, gameplay, animation, cinematics, VFX, pipeline automation, performance.",
+      "description": "Game engine. A lead and ten specialists that drive Unreal Engine 5.8 on macOS through Editor Python, headless jobs, and Epic's Unreal MCP server: world building, buildings from a plan, materials, lighting and rendering, gameplay, animation, cinematics, VFX, pipeline automation, performance.",
       "skills": [
         "scenario-unreal-expert",
         "scenario-unreal-animation",
+        "scenario-unreal-buildings",
         "scenario-unreal-cinematics",
         "scenario-unreal-gameplay",
         "scenario-unreal-lighting-rendering",
