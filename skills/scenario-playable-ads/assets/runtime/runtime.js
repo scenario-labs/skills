@@ -2,7 +2,7 @@
  *
  * Sections: config, network adapter, audio, scaling, tweens, input, effects, drawing helpers,
  * end card, main loop, boot. A game calls PA.boot(cfg, game); game provides init(), update(dt, realDt),
- * draw(ctx), and optionally onDown/onMove/onUp(x, y) and qa().
+ * draw(ctx), and optionally onDown/onMove/onUp(x, y), onTap(x, y) for a second finger's tap, and qa().
  *
  * Coordinates: the game draws in logical units. The play area is at least 720x1280 logical
  * (portrait); wider screens letterbox the play area to 9:16 and draw side panels with the logo and
@@ -559,6 +559,9 @@
     master: null,
     bufs: {},
     last: {},
+    // sounds asked for before their clip decoded: the first tap creates the context, so its own sound
+    // (a pop, a jump) would be silent. They play when the clip is ready, if that is within 0.25 s.
+    early: {},
     music: null,
     musicGain: null,
     wantMusic: false,
@@ -592,6 +595,9 @@
           function (b) {
             audio.bufs[k] = b;
             if (k === PA.cfg.music && audio.wantMusic) audio.startMusic();
+            const e = audio.early[k];
+            delete audio.early[k];
+            if (e && PA.realTime - e.t <= 0.25) audio.play(k, e.vol, e.rate);
           },
           function () {
             /* a bad clip only loses its sound */
@@ -600,8 +606,14 @@
       });
     },
     play: function (name, vol, rate, minGap) {
+      if (!audio.ctx) return;
       const b = audio.bufs[name];
-      if (!b || audio.ctx.state !== "running") return;
+      if (!b) {
+        if ((PA.cfg.sounds || {})[name])
+          audio.early[name] = { t: PA.realTime, vol: vol, rate: rate };
+        return;
+      }
+      if (audio.ctx.state !== "running") return;
       const now = audio.ctx.currentTime;
       // no sound repeats faster than about 3 times a second (cfg.soundGap, default 0.3 s): rapid repeats grate
       const gap = Math.max(
@@ -864,8 +876,16 @@
         return;
       }
     }
+    if (input.id !== null) {
+      // PA.input tracks one pointer, so a drag never jumps fingers. A second finger's tap still reaches a game
+      // whose verb is a tap (onTap); a game without one ignores it, and it is not a move.
+      if (PA.game.onTap) {
+        input.plays++;
+        PA.game.onTap(p.x, p.y);
+      }
+      return;
+    }
     input.plays++;
-    if (input.id !== null) return;
     input.id = e.pointerId;
     input.down = true;
     input.x = input.sx = p.x;
