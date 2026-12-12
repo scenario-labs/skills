@@ -38,6 +38,9 @@ rewritten to name no game.
 - **References for runtime features.** `sprite-motion.md`, `localization.md`, `analytics.md` and
   `variants.md` document what the runtime and `build.py` already do. They name no other company's
   product: the market observations behind them stay out of this repository.
+- **A review after QA.** `qa.py` proves the wiring; `review-rubric.md` asks whether a stranger would
+  play and install, scored by a reviewer that did not make the build. Six of its fifteen checks stop
+  a ship on their own.
 - **Presets.** A preset is a finished game for one genre, filled from `config.json`: a first build
   then costs a config and art, not a new game. `tune.py` sets its difficulty from a good and a
   careless bot. The sort preset's cap is 60 s, above the 35 to 45 s rule in SKILL.md; its PRESET.md
