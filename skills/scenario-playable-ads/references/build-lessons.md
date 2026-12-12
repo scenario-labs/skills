@@ -6,7 +6,9 @@ in each `archetype-*.md` guide.
 ## Game code
 
 - **Act on pointerdown.** Set the move target or the tap result in `onDown`. A quick tap can press
-  and release between two frames; acting on move or up loses it.
+  and release between two frames; acting on move or up loses it. When the verb is a tap, also set
+  `onTap`: `PA.input` tracks one finger, and `onTap` gets a second finger's tap (the template sets
+  `onTap: onDown`).
 - **Keep your own `started` flag** and clear it in `reset()`. `PA.input.touched` survives Replay,
   and the game must wait again after Replay. The template does this.
 - **Clamp actors to a traced floor polygon** of the plate, inset per actor size, so nobody walks on

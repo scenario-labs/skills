@@ -30,6 +30,32 @@ async function unlocked(cfg: Record<string, unknown> = {}, opts = {}) {
 }
 
 describe("unlock", () => {
+  it("plays the first tap's own sound once its clip decodes", async () => {
+    const env = await loadRuntime({ audio: true });
+    const game = await boot(env, { sounds: SOUNDS }, undefined);
+    env.frame(16);
+    // the first tap creates the context, then the game asks for its sound before any clip decoded
+    game.onDown.mockImplementation(() => env.PA.audio.play("pop", 0.7, 1.1));
+    env.tap(180, 300);
+    const ctx = FakeAudioContext.last!;
+    expect(ctx.started).toHaveLength(0);
+    ctx.decodes[0].ok({ clip: "pop" });
+    expect(ctx.started.map((s) => s.buffer.clip)).toEqual(["pop"]);
+    expect(ctx.started[0].playbackRate.value).toBe(1.1);
+  });
+
+  it("drops an early sound whose clip decodes too late", async () => {
+    const env = await loadRuntime({ audio: true });
+    const game = await boot(env, { sounds: SOUNDS }, undefined);
+    env.frame(16);
+    game.onDown.mockImplementation(() => env.PA.audio.play("pop"));
+    env.tap(180, 300);
+    const ctx = FakeAudioContext.last!;
+    env.run(0.5);
+    ctx.decodes[0].ok({ clip: "pop" });
+    expect(ctx.started).toHaveLength(0);
+  });
+
   it("waits for the first touch, then decodes every embedded clip", async () => {
     const env = await loadRuntime({ audio: true });
     await boot(env, { sounds: SOUNDS });
