@@ -45,6 +45,7 @@ authoring time: a standard member, cheaper and slower, and Prime, faster and dea
 - The prompt names inputs per type, in list order: Image 1, Video 1, Audio 1.
 - A reference or source video is billed per second on top of the output. Images and audio are not.
 - `edit` ignores `duration` and `aspectRatio`: the output follows the source.
+- A job from text alone or from `image`/`endImage` runs as `auto`, whatever `taskType` says.
 - `audio` is on by default and costs the same off: leave it on and script the sound in the prompt.
 - Renders are long: 18 to 64 minutes on the standard member and 3 to 30 on Prime at authoring time.
   Re-call `jobs_wait` with `pending_job_ids` until the job ends. Never resubmit a job that is still
