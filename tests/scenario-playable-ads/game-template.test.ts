@@ -474,13 +474,22 @@ describe("payoff", () => {
     while (game.qa().score < score) popOne();
   }
 
-  it("reports where the payoff is even when the tenth pop empties the screen", async () => {
+  it("holds the payoff when the tenth pop empties the screen, and fires it on a later pop", async () => {
     // the fastest pieces (vy 239) show 0.84 s after they spawn, before the next one spawns at 0.9 s:
-    // a player who pops each piece as it shows reaches the payoff with nothing else in the level
+    // a player who pops each piece as it shows reaches the tenth pop with nothing else on screen
     vi.spyOn(Math, "random").mockReturnValue(0.99);
     await load();
     for (let i = 0; i < 10; i++) popOne();
-    expect(event("payoff").data.popped).toBe(0);
+    // no "MEGA POP! +0" over an empty sky
+    expect(event("payoff")).toBeUndefined();
+    expect(frame().hud.some((c) => c.k === "banner")).toBe(false);
+    // the next piece to rise into view carries it
+    for (let i = 0; i < 60 && !event("payoff"); i++) step(0.05);
+    const p = event("payoff");
+    expect(p.data.popped).toBeGreaterThan(0);
+    expect(p.data.score).toBe(10 + p.data.popped);
+    const banner = frame().hud.find((c) => c.k === "banner");
+    expect(banner?.a.slice(1, 3)).toEqual(["MEGA POP!", "+" + p.data.popped]);
     const rect = game.qa().payoffRect;
     expect(rect).not.toBeNull();
     expect([rect.w, rect.h]).toEqual([80, 80]);
@@ -541,7 +550,8 @@ describe("payoff", () => {
     PA.runTimers(1);
     expect(game.qa().phase).toBe("result");
     const banner = frame().hud.find((c) => c.k === "banner");
-    expect(banner?.a[1]).toBe("TIME OUT!");
+    const left = 40 - game.qa().score;
+    expect(banner?.a[1]).toBe(left <= 10 ? "SO CLOSE!" : "NICE TRY!");
   });
 });
 
@@ -579,7 +589,8 @@ describe("endings", () => {
     expect(PA.sounds.at(-1)).toEqual(["fail", 1]);
     expect(PA.ducks.at(-1)).toEqual([0.15, 2.5]);
     const banner = frame().hud.find((c) => c.k === "banner");
-    expect(banner?.a.slice(1, 3)).toEqual(["TIME OUT!", "39 to go!"]);
+    // never "TIME OUT!": the round clock still had seconds left
+    expect(banner?.a.slice(1, 3)).toEqual(["NICE TRY!", "39 to go!"]);
     expect(banner?.a[3]).toMatchObject({ color: "#ff8ac8" });
     PA.runTimers(1.3);
     expect(game.qa().phase).toBe("result");

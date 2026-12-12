@@ -89,15 +89,22 @@
     ufx.text(p.x, p.y - 40, "+1", { size: 44, color: "#ffd23a" });
     PA.audio.play("pop", 0.7, 0.9 + Math.random() * 0.25); // the runtime caps repeats at ~3 a second
     PA.emit("pop", { score: G.score });
-    if (!G.payoff && G.score >= PAYOFF_AT) payoff(p);
+    // the payoff needs something left to pop on screen: a "MEGA POP! +0" over an empty sky waits (see update)
+    if (!G.payoff && G.score >= PAYOFF_AT && onScreen() > 0) payoff(p);
+  }
+  function onScreen() {
+    const h = PA.view.h;
+    return G.pieces.filter(function (q) {
+      return q.y - q.r < h; // at least partly in view
+    }).length;
   }
   function payoff(last) {
     // the signature moment: everything on screen pops, music ducks under the big sound
     G.payoff = true;
     const n = G.pieces.length;
     // where the payoff happens, so QA can check that no banner sits on it (qa().payoffRect). The piece that
-    // triggered it counts: a fast player can reach the payoff with nothing else on screen.
-    const at = G.pieces.concat([last]),
+    // triggered it, if any, counts in the box.
+    const at = last ? G.pieces.concat([last]) : G.pieces,
       xs = at.map(function (p) {
         return p.x;
       }),
@@ -139,23 +146,19 @@
     );
     PA.emit("payoff", { popped: n, score: G.score });
   }
-  function resultText(why) {
-    // honest result text, read from the real state
+  function resultText() {
+    // honest result text, read from the real state. An idle ending says how far the player got, never "time
+    // out": the round clock still had seconds left.
     const left = GOAL - G.score;
     if (left <= 0)
       return { text: PA.t("win"), sub: PA.t("popped", { n: G.score }) };
-    const head =
-      why === "idle"
-        ? PA.t("timeout")
-        : left <= 10
-          ? PA.t("close")
-          : PA.t("tryAgain");
+    const head = left <= 10 ? PA.t("close") : PA.t("tryAgain");
     return { text: head, sub: PA.t("toGo", { n: left }), color: "#ff8ac8" };
   }
   function finish(why) {
     G.phase = "result";
     G.result = G.score >= GOAL ? "win" : "close";
-    G.banner = Object.assign(resultText(why), { t: 0 });
+    G.banner = Object.assign(resultText(), { t: 0 });
     PA.audio.duck(0.15, 2.5);
     PA.audio.play(G.result === "win" ? "win" : "fail", 1);
     if (G.result === "win")
@@ -226,6 +229,8 @@
       return;
     }
     if (!G.started) return; // the gameplay clock is held until the first touch
+    // a payoff earned on an empty screen fires as soon as a piece rises into view
+    if (!G.payoff && G.score >= PAYOFF_AT && onScreen() > 0) payoff(null);
     G.t += dt;
     G.spawnT -= dt;
     if (G.spawnT <= 0) {
@@ -412,6 +417,7 @@
     update: update,
     draw: draw,
     onDown: onDown,
+    onTap: onDown, // a second finger's tap pops too: the verb is a tap, not a drag
     // QA snapshot: phase, scale, progress (only grows with gameplay), and every tap target in client px
     qa: function () {
       const v = PA.view;
