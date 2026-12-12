@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"
+    />
+    <!-- network:head -->
+    <title>GAME NAME</title>
+    <style>
+      html,
+      body {
+        margin: 0;
+        height: 100%;
+        overflow: hidden;
+        background: #3fb0b8;
+        touch-action: none;
+        -webkit-user-select: none;
+        user-select: none;
+        -webkit-tap-highlight-color: transparent;
+      }
+      canvas {
+        display: block;
+        touch-action: none;
+      }
+    </style>
+  </head>
+  <body>
+    <canvas id="c"></canvas>
+    <script>
+      // Runtime settings. The level, its images and its sounds are in config.json (window.PRESET_CONFIG).
+      window.GAME_CFG = {
+        store: {
+          ios: "https://apps.apple.com/app/game-name/id0000000000",
+          android:
+            "https://play.google.com/store/apps/details?id=com.example.game",
+        },
+        font: "HudFont",
+        fontData: "{{font.woff2}}",
+        ink: "#4a2a12",
+        clearColor: "#3fb0b8",
+        ctaLabel: "PLAY FREE",
+        logo: "logo",
+        sideBg: "bg",
+        music: "music",
+        musicVolume: 0.38,
+        mute: "br",
+        soundGap: 0.3,
+        images: {},
+        sounds: {},
+      };
+    </script>
+    <!-- include: config.json -->
+    <!-- include: assets/web/sheets.js -->
+    <!-- include: runtime/runtime.js -->
+    <!-- include: src/parts.js -->
+    <!-- include: src/game.js -->
+  </body>
+</html>
