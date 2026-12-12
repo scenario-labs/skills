@@ -6,12 +6,16 @@ every change the review asks for.
 
 ## Who reviews
 
-A reviewer that did not make the build: a separate agent session with no memory of this one, or the
-user. Self-review passes everything.
+A reviewer that did not make the build: a separate agent session with no memory of this one (a
+subagent started with no context counts), or the user. Self-review passes everything.
 
-- Give the reviewer the build path, this rubric and one line: "a stranger sees this in a feed".
-- Ask for the verdict table only.
-- Never give it the maker's reasoning. A reviewer told what the maker intended confirms it.
+- Give the reviewer the build path, `src/`, `variants.json` (T1 and T2 need them), this rubric, one
+  line ("a stranger sees this in a feed") and any scope the user set, such as "the art is a
+  placeholder".
+- Ask for the verdict table only, with the frames it cites saved under `qa/review-<n>/`.
+- Never give it the maker's reasoning. A reviewer told what the maker intended confirms it. Withhold
+  `notes.md`, the conversation and every earlier review: move an earlier `qa/review.md` into its
+  `qa/review-<n>/` before the next reviewer starts. Code comments may stay.
 - With no second reviewer available, review it yourself and write "self-review, not independent" in
   `notes.md` and in the hand-over.
 
@@ -26,7 +30,8 @@ A screenshot of the first frame proves nothing: a build can look right and move 
 4. Watch the first 3 s as a strip of frames.
 
 `qa.py` already writes most of these: `qa/hook_*.png`, every `qa/story_*.png`, and the runs in
-`qa/report.json`.
+`qa/report.json`. It overwrites them on every run, so copy the frames a review cites into its
+`qa/review-<n>/` before rerunning `qa.py`.
 
 ## The 15 checks
 
@@ -46,10 +51,10 @@ Hook:
 
 Loop:
 
-- **L1, kill for "one tap, no play". The loop earns its length.** A good run plays at least 20 s,
-  within the play cap (35 to 45 s, or the preset's own), with something new every few seconds and no
-  dead waits. One tap then the store, or many identical taps with no escalation, scores 0. Touch
-  count is a result, not a target.
+- **L1, kill only for "one tap, no play". The loop earns its length.** A good run plays at least 20
+  s, within the play cap (35 to 45 s, or the preset's own), with something new every few seconds and
+  no dead waits. One tap then the store scores 0 and kills. Many identical taps with no escalation
+  score 0 without the kill. Touch count is a result, not a target.
 - **L2. Every action answers** with sound, motion, a number or particles, and no sound repeats
   faster than 3 times a second. Silent or flat scores 0.
 - **L3. Progress is visible:** a bar, a counter, "1/3", growth.
@@ -59,8 +64,10 @@ Loop:
 
 Call to action:
 
-- **C1. The CTA is visible from the start,** inside the safe area, starts with a verb, and is the
-  biggest thing on the end card. Hidden or last-second scores 0.
+- **C1. The CTA is visible from the start,** clear of the top corners a network's close button may
+  cover (about 50 px, [networks.md](networks.md)), starts with a verb, and is the button the end
+  card draws (`PA.drawEndCard` sizes it; never drop the stats to make it bigger). Hidden or
+  last-second scores 0.
 - **C2, kill. Honest.** No fake close button, no fake system UI, no hint that opens the store, no
   deceptive redirect, no copy of another title.
 - **C3, kill at 0. Nothing opens the store before real play.**
@@ -68,6 +75,10 @@ Call to action:
     redirect.
   - 1: only the CTA button opens it before play, on a network that allows it.
   - 2: nothing opens it before the first real move, and the store matches the device.
+  - The runtime holds the pill until the first real move only on the strict networks (`applovin`,
+    `unity`, `mraid`, `ironsource`, `chartboost`). On the others, `qa.py` requires the pill's first
+    tap to open the store, so 1 is the ceiling there and not a fault: never hold the pill in game
+    code to reach 2.
 
 Testing:
 
@@ -99,7 +110,12 @@ Hand back one row per check, and write the same table to `qa/review.md`:
 
 - Add the total out of 30.
 - **A kill check at 0, or a total under 22: not ready.** List the three fixes that move the score
-  most, make them, rerun `qa.py`, and review again with another fresh reviewer.
+  most, make them (smaller fixes from the same table may ride along), rerun `qa.py`, and review
+  again with another fresh reviewer. One fresh review per round of fixes, not per edit.
+- The maker writes `qa/review.md` from the reviewer's table, one section per review, after the
+  review ends.
 - Two reviews of one build can differ by up to 3 points. A gain of 1 is noise.
 - Say who ran the review, and what it did not cover: a real device, and each network's own preview
   tool.
+- "Ready" judges the game and the ad. A `--draft` build or a placeholder store link is still not
+  deliverable, whatever the score: say both in the hand-over.
