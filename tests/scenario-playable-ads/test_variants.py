@@ -58,7 +58,7 @@ class VariantBuildTests(unittest.TestCase):
             {"name": "tint_en", "skin": "tint"},
         ]}), encoding="utf-8")
         cls.before = tree_hash(cls.project / "assets")
-        cls.built = playable.run(VARIANTS, cls.project, "--networks", "web", "--no-qa", "--draft")
+        cls.built = playable.run(VARIANTS, cls.project, "--networks", "meta", "--no-qa", "--draft")
         cls.cells = cls.project / "variants"
         cls.summary = {r["variant"]: r for r in json.loads((cls.cells / "summary.json").read_text())}
 
@@ -75,6 +75,12 @@ class VariantBuildTests(unittest.TestCase):
             self.assertTrue(row["build_ok"], row)
             self.assertTrue((self.cell(name) / "dist" / "web" / "index.html").is_file(), name)
         self.assertIn("| night_en | night | ok | skipped |", (self.cells / "summary.md").read_text())
+
+    def test_the_summary_lists_every_network_files_build_id(self):
+        meta = stamp(self.cell("night_en") / "dist" / "meta" / "index.html")["id"]
+        self.assertEqual(self.summary["night_en"]["stamps"]["meta"], meta)
+        self.assertTrue(meta.endswith("-night_en-meta"), meta)
+        self.assertIn(f"| {meta} |", (self.cells / "summary.md").read_text())
 
     def test_the_stamp_names_the_cell_and_its_skin(self):
         got = stamp(self.cell("night_en") / "dist" / "web" / "index.html")

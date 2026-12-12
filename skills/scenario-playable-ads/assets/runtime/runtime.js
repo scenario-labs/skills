@@ -385,11 +385,13 @@
           al.trackEvent(AL_NAMES[event]);
         if (typeof window.PA_ANALYTICS === "function")
           window.PA_ANALYTICS(event, payload);
-        if (opts().postMessage && window.parent && window.parent !== window)
-          window.parent.postMessage(
-            Object.assign({ source: "playable" }, payload),
-            "*",
-          );
+        if (opts().postMessage && window.parent && window.parent !== window) {
+          // source stays "playable" so a listener can filter on it; a CTA's own source (pill, endcard...)
+          // moves to button (it overwrote "playable" on every cta message before)
+          const msg = Object.assign({}, payload, { source: "playable" });
+          if (payload.source != null) msg.button = payload.source;
+          window.parent.postMessage(msg, "*");
+        }
       } catch (e) {
         /* analytics never breaks the ad */
       }

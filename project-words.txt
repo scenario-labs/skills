@@ -459,6 +459,7 @@ Instancer
 Interp
 JHILL
 JNLM
+JOUER
 Jarek
 Jezixa
 Jixie
@@ -1110,6 +1111,7 @@ imager
 imagers
 imgui
 inbetween
+ingame
 inlines
 inpaint
 inpainted
@@ -1204,6 +1206,7 @@ nihei
 nlapinski
 nobuy
 noice
+nopill
 noqa
 nori
 notan
@@ -1517,6 +1520,7 @@ zremesher
 zscript
 zscripts
 zstd
+ÉCLATE
 Émile
 Černý
 Ωμέγα
