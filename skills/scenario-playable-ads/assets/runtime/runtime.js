@@ -1912,9 +1912,11 @@
     const w = view.w,
       h = view.h,
       t = (endFx.t += 1 / 60);
+    // a skin recolors the backdrop with GAME_CFG.theme.endCard: [top, bottom]
+    const ec = (PA.cfg.theme || {}).endCard || [];
     const g = c.createLinearGradient(0, 0, 0, h);
-    g.addColorStop(0, "rgba(20,50,120,0.78)");
-    g.addColorStop(1, "rgba(10,25,70,0.9)");
+    g.addColorStop(0, ec[0] || "rgba(20,50,120,0.78)");
+    g.addColorStop(1, ec[1] || "rgba(10,25,70,0.9)");
     c.fillStyle = g;
     c.fillRect(0, 0, w, h);
     // rotating light rays behind the hero keep the card alive
