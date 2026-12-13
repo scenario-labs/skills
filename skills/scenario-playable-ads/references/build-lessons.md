@@ -70,10 +70,10 @@ breaks one of these, fix the layout, not the check. The read that feeds them is
   1. Trace the walkable surface on the plate as a polygon, cut out what is not walkable, and shrink
      it by about 10 px.
   2. Measure each piece's ground footprint from its cut-out's alpha, at its largest size.
-  3. Require every footprint, contact shadow and empty-slot outline inside the walkable surface,
-     except an obstacle's (a rock, a wall): it sits inside the ground the surface was cut from. No
-     two resting footprints may overlap; a contact the recording shows, such as a pickup, may. Save
-     an overlay image of the result.
+  3. Require every footprint, contact shadow and empty-slot outline inside the surface that holds it
+     in the recording: the walkable surface for a unit, the ground it was cut from for an obstacle
+     (a rock, a wall), the water for a boat. No two resting footprints may overlap; a contact the
+     recording shows, such as a pickup, may. Save an overlay image of the result.
 - **Special units at the game's scale.** Measure a hero or champion unit against a normal unit on a
   recording frame and keep that ratio.
 - **Seat pieces by their face, not their image center.** A sprite of a thick tile, a stack or a
@@ -86,7 +86,8 @@ breaks one of these, fix the layout, not the check. The read that feeds them is
   face, cropped from the rim line down, over them. The pile then reads as inside.
 - **Props behave like the real object.** Watch the recording zoomed in where things meet the prop.
   - An opening swallows what walks into it: draw the unit over the prop, clipped to the dark
-    opening, shrinking and fading. It leaves the other opening the same way.
+    opening, shrinking and fading only when the recording shows it. It leaves the other opening the
+    same way.
   - The parts on the ground are solid: steer the crowd around them, never through.
   - The raised parts hide what passes under them. Measure the prop's lowest edge per x on its
     cut-out: feet above that edge draw before the prop, feet below it after.
