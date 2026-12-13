@@ -112,7 +112,7 @@ Nearly every `train` failure is dataset handling, not hyper-parameters.
   the training-image count. Pair datasets need whole pairs, with a family minimum above one.
 - **One launch at a time.** Once a run is live, launching again returns 400
   `Model is already training`: wait with `jobs_wait` or `train` `action: "stop"`. Repeated launches
-  also hit a cooldown whose 429 names `remainingSeconds`.
+  also hit a cooldown whose 429 names `remainingSeconds`: launch nothing until it has passed.
 
 ## Common mistakes
 

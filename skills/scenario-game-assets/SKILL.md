@@ -23,7 +23,7 @@ proceed from tool schemas and flag the gap.
 | -------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Find a model by asset type | `recommend` with the asset need in the user's own words (sprite, game icon, tileset, isometric, pixel art); `search` is for a member known by name |
 | Inspect inputs             | `model_schema_get` (always before `model_run`)                                                                                                     |
-| Generate                   | `model_run` (`dry_run=true` prices a batch; `wait=false` in waves under the concurrency ceiling, relaunching 429-refused ones), then `jobs_wait`   |
+| Generate                   | `model_run` (`dry_run=true` prices a batch; `wait=false`; step 3 on a 429), then `jobs_wait`                                                       |
 | Transparent background     | `recommend` for a native-alpha generator first; else for background removal on the asset                                                           |
 | Upscale or enhance         | `recommend` for upscaling (2x to 16x tools exist)                                                                                                  |
 | Pixel-art cleanup          | `recommend` for cleanup (grid snapping, palette reduction)                                                                                         |
@@ -47,7 +47,10 @@ Request: "four style-matched potion icons with transparent backgrounds for an RP
    sample-count parameter repeats one prompt for variants of one item; different items are separate
    runs varying only the item ("mana potion", "stamina potion") with the wording template fixed.
    Price with `dry_run=true` first (one dry run prices one leg; multiply across the batch), then
-   launch with `wait=false`.
+   launch with `wait=false`. Stop launching at the first 429. On `parallel-custom-jobs` the refused
+   run created no job: keep at most `actionLimit` jobs in flight, launching it and the rest only as
+   `jobs_wait` retires jobs (with none in flight at the refusal, report the items not launched and
+   stop). Other classes follow `scenario`, never a re-submit inside `remainingSeconds`.
 4. `jobs_wait` job_ids=["<returned job_id>"] (up to 32 ids, one call covers the batch); on timeout
    re-call with the returned `pending_job_ids`, never a second `model_run`. Then `asset_display` to
    review, one `asset_id` per call.
@@ -225,8 +228,6 @@ their depth order, and leave scroll speeds and looping to the engine.
   tool (found with `recommend`) for grid snapping and a strict palette.
 - Skipping `model_schema_get`: specialty models (the pixel-art family) are txt2img-only with their
   own fields; generic parameters get rejected.
-- Asking one generation for "the layers" of a parallax background: one image comes back; depth
-  planes are a split of a finished painting or one run per plane (see Parallax backgrounds).
 - Hand-stitching tilesets: tileset members generate the edge and corner cases; texture-specific
   upscalers preserve tiling.
 - Single-sampling lettered assets: the same recipe can render one word and fail another (dark

@@ -122,7 +122,7 @@ the rest. `cover` is the cheap way to an exact ratio when losing the edges is ac
 of them gives a 16:9 clip a vertical frame with the whole picture kept, so that brief needs a
 decision before any spend, between two routes an order of magnitude apart in price.
 
-- **Generative reframe** (`query="reframe"`, Luma Ray 3.2 Reframe and Wan 2.2 Reframe,
+- **Generative reframe** (`query="reframe"`, Luma Ray 3.2 Reframe at authoring time,
   `scenario-video` territory) outpaints past the frame and keeps the whole picture, at by far the
   highest price in such a job. Resolution ceilings bite: a schema can allow a vertical ratio and its
   top resolution tier separately yet reject the pair at run time.
