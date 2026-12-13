@@ -488,6 +488,8 @@ def check_report(report, expect_panels=None):
                 problems.append(f"{label}: a fixed verdict keeps the defects it repaired")
             if _int(entry.get("rounds", 0)) < 1:
                 problems.append(f"{label}: a fixed verdict needs at least one edit round")
+            for defect in defects:
+                problems.extend(_defect_field_problems(label, defect))
             continue
         if verdict == "accepted":
             if not defects:

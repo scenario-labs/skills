@@ -1,5 +1,19 @@
 # Changelog
 
+## [0.63.2](https://github.com/scenario-labs/skills/compare/skills-v0.63.1...skills-v0.63.2) (2026-12-11)
+
+
+### Bug Fixes
+
+* **scenario-kinetic-music-video:** use MediaPipe 1.x and Scenario mattes ([#515](https://github.com/scenario-labs/skills/issues/515)) ([ed854e8](https://github.com/scenario-labs/skills/commit/ed854e849267ab4d27d36ff81120889372d816cd))
+* **scenario-team-admin:** cap invitees on invite, correct usage reads ([#498](https://github.com/scenario-labs/skills/issues/498)) ([9e12f23](https://github.com/scenario-labs/skills/commit/9e12f239fbd15d9acb78ab304e38ec15133bba83))
+* **scenario-workflow-authoring:** stop listing CEL replace as available ([#503](https://github.com/scenario-labs/skills/issues/503)) ([95bfe9a](https://github.com/scenario-labs/skills/commit/95bfe9addf44a0b9dfc53d6fafe4fb58da465298))
+* **scenario-workflow-authoring:** teach unpublish via workflow_update ([#504](https://github.com/scenario-labs/skills/issues/504)) ([8818471](https://github.com/scenario-labs/skills/commit/88184716fa247c33bf243f97bdef820f68a4b928))
+* **scenario-workflows:** stop equating child-job cuCost with the quote ([#497](https://github.com/scenario-labs/skills/issues/497)) ([555551c](https://github.com/scenario-labs/skills/commit/555551c004b1e6205f5cba13d9e949f78cc484b5))
+* **scenario:** add ChatGPT app setup and workspace admin block ([#496](https://github.com/scenario-labs/skills/issues/496)) ([65cdc36](https://github.com/scenario-labs/skills/commit/65cdc363ac004173c644c0758265946c1fcdef22))
+* **scenario:** read a recommend pick's caveats and suggested inputs ([5389df8](https://github.com/scenario-labs/skills/commit/5389df8b8ffdd2e3ae1c3305f84b8fc219afb868))
+* **skills:** mark expert-tool siblings local, fix Blender render_form ([#499](https://github.com/scenario-labs/skills/issues/499)) ([bbd436d](https://github.com/scenario-labs/skills/commit/bbd436dd074d649229bcd908a941c1631007e47e))
+
 ## [0.63.1](https://github.com/scenario-labs/skills/compare/skills-v0.63.0...skills-v0.63.1) (2026-12-06)
 
 

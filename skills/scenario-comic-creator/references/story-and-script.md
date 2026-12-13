@@ -232,8 +232,8 @@ Then make the page deliver it:
 - **Mood words are never sizes.** "Huge", "tiny", "towering", "small below it" written for feeling
   come back as physical sizes: a flower wider than two people, a cab smaller than a lamp post. Get
   the feeling from the camera (low angle, close-up, empty space around a figure) and keep every
-  object at its real size from the place sheet ([style-and-cast.md](style-and-cast.md)). Change the
-  camera, never the furniture.
+  object at its real size from the place sheet, or the bible's layout for a place with no sheet
+  ([style-and-cast.md](style-and-cast.md)). Change the camera, never the furniture.
 - **The camera stands somewhere on the plan.** Every panel in a planned place names the camera's
   position and direction on its plan ("customer side, behind stool 2, looking across the counter at
   the stove"). A wide exterior adds the camera height, the road's direction toward its vanishing
@@ -329,7 +329,8 @@ run those on the page scripts with the Script check.
   cut.
 - **Staging holds.** Every panel places each person where the bible's scene puts them, against the
   same landmarks and on the same screen side, unless the panel shows the move. Every place in a
-  panel is one of the bible's places, drawn from its sheet.
+  panel is one of the bible's places, drawn from its sheet, or from the bible's layout when it has
+  none.
 
 ## Sense and consistency check
 
