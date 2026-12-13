@@ -161,18 +161,9 @@ for dir in tests/*/; do
     done
     fail=1
   fi
-  # Balance by suite time on the four-core runners. The two slowest suites
-  # start early on separate runners. New suites default to the third.
-  case "$name" in
-    scenario-kinetic-music-video | scenario-sprite-animation | scenario-video-color-grade) part=1 ;;
-    *-expert | scenario-chatgpt-pet-create) part=2 ;;
-    *) part=3 ;;
-  esac
-  if [ -z "$shard" ] || [ "$shard" = "$part" ]; then
-    for file in "$dir"test_*.py; do
-      [ ! -f "$file" ] || jobs+=("$file")
-    done
-  fi
+  for file in "$dir"test_*.py; do
+    [ ! -f "$file" ] || jobs+=("$file")
+  done
   if find "$dir" -type f -name '*.test.ts' | grep -q .; then
     skill=$(node scripts/lib/skills.mjs --dir "$name")
     # Under coverage, core suites share one vitest run below: a run per
@@ -181,11 +172,20 @@ for dir in tests/*/; do
       [ -z "$shard" ] || [ "$shard" = 3 ] || continue
       ts_dirs+=("$dir")
       ts_skills+=("$skill")
-    elif [ -z "$shard" ] || [ "$shard" = "$part" ]; then
+    else
       jobs+=("$dir")
     fi
   fi
 done
+
+if [ -n "$shard" ] && [ "${#jobs[@]}" -gt 0 ]; then
+  # A failed planner must fail the run, so keep it out of process substitution.
+  printf '%s\0' "${jobs[@]}" | node scripts/test-shards.mjs "$shard" >"$SKILLS_TEST_LOGS/queue"
+  jobs=()
+  while IFS= read -r -d '' target; do
+    jobs+=("$target")
+  done <"$SKILLS_TEST_LOGS/queue"
+fi
 
 if [ "${#jobs[@]}" -eq 0 ] && [ "${#ts_dirs[@]}" -eq 0 ]; then
   echo "No skill-script test suites to run."

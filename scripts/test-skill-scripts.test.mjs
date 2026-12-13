@@ -44,6 +44,7 @@ const env = Object.fromEntries(
       !key.startsWith("GIT_") &&
       key !== "COVERAGE" &&
       key !== "SKILLS_TEST_SHARD" &&
+      key !== "SKILLS_TEST_TIMINGS" &&
       key !== "SKILLS_TEST_USE_SYSTEM_PYTHON",
   ),
 );
@@ -79,12 +80,17 @@ function run(
     pythonInstall = 0,
     jobs,
     shard,
+    timings,
     files = {},
   },
 ) {
   const root = mkdtempSync(join(tmpdir(), "skills-script-tests-"));
   t.after(() => rmSync(root, { recursive: true, force: true }));
-  for (const file of ["test-skill-scripts.sh", "lib/skills.mjs"]) {
+  for (const file of [
+    "test-skill-scripts.sh",
+    "lib/skills.mjs",
+    "test-shards.mjs",
+  ]) {
     mkdirSync(dirname(join(root, "scripts", file)), { recursive: true });
     copyFileSync(join(scripts, file), join(root, "scripts", file));
   }
@@ -151,6 +157,7 @@ function run(
       ...(systemPython ? { SKILLS_TEST_USE_SYSTEM_PYTHON: "1" } : {}),
       ...(jobs ? { SKILLS_TEST_JOBS: String(jobs) } : {}),
       ...(shard ? { SKILLS_TEST_SHARD: String(shard) } : {}),
+      ...(timings ? { SKILLS_TEST_TIMINGS: JSON.stringify(timings) } : {}),
     },
     encoding: "utf8",
   });
@@ -493,10 +500,18 @@ for (const coverage of [false, true]) {
       [`tests/${expert}/test_expert.py`]: PASSING,
     };
     const vitest = [];
-    for (const [index, module] of ["music", "expert", "demo"].entries()) {
+    for (const [index, module] of ["demo", "expert", "music"].entries()) {
       const { result, output, pnpmCalls, pythonCalls } = run(t, {
         files,
+        jobs: 1,
         shard: index + 1,
+        timings: {
+          [`${SUITE}test_demo.py`]: 180,
+          [`tests/${music}/test_music.py`]: 120,
+          [`tests/${expert}/test_expert.py`]: 100,
+          [SUITE]: 30,
+          [`tests/${music}/`]: 20,
+        },
         python: 0,
         pnpm: 0,
         systemPython: true,
@@ -515,12 +530,12 @@ for (const coverage of [false, true]) {
     }
     const other = `tests/${music}/`;
     assert.deepEqual(
-      vitest,
+      vitest.sort(),
       coverage
         ? [VITEST_COVERAGE([SUITE, other], [NAME, music])]
         : [
-            ["exec", "vitest", "run", other],
             ["exec", "vitest", "run", SUITE],
+            ["exec", "vitest", "run", other],
           ],
     );
   });

@@ -149,7 +149,31 @@ jobs:
               await github.rest.issues.createComment({ ...context.repo, issue_number: pr.number, body });
             }
 
+  # All shards need the same snapshot, even if a newer main run finishes during setup.
+  test-timings:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: read
+    outputs:
+      times: ${{ steps.history.outputs.times }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: scripts
+      - id: history
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if ! times=$(timeout 15s node scripts/test-shards.mjs --history); then
+            echo "::warning::Test timings unavailable. Distributing jobs evenly."
+            times='{}'
+          fi
+          echo "times=$times" >> "$GITHUB_OUTPUT"
+
   script-tests:
+    needs: test-timings
     # Each Ubuntu release ships its own apt ffmpeg: 6.1 on 24.04, 8.0 on 26.04. A suite that
     # passed on 6.1 broke on 7.0 (#262). Both are named because ubuntu-latest moves.
     strategy:
@@ -227,6 +251,7 @@ jobs:
           COVERAGE: ${{ matrix.os == 'ubuntu-24.04' && '1' || '' }}
           SKILLS_TEST_USE_SYSTEM_PYTHON: "1"
           SKILLS_TEST_SHARD: ${{ matrix.shard }}
+          SKILLS_TEST_TIMINGS: ${{ toJSON(fromJSON(needs.test-timings.outputs.times || '{}')[matrix.os]) }}
         run: ./scripts/test-skill-scripts.sh
       - name: Collect coverage data
         if: matrix.os == 'ubuntu-24.04'
