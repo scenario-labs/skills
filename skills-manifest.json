@@ -1105,7 +1105,7 @@
     },
     {
       "name": "scenario-unreal-cartography",
-      "description": "Use when designing or revising an authored Unreal Engine open world from a regional brief, diagnosing terrain, river, road or border defects, adding a region beside a frozen neighbor, or preparing multilingual maps and terrain layers for Unreal.",
+      "description": "Use when creating or revising maps and natural environments for Unreal Engine, from a single region to an open world. Covers terrain, water, routes, biome boundaries, settlements, multilingual maps and layer exports. For a city map, use it for the overall setting, footprint and approaches. Detailed street networks, parcels and buildings need a separate design pass.",
       "group": "Expert tools: Unreal Engine",
       "path": "skills/game-engines/unreal/scenario-unreal-cartography",
       "expert": true,

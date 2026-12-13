@@ -34,16 +34,16 @@
 
 ## Establish first
 
-| Input                                                                                                            | Changes                                              | Default when silent                               |
-| ---------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------- | ------------------------------------------------- |
-| The frame: what `[0, 0]` is, the engine's grid                                                                   | every point, the hand-over                           | ask; meters, east and north, the sea at 0         |
-| Regions: how many, in what order they open                                                                       | who owns a ground, who is entered from whom          | ask; one region                                   |
-| For each: biome, size, level range, broad shape                                                                  | relief, water, grounds, the check's size             | ask; never invent a biome the project cannot make |
-| What borders each side                                                                                           | coast, arm of the sea, land border, a closing face   | ask; a side nobody names is open sea              |
-| The project's numbers (a town's plot, how far two towns stand apart, what a region must hold, a resource corner) | the places and their checks                          | read from the project's rules, never guess        |
-| The player: eye height, pace, what he can climb                                                                  | the open-ground measure, the slope a way is drawn at | read from the game's character                    |
-| States: what is in use or in production                                                                          | what may move                                        | every region a draft                              |
-| Languages of the pictures                                                                                        | the names' data                                      | the project's first language                      |
+| Input                                                                                                            | Changes                                              | Default when silent                                |
+| ---------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------- | -------------------------------------------------- |
+| The frame: what `[0, 0]` is, the engine's grid                                                                   | every point, the hand-over                           | ask; meters, east and north, the sea at 0          |
+| Regions: how many, in what order they open                                                                       | who owns a ground, who is entered from whom          | ask; one region                                    |
+| For each: biome, size, level range, broad shape                                                                  | relief, water, grounds, the check's size             | ask; never invent a biome the project cannot make  |
+| What borders each side                                                                                           | coast, arm of the sea, land border, a closing face   | ask; a side nobody names is open sea               |
+| The project's numbers (a town's plot, how far two towns stand apart, what a region must hold, a resource corner) | the places and their checks                          | read from the project's rules, never guess         |
+| The player: eye height, pace, what he can climb                                                                  | the open-ground measure, the slope a way is drawn at | read from the game's character                     |
+| States: what is in use or in production                                                                          | what may move                                        | every region a draft                               |
+| Languages of the pictures                                                                                        | the names' data                                      | use the project's languages, defaulting to English |
 
 Unattended, never wait: take the task's words, then the default, and show the brief back with what
 was assumed.
@@ -74,7 +74,7 @@ The first project's tool has nine commands, each on files alone, none with the e
 | -------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------- |
 | `brief`  | validates a brief, with no other file open                                                                                                                 | nothing                                                                         |
 | `check`  | the brief, the brief against the layout, each region's rules, the frozen regions                                                                           | its report; on demand the open-ground picture                                   |
-| `draw`   | a region's picture, or every region's then the world's, in one language, at a scale                                                                        | pictures; the grounds it keeps                                                  |
+| `draw`   | a region's picture, or every region's then the world's, in the project languages or a requested subset                                                     | pictures; the grounds it keeps                                                  |
 | `states` | lists the regions with their states and what each is held to                                                                                               | nothing                                                                         |
 | `freeze` | freezes a region in use or in production                                                                                                                   | `frozen.json` beside its data                                                   |
 | `export` | the layers of one region, at a cell                                                                                                                        | one folder a region                                                             |

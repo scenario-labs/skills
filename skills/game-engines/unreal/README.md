@@ -26,9 +26,9 @@ Start with the lead skill, `scenario-unreal-expert`.
 
 ## Status
 
-The cartography guide adds a two-region example, maps and a layer manifest. It works as a design and
-review guide without an editor. The Python runner and engine importer are outside the skill. The
-results below cover the original suite.
+The cartography skill includes an offline Python 3.13 runner, a two-biome starter and a separate
+frozen-region example. Install the pinned packages in its own virtual environment. The results below
+cover the original suite.
 
 - 10 skills (the lead `scenario-unreal-expert` and nine specialists) written from 115 expert videos
   (77 h) and 82 official documentation pages, each with references and an offline-tested

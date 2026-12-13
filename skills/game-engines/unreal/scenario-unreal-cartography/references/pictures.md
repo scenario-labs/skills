@@ -151,8 +151,17 @@ range that may appear in several frames.
 
 ## Names, signs and languages
 
-Names are data, one file a region and one for the world, in every language the pictures are drawn in
-(I2):
+The runner reads `languages` from `world/atlas.json`. Omitting the list selects English alone.
+Choose one or more distinct codes from `en`, `fr`, `es`, `pt-BR` and `ja`. The bundled sample has
+English and French text. For other languages provide translations and check the font coverage.
+Include the height legend in the world's `index.json` and any cave or fissure captions. The
+`--height-key` helper writes English and French notes only. For other languages write the height
+fields directly.
+
+Both `draw` and `change` use the project list. To preview a subset, pass `draw --lang en` when
+English is in that list. Every JPEG ends in its language code, such as `_en.jpg` or `_fr.jpg`. Keep
+one `names.json` per region and one for the world. The following excerpt shows labels for a project
+that selected `["en", "fr"]`.
 
 ```json
 {

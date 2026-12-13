@@ -9,7 +9,7 @@ open ground, with no new road or interior implied.
 Give the host block of resistant rock, the possible ways in order-independent form, the reason for
 an opening in this rock, its size (small, medium, large), a translated caption, the shortest,
 preferred and longest detour in meters, a minimum rise and a maximum probe distance into the rock.
-Use one stable id per request and process in id order.
+Use one stable id per request and process in id order. Include a label for each configured language.
 
 ```json
 {
@@ -18,7 +18,7 @@ Use one stable id per request and process in id order.
   "ways": ["trail"],
   "reason": "Recess in the weaker bed beneath a resistant cap.",
   "size": "small",
-  "label": { "en": "Cave", "fr": "Grotte" },
+  "label": { "en": "Cave" },
   "detour_m": [20, 64, 88],
   "rise_m": 10,
   "back_m": 20

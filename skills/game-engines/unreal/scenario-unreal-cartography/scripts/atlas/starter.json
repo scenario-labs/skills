@@ -1,0 +1,30 @@
+{
+  "languages": ["en"],
+  "title": { "en": "The Winter Pass" },
+  "snow_label": { "en": "Snow" },
+  "upland_label": { "en": "Snowy upland" },
+  "terrace_coast": {
+    "biome": "rocky green coast",
+    "name": { "en": "Fern Coast" },
+    "woods": [
+      [280, 470, 60],
+      [900, 460, 70],
+      [1180, 480, 50],
+      [630, 840, 78],
+      [1140, 950, 54]
+    ],
+    "rock": 0.18
+  },
+  "back_country": {
+    "biome": "snowy upland",
+    "name": { "en": "Frost Shelf" },
+    "woods": [
+      [1650, 900, 60],
+      [1750, 560, 50],
+      [1540, 680, 58]
+    ],
+    "rock": 0.12,
+    "snow_from_m": 12,
+    "summit_m": 92
+  }
+}

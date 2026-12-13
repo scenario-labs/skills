@@ -1,8 +1,9 @@
 # Standalone map example
 
-This page doubles as the README of the optional map-only runner. The skill on its own contains the
-method and inputs. The separate runner includes its Python implementation. Use it inside a new,
-empty workspace. The examples below start in the runner's root.
+From the installed skill directory run `python scripts/atlas/init.py ../frozen-trial`. Change to
+`../frozen-trial` before running the commands below. This workspace has a private copy of the runner
+and a two-region sample with settlements. Keep it separate from the starter without towns. The
+initializer refuses an existing path.
 
 ## Requirements
 
@@ -16,9 +17,9 @@ never to silently replace the freeze.
 ## First run
 
 The seed workspace contains only inputs. The first map is frozen, the second is editable. Both are
-drawn from their geometry, with French and English lettering. Always pass the two directory options
-before the command. Reserve `Saved/tmp/atlas-change` in this workspace for the runner's temporary
-layer export. Run one change at a time.
+drawn from their geometry, with English lettering by default. Always pass the two directory options
+before the command. Each run uses its own temporary directory for the layer check. Run one change at
+a time in a workspace.
 
 ```text
 python Tools/world/atlas.py --maps world --kept kept check
@@ -29,20 +30,28 @@ python Tools/world/atlas.py --maps world --kept kept export --map back_country -
 ```
 
 Read both region sheets against the check before using `--sheet` to acknowledge that review. Look in
-`world/` for the six pictures. Each layer directory has a manifest with the frame, scale,
+`world/` for the three English pictures. Each layer directory has a manifest with the frame, scale,
 north-to-south rows, input signatures, file hashes and known omissions. The map check covers the
 frozen coast and the two-region layout. A missing ford recipe is reported as skipped. This map-only
 sample cannot certify a terrain crossing.
+
+## Add a language
+
+The sample already has French translations. To use them, set `"languages": ["en", "fr"]` in
+`world/atlas.json` after the first run. Run `stale` to see which pictures are missing. Run
+`change --cached-pictures` with the same directory options to add the three `_fr.jpg` files from the
+saved ground. Compare the three `_en.jpg` hashes before and after. Use `change` without the cache
+option if a base is missing. Removing a language from the list stops future updates to its files.
+Keep old pictures separate from the current delivery.
 
 ## Reproduce an edit
 
 In the editable example alone, save the original bytes of `world/back_country/names.json`. Change
 `Shelf Town` to `Shelf Market` in the English label. Run `stale` and expect the region to be out of
 date. Run `change --map back_country --sheet` with the same options after reviewing the unchanged
-geography. The English region image changes. All French images, the frozen coast and the two
-regions' terrain layers stay identical. Restore the file byte for byte and repeat. The six original
-pictures return, and another `change` has nothing to do. Never edit the freeze to silence a failed
-check.
+geography. The English region image changes. The frozen coast and the two regions' terrain layers
+stay identical. Restore the file byte for byte and repeat. The three original pictures return, and
+another `change` has nothing to do. Never edit the freeze to silence a failed check.
 
 ## Transfer a continuous land border
 
