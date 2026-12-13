@@ -210,10 +210,11 @@ Non-bipeds go to a model exposing `rigType`: `quadruped`, `hexapod`, `octopod`, 
 `serpentine`, `aquatic`. Props, vehicles, and machines with moving parts (a lid, wheels) go to a
 rigger whose `prompt` takes a rig instruction; a static prop needs none.
 
-That `prompt` rigs only what it lists, so write the whole rig, never a one-part summary: each moving
-part, its pivot or axis and range, which part follows which, the clips wanted. Leave it empty to rig
-every part. Edit color or material first (Refining meshes): it drops them. `buildEffort` moves the
-price (`standard`: few simple parts; `high`: many or linked): unsure, `dry_run` both.
+That `prompt` rigs only what it lists, so write the whole rig, never one part: each moving part, its
+pivot or axis and range, which part follows which, the clips wanted (one per control). Left empty,
+it rigs every part. It ignores color or material requests: edit those first (Refining meshes).
+`buildEffort` moves the price (`standard`: few simple parts; `high`: many or linked): unsure,
+`dry_run` both.
 
 A biped starts from a T- or A-pose concept (full body, front view, arms clear of the torso, plain
 background): riggers infer joints from the pose. For quads:
