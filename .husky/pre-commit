@@ -1,4 +1,5 @@
 pnpm words:sort
 pnpm manifest
+pnpm skills-manifest
 pnpm bugbot
 SPEC_STAGED_ONLY=1 pnpm validate

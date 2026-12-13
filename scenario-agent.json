@@ -1,0 +1,22 @@
+{
+  "$comment": "What the Scenario agent, the one built into the Scenario app, does not run: every skill under excludedFolders, plus each of excludedSkills. It runs every other skill. Feeds the scenarioAgent field of skills-manifest.json: see docs/skills-manifest.md.",
+  "excludedFolders": ["skills/dcc", "skills/game-engines"],
+  "excludedSkills": [
+    "scenario",
+    "scenario-admin-analytics",
+    "scenario-blender",
+    "scenario-blender-2d-animation",
+    "scenario-chatgpt-pet-create",
+    "scenario-chatgpt-pet-update",
+    "scenario-delete-restore",
+    "scenario-kinetic-music-video",
+    "scenario-model-training",
+    "scenario-orbit-views",
+    "scenario-patina-retexture",
+    "scenario-report",
+    "scenario-task-tracking",
+    "scenario-team-admin",
+    "scenario-workflow-authoring",
+    "scenario-workflows"
+  ]
+}
