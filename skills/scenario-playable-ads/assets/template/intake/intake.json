@@ -19,6 +19,7 @@
     "label": "One line the ad promises",
     "pitch": "Two sentences: what the player does after the first touch and how the ad ends."
   },
+  "build_setting": "simple",
   "_scenario": {
     "team_id": "team_...",
     "project_id": "proj_...",
