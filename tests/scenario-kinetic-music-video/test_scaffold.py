@@ -54,8 +54,10 @@ class ScaffoldTest(unittest.TestCase):
         # that content, so a file the server changed (SCAFFOLD_TEST_TAMPER) gets its real, wrong sum.
         for tool in ("npm", "uv", "curl", "uname", "sha256sum"):
             path = bin_dir / tool
+            # These stdlib-only stubs run hundreds of times. Skip site startup so
+            # subprocess coverage never starts a collector for a fake command.
             path.write_text(
-                f"#!{sys.executable}\n"
+                f"#!{sys.executable} -S\n"
                 "import json, os, sys\n"
                 "from pathlib import Path\n"
                 "tool = Path(sys.argv[0]).name\n"
