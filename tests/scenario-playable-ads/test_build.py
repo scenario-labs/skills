@@ -192,6 +192,10 @@ class BuildGuardTests(unittest.TestCase):
         self.assertNotEqual(out.returncode, 0)
         self.assertIn("still the placeholder (assets/raw/plate.png)", out.stdout)
         self.assertIn("still the placeholder (assets/raw/pop.wav)", out.stdout)
+        # a sound is generated or supplied, never cut from the recording: its refusal says so
+        sound = next(line for line in out.stdout.splitlines() if "(assets/raw/pop.wav)" in line)
+        self.assertNotIn("recording", sound)
+        self.assertIn("generated or supplied sound", sound)
 
     def delivered(self, name):
         """A sourced project whose placeholder files were all replaced: any change to their bytes clears the mark."""

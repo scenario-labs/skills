@@ -266,7 +266,9 @@ def source_check():
         e = (sounds if ext == "mp3" else pics).get(stem)
         src = e and root / e.get("src", "")
         if e and src.exists() and marks.get(e["src"]) == hashlib.sha1(src.read_bytes()).hexdigest():
-            errs.append(f"{f}: still the placeholder ({e['src']}); make it from the recording")
+            fix = ("replace it with a generated or supplied sound, or drop its entry" if ext == "mp3"
+                   else "make it from the recording")
+            errs.append(f"{f}: still the placeholder ({e['src']}); {fix}")
             continue
         if ext == "mp3":
             continue  # sounds are generated to match, not cut from frames

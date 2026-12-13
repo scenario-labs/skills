@@ -73,7 +73,8 @@ python3 "$SKILL/scripts/qa.py" "$P" --speed 2       # qa/report.json and qa/*.pn
   it in `notes.md`.
 - Replace the template's game section with your genre. Keep its structure: config, reset, wait,
   play, result, input on pointerdown, draw, `qa()` with `progress`, boot.
-- The hint pointer is a vector arrow unless the project adds `assets/web/hand.webp`.
+- The hint pointer is a vector arrow unless the manifest has a `hand` image
+  ([references/qa-checks.md](references/qa-checks.md#what-buildpy-refuses)).
 
 ## Start here
 

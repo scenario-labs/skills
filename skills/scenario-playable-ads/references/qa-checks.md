@@ -122,6 +122,12 @@ QA only; a shipped file never wraps the canvas.
   in the project. `"from"` is the recording frame or the supplied file the image was made from.
   `--draft` skips this for a test build, which is never delivered; the `web` preview alone always
   builds.
+- An image or sound still byte for byte the placeholder `make_placeholders.py` wrote (it records
+  them in `assets/raw/.placeholders.json`). Replace it with a recording crop, a supplied file or a
+  generated one, or drop its manifest entry.
+- A hint hand with no source. The studio's hand is a manifest image named `hand`, its `"from"` the
+  supplied file; a file dropped in `assets/web/` alone is refused. The runtime draws it 118 px tall
+  with the fingertip at 27.6% across and 0.7% down: crop or pad the hand to match.
 - External `src` or `href`, except `exitapi.js` on `google`, the playable SDK on `pangle`, and
   AppLovin's analytics script with `--applovin-analytics`.
 - `fetch`, `XMLHttpRequest`, `localStorage` and `sessionStorage` in the game's own code.
