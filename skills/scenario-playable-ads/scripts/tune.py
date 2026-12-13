@@ -24,29 +24,10 @@ import argparse
 import glob
 import importlib.util
 import json
+import re
 import subprocess
 import sys
 from pathlib import Path
-
-from playwright.sync_api import sync_playwright
-
-ap = argparse.ArgumentParser()
-ap.add_argument("project")
-ap.add_argument("--speed", type=float, default=None, help="game speed (default: config tune.speed or 8)")
-ap.add_argument("--rounds", type=int, default=7)
-ap.add_argument("--dry", action="store_true", help="report only; leave config.json alone")
-args = ap.parse_args()
-root = Path(args.project).resolve()
-cfg_path = root / "config.json"
-cfg = json.loads(cfg_path.read_text())
-spec = cfg.get("tune") or {}
-knobs = spec.get("knobs") or []
-assert knobs, "config.json has no tune.knobs"
-speed = args.speed or spec.get("speed", 8)
-skill = Path(__file__).resolve().parent
-bspec = importlib.util.spec_from_file_location("qa_bot", root / "qa_bot.py")
-bot = importlib.util.module_from_spec(bspec)
-bspec.loader.exec_module(bot)
 
 
 def get(d, path):
@@ -62,9 +43,6 @@ def put(d, path, v):
     d[ks[-1]] = v
 
 
-subprocess.run([sys.executable, str(skill / "build.py"), str(root), "--networks", "web"], check=True,
-               stdout=subprocess.DEVNULL)
-PAGE = (root / "dist" / "web" / "index.html").as_uri()
 # set the tried values on window.PRESET_CONFIG as the page assigns it, before the game reads it
 OVERRIDE = """
 (function (ov) {
@@ -94,8 +72,9 @@ def chromium(pw):
         return pw.chromium.launch(executable_path=exe[-1])
 
 
-def play(browser, jobs):
-    """Play several games side by side, one per job {bot, values}; returns each job's result event data."""
+def play(browser, jobs, page_url, speed, bot):
+    """Play several games side by side, one per job {bot, values}; returns each job's result event data. Every game
+    loads paused and starts only once all are ready, so a slow page never lets another reach its idle ending."""
     vw, vh = 405, 720
     origin = (vw * 0.5, vh * 0.78)
     live = []
@@ -104,8 +83,8 @@ def play(browser, jobs):
         page = ctx.new_page()
         errors = []
         page.on("pageerror", lambda e, errors=errors: errors.append(str(e)))
-        page.add_init_script(f"window.__QA = {{ speed: {speed} }};" + OVERRIDE % json.dumps(j["values"]))
-        page.goto(PAGE)
+        page.add_init_script(f"window.__QA = {{ speed: {speed}, pause: true }};" + OVERRIDE % json.dumps(j["values"]))
+        page.goto(page_url)
         try:
             page.wait_for_function("typeof window.__qa === 'function'", timeout=15000)
         except Exception:
@@ -115,6 +94,8 @@ def play(browser, jobs):
                      f"{j['values']}:\n  {errors[0]}\nFix config.json (or parts.js), then rerun.")
         live.append({"job": j, "ctx": ctx, "page": page, "pressed": False, "out": None, "errors": errors,
                      "policy": getattr(bot, j["bot"])})
+    for L in live:
+        L["page"].evaluate("window.__QA.pause = false")
     while any(L["out"] is None for L in live):
         for L in live:
             if L["out"] is not None:
@@ -172,67 +153,106 @@ def in_band(m, k):
     return m is not None and k["target"][0] <= m <= k["target"][1]
 
 
-values = {k["path"]: get(cfg, k["path"]) for k in knobs}
-state = {k["path"]: {"lo": k["lo"], "hi": k["hi"], "done": False} for k in knobs}
-log = []
-with sync_playwright() as pw:
-    browser = chromium(pw)
-    for rnd in range(args.rounds):
-        todo = [k for k in knobs if not state[k["path"]]["done"]]
-        if not todo:
-            break
-        outs = play(browser, [{"bot": k["bot"], "values": values} for k in todo])
-        for k, out in zip(todo, outs):
-            p, st, m = k["path"], state[k["path"]], out.get("margin")
-            log.append({"round": rnd + 1, "knob": p, "value": values[p], "bot": k["bot"], "result": out.get("result"),
-                        "margin": m, "t": out.get("t")})
-            print(f"round {rnd + 1}  {p} = {values[p]:<6g} {k['bot']:6s} -> {out.get('result')} margin {m}")
-            if in_band(m, k):
-                st["done"] = True
-                continue
-            # higher is harder: too easy (margin above the band) -> raise it; too hard -> lower it
-            if m is None or m > k["target"][1]:
-                st["lo"] = values[p]
-            else:
-                st["hi"] = values[p]
-            values[p] = round((st["lo"] + st["hi"]) / 2, 3)
-    final = play(browser, [{"bot": b, "values": values} for b in ("active", "fail")])
-    browser.close()
-good, careless = final
-by_bot = {"active": good, "fail": careless}
-ok_bands = all(state[k["path"]]["done"] for k in knobs)
-# the final games must land in the band too: a bot's timing jitters, so one lucky round is not enough
-final_in_band = {k["path"]: in_band(by_bot[k["bot"]].get("margin"), k) for k in knobs}
-won = good.get("result") == "win"
-lost = careless.get("result") not in (None, "win")
-converged = ok_bands and all(final_in_band.values()) and won and lost
-print(f"final  {values}")
-print(f"final  active -> {good.get('result')} margin {good.get('margin')}   fail -> {careless.get('result')} margin {careless.get('margin')}")
-why = []
-for k in knobs:
-    p, v = k["path"], values[k["path"]]
-    span = k["hi"] - k["lo"]
-    if not state[p]["done"] and v >= k["hi"] - 0.02 * span:
-        why.append(f"{p} ran into its upper limit {k['hi']}: still too easy, raise hi in tune.knobs and rerun")
-    elif not state[p]["done"] and v <= k["lo"] + 0.02 * span:
-        why.append(f"{p} ran into its lower limit {k['lo']}: still too hard, lower lo in tune.knobs and rerun")
-    elif not state[p]["done"]:
-        why.append(f"{p} outside {k['target']}")
-    elif not final_in_band[p]:
-        why.append(f"{p} hit the band in a round but the final {k['bot']} game ended at margin "
-                   f"{by_bot[k['bot']].get('margin')} (bot jitter): rerun once; if it repeats, narrow lo/hi around {v}")
-why += ([] if won else ["the good bot did not win"]) + ([] if lost else ["the careless bot did not lose"])
-print("CONVERGED" if converged else "NOT CONVERGED: " + "; ".join(why))
-(root / "qa").mkdir(exist_ok=True)
-(root / "qa" / "tune.json").write_text(json.dumps({"speed": speed, "values": values, "converged": converged, "log": log,
-                                                   "final": {"active": good, "fail": careless}}, indent=2))
-if converged and not args.dry:
-    for p, v in values.items():
-        put(cfg, p, v)
-    import re
-    text = json.dumps(cfg, indent=2)
-    # keep short number lists (points, ranges, targets) on one line, as the config was written
-    text = re.sub(r"\[\s+([-\d.,\s]+?)\s+\]", lambda m: "[" + re.sub(r"\s+", " ", m.group(1)) + "]", text)
-    cfg_path.write_text(text + "\n")
-    print("wrote", ", ".join(f"{p} = {v}" for p, v in values.items()), "into config.json")
-sys.exit(0 if converged else 1)
+def limit_note(k, v, done):
+    """Why a knob that left its band stopped: the hard end (hi) or the easy end (lo), in either order, else None.
+    "Near" is within 2% of the span from an end, measured as a distance so lo > hi (more spare is easier) works."""
+    if done:
+        return None
+    near = 0.02 * abs(k["hi"] - k["lo"])
+    if abs(v - k["hi"]) <= near:
+        return (f"{k['path']} ran into its hard end hi = {k['hi']}: still too easy, move hi further from lo "
+                f"({k['lo']}) in tune.knobs and rerun")
+    if abs(v - k["lo"]) <= near:
+        return (f"{k['path']} ran into its easy end lo = {k['lo']}: still too hard, move lo further from hi "
+                f"({k['hi']}) in tune.knobs and rerun")
+    return f"{k['path']} outside {k['target']}"
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("project")
+    ap.add_argument("--speed", type=float, default=None, help="game speed (default: config tune.speed or 8)")
+    ap.add_argument("--rounds", type=int, default=7)
+    ap.add_argument("--dry", action="store_true", help="report only; leave config.json alone")
+    args = ap.parse_args()
+    root = Path(args.project).resolve()
+    cfg_path = root / "config.json"
+    cfg = json.loads(cfg_path.read_text(encoding="utf-8"))
+    spec = cfg.get("tune") or {}
+    knobs = spec.get("knobs") or []
+    assert knobs, "config.json has no tune.knobs"
+    speed = args.speed or spec.get("speed", 8)
+    skill = Path(__file__).resolve().parent
+    bspec = importlib.util.spec_from_file_location("qa_bot", root / "qa_bot.py")
+    bot = importlib.util.module_from_spec(bspec)
+    bspec.loader.exec_module(bot)
+    subprocess.run([sys.executable, str(skill / "build.py"), str(root), "--networks", "web"], check=True,
+                   stdout=subprocess.DEVNULL)
+    page_url = (root / "dist" / "web" / "index.html").as_uri()
+
+    values = {k["path"]: get(cfg, k["path"]) for k in knobs}
+    state = {k["path"]: {"lo": k["lo"], "hi": k["hi"], "done": False} for k in knobs}
+    log = []
+    from playwright.sync_api import sync_playwright  # here, so the helpers above import without it
+
+    with sync_playwright() as pw:
+        browser = chromium(pw)
+        for rnd in range(args.rounds):
+            todo = [k for k in knobs if not state[k["path"]]["done"]]
+            if not todo:
+                break
+            outs = play(browser, [{"bot": k["bot"], "values": values} for k in todo], page_url, speed, bot)
+            for k, out in zip(todo, outs):
+                p, st, m = k["path"], state[k["path"]], out.get("margin")
+                log.append({"round": rnd + 1, "knob": p, "value": values[p], "bot": k["bot"], "result": out.get("result"),
+                            "margin": m, "t": out.get("t")})
+                print(f"round {rnd + 1}  {p} = {values[p]:<6g} {k['bot']:6s} -> {out.get('result')} margin {m}")
+                if in_band(m, k):
+                    st["done"] = True
+                    continue
+                # higher is harder: too easy (margin above the band) -> raise it; too hard -> lower it
+                if m is None or m > k["target"][1]:
+                    st["lo"] = values[p]
+                else:
+                    st["hi"] = values[p]
+                values[p] = round((st["lo"] + st["hi"]) / 2, 3)
+        final = play(browser, [{"bot": b, "values": values} for b in ("active", "fail")], page_url, speed, bot)
+        browser.close()
+    good, careless = final
+    by_bot = {"active": good, "fail": careless}
+    ok_bands = all(state[k["path"]]["done"] for k in knobs)
+    # the final games must land in the band too: a bot's timing jitters, so one lucky round is not enough
+    final_in_band = {k["path"]: in_band(by_bot[k["bot"]].get("margin"), k) for k in knobs}
+    won = good.get("result") == "win"
+    lost = careless.get("result") not in (None, "win")
+    converged = ok_bands and all(final_in_band.values()) and won and lost
+    print(f"final  {values}")
+    print(f"final  active -> {good.get('result')} margin {good.get('margin')}   fail -> {careless.get('result')} margin {careless.get('margin')}")
+    why = []
+    for k in knobs:
+        p, v = k["path"], values[k["path"]]
+        note = limit_note(k, v, state[p]["done"])
+        if note:
+            why.append(note)
+        elif not final_in_band[p]:
+            why.append(f"{p} hit the band in a round but the final {k['bot']} game ended at margin "
+                       f"{by_bot[k['bot']].get('margin')} (bot jitter): rerun once; if it repeats, narrow lo/hi around {v}")
+    why += ([] if won else ["the good bot did not win"]) + ([] if lost else ["the careless bot did not lose"])
+    print("CONVERGED" if converged else "NOT CONVERGED: " + "; ".join(why))
+    (root / "qa").mkdir(exist_ok=True)
+    (root / "qa" / "tune.json").write_text(json.dumps({"speed": speed, "values": values, "converged": converged, "log": log,
+                                                       "final": {"active": good, "fail": careless}}, indent=2),
+                                           encoding="utf-8")
+    if converged and not args.dry:
+        for p, v in values.items():
+            put(cfg, p, v)
+        text = json.dumps(cfg, indent=2, ensure_ascii=False)
+        # keep short number lists (points, ranges, targets) on one line, as the config was written
+        text = re.sub(r"\[\s+([-\d.,\s]+?)\s+\]", lambda m: "[" + re.sub(r"\s+", " ", m.group(1)) + "]", text)
+        cfg_path.write_text(text + "\n", encoding="utf-8")
+        print("wrote", ", ".join(f"{p} = {v}" for p, v in values.items()), "into config.json")
+    sys.exit(0 if converged else 1)
+
+
+if __name__ == "__main__":
+    main()

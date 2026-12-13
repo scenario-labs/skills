@@ -23,9 +23,9 @@ ap.add_argument("project")
 ap.add_argument("--font", required=True)
 a = ap.parse_args()
 root = Path(a.project)
-man = json.loads((root / "assets" / "manifest.json").read_text())
+man = json.loads((root / "assets" / "manifest.json").read_text(encoding="utf-8"))
 cfg_path = root / "config.json"
-cfg = json.loads(cfg_path.read_text()) if cfg_path.exists() else {}
+cfg = json.loads(cfg_path.read_text(encoding="utf-8")) if cfg_path.exists() else {}
 INK = (19, 36, 77, 255)
 
 
@@ -490,56 +490,66 @@ def tone(path, kind):
                     str(path)], check=True)
 
 
-import time
-START = time.time() - 1
-made = 0
-for spec in man.get("images", []):
-    ph = spec.get("placeholder")
-    path = root / spec["src"]
-    if not ph or path.exists():
-        continue
-    path.parent.mkdir(parents=True, exist_ok=True)
-    if ph["shape"] == "plate-td":
-        plate_td(ph).save(path)
-    elif ph["shape"] == "plate-lb":
-        plate_lb(ph).save(path)
-    elif ph["shape"] == "plate-runner":
-        plate_runner(ph).save(path)
-    elif ph["shape"] == "plate-arena":
-        plate_arena(ph).save(path)
-    elif ph["shape"] == "plate-sort":
-        plate_sort(ph).save(path)
-    elif ph["shape"] == "plate-plain":
-        plate_plain(ph).save(path)
-    elif ph["shape"] == "logo":
-        logo(ph, path)
-    else:
-        draw_still(ph).save(path)
-    made += 1
-for spec in man.get("audio", []):
-    ph = spec.get("placeholder")
-    path = root / spec["src"]
-    if ph and not path.exists():
-        path.parent.mkdir(parents=True, exist_ok=True)
-        tone(path, ph["tone"])
-        made += 1
-for spec in man.get("fonts", []):
-    path = root / spec["src"]
-    if not path.exists():
-        path.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copy(a.font, path)
-        lic = Path(a.font).with_name("OFL.txt")
-        if lic.exists():
-            shutil.copy(lic, path.with_name(path.stem + "-OFL.txt"))
-        made += 1
-# the record build.py checks: a file still matching its placeholder hash is a placeholder
+# the record build.py checks: a file still matching its placeholder hash is a placeholder. Only the files this run
+# writes are recorded, and the record is written even when a later step fails, so no placeholder escapes it.
 import hashlib
 mark = root / "assets" / "raw" / ".placeholders.json"
-marks = json.loads(mark.read_text()) if mark.exists() else {}
-for spec in man.get("images", []) + man.get("audio", []):
-    path = root / spec["src"]
-    if spec.get("placeholder") and path.exists() and path.stat().st_mtime >= START:  # written by this run only
-        marks[spec["src"]] = hashlib.sha1(path.read_bytes()).hexdigest()
-mark.parent.mkdir(parents=True, exist_ok=True)
-mark.write_text(json.dumps(marks, indent=1) + "\n")
+written = []  # the manifest "src" of each placeholder file this run wrote
+
+
+def record():
+    marks = json.loads(mark.read_text(encoding="utf-8")) if mark.exists() else {}
+    for src in written:
+        marks[src] = hashlib.sha1((root / src).read_bytes()).hexdigest()
+    mark.parent.mkdir(parents=True, exist_ok=True)
+    mark.write_text(json.dumps(marks, indent=1) + "\n", encoding="utf-8")
+
+
+made = 0
+try:
+    for spec in man.get("images", []):
+        ph = spec.get("placeholder")
+        path = root / spec["src"]
+        if not ph or path.exists():
+            continue
+        path.parent.mkdir(parents=True, exist_ok=True)
+        if ph["shape"] == "plate-td":
+            plate_td(ph).save(path)
+        elif ph["shape"] == "plate-lb":
+            plate_lb(ph).save(path)
+        elif ph["shape"] == "plate-runner":
+            plate_runner(ph).save(path)
+        elif ph["shape"] == "plate-arena":
+            plate_arena(ph).save(path)
+        elif ph["shape"] == "plate-sort":
+            plate_sort(ph).save(path)
+        elif ph["shape"] == "plate-plain":
+            plate_plain(ph).save(path)
+        elif ph["shape"] == "logo":
+            logo(ph, path)
+        else:
+            draw_still(ph).save(path)
+        written.append(spec["src"])
+        made += 1
+    for spec in man.get("audio", []):
+        ph = spec.get("placeholder")
+        path = root / spec["src"]
+        if ph and not path.exists():
+            path.parent.mkdir(parents=True, exist_ok=True)
+            tone(path, ph["tone"])
+            written.append(spec["src"])
+            made += 1
+    for spec in man.get("fonts", []):
+        path = root / spec["src"]
+        if not path.exists():
+            path.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy(a.font, path)
+            lic, lic_to = Path(a.font).with_name("OFL.txt"), path.with_name(path.stem + "-OFL.txt")
+            if lic.exists() and lic_to.exists():
+                print(f"kept the existing {lic_to.relative_to(root)}: check that it is the license of {a.font}")
+            elif lic.exists():
+                shutil.copy(lic, lic_to)
+            made += 1
+finally:
+    record()
 print(f"{made} placeholders written in {root}")

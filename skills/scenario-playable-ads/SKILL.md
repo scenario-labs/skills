@@ -227,8 +227,8 @@ build refusal and the game contract: [references/qa-checks.md](references/qa-che
 4. Copy the sort preset ([PRESET.md](assets/presets/sort/PRESET.md)) and fill `config.json`; another
    mechanic needs [references/archetype-sort.md](references/archetype-sort.md). Run
    `prep_assets.py`, `tune.py`, then `build.py --networks all`.
-5. `qa.py --speed 2` fails `idle_never_autoplays`: a demo pour moved `progress` before the first
-   touch. Remove it, let the hand loop the pour gesture instead, and rebuild.
+5. `qa.py --speed 2` passes `idle_never_autoplays`: `progress` stays 0 before the first touch while
+   the hand loops the pour gesture.
 6. Open every `qa/story_*.png`: a banner covers the jar it describes. Move it to the top band.
 7. Hand over the bundle ZIP with `notes.md`, naming the networks whose own tools ran
    ([references/networks.md](references/networks.md)); the rest ran only in fake containers.
