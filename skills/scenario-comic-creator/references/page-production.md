@@ -41,7 +41,8 @@ every word is correct (a 16-book review flagged a whole book for it). Authoring-
 - **Page formats** (comic, manga, album): capital letters at least 1.25% of the page height (30 px
   on a 2400 px page); captions the same as balloons, never smaller.
 - **Vertical webtoon**: capitals at least 2% of the strip width (16 px on 800 px).
-- **Square posts and 4-koma**: capitals at least 2% of the image height.
+- **Square posts and a page of 4-koma strips**: capitals at least 2% of the image height. One 4-koma
+  strip posted alone scrolls like a webtoon and takes the webtoon floor, 2% of its width.
 
 Write the size into the prompt ("bold lettering, capitals about 30 px tall on this 1600 x 2400 page,
 filling each balloon") and size balloons for it. When a balloon cannot hold its words at that size,

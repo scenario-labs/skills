@@ -40,6 +40,7 @@
         "./skills/scenario-text-overlay",
         "./skills/scenario-storyboards",
         "./skills/scenario-comic-creator",
+        "./skills/scenario-mangaka",
         "./skills/scenario-thumbnails"
       ]
     },

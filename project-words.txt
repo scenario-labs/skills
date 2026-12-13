@@ -1215,6 +1215,7 @@ jitspoe
 jjbigley
 jobified
 jonze
+josei
 josé
 jsdotlua
 jslib
@@ -1225,6 +1226,7 @@ kampfkarren
 katsuhiro
 kbps
 kenzo
+ketsu
 keyer
 kling
 koma
@@ -1259,11 +1261,14 @@ lufs
 luhrmann
 luma
 luts
+magick
 maketx
 mamoworld
 mandatories
+manga
 mangaka
 manhua
+maru
 maxon
 maxtoa
 mayapy
@@ -1271,6 +1276,7 @@ mazlov
 mcpt
 mdat
 mikk
+mincho
 mintegral
 misalign
 misaligns
@@ -1317,6 +1323,7 @@ nunit
 obby
 occluder
 occluders
+ochi
 octree
 oilify
 omnis
@@ -1637,6 +1644,7 @@ xgen
 xhigh
 xpcall
 xxxhdpi
+yonkoma
 yuva
 yuvj
 zbrush
