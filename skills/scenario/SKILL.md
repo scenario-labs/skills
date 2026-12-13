@@ -61,7 +61,7 @@ Two tool kinds:
 | View / save       | `asset_display` / `asset_download`       | Never paste raw asset URLs                                                   |
 | Inspect an asset  | `asset_get`                              | Free; dimensions, duration, `firstFrame` / `lastFrame` ids                   |
 | Upload inputs     | `upload_asset` + `upload_asset_complete` | Local files become asset_ids                                                 |
-| Refine a prompt   | `prompt_spark`                           | Advisory rewrite; needs `model_id`                                           |
+| Refine a prompt   | `prompt_spark`                           | Billed rewrite; needs `model_id`                                             |
 | CU left           | `consumption_limit_get`                  | Catalog read: `effective_remaining`, `period.end`; plan CU can end first     |
 | CU spent          | `usage`                                  | `project_id` required; `scope: "team"`: accessible projects; not a balance   |
 | Saved preferences | `memory_recall`                          | OAuth only; before generating in a project, again after switching            |

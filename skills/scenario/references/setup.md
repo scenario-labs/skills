@@ -185,7 +185,8 @@ stop.
 A Free team spends its free Creative Units only once a card is on file. Until then, every call that
 spends CU is refused with 402 `payment_method_required`: `model_run`, `workflow_run`,
 `prompt_spark`, training, and billed asset analysis or other catalog tools, whatever the model. The
-reply reads "Add a payment method in the Scenario web app to use your free Creative Units."
+reply reads "Add a payment method in the Scenario web app to use your free Creative Units." It adds:
+"It must not already be used by another Free team."
 
 Stop at the first refusal. Never retry, switch model, tool, or team, or add the card yourself. Tell
 the user, plainly:
