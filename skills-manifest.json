@@ -1104,6 +1104,14 @@
       "scenarioAgent": false
     },
     {
+      "name": "scenario-unreal-cartography",
+      "description": "Use when designing or revising an authored Unreal Engine open world from a regional brief, diagnosing terrain, river, road or border defects, adding a region beside a frozen neighbor, or preparing multilingual maps and terrain layers for Unreal.",
+      "group": "Expert tools: Unreal Engine",
+      "path": "skills/game-engines/unreal/scenario-unreal-cartography",
+      "expert": true,
+      "scenarioAgent": false
+    },
+    {
       "name": "scenario-unreal-cinematics",
       "description": "Use when making a trailer, cutscene, cinematic or short film in Unreal Engine 5.8 with Sequencer: shot lists, master and shot sequences, cameras, lenses, depth of field, camera cuts, spawnables, character animation in shots, per-shot lighting, Movie Render Graph or Movie Render Queue EXR renders, \"render darker than the viewport\", \"first frames pop\", \"last frame missing\", ACES or OCIO to DaVinci Resolve, the 180-degree rule, Sequencer Python, or reviewing a cut.",
       "group": "Expert tools: Unreal Engine",

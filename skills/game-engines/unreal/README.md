@@ -13,6 +13,7 @@ Start with the lead skill, `scenario-unreal-expert`.
 | Skill                                 | Use it when                                                                                                                                              |
 | ------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `scenario-unreal-animation`           | a UE5 task involves characters in motion: "import FBX from Maya" with a skeleton, "retarget animations", IK Rig, IK Retargeter, feet sinking or...       |
+| `scenario-unreal-cartography`         | designing regional terrain, water and routes, checking seams or preparing map layers for Unreal                                                          |
 | `scenario-unreal-cinematics`          | making a trailer, cutscene, cinematic or short film in Unreal Engine 5.8 with Sequencer: shot lists, master and shot sequences, cameras, lenses...       |
 | `scenario-unreal-expert`              | an agent drives Unreal Engine 5.8 on a Mac for any task: Editor Python (the unreal module), headless UnrealEditor-Cmd -run=pythonscript jobs, Epic's...  |
 | `scenario-unreal-gameplay`            | building or debugging UE5 gameplay: a character with double jump or dash, abilities with cooldowns, enemy AI that patrols, chases and attacks, a...      |
@@ -24,6 +25,10 @@ Start with the lead skill, `scenario-unreal-expert`.
 | `scenario-unreal-world-building`      | building or fixing an Unreal Engine 5 level or open world: World Partition, OFPA, Data Layers, Level Instances, Packed Level Actors, HLOD, landscape...  |
 
 ## Status
+
+The cartography guide adds a two-region example, maps and a layer manifest. It works as a design and
+review guide without an editor. The Python runner and engine importer are outside the skill. The
+results below cover the original suite.
 
 - 10 skills (the lead `scenario-unreal-expert` and nine specialists) written from 115 expert videos
   (77 h) and 82 official documentation pages, each with references and an offline-tested
@@ -50,7 +55,7 @@ console commands, commandlets and UAT. The offline layers of the modules run wit
 ## Install
 
 ```bash
-npx skills add scenario-labs/skills --skill scenario-unreal-expert scenario-unreal-animation scenario-unreal-cinematics scenario-unreal-gameplay scenario-unreal-lighting-rendering scenario-unreal-materials scenario-unreal-performance scenario-unreal-pipeline-automation scenario-unreal-vfx scenario-unreal-world-building
+npx skills add scenario-labs/skills --skill scenario-unreal-expert scenario-unreal-animation scenario-unreal-cartography scenario-unreal-cinematics scenario-unreal-gameplay scenario-unreal-lighting-rendering scenario-unreal-materials scenario-unreal-performance scenario-unreal-pipeline-automation scenario-unreal-vfx scenario-unreal-world-building
 ```
 
 The installer puts the skills side by side, which the specialists need: they import the lead skill's

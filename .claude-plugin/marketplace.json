@@ -291,6 +291,7 @@
       "skills": [
         "./skills/game-engines/unreal/scenario-unreal-expert",
         "./skills/game-engines/unreal/scenario-unreal-animation",
+        "./skills/game-engines/unreal/scenario-unreal-cartography",
         "./skills/game-engines/unreal/scenario-unreal-cinematics",
         "./skills/game-engines/unreal/scenario-unreal-gameplay",
         "./skills/game-engines/unreal/scenario-unreal-lighting-rendering",
