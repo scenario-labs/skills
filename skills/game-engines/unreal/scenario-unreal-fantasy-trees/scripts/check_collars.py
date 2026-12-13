@@ -5,7 +5,6 @@ import math
 from pathlib import Path
 
 import crown
-from crown import cross, sub
 
 
 EPS = 1.e-6  # cm. Count grazing contact as a failure.
@@ -17,20 +16,20 @@ def dot(a, b):
 
 def edges(triangle):
     a, b, c = triangle
-    return sub(b, a), sub(c, b), sub(a, c)
+    return crown.sub(b, a), crown.sub(c, b), crown.sub(a, c)
 
 
 def axes(first, second):
     """Separating axes, including in-plane edge normals for coplanar faces."""
     left, right = edges(first), edges(second)
     for sides in (left, right):
-        normal = cross(sides[0], sides[1])
+        normal = crown.cross(sides[0], sides[1])
         yield normal
         for side in sides:
-            yield cross(normal, side)
+            yield crown.cross(normal, side)
     for a in left:
         for b in right:
-            yield cross(a, b)
+            yield crown.cross(a, b)
 
 
 def touches(first, second):
