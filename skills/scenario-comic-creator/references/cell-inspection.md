@@ -151,9 +151,10 @@ What the editor rejected, so never flag:
 3. **First reader.** A fresh reviewer with vision reads the pack: every crop and zoom at full size,
    one image at a time, the expected facts and the instruction below. A helper agent, or the running
    agent itself, never the one that wrote the prompts.
-4. **Second opinion.** A different model reads the hand and contact zooms and the long objects:
-   `recommend` with `capability="img2txt"` for a vision critic, a strong model chosen where the pick
-   offers a choice, one image per call. A cell passes only when both readers pass it.
+4. **Second opinion.** A different model reads every cell crop, plus the hand and contact zooms and
+   the long objects: `recommend` with `capability="img2txt"` for a vision critic, a strong model
+   chosen where the pick offers a choice, one image per call. A cell passes only when both readers
+   pass it.
    - Send a JPEG of about 2,000 px on its long side, or the crops: a full-size page PNG can pass the
      reader's image cap (10 MB at authoring time) and the job fails.
    - At authoring time, twelve panels each held a known defect. A vision agent reading crops one at
@@ -179,8 +180,9 @@ What the editor rejected, so never flag:
    remains, and `check` prints `redraw page while budget remains` for it. Budget remains when the
    ceiling left still holds the redraw's `dry_run` price; otherwise the page ships and the delivery
    offers the redraw at that price. Reletter lettering-size cells in overlay first (no generation),
-   mark them `fixed` with `rounds: 1` (a local repaint or overlay counts as a round), and run
-   `check` again before deciding on a redraw.
+   and run `check` again before deciding on a redraw. Mark a relettered cell `fixed` with
+   `rounds: 1` (a local repaint or overlay counts as a round) only when lettering was its only
+   defect; a cell with another defect keeps `fix` until that one is repaired and inspected again.
 
 Inspector instruction (fixed output shape, one block per image):
 
@@ -236,11 +238,11 @@ For each flagged cell, in order. Edits on different cells run at once.
      but repainted up to a third of the frame outside the mask.
    - Read the pick's `mask` field: conventions differ (white marks the edit on one family,
      transparency on another). Build the mask with
-     `cells.py mask page.png --box X,Y,W,H --exclude <balloon box> --convention white|alpha` (repeat
-     `--box` to cover a curved balloon with several rectangles), grown about 12 px past the defect.
-     When the grown mask touches another figure, paste back through the defect box before it was
-     grown. For a long object, the mask covers the path the corrected object must take, not only the
-     wrong one: a fix drawn outside the mask is lost in the paste.
+     `cells.py mask page.png --box X,Y,W,H --exclude <balloon box> --convention white|alpha --out mask.png`
+     (repeat `--exclude` to protect a curved balloon with several rectangles), grown about 12 px
+     past the defect. When the grown mask touches another figure, paste back through the defect box
+     before it was grown. For a long object, the mask covers the path the corrected object must
+     take, not only the wrong one: a fix drawn outside the mask is lost in the paste.
    - The instruction names the fix with contact and direction words, the style in one line, then
      "keep everything else exactly the same" plus what must survive.
    - Attach the cast sheet, and a hand or prop reference when one exists, within the mask's

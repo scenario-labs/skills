@@ -283,6 +283,16 @@ class CheckTest(unittest.TestCase):
         self.assertTrue(any("keeps the defects" in p for p in problems))
         self.assertTrue(any("edit round" in p for p in problems))
 
+    def test_fixed_defects_carry_every_field(self):
+        report = self.report(["fixed", "ok", "ok"])
+        report["cells"][0]["rounds"] = 1
+        report["cells"][0]["defects"] = [{"class": "elbows"}]
+        problems = cells.check_report(report)["problems"]
+        self.assertTrue(any("defect class" in p for p in problems))
+        self.assertTrue(any("fix instruction" in p for p in problems))
+        self.assertTrue(any("its box" in p for p in problems))
+        self.assertTrue(any("needs a note" in p for p in problems))
+
     def test_panel_count_against_the_script(self):
         report = self.report(["ok"] * 8)
         summary = cells.check_report(report, expect_panels=7)

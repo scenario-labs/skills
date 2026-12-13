@@ -67,6 +67,8 @@ Album and Book lanes add:
 
 ## Characters from photos
 
+- Confirm the photo rights first ([starting-points.md](starting-points.md)): the people shown agreed
+  to appear, and for a child the user is the parent or guardian.
 - Ask for one clear front photo in good light with the face unobstructed. A three-quarter photo
   helps. Add a full-body photo when the outfit matters.
 - Ask how faithful the likeness should be: recognizable but stylized (default: the character is

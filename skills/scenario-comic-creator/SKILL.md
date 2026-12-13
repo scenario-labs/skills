@@ -70,7 +70,7 @@ time, and its leads are picked before the other sheets are drawn.
 | 5. Cast      | Character sheets, height lineup, place sheets, at once                                             | Faces differ, sizes fixed   |
 | 6. Pages     | Proofs at a low-cost quality, then finals, each batch at once                                      | Proofs read, finals drawn   |
 | 7. Review    | Every cell inspected by two readers, the cold read, the taste                                      | Every cell has a verdict    |
-| 8. Fix       | Masked cell edits; redraw a page when a third of its cells fail                                    | Edits re-inspected          |
+| 8. Fix       | Masked cell edits; redraw a page when more than a third of its cells fail                          | Edits re-inspected          |
 | 9. Deliver   | Manifest, PDF, CBZ or strip, collection, clock log                                                 | PDF read in order           |
 
 ## Rules that carry the quality
@@ -156,7 +156,8 @@ manifest, script and sheets, never from an edited page, and ends in a new manife
    `requires_plan_upgrade`. `model_schema_get` on the pick for the reference field, its cap and
    array rule, and page sizes. A pick whose schema has no image reference field cannot carry the
    photo or the sheets: take the next entry.
-3. Resize the photo to about 2,000 px on its long side and upload it with `upload_asset`.
+3. With the photo rights confirmed in intake (Ines's parent or guardian asks), resize the photo to
+   about 2,000 px on its long side and upload it with `upload_asset`.
 4. Price a representative page payload with `dry_run: true`, using the uploaded asset id as the
    reference: the real size, a prompt of realistic length. Write the brief card with the estimate:
    pages, sheets, style round and a redraw margin.
