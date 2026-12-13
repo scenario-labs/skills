@@ -309,6 +309,13 @@ class BuildGuardTests(unittest.TestCase):
         self.assertIn('<script type="text/pa-packed" id="pa-packed">', packed)
         self.assertIn("DecompressionStream", packed)
 
+    def test_pack_refuses_an_inline_script_after_an_include(self):
+        p = self.copy("packorder")
+        self.edit(p / "src" / "index.src.html", "<!-- include: src/game.js -->",
+                  "<!-- include: src/game.js -->\n<script>window.AFTER = PA.cfg;</script>")
+        self.refused(p, "--pack runs the included scripts last", "--networks", "web", "--pack")
+        playable.build(p, "--networks", "web")  # unpacked, the order holds and the page builds
+
     def test_pack_moves_the_included_scripts_into_one_deflated_blob(self):
         p = self.copy("packed")
         playable.build(p, "--networks", "web")

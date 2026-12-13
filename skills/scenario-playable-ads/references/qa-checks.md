@@ -47,8 +47,9 @@ targets the total is 120 checks.
 
 Analytics and the build stamp:
 
-- `analytics_funnel_active`: the active run tracks `load`, `viewable`, `first_touch`, `midway`,
-  `win` and `endcard`, each once.
+- `analytics_funnel_active`: the active run tracks `load`, `viewable`, `first_touch`, `win` and
+  `endcard`, each once, and `midway` once when the round lasts past `cfg.analytics.midwayAt` (18 s
+  after the first touch by default), at most once otherwise.
 - `analytics_near_fail_tracked`: the fail run tracks `near_fail` once.
 - `analytics_idle_timeout_tracked`: the untouched run tracks `idle_timeout` and no `first_touch`.
 - `analytics_cta_sources_tracked`: each CTA run tracks `cta` with the sources `pill` and `endcard`.

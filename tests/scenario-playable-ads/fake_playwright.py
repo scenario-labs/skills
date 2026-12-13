@@ -13,7 +13,7 @@ FAULTS names the broken behaviors to play, so a test can prove the matching chec
 - CTA: store_on_first_tap, pill_before_play, dead_pill, dead_endcard_cta, no_game_ready, late_game_end, no_retry,
   no_complete;
 - gate: ignores_gate, never_viewable, early_touch, runs_while_hidden, loud_when_hidden, silent_after_resume;
-- analytics and build stamp: untracked, no_game_load_log, unstamped;
+- analytics and build stamp: untracked, no_game_load_log, unstamped, no_midway (no midway event);
 - text and layout: overlapping_text, clipped_text, hero_on_button, wrong_lang, leaked_default_text,
   lang_no_endcard (a language run never reaches its end card), clipped_counter (a number cut by the right edge
   whose digits change every sample).
@@ -258,7 +258,7 @@ class Page:
             self.track("first_touch")
         self.moved = True
         self.score += 1
-        if self.score == GOAL // 2:
+        if self.score == GOAL // 2 and "no_midway" not in FAULTS:
             self.track("midway")
         self.events.append({"name": "pop", "t": self.t, "data": {"score": self.score}})
 
@@ -283,6 +283,8 @@ class Page:
             "window.__events": lambda: [dict(e) for e in self.events],
             "window.__qa()": self.snapshot,
             "PA.realTime": lambda: self.t,
+            # the round lasts about 1.5 s after the first touch: "midway_at_1" makes midway due within it
+            "((PA.cfg && PA.cfg.analytics) || {}).midwayAt || 18": lambda: 1 if "midway_at_1" in FAULTS else 18,
             "PA.pillRect": lambda: dict(PILL),
             "PA.muteRect || null": lambda: dict(MUTE),
             "PA.replayRect": lambda: dict(REPLAY) if self.endcard else None,

@@ -456,6 +456,19 @@ class PartialRunTests(unittest.TestCase):
         self.assertIs(checks["story_h-any_banner_clear_of_payoff"], True, out)
         self.assertIs(checks["story_i-boss_banner_clear_of_payoff"], False, out)
 
+    def test_midway_is_required_only_when_the_round_reaches_it(self):
+        project = new_project(self.tmp)
+        # the default 18 s mark is past this short round: no midway is fine, as is one
+        run_qa(project, "--only", "active", faults=("no_midway",))
+        self.assertTrue(self.report(project, "active")["checks"]["analytics_funnel_active"])
+        run_qa(project, "--only", "active")
+        self.assertTrue(self.report(project, "active")["checks"]["analytics_funnel_active"])
+        # a 1 s mark the round outlasts: midway is due, exactly once
+        run_qa(project, "--only", "active", faults=("no_midway", "midway_at_1"))
+        self.assertFalse(self.report(project, "active")["checks"]["analytics_funnel_active"])
+        run_qa(project, "--only", "active", faults=("midway_at_1",))
+        self.assertTrue(self.report(project, "active")["checks"]["analytics_funnel_active"])
+
     def test_a_fail_run_far_from_the_goal_fails_ends_close(self):
         project = new_project(self.tmp, bot=BOT + FAR_FAIL)
         _, code, _ = run_qa(project, "--only", "fail")

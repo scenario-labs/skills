@@ -48,7 +48,8 @@ gameReady / gameStart / install / gameEnd / gameRetry, Liftoff's postMessage, th
   size / package   each built network's deliverable is under its cap; zip networks have index.html at the root
          (pangle also a config.json with playable_orientation)
 v4 checks: every built file carries a build stamp (PA.build) naming its network; the analytics funnel fires each
-step once (load, viewable, first_touch, midway, win, endcard on the active run; near_fail on the fail run;
+step once (load, viewable, first_touch, win, endcard on the active run, and midway when the round outlasts
+cfg.analytics.midwayAt; near_fail on the fail run;
 idle_timeout with no first_touch on the untouched run; cta with its source on the CTA runs; Meta's logGameLoad);
 no run emits missingString; with cfg.strings, each language loads and renders (qa/lang_<code>.png); ironsource
 (fake DAPI) and chartboost (fake MRAID) get the same cta and gate checks as the MRAID targets.
@@ -411,6 +412,7 @@ def run(browser, mode, shots=False):
     out = {"result": res and res.get("result"), "endcard_at": end, "events": evs,
            "errors": log["errors"], "requests": log["requests"],
            "max_progress": max_prog, "progress_missing": prog_missing,
+           "midway_at": page.evaluate("((PA.cfg && PA.cfg.analytics) || {}).midwayAt || 18"),
            "story_best": dict(best_scores, **{n: {"score": pd["best"], "min": pd["trig"].get("min", 0)}
                                               for n, pd in pending.items()}),
            "overlaps": overlaps, "end_overlaps": (end_sample or {}).get("ov"),
@@ -772,8 +774,12 @@ def tracked(run):
 
 if "active" in R:
     tr = tracked(R["active"])
-    C["analytics_funnel_active"] = all(tr.count(k) == 1 for k in
-                                       ("load", "viewable", "first_touch", "midway", "win", "endcard"))
+    # midway fires midwayAt s after the first touch and never after the end card: a shorter round may not reach it
+    _at = {e["data"]["event"]: e["t"] for e in reversed(R["active"].get("events", [])) if e["name"] == "track"}
+    _span = (_at["endcard"] - _at["first_touch"]) if {"endcard", "first_touch"} <= set(_at) else 0
+    _midway_due = _span > R["active"].get("midway_at", 18) + 0.1
+    C["analytics_funnel_active"] = (all(tr.count(k) == 1 for k in ("load", "viewable", "first_touch", "win", "endcard"))
+                                    and (tr.count("midway") == 1 if _midway_due else tr.count("midway") <= 1))
 if "fail" in R:
     C["analytics_near_fail_tracked"] = tracked(R["fail"]).count("near_fail") == 1
 if "idle" in R:

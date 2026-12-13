@@ -228,6 +228,12 @@ def pack_scripts(page):
     own = re.findall(r"<script>\n/\*pa-include\*/\n(.*?)\n</script>", page, flags=re.S)
     if not own:
         return page, 0
+    # the packed scripts run last, after the page has loaded: an inline script below the first include (one that
+    # uses an included library) would run before it. GAME_CFG and the network's tags sit above the includes.
+    after = re.sub(r"<script>\n/\*pa-include\*/\n.*?\n</script>", "", page[page.find("<script>\n/*pa-include*/"):],
+                   flags=re.S)
+    assert "<script" not in after.lower(), \
+        "--pack runs the included scripts last: move every inline <script> above the first include, or build without --pack"
     joined = "\n;\n".join(own)
     page = re.sub(r"<script>\n/\*pa-include\*/\n.*?\n</script>", "", page, flags=re.S)
     z = base64.b64encode(zlib.compress(joined.encode("utf-8"), 9)).decode("ascii")
