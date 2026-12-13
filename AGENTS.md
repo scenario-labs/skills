@@ -435,15 +435,16 @@ never its copy `.cursor/BUGBOT.md`.
     back to the bare `python3` only when uv is missing.
   - CI installs only hashed locks: after changing a suite's requirements, regenerate the locks
     covering it ([docs/ci-and-releases.md](docs/ci-and-releases.md#ci)).
-- `pnpm test` also runs `pnpm test:meta`, the regression suites of the repo's own scripts and hooks.
+- `pnpm test` also runs `pnpm test:meta`, the regression suites of the repo's scripts and hooks.
 - `pnpm test:coverage` runs the shipped-script suites with line coverage of core skills, report only
   ([docs/ci-and-releases.md](docs/ci-and-releases.md#ci)).
 - Before merging a new or changed skill, run the application test. Mechanical validation checks the
   format; the application test checks whether the skill actually teaches. When it may be skipped:
   [docs/application-test.md](docs/application-test.md#when-to-run-it).
 - `/skills:validate <name>` (`.claude/commands/skills/`) drives that test: a clean-room agent runs
-  the working-tree copy against the real MCP server, in a team and project you choose, and the
-  graded report goes to the branch's PR. `--plan-only` runs the zero-cost planning variant instead.
+  the working-tree copy against the real MCP server, in a team and project you choose. The graded
+  report goes to the branch's PR; with none, it asks what to do. `--plan-only` runs the zero-cost
+  planning variant.
 - Before running or grading an application test, read
   [docs/application-test.md](docs/application-test.md): the protocol, plus the rules learned from
   past runs (MCP argument traps, `usage` and CU attribution, video checks, paid-run discipline).
