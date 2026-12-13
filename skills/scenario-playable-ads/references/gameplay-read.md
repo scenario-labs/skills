@@ -80,15 +80,18 @@ from the table that meets in the build is a bug (units walking over a solid prop
 through a wall).
 
 A contact the recording never shows but the ad needs (a hazard reaching the hero, for the losing
-path) follows the game's own logic: it costs the round, as
-[build-lessons.md](build-lessons.md#places-props-and-physics) says. Write it as a row marked "not
-shown" and list it in `notes.md` as an open question.
+path) follows the game's own logic ([build-lessons.md](build-lessons.md#places-props-and-physics)).
+Write it as a row marked "not shown", with the outcome the game's rules establish (health, a shield,
+the round). When nothing shows them, write the outcome as an assumption (the losing path assumes it
+costs the round) and list it in `notes.md` as an open question.
 
 ## 5. The camera and perspective
 
 - **View:** top-down, side-on, three-quarter from behind, isometric. One line.
 - **Vanishing point and horizon:** extend two parallel edges of the ground on a frame until they
-  meet, and write the coordinates. Everything drawn in code leans toward that point.
+  meet, and write the coordinates. Everything drawn in code leans toward that point. In a top-down,
+  side-on or isometric view the edges stay parallel: write "parallel projection" and keep drawn
+  objects parallel too.
 - **Scale with distance:** measure one object near and far (a unit at the bottom of the road and at
   the top) and write both sizes. The build scales by the same curve, and speed on screen shrinks
   with it.
@@ -126,5 +129,6 @@ After the first playable build, before any polish:
 3. Compare in this order: layout (is everything where it is in the frame), sizes (near and far),
    depth (who covers whom), then color and detail.
 4. Play one interaction from each row of the collision table and one mover from section 3, and
-   compare with the dense sheet.
+   compare with the dense sheet. A row marked "not shown" has no frame there: check it against its
+   written outcome instead, and keep its open question in `notes.md`.
 5. Fix what differs, or write in `notes.md` what differs on purpose and why.

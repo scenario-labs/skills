@@ -61,16 +61,18 @@ Before QA, look at each storyboard frame as a person who knows how things behave
 breaks one of these, fix the layout, not the check. The read that feeds them is
 [gameplay-read.md](gameplay-read.md).
 
-- **Everything stands on solid ground.** Buildings, props and characters sit inside the platform,
-  island, shelf or floor that holds them, with a margin from its edge, never over water or air.
-  Their base touches the ground with a contact shadow, at a believable scale to each other.
+- **Everything at rest stands on solid ground.** Buildings, props and characters sit inside the
+  platform, island, shelf or floor that holds them, with a margin from its edge, never over water or
+  air. Their base touches the ground with a contact shadow, at a believable scale to each other. A
+  jump, a fall or a flier follows the recording instead.
 - **Check placement by footprint, with a short script of your own** (none ships). Centers placed by
   eye on a coarse grid leave pieces hanging off an edge.
   1. Trace the walkable surface on the plate as a polygon, cut out what is not walkable, and shrink
      it by about 10 px.
   2. Measure each piece's ground footprint from its cut-out's alpha, at its largest size.
   3. Require every footprint, contact shadow and empty-slot outline inside the surface, with no two
-     footprints overlapping. Save an overlay image of the result.
+     resting footprints overlapping (a contact the recording shows, such as a pickup, may overlap).
+     Save an overlay image of the result.
 - **Special units at the game's scale.** Measure a hero or champion unit against a normal unit on a
   recording frame and keep that ratio.
 - **Seat pieces by their face, not their image center.** A sprite of a thick tile, a stack or a
@@ -89,9 +91,9 @@ breaks one of these, fix the layout, not the check. The read that feeds them is
     cut-out: feet above that edge draw before the prop, feet below it after.
 - **Shots leave from the muzzle:** the tip of the barrel or the end of a wand, measured on the
   sprite for each level and view, never the sprite's center.
-- **Outcomes follow the game's own logic.** A hazard that reaches the hero hurts the hero and costs
-  the round, never a softer effect invented to avoid a loss. A pin leaves through its wall, a door
-  swings on its hinge, and falling things land where they fall.
+- **Outcomes follow the game's own logic.** A hazard that reaches the hero does what it does in the
+  game (costs health, a shield or the round), never a softer effect invented to avoid a loss. A pin
+  leaves through its wall, a door swings on its hinge, and falling things land where they fall.
 - **Keep the game's own screen flow.** A shop or a build screen behind its own button stays behind
   it. Flatten a second screen onto the first only as a choice written in the brief.
 
