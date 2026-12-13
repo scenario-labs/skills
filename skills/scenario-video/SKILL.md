@@ -124,17 +124,16 @@ Judge a localized talking head on a stylized character before promising it on a 
 
 ## Duration limits
 
-Where a model bounds input length it rejects rather than trims: a 30.08 second reference against a
-30.0 second limit fails the whole run, with the error naming both numbers. A clean `dry_run` prices
-the payload and is not proof it clears a ceiling: read the input's duration off `asset_get` and
-compare it to the bounds yourself. A bound can be a typed `min_duration` or `max_duration` on the
-file field, prose in that field's description, or absent, so check both, on audio and video inputs
-alike. At or above a ceiling, trim with the deterministic cut or split tools
-(`model_scenario-video-cut`, `model_scenario-video-split`, fixed ids for the same reason as the
-extractor above) before the run that enforces it, and before any step whose output must match the
-trimmed footage, such as a dub. At or below a floor, never send the clip: pick another member or ask
-for a longer source (unattended, report and stop). Never pad or loop the clip itself to clear a
-floor unless the user agrees. Land strictly inside the stated range.
+An overlong reference can fail the whole run. One error named both the 30.08 second input and the
+30.0 second limit. A successful `dry_run` gives a price without guaranteeing acceptance. Read each
+audio and video input's duration from `asset_get`. Check the file field's `min_duration`,
+`max_duration`, and description. Some members state limits only in prose or omit them. Accept an
+exact minimum or maximum unless the member explicitly excludes it. For inputs over the limit, use
+the deterministic cut or split tools (`model_scenario-video-cut`, `model_scenario-video-split`,
+fixed ids for the same reason as the extractor above) before the run that enforces it, and before
+any step whose output must match the trimmed footage, such as a dub. Never send a clip below the
+minimum. Pick another member or ask for a longer source (unattended, report and stop). Never pad or
+loop the clip itself to clear a floor unless the user agrees. Recheck the duration after trimming.
 
 Output floors bind as hard. The shortest clip a member renders is in its schema, as a `min` on a
 numeric `duration`, as the smallest of a `duration` enum's `allowed_values`, or as a fixed length
