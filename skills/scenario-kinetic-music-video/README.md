@@ -273,13 +273,73 @@ From the 2026-11-21 application test (PR 431's report, defects 3 to 7), reproduc
   that guessed backdrops from layer geometry would also catch a one-scene teaser with overlays, so
   the fix is guidance: end such a layer at 9999, like the HUD.
 
+## Matte sources
+
+Compared on 2026-12-11 on two generated 1080x1920, 24 fps clips of about 10 s on a black backdrop: a
+full-body take tossing a black bag (241 frames), and a sung close-up with a handheld microphone (225
+frames). Each matte was composited over bright green and read frame by frame.
+
+- A whole-clip Scenario video background removal, keyed with `matte_keyed.py`:
+  - kept the bag through the opening toss, where Apple Vision lost it on frames 1 to 13;
+  - faded it at frame 124, then lost it as it left the top of the frame (125 to 136) and as it fell
+    back in (226 to 241): 28 frames;
+  - clean hair, fingers and microphone, and the same matte as Apple Vision on the close-up;
+  - priced 36 and 33 CU.
+- Apple Vision (`tools/matte`): clean on the body. It lost the bag on frames 1 to 13, 125 to 136 and
+  226 to 239, 39 frames, and kept it on 240 and 241.
+- A frame-by-frame Scenario foreground extractor, priced 19 and 17 CU:
+  - lost the bag on about 33 frames in its matting mode and 52 in its people mode, flashing it back
+    for single frames;
+  - dropped part of the torso on 12 frames of the close-up.
+- A Scenario alpha-matte generator, priced 39 CU per cut:
+  - refused a 10 s clip (its limit was 6.33 s);
+  - on the 6 s cuts, the only source to follow the bag out of frame, but it dropped the microphone
+    and one hand on every frame of the close-up.
+- MediaPipe selfie segmentation (the former `matte_fallback.py`): dark halos around the subject,
+  ghost blobs around fast hands and the bag, floor shadow kept under the shoes.
+
+What changed:
+
+- Scenario video background removal became the default matte when the budget covers it, and Apple
+  Vision the free one. Before, Apple Vision came first and Scenario second.
+- On these two clips the gain over Apple Vision is the opening toss only. Scenario still comes first
+  for auditability: its matte is a job and an asset on the platform, with its inputs and price,
+  where a local matte leaves no record. The order also serves hosts without macOS, where the free
+  matte was the MediaPipe one.
+- `matte_fallback.py`, its `selfie_segmenter` helper and its model download were removed. A matte
+  that bad gets designed around as if it were good.
+- `matte_keyed.py` now drops the `m_vision/` backup when it replaces mattes: `fixmatte.py` rebuilt
+  from that backup, so rerunning it brought the replaced matte back. It also stops before writing
+  when the render holds no key color, which a wrong `--key` used to turn into a full-frame matte.
+- `pipeline.md` §5 teaches the capability and the whole-clip preference, never a member: `recommend`
+  ranked the whole-clip member first for that wording at authoring time.
+
+The first count gave the Scenario matte only two lost frames at the end. The bag is black on a black
+backdrop, so frames 226 to 239 looked empty in the frames as well. The application test's agent
+found them by brightening the source, and the counts above are the corrected ones.
+
+After the change, on macOS arm64: a fresh scaffold fetched the two remaining models, and
+`prep_clip.sh`, `matte_keyed.py --force` and `track.py` ran on the toss clip with the Scenario
+result.
+
+Not tested:
+
+- clips on a busy or white backdrop, 720p clips, several people;
+- a green or blue key from a real member (the suite keys a synthetic green render);
+- `fixmatte.py` on a keyed matte, since the test clips had a black backdrop;
+- the Scenario matte steps on Linux;
+- Scenario's chroma key tool on a flat color cyc, which `fixmatte.py` already covers for free.
+
 ## What the record does not cover
 
 - The skill is the creator's own document, not distilled here, so it does not follow the house
   layout for recipe skills: its `references/lessons.md` plays the Common mistakes role.
 - Costs are the production's observed relative prices, not live quotes.
 - The engine and scripts need Node with Playwright, ffmpeg and a Python environment
-  (`scripts/scaffold.sh` builds it); the matte tool needs macOS (Apple Vision).
+  (`scripts/scaffold.sh` builds it); the free matte tool needs macOS (Apple Vision).
+- On Linux the MediaPipe wheel links the system libEGL and libGLESv2 (Debian or Ubuntu: `libegl1`
+  and `libgles2`). The 0.10.14 wheel bundled its own copies. `mp_tasks.py` names the packages when
+  the library fails to load.
 - Tests cover the dependency-light scripts, the dynamism and rectify scripts on synthetic clips,
   `canvas.js`, `blur.js`, the clip and tracking logic in `core.js`, `render_lib.mjs` and
   `delivery_check.py`; the rest need the full environment and generated footage.
@@ -310,17 +370,26 @@ What the setup and analysis scripts fetch, and how each source is pinned:
   only the name, beat_this would fetch it unverified and unpickle it.
 - **Whisper**: `lyrics_align.py` loads `Systran/faster-whisper-large-v3` at a fixed Hugging Face
   commit.
+- **MediaPipe models**: the wheel ships none. The scaffold downloads the pose and face landmark
+  models (Apache-2.0) from their `litert-community` Hugging Face repositories, each at one commit,
+  and checks each against SHA-256 like a font. `mp_tasks.py` loads them from `models/` and stops
+  when one is missing. Files already in `models/` are kept, unchecked.
 
 Regenerate the locks after any change to `requirements.in`, with uv 0.13.0: run the command in each
 lock's header, moving `--exclude-newer` to the date you resolve on. When PyPI yanks a pinned
 version, a fresh resolve skips it and the replay fails. Let only that package past the cutoff with
 `--exclude-newer-package <name>=<date>` plus `--upgrade-package <name>` (uv otherwise keeps the
-existing pin). Drop the override once `--exclude-newer` passes its date. The linux lock carries one
-for `av`, whose 18.1.0 was yanked for a double free in audio decoding. The offline checks in
+existing pin). Drop the override once `--exclude-newer` passes its date. No lock carries one now:
+the linux lock had one for `av`, whose 18.1.0 was yanked for a double free in audio decoding. When
+PyPI deletes a pinned release outright, no override helps: move to a release it still serves and
+regenerate. PyPI dropped `mediapipe` 0.10.14, the last release whose `mp.solutions` worked with
+numpy 2. The releases left with `mp.solutions` require `numpy<2`, so the tools moved to the Tasks
+API of 1.x, and `mediapipe` is no longer pinned in `requirements.in`. The offline checks in
 `tests/scenario-kinetic-music-video/test_python_lock.py` run in `pnpm test`.
 `.github/workflows/kinetic-locks.yml` re-resolves both Python locks to prove they reproduce, then
 installs each on its platform and imports the tools' modules. It also installs the npm lock with
-`npm ci --ignore-scripts` and imports its three packages.
+`npm ci --ignore-scripts` and imports its three packages, then fetches the MediaPipe models at the
+scaffold's commits and checksums and loads each through `mp_tasks.py`.
 
 Verified on 2026-10-29, with no Scenario calls:
 
@@ -331,6 +400,17 @@ Verified on 2026-10-29, with no Scenario calls:
 - The scaffold's test suite checks the platform choice, the hashed wheels-only install, and that a
   font mismatch installs nothing.
 
+Verified on 2026-12-11, on macOS arm64 only, with no Scenario calls, after the move to MediaPipe
+1.3.0 and the locks' new cutoff:
+
+- The real scaffold ran: the models arrived with their pinned checksums and the hashed Python
+  install succeeded.
+- `prep_video.py --pose`, `track.py` and `lipsync_check.py` ran on a one-second clip made from a
+  public portrait photo: a body and a face on every frame.
+- `audio_analysis.py` read a synthetic 120 BPM click track back as 120 BPM.
+- The scaffold's test suite checks that a model mismatch or a failed model download installs
+  nothing.
+
 Remaining gaps:
 
 - `uv venv --python 3.11` downloads a managed CPython when none is installed. uv verifies it against
@@ -339,5 +419,7 @@ Remaining gaps:
   hash prefix in the file name, then unpickles them.
 - The Whisper commit pins which files are fetched; whether huggingface_hub verifies their content
   was not checked.
-- MediaPipe's legacy solutions ship their models inside the hashed wheel; nothing else downloads at
-  run time as far as the scripts show.
+- The MediaPipe tools load only the models in `models/`; nothing else downloads at run time as far
+  as the scripts show. A model is checked when the scaffold fetches it, not on later runs.
+- On Linux the MediaPipe tools were checked only by the `Locks` workflow, which installs `libegl1`
+  and `libgles2` and runs each model on a blank frame. They have not run on real footage there.

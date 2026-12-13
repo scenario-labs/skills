@@ -43,6 +43,8 @@ if args.frm in NAMES:
     lo, hi = NAMES[args.frm] - 28, NAMES[args.frm] + 28
 else:
     lo, hi = (float(x) for x in args.frm.split("-"))
+    if hi < lo:  # a range across 0 degrees, such as 340-20 for red
+        hi += 360.0
 to = float(NAMES.get(args.to, args.to if args.to not in NAMES else 0)) if args.to in NAMES else float(args.to)
 
 img = Image.open(args.src).convert("RGBA")
@@ -50,7 +52,6 @@ a = np.asarray(img, dtype=np.float32) / 255.0
 r, g, b = a[..., 0], a[..., 1], a[..., 2]
 mx, mn = a[..., :3].max(-1), a[..., :3].min(-1)
 d = mx - mn
-h = np.zeros_like(mx)
 m = d > 1e-6
 rc, gc, bc = (mx - r) / np.where(m, d, 1), (mx - g) / np.where(m, d, 1), (mx - b) / np.where(m, d, 1)
 h = np.where(mx == r, bc - gc, np.where(mx == g, 2.0 + rc - bc, 4.0 + gc - rc))

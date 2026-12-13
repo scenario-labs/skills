@@ -270,6 +270,17 @@ class DataMatchTests(unittest.TestCase):
         self.assertTrue(dm({"n": 5}, {"n": {">": 3, "<": 9}}))
         self.assertFalse(dm({"n": 10}, {"n": {">": 3, "<": 9}}))
 
+    def test_a_changing_number_under_a_label_is_one_persistent_overlap(self):
+        # the active run samples about once a second; the fake game ends too soon for three samples
+        ovs = [{"a": "SCORE", "b": str(100 + i), "x": 100, "y": 40, "t": float(i)} for i in range(3)]
+        self.assertEqual(self.mod._persistent(ovs), [{"texts": ["102", "SCORE"], "x": 96, "y": 48, "samples": 3}])
+        self.assertEqual(self.mod._persistent(ovs[:2] + [dict(ovs[1])]), [])  # two sample times only
+
+    def test_a_changing_number_under_a_sprite_is_one_buried_label(self):
+        covs = [{"s": str(100 + i), "x": 200, "y": 40, "t": float(i)} for i in range(3)]
+        self.assertEqual(self.mod._buried(covs), [{"label": "102", "x": 192, "y": 48, "samples": 3}])
+        self.assertEqual(self.mod._buried(covs[:2]), [])
+
     def test_a_missing_field_never_matches_a_comparison(self):
         self.assertFalse(self.mod.data_match({}, {"n": {">=": 0}}))
         self.assertFalse(self.mod.data_match(None, {"n": {">=": 0}}))
@@ -383,10 +394,13 @@ class PartialRunTests(unittest.TestCase):
             ("untracked", ("idle",), {"analytics_idle_timeout_tracked"}),
             ("overlapping_text", ("active",), {"endcard_no_text_overlap"}),
             ("clipped_text", ("active",), {"text_inside_view_in_play", "endcard_text_inside_view"}),
+            ("clipped_counter", ("active",), {"text_inside_view_in_play"}),
             ("hero_on_button", ("active",), {"endcard_hero_clear_of_stats_and_button"}),
             ("wrong_lang", ("lang",), {"lang_es_picked"}),
             ("leaked_default_text", ("lang",), {"lang_es_no_default_language_text"}),
             ("clipped_text", ("lang",), {"lang_en_text_inside_view", "lang_es_text_inside_view"}),
+            ("lang_no_endcard", ("lang",), {f"lang_{lg}_{c}" for lg in fake_playwright.LANGS
+                                            for c in ("no_default_language_text", "text_inside_view")}),
             ("no_game_ready", ("cta",), {"cta_mintegral_load_calls_gameReady"}),
             ("late_game_end", ("cta",), {"cta_mintegral_endcard_signals_gameEnd"}),
             ("no_complete", ("cta",), {"cta_liftoff_endcard_posts_complete"}),
@@ -404,6 +418,56 @@ class PartialRunTests(unittest.TestCase):
                 self.assertEqual({k for k, v in checks.items() if not v}, want, out)
                 self.assertGreater(len(checks), len(want))
                 self.assertEqual(code, 1)
+
+    def test_the_applovin_analytics_script_is_allowed_only_where_the_build_opted_in(self):
+        project = new_project(self.tmp)
+        # without --applovin-analytics the applovin file does not name the script: a request for it is stray
+        _, code, out = run_qa(project, "--only", "cta,gate", faults=("applovin_analytics",))
+        self.assertFalse(self.report(project, "cta+gate")["checks"]["zero_network_requests"], out)
+        self.assertEqual(code, 1)
+        page = project / "dist" / "applovin" / "index.html"
+        page.write_text(page.read_text(encoding="utf-8") + f'<script src="{fake_playwright.AL_ANALYTICS}"></script>',
+                        encoding="utf-8")
+        _, code, out = run_qa(project, "--only", "cta,gate", faults=("applovin_analytics",))
+        self.assertTrue(self.report(project, "cta+gate")["checks"]["zero_network_requests"], out)
+        self.assertEqual(code, 0, out)
+
+    def test_a_declared_best_beat_that_never_fires_fails(self):
+        bot = BOT + FAIL + STORY + (
+            'STORYBOARD.append(("h-best-never", {"event": "bonus", "best": lambda s: 1}))\n'
+            'STORYBOARD.append(("j-payoff-never", {"event": "bonus", "payoff": "boss"}))\n')
+        project = new_project(self.tmp, bot=bot)
+        _, code, out = run_qa(project, "--only", "active,shots")
+        checks = self.report(project, "active+shots")["checks"]
+        self.assertIs(checks["story_h-best-never_payoff_on_screen"], False, out)
+        self.assertIs(checks["story_j-payoff-never_payoff_on_screen"], False, out)  # scored on its payoff
+        self.assertEqual(code, 1)
+        # a run without storyboard shots plays no beat, so it judges none
+        run_qa(project, "--only", "active")
+        self.assertNotIn("story_h-best-never_payoff_on_screen", self.report(project, "active")["checks"])
+
+    def test_a_named_payoff_is_not_checked_on_the_global_box(self):
+        bot = BOT + FAIL + STORY + (
+            'STORYBOARD.append(("h-any", {"event": "pop", "best": lambda s: 1}))\n'
+            'STORYBOARD.append(("i-boss", {"event": "pop", "best": lambda s: 1, "payoff": "boss"}))\n')
+        project = new_project(self.tmp, bot=bot)
+        _, _, out = run_qa(project, "--only", "active,shots", faults=("payoff_rect",))
+        checks = self.report(project, "active+shots")["checks"]
+        self.assertIs(checks["story_h-any_banner_clear_of_payoff"], True, out)
+        self.assertIs(checks["story_i-boss_banner_clear_of_payoff"], False, out)
+
+    def test_midway_is_required_only_when_the_round_reaches_it(self):
+        project = new_project(self.tmp)
+        # the default 18 s mark is past this short round: no midway is fine, as is one
+        run_qa(project, "--only", "active", faults=("no_midway",))
+        self.assertTrue(self.report(project, "active")["checks"]["analytics_funnel_active"])
+        run_qa(project, "--only", "active")
+        self.assertTrue(self.report(project, "active")["checks"]["analytics_funnel_active"])
+        # a 1 s mark the round outlasts: midway is due, exactly once
+        run_qa(project, "--only", "active", faults=("no_midway", "midway_at_1"))
+        self.assertFalse(self.report(project, "active")["checks"]["analytics_funnel_active"])
+        run_qa(project, "--only", "active", faults=("midway_at_1",))
+        self.assertTrue(self.report(project, "active")["checks"]["analytics_funnel_active"])
 
     def test_a_fail_run_far_from_the_goal_fails_ends_close(self):
         project = new_project(self.tmp, bot=BOT + FAR_FAIL)

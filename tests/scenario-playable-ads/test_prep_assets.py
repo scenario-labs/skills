@@ -83,6 +83,17 @@ class PreparedTemplateTests(unittest.TestCase):
         self.assertEqual(out.read_bytes()[:4], b"wOF2")
         self.assertLess(out.stat().st_size, playable.FONT.stat().st_size)
 
+    def test_font_keeps_a_letter_that_config_json_escapes(self):
+        from fontTools.ttLib import TTFont
+
+        (self.project / "config.json").write_text('{"strings": {"de": {"cta": "GRO\\u00dfE"}}}', encoding="utf-8")
+        try:
+            playable.run(playable.SCRIPTS / "prep_assets.py", self.project)
+            self.assertIn(ord("\u00df"), TTFont(str(self.web / "font.woff2")).getBestCmap())
+        finally:
+            (self.project / "config.json").unlink()
+            playable.run(playable.SCRIPTS / "prep_assets.py", self.project)
+
     def test_blobs_preview_lists_three_sprites_after_clearing_the_grid(self):
         out = playable.run(playable.SCRIPTS / "prep_assets.py", self.project, "--blobs", "assets/raw/sheet.png")
         self.assertIn("cleared opaque grid lines", out.stdout)
@@ -129,6 +140,31 @@ class SpriteSheetTests(unittest.TestCase):
     def tearDownClass(cls):
         shutil.rmtree(cls.tmp)
 
+    def test_a_sheet_whose_check_image_would_overwrite_its_source_is_refused(self):
+        p = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, p)
+        project = p / "demo"
+        shutil.copytree(self.project, project)
+        src = project / "assets" / "raw" / "hero_sheet_check.png"
+        shutil.copy(project / "assets" / "raw" / "walker_sheet.png", src)
+        before = src.read_bytes()
+        manifest = json.loads((project / "assets" / "manifest.json").read_text(encoding="utf-8"))
+        manifest["sheets"] = [dict(manifest["sheets"][0], name="hero", src="assets/raw/hero_sheet_check.png")]
+        manifest["images"] = [e for e in manifest["images"] if e["name"] != "hero"]
+        (project / "assets" / "manifest.json").write_text(json.dumps(manifest), encoding="utf-8")
+        out = playable.run(playable.SCRIPTS / "prep_assets.py", project, check=False)
+        self.assertNotEqual(out.returncode, 0)
+        self.assertIn("would overwrite a source", out.stdout + out.stderr)
+        self.assertEqual(src.read_bytes(), before)
+
+    def test_every_prepared_file_records_its_source(self):
+        stamps = json.loads((self.web / ".sources.json").read_text(encoding="utf-8"))
+        self.assertEqual(stamps["walker.webp"]["src"], "assets/raw/walker_sheet.png")
+        self.assertIn("pop.mp3", stamps)
+        raw = (self.project / "assets" / "raw" / "walker_sheet.png").read_bytes()
+        import hashlib
+        self.assertEqual(stamps["walker.webp"]["raw"], hashlib.sha1(raw).hexdigest())
+
     def test_the_atlas_and_its_check_image_are_written(self):
         self.assertTrue((self.web / "walker.webp").is_file())
         self.assertTrue((self.project / "assets" / "raw" / "walker_sheet_check.png").is_file())
@@ -143,6 +179,9 @@ class SpriteSheetTests(unittest.TestCase):
         self.assertEqual(playable.image_size(self.web / "walker.webp"), (sheet["w"] * 4, sheet["h"] * 2))
         self.assertEqual(sheet["anchor"], "base")
         self.assertEqual(sheet["src"], "{{walker.webp}}")
+
+    def test_sheets_js_carries_every_row_frame_count(self):
+        self.assertEqual(self.sheets["walker"]["counts"], [4, 4])
 
     def test_a_project_without_sheets_still_gets_an_empty_sheets_js(self):
         plain = playable.new_project(Path(self.tmp) / "plain-parent")

@@ -44,16 +44,34 @@ describe("unlock", () => {
     expect(ctx.started[0].playbackRate.value).toBe(1.1);
   });
 
-  it("drops an early sound whose clip decodes too late", async () => {
+  it("drops an early sound whose clip decodes too late, by wall time", async () => {
+    let wall = 5_000_000;
+    vi.spyOn(Date, "now").mockImplementation(() => wall);
     const env = await loadRuntime({ audio: true });
     const game = await boot(env, { sounds: SOUNDS }, undefined);
     env.frame(16);
     game.onDown.mockImplementation(() => env.PA.audio.play("pop"));
     env.tap(180, 300);
     const ctx = FakeAudioContext.last!;
-    env.run(0.5);
+    // one stalled frame: game time moves by its 0.05 s cap while half a second passes
+    wall += 500;
+    env.frame(500);
     ctx.decodes[0].ok({ clip: "pop" });
     expect(ctx.started).toHaveLength(0);
+  });
+
+  it("still plays an early sound whose clip decodes within 0.25 s", async () => {
+    let wall = 5_000_000;
+    vi.spyOn(Date, "now").mockImplementation(() => wall);
+    const env = await loadRuntime({ audio: true });
+    const game = await boot(env, { sounds: SOUNDS }, undefined);
+    env.frame(16);
+    game.onDown.mockImplementation(() => env.PA.audio.play("pop"));
+    env.tap(180, 300);
+    const ctx = FakeAudioContext.last!;
+    wall += 100;
+    ctx.decodes[0].ok({ clip: "pop" });
+    expect(ctx.started).toHaveLength(1);
   });
 
   it("waits for the first touch, then decodes every embedded clip", async () => {

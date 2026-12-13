@@ -48,7 +48,8 @@ gameReady / gameStart / install / gameEnd / gameRetry, Liftoff's postMessage, th
   size / package   each built network's deliverable is under its cap; zip networks have index.html at the root
          (pangle also a config.json with playable_orientation)
 v4 checks: every built file carries a build stamp (PA.build) naming its network; the analytics funnel fires each
-step once (load, viewable, first_touch, midway, win, endcard on the active run; near_fail on the fail run;
+step once (load, viewable, first_touch, win, endcard on the active run, and midway when the round outlasts
+cfg.analytics.midwayAt; near_fail on the fail run;
 idle_timeout with no first_touch on the untouched run; cta with its source on the CTA runs; Meta's logGameLoad);
 no run emits missingString; with cfg.strings, each language loads and renders (qa/lang_<code>.png); ironsource
 (fake DAPI) and chartboost (fake MRAID) get the same cta and gate checks as the MRAID targets.
@@ -93,6 +94,8 @@ only = set(args.only.split(","))
 PORTRAIT = {"width": 405, "height": 720}
 EXITAPI = "https://tpc.googlesyndication.com/pagead/gadgets/html5/api/exitapi.js"
 PANGLE_SDK = "https://sf16-muse-va.ibytedtos.com/obj/union-fe-nc-i18n/playable/sdk/playable-sdk.js"
+# build.py --applovin-analytics loads this AppLovin-hosted file; QA serves a stand-in so the run stays offline
+AL_ANALYTICS = "https://artifacts.applovin.com/assets/analytics/ALPlayableAnalytics-1.0.0.js"
 MB = 1024 * 1024
 # the call each network's container receives for a CTA tap
 API = {"meta": "FbPlayableAd.onCTAClick", "google": "ExitApi.exit", "moloco": "FbPlayableAd.onCTAClick",
@@ -170,7 +173,17 @@ FAKES_BY_NET = {
     "mintegral": BASE + MINTEGRAL, "liftoff": BASE + LIFTOFF, "pangle": BASE,
     "ironsource": BASE + DAPI, "chartboost": BASE + MRAID,
 }
-ALLOWED_EXTERNAL = {EXITAPI, PANGLE_SDK}
+
+
+def allowed_external(net):
+    """The one external file a network's build may load: its own, and AppLovin's analytics script only in an
+    applovin file that build.py --applovin-analytics wrote it into."""
+    if net == "applovin":
+        page = root / "dist" / "applovin" / "index.html"
+        return {AL_ANALYTICS} if page.exists() and AL_ANALYTICS in page.read_text(encoding="utf-8") else set()
+    return {EXITAPI} if net == "google" else {PANGLE_SDK} if net == "pangle" else set()
+
+
 report = {"project": root.name, "speed": args.speed, "runs": {}, "checks": {}, "sizes": {}}
 
 
@@ -209,6 +222,11 @@ def open_page(browser, net="web", viewport=PORTRAIT, speed=None, lang=None):
         page.route(PANGLE_SDK, lambda route: route.fulfill(
             status=200, content_type="text/javascript",
             body="window.openAppStore = function(){ window.__cta.push('openAppStore'); };"))
+    if AL_ANALYTICS in allowed_external(net):
+        # only an applovin build made with --applovin-analytics; anywhere else the request fails QA
+        page.route(AL_ANALYTICS, lambda route: route.fulfill(
+            status=200, content_type="text/javascript",
+            body="window.ALPlayableAnalytics = { trackEvent: function(){} };"))
     qa_init = {"speed": speed or args.speed, "track": True}  # v5: track: text rects for the overlap checks
     if lang:
         qa_init["lang"] = lang
@@ -342,8 +360,9 @@ def run(browser, mode, shots=False):
             if pd["best"] is None or sc > pd["best"]:
                 pd["best"] = sc
                 # v6: a banner on the payoff at its biggest hides what it announces
+                # a named payoff is checked on its own box only: the global one may sit elsewhere
                 pr = ((snap.get("payoffRects") or {}).get(pd["trig"]["payoff"]) if "payoff" in pd["trig"]
-                      else None) or snap.get("payoffRect")
+                      else snap.get("payoffRect"))
                 br = page.evaluate("PA.bannerRects || []")
                 banner_hits[name] = {"rect": pr, "cover": max([_cover(b, pr) for b in br] or [0]) if pr else None}
                 page.evaluate("window.__QA.pause = true")
@@ -393,6 +412,7 @@ def run(browser, mode, shots=False):
     out = {"result": res and res.get("result"), "endcard_at": end, "events": evs,
            "errors": log["errors"], "requests": log["requests"],
            "max_progress": max_prog, "progress_missing": prog_missing,
+           "midway_at": page.evaluate("((PA.cfg && PA.cfg.analytics) || {}).midwayAt || 18"),
            "story_best": dict(best_scores, **{n: {"score": pd["best"], "min": pd["trig"].get("min", 0)}
                                               for n, pd in pending.items()}),
            "overlaps": overlaps, "end_overlaps": (end_sample or {}).get("ov"),
@@ -454,7 +474,7 @@ def cta_check(browser, net):
            "retry_calls": retry_calls, "errors": log["errors"],
            "events": events(page), "log": page.evaluate("window.__log || []"), "stamp": page.evaluate("PA.build"),
            "pill": bool(pill),
-           "requests": [u for u in log["requests"] if u not in ALLOWED_EXTERNAL]}
+           "requests": [u for u in log["requests"] if u not in allowed_external(net)]}
     ctx.close()
     return out
 
@@ -496,7 +516,7 @@ def gate_check(browser, net):
     ctx.close()
     return {"before": before, "t_run": t_run, "t_hold_a": t_hold_a, "t_hold_b": t_hold_b, "t_resume": t_resume,
             "audio_held": audio_held, "audio_resumed": audio_resumed,
-            "errors": log["errors"], "requests": [u for u in log["requests"] if u not in ALLOWED_EXTERNAL]}
+            "errors": log["errors"], "requests": [u for u in log["requests"] if u not in allowed_external(net)]}
 
 
 def lang_check(browser, lang):
@@ -535,7 +555,8 @@ def lang_check(browser, lang):
                 if s_ == en and here != en:
                     leaks.append({"text": s_, "key": "runtime:" + key})
     out = {"picked": picked, "events": events(page), "errors": log["errors"], "requests": log["requests"],
-           "end_texts": sorted(set(drawn)), "default_text_leaks": leaks, "text_off_view": off}
+           "end_texts": sorted(set(drawn)), "default_text_leaks": leaks, "text_off_view": off,
+           "end_error": info.get("error")}
     ctx.close()
     return out
 
@@ -753,8 +774,12 @@ def tracked(run):
 
 if "active" in R:
     tr = tracked(R["active"])
-    C["analytics_funnel_active"] = all(tr.count(k) == 1 for k in
-                                       ("load", "viewable", "first_touch", "midway", "win", "endcard"))
+    # midway fires midwayAt s after the first touch and never after the end card: a shorter round may not reach it
+    _at = {e["data"]["event"]: e["t"] for e in reversed(R["active"].get("events", [])) if e["name"] == "track"}
+    _span = (_at["endcard"] - _at["first_touch"]) if {"endcard", "first_touch"} <= set(_at) else 0
+    _midway_due = _span > R["active"].get("midway_at", 18) + 0.1
+    C["analytics_funnel_active"] = (all(tr.count(k) == 1 for k in ("load", "viewable", "first_touch", "win", "endcard"))
+                                    and (tr.count("midway") == 1 if _midway_due else tr.count("midway") <= 1))
 if "fail" in R:
     C["analytics_near_fail_tracked"] = tracked(R["fail"]).count("near_fail") == 1
 if "idle" in R:
@@ -779,13 +804,15 @@ for k, r in R.items():
         C[f"{k}_picked"] = r["picked"] == k[5:]
 # ---- v5 checks ----
 def _persistent(ovs, n=3):
-    """Overlaps seen in at least n samples at the same place (a label under a label), not a passing effect."""
+    """Overlaps seen in at least n samples at the same place (a label under a label), not a passing effect.
+    Grouped by place only, so a counter whose digits change under a label is still one overlap."""
     seen = {}
     for o in ovs or []:
-        k = (tuple(sorted((o["a"], o["b"]))), round(o["x"] / 24), round(o["y"] / 24))
-        seen.setdefault(k, set()).add(o["t"])
-    return [{"texts": list(k[0]), "x": k[1] * 24, "y": k[2] * 24, "samples": len(v)} for k, v in seen.items()
-            if len(v) >= n]
+        g = seen.setdefault((round(o["x"] / 24), round(o["y"] / 24)), {"times": set()})
+        g["times"].add(o["t"])
+        g["texts"] = sorted((o["a"], o["b"]))
+    return [{"texts": g["texts"], "x": k[0] * 24, "y": k[1] * 24, "samples": len(g["times"])}
+            for k, g in seen.items() if len(g["times"]) >= n]
 
 
 def _hit(a, b, pad=2):
@@ -802,19 +829,28 @@ if "active" in R:
     if lay:
         C["endcard_hero_clear_of_stats_and_button"] = not (_hit(lay.get("hero"), lay.get("stats"))
                                                           or _hit(lay.get("hero"), lay.get("button")))
-    for n, b in (R["active"].get("story_best") or {}).items():
-        C[f"story_{n}_payoff_on_screen"] = b["score"] is not None and b["score"] > b["min"]
+    # with storyboard shots on, every declared "best" beat gets its check: one whose event never came has no
+    # score, and fails (a run without shots plays no beat at all)
+    _best = R["active"].get("story_best") or {}
+    _declared = ([n for n, trig in getattr(bot, "STORYBOARD", []) if "best" in trig or "payoff" in trig]
+                 if "shots" in only else [])
+    for n in dict.fromkeys(_declared + list(_best)):
+        b = _best.get(n)
+        C[f"story_{n}_payoff_on_screen"] = bool(b) and b["score"] is not None and b["score"] > b["min"]
 # ---- v6 checks ----
 import re as _re
 NUM = _re.compile(r"^[+\-]?[\d][\d.,]*\s?[KkMm%]?$")
 
 
 def _buried(covs, n=3):
+    """Labels covered at one place in n samples or more, grouped by place so a changing number stays one label."""
     seen = {}
     for o in covs or []:
-        k = (o["s"], round(o["x"] / 24), round(o["y"] / 24))
-        seen.setdefault(k, set()).add(o["t"])
-    return [{"label": k[0], "x": k[1] * 24, "y": k[2] * 24, "samples": len(v)} for k, v in seen.items() if len(v) >= n]
+        g = seen.setdefault((round(o["x"] / 24), round(o["y"] / 24)), {"times": set()})
+        g["times"].add(o["t"])
+        g["label"] = o["s"]
+    return [{"label": g["label"], "x": k[0] * 24, "y": k[1] * 24, "samples": len(g["times"])}
+            for k, g in seen.items() if len(g["times"]) >= n]
 
 
 def _dead_numbers(samples):
@@ -843,11 +879,23 @@ if "active" in R:
         # a "best" frame must say where its payoff is (qa().payoffRect) and keep banners off it
         C[f"story_{n}_banner_clear_of_payoff"] = b["rect"] is not None and (b["cover"] or 0) <= 0.25
 # ---- v7 checks ----
+def _cut_edge(o):
+    """Where a cut text sits: the edge it runs past and its 24 px band along that edge. Not its content, so a
+    clipped counter whose digits change each sample is still one text; not its x on a side cut, which moves
+    with the text's width."""
+    if o.get("cut", 1) or not o.get("cutY"):
+        return "left" if o["x"] < 0 else "right", round((o["y"] + o.get("h", 0) / 2) / 24)
+    return "top" if o["y"] < 0 else "bottom", round((o["x"] + o.get("w", 0) / 2) / 24)
+
+
 def _cut_texts(offs, n=2):
     seen = {}
     for o in offs or []:
-        seen.setdefault((o["s"], round(o["x"] / 24)), set()).add(o["t"])
-    return [{"text": k[0], "x": k[1] * 24, "samples": len(v)} for k, v in seen.items() if len(v) >= n]
+        g = seen.setdefault(_cut_edge(o), {"times": set()})
+        g["times"].add(o["t"])
+        g["text"] = o["s"]
+    return [{"text": g["text"], "edge": k[0], "at": k[1] * 24, "samples": len(g["times"])}
+            for k, g in seen.items() if len(g["times"]) >= n]
 
 
 if "active" in R:
@@ -863,10 +911,11 @@ if "active" in R:
         if loose:
             report["story_beats_without_own_payoff"] = loose
 for k, r in R.items():
+    # an end card the run never reached was never read: its text checks fail instead of passing empty
     if k.startswith("lang_") and "default_text_leaks" in r:
-        C[f"{k}_no_default_language_text"] = not r["default_text_leaks"]
+        C[f"{k}_no_default_language_text"] = not r["default_text_leaks"] and not r.get("end_error")
     if k.startswith("lang_") and "text_off_view" in r:
-        C[f"{k}_text_inside_view"] = not r["text_off_view"]
+        C[f"{k}_text_inside_view"] = not r["text_off_view"] and not r.get("end_error")
 if "views" in R:
     C["tall_screen_no_seam"] = not R["views"]["seams"].get("tall")
 C["zero_network_requests"] = all(not r.get("requests") for r in R.values())

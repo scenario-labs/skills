@@ -47,8 +47,8 @@ unattended, proceed from tool schemas and flag the gap.
 
 1. **Intake:** `intake/`: recording and/or screenshots (or the brief and two concept screens), logo,
    `intake.json` (store links, networks, genre)
-2. **Analysis:** contact sheet, key frames, `analysis/brief.md` and `analysis/design.md` (beats,
-   asset map)
+2. **Analysis:** contact sheet, key frames, the gameplay read, `analysis/brief.md` and
+   `analysis/design.md` (beats, asset map)
 3. **Assets:** plate, transparent sheets, HUD crops, logo, SFX, music in `assets/raw/`, or studio
    files
 4. **Build:** `src/game.js`; `assets/manifest.json` + `sounds` in `index.src.html`; `prep_assets.py`
@@ -71,12 +71,13 @@ python3 "$SKILL/scripts/qa.py" "$P" --speed 2       # qa/report.json and qa/*.pn
   it in `notes.md`.
 - Replace the template's game section with your genre. Keep its structure: config, reset, wait,
   play, result, input on pointerdown, draw, `qa()` with `progress`, boot.
-- The hint pointer is a vector arrow unless the project adds `assets/web/hand.webp`.
+- The hint pointer is a vector arrow unless the manifest has a `hand` image
+  ([references/qa-checks.md](references/qa-checks.md#what-buildpy-refuses)).
 
 ## Start here
 
-When the user has not yet said what they have (for example "how do I make a playable ad?"), ask
-once, in one message, for everything the build needs, then wait. Do not generate anything yet.
+When the user has not yet said what they have, ask once, in one message, for everything the build
+needs, then wait. Do not generate anything yet.
 
 1. A gameplay recording of 30 s to 2 min and/or store screenshots. With neither (only an idea or a
    genre name), ask instead for one paragraph: the world, what the finger does, the big moment, how
@@ -159,6 +160,8 @@ Answer both in `analysis/brief.md`.
 8. **Orientation:** portrait first. Re-slice a landscape level along the portrait axis instead of
    letterboxing it, and collapse an on-screen pad to one finger (say it is drift and ask the user;
    unattended, ship the one-finger verb and record the drift in `notes.md`).
+9. **Detailed build,** only when the user asks to match the recording moment by moment:
+   [references/detailed-build.md](references/detailed-build.md).
 
 ## Archetype index
 
@@ -177,9 +180,8 @@ Each built guide, with its ad verb:
   again in the air
 - [Racing, real 3D](references/archetype-racing.md): drag to steer, tap to boost
 
-A new archetype gets `references/archetype-<name>.md` with these sections: Controls, Beat sheet,
-Tuning, QA bot pattern, Asset map with source frames, Mistakes seen. Then add it here and mark it
-built in `genres.md`.
+A new archetype gets `references/archetype-<name>.md` with the sections of the guides above. Then
+add it here and mark it built in `genres.md`.
 
 ## Rules every playable follows
 
@@ -206,10 +208,10 @@ built in `genres.md`.
 - **Replay** calls `PA.clearTweens()` before `reset()`, and the game waits again.
 
 Asset sourcing, prompts and model discovery:
-[references/scenario-assets.md](references/scenario-assets.md). Starting from the studio's own
-files: [references/existing-assets.md](references/existing-assets.md). Lessons and known runtime
-gaps: [references/build-lessons.md](references/build-lessons.md). Every QA check, build refusal and
-the game contract: [references/qa-checks.md](references/qa-checks.md).
+[references/scenario-assets.md](references/scenario-assets.md). With a recording, read the gameplay
+before any art or code: [references/gameplay-read.md](references/gameplay-read.md). Lessons and
+known runtime gaps: [references/build-lessons.md](references/build-lessons.md). Every QA check,
+build refusal and the game contract: [references/qa-checks.md](references/qa-checks.md).
 
 ## Worked example: a sort puzzle from a 40 s recording
 
@@ -233,7 +235,7 @@ the game contract: [references/qa-checks.md](references/qa-checks.md).
 
 ## Common mistakes
 
-- **An ad that plays itself.** A demo takes the move away from the viewer.
+- **An ad that plays itself,** demo included.
 - **A dead waiting screen,** which fails `hook_moves_without_input` and looks broken.
 - **A hint on the wrong spot.** The hand must point at a real good move from the solver or the level
   script.

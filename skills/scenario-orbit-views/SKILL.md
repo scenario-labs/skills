@@ -73,7 +73,8 @@ three need Python with Pillow and numpy. Each prints its usage when run without 
    check that its `model_schema_get` lists `referenceImages` (1024 square, a high quality tier and
    an opaque background worked well). Price one with `dry_run=true` (the quote covers one view:
    multiply by the view count before launching), then launch one `model_run` per view with
-   `wait=false`, `referenceImages: ["<layout asset>", "<source asset>"]`, and:
+   `wait=false` (stop launching at the first 429; see step 7),
+   `referenceImages: ["<layout asset>", "<source asset>"]`, and:
 
    > Image 1 is the exact final frame: a plain gray clay 3D model standing on the ground of a
    > finished background, with its real cast shadow, seen from the exact camera angle wanted. Image
@@ -89,9 +90,12 @@ three need Python with Pillow and numpy. Each prints its usage when run without 
    the clay feet touch the ground". Add a line for parts the picture never shows (a shield on the
    back, a count of bags).
 
-7. `jobs_wait` in batches of 32 or fewer. `asset_download` every result and build a contact sheet of
-   all views. Regenerate only the views that fail; a fresh run of the same prompt usually fixes a
-   one-off.
+7. `jobs_wait` in batches of 32 or fewer. On `parallel-custom-jobs` the refused run created no job:
+   keep at most `actionLimit` jobs in flight, launching it and the rest only as `jobs_wait` retires
+   jobs (with none in flight at the refusal, report the items not launched and stop). Other 429
+   classes follow the `scenario` skill, never a re-submit inside `remainingSeconds`.
+   `asset_download` every result and build a contact sheet of all views. Regenerate only the views
+   that fail; a fresh run of the same prompt usually fixes a one-off.
 8. Transparent set: `recommend` a background-removal model, read its image field from
    `model_schema_get`, run it on each repainted asset id (not on a new studio repaint), download,
    then `python3 studio_shadow.py views/clay_<key>.png cut_<key>.png studio_<key>.png`. It prints
