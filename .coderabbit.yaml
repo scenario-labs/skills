@@ -16,6 +16,11 @@ inheritance: true
 
 reviews:
   profile: assertive
+  # REVIEW.md lists the generated files, but that list only guides the reviewer: it keeps no file
+  # out of a review. CI proves this one equals its sources (pnpm skills-manifest:check), so a
+  # review of the generated copy adds nothing.
+  path_filters:
+    - "!skills-manifest.json"
   path_instructions:
     # Same path as the organization's documentation rule, so this entry replaces it here: that
     # rule reports only broken commands, paths and links, too narrow where Markdown is the product.

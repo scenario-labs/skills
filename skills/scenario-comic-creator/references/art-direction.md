@@ -27,8 +27,9 @@ four gave three of them a clear identity. See [transformations.md](transformatio
 
 ## The direction formula
 
-1. **Two named influences.** Name the artists in the prompt, such as "in the manner of Hugo Pratt
-   and José Muñoz". The names set the family. A blend avoids a pastiche of one hand.
+1. **Two named influences.** Name the artists in the look bible, such as "in the manner of Hugo
+   Pratt and José Muñoz". The names set the family. A blend avoids a pastiche of one hand. Prompts
+   carry the names only after one test run shows the model accepts them.
 2. **A material and a tool.** Dip pen, dry brush, gouache, screentone, Ben-Day dots, cut paper, flat
    printing inks.
 3. **Three hard rules,** written as facts about the page: "One uniform line weight." "Color is four
@@ -44,10 +45,13 @@ Ready-made directions are in [style-library.md](style-library.md).
 ## Names, traits and limits
 
 - Traits do the work and names set the family. Always pair a name with its traits and its hard rule.
-- If a model refuses a name, or the team has IP detection on artist styles, keep the traits and the
-  rules and drop the name (`scenario-moderation`). Check `ipDetectionEnforcement` on the team row.
-- For a commercial deliverable, the buyer decides whether to name living artists. Movements and
-  long-published masters give the same families.
+- Some models refuse artist names at input, and a refused job still counts against a generation cap:
+  in a validation run, the top-ranked image model blocked both named style prompts. If a model
+  refuses a name, or the team has IP detection on artist styles, keep the traits and the rules and
+  drop the name from every prompt (`scenario-moderation`). Check `ipDetectionEnforcement` on the
+  team row.
+- Name a living artist only when the user names one; for a commercial deliverable, the buyer
+  decides. Movements and long-published masters give the same families.
 - The goal is a family resemblance and a new page. Never ask for a copy of a specific artwork.
 
 ## Color or black and white, detailed or minimal
@@ -166,7 +170,8 @@ every page and the stock twin of page 1 stays in the deliverables folder.
 
 - Use the top-ranked model and set the highest quality value its schema offers for the style round,
   sheets and final pages. The suggested input from `recommend` can be a lower tier, so read the
-  schema and raise it. Page proofs run at a middle value ([page-production.md](page-production.md)).
+  schema and raise it. Page proofs run at the lowest value that keeps balloons readable, the
+  second-lowest level on the model tested ([page-production.md](page-production.md)).
 - Size for the deliverable and write prompts of 600 to 1,000 words once a book has a template.
   Length carries light, camera and acting.
 - Draw on the top-ranked model. Add a second model to the style round only when the user asks or the
