@@ -1,0 +1,21 @@
+{
+  "seed": 34,
+  "sockets": [
+    {
+      "seed": 101,
+      "base_cm": [0, -22, 185],
+      "axis": [0.2, -0.8, 0.6],
+      "radius_cm": 3.5,
+      "length_cm": 73,
+      "orders": 3
+    },
+    {
+      "seed": 102,
+      "base_cm": [6, 32, 206],
+      "axis": [-0.1, 0.5, 0.9],
+      "radius_cm": 2.8,
+      "length_cm": 65,
+      "orders": 2
+    }
+  ]
+}
