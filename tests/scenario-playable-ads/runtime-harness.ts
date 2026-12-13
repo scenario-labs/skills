@@ -16,6 +16,8 @@ export function recorder() {
       if (k in target) return target[k];
       return (...a: unknown[]) => {
         calls.push({ k, a });
+        // ten pixels a character: enough for the runtime's fit-to-width and text-rect code
+        if (k === "measureText") return { width: String(a[0]).length * 10 };
         return k.startsWith("create") ? gradient : undefined;
       };
     },
@@ -174,6 +176,7 @@ export async function loadRuntime(o: LoadOptions = {}) {
   };
   const doc: any = {
     hidden: false,
+    documentElement: { lang: "", dir: "" },
     ...target(),
     fontsAdded: [] as unknown[],
     getElementById: (id: string) => (id === "c" ? canvas : null),

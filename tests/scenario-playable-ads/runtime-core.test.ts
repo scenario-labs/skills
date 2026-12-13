@@ -41,7 +41,13 @@ describe("boot", () => {
     expect(env.PA.img.broken).toBeInstanceOf(FakeImage);
     expect(game.init).toHaveBeenCalledTimes(1);
     expect(env.win.__qa()).toEqual({ score: 7 });
-    expect(env.events().map((e: any) => e.name)).toEqual(["start", "viewable"]);
+    // "track" carries the analytics funnel, covered in runtime-network.test.ts
+    const lifecycle = env.events().filter((e: any) => e.name !== "track");
+    expect(lifecycle.map((e: any) => e.name)).toEqual(["start", "viewable"]);
+    expect(env.events("track").map((e: any) => e.data.event)).toEqual([
+      "load",
+      "viewable",
+    ]);
     expect(env.raf).toHaveLength(1);
   });
 
@@ -421,6 +427,32 @@ describe("input", () => {
     expect(game.onUp).toHaveBeenCalledWith(300, 500);
     expect(env.PA.input.down).toBe(false);
     expect(env.events("firstTouch")).toHaveLength(1);
+  });
+
+  it("gives a second finger's tap to onTap while the first finger is held", async () => {
+    const env = await loadRuntime();
+    const onTap = vi.fn();
+    const game = await boot(env, {}, makeGame({ onTap }));
+    env.frame(16);
+    env.pointer("pointerdown", 100, 200, 7);
+    const plays = env.PA.input.plays;
+    env.pointer("pointerdown", 10, 10, 8);
+    expect(onTap).toHaveBeenCalledWith(20, 20);
+    expect(game.onDown).toHaveBeenCalledTimes(1);
+    expect(env.PA.input.plays).toBe(plays + 1);
+    // the held finger keeps the drag
+    env.pointer("pointermove", 150, 250, 7);
+    expect(game.onMove).toHaveBeenCalledWith(300, 500);
+  });
+
+  it("does not count an ignored second finger as a move", async () => {
+    const env = await loadRuntime();
+    await boot(env);
+    env.frame(16);
+    env.pointer("pointerdown", 100, 200, 7);
+    const plays = env.PA.input.plays;
+    env.pointer("pointerdown", 10, 10, 8);
+    expect(env.PA.input.plays).toBe(plays);
   });
 
   it("routes a tap to the topmost hit area of the last drawn frame", async () => {
