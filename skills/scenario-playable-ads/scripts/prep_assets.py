@@ -408,8 +408,8 @@ for spec in man.get("fonts", []):
             if f.suffix == ".json":  # decode it, so an escaped "\u00e9" counts as the letter it stands for
                 try:
                     text = json.dumps(json.loads(text), ensure_ascii=False)
-                except ValueError:
-                    pass
+                except ValueError:  # not valid JSON yet: scan its raw text, so its literal letters still count
+                    print(f"note: {f.name} is not valid JSON; its characters are read as raw text")
             used |= {ch for ch in text if ord(ch) > 126 and ch.isprintable()}
     base_text = spec.get("text") or "".join(chr(c) for c in range(32, 127))
     sub.populate(text=base_text + "".join(sorted(used)))
