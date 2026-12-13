@@ -139,17 +139,23 @@ pointing at this repository, and hook steps read the index through them.
     no job would pick it up.
   - Each job prints one status line with its duration as it ends, then its full log once all end,
     failures last.
-- `script-tests` runs once on `ubuntu-24.04` and once on `ubuntu-26.04`, which install ffmpeg 6.1
-  and 8.0 from apt.
+- `script-tests` splits the full suite across three parallel runners on each Ubuntu release.
+  `ubuntu-24.04` and `ubuntu-26.04` install ffmpeg 6.1 and 8.0 from apt.
+  - `SKILLS_TEST_SHARD=1`, `2`, or `3` selects a group in `scripts/test-skill-scripts.sh`. Without
+    it, the script runs every suite. Use the module timings in the logs to rebalance the groups when
+    one consistently finishes last.
+  - Shard 2 also runs `pnpm test:meta` on each release.
   - Each runner is the coverage for one ffmpeg version, so both stay named, never `ubuntu-latest`.
   - When a newer LTS runner ships, add it as a new entry rather than renaming an existing one.
   - The runner's apt mirror sometimes stalls for half an hour, so each leg caches its ffmpeg .debs.
     The key hashes the exact package list, so an Ubuntu update downloads only what changed.
-  - The job stops after 20 minutes, against a normal run under 5, so a stall fails fast.
+  - Each job stops after 20 minutes to limit stalls.
   - Never hardcode a count derived from a probed duration in a test. ffmpeg 8 reports an MP3's
     gapless duration, while 6.1 and 7.1 include the encoder padding.
-  - The `ubuntu-24.04` leg runs with `COVERAGE=1` and posts the Python table to its job summary. The
-    vitest table stays in the step log.
+  - The `ubuntu-24.04` jobs run with `COVERAGE=1`. Shard 3 runs all core vitest suites together for
+    one Cobertura report. The vitest table stays in its step log.
+  - The read-only `coverage` job combines all three Python data files before generating the
+    Cobertura report and posting the Python table to its job summary.
   - Coverage spans core skills only (`.coveragerc`). Expert-tool scripts mostly run inside their
     host application, which coverage.py cannot follow.
   - Both reports list every core script, a file no test runs at 0%. coverage.py needs

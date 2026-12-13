@@ -27,6 +27,14 @@ self="$PWD/scripts/test-skill-scripts.sh"
 
 fail=0
 coverage=${COVERAGE:-}
+shard=${SKILLS_TEST_SHARD:-}
+case "$shard" in
+  "" | 1 | 2 | 3) ;;
+  *)
+    echo "SKILLS_TEST_SHARD must be 1, 2 or 3" >&2
+    exit 1
+    ;;
+esac
 # 7.10 added patch = subprocess, which follows the scripts suites spawn.
 COVERAGE_PY="coverage>=7.10"
 # CI's Python. A suite's requirements can need more than the machine's python3
@@ -153,17 +161,27 @@ for dir in tests/*/; do
     done
     fail=1
   fi
-  for file in "$dir"test_*.py; do
-    [ ! -f "$file" ] || jobs+=("$file")
-  done
+  # Balance by suite time on the four-core runners. The two slowest suites
+  # start early on separate runners. New suites default to the third.
+  case "$name" in
+    scenario-kinetic-music-video | scenario-sprite-animation | scenario-video-color-grade) part=1 ;;
+    *-expert | scenario-chatgpt-pet-create) part=2 ;;
+    *) part=3 ;;
+  esac
+  if [ -z "$shard" ] || [ "$shard" = "$part" ]; then
+    for file in "$dir"test_*.py; do
+      [ ! -f "$file" ] || jobs+=("$file")
+    done
+  fi
   if find "$dir" -type f -name '*.test.ts' | grep -q .; then
     skill=$(node scripts/lib/skills.mjs --dir "$name")
     # Under coverage, core suites share one vitest run below: a run per
     # suite would overwrite the one Cobertura report the upload takes.
     if [ -n "$coverage" ] && grep -qx "${skill}/" <<<"$core_dirs"; then
+      [ -z "$shard" ] || [ "$shard" = 3 ] || continue
       ts_dirs+=("$dir")
       ts_skills+=("$skill")
-    else
+    elif [ -z "$shard" ] || [ "$shard" = "$part" ]; then
       jobs+=("$dir")
     fi
   fi
@@ -255,12 +273,15 @@ if [ -n "$coverage" ] && compgen -G 'coverage/.coverage.*' >/dev/null; then
       --with "$COVERAGE_PY" python)
   fi
   report+=(-m coverage)
-  "${report[@]}" combine --rcfile=.coveragerc -q &&
+  "${report[@]}" combine --rcfile=.coveragerc -q || fail=1
+  # CI merges each runner's data before rendering one report.
+  if [ -z "$shard" ]; then
     "${report[@]}" report --rcfile=.coveragerc &&
-    "${report[@]}" report --rcfile=.coveragerc --format=markdown \
-      >coverage/report.md &&
-    "${report[@]}" xml --rcfile=.coveragerc -q -o coverage/python.xml ||
-    fail=1
+      "${report[@]}" report --rcfile=.coveragerc --format=markdown \
+        >coverage/report.md &&
+      "${report[@]}" xml --rcfile=.coveragerc -q -o coverage/python.xml ||
+      fail=1
+  fi
 fi
 
 [ "${#failed[@]}" -eq 0 ] || echo "Failed: ${failed[*]}"

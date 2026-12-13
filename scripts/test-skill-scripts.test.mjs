@@ -43,6 +43,7 @@ const env = Object.fromEntries(
     ([key]) =>
       !key.startsWith("GIT_") &&
       key !== "COVERAGE" &&
+      key !== "SKILLS_TEST_SHARD" &&
       key !== "SKILLS_TEST_USE_SYSTEM_PYTHON",
   ),
 );
@@ -77,6 +78,7 @@ function run(
     pythonFound,
     pythonInstall = 0,
     jobs,
+    shard,
     files = {},
   },
 ) {
@@ -148,6 +150,7 @@ function run(
       ...(coverage ? { COVERAGE: "1" } : {}),
       ...(systemPython ? { SKILLS_TEST_USE_SYSTEM_PYTHON: "1" } : {}),
       ...(jobs ? { SKILLS_TEST_JOBS: String(jobs) } : {}),
+      ...(shard ? { SKILLS_TEST_SHARD: String(shard) } : {}),
     },
     encoding: "utf8",
   });
@@ -469,6 +472,59 @@ const PASSING =
   "import unittest\n\n\nclass Other(unittest.TestCase):\n    def test_other(self):\n        pass\n";
 const FAILING =
   "import unittest\n\n\nclass Broken(unittest.TestCase):\n    def test_broken(self):\n        self.fail('boom')\n";
+
+test("an unknown shard fails before running any tests", (t) => {
+  const { result, output } = run(t, { shard: 4 });
+  assert.equal(result.status, 1, output);
+  assert.match(output, /SKILLS_TEST_SHARD/);
+  assert.doesNotMatch(output, /Ran 1 test/);
+});
+
+for (const coverage of [false, true]) {
+  test(`CI runs each suite once across shards (coverage ${coverage})`, (t) => {
+    const music = "scenario-kinetic-music-video";
+    const expert = "scenario-demo-expert";
+    const files = {
+      [`${SUITE}demo.test.ts`]: "",
+      [`skills/${music}/SKILL.md`]: "",
+      [`tests/${music}/test_music.py`]: PASSING,
+      [`tests/${music}/music.test.ts`]: "",
+      [`skills/dcc/demo/${expert}/SKILL.md`]: "",
+      [`tests/${expert}/test_expert.py`]: PASSING,
+    };
+    const vitest = [];
+    for (const [index, module] of ["music", "expert", "demo"].entries()) {
+      const { result, output, pnpmCalls, pythonCalls } = run(t, {
+        files,
+        shard: index + 1,
+        python: 0,
+        pnpm: 0,
+        systemPython: true,
+        coverage,
+        coverageData: coverage,
+      });
+      assert.equal(result.status, 0, output);
+      assert.equal(pythonCalls[0].at(-1), `test_${module}.py`);
+      assert.deepEqual(
+        pythonCalls.slice(1),
+        coverage
+          ? [["-m", "coverage", "combine", "--rcfile=.coveragerc", "-q"]]
+          : [],
+      );
+      vitest.push(...pnpmCalls);
+    }
+    const other = `tests/${music}/`;
+    assert.deepEqual(
+      vitest,
+      coverage
+        ? [VITEST_COVERAGE([SUITE, other], [NAME, music])]
+        : [
+            ["exec", "vitest", "run", other],
+            ["exec", "vitest", "run", SUITE],
+          ],
+    );
+  });
+}
 
 // The stubs log one line per write, so a test that reads their calls runs one
 // job at a time.
