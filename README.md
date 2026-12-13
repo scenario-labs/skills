@@ -46,9 +46,9 @@ assets, and custom-trained models, for games, entertainment, and any creative ve
 
 The expert tools at the bottom of the list work differently: teams of skills that drive DCC (digital
 content creation) software and game engines installed on your machine (ZBrush, Blender, Maya, 3ds
-Max, Unreal Engine, Unity, Godot, Roblox Studio), distilled from expert tutorials, conference talks,
-and official documentation. They need the application, not the Scenario MCP server, and each family
-folder's README records how it was built and how far it was verified.
+Max, Unreal Engine, Unity, Godot, Roblox Studio, After Effects), distilled from expert tutorials,
+conference talks, and official documentation. They need the application, not the Scenario MCP
+server, and each family folder's README records how it was built and how far it was verified.
 
 Skills follow the [Agent Skills](https://agentskills.io) format.
 
@@ -59,7 +59,7 @@ through the Scenario MCP.
 
 ```bash
 # Every Scenario skill, without the expert tools
-npx skills add scenario-labs/skills --skill scenario scenario-inspiration scenario-image scenario-multi-reference scenario-product-shots scenario-brand-kit scenario-image-editing scenario-text-overlay scenario-storyboards scenario-comic-creator scenario-game-assets scenario-sprite-animation scenario-side-view-game-kit scenario-blender-2d-animation scenario-textures scenario-skyboxes scenario-3d scenario-video-to-motion scenario-blender scenario-patina-retexture scenario-orbit-views scenario-walkable-room scenario-playable-ads scenario-video scenario-video-editing scenario-video-color-grade scenario-seedance-music-video scenario-kinetic-music-video scenario-chatgpt-pet-create scenario-chatgpt-pet-update scenario-seedance-storyboard scenario-seedance-drafts scenario-video-ads scenario-game-ua-ads scenario-ugc scenario-fan-cam scenario-reel-recast scenario-audio scenario-video-assembly scenario-motion-loops scenario-kinetic-film scenario-caption-studio scenario-consistency scenario-identity-library scenario-model-training scenario-asset-analysis scenario-quality-gate scenario-refine-loop scenario-model-comparison scenario-delete-restore scenario-formats scenario-workflows scenario-workflow-authoring scenario-moderation scenario-report scenario-team-admin scenario-admin-analytics scenario-task-tracking scenario-gpt-image scenario-mai-image scenario-seedream scenario-gemini-image scenario-reve scenario-ideogram scenario-grok-imagine-image scenario-luma-image scenario-minimax-video scenario-gemini-omni scenario-grok-imagine-video scenario-veo scenario-seedance scenario-kling scenario-vidu scenario-wan scenario-runway scenario-luma-video scenario-minimax-music scenario-elevenlabs scenario-ace-step scenario-sonilo scenario-meshy scenario-rodin scenario-sparc3d scenario-3d-worlds scenario-ad-variants scenario-thumbnails
+npx skills add scenario-labs/skills --skill scenario scenario-inspiration scenario-image scenario-multi-reference scenario-product-shots scenario-brand-kit scenario-image-editing scenario-text-overlay scenario-storyboards scenario-comic-creator scenario-mangaka scenario-game-assets scenario-sprite-animation scenario-side-view-game-kit scenario-blender-2d-animation scenario-textures scenario-skyboxes scenario-3d scenario-video-to-motion scenario-blender scenario-patina-retexture scenario-orbit-views scenario-walkable-room scenario-playable-ads scenario-video scenario-video-editing scenario-video-color-grade scenario-seedance-music-video scenario-kinetic-music-video scenario-chatgpt-pet-create scenario-chatgpt-pet-update scenario-seedance-storyboard scenario-seedance-drafts scenario-happywan-films scenario-video-ads scenario-game-ua-ads scenario-ugc scenario-fan-cam scenario-reel-recast scenario-audio scenario-video-assembly scenario-motion-loops scenario-kinetic-film scenario-caption-studio scenario-consistency scenario-identity-library scenario-model-training scenario-asset-analysis scenario-quality-gate scenario-refine-loop scenario-model-comparison scenario-delete-restore scenario-formats scenario-workflows scenario-workflow-authoring scenario-moderation scenario-report scenario-team-admin scenario-admin-analytics scenario-task-tracking scenario-gpt-image scenario-mai-image scenario-seedream scenario-gemini-image scenario-reve scenario-ideogram scenario-grok-imagine-image scenario-luma-image scenario-minimax-video scenario-gemini-omni scenario-grok-imagine-video scenario-veo scenario-seedance scenario-kling scenario-vidu scenario-wan scenario-runway scenario-luma-video scenario-minimax-music scenario-elevenlabs scenario-ace-step scenario-sonilo scenario-meshy scenario-rodin scenario-sparc3d scenario-3d-worlds scenario-ad-variants scenario-thumbnails
 ```
 
 **By role or goal.** [INSTALL.md](INSTALL.md) groups the skills by job, from 2D artist to producer,
@@ -70,7 +70,8 @@ scripts: select its "Expert tools" group in the installer menu, or run the comma
 README ([ZBrush](skills/dcc/zbrush/README.md), [Blender](skills/dcc/blender/README.md),
 [Maya](skills/dcc/maya/README.md), [Unreal Engine](skills/game-engines/unreal/README.md),
 [Unity](skills/game-engines/unity/README.md), [Godot](skills/game-engines/godot/README.md),
-[Roblox Studio](skills/game-engines/roblox/README.md), [3ds Max](skills/dcc/3dsmax/README.md)).
+[Roblox Studio](skills/game-engines/roblox/README.md), [3ds Max](skills/dcc/3dsmax/README.md),
+[After Effects](skills/dcc/after-effects/README.md)).
 
 **Pick, or install one skill.**
 
@@ -154,6 +155,7 @@ letter-perfect text overlay cards.
 | [scenario-text-overlay](skills/scenario-text-overlay/SKILL.md)       | Letter-perfect text overlays: templated transparent PNG cards (taglines, CTAs, legal supers, rich cards) to composite           |
 | [scenario-storyboards](skills/scenario-storyboards/SKILL.md)         | Comic pages, storybooks, and pre-viz storyboards: script first, one run per panel, a locked cast, lettering in post             |
 | [scenario-comic-creator](skills/scenario-comic-creator/SKILL.md)     | Comics and graphic novels from a gift story to a book: guided intake, style round, cast sheets, whole pages, tiered review, PDF |
+| [scenario-mangaka](skills/scenario-mangaka/SKILL.md)                 | Manga on top of the comic skill: right-to-left pages, screentone, effect lines, 4-koma, manga lettering and SFX                 |
 | [scenario-thumbnails](skills/scenario-thumbnails/SKILL.md)           | Finished video covers with character fidelity, exact copy and small-preview readability                                         |
 
 ### Game art and 3D
@@ -190,6 +192,7 @@ music, sound effects, voice, and speech.
 | [scenario-seedance-music-video](skills/scenario-seedance-music-video/SKILL.md) | Turning a song into a music video: beat-aligned shots, lyric transcription, shot sound under the master, assembly                           |
 | [scenario-seedance-storyboard](skills/scenario-seedance-storyboard/SKILL.md)   | Movement that holds across cuts: timecoded shot scripts, character sheets and boards, pose-chained shots that play as one performance       |
 | [scenario-seedance-drafts](skills/scenario-seedance-drafts/SKILL.md)           | Cheap 480p Seedance takes reviewed and ranked, only the picks finalized to 1080p, with the draft-versus-final cost math                     |
+| [scenario-happywan-films](skills/scenario-happywan-films/SKILL.md)             | Long single-pass films, animation and music videos on HappyWan: timed shot scripts, many references, edits, and its limits                  |
 | [scenario-video-ads](skills/scenario-video-ads/SKILL.md)                       | Producing a video ad from a product shot: brief, storyboard, cinematic grammar, fidelity gates, budget, delivery                            |
 | [scenario-game-ua-ads](skills/scenario-game-ua-ads/SKILL.md)                   | Mobile game UA video ads from a one-line concept: staged gameplay, composited game UI, fail tease, end card                                 |
 | [scenario-ad-variants](skills/scenario-ad-variants/SKILL.md)                   | Ordered independent campaign edits from existing footage, preserving original gameplay and audio                                            |
@@ -511,6 +514,31 @@ Corona, archviz, animation and rigging, FX, scripting, generated assets from Sce
 | [scenario-3dsmax-scene](skills/dcc/3dsmax/scenario-3dsmax-scene/SKILL.md)                           | 3ds Max scenes: system units and scale, import and merge, far-origin objects, layers and naming, XRefs, CAD cleanup, file hygiene            |
 | [scenario-3dsmax-scripting](skills/dcc/3dsmax/scenario-3dsmax-scripting/SKILL.md)                   | pymxs and MAXScript code: translation traps, undo and performance, batch jobs, tool packaging, plugin packages, porting old scripts          |
 | [scenario-3dsmax-uv-baking](skills/dcc/3dsmax/scenario-3dsmax-uv-baking/SKILL.md)                   | UVs and baking in 3ds Max: Unwrap UVW, Peel, packing, texel density, lightmap channels, Bake to Texture, normal map checks                   |
+
+### Expert tools: After Effects
+
+Motion design software. A lead and thirteen specialists that drive Adobe After Effects 27.0 and 2026
+through ExtendScript, a mailbox bridge in the open session, osascript, AfterFX.exe, or aerender:
+project hygiene, keyframe animation, shape layers, typography, expressions, scripting and batch
+versions, character rigging, compositing, tracking, 3D, effects, color and delivery, ads and
+variants.
+
+| Skill                                                                                                                  | Use it for                                                                                                                                |
+| ---------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| [scenario-after-effects-expert](skills/dcc/after-effects/scenario-after-effects-expert/SKILL.md)                       | After Effects lead: the mailbox bridge, osascript, AfterFX.exe, aerender, the inspect-change-verify loop, audits, contact sheets, routing |
+| [scenario-after-effects-3d](skills/dcc/after-effects/scenario-after-effects-3d/SKILL.md)                               | 3D in After Effects: GLB and FBX models, Advanced 3D, environment lights, shadow catchers, cameras, depth of field, 2.5D parallax         |
+| [scenario-after-effects-animation](skills/dcc/after-effects/scenario-after-effects-animation/SKILL.md)                 | Keyframe animation in After Effects: easing, overshoot, anticipation, overlap and stagger, arcs, nulls, motion blur, retiming             |
+| [scenario-after-effects-character-rigging](skills/dcc/after-effects/scenario-after-effects-character-rigging/SKILL.md) | 2D cut-out characters in After Effects: art prep, joints and parenting, IK, walk and run cycles, Puppet pins, lip sync                    |
+| [scenario-after-effects-color-delivery](skills/dcc/after-effects/scenario-after-effects-color-delivery/SKILL.md)       | Color and delivery in After Effects: color management, OCIO and ACES, banding, render settings, ProRes 4444 alpha, platform specs         |
+| [scenario-after-effects-compositing](skills/dcc/after-effects/scenario-after-effects-compositing/SKILL.md)             | Compositing in After Effects: keying green and blue screens, mattes, roto, object removal, clean plates, light wrap, grain match          |
+| [scenario-after-effects-expressions](skills/dcc/after-effects/scenario-after-effects-expressions/SKILL.md)             | After Effects expressions: sourceRectAtTime boxes, controllers, delays, loops, inertial bounce, counters, rigs that stay fast             |
+| [scenario-after-effects-motion-production](skills/dcc/after-effects/scenario-after-effects-motion-production/SKILL.md) | Ads and commercial motion in After Effects: briefs, hooks, pacing to music, end cards, safe zones, variants for A/B tests                 |
+| [scenario-after-effects-project](skills/dcc/after-effects/scenario-after-effects-project/SKILL.md)                     | After Effects projects: inherited or messy projects, naming, missing footage and fonts, frame rates, precomps, proxies, handover          |
+| [scenario-after-effects-scripting](skills/dcc/after-effects/scenario-after-effects-scripting/SKILL.md)                 | After Effects scripting: versions from CSV or JSON, localized end cards, batch renders, aerender, templates, ExtendScript tools           |
+| [scenario-after-effects-shape-layers](skills/dcc/after-effects/scenario-after-effects-shape-layers/SKILL.md)           | Shape layers in After Effects: line icons, logo reveals from SVG, Trim Paths, Repeater bursts, stroke taper, morphs, Lottie               |
+| [scenario-after-effects-tracking](skills/dcc/after-effects/scenario-after-effects-tracking/SKILL.md)                   | Tracking in After Effects: point and planar tracks, screen replacement, corner pins, Warp Stabilizer, 3D Camera Tracker                   |
+| [scenario-after-effects-typography](skills/dcc/after-effects/scenario-after-effects-typography/SKILL.md)               | Typography in After Effects: kinetic type, text animators and selectors, captions synced to audio, text that must fit                     |
+| [scenario-after-effects-vfx](skills/dcc/after-effects/scenario-after-effects-vfx/SKILL.md)                             | Effects in After Effects with built-in tools: glow, sparks, shockwaves, light rays, lightning, heat haze, smoke and flame                 |
 
 ## Example prompts
 
