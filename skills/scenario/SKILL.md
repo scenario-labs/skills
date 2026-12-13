@@ -175,64 +175,63 @@ publication.
 ## Errors and recovery
 
 - **`context_missing`**: nothing resolved. `teams_list`, `projects_list` if necessary.
-- **`context_ambiguous`**: scope omitted. Write-class tools (`search`, `model_run`, uploads) never
-  fill it.
-  - The reply names one pair ("Resolved for you"): confirm, retry with both ids; no lookup.
-  - It lists several: the user picks.
+- **`context_ambiguous`**: scope omitted; `search`, `model_run`, and uploads never fill it. A reply
+  naming one pair ("Resolved for you"): confirm, retry with both ids, no lookup. Several: the user
+  picks.
 - **403 Forbidden**: usually wrong scope, not missing; re-check the id pair. Not a member:
   [missing team](references/setup.md#missing-team). A private asset input reads only from its own
-  project:
-  - ask which project holds it (unattended: the task names it, else stop);
-  - run catalog `asset_copy` (write lane) with that project as `project_id`, plus `asset_id` and
-    `target_project_id`;
-  - use the returned id. `asset_copy` copies only between projects of one team.
+  project: ask which (unattended: the task's, else stop), then catalog `asset_copy` (write lane)
+  with it as `project_id`, plus `asset_id` and `target_project_id`. Use the returned id. It copies
+  only within one team.
 - **403 naming a plan**: never retry; relay its upgrade step; switch models or tools only if the
   user (unattended: the task) agrees. `recommend` flags these `requires_plan_upgrade` (never run
   one) unless its response says gating is `_degraded`.
+- **402 `payment_method_required`**: a Free team without a card: every CU-spending call is refused
+  alike. Never retry or switch model, tool, or team. Relay
+  [the card step](references/setup.md#payment-method-required): add one at
+  https://app.scenario.com/settings/organization-plans; nothing is charged. Await the user's go
+  (unattended: report and stop).
 - **410 `has been retired`**: never retry. `details.replacementModelId`, when present, names the
   successor: rebuild the payload from its `model_schema_get` and `dry_run` it. Switch only once the
   user approves the swap and every changed value (unattended: the task, within its budget); else
   report and stop. Without one, `recommend` the capability.
-- **429 with `details.actionName` = `parallel-custom-jobs`**: the per-team generation concurrency
-  ceiling. Keep at most `actionLimit` jobs in flight: launch with `wait=false`, and retire jobs with
-  `jobs_wait` before launching more. An immediate retry repeats the error. Refused with none of the
-  batch in flight: report the items not launched and stop.
+- **429 with `details.actionName` = `parallel-custom-jobs`**: the per-team concurrency ceiling. Keep
+  at most `actionLimit` jobs in flight: launch with `wait=false`, retire them with `jobs_wait`, then
+  launch more. An immediate retry repeats the error. Refused with none of the batch in flight:
+  report the rest and stop.
 - **429 `custom-generation`, or naming a quota, plan limit, balance, or seat limit**:
   - `actionLimit` is the period's CU allowance (Free: 50 a day), `actionValue` what is consumed. A
-    run priced above the gap is refused, so a low `actionValue` means this payload costs too much,
-    not that credits ran out.
+    run priced above the gap is refused: a low `actionValue` means this payload costs too much, not
+    that credits ran out.
   - Stop the batch, `dry_run` the payload, offer a cheaper member or fewer outputs, or report the
     reset or upgrade (unattended: report and stop).
   - A per-user cap goes to the team admin; a seat-cap error can also block uploads. Never change
     billing or membership yourself.
-- **429 `Too Many Requests. Please, wait N seconds` (`remainingSeconds`)**: Relax mode: the plan's
-  CU are spent, so every job brings a wait.
-  - The wait scales with the payload's cost: a heavy job (high effort tier, long video) can stay
-    locked while a cheaper one runs. Never re-submit the same payload inside `remainingSeconds`.
-  - Any team member's job restarts the team's wait, and waits lengthen as the team keeps generating.
-    A refused attempt is free.
-  - Only this refusal reveals Relax mode. If no tool documents the wait, call it unknown.
-  - Stop the batch. Offer a CU top-up (it ends Relax mode at once) or an upgrade; else a cheaper
-    payload (`dry_run` it first), fewer outputs, or a later run (unattended: report and stop, never
-    relaunch).
+- **429 `Too Many Requests. Please, wait N seconds` (`remainingSeconds`)**: Relax mode, which only
+  this refusal reveals: the plan's CU are spent, so every job waits.
+  - The wait scales with cost: a heavy job (high effort, long video) can stay locked while a cheaper
+    one runs. Any member's job restarts the team's wait; waits lengthen as the team generates. A
+    refused attempt is free. No tool documenting the wait: call it unknown.
+  - Stop the batch; never re-submit a payload inside its `remainingSeconds`. Offer a CU top-up (it
+    ends Relax mode at once) or an upgrade; else a cheaper payload (`dry_run` it first), fewer
+    outputs, or a later run (unattended: report and stop, never relaunch).
   - Rules and plan caps:
     [Relax Mode](https://help.scenario.com/articles/2332232342-relax-mode-keep-generating-after-your-compute-units-run-out).
-- **Other 429, including an unfamiliar `actionName`**: never infer its behavior from the name;
-  report it and run `diagnostics_run` in the same scope first.
-- **Transport error on `model_run` (no HTTP status)**: the request may still have landed. Run
-  `jobs_list` before any re-run, or a lost response becomes a double charge. A `dry_run` retries
-  safely.
+- **Other 429, including an unfamiliar `actionName`**: never infer behavior from the name; run
+  `diagnostics_run` in the same scope, then report it.
+- **Transport error on `model_run` (no HTTP status)**: the request may have landed: run `jobs_list`
+  before any re-run, or a lost response bills twice. A `dry_run` retries safely.
 - **400 `Cannot cancel this type of job`**: `job_cancel` rejects most generation jobs: plan batches
   with no abort path.
-- **404 on `asset_get`**: a guessed or mistyped id; no retry fixes it. Re-read `assetIds` off the
-  `jobs_wait` or `job_get` row.
+- **404 on `asset_get`**: a guessed or mistyped id: re-read `assetIds` off the `jobs_wait` or
+  `job_get` row, never retry.
 - **400 `At least one of query, filter, image, or images must be provided`**: `search` never lists
   bare. A newest-first asset listing is `target="assets"`, `filter="createdAt EXISTS"`,
   `sort_by=["createdAt:desc"]`.
-- **`recommend` client-side timeout**: it can run over a minute. Wait or re-call it; never fall back
-  to `search` for a capability.
-- **`recommend`: `Provide a prompt describing the task…`**: re-send the need as `prompt` (any other
-  key is silently dropped), plus `capability` when known.
+- **`recommend` client-side timeout**: it can run over a minute. Wait or re-call; never fall back to
+  `search` for a capability.
+- **`recommend`: `Provide a prompt describing the task…`**: re-send the need as `prompt` (other keys
+  are silently dropped), plus `capability` when known.
 
 ## Common mistakes
 
