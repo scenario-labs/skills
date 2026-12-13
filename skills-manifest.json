@@ -173,7 +173,7 @@
     },
     {
       "name": "scenario-comic-creator",
-      "description": "Use when a user wants to make their own comic, manga, BD, graphic novel or illustrated book with Scenario: a short personalized story from a photo or an idea, a branded or training comic, an album, or a book of hundreds of pages adapted from a text. Keywords: comic book, manga, webtoon, graphic novel, personalized comic, book adaptation, comic pages, speech balloons.",
+      "description": "Use when a user wants to make their own comic, manga, BD, graphic novel or illustrated book with Scenario, from an idea, a script, photos or a video clip: a personalized gift, a branded or training comic, an album, a book adapted from a text, or changes to a finished one (reletter, recast, restyle). Keywords: comic book, manga, webtoon, graphic novel, video to comic, image to comic, photo to manga, comic pages, speech balloons, CBZ.",
       "group": "Images",
       "path": "skills/scenario-comic-creator",
       "expert": false,
