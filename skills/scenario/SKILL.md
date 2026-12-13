@@ -81,12 +81,14 @@ Generating a stylized game prop image:
    - `recommend` for a capability, the user's own words as `prompt` (never `query`). Unscoped, it
      ranks models the team cannot run.
    - `search` requires `target` (`models`, `assets`, `workflows`); for a known name:
-     `target="models"`, `query="<model name>"`, `public=true`. It ranks by keyword; its `filters`
-     hold no capability key, so a capability-worded query can rank the wrong output type first.
-   - The user's own trained models: omit `public` on `search` (it has no private flag); pass
-     `include_private_models: true` on `recommend`.
-   - Re-discover ids each time: availability differs per team.
-2. `model_schema_get` on the pick: field names, types, required flags, defaults, and caps.
+     `target="models"`, `query="<model name>"`, `public=true`, `exclude_legacy: true` (unless the
+     user names a legacy member). It ranks by keyword with no capability key in `filters`: a
+     capability-worded query can rank the wrong output type first.
+   - A deprecated hit's `deprecated:<model id>` tag names its successor: offer it.
+   - Private models: omit `public` on `search`; pass `include_private_models: true` on `recommend`.
+   - Re-discover ids each time (availability differs per team); never build one from a name. A 404
+     `Model <id> not found` means `search` or `recommend`, never another guess.
+2. `model_schema_get` on the pick: fields, types, required flags, defaults, caps.
    - Overrunning a cap such as the prompt's `max_length` is a 400, never a trim.
    - File fields take asset ids, even when named `...Url`.
    - `cost_impact: true` flags price-moving fields.
@@ -94,8 +96,8 @@ Generating a stylized game prop image:
    `model_run`. Its `run_with.required_arguments` holds the real call: `model_id` there is the base
    model, and its `parameters` (the `loras` or `modelId` wiring) merge with your inputs from the
    same schema. `required_arguments` alone discards your prompt.
-4. Optional: `prompt_spark` rewrites a thin prompt into an on-model one. Pass the discovered id (a
-   LoRA's own, not its base) and the draft `prompt`. Skip deliberate prompts.
+4. Optional: `prompt_spark` rewrites a thin prompt (skip deliberate ones). Pass the discovered id (a
+   LoRA's own, not its base) and the draft `prompt`.
 5. `model_run` with `model_id` and schema-conformant `parameters`.
    - Unless the user says cost does not matter, price first with `dry_run: true`, top level. No job
      is created; `creativeUnitsCost` prices this exact payload: budget by it.
@@ -103,7 +105,7 @@ Generating a stylized game prop image:
    - Run: inline assets (`status: success`) need no wait; otherwise pass `job_id` to `jobs_wait`.
    - Unfinished status: `in_progress` after a timed-out wait; with `wait=false`, `queued`,
      `in-progress`, or `warming-up`.
-   - A 429: stop launching; find its class under Errors and recovery.
+   - A 429: stop launching; see Errors and recovery.
 6. `jobs_wait` with `job_ids=[...]` (up to 32).
    - Each completed row carries `assetIds` and `cuCost`: no `job_get` follow-up. `cuCost` omits any
      quality-gate fee a project charges: sum charged jobs' quotes, else project-wide `usage`.
@@ -114,8 +116,7 @@ Generating a stylized game prop image:
    - `display` (default): inline image, links, viewer data; does not disable the host widget.
    - `viewer`: lighter payload for hosts rendering the interactive widget.
    - `json`, `markdown`: metadata and links.
-8. `asset_download` returns a file URL, one call per asset; save it with `curl -L` (it may
-   redirect).
+8. `asset_download` returns a file URL, one call per asset; save it with `curl -L`.
    - `format` converts images (`png`, `webp`, `jpg`; `gif` keeps an animated GIF animated; the `png`
      default flattens it) and meshes (`glb`, `fbx`, `obj`). Omit it for video and audio, or it fails
      with 400 `Invalid target format`.
@@ -123,8 +124,8 @@ Generating a stylized game prop image:
      work points at the host's egress policy. A CDN 403 alone does not: fetch a fresh URL first.
    - [Sandbox network access](https://mcp.scenario.com/docs/troubleshooting#sandbox-network-access)
      names the setting, on some hosts an organization allowlist the user may not control.
-   - Meanwhile hand over `asset_display`'s `app_url`. The user downloads there, picking a mesh
-     export format `asset_download` lacks.
+   - Meanwhile hand over `asset_display`'s `app_url`, where the user downloads, even mesh formats
+     `asset_download` lacks.
    - The signed URL expires: a last resort, never the deliverable.
 
 Local inputs go up with `upload_asset`:
@@ -132,8 +133,8 @@ Local inputs go up with `upload_asset`:
 - Always `file_name`, `content_type`, and `kind` (`image`, `audio`, `video`, `3d`), plus exactly one
   of `file_size` or `data`. Without either it fails with
   `Either 'file_size' … or 'data' is required`.
-- Prefer `file_size` (exact bytes on disk) and omit `data`; the reply carries presigned part URLs
-  and `instructions`.
+- Prefer `file_size` (exact bytes on disk) over `data`; the reply carries presigned part URLs and
+  `instructions`.
 - PUT each part's raw bytes to its URL with no added headers: a checksum header makes the store
   answer 403. Check every PUT returned 200, then `upload_asset_complete` with the `upload_id`.
 - Inline base64 `data` only under 100KB (enforced) and when no shell can PUT parts. It returns the
@@ -151,7 +152,7 @@ Local inputs go up with `upload_asset`:
   - `Upload upl_… failed:` with `Corrupt JPEG data`, `premature end of data segment`,
     `bad Huffman code`, or `libpng read error`: confirm the file opens under its content type; check
     for a truncated or re-encoded body, a missing part, or a wrong `file_size`.
-- A phone's HEIC photo uploads as is (`content_type: "image/heic"`): do not convert it.
+- A HEIC photo uploads as is (`content_type: "image/heic"`): do not convert it.
   `Unhandled image format` lists what `kind: "image"` accepts; convert any other type locally.
 - Without a shell, the user uploads at app.scenario.com (unattended: report and stop); continue from
   the asset id.
@@ -160,7 +161,7 @@ Filing is part of delivering:
 
 - `collection_create` takes a name and the scope pair only: it silently ignores `asset_ids`. Add
   them with `collection_add_assets`.
-- It accepts any number of ids, batches by 49, and skips duplicates. Results separate
+- Any number of ids: it batches by 49 and skips duplicates. Results separate
   `already_present_asset_ids` from `added_asset_ids`.
 - After a failure, resend the whole list.
 - Confirm from that reply: `search` `filters={"collection_ids": [...]}` lags on a fresh write.
@@ -168,8 +169,7 @@ Filing is part of delivering:
   `Duplicated tag`: read `tags` via `assets_get_bulk`, then send only missing ones.
 
 Reusable templates and reference content follow the
-[shared asset lifecycle](references/shared-assets.md): publish only through a supported operation,
-and verify public access before recording public ids. Uploading and filing alone are not
+[shared asset lifecycle](references/shared-assets.md): uploading and filing alone are not
 publication.
 
 ## Errors and recovery
