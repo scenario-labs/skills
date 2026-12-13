@@ -174,7 +174,7 @@ Unattended, take the recommended option at each point and log it.
 
 8. Restage with words, never by flipping frames. For a right-to-left manga, a chase that runs left
    to right on screen keeps its direction only when the story allows it; otherwise rewrite the panel
-   clause.
+   clause (`scenario-mangaka`).
 
 From here the book runs the normal phases: style round, sheets, proofs, finals, review.
 

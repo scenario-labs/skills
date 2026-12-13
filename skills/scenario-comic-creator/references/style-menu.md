@@ -27,6 +27,8 @@ Each line: the look, what it suits, and the full direction to start from when on
 
 ### Manga and Asian comics (right to left unless noted)
 
+`scenario-mangaka` holds the right-to-left rules and a card for each manga preset below.
+
 - **Black-and-white manga**: crisp ink, dot screentone, speed lines, drawn sound effects. Action,
   school, anything.
 - **Shojo manga**: fine line, flowers and sparkles, tall panels, soft tone. Romance, friendship.
@@ -89,8 +91,8 @@ Each line: the look, what it suits, and the full direction to start from when on
 ## Rules
 
 - Offer presets that fit the reader: a children's book gets no horror manga unless asked.
-- A preset with a library entry starts from it; the others are written with the direction formula on
-  first use, and the preview tests them like any direction.
+- A preset with a manga card or a library entry starts from it; the others are written with the
+  direction formula on first use, and the preview tests them like any direction.
 - Presets describe traits. Naming artists follows [art-direction.md](art-direction.md) (Names,
   traits and limits).
 - One preset for the whole book. A change after the sheets reaches everything: redraw the sheets.
