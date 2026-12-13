@@ -79,11 +79,23 @@ contiguous nor ordered.
 2. An `inputs[]` entry `{"name": "text1", "required": {"always": false}}` runs with
    `{"text1": "..."}`.
 3. `workflow_run` with `workflow_id`, `dry_run=true`, and the full `inputs` object. The reply is
-   `creativeUnitsCost`, `creativeUnitsDiscount` and an empty `job`; quote the cost first. It also
-   runs the real validator.
+   `creativeUnitsCost`, `creativeUnitsDiscount` and an empty `job`; quote the cost first and budget
+   on it, times the item count for a `forEach` app. It also runs the real validator.
 4. Repeat without `dry_run`, then `jobs_wait` on the returned job, re-calling with `pending_job_ids`
-   while it runs.
+   while it runs. `status: "awaiting_input"` means the run is parked at a human step (see the
+   approval gate in Common mistakes).
 5. `asset_display` each output asset, one per id.
+6. Report each node's `cuCost` beside the quote: `job_get` each child `jobId` listed in the workflow
+   job's `metadata.flow`. A sum that differs from the quote is not an error.
+   - In a `forEach` run, each item's copy of a loop node is its own entry (`<node>__iter__<i>`) with
+     its own `jobId`, where `<i>` is the item's index in the input array; the loop's template
+     entries are skipped and carry none.
+   - `cuCost` is a billing snapshot, not a consumption record, and omits any quality-gate fee.
+   - When the user needs what the run consumed, call `usage` with `start_date` and `end_date`
+     bounding the run and read `totals.totalCU`. Report it as the project's consumption in that
+     window, not the run's own: it also counts other activity, and a total read soon after the run
+     can lag and grow.
+   - Never call `usage` undated for a run's cost: it then covers the last 31 days.
 
 ## Common mistakes
 
@@ -92,10 +104,12 @@ contiguous nor ordered.
   inputs; report that error, not the payload.
 - Reading cost or attribution off the parent job: a finished workflow job bills `cuCost: 0` and
   lists `assetIds` with no per-model attribution. Every node ran as its own child job carrying the
-  real `cuCost` (together they equal the dry-run quote, less any quality-gate fee, except inside a
-  `forEach` loop, whose dry run prices one iteration), and `job_get` `verbose=true` on the workflow
-  job returns `metadata.flow` mapping each node to its child `jobId`, `modelId` and output asset
-  ids.
+  real `cuCost`, and `job_get` `verbose=true` on the workflow job returns `metadata.flow` mapping
+  each node to its child `jobId`, `modelId` and output asset ids.
+- Reporting the dry-run quote as the spend, or flagging child `cuCost` that differs from it. The
+  quote is what to budget and approve against; the child jobs' `cuCost` is the per-node figure. The
+  two can differ: one run quoted 12.75 CU, and its only child job showed `cuCost: 11`. A `forEach`
+  loop's dry run prices one iteration (below).
 - Sending a batch through a `file_array` input and expecting one output per item: whether the app
   loops is in its graph, not its inputs. Look for a `forEach` node ahead of the model in
   `editorInfo` (`for-each` in the compiled `flow`; the `workflows_list` record carries both, or
@@ -106,6 +120,11 @@ contiguous nor ordered.
   `scenario-workflow-authoring`.
 - Calling `workflow_approve` or `workflow_reject` without all three of `workflow_id`,
   `workflow_job_id` and `node_id`: the gate is per node; a parked run never finishes on its own.
-  Find the run with `jobs_list`, read it with `job_get` `verbose=true` (compact replies omit
-  `metadata`): `metadata.flow` lists per-node statuses, the pending approval node's id is `node_id`,
-  the job's id is `workflow_job_id`, its `workflowId` the `workflow_id`. Reject cancels the run.
+  - A parked run's `jobs_wait` row carries `awaiting_input`: one entry per waiting step, each with
+    its `node_id`. Inside a `forEach` loop each item parks its own copy (`<node>__iter__<i>`).
+  - Answer every waiting step with the task's decision. With no decision in the task, leave the run
+    parked and report each pending step.
+  - For an older run, find it with `jobs_list` and read it with `job_get` `verbose=true` (compact
+    replies omit `metadata`): `metadata.flow` lists per-node statuses, and the pending approval
+    node's id is `node_id`.
+  - The job's id is `workflow_job_id`, its `workflowId` the `workflow_id`. Reject cancels the run.
