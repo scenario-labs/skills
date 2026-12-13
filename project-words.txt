@@ -263,6 +263,7 @@ Bogner
 Bonkahe
 Bowker
 Brackeys
+Bram
 Bramwell
 Brejon
 Brejon's
@@ -865,6 +866,7 @@ Sona
 Spannule
 Spannule's
 Speculars
+Sphynx
 Sponza
 Sprt
 Stahl

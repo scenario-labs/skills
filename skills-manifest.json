@@ -352,6 +352,14 @@
       "scenarioAgent": true
     },
     {
+      "name": "scenario-happywan-films",
+      "description": "Use when making a long single-pass video, short film, animation, or music video with Alibaba's HappyWan or HappyWan Prime on Scenario via MCP: 15 to 45 second multi-shot clips with native sound and dialogue, many reference images, a blockout or playblast as video reference, a song as audio reference, a person or vehicle swap by video edit, or reviewing a result for its known limits. Keywords: HappyWan, Happy Wan, long-form, R2V, V2V, timed shot script.",
+      "group": "Video and audio",
+      "path": "skills/scenario-happywan-films",
+      "expert": false,
+      "scenarioAgent": true
+    },
+    {
       "name": "scenario-video-ads",
       "description": "Use when producing a video ad with Scenario from a product shot or brand assets: a mobile 9:16 or landscape 16:9 commercial, a TikTok, Reels, Shorts, YouTube, or CTV spot, or campaign creative needing a creative brief, storyboard, cinematic camera work, brand-faithful product footage, music and voiceover, captions, ad variants, budget planning, or platform delivery specs. Keywords: video ad, commercial, product video, advert, hook, CTA, end card, campaign, ad creative.",
       "group": "Video and audio",
