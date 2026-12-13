@@ -51,8 +51,8 @@ unattended, proceed from tool schemas and flag the gap.
 
 1. **Intake:** `intake/`: recording and/or screenshots (or the brief and two concept screens), logo,
    `intake.json` (store links, networks, genre)
-2. **Analysis:** contact sheet, key frames, `analysis/brief.md` and `analysis/design.md` (beats,
-   asset map)
+2. **Analysis:** contact sheet, key frames, the gameplay read, `analysis/brief.md` and
+   `analysis/design.md` (beats, asset map)
 3. **Assets:** plate, transparent sheets, HUD crops, logo, SFX, music in `assets/raw/`, or studio
    files
 4. **Build:** `src/game.js`; `assets/manifest.json` + `sounds` in `index.src.html`; `prep_assets.py`
@@ -79,8 +79,8 @@ python3 "$SKILL/scripts/qa.py" "$P" --speed 2       # qa/report.json and qa/*.pn
 
 ## Start here
 
-When the user has not yet said what they have (for example "how do I make a playable ad?"), ask
-once, in one message, for everything the build needs, then wait. Do not generate anything yet.
+When the user has not yet said what they have, ask once, in one message, for everything the build
+needs, then wait. Do not generate anything yet.
 
 1. A gameplay recording of 30 s to 2 min and/or store screenshots. With neither (only an idea or a
    genre name), ask instead for one paragraph: the world, what the finger does, the big moment, how
@@ -210,10 +210,10 @@ built in `genres.md`.
 - **Replay** calls `PA.clearTweens()` before `reset()`, and the game waits again.
 
 Asset sourcing, prompts and model discovery:
-[references/scenario-assets.md](references/scenario-assets.md). Starting from the studio's own
-files: [references/existing-assets.md](references/existing-assets.md). Lessons and known runtime
-gaps: [references/build-lessons.md](references/build-lessons.md). Every QA check, build refusal and
-the game contract: [references/qa-checks.md](references/qa-checks.md).
+[references/scenario-assets.md](references/scenario-assets.md). With a recording, read the gameplay
+before any art or code: [references/gameplay-read.md](references/gameplay-read.md). Lessons and
+known runtime gaps: [references/build-lessons.md](references/build-lessons.md). Every QA check,
+build refusal and the game contract: [references/qa-checks.md](references/qa-checks.md).
 
 ## Worked example: a sort puzzle from a 40 s recording
 
