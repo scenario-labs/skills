@@ -27,6 +27,14 @@ self="$PWD/scripts/test-skill-scripts.sh"
 
 fail=0
 coverage=${COVERAGE:-}
+shard=${SKILLS_TEST_SHARD:-}
+case "$shard" in
+  "" | 1 | 2 | 3) ;;
+  *)
+    echo "SKILLS_TEST_SHARD must be 1, 2 or 3" >&2
+    exit 1
+    ;;
+esac
 # 7.10 added patch = subprocess, which follows the scripts suites spawn.
 COVERAGE_PY="coverage>=7.10"
 # CI's Python. A suite's requirements can need more than the machine's python3
@@ -161,6 +169,7 @@ for dir in tests/*/; do
     # Under coverage, core suites share one vitest run below: a run per
     # suite would overwrite the one Cobertura report the upload takes.
     if [ -n "$coverage" ] && grep -qx "${skill}/" <<<"$core_dirs"; then
+      [ -z "$shard" ] || [ "$shard" = 3 ] || continue
       ts_dirs+=("$dir")
       ts_skills+=("$skill")
     else
@@ -168,6 +177,15 @@ for dir in tests/*/; do
     fi
   fi
 done
+
+if [ -n "$shard" ] && [ "${#jobs[@]}" -gt 0 ]; then
+  # A failed planner must fail the run, so keep it out of process substitution.
+  printf '%s\0' "${jobs[@]}" | node scripts/test-shards.mjs "$shard" >"$SKILLS_TEST_LOGS/queue"
+  jobs=()
+  while IFS= read -r -d '' target; do
+    jobs+=("$target")
+  done <"$SKILLS_TEST_LOGS/queue"
+fi
 
 if [ "${#jobs[@]}" -eq 0 ] && [ "${#ts_dirs[@]}" -eq 0 ]; then
   echo "No skill-script test suites to run."
@@ -255,12 +273,15 @@ if [ -n "$coverage" ] && compgen -G 'coverage/.coverage.*' >/dev/null; then
       --with "$COVERAGE_PY" python)
   fi
   report+=(-m coverage)
-  "${report[@]}" combine --rcfile=.coveragerc -q &&
+  "${report[@]}" combine --rcfile=.coveragerc -q || fail=1
+  # CI merges each runner's data before rendering one report.
+  if [ -z "$shard" ]; then
     "${report[@]}" report --rcfile=.coveragerc &&
-    "${report[@]}" report --rcfile=.coveragerc --format=markdown \
-      >coverage/report.md &&
-    "${report[@]}" xml --rcfile=.coveragerc -q -o coverage/python.xml ||
-    fail=1
+      "${report[@]}" report --rcfile=.coveragerc --format=markdown \
+        >coverage/report.md &&
+      "${report[@]}" xml --rcfile=.coveragerc -q -o coverage/python.xml ||
+      fail=1
+  fi
 fi
 
 [ "${#failed[@]}" -eq 0 ] || echo "Failed: ${failed[*]}"
