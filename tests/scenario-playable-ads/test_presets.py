@@ -235,6 +235,13 @@ class TuneTests(unittest.TestCase):
         self.assertIn("easy end lo = 0.6", self.tune.limit_note(knob, 0.61, False))
         self.assertEqual(self.tune.limit_note(knob, 1.2, False), "difficulty.good outside [0.04, 0.3]")
 
+    def test_a_knob_the_config_omits_starts_between_its_ends(self):
+        knob = {"path": "difficulty.spare", "lo": 24, "hi": 4, "target": [0.4, 0.7]}
+        self.assertEqual(self.tune.start_value({"difficulty": {}}, knob), 14)
+        self.assertEqual(self.tune.start_value({}, knob), 14)
+        self.assertEqual(self.tune.start_value({"difficulty": {"spare": 9}}, knob), 9)
+        self.assertEqual(self.tune.start_value({"difficulty": {"spare": 0}}, knob), 0)
+
     def test_every_game_loads_paused_and_starts_once_all_are_ready(self):
         browser = FakeBrowser()
         bot = type("Bot", (), {"active": staticmethod(lambda s, t: None), "fail": staticmethod(lambda s, t: None)})

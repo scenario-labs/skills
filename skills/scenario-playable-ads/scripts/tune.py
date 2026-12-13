@@ -36,6 +36,14 @@ def get(d, path):
     return d
 
 
+def start_value(cfg, k):
+    """The knob's value in config.json; a knob the config leaves to the game's defaults starts midway."""
+    try:
+        return get(cfg, k["path"])
+    except (KeyError, TypeError):
+        return (k["lo"] + k["hi"]) / 2
+
+
 def put(d, path, v):
     ks = path.split(".")
     for k in ks[:-1]:
@@ -190,7 +198,7 @@ def main():
                    stdout=subprocess.DEVNULL)
     page_url = (root / "dist" / "web" / "index.html").as_uri()
 
-    values = {k["path"]: get(cfg, k["path"]) for k in knobs}
+    values = {k["path"]: start_value(cfg, k) for k in knobs}
     state = {k["path"]: {"lo": k["lo"], "hi": k["hi"], "done": False} for k in knobs}
     log = []
     from playwright.sync_api import sync_playwright  # here, so the helpers above import without it
