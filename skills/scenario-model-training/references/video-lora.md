@@ -44,9 +44,9 @@ Tell the user, verbatim, before the go-ahead on the quote:
 3. `train` `action: "upload_images"` with all the asset ids.
 4. Reference only: `train` `action: "set_pairs"`.
 5. Captions: check every entry.
-6. The quote: `train` `action: "configure"` with your `config` (at least one field), or
-   `action: "start"` with `dry_run: true` and no `config` for default settings.
-7. `train` `action: "start"`, only after the go-ahead.
+6. The quote: `train` `action: "configure"` with your `config` (at least one field; only
+   `sample_prompts` for default settings).
+7. `train` `action: "start"` with the same `config`, only after the go-ahead.
 
 ## Clips
 
