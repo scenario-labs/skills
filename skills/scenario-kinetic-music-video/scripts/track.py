@@ -16,14 +16,14 @@ def save_json(obj, path, **kw):
 
 if len(sys.argv) < 2: sys.exit(__doc__)
 clip = sys.argv[1]; d = f'assets/video/{clip}'; meta = load_json(f'{d}/meta.json')
-import mediapipe as mp
+from mp_tasks import image, pose_landmarker
 
-pose = mp.solutions.pose.Pose(static_image_mode=False, model_complexity=1, min_detection_confidence=0.4)
+pose = pose_landmarker(min_pose_detection_confidence=0.4)
 out = []
 for i in range(1, meta['n'] + 1):
     im = cv2.imread(f'{d}/f_{i:05d}.jpg'); h, w = im.shape[:2]
-    r = pose.process(cv2.cvtColor(im, cv2.COLOR_BGR2RGB))
-    fr = {'pose': [[round(l.x, 4), round(l.y, 4), round(l.visibility, 2)] for l in r.pose_landmarks.landmark] if r.pose_landmarks else None}
+    r = pose.detect_for_video(image(im), round((i - 1) * 1000 / meta['fps']))
+    fr = {'pose': [[round(l.x, 4), round(l.y, 4), round(l.visibility, 2)] for l in r.pose_landmarks[0]] if r.pose_landmarks else None}
     mp_ = f'{d}/m_{i:05d}.png'
     if os.path.exists(mp_):
         m = cv2.imread(mp_, cv2.IMREAD_GRAYSCALE); m = cv2.resize(m, (w // 4, h // 4)) > 127

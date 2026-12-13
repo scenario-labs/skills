@@ -1082,11 +1082,13 @@ floreo
 fract
 fribidi
 frontalis
+furigana
 gacha
 gdext
 gdshader
 gdshaderinc
 gdunit
+gekiga
 gltf
 godotneers
 gonial
@@ -1096,6 +1098,7 @@ gprims
 greeble
 greebles
 grilme
+guillemets
 gular
 hailuo
 hasattr
@@ -1103,6 +1106,7 @@ hergé
 hitem
 hlsl
 hsgrey
+hstack
 htdemucs
 humanik
 icosphere
@@ -1130,6 +1134,7 @@ jitspoe
 jjbigley
 jobified
 jonze
+josei
 josé
 jsdotlua
 jslib
@@ -1140,7 +1145,9 @@ kampfkarren
 katsuhiro
 kbps
 kenzo
+ketsu
 kling
+koma
 krea
 kuaishou
 lacunarity
@@ -1150,7 +1157,9 @@ layerize
 lerp
 lerped
 lerps
+libegl
 libfribidi
+libgles
 libil
 libmonobdwgc
 libmp
@@ -1169,14 +1178,20 @@ lufs
 luhrmann
 luma
 luts
+magick
 maketx
 mandatories
+manga
+mangaka
+manhua
+maru
 maxon
 maxtoa
 mayapy
 mazlov
 mcpt
 mikk
+mincho
 mintegral
 misaligns
 mispredict
@@ -1218,6 +1233,7 @@ nunit
 obby
 occluder
 occluders
+ochi
 octree
 oilify
 omnis
@@ -1339,12 +1355,15 @@ scons
 scroller
 sdfgi
 segs
+seinen
 sempé
 sfar
 shengshu
 shfmt
 shiboken
 shmup
+shojo
+shonen
 sleitnick
 slerp
 smin
@@ -1368,6 +1387,7 @@ symbolicates
 taiko
 taiyō
 tampo
+tankobon
 tappable
 tardi
 texel
@@ -1503,6 +1523,7 @@ wflow
 wght
 winsor
 wltp
+wuxia
 xcarchive
 xcframework
 xcframeworks
@@ -1513,6 +1534,7 @@ xgen
 xhigh
 xpcall
 xxxhdpi
+yonkoma
 yuva
 yuvj
 zbrush
