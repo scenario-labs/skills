@@ -39,9 +39,10 @@ Training tools are not in the default toolset: get schemas with `scenario_tools_
 | Create the model shell   | `model_create` (`data.type` from the recommendation)                |
 | Upload the dataset       | `upload_asset` + `upload_asset_complete`                            |
 | Attach training images   | `train` action `upload_images`, any number of asset ids             |
-| Estimate cost            | `train` action `configure` with `dry_run: true` (a quote, no job)   |
+| Quote your settings      | `train` action `configure`, `config` holding at least one field     |
+| Quote the defaults       | `train` action `start` with `dry_run: true` and no `config`         |
 | Preview every epoch      | `config.sample_prompts`, at least one on any multi-epoch run        |
-| Launch                   | `train` action `start`, with the same `config` or bare for defaults |
+| Launch (charges)         | `train` action `start` without `dry_run`, the same `config` or none |
 | Wait                     | `jobs_wait` with the returned job id                                |
 | Generate                 | `model_schema_get` on YOUR model id, then `model_run`               |
 | Manage                   | `models_list`, `model_get`, `model_update`                          |
@@ -79,9 +80,10 @@ Training tools are not in the default toolset: get schemas with `scenario_tools_
    rejects the field. Show the user the quote and get a go-ahead, then launch with `action: "start"`
    and the same `config` (unattended, launch only when the task already authorized training or a
    budget covering it; otherwise stop and report the quote). `configure` always quotes and never
-   launches; `dry_run: false` there is rejected. Only `start` launches training; `start` with
-   `dry_run: true` quotes instead. Treat `start` as spending the whole quote: do not count on `stop`
-   returning any of it.
+   launches. It rejects `dry_run: false` and a missing or empty `config`. To quote default settings,
+   send `start` with `dry_run: true` and no `config`. Only `start` without `dry_run: true` launches
+   training, and it charges when the job is created. Treat `start` as spending the whole quote: do
+   not count on `stop` returning any of it.
 6. The launch response includes a job: `jobs_wait` with its id in `job_ids`. No job id means nothing
    launched: report it instead of retrying. Training outlasts the server wait budget, so re-call
    with the returned `pending_job_ids` until completed; never poll `job_get`.

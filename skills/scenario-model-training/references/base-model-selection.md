@@ -59,6 +59,7 @@ the training happens: training is a one-time cost, inference is forever.
 ## Confirm the cost
 
 The training quote is computed server-side from the base version, image count, and configuration, so
-never assert a price: `train` `action: "configure"` with `dry_run: true` returns the estimate
-without starting anything, and `action: "start"` launches once the quote is approved, exactly as the
-worked example in SKILL.md shows.
+never assert a price. `train` `action: "configure"` with a `config` (at least one field) returns the
+estimate without starting anything; for default settings, send `action: "start"` with
+`dry_run: true` and no `config` instead. `start` without `dry_run: true` launches once the quote is
+approved, exactly as the worked example in SKILL.md shows.
