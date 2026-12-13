@@ -32,11 +32,12 @@ L=_np.concatenate([x.ravel() for x in lums])
 meta_l={'lumLo': round(float(_np.percentile(L,8)),3), 'lumHi': round(float(_np.percentile(L,99.5)),3)}
 meta = {**meta_l, 'fps': a.fps, 'n': n, 'w': w, 'h': h, 'dur': n / a.fps, 'ext': 'jpg', 'src': os.path.basename(a.src), 'src_fps': pr.get('r_frame_rate')}
 if a.pose:
-    import mediapipe as mp, cv2
-    pose = mp.solutions.pose.Pose(static_image_mode=False, model_complexity=1)
+    import cv2
+    from mp_tasks import image, pose_landmarker
+    pose = pose_landmarker()
     P = []
     for i in range(1, n+1):
-        im = cv2.cvtColor(cv2.imread(f'{out}/f_{i:05d}.jpg'), cv2.COLOR_BGR2RGB); r = pose.process(im)
-        P.append([[round(l.x,4), round(l.y,4), round(l.visibility,3)] for l in r.pose_landmarks.landmark] if r.pose_landmarks else None)
+        r = pose.detect_for_video(image(cv2.imread(f'{out}/f_{i:05d}.jpg')), round((i - 1) * 1000 / a.fps))
+        P.append([[round(l.x,4), round(l.y,4), round(l.visibility,3)] for l in r.pose_landmarks[0]] if r.pose_landmarks else None)
     save_json(P, f'{out}/pose.json'); meta['pose'] = True
 save_json(meta, f'{out}/meta.json', indent=1); print(meta)

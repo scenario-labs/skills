@@ -1,5 +1,40 @@
 # Changelog
 
+## [0.63.2](https://github.com/scenario-labs/skills/compare/skills-v0.63.1...skills-v0.63.2) (2026-12-11)
+
+
+### Bug Fixes
+
+* **scenario-kinetic-music-video:** use MediaPipe 1.x and Scenario mattes ([#515](https://github.com/scenario-labs/skills/issues/515)) ([ed854e8](https://github.com/scenario-labs/skills/commit/ed854e849267ab4d27d36ff81120889372d816cd))
+* **scenario-team-admin:** cap invitees on invite, correct usage reads ([#498](https://github.com/scenario-labs/skills/issues/498)) ([9e12f23](https://github.com/scenario-labs/skills/commit/9e12f239fbd15d9acb78ab304e38ec15133bba83))
+* **scenario-workflow-authoring:** stop listing CEL replace as available ([#503](https://github.com/scenario-labs/skills/issues/503)) ([95bfe9a](https://github.com/scenario-labs/skills/commit/95bfe9addf44a0b9dfc53d6fafe4fb58da465298))
+* **scenario-workflow-authoring:** teach unpublish via workflow_update ([#504](https://github.com/scenario-labs/skills/issues/504)) ([8818471](https://github.com/scenario-labs/skills/commit/88184716fa247c33bf243f97bdef820f68a4b928))
+* **scenario-workflows:** stop equating child-job cuCost with the quote ([#497](https://github.com/scenario-labs/skills/issues/497)) ([555551c](https://github.com/scenario-labs/skills/commit/555551c004b1e6205f5cba13d9e949f78cc484b5))
+* **scenario:** add ChatGPT app setup and workspace admin block ([#496](https://github.com/scenario-labs/skills/issues/496)) ([65cdc36](https://github.com/scenario-labs/skills/commit/65cdc363ac004173c644c0758265946c1fcdef22))
+* **scenario:** read a recommend pick's caveats and suggested inputs ([5389df8](https://github.com/scenario-labs/skills/commit/5389df8b8ffdd2e3ae1c3305f84b8fc219afb868))
+* **skills:** mark expert-tool siblings local, fix Blender render_form ([#499](https://github.com/scenario-labs/skills/issues/499)) ([bbd436d](https://github.com/scenario-labs/skills/commit/bbd436dd074d649229bcd908a941c1631007e47e))
+
+## [0.63.1](https://github.com/scenario-labs/skills/compare/skills-v0.63.0...skills-v0.63.1) (2026-12-06)
+
+
+### Bug Fixes
+
+* **scenario-gemini-omni:** route to Gemini Omni 1.2 members ([#466](https://github.com/scenario-labs/skills/issues/466)) ([8260ff5](https://github.com/scenario-labs/skills/commit/8260ff5b4ff75269221797ceec9a61013d3fdbb0))
+* **scenario-kinetic-film:** close three render guidance gaps ([#490](https://github.com/scenario-labs/skills/issues/490)) ([0df5fd9](https://github.com/scenario-labs/skills/commit/0df5fd933c0abb67bf9b89c98d68d5d4fdfd50bf))
+* **scenario-kinetic-music-video:** unpin yanked av 18.1.0 in the linux lock ([#469](https://github.com/scenario-labs/skills/issues/469)) ([b1354d7](https://github.com/scenario-labs/skills/commit/b1354d7893b63bc0667f6b4bcae0f0ee1eaac99d))
+* **scenario-text-overlay:** support Arabic RTL shaping and bidi layout ([#501](https://github.com/scenario-labs/skills/issues/501)) ([276ccda](https://github.com/scenario-labs/skills/commit/276ccda5d2fd738a0640c0751cdcb19312d65a6a))
+* **scenario-video-editing:** drop the retired Wan reframe member ([9caf879](https://github.com/scenario-labs/skills/commit/9caf879176ee3ceb14cf43e12a49adb761d03efe))
+* **scenario-wan:** route to Wan 3.0 and skip deprecated members ([#465](https://github.com/scenario-labs/skills/issues/465)) ([9caf879](https://github.com/scenario-labs/skills/commit/9caf879176ee3ceb14cf43e12a49adb761d03efe))
+* **scenario-workflows:** read the prompt cap from the model schema ([#458](https://github.com/scenario-labs/skills/issues/458)) ([fb93290](https://github.com/scenario-labs/skills/commit/fb9329086cbf9f4adc393eab63912cef3e2848f6))
+* **scenario:** diagnose an account outside the studio team ([#464](https://github.com/scenario-labs/skills/issues/464)) ([37a5d4f](https://github.com/scenario-labs/skills/commit/37a5d4ff9ab5358c2e6bb5720295d972dfb9f610))
+* **scenario:** recover from a retired model's 410 ([#467](https://github.com/scenario-labs/skills/issues/467)) ([b40e5e0](https://github.com/scenario-labs/skills/commit/b40e5e0480d5009a8138cf9b7171ba7423d26bc4))
+* **skills:** stop a batch at its first 429 ([#468](https://github.com/scenario-labs/skills/issues/468)) ([1820d31](https://github.com/scenario-labs/skills/commit/1820d318b4d2f47e1aba465f7e014773fdd0f75f))
+
+
+### Documentation
+
+* **scenario-workflows:** drop stale 200 limit ceiling note ([#456](https://github.com/scenario-labs/skills/issues/456)) ([90a863e](https://github.com/scenario-labs/skills/commit/90a863e445c8db41c580fd489842c4e905474efe)), closes [#447](https://github.com/scenario-labs/skills/issues/447)
+
 ## [0.63.0](https://github.com/scenario-labs/skills/compare/skills-v0.62.0...skills-v0.63.0) (2026-11-22)
 
 

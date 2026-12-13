@@ -211,8 +211,9 @@ the song.
 - Treating search hits as stable: catalogs evolve, so re-run `search` and prefer non-deprecated hits
   (a `deprecated:<replacement_id>` tag names the successor). Families retire whole generations on
   notice, and a retired member's per-member controls (a keyframe strength, an fps enum) do not carry
-  over: re-read the successor's schema rather than porting the old payload, and when a saved id
-  returns 404 `Model not found`, `search` the family name instead of retrying the id.
+  over: re-read the successor's schema rather than porting the old payload. A saved id answering 410
+  `has been retired` follows the `scenario` skill's entry; on 404 `Model not found`, `search` the
+  family name instead of retrying the id.
 - Excluding music in an audio-enabled prompt: the soundtrack is moderated on its own, and "no music"
   or a named genre or instrument trips it even inside an exclusion. Describe diegetic sound
   positively ("room tone, footsteps, one voice"), or turn the audio field off.

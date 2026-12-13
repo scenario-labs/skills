@@ -21,7 +21,14 @@ only), embeds the payload JSON into the PNG, and prints the path. Its modules:
 [scripts/html_render.py](scripts/html_render.py) (browser engine),
 [scripts/pillow_render.py](scripts/pillow_render.py) (fallback). The field-by-field contract and
 example payloads live in [references/payloads.md](references/payloads.md). The script needs
-`pip install chevron pillow`.
+`pip install chevron pillow`. Arabic on the Pillow fallback is exact only with libraqm, which
+Pillow's wheels load once the system FriBiDi is installed:
+
+- `brew install fribidi` or `apt install libfribidi0`; Homebrew on Apple Silicon also needs
+  `DYLD_FALLBACK_LIBRARY_PATH=/opt/homebrew/lib`.
+- Check with `python3 -c 'from PIL import features; print(features.check("raqm"))'`.
+- Without libraqm, the fallback needs `arabic-reshaper>=3.1,<4` and `python-bidi>=0.6.12,<1`, swaps
+  in a system Arabic font, and places vowel marks only roughly.
 
 Connection and the core MCP loop: see the `scenario` skill. The overlay meets its content on the
 platform, never locally: `model_run` on the compose tool models, `model_scenario-compose-image` for
