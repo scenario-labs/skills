@@ -96,6 +96,10 @@
     {
       "title": "Expert tools: 3ds Max",
       "description": "DCC software. A lead and eleven specialists that drive Autodesk 3ds Max 2027 on Windows through pymxs and MAXScript, Autodesk's 3ds Max MCP server, community bridges, or 3dsmaxbatch: scenes, modeling, game assets, UVs and baking, materials, lighting and rendering with Arnold, V-Ray, and Corona, archviz, animation and rigging, FX, scripting, generated assets from Scenario."
+    },
+    {
+      "title": "Expert tools: After Effects",
+      "description": "Motion design software. A lead and thirteen specialists that drive Adobe After Effects 27.0 and 2026 through ExtendScript, a mailbox bridge in the open session, osascript, AfterFX.exe, or aerender: project hygiene, keyframe animation, shape layers, typography, expressions, scripting and batch versions, character rigging, compositing, tracking, 3D, effects, color and delivery, ads and variants."
     }
   ],
   "skills": [
@@ -336,6 +340,14 @@
       "description": "Use when exploring several Seedance video takes before paying for a final: cheap 480p previews, variations of one shot to compare, reviewing and ranking takes before a pick, or finalizing a chosen preview to 1080p without regenerating it, including within its 7-day window. Keywords: Seedance draft, draft mode, draft complete, finalize, 480p preview, variations, takes, review, rank, pick, Seedance 2.5.",
       "group": "Video and audio",
       "path": "skills/scenario-seedance-drafts",
+      "expert": false,
+      "scenarioAgent": true
+    },
+    {
+      "name": "scenario-happywan-films",
+      "description": "Use when making a long single-pass video, short film, animation, or music video with Alibaba's HappyWan or HappyWan Prime on Scenario via MCP: 15 to 45 second multi-shot clips with native sound and dialogue, many reference images, a blockout or playblast as video reference, a song as audio reference, a person or vehicle swap by video edit, or reviewing a result for its known limits. Keywords: HappyWan, Happy Wan, long-form, R2V, V2V, timed shot script.",
+      "group": "Video and audio",
+      "path": "skills/scenario-happywan-films",
       "expert": false,
       "scenarioAgent": true
     },
@@ -1576,6 +1588,118 @@
       "description": "Use when UVs, mapping or baking in 3ds Max are the task or the problem: unwrap a model, Unwrap UVW seams, Peel, Quick Peel, Reset Peel, relax, stitch, pack UVs, texel density, padding, UV coverage, a lightmap UV channel, map channels, UVW Map and real-world map size, texture looks stretched or blurry, texture repeats or tiles visibly, triplanar or UVW randomizer in V-Ray or Corona, bake high to low, Bake to Texture or Render to Texture, Projection modifier and cage, ray misses, normal map looks wrong, seams or flares in the normal map, MikkT, green channel flip, bake AO, curvature or PBR maps for Unreal, Unity or glTF, Shell material after a bake, preparing a model for Substance Painter texture sets, or checking the UVs of an imported or generated mesh.",
       "group": "Expert tools: 3ds Max",
       "path": "skills/dcc/3dsmax/scenario-3dsmax-uv-baking",
+      "expert": true,
+      "scenarioAgent": false
+    },
+    {
+      "name": "scenario-after-effects-expert",
+      "description": "Use when an agent must connect to, inspect, change or render from Adobe After Effects (27.0, 2026) by script, or route a request that spans crafts. Triggers: run a script in my open project, After Effects not responding to scripts, a dialog is blocking, undo what the agent did, swap placeholders, audit the project, contact sheet, aerender, ExtendScript error, which skill handles this.",
+      "group": "Expert tools: After Effects",
+      "path": "skills/dcc/after-effects/scenario-after-effects-expert",
+      "expert": true,
+      "scenarioAgent": false
+    },
+    {
+      "name": "scenario-after-effects-3d",
+      "description": "Use when building 3D in After Effects: importing a GLB or FBX model, fitting it, product orbits, HDRI environment light, shadow catcher, floor and reflection, extruded text, camera rigs, depth of field, motion blur, choosing Classic or Advanced 3D, or 2.5D parallax from a still. Also when the model is off-center or missing, the shadow is gone, Geometry Options are grayed out, or it renders blurry.",
+      "group": "Expert tools: After Effects",
+      "path": "skills/dcc/after-effects/scenario-after-effects-3d",
+      "expert": true,
+      "scenarioAgent": false
+    },
+    {
+      "name": "scenario-after-effects-animation",
+      "description": "Use when keyframing in After Effects: slide-ins, pops, product and UI moves, overshoot, bounce, anticipation, overlap, stagger, parenting to nulls, motion blur, retiming, graph checks. Also for 'stiff', 'floaty', 'linear', 'everything moves at once', 'default ease', 'drift between keys', 'the overshoot wobbles', 'no motion blur', 'CSS cubic-bezier to After Effects', 'is it finished'.",
+      "group": "Expert tools: After Effects",
+      "path": "skills/dcc/after-effects/scenario-after-effects-animation",
+      "expert": true,
+      "scenarioAgent": false
+    },
+    {
+      "name": "scenario-after-effects-character-rigging",
+      "description": "Use when rigging or animating a 2D cut-out character in After Effects: layered art, anchor points, parenting, IK, controllers, walk cycles that loop or stop, foot roll, waves, overlap, a hanging prop, Puppet pins, lip sync from a voice file, blinks, on twos. Triggers: the elbow bends the wrong way, the foot slides, the walk loop jumps, the character is too small in the shot, Duik, Rubberhose.",
+      "group": "Expert tools: After Effects",
+      "path": "skills/dcc/after-effects/scenario-after-effects-character-rigging",
+      "expert": true,
+      "scenarioAgent": false
+    },
+    {
+      "name": "scenario-after-effects-color-delivery",
+      "description": "Use when finishing or delivering from After Effects: color management, OCIO or ACES, log footage, LUTs, grade order, bit depth, banding, grain, safe zones, output modules, ProRes 4444 with alpha, PNG sequences, H.264 for YouTube, vertical and square versions, legal range, loudness, color tags, ffprobe checks. Also when exports look washed out, a gradient bands, or the MP4 lost its alpha.",
+      "group": "Expert tools: After Effects",
+      "path": "skills/dcc/after-effects/scenario-after-effects-color-delivery",
+      "expert": true,
+      "scenarioAgent": false
+    },
+    {
+      "name": "scenario-after-effects-compositing",
+      "description": "Use when keying a green or blue screen, cleaning a matte, roto or Object Matte, a cutout with no screen, removing a logo, wire or object, a clean plate, track mattes, or matching a foreground to its background with light wrap, grain and levels. Also when the key has a green edge, hair disappears, the matte chatters or has holes, a halo or dark ring, or the composite looks pasted on.",
+      "group": "Expert tools: After Effects",
+      "path": "skills/dcc/after-effects/scenario-after-effects-compositing",
+      "expert": true,
+      "scenarioAgent": false
+    },
+    {
+      "name": "scenario-after-effects-expressions",
+      "description": "Use when writing, fixing or speeding up After Effects expressions or rigs: a box that fits its text, delay from one controller, a loop that jumps, inertial bounce, counters, dropdown themes, toComp, text style or JSON-driven text, music-reactive graphics from Convert Audio to Keyframes, an expression error, a rename that broke expressions, or a slow render to bake.",
+      "group": "Expert tools: After Effects",
+      "path": "skills/dcc/after-effects/scenario-after-effects-expressions",
+      "expert": true,
+      "scenarioAgent": false
+    },
+    {
+      "name": "scenario-after-effects-motion-production",
+      "description": "Use when an After Effects job is a commercial piece with a brief: a game UA ad, social cut, trailer, promo, store preview or end card. Triggers: variants for A/B tests, hooks and calls to action, cut to the beat, sound design, LUFS, safe zones for TikTok, Reels or Shorts, 9:16 to 1:1 and 16:9, a shorter cut, review this ad, is this ready to ship.",
+      "group": "Expert tools: After Effects",
+      "path": "skills/dcc/after-effects/scenario-after-effects-motion-production",
+      "expert": true,
+      "scenarioAgent": false
+    },
+    {
+      "name": "scenario-after-effects-project",
+      "description": "Use when an After Effects project must be set up, inherited, cleaned or handed over: comps named Comp 1, missing footage, fonts or effects, mixed frame rates, banding or wrong working space, slow previews, proxies, precompose versus collapse, Reduce Project, relink everything, Collect Files, versioned saves, or Essential Properties for variants from one precomp.",
+      "group": "Expert tools: After Effects",
+      "path": "skills/dcc/after-effects/scenario-after-effects-project",
+      "expert": true,
+      "scenarioAgent": false
+    },
+    {
+      "name": "scenario-after-effects-scripting",
+      "description": "Use when an After Effects task needs a script or a pipeline: versions from a CSV, JSON or sheet, localized end cards in many ratios, a comp built from a data file, batch renders with named outputs, aerender or a render farm, a batch that crashed or filled the disk, MOGRT export by script, undo groups, ExtendScript errors, or choosing between a custom script, Templater, a hosted render service and nexrender.",
+      "group": "Expert tools: After Effects",
+      "path": "skills/dcc/after-effects/scenario-after-effects-scripting",
+      "expert": true,
+      "scenarioAgent": false
+    },
+    {
+      "name": "scenario-after-effects-shape-layers",
+      "description": "Use when building or fixing shape layers in After Effects: line icons, logo reveals from Illustrator or SVG, Trim Paths draw-ons, Repeater bursts, ripples and rings, Merge Paths, taper and wave, path morphs, Lottie exports. Also for 'stroke thickens when scaled', 'trim draws in the wrong order', 'the morph collapses', 'ring has a gap', 'pattern spills', 'blurry vector', 'Lottie looks different'.",
+      "group": "Expert tools: After Effects",
+      "path": "skills/dcc/after-effects/scenario-after-effects-shape-layers",
+      "expert": true,
+      "scenarioAgent": false
+    },
+    {
+      "name": "scenario-after-effects-tracking",
+      "description": "Use when footage in After Effects must be tracked, stabilized or matchmoved: the track slips or drifts, the insert swims, replace a screen, corner pin a sign, stabilize handheld footage, Warp Stabilizer looks warped or crops too much, a 3D Camera Tracker solve, Mocha AE data, tracked text does not stick, no motion blur on a corner pinned insert, or outside tracking data must become keyframes.",
+      "group": "Expert tools: After Effects",
+      "path": "skills/dcc/after-effects/scenario-after-effects-tracking",
+      "expert": true,
+      "scenarioAgent": false
+    },
+    {
+      "name": "scenario-after-effects-typography",
+      "description": "Use when animating text in After Effects: kinetic type, captions or lyrics synced to a voiceover, text animators and range or expression selectors, per-letter overshoot, 3D flips, tracking-in, variable fonts, titles reflowed across 16:9, 9:16 and 1:1, localized versions. Also for 'text overflows', 'words appear too early', 'looks cheap', 'font missing', 'make it readable'.",
+      "group": "Expert tools: After Effects",
+      "path": "skills/dcc/after-effects/scenario-after-effects-typography",
+      "expert": true,
+      "scenarioAgent": false
+    },
+    {
+      "name": "scenario-after-effects-vfx",
+      "description": "Use when building effects in After Effects with built-in tools: glow, sparks, bursts, embers, dust, smoke, flame, shockwave rings, light rays, lightning, heat haze, lens finish, or when a glow burns to white, rays gray the frame, particles look like sand, or the effect does not sit in the plate.",
+      "group": "Expert tools: After Effects",
+      "path": "skills/dcc/after-effects/scenario-after-effects-vfx",
       "expert": true,
       "scenarioAgent": false
     }
