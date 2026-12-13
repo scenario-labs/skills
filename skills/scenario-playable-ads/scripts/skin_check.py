@@ -41,14 +41,14 @@ ap.add_argument("project")
 ap.add_argument("--shots", default=None, help="comma list of qa/story_<name>.png names for skins.jpg")
 args = ap.parse_args()
 root = Path(args.project).resolve()
-spec = json.loads((root / "variants.json").read_text())
+spec = json.loads((root / "variants.json").read_text(encoding="utf-8"))
 opts = spec.get("skin_check") or {}
 cells = [v for v in spec["variants"] if v.get("skin")]
 assert cells, "variants.json has no variant with a \"skin\""
 
 
 def manifest(d):
-    return json.loads((d / "assets" / "manifest.json").read_text())
+    return json.loads((d / "assets" / "manifest.json").read_text(encoding="utf-8"))
 
 
 def sheets_js(d, man):
@@ -147,14 +147,15 @@ def hue_light(rgb):
 
 
 def bot_runs(d):
-    """The active and fail runs of the newest QA report that has them, so an older report never wins."""
-    out = {}
+    """The active and fail runs of the newest QA report that has both, read from that one report so two builds'
+    runs are never mixed. {} when no report has both."""
     for p in sorted((d / "qa").glob("report*.json"), key=lambda p: p.stat().st_mtime, reverse=True):
-        runs = json.loads(p.read_text()).get("runs", {})
-        for k in ("active", "fail"):
-            if k in runs and k not in out:
-                out[k] = {"result": runs[k].get("result"), "endcard_at": runs[k].get("endcard_at")}
-    return out
+        runs = json.loads(p.read_text(encoding="utf-8")).get("runs", {})
+        if "active" in runs and "fail" in runs:
+            out = {k: {"result": runs[k].get("result"), "endcard_at": runs[k].get("endcard_at")} for k in ("active", "fail")}
+            out["report"] = p.name
+            return out
+    return {}
 
 
 base_man, base_runs = manifest(root), bot_runs(root)
@@ -174,7 +175,7 @@ for v in cells:
     C, D = row["checks"], row["details"]
     man = manifest(d)
     sh, sh_problem = sheets_js(d, man)
-    sj = json.loads((root / "skins" / v["skin"] / "skin.json").read_text())
+    sj = json.loads((root / "skins" / v["skin"] / "skin.json").read_text(encoding="utf-8"))
     size_ok = sj.get("size_ok") or {}  # {"cannon": "why its proportions may differ, and what compensates"}
     changed = sorted({e["name"] for k in ("images", "sheets", "audio") for e in man.get(k, []) if e.get("skin")})
     D["replaced"] = changed
@@ -302,13 +303,13 @@ if ref is not None:
                 sheet.paste(t.resize((W, H)), (PAD + i * (W + PAD), HEAD + r * (H + PAD)))
     sheet.save(root / "variants" / "skins.jpg", quality=86)
 
-(root / "variants" / "skin_check.json").write_text(json.dumps(report, indent=2))
+(root / "variants" / "skin_check.json").write_text(json.dumps(report, indent=2), encoding="utf-8")
 lines = ["| Variant | Skin | Replaced | Checks | Warnings |", "|---|---|---|---|---|"]
 for r in report:
     bad = [k for k, ok in r["checks"].items() if not ok]
     lines.append(f"| {r['variant']} | {r['skin']} | {', '.join(r['details'].get('replaced', [])) or 'nothing'} | "
                  f"{'ok' if not bad else 'FAILED: ' + ', '.join(bad)} | {'; '.join(r['warnings']) or ''} |")
-(root / "variants" / "skin_check.md").write_text("\n".join(lines) + "\n")
+(root / "variants" / "skin_check.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
 print("\n".join(lines))
 print(f"side by side: {root / 'variants' / 'skins.jpg'}")
 sys.exit(1 if failed else 0)

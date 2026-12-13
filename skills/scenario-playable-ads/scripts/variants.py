@@ -59,7 +59,7 @@ ap.add_argument("--full-qa", action="store_true",
                 help="run every QA run per cell (default: only what a cell can change; see CELL_QA)")
 args = ap.parse_args()
 root = Path(args.project).resolve()
-spec = json.loads((root / "variants.json").read_text())
+spec = json.loads((root / "variants.json").read_text(encoding="utf-8"))
 names = [v["name"] for v in spec["variants"]]
 if args.only is not None:
     wanted = [n for n in args.only.split(",") if n]
@@ -73,8 +73,6 @@ assert len(set(names)) == len(names), "variant names must be unique"
 OWN = {"dist", "qa", "variants", "capture", "notes.md", ".DS_Store"}
 LINKS = sorted(p.name for p in root.iterdir() if p.name not in OWN and not p.name.startswith("."))
 CELL_QA = "hook,idle,active,fail,cta,lang,shots"
-# the reports this script has qa.py write in a cell; a rebuild removes them so skin_check.py never reads an old one
-REPORTS = ("report.json", "report_" + "+".join(sorted(CELL_QA.split(","))) + ".json")
 COPIES = ".copies.json"  # a cell's mirrors that are copies, not links: remade each run so project edits reach them
 BY_NAME = {v["name"]: v for v in spec["variants"]}
 
@@ -96,7 +94,7 @@ def skin_assets(d, skin, copies):
     overrides (by entry name), and prep_assets.py makes assets/web and sheets.js from them, so a reskinned sheet
     gets its own frame size and anchors. Returns an error string, or None."""
     sdir = root / "skins" / skin
-    sj = json.loads((sdir / "skin.json").read_text())
+    sj = json.loads((sdir / "skin.json").read_text(encoding="utf-8"))
     over = sorted(p for p in (sdir / "raw").iterdir() if not p.name.startswith(".")) if (sdir / "raw").is_dir() else []
     a = d / "assets"
     if not over and not sj.get("manifest"):
@@ -105,7 +103,7 @@ def skin_assets(d, skin, copies):
         mirror(d, "assets", copies)
         return None
     names_over = {p.name for p in over}
-    man = json.loads((root / "assets" / "manifest.json").read_text())
+    man = json.loads((root / "assets" / "manifest.json").read_text(encoding="utf-8"))
     patch = sj.get("manifest") or {}
     seen = set()
     for kind in ("images", "sheets", "audio", "fonts"):
@@ -134,9 +132,10 @@ def skin_assets(d, skin, copies):
             link(p, a / "raw" / p.name)
     for p in over:
         link(p, a / "raw" / p.name)
-    (a / "manifest.json").write_text(json.dumps(man, indent=2))
-    (a / ".skin").write_text(skin)
-    r = subprocess.run([sys.executable, str(HERE / "prep_assets.py"), str(d)], capture_output=True, text=True)
+    (a / "manifest.json").write_text(json.dumps(man, indent=2), encoding="utf-8")
+    (a / ".skin").write_text(skin, encoding="utf-8")
+    r = subprocess.run([sys.executable, str(HERE / "prep_assets.py"), str(d)], capture_output=True, text=True,
+                       encoding="utf-8", errors="replace")
     return None if r.returncode == 0 else "prep_assets failed: " + (r.stdout + r.stderr)[-1500:]
 
 
@@ -145,10 +144,11 @@ for name in names:
     d = root / "variants" / f"{root.name}-{name}"
     d.mkdir(parents=True, exist_ok=True)
     skin = BY_NAME[name].get("skin")
-    for rep in REPORTS:
-        (d / "qa" / rep).unlink(missing_ok=True)
+    # a rebuild drops every QA report of the earlier build (the cell is this script's), so skin_check.py never reads one
+    for rep in (d / "qa").glob("report*.json"):
+        rep.unlink()
     rec = d / COPIES
-    copies = set(json.loads(rec.read_text())) if rec.exists() else set()
+    copies = set(json.loads(rec.read_text(encoding="utf-8"))) if rec.exists() else set()
     for item in LINKS:
         if item == "assets" and skin:
             continue
@@ -156,7 +156,7 @@ for name in names:
             unlink(d / item)  # this cell had a skin before
         mirror(d, item, copies)
     err = skin_assets(d, skin, copies) if skin else None
-    rec.write_text(json.dumps(sorted(copies)))
+    rec.write_text(json.dumps(sorted(copies)), encoding="utf-8")
     if skin:
         if err:
             print(f"[{name}] skin FAILED: {err}")
@@ -168,7 +168,7 @@ for name in names:
         cmd.append("--draft")
     if args.pack:
         cmd.append("--pack")
-    b = subprocess.run(cmd, capture_output=True, text=True)
+    b = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace")
     row = {"variant": name, "skin": skin, "dir": str(d.relative_to(root)), "build_ok": b.returncode == 0,
            "note": next((v.get("note") for v in spec["variants"] if v["name"] == name), None)}
     print(f"[{name}] build {'ok' if row['build_ok'] else 'FAILED'}")
@@ -183,9 +183,9 @@ for name in names:
         if not args.full_qa:
             qa_cmd += ["--only", CELL_QA]
             rep_name = "report_" + "+".join(sorted(CELL_QA.split(","))) + ".json"
-        q = subprocess.run(qa_cmd, capture_output=True, text=True)
+        q = subprocess.run(qa_cmd, capture_output=True, text=True, encoding="utf-8", errors="replace")
         rp = d / "qa" / rep_name
-        rep = json.loads(rp.read_text()) if rp.exists() else {}
+        rep = json.loads(rp.read_text(encoding="utf-8")) if rp.exists() else {}
         checks = rep.get("checks", {})
         row.update({"qa_ok": q.returncode == 0, "passed": sum(checks.values()), "checks": len(checks),
                     "failed": [k for k, v in checks.items() if not v], "sizes": rep.get("sizes", {})})
@@ -197,11 +197,11 @@ for name in names:
         row["stamp"] = json.loads(m.group(1))["id"] if m else None
     rows.append(row)
 out = root / "variants"
-(out / "summary.json").write_text(json.dumps(rows, indent=2))
+(out / "summary.json").write_text(json.dumps(rows, indent=2), encoding="utf-8")
 lines = ["| Variant | Skin | Build | QA | Stamp | Note |", "|---|---|---|---|---|---|"]
 for r in rows:
     qa = "skipped" if "passed" not in r else f"{r['passed']}/{r['checks']}"
     lines.append(f"| {r['variant']} | {r.get('skin') or ''} | {'ok' if r['build_ok'] else 'FAILED'} | {qa} | {r.get('stamp')} | {r.get('note') or ''} |")
-(out / "summary.md").write_text("\n".join(lines) + "\n")
+(out / "summary.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
 print(f"summary: {out / 'summary.md'}")
 sys.exit(0 if all(r["build_ok"] and r.get("qa_ok", True) for r in rows) else 1)

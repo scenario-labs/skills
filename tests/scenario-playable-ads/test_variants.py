@@ -4,6 +4,7 @@ import hashlib
 import json
 import re
 import shutil
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -169,7 +170,7 @@ class VariantRefusalTests(unittest.TestCase):
         self.assertEqual(out.returncode, 0, out.stdout + out.stderr)
         self.assertEqual(tree_hash(p / "variants" / "demo-a" / "assets" / "web"), tree_hash(p / "assets" / "web"))
 
-    def test_a_rebuild_removes_the_reports_of_the_earlier_build_and_nothing_else(self):
+    def test_a_rebuild_removes_every_report_of_the_earlier_build_and_nothing_else(self):
         p = self.project("reports", [{"name": "a"}])
         qa = p / "variants" / "demo-a" / "qa"
         qa.mkdir(parents=True)
@@ -177,7 +178,20 @@ class VariantRefusalTests(unittest.TestCase):
         for f in ("report.json", cell_report, "report_hook.json", "story_1-hook.png"):
             (qa / f).write_text("{}", encoding="utf-8")
         self.assertEqual(self.run_cells(p).returncode, 0)
-        self.assertEqual(sorted(f.name for f in qa.iterdir()), ["report_hook.json", "story_1-hook.png"])
+        self.assertEqual(sorted(f.name for f in qa.iterdir()), ["story_1-hook.png"])
+
+    @unittest.skipIf(sys.version_info < (3, 10), "EncodingWarning needs Python 3.10")
+    def test_text_files_are_read_and_written_as_utf8(self):
+        # a call without encoding= uses the locale's code page on Windows: the warning, made an error, catches it here
+        p = self.project("utf8", [{"name": "noel", "skin": "s", "note": "Noël ❄ 雪"}])
+        add_skin(p, "s", label="Hiver ☃", manifest={"bg": {"alt": "Plaine enneigée"}})
+        out = subprocess.run([sys.executable, "-X", "warn_default_encoding", "-W", "error::EncodingWarning",
+                              str(VARIANTS), str(p), "--networks", "web", "--no-qa", "--draft"],
+                             capture_output=True, text=True, encoding="utf-8")
+        self.assertEqual(out.returncode, 0, out.stdout + out.stderr)
+        self.assertIn("Noël ❄ 雪", (p / "variants" / "summary.md").read_text(encoding="utf-8"))
+        man = json.loads((p / "variants" / "demo-noel" / "assets" / "manifest.json").read_text(encoding="utf-8"))
+        self.assertEqual(next(e for e in man["images"] if e["name"] == "bg")["alt"], "Plaine enneigée")
 
     def test_copies_made_where_links_are_refused_follow_the_project(self):
         p = self.project("copies", [{"name": "a"}, {"name": "b", "skin": "t"}])

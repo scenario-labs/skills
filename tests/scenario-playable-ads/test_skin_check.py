@@ -3,6 +3,7 @@
 import json
 import os
 import shutil
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -217,6 +218,26 @@ class SkinCheckTests(unittest.TestCase):
                 out, row = self.check()
                 self.assertEqual(out.returncode, code, row)
                 self.assertEqual(row["checks"]["same_game"], code == 0)
+
+    def test_active_and_fail_come_from_one_report(self):
+        # a later partial run (active only, another build) must not be paired with the full report's fail run
+        cell = self.root / "variants" / "demo-winter_en"
+        self.cell()
+        newer = cell / "qa" / "report_active.json"
+        newer.write_text(json.dumps({"runs": {"active": {"result": "close", "endcard_at": 20.0}}}), encoding="utf-8")
+        old = (cell / "qa" / "report.json").stat().st_mtime
+        os.utime(cell / "qa" / "report.json", (old - 60, old - 60))
+        out, row = self.check()
+        self.assertEqual(out.returncode, 0, row)
+        self.assertEqual(row["details"]["runs"]["skin"]["report"], "report.json")
+
+    def test_text_files_are_read_and_written_as_utf8(self):
+        self.skin_json({"label": "Hiver ☃", "size_ok": {"cannon": "ailes plus larges ❄"}})
+        self.cell(images={"cannon": (flat((110, 120), (220, 40, 40)), False)})
+        out = subprocess.run([sys.executable, "-X", "warn_default_encoding", "-W", "error::EncodingWarning",
+                              str(CHECK), str(self.root)], capture_output=True, text=True, encoding="utf-8")
+        self.assertEqual(out.returncode, 0, out.stdout + out.stderr)
+        self.assertIn("ailes plus larges ❄", (self.root / "variants" / "skin_check.md").read_text(encoding="utf-8"))
 
     def test_two_sides_in_one_color_fail_teams_apart(self):
         bad, row = self.failing(images={"red": (flat((100, 100), (230, 60, 50)), False)})

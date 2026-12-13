@@ -218,8 +218,9 @@ ground, or a hat that reads as the other team.
 
 ## Hand-over
 
-- One bundle per skin in `variants/<project>-<cell>/dist/`. The build stamp carries the cell and the
-  skin into every analytics event.
+- One bundle per skin in `variants/<project>-<cell>/dist/`. The build stamp names the cell and the
+  skin. Analytics events carry only the build id and the cell, so map a cell to its skin with
+  `variants/summary.md`.
 - `variants/summary.md`, `variants/skin_check.md` and `variants/skins.jpg`.
 - In `notes.md`: each skin's files with their job ids, which layers changed, what stayed and why,
   each seasonal skin's run window, and that restyled characters need the owner's approval.
