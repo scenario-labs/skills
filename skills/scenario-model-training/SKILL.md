@@ -40,7 +40,7 @@ Training tools are not in the default toolset: get schemas with `scenario_tools_
 | Upload the dataset       | `upload_asset` + `upload_asset_complete`                            |
 | Attach training images   | `train` action `upload_images`, any number of asset ids             |
 | Quote your settings      | `train` action `configure`, `config` holding at least one field     |
-| Quote the defaults       | `train` action `configure` with a `config` of only `sample_prompts` |
+| Quote the defaults       | `train` action `configure` with only the preview fields in `config` |
 | Preview every epoch      | `config.sample_prompts`, at least one on any multi-epoch run        |
 | Launch (charges)         | `train` action `start` with the quoted `config`                     |
 | Wait                     | `jobs_wait` with the returned job id                                |
@@ -81,10 +81,10 @@ Training tools are not in the default toolset: get schemas with `scenario_tools_
    same `config` (unattended, launch only when the task already authorized training or a budget
    covering it; otherwise stop and report the quote). `configure` always quotes and never launches;
    it rejects a missing or empty `config`. For default settings, quote and launch a `config` holding
-   only `sample_prompts`; a bare `start` also runs the defaults, but with no previews. Never quote
-   with `start`: on an executor call, a `dry_run` outside `parameters` is dropped and the run
-   launches, billed at job creation. Treat `start` as spending the whole quote: do not count on
-   `stop` returning any of it.
+   only the preview fields above; a bare `start` runs defaults without previews. Never quote with
+   `start`: on an executor call, a `dry_run` outside `parameters` is dropped and the run launches,
+   billed at job creation. Treat `start` as spending the whole quote: do not count on `stop`
+   returning any of it.
 6. The launch response includes a job: `jobs_wait` with its id in `job_ids`. No job id means nothing
    launched: report it instead of retrying. Training outlasts the server wait budget, so re-call
    with the returned `pending_job_ids` until completed; never poll `job_get`.

@@ -80,7 +80,7 @@ locally before spending uploads.
 - Edit sets: whole pairs only, one verb pattern, an instruction on every pair.
 - No generic auto-caption boilerplate left ("beautiful", "stunning").
 - Then quote before launching with `start`: `train` `configure` with your `config` (at least one
-  field; only `sample_prompts` for default settings).
+  field; for default settings, only the preview fields below).
 
 ## Parameters follow the dataset
 

@@ -60,6 +60,7 @@ the training happens: training is a one-time cost, inference is forever.
 
 The training quote is computed server-side from the base version, image count, and configuration, so
 never assert a price. `train` `action: "configure"` with a `config` (at least one field) returns the
-estimate without starting anything; for default settings, the `config` holds only `sample_prompts`.
-`action: "start"` with the same `config` launches once the quote is approved, exactly as the worked
-example in SKILL.md shows.
+estimate without starting anything; for default settings, the `config` holds only the preview fields
+(`sample_prompts`, plus `sample_source_images` where the family takes them). `action: "start"` with
+the same `config` launches once the quote is approved, exactly as the worked example in SKILL.md
+shows.
