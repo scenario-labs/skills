@@ -387,6 +387,8 @@ class PartialRunTests(unittest.TestCase):
             ("wrong_lang", ("lang",), {"lang_es_picked"}),
             ("leaked_default_text", ("lang",), {"lang_es_no_default_language_text"}),
             ("clipped_text", ("lang",), {"lang_en_text_inside_view", "lang_es_text_inside_view"}),
+            ("lang_no_endcard", ("lang",), {f"lang_{lg}_{c}" for lg in fake_playwright.LANGS
+                                            for c in ("no_default_language_text", "text_inside_view")}),
             ("no_game_ready", ("cta",), {"cta_mintegral_load_calls_gameReady"}),
             ("late_game_end", ("cta",), {"cta_mintegral_endcard_signals_gameEnd"}),
             ("no_complete", ("cta",), {"cta_liftoff_endcard_posts_complete"}),
@@ -404,6 +406,21 @@ class PartialRunTests(unittest.TestCase):
                 self.assertEqual({k for k, v in checks.items() if not v}, want, out)
                 self.assertGreater(len(checks), len(want))
                 self.assertEqual(code, 1)
+
+    def test_the_applovin_analytics_script_is_not_a_stray_request(self):
+        project = new_project(self.tmp)
+        _, code, out = run_qa(project, "--only", "cta,gate", faults=("applovin_analytics",))
+        checks = self.report(project, "cta+gate")["checks"]
+        self.assertTrue(checks["zero_network_requests"], out)
+        self.assertEqual(code, 0, out)
+
+    def test_a_declared_best_beat_that_never_fires_fails(self):
+        bot = BOT + FAIL + STORY + 'STORYBOARD.append(("h-best-never", {"event": "bonus", "best": lambda s: 1}))\n'
+        project = new_project(self.tmp, bot=bot)
+        _, code, out = run_qa(project, "--only", "active")
+        checks = self.report(project, "active")["checks"]
+        self.assertIs(checks["story_h-best-never_payoff_on_screen"], False, out)
+        self.assertEqual(code, 1)
 
     def test_a_fail_run_far_from_the_goal_fails_ends_close(self):
         project = new_project(self.tmp, bot=BOT + FAR_FAIL)

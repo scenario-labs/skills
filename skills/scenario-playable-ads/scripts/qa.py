@@ -93,6 +93,8 @@ only = set(args.only.split(","))
 PORTRAIT = {"width": 405, "height": 720}
 EXITAPI = "https://tpc.googlesyndication.com/pagead/gadgets/html5/api/exitapi.js"
 PANGLE_SDK = "https://sf16-muse-va.ibytedtos.com/obj/union-fe-nc-i18n/playable/sdk/playable-sdk.js"
+# build.py --applovin-analytics loads this AppLovin-hosted file; QA serves a stand-in so the run stays offline
+AL_ANALYTICS = "https://artifacts.applovin.com/assets/analytics/ALPlayableAnalytics-1.0.0.js"
 MB = 1024 * 1024
 # the call each network's container receives for a CTA tap
 API = {"meta": "FbPlayableAd.onCTAClick", "google": "ExitApi.exit", "moloco": "FbPlayableAd.onCTAClick",
@@ -170,7 +172,7 @@ FAKES_BY_NET = {
     "mintegral": BASE + MINTEGRAL, "liftoff": BASE + LIFTOFF, "pangle": BASE,
     "ironsource": BASE + DAPI, "chartboost": BASE + MRAID,
 }
-ALLOWED_EXTERNAL = {EXITAPI, PANGLE_SDK}
+ALLOWED_EXTERNAL = {EXITAPI, PANGLE_SDK, AL_ANALYTICS}
 report = {"project": root.name, "speed": args.speed, "runs": {}, "checks": {}, "sizes": {}}
 
 
@@ -209,6 +211,11 @@ def open_page(browser, net="web", viewport=PORTRAIT, speed=None, lang=None):
         page.route(PANGLE_SDK, lambda route: route.fulfill(
             status=200, content_type="text/javascript",
             body="window.openAppStore = function(){ window.__cta.push('openAppStore'); };"))
+    if net == "applovin":
+        # only a build with --applovin-analytics requests it; any other external request still fails QA
+        page.route(AL_ANALYTICS, lambda route: route.fulfill(
+            status=200, content_type="text/javascript",
+            body="window.ALPlayableAnalytics = { trackEvent: function(){} };"))
     qa_init = {"speed": speed or args.speed, "track": True}  # v5: track: text rects for the overlap checks
     if lang:
         qa_init["lang"] = lang
@@ -535,7 +542,8 @@ def lang_check(browser, lang):
                 if s_ == en and here != en:
                     leaks.append({"text": s_, "key": "runtime:" + key})
     out = {"picked": picked, "events": events(page), "errors": log["errors"], "requests": log["requests"],
-           "end_texts": sorted(set(drawn)), "default_text_leaks": leaks, "text_off_view": off}
+           "end_texts": sorted(set(drawn)), "default_text_leaks": leaks, "text_off_view": off,
+           "end_error": info.get("error")}
     ctx.close()
     return out
 
@@ -802,8 +810,12 @@ if "active" in R:
     if lay:
         C["endcard_hero_clear_of_stats_and_button"] = not (_hit(lay.get("hero"), lay.get("stats"))
                                                           or _hit(lay.get("hero"), lay.get("button")))
-    for n, b in (R["active"].get("story_best") or {}).items():
-        C[f"story_{n}_payoff_on_screen"] = b["score"] is not None and b["score"] > b["min"]
+    # every declared "best" beat gets its check: one whose event never came has no score, and fails
+    _best = R["active"].get("story_best") or {}
+    _declared = [n for n, trig in getattr(bot, "STORYBOARD", []) if "best" in trig]
+    for n in dict.fromkeys(_declared + list(_best)):
+        b = _best.get(n)
+        C[f"story_{n}_payoff_on_screen"] = bool(b) and b["score"] is not None and b["score"] > b["min"]
 # ---- v6 checks ----
 import re as _re
 NUM = _re.compile(r"^[+\-]?[\d][\d.,]*\s?[KkMm%]?$")
@@ -863,10 +875,11 @@ if "active" in R:
         if loose:
             report["story_beats_without_own_payoff"] = loose
 for k, r in R.items():
+    # an end card the run never reached was never read: its text checks fail instead of passing empty
     if k.startswith("lang_") and "default_text_leaks" in r:
-        C[f"{k}_no_default_language_text"] = not r["default_text_leaks"]
+        C[f"{k}_no_default_language_text"] = not r["default_text_leaks"] and not r.get("end_error")
     if k.startswith("lang_") and "text_off_view" in r:
-        C[f"{k}_text_inside_view"] = not r["text_off_view"]
+        C[f"{k}_text_inside_view"] = not r["text_off_view"] and not r.get("end_error")
 if "views" in R:
     C["tall_screen_no_seam"] = not R["views"]["seams"].get("tall")
 C["zero_network_requests"] = all(not r.get("requests") for r in R.values())

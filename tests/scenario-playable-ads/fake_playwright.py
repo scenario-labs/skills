@@ -14,7 +14,10 @@ FAULTS names the broken behaviors to play, so a test can prove the matching chec
   no_complete;
 - gate: ignores_gate, never_viewable, early_touch, runs_while_hidden, loud_when_hidden, silent_after_resume;
 - analytics and build stamp: untracked, no_game_load_log, unstamped;
-- text and layout: overlapping_text, clipped_text, hero_on_button, wrong_lang, leaked_default_text.
+- text and layout: overlapping_text, clipped_text, hero_on_button, wrong_lang, leaked_default_text,
+  lang_no_endcard (a language run never reaches its end card).
+Not faults but build options: applovin_analytics (the applovin file loads ALPlayableAnalytics, as with
+build.py --applovin-analytics).
 """
 
 import json
@@ -36,6 +39,7 @@ CTA_CALL = {"web": "FbPlayableAd.onCTAClick", "meta": "FbPlayableAd.onCTAClick",
             "ironsource": "dapi.openStoreUrl", "chartboost": "mraid.open"}
 EXTERNAL = {"google": "https://tpc.googlesyndication.com/pagead/gadgets/html5/api/exitapi.js",
             "pangle": "https://sf16-muse-va.ibytedtos.com/obj/union-fe-nc-i18n/playable/sdk/playable-sdk.js"}
+AL_ANALYTICS = "https://artifacts.applovin.com/assets/analytics/ALPlayableAnalytics-1.0.0.js"
 PILL, MUTE = {"x": 350, "y": 40}, {"x": 30, "y": 40}
 CTA, REPLAY = {"x": 202, "y": 560}, {"x": 202, "y": 660}
 
@@ -127,6 +131,13 @@ class Page:
             self.routes[EXTERNAL[self.net]](route)
             assert route.fulfilled["status"] == 200
             self.emit("request", Request(EXTERNAL[self.net]))
+        if self.net == "applovin" and "applovin_analytics" in FAULTS:
+            # a real browser requests the script whether or not QA serves a stand-in for it
+            if AL_ANALYTICS in self.routes:
+                route = Route()
+                self.routes[AL_ANALYTICS](route)
+                assert route.fulfilled["status"] == 200
+            self.emit("request", Request(AL_ANALYTICS))
         if "leak" in FAULTS:
             self.emit("request", Request("https://tracker.invalid/pixel.gif"))
             self.emit("console", Message("error", "Uncaught ReferenceError: x is not defined"))
@@ -351,6 +362,8 @@ class Page:
         raise AssertionError(f"fake page: unknown condition {expr!r}")
 
     def wait_for_function(self, expr, timeout=30000):
+        if "lang_no_endcard" in FAULTS and self.lang and "endcard" in expr:
+            raise TimeoutError(f"timeout {timeout} ms waiting for {expr}")
         waited = 0
         while not self.condition(expr):
             if waited >= timeout:

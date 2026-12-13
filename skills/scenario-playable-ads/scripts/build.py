@@ -316,7 +316,11 @@ VARIANT_SETTER = (
     "if(c&&typeof c==='object'&&!c.__paVariant){m(c,o);Object.defineProperty(c,'__paVariant',{value:true});}v=c;}});})();"
 )
 build_day = datetime.date.today().isoformat()
-content_id = hashlib.sha1(html.encode("utf-8")).hexdigest()[:10]
+# the id covers everything that changes the delivered page: the shared html, the variant's config and skin, the
+# orientation and the optional AppLovin analytics script (the network is appended to it below)
+content_id = hashlib.sha1((html + json.dumps({"variant": VARIANT, "orientation": ORIENT_VALUE,
+                                              "al": bool(args.applovin_analytics)}, sort_keys=True))
+                          .encode("utf-8")).hexdigest()[:10]
 if packed_saving:
     print(f"pack      scripts deflated: {packed_saving / 1024:.0f} KB saved before base64 of media")
 for net in nets:

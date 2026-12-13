@@ -316,8 +316,11 @@ def make_sheet(spec):
     for ri, r in enumerate(rows):
         a = anims.setdefault(r.get("anim", "walk"), {"views": {}, "frames": counts[ri], "fps": r.get("fps")})
         a["views"][r.get("view", "r")] = ri
+    # "frames" is the first row's count; "counts" holds every row's, since two views of one animation can
+    # hold different numbers of frames and each cycles through its own row
     meta = {"src": "{{" + path.name + "}}", "w": W, "h": H, "ax": half, "ay": Ay, "anchor": mode,
-            "anims": {k: {kk: vv for kk, vv in v.items() if vv is not None} for k, v in anims.items()}}
+            "anims": {k: {kk: vv for kk, vv in v.items() if vv is not None} for k, v in anims.items()},
+            "counts": list(counts)}
     print(f"{path.name:18s} {atlas.width}x{atlas.height}  {path.stat().st_size / 1024:6.1f} KB  sheet {spec['name']}: "
           f"{sum(counts)} frames, cell {W}x{H}, cut by {'blobs' if use_blobs else 'grid'}")
     for w in warns:

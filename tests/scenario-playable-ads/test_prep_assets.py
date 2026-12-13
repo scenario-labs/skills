@@ -144,6 +144,9 @@ class SpriteSheetTests(unittest.TestCase):
         self.assertEqual(sheet["anchor"], "base")
         self.assertEqual(sheet["src"], "{{walker.webp}}")
 
+    def test_sheets_js_carries_every_row_frame_count(self):
+        self.assertEqual(self.sheets["walker"]["counts"], [4, 4])
+
     def test_a_project_without_sheets_still_gets_an_empty_sheets_js(self):
         plain = playable.new_project(Path(self.tmp) / "plain-parent")
         text = (plain / "assets" / "web" / "sheets.js").read_text(encoding="utf-8")

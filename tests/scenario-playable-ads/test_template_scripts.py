@@ -1,6 +1,8 @@
 """The template's own scripts, run from the skill folder: make_placeholders.py and the qa_bot.py policies."""
 
+import hashlib
 import importlib.util
+import json
 import shutil
 import sys
 import tempfile
@@ -106,6 +108,12 @@ class MakePlaceholdersTests(unittest.TestCase):
         self.assertEqual((self.raw / "hud-font.ttf").read_bytes(), playable.FONT.read_bytes())
         self.assertEqual((self.raw / "hud-font-OFL.txt").read_bytes(),
                          playable.FONT.with_name("OFL.txt").read_bytes())
+        # build.py refuses a delivery build while one of these is unchanged; the font is a real one, not marked
+        marks = json.loads((self.raw / ".placeholders.json").read_text(encoding="utf-8"))
+        self.assertEqual(set(marks), {"assets/raw/plate.png", "assets/raw/sheet.png", "intake/screenshot.png",
+                                      "intake/logo.png", *(f"assets/raw/{n}" for n in AUDIO)})
+        self.assertEqual(marks["assets/raw/plate.png"],
+                         hashlib.sha1((self.raw / "plate.png").read_bytes()).hexdigest())
 
     def test_keeps_existing_files_and_survives_an_unreadable_font(self):
         self.raw.mkdir(parents=True)
@@ -127,6 +135,9 @@ class MakePlaceholdersTests(unittest.TestCase):
         self.assertEqual(playable.image_size(self.raw / "sheet.png"), (1536, 1024))
         self.assertEqual((self.raw / "hud-font.ttf").read_bytes(), b"not a font")
         self.assertFalse((self.raw / "hud-font-OFL.txt").exists())
+        # the user's own files are never marked as placeholders
+        marks = json.loads((self.raw / ".placeholders.json").read_text(encoding="utf-8"))
+        self.assertEqual(set(marks), {"assets/raw/sheet.png", "intake/screenshot.png", "intake/logo.png"})
 
 
 if __name__ == "__main__":

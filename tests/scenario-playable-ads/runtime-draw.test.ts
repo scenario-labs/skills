@@ -6,6 +6,7 @@ import {
   recorder,
   STORE,
   restoreGlobals,
+  setGlobal,
 } from "./runtime-harness";
 
 afterEach(() => {
@@ -346,5 +347,41 @@ describe("end card", () => {
     env.frame(16);
     const logo = env.rec.of("drawImage").find((a) => a[0] === env.PA.img.logo)!;
     expect(logo[2]).toBeCloseTo(1280 * 0.05 + Math.sin(2 / 60) * 6, 9);
+  });
+});
+
+describe("text off the screen", () => {
+  it("reports a label cut by the top or bottom edge, not one fully off", async () => {
+    const env = await booted();
+    setGlobal("innerWidth", 360);
+    setGlobal("innerHeight", 640);
+    env.PA.textRects = [
+      { s: "TOP", x: 20, y: -10, w: 120, h: 40 },
+      { s: "SIDE", x: -30, y: 100, w: 120, h: 40 },
+      { s: "AWAY", x: 20, y: -80, w: 120, h: 40 },
+      { s: "FINE", x: 20, y: 300, w: 120, h: 40 },
+    ];
+    const out = env.PA.textOffView();
+    expect(out.map((o: any) => o.s)).toEqual(["TOP", "SIDE"]);
+    expect(out[0].cutY).toBe(10);
+    expect(out[1].cut).toBe(30);
+  });
+});
+
+describe("spotlight", () => {
+  it("clips each layer outside every hole, so overlapping holes stay clear", async () => {
+    const env = await booted();
+    const r = recorder();
+    env.PA.draw.spotlight(
+      r.ctx,
+      [
+        { x: 100, y: 100, w: 80, h: 80 },
+        { x: 140, y: 100, w: 80, h: 80 },
+      ],
+      { steps: 3, outline: false },
+    );
+    // one even-odd clip per hole and layer; the dim itself fills plainly, never even-odd
+    expect(r.of("clip")).toEqual(Array(6).fill(["evenodd"]));
+    expect(r.of("fill")).toEqual(Array(3).fill([]));
   });
 });

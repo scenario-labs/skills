@@ -32,7 +32,8 @@ rewritten to name no game.
 - **Store only after play.** On the strict networks the pill waits for one real move, since Unity's
   specification opens the store only after gameplay. The end card keeps the first-tap rule alone.
 - **Analytics without requests.** The runtime derives one funnel per round from events it already
-  has and hands it only to hooks the container defines. It makes no network request of its own.
+  has and hands it to hooks the container defines, plus a parent-frame message when
+  `cfg.analytics.postMessage` is on. It makes no network request of its own.
 - **The studio's own files.** Studios often have the art, 3D, sound and music already, so the skill
   does not only start from a recording. `references/existing-assets.md` covers the intake (files in
   `intake/assets/`, never edited there), three modes per kind of asset (as supplied, complement,

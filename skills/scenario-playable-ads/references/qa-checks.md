@@ -63,6 +63,7 @@ Languages, only when `cfg.strings` holds tables:
 - `lang_<code>_no_default_language_text`: in a non-default language, the end card draws no word of
   the default table or of the runtime's English.
 - `lang_<code>_text_inside_view`: no text runs past the screen edge in that language.
+- Both fail when that language's run never reaches its end card.
 
 Text and layout:
 
@@ -83,7 +84,8 @@ Text and layout:
 
 Storyboard frames with a `"best"` trigger:
 
-- `story_<name>_payoff_on_screen`: the best score in the frame's window beats its `"min"`.
+- `story_<name>_payoff_on_screen`: the best score in the frame's window beats its `"min"`. A beat
+  whose trigger never fires fails it.
 - `story_<name>_banner_clear_of_payoff`: `qa()` gives `payoffRect`, and no banner covers more than
   25% of it.
 - `story_beats_score_own_payoff`: when `qa()` returns `payoffs` with two or more names, every

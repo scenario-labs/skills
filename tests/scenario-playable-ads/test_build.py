@@ -157,6 +157,7 @@ class BuildGuardTests(unittest.TestCase):
 
     def test_refuses_art_without_a_source_unless_draft(self):
         p = self.copy("nosource")
+        (p / "assets" / "raw" / ".placeholders.json").unlink()  # as if the art were real: only "from" is missing
         out = playable.run(BUILD, p, "--networks", "meta", check=False)
         self.assertNotEqual(out.returncode, 0)
         self.assertIn("REFUSED: art without a source", out.stdout)
@@ -174,14 +175,30 @@ class BuildGuardTests(unittest.TestCase):
         self.assertTrue((p / "dist" / "meta" / "index.html").is_file())
         self.assertTrue((p / "dist" / "web" / "index.html").is_file())
 
-    def test_art_with_a_source_frame_builds_for_delivery(self):
-        p = self.copy("sourced")
+    def sourced(self, name):
+        """A project whose images all name a source frame, still holding the template's placeholder files."""
+        p = self.copy(name)
         (p / "analysis").mkdir()
         shutil.copy(p / "assets" / "web" / "piece.webp", p / "analysis" / "f_1.0.webp")
         manifest = json.loads((p / "assets" / "manifest.json").read_text(encoding="utf-8"))
         for entry in manifest["images"]:
             entry["from"] = "analysis/f_1.0.webp"
         (p / "assets" / "manifest.json").write_text(json.dumps(manifest), encoding="utf-8")
+        return p, manifest
+
+    def test_refuses_an_unchanged_placeholder_even_with_a_source(self):
+        p, _ = self.sourced("placeholder")
+        out = playable.run(BUILD, p, "--networks", "meta", check=False)
+        self.assertNotEqual(out.returncode, 0)
+        self.assertIn("still the placeholder (assets/raw/plate.png)", out.stdout)
+        self.assertIn("still the placeholder (assets/raw/pop.wav)", out.stdout)
+
+    def test_art_with_a_source_frame_builds_for_delivery(self):
+        p, manifest = self.sourced("sourced")
+        # the real files replace the placeholders: any change to their bytes clears the mark
+        for entry in manifest["images"] + manifest.get("sheets", []) + manifest["audio"]:
+            with open(p / entry["src"], "ab") as f:
+                f.write(b"\0")
         playable.run(BUILD, p, "--networks", "meta")
         self.assertTrue((p / "dist" / "meta" / "index.html").is_file())
 
@@ -200,6 +217,17 @@ class BuildGuardTests(unittest.TestCase):
         stamp = json.loads(re.search(r"window\.PA_BUILD=(\{.*?\});", html).group(1))
         self.assertEqual(stamp["variant"], "fasthook")
         self.assertIn('window.PA_VARIANT={"name":"fasthook","cfg":{"ctaLabel":"TRY IT"}};', html)
+
+    def test_the_build_id_changes_with_the_variant_config(self):
+        p = self.copy("variantid")
+        ids = []
+        for label in ("TRY IT", "PLAY NOW"):
+            (p / "variants.json").write_text(json.dumps({"variants": [
+                {"name": "fasthook", "cfg": {"ctaLabel": label}}]}), encoding="utf-8")
+            playable.build(p, "--networks", "web", "--variant", "fasthook")
+            html = (p / "dist" / "web" / "index.html").read_text(encoding="utf-8")
+            ids.append(json.loads(re.search(r"window\.PA_BUILD=(\{.*?\});", html).group(1))["id"])
+        self.assertNotEqual(ids[0], ids[1])
 
     def test_refuses_an_unknown_variant(self):
         p = self.copy("novariant")

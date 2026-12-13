@@ -195,6 +195,7 @@ describe("cta", () => {
   it("stops opening the store at cfg.ctaPolicy.storeOpenCap", async () => {
     const env = await loadRuntime({ network: "web" });
     await boot(env, { ctaPolicy: { storeOpenCap: 1 } });
+    env.win.open.mockReturnValue({}); // the tab opened
     env.PA.net.cta();
     env.PA.net.cta();
     expect(env.win.open).toHaveBeenCalledTimes(1);
@@ -203,6 +204,45 @@ describe("cta", () => {
       source: "ingame",
       opens: 1,
     });
+  });
+
+  it("gives a blocked popup's slot back, so the next tap tries again", async () => {
+    const env = await loadRuntime({ network: "web" });
+    await boot(env, { ctaPolicy: { storeOpenCap: 1 } });
+    env.win.open.mockReturnValueOnce(null).mockReturnValue({});
+    env.PA.net.cta();
+    env.PA.net.cta();
+    expect(env.win.open).toHaveBeenCalledTimes(2);
+    expect(env.events("ctaCapped")).toEqual([]);
+    env.PA.net.cta();
+    expect(env.win.open).toHaveBeenCalledTimes(2);
+    expect(env.events("ctaCapped")).toHaveLength(1);
+  });
+
+  it("a Replay tap is not a move: the next round's pill still waits for one", async () => {
+    const mraid = fakeMraid();
+    const env = await loadRuntime({ network: "applovin", win: { mraid } });
+    let phase = "end";
+    await boot(
+      env,
+      {},
+      makeGame({
+        draw: (c: unknown) =>
+          phase === "end"
+            ? env.PA.drawEndCard(c, { replay: () => (phase = "play") })
+            : env.PA.draw.ctaPill(c, 200, 100, 320, 100),
+      }),
+    );
+    env.frame(16);
+    env.tap(env.PA.replayRect.x, env.PA.replayRect.y);
+    expect(phase).toBe("play");
+    expect(env.PA.input.plays).toBe(0);
+    env.frame(16);
+    env.tap(180, 75); // the pill: the second tap, but no move yet
+    expect(mraid.open).not.toHaveBeenCalled();
+    env.tap(100, 400); // a real move
+    env.tap(180, 75);
+    expect(mraid.open).toHaveBeenCalledTimes(1);
   });
 
   it("the pill waits for a real move on a strict network", async () => {
@@ -273,6 +313,43 @@ describe("end and retry signals", () => {
     env.PA.emit("endcard");
     env.PA.emit("replay");
     expect(names(env)).toEqual(["endcard", "gameEnd", "replay", "gameRetry"]);
+  });
+});
+
+describe("ironSource device volume", () => {
+  function fakeDapi(volume: number) {
+    const l: Record<string, ((v?: unknown) => void)[]> = {};
+    return {
+      isReady: () => true,
+      isViewable: () => true,
+      getAudioVolume: () => volume,
+      addEventListener(t: string, f: (v?: unknown) => void) {
+        (l[t] ||= []).push(f);
+      },
+      removeEventListener() {},
+      fire(t: string, v?: unknown) {
+        for (const f of l[t] || []) f(v);
+      },
+    };
+  }
+
+  it("a silent device mutes the ad, and raising the volume brings the sound back", async () => {
+    const dapi = fakeDapi(0);
+    const env = await net("ironsource", { dapi });
+    env.PA.net.whenViewable(vi.fn());
+    expect(env.PA.audio.muted).toBe(true);
+    dapi.fire("audioVolumeChange", 0.6);
+    expect(env.PA.audio.muted).toBe(false);
+  });
+
+  it("keeps the viewer's own mute when the device volume comes back", async () => {
+    const dapi = fakeDapi(0.5);
+    const env = await net("ironsource", { dapi });
+    env.PA.net.whenViewable(vi.fn());
+    env.PA.audio.setMuted(true); // the viewer's mute button
+    dapi.fire("audioVolumeChange", 0);
+    dapi.fire("audioVolumeChange", 0.5);
+    expect(env.PA.audio.muted).toBe(true);
   });
 });
 
