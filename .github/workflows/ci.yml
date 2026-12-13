@@ -149,16 +149,40 @@ jobs:
               await github.rest.issues.createComment({ ...context.repo, issue_number: pr.number, body });
             }
 
+  # All shards need the same snapshot, even if a newer main run finishes during setup.
+  test-timings:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: read
+    outputs:
+      times: ${{ steps.history.outputs.times }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: scripts
+      - id: history
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if ! times=$(timeout 15s node scripts/test-shards.mjs --history); then
+            echo "::warning::Test timings unavailable. Distributing jobs evenly."
+            times='{}'
+          fi
+          echo "times=$times" >> "$GITHUB_OUTPUT"
+
   script-tests:
+    needs: test-timings
     # Each Ubuntu release ships its own apt ffmpeg: 6.1 on 24.04, 8.0 on 26.04. A suite that
     # passed on 6.1 broke on 7.0 (#262). Both are named because ubuntu-latest moves.
     strategy:
       fail-fast: false
       matrix:
         os: [ubuntu-24.04, ubuntu-26.04]
+        shard: [1, 2, 3]
     runs-on: ${{ matrix.os }}
-    # A normal run takes under 5 minutes. Without a cap, a stalled apt mirror holds the job for up
-    # to GitHub's 6-hour default.
+    # Without a cap, a stalled apt mirror holds the job for up to GitHub's 6-hour default.
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -218,17 +242,58 @@ jobs:
       - name: Install locked Python test dependencies
         run: |
           pip install --require-hashes --only-binary=:all: -r tests/requirements-ci.txt
+      - name: Test repository scripts and hooks
+        if: matrix.shard == 2
+        run: pnpm test:meta
       - name: Run skill-script test suites
-        # One leg measures coverage: line coverage does not depend on the ffmpeg version.
+        # Measure coverage on one Ubuntu release across all three shards.
         env:
           COVERAGE: ${{ matrix.os == 'ubuntu-24.04' && '1' || '' }}
           SKILLS_TEST_USE_SYSTEM_PYTHON: "1"
-        run: pnpm test
-      - name: Coverage summary
-        if: ${{ !cancelled() && matrix.os == 'ubuntu-24.04' && hashFiles('coverage/report.md') != '' }}
-        run: cat coverage/report.md >> "$GITHUB_STEP_SUMMARY"
-      - name: Keep Cobertura reports for upload-coverage
+          SKILLS_TEST_SHARD: ${{ matrix.shard }}
+          SKILLS_TEST_TIMINGS: ${{ toJSON(fromJSON(needs.test-timings.outputs.times || '{}')[matrix.os]) }}
+        run: ./scripts/test-skill-scripts.sh
+      - name: Collect coverage data
         if: matrix.os == 'ubuntu-24.04'
+        run: |
+          mv coverage/.coverage coverage/python-${{ matrix.shard }}
+          if [ "${{ matrix.shard }}" = 3 ]; then test -s coverage/vitest/cobertura-coverage.xml; fi
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: matrix.os == 'ubuntu-24.04'
+        with:
+          name: coverage-shard-${{ matrix.shard }}
+          path: |
+            coverage/python-*
+            coverage/vitest/cobertura-coverage.xml
+          if-no-files-found: error
+
+  coverage:
+    needs: script-tests
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Install only coverage from the test lock
+        run: |
+          sed -n '/^coverage==/,/[^\\]$/p' tests/requirements-ci.txt > "$RUNNER_TEMP/coverage.txt"
+          test -s "$RUNNER_TEMP/coverage.txt"
+          pip install --require-hashes --only-binary=:all: -r "$RUNNER_TEMP/coverage.txt"
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: coverage-shard-*
+          merge-multiple: true
+          path: coverage
+      - name: Combine Python coverage and check both reports
+        run: |
+          python -m coverage combine coverage/python-{1,2,3}
+          python -m coverage report --format=markdown >> "$GITHUB_STEP_SUMMARY"
+          python -m coverage xml -o coverage/python.xml
+          test -s coverage/vitest/cobertura-coverage.xml
+      - name: Keep Cobertura reports for upload-coverage
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: coverage-cobertura
@@ -240,7 +305,7 @@ jobs:
   # A job of its own so code-quality: write never reaches the suites' code. GitHub compares a PR
   # against the main branch's last upload. A fork PR's token cannot write, so it skips.
   upload-coverage:
-    needs: script-tests
+    needs: coverage
     if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
     permissions:
