@@ -50,7 +50,6 @@ a = np.asarray(img, dtype=np.float32) / 255.0
 r, g, b = a[..., 0], a[..., 1], a[..., 2]
 mx, mn = a[..., :3].max(-1), a[..., :3].min(-1)
 d = mx - mn
-h = np.zeros_like(mx)
 m = d > 1e-6
 rc, gc, bc = (mx - r) / np.where(m, d, 1), (mx - g) / np.where(m, d, 1), (mx - b) / np.where(m, d, 1)
 h = np.where(mx == r, bc - gc, np.where(mx == g, 2.0 + rc - bc, 4.0 + gc - rc))

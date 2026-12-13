@@ -7,14 +7,16 @@ variants/<project>-<name>/ with the project's own build and writes variants/skin
 skins.jpg (the base and every skin side by side at the same storyboard moments).
 
 Fails (exit 1):
-  same_sheets      a reskinned sheet has the animations, views and frame counts of the base sheet
+  same_sheets      a reskinned sheet has the animations, views and frame counts of the base sheet. A sheet the
+                   manifest declares that sheets.js does not hold (missing or unreadable file) fails
   same_size        each reskinned sprite's frame, and each cut-out, keeps its proportions (within 15%): the game's
                    hit areas and layout were tuned for the base sizes. A cut-out named in skin.json "size_ok"
                    ({"cannon": "why, and what compensates"}) is reported as a warning instead
   same_layout      a full-frame picture (a plate) keeps its structure: the edges of the base picture are still
                    where they were (score >= 0.35; an edit that moved the road scores near 0)
   same_game        the careful bot and the careless bot end the same way as in the base build, and the careful
-                   bot's run is within 15% of the base length (a skin changes no rule)
+                   bot's run is within 15% of the base length (a skin changes no rule). A base or cell without
+                   both runs and the careful run's length (a --no-qa build, a project never QA'd) fails
   teams_apart      pairs listed in variants.json "skin_check": {"pairs": [["blue", "red"]]} stay at least 40
                    degrees of hue apart, or 25 points of lightness. A name is a web image (a sprite sheet), or
                    "palette:<key>" for a color the game draws in code: the cell's GAME_CFG.palette value, from
@@ -49,12 +51,20 @@ def manifest(d):
     return json.loads((d / "assets" / "manifest.json").read_text())
 
 
-def sheets_js(d):
+def sheets_js(d, man):
+    """(PA_SHEETS of a build, problem): a sheet the manifest declares and sheets.js lacks is a problem, never "no
+    sheets", so an unreadable file cannot pass same_sheets."""
+    declared = {e["name"] for e in man.get("sheets", [])}
     p = d / "assets" / "web" / "sheets.js"
-    if not p.exists():
-        return {}
-    m = re.search(r"window\.PA_SHEETS\s*=\s*(\{.*\});?\s*$", p.read_text().strip(), flags=re.S)
-    return json.loads(m.group(1)) if m else {}
+    try:
+        m = re.search(r"window\.PA_SHEETS\s*=\s*(\{.*\});?\s*$", p.read_text(encoding="utf-8").strip(), flags=re.S)
+        sheets = json.loads(m.group(1)) if m else None
+    except (OSError, ValueError):
+        sheets = None
+    if not isinstance(sheets, dict):
+        return {}, (f"{p.relative_to(root)} is missing or unreadable" if declared else None)
+    missing = sorted(declared - set(sheets))
+    return sheets, (f"{p.relative_to(root)} has no entry for {missing}" if missing else None)
 
 
 def web(d, name):
@@ -137,9 +147,9 @@ def hue_light(rgb):
 
 
 def bot_runs(d):
-    """The active and fail runs of a QA report: the full report if there is one, else the cell report."""
+    """The active and fail runs of the newest QA report that has them, so an older report never wins."""
     out = {}
-    for p in sorted((d / "qa").glob("report*.json")):
+    for p in sorted((d / "qa").glob("report*.json"), key=lambda p: p.stat().st_mtime, reverse=True):
         runs = json.loads(p.read_text()).get("runs", {})
         for k in ("active", "fail"):
             if k in runs and k not in out:
@@ -147,7 +157,8 @@ def bot_runs(d):
     return out
 
 
-base_man, base_sheets, base_runs = manifest(root), sheets_js(root), bot_runs(root)
+base_man, base_runs = manifest(root), bot_runs(root)
+base_sheets, base_sheets_problem = sheets_js(root, base_man)
 plate_names = [e["name"] for e in base_man.get("images", []) if e.get("size")]
 plate_name = opts.get("plate") or (plate_names[0] if plate_names else None)
 base_plate = web(root, plate_name) if plate_name else None
@@ -161,7 +172,8 @@ for v in cells:
         failed = True
         continue
     C, D = row["checks"], row["details"]
-    man, sh = manifest(d), sheets_js(d)
+    man = manifest(d)
+    sh, sh_problem = sheets_js(d, man)
     sj = json.loads((root / "skins" / v["skin"] / "skin.json").read_text())
     size_ok = sj.get("size_ok") or {}  # {"cannon": "why its proportions may differ, and what compensates"}
     changed = sorted({e["name"] for k in ("images", "sheets", "audio") for e in man.get(k, []) if e.get("skin")})
@@ -170,6 +182,10 @@ for v in cells:
         row["warnings"].append("no_new_art: palette and weather only")
     # sheets: same animations, same frame proportions
     C["same_sheets"], C["same_size"] = True, True
+    for who, problem in (("base", base_sheets_problem), ("skin", sh_problem)):
+        if problem:
+            C["same_sheets"] = False
+            D[f"sheets_{who}"] = problem
     for name, b in base_sheets.items():
         s = sh.get(name)
         if not s:
@@ -243,12 +259,19 @@ for v in cells:
     # the same game
     runs = bot_runs(d)
     D["runs"] = {"base": base_runs, "skin": runs}
-    if base_runs and runs:
-        ok = all(runs.get(k, {}).get("result") == base_runs[k]["result"] for k in base_runs)
-        a, b = base_runs.get("active", {}).get("endcard_at"), runs.get("active", {}).get("endcard_at")
-        if a and b:
-            ok &= abs(b / a - 1) <= 0.15
-        C["same_game"] = bool(ok)
+    # no evidence is a failure: a --no-qa cell or an un-QA'd base would otherwise pass without a comparison
+    lacking = [f"{who} {k}" for who, rs in (("base", base_runs), ("skin", runs)) for k in ("active", "fail")
+               if rs.get(k, {}).get("result") is None]
+    lacking += [f"{who} active length" for who, rs in (("base", base_runs), ("skin", runs))
+                if not rs.get("active", {}).get("endcard_at")]
+    if lacking:
+        C["same_game"] = False
+        D["same_game"] = "no QA evidence for " + ", ".join(lacking) + \
+            ": run qa.py on the project and variants.py without --no-qa"
+    else:
+        a, b = base_runs["active"]["endcard_at"], runs["active"]["endcard_at"]
+        C["same_game"] = all(runs[k]["result"] == base_runs[k]["result"] for k in ("active", "fail")) \
+            and abs(b / a - 1) <= 0.15
     failed |= not all(C.values())
 
 # side by side: the base and every skin at the same storyboard moments

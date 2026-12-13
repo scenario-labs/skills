@@ -147,6 +147,69 @@ class VariantRefusalTests(unittest.TestCase):
         self.assertFalse((p / "variants" / "demo-a").exists())
         self.assertTrue((p / "variants" / "demo-b" / "dist" / "web" / "index.html").is_file())
 
+    def test_only_with_no_matching_cell_is_refused_before_any_report(self):
+        p = self.project("typo", [{"name": "a"}, {"name": "b"}])
+        self.assertEqual(self.run_cells(p).returncode, 0)
+        summary = (p / "variants" / "summary.json").read_text()
+        for only in ("typo", "a,typo", ","):
+            with self.subTest(only=only):
+                out = self.run_cells(p, "--only", only)
+                self.assertNotEqual(out.returncode, 0)
+                self.assertIn("--only names no variant of variants.json", out.stderr)
+                self.assertEqual((p / "variants" / "summary.json").read_text(), summary)
+
+    def test_a_refused_skin_leaves_no_partial_assets_for_the_next_run(self):
+        p = self.project("partial", [{"name": "a", "skin": "s"}])
+        add_skin(p, "s", raw={"plate.png": (0, 0, 0)}, manifest={"dragon": {"height": 90}})
+        self.assertEqual(self.run_cells(p).returncode, 1)
+        self.assertFalse((p / "variants" / "demo-a" / "assets").exists())
+        shutil.rmtree(p / "skins" / "s" / "raw")
+        (p / "skins" / "s" / "skin.json").write_text("{}", encoding="utf-8")
+        out = self.run_cells(p)
+        self.assertEqual(out.returncode, 0, out.stdout + out.stderr)
+        self.assertEqual(tree_hash(p / "variants" / "demo-a" / "assets" / "web"), tree_hash(p / "assets" / "web"))
+
+    def test_a_rebuild_removes_the_reports_of_the_earlier_build_and_nothing_else(self):
+        p = self.project("reports", [{"name": "a"}])
+        qa = p / "variants" / "demo-a" / "qa"
+        qa.mkdir(parents=True)
+        cell_report = "report_active+cta+fail+hook+idle+lang+shots.json"
+        for f in ("report.json", cell_report, "report_hook.json", "story_1-hook.png"):
+            (qa / f).write_text("{}", encoding="utf-8")
+        self.assertEqual(self.run_cells(p).returncode, 0)
+        self.assertEqual(sorted(f.name for f in qa.iterdir()), ["report_hook.json", "story_1-hook.png"])
+
+    def test_copies_made_where_links_are_refused_follow_the_project(self):
+        p = self.project("copies", [{"name": "a"}, {"name": "b", "skin": "t"}])
+        add_skin(p, "t", cfg={"clearColor": "#224466"})
+        no_links = Path(self.tmp) / "no_links.py"
+        no_links.write_text(
+            "import os, runpy, sys\n"
+            "def refuse(*a, **k):\n    raise OSError('symlinks refused')\n"
+            "os.symlink = refuse\n"
+            "sys.argv = sys.argv[1:]\n"
+            "runpy.run_path(sys.argv[0], run_name='__main__')\n", encoding="utf-8")
+        args = [VARIANTS, p, "--networks", "web", "--no-qa", "--draft"]
+        self.assertEqual(playable.run(no_links, *args, check=False).returncode, 0)
+        cell = p / "variants" / "demo-a"
+        self.assertFalse((cell / "qa_bot.py").is_symlink())
+        with (p / "qa_bot.py").open("a", encoding="utf-8") as f:
+            f.write("# edited after the first run\n")
+        (p / "assets" / "web" / "extra.txt").write_text("new", encoding="utf-8")
+        out = playable.run(no_links, *args, check=False)
+        self.assertEqual(out.returncode, 0, out.stdout + out.stderr)
+        for name in ("a", "b"):
+            c = p / "variants" / f"demo-{name}"
+            self.assertEqual((c / "qa_bot.py").read_text(), (p / "qa_bot.py").read_text(), name)
+            self.assertEqual((c / "assets" / "web" / "extra.txt").read_text(), "new", name)
+
+    def test_links_stay_links(self):
+        p = self.project("links", [{"name": "a"}])
+        self.assertEqual(self.run_cells(p).returncode, 0)
+        self.assertEqual(self.run_cells(p).returncode, 0)
+        self.assertTrue((p / "variants" / "demo-a" / "qa_bot.py").is_symlink())
+        self.assertEqual((p / "variants" / "demo-a" / ".copies.json").read_text(), "[]")
+
     def test_duplicate_names_are_refused(self):
         p = self.project("dupes", [{"name": "a"}, {"name": "a"}])
         out = self.run_cells(p)

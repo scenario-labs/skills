@@ -1,6 +1,7 @@
 """skin_check.py: a reskinned cell is compared with the base build, file against file. No browser is involved."""
 
 import json
+import os
 import shutil
 import sys
 import tempfile
@@ -148,6 +149,74 @@ class SkinCheckTests(unittest.TestCase):
                 shutil.rmtree(self.root / "variants", ignore_errors=True)
                 bad, _ = self.failing(runs=runs)
                 self.assertEqual(bad, {"same_game"})
+
+    def declare_sheets(self, folder):
+        """The manifest lists the blue and red sheets, as a project with sprite sheets does."""
+        path = folder / "assets" / "manifest.json"
+        man = json.loads(path.read_text())
+        man["sheets"] = [{"name": n, "src": f"assets/raw/{n}_sheet.png"} for n in ("blue", "red")]
+        path.write_text(json.dumps(man), encoding="utf-8")
+
+    def test_declared_sheets_that_cannot_be_read_fail_same_sheets(self):
+        cell = self.root / "variants" / "demo-winter_en"
+        for who in ("skin", "base"):  # the base last: its sheets.js is not rewritten between subtests
+            with self.subTest(unreadable=who):
+                shutil.rmtree(self.root / "variants", ignore_errors=True)
+                self.cell()
+                self.declare_sheets(self.root)
+                self.declare_sheets(cell)
+                if who == "base":
+                    (self.root / "assets" / "web" / "sheets.js").unlink()
+                else:
+                    (cell / "assets" / "web" / "sheets.js").write_text("window.PA_SHEETS = {broken", encoding="utf-8")
+                out, row = self.check()
+                self.assertEqual(out.returncode, 1)
+                self.assertFalse(row["checks"]["same_sheets"])
+                self.assertIn("missing or unreadable", row["details"][f"sheets_{who}"])
+
+    def test_a_declared_sheet_sheets_js_lacks_fails_same_sheets(self):
+        self.cell()
+        self.declare_sheets(self.root)
+        (self.root / "assets" / "web" / "sheets.js").write_text(
+            "window.PA_SHEETS = " + json.dumps({"blue": SHEET}) + ";\n", encoding="utf-8")
+        out, row = self.check()
+        self.assertEqual(out.returncode, 1)
+        self.assertIn("no entry for ['red']", row["details"]["sheets_base"])
+
+    def test_missing_gameplay_evidence_fails_same_game(self):
+        cell = self.root / "variants" / "demo-winter_en"
+        cases = {
+            "a --no-qa cell": lambda: (cell / "qa" / "report.json").unlink(),
+            "a cell without the careless run": lambda: (cell / "qa" / "report.json").write_text(
+                json.dumps({"runs": {"active": BASE_RUNS["active"]}}), encoding="utf-8"),
+            "a base never QA'd": lambda: (self.root / "qa" / "report.json").rename(self.tmp / "base_report.json"),
+        }
+        for label, damage in cases.items():
+            with self.subTest(label):
+                shutil.rmtree(self.root / "variants", ignore_errors=True)
+                if (self.tmp / "base_report.json").exists():
+                    (self.tmp / "base_report.json").rename(self.root / "qa" / "report.json")
+                self.cell()
+                damage()
+                out, row = self.check()
+                self.assertEqual(out.returncode, 1)
+                self.assertFalse(row["checks"]["same_game"])
+                self.assertIn("no QA evidence for", row["details"]["same_game"])
+
+    def test_the_newest_report_wins_over_an_older_one(self):
+        cell = self.root / "variants" / "demo-winter_en"
+        changed = {"active": {"result": "close", "endcard_at": 35.0}, "fail": BASE_RUNS["fail"]}
+        for newest, code in ((BASE_RUNS, 0), (changed, 1)):
+            with self.subTest(newest=newest["active"]["result"]):
+                shutil.rmtree(self.root / "variants", ignore_errors=True)
+                self.cell(runs=changed if newest is BASE_RUNS else BASE_RUNS)
+                newer = cell / "qa" / "report_active+fail.json"
+                newer.write_text(json.dumps({"runs": newest}), encoding="utf-8")
+                old = (cell / "qa" / "report.json").stat().st_mtime
+                os.utime(cell / "qa" / "report.json", (old - 60, old - 60))
+                out, row = self.check()
+                self.assertEqual(out.returncode, code, row)
+                self.assertEqual(row["checks"]["same_game"], code == 0)
 
     def test_two_sides_in_one_color_fail_teams_apart(self):
         bad, row = self.failing(images={"red": (flat((100, 100), (230, 60, 50)), False)})
