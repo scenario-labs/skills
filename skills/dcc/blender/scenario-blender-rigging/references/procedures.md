@@ -427,6 +427,130 @@ names and hierarchy, not onto its proportions.
   - The swing bakes its skinning into the new rest mesh (15 mm at the shoulders on an A-pose body):
     look at the shoulders after it.
   - The body keeps its own rolls only when every clip is re-baked for it from per-bone pose deltas.
+
+### Worked example for one connected chain
+
+Use the import pattern above. Start in Object Mode with disposable copies in the scene.
+
+- `source` and `target` are independent, unconstrained armatures at rest, without drivers or
+  animation. Use ordinary rotation inheritance and one segment per target bone.
+- `body` has only normalized source groups and one Armature modifier bound to `source` with linear
+  skinning. Keep all object transforms at identity in the same frame, one Blender unit per meter.
+- Substitute names in `units` and `socket`. List both chains root first. Merge only adjacent,
+  collinear bones and split at the midpoint. The target has one unconnected, non-deforming socket on
+  the last bone. Branches and control rigs need their own map.
+
+The result is `rig` and `moved`, a single-user mesh copy with unchanged vertex order. The two weight
+tents peak at the half-segment centers and hold their end values outside those centers. The socket
+keeps its offset in the parent's bone frame, measured from the parent's head.
+
+<!-- P16 skeleton move -->
+
+```python
+import math
+import random
+import bpy
+import numpy as np
+from mathutils import Matrix, Vector
+import bx_rig as R
+
+units = [
+    (("base",), ("root",)),
+    (("upper", "lower"), ("shaft",)),
+    (("tip",), ("tip_a", "tip_b")),
+]
+socket = "grip"
+chain = [name for _, new in units for name in new]
+for bone in source.data.bones:
+    bone.bbone_segments = 1
+
+rig, moved = target.copy(), body.copy()
+rig.data, moved.data = target.data.copy(), body.data.copy()
+for obj in (rig, moved):
+    bpy.context.scene.collection.objects.link(obj)
+moved.modifiers[0].object = rig
+src, ref = source.data.bones, target.data.bones
+offset = ref[socket].parent.matrix_local.inverted() @ ref[socket].matrix_local
+points = R.world_coords(body, evaluated=False)
+weights = {}
+R.activate(rig, "EDIT")
+eb = rig.data.edit_bones
+for old, new in units:
+    head, tail = src[old[0]].head_local, src[old[-1]].tail_local
+    w = R.weight_matrix(body, old)[0].sum(axis=1)
+    if len(new) == 1:
+        eb[new[0]].head, eb[new[0]].tail = head, tail
+        weights[new[0]] = w
+    else:
+        a, b = new
+        mid = head.lerp(tail, 0.5)
+        eb[a].head, eb[a].tail = head, mid
+        eb[b].head, eb[b].tail = mid, tail
+        axis = tail - head
+        t = (points - head) @ np.array(axis) / axis.length_squared
+        right = np.clip(2 * t - 0.5, 0, 1)
+        weights[a], weights[b] = w * (1 - right), w * right
+eb[socket].matrix = eb[socket].parent.matrix @ offset
+R.activate(rig)
+moved.vertex_groups.clear()
+R.write_weights(moved, np.column_stack([weights[n] for n in chain]), chain)
+report = R.weight_report(moved, rig)
+print(report)
+if not report["ok"] or report["sum_dev"] or report["non_deform_groups"]:
+    raise ValueError("Check the map and weights before posing")
+
+def worst(a, b):
+    return float(np.linalg.norm(a - b, axis=1).max())
+
+rng = random.Random(439)
+errors = []
+for pose in range(6):
+    delta = Matrix.Identity(4)
+    if pose:
+        for old, new in units:
+            pivot = delta @ src[old[0]].head_local
+            axis = Vector([rng.uniform(-1, 1) for _ in range(3)]).normalized()
+            turn = Matrix.Rotation(math.radians(rng.uniform(-25, 25)), 4, axis)
+            delta = Matrix.Translation(pivot) @ turn @ Matrix.Translation(-pivot) @ delta
+            for arm, names in ((source, old), (rig, new)):
+                for name in names:
+                    pb = arm.pose.bones[name]
+                    pb.matrix = delta @ pb.bone.matrix_local
+                    bpy.context.view_layer.update()  # child assignment reads its posed parent
+    error = worst(R.world_coords(body), R.world_coords(moved))
+    errors.append(error)
+    if not error < 1e-4:
+        raise ValueError(f"Pose {pose} differs by {error} m")
+
+R.reset_pose(source)
+R.reset_pose(rig)
+before_roll = R.world_coords(moved)
+R.activate(rig, "EDIT")
+eb = rig.data.edit_bones
+swing = {}
+for name in chain:
+    bone = eb[name]
+    target_axes = ref[name].matrix_local.to_3x3()
+    q = bone.vector.rotation_difference(target_axes.col[1])
+    bone.align_roll(q.inverted() @ target_axes.col[2])
+    swing[name] = q
+eb[socket].matrix = eb[socket].parent.matrix @ offset  # follow the new parent roll
+R.activate(rig)
+roll_error = worst(before_roll, R.world_coords(moved))
+if not roll_error < 1e-4:
+    raise ValueError(f"Roll edit moved vertices by {roll_error} m")
+
+for name in chain:
+    pb = rig.pose.bones[name]
+    head = pb.parent.tail if pb.parent else pb.bone.head_local
+    axes = swing[name].to_matrix() @ pb.bone.matrix_local.to_3x3()
+    pb.matrix = Matrix.Translation(head) @ axes.to_4x4()
+    bpy.context.view_layer.update()
+R.apply_pose_as_rest(rig, [moved])  # the socket inherits its parent's swing
+```
+
+### Delivery
+
 - **Export and read back.** Use `scenario-blender-export`'s skeletal preset with one override:
   `bxe.export(path, "unreal_skeletal", objects, use_armature_deform_only=False)` (or
   `"unity_skeletal"`). The extra bones carry no weights, and a deform-only export drops them.
