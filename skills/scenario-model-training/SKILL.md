@@ -81,10 +81,10 @@ Training tools are not in the default toolset: get schemas with `scenario_tools_
    and the same `config` (unattended, launch only when the task already authorized training or a
    budget covering it; otherwise stop and report the quote). `configure` always quotes and never
    launches. It rejects `dry_run: false` and a missing or empty `config`. To quote default settings,
-   send `start` with `dry_run: true` inside `parameters` and no `config`: a top-level `dry_run` is
-   dropped and `start` launches, billed. Only `start` without `dry_run: true` launches training, and
-   it charges when the job is created. Treat `start` as spending the whole quote: do not count on
-   `stop` returning any of it.
+   send `start` with `dry_run: true` and no `config`. Executor calls put `dry_run` inside
+   `parameters`: a top-level one is dropped and `start` launches. Only `start` without
+   `dry_run: true` launches, charging when the job is created. Treat `start` as spending the whole
+   quote: do not count on `stop` returning any of it.
 6. The launch response includes a job: `jobs_wait` with its id in `job_ids`. No job id means nothing
    launched: report it instead of retrying. Training outlasts the server wait budget, so re-call
    with the returned `pending_job_ids` until completed; never poll `job_get`.
