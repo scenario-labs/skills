@@ -61,18 +61,19 @@ Before QA, look at each storyboard frame as a person who knows how things behave
 breaks one of these, fix the layout, not the check. The read that feeds them is
 [gameplay-read.md](gameplay-read.md).
 
-- **Everything at rest stands on solid ground.** Buildings, props and characters sit inside the
-  platform, island, shelf or floor that holds them, with a margin from its edge, never over water or
-  air. Their base touches the ground with a contact shadow, at a believable scale to each other. A
-  jump, a fall or a flier follows the recording instead.
+- **Everything at rest sits on what holds it in the recording.** Buildings, props and characters sit
+  inside the platform, island, shelf or floor that holds them, with a margin from its edge, never
+  over air. Their base touches the ground with a contact shadow, at a believable scale to each
+  other. A boat rests on water, and a jump, a fall or a flier follows the recording instead.
 - **Check placement by footprint, with a short script of your own** (none ships). Centers placed by
   eye on a coarse grid leave pieces hanging off an edge.
   1. Trace the walkable surface on the plate as a polygon, cut out what is not walkable, and shrink
      it by about 10 px.
   2. Measure each piece's ground footprint from its cut-out's alpha, at its largest size.
-  3. Require every footprint, contact shadow and empty-slot outline inside the surface, with no two
-     resting footprints overlapping (a contact the recording shows, such as a pickup, may overlap).
-     Save an overlay image of the result.
+  3. Require every footprint, contact shadow and empty-slot outline inside the walkable surface,
+     except an obstacle's (a rock, a wall): it sits inside the ground the surface was cut from. No
+     two resting footprints may overlap; a contact the recording shows, such as a pickup, may. Save
+     an overlay image of the result.
 - **Special units at the game's scale.** Measure a hero or champion unit against a normal unit on a
   recording frame and keep that ratio.
 - **Seat pieces by their face, not their image center.** A sprite of a thick tile, a stack or a
