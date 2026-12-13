@@ -168,12 +168,41 @@ describe("cta", () => {
   it("the end card opens the store on a strict network without a move", async () => {
     const mraid = fakeMraid();
     const env = await net("unity", { mraid });
+    env.PA.emit("endcard");
     env.PA.input.taps = 1;
     env.PA.net.cta("endcard");
     expect(mraid.open).not.toHaveBeenCalled();
     env.PA.input.taps = 2;
     env.PA.net.cta("endcard");
     expect(mraid.open).toHaveBeenCalledTimes(1);
+  });
+
+  it("an endcard source opens nothing early while no end card is up", async () => {
+    const mraid = fakeMraid();
+    const env = await net("unity", { mraid });
+    env.PA.input.taps = 2;
+    env.PA.net.cta("endcard");
+    expect(mraid.open).not.toHaveBeenCalled();
+    env.PA.emit("endcard");
+    env.PA.emit("replay"); // the next round: the end card is down again
+    env.PA.net.cta("endcard");
+    expect(mraid.open).not.toHaveBeenCalled();
+  });
+
+  it("a tap on the end card outside its buttons earns no move for the next round", async () => {
+    const env = await loadRuntime({
+      network: "applovin",
+      win: { mraid: fakeMraid() },
+    });
+    await boot(env, {}, makeGame());
+    env.frame(16);
+    env.PA.emit("endcard");
+    env.tap(100, 400);
+    env.tap(120, 420);
+    expect(env.PA.input.plays).toBe(0);
+    env.PA.emit("replay");
+    env.tap(100, 400);
+    expect(env.PA.input.plays).toBe(1);
   });
 
   it("networks without the first-tap rule are always ready", async () => {

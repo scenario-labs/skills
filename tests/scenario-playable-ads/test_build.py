@@ -197,18 +197,70 @@ class BuildGuardTests(unittest.TestCase):
         self.assertNotIn("recording", sound)
         self.assertIn("generated or supplied sound", sound)
 
-    def delivered(self, name):
-        """A sourced project whose placeholder files were all replaced: any change to their bytes clears the mark."""
+    def delivered(self, name, prepare=True):
+        """A sourced project whose placeholder files were all replaced (any change to their bytes clears the mark),
+        then prepared again, as the skill's steps do after new art lands."""
         p, manifest = self.sourced(name)
         for entry in manifest["images"] + manifest.get("sheets", []) + manifest["audio"]:
             with open(p / entry["src"], "ab") as f:
                 f.write(b"\0")
+        if prepare:
+            playable.run(playable.SCRIPTS / "prep_assets.py", p)
         return p
 
     def test_art_with_a_source_frame_builds_for_delivery(self):
         p = self.delivered("sourced")
         playable.run(BUILD, p, "--networks", "meta")
         self.assertTrue((p / "dist" / "meta" / "index.html").is_file())
+
+    def test_refuses_prepared_files_older_than_their_source(self):
+        p = self.delivered("stale", prepare=False)  # new raw files, but assets/web still holds the placeholders
+        out = playable.run(BUILD, p, "--networks", "meta", check=False)
+        self.assertNotEqual(out.returncode, 0)
+        self.assertIn("bg.webp: assets/web/bg.webp was not prepared from the current assets/raw/plate.png", out.stdout)
+        self.assertIn("pop.mp3: assets/web/pop.mp3 was not prepared", out.stdout)
+
+    def test_refuses_an_empty_or_folder_source_reference(self):
+        p = self.delivered("emptyfrom")
+        manifest = json.loads((p / "assets" / "manifest.json").read_text(encoding="utf-8"))
+        manifest["images"][0]["from"] = [""]
+        manifest["images"][1]["from"] = "analysis"
+        (p / "assets" / "manifest.json").write_text(json.dumps(manifest), encoding="utf-8")
+        out = playable.run(BUILD, p, "--networks", "meta", check=False)
+        self.assertNotEqual(out.returncode, 0)
+        self.assertIn("\"from\" names files that are not in the project: ['']", out.stdout)
+        self.assertIn("\"from\" names files that are not in the project: ['analysis']", out.stdout)
+
+    def test_refuses_two_entries_writing_one_prepared_file(self):
+        p = self.delivered("twoowners")
+        manifest = json.loads((p / "assets" / "manifest.json").read_text(encoding="utf-8"))
+        manifest["images"].append(dict(manifest["images"][0], src="analysis/f_1.0.webp"))
+        (p / "assets" / "manifest.json").write_text(json.dumps(manifest), encoding="utf-8")
+        name = manifest["images"][0]["name"]
+        out = playable.run(BUILD, p, "--networks", "meta", check=False)
+        self.assertNotEqual(out.returncode, 0)
+        self.assertIn(f"{name}.webp: 2 manifest entries write it", out.stdout)
+
+    def test_refuses_an_image_and_a_sheet_with_one_name(self):
+        p = self.copy("sameshape")
+        manifest = json.loads((p / "assets" / "manifest.json").read_text(encoding="utf-8"))
+        name = manifest["images"][0]["name"]
+        manifest["sheets"] = [{"name": name, "src": "assets/raw/sheet.png", "grid": [3, 2], "rows": []}]
+        (p / "assets" / "manifest.json").write_text(json.dumps(manifest), encoding="utf-8")
+        self.refused(p, "name both an image and a sheet", "--networks", "web")
+
+    def test_a_script_closing_tag_in_project_text_stays_data(self):
+        p = self.copy("scriptclose")
+        (p / "intake").mkdir(exist_ok=True)
+        (p / "intake" / "intake.json").write_text(json.dumps({"game_name": "a</script><b>x"}), encoding="utf-8")
+        (p / "variants.json").write_text(json.dumps({"variants": [
+            {"name": "v", "cfg": {"ctaLabel": "</script><script>alert(1)</script>"}}]}), encoding="utf-8")
+        playable.build(p, "--networks", "web", "--variant", "v")
+        html = (p / "dist" / "web" / "index.html").read_text(encoding="utf-8")
+        self.assertNotIn("</script><b>", html)
+        self.assertNotIn("<script>alert(1)", html)
+        stamp = json.loads(re.search(r"window\.PA_BUILD=(\{.*?\});", html).group(1))
+        self.assertEqual(stamp["game"], "a</script><b>x")
 
     def test_refuses_a_hand_image_with_no_recorded_source(self):
         p = self.delivered("handnosource")

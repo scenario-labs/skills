@@ -118,13 +118,17 @@ QA only; a shipped file never wraps the canvas.
 
 ## What `build.py` refuses
 
-- An inlined image whose manifest entry has no `"from"`, or whose `"from"` names a file that is not
-  in the project. `"from"` is the recording frame or the supplied file the image was made from.
-  `--draft` skips this for a test build, which is never delivered; the `web` preview alone always
-  builds.
+- An inlined image whose manifest entry has no `"from"`, or whose `"from"` names something that is
+  not a file in the project. `"from"` is the recording frame or the supplied file the image was made
+  from. `--draft` skips this for a test build, which is never delivered; the `web` preview alone
+  always builds.
 - An image or sound still byte for byte the placeholder `make_placeholders.py` wrote (it records
   them in `assets/raw/.placeholders.json`). Replace it with a recording crop, a supplied file or a
   generated one, or drop its manifest entry.
+- A prepared file in `assets/web/` that `prep_assets.py` did not write from the current source (it
+  records each in `assets/web/.sources.json`). Run `prep_assets.py` again after replacing art.
+- Two manifest entries writing one prepared file, or an image and a sheet sharing a name, which
+  every build refuses.
 - A hint hand with no source. The studio's hand is a manifest image named `hand`, its `"from"` the
   supplied file; a file dropped in `assets/web/` alone is refused. The runtime draws it 118 px tall
   with the fingertip at 27.6% across and 0.7% down: crop or pad the hand to match.

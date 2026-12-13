@@ -172,7 +172,17 @@ FAKES_BY_NET = {
     "mintegral": BASE + MINTEGRAL, "liftoff": BASE + LIFTOFF, "pangle": BASE,
     "ironsource": BASE + DAPI, "chartboost": BASE + MRAID,
 }
-ALLOWED_EXTERNAL = {EXITAPI, PANGLE_SDK, AL_ANALYTICS}
+
+
+def allowed_external(net):
+    """The one external file a network's build may load: its own, and AppLovin's analytics script only in an
+    applovin file that build.py --applovin-analytics wrote it into."""
+    if net == "applovin":
+        page = root / "dist" / "applovin" / "index.html"
+        return {AL_ANALYTICS} if page.exists() and AL_ANALYTICS in page.read_text(encoding="utf-8") else set()
+    return {EXITAPI} if net == "google" else {PANGLE_SDK} if net == "pangle" else set()
+
+
 report = {"project": root.name, "speed": args.speed, "runs": {}, "checks": {}, "sizes": {}}
 
 
@@ -211,8 +221,8 @@ def open_page(browser, net="web", viewport=PORTRAIT, speed=None, lang=None):
         page.route(PANGLE_SDK, lambda route: route.fulfill(
             status=200, content_type="text/javascript",
             body="window.openAppStore = function(){ window.__cta.push('openAppStore'); };"))
-    if net == "applovin":
-        # only a build with --applovin-analytics requests it; any other external request still fails QA
+    if AL_ANALYTICS in allowed_external(net):
+        # only an applovin build made with --applovin-analytics; anywhere else the request fails QA
         page.route(AL_ANALYTICS, lambda route: route.fulfill(
             status=200, content_type="text/javascript",
             body="window.ALPlayableAnalytics = { trackEvent: function(){} };"))
@@ -462,7 +472,7 @@ def cta_check(browser, net):
            "retry_calls": retry_calls, "errors": log["errors"],
            "events": events(page), "log": page.evaluate("window.__log || []"), "stamp": page.evaluate("PA.build"),
            "pill": bool(pill),
-           "requests": [u for u in log["requests"] if u not in ALLOWED_EXTERNAL]}
+           "requests": [u for u in log["requests"] if u not in allowed_external(net)]}
     ctx.close()
     return out
 
@@ -504,7 +514,7 @@ def gate_check(browser, net):
     ctx.close()
     return {"before": before, "t_run": t_run, "t_hold_a": t_hold_a, "t_hold_b": t_hold_b, "t_resume": t_resume,
             "audio_held": audio_held, "audio_resumed": audio_resumed,
-            "errors": log["errors"], "requests": [u for u in log["requests"] if u not in ALLOWED_EXTERNAL]}
+            "errors": log["errors"], "requests": [u for u in log["requests"] if u not in allowed_external(net)]}
 
 
 def lang_check(browser, lang):
@@ -788,13 +798,15 @@ for k, r in R.items():
         C[f"{k}_picked"] = r["picked"] == k[5:]
 # ---- v5 checks ----
 def _persistent(ovs, n=3):
-    """Overlaps seen in at least n samples at the same place (a label under a label), not a passing effect."""
+    """Overlaps seen in at least n samples at the same place (a label under a label), not a passing effect.
+    Grouped by place only, so a counter whose digits change under a label is still one overlap."""
     seen = {}
     for o in ovs or []:
-        k = (tuple(sorted((o["a"], o["b"]))), round(o["x"] / 24), round(o["y"] / 24))
-        seen.setdefault(k, set()).add(o["t"])
-    return [{"texts": list(k[0]), "x": k[1] * 24, "y": k[2] * 24, "samples": len(v)} for k, v in seen.items()
-            if len(v) >= n]
+        g = seen.setdefault((round(o["x"] / 24), round(o["y"] / 24)), {"times": set()})
+        g["times"].add(o["t"])
+        g["texts"] = sorted((o["a"], o["b"]))
+    return [{"texts": g["texts"], "x": k[0] * 24, "y": k[1] * 24, "samples": len(g["times"])}
+            for k, g in seen.items() if len(g["times"]) >= n]
 
 
 def _hit(a, b, pad=2):
@@ -814,7 +826,8 @@ if "active" in R:
     # with storyboard shots on, every declared "best" beat gets its check: one whose event never came has no
     # score, and fails (a run without shots plays no beat at all)
     _best = R["active"].get("story_best") or {}
-    _declared = [n for n, trig in getattr(bot, "STORYBOARD", []) if "best" in trig] if "shots" in only else []
+    _declared = ([n for n, trig in getattr(bot, "STORYBOARD", []) if "best" in trig or "payoff" in trig]
+                 if "shots" in only else [])
     for n in dict.fromkeys(_declared + list(_best)):
         b = _best.get(n)
         C[f"story_{n}_payoff_on_screen"] = bool(b) and b["score"] is not None and b["score"] > b["min"]
@@ -824,11 +837,14 @@ NUM = _re.compile(r"^[+\-]?[\d][\d.,]*\s?[KkMm%]?$")
 
 
 def _buried(covs, n=3):
+    """Labels covered at one place in n samples or more, grouped by place so a changing number stays one label."""
     seen = {}
     for o in covs or []:
-        k = (o["s"], round(o["x"] / 24), round(o["y"] / 24))
-        seen.setdefault(k, set()).add(o["t"])
-    return [{"label": k[0], "x": k[1] * 24, "y": k[2] * 24, "samples": len(v)} for k, v in seen.items() if len(v) >= n]
+        g = seen.setdefault((round(o["x"] / 24), round(o["y"] / 24)), {"times": set()})
+        g["times"].add(o["t"])
+        g["label"] = o["s"]
+    return [{"label": g["label"], "x": k[0] * 24, "y": k[1] * 24, "samples": len(g["times"])}
+            for k, g in seen.items() if len(g["times"]) >= n]
 
 
 def _dead_numbers(samples):

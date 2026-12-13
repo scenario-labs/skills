@@ -113,11 +113,12 @@
   };
   // v7: Unity's specification also says the store opens only after gameplay, and a gameplay element that opens it
   // is a deceptive redirect. On the same networks every CTA except the end card's waits for one real move: a tap
-  // that reached the game (PA.input.plays), not the pill, the mute button or the side panel.
+  // that reached the game (PA.input.plays), not the pill, the mute button or the side panel. The end card's
+  // exception holds only while the end card is up (netEnded), whatever source a caller names.
   function ctaReady(source) {
     if (!FIRST_TAP_NO_STORE[NET]) return true;
     if (PA.input.taps < 2) return false;
-    return source === "endcard" || PA.input.plays > 0;
+    return (source === "endcard" && netEnded) || PA.input.plays > 0;
   }
   // v4 CTA policy, from cfg.ctaPolicy (all optional): { storeOpenCap: n } stops store opens after n (0 = no cap);
   // { pill: false } hides the in-play pill (the end card always keeps its button). Defaults keep the earlier behavior.
@@ -910,7 +911,7 @@
     for (let i = hits.length - 1; i >= 0; i--) {
       const h = hits[i];
       if (p.x >= h.x && p.x <= h.x + h.w && p.y >= h.y && p.y <= h.y + h.h) {
-        if (!h.cta && !h.control) input.plays++;
+        if (!h.cta && !h.control) credit();
         h.fn(p.x, p.y);
         return;
       }
@@ -919,17 +920,21 @@
       // PA.input tracks one pointer, so a drag never jumps fingers. A second finger's tap still reaches a game
       // whose verb is a tap (onTap); a game without one ignores it, and it is not a move.
       if (PA.game.onTap) {
-        input.plays++;
+        credit();
         PA.game.onTap(p.x, p.y);
       }
       return;
     }
-    input.plays++;
+    credit();
     input.id = e.pointerId;
     input.down = true;
     input.x = input.sx = p.x;
     input.y = input.sy = p.y;
     if (PA.game.onDown) PA.game.onDown(p.x, p.y);
+  }
+  // a tap counts as a move only in play: one on the end card, outside its buttons, reaches no game
+  function credit() {
+    if (!netEnded) input.plays++;
   }
   function onMove(e) {
     if (e.pointerId !== input.id) return;

@@ -270,6 +270,17 @@ class DataMatchTests(unittest.TestCase):
         self.assertTrue(dm({"n": 5}, {"n": {">": 3, "<": 9}}))
         self.assertFalse(dm({"n": 10}, {"n": {">": 3, "<": 9}}))
 
+    def test_a_changing_number_under_a_label_is_one_persistent_overlap(self):
+        # the active run samples about once a second; the fake game ends too soon for three samples
+        ovs = [{"a": "SCORE", "b": str(100 + i), "x": 100, "y": 40, "t": float(i)} for i in range(3)]
+        self.assertEqual(self.mod._persistent(ovs), [{"texts": ["102", "SCORE"], "x": 96, "y": 48, "samples": 3}])
+        self.assertEqual(self.mod._persistent(ovs[:2] + [dict(ovs[1])]), [])  # two sample times only
+
+    def test_a_changing_number_under_a_sprite_is_one_buried_label(self):
+        covs = [{"s": str(100 + i), "x": 200, "y": 40, "t": float(i)} for i in range(3)]
+        self.assertEqual(self.mod._buried(covs), [{"label": "102", "x": 192, "y": 48, "samples": 3}])
+        self.assertEqual(self.mod._buried(covs[:2]), [])
+
     def test_a_missing_field_never_matches_a_comparison(self):
         self.assertFalse(self.mod.data_match({}, {"n": {">=": 0}}))
         self.assertFalse(self.mod.data_match(None, {"n": {">=": 0}}))
@@ -408,19 +419,28 @@ class PartialRunTests(unittest.TestCase):
                 self.assertGreater(len(checks), len(want))
                 self.assertEqual(code, 1)
 
-    def test_the_applovin_analytics_script_is_not_a_stray_request(self):
+    def test_the_applovin_analytics_script_is_allowed_only_where_the_build_opted_in(self):
         project = new_project(self.tmp)
+        # without --applovin-analytics the applovin file does not name the script: a request for it is stray
         _, code, out = run_qa(project, "--only", "cta,gate", faults=("applovin_analytics",))
-        checks = self.report(project, "cta+gate")["checks"]
-        self.assertTrue(checks["zero_network_requests"], out)
+        self.assertFalse(self.report(project, "cta+gate")["checks"]["zero_network_requests"], out)
+        self.assertEqual(code, 1)
+        page = project / "dist" / "applovin" / "index.html"
+        page.write_text(page.read_text(encoding="utf-8") + f'<script src="{fake_playwright.AL_ANALYTICS}"></script>',
+                        encoding="utf-8")
+        _, code, out = run_qa(project, "--only", "cta,gate", faults=("applovin_analytics",))
+        self.assertTrue(self.report(project, "cta+gate")["checks"]["zero_network_requests"], out)
         self.assertEqual(code, 0, out)
 
     def test_a_declared_best_beat_that_never_fires_fails(self):
-        bot = BOT + FAIL + STORY + 'STORYBOARD.append(("h-best-never", {"event": "bonus", "best": lambda s: 1}))\n'
+        bot = BOT + FAIL + STORY + (
+            'STORYBOARD.append(("h-best-never", {"event": "bonus", "best": lambda s: 1}))\n'
+            'STORYBOARD.append(("j-payoff-never", {"event": "bonus", "payoff": "boss"}))\n')
         project = new_project(self.tmp, bot=bot)
         _, code, out = run_qa(project, "--only", "active,shots")
         checks = self.report(project, "active+shots")["checks"]
         self.assertIs(checks["story_h-best-never_payoff_on_screen"], False, out)
+        self.assertIs(checks["story_j-payoff-never_payoff_on_screen"], False, out)  # scored on its payoff
         self.assertEqual(code, 1)
         # a run without storyboard shots plays no beat, so it judges none
         run_qa(project, "--only", "active")

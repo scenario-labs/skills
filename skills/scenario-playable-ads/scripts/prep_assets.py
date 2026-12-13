@@ -34,7 +34,7 @@ More keys:
       a moving sprite (any body) for PA.actor: one atlas assets/web/<name>.webp with every frame on a
       shared anchor ("anchor": "base" feet on one baseline, or "center" for flyers and top-down), plus
       assets/web/sheets.js (always written; included before the runtime) and
-      assets/raw/<name>_sheet_check.png.
+      assets/raw/<name>_sheet_check.png (refused when that path is one of the manifest's sources).
   "fonts": [{"name": "font", "src": "assets/raw/Font.ttf", "text": "ABC...", "wght": 700}]
       subset (and instance a variable font at wght) into assets/web/<name>.woff2.
 
@@ -44,6 +44,7 @@ trim (default true for cut-outs) crops to the opaque bounds; max fits the longes
 an exact size (cover crop); format webp (default) or png; quality for webp; largest_blob (default
 true for sheet cells) drops small islands, such as a neighbor's limb crossing into the cell.
 """
+import hashlib
 import json
 import subprocess
 import sys
@@ -115,6 +116,15 @@ man = json.loads((root / "assets" / "manifest.json").read_text())
 out = root / "assets" / "web"
 out.mkdir(parents=True, exist_ok=True)
 total = 0
+# assets/web/.sources.json: for each prepared file, the source it came from and both files' hashes, so build.py
+# can refuse a prepared file that is stale (its source changed since) or that this script did not write
+SOURCES = {}
+
+
+def record(path, spec):
+    sha = lambda p: hashlib.sha1(p.read_bytes()).hexdigest()  # noqa: E731
+    SOURCES[path.name] = {"src": spec["src"], "raw": sha(root / spec["src"]), "out": sha(path)}
+
 
 
 def cutout(img, spec):
@@ -226,6 +236,7 @@ for spec in man.get("images", []):
         img.save(path, "WEBP", quality=spec.get("quality", 82), method=6)
     else:
         img.save(path, "PNG", optimize=True)
+    record(path, spec)
     total += path.stat().st_size
     print(f"{path.name:18s} {img.width}x{img.height}  {path.stat().st_size / 1024:6.1f} KB")
 
@@ -311,6 +322,7 @@ def make_sheet(spec):
                          f"({100 * (max(tops) - min(tops)) / H:.0f}% of the cell); fine for a hop, wrong for a walk")
     path = out / f"{spec['name']}.webp"
     atlas.save(path, "WEBP", quality=spec.get("quality", 82), method=6)
+    record(path, spec)
     check_sheet(spec, atlas, W, H, half, Ay, counts)
     anims = {}
     for ri, r in enumerate(rows):
@@ -355,6 +367,12 @@ def check_sheet(spec, atlas, W, H, half, Ay, counts):
 
 
 # sprite sheets for PA.actor: always write assets/web/sheets.js (included before the runtime), even when empty
+# the diagnostic image is this script's own file: never let it land on a source the manifest names
+_srcs = {(root / e["src"]).resolve() for k in ("images", "sheets", "audio", "fonts") for e in man.get(k, [])}
+for spec in man.get("sheets", []):
+    _chk = (root / spec["src"]).with_name(spec["name"] + "_sheet_check.png")
+    assert _chk.resolve() not in _srcs, \
+        f"sheet {spec['name']}: its check image {_chk.relative_to(root)} would overwrite a source; rename the sheet"
 sheets = {}
 for spec in man.get("sheets", []):
     meta, size = make_sheet(spec)
@@ -382,6 +400,7 @@ for spec in man.get("audio", []):
         cmd += ["-af", ",".join(filters)]
     cmd += ["-ac", "1", "-ar", "44100", "-b:a", spec.get("bitrate", "64k"), str(path)]
     subprocess.run(cmd, check=True)
+    record(path, spec)
     total += path.stat().st_size
     print(f"{path.name:18s} {path.stat().st_size / 1024:6.1f} KB")
 
@@ -424,4 +443,5 @@ for spec in man.get("fonts", []):
     total += path.stat().st_size
     print(f"{path.name:18s} {path.stat().st_size / 1024:6.1f} KB")
 
+(out / ".sources.json").write_text(json.dumps(SOURCES, indent=1, sort_keys=True), encoding="utf-8")
 print(f"total {total / 1024:.0f} KB raw, ~{total * 4 / 3 / 1024:.0f} KB as base64")

@@ -37,7 +37,9 @@ v4 additions:
 
 Recording first: a network build (anything but web alone) ships only art with a source. Every image it inlines must
 have a manifest entry with "from": the recording frame(s) or client file(s) it was made from, all present in the
-project; and no image or sound may still be an unchanged placeholder (assets/raw/.placeholders.json). --draft skips this for test builds, which must never be delivered.
+project; no image or sound may still be an unchanged placeholder (assets/raw/.placeholders.json); and every
+prepared file must be the one prep_assets.py wrote from its current source (assets/web/.sources.json). --draft skips
+this for test builds, which must never be delivered.
 """
 import argparse
 import base64
@@ -248,36 +250,62 @@ if args.pack:
     html, packed_saving = pack_scripts(html)
 
 
+MAN_P = root / "assets" / "manifest.json"
+MAN = json.loads(MAN_P.read_text(encoding="utf-8")) if MAN_P.exists() else {}
+# PA.img holds one bitmap per name: a still image and a sheet named alike would hand the actor the wrong art
+_clash = sorted({e["name"] for e in MAN.get("images", [])} & {e["name"] for e in MAN.get("sheets", [])})
+assert not _clash, f"assets/manifest.json: {_clash} name both an image and a sheet; give each its own name"
+
+
+def prepared_name(kind, e):
+    """The file prep_assets.py writes in assets/web for one manifest entry."""
+    ext = e.get("format", "webp") if kind == "images" else "webp" if kind == "sheets" else "mp3"
+    return f"{e['name']}.{ext}"
+
+
 def source_check():
-    """Every inlined image has a recorded source ("from") that exists; nothing inlined is an unchanged placeholder."""
+    """Every inlined image has a recorded source ("from") that exists; nothing inlined is an unchanged placeholder
+    or a prepared file older than its source."""
     import hashlib
-    man_p = root / "assets" / "manifest.json"
-    man = json.loads(man_p.read_text()) if man_p.exists() else {}
-    # images and sounds may share a name (a "boss" image and a "boss" sound): look each up in its own list
-    pics = {e["name"]: e for e in man.get("images", []) + man.get("sheets", [])}
-    sounds = {e["name"]: e for e in man.get("audio", [])}
+    sha = lambda p: hashlib.sha1(p.read_bytes()).hexdigest()  # noqa: E731
+    # each prepared file belongs to the entries that write it, matched on the exact file name
+    owners = {}
+    for kind in ("images", "sheets", "audio"):
+        for e in MAN.get(kind, []):
+            owners.setdefault(prepared_name(kind, e), []).append(e)
     mark_p = root / "assets" / "raw" / ".placeholders.json"
     marks = json.loads(mark_p.read_text()) if mark_p.exists() else {}
+    stamp_p = root / "assets" / "web" / ".sources.json"
+    stamps = json.loads(stamp_p.read_text(encoding="utf-8")) if stamp_p.exists() else {}
     errs = []
     for f in sorted(set(INLINED)):
-        stem, ext = f.rsplit(".", 1)
+        ext = f.rsplit(".", 1)[1]
         if ext in ("woff2", "ttf", "glb", "bin", "json"):  # an optional image is only here when it exists
             continue
-        e = (sounds if ext == "mp3" else pics).get(stem)
-        src = e and root / e.get("src", "")
-        if e and src.exists() and marks.get(e["src"]) == hashlib.sha1(src.read_bytes()).hexdigest():
+        own = owners.get(f, [])
+        if len(own) > 1:
+            errs.append(f"{f}: {len(own)} manifest entries write it ({', '.join(e['src'] for e in own)}); rename one")
+            continue
+        e = own[0] if own else None
+        if not e:
+            errs.append(f"{f}: not in assets/manifest.json, so it has no recorded source")
+            continue
+        src, st = root / e.get("src", ""), stamps.get(f) or {}
+        if not (src.is_file() and st.get("src") == e.get("src") and st.get("raw") == sha(src)
+                and st.get("out") == sha(root / "assets" / "web" / f)):
+            errs.append(f"{f}: assets/web/{f} was not prepared from the current {e.get('src')}; run prep_assets.py")
+            continue
+        if marks.get(e["src"]) == st["raw"]:
             fix = ("replace it with a generated or supplied sound, or drop its entry" if ext == "mp3"
                    else "make it from the recording")
             errs.append(f"{f}: still the placeholder ({e['src']}); {fix}")
             continue
         if ext == "mp3":
             continue  # sounds are generated to match, not cut from frames
-        if not e:
-            errs.append(f"{f}: not in assets/manifest.json, so it has no recorded source")
-            continue
         refs = e.get("from")
         refs = [refs] if isinstance(refs, str) else refs or []
-        missing = [r for r in refs if not (root / r).exists()]
+        # "" or "." would name the project folder itself: each entry must be a file
+        missing = [r for r in refs if not (isinstance(r, str) and r.strip() and (root / r).is_file())]
         if not refs:
             errs.append(f"{f}: no \"from\" in its manifest entry: name the recording frame(s) or client file it was made from."
                         " If no frame shows it, the game does not have it: take it out of the level (config) instead")
@@ -321,6 +349,13 @@ VARIANT_SETTER = (
     "if(c&&typeof c==='object'&&!c.__paVariant){m(c,o);Object.defineProperty(c,'__paVariant',{value:true});}v=c;}});})();"
 )
 build_day = datetime.date.today().isoformat()
+
+
+def script_json(obj, **kw):
+    """JSON safe inside an inline <script>: a "</script>" in a game name or a variant string stays data."""
+    return json.dumps(obj, **kw).replace("<", "\\u003c").replace(">", "\\u003e").replace("&", "\\u0026")
+
+
 # the id covers everything that changes the delivered page: the shared html, the variant's config and skin, the
 # orientation and the optional AppLovin analytics script (the network is appended to it below)
 content_id = hashlib.sha1((html + json.dumps({"variant": VARIANT, "orientation": ORIENT_VALUE,
@@ -334,9 +369,10 @@ for net in nets:
              "variant": VARIANT["name"], "network": net, "date": build_day}
     if VARIANT.get("skin"):
         stamp["skin"] = VARIANT["skin"]
-    head = spec["head"].replace("__ORIENT__", ORIENT_VALUE) + "\n<script>window.PA_BUILD=" + json.dumps(stamp) + ";"
+    head = spec["head"].replace("__ORIENT__", ORIENT_VALUE) + "\n<script>window.PA_BUILD=" + script_json(stamp) + ";"
     if VARIANT.get("cfg"):
-        head += "window.PA_VARIANT=" + json.dumps({"name": VARIANT["name"], "cfg": VARIANT["cfg"]}, separators=(",", ":")) + ";"
+        head += "window.PA_VARIANT=" + script_json({"name": VARIANT["name"], "cfg": VARIANT["cfg"]},
+                                                   separators=(",", ":")) + ";"
         # v5: merge the variant the moment the page assigns window.GAME_CFG, before any game code can read it
         # (v4 merged inside PA.boot, so a game that read its hook settings at load showed the control's hook)
         head += VARIANT_SETTER
