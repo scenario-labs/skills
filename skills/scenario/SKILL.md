@@ -81,15 +81,17 @@ Generating a stylized game prop image:
    - `recommend` for a capability, the user's own words as `prompt` (never `query`). Unscoped, it
      ranks models the team cannot run.
    - `search` requires `target` (`models`, `assets`, `workflows`); for a known name:
-     `target="models"`, `query="<model name>"`, `public=true`, `exclude_legacy: true` (unless the
-     user names a legacy member). It ranks by keyword with no capability key in `filters`: a
-     capability-worded query can rank the wrong output type first.
-   - A deprecated hit's `deprecated:<model id>` tag names its successor: offer it.
+     `target="models"`, `query="<model name>"`, `public=true`, `exclude_legacy: true`.
+     Keyword-ranked, no capability key in `filters`: a capability-worded query can rank the wrong
+     output type first.
+   - A named member not found: search again without `exclude_legacy`. A hit tagged
+     `deprecated:<successor id>` is not run by default: offer the successor (unattended: the task,
+     within its budget; else report and stop). A retired id's 410: see Errors and recovery.
    - Private models: omit `public` on `search`; pass `include_private_models: true` on `recommend`.
    - Re-discover ids each time (availability differs per team); never build one from a name. A 404
      `Model <id> not found` means `search` or `recommend`, never another guess.
 2. `model_schema_get` on the pick: fields, types, required flags, defaults, caps.
-   - Overrunning a cap such as the prompt's `max_length` is a 400, never a trim.
+   - A cap overrun (the prompt's `max_length`) is a 400, never a trim.
    - File fields take asset ids, even when named `...Url`.
    - `cost_impact: true` flags price-moving fields.
 3. If the schema carries `runs_as` (`"lora"` or `"composition"`), never send that model's id to
@@ -108,13 +110,13 @@ Generating a stylized game prop image:
    - A 429: stop launching; see Errors and recovery.
 6. `jobs_wait` with `job_ids=[...]` (up to 32).
    - Each completed row carries `assetIds` and `cuCost`: no `job_get` follow-up. `cuCost` omits any
-     quality-gate fee a project charges: sum charged jobs' quotes, else project-wide `usage`.
+     project quality-gate fee: sum charged jobs' quotes, else project-wide `usage`.
    - On timeout (`in_progress`), re-call with `pending_job_ids` as `job_ids`; never re-run or
      cancel. No timeout argument exists.
    - Failed jobs are reimbursed, except xAI generations stopped by moderation.
-7. `asset_display` shows the asset inline; `format` picks the rendering:
-   - `display` (default): inline image, links, viewer data; does not disable the host widget.
-   - `viewer`: lighter payload for hosts rendering the interactive widget.
+7. `asset_display` shows the asset inline; `format`:
+   - `display` (default): inline image, links, viewer data; keeps the host widget.
+   - `viewer`: lighter, for hosts rendering the widget.
    - `json`, `markdown`: metadata and links.
 8. `asset_download` returns a file URL, one call per asset; save it with `curl -L`.
    - `format` converts images (`png`, `webp`, `jpg`; `gif` keeps an animated GIF animated; the `png`
@@ -124,22 +126,21 @@ Generating a stylized game prop image:
      work points at the host's egress policy. A CDN 403 alone does not: fetch a fresh URL first.
    - [Sandbox network access](https://mcp.scenario.com/docs/troubleshooting#sandbox-network-access)
      names the setting, on some hosts an organization allowlist the user may not control.
-   - Meanwhile hand over `asset_display`'s `app_url`, where the user downloads, even mesh formats
+   - Meanwhile hand the user `asset_display`'s `app_url`, which downloads even mesh formats
      `asset_download` lacks.
    - The signed URL expires: a last resort, never the deliverable.
 
 Local inputs go up with `upload_asset`:
 
 - Always `file_name`, `content_type`, and `kind` (`image`, `audio`, `video`, `3d`), plus exactly one
-  of `file_size` or `data`. Without either it fails with
-  `Either 'file_size' … or 'data' is required`.
+  of `file_size` or `data`.
 - Prefer `file_size` (exact bytes on disk) over `data`; the reply carries presigned part URLs and
   `instructions`.
 - PUT each part's raw bytes to its URL with no added headers: a checksum header makes the store
   answer 403. Check every PUT returned 200, then `upload_asset_complete` with the `upload_id`.
 - Inline base64 `data` only under 100KB (enforced) and when no shell can PUT parts. It returns the
   asset, or an `upload_id` (`timeout`, `in_progress`) to resume with `upload_asset_complete`.
-- Both calls take scope and nothing else: no parts list, no etags.
+- Both take scope, never a parts list or etags.
 - A decode error in `upload_asset` (`libpng read error`, `Corrupt JPEG data`,
   `unable to read pixels`) means the inline base64 `data` broke, not the file.
   - Retyping breaks a long string; re-sending repeats the error.
@@ -161,16 +162,16 @@ Filing is part of delivering:
 
 - `collection_create` takes a name and the scope pair only: it silently ignores `asset_ids`. Add
   them with `collection_add_assets`.
-- Any number of ids: it batches by 49 and skips duplicates. Results separate
-  `already_present_asset_ids` from `added_asset_ids`.
+- Any number of ids, batched by 49, duplicates skipped. Results separate `already_present_asset_ids`
+  from `added_asset_ids`.
 - After a failure, resend the whole list.
 - Confirm from that reply: `search` `filters={"collection_ids": [...]}` lags on a fresh write.
 - `asset_add_tags` is additive, one `asset_id` per call. A tag already present returns 400
   `Duplicated tag`: read `tags` via `assets_get_bulk`, then send only missing ones.
 
 Reusable templates and reference content follow the
-[shared asset lifecycle](references/shared-assets.md): uploading and filing alone are not
-publication.
+[shared asset lifecycle](references/shared-assets.md): uploading and filing never publish. Publish
+only through a supported operation; verify public access before recording public ids.
 
 ## Errors and recovery
 
