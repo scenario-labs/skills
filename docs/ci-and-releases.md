@@ -17,6 +17,8 @@ and releases" states which commit types release and which files release-please o
 - Merging the release PR tags `skills-vX.Y.Z`, titles the GitHub release `skills: vX.Y.Z`, rewrites
   `CHANGELOG.md`, `version.txt`, and `.release-please-manifest.json`, and publishes the GitHub
   release.
+- The tagged commit carries `skills-manifest.json`, the list of the skills that release ships
+  ([skills-manifest.md](skills-manifest.md)).
 - `.github/workflows/publish-changelog.yml` then posts the notes to the public changelog at
   [scenario.com/changelog](https://www.scenario.com/changelog). It hangs off the
   `release: published` event, not the release-please run, because release-please reports a created
@@ -45,6 +47,8 @@ of its checks as a separate step:
 
 - **`pnpm style`**: house style, the frontmatter contract, the body budget, the `AGENTS.md` size
   cap, and the near-cap, fan-out, table-cell, sentence-length, and wording notices.
+  - It reads the word and description caps from `scripts/lib/skill-size.mjs`, and fails when it
+    cannot or a cap is not a positive integer.
   - It fails a frontmatter key other than `name`, `description`, and `license: MIT`, and a
     description of 500 characters or more (past 1024 for expert tools). It counts code points, as
     `pnpm groupings` does, and parses with `yaml`, so it needs `pnpm install` first.
@@ -53,6 +57,7 @@ of its checks as a separate step:
   - It counts body words under `LC_ALL=C.UTF-8`. GNU `wc` under `LC_ALL=C` skips a word made only of
     non-ASCII characters (a lone `→`), so an unpinned count drifted between machines.
   - It prints a notice, never a failure, once `AGENTS.md` passes 30 KiB, ahead of the 32 KiB cap.
+  - It fails a core skill that names an expert tool without saying `skill_get` cannot fetch it.
 - **`pnpm format:check`**: prettier.
 - **`pnpm sync:agent-commands:check`**: the command links and metadata (see
   [agent-commands.md](agent-commands.md)).
@@ -69,6 +74,8 @@ of its checks as a separate step:
 - **`pnpm groupings`**: every skill sits in a `skills.sh.json` grouping, every listed skill exists,
   and the file satisfies the published skills.sh schema.
 - **`pnpm manifest:check`**: the plugin marketplace manifest matches `skills.sh.json`.
+- **`pnpm skills-manifest:check`**: `skills-manifest.json` matches the skill frontmatter,
+  `skills.sh.json`, and `scenario-agent.json` ([skills-manifest.md](skills-manifest.md)).
 - **`pnpm bugbot:check`**: `.cursor/BUGBOT.md` is a regular file identical to `REVIEW.md`. Cursor
   Bugbot reads a symlink as its target path, so the copy is generated: edit `REVIEW.md`, never the
   copy, and run `pnpm bugbot` (the pre-commit hook does).
@@ -102,11 +109,28 @@ pointing at this repository, and hook steps read the index through them.
   is the one setting that stops prettier folding a frontmatter `description` across lines, so the
   description stays on the one line `pnpm style` reads and every skill has shipped with. Their
   fenced code is therefore left as written.
+- The After Effects expert tools set it on every markdown file, and `.prettierignore` skips their
+  `scripts/`: their code is ExtendScript (ES3), where the trailing commas prettier adds are a syntax
+  error.
 - A merged commit that only reformats, like the one that introduced the wrap, goes in
   `.git-blame-ignore-revs` so blame skips it.
 
 ## CI
 
+- `skill-size` measures every skill's body words and description length, and against a PR's base the
+  change in each (`scripts/skill-size-report.mjs`).
+  - It only reports; `pnpm style` is the gate. Both read the caps from `scripts/lib/skill-size.mjs`,
+    their only source.
+  - On a same-repository PR, `skill-size-comment` posts one comment, updated on every push. It lists
+    only the skills the PR adds or edits: ❌ over a cap, ⚠️ near one, ✅ otherwise, with what to do.
+  - ⚠️ marks a body within 100 words of the cap, where `pnpm style` prints its notice, and a
+    description the PR grew to within 10 characters of its cap.
+  - A PR that changes no skill gets no comment. The job summary adds every skill's totals and the
+    other skills near the word cap.
+  - Only `skill-size-comment` can write to the PR. It checks out the dependency-free renderer alone,
+    installs nothing, and validates the report before rendering it.
+  - Its runs for one PR are serialized, and a run whose head is no longer the PR's head writes
+    nothing, so an older report never replaces a newer one.
 - `scripts/test-skill-scripts.sh` runs each Python test module, and each vitest suite, as a job of
   its own, one per CPU at a time (`SKILLS_TEST_JOBS` overrides the count).
   - So a test module never depends on another's side effects, and writes only under a temporary

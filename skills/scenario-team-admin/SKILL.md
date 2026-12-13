@@ -8,19 +8,23 @@ license: MIT
 
 ## Overview
 
-Enterprise teams govern Scenario from the same agent that generates on it: which models anyone may
-run, who is on the team and in which projects, how much each member may spend, and which API keys
-exist with which roles. Every tool here is catalog-only: `scenario_tools_search` returns the schema
-and lane, and `scenario_tool_execute_read` / `write` / `delete` runs it with `{name, parameters}`,
-scope ids inside `parameters` (see the `scenario` skill). Two facts decide most failures before any
-argument does: the identity behind the call, since team-level writes need a human team admin over
-OAuth and refuse API keys, and the list mode the team runs, since the same model-access edit means
-the opposite thing in blocklist and allowlist mode. `teams_list` already tells you both: each team
-row carries `modelsManagement`, its model lists, `plan`, and `context.userRole`. A credential that
-reaches one team and one project has its scope; more than one is a stop-and-list, per the `scenario`
-skill. If a sibling skill named here is missing from your available skills, load it with `skill_get`
-(Scenario MCP) or ask the user to install it (https://github.com/scenario-labs/skills#install);
-unattended, proceed from tool schemas and flag the gap.
+Every tool here is catalog-only: `scenario_tools_search` returns the schema and lane, and
+`scenario_tool_execute_read` / `write` / `delete` runs it with `{name, parameters}`, scope ids
+inside `parameters` (see the `scenario` skill). None takes `dry_run`: list, then confirm.
+
+Two facts decide most failures:
+
+- the identity: team-level model access, caps, and project creation need a human team admin over
+  OAuth and refuse API keys; roles and invitations also accept a team-scoped key with
+  `team.members.manage`;
+- the list mode (`model_access_get` returns it): the same model-access edit means opposite things in
+  blocklist and allowlist mode.
+
+One team and one project reachable is the scope. Otherwise use the task's pair, else stop and list,
+per the `scenario` skill. If a sibling skill named here is missing from your available skills, load
+it with `skill_get` (Scenario MCP) or ask the user to install it
+(https://github.com/scenario-labs/skills#install); unattended, proceed from tool schemas and flag
+the gap.
 
 ## Quick reference
 
@@ -29,7 +33,7 @@ unattended, proceed from tool schemas and flag the gap.
 | Read model access    | `model_access_get`                                                  | read                       | Mode and active lists; `include_models` lists per-model `access` (OAuth team admins) |
 | Change model access  | `model_access_update`                                               | write                      | `level` `team` or `project`; exactly one of `add_models`, `remove_models`            |
 | Team roster          | `team_members_list`                                                 | read                       | Members and pending invitations                                                      |
-| Invite               | `team_members_add`                                                  | write                      | 1 to 32 `emails`, `role`, optional `project_ids` joined on acceptance                |
+| Invite               | `team_members_add`                                                  | write                      | 1 to 32 `emails`, `role`; optional `max_consumption`, `project_ids` (on acceptance)  |
 | Roles and spend caps | `team_members_update`                                               | write                      | `member_ids` 1 to 32; `role` and/or `max_consumption`                                |
 | Remove from the team | `team_members_remove`                                               | delete                     | Also withdraws invitations; access ends immediately                                  |
 | Project roster       | `project_members_list`, `_add`, `_update`, `_remove`                | read, write, delete        | Roles `admin` (Owner), `editor` (Contributor), `reader` (Viewer)                     |
@@ -39,178 +43,196 @@ unattended, proceed from tool schemas and flag the gap.
 
 ## Model access: read the mode before editing
 
-`model_access_get` returns `models_management` and only the mode's active list; the inactive stored
-list is never surfaced. In blocklist mode (the default) every catalog model is available except
-those on the team or project blocklist, and the two lists block as a union. In allowlist mode a
-model is available only when it sits on both the team and the project allowlist; a project with an
-empty or unset allowlist denies every model.
+`model_access_get` returns `models_management` and only the active list, never the inactive one.
+
+- **Blocklist** (default): every catalog model runs except those on the team or project blocklist
+  (the union blocks).
+- **Allowlist**: a model runs only when on both the team and the project allowlist. An empty or
+  unset project allowlist denies every model.
 
 "What can I still enable" and "why can't project X run model Y" take `include_models: true` with
-that `project_id` (team admins over OAuth only; API keys and other members are refused). Each
-catalog model then carries `access`:
+that `project_id`, for team admins over OAuth only. Each catalog model then carries `access`:
 
 - `team`: `enabled` or `disabled`.
 - `project`: `enabled`, `disabled`, or `locked_by_team` (the team list excludes it: add it at team
   level first).
-- `override`: the team allows it but the project does not: add it at project level.
+- `override`: the team allows it, the project does not: add it at project level.
 
 Filter with `privacy` (`public` by default, `private` for the team's own models), `modality`,
-`capability`, and `access_status: "disabled"` (unusable in the project, else team-wide); pass
+`capability`, and `access_status: "disabled"` (unusable in the project, else team-wide). Pass
 `nextPaginationToken` as `page_token` until it is absent.
 
-`model_access_update` edits whichever list the mode makes active, so `add_models` blocks in
-blocklist mode and allows in allowlist mode: read the mode first, every time. Switching the mode is
-not available through MCP; it lives in the web app's team settings, so locking a team down to an
-approved set starts with the user flipping to allowlist there. Unattended, that switch is a
-stop-and-report: log that the lock waits on it and the exact calls that follow, and take the
-blocklist-safe partial (blocking the named unwanted models at project level), saying that other
-projects stay open. Narrowing a list the credential can edit is in scope when the task states the
-target set: `remove_models` runs after the adds succeed, so the list never ends empty.
-`level: "team"` needs a team admin over OAuth, and the server refuses API keys on that endpoint.
-`level: "project"` takes the projects to edit in `projects` (1 to 200) and needs a team admin or the
-admin role on every one of them: one unauthorized project fails the whole request and nothing
-updates, and a single-project key can only edit its own project's list. `project_id` on the call is
-tenant context for OAuth sessions, never the target. In allowlist mode a project admin can add only
-models already on the team allowlist (a project list narrows the catalog, never widens it), removing
-a base model from a team allowlist cascade-removes the trained models built on it, and a team-level
-add validates every id, one unknown id failing the whole call. `updated: false` means the diff was a
-no-op, not an error. A blocked model disappears from what members can run, and the error a member
-sees when running one anyway is a restriction, not moderation (see `scenario-moderation`).
+`model_access_update` edits the active list: `add_models` blocks in blocklist mode and allows in
+allowlist mode. Read the mode first, every time.
 
-In allowlist mode a team-level add or removal also applies to every project's allowlist
-(`projects_updated`), so a team add opens the models in every project: say so before the call.
-Unattended, make it only when the task allows a team-wide change; otherwise stop and report the add
-it needs. Narrow a project afterwards with a `level: "project"` removal only when the user asks;
-unattended, only for projects the task names.
+- **Mode switch**: web app team settings only, never MCP. Locking a team to an approved set starts
+  with the user flipping to allowlist. Unattended: stop and report the switch and the calls that
+  follow it, block the named unwanted models at project level meanwhile, and say other projects stay
+  open.
+- **Narrowing**: in scope when the task states the target set. `remove_models` runs after the adds
+  succeed, so the list never ends empty.
+- **`level: "team"`**: team admin over OAuth; API keys refused.
+- **`level: "project"`**: targets go in `projects` (1 to 200). Needs a team admin or the admin role
+  on every one: one unauthorized project fails the whole call. A single-project key edits only its
+  own project. `project_id` is tenant context, never the target.
+- **Allowlist rules**: a project admin adds only models already on the team allowlist. Removing a
+  base model from the team allowlist cascade-removes the trained models built on it. A team-level
+  add validates every id: one unknown id fails the call.
+- `updated: false` is a no-op, not an error.
+- A blocked model disappears from what members can run. Running it anyway is a restriction error,
+  not moderation (see `scenario-moderation`).
+
+In allowlist mode a team-level add or removal hits every project's allowlist (`projects_updated`):
+say so before the call. Unattended, make it only when the task allows a team-wide change, else stop
+and report the add needed. Narrow a project afterwards only when the user asks; unattended, only
+projects the task names.
 
 ## Members and spend caps
 
 `team_members_update` takes `member_ids` from `team_members_list` and sets `role` (`admin` or
-`member`), `max_consumption`, or both. The cap is in Creative Units over the current billing period:
-a value of zero or more caps, `-1` is unlimited, and `null` clears the per-member override so the
-team-wide default applies. Roles can be set by a team admin over OAuth or a team-scoped API key with
-the `team.members.manage` scope; caps need a real team admin, and a key that tries is refused per
-member. Demoting the last admin fails server-side. The bulk member tools process one row at a time
-and report an outcome per member; a response with `status: "partial"` is finished by calling again
-with its `remaining` list.
+`member`), `max_consumption`, or both.
+
+- **Cap**: Creative Units over the current billing period. Zero or more caps, `-1` is unlimited,
+  `null` clears the override so the team-wide default applies.
+- **Who**: roles take a team admin over OAuth or a team-scoped key with `team.members.manage`. Caps
+  take a human team admin; a key is refused per member.
+- Demoting the last admin fails.
+- Bulk member tools report an outcome per member. On `status: "partial"`, call again with
+  `remaining`.
 
 `team_members_add` invites 1 to 32 emails at `role` (default `member`) and joins them to
-`project_ids` on acceptance; outcomes are `invited`, `failed`, or `skipped` with the reason (already
-a member, already invited, seat limit reached). `project_id` on the call grants nothing. Like role
-changes, inviting takes a team admin over OAuth or a team-scoped key with `team.members.manage`; a
-project-scoped key gets a permission error. A pending invitation carries no member id, so its cap
-waits for acceptance. `project_members_add` takes people already on the team, as user ids or emails
-(emails need `team_id` to resolve), with a required project role.
+`project_ids` on acceptance. `project_id` grants nothing. Outcomes per email: `invited`, `skipped`,
+or `failed`, with a reason. An email already invited fails with `already invited`. A full team fails
+each email with a `PlanLimitReachedError`; pending invitations take seats. Report both. Inviting
+takes the same identity as role changes; a project-scoped key gets a permission error.
 
-Removal is the delete lane and immediate: `team_members_remove` ends the person's access everywhere
-and withdraws pending invitations, `project_members_remove` leaves team membership and other
-projects untouched. List first, confirm the exact names with the user, then remove; unattended,
-remove only the members the task instructions name.
+Cap invitees on the invite itself:
+
+- `max_consumption` on `team_members_add` applies to every invitee on acceptance: zero or more caps,
+  `-1` is unlimited, omitted leaves the team-wide default.
+- An invitee who joined another way first keeps their existing cap.
+- A cap sent through an API key never applies to an invitee joining as `admin`.
+- An email already invited keeps its old invitation, cap, and projects: report it. A pending
+  invitation has no member id, so `team_members_update` cannot change its cap, and the roster does
+  not show its projects. Never withdraw it to recap: `team_members_remove` removes a member once the
+  invitee accepts. After acceptance, cap it and add the project with `project_members_add`.
+- `team_members_list` shows caps (`unlimited`, `max_consumption`) to a team admin over OAuth only.
+  Members also carry this period's `consumption`, `remaining`, and `period {start, end}`. A pending
+  invitation carries a cap only if its invite set one.
+
+`project_members_add` takes `members` (1 to 32 user ids or emails, already on the team; emails need
+`team_id`) and a required `role`.
+
+Removal is the delete lane and immediate. `team_members_remove` ends access everywhere and withdraws
+pending invitations; `project_members_remove` leaves team membership and other projects. List,
+confirm the exact names, then remove; unattended, only members the task names.
 
 ## API keys
 
-`api_keys_list` and `api_key_get` are project-scoped and return each key's `id`, `api_key_id`, name,
-status, scope, role, projects, and creation date, plus a `manage_keys_url`; team-scoped keys are not
-attached to projects and never appear here, only in the portal. `api_key_update` changes a key's
-`role` to `admin`, `editor`, `reader`, or a custom `;`-separated scope list (the reference's example
-is `assets.read;models.run`); name, status, and usage limits are portal-only, and a limit takes an
-Enterprise plan and a human admin. Creation is deliberately not an MCP operation: `api_key_create`
-returns the portal link, the secret is shown once there, and it never passes through the
-conversation (the `scenario` skill's rule on secrets holds here). `api_key_delete` takes the key as
-`key_id` (either the `id` or the `api_key_id` from the listing), cannot be undone, needs a project
-admin, and refuses the key the current session is authenticated with: list, confirm the exact key
-with the user, then delete; unattended, delete only a key the task instructions name and exactly one
-key matches.
+- `api_keys_list` and `api_key_get` are project-scoped: `id`, `api_key_id`, name, status, scope,
+  role, projects, creation date, plus a `manage_keys_url`. Team-scoped keys appear only in the
+  portal.
+- `api_key_update` sets `role`: `admin`, `editor`, `reader`, or a `;`-separated scope list
+  (`assets.read;models.run`). Name, status, and usage limits are portal-only; a limit needs an
+  Enterprise plan and a human admin.
+- `api_key_create` returns only the portal link: the secret shows once there and never enters the
+  conversation (see the `scenario` skill on secrets).
+- `api_key_delete` takes `key_id` (the `id` or `api_key_id`), is irreversible, needs a project
+  admin, and refuses the session's own key. List, confirm the exact key, then delete; unattended,
+  only a key the task names when exactly one matches.
 
 ## Projects
 
 `projects_list` (default toolset) finds what exists; create only when nothing matches.
-`project_create` takes `team_id`, `name`, and `privacy_mode`; a description needs a follow-up
-`project_update`. It needs a human team admin over OAuth (API keys are refused) and counts against
-the plan's project limit, which refuses the call once reached: report the limit, never delete a
-project to make room. Pass the returned `project.id` as `project_id` from then on. In a team with no
-projects, the API first creates a default project, which stays even when the call is refused: check
-`projects_list` afterwards and offer to rename it with `project_update` rather than keep two
-(unattended: report it, change nothing).
 
-- **Privacy.** `privacy_mode: true`, on `project_create` or `project_update`, limits non-admin
-  members to the assets and models they created; project and team admins still see everything.
-  Turning it off shows every member everything: confirm with the user first; unattended, only when
-  the task instructions say so.
-- **Rename.** `project_update` changes only the fields passed: `name`, `description` (up to 2,000
+- **Create**: `project_create` takes `team_id`, `name`, and `privacy_mode`; a description needs a
+  follow-up `project_update`. Human team admin over OAuth only. At the plan's project limit it is
+  refused: report it, never delete a project to make room. Pass the returned `project.id` as
+  `project_id` from then on.
+- **Default project**: in a team with no projects, the API first creates one, which stays even when
+  the call is refused. Check `projects_list` and offer to rename it with `project_update`;
+  unattended, report it and change nothing.
+- **Privacy**: `privacy_mode: true` limits non-admin members to their own assets and models; admins
+  still see everything. Turning it off shows every member everything: confirm first; unattended,
+  only when the task says so.
+- **Update**: `project_update` changes only the fields passed: `name`, `description` (up to 2,000
   characters), `privacy_mode`, `avatar_asset_id`. Access, model lists, and credit caps live in the
   tools above or the web app.
-- **Delete.** `project_delete` runs on the delete lane, is irreversible, and takes the project's
-  models, generation records, API keys, and memory with it. Confirm the name and id from
-  `project_get` first. It takes the target as `project_id`, and is refused while anyone but the
-  caller holds a role on the project or a key is attached: report who remains and ask, and never
-  remove a member or delete a key to unblock it without a separate confirmation of each. The creator
-  joins as Admin by default (`auto_join`), which blocks a delete by anyone else. Unattended, delete
-  only a project the task instructions name, when exactly one matches, and report a refusal and
-  stop.
+- **Delete**: `project_delete` (delete lane, irreversible) takes `project_id` and removes the
+  project's models, generation records, API keys, and memory. Confirm the name and id from
+  `project_get` first. It is refused while anyone but the caller holds a project role or a key is
+  attached: report who remains and ask. Never remove a member or delete a key to unblock it without
+  a separate confirmation of each. The creator joins as Admin by default (`auto_join`), which blocks
+  a delete by anyone else. Unattended, delete only a project the task names when exactly one
+  matches; on a refusal, report and stop.
 
 ## Who spent what
 
-`usage` is in the default toolset and returns a summary by default: headline CU totals, per-user
-consumption, per-model CU and job counts sorted descending, and per-asset-kind counts, bounded by
-`start_date` and `end_date` (ISO dates); `project_id` filters the figures, so a single-project
-credential ranks spend inside that project, not across the team. An undated call returns
-project-lifetime figures, so always pass the range: `totals` and the per-user `consumption` rows
-(`userId`, `total`) follow `start_date` and `end_date`, and a member ranking comes from those rows.
-The per-day series (`include: ["usages.daily"]` per usage type, `["modelUsages.daily"]` per model)
-carry no user dimension; `nsfwUsages` adds moderation totals and `activity` the raw event log. Never
-attribute spend by adding up your own calls. Read consumption before setting caps: both are in CU
-over the billing period, and a cap below what a member has already spent stops them at once.
+`usage` (default toolset) returns CU totals, per-user `consumption` rows, per-model CU and job
+counts, and per-asset-kind counts.
+
+- **Dates**: always pass `start_date` and `end_date`. An undated call covers the last 31 days, not
+  the billing period. `end_date` is inclusive: end a full period on its final millisecond
+  (`2026-11-30T23:59:59.999Z`).
+- **Scope**: `project_id` filters to one project. `scope: "team"` covers every project the
+  credential reaches (OAuth still passes `project_id` as context); it cannot be combined with
+  `project_ids`.
+- **Ranking**: rank members by each row's `value`, the after-discount CU that sums to
+  `totals.totalCU`. `total` is before discount.
+- **Extras**: the per-day series (`include: ["usages.daily"]`, `["modelUsages.daily"]`) carry no
+  user dimension. `nsfwUsages` adds moderation totals, `activity` the raw event log.
+- Never attribute spend by adding up your own calls.
+- Before capping, read each member's `consumption` in `team_members_list`, not
+  `consumption_limit_get` (the caller's own). Both are CU over the billing period; a cap below a
+  member's spend stops them at once.
 
 ## Worked example: lock a project to approved models and cap the contractors
 
 1. `scenario_tools_search` with `query="model access"`, then `query="team members"`: schemas and
-   lanes for the calls below.
+   lanes.
 2. `scenario_tool_execute_read` with `name: "model_access_get"`,
-   `parameters: {"team_id", "project_id"}`. The team is in blocklist mode, so "only these three
-   models" is not expressible: tell the user to switch the team to allowlist in the web app's team
-   settings, then re-read; unattended, log the gap with the calls below and stop, blocking any
-   models the task names as unwanted at project level in the meantime.
-3. In allowlist mode, compare the three ids with `team.models` and `project.models`. Ids missing
+   `parameters: {"team_id", "project_id"}`. In blocklist mode "only these three models" is not
+   expressible: ask the user to switch to allowlist in the web app, then re-read. Unattended, log
+   the gap and the calls below, block the models the task names as unwanted at project level, and
+   stop.
+3. In allowlist mode, compare the three ids with `team.models` and `project.models`. For ids missing
    from the team list: `scenario_tool_execute_write` with `name: "model_access_update"`,
-   `parameters: {"team_id", "project_id", "level": "team", "add_models": [<missing ids>]}`; this is
-   the call that needs the caller to be a team admin over OAuth (`context.userRole` on the
-   `teams_list` row says whether they are). It lands them in every project too: tell the user first
-   (unattended, unless the task allows a team-wide change, stop here and report the missing ids),
-   and leave the other projects alone unless asked. Only once the team list holds all three:
-   `level: "project"`, `projects: [<project id>]`, add any still missing, then remove every other id
-   on `project.models`.
-4. `scenario_tool_execute_read` with `name: "team_members_list"`: the two contractors' member ids.
-   `scenario_tool_execute_write` with `name: "team_members_update"`,
-   `parameters: {"team_id", "project_id", "member_ids": [<two ids>], "max_consumption": 2000}`. On
-   `status: "partial"`, call again with `remaining`.
-5. `scenario_tool_execute_read` with `name: "api_keys_list"` for the project. A render-farm key
-   running as `admin` is narrowed with `api_key_update`, `role: "assets.read;models.run"`, and any
-   key nobody can account for is deleted only after the user confirms it by name.
+   `parameters: {"team_id", "project_id", "level": "team", "add_models": [<missing ids>]}`. This
+   needs a team admin over OAuth and lands the ids in every project: tell the user first.
+   Unattended, unless the task allows a team-wide change, stop and report the missing ids. Once the
+   team list holds all three: `level: "project"`, `projects: [<project id>]`, add any still missing,
+   then remove every other id on `project.models`.
+4. `scenario_tool_execute_read` with `name: "team_members_list"`: the contractors' member ids and
+   `consumption`. `scenario_tool_execute_write` with `name: "team_members_update"`,
+   `parameters: {"team_id", "project_id", "member_ids": [<ids>], "max_consumption": 2000}`. On
+   `status: "partial"`, call again with `remaining`. A contractor not yet on the team is invited
+   capped in one call: `team_members_add` with `emails`, `max_consumption: 2000`, and
+   `project_ids: [<project id>]`.
+5. `scenario_tool_execute_read` with `name: "api_keys_list"` for the project. Narrow a render-farm
+   key running as `admin` with `api_key_update`, `role: "assets.read;models.run"`. Delete a key
+   nobody can account for only after the user confirms it by name.
 6. Confirm: `model_access_get` with `project_id` shows the project list `configured` with the three
-   ids; later in the period, `usage` with the date range and `include: ["usages.daily"]` shows the
-   contractors' consumption against the cap.
+   ids. `team_members_list` shows each contractor's cap and, later in the period, their
+   `consumption` and `remaining`.
 
 ## Common mistakes
 
 - Editing model access without reading `models_management`: `add_models` blocks in one mode and
   allows in the other.
-- Trying to lock a team to a short list while in blocklist mode: that is an allowlist job, and the
-  mode switch is a web-app setting.
+- Locking a team to a short list in blocklist mode: that is an allowlist job, switched in the web
+  app.
 - Treating an unset project allowlist as inheriting the team list: in allowlist mode it denies every
   model.
-- Adding a model team-wide in allowlist mode as if it touched one project: every project's allowlist
-  gains it.
-- Team-level writes through an API key: refused by design; the caller is a human team admin over
-  OAuth.
-- `arguments` instead of `parameters` on the executor: dropped silently and surfaced as a scope
-  error (see `scenario`).
-- Setting caps with a `team.members.manage` key: it can change roles, not caps.
-- Reading an undated `usage` call as the period's spend: its figures are project-lifetime. Pass
-  `start_date` and `end_date`, rank members from the dated `consumption` rows, and use the per-day
-  series only to cross-check a period total, since it carries no user dimension.
+- Adding a model team-wide in allowlist mode as if it touched one project: every project gains it.
+- Team-level model access, caps, or project creation through an API key: refused by design.
+- `arguments` instead of `parameters` on the executor: dropped silently, surfaced as a scope error
+  (see `scenario`).
+- Setting caps through `team_members_update` with a `team.members.manage` key: it changes roles, not
+  caps.
+- Inviting now and capping after acceptance: pass `max_consumption` on `team_members_add`.
+- An undated `usage` call read as the period's spend: it covers the last 31 days. Pass both dates
+  and rank by `value`.
 - Expecting `api_keys_list` to show team-scoped keys: they exist only in the portal.
-- Passing `project_id` to `team_members_add` to grant project access: `project_ids` grants;
-  `project_id` is tenant context.
+- Passing `project_id` to `team_members_add` to grant project access: `project_ids` grants.
 - Deleting a key or removing a member without listing and confirming first: the delete lane is
   irreversible, and `api_key_delete` refuses the session's own key.
