@@ -129,12 +129,12 @@ Where a model bounds input length it rejects rather than trims: a 30.08 second r
 the payload and is not proof it clears a ceiling: read the input's duration off `asset_get` and
 compare it to the bounds yourself. A bound can be a typed `min_duration` or `max_duration` on the
 file field, prose in that field's description, or absent, so check both, on audio and video inputs
-alike. Above a ceiling, trim with the deterministic cut or split tools (`model_scenario-video-cut`,
-`model_scenario-video-split`, fixed ids for the same reason as the extractor above) before the run
-that enforces it, and before any step whose output must match the trimmed footage, such as a dub.
-Below a floor, never send the clip: pick another member or ask for a longer source (unattended,
-report and stop). Never pad or loop it unless the user agrees. Land inside the stated range, not on
-its edge.
+alike. At or above a ceiling, trim with the deterministic cut or split tools
+(`model_scenario-video-cut`, `model_scenario-video-split`, fixed ids for the same reason as the
+extractor above) before the run that enforces it, and before any step whose output must match the
+trimmed footage, such as a dub. At or below a floor, never send the clip: pick another member or ask
+for a longer source (unattended, report and stop). Never pad or loop the clip itself to clear a
+floor unless the user agrees. Land strictly inside the stated range.
 
 Output floors bind as hard. The shortest clip a member renders is in its schema, as a `min` on a
 numeric `duration`, as the smallest of a `duration` enum's `allowed_values`, or as a fixed length
