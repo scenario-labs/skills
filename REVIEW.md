@@ -46,9 +46,9 @@ Everything else is a Nit: wording, style, structure, refactoring.
 - What CI enforces: formatting, spelling, em dashes, frontmatter fields, the body word cap, links.
 - A request to restate what the `scenario` skill owns, such as connection setup or the job loop's
   details. Skills reference it on purpose.
-- A request to name a generative model, a model version, or a brand alias for one. Skills discover
-  models at runtime (`AGENTS.md` "Models and discovery"). The fixed `model_scenario-*` utility ids
-  that section lists are allowed.
+- A request to name a model where a skill runs `recommend`, or to replace a model the skill targets
+  with discovery. Skills prefer `recommend` and may name a model they target (`AGENTS.md` "Models
+  and discovery").
 - A wrong-arguments finding on a call into a test suite's `helpers.py`. Each suite in
   `tests/<name>/` runs alone (`unittest discover -s`), so `import helpers` loads that suite's file,
   never another suite's file of the same name.
