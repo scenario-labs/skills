@@ -21,14 +21,18 @@ Start with the lead skill, `scenario-unreal-expert`.
 | `scenario-unreal-materials`           | a UE5 task involves materials or textures: a master material and instances for a kit, Substrate or legacy, Blendable vs Adaptive GBuffer, glass...       |
 | `scenario-unreal-performance`         | an Unreal Engine 5.8 project misses its frame rate or stutters: "optimize to 60 fps", "we run at 38 fps", CPU or GPU bound, game or render thread too... |
 | `scenario-unreal-pipeline-automation` | importing FBX, USD, OBJ or glTF from Maya, ZBrush or Blender into Unreal Engine 5.8 in bulk or reimporting changed files, writing Editor Python tools... |
+| `scenario-unreal-terrain`             | importing adjacent atlas regions into a walkable level and checking the crossing                                                                         |
 | `scenario-unreal-vfx`                 | a UE5 task involves Niagara or Chaos destruction: a Niagara fireball, projectile trail, impact explosion, muzzle flash, spell, smoke, sparks, debris...  |
 | `scenario-unreal-world-building`      | building or fixing an Unreal Engine 5 level or open world: World Partition, OFPA, Data Layers, Level Instances, Packed Level Actors, HLOD, landscape...  |
 
 ## Status
 
 The cartography skill includes an offline Python 3.13 runner, a two-biome starter and a separate
-frozen-region example. Install the pinned packages in its own virtual environment. The results below
-cover the original suite.
+frozen-region example. Install the pinned packages in its own virtual environment.
+
+The terrain skill consumes those exports. Its Windows example includes a C++ walking project and an
+editor commandlet tested on Unreal Engine 5.8.4. The starter can run without custom assets. The
+results below cover the original suite.
 
 - 10 skills (the lead `scenario-unreal-expert` and nine specialists) written from 115 expert videos
   (77 h) and 82 official documentation pages, each with references and an offline-tested
@@ -47,15 +51,19 @@ cover the original suite.
 
 ## Requirements
 
-Unreal Engine 5.8 on macOS Apple Silicon. The lead skill `scenario-unreal-expert` explains the
-execution channels: Epic's experimental Unreal MCP server, Editor Python in a running editor (Python
-Remote Execution), headless `UnrealEditor-Cmd -run=pythonscript` jobs, the Remote Control API,
-console commands, commandlets and UAT. The offline layers of the modules run with system Python 3.
+For the terrain example use Windows with Unreal Engine 5.8.4, a working C++ editor toolchain and the
+cartography skill's Python environment. Install both specialists side by side.
+
+The original suite targets Unreal Engine 5.8 on macOS Apple Silicon. The lead skill
+`scenario-unreal-expert` explains the execution channels: Epic's experimental Unreal MCP server,
+Editor Python in a running editor (Python Remote Execution), headless
+`UnrealEditor-Cmd -run=pythonscript` jobs, the Remote Control API, console commands, commandlets and
+UAT. The offline layers of the modules run with system Python 3.
 
 ## Install
 
 ```bash
-npx skills add scenario-labs/skills --skill scenario-unreal-expert scenario-unreal-animation scenario-unreal-cartography scenario-unreal-cinematics scenario-unreal-gameplay scenario-unreal-lighting-rendering scenario-unreal-materials scenario-unreal-performance scenario-unreal-pipeline-automation scenario-unreal-vfx scenario-unreal-world-building
+npx skills add scenario-labs/skills --skill scenario-unreal-expert scenario-unreal-animation scenario-unreal-cartography scenario-unreal-cinematics scenario-unreal-gameplay scenario-unreal-lighting-rendering scenario-unreal-materials scenario-unreal-performance scenario-unreal-pipeline-automation scenario-unreal-terrain scenario-unreal-vfx scenario-unreal-world-building
 ```
 
 The installer puts the skills side by side, which the specialists need: they import the lead skill's

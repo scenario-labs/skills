@@ -1160,6 +1160,14 @@
       "scenarioAgent": false
     },
     {
+      "name": "scenario-unreal-terrain",
+      "description": "Use when importing two adjacent atlas regions into Unreal Engine 5.8 as walkable Landscapes, checking the crossing for gaps or blocked movement, blending a coast into a snowy upland, adding local rocks and trees, or updating relief and surface details independently.",
+      "group": "Expert tools: Unreal Engine",
+      "path": "skills/game-engines/unreal/scenario-unreal-terrain",
+      "expert": true,
+      "scenarioAgent": false
+    },
+    {
       "name": "scenario-unreal-vfx",
       "description": "Use when a UE5 task involves Niagara or Chaos destruction: a Niagara fireball, projectile trail, impact explosion, muzzle flash, spell, smoke, sparks, debris, Niagara fluids or flipbooks; \"Niagara is too expensive\", stat NiagaraOverview, Effect Types, pooling, Data Channels, lightweight emitters, VFX scalability; judging an effect's readability, value, color, timing, white blowout or strobing; or a wall that shatters, geometry collection fracture, Dataflow, damage thresholds, floating chunks, debris cost, Chaos Visual Debugger.",
       "group": "Expert tools: Unreal Engine",

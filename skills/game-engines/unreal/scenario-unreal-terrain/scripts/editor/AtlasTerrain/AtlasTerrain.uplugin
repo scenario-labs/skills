@@ -1,0 +1,11 @@
+{
+	"FileVersion": 3,
+	"Version": 1,
+	"VersionName": "1.0",
+	"FriendlyName": "Atlas Terrain",
+	"Category": "Editor",
+	"CanContainContent": false,
+	"Modules": [
+		{ "Name": "AtlasTerrain", "Type": "Editor", "LoadingPhase": "Default" }
+	]
+}

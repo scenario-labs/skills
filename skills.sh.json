@@ -240,6 +240,7 @@
         "scenario-unreal-materials",
         "scenario-unreal-performance",
         "scenario-unreal-pipeline-automation",
+        "scenario-unreal-terrain",
         "scenario-unreal-vfx",
         "scenario-unreal-world-building"
       ]
