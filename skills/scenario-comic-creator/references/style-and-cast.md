@@ -46,6 +46,9 @@ A direction is written in concrete terms, never as a genre name:
 
 ## Character sheets
 
+A single standalone image (one 4-koma strip, one post) draws no character sheet: its prompt
+describes each figure, and the cast gate is read on that image.
+
 One sheet per recurring character, one row, left to right:
 
 1. Full body, front.

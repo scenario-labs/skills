@@ -18,9 +18,9 @@ held there by gates: [budget-and-gates.md](references/budget-and-gates.md).
 
 Connection and the core loop: `scenario` skill. Identity across pages: `scenario-consistency`.
 Reference roles: `scenario-multi-reference`. Exact text: `scenario-text-overlay`. Iteration:
-`scenario-refine-loop`. Storyboards and animatics for film, games or ads stay in
-`scenario-storyboards`. If a sibling skill named here is missing from your available skills, load it
-with `skill_get` (Scenario MCP) or ask the user to install it
+`scenario-refine-loop`. Manga adds `scenario-mangaka`. Storyboards and animatics for film, games or
+ads stay in `scenario-storyboards`. If a sibling skill named here is missing from your available
+skills, load it with `skill_get` (Scenario MCP) or ask the user to install it
 (https://github.com/scenario-labs/skills#install); unattended, proceed from tool schemas and flag
 the gap.
 
@@ -156,8 +156,8 @@ manifest, script and sheets, never from an edited page, and ends in a new manife
    `requires_plan_upgrade`. `model_schema_get` on the pick for the reference field, its cap and
    array rule, and page sizes. A pick whose schema has no image reference field cannot carry the
    photo or the sheets: take the next entry.
-3. With the photo rights confirmed in intake (Ines's parent or guardian asks), resize the photo to
-   about 2,000 px on its long side and upload it with `upload_asset`.
+3. With the photo rights confirmed in intake (Ines's parent asks), resize the photo to about 2,000
+   px on its long side and upload it with `upload_asset`.
 4. Price a representative page payload with `dry_run: true`, using the uploaded asset id as the
    reference: the real size, a prompt of realistic length. Write the brief card with the estimate:
    pages, sheets, style round and a redraw margin.
