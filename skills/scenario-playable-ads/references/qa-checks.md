@@ -86,8 +86,8 @@ Storyboard frames with a `"best"` trigger:
 
 - `story_<name>_payoff_on_screen`: the best score in the frame's window beats its `"min"`. A beat
   whose trigger never fires fails it.
-- `story_<name>_banner_clear_of_payoff`: `qa()` gives `payoffRect`, and no banner covers more than
-  25% of it.
+- `story_<name>_banner_clear_of_payoff`: `qa()` gives `payoffRect` (`payoffRects[<payoff>]` for a
+  beat that names its payoff), and no banner covers more than 25% of it.
 - `story_beats_score_own_payoff`: when `qa()` returns `payoffs` with two or more names, every
   `"best"` beat names its own with `"payoff": "<name>"`.
 

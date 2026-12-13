@@ -193,14 +193,25 @@ class BuildGuardTests(unittest.TestCase):
         self.assertIn("still the placeholder (assets/raw/plate.png)", out.stdout)
         self.assertIn("still the placeholder (assets/raw/pop.wav)", out.stdout)
 
-    def test_art_with_a_source_frame_builds_for_delivery(self):
-        p, manifest = self.sourced("sourced")
-        # the real files replace the placeholders: any change to their bytes clears the mark
+    def delivered(self, name):
+        """A sourced project whose placeholder files were all replaced: any change to their bytes clears the mark."""
+        p, manifest = self.sourced(name)
         for entry in manifest["images"] + manifest.get("sheets", []) + manifest["audio"]:
             with open(p / entry["src"], "ab") as f:
                 f.write(b"\0")
+        return p
+
+    def test_art_with_a_source_frame_builds_for_delivery(self):
+        p = self.delivered("sourced")
         playable.run(BUILD, p, "--networks", "meta")
         self.assertTrue((p / "dist" / "meta" / "index.html").is_file())
+
+    def test_refuses_a_hand_image_with_no_recorded_source(self):
+        p = self.delivered("handnosource")
+        shutil.copy(p / "assets" / "web" / "piece.webp", p / "assets" / "web" / "hand.webp")
+        out = playable.run(BUILD, p, "--networks", "meta", check=False)
+        self.assertNotEqual(out.returncode, 0)
+        self.assertIn("hand.webp: not in assets/manifest.json", out.stdout)
 
     def test_the_orientation_flag_overrides_intake(self):
         p = self.copy("orient")
@@ -233,6 +244,14 @@ class BuildGuardTests(unittest.TestCase):
         p = self.copy("novariant")
         (p / "variants.json").write_text(json.dumps({"variants": [{"name": "a"}]}), encoding="utf-8")
         self.refused(p, "unknown variant b", "--networks", "web", "--variant", "b")
+
+    def test_pack_places_its_loader_without_a_body_end_tag(self):
+        p = self.copy("packnobody")
+        self.edit(p / "src" / "index.src.html", "</body>", "")
+        playable.build(p, "--networks", "web", "--pack")
+        packed = (p / "dist" / "web" / "index.html").read_text(encoding="utf-8")
+        self.assertIn('<script type="text/pa-packed" id="pa-packed">', packed)
+        self.assertIn("DecompressionStream", packed)
 
     def test_pack_moves_the_included_scripts_into_one_deflated_blob(self):
         p = self.copy("packed")

@@ -236,7 +236,10 @@ def pack_scripts(page):
               '  new Response(new Blob([a]).stream().pipeThrough(new DecompressionStream("deflate"))).text()\n'
               '    .then(function (code) { var s = document.createElement("script"); s.text = code;'
               ' document.body.appendChild(s); });\n})();\n</script>')
-    page = page.replace("</body>", loader + "\n</body>", 1)
+    # before </body>, else before </html>, else at the end (both tags are optional in HTML): a page whose loader
+    # found no place would ship with its scripts removed and nothing to run them
+    tag = next((t for t in ("</body>", "</html>") if t in page), None)
+    page = page.replace(tag, loader + "\n" + tag, 1) if tag else page + "\n" + loader
     return page, len(joined) - len(z)
 
 
@@ -258,7 +261,7 @@ def source_check():
     errs = []
     for f in sorted(set(INLINED)):
         stem, ext = f.rsplit(".", 1)
-        if f in OPTIONAL or ext in ("woff2", "ttf", "glb", "bin", "json"):
+        if ext in ("woff2", "ttf", "glb", "bin", "json"):  # an optional image is only here when it exists
             continue
         e = (sounds if ext == "mp3" else pics).get(stem)
         src = e and root / e.get("src", "")

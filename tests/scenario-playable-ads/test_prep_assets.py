@@ -83,6 +83,17 @@ class PreparedTemplateTests(unittest.TestCase):
         self.assertEqual(out.read_bytes()[:4], b"wOF2")
         self.assertLess(out.stat().st_size, playable.FONT.stat().st_size)
 
+    def test_font_keeps_a_letter_that_config_json_escapes(self):
+        from fontTools.ttLib import TTFont
+
+        (self.project / "config.json").write_text('{"strings": {"de": {"cta": "GRO\\u00dfE"}}}', encoding="utf-8")
+        try:
+            playable.run(playable.SCRIPTS / "prep_assets.py", self.project)
+            self.assertIn(ord("\u00df"), TTFont(str(self.web / "font.woff2")).getBestCmap())
+        finally:
+            (self.project / "config.json").unlink()
+            playable.run(playable.SCRIPTS / "prep_assets.py", self.project)
+
     def test_blobs_preview_lists_three_sprites_after_clearing_the_grid(self):
         out = playable.run(playable.SCRIPTS / "prep_assets.py", self.project, "--blobs", "assets/raw/sheet.png")
         self.assertIn("cleared opaque grid lines", out.stdout)

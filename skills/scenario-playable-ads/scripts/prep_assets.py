@@ -404,7 +404,13 @@ for spec in man.get("fonts", []):
     for f in list((root / "src").glob("*.js")) + list((root / "src").glob("*.html")) + \
             [root / "config.json", root / "variants.json"]:
         if f.exists():
-            used |= {ch for ch in f.read_text(encoding="utf-8", errors="ignore") if ord(ch) > 126 and ch.isprintable()}
+            text = f.read_text(encoding="utf-8", errors="ignore")
+            if f.suffix == ".json":  # decode it, so an escaped "\u00e9" counts as the letter it stands for
+                try:
+                    text = json.dumps(json.loads(text), ensure_ascii=False)
+                except ValueError:
+                    pass
+            used |= {ch for ch in text if ord(ch) > 126 and ch.isprintable()}
     base_text = spec.get("text") or "".join(chr(c) for c in range(32, 127))
     sub.populate(text=base_text + "".join(sorted(used)))
     sub.subset(font)

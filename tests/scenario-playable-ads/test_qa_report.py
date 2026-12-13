@@ -383,6 +383,7 @@ class PartialRunTests(unittest.TestCase):
             ("untracked", ("idle",), {"analytics_idle_timeout_tracked"}),
             ("overlapping_text", ("active",), {"endcard_no_text_overlap"}),
             ("clipped_text", ("active",), {"text_inside_view_in_play", "endcard_text_inside_view"}),
+            ("clipped_counter", ("active",), {"text_inside_view_in_play"}),
             ("hero_on_button", ("active",), {"endcard_hero_clear_of_stats_and_button"}),
             ("wrong_lang", ("lang",), {"lang_es_picked"}),
             ("leaked_default_text", ("lang",), {"lang_es_no_default_language_text"}),
@@ -417,10 +418,23 @@ class PartialRunTests(unittest.TestCase):
     def test_a_declared_best_beat_that_never_fires_fails(self):
         bot = BOT + FAIL + STORY + 'STORYBOARD.append(("h-best-never", {"event": "bonus", "best": lambda s: 1}))\n'
         project = new_project(self.tmp, bot=bot)
-        _, code, out = run_qa(project, "--only", "active")
-        checks = self.report(project, "active")["checks"]
+        _, code, out = run_qa(project, "--only", "active,shots")
+        checks = self.report(project, "active+shots")["checks"]
         self.assertIs(checks["story_h-best-never_payoff_on_screen"], False, out)
         self.assertEqual(code, 1)
+        # a run without storyboard shots plays no beat, so it judges none
+        run_qa(project, "--only", "active")
+        self.assertNotIn("story_h-best-never_payoff_on_screen", self.report(project, "active")["checks"])
+
+    def test_a_named_payoff_is_not_checked_on_the_global_box(self):
+        bot = BOT + FAIL + STORY + (
+            'STORYBOARD.append(("h-any", {"event": "pop", "best": lambda s: 1}))\n'
+            'STORYBOARD.append(("i-boss", {"event": "pop", "best": lambda s: 1, "payoff": "boss"}))\n')
+        project = new_project(self.tmp, bot=bot)
+        _, _, out = run_qa(project, "--only", "active,shots", faults=("payoff_rect",))
+        checks = self.report(project, "active+shots")["checks"]
+        self.assertIs(checks["story_h-any_banner_clear_of_payoff"], True, out)
+        self.assertIs(checks["story_i-boss_banner_clear_of_payoff"], False, out)
 
     def test_a_fail_run_far_from_the_goal_fails_ends_close(self):
         project = new_project(self.tmp, bot=BOT + FAR_FAIL)

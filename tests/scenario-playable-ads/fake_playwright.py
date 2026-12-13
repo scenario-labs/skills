@@ -15,9 +15,10 @@ FAULTS names the broken behaviors to play, so a test can prove the matching chec
 - gate: ignores_gate, never_viewable, early_touch, runs_while_hidden, loud_when_hidden, silent_after_resume;
 - analytics and build stamp: untracked, no_game_load_log, unstamped;
 - text and layout: overlapping_text, clipped_text, hero_on_button, wrong_lang, leaked_default_text,
-  lang_no_endcard (a language run never reaches its end card).
-Not faults but build options: applovin_analytics (the applovin file loads ALPlayableAnalytics, as with
-build.py --applovin-analytics).
+  lang_no_endcard (a language run never reaches its end card), clipped_counter (a number cut by the right edge
+  whose digits change every sample).
+Not faults but page options: applovin_analytics (the applovin file loads ALPlayableAnalytics, as with
+build.py --applovin-analytics), payoff_rect (qa() gives one global payoffRect and no payoffRects).
 """
 
 import json
@@ -267,6 +268,8 @@ class Page:
                 "cta": dict(CTA) if self.endcard else None}
         if "no_progress" in FAULTS:
             del snap["progress"]
+        if "payoff_rect" in FAULTS:
+            snap["payoffRect"] = {"x": 100, "y": 300, "w": 120, "h": 120}
         return snap
 
     def set_viewable(self, v):
@@ -317,6 +320,8 @@ class Page:
         clipped = [{"s": "A VERY LONG TITLE", "x": 400, "y": 300}] if "clipped_text" in FAULTS else []
         if expr == "window.PA && PA.textOverlaps ? PA.textOverlaps() : []":
             return (overlap,)
+        if expr == "window.PA && PA.textOffView ? PA.textOffView() : []" and "clipped_counter" in FAULTS:
+            return ([{"s": str(100000 + int(self.t * 10)), "x": 300, "y": 20, "w": 90, "h": 30, "cut": 30, "cutY": 0}],)
         if expr in ("window.PA && PA.textOffView ? PA.textOffView() : []", "PA.textOffView ? PA.textOffView() : []"):
             return (clipped,)
         if expr.startswith("window.PA && PA.labelCovers ? {c: PA.labelCovers(), "):

@@ -349,8 +349,9 @@ def run(browser, mode, shots=False):
             if pd["best"] is None or sc > pd["best"]:
                 pd["best"] = sc
                 # v6: a banner on the payoff at its biggest hides what it announces
+                # a named payoff is checked on its own box only: the global one may sit elsewhere
                 pr = ((snap.get("payoffRects") or {}).get(pd["trig"]["payoff"]) if "payoff" in pd["trig"]
-                      else None) or snap.get("payoffRect")
+                      else snap.get("payoffRect"))
                 br = page.evaluate("PA.bannerRects || []")
                 banner_hits[name] = {"rect": pr, "cover": max([_cover(b, pr) for b in br] or [0]) if pr else None}
                 page.evaluate("window.__QA.pause = true")
@@ -810,9 +811,10 @@ if "active" in R:
     if lay:
         C["endcard_hero_clear_of_stats_and_button"] = not (_hit(lay.get("hero"), lay.get("stats"))
                                                           or _hit(lay.get("hero"), lay.get("button")))
-    # every declared "best" beat gets its check: one whose event never came has no score, and fails
+    # with storyboard shots on, every declared "best" beat gets its check: one whose event never came has no
+    # score, and fails (a run without shots plays no beat at all)
     _best = R["active"].get("story_best") or {}
-    _declared = [n for n, trig in getattr(bot, "STORYBOARD", []) if "best" in trig]
+    _declared = [n for n, trig in getattr(bot, "STORYBOARD", []) if "best" in trig] if "shots" in only else []
     for n in dict.fromkeys(_declared + list(_best)):
         b = _best.get(n)
         C[f"story_{n}_payoff_on_screen"] = bool(b) and b["score"] is not None and b["score"] > b["min"]
@@ -855,11 +857,23 @@ if "active" in R:
         # a "best" frame must say where its payoff is (qa().payoffRect) and keep banners off it
         C[f"story_{n}_banner_clear_of_payoff"] = b["rect"] is not None and (b["cover"] or 0) <= 0.25
 # ---- v7 checks ----
+def _cut_edge(o):
+    """Where a cut text sits: the edge it runs past and its 24 px band along that edge. Not its content, so a
+    clipped counter whose digits change each sample is still one text; not its x on a side cut, which moves
+    with the text's width."""
+    if o.get("cut", 1) or not o.get("cutY"):
+        return "left" if o["x"] < 0 else "right", round((o["y"] + o.get("h", 0) / 2) / 24)
+    return "top" if o["y"] < 0 else "bottom", round((o["x"] + o.get("w", 0) / 2) / 24)
+
+
 def _cut_texts(offs, n=2):
     seen = {}
     for o in offs or []:
-        seen.setdefault((o["s"], round(o["x"] / 24)), set()).add(o["t"])
-    return [{"text": k[0], "x": k[1] * 24, "samples": len(v)} for k, v in seen.items() if len(v) >= n]
+        g = seen.setdefault(_cut_edge(o), {"times": set()})
+        g["times"].add(o["t"])
+        g["text"] = o["s"]
+    return [{"text": g["text"], "edge": k[0], "at": k[1] * 24, "samples": len(g["times"])}
+            for k, g in seen.items() if len(g["times"]) >= n]
 
 
 if "active" in R:
