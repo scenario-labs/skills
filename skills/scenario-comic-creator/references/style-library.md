@@ -1,5 +1,8 @@
 # Style library
 
+Before pasting a direction, read the names rule in [art-direction.md](art-direction.md): check the
+team's `ipDetectionEnforcement`, and drop the names when it is on or the model refuses them.
+
 Paste-ready directions, each tested on the same page: a quiet night scene, a lamp as the only light,
 three panels. Take one as a starting point and adapt the hard rules to the story. Keep the FORBIDDEN
 list. Pick the quadrant first (see [art-direction.md](art-direction.md)).

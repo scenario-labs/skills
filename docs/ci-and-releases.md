@@ -17,6 +17,8 @@ and releases" states which commit types release and which files release-please o
 - Merging the release PR tags `skills-vX.Y.Z`, titles the GitHub release `skills: vX.Y.Z`, rewrites
   `CHANGELOG.md`, `version.txt`, and `.release-please-manifest.json`, and publishes the GitHub
   release.
+- The tagged commit carries `skills-manifest.json`, the list of the skills that release ships
+  ([skills-manifest.md](skills-manifest.md)).
 - `.github/workflows/publish-changelog.yml` then posts the notes to the public changelog at
   [scenario.com/changelog](https://www.scenario.com/changelog). It hangs off the
   `release: published` event, not the release-please run, because release-please reports a created
@@ -72,6 +74,8 @@ of its checks as a separate step:
 - **`pnpm groupings`**: every skill sits in a `skills.sh.json` grouping, every listed skill exists,
   and the file satisfies the published skills.sh schema.
 - **`pnpm manifest:check`**: the plugin marketplace manifest matches `skills.sh.json`.
+- **`pnpm skills-manifest:check`**: `skills-manifest.json` matches the skill frontmatter,
+  `skills.sh.json`, and `scenario-agent.json` ([skills-manifest.md](skills-manifest.md)).
 - **`pnpm bugbot:check`**: `.cursor/BUGBOT.md` is a regular file identical to `REVIEW.md`. Cursor
   Bugbot reads a symlink as its target path, so the copy is generated: edit `REVIEW.md`, never the
   copy, and run `pnpm bugbot` (the pre-commit hook does).

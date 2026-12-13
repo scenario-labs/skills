@@ -1162,11 +1162,13 @@ fourcc
 fract
 fribidi
 frontalis
+furigana
 gacha
 gdext
 gdshader
 gdshaderinc
 gdunit
+gekiga
 gltf
 godotneers
 gonial
@@ -1176,6 +1178,7 @@ gprims
 greeble
 greebles
 grilme
+guillemets
 gular
 hailuo
 hasattr
@@ -1184,6 +1187,7 @@ hitem
 hlsl
 homography
 hsgrey
+hstack
 htdemucs
 humanik
 icosphere
@@ -1223,6 +1227,7 @@ kbps
 kenzo
 keyer
 kling
+koma
 krea
 kuaishou
 lacunarity
@@ -1233,7 +1238,9 @@ legalizer
 lerp
 lerped
 lerps
+libegl
 libfribidi
+libgles
 libil
 libmonobdwgc
 libmp
@@ -1255,6 +1262,8 @@ luts
 maketx
 mamoworld
 mandatories
+mangaka
+manhua
 maxon
 maxtoa
 mayapy
@@ -1436,12 +1445,15 @@ scons
 scroller
 sdfgi
 segs
+seinen
 sempé
 sfar
 shengshu
 shfmt
 shiboken
 shmup
+shojo
+shonen
 sleitnick
 slerp
 smin
@@ -1466,6 +1478,7 @@ symbolicates
 taiko
 taiyō
 tampo
+tankobon
 tappable
 tardi
 texel
@@ -1613,6 +1626,7 @@ wflow
 wght
 winsor
 wltp
+wuxia
 xcarchive
 xcframework
 xcframeworks
