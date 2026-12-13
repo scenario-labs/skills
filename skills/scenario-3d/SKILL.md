@@ -12,10 +12,11 @@ Generate a concept image first, then run image-to-3D: it has a larger catalog an
 than text-to-3D (`txt23d`). Unattended, bill only inside the task's budget or count, else report the
 price and stop. Per-family contracts: `scenario-meshy`, `scenario-rodin`, `scenario-sparc3d`.
 Walkable scenes and Gaussian splats: `scenario-3d-worlds`. PBR retexture of a finished mesh or
-scene: `scenario-patina-retexture`. Inside Blender (the Scenario for Blender extension):
-`scenario-blender`. Connection and the core loop: the `scenario` skill. If a sibling skill named
-here is missing from your available skills, load it with `skill_get` (Scenario MCP) or ask the user
-to install it (https://github.com/scenario-labs/skills#install); unattended, proceed from tool
+scene: `scenario-patina-retexture`. Inside Blender: `scenario-blender`, installed from the Scenario
+for Blender extension's [repository](https://github.com/scenario-labs/blender-plugin), so
+`skill_get` cannot fetch it. Connection and the core loop: the `scenario` skill. If a sibling skill
+named here is missing from your available skills, load it with `skill_get` (Scenario MCP) or ask the
+user to install it (https://github.com/scenario-labs/skills#install); unattended, proceed from tool
 schemas and flag the gap.
 
 ## Quick reference
@@ -197,8 +198,8 @@ the chain:
   may skip the format check, so the real run confirms it), else convert with `asset_download`
   `format`.
 
-Fixing normals, origin, or naming by hand is DCC work, not an MCP call. The
-`scenario-blender-expert` skill drives Blender; it installs locally, so `skill_get` cannot fetch it.
+Fixing normals, origin, or naming by hand is DCC work, not an MCP call: `scenario-blender-expert`,
+installed locally, so `skill_get` cannot fetch it.
 
 ## Rigging and animation
 

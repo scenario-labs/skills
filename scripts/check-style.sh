@@ -139,6 +139,45 @@ if [ -n "$local_hits" ]; then
   fail=1
 fi
 
+# A skill that depends entirely on a Scenario plugin lives in that plugin's
+# repository, so neither this repository nor skill_get serves it. One line per
+# skill: its name, then the repository it installs from.
+plugin_skills='scenario-blender https://github.com/scenario-labs/blender-plugin'
+# Every markdown file a skill ships is read, not SKILL.md alone: an agent can
+# meet the name in a reference. A plugin's MCP server can share its skill's
+# name (scenario-blender does) and no pattern tells them apart, so a file
+# naming either carries the note. A skill's README.md is maintainer notes.
+all_skill_dirs=$(node scripts/lib/skills.mjs)
+plugin_hits=""
+while read -r plugin_name plugin_repo; do
+  [ -n "$plugin_name" ] || continue
+  for dir in $all_skill_dirs; do
+    if [ "$(basename "$dir")" = "$plugin_name" ]; then
+      plugin_hits="${plugin_hits}  ${dir%/}: ${plugin_name} lives in ${plugin_repo}; delete the folder, or drop the name from plugin_skills in scripts/check-style.sh
+"
+      continue
+    fi
+    # Skill paths never hold spaces, so the list word-splits safely.
+    for f in $(find "$dir" -type f -name '*.md' ! -name README.md | LC_ALL=C sort); do
+      grep -E "(^|[^a-z0-9-])${plugin_name}([^a-z0-9-]|\$)" "$f" >/dev/null || continue
+      # Prose rewraps, so the phrase is matched with whitespace folded.
+      folded=$(tr -s '[:space:]' ' ' <"$f")
+      case "$folded" in
+        *"$plugin_repo"*'`skill_get` cannot fetch'* | *'`skill_get` cannot fetch'*"$plugin_repo"*) continue ;;
+      esac
+      plugin_hits="${plugin_hits}  $f: names ${plugin_name}; link ${plugin_repo}
+"
+    done
+  done
+done <<EOF
+$plugin_skills
+EOF
+if [ -n "$plugin_hits" ]; then
+  echo 'A skill file naming a skill from a plugin repository must say where it installs from, so `skill_get` cannot fetch it, per AGENTS.md "Scope and surface". Found:'
+  printf '%s' "$plugin_hits"
+  fail=1
+fi
+
 # 1000-word target, 2500-word hard cap; AGENTS.md "Authoring contract" carries
 # the why. The notice exists because two PRs that each pass can break main
 # together: #320 and #321 took skills/scenario/SKILL.md to 2548 words.
