@@ -143,6 +143,24 @@ describe("text and shapes", () => {
     expect(r2.of("textAlign=")).toEqual([["left"]]);
   });
 
+  it("shrinks a button label wider than the button to fit inside it", async () => {
+    const { PA } = await booted();
+    // the recorder measures 10 px per character
+    const short = recorder();
+    PA.draw.button(short.ctx, 0, 0, 200, 80, "GO");
+    const px = (r: ReturnType<typeof recorder>) =>
+      Number(/ (\d+)px /.exec(String(r.of("font=").at(-1)?.[0]))?.[1]);
+    expect(px(short)).toBe(37);
+    const long = recorder();
+    PA.draw.button(long.ctx, 0, 0, 200, 80, "JOUER GRATUITEMENT");
+    const size = px(long);
+    expect(size).toBeLessThan(37);
+    // at that size the label and its outline fit the button less its rounded ends
+    expect(18 * 10 * (size / 37) + size * 0.18).toBeLessThanOrEqual(
+      200 - 80 * 0.36 + 1,
+    );
+  });
+
   it("registers a button hit area only when it has an action", async () => {
     const fn = vi.fn();
     const env = await loadRuntime();
