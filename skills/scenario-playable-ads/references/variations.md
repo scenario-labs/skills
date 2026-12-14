@@ -39,6 +39,8 @@ may stay only for a reason you can write down.
 
 - `theme` takes `button` and `endCard` (each `[top, bottom]`, the end card's backdrop) and
   `bannerPlate`.
+- A genre preset keeps its own colors and strings in `config.json`: a skin changes them through the
+  variant's `preset` overrides, not `GAME_CFG`.
 - A game that draws its units, enemies or machine in code changes those rows through
   `GAME_CFG.palette`. A new creature there is new game code: out of scope, and said in the
   hand-over.

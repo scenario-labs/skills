@@ -2,7 +2,8 @@
  *
  * Sections: config, network adapter, audio, scaling, tweens, input, effects, drawing helpers,
  * end card, main loop, boot. A game calls PA.boot(cfg, game); game provides init(), update(dt, realDt),
- * draw(ctx), and optionally onDown/onMove/onUp(x, y), onTap(x, y) for a second finger's tap, and qa().
+ * draw(ctx), and optionally onDown/onMove/onUp(x, y), onTap(x, y) for a second finger's tap, onCancel(x, y) when
+ * the browser takes the pointer (pointercancel; without it the game gets onUp), and qa().
  *
  * Coordinates: the game draws in logical units. The play area is at least 720x1280 logical
  * (portrait); wider screens letterbox the play area to 9:16 and draw side panels with the logo and
@@ -950,6 +951,15 @@
     input.down = false;
     input.idle = input.idleT = 0;
     if (PA.game.onUp) PA.game.onUp(input.x, input.y);
+  }
+  // a cancelled pointer is not a release: a game that can tell them apart gets onCancel, never a drop
+  function onCancel(e) {
+    if (e.pointerId !== input.id) return;
+    if (!PA.game.onCancel) return onUp(e);
+    input.id = null;
+    input.down = false;
+    input.idle = input.idleT = 0;
+    PA.game.onCancel(input.x, input.y);
   }
 
   // never-autoplay states, the same for every game:
@@ -2589,7 +2599,7 @@
       canvas.addEventListener("pointerdown", onDown);
       window.addEventListener("pointermove", onMove);
       window.addEventListener("pointerup", onUp);
-      window.addEventListener("pointercancel", onUp);
+      window.addEventListener("pointercancel", onCancel);
       game.init();
       window.__qa = function () {
         return game.qa ? game.qa() : {};
