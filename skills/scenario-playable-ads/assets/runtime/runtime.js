@@ -1706,10 +1706,12 @@
     draw.rrect(c, h * 0.18, h * 0.1, w - h * 0.36, h * 0.3, h * 0.15);
     c.fillStyle = "rgba(255,255,255,0.35)";
     c.fill();
+    // a long label (often a translation) shrinks to fit inside the rounded ends
     draw.text(c, label, w / 2, h * 0.53, {
       size: o.size || h * 0.46,
       color: "#fff",
       stroke: ink,
+      maxW: w - h * 0.36,
     });
     c.restore();
     if (fn) PA.hit(x, y, w, h, fn, { cta: o.cta });
