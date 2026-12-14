@@ -1,6 +1,6 @@
 ---
 name: scenario-kling
-description: "Use when generating or editing video with Kling models on Scenario via MCP: text-to-video, image-to-video with start and end frames, multi-shot scenes, reference-to-video with elements, images, and clips, prompt-based video editing, motion control, lipsync, talking avatars, native audio and dialogue, 4K tiers, or replacing a deprecated Kling member. Keywords: Kling V4, 4.0, Flash, V3, O1, 2.6, 2.5, Omni, Kuaishou, T2V, I2V, R2V, V2V."
+description: "Use when generating or editing video with Kling models on Scenario via MCP: text-to-video, image-to-video with start and end frames, multi-shot scenes, reference-to-video with elements, images, and clips, editing footage by prompt (replace, restyle, relight, remove), motion control, extending a clip, re-rendering a draft, lipsync, avatars, native audio and dialogue, 4K, or a deprecated Kling member. Keywords: Kling V4, 4.0, Flash, V3, Omni, O1, 2.6, 2.5, Kuaishou, T2V, I2V, R2V, V2V."
 license: MIT
 ---
 
@@ -8,139 +8,235 @@ license: MIT
 
 ## Overview
 
-Kling, Kuaishou's video family on Scenario, ships as specialists. At authoring time V4 (T2V, I2V,
-R2V, Video Edit, Flash) is current, beside V3 Omni, the V3 4K lines, V3 motion control, O1 Reference
-Video, Lipsync, and AI Avatar; the other V3, O1, and 2.x members are deprecated. Treat
-`model_schema_get` as the contract: the same parameter changes shape, default, and legality between
-members. Kling Video to Audio is audio output (`scenario-audio`); Kling image members belong to
-`scenario-image`.
+Kling, Kuaishou's video family on Scenario, ships as specialists. At authoring time the current line
+is V4 (T2V, I2V, R2V, Video Edit, Flash), beside older members still in use: V3 Omni, the V3 4K
+lines, V3 Motion Control, O1 Reference Video, Lipsync, and AI Avatar. Treat `model_schema_get` as
+the contract: fields change shape, default, and legality between members. Kling Video to Audio
+belongs to `scenario-audio`, Kling image members to `scenario-image`.
 
-Connection and the core loop: see the `scenario` skill in this repo; model-agnostic video work: the
+Connection and the core loop: see the `scenario` skill; model-agnostic video work: the
 `scenario-video` skill. If a sibling skill named here is missing from your available skills, load it
 with `skill_get` (Scenario MCP) or ask the user to install it
 (https://github.com/scenario-labs/skills#install); unattended, proceed from tool schemas and flag
 the gap.
 
-## Skip deprecated members
-
-- A deprecated member carries the tag `Deprecated` plus `deprecated:<successor id>`, naming the
-  member to run instead. `search` hits list their `tags`.
-- `search` ranks by score, and at authoring time deprecated V3 members outrank every V4 one. Never
-  take the first hit unread.
-- Exclude them with the raw `filter` string, `filter='NOT tags = "Deprecated"'`; structured
-  `filters` only include.
-- A request or saved payload names a deprecated id: propose the successor with the payload rebuilt
-  from its schema, and run it only once the user agrees, in the request or in reply. Unattended
-  without that approval, stop and report the proposal.
-- The successor covers the lane, not every field: a V3 I2V payload with `elements` belongs on V4
-  R2V, since V4 I2V takes none. R2V takes no `endImage`, so the proposal names any field it drops.
-
 ## Quick reference
 
-Pick by job; discover ids with `search` (`target="models"`, `query="kling"`, `public=true`, the
-filter above):
+Pick by job; discover ids with `search` (`target="models"`, `query="kling"`, `public=true`,
+`filter='NOT tags = "Deprecated"'`):
 
-| Job                                       | Members                                                   |
-| ----------------------------------------- | --------------------------------------------------------- |
-| Text or a still to video, up to 30 s      | V4 T2V, V4 I2V (optional `endImage`)                      |
-| Fast 720p drafts, 3 to 20 s, any input    | V4 Flash                                                  |
-| Consistent characters, products, or style | V4 R2V (`images`, `elements`, `referenceVideos`)          |
-| Edit or restyle footage by prompt         | V4 Video Edit, Omni (`videoReferenceType: "base"`)        |
-| New scene guided by a source clip         | V4 R2V, O1 Reference Video, Omni (`"feature"`)            |
-| Native 4K (V4 stops at 1080p: upscale)    | V3 T2V 4K / I2V 4K, Omni (`mode: "4k"`)                   |
-| Motion from a video onto a character      | Motion Control (V3 Pro / Std)                             |
-| Talking head                              | AI Avatar (image plus audio), Lipsync (video plus speech) |
+| Job                                       | Trigger input                       | Members                                                |
+| ----------------------------------------- | ----------------------------------- | ------------------------------------------------------ |
+| Text to video                             | `prompt` or `multiPrompt`           | T2V, Flash, T2V 4K, Omni                               |
+| Animate a still, optional last frame      | `startImage`, `endImage`            | I2V, I2V 4K, Omni; R2V and Flash (start only)          |
+| Multi-shot clip with cuts                 | `multiPrompt`                       | T2V, I2V, R2V, 4K lines, Omni                          |
+| New shot from characters, props, places   | tagged images, elements             | R2V, Flash, Omni                                       |
+| Edit, replace, restyle, relight, remove   | `video` plus an instruction         | Video Edit, Flash, Omni (`videoReferenceType: "base"`) |
+| New clip following a clip's motion/camera | reference video plus prompt         | R2V, Flash, Omni (`"feature"`), O1 Reference Video     |
+| A filmed performance onto a character     | `image` plus `video`                | Motion Control (Pro, Std)                              |
+| Talking head                              | image plus audio; video plus speech | AI Avatar; Lipsync                                     |
 
-V4 contract (live schemas, caps at authoring time):
+Limits per member (live schemas, caps at authoring time: reread them):
+
+| Member             | Seconds           | Output                         | References                                        | Tags                            |
+| ------------------ | ----------------- | ------------------------------ | ------------------------------------------------- | ------------------------------- |
+| T2V                | 3 to 30           | 720p, 1080p; 21:9 allowed      | none                                              | none                            |
+| I2V                | 3 to 30           | 720p, 1080p; start image ratio | start and end frame only                          | none                            |
+| R2V                | 3 to 30           | 720p, 1080p; `auto` ratio      | 10 images, 7 elements, 5 videos of 3 to 30 s      | `@Image1` `@Element1` `@Video1` |
+| Video Edit         | source, 3 to 30   | 720p, 1080p; source ratio      | 10 images, 7 elements                             | same, `@Video1` is the source   |
+| Flash              | 3 to 20           | 720p, no setting               | 10 images, 5 videos and 20 s in total             | `@image_1` `@video_1`           |
+| T2V 4K, I2V 4K     | 3 to 15           | 4K                             | I2V 4K: start, end, 3 elements                    | `@Element1`                     |
+| Omni               | 3 to 15           | `standard`, `pro`, `4k`        | 7 images (4 beside a video), 1 video of 3 to 10 s | `<<<image_1>>>` `<<<video_1>>>` |
+| O1 Reference Video | 3 to 10           | `auto` ratio                   | 1 video of 3 to 10 s; 4 images plus elements      | `@Image1` `@Element1`           |
+| Motion Control     | the driving video | follows the inputs             | 4 elements                                        | `@Element1`                     |
+
+Current line contract:
 
 - T2V, I2V, and R2V take `prompt` or `multiPrompt`; a set `multiPrompt` replaces the prompt. It is
-  an array of `{prompt, duration}` shots (512 characters each), and the clip lasts their sum.
-- `duration` is a number, 3 to 30 (1 to 30 per shot; Flash 3 to 20). Video Edit alone takes a
-  string, `""` by default to match the source.
-- `resolution` is `720p` or `1080p` (default); Flash has none and outputs 720p. I2V follows the
-  start image's aspect ratio and takes no `aspectRatio`.
-- R2V caps: `images` 10 (a `startImage` counts toward them but takes no tag: `@Image1` stays the
-  first `images` entry), `elements` 7, `referenceVideos` 5 of 3 to 30 s. `aspectRatio: "auto"`
-  follows the references.
-- Price at authoring time, 720p: R2V about 31 CU per second (126 CU for 4 s, 3 s minimum), Flash 76
-  CU for 4 s. Flag a small budget before uploading inputs; `dry_run` still prices the exact payload.
-- Video Edit requires `prompt` and `video` (3 to 30 s, 700 to 4553 px per side). `images` and
-  `elements` keep the R2V caps.
-- A V4 element is a `frontalImage` plus 1 to 3 `referenceImages`, both required. With one photo of
-  the subject, pass it in `images` and tag it `@Image1` instead.
-- Tags bind by order. R2V and Video Edit write `@Image1`, `@Video1` (the edited clip), `@Element1`.
-  Flash writes `@image_1` and `@video_1`, counting the start image and the edited video first.
-- Flash requires `prompt`. Images total 10 with `startImage`; videos total 5 and 20 s with the
-  edited `video`, whose length and aspect the output keeps.
+  an array of `{prompt, duration}` shots (512 characters, 1 to 30 s each), and the clip lasts their
+  sum.
+- `duration` is a number. Video Edit alone takes a string, `""` by default to match the source.
+- `resolution` defaults to `1080p`: set `720p` while iterating. I2V takes no `aspectRatio`: make the
+  still in the target ratio.
+- R2V: a `startImage` counts toward the 10 images but takes no tag, so `@Image1` stays the first
+  `images` entry. No `endImage`.
+- A current-line element is a `frontalImage` plus 1 to 3 `referenceImages`, both required. With one
+  photo of the subject, pass it in `images` and tag it instead.
+- Video Edit requires `prompt` and `video` (700 to 4553 px per side). At authoring time R2V also
+  refused a 640 px wide reference video. Resize first with `model_scenario-resize-video`, the
+  platform's one exact-dimension resize tool, so its id is fixed.
+- Flash requires `prompt` and has no `multiPrompt`, elements, or end frame. It counts the start
+  image and the edited `video` first in its tag numbers, and keeps the edited video's length and
+  aspect.
 
-Current V3 and O1 traps:
+Older members:
 
-- The V3 4K lines take `prompt` or `multiPrompt`, never both, with `shotType` (`customize` or
-  `intelligent`) beside `multiPrompt`. Omni keeps `prompt` required; its `multiPrompt` is a JSON
-  string of up to 6 shots whose durations sum to `duration`.
-- `duration` is a string enum on the V3 4K lines (to 15) and O1 Reference Video (to 10): `"5"`, not
-  `5`. Omni takes a number, 3 to 15.
-- V3 I2V 4K takes up to 3 `elements`: a `frontalImage` plus up to 4 `referenceImages`, each
-  optional, or a `video` defining the element.
-- Budgets shrink beside a video: O1 Reference Video takes 4 total (elements plus images), and Omni's
-  `referenceImages` drops from 7 to 4 next to `referenceVideo`. Omni prompts use `<<<image_1>>>`.
-- A reference clip runs 3 to 10 seconds on Omni and O1 Reference Video, 2 to 10 on Lipsync (trim
-  first, per `scenario-video`). Omni's `referenceVideo` defaults to `"feature"`, lending style and
-  camera to a new clip; `"base"` edits the clip and ignores `duration`; `4k` mode refuses it.
-- `cfgScale` (V3 4K, 0 to 1, default 0.5): raise toward 0.8 for storyboard fidelity, drop toward 0.3
-  to let the model invent.
+- The 4K lines take `prompt` or `multiPrompt`, never both, with `shotType` (`customize`, or
+  `intelligent` to let the model plan shots). Omni keeps `prompt` required; its `multiPrompt` is a
+  JSON string of up to 6 shots whose durations sum to `duration`.
+- `duration` is a string enum on the 4K lines and O1 Reference Video: `"5"`, not `5`. Omni takes a
+  number.
+- An I2V 4K element is a `frontalImage` plus up to 4 `referenceImages`, each optional, or a `video`.
+- Omni's `referenceVideo` defaults to `"feature"`, lending style and camera to a new clip; `"base"`
+  edits the clip and ignores `duration`; `4k` mode refuses it.
+- `cfgScale` (0 to 1, default 0.5) and `negativePrompt` exist on the 4K lines only: `cfgScale`
+  toward 0.8 for storyboard fidelity, toward 0.3 to let the model invent. Keep negative prompts to a
+  short artifact list: a long one stiffens motion.
+- Reference clips run 2 to 10 s on Lipsync: trim first (the `scenario-video` skill).
 
-Prompt in director order: scene, subject, action, one camera move, then audio and style. Natural
-sentences beat tag lists, and complex scenes hold together near 5 seconds, not 30.
+## Prompts: one job per reference, one beat per shot
+
+- Write in director order: shot size and camera, subject, action, setting, then style, light, and a
+  closing audio line. Natural sentences beat tag lists. One camera move and one action per shot;
+  compound moves ("dolly in while orbiting") split across `multiPrompt` shots.
+- Complex scenes hold together near 5 seconds, not 30.
+- With a start frame, prompt only motion and camera. With both frames, prompt only what happens
+  between them, from pairs a real camera could link; the same still at both ends loops.
+- `multiPrompt`: one action beat per shot, each naming its shot size and restating what it needs,
+  since only shot one sees the start frame. Size a shot to its action: a line too long for its
+  seconds gets clipped, and spare seconds get filled with invention.
+- Fix the upload order before writing, since tags bind by order. Give each reference one job and say
+  it ("@Video1 gives the camera path and blocking only; @Image1 is the woman; @Image3 is the cafe"),
+  and repeat the tag in every shot that uses it.
+- An element holds the face more than the outfit: restate the clothing in each shot.
+- On Flash, or in one `prompt`, write shots as numbered blocks or time ranges ("0 to 4 s ...") that
+  end inside `duration`.
+
+## Edit, or regenerate from the clip
+
+- Video Edit (also Flash with `video`, Omni `"base"`) returns the source changed: its length, ratio,
+  motion, and camera stay.
+  - State one change and name the image or element that supplies the new subject ("replace only the
+    player in @Video1 with the character from @Image1").
+  - Close with a keep clause ("keep everything else, camera motion and timing included").
+  - One change per pass; feed the output back for the next.
+- R2V with the clip in `referenceVideos` returns a new clip that follows it. Say what the video
+  governs and freeze the rest in words. At authoring time this changed a jacket or a street while
+  holding the walk, and turned a gray capsule blockout plus reference images into a finished shot.
+- Promote a keeper that way: iterate at `720p` or on Flash, then pass the approved draft to R2V as
+  `@Video1`. No current Kling schema carries a seed, so a plain re-run at `1080p` is a new take.
+- No member has an extend input, and Omni `"base"` edits in place. Continue from the clip's
+  `lastFrame` id (`asset_get`) as the `startImage` of a new I2V run, then concatenate (the
+  `scenario-video-assembly` skill).
 
 ## Audio differs per generation
 
-- V4 has no audio switch. The T2V, I2V, R2V, and Flash descriptions promise native audio.
-- Only T2V's description names multilingual dialogue at authoring time. Before counting on
-  non-English speech elsewhere, read the hit's description; the fallback is Lipsync with a recorded
-  track.
-- `generateAudio` defaults true on the V3 4K lines, billed per second either way, and false on Omni,
+- The current line has no audio switch: the T2V, I2V, R2V, and Flash descriptions promise native
+  audio. Only T2V's description names multilingual dialogue at authoring time: read the hit's
+  description before counting on non-English speech elsewhere.
+- Speech: the exact line in quotes after a speech verb, the speaker named by a visible trait, the
+  delivery beside it ("says in an anxious tone").
+- Two speakers in one shot: give each a visible trait and their own quoted line ("each speaks only
+  their own line, lips in sync"). Words can come back slightly off: check each line by transcript.
+- Name the sounds you want. "No music" and "no dialogue" are unreliable: when they leak, strip the
+  track and add sound afterwards (`scenario-audio`).
+- No generation member takes an audio input, and voices change between runs. For a recorded voice:
+  - Lipsync: a video plus an audio file, or `text` with a `voiceId`, never both;
+  - AI Avatar: an image plus audio.
+- `generateAudio` defaults true on the 4K lines, billed per second either way, and false on Omni,
   where a reference video refuses it.
-- V3 voice output is Chinese and English; other languages auto-translate to English.
-- Put dialogue in quotes in the prompt; on V3, lowercase English speech and uppercase acronyms.
+- The 4K lines speak Chinese and English; other languages auto-translate to English. Write English
+  speech in lowercase and acronyms in uppercase there.
 - O1 Reference Video carries source audio via `keepAudio`.
-- For new speech on existing footage use Lipsync: an audio file, or `text` with a `voiceId`, never
-  both.
 
 ## Motion control reads two inputs
 
-V3 Pro and Std Motion Control require a character `image` and a driving `video`.
-`characterOrientation` names which input holds the character; defaults differ (Std `video`, Pro
-`image`), so set it explicitly. `keepOriginalSound` decides whether the source audio survives.
+Motion Control Pro and Std require a character `image` and a driving `video`; the output keeps the
+image's look and scene and the video's length. `keepOriginalSound` decides whether the source audio
+survives.
+
+- `characterOrientation` defaults differ (Std `video`, Pro `image`): set it on every run. `video`
+  follows the driving clip's body direction and its camera move, for dance and full-body action.
+  `image` keeps the pose, facing, and drawn style of the image, for face acting.
+- Match the image to the driving video's first frame in framing and pose. One performer, one take,
+  moderate speed.
+- An empty prompt freezes the background: name its motion.
+- When a character deforms, add an element with its views. Pro elements take a `frontalImage`; Std
+  elements take `referenceImages` only.
+- Seated or lying characters fail often: use I2V.
+
+## When to pick this family, when to look elsewhere
+
+Several jobs have two lanes here: a purpose-built member, and a general member reaching it by
+prompt.
+
+- Motion transfer: Motion Control copies a whole performance; R2V borrows motion or camera.
+- Clip edits: Video Edit keeps the source frames; R2V regenerates.
+- Talking head: AI Avatar and Lipsync follow a given audio track; the generation members invent the
+  voice.
+- 4K: the 4K lines render it natively; the current line stops at `1080p`, then an upscaler
+  (`recommend`, capability `video2video`), which keeps the take.
+
+Look outside the family when the request needs what no schema here carries: a seed, a mask, an audio
+reference for generation, a keyframe timeline, or several outputs per run. Call `recommend` with the
+capability (`txt2video`, `img2video`, `video2video`) and the user's own words. When two picks are
+close, run the same input once on each at the lowest tier before a batch.
+
+## Replaced members
+
+A replaced member carries the tag `Deprecated` plus `deprecated:<successor id>`. `search` orders by
+keyword score, and replaced members can come first: keep the raw `filter` above (structured
+`filters` only include), and never take the first hit unread. When a request or saved payload names
+one, propose the successor with the payload rebuilt from its schema and name any field it drops. Run
+it once the user agrees; unattended, stop and report the proposal.
+
+| Replaced                                         | Run instead                              |
+| ------------------------------------------------ | ---------------------------------------- |
+| V3 T2V Standard and Pro, 2.6 and 2.5 T2V         | T2V                                      |
+| V3 I2V Standard and Pro, O1 I2V, 2.6 and 2.5 I2V | I2V (payloads with `elements` go to R2V) |
+| O1 Reference Images                              | R2V                                      |
+| O1 Video Editing                                 | Video Edit                               |
+| V2.6 Motion Control                              | Motion Control Pro                       |
+
+## Check the result
+
+- `ffprobe`: size, duration, audio stream; requested seconds are not a promise.
+- One contact sheet: the same character across shots; an edit differs only in the one change.
+- Several shots: an `ffmpeg` scene score (`select='gt(scene,0.1)'`) lists the hard cuts.
 
 ## Worked example: two-shot character clip from a still
 
 1. `search` with `target="models"`, `query="kling reference"`, `public=true`, and
-   `filter='NOT tags = "Deprecated"'`. Pick `model_kling-v4-r2v` (a live hit at authoring time:
+   `filter='NOT tags = "Deprecated"'`. Pick e.g. `model_kling-v4-r2v` (a live hit at authoring time:
    re-discover each session).
 2. `model_schema_get` with that id: multiPrompt shape, numeric durations, element and image caps.
-3. `upload_asset` the start frame, the character's frontal photo, and one side view (see the
-   `scenario` skill).
+3. `upload_asset` the start frame, the frontal photo, and one side view (see the `scenario` skill).
 4. `model_run` with that `model_id`, `dry_run=true`, and
-   `parameters={"startImage": "asset_s", "multiPrompt": [{"prompt": "Wide shot, @Element1 crosses the plaza, slow dolly-in", "duration": 5}, {"prompt": "Close-up, @Element1 smiles and says: 'we made it'", "duration": 4}], "elements": [{"frontalImage": "asset_f", "referenceImages": ["asset_p"]}], "resolution": "720p"}`
-   for the cost estimate; re-estimate after changing durations or resolution.
-5. Proceed only within the task's stated budget; otherwise report the estimate and stop. Repeat
-   `model_run` with `wait=false`, then `jobs_wait` with the returned job id, re-called with
-   `pending_job_ids` on timeout, never a second `model_run`.
+   `parameters={"startImage": "asset_s", "multiPrompt": [{"prompt": "Wide shot, @Element1 in her green coat crosses the plaza toward camera, slow dolly-in. Audio: footsteps on stone, light wind.", "duration": 5}, {"prompt": "Close-up, @Element1 in her green coat smiles and says in a relieved tone: \"We made it.\" Static camera.", "duration": 4}], "elements": [{"frontalImage": "asset_f", "referenceImages": ["asset_p"]}], "resolution": "720p"}`
+   for the cost estimate; re-estimate after any change.
+5. Proceed only within the task's stated budget or job count; otherwise report the estimate and
+   stop. Repeat `model_run` with `wait=false`, then `jobs_wait`, re-called with `pending_job_ids` on
+   timeout, never a second `model_run`. On `no_match`, stop and report.
 6. `asset_display` the output and review both shots with sound.
+
+## What you can control and keep consistent
+
+- **Start and end frame** (`startImage`, `endImage` on I2V, I2V 4K, Omni; start only on R2V and
+  Flash): fix how a clip opens and lands.
+- **Shots with lengths** (`multiPrompt`; not on Flash): one prompt and length per cut.
+- **Elements and tagged references** (`elements`, `images`, `referenceVideos`): hold a character,
+  product or place across shots and runs.
+- **Video to edit** (`video` on Video Edit and Flash, Omni `"base"`): one change while length,
+  motion and camera stay.
+- **Driving video and orientation** (`video`, `characterOrientation`): a performance onto one image.
+
+## Related skills
+
+- `scenario-kandinsky`: when a seed is needed.
+- `scenario-flux-video`: when keyframes must be pinned to exact frames.
+- `scenario-video-assembly`: when finished shots are cut together with sound.
+- `scenario-video`: for what all video families share.
 
 ## Common mistakes
 
-- Porting a V3 or 2.x payload to V4: `generateAudio`, `cfgScale`, `negativePrompt`, and `shotType`
-  do not exist there, and durations are numbers outside Video Edit. Rebuild from its schema.
+- Porting an older payload to the current line: `generateAudio`, `cfgScale`, `negativePrompt`, and
+  `shotType` do not exist there, and durations are numbers outside Video Edit. Rebuild from its
+  schema.
 - Carrying one member's caps to another: 30 seconds, 4K, `elements`, and tag syntax each change
   between members.
-- Compound camera moves ("dolly in while orbiting"): one dominant move per shot; split the rest
-  across `multiPrompt` shots.
-- Overloaded negative prompts on V3 4K: a short artifact list steers; a long one stiffens motion.
-- Prompting Omni `base` to extend a clip: it edits in place. Continue from the clip's `lastFrame` id
-  (`asset_get`) as the start frame of a new I2V run, then concatenate, per `scenario-video`.
-- Skipping `dry_run` on 4K or avatar runs: at authoring time 4K ran several times Standard and
-  avatar cost spanned a 100x range. Iterate at 720p or on Flash; no current Kling schema carries a
-  seed, so a 4K re-run of the keeper is a new take, while upscaling it (`scenario-video`) keeps the
-  take.
+- An orbit from a single still: the hidden side is invented. Add an `endImage` or an element with
+  several views.
+- Dense on-screen text: only a short title holds.
+- Skipping `dry_run`: resolution, 4K, reference videos and avatar audio length move the price, and
+  4K and avatar runs are the costliest. Flag a small budget before uploading inputs, and iterate at
+  `720p` or on Flash.

@@ -84,8 +84,7 @@ cleverness, order, growth, rescue) and its **Fun** line in [concepts](references
 - What the fantasy rides on (a ball, a car, the hole) reads at phone size: about 4% of the frame
   width or more, with a trail when it moves fast. A growing subject follows a size curve planned per
   beat, and the camera pulls back so it stays about a third of the frame.
-- Escalate: each beat bigger or faster than the last, a near-fail, one clever move nobody expected,
-  then the biggest moment near gameplay's end.
+- Escalate: each beat bigger than the last, a near-fail, then the biggest moment near the end.
 - Never simplify the mechanic until the model cannot break it. Build a rich one in chained stages:
   one state still per step, each edited from the last, each take pinned from one state to the next
   with one visible move. Or script it from cut pieces (below).
@@ -94,8 +93,8 @@ cleverness, order, growth, rescue) and its **Fun** line in [concepts](references
 
 - The first frame holds the premise: board, hook line, stakes. A sound at 0.0, motion by 0.3 s, no
   logo intro.
-- Never let a board or video model draw text, numbers, gate values, buttons, or the hand into a
-  still or a take: leave the slots blank and composite them.
+- Never let a board or video model draw text, numbers, gate values, buttons, or the hand: leave the
+  slots blank and composite them.
 - One mechanic, escalating. Counters only climb, in 4 or 5 visible steps, each proportional to the
   event that causes it: one pickup never jumps a level from 30 to 99.
 - A fail tease is two takes from one still: the wrong move and its consequence, then the right move.
@@ -116,7 +115,7 @@ cleverness, order, growth, rescue) and its **Fun** line in [concepts](references
   - A precise move a model cannot do cleanly (a two-piece swap, a free drop) is built as layers from
     the still; the model animates only the consequence.
   - A barrier drawn locally over a generated take (a drawn line, a patch) gets a mask check inside
-    it on every frame: bees sat inside a drawn dome for 74 frames.
+    it on every frame.
   - A board whose every move must be exact (tile match, sort, merge, screw puzzle) is scripted
     whole: cut the pieces from the board still or the user's screenshot and animate them as layers.
     A video model adds only ambient motion behind them.
@@ -137,14 +136,14 @@ cleverness, order, growth, rescue) and its **Fun** line in [concepts](references
     one track. Scenario ships one tool for each of these jobs, so the ids are fixed.
 - End on the payoff, then an end card designed in the plan, like the hook, from this game's world:
   its level-complete screen with the label where "next level" sits, the next harder board frozen
-  under "CAN YOU SOLVE IT?", or the hero carrying the label. Words from the game: SAVE HIM, DIG NOW,
-  TRY LEVEL 2 ([ui](references/ui-layers.md)). Social feeds ban fake buttons, so the call to action
-  is a label there; a button only on clickable ad-network cards.
+  under "CAN YOU SOLVE IT?", or the hero carrying the label ([ui](references/ui-layers.md)). Social
+  feeds ban fake buttons, so the call to action is a label there; a button only on clickable
+  ad-network cards.
 
 ## Scripts
 
 The agent runs these locally with Python 3.11+, Pillow 13, numpy 2, and ffmpeg. They render and
-plan; uploads and compose runs stay MCP calls. Each takes a JSON spec; `--help` lists its fields.
+plan; uploads and compose runs stay MCP calls.
 
 - [render_tracks.py](scripts/render_tracks.py): renders the hand, counters, rewards, bursts, and
   stars as cropped ProRes 4444 tracks, plus `layers.json` with compose-exact times and safe-zone
@@ -207,13 +206,21 @@ plan; uploads and compose runs stay MCP calls. Each takes a JSON spec; `--help` 
   screenshots.
 - UI outside the placement's safe zone, overlapping elements, or HUD digits under 72 px on 1080
   wide.
-- A black frame at a cut: the end card starts exactly when the last clip ends, with no fade.
+- A black frame at a cut: the end card starts when the last clip ends, with no fade.
 - An end card another game could carry: the same layout and "PLAY NOW" from ad to ad.
 - The board shifting between takes, or pieces warping near a take's end: trim earlier, and prompt
   pinned takes to settle a second early (steam gone, pieces still).
 - An event with no hit, a hit more than 0.1 s off its frame, a quiet first second, or a peak above
   -1 dBTP.
-- A counter step, reward, burst, or star with no event on screen to cause it.
+
+## Related skills
+
+- `scenario-seedance`, `scenario-kling`: clips pinned from one state still to the next with first
+  and last frames.
+- `scenario-gpt-image`, `scenario-gemini-image`: the board and state stills, edited from the user's
+  screenshots.
+- `scenario-audio-studio`: sound effects and a music bed scored to the cuts.
+- `scenario-ad-variants`: hook, CTA or end-card variants of a finished ad.
 
 ## Common mistakes
 
@@ -221,6 +228,5 @@ plan; uploads and compose runs stay MCP calls. Each takes a JSON spec; `--help` 
 - Scaling a full-canvas overlay in the compose run: it scales from the corner and can leave the
   frame. Render it at final size.
 - Naming a real game, studio, or character in invented gameplay, or letting an archetype drift into
-  one: an angry driver came back in a red cap, mustache, and blue shirt. Name an original look and
-  check the still before animating. A take flagged for IP: reword it generically and rerun; flagged
-  again, build that beat as layers from the stills.
+  one. Name an original look and check the still before animating. A take flagged for IP: reword it
+  generically and rerun; flagged again, build that beat as layers from the stills.

@@ -73,6 +73,14 @@ as its own composition.
    `asset_analyze` pass, then overlay the title card per format onto each final canvas and file the
    set in a collection.
 
+## Related skills
+
+- `scenario-image-editing`: for resize, expand and generative reframe on stills.
+- `scenario-video-editing`: for video resize and re-encode.
+- `scenario-luma-video`: when a clip needs generated edges for a new ratio (Ray Reframe).
+- `scenario-ltx-editing`: for LTX Video Reframe, which keeps the source whole.
+- `scenario-text-overlay`: to letter each final canvas last.
+
 ## Common mistakes
 
 - Re-prompting per format: five generations of one prompt are five different images; derive from the

@@ -149,6 +149,15 @@ with a pickaxe, and two levels, a mushroom forest and a crystal mine." Pass `tea
 8. **Check.** Play each strip at its fps from `<name>_meta.json`, tile the texture across a wall,
    and draw a long and a short platform.
 
+## Related skills
+
+- `scenario-gpt-image`: stills and pose sheets from a reference, with a transparent background
+  option.
+- `scenario-retro-diffusion`: pixel-art sprites at their real size; check its size cap against the
+  template first.
+- `scenario-kling`: image-to-video with start and end frames for the cycle clips.
+- `scenario-sprite-animation`: frame tools and engine slicing.
+
 ## Common mistakes
 
 - **An end frame on run or walk.** Pinning the still at both ends of short locomotion spends the

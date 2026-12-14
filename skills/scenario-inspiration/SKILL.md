@@ -65,6 +65,14 @@ deliberately never repeated.
    `asset_download`, `curl -L`, `upload_asset`. `asset_update` each with its reason, tag the
    anti-references, hand the collection id to `scenario-image` or `scenario-consistency`.
 
+## Related skills
+
+- `scenario-consistency`: when the chosen direction must hold across a whole batch, character or
+  style.
+- `scenario-krea`: when the board's references should drive a style-consistent series, with a
+  strength per reference image.
+- `scenario-image`: to generate from the board.
+
 ## Common mistakes
 
 - Skipping prime and searching the brief's own words, which returns the category reflex sorted by

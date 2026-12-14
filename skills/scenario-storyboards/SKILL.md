@@ -70,6 +70,12 @@ shot's exit pose to the next shot's entry.
 6. Letter with `scenario-text-overlay`, composite the cards as layers, assemble the page, then file
    panels and page in a collection (`scenario-asset-analysis`).
 
+## Related skills
+
+- `scenario-gpt-image`, `scenario-gemini-image`: panels anchored to the hero reference.
+- `scenario-comic-creator`: a whole comic, from story to delivered pages.
+- `scenario-seedance-storyboard`: animating panels when movement carries across cuts.
+
 ## Common mistakes
 
 - Generating a page in one run: panels from a single prompt cannot be regenerated one at a time, so

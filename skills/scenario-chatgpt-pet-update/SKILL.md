@@ -99,6 +99,14 @@ For a v1 to v2 upgrade (`init --version 2 --only look`), run `look-cardinals`, `
 `look-10` as the create skill describes and write the direction verdicts; the build keeps rows 0-8
 and adds the two look rows.
 
+## Related skills
+
+- `scenario-chatgpt-pet-create`: when the art is not a 1536x1872 or 1536x2288 sheet, or a new pet is
+  wanted.
+- `scenario-gpt-image`: when a row's regeneration needs the sizing, reference or edit rules of the
+  first model this workflow runs.
+- `scenario-gemini-image`: the same for the second model, when the first is blocked.
+
 ## Common mistakes
 
 - Overwriting the user's file or installed pet: work on a copy, and replace an installed Codex pet

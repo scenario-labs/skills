@@ -74,6 +74,12 @@ attribute the improvement, so the next failure restarts from zero.
 5. `jobs_wait` the fix runs, then re-critique only the two new assets with the byte-identical
    instruction. Clean round: stop, file the keepers in a collection (`scenario-asset-analysis`).
 
+## Related skills
+
+- `scenario-model-comparison`: when every rubric line fails and the model must change.
+- `scenario-gpt-image`, `scenario-flux-image`: masked inpaint or an instruction edit of one defect.
+- `scenario-quality-gate`: critique against a configured brand brief.
+
 ## Common mistakes
 
 - Judging by glancing at `asset_display` in chat: unrecorded impressions do not accumulate; verdicts

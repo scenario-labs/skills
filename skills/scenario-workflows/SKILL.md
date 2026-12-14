@@ -97,6 +97,11 @@ contiguous nor ordered.
      can lag and grow.
    - Never call `usage` undated for a run's cost: it then covers the last 31 days.
 
+## Related skills
+
+- `scenario-workflow-authoring`: to create or edit the graph instead of running it.
+- `scenario-task-tracking`: when a run is refused with `task-id-required`.
+
 ## Common mistakes
 
 - Guessing input keys from labels or the node graph instead of reading `inputs[]`.

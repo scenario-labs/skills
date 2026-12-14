@@ -107,6 +107,13 @@ seconds. The disciplines and the repair path are in
    cuts than scripted: most handoffs render as camera moves, so cut the delivered take at the twelve
    scripted points.
 
+## Related skills
+
+- `scenario-seedance`: parameter contract, conditioning traps and sound lanes.
+- `scenario-seedance-drafts`: cheap draft takes before a final.
+- `scenario-seedance-music-video`: when the shots follow a song.
+- `scenario-viggle-video`: when the choreography already exists as footage to move onto a character.
+
 ## Common mistakes
 
 - Prompting choreography as adjectives ("dances energetically"): timecoded verbs and edge poses

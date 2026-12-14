@@ -125,6 +125,14 @@ criteria.
    notes) and file the three outputs and the sheet in a collection (`collection_create`, then
    `collection_add_assets`), tagging each output with its model id through `asset_add_tags`.
 
+## Related skills
+
+- `scenario-image`: for the image candidates; load the candidate's family skill, when one exists,
+  for the tuning it prescribes.
+- `scenario-video`: for video candidates.
+- `scenario-audio`: for audio candidates.
+- `scenario-3d`: for 3D candidates.
+
 ## Common mistakes
 
 - Quoting `recommend`'s numbers as results: they are modeled. Cost from the `dry_run` quote, time

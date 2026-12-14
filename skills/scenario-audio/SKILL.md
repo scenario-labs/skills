@@ -44,13 +44,11 @@ scope (`team_id`, `project_id`): see the `scenario` skill.
   compositor lays a finished track (score, voiceover, re-voiced take) over a clip as an audio layer,
   per `scenario-video-assembly`; for speech-to-text transcription, `recommend` with the need in the
   user's own words.
-- Stem separation: one named stem per run (discover with `recommend`), vocals included, with no
+- Stem separation (discover with `recommend`): one member returns vocals, drums, bass and other in
+  one run, any combination, one file each; another returns one named stem per run. Neither has an
   instrumental option. Voice isolation returns the clean speech and never the removed music and
   effects as a second stem, so a two-stem split (voice against everything else) is a gap to report,
   not a member to keep hunting for.
-
-Per-family contracts: `scenario-elevenlabs` (speech, dubbing, re-voicing, music, SFX),
-`scenario-ace-step` and `scenario-minimax-music` (songs), `scenario-sonilo` (SFX and video scoring).
 
 ## Worked example: a game sound effect
 
@@ -144,6 +142,16 @@ the same length, so `dry_run` the whole plan first. The repaint, edit and add-la
 regenerate inside the original's duration and never lengthen it, and `recommend` ranked an older
 text-to-music member for "extend a song" at authoring time: an extension is not a `txt2audio` need,
 so do not take that pick.
+
+## Related skills
+
+- `scenario-elevenlabs`, `scenario-gemini-tts`, `scenario-minimax-speech`: when speech is the job;
+  ElevenLabs also dubs and re-voices.
+- `scenario-ace-step`, `scenario-minimax-music`, `scenario-lyria`: when a song with vocals is the
+  job.
+- `scenario-sonilo`, `scenario-audio-studio`: when sound is made for a video, or must follow a tempo
+  or cuts.
+- `scenario-segmentation`: when a song must be split into stems.
 
 ## Common mistakes
 

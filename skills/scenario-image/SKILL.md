@@ -119,6 +119,13 @@ size and position". Anything unnamed is open to change.
 6. `jobs_wait`; its ~180s timeout is not an error, so re-call it with the returned `pending_job_ids`
    as `job_ids`. Then `asset_display` to review and `asset_download` to save.
 
+## Related skills
+
+- `scenario-flux-image`, `scenario-qwen-image`, `scenario-krea`: further families, each with its own
+  sizing, reference and edit contract.
+- `scenario-recraft`, `scenario-retro-diffusion`: when the output is SVG or pixel art.
+- `scenario-segmentation`: when the job is a mask, cutout or layer split.
+
 ## Common mistakes
 
 - Passing a bare string where the schema marks the reference field `array: true`: it is dropped

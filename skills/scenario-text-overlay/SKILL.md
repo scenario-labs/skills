@@ -97,6 +97,12 @@ face turns generic.
    `scenario-video-assembly`); `jobs_wait`, then `asset_display`.
 5. The French variant is the same payload with one `value` edited, never a new template.
 
+## Related skills
+
+- `scenario-video-assembly`: the compose layer contract for placing a card.
+- `scenario-caption-studio`: spoken words burned in as styled captions.
+- `scenario-ideogram`: type that is part of the artwork itself, such as a poster or logo.
+
 ## Common mistakes
 
 - Baking changeable strings into the template: variants and localizations should be edits to

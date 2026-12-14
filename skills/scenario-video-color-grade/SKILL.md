@@ -152,6 +152,12 @@ The grading is local; only the masks come from Scenario, and the mask job never 
 At authoring time, twelve looks on an 8-second loop cost 112 CU in all: two masks and the reel's
 music. The grades themselves cost nothing.
 
+## Related skills
+
+- `scenario-segmentation`: when selective color needs a mask video of a named object.
+- `scenario-video-editing`: when preset LUTs or deterministic edits run on long clips.
+- `scenario-audio`: for the music of a reel.
+
 ## Common mistakes
 
 - **Writing a recipe a preset already covers.** Log conversion and film-stock emulations are

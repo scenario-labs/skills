@@ -1,6 +1,6 @@
 ---
 name: scenario-seedream
-description: "Use when generating or editing images with Seedream models on Scenario via MCP: text-to-image, reference-image editing, posters or packaging with exact in-image text, transparent PNG output, keeping a cutout's alpha through an edit, sets of related images in one run, splitting an image into transparent PNG layers with Layerize, or replacing a retired Seedream version. Keywords: Seedream 5.5, 5.0 Pro, Lite, Flash, 4.5, 4.0, Layerize, ByteDance, txt2img, img2img, layer extraction."
+description: "Use when generating or editing images with Seedream models on Scenario via MCP: text-to-image, image to image, edit by instruction, combining or restyling from reference images, character and product sheets, posters or packaging with exact in-image text, transparent PNG output, sets of related images in one run, splitting an image into layers, or replacing a retired version. Keywords: Seedream 5.5, 5.0 Pro, Lite, Flash, 4.5, Layerize, ByteDance, txt2img, img2img, multi-reference."
 license: MIT
 ---
 
@@ -8,9 +8,11 @@ license: MIT
 
 ## Overview
 
-Seedream, ByteDance's image family on Scenario, spans generation, reference-driven editing, and
-Layerize members that only take images apart. The members agree on little else, so discover them
-with `search` and read `model_schema_get` before every run.
+Seedream is ByteDance's image family on Scenario. At authoring time three generators create and edit
+through one `prompt` plus `referenceImages`: 5.5 (the flagship, tagged `sc:featured`), 5.0 Pro (the
+previous generation, still listed), and 5.0 Lite. Two Layerize members do the reverse job and split
+one image into transparent layers. No member has a mask, seed, strength, or negative prompt.
+Discover members with `search` and read `model_schema_get` before every run.
 
 Connection and the core loop: see the `scenario` skill; model-agnostic image work: the
 `scenario-image` skill. If a sibling skill named here is missing from your available skills, load it
@@ -18,147 +20,226 @@ with `skill_get` (Scenario MCP) or ask the user to install it
 (https://github.com/scenario-labs/skills#install); unattended, proceed from tool schemas and flag
 the gap.
 
-## Route to a current member
-
-Seedream retires whole generations. Read each `search` hit's `tags` before routing:
-
-- `Deprecated` marks a retired member: never route new work to it, even when `recommend` still ranks
-  it or the user names it.
-- `deprecated:<model id>` names the successor: switch to that id and read its schema, since fields
-  differ. A job the successor does not document follows its lane below instead.
-- A bare `Deprecated` names none: pick the current member by lane below.
-- `sc:featured` marks the current flagship.
-
-At authoring time, 5.5 replaced 5.0 Flash, 5.5 Layerize replaced 5.0 Flash Layerize, and 4.0 and
-Dreamina 3.1 point to 5.0 Pro. 4.5 carries a bare tag: its edits go to 5.5, its sequence sets to
-Lite. An alpha-keeping edit from 4.5 or 5.0 Flash goes to Pro, but only when the cutout is the sole
-reference (see Transparent output). Tell the user which member runs instead of the one they named.
-Unattended, run it only inside the task's budget or count, and report the swap; otherwise report the
-price and stop.
-
 ## Quick reference
 
 At authoring time (fields and caps are per member, read the live schema):
 
-| Member           | References                  | Sizing                                         | Notes                                                  |
-| ---------------- | --------------------------- | ---------------------------------------------- | ------------------------------------------------------ |
-| 5.5              | `referenceImages`, up to 10 | exact `width` and `height`, 672 to 4368, by 16 | default; `background`: auto, opaque, transparent       |
-| 5.0 Pro          | `referenceImages`, up to 10 | exact `width` and `height`, 672 to 3136, by 16 | `optimizePromptMode`; `background` keeps alpha         |
-| 5.0 Lite         | `referenceImages`, up to 14 | `width` and `height`, 1024 to 6240, by 16      | the only sequence member; 2048-char prompt             |
-| 5.5 Layerize     | one `image`, required       | `size` tier: auto, 1K, 1.5K, 2K                | `maxImages` 3 to 100, billed in full; text recognition |
-| 5.0 Pro Layerize | one `image`, required       | `size` tier: auto, 1K, 1.5K, 2K                | up to 16 cutouts; `optimizePromptMode`                 |
+| Member       | Input                       | Sizing                                 | Only here                                              |
+| ------------ | --------------------------- | -------------------------------------- | ------------------------------------------------------ |
+| 5.5          | `referenceImages`, up to 10 | `width`, `height`, 672 to 4368, by 16  | `background`: auto, opaque, transparent                |
+| Pro          | `referenceImages`, up to 10 | `width`, `height`, 672 to 3136, by 16  | `optimizePromptMode`; `background` keeps an alpha      |
+| Lite         | `referenceImages`, up to 14 | `width`, `height`, 1024 to 6240, by 16 | sequence sets; prompt cap 2048 characters              |
+| 5.5 Layerize | one `image`, required       | `size`: auto, 1K, 1.5K, 2K             | `maxImages` 3 to 100, billed in full; text recognition |
+| Pro Layerize | one `image`, required       | `size`: auto, 1K, 1.5K, 2K             | `optimizePromptMode`; up to 16 cutouts                 |
 
-- **5.5**: the default for generation and edits, 3500-char prompt. `recommend` modeled a 2K square
-  at about 6 CU and 30 s, against 9 CU and 86 s on 5.0 Pro, at authoring time.
-- **5.5 pixels**: the schema caps the total near 8.3 MP, but the catalog card says about 4.2 MP
-  (2048x2048, 2560x1440). Treat 4.2 MP as the ceiling until a run confirms more.
-- **5.0 Pro**: when the user asks for it, or to keep one cutout's alpha through an edit.
-  `optimizePromptMode` `standard` (default) reasons about the prompt first and is slower; `fast`
-  costs the same and is usually enough when a reference sets the composition.
-- **5.0 Lite**: past 10 references, or a related set in one run: `sequentialImageGeneration: "auto"`
-  plus `maxImages`, input plus generated capped at 15. The set may come back short of `maxImages`.
-- **Size fields**: the 5.5, Pro, and Lite schemas say `width` and `height` apply only under a Custom
-  resolution or size, yet none exposes that field. Send the pixels and check the delivered size on
-  the first output.
+The input combination picks the job:
 
-On the generators, mode follows from the inputs. Empty `referenceImages` is text-to-image; one or
-more is an edit or a multi-reference generation, where the prompt gives each reference a role by
-position. The array shape holds even for one asset. `dry_run` before every batch: the estimate
-prices the run exactly as submitted, a whole sequence included.
+| Job                           | Inputs that trigger it                                                 | Members        |
+| ----------------------------- | ---------------------------------------------------------------------- | -------------- |
+| Generate                      | `prompt` alone                                                         | 5.5, Pro, Lite |
+| Edit by instruction           | one reference, prompt naming the change and what stays                 | 5.5, Pro, Lite |
+| Combine                       | several references, each given a role by position in the prompt        | 5.5, Pro, Lite |
+| Restyle, or new subject       | source or style image, the style also described in words               | 5.5, Pro, Lite |
+| New view, relight, sheet      | reference plus the camera, light, or layout to apply                   | 5.5, Pro, Lite |
+| Exact in-image text           | quoted copy in the prompt, with or without a reference                 | 5.5, Pro       |
+| Transparent PNG               | `background: "transparent"`                                            | 5.5            |
+| Edit a cutout, alpha kept     | exactly one reference that carries alpha, `background: "transparent"`  | Pro            |
+| Set of related images         | `sequentialImageGeneration: "auto"`, `maxImages`, a prompt for the set | Lite           |
+| Split into layers             | `image`, optional prompt naming the parts                              | Layerize       |
+| Read printed text from layers | `textRecognition: true`, no prompt, high `maxImages`                   | 5.5 Layerize   |
 
-## Transparent output
+- **Start on 5.5**: the default, prompt cap 3500 characters; at authoring time `recommend` modeled
+  it cheaper and faster than Pro.
+- **Pro**: on request, or to keep one cutout's alpha through an edit. `optimizePromptMode`
+  `standard` (default) reasons about the prompt first and is slower; `fast` costs the same and is
+  usually enough when a reference sets the composition.
+- **Lite**: past 10 references, or a set in one run. Input plus generated images cap at 15, and the
+  set may come back short of `maxImages`. Lite's catalog card claims no text rendering: proofread
+  every image of a set.
+- **`referenceImages` is an array** even for one asset. Empty is text-to-image.
+- **Size**: the generator schemas say `width` and `height` apply only under a Custom resolution, yet
+  none exposes that field. Send the pixels and read the delivered size from `asset_get`. 5.5's
+  schema caps the total near 8.3 million pixels, but its catalog card says about 4.2 million
+  (2048x2048, 2560x1440): treat 4.2 million as the ceiling until a run confirms more.
+- **Price**: `referenceImages`, sizing, `sequentialImageGeneration`, `maxImages`, and Layerize
+  `size` carry `cost_impact`. Run `dry_run=true` on the exact payload after touching any; it prices
+  a whole sequence as submitted.
 
-Two contracts, read from the schemas:
+## Route to a current member
 
-- **5.5**: `background: "transparent"` asks for a transparent PNG from the prompt; a text-only run
-  returned a real alpha channel at authoring time. The default `auto` lets the prompt decide, so set
-  it on every run that must come back transparent, or opaque. Whether it keeps a reference's alpha
-  was not tested.
-- **5.0 Pro**: `background: "transparent"` keeps an existing cutout transparent through an edit; it
-  does not cut a subject out. It applies only with exactly one reference that already carries an
-  alpha channel, and is ignored otherwise. It defaults to `opaque`, so a restyle that omits it
-  flattens the cutout. Not run-tested at authoring time. With more references, run 5.5 with
-  `background: "transparent"` instead, and check the result.
+Read each `search` hit's `tags` before routing:
 
-Check the alpha on the downloaded file, since `asset_display` composites transparency away. With
-Pillow (`uv run --with pillow` when it is missing), `Image.open(path).getchannel("A").getextrema()`
-should start at 0 (fully transparent pixels exist), and an image with no `A` channel was flattened.
-That check proves only a transparent surround: a translucent part (glass, a soft shadow) can come
-back opaque and still pass, so on an edit compare that region's alpha with the source's. When the
-alpha is missing, generate on a plain field and run background removal (the `scenario-image-editing`
-skill), or split the image with Layerize.
+- `Deprecated` marks a retired member: never run it, even when `recommend` still lists it or the
+  user names it.
+- `deprecated:<model id>` names the successor: switch to it and read its schema, since fields
+  differ. A job the successor does not document follows its lane in the tables above.
+- A bare `Deprecated` names none: pick the current member by lane.
+
+| Replaced member             | Use instead                                     |
+| --------------------------- | ----------------------------------------------- |
+| 5.0 Flash                   | 5.5                                             |
+| 5.0 Flash Layerize          | 5.5 Layerize                                    |
+| 4.0, Dreamina 3.1           | Pro                                             |
+| 4.5 (bare tag)              | 5.5 for edits, Lite for sequence sets           |
+| 4.5 or 5.0 Flash alpha edit | Pro, only when the cutout is the sole reference |
+
+Tell the user which member runs. Unattended, run it only inside the task's budget or count and
+report the swap; otherwise report the price and stop.
+
+## Prompting and references
+
+Subject first with its distinguishing details, then style, composition, lighting. Name a
+photographic medium (camera, lens, film) instead of "cinematic": short prompts drift to a plain or
+cartoon-like look. State the key light's direction, and write positions out (place in frame, facing
+direction, foreground and background).
+
+References carry no role field: the prompt assigns one per position, then lists what stays:
+
+- "Image 1 is the product, image 2 is the model, image 3 is the scene. Keep the bottle's shape,
+  logo, and colors, and her face and hairstyle, exactly as in the references." What the prompt does
+  not claim is not kept.
+- Style comes from a picture, not a name: pass an image in the target style and describe that style
+  in words too, adding "for style only, none of its content". Named show styles come out generic.
+- Build a character sheet first (face close-up, full-body front and back, plain gray ground) and
+  attach it to every later still. A white ground gave a bright studio look that carried forward.
+- For a sheet or grid, state the count, rows, columns, and view order, and match the canvas: at
+  authoring time four views held on 16:9 and six expressions on 3:2, where a square canvas squeezed
+  the figures or changed the row count.
+
+Edits take no mask. Make one change per round and write each prompt self-contained: the change, then
+what stays ("change only the background from cream to sage green; keep the text on the product, the
+bottle's shape, and everything on the table"). Practitioners report identity and logos holding
+across five to ten single-change rounds, with artifacts late (untested on Scenario at authoring
+time: check each output). On-image text is lost first, so repeat the copy word for word in every
+round. On Pro at authoring time:
+
+- relighting and adding an object held the source;
+- removal succeeded but re-framed the scene;
+- a restyle needed a strict target (a three-color illustration); a subtle one barely changed it.
 
 ## Write the exact copy into the prompt
 
-5.5 and Pro render legible in-image text; Pro's catalog card also names non-Latin scripts. Lite's
-card claims no text rendering, so proofread every image of a Lite set. Quote the exact strings in
-the prompt instead of paraphrasing them, and give each a position and a size rank (headline across
-the top, date line small at the foot). Keep to a few elements at one or two sizes: letters are
-drawn, not typeset, so paragraphs and many small labels turn to shapes. Copy past that budget (tour
-dates, credits) is composited in post from the start. Proofread with `asset_display`; a word that
-garbles is spelled out letter by letter after the quoted string on the rerun, and one that still
-garbles goes to post. To swap copy on a reference, quote the new string, pin its position, and
-require the original typeface, size and color with everything else unchanged.
+5.5 and Pro render legible in-image text; Pro's catalog card also names non-Latin scripts.
 
-## Layerize: one image in, an editable stack out
+- Say what the asset is, then the layout, then the exact copy in quotes, line by line, with
+  position, relative size, weight, and color. Never paraphrase the strings.
+- Keep to a few elements at one or two sizes: letters are drawn, not typeset, so paragraphs and many
+  small labels warp, repeat words, or turn to shapes. Copy past that budget (tour dates, credits) is
+  composited in post.
+- Proofread with `asset_display`. Spell a garbled word letter by letter after the quoted string on
+  the rerun, and move copy that still fails to post.
+- To swap copy on a reference, quote the new string, pin its position, and require the original
+  typeface, size, and color with everything else unchanged.
 
-Layerize returns a base layer plus transparent PNG cutouts, rebuilding the background behind
-whatever it lifts.
+## Transparent output
 
-- **5.5 Layerize**: `maxImages` (3 to 100, base included, default 10) caps the split. Higher usually
-  splits finer, and the run is billed for `maxImages` even when fewer come back.
-- **Layerize price**: at 1K, `maxImages` 4 priced 19.75 CU and 10 priced 43.75 CU at authoring time,
-  often several times the source image. Budget the split before spending on its source.
-- **Text recognition**: `textRecognition: true` on 5.5 Layerize also returns the text, font, and
-  style of printed-text layers. It works best with no prompt and a high `maxImages`, and never reads
-  artistic or handwritten text. At `maxImages` 4, a one-line sign stayed baked into its graphic and
-  no text came back.
-- **5.0 Pro Layerize**: up to 16 cutouts; `optimizePromptMode` `fast` trades some split fidelity for
-  speed.
+- **5.5**: `background: "transparent"` returns a PNG with real alpha; a text-only run returned an
+  alpha channel at authoring time. The default `auto` lets the prompt decide, so set the field on
+  every run that must come back transparent, or opaque. One run at authoring time cut a labeled
+  bottle out of an uploaded photo, label kept. No output-format field exists.
+- **Pro**: `background: "transparent"` only keeps an existing cutout transparent through an edit; it
+  does not cut a subject out. It needs exactly one reference that already carries alpha, is ignored
+  otherwise, and defaults to `opaque`, so a restyle that omits it flattens the cutout. With more
+  references, run 5.5 with `background: "transparent"` instead.
 
-The prompt picks the mode: empty runs a full automatic split, and an enumerated list of parts
-("Separate this poster into transparent layers: headline, product, shadow, background") cuts better
-than "all layers". On the 5.0 members, `<bbox>x1 y1 x2 y2</bbox>` (0 to 1000 grid, origin top left)
-confined the split to one region; 5.5's card names only full and named-part splits. Set `size`
-explicitly, since auto inherits the source's tier and the tier moves the price. There is no PSD
-export. On the 5.0 members, layers came back cropped to their own bounds, with bbox and z-index
-metadata. On 5.5, at authoring time:
+Check alpha on the downloaded file (`asset_display` hides it). With Pillow,
+`Image.open(path).getchannel("A").getextrema()` should start at 0; a file with no `A` channel was
+flattened. That proves only a transparent surround: a translucent part (glass, a soft shadow) can
+come back opaque and still pass, so on an edit compare that region's alpha with the source's. When
+the alpha is missing, generate on a plain field and run background removal (the
+`scenario-image-editing` skill), or split the image with Layerize.
 
-- a layer came back full-frame or cropped and rescaled (1312x799 for an 800x487 box), so place each
-  by its bounding box;
-- the base came back opaque, a rebuilt background, even from a transparent source;
-- `job_get` with `verbose: true` holds each layer's `name`, `bounding_box` (`absolute` in source
-  pixels, `normalized` on a 0 to 1000 grid), `z_index`, and `text_recognition` under
-  `metadata.output.layers`; `asset_get` on a layer holds none of them.
+## Layerize: one image in, a stack out
 
-## Worked example: a poster, then its layers
+Layerize returns an opaque base plus transparent PNG cutouts and rebuilds what each cutout hid. It
+edits nothing, and there is no layered file export.
 
-1. `search` with `target="models"`, `query="seedream"`, `public=true`. Skip hits tagged `Deprecated`
-   and prefer the `sc:featured` generator, e.g. `model_bytedance-seedream-5-5` (a live hit at
-   authoring time: re-discover each session).
-2. `model_schema_get` with that id: sizing fields, caps, defaults.
-3. `model_run` with that id, `dry_run=true`, and
-   `parameters={"prompt": "Concert poster, teal and cream, screen-print grain. Headline \"MIDNIGHT ORBIT\" across the top, date line \"Nov 14, Union Hall\" small at the foot.", "width": 1600, "height": 2368, "background": "opaque"}`;
-   both sizing fields move price. Unattended, continue only inside the task's budget; otherwise
+- **Prompt**: empty runs a full automatic split; a list of parts ("headline, product, shadow,
+  background") cuts better than "all layers".
+- **5.5 Layerize**: `maxImages` (base included) caps the split and is billed in full even when fewer
+  layers come back. A split often costs several times its source image: `dry_run` it first.
+- **Size**: set `size` explicitly; auto inherits the source's tier, and the tier moves the price.
+- **Placement**: layers come back cropped or rescaled. `job_get` with `verbose: true` holds each
+  layer's `bounding_box` and `z_index` under `metadata.output.layers`; `asset_get` holds none.
+
+Region splits, text recognition, Pro Layerize, and placement detail:
+[references/layerize.md](references/layerize.md).
+
+## When to pick this family, when to look elsewhere
+
+Pick it for multi-reference composition, chained edits, sheets, short exact copy, and native
+transparent assets. Look elsewhere for:
+
+- a region that must stay pixel-identical (no mask field), or strength-controlled image to image;
+- a reproducible result from a seed, or many takes in one run;
+- exact counts and positions (a five-cup layout failed on Pro at authoring time);
+- likeness-critical try-on (an accessory test on Pro drifted), small distant faces, hands;
+- upscaling, seamless textures, or video;
+- named characters and public figures from text alone: supply them as images.
+
+Decide live: call `recommend` with `capability` (`txt2img` or `img2img`) and the user's own words.
+When two candidates are close, run one same-input test at the smallest canvas.
+
+## Worked example: a product banner, then its layers
+
+1. `recommend` with `capability="img2img"` and the user's request; on `no_match`, stop and report.
+   To run this family, `search` with `target="models"`, `query="seedream"`, `public=true`, skip hits
+   tagged `Deprecated`, and take the `sc:featured` generator, e.g. `model_bytedance-seedream-5-5` (a
+   live hit at authoring time: re-discover each session).
+2. `model_schema_get` with that id: reference cap, sizing bounds, `background` values.
+3. `upload_asset` the product photo (see the `scenario` skill) to get its asset id.
+4. `model_run` with `dry_run=true` and
+   `parameters={"prompt": "Sale banner for a web shop. Image 1 is the product: keep the can's shape, label text, logo, and colors exactly. The can stands left of center on wet slate, soft key light from the upper left, teal background. Headline \"COLD BREW WEEK\" in bold white capitals across the top right. Line \"TWO FOR ONE\" smaller, below the headline. No other text.", "referenceImages": ["asset_can"], "width": 2048, "height": 1152, "background": "opaque"}`.
+   Both sizing fields move the price. Unattended, continue only inside the task's budget; otherwise
    report the price and stop.
-4. Rerun `model_run` without `dry_run` and with `wait=false`, then `jobs_wait` with the returned job
-   id, re-called with `pending_job_ids` on timeout, never a second `model_run`.
-5. `asset_display` and proofread the rendered text.
-6. `model_schema_get` on the 5.5 Layerize hit, then `model_run` with that id, `dry_run=true`, and
-   `parameters={"image": "<poster asset id>", "prompt": "Separate this poster into transparent layers: the headline text, the date line, and the background. Clean edges, complete transparency.", "size": "2K", "maxImages": 4}`.
+5. Rerun without `dry_run` and with `wait=false`, then `jobs_wait` with the returned job id,
+   re-called with `pending_job_ids` on timeout, never a second `model_run`.
+6. `asset_display`: proofread both strings, compare the label with the source, and check the
+   delivered size.
+7. `search` for the 5.5 Layerize hit, `model_schema_get` on it, then `model_run` with that id,
+   `dry_run=true`, and
+   `parameters={"image": "asset_banner", "prompt": "Separate this banner into transparent layers: the headline, the second line, the can, and the background.", "size": "1K", "maxImages": 5}`.
    Rerun without `dry_run` under the same budget rule.
-7. `jobs_wait`, then `asset_display` each layer and `asset_download` the keepers.
+8. `jobs_wait` as above, `job_get` with `verbose: true` for the bounding boxes, then `asset_display`
+   each layer (count against `maxImages`) and `asset_download` the keepers.
+
+## What you can control and keep consistent
+
+- **Reference images by position** (`referenceImages`: up to 10 on 5.5 and Pro, 14 on Lite): give
+  each image a job by position and list what stays (see Prompting and references).
+- **Transparent background** (`background`): a PNG with alpha on 5.5; on Pro, only an existing
+  cutout keeps it (see Transparent output).
+- **Sequence mode** (`sequentialImageGeneration`, `maxImages` on Lite): a set of related images from
+  one prompt.
+- **Layer split** (part list in `prompt`; `maxImages` and `textRecognition` on 5.5 Layerize): which
+  elements separate, how fine the split is, and printed text read back.
+
+## Related skills
+
+- `scenario-gpt-image`: when a region must stay identical under an alpha mask.
+- `scenario-phota`: when likeness matters in a photo of a person, or an enhancement pass must keep
+  identity.
+- `scenario-textures`: when the need is seamless tiles or PBR maps.
+- `scenario-image-editing`: to upscale a finished image or remove a background.
 
 ## Common mistakes
 
 - Running a member tagged `Deprecated` because `recommend`, an old note, or the user named it:
   follow its `deprecated:` successor, or the lanes above.
-- Reusing one member's parameter block on another: 5.5's 4368 px side is past Pro's 3136 cap, and
-  Layerize takes tier enums, not pixels.
-- Passing `referenceImages` to Layerize or `image` to the generators: the input field's name and
-  shape differ per member.
-- Expecting Layerize layers to overlay the source directly: reposition with the returned metadata.
-- Asking 5.5 or Pro for a sequence: only Lite has the sequence fields.
-- Moving a 3000-character prompt from 5.5 or Pro to Lite: prompt caps are per member.
-- Setting Pro's `background` to `transparent` on a text-only run or a flattened reference: it is
-  ignored, and the image comes back opaque.
+- Using Layerize to isolate one element in place. At authoring time a poster split returned a base
+  plus four layers cropped to different sizes, and the base still held some elements. For one
+  element at its own place and size, ask an image editing model (`recommend` with `img2img`) for it
+  on a transparent background.
+- Reusing one member's parameter block on another: 5.5's 4368 px side is past Pro's 3136 cap, Lite
+  starts at 1024, a 3000-character prompt is past Lite's cap, and Layerize takes tier enums.
+- Passing `referenceImages` to Layerize or `image` to the generators.
+- Asking 5.5 or Pro for a sequence, or several outputs: only Lite has the sequence fields.
+- "Keep everything else" with nothing listed: the model invents (a logo on a plain hoodie, fake
+  label text, a mustache after "retain any facial hair"). List what stays, and drop conditional
+  clauses about things the reference does not show.
+- Checking only the count in a multi-reference run: one of ten characters was replaced, and small
+  details (a handle, a pin) drop. Compare each reference with the output.
+- Rerunning a spatial miss unchanged: it returns the same image. State position or direction for
+  every subject, then rerun.
+- Continuing a chain after the text broke: go back to the first bad round and rerun it with the
+  headline verbatim.
