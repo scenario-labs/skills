@@ -186,6 +186,14 @@ class VariantRefusalTests(unittest.TestCase):
         self.assertEqual(self.run_cells(p).returncode, 0)
         self.assertEqual(sorted(f.name for f in qa.iterdir()), ["story_1-hook.png"])
 
+    def test_the_summary_lists_only_the_files_this_run_built(self):
+        p = self.project("subset", [{"name": "a"}])
+        self.assertEqual(self.run_cells(p, "--networks", "meta").returncode, 0)  # run_cells passes web; last wins
+        self.assertEqual(self.run_cells(p).returncode, 0)
+        row = json.loads((p / "variants" / "summary.json").read_text(encoding="utf-8"))[0]
+        self.assertEqual(sorted(row["stamps"]), ["web"])
+        self.assertFalse((p / "variants" / "demo-a" / "dist" / "meta").exists())
+
     @unittest.skipIf(sys.version_info < (3, 10), "EncodingWarning needs Python 3.10")
     def test_text_files_are_read_and_written_as_utf8(self):
         # a call without encoding= uses the locale's code page on Windows: the warning, made an error, catches it here

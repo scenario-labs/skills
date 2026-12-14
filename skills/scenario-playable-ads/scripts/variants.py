@@ -148,6 +148,9 @@ for name in names:
     # a rebuild drops every QA report of the earlier build (the cell is this script's), so skin_check.py never reads one
     for rep in (d / "qa").glob("report*.json"):
         rep.unlink()
+    # and its dist/, written only by build.py for this cell: a file a narrower rebuild leaves would be listed as built
+    if (d / "dist").is_dir() and not (d / "dist").is_symlink():
+        shutil.rmtree(d / "dist")
     rec = d / COPIES
     copies = set(json.loads(rec.read_text(encoding="utf-8"))) if rec.exists() else set()
     for item in LINKS:

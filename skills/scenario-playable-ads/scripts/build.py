@@ -220,6 +220,11 @@ for path, code in VENDOR:
         print(f"note: {path} (third-party) contains fetch/XHR/storage code; QA must still see zero requests")
 html = re.sub(r"\{\{([\w.-]+)\}\}", inline, html)
 assert "{{" not in html, "unresolved asset token"
+# a cell's cfg (a fallback font, a skin's image) carries the same tokens: inline them here, before the source check
+for tok in sorted(set(re.findall(r"\{\{([\w.-]+)\}\}", json.dumps(VARIANT["cfg"])))):
+    assert (root / "assets" / "web" / tok).exists() or tok in OPTIONAL, \
+        f"variant {VARIANT['name']}: cfg names {{{{{tok}}}}}, but assets/web/{tok} does not exist"
+VARIANT["cfg"] = json.loads(re.sub(r"\{\{([\w.-]+)\}\}", inline, json.dumps(VARIANT["cfg"])))
 
 
 def pack_scripts(page):

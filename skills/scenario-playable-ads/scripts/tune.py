@@ -20,10 +20,11 @@ rebuilt per try. Writes the values into config.json (not with --dry) and qa/tune
 plays fast and coarse, qa.py --speed 2 is the check that counts. A page error stops the run at once and prints it:
 a config the engine cannot run is fixed first, never tuned around.
 
---variant NAME tunes one cell of variants.json from the base project: its "preset" overrides apply first, the build
-is that cell's (dist/web then holds it), the report is qa/tune_<NAME>.json, and config.json is never written. It
-prints the tuned values as the "preset" to put in that cell's variants.json entry. A cell's own folder links or
-copies the base config.json, so tune.py refuses to write one there.
+--variant NAME, run on the base project, tunes one cell of variants.json in the folder variants.py built for it
+(variants/<project>-NAME/, with that cell's prepared skin art and its own dist/web): the cell's "preset" overrides
+apply first, the report is that folder's qa/tune_<NAME>.json, and no config.json is written. It prints the tuned
+values as the "preset" to put in that cell's variants.json entry. A cell's folder links or copies the base
+config.json, so tune.py refuses to write one there without --variant.
 """
 import argparse
 import glob
@@ -224,6 +225,10 @@ def main():
     cfg = json.loads(cfg_path.read_text(encoding="utf-8"))
     if args.variant:
         cfg = deep_merge(cfg, variant_preset(root, args.variant))
+        cell = root / "variants" / f"{root.name}-{args.variant}"
+        if not (cell / "config.json").exists():
+            sys.exit(f"no cell folder {cell}: run variants.py --only {args.variant} first, then tune it")
+        root = cell  # build and play the cell's own page: its skin art, and never another cell's dist/web
     spec = cfg.get("tune") or {}
     knobs = spec.get("knobs") or []
     assert knobs, "config.json has no tune.knobs"

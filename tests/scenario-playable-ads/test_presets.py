@@ -257,7 +257,7 @@ class TuneTests(unittest.TestCase):
         self.assertEqual(len(resumes), 2)
         self.assertTrue(last_goto < min(resumes) and max(resumes) < first_poll, log)
 
-    def tuned_cell(self, argv, cell_link=False):
+    def tuned_cell(self, argv, cell_link=False, built_cell=False):
         """Run tune.main() on a small project with a fake browser whose bots always land in their bands."""
         import contextlib
         import io
@@ -275,6 +275,11 @@ class TuneTests(unittest.TestCase):
         (base / "qa_bot.py").write_text("def active(s, t):\n    pass\n\n\ndef fail(s, t):\n    pass\n",
                                         encoding="utf-8")
         root = base
+        if built_cell:  # what variants.py leaves: the cell's own folder, mirroring the project
+            cell = base / "variants" / f"{base.name}-short"
+            cell.mkdir(parents=True)
+            for f in ("config.json", "variants.json", "qa_bot.py"):
+                shutil.copy(base / f, cell / f)
         if cell_link:
             root = base / "variants" / "demo-short"
             root.mkdir(parents=True)
@@ -307,14 +312,23 @@ class TuneTests(unittest.TestCase):
         return base, root, before, builds, out.getvalue(), end.exception.code
 
     def test_a_cell_is_tuned_from_its_own_overrides_and_never_edits_the_base_config(self):
-        base, _, before, builds, out, code = self.tuned_cell(["--variant", "short"])
+        base, _, before, builds, out, code = self.tuned_cell(["--variant", "short"], built_cell=True)
         self.assertEqual(code, 0, out)
+        cell = base / "variants" / f"{base.name}-short"
         self.assertEqual((base / "config.json").read_bytes(), before)
-        self.assertIn(["--variant", "short"], [c[-2:] for c in builds])
-        report = json.loads((base / "qa" / "tune_short.json").read_text(encoding="utf-8"))
+        self.assertEqual((cell / "config.json").read_bytes(), before)
+        # built and played in the cell's own folder: its prepared skin art, its own dist/web, no other cell's page
+        self.assertEqual([(Path(c[2]).resolve(), c[-2:]) for c in builds], [(cell.resolve(), ["--variant", "short"])])
+        report = json.loads((cell / "qa" / "tune_short.json").read_text(encoding="utf-8"))
         self.assertEqual(report["log"][0]["value"], 6)  # the cell's spare, not the base's 3
         self.assertIn('"preset"', out)
         self.assertIn("variants.json", out)
+
+    def test_variant_tuning_needs_the_cell_variants_py_built(self):
+        _, _, _, builds, out, code = self.tuned_cell(["--variant", "short"])
+        self.assertNotEqual(code, 0)
+        self.assertEqual(builds, [])
+        self.assertIn("variants.py", out + str(code))
 
     def test_tuning_inside_a_cell_refuses_to_write_through_its_linked_config(self):
         base, _, before, builds, out, code = self.tuned_cell([], cell_link=True)
