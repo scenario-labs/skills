@@ -2216,6 +2216,24 @@ def unexplode(objs):
     return {"restored": len(objs)}
 
 
+def _rgba_mix_sockets(mix):
+    """Enabled Factor, A, B and Result sockets of an RGBA Mix node.
+
+    ShaderNodeMix keeps one socket per data type under the same name, so
+    `inputs["A"]` is ambiguous and can hit a disabled float socket. After
+    data_type is set, take the socket that matches the name and is enabled.
+    A missing name raises KeyError.
+    """
+    def pick(sockets, name):
+        for socket in sockets:
+            if socket.name == name and socket.enabled:
+                return socket
+        raise KeyError(name)
+
+    return (pick(mix.inputs, "Factor"), pick(mix.inputs, "A"),
+            pick(mix.inputs, "B"), pick(mix.outputs, "Result"))
+
+
 def hookup_maps(low, normal=None, ao=None, uv_map=None, directx=False, ao_preview=False):
     """Wire baked maps into every material of the low: Image (Non-Color) -> Normal Map node
     (tangent, UV map set, OPENGL or DIRECTX convention, 5.1+) -> BSDF Normal. AO stays a
@@ -2251,14 +2269,15 @@ def hookup_maps(low, normal=None, ao=None, uv_map=None, directx=False, ao_previe
             mix = nt.nodes.new("ShaderNodeMix")
             mix.data_type = "RGBA"
             mix.blend_type = "MULTIPLY"
-            mix.inputs["Factor"].default_value = 1.0
+            fac, a, b, result = _rgba_mix_sockets(mix)
+            fac.default_value = 1.0
             src = bsdf.inputs["Base Color"]
             if src.links:
-                nt.links.new(src.links[0].from_socket, mix.inputs["A"])
+                nt.links.new(src.links[0].from_socket, a)
             else:
-                mix.inputs["A"].default_value = src.default_value
-            nt.links.new(ta.outputs["Color"], mix.inputs["B"])
-            nt.links.new(mix.outputs["Result"], src)
+                a.default_value = src.default_value
+            nt.links.new(ta.outputs["Color"], b)
+            nt.links.new(result, src)
         done += 1
     return {"materials": done}
 
@@ -2300,10 +2319,11 @@ def bake_review(low, highs, maps, out_dir, views=("front", "threequarter", "righ
         ta.image = img
         mix = nt.nodes.new("ShaderNodeMix")
         mix.data_type, mix.blend_type = "RGBA", "MULTIPLY"
-        mix.inputs["Factor"].default_value = 1.0
-        mix.inputs["A"].default_value = (0.62, 0.6, 0.58, 1)
-        nt.links.new(ta.outputs["Color"], mix.inputs["B"])
-        nt.links.new(mix.outputs["Result"], b2.inputs["Base Color"])
+        fac, a, b, result = _rgba_mix_sockets(mix)
+        fac.default_value = 1.0
+        a.default_value = (0.62, 0.6, 0.58, 1)
+        nt.links.new(ta.outputs["Color"], b)
+        nt.links.new(result, b2.inputs["Base Color"])
     sc, cam, world = _temp_scene("BX_BakeReview", res, engine)
     world.use_nodes = True
     world.node_tree.nodes["Background"].inputs["Color"].default_value = (0.03, 0.03, 0.035, 1)
