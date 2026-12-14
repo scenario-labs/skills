@@ -57,6 +57,19 @@ class AlignSheetTests(unittest.TestCase):
                 self.assertAlmostEqual(g, w, delta=2)
         self.assertIn("figures scaled by 0.833", log)
 
+    def test_a_figure_too_big_for_its_cell_is_refused(self):
+        # one top-row figure came back twice as tall: at the median scale it would reach into the next row
+        with Image.open(self.edit) as im:
+            big = im.copy()
+        d = ImageDraw.Draw(big)
+        d.rectangle((60 - 24, 140 - 144, 60 + 23, 139), fill=(220, 60, 60, 255))
+        big.save(self.edit)
+        out = playable.run(ALIGN, self.base, self.edit, 4, 2, "--out", self.out, check=False)
+        self.assertNotEqual(out.returncode, 0)
+        self.assertIn("figures too big for their cell", out.stderr)
+        self.assertIn("row 0 column 0", out.stderr)
+        self.assertFalse(self.out.exists())
+
     def test_the_figures_keep_the_edit_s_look(self):
         playable.run(ALIGN, self.base, self.edit, 4, 2, "--out", self.out)
         with Image.open(self.out) as im:

@@ -82,12 +82,23 @@ def cell_boxes(img):
 B, E = cell_boxes(base), boxes(edit)
 k = float(np.median([(b[3] - b[1]) / (e[3] - e[1]) for rb, re in zip(B, E) for b, e in zip(rb, re)]))
 out = Image.new("RGBA", base.size, (0, 0, 0, 0))
-for rb, re in zip(B, E):
-    for b, e in zip(rb, re):
+W, H = base.size
+too_big = []
+for r, (rb, re) in enumerate(zip(B, E)):
+    for c, (b, e) in enumerate(zip(rb, re)):
         fig = edit.crop(e)
         fig = fig.resize((max(1, round(fig.width * k)), max(1, round(fig.height * k))), Image.LANCZOS)
         cx, foot = (b[0] + b[2]) / 2, b[3]
-        out.alpha_composite(fig, (round(cx - fig.width / 2), max(0, round(foot - fig.height))))
+        x, y = round(cx - fig.width / 2), round(foot - fig.height)
+        # a figure that does not fit its cell would spill into the next one, which the grid cut then splits
+        if (x < round(c * W / args.cols) or y < round(r * H / args.rows)
+                or x + fig.width > round((c + 1) * W / args.cols) or y + fig.height > round((r + 1) * H / args.rows)):
+            too_big.append(f"row {r} column {c} ({fig.width}x{fig.height} px)")
+            continue
+        out.alpha_composite(fig, (x, y))
+if too_big:
+    sys.exit("figures too big for their cell once scaled, so nothing was written: " + ", ".join(too_big)
+             + ". Redo the edit with every figure the same size as the others")
 dst = Path(args.out)
 if dst.resolve() in (Path(args.base).resolve(), Path(args.edited).resolve()):
     sys.exit("--out must be a new file: this script never overwrites its inputs")

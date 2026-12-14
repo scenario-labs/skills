@@ -74,7 +74,8 @@ jobs:
               ;;
             Windows)
               # The layout winget installs: godot and godot_console on PATH.
-              unzip -q "$asset" -d "$dir"
+              # No unzip here: Git for Windows dropped it from Git Bash in 2.56.1(2).
+              python -m zipfile -e "$asset" "$(cygpath -w "$dir")"
               cp "$dir/Godot_v${GODOT_RELEASE}_win64.exe" "$dir/godot.exe"
               cp "$dir/Godot_v${GODOT_RELEASE}_win64_console.exe" "$dir/godot_console.exe"
               cygpath -w "$dir" >> "$GITHUB_PATH"

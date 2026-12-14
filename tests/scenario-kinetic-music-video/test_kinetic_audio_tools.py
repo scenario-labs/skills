@@ -94,6 +94,7 @@ class AvSyncCheckTest(Workdir):
 
 class LipsyncCheckTest(Workdir):
     def make(self, mouth_late):
+        kinetic_host_stubs.models(self.cwd)
         fps, n, sr = 25, 100, 16000
         hop = sr // fps
         rng = np.random.default_rng(3)

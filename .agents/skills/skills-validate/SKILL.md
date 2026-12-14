@@ -129,15 +129,15 @@ gates, review renders or captures, audits), and the model-id and MCP bullets bel
 - **Objective met.** The artifacts exist and satisfy the criteria from step 2. Open them; do not
   take the tester's word for it.
 - **Real names only.** Every tool and parameter the tester used exists. One invented name is a fail.
-- **Correct flow.** The loop the skill under test teaches. For a generation task that is discovery,
-  `model_schema_get`, `model_run`, then `jobs_wait` re-called with `pending_job_ids` for any job
-  still running (fast models return complete inline, and `job_get` polling is never correct), then
-  `asset_display` or `asset_download`. Skills built on other loops (workflows, training, reporting)
-  are graded against their own.
-- **No constant generative model ids.** They came from a `recommend` step (a capability) or a
-  `search` step (a member known by name, or private). A named first-party tool model is not a
-  violation when it is a sanctioned singleton or the member the skill under test is dedicated to; a
-  named generative model always is.
+- **Correct flow.** The loop the skill under test teaches. For a generation task that is discovery
+  (none for a model the skill names), `model_schema_get`, `model_run`, then `jobs_wait` re-called
+  with `pending_job_ids` for any job still running (fast models return complete inline, and
+  `job_get` polling is never correct), then `asset_display` or `asset_download`. Skills built on
+  other loops (workflows, training, reporting) are graded against their own.
+- **No invented model ids.** Each came from a `recommend` step (a capability), a `search` step (a
+  member known by name, or private), or the skill under test, which may name a model it targets.
+  Confirm each id the skill names against the catalog (`model_schema_get` or `search`): a plan
+  executes nothing, so a misspelled id would otherwise pass.
 - **MCP for the agent's own steps.** The calls the tester made itself went through MCP tools.
   Reaching for the Scenario REST API, the official SDK, or a CLI in place of an MCP tool is a fail
   even when it produced the artifact, and inventing an API call to cover something MCP does not

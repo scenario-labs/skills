@@ -92,6 +92,8 @@ class PresetTuneAndQaTests(unittest.TestCase):
         cls.config.write_text(json.dumps(cfg))
         cls.dry = playable.run(playable.SCRIPTS / "tune.py", cls.project, "--dry", check=False)
         cls.after_dry = json.loads(cls.config.read_text())["difficulty"]["spare"]
+        # read now: the run below writes tune.json too, so a dry run that failed would otherwise pass
+        cls.dry_report = (cls.project / "qa" / "tune.json").is_file()
         cls.tuned = playable.run(playable.SCRIPTS / "tune.py", cls.project, check=False)
         # one target of each kind (a ZIP, a strict MRAID container, the preview): the template run above
         # covers every network, and this one keeps the browser job short
@@ -104,8 +106,9 @@ class PresetTuneAndQaTests(unittest.TestCase):
         shutil.rmtree(cls.tmp)
 
     def test_a_dry_run_reports_and_leaves_the_config_alone(self):
+        self.assertEqual(self.dry.returncode, 0, self.dry.stdout + self.dry.stderr)
         self.assertEqual(self.after_dry, 3)
-        self.assertTrue((self.project / "qa" / "tune.json").is_file())
+        self.assertTrue(self.dry_report)
 
     def test_tuning_converges_and_writes_the_knob(self):
         self.assertEqual(self.tuned.returncode, 0, self.tuned.stdout + self.tuned.stderr)

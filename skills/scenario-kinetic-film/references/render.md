@@ -82,11 +82,16 @@ prints cuts per 10 s and color flips for reference. Hand over nothing that does 
 - `holds.py <video> 0.35 <bpm>` lists every still stretch with the beat it starts on.
 - `audit.py <video>` flags frozen frames between moving ones, blank bands and single-frame flashes.
   A flash may be intended: look at it.
+- No shipped script judges how fast full-frame color flips repeat: `finish.py` prints a total and
+  `audit.py` sees one-frame spikes only. Before a public release, review the busiest runs of flips
+  by eye.
 - `montage.py <out.jpg> <cols> <width> <images>` builds labeled contact sheets from stills;
-  `snap.mjs` takes stills at beats (`b12.5`).
+  `snap.mjs` takes stills of the preview page at beats (`b12.5`). For stills of the render itself,
+  extract frames with `ffmpeg -y -ss <seconds> -i out/video_1080.mp4 -frames:v 1 t_<seconds>.png`,
+  then pass them to `montage.py`.
 
 ## Time and memory
 
 On the author's 36 GB laptop (authoring-time figures): a 24 s film rendered at 1080p in about 4
 minutes with 4 workers, and in 4K in about 10 minutes with 3. A 52 s film took about 18 minutes in
-4K. Render 1080p until the film passes, then 4K once.
+4K. Render 1080p until the film passes, then 4K once (a 1080p-only brief stops at the 1080p render).

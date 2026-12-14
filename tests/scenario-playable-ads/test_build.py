@@ -157,9 +157,7 @@ class BuildGuardTests(unittest.TestCase):
 
     def test_refuses_art_without_a_source_unless_draft(self):
         p = self.copy("nosource")
-        for src in json.loads((p / "assets" / "raw" / ".placeholders.json").read_text()):
-            with open(p / src, "ab") as f:  # real art, but with no "from"
-                f.write(b"\0")
+        (p / "assets" / "raw" / ".placeholders.json").unlink()  # as if the art were real: only "from" is missing
         out = playable.run(BUILD, p, "--networks", "meta", check=False)
         self.assertNotEqual(out.returncode, 0)
         self.assertIn("REFUSED: art without a source", out.stdout)
@@ -177,7 +175,8 @@ class BuildGuardTests(unittest.TestCase):
         self.assertTrue((p / "dist" / "meta" / "index.html").is_file())
         self.assertTrue((p / "dist" / "web" / "index.html").is_file())
 
-    def sourced(self, name, replace_art):
+    def sourced(self, name):
+        """A project whose images all name a source frame, still holding the template's placeholder files."""
         p = self.copy(name)
         (p / "analysis").mkdir()
         shutil.copy(p / "assets" / "web" / "piece.webp", p / "analysis" / "f_1.0.webp")
@@ -185,22 +184,90 @@ class BuildGuardTests(unittest.TestCase):
         for entry in manifest["images"]:
             entry["from"] = "analysis/f_1.0.webp"
         (p / "assets" / "manifest.json").write_text(json.dumps(manifest), encoding="utf-8")
-        if replace_art:  # stands in for the real art: any change to a placeholder's bytes
-            for src in json.loads((p / "assets" / "raw" / ".placeholders.json").read_text()):
-                with open(p / src, "ab") as f:
-                    f.write(b"\0")
-        return p
+        return p, manifest
 
-    def test_art_with_a_source_frame_builds_for_delivery(self):
-        p = self.sourced("sourced", replace_art=True)
-        playable.run(BUILD, p, "--networks", "meta")
-        self.assertTrue((p / "dist" / "meta" / "index.html").is_file())
-
-    def test_refuses_the_template_placeholders_even_with_a_source(self):
-        p = self.sourced("stillplaceholder", replace_art=False)
+    def test_refuses_an_unchanged_placeholder_even_with_a_source(self):
+        p, _ = self.sourced("placeholder")
         out = playable.run(BUILD, p, "--networks", "meta", check=False)
         self.assertNotEqual(out.returncode, 0)
         self.assertIn("still the placeholder (assets/raw/plate.png)", out.stdout)
+        self.assertIn("still the placeholder (assets/raw/pop.wav)", out.stdout)
+        # a sound is generated or supplied, never cut from the recording: its refusal says so
+        sound = next(line for line in out.stdout.splitlines() if "(assets/raw/pop.wav)" in line)
+        self.assertNotIn("recording", sound)
+        self.assertIn("generated or supplied sound", sound)
+
+    def delivered(self, name, prepare=True):
+        """A sourced project whose placeholder files were all replaced (any change to their bytes clears the mark),
+        then prepared again, as the skill's steps do after new art lands."""
+        p, manifest = self.sourced(name)
+        for entry in manifest["images"] + manifest.get("sheets", []) + manifest["audio"]:
+            with open(p / entry["src"], "ab") as f:
+                f.write(b"\0")
+        if prepare:
+            playable.run(playable.SCRIPTS / "prep_assets.py", p)
+        return p
+
+    def test_art_with_a_source_frame_builds_for_delivery(self):
+        p = self.delivered("sourced")
+        playable.run(BUILD, p, "--networks", "meta")
+        self.assertTrue((p / "dist" / "meta" / "index.html").is_file())
+
+    def test_refuses_prepared_files_older_than_their_source(self):
+        p = self.delivered("stale", prepare=False)  # new raw files, but assets/web still holds the placeholders
+        out = playable.run(BUILD, p, "--networks", "meta", check=False)
+        self.assertNotEqual(out.returncode, 0)
+        self.assertIn("bg.webp: assets/web/bg.webp was not prepared from the current assets/raw/plate.png", out.stdout)
+        self.assertIn("pop.mp3: assets/web/pop.mp3 was not prepared", out.stdout)
+
+    def test_refuses_an_empty_or_folder_source_reference(self):
+        p = self.delivered("emptyfrom")
+        manifest = json.loads((p / "assets" / "manifest.json").read_text(encoding="utf-8"))
+        manifest["images"][0]["from"] = [""]
+        manifest["images"][1]["from"] = "analysis"
+        (p / "assets" / "manifest.json").write_text(json.dumps(manifest), encoding="utf-8")
+        out = playable.run(BUILD, p, "--networks", "meta", check=False)
+        self.assertNotEqual(out.returncode, 0)
+        self.assertIn("\"from\" names files that are not in the project: ['']", out.stdout)
+        self.assertIn("\"from\" names files that are not in the project: ['analysis']", out.stdout)
+
+    def test_refuses_two_entries_writing_one_prepared_file(self):
+        p = self.delivered("twoowners")
+        manifest = json.loads((p / "assets" / "manifest.json").read_text(encoding="utf-8"))
+        manifest["images"].append(dict(manifest["images"][0], src="analysis/f_1.0.webp"))
+        (p / "assets" / "manifest.json").write_text(json.dumps(manifest), encoding="utf-8")
+        name = manifest["images"][0]["name"]
+        out = playable.run(BUILD, p, "--networks", "meta", check=False)
+        self.assertNotEqual(out.returncode, 0)
+        self.assertIn(f"{name}.webp: 2 manifest entries write it", out.stdout)
+
+    def test_refuses_an_image_and_a_sheet_with_one_name(self):
+        p = self.copy("sameshape")
+        manifest = json.loads((p / "assets" / "manifest.json").read_text(encoding="utf-8"))
+        name = manifest["images"][0]["name"]
+        manifest["sheets"] = [{"name": name, "src": "assets/raw/sheet.png", "grid": [3, 2], "rows": []}]
+        (p / "assets" / "manifest.json").write_text(json.dumps(manifest), encoding="utf-8")
+        self.refused(p, "name both an image and a sheet", "--networks", "web")
+
+    def test_a_script_closing_tag_in_project_text_stays_data(self):
+        p = self.copy("scriptclose")
+        (p / "intake").mkdir(exist_ok=True)
+        (p / "intake" / "intake.json").write_text(json.dumps({"game_name": "a</script><b>x"}), encoding="utf-8")
+        (p / "variants.json").write_text(json.dumps({"variants": [
+            {"name": "v", "cfg": {"ctaLabel": "</script><script>alert(1)</script>"}}]}), encoding="utf-8")
+        playable.build(p, "--networks", "web", "--variant", "v")
+        html = (p / "dist" / "web" / "index.html").read_text(encoding="utf-8")
+        self.assertNotIn("</script><b>", html)
+        self.assertNotIn("<script>alert(1)", html)
+        stamp = json.loads(re.search(r"window\.PA_BUILD=(\{.*?\});", html).group(1))
+        self.assertEqual(stamp["game"], "a</script><b>x")
+
+    def test_refuses_a_hand_image_with_no_recorded_source(self):
+        p = self.delivered("handnosource")
+        shutil.copy(p / "assets" / "web" / "piece.webp", p / "assets" / "web" / "hand.webp")
+        out = playable.run(BUILD, p, "--networks", "meta", check=False)
+        self.assertNotEqual(out.returncode, 0)
+        self.assertIn("hand.webp: not in assets/manifest.json", out.stdout)
 
     def test_the_orientation_flag_overrides_intake(self):
         p = self.copy("orient")
@@ -218,10 +285,36 @@ class BuildGuardTests(unittest.TestCase):
         self.assertEqual(stamp["variant"], "fasthook")
         self.assertIn('window.PA_VARIANT={"name":"fasthook","cfg":{"ctaLabel":"TRY IT"}};', html)
 
+    def test_the_build_id_changes_with_the_variant_config(self):
+        p = self.copy("variantid")
+        ids = []
+        for label in ("TRY IT", "PLAY NOW"):
+            (p / "variants.json").write_text(json.dumps({"variants": [
+                {"name": "fasthook", "cfg": {"ctaLabel": label}}]}), encoding="utf-8")
+            playable.build(p, "--networks", "web", "--variant", "fasthook")
+            html = (p / "dist" / "web" / "index.html").read_text(encoding="utf-8")
+            ids.append(json.loads(re.search(r"window\.PA_BUILD=(\{.*?\});", html).group(1))["id"])
+        self.assertNotEqual(ids[0], ids[1])
+
     def test_refuses_an_unknown_variant(self):
         p = self.copy("novariant")
         (p / "variants.json").write_text(json.dumps({"variants": [{"name": "a"}]}), encoding="utf-8")
         self.refused(p, "unknown variant b", "--networks", "web", "--variant", "b")
+
+    def test_pack_places_its_loader_without_a_body_end_tag(self):
+        p = self.copy("packnobody")
+        self.edit(p / "src" / "index.src.html", "</body>", "")
+        playable.build(p, "--networks", "web", "--pack")
+        packed = (p / "dist" / "web" / "index.html").read_text(encoding="utf-8")
+        self.assertIn('<script type="text/pa-packed" id="pa-packed">', packed)
+        self.assertIn("DecompressionStream", packed)
+
+    def test_pack_refuses_an_inline_script_after_an_include(self):
+        p = self.copy("packorder")
+        self.edit(p / "src" / "index.src.html", "<!-- include: src/game.js -->",
+                  "<!-- include: src/game.js -->\n<script>window.AFTER = PA.cfg;</script>")
+        self.refused(p, "--pack runs the included scripts last", "--networks", "web", "--pack")
+        playable.build(p, "--networks", "web")  # unpacked, the order holds and the page builds
 
     def test_pack_moves_the_included_scripts_into_one_deflated_blob(self):
         p = self.copy("packed")
@@ -251,6 +344,24 @@ class BuildGuardTests(unittest.TestCase):
         playable.build(p, "--networks", "web", "--variant", "bad")
         html = (p / "dist" / "web" / "index.html").read_text(encoding="utf-8")
         self.assertIn("if(k==='__proto__'||k==='constructor'||k==='prototype')return;", html)
+
+    def test_a_cell_s_asset_tokens_are_inlined_like_the_page_s(self):
+        p = self.copy("celltoken")
+        (p / "variants.json").write_text(json.dumps({"variants": [
+            {"name": "ar", "cfg": {"fallbackFonts": [{"family": "HudArabic", "data": "{{font.woff2}}"}]}}]}),
+            encoding="utf-8")
+        playable.build(p, "--networks", "web", "--variant", "ar")
+        html = (p / "dist" / "web" / "index.html").read_text(encoding="utf-8")
+        self.assertNotIn("{{font.woff2}}", html)
+        cell = json.loads(re.search(r"window\.PA_VARIANT=(\{.*?\});", html).group(1))
+        self.assertTrue(cell["cfg"]["fallbackFonts"][0]["data"].startswith("data:font/woff2;base64,"))
+
+    def test_refuses_a_cell_token_with_no_asset(self):
+        p = self.copy("celltokenmissing")
+        (p / "variants.json").write_text(json.dumps({"variants": [
+            {"name": "ar", "cfg": {"fallbackFonts": [{"family": "HudArabic", "data": "{{arabic.woff2}}"}]}}]}),
+            encoding="utf-8")
+        self.refused(p, "arabic.woff2", "--networks", "web", "--variant", "ar")
 
     def test_a_project_hand_image_is_inlined(self):
         p = self.copy("hand")

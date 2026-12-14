@@ -47,8 +47,9 @@ targets the total is 120 checks.
 
 Analytics and the build stamp:
 
-- `analytics_funnel_active`: the active run tracks `load`, `viewable`, `first_touch`, `midway`,
-  `win` and `endcard`, each once.
+- `analytics_funnel_active`: the active run tracks `load`, `viewable`, `first_touch`, `win` and
+  `endcard`, each once, and `midway` once when the round lasts past `cfg.analytics.midwayAt` (18 s
+  after the first touch by default), at most once otherwise.
 - `analytics_near_fail_tracked`: the fail run tracks `near_fail` once.
 - `analytics_idle_timeout_tracked`: the untouched run tracks `idle_timeout` and no `first_touch`.
 - `analytics_cta_sources_tracked`: each CTA run tracks `cta` with the sources `pill` and `endcard`,
@@ -65,6 +66,7 @@ Languages, only when `cfg.strings` holds tables:
 - `lang_<code>_no_default_language_text`: in a non-default language, the end card draws no word of
   the default table or of the runtime's English.
 - `lang_<code>_text_inside_view`: no text runs past the screen edge in that language.
+- Both fail when that language's run never reaches its end card.
 
 Text and layout:
 
@@ -85,9 +87,10 @@ Text and layout:
 
 Storyboard frames with a `"best"` trigger:
 
-- `story_<name>_payoff_on_screen`: the best score in the frame's window beats its `"min"`.
-- `story_<name>_banner_clear_of_payoff`: `qa()` gives `payoffRect`, and no banner covers more than
-  25% of it.
+- `story_<name>_payoff_on_screen`: the best score in the frame's window beats its `"min"`. A beat
+  whose trigger never fires fails it.
+- `story_<name>_banner_clear_of_payoff`: `qa()` gives `payoffRect` (`payoffRects[<payoff>]` for a
+  beat that names its payoff), and no banner covers more than 25% of it.
 - `story_beats_score_own_payoff`: when `qa()` returns `payoffs` with two or more names, every
   `"best"` beat names its own with `"payoff": "<name>"`.
 
@@ -118,10 +121,20 @@ QA only; a shipped file never wraps the canvas.
 
 ## What `build.py` refuses
 
-- An inlined image whose manifest entry has no `"from"`, or whose `"from"` names a file that is not
-  in the project. `"from"` is the recording frame or the supplied file the image was made from.
-  `--draft` skips this for a test build, which is never delivered; the `web` preview alone always
-  builds.
+- An inlined image whose manifest entry has no `"from"`, or whose `"from"` names something that is
+  not a file in the project. `"from"` is the recording frame or the supplied file the image was made
+  from. `--draft` skips this for a test build, which is never delivered; the `web` preview alone
+  always builds.
+- An image or sound still byte for byte the placeholder `make_placeholders.py` wrote (it records
+  them in `assets/raw/.placeholders.json`). Replace it with a recording crop, a supplied file or a
+  generated one, or drop its manifest entry.
+- A prepared file in `assets/web/` that `prep_assets.py` did not write from the current source (it
+  records each in `assets/web/.sources.json`). Run `prep_assets.py` again after replacing art.
+- Two manifest entries writing one prepared file, or an image and a sheet sharing a name, which
+  every build refuses.
+- A hint hand with no source. The studio's hand is a manifest image named `hand`, its `"from"` the
+  supplied file; a file dropped in `assets/web/` alone is refused. The runtime draws it 118 px tall
+  with the fingertip at 27.6% across and 0.7% down: crop or pad the hand to match.
 - External `src` or `href`, except `exitapi.js` on `google`, the playable SDK on `pangle`, and
   AppLovin's analytics script with `--applovin-analytics`.
 - `fetch`, `XMLHttpRequest`, `localStorage` and `sessionStorage` in the game's own code.

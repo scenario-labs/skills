@@ -56,17 +56,29 @@ A cell may change the hook line, the end-card tease, colors and theme art, the l
 policy, and the level's length or difficulty. It may not change the mechanic: a cell that needs
 another verb is another game.
 
-**Tune per cell.** A preset cell that changes difficulty or length gets its own `tune.py` run. QA's
-play-length and near-fail checks run per cell and catch one that drifted.
+**Tune per cell.** A preset cell that changes difficulty or length gets its own run after
+`variants.py` has built it: `tune.py "$P" --variant <name>`, on the base project. It builds and
+plays that cell's own folder, writes no `config.json`, and prints the tuned values as a `"preset"`
+for that cell's `variants.json` entry; then rerun `variants.py`, which also rebuilds the cell's
+`dist/web` that tuning replaced. Without `--variant`, `tune.py` refuses to write a cell's
+`config.json`: it is the base project's, linked or copied. QA's play-length and near-fail checks run
+per cell and catch one that drifted.
 
 ## Build stamp
 
 Every file carries `window.PA_BUILD = {id, skill, game, variant, network, date}`. `id` is a hash of
-the game page, then the variant and the network: `21500440af-promise_fr-meta`. The hash is taken
-before the cell's `cfg` goes in, so cells that change only `cfg` share it and the variant name tells
-them apart. The runtime adds it to every analytics event ([analytics.md](analytics.md)). List the
-ids handed over in `notes.md`, from `summary.md`, so a live ad's events and its creative trace back
-to one build. `qa.py` checks it as `build_stamp_names_network`.
+the build's inputs (the game page, the cell's whole `variants.json` entry, its `cfg` included, and
+the orientation), then the variant and the network: `21500440af-promise_fr-meta`. Two cells never
+share a hash unless their entries are identical. The runtime adds `id` to every analytics event
+([analytics.md](analytics.md)).
+
+- `id` names the inputs, not the exact file: a rebuild of the same inputs on another day keeps the
+  `id` and changes `date`.
+- List the ids handed over in `notes.md`, from `summary.md`, so a live ad's events trace back to its
+  inputs.
+- When the exact file must be traced, also record each delivered file's SHA-256 in `notes.md`.
+
+`qa.py` checks the stamp as `build_stamp_names_network`.
 
 ## CTA policy
 

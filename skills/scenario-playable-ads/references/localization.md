@@ -35,9 +35,13 @@ The template game shows the pattern with English, French, Spanish and Arabic.
 - `prep_assets.py` keeps every non-ASCII character the game's text uses (from `src/`, `config.json`
   and `variants.json`) when it subsets the HUD font, so accents stay in the font.
 - It prints a note for characters the font has no glyph for. Those draw in the device font.
-- For a script the HUD font does not cover (Arabic, Thai, CJK in a Latin display face), add a second
-  font to the manifest with its own `text`, or accept the device font and check the screenshot. The
-  OFL faces in `assets/fonts/` are Latin only.
+- For a script the HUD font does not cover (Arabic, Thai, CJK in a Latin display face), embed a
+  second font, or accept the device font and check the screenshot. The OFL faces in `assets/fonts/`
+  are Latin only. A second font takes two steps:
+  1. Add it to the manifest's `fonts` with its own `name` and `text` (the characters it must keep):
+     `prep_assets.py` writes `assets/web/<name>.woff2`.
+  2. List it in `GAME_CFG`: `fallbackFonts: [{ family: "HudArabic", data: "{{arabic.woff2}}" }]`.
+     The runtime loads it, and canvas text falls back to it for each character the HUD font lacks.
 
 ## Writing the strings
 
