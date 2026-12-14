@@ -118,6 +118,32 @@ describe("boot", () => {
       "700 40px HudFont, HudArabic, sans-serif",
     );
   });
+
+  it("never loads a fallback font from a URL", async () => {
+    const made: any[] = [];
+    class FakeFontFace {
+      constructor(
+        public family: string,
+        public source: string,
+      ) {
+        made.push(this);
+      }
+      load() {
+        return Promise.resolve(this);
+      }
+    }
+    const env = await loadRuntime({ win: { FontFace: FakeFontFace } });
+    setGlobal("FontFace", FakeFontFace);
+    await boot(env, {
+      font: "HudFont",
+      fontData: "data:font/woff2;base64,AAAA",
+      fallbackFonts: [
+        { family: "Remote", data: "https://example.com/a.woff2" },
+      ],
+    });
+    expect(made.map((f) => f.family)).toEqual(["HudFont"]);
+    expect(env.PA.draw.font(40)).toBe("700 40px HudFont, sans-serif");
+  });
 });
 
 describe("scaling", () => {

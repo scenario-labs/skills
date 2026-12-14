@@ -169,23 +169,13 @@ for name in names:
         cmd.append("--draft")
     if args.pack:
         cmd.append("--pack")
-    # the cell's dist/ is build.py's output for this cell: the last build waits in dist.prev until this one succeeds,
-    # so a refused or interrupted rebuild keeps it, and a narrower rebuild never lists the older build's files
-    dist, prev = d / "dist", d / "dist.prev"
-    if prev.is_dir() and not dist.exists():
-        prev.rename(dist)  # an interrupted run's last good build
-    elif prev.is_dir():
-        shutil.rmtree(prev)
-    if dist.is_dir() and not dist.is_symlink():
-        dist.rename(prev)
+    # the cell's dist/ is left as it is (a refused build keeps the last good files); a page counts as this run's
+    # only when the build wrote it, so a narrower rebuild never lists an older build's network file
+    def pages():
+        return {p: p.stat().st_mtime_ns for p in (d / "dist").glob("*/index.html")}
+    before = pages()
     b = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace")
-    if prev.is_dir():
-        if b.returncode == 0:
-            shutil.rmtree(prev)
-        else:
-            if dist.is_dir():
-                shutil.rmtree(dist)
-            prev.rename(dist)
+    written = [p for p, t in pages().items() if before.get(p) != t] if b.returncode == 0 else []
     row = {"variant": name, "skin": skin, "dir": str(d.relative_to(root)), "build_ok": b.returncode == 0,
            "note": next((v.get("note") for v in spec["variants"] if v["name"] == name), None)}
     print(f"[{name}] build {'ok' if row['build_ok'] else 'FAILED'}")
@@ -210,7 +200,7 @@ for name in names:
     # every network's build id, so the ids handed over match a network report (the web preview's alone did not)
     import re
     row["stamps"] = {}
-    for page in sorted((d / "dist").glob("*/index.html")) if row["build_ok"] else []:
+    for page in sorted(written):
         m = re.search(r'window\.PA_BUILD=(\{.*?\});', page.read_text(encoding="utf-8"))
         if m:
             row["stamps"][page.parent.name] = json.loads(m.group(1))["id"]

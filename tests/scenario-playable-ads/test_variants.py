@@ -191,8 +191,8 @@ class VariantRefusalTests(unittest.TestCase):
         self.assertEqual(self.run_cells(p, "--networks", "meta").returncode, 0)  # run_cells passes web; last wins
         self.assertEqual(self.run_cells(p).returncode, 0)
         row = json.loads((p / "variants" / "summary.json").read_text(encoding="utf-8"))[0]
-        self.assertEqual(sorted(row["stamps"]), ["web"])
-        self.assertFalse((p / "variants" / "demo-a" / "dist" / "meta").exists())
+        self.assertEqual(sorted(row["stamps"]), ["web"])  # the earlier run's meta file stays on disk, unlisted
+        self.assertTrue((p / "variants" / "demo-a" / "dist" / "meta" / "index.html").exists())
 
     def test_a_refused_rebuild_keeps_the_last_good_files(self):
         p = self.project("keep", [{"name": "a"}])

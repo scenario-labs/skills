@@ -59,9 +59,10 @@ another verb is another game.
 **Tune per cell.** A preset cell that changes difficulty or length gets its own run after
 `variants.py` has built it: `tune.py "$P" --variant <name>`, on the base project. It builds and
 plays that cell's own folder, writes no `config.json`, and prints the tuned values as a `"preset"`
-for that cell's `variants.json` entry; then rerun `variants.py`. Without `--variant`, `tune.py`
-refuses to write a cell's `config.json`: it is the base project's, linked or copied. QA's
-play-length and near-fail checks run per cell and catch one that drifted.
+for that cell's `variants.json` entry; then rerun `variants.py`, which also rebuilds the cell's
+`dist/web` that tuning replaced. Without `--variant`, `tune.py` refuses to write a cell's
+`config.json`: it is the base project's, linked or copied. QA's play-length and near-fail checks run
+per cell and catch one that drifted.
 
 ## Build stamp
 

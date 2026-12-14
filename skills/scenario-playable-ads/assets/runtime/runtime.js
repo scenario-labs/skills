@@ -1347,10 +1347,16 @@
   // ---------- drawing helpers ----------
   const draw = (PA.draw = {});
   // cfg.fallbackFonts: [{family, data}] after the HUD font, so a script it has no glyphs for (Arabic, Thai, CJK)
-  // draws in its own embedded font, character by character, before the device font
+  // draws in its own embedded font, character by character, before the device font. Only an embedded data: URI
+  // counts: a URL there would be a network request the ad may not make.
+  PA.fallbackFonts = function () {
+    return (PA.cfg.fallbackFonts || []).filter(function (f) {
+      return f && f.family && /^data:/.test(String(f.data || ""));
+    });
+  };
   draw.font = function (size) {
     const families = [PA.cfg.font || "sans-serif"];
-    (PA.cfg.fallbackFonts || []).forEach(function (f) {
+    PA.fallbackFonts().forEach(function (f) {
       families.push(f.family);
     });
     return (
@@ -2587,7 +2593,7 @@
     });
     const faces = (
       cfg.fontData ? [{ family: cfg.font, data: cfg.fontData }] : []
-    ).concat(cfg.fallbackFonts || []);
+    ).concat(PA.fallbackFonts());
     if (window.FontFace)
       faces.forEach(function (face) {
         const ff = new FontFace(face.family, "url(" + face.data + ")", {
