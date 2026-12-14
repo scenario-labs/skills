@@ -1995,8 +1995,10 @@ def bake_high_to_low(low, highs, out_dir, res=2048, maps=("NORMAL", "AO"), uv_ma
             factors = tuple(adaptive) if isinstance(adaptive, (list, tuple)) else ADAPTIVE_FACTORS
         depth = max(ray - ext, 0.0)
         order = list(maps)
-        if factors and "NORMAL" not in order:
-            order = ["NORMAL"] + order          # choice map only, not saved
+        if factors:
+            # The NORMAL pass picks each texel's extrusion (choice) that every later pass reuses,
+            # so it runs first whatever order maps lists; it is saved only when maps asks for it.
+            order = ["NORMAL"] + [k for k in order if k != "NORMAL"]
         choice = None
         for kind in order:
             is_color = kind in ("DIFFUSE", "EMIT")
