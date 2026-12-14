@@ -53,7 +53,8 @@ unattended, proceed from tool schemas and flag the gap.
    files
 4. **Build:** `src/game.js`; `assets/manifest.json` + `sounds` in `index.src.html`; `prep_assets.py`
 5. **Package:** `build.py --networks all`; each image entry names its source (`"from"`)
-6. **QA:** `qa.py --speed 2`, then look at every frame it writes
+6. **QA:** `qa.py --speed 2`, look at every frame it writes, then
+   [review](references/review-rubric.md)
 7. **Report:** `notes.md`: job ids, the source frame of every asset, tuning, open questions
 
 ```bash
@@ -67,7 +68,7 @@ python3 "$SKILL/scripts/qa.py" "$P" --speed 2       # qa/report.json and qa/*.pn
 ```
 
 - `cp -Rn` never overwrites what the project has, such as `intake/`.
-- Never edit the runtime or the scripts per game. Work around a gap in the game's own code and write
+- Never edit the runtime or the scripts per game. Work around a gap in the game's own code and note
   it in `notes.md`.
 - Replace the template's game section with your genre. Keep its structure: config, reset, wait,
   play, result, input on pointerdown, draw, `qa()` with `progress`, boot.
