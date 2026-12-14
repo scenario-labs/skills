@@ -114,11 +114,88 @@ if [ -n "$install_hits" ]; then
   fail=1
 fi
 
+# skill_get serves core skills only, so the sibling-install sentence sends an
+# agent missing an expert tool to a "No skill named" dead end. A core skill
+# naming one must also say skill_get cannot fetch it. Prose rewraps, so the
+# phrase is matched with every run of whitespace folded to one space.
+expert_names=$(node scripts/lib/skills.mjs --expert | sed 's|/$||; s|.*/||')
+local_hits=""
+if [ -n "$expert_names" ]; then
+  expert_pattern="(^|[^a-z0-9-])($(printf '%s\n' "$expert_names" | paste -sd'|' -))([^a-z0-9-]|\$)"
+  for dir in $(node scripts/lib/skills.mjs --core); do
+    f="${dir}SKILL.md"
+    named=$(grep -oE "$expert_pattern" "$f" | grep -oE 'scenario(-[a-z0-9]+)+' | sort -u | paste -sd' ' - || true)
+    [ -n "$named" ] || continue
+    # Not grep -q: under pipefail, its early exit can SIGPIPE tr and fail a file
+    # that does carry the note.
+    tr -s '[:space:]' ' ' <"$f" | grep -F '`skill_get` cannot fetch' >/dev/null && continue
+    local_hits="${local_hits}  $f: names ${named}
+"
+  done
+fi
+if [ -n "$local_hits" ]; then
+  echo 'A core skill naming an expert tool must say it installs locally, so `skill_get` cannot fetch it, per AGENTS.md "Scope and surface". Found:'
+  printf '%s' "$local_hits"
+  fail=1
+fi
+
+# A skill that depends entirely on a Scenario plugin lives in that plugin's
+# repository, so neither this repository nor skill_get serves it. One line per
+# skill: its name, then the repository it installs from.
+plugin_skills='scenario-blender https://github.com/scenario-labs/blender-plugin'
+# Every markdown file a skill ships is read, not SKILL.md alone: an agent can
+# meet the name in a reference. A plugin's MCP server can share its skill's
+# name (scenario-blender does) and no pattern tells them apart, so a file
+# naming either carries the note. A skill's README.md is maintainer notes.
+all_skill_dirs=$(node scripts/lib/skills.mjs)
+plugin_hits=""
+while read -r plugin_name plugin_repo; do
+  [ -n "$plugin_name" ] || continue
+  for dir in $all_skill_dirs; do
+    if [ "$(basename "$dir")" = "$plugin_name" ]; then
+      plugin_hits="${plugin_hits}  ${dir%/}: ${plugin_name} lives in ${plugin_repo}; delete the folder, or drop the name from plugin_skills in scripts/check-style.sh
+"
+      continue
+    fi
+    # Skill paths never hold spaces, so the list word-splits safely.
+    for f in $(find "$dir" -type f -name '*.md' ! -name README.md | LC_ALL=C sort); do
+      grep -E "(^|[^a-z0-9-])${plugin_name}([^a-z0-9-]|\$)" "$f" >/dev/null || continue
+      # Prose rewraps, so the phrase is matched with whitespace folded.
+      folded=$(tr -s '[:space:]' ' ' <"$f")
+      case "$folded" in
+        *"$plugin_repo"*'`skill_get` cannot fetch'* | *'`skill_get` cannot fetch'*"$plugin_repo"*) continue ;;
+      esac
+      plugin_hits="${plugin_hits}  $f: names ${plugin_name}; link ${plugin_repo}
+"
+    done
+  done
+done <<EOF
+$plugin_skills
+EOF
+if [ -n "$plugin_hits" ]; then
+  echo 'A skill file naming a skill from a plugin repository must say where it installs from, so `skill_get` cannot fetch it, per AGENTS.md "Scope and surface". Found:'
+  printf '%s' "$plugin_hits"
+  fail=1
+fi
+
 # 1000-word target, 2500-word hard cap; AGENTS.md "Authoring contract" carries
 # the why. The notice exists because two PRs that each pass can break main
 # together: #320 and #321 took skills/scenario/SKILL.md to 2548 words.
-word_cap=2500
-word_notice_at=2400
+# The caps live in scripts/lib/skill-size.mjs, which the CI size report reads
+# too. It runs from the repository root. A missing module or a cap that is not
+# a positive integer fails the check: a bad cap would make every comparison pass.
+caps=$(node --input-type=module -e '
+import { WORD_CAP, WORD_NOTICE, DESCRIPTION_CAP } from "./scripts/lib/skill-size.mjs";
+const caps = [WORD_CAP, WORD_NOTICE, DESCRIPTION_CAP?.core, DESCRIPTION_CAP?.expert];
+if (!caps.every((cap) => Number.isSafeInteger(cap) && cap > 0) || WORD_NOTICE >= WORD_CAP) process.exit(1);
+console.log(`${WORD_CAP} ${WORD_NOTICE}`);
+') || {
+  echo "check-style: cannot read valid caps from scripts/lib/skill-size.mjs"
+  exit 1
+}
+read -r word_cap word_notice_at <<EOF
+$caps
+EOF
 near_cap_hits=""
 
 for f in $skill_files; do
@@ -149,7 +226,8 @@ fi
 
 # The frontmatter contract, AGENTS.md "Frontmatter and budget": name,
 # description, and license: MIT, nothing else, and a description under 500
-# characters. Expert tools follow the spec's 1024 (docs/expert-tools.md).
+# characters. Expert tools follow the spec's 1024 (docs/expert-tools.md). Both
+# caps come from scripts/lib/skill-size.mjs.
 # skills-ref checks only 1024, for every skill. Lengths count code points, as
 # scripts/check-groupings.mjs does. It runs from the repository root so `yaml`
 # resolves from node_modules; when it cannot run or parse, it fails.
@@ -157,6 +235,7 @@ frontmatter_check=$(
   cat <<'EOF'
 import { readFileSync } from "node:fs";
 import { parse } from "yaml";
+import { DESCRIPTION_CAP } from "./scripts/lib/skill-size.mjs";
 import { listSkills } from "./scripts/lib/skills.mjs";
 
 const KEYS = ["name", "description", "license"];
@@ -190,10 +269,10 @@ for (const skill of listSkills()) {
     continue;
   }
   const length = [...description].length;
-  if (skill.expert && length > 1024) {
-    problems.push(`${file}: description is ${length} characters, over the spec's 1024`);
-  } else if (!skill.expert && length >= 500) {
-    problems.push(`${file}: description is ${length} characters; a core skill's stays under 500`);
+  if (skill.expert && length > DESCRIPTION_CAP.expert) {
+    problems.push(`${file}: description is ${length} characters, over the spec's ${DESCRIPTION_CAP.expert}`);
+  } else if (!skill.expert && length > DESCRIPTION_CAP.core) {
+    problems.push(`${file}: description is ${length} characters; a core skill's stays under ${DESCRIPTION_CAP.core + 1}`);
   }
 }
 for (const problem of problems) console.log(problem);

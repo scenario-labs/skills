@@ -100,8 +100,11 @@ shot needs both, the schema allows the frame inside `referenceImages`, declared 
   third face. Watermarks, hard shadows and anatomy errors in a reference are copied.
 - **Video.** State the clip's role first: "@video1 is the camera and blocking reference only".
   - A blockout playblast guides the motion, finished stills the look. It passes on every limb that
-    moves in it, so a stepped walk comes back stiff or sliding. Use legless capsule stand-ins (the
-    `scenario-blender-blockout` skill builds them) and say they only mark position, height and pace.
+    moves in it, so a stepped walk comes back stiff or sliding. Use legless capsule stand-ins and
+    say they only mark position, height and pace.
+  - The `scenario-blender-blockout` skill builds them in Blender. It installs locally, so
+    `skill_get` cannot fetch it: unattended without it, run the playblast as given, still scope
+    `@video1` in the prompt, and report the gait risk.
   - Blockout colors leak into the result; a grayscale clip stopped it.
   - To copy a filmed camera move, tag the clip (1280x720 or larger) and also name the move ("copy
     its camera movement, a smooth clockwise orbit"). At authoring time a tag alone left the shot
@@ -122,8 +125,9 @@ shot needs both, the schema allows the frame inside `referenceImages`, declared 
 
 Put the clip in `referenceVideos`, set `duration: -1`, and write the change, then what stays: "Edit
 @video1: change only the jacket to bright red. Keep the man, the street, the walk, the camera and
-the timing." The word "edit" changes the clip; "reference" uses it as a guide. The output can run a
-little short (4.71 s for a 5.00 s source at authoring time).
+the timing." The word "edit" changes the clip. With a set `duration` and a new shot described, the
+clip is only a motion reference. The output can run a little short (4.71 s for a 5.00 s source at
+authoring time).
 
 - Replace a person, outfit or product: add its sheet as `@image1`; name the old element by a visible
   attribute.
@@ -190,8 +194,9 @@ instruction edit. Look elsewhere for:
 - upscaling a clip that is not a draft.
 
 Call `recommend` with the capability and the user's words: `txt2video`, `img2video` for first-frame
-and reference jobs, `video2video` for edit and extend. When two picks are close, run one short
-same-input test on each.
+and reference jobs, `video2video` for edit and extend. With both image and video references, omit
+`capability` and let `recommend` infer it from the user's request. When two picks are close, run one
+short same-input test on each.
 
 ## Check the result
 
@@ -212,9 +217,9 @@ reference). Transcribe against `referenceAudio` only when the brief depends on t
 5. `model_run` again with `wait=false`, then `jobs_wait`, re-called with `pending_job_ids` on
    timeout, never a second `model_run`. On `no_match`, stop and report.
 6. `asset_display` the draft; compare motion, background and length with the source.
-7. Finalize the kept draft: `model_run` on the draft-complete member with
+7. Finalize the kept draft: `model_schema_get` the draft-complete member, then `model_run` with
    `{"draftVideo": "asset_draft", "resolution": "1080p"}`, `dry_run` first, under the same budget
-   rule.
+   rule, and wait as in step 5.
 
 ## What you can control and keep consistent
 
@@ -240,9 +245,5 @@ reference). Transcribe against `referenceAudio` only when the brief depends on t
 - A bare string where the schema says array: one reference still goes as `["asset_x"]`.
 - Leaving `duration` on Auto for a generation, or setting seconds on an edit: the first prices the
   cap, and edit mode requires Auto (-1).
-- Carrying one member's caps or price to another: 30 references, 30 seconds and 4k are each true of
-  one member and false of the next.
 - Writing "no music" into an audio-enabled prompt, or letting shots score themselves before a cut.
 - Rendering captions, prices, logos or UI: reserve clean space and composite text in post.
-- Retrying an output moderation block on Seedance or a Seedance sibling: the filter is the family's,
-  so switch provider first (the `scenario-moderation` skill).

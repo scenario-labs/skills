@@ -11,11 +11,13 @@ license: MIT
 Generate a concept image first, then run image-to-3D: it has a larger catalog and more art direction
 than text-to-3D (`txt23d`). Unattended, bill only inside the task's budget or count, else report the
 price and stop. Walkable scenes and Gaussian splats: `scenario-3d-worlds`. PBR retexture of a
-finished mesh or scene: `scenario-patina-retexture`. Inside Blender (the Scenario for Blender
-extension): `scenario-blender`. Connection and the core loop: the `scenario` skill. If a sibling
-skill named here is missing from your available skills, load it with `skill_get` (Scenario MCP) or
-ask the user to install it (https://github.com/scenario-labs/skills#install); unattended, proceed
-from tool schemas and flag the gap.
+finished mesh or scene: `scenario-patina-retexture`. Inside Blender: `scenario-blender`, installed
+from the Scenario for Blender extension's
+[repository](https://github.com/scenario-labs/blender-plugin), so `skill_get` cannot fetch it.
+Connection and the core loop: the `scenario` skill. If a sibling skill named here is missing from
+your available skills, load it with `skill_get` (Scenario MCP) or ask the user to install it
+(https://github.com/scenario-labs/skills#install); unattended, proceed from tool schemas and flag
+the gap.
 
 ## Quick reference
 
@@ -151,14 +153,14 @@ Step 2's LLM-based members also edit an existing mesh, prop or character:
 - Some members surface in rigging and UV-unwrap `recommend` calls on their tags alone, with no
   schema field for either.
 
-Splitting a finished mesh into parts is a contested lane: a `recommend` pick. At authoring time
-vendors offered granularity controls or a bundled PBR retexture; image-to-parts members built parts
-from the picture instead. A convincing mesh is not a game-ready one: part separation, joints,
-materials, and animation are each their own pass. Polygon caps differ by topology: read the slider's
-`max` before promising a count. A named provider feature is a valid `search` target, but an empty
-result or one member's enum does not prove it absent platform-wide. `recommend` the unmet need (a
-hinged prop), inspect the returned schemas, and report it unverified if none exposes it. Never
-invent a call from the provider's site.
+Several models split a finished mesh into parts: a `recommend` pick. At authoring time vendors
+offered granularity controls or a bundled PBR retexture; image-to-parts members built parts from the
+picture instead. A convincing mesh is not a game-ready one: part separation, joints, materials, and
+animation are each their own pass. Polygon caps differ by topology: read the slider's `max` before
+promising a count. A named provider feature is a valid `search` target, but an empty result or one
+member's enum does not prove it absent platform-wide. `recommend` the unmet need (a hinged prop),
+inspect the returned schemas, and report it unverified if none exposes it. Never invent a call from
+the provider's site.
 
 ## A staged chain toward game-ready
 
@@ -192,38 +194,40 @@ the chain:
   may skip the format check, so the real run confirms it), else convert with `asset_download`
   `format`.
 
-Fixing normals, origin, or naming by hand is DCC work, not an MCP call. The
-`scenario-blender-expert` skill drives Blender; it installs locally, so `skill_get` cannot fetch it.
+Fixing normals, origin, or naming by hand is DCC work, not an MCP call: `scenario-blender-expert`,
+installed locally, so `skill_get` cannot fetch it.
 
 ## Rigging and animation
 
-Rigging is a separate `3d23d` step on a finished mesh, not a generator flag: `recommend` it.
+Rigging is a `3d23d` step on a finished mesh, not a generator flag: `recommend` it naming the body
+plan or moving parts.
 
-Body plan picks the model. Humanoid riggers take the mesh plus at most a front-facing hint or an
-approximate height, and infer a biped skeleton. Non-bipeds go to a model exposing `rigType`:
-`quadruped`, `hexapod`, `octopod`, `avian`, `serpentine`, `aquatic`. A static prop has no body plan:
-if `recommend` answers `ask_user`, part segmentation is the nearer step.
+Humanoid riggers infer a biped skeleton from the mesh plus at most a front-facing hint or height.
+Non-bipeds go to a model exposing `rigType`: `quadruped`, `hexapod`, `octopod`, `avian`,
+`serpentine`, `aquatic`. Props, vehicles, and machines with moving parts (a lid, wheels) go to a
+rigger whose `prompt` takes a rig instruction; a static prop needs none.
 
-A biped headed for a rig starts from a T- or A-pose concept (full body, front view, arms clear of
-the torso, plain background): riggers infer joints from the pose. A non-biped keeps step 1's view.
-For quads:
+That `prompt` rigs only what it lists, so write the whole rig, never one part: each moving part, its
+pivot or axis and range, which part follows which, the clips wanted (one per control). Left empty,
+it rigs every part. It ignores color or material requests: edit those first (Refining meshes).
+`buildEffort` moves the price (`standard`: few simple parts; `high`: many or linked): unsure,
+`dry_run` both.
 
-- Pick an image-to-3D member whose schema offers quad topology and set it; the default is usually
-  triangles. At authoring time the Tripo P2 and 3.1 members had a `quad` switch with a lower face
-  cap; `scenario-rodin` and `scenario-meshy` name their families' controls.
-- Quad output arrives as FBX. glTF stores triangles only, so `format: "glb"` or a GLB-only step
-  triangulates it.
-- Keep the FBX, rig it with a member whose file field lists FBX, and check each output's face type
-  in a DCC before promising quads. A rig returned as GLB is triangulated: deliver the quad FBX
-  beside it and say so.
+A biped starts from a T- or A-pose concept (full body, front view, arms clear of the torso, plain
+background): riggers infer joints from the pose. For quads:
 
-Three schema details decide usability:
+- Set quad topology where an image-to-3D schema offers it (`scenario-rodin` and `scenario-meshy`
+  name their controls); the default is usually triangles.
+- Quad output arrives as FBX. glTF stores triangles only, so any GLB step triangulates: rig with a
+  member whose file field lists FBX, check face type in a DCC before promising quads, and deliver
+  the quad FBX beside a GLB rig.
 
-- **Formats.** Riggers accept GLB, often OBJ, FBX, or STL, and expose no output-format field
-  (video-to-motion members may: `scenario-video-to-motion`). The rig comes back as GLB or FBX,
-  mostly unannounced: expect a DCC pass when the engine needs the other.
-- **Size ceiling.** A file `max_size` is rare (one humanoid rigger capped at 30 MB): check the
-  schema before decimating.
+Two schema details decide usability:
+
+- **Formats.** Riggers accept GLB, often OBJ, FBX, or STL (check any file `max_size` before
+  decimating), and expose no output-format field (video-to-motion members may:
+  `scenario-video-to-motion`). The rig returns as GLB or FBX, mostly unannounced: convert in a DCC
+  if needed.
 - **Animation versus rig.** Where a rigger exposes `animation`, it retargets a preset clip; its
   `allowed_values` are rig-type prefixed (`quadruped:walk`). By default only the retarget file comes
   back: set `includeRiggedModel` to keep the plain rig too. The two arrive as separate assets with

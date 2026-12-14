@@ -19,8 +19,9 @@ with `skill_get` (Scenario MCP) or ask the user to install it
 the gap.
 
 **REQUIRED BACKGROUND:** scenario-blender-expert (execution channel, review loop, 5.2 API changes).
-Video generation: `scenario-blender` (the plugin's quote, generate and place flow), the `scenario`
-skill (connection, uploads, jobs) and `scenario-seedance` (reference-video fields).
+Video generation: `scenario-blender` (the plugin's quote, generate and place flow; installed from
+its [repository](https://github.com/scenario-labs/blender-plugin), so `skill_get` cannot fetch it),
+the `scenario` skill (connection, uploads, jobs) and `scenario-seedance` (reference-video fields).
 
 Toolkit: [`scripts/bx_blockout.py`](scripts/bx_blockout.py):
 `import sys; sys.path.insert(0, "<this skill>/scripts"); [sys.modules.pop(m, None) for m in ("bx_blockout", "bx_kits")]; import bx_blockout as B`,
@@ -110,12 +111,12 @@ Four deliverables: the scene, a locked camera timeline, the playblast, the hand-
 
 ## 3. Channel: the plugin or headless
 
-The live channel is the plugin's local Scenario MCP server, `scenario-blender` (the guide at
-[blender.scenario.com](https://blender.scenario.com/) calls the plugin Scenario for Blender). Tool
-table, call limits and recovery after a timeout: [plugin](references/plugin.md). The two that bite
-first: `execute_python` stays off until the user enables **Allow connected agents to run Python** (a
-`PermissionError` means ask), and a call stops after 120 s, so send one stage piece per call and run
-`B.stage_backup(label)` after each stage.
+The live channel is the plugin's local Scenario MCP server, `scenario-blender` (guide:
+[Scenario for Blender](https://blender.scenario.com/)). Tool table, call limits and recovery after a
+timeout: [plugin](references/plugin.md). The two that bite first: `execute_python` stays off until
+the user enables **Allow connected agents to run Python** (a `PermissionError` means ask), and a
+call stops after 120 s, so send one stage piece per call and run `B.stage_backup(label)` after each
+stage.
 
 **The plugin's own tools** ([plugin](references/plugin.md)): its paid **Blockout** suits a generic
 Stage 2 set, with no figures, cameras or identity colors; **`camera_path`** keys one shot around a

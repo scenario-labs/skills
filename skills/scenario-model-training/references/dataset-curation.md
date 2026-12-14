@@ -79,7 +79,8 @@ locally before spending uploads.
   genuinely differ per image.
 - Edit sets: whole pairs only, one verb pattern, an instruction on every pair.
 - No generic auto-caption boilerplate left ("beautiful", "stunning").
-- Then `train` `configure` with `dry_run: true` for the cost before launching with `start`.
+- Then quote before launching with `start`: `train` `configure` with your `config` (at least one
+  field; for default settings, only the preview fields below).
 
 ## Parameters follow the dataset
 

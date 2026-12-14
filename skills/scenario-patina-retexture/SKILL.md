@@ -166,7 +166,8 @@ defect that fades in mid-shot. A clean encoder log is not visual approval.
 - `scenario-textures`: for flat tileable textures and PBR maps from a flat image.
 - `scenario-3d`: to repaint a whole mesh with a 3D-to-3D texturing model.
 - `scenario-blender`: when the retexture runs in an open Blender session through the Scenario for
-  Blender extension.
+  Blender extension. It installs from the extension's
+  [repository](https://github.com/scenario-labs/blender-plugin), so `skill_get` cannot fetch it.
 
 ## Common mistakes
 

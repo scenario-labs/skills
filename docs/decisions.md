@@ -29,11 +29,15 @@ The body caps (1000-word target, 2500-word hard cap) come from this repo, not fr
 
 - Of the 64 tool-tagged Scenario-branded models, 61 report Scenario as provider. The three that
   report BFL are the FLUX upscale variants, upscaling being the one lane among them with
-  competitors. Hence the provider check before naming an id.
+  competitors. Hence the provider check before calling an id a platform utility:
+  `modelProvider: "Scenario"` on a `tool`-tagged model.
 - `search` with `query="image edit"` returned 318 hits with nothing to choose between them. A skill
   that shipped that query had its member picked by reading marketing blurbs. Hence `recommend` for
   capabilities.
 - `recommend` quoted 48.2 CU for a run that billed 55. Hence `dry_run` for the exact price.
+- The rule first read "never name a generative model". Family skills already named their members,
+  and a skill's author may want one model. In December 2026 it became "prefer `recommend`", with
+  naming allowed for a model the skill targets or its author asks for.
 
 ## Unversioned skill names
 
@@ -66,6 +70,30 @@ the scan names no line, so that sentence is a suspect, not a proven cause.
 - The pinned form `npx skills@<version> add scenario-labs/skills#<commit>` works: skills 1.7.4
   clones that commit and records it in `skills-lock.json` (checked in a container, October 2026). It
   lives in the README, where a person runs it.
+
+## Plugin skills live in the plugin repository
+
+`scenario-blender` was a core skill here until December 2026. It taught the Scenario for Blender
+extension's local MCP server and nothing else, and now lives in
+[the extension's repository](https://github.com/scenario-labs/blender-plugin).
+
+- Every fact in such a skill comes from the plugin: its tool names, its limits, the behavior of each
+  release. In the plugin's repository, one pull request changes a tool and the text that teaches it.
+  Here, the skill followed the plugin from another repository and another release.
+- It never fit this repository's surface. No step went through the Scenario MCP server, and it
+  needed an application on the user's machine, so the Scenario agent could not run it.
+- One home per plugin: a reader who installs the plugin finds its skill beside it.
+- A skill that uses the plugin as one channel among others stays here. `scenario-blender-blockout`
+  also runs headless, `scenario-blender-expert` routes all bpy work, and `scenario-3d` works through
+  the Scenario MCP server.
+- Those skills still name `scenario-blender`, and the sibling-install sentence beside the name sends
+  an agent to `skill_get`, which does not serve it. Hence the note, as for an expert tool.
+- `pnpm style` wants the repository link as well as the `skill_get` phrase: a core skill can already
+  carry the phrase for an expert tool, which would pass a file that never says where the plugin's
+  skill installs from.
+- The check reads every markdown file a skill ships, not `SKILL.md` alone. The extension's MCP
+  server is also named `scenario-blender`, and no pattern tells the server from the skill.
+- It also fails if a listed skill gets a folder here again.
 
 ## Release tags
 

@@ -6,6 +6,7 @@ import {
   recorder,
   STORE,
   restoreGlobals,
+  setGlobal,
 } from "./runtime-harness";
 
 afterEach(() => {
@@ -244,7 +245,11 @@ describe("hint hand", () => {
     PA.img.__hand = undefined;
     PA.draw.hand(vector.ctx, 30, 40);
     expect(vector.of("drawImage")).toEqual([]);
-    expect(vector.of("arcTo")).toHaveLength(8); // two rounded rects
+    // the vector fallback is a pointer arrow: one closed seven-point path, filled and outlined
+    expect(vector.of("moveTo")).toEqual([[0, 0]]);
+    expect(vector.of("lineTo")).toHaveLength(6);
+    expect(vector.of("fill")).toHaveLength(1);
+    expect(vector.of("stroke")).toHaveLength(1);
   });
 });
 
@@ -262,6 +267,19 @@ describe("end card", () => {
     env.frame(16);
     return env;
   }
+
+  it("keeps the navy backdrop unless a skin sets theme.endCard", async () => {
+    const base = await card({});
+    expect(base.rec.of("addColorStop").slice(0, 2)).toEqual([
+      [0, "rgba(20,50,120,0.78)"],
+      [1, "rgba(10,25,70,0.9)"],
+    ]);
+    const skin = await card({}, { theme: { endCard: ["#3a1060", "#14051f"] } });
+    expect(skin.rec.of("addColorStop").slice(0, 2)).toEqual([
+      [0, "#3a1060"],
+      [1, "#14051f"],
+    ]);
+  });
 
   it("scales the logo under logoMaxH and draws the hero in its slot", async () => {
     const env = await card({ logo: "logo", hero: "hero" });
@@ -342,5 +360,41 @@ describe("end card", () => {
     env.frame(16);
     const logo = env.rec.of("drawImage").find((a) => a[0] === env.PA.img.logo)!;
     expect(logo[2]).toBeCloseTo(1280 * 0.05 + Math.sin(2 / 60) * 6, 9);
+  });
+});
+
+describe("text off the screen", () => {
+  it("reports a label cut by the top or bottom edge, not one fully off", async () => {
+    const env = await booted();
+    setGlobal("innerWidth", 360);
+    setGlobal("innerHeight", 640);
+    env.PA.textRects = [
+      { s: "TOP", x: 20, y: -10, w: 120, h: 40 },
+      { s: "SIDE", x: -30, y: 100, w: 120, h: 40 },
+      { s: "AWAY", x: 20, y: -80, w: 120, h: 40 },
+      { s: "FINE", x: 20, y: 300, w: 120, h: 40 },
+    ];
+    const out = env.PA.textOffView();
+    expect(out.map((o: any) => o.s)).toEqual(["TOP", "SIDE"]);
+    expect(out[0].cutY).toBe(10);
+    expect(out[1].cut).toBe(30);
+  });
+});
+
+describe("spotlight", () => {
+  it("clips each layer outside every hole, so overlapping holes stay clear", async () => {
+    const env = await booted();
+    const r = recorder();
+    env.PA.draw.spotlight(
+      r.ctx,
+      [
+        { x: 100, y: 100, w: 80, h: 80 },
+        { x: 140, y: 100, w: 80, h: 80 },
+      ],
+      { steps: 3, outline: false },
+    );
+    // one even-odd clip per hole and layer; the dim itself fills plainly, never even-odd
+    expect(r.of("clip")).toEqual(Array(6).fill(["evenodd"]));
+    expect(r.of("fill")).toEqual(Array(3).fill([]));
   });
 });

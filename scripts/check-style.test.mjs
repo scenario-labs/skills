@@ -4,6 +4,7 @@ import {
   copyFileSync,
   mkdirSync,
   mkdtempSync,
+  readFileSync,
   rmSync,
   symlinkSync,
   writeFileSync,
@@ -29,7 +30,11 @@ function repo(t, { modules = true } = {}) {
   if (modules) {
     symlinkSync(join(scripts, "../node_modules"), join(root, "node_modules"));
   }
-  for (const file of ["check-style.sh", "lib/skills.mjs"]) {
+  for (const file of [
+    "check-style.sh",
+    "lib/skill-size.mjs",
+    "lib/skills.mjs",
+  ]) {
     mkdirSync(dirname(join(root, "scripts", file)), { recursive: true });
     copyFileSync(join(scripts, file), join(root, "scripts", file));
   }
@@ -84,7 +89,7 @@ function repo(t, { modules = true } = {}) {
       encoding: "utf8",
       stdio: "pipe",
     });
-  return { write, git, style };
+  return { root, write, git, style };
 }
 
 const table = (...rows) =>
@@ -348,6 +353,34 @@ test("accepts a body of exactly 2500 words", (t) => {
   assert.ok(!style().includes(WORD_CAP));
 });
 
+// The caps come from scripts/lib/skill-size.mjs; without it the check must fail,
+// never run with empty caps.
+test("fails when it cannot read the caps", (t) => {
+  const { root, style } = repo(t);
+  rmSync(join(root, "scripts/lib/skill-size.mjs"));
+  assert.throws(style, (error) => {
+    assert.ok(error.stdout.includes("cannot read valid caps"), error.stdout);
+    return true;
+  });
+});
+
+for (const [name, from, to] of [
+  ["a word cap", "WORD_CAP = 2500", 'WORD_CAP = "2500x"'],
+  ["a description cap", "core: 499", "kore: 499"],
+]) {
+  test(`fails when ${name} is not a positive integer`, (t) => {
+    const { root, style } = repo(t);
+    const module = join(root, "scripts/lib/skill-size.mjs");
+    const text = readFileSync(module, "utf8");
+    assert.ok(text.includes(from));
+    writeFileSync(module, text.replace(from, to));
+    assert.throws(style, (error) => {
+      assert.ok(error.stdout.includes("cannot read valid caps"), error.stdout);
+      return true;
+    });
+  });
+}
+
 test("fails a body of 2501 words", (t) => {
   const { write, style } = repo(t);
   write(SKILL, skill(words(2501)));
@@ -560,4 +593,148 @@ test("leaves the repository's own dev skills alone", (t) => {
     ]),
   );
   assert.ok(!style().includes(FRONTMATTER));
+});
+
+const LOCAL = "A core skill naming an expert tool";
+const expertSkill = `---\nname: scenario-demo-expert\ndescription: Use when testing.\nlicense: MIT\n---\n\nBody.\n`;
+
+test("fails a core skill naming an expert tool without the skill_get note", (t) => {
+  const { write, style } = repo(t);
+  write(EXPERT, expertSkill);
+  write(SKILL, skill("Sculpting is the `scenario-demo-expert` skill's work."));
+  assert.throws(style, (error) => {
+    assert.ok(error.stdout.includes(LOCAL), error.stdout);
+    assert.ok(
+      error.stdout.includes(`${SKILL}: names scenario-demo-expert`),
+      error.stdout,
+    );
+    return true;
+  });
+});
+
+test("accepts the skill_get note wrapped across lines", (t) => {
+  const { write, style } = repo(t);
+  write(EXPERT, expertSkill);
+  write(
+    SKILL,
+    skill(
+      "scenario-demo-expert sculpts. It installs locally, so `skill_get`\ncannot fetch it: ask the user to install it; unattended, proceed\nwithout it and flag the gap.",
+    ),
+  );
+  assert.ok(!style().includes(LOCAL));
+});
+
+test("ignores a longer name that only starts with an expert tool's", (t) => {
+  const { write, style } = repo(t);
+  write(EXPERT, expertSkill);
+  write(SKILL, skill("See `scenario-demo-expert-notes`."));
+  assert.ok(!style().includes(LOCAL));
+});
+
+test("leaves expert tools naming each other alone", (t) => {
+  const { write, style } = repo(t);
+  write(EXPERT, expertSkill);
+  write(
+    "skills/dcc/demo/scenario-demo-rigging/SKILL.md",
+    `---\nname: scenario-demo-rigging\ndescription: Use when testing.\nlicense: MIT\n---\n\nImports \`scenario-demo-expert\`.\n`,
+  );
+  assert.ok(!style().includes(LOCAL));
+});
+
+const PLUGIN = "A skill file naming a skill from a plugin repository";
+const PLUGIN_REPO = "https://github.com/scenario-labs/blender-plugin";
+const PLUGIN_NOTE = `It installs from the plugin's [repository](${PLUGIN_REPO}), so \`skill_get\`\ncannot fetch it.`;
+const failsPlugin = (style, ...expected) =>
+  assert.throws(style, (error) => {
+    assert.ok(error.stdout.includes(PLUGIN), error.stdout);
+    for (const text of expected) {
+      assert.ok(error.stdout.includes(text), error.stdout);
+    }
+    return true;
+  });
+
+test("fails a core skill naming a plugin-repository skill without the note", (t) => {
+  const { write, style } = repo(t);
+  write(SKILL, skill("Inside Blender: `scenario-blender`."));
+  failsPlugin(style, `${SKILL}: names scenario-blender`, PLUGIN_REPO);
+});
+
+test("fails an expert tool naming a plugin-repository skill without the note", (t) => {
+  const { write, style } = repo(t);
+  write(
+    EXPERT,
+    frontmatter("scenario-demo-expert", [
+      "description: Use when testing.",
+      "license: MIT",
+    ]).replace("Body.", "Generation is the scenario-blender skill's work."),
+  );
+  failsPlugin(style, `${EXPERT}: names scenario-blender`);
+});
+
+// A core skill can already carry the phrase for an expert tool, so the phrase
+// alone does not say where the plugin-repository skill installs from.
+test("fails a note that leaves out the plugin repository", (t) => {
+  const { write, style } = repo(t);
+  write(
+    SKILL,
+    skill(
+      "Inside Blender: `scenario-blender`. It installs elsewhere, so `skill_get` cannot fetch it.",
+    ),
+  );
+  failsPlugin(style, `${SKILL}: names scenario-blender`);
+});
+
+test("fails a note that names the repository without skill_get", (t) => {
+  const { write, style } = repo(t);
+  write(
+    SKILL,
+    skill(`Inside Blender: \`scenario-blender\`, from ${PLUGIN_REPO}.`),
+  );
+  failsPlugin(style, `${SKILL}: names scenario-blender`);
+});
+
+test("fails a reference naming a plugin-repository skill without the note", (t) => {
+  const { write, style } = repo(t);
+  write(SKILL, skill(`Inside Blender: \`scenario-blender\`. ${PLUGIN_NOTE}`));
+  write(REFERENCE, "Generate it through `scenario-blender`'s 3D lane.\n");
+  failsPlugin(style, `${REFERENCE}: names scenario-blender`);
+});
+
+test("accepts the plugin-repository note wrapped across lines", (t) => {
+  const { write, style } = repo(t);
+  write(SKILL, skill(`Inside Blender: \`scenario-blender\`. ${PLUGIN_NOTE}`));
+  write(REFERENCE, `The server is \`scenario-blender\`. ${PLUGIN_NOTE}\n`);
+  assert.ok(!style().includes(PLUGIN));
+});
+
+test("ignores longer names and a skill's README", (t) => {
+  const { write, style } = repo(t);
+  write(
+    SKILL,
+    skill(
+      "See scenario-blender-expert, `scenario-blender-2d-animation` and scenario_blender.",
+    ),
+  );
+  write("skills/scenario-demo/README.md", "Built beside scenario-blender.\n");
+  assert.ok(!style().includes(PLUGIN));
+});
+
+test("fails when a plugin-repository skill has a folder here", (t) => {
+  const { write, style } = repo(t);
+  write(
+    "skills/scenario-blender/SKILL.md",
+    frontmatter("scenario-blender", [
+      "description: Use when testing.",
+      "license: MIT",
+    ]),
+  );
+  assert.throws(style, (error) => {
+    assert.ok(
+      error.stdout.includes(
+        `skills/scenario-blender: scenario-blender lives in ${PLUGIN_REPO}`,
+      ),
+      error.stdout,
+    );
+    return true;
+  });
 });

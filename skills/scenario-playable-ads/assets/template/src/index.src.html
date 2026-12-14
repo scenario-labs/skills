@@ -41,6 +41,68 @@
         ink: "#13244d",
         clearColor: "#5ec8ff",
         ctaLabel: "PLAY FREE",
+        // v4 languages: PA.t(key, vars) picks the viewer's language, else defaultLang.
+        // "cta" sets the CTA label. Every language needs every key: QA fails on a missing one.
+        lang: "auto",
+        defaultLang: "en",
+        strings: {
+          en: {
+            cta: "PLAY FREE",
+            hook: "POP {goal} IN {secs}S!",
+            promise: "CAN YOU POP {goal}?",
+            tagline: "Tap to pop them all",
+            mega: "MEGA POP!",
+            win: "GOAL REACHED!",
+            popped: "{n} popped",
+            close: "SO CLOSE!",
+            tryAgain: "NICE TRY!",
+            toGo: "{n} to go!",
+            statPopped: "POPPED",
+            statGoal: "GOAL",
+          },
+          fr: {
+            cta: "JOUER",
+            hook: "ÉCLATE-EN {goal} EN {secs} S !",
+            promise: "TU PEUX EN ÉCLATER {goal} ?",
+            tagline: "Touche pour tout éclater",
+            mega: "MÉGA POP !",
+            win: "OBJECTIF ATTEINT !",
+            popped: "{n} éclatées",
+            close: "PRESQUE !",
+            tryAgain: "BIEN ESSAYÉ !",
+            toGo: "Encore {n} !",
+            statPopped: "ÉCLATÉES",
+            statGoal: "OBJECTIF",
+          },
+          es: {
+            cta: "JUGAR GRATIS",
+            hook: "¡REVIENTA {goal} EN {secs} S!",
+            promise: "¿PUEDES REVENTAR {goal}?",
+            tagline: "Toca para reventarlas",
+            mega: "¡MEGA POP!",
+            win: "¡OBJETIVO LOGRADO!",
+            popped: "{n} reventadas",
+            close: "¡CASI!",
+            tryAgain: "¡BUEN INTENTO!",
+            toGo: "¡Faltan {n}!",
+            statPopped: "REVENTADAS",
+            statGoal: "OBJETIVO",
+          },
+          ar: {
+            cta: "العب مجانًا",
+            hook: "فجّر {goal} في {secs} ثانية!",
+            promise: "هل تستطيع تفجير {goal}؟",
+            tagline: "المس لتفجيرها كلها",
+            mega: "انفجار ضخم!",
+            win: "تم بلوغ الهدف!",
+            popped: "{n} مفجّرة",
+            close: "قريب جدًا!",
+            tryAgain: "محاولة جيدة!",
+            toGo: "بقي {n}!",
+            statPopped: "مفجّرة",
+            statGoal: "الهدف",
+          },
+        },
         logo: "logo",
         sideBg: "bg",
         sideTint: "rgba(20,50,120,0.3)",
@@ -65,6 +127,7 @@
         },
       };
     </script>
+    <!-- include: assets/web/sheets.js -->
     <!-- include: runtime/runtime.js -->
     <!-- include: src/game.js -->
   </body>

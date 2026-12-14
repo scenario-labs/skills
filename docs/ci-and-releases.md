@@ -17,6 +17,8 @@ and releases" states which commit types release and which files release-please o
 - Merging the release PR tags `skills-vX.Y.Z`, titles the GitHub release `skills: vX.Y.Z`, rewrites
   `CHANGELOG.md`, `version.txt`, and `.release-please-manifest.json`, and publishes the GitHub
   release.
+- The tagged commit carries `skills-manifest.json`, the list of the skills that release ships
+  ([skills-manifest.md](skills-manifest.md)).
 - `.github/workflows/publish-changelog.yml` then posts the notes to the public changelog at
   [scenario.com/changelog](https://www.scenario.com/changelog). It hangs off the
   `release: published` event, not the release-please run, because release-please reports a created
@@ -45,6 +47,8 @@ of its checks as a separate step:
 
 - **`pnpm style`**: house style, the frontmatter contract, the body budget, the `AGENTS.md` size
   cap, and the near-cap, fan-out, table-cell, sentence-length, and wording notices.
+  - It reads the word and description caps from `scripts/lib/skill-size.mjs`, and fails when it
+    cannot or a cap is not a positive integer.
   - It fails a frontmatter key other than `name`, `description`, and `license: MIT`, and a
     description of 500 characters or more (past 1024 for expert tools). It counts code points, as
     `pnpm groupings` does, and parses with `yaml`, so it needs `pnpm install` first.
@@ -53,6 +57,10 @@ of its checks as a separate step:
   - It counts body words under `LC_ALL=C.UTF-8`. GNU `wc` under `LC_ALL=C` skips a word made only of
     non-ASCII characters (a lone `→`), so an unpinned count drifted between machines.
   - It prints a notice, never a failure, once `AGENTS.md` passes 30 KiB, ahead of the 32 KiB cap.
+  - It fails a core skill that names an expert tool without saying `skill_get` cannot fetch it.
+  - It fails a skill file, core or expert, that names a plugin-repository skill (`plugin_skills` in
+    the script) without linking that repository and saying `skill_get` cannot fetch it. It also
+    fails when such a skill has a folder here.
 - **`pnpm format:check`**: prettier.
 - **`pnpm sync:agent-commands:check`**: the command links and metadata (see
   [agent-commands.md](agent-commands.md)).
@@ -69,6 +77,8 @@ of its checks as a separate step:
 - **`pnpm groupings`**: every skill sits in a `skills.sh.json` grouping, every listed skill exists,
   and the file satisfies the published skills.sh schema.
 - **`pnpm manifest:check`**: the plugin marketplace manifest matches `skills.sh.json`.
+- **`pnpm skills-manifest:check`**: `skills-manifest.json` matches the skill frontmatter,
+  `skills.sh.json`, and `scenario-agent.json` ([skills-manifest.md](skills-manifest.md)).
 - **`pnpm bugbot:check`**: `.cursor/BUGBOT.md` is a regular file identical to `REVIEW.md`. Cursor
   Bugbot reads a symlink as its target path, so the copy is generated: edit `REVIEW.md`, never the
   copy, and run `pnpm bugbot` (the pre-commit hook does).
@@ -102,11 +112,28 @@ pointing at this repository, and hook steps read the index through them.
   is the one setting that stops prettier folding a frontmatter `description` across lines, so the
   description stays on the one line `pnpm style` reads and every skill has shipped with. Their
   fenced code is therefore left as written.
+- The After Effects expert tools set it on every markdown file, and `.prettierignore` skips their
+  `scripts/`: their code is ExtendScript (ES3), where the trailing commas prettier adds are a syntax
+  error.
 - A merged commit that only reformats, like the one that introduced the wrap, goes in
   `.git-blame-ignore-revs` so blame skips it.
 
 ## CI
 
+- `skill-size` measures every skill's body words and description length, and against a PR's base the
+  change in each (`scripts/skill-size-report.mjs`).
+  - It only reports; `pnpm style` is the gate. Both read the caps from `scripts/lib/skill-size.mjs`,
+    their only source.
+  - On a same-repository PR, `skill-size-comment` posts one comment, updated on every push. It lists
+    only the skills the PR adds or edits: ❌ over a cap, ⚠️ near one, ✅ otherwise, with what to do.
+  - ⚠️ marks a body within 100 words of the cap, where `pnpm style` prints its notice, and a
+    description the PR grew to within 10 characters of its cap.
+  - A PR that changes no skill gets no comment. The job summary adds every skill's totals and the
+    other skills near the word cap.
+  - Only `skill-size-comment` can write to the PR. It checks out the dependency-free renderer alone,
+    installs nothing, and validates the report before rendering it.
+  - Its runs for one PR are serialized, and a run whose head is no longer the PR's head writes
+    nothing, so an older report never replaces a newer one.
 - `scripts/test-skill-scripts.sh` runs each Python test module, and each vitest suite, as a job of
   its own, one per CPU at a time (`SKILLS_TEST_JOBS` overrides the count).
   - So a test module never depends on another's side effects, and writes only under a temporary
@@ -115,17 +142,28 @@ pointing at this repository, and hook steps read the index through them.
     no job would pick it up.
   - Each job prints one status line with its duration as it ends, then its full log once all end,
     failures last.
-- `script-tests` runs once on `ubuntu-24.04` and once on `ubuntu-26.04`, which install ffmpeg 6.1
-  and 8.0 from apt.
+- `script-tests` splits the full suite across three parallel runners on each Ubuntu release.
+  `ubuntu-24.04` and `ubuntu-26.04` install ffmpeg 6.1 and 8.0 from apt.
+  - `test-timings` reads module and suite durations from the latest successful CI push to `main`.
+    All runners share that snapshot. Each Ubuntu release uses its own timings.
+  - `SKILLS_TEST_SHARD=1`, `2`, or `3` selects a queue. Without it, the script runs every suite.
+    Only tests discovered in the checkout enter the queues.
+  - `scripts/test-shards.mjs` assigns the longest jobs first to the runner with the least estimated
+    work. It reserves time for `pnpm test:meta` on shard 2 and Vitest coverage on shard 3.
+  - New jobs use the median known duration until a successful push to `main` records their time.
+    Without timings, the planner distributes jobs evenly by path. The lookup times out after 15
+    seconds.
   - Each runner is the coverage for one ffmpeg version, so both stay named, never `ubuntu-latest`.
   - When a newer LTS runner ships, add it as a new entry rather than renaming an existing one.
   - The runner's apt mirror sometimes stalls for half an hour, so each leg caches its ffmpeg .debs.
     The key hashes the exact package list, so an Ubuntu update downloads only what changed.
-  - The job stops after 20 minutes, against a normal run under 5, so a stall fails fast.
+  - Each job stops after 20 minutes to limit stalls.
   - Never hardcode a count derived from a probed duration in a test. ffmpeg 8 reports an MP3's
     gapless duration, while 6.1 and 7.1 include the encoder padding.
-  - The `ubuntu-24.04` leg runs with `COVERAGE=1` and posts the Python table to its job summary. The
-    vitest table stays in the step log.
+  - The `ubuntu-24.04` jobs run with `COVERAGE=1`. Shard 3 runs all core vitest suites together for
+    one Cobertura report. The vitest table stays in its step log.
+  - The read-only `coverage` job combines all three Python data files before generating the
+    Cobertura report and posting the Python table to its job summary.
   - Coverage spans core skills only (`.coveragerc`). Expert-tool scripts mostly run inside their
     host application, which coverage.py cannot follow.
   - Both reports list every core script, a file no test runs at 0%. coverage.py needs

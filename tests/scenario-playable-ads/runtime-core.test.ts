@@ -41,7 +41,13 @@ describe("boot", () => {
     expect(env.PA.img.broken).toBeInstanceOf(FakeImage);
     expect(game.init).toHaveBeenCalledTimes(1);
     expect(env.win.__qa()).toEqual({ score: 7 });
-    expect(env.events().map((e: any) => e.name)).toEqual(["start", "viewable"]);
+    // "track" carries the analytics funnel, covered in runtime-network.test.ts
+    const lifecycle = env.events().filter((e: any) => e.name !== "track");
+    expect(lifecycle.map((e: any) => e.name)).toEqual(["start", "viewable"]);
+    expect(env.events("track").map((e: any) => e.data.event)).toEqual([
+      "load",
+      "viewable",
+    ]);
     expect(env.raf).toHaveLength(1);
   });
 
@@ -79,6 +85,68 @@ describe("boot", () => {
     }
     expect(made[0].source).toBe("url(data:font/woff2;base64,AAAA)");
     expect(made[0].desc).toEqual({ weight: "700" });
+  });
+
+  it("loads a second script's font and lets canvas text fall back to it", async () => {
+    const made: any[] = [];
+    class FakeFontFace {
+      constructor(
+        public family: string,
+        public source: string,
+      ) {
+        made.push(this);
+      }
+      load() {
+        return Promise.resolve(this);
+      }
+    }
+    const env = await loadRuntime({ win: { FontFace: FakeFontFace } });
+    setGlobal("FontFace", FakeFontFace);
+    await boot(env, {
+      font: "HudFont",
+      fontData: "data:font/woff2;base64,AAAA",
+      fallbackFonts: [
+        { family: "HudArabic", data: "data:font/woff2;base64,BBBB" },
+      ],
+    });
+    expect(made.map((f) => [f.family, f.source])).toEqual([
+      ["HudFont", "url(data:font/woff2;base64,AAAA)"],
+      ["HudArabic", "url(data:font/woff2;base64,BBBB)"],
+    ]);
+    expect(env.doc.fontsAdded).toHaveLength(2);
+    expect(env.PA.draw.font(40)).toBe(
+      "700 40px HudFont, HudArabic, sans-serif",
+    );
+  });
+
+  it("never loads a fallback font from a URL", async () => {
+    const made: any[] = [];
+    class FakeFontFace {
+      constructor(
+        public family: string,
+        public source: string,
+      ) {
+        made.push(this);
+      }
+      load() {
+        return Promise.resolve(this);
+      }
+    }
+    const env = await loadRuntime({ win: { FontFace: FakeFontFace } });
+    setGlobal("FontFace", FakeFontFace);
+    await boot(env, {
+      font: "HudFont",
+      fontData: "data:font/woff2;base64,AAAA",
+      fallbackFonts: [
+        { family: "Remote", data: "https://example.com/a.woff2" },
+        {
+          family: "Smuggled",
+          data: "data:font/woff2;base64,AAAA), url(https://example.com/b.woff2",
+        },
+      ],
+    });
+    expect(made.map((f) => f.family)).toEqual(["HudFont"]);
+    expect(env.PA.draw.font(40)).toBe("700 40px HudFont, sans-serif");
   });
 });
 
@@ -421,6 +489,54 @@ describe("input", () => {
     expect(game.onUp).toHaveBeenCalledWith(300, 500);
     expect(env.PA.input.down).toBe(false);
     expect(env.events("firstTouch")).toHaveLength(1);
+  });
+
+  it("sends a cancelled pointer to onCancel, never to onUp, and to onUp without it", async () => {
+    const env = await loadRuntime();
+    const onCancel = vi.fn();
+    const game = await boot(env, {}, makeGame({ onCancel }));
+    env.frame(16);
+    env.pointer("pointerdown", 100, 200, 7);
+    env.pointer("pointermove", 150, 250, 7);
+    env.pointer("pointercancel", 0, 0, 8); // another pointer's cancel is ignored
+    expect(onCancel).not.toHaveBeenCalled();
+    env.pointer("pointercancel", 0, 0, 7);
+    expect(onCancel).toHaveBeenCalledWith(300, 500);
+    expect(game.onUp).not.toHaveBeenCalled();
+    expect(env.PA.input.down).toBe(false);
+
+    const env2 = await loadRuntime();
+    const plain = await boot(env2);
+    env2.frame(16);
+    env2.pointer("pointerdown", 100, 200, 7);
+    env2.pointer("pointercancel", 0, 0, 7);
+    expect(plain.onUp).toHaveBeenCalledWith(200, 400);
+  });
+
+  it("gives a second finger's tap to onTap while the first finger is held", async () => {
+    const env = await loadRuntime();
+    const onTap = vi.fn();
+    const game = await boot(env, {}, makeGame({ onTap }));
+    env.frame(16);
+    env.pointer("pointerdown", 100, 200, 7);
+    const plays = env.PA.input.plays;
+    env.pointer("pointerdown", 10, 10, 8);
+    expect(onTap).toHaveBeenCalledWith(20, 20);
+    expect(game.onDown).toHaveBeenCalledTimes(1);
+    expect(env.PA.input.plays).toBe(plays + 1);
+    // the held finger keeps the drag
+    env.pointer("pointermove", 150, 250, 7);
+    expect(game.onMove).toHaveBeenCalledWith(300, 500);
+  });
+
+  it("does not count an ignored second finger as a move", async () => {
+    const env = await loadRuntime();
+    await boot(env);
+    env.frame(16);
+    env.pointer("pointerdown", 100, 200, 7);
+    const plays = env.PA.input.plays;
+    env.pointer("pointerdown", 10, 10, 8);
+    expect(env.PA.input.plays).toBe(plays);
   });
 
   it("routes a tap to the topmost hit area of the last drawn frame", async () => {

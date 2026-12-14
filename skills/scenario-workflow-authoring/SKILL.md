@@ -35,7 +35,7 @@ the gap.
 | 3. Author         | `editor_info` + `inputs_definition`  | Per the reference file                   |
 | 4. Create         | `workflow_create`                    | Non-atomic, see below                    |
 | 5. Publish        | `workflow_publish`                   | Compiles `flow`; one output pin required |
-| 6. Validate       | `workflow_run` with `dry_run=true`   | Prices and runs the real validator       |
+| 6. Validate       | `workflow_run` with `dry_run=true`   | Prices and validates; misses CEL errors  |
 
 `workflow_create` is two calls under the hood: a failed create may still have created a draft whose
 id is in the error. Recover with `workflow_update` on that id; re-creating duplicates. Seed step 1

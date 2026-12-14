@@ -66,6 +66,8 @@ heroes, extras, shots, each shot's length, the take and the footprint. An empty 
 - **Past detailed**, when a detail must stay identical across many shots (a signature vehicle, a
   building facade): generate the asset as 3D through Scenario (`scenario-blender`'s 3D lane), place
   it at the proxy's position, height and facing, and keep filming it in the scheme's colors.
+  `scenario-blender` installs from the plugin's
+  [repository](https://github.com/scenario-labs/blender-plugin), so `skill_get` cannot fetch it.
 
 ## Color: what each mass reads as
 

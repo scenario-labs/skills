@@ -123,8 +123,8 @@ filling it:
   in front (else see above). Loose clothing and props hide joints.
 - Trim to the move that ships: price follows the clip, and members cap the input. At authoring time
   one capped it at 30 seconds and about 30 MB, another required even pixel width and height. Read
-  `max_duration` and `max_size` when exposed by the schema. An absent cap is not a promise of
-  unlimited input. Fix an over-cap clip with the video editing tools before pricing.
+  `min_duration`, `max_duration`, and `max_size` when exposed by the schema. An absent cap is not a
+  promise of unlimited input. Fix an over-cap clip with the video editing tools before pricing.
 - No footage? Generate the performance with a video model per `scenario-video`: a single full-body
   character on a plain background, a locked-off camera, and the action described beat by beat. The
   generated clip is then the input like any other.
