@@ -147,9 +147,8 @@ Answer both in `analysis/brief.md`.
    player's own choice.
 3. **Signature payoff:** the moment that makes the genre (a screen wipe, a crowd clash, a legendary
    merge), the biggest and loudest thing in the ad. By default it lands at 10 to 25 s of play; a
-   genre guide that times it later wins (the lane shooter kills its boss at about 31 s). QA does not
-   time the payoff: it checks that the active run reaches the end card in 33 to 52 s
-   (`ACTIVE_LENGTH` in `qa_bot.py` changes that range).
+   genre guide that times it later wins. QA does not time the payoff: it checks that the active run
+   reaches the end card in 33 to 52 s (`ACTIVE_LENGTH` in `qa_bot.py` changes that range).
 4. **Ending:** a good player wins, a careless one ends one step short, an untouched viewer gets the
    end card after 10 s. Cap play at 35 to 45 s after the first touch.
 5. **Original IP:** when the genre has a famous leader, list what the game must not share with it
