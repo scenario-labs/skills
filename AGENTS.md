@@ -191,6 +191,12 @@ uvx --python 3.12 --from "git+https://github.com/agentskills/agentskills.git#sub
   ([why](docs/decisions.md#no-install-commands-in-skills)).
   - `skill_get` serves core skills only. A core skill naming an expert tool says it installs
     locally, so `skill_get` cannot fetch it (`pnpm style` checks).
+- A skill that depends entirely on a Scenario plugin for another application lives in that plugin's
+  repository, never here ([why](docs/decisions.md#plugin-skills-live-in-the-plugin-repository)).
+  Today: `scenario-blender`, in the Scenario for Blender extension's repository.
+  - A skill that uses the plugin as one channel among others stays here. Each of its files naming
+    the plugin's skill links that repository and says `skill_get` cannot fetch it (`pnpm style`
+    checks).
 - Every ask, approval, and paid step says what happens unattended: the task's answer, else a named
   default or stop and report.
   - Unattended, billed work starts only inside a budget or count the task states; otherwise report

@@ -264,14 +264,6 @@
       "scenarioAgent": true
     },
     {
-      "name": "scenario-blender",
-      "description": "Use when an agent works in an open Blender scene through the Scenario for Blender extension's local MCP server (scenario-blender on 127.0.0.1:9876): connecting Claude Code, Cursor, Claude Desktop or Codex to Blender, the headless scenario_blender command, quoting and generating Scenario images, PBR materials, 3D meshes, video, audio or 360 environments from the scene, capturing the viewport or selected meshes as references, placing saved results, Render Video camera paths, or execute_python.",
-      "group": "Game art and 3D",
-      "path": "skills/scenario-blender",
-      "expert": false,
-      "scenarioAgent": false
-    },
-    {
       "name": "scenario-patina-retexture",
       "description": "Use when retexturing an existing 3D asset with PATINA PBR materials through the Scenario MCP server: a GLB or Blender scene (an image-to-3D result with flat colors, a prop, a diorama) whose surfaces need basecolor, normal, roughness, metalness, and height maps per material family with geometry untouched, or a matched before-and-after comparison film rendered in Blender with one camera path, lighting, and cut. Keywords: PATINA, PBR retexture, material families, Blender EEVEE, comparison video.",
       "group": "Game art and 3D",

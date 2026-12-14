@@ -58,6 +58,9 @@ of its checks as a separate step:
     non-ASCII characters (a lone `→`), so an unpinned count drifted between machines.
   - It prints a notice, never a failure, once `AGENTS.md` passes 30 KiB, ahead of the 32 KiB cap.
   - It fails a core skill that names an expert tool without saying `skill_get` cannot fetch it.
+  - It fails a skill file, core or expert, that names a plugin-repository skill (`plugin_skills` in
+    the script) without linking that repository and saying `skill_get` cannot fetch it. It also
+    fails when such a skill has a folder here.
 - **`pnpm format:check`**: prettier.
 - **`pnpm sync:agent-commands:check`**: the command links and metadata (see
   [agent-commands.md](agent-commands.md)).
