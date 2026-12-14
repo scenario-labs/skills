@@ -75,8 +75,9 @@ When a job ends in `failure`:
 
 - Read `hint` with `job_get`, not the error text. At authoring time, runs on both members failed
   with an internal error and a `hint` naming a temporary service issue, whatever the payload.
-- A service-side `hint` means the payload is not the cause: retry once later. If it fails again,
-  tell the user the member is down and name the failing job ids.
+- A service-side `hint` means the payload is not the cause: retry once later. Unattended, retry only
+  inside the task's budget or count; otherwise report the failure and stop. If it fails again, tell
+  the user the member is down and name the failing job ids.
 - A failed job can still show a `cuCost`: check `usage` before assuming a refund.
 
 ## Settings

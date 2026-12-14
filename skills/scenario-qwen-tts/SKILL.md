@@ -96,7 +96,8 @@ Audition a short excerpt on Flash, then fix `voice`, `instruction`, tags, and a 
 only when the chosen voice is one of the four multilingual ones; the schema does not say a voice
 sounds identical on both tiers, so re-check the first line. To redo one line, rerun it alone with a
 new `seed`; to reproduce a kept line, reuse its seed with nothing else changed. Verify the words by
-transcription (`recommend` with capability `audio2txt`) before assembly.
+transcription (`recommend` with capability `audio2txt`) before assembly. That run is billed:
+unattended, run it only inside the budget the task states; otherwise report the price and stop.
 
 ## When to pick this family, when to look elsewhere
 
@@ -111,8 +112,9 @@ repeatable takes. Look elsewhere, by hard limit:
 
 Speech has two lanes: a purpose-built speech member like these, and general-purpose video models
 that generate picture and voice together. When the line ends up on a generated talking shot, check
-both with `recommend`, and run one same-script test when they are close. `recommend` compares the
-live members each session.
+both with `recommend`, and run one same-script test when they are close. Unattended, run it only
+inside the budget or count the task states; otherwise report the price and stop. `recommend`
+compares the live members each session.
 
 ## Worked example: a directed character line
 

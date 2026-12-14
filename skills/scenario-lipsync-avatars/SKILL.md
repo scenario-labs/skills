@@ -151,7 +151,8 @@ that takes audio.
 ## When to pick these, when to look elsewhere
 
 Hard limits: one driving track and one speaker per run, no dialogue between two characters, no voice
-cloning in the call, no camera work beyond what a direction field can carry.
+cloning in the call, no camera work beyond what a direction field can carry. Video Translate is the
+exception to the speaker limit: it translates a clip with several speakers when `speakerNum` is set.
 
 Two lanes answer "make this character say this". These purpose-built members follow a supplied track
 exactly, with few settings, which suits volume and pipeline steps. A general-purpose video generator
@@ -249,5 +250,6 @@ check only when the brief depends on that property.
 - Using an avatar member to fix a clip: it takes no video and returns a new shot.
 - Using Video Translate to change what is said: it only translates. New words need new audio and a
   lip sync member.
-- Expecting two speakers from one run: one track, one performance. Cut the dialogue per speaker.
+- Expecting two speakers from one avatar or lip sync run: one track, one performance. Cut the
+  dialogue per speaker. Video Translate is the exception, with `speakerNum` set.
 - Judging by the completed status: a still or drifting mouth is the failure mode. Watch with sound.

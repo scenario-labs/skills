@@ -129,9 +129,11 @@ the live members, so read it each session.
    time) and save it with the audio.
 5. Revise: `dry_run`, then (within the same budget, else report and stop) `model_run` with
    `parameters={"code": "<the returned program>", "prompt": "Keep the melody and tempo. Add a counter-melody in the second half and a short fill at the end of bar 4.", "duration": 16, "thinkingLevel": "high", "maxIterations": 4}`.
+   Wait on it with `jobs_wait` as in step 3.
 6. For a lossless file of an approved piece, send its `code` alone with `outputFormat: "wav"`,
-   priced like any run: at authoring time the program came back character for character as sent,
-   with no rewrite. Take the wav from `originalFileUrl` and listen before approving.
+   priced like any run: `dry_run`, then run within the same budget (else report and stop) and wait
+   as in step 3. At authoring time the program came back character for character as sent, with no
+   rewrite. Take the wav from `originalFileUrl` and listen before approving.
 
 ## Check the result
 

@@ -184,8 +184,9 @@ for what no member offers at authoring time:
 
 ## Worked example: change a garment in an existing clip
 
-1. `recommend` with `capability="video2video"` and the user's request. Continue here when a family
-   member is picked or the user asked for Wan.
+1. `recommend` with `capability="video2video"` and the user's request. On `no_match`, stop and
+   report. Continue here when it picks HappyWan or the user asked for Wan by name. When it picks
+   another member, keep that member and build its payload from its own schema.
 2. `search` with `target="models"`, `query="happywan"`, `public=true`, and
    `filter='NOT tags = "Deprecated"'`. Copy the id from the hit, e.g. `model_alibaba-happywan` (a
    live hit at authoring time: re-discover each session). `query="wan"` does not return the HappyWan
@@ -198,7 +199,7 @@ for what no member offers at authoring time:
    `dry_run` does not check mode exclusivity: check the frame and reference fields yourself.
 6. Proceed only within the task's stated budget or job count; otherwise report the estimate and
    stop. Re-run with `wait=false`, then `jobs_wait`, re-called with `pending_job_ids` on timeout,
-   never a second `model_run`. On `no_match`, stop and report.
+   never a second `model_run`.
 7. `asset_display` the draft. Check the garment, the face, and the sound against the source, then
    run once more at the final `resolution`, `dry_run` first under the same budget rule.
 

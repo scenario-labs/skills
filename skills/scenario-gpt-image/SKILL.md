@@ -183,10 +183,11 @@ tier.
 5. Run it with `wait=false`, then `jobs_wait` on the job id, re-called with `pending_job_ids` on
    timeout. Never send a second `model_run` for the same take.
 6. `asset_display` the drafts and compare the label with the source at full size.
-7. Final: the same prompt and the original `asset_x` (not a draft) on the Sunburst id,
-   `quality: "high"`, `numOutputs: 1`, `dry_run=true` first, same budget rule. If the label still
-   drifts, rerun with a `mask` whose transparent area is the background only, then composite the
-   original bottle back. `asset_download` saves the file.
+7. Final: `model_schema_get` on the Sunburst id, then the same prompt and the original `asset_x`
+   (not a draft) on it, `quality: "high"`, `numOutputs: 1`, `dry_run=true` first, same budget rule.
+   Run it and `jobs_wait` as in step 5. If the label still drifts, rerun with a `mask` whose
+   transparent area is the background only, then composite the original bottle back.
+   `asset_download` saves the file.
 
 ## What you can control and keep consistent
 

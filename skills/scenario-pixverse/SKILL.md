@@ -138,7 +138,7 @@ Hard limits of this family, at authoring time:
 - No end frame, and no control of where a clip lands.
 - No instruction edit ("make it night", "remove the sign"). Swap changes a person or a background
   from an image, nothing else.
-- No motion transfer from a driving video, and no lip sync onto an existing clip.
+- No motion transfer from a driving video.
 - One run tops out at 15 seconds and 1080p.
 
 When the request needs one of these, call `recommend` with the capability (`txt2video`, `img2video`,
@@ -222,6 +222,7 @@ check only when the brief depends on that property.
 ## Related skills
 
 - `scenario-viggle-video`: when motion from a driving clip must move a character.
+- `scenario-lipsync-avatars`: when an existing clip needs new speech, with PixVerse Lipsync.
 - `scenario-kling`: when a clip needs an end frame or reference images.
 - `scenario-gemini-omni`: when footage needs an instruction edit such as "make it night".
 - `scenario-vidu`: when characters, props or locations must be held from indexed reference images.

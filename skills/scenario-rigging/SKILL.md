@@ -84,9 +84,9 @@ Limits that decide usability:
 - **Fingers.** `includeFingers` on Meshy is the one switch. A builder wrote a 52-bone body and
   finger skeleton at authoring time, joints placed by the model. Cartwheel `handPose` fixes one hand
   shape for a clip and adds no finger rig.
-- **Face.** Face shape keys under the 52 standard names came from builder members, written from the
-  prompt. Cartwheel `faceExpression` fixes one expression, and `facialCapture` reads a face from
-  video.
+- **Face.** Face shape keys under the 52 standard names can be asked of builder members in the
+  prompt (untested at authoring time: check the output). Cartwheel `faceExpression` fixes one
+  expression, and `facialCapture` reads a face from video.
 - **Joint positions or markers from the user.** No route: no schema has a marker or coordinate
   field, and a builder places joints itself. Way around: auto-rig with the closest skeleton, then
   move the joints in a DCC. Rodin `skeletonDescription` states structure in words only. Tell the
@@ -119,8 +119,9 @@ Limits that decide usability:
   them on a file that already holds a rig (seen in one run: a horse kept all 35 joints), which the
   motion members cannot do.
 - **Several named clips in one file.** Builders only, by name in the prompt (eight directional walks
-  on one rig worked at authoring time). Other members return one clip per run, and Meshy re-rigs
-  each run with slightly different bones, so its clips do not share a bind pose.
+  on one rig worked at authoring time). Rodin (up to 10) and Sperid (up to four) bake stock clips
+  into one file. Other members return one clip per run, and Meshy re-rigs each run with slightly
+  different bones, so its clips do not share a bind pose.
 - **Reproducible takes.** Only Kimodo and Sperid have `seed`.
 - **Export.** Rodin gives GLB, FBX, or USDZ, Viggle GLB or FBX, Cartwheel seven targets including
   Unreal, Maya, and Roblox, Kimodo BVH, builders seven formats plus a Blender file. Tripo, Meshy,
@@ -133,7 +134,7 @@ Both lanes often do the job. A schema filters candidates; `recommend` orders the
 
 - **Rigging and motion members** have fixed inputs and outputs, templates, clip libraries, formats,
   and fingers, for a pipeline step or a batch. Their gaps: no template on most, no joint input, one
-  clip per run.
+  clip per run outside Rodin and Sperid stock clips.
 - **3D builder members** need no field, because the instruction is the interface. They suit rigid or
   mechanical subjects, face shape keys, named clips of a stated length, several clips in one file,
   edits that must keep an existing rig, and files up to 200 MB. Their gaps: clips are written by the

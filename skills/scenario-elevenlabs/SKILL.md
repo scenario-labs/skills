@@ -197,8 +197,9 @@ already approved stays.
 The extract, cut, and compose ids below are fixed: each is Scenario's single deterministic tool for
 its operation, so discovery would only re-derive it.
 
-1. `model_run` `model_scenario-audio-extract` with `parameters={"video": "asset_clip"}` and
-   `wait=false`, then `jobs_wait` until no `pending_job_ids` remain.
+1. `model_schema_get`, then `model_run`, `model_scenario-audio-extract` with
+   `parameters={"video": "asset_clip"}` and `wait=false`, then `jobs_wait` until no
+   `pending_job_ids` remain.
 2. `search` with `target="models"`, `query="elevenlabs voice changer"`, `public=true`. Prefer the
    newest non-deprecated hit, e.g. `model_elevenlabs-voice-changer` (a live hit at authoring time:
    re-discover each session). Stop and report on `no_match`.
@@ -210,7 +211,7 @@ its operation, so discovery would only re-derive it.
 5. Repeat `model_run` with `wait=false`, then `jobs_wait` with the returned job id, re-called with
    `pending_job_ids` on timeout, never a second `model_run`.
 6. `asset_display` the result and listen: same words, same pacing, new voice.
-7. `model_run` `model_scenario-compose-video` with
+7. `model_schema_get`, then `model_run`, `model_scenario-compose-video` with
    `layers=[{"source": "asset_clip", "mute": true}, {"source": "asset_new_voice"}]`. The same
    compositor lays a Music bed under a video; layer contract in the `scenario-video-assembly` skill.
 

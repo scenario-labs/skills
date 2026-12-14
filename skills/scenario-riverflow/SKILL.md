@@ -139,16 +139,19 @@ from its answer. When two picks are close and the output matters, run one same-i
 2. `model_schema_get` on both: confirm the caps in the table above.
 3. `upload_asset` the product photo (see the `scenario` skill). Host the font file at a link.
 4. Draft on the Fast member: `model_run` with `dry_run=true` and
-   `parameters={"prompt": "Image 1 is the amber glass bottle to keep unchanged. Add a cream paper label on its front. The brand name sits centered in the upper half of the label in large type.", "referenceImages": ["asset_bottle"], "fontUrls": ["https://example.com/fonts/Brand-Bold.woff2"], "fontTexts": ["NORTH FIELD"], "resolution": "1K", "thinkingLevel": "low"}`.
+   `parameters={"prompt": "Image 1 is the amber glass bottle to keep unchanged. Add a cream paper label on its front. The label shows the text \"NORTH FIELD\" centered in its upper half in large type, set in the supplied font.", "referenceImages": ["asset_bottle"], "fontUrls": ["https://example.com/fonts/Brand-Bold.woff2"], "fontTexts": ["NORTH FIELD"], "resolution": "1K", "thinkingLevel": "low"}`.
    Read the cost. Unattended, run only inside a budget or count the task states; otherwise report
    the price and stop. Then run it with `wait=false`.
 5. `jobs_wait` on the returned job id, re-called with `pending_job_ids` on timeout, never a second
-   `model_run`. `asset_display` the result and proofread the label.
+   `model_run`. `asset_display` the result and proofread the label. Compare its letterforms with a
+   sample of the font: when they differ and the typeface matters, set the lettering with
+   `scenario-text-overlay` instead.
 6. Final on the Pro member: the same parameters with `"resolution": "4K"`, `"thinkingLevel": "high"`
    and
    `"scoringPrompt": "Prefer the candidate where NORTH FIELD is fully legible and the bottle shape is unchanged."`.
-   `dry_run=true` first, under the same unattended rule. With no seed the final is a new image: the
-   draft validated the wording, the font and the layout, not the pixels.
+   `dry_run=true` first, under the same unattended rule, then run it and `jobs_wait` as in step 5.
+   With no seed the final is a new image: the draft validated the wording and the layout (the
+   typeface only if step 5 matched it), not the pixels.
 
 ## Check the result
 

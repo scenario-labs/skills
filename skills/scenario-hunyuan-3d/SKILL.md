@@ -147,8 +147,8 @@ Hard limits that send a job elsewhere:
    never a second `model_run`.
 4. `asset_get` each returned id, keep the GLB, `asset_display` it. Check silhouette, thin parts and
    the back. If the form is wrong, change the image or add a view: there is no seed to reroll.
-5. Reduce: find the Polygen member (`search` with `query="polygen"`, `public=true`),
-   `model_schema_get`, `dry_run`, then `model_run` with
+5. Reduce: find the Polygen member (`search` with `target="models"`, `query="polygen"`,
+   `public=true`), `model_schema_get`, `dry_run`, then `model_run` with
    `parameters={"file3d": "<GLB asset id>", "faceLevel": "medium", "polygonType": "triangle"}`,
    `wait=false` then `jobs_wait`, same budget rule.
 6. `asset_get` the reduced GLB. If `properties.faceCount` is above 30,000, rerun at `low`. If the

@@ -70,9 +70,10 @@ Deprecated members can disappear from the catalog: re-discover before naming one
 ## Draft low, finish once
 
 H3 Fast shares H3's schema, so a payload moves between them with only `resolution` changed. Draft on
-H3 Fast at `480P` and the shortest duration the shot allows, fix the wording and the references,
-then run the kept payload on H3. On the Max line the Turbo twins play the same role: draft at `480P`
-on Turbo, then spend the Max member once. `dry_run` the draft and the final payloads before a batch.
+H3 Fast at `480P` and the shortest duration H3 also accepts (5 s at authoring time), fix the wording
+and the references, then run the kept payload on H3. On the Max line the Turbo twins play the same
+role: draft at `480P` on Turbo, then spend the Max member once. `dry_run` the draft and the final
+payloads before a batch.
 
 A draft is a composition and motion check, not a preview of the final pixels: a different member or
 resolution is a new generation, even with the same `seed`. When the same defect returns on several
@@ -119,10 +120,10 @@ combine in one bracket (`[Pan left, Pedestal up]`); separate brackets sequence t
 
 ## Working on a clip you already have
 
-Extend, Insert, Recast, Reframe, 3D to Video, and Lip Sync take the existing clip as `video` (any
-video asset id, generated or uploaded). Some bill what they add, others every second of the source,
-so price each with `dry_run` on the real source. Per-member caps, output modes, and resolution
-spellings: [references/clip-members.md](references/clip-members.md).
+Extend, Insert, Recast, Reframe, and 3D to Video take the existing clip as `video` (any video asset
+id, generated or uploaded). Lip Sync takes a still, never a clip. Some bill what they add, others
+every second of the source, so price each with `dry_run` on the real source. Per-member caps, output
+modes, and resolution spellings: [references/clip-members.md](references/clip-members.md).
 
 Write an Extend prompt about what happens next, never a description of the source: the model already
 sees it, and `enablePromptExpansion` (on by default) rewrites the prompt from the source. Recast

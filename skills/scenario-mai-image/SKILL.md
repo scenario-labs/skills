@@ -145,7 +145,8 @@ two picks are close and the output matters, run one same-input test on each.
    designs and leftover marks.
 6. Detail pass: `model_run` with
    `parameters={"referenceImages": ["asset_approved"], "prompt": "Same image with more fine detail. Keep the characters, their positions and the lighting unchanged.", "imageSize": "landscape_16_9", "resolution": "2K"}`,
-   `dry_run=true` first, then `jobs_wait` and `asset_display`.
+   `dry_run=true` first, same budget rule, then run it with `wait=false`, `jobs_wait` and
+   `asset_display`.
 
 ## Check the result
 

@@ -32,7 +32,6 @@ Jobs and the input that triggers each:
 
 | Job                                   | Member              | Trigger                                           |
 | ------------------------------------- | ------------------- | ------------------------------------------------- |
-| Motion clip from text                 | Text to Motion      | `prompt` alone                                    |
 | Text motion on your own mesh          | Text to Motion      | `prompt` plus `characterModel`                    |
 | Text motion on a character from image | Text to Motion      | `prompt` plus `characterFile`                     |
 | Body capture from footage             | Video to Motion     | `video` alone                                     |

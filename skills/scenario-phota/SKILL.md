@@ -123,10 +123,10 @@ from its answer. When two picks are close and the output matters, run one same-i
    `model_run`. `asset_display` the four candidates and keep one asset id.
 5. `model_run` on the editor with
    `parameters={"referenceImages": ["asset_pick"], "prompt": "Change the top to a navy blazer over a white shirt. Keep the face, hair, pose, desk and lighting unchanged.", "resolution": "1K", "numOutputs": 2}`,
-   `dry_run=true` first, then `wait=false`, `jobs_wait` and `asset_display`.
+   `dry_run=true` first, same budget rule, then `wait=false`, `jobs_wait` and `asset_display`.
 6. `model_run` on Enhance with `parameters={"image": "asset_edit", "numOutputs": 1}`, `dry_run=true`
-   first, then `wait=false` and `jobs_wait`. `asset_get` the result for its size, and compare the
-   face with step 5.
+   first, same budget rule, then `wait=false` and `jobs_wait`. `asset_get` the result for its size,
+   and compare the face with step 5.
 
 ## Check the result
 

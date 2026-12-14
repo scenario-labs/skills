@@ -1,7 +1,7 @@
 # MiniMax members that work on an existing clip
 
-Caps at authoring time; read the live values off `model_schema_get`. Each takes the existing clip as
-`video` (any video asset id, generated or uploaded).
+Caps at authoring time; read the live values off `model_schema_get`. Each member but Lip Sync takes
+the existing clip as `video` (any video asset id, generated or uploaded).
 
 - **Extend (+Turbo)**: adds 1 to 15 s after a source of 1.625 to 60 s, up to 50 MB, aspect 0.4 to
   2.5. `output` is `extended` (source plus new) or `continuation`. `referenceAudio` replaces the

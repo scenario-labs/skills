@@ -188,7 +188,8 @@ member too new to be measured is not a weak one.
    timeout. Never send a second `model_run` for the same take.
 5. `asset_display` the drafts and read every string at full size against the quoted text: exact
    spelling, no extra words, no JSON key drawn. Then rerun the chosen prompt at `quality: "high"`
-   with `numOutputs: 1`.
+   with `numOutputs: 1`, priced, budgeted and awaited as in steps 3 and 4: the poster asset id comes
+   from `jobs_wait`.
 6. Localize on the Precise Edit id: `model_schema_get`, then `dry_run`, then `model_run` with
    `parameters={"image": "<poster asset id>", "prompt": "Change the headline to \"KYOTO EN FLEURS\" in the same lettering, size, and color. Keep the illustration, the caption, and the layout exactly the same."}`,
    under the same budget rule.

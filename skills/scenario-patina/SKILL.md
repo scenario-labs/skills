@@ -136,8 +136,9 @@ authoring time the labels were `texture-albedo`, `texture-normal`, `texture-smoo
    basecolor: check that it is a flat surface and that the stones are the size intended.
 6. `asset_display` the smoothness-labeled map. Wet stone tops should read as the smooth value:
    settle the polarity from that before wiring.
-7. For 4K maps, repeat the same payload and `seed` with `"upscaleFactor": 4` after a new `dry_run`.
-   For a wall course that repeats sideways only, set `"tilingMode": "horizontal"`.
+7. For 4K maps, repeat the same payload and `seed` with `"upscaleFactor": 4` after a new `dry_run`,
+   under the same unattended rule, and wait as in step 4. For a wall course that repeats sideways
+   only, set `"tilingMode": "horizontal"`.
 8. `asset_download` each map and name the files by role.
 
 ## When to pick this family, when to look elsewhere

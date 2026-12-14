@@ -1001,7 +1001,7 @@
     },
     {
       "name": "scenario-gemini-tts",
-      "description": "Use when generating speech with Gemini TTS models on Scenario via MCP: narration and voiceover from a script with a preset voice, two-speaker dialogue or podcast in one file, inline tags for laughs, sighs, breaths, pauses and whispers, a music bed under speech from a tag, speech in another language, voice auditions, or character lines for a game or a talking video. Keywords: Gemini 3.8 Flash TTS, Flash-Lite TTS, text-to-speech, TTS, voiceover, narration, audiobook, multi-speaker, dialogue.",
+      "description": "Use when generating speech with Gemini TTS models on Scenario via MCP: narration and voiceover from a script with a preset voice, two-speaker dialogue or podcast in one file, inline tags for laughs, sighs, breaths and pauses, a music bed under speech from a tag, speech in another language, voice auditions, or character lines for a game or a talking video. Keywords: Gemini 3.8 Flash TTS, Flash-Lite TTS, text-to-speech, TTS, voiceover, narration, audiobook, multi-speaker, dialogue.",
       "group": "Audio model families",
       "path": "skills/scenario-gemini-tts",
       "expert": false,

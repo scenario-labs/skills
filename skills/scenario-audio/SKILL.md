@@ -44,7 +44,8 @@ scope (`team_id`, `project_id`): see the `scenario` skill.
   compositor lays a finished track (score, voiceover, re-voiced take) over a clip as an audio layer,
   per `scenario-video-assembly`; for speech-to-text transcription, `recommend` with the need in the
   user's own words.
-- Stem separation: one named stem per run (discover with `recommend`), vocals included, with no
+- Stem separation (discover with `recommend`): one member returns vocals, drums, bass and other in
+  one run, any combination, one file each; another returns one named stem per run. Neither has an
   instrumental option. Voice isolation returns the clean speech and never the removed music and
   effects as a second stem, so a two-stem split (voice against everything else) is a gap to report,
   not a member to keep hunting for.

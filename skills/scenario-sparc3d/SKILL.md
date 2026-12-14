@@ -159,7 +159,8 @@ For real-time use, plan a second step: `recommend` with `capability="3d23d"` and
    re-discover each session). Stop and report on `no_match`. `model_schema_get` on each member you
    will run.
 2. `upload_asset` the figure image: full body, front view, plain background. If the back matters,
-   make a back view with an image model first and review it.
+   make a back view with an image model first and review it. Without one, drop `asset_back` from
+   `images` in steps 3 and 5.
 3. Draft. `model_run` on the Sparc3D generator with `dry_run: true` and
    `parameters={"images": ["asset_front", "asset_back"], "requestType": 1, "resolution": "1536fast", "face": 100000}`
    (expect about 200,000 triangles). Unattended, run each paid step only inside the budget or count

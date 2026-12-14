@@ -167,11 +167,11 @@ When two picks are close and the output matters, run one same-input test and com
 
 ## Worked example: concept image to animated character
 
-1. `recommend` with `capability="img23d"` and the user's words, including the rig need. Follow its
-   `next_step`; stop on `no_match`. Then `recommend` with `capability="3d23d"` for the animation
-   step. `search` does not flag plan access. If the entry you will run in step 5 carries
-   `requires_plan_upgrade`, surface the upgrade or stop at the static mesh: step 5 would otherwise
-   fail with a 403 (`ModelAccessRestrictedError`) after step 3 was billed.
+1. `search` with `target="models"`, `query="meshy"`, `public=true`: pick a Meshy image generator and
+   the Meshy Animation member, since steps 3 and 5 use Meshy fields. `search` does not flag plan
+   access: `recommend` with `capability="3d23d"` and the user's words; stop on `no_match`. If the
+   Animation entry carries `requires_plan_upgrade`, surface the upgrade or stop at the static mesh:
+   step 5 would otherwise fail with a 403 (`ModelAccessRestrictedError`) after step 3 was billed.
 2. `model_schema_get` on the image generator, then `upload_asset` the full-body concept (see the
    `scenario` skill).
 3. `model_run` with `dry_run=true` and

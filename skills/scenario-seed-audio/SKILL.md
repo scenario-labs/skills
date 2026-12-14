@@ -114,7 +114,8 @@ member: keep ambience and music on Seed Audio.
 - The result is the audio plus the same video with the new track. Picture and lips do not change.
 - To dub, write only the script, already translated. There is no language field and no translation
   step. To keep the speaker's voice, pass a clip of it, pulled with `model_scenario-audio-extract`
-  (fixed id).
+  (fixed id), then trimmed with `model_scenario-audio-cut` to one stretch of that speaker within the
+  clip limit.
 - Leave `speechRate` at 0 with a video, or the track drifts from the picture.
 
 ## When to pick this family, when to look elsewhere
@@ -130,6 +131,8 @@ Look elsewhere by capability, with a live `recommend` call in the user's own wor
 
 Speech has two lanes: a purpose-built reader with fixed voices, and a general scene member that acts
 the line. `recommend` orders them at request time; when two are close, run one line on both.
+Unattended, run both only inside a budget or count the task states; otherwise report the price and
+stop.
 
 ## Worked example: score a silent cut with two voices
 

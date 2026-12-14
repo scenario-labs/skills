@@ -136,7 +136,8 @@ test.
    and never justifies a second `model_run`.
 6. `asset_display` to check the title spelling and palette. To fix one thing, run again with the
    result as `source` and a prompt such as "Change the title to \"KYOTO 2027\". Keep the artwork,
-   palette, and layout exactly as they are."
+   palette, and layout exactly as they are." Price it, apply the same budget rule, and wait as in
+   steps 4 and 5.
 7. For a designer handoff, `model_schema_get` the Layerize member, then `model_run` with
    `dry_run=true` and
    `parameters={"image": "asset_poster", "prompt": "Split into four layers: the title text, the pagoda, the maple foreground, and the empty background.", "resolution": "1k"}`,

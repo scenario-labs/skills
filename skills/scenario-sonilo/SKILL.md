@@ -136,7 +136,8 @@ Look elsewhere, by hard limit:
 
 When both lanes fit and the output matters, run `recommend` for the capability (`video2audio`,
 `video2video`, or `txt2audio`) with the user's own words, then one same-input test of the top
-candidates. `recommend` decides live; nothing here replaces it.
+candidates. Unattended, run that test only inside the budget or count the task states; otherwise
+report the price and stop. `recommend` decides live; nothing here replaces it.
 
 ## Worked example: foley for a silent gameplay clip
 

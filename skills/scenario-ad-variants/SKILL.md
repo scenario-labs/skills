@@ -104,8 +104,9 @@ area.
 
 ## Related skills
 
-- `scenario-seedance`, `scenario-pixverse`: when a background, outfit, person or object is replaced
-  by a generative edit of the source clip.
+- `scenario-seedance`: when a background, outfit, person or object is replaced by a generative edit
+  of the source clip.
+- `scenario-pixverse`: when only a person or the background is swapped in from one image.
 - `scenario-ltx-editing`: when one variant retakes a time range, a spoken line or the sound.
 - `scenario-segmentation`: when an edit must stay inside a region, with a mask of a named object
   across the clip.

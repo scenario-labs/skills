@@ -174,8 +174,9 @@ same-input test at the cheapest settings.
    objects that had to stay.
 7. If a neighbor moved, name it in the lock sentence and rerun. If the product drifted, say what to
    take from image 2 and nothing else.
-8. Final: the same parameters and the original assets on the Pro member with `size: "2368*1728"` and
-   `numOutputs: 1`, `dry_run=true` first, under the same unattended rule.
+8. Final: `model_schema_get` on the Pro member, then the same parameters and the original assets on
+   it with `size: "2368*1728"` and `numOutputs: 1`, `dry_run=true` first, under the same unattended
+   rule. Run it and `jobs_wait` as in step 5.
 
 ## Check the result
 

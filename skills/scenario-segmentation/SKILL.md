@@ -92,7 +92,7 @@ luminance) into a grayscale mask, with `threshold` 0 to 255 for black and white 
 description suggests white means keep.
 
 **Layers.** Each member splits a finished image into transparent PNGs, filling only what a cutout
-hid.
+hid. Seedream 5.5 Layerize adds an opaque base, a rebuilt background.
 
 | Member                            | Count control                                           | Notes from the schema                                                            |
 | --------------------------------- | ------------------------------------------------------- | -------------------------------------------------------------------------------- |
@@ -190,7 +190,8 @@ click, a mesh split at cuts you choose.
 Call `recommend` with the capability (`img2img`, `video2video`, `3d23d`, `audio2audio`) and the
 user's own words. Check that the first result takes the job's actual input and returns what is
 needed (at authoring time a layerizer came first for a poster split and failed it). `dry_run` the
-exact payload. When two picks are close, run both on the same input.
+exact payload. When two picks are close, run both on the same input. Unattended, bill only inside
+the task's budget or count; otherwise report the price and stop.
 
 ## Check the result
 

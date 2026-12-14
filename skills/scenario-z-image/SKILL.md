@@ -174,8 +174,9 @@ same-input test.
    id. On a timeout call `jobs_wait` again with `pending_job_ids`, never a second `model_run`.
 5. `asset_display` the result next to the photo. Walls or furniture moved: raise the scale to 0.8.
    Prompt ignored: lower it to 0.6.
-6. For the final, send the same payload to the base member with `guidance` set. `dry_run` first: the
-   step count changes the price.
+6. For the final, `model_schema_get` on the base member, then send it the same payload with
+   `guidance` set. `dry_run` first: the step count changes the price. Same unattended rule, then run
+   it and `jobs_wait` as in step 4.
 
 ## Check the result
 

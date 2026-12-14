@@ -1,6 +1,6 @@
 ---
 name: scenario-gemini-tts
-description: "Use when generating speech with Gemini TTS models on Scenario via MCP: narration and voiceover from a script with a preset voice, two-speaker dialogue or podcast in one file, inline tags for laughs, sighs, breaths, pauses and whispers, a music bed under speech from a tag, speech in another language, voice auditions, or character lines for a game or a talking video. Keywords: Gemini 3.8 Flash TTS, Flash-Lite TTS, text-to-speech, TTS, voiceover, narration, audiobook, multi-speaker, dialogue."
+description: "Use when generating speech with Gemini TTS models on Scenario via MCP: narration and voiceover from a script with a preset voice, two-speaker dialogue or podcast in one file, inline tags for laughs, sighs, breaths and pauses, a music bed under speech from a tag, speech in another language, voice auditions, or character lines for a game or a talking video. Keywords: Gemini 3.8 Flash TTS, Flash-Lite TTS, text-to-speech, TTS, voiceover, narration, audiobook, multi-speaker, dialogue."
 license: MIT
 ---
 
@@ -24,13 +24,13 @@ the gap.
 
 Jobs by input (names from the live schema, caps at authoring time):
 
-| Job                  | Inputs                                              | Behavior                                           |
-| -------------------- | --------------------------------------------------- | -------------------------------------------------- |
-| One-voice read       | `text` + `voice` + `language`                       | reads the script as written with one preset        |
-| Directed read        | the same, with tags inside `text`                   | laughs, sighs, pauses, whispers where the tags sit |
-| Two-speaker dialogue | `text` in "Name: line" turns + `multiSpeakerConfig` | one file, one preset per speaker, `voice` ignored  |
-| Another language     | `text` in that language + matching `language`       | read in that locale                                |
-| Voice audition       | one short `text`, one run per candidate `voice`     | same line across presets, pick by ear              |
+| Job                  | Inputs                                              | Behavior                                          |
+| -------------------- | --------------------------------------------------- | ------------------------------------------------- |
+| One-voice read       | `text` + `voice` + `language`                       | reads the script as written with one preset       |
+| Directed read        | the same, with tags inside `text`                   | laughs, sighs, breaths, pauses where the tags sit |
+| Two-speaker dialogue | `text` in "Name: line" turns + `multiSpeakerConfig` | one file, one preset per speaker, `voice` ignored |
+| Another language     | `text` in that language + matching `language`       | read in that locale                               |
+| Voice audition       | one short `text`, one run per candidate `voice`     | same line across presets, pick by ear             |
 
 | Field                | Both tiers                                       |
 | -------------------- | ------------------------------------------------ |

@@ -167,8 +167,9 @@ A room photo needs a floor lamp at the left wall, with everything else kept.
    sofa, the windows, and the framing.
 7. If the room moved, rerun once: these members have no seed, so a rerun is a new take. If it moves
    again, name the drifting element in the keep clause.
-8. Send the approved payload to the standard Edit member at `resolution: "2k"`, with `dry_run` first
-   and the same budget rule. `asset_download` the final.
+8. `model_schema_get` on the standard Edit member, then send it the approved payload at
+   `resolution: "2k"`, with `dry_run` first and the same budget rule. Run it and `jobs_wait` as in
+   step 5, then `asset_download` the final.
 
 ## Replaced members
 

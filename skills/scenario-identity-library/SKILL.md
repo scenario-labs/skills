@@ -100,7 +100,8 @@ slot-starved; with slots to spare, prefer the individual approved shots.
 
 - `scenario-consistency`: for the reference field, baseline enumeration and video carry-over.
 - `scenario-quality-gate`: for the pass/fail gate every image clears before filing.
-- `scenario-orbit-views`: for extra camera angles of the hero without regenerating.
+- `scenario-orbit-views`: for extra camera angles of the hero, each repainted over a rendered 3D
+  layout.
 - `scenario-gpt-image`: for character sheets and exact detail from references.
 - `scenario-seedream`: for a character sheet first, then sets of related images.
 
