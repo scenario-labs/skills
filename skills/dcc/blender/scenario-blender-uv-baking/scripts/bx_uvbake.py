@@ -39,6 +39,7 @@ import colorsys
 import heapq
 import math
 import os
+import zlib
 from contextlib import contextmanager
 
 import bmesh
@@ -2126,7 +2127,10 @@ def bake_id(low, highs, out_dir, res=2048, source="MATERIAL", attribute=None, pr
                 h.data.materials.append(None)
             for j, s in enumerate(h.material_slots):
                 key = i if source == "OBJECT" else (s.material.name if s.material else f"{h.name}_{j}")
-                hue = (hash(key) % 997) / 997.0 if source != "OBJECT" else (i * 0.618034) % 1.0
+                # crc32, not hash(): str hashes are seeded per process, so the same material got a
+                # different color on every run (#476).
+                hue = ((zlib.crc32(str(key).encode()) % 997) / 997.0 if source != "OBJECT"
+                       else (i * 0.618034) % 1.0)
                 m = bpy.data.materials.new("BX_ID")
                 m.use_nodes = True
                 nt = m.node_tree
