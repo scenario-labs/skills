@@ -118,6 +118,22 @@ describe("analytics funnel and build stamp", () => {
     expect(tracked(env)).not.toContain("idle_timeout");
   });
 
+  it("tracks only a round's first result, and the next round's after Replay", async () => {
+    const env = await loadRuntime();
+    await boot(env, {}, makeGame());
+    env.PA.emit("result", { result: "win" });
+    env.PA.emit("result", { result: "close" });
+    env.PA.emit("result", { result: "win" });
+    expect(
+      tracked(env).filter((n: string) => n === "win" || n === "near_fail"),
+    ).toEqual(["win"]);
+    env.PA.emit("replay");
+    env.PA.emit("result", { result: "close" });
+    expect(
+      tracked(env).filter((n: string) => n === "win" || n === "near_fail"),
+    ).toEqual(["win", "near_fail"]);
+  });
+
   it("still hands the event to the other sinks when one throws", async () => {
     const hook = vi.fn();
     const env = await loadRuntime({

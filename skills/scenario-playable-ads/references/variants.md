@@ -56,8 +56,12 @@ A cell may change the hook line, the end-card tease, colors and theme art, the l
 policy, and the level's length or difficulty. It may not change the mechanic: a cell that needs
 another verb is another game.
 
-**Tune per cell.** A preset cell that changes difficulty or length gets its own `tune.py` run. QA's
-play-length and near-fail checks run per cell and catch one that drifted.
+**Tune per cell.** A preset cell that changes difficulty or length gets its own run from the base
+project: `tune.py "$P" --variant <name>`. It never writes `config.json`; it prints the tuned values
+as a `"preset"` to put in that cell's `variants.json` entry, then rerun `variants.py`. Never run
+`tune.py` inside a cell's folder: its `config.json` is the base project's, linked or copied, and
+`tune.py` refuses to write it. QA's play-length and near-fail checks run per cell and catch one that
+drifted.
 
 ## Build stamp
 

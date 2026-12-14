@@ -1,7 +1,7 @@
 """Tune a genre preset's difficulty: play it headless with a good bot and a careless bot, move the difficulty
 multipliers until the good bot wins and the careless bot loses narrowly, and write the values into config.json.
 
-Usage: python3 tune.py <project_dir> [--speed 8] [--rounds 7] [--dry]
+Usage: python3 tune.py <project_dir> [--speed 8] [--rounds 7] [--dry] [--variant NAME]
 
 Needs a preset project (assets/presets/<genre>/ copied, config.json filled, assets prepared) with qa_bot.py, whose
 active(snap, t) and fail(snap, t) are the good and the careless player. config.json has a "tune" block:
@@ -19,6 +19,11 @@ The project is built once (web only); each try sets its values through window.PR
 rebuilt per try. Writes the values into config.json (not with --dry) and qa/tune.json. Run qa.py afterwards: tuning
 plays fast and coarse, qa.py --speed 2 is the check that counts. A page error stops the run at once and prints it:
 a config the engine cannot run is fixed first, never tuned around.
+
+--variant NAME tunes one cell of variants.json from the base project: its "preset" overrides apply first, the build
+is that cell's (dist/web then holds it), the report is qa/tune_<NAME>.json, and config.json is never written. It
+prints the tuned values as the "preset" to put in that cell's variants.json entry. A cell's own folder links or
+copies the base config.json, so tune.py refuses to write one there.
 """
 import argparse
 import glob
@@ -42,6 +47,33 @@ def start_value(cfg, k):
         return get(cfg, k["path"])
     except (KeyError, TypeError):
         return (k["lo"] + k["hi"]) / 2
+
+
+def deep_merge(base, over):
+    for k, v in (over or {}).items():
+        if isinstance(v, dict) and isinstance(base.get(k), dict):
+            deep_merge(base[k], v)
+        else:
+            base[k] = v
+    return base
+
+
+def variant_preset(root, name):
+    vfile = root / "variants.json"
+    if not vfile.exists():
+        sys.exit("--variant needs variants.json in the project")
+    cells = {v["name"]: v for v in json.loads(vfile.read_text(encoding="utf-8")).get("variants", [])}
+    if name not in cells:
+        sys.exit(f"unknown variant {name}; variants.json has {', '.join(cells) or 'none'}")
+    return cells[name].get("preset") or {}
+
+
+def is_cell_mirror(root, cfg_path):
+    # variants.py links config.json into each cell, or copies it where links are refused and lists it in .copies.json
+    if cfg_path.is_symlink():
+        return True
+    rec = root / ".copies.json"
+    return rec.exists() and "config.json" in json.loads(rec.read_text(encoding="utf-8"))
 
 
 def put(d, path, v):
@@ -182,10 +214,16 @@ def main():
     ap.add_argument("--speed", type=float, default=None, help="game speed (default: config tune.speed or 8)")
     ap.add_argument("--rounds", type=int, default=7)
     ap.add_argument("--dry", action="store_true", help="report only; leave config.json alone")
+    ap.add_argument("--variant", default=None, help="tune this cell of variants.json; config.json stays as it is")
     args = ap.parse_args()
     root = Path(args.project).resolve()
     cfg_path = root / "config.json"
+    if not args.variant and not args.dry and is_cell_mirror(root, cfg_path):
+        sys.exit(f"{cfg_path} is a variants.py cell's link or copy of the base project's config.json: writing it "
+                 "would change the base or be lost. Run tune.py on the base project with --variant <name>.")
     cfg = json.loads(cfg_path.read_text(encoding="utf-8"))
+    if args.variant:
+        cfg = deep_merge(cfg, variant_preset(root, args.variant))
     spec = cfg.get("tune") or {}
     knobs = spec.get("knobs") or []
     assert knobs, "config.json has no tune.knobs"
@@ -194,8 +232,8 @@ def main():
     bspec = importlib.util.spec_from_file_location("qa_bot", root / "qa_bot.py")
     bot = importlib.util.module_from_spec(bspec)
     bspec.loader.exec_module(bot)
-    subprocess.run([sys.executable, str(skill / "build.py"), str(root), "--networks", "web"], check=True,
-                   stdout=subprocess.DEVNULL)
+    subprocess.run([sys.executable, str(skill / "build.py"), str(root), "--networks", "web"]
+                   + (["--variant", args.variant] if args.variant else []), check=True, stdout=subprocess.DEVNULL)
     page_url = (root / "dist" / "web" / "index.html").as_uri()
 
     values = {k["path"]: start_value(cfg, k) for k in knobs}
@@ -248,10 +286,15 @@ def main():
     why += ([] if won else ["the good bot did not win"]) + ([] if lost else ["the careless bot did not lose"])
     print("CONVERGED" if converged else "NOT CONVERGED: " + "; ".join(why))
     (root / "qa").mkdir(exist_ok=True)
-    (root / "qa" / "tune.json").write_text(json.dumps({"speed": speed, "values": values, "converged": converged, "log": log,
+    (root / "qa" / (f"tune_{args.variant}.json" if args.variant else "tune.json")).write_text(json.dumps({"speed": speed, "values": values, "converged": converged, "log": log,
                                                        "final": {"active": good, "fail": careless}}, indent=2),
                                            encoding="utf-8")
-    if converged and not args.dry:
+    if converged and args.variant:
+        preset = {}
+        for p, v in values.items():
+            put(preset, p, v)
+        print(f'add to variant {args.variant} in variants.json: "preset": {json.dumps(preset)}')
+    elif converged and not args.dry:
         for p, v in values.items():
             put(cfg, p, v)
         text = json.dumps(cfg, indent=2, ensure_ascii=False)

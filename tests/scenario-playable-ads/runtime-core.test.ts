@@ -86,6 +86,38 @@ describe("boot", () => {
     expect(made[0].source).toBe("url(data:font/woff2;base64,AAAA)");
     expect(made[0].desc).toEqual({ weight: "700" });
   });
+
+  it("loads a second script's font and lets canvas text fall back to it", async () => {
+    const made: any[] = [];
+    class FakeFontFace {
+      constructor(
+        public family: string,
+        public source: string,
+      ) {
+        made.push(this);
+      }
+      load() {
+        return Promise.resolve(this);
+      }
+    }
+    const env = await loadRuntime({ win: { FontFace: FakeFontFace } });
+    setGlobal("FontFace", FakeFontFace);
+    await boot(env, {
+      font: "HudFont",
+      fontData: "data:font/woff2;base64,AAAA",
+      fallbackFonts: [
+        { family: "HudArabic", data: "data:font/woff2;base64,BBBB" },
+      ],
+    });
+    expect(made.map((f) => [f.family, f.source])).toEqual([
+      ["HudFont", "url(data:font/woff2;base64,AAAA)"],
+      ["HudArabic", "url(data:font/woff2;base64,BBBB)"],
+    ]);
+    expect(env.doc.fontsAdded).toHaveLength(2);
+    expect(env.PA.draw.font(40)).toBe(
+      "700 40px HudFont, HudArabic, sans-serif",
+    );
+  });
 });
 
 describe("scaling", () => {

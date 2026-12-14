@@ -257,6 +257,72 @@ class TuneTests(unittest.TestCase):
         self.assertEqual(len(resumes), 2)
         self.assertTrue(last_goto < min(resumes) and max(resumes) < first_poll, log)
 
+    def tuned_cell(self, argv, cell_link=False):
+        """Run tune.main() on a small project with a fake browser whose bots always land in their bands."""
+        import contextlib
+        import io
+        import types
+        from unittest import mock
+
+        base = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, base)
+        cfg = {"difficulty": {"spare": 3}, "tune": {"knobs": [
+            {"path": "difficulty.spare", "bot": "active", "lo": 24, "hi": 4, "target": [0.0, 1.0]},
+            {"path": "difficulty.careless", "bot": "fail", "lo": 0.6, "hi": 2.5, "target": [-1.0, 0.0]}]}}
+        (base / "config.json").write_text(json.dumps(cfg), encoding="utf-8")
+        (base / "variants.json").write_text(json.dumps({"variants": [
+            {"name": "short", "preset": {"difficulty": {"spare": 6}}}]}), encoding="utf-8")
+        (base / "qa_bot.py").write_text("def active(s, t):\n    pass\n\n\ndef fail(s, t):\n    pass\n",
+                                        encoding="utf-8")
+        root = base
+        if cell_link:
+            root = base / "variants" / "demo-short"
+            root.mkdir(parents=True)
+            try:
+                os.symlink(base / "config.json", root / "config.json")
+            except OSError:
+                self.skipTest("this system refuses symlinks")
+            (root / "qa_bot.py").write_text((base / "qa_bot.py").read_text(encoding="utf-8"), encoding="utf-8")
+        before = (base / "config.json").read_bytes()
+        builds = []
+
+        def fake_play(browser, jobs, page_url, speed, bot):
+            return [{"result": "win", "margin": 0.5} if j["bot"] == "active" else {"result": "close", "margin": -0.5}
+                    for j in jobs]
+
+        @contextlib.contextmanager
+        def fake_pw():
+            yield object()
+
+        fake = types.ModuleType("playwright.sync_api")
+        fake.sync_playwright = fake_pw
+        out = io.StringIO()
+        with mock.patch.dict(sys.modules, {"playwright": types.ModuleType("playwright"), "playwright.sync_api": fake}), \
+                mock.patch.object(self.tune, "play", fake_play), \
+                mock.patch.object(self.tune, "chromium", lambda pw: mock.Mock()), \
+                mock.patch.object(self.tune.subprocess, "run", lambda cmd, **k: builds.append(cmd)), \
+                mock.patch.object(sys, "argv", ["tune.py", str(root), *argv]), \
+                contextlib.redirect_stdout(out), self.assertRaises(SystemExit) as end:
+            self.tune.main()
+        return base, root, before, builds, out.getvalue(), end.exception.code
+
+    def test_a_cell_is_tuned_from_its_own_overrides_and_never_edits_the_base_config(self):
+        base, _, before, builds, out, code = self.tuned_cell(["--variant", "short"])
+        self.assertEqual(code, 0, out)
+        self.assertEqual((base / "config.json").read_bytes(), before)
+        self.assertIn(["--variant", "short"], [c[-2:] for c in builds])
+        report = json.loads((base / "qa" / "tune_short.json").read_text(encoding="utf-8"))
+        self.assertEqual(report["log"][0]["value"], 6)  # the cell's spare, not the base's 3
+        self.assertIn('"preset"', out)
+        self.assertIn("variants.json", out)
+
+    def test_tuning_inside_a_cell_refuses_to_write_through_its_linked_config(self):
+        base, _, before, builds, out, code = self.tuned_cell([], cell_link=True)
+        self.assertNotEqual(code, 0)
+        self.assertEqual(builds, [])
+        self.assertEqual((base / "config.json").read_bytes(), before)
+        self.assertIn("--variant", out + str(code))
+
     @unittest.skipIf(sys.version_info < (3, 10), "EncodingWarning needs Python 3.10")
     def test_the_config_is_read_as_utf8(self):
         p = Path(tempfile.mkdtemp())
