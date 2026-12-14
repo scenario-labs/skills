@@ -139,6 +139,10 @@ describe("boot", () => {
       fontData: "data:font/woff2;base64,AAAA",
       fallbackFonts: [
         { family: "Remote", data: "https://example.com/a.woff2" },
+        {
+          family: "Smuggled",
+          data: "data:font/woff2;base64,AAAA), url(https://example.com/b.woff2",
+        },
       ],
     });
     expect(made.map((f) => f.family)).toEqual(["HudFont"]);
