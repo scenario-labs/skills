@@ -20,6 +20,8 @@ import unittest.mock as mock
 
 from PIL import Image
 
+importlib.import_module("numpy")  # qa.py imports it; loaded here once, since patch.dict would unload and reload it
+
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import fake_playwright  # noqa: E402
 import playable  # noqa: E402
@@ -28,8 +30,10 @@ QA = playable.SCRIPTS / "qa.py"
 MB = 1024 * 1024
 API = {"meta": "FbPlayableAd.onCTAClick", "google": "ExitApi.exit", "moloco": "FbPlayableAd.onCTAClick",
        "applovin": "mraid.open", "unity": "mraid.open", "mraid": "mraid.open", "mintegral": "install",
-       "liftoff": "postMessage:download", "pangle": "openAppStore"}
-GATED = ("applovin", "unity", "mraid", "mintegral")
+       "liftoff": "postMessage:download", "pangle": "openAppStore",
+       "ironsource": "dapi.openStoreUrl", "chartboost": "mraid.open"}
+STRICT = ("applovin", "unity", "mraid", "ironsource", "chartboost")  # the first tap and the pill wait for play
+GATED = ("applovin", "unity", "mraid", "mintegral", "ironsource", "chartboost")
 ZIPPED = ("meta", "google", "liftoff", "pangle")
 
 # One action per tick from 0.4 s: every action kind, each right after a joystick press so qa.py must
@@ -48,7 +52,18 @@ def active(snap, t):
 '''
 FAIL = '''
 
-def fail(snap, t):
+_fails = {"n": 0}
+
+
+def fail(snap, t):  # six of the seven taps: loses one step short of the goal
+    if t < 0.4 or _fails["n"] >= 6:
+        return None
+    _fails["n"] += 1
+    return {"click": (100, 200)}
+'''
+FAR_FAIL = '''
+
+def fail(snap, t):  # one tap, then nothing: loses far from the goal
     return {"click": (100, 200)} if 0.4 <= t < 0.5 else None
 '''
 STORY = '''
@@ -112,17 +127,26 @@ def run_qa(project, *args, faults=()):
 def expected_checks():
     names = {"hook_moves_without_input", "audio_off_before_first_touch", "mute_button_toggles_without_starting",
              "idle_reaches_endcard", "idle_never_autoplays", "idle_timeout_endcard_by_15s",
-             "touch_once_then_idle_reaches_endcard", "replay_restarts_game", "active_wins", "active_length_1_4s",
-             "fail_path_loses", "cta_mintegral_load_calls_gameReady", "cta_mintegral_endcard_signals_gameEnd",
+             "touch_once_then_idle_reaches_endcard", "touch_idle_line_at_most_1_5s", "replay_restarts_game", "active_wins", "active_length_1_4s",
+             "fail_path_loses", "fail_path_ends_close", "cta_mintegral_load_calls_gameReady", "cta_mintegral_endcard_signals_gameEnd",
              "cta_mintegral_replay_signals_gameRetry", "cta_liftoff_endcard_posts_complete",
              "zero_network_requests", "no_console_errors"}
     for net, api in API.items():
         names |= {f"cta_{net}_endcard_calls_{api}", f"cta_{net}_pill_calls_{api}", f"{net}_size_ok"}
-    names |= {f"cta_{net}_first_tap_never_opens_store" for net in ("applovin", "unity", "mraid")}
+    for net in STRICT:
+        names |= {f"cta_{net}_first_tap_never_opens_store", f"cta_{net}_pill_waits_for_first_move"}
     for net in GATED:
         names |= {f"gate_{net}_{k}" for k in ("nothing_runs_before_viewable", "runs_after_viewable",
                                               "pauses_when_hidden", "resumes")}
     names |= {f"package_ok_{net}" for net in ZIPPED}
+    names |= {"analytics_funnel_active", "analytics_near_fail_tracked", "analytics_idle_timeout_tracked",
+              "analytics_cta_sources_tracked", "analytics_meta_logs_game_load", "analytics_moloco_logs_game_load",
+              "build_stamp_names_network", "no_missing_strings"}
+    names |= {"no_text_overlap_in_play", "endcard_no_text_overlap", "endcard_hero_clear_of_stats_and_button",
+              "labels_not_buried_under_sprites", "hud_numbers_move_in_play", "text_inside_view_in_play",
+              "endcard_text_inside_view", "tall_screen_no_seam"}
+    for lang in fake_playwright.LANGS:
+        names |= {f"lang_{lang}_picked", f"lang_{lang}_no_default_language_text", f"lang_{lang}_text_inside_view"}
     return names
 
 
@@ -166,7 +190,7 @@ class FullQaRunTests(unittest.TestCase):
 
     def test_first_party_and_allowed_external_requests_do_not_count(self):
         # every page requested its own file: and data: URLs, google and pangle their one allowed file
-        self.assertTrue(all(r["requests"] == [] for r in self.report["runs"].values()))
+        self.assertTrue(all(r.get("requests", []) == [] for r in self.report["runs"].values()))
 
     def test_the_mraid_first_tap_starts_the_game_without_opening_the_store(self):
         for net in ("applovin", "unity", "mraid"):
@@ -218,7 +242,8 @@ class FullQaRunTests(unittest.TestCase):
 
     def test_each_run_network_and_viewport_gets_a_fresh_page(self):
         self.assertTrue(self.pages)
-        self.assertEqual(len(self.pages), 4 + 2 + len(API) + len(GATED) + 3)
+        # one language probe and a page per language, then the four viewports (portrait, tall, landscape, tablet)
+        self.assertEqual(len(self.pages), 4 + 2 + len(API) + len(GATED) + 1 + len(fake_playwright.LANGS) + 4)
 
 
 class DataMatchTests(unittest.TestCase):
@@ -244,6 +269,17 @@ class DataMatchTests(unittest.TestCase):
             self.assertFalse(dm({"n": miss}, {"n": {op: ref}}), op)
         self.assertTrue(dm({"n": 5}, {"n": {">": 3, "<": 9}}))
         self.assertFalse(dm({"n": 10}, {"n": {">": 3, "<": 9}}))
+
+    def test_a_changing_number_under_a_label_is_one_persistent_overlap(self):
+        # the active run samples about once a second; the fake game ends too soon for three samples
+        ovs = [{"a": "SCORE", "b": str(100 + i), "x": 100, "y": 40, "t": float(i)} for i in range(3)]
+        self.assertEqual(self.mod._persistent(ovs), [{"texts": ["102", "SCORE"], "x": 96, "y": 48, "samples": 3}])
+        self.assertEqual(self.mod._persistent(ovs[:2] + [dict(ovs[1])]), [])  # two sample times only
+
+    def test_a_changing_number_under_a_sprite_is_one_buried_label(self):
+        covs = [{"s": str(100 + i), "x": 200, "y": 40, "t": float(i)} for i in range(3)]
+        self.assertEqual(self.mod._buried(covs), [{"label": "102", "x": 192, "y": 48, "samples": 3}])
+        self.assertEqual(self.mod._buried(covs[:2]), [])
 
     def test_a_missing_field_never_matches_a_comparison(self):
         self.assertFalse(self.mod.data_match({}, {"n": {">=": 0}}))
@@ -303,8 +339,8 @@ class PartialRunTests(unittest.TestCase):
         _, code, _ = run_qa(project, "--only", "cta", faults=("store_on_first_tap", "no_retry"))
         checks = self.report(project, "cta")["checks"]
         failed = {k for k, v in checks.items() if not v}
-        self.assertEqual(failed, {"cta_applovin_first_tap_never_opens_store", "cta_unity_first_tap_never_opens_store",
-                                  "cta_mraid_first_tap_never_opens_store", "cta_mintegral_replay_signals_gameRetry"})
+        self.assertEqual(failed, {f"cta_{net}_first_tap_never_opens_store" for net in STRICT}
+                         | {"cta_mintegral_replay_signals_gameRetry"})
         self.assertEqual(code, 1)
 
     def test_an_ad_that_ignores_the_container_fails_the_gate(self):
@@ -342,12 +378,29 @@ class PartialRunTests(unittest.TestCase):
             ("mute_starts_game", ("hook",), {"mute_button_toggles_without_starting"}),
             ("slow_idle", ("idle",), {"idle_timeout_endcard_by_15s"}),
             ("hangs_after_first_touch", ("touch_idle", "--timeout", "12"), {"touch_once_then_idle_reaches_endcard"}),
-            ("cant_win", ("active",), {"active_wins", "active_length_1_4s"}),
-            ("no_lose", ("fail",), {"fail_path_loses"}),
+            ("long_idle_line", ("touch_idle",), {"touch_idle_line_at_most_1_5s"}),
+            ("cant_win", ("active",), {"active_wins", "active_length_1_4s", "analytics_funnel_active"}),
+            ("no_lose", ("fail",), {"fail_path_loses", "analytics_near_fail_tracked"}),
             ("frozen_replay", ("replay",), {"replay_restarts_game"}),
             ("replay_ends_at_once", ("replay",), {"replay_restarts_game"}),
-            ("dead_pill", ("cta",), {f"cta_{n}_pill_calls_{a}" for n, a in API.items()}),
-            ("dead_endcard_cta", ("cta",), {f"cta_{n}_endcard_calls_{a}" for n, a in API.items()}),
+            ("dead_pill", ("cta",), {f"cta_{n}_pill_calls_{a}" for n, a in API.items()}
+             | {"analytics_cta_sources_tracked"}),
+            ("dead_endcard_cta", ("cta",), {f"cta_{n}_endcard_calls_{a}" for n, a in API.items()}
+             | {"analytics_cta_sources_tracked"}),
+            ("pill_before_play", ("cta",), {f"cta_{n}_pill_waits_for_first_move" for n in STRICT}),
+            ("unstamped", ("cta",), {"build_stamp_names_network"}),
+            ("no_game_load_log", ("cta",), {"analytics_meta_logs_game_load", "analytics_moloco_logs_game_load"}),
+            ("untracked", ("active",), {"analytics_funnel_active"}),
+            ("untracked", ("idle",), {"analytics_idle_timeout_tracked"}),
+            ("overlapping_text", ("active",), {"endcard_no_text_overlap"}),
+            ("clipped_text", ("active",), {"text_inside_view_in_play", "endcard_text_inside_view"}),
+            ("clipped_counter", ("active",), {"text_inside_view_in_play"}),
+            ("hero_on_button", ("active",), {"endcard_hero_clear_of_stats_and_button"}),
+            ("wrong_lang", ("lang",), {"lang_es_picked"}),
+            ("leaked_default_text", ("lang",), {"lang_es_no_default_language_text"}),
+            ("clipped_text", ("lang",), {"lang_en_text_inside_view", "lang_es_text_inside_view"}),
+            ("lang_no_endcard", ("lang",), {f"lang_{lg}_{c}" for lg in fake_playwright.LANGS
+                                            for c in ("no_default_language_text", "text_inside_view")}),
             ("no_game_ready", ("cta",), {"cta_mintegral_load_calls_gameReady"}),
             ("late_game_end", ("cta",), {"cta_mintegral_endcard_signals_gameEnd"}),
             ("no_complete", ("cta",), {"cta_liftoff_endcard_posts_complete"}),
@@ -356,8 +409,8 @@ class PartialRunTests(unittest.TestCase):
             ("silent_after_resume", ("gate",), {f"gate_{n}_resumes" for n in GATED}),
         )
         for fault, args, want in cases:
-            with self.subTest(fault):
-                parent = Path(self.tmp) / fault
+            with self.subTest(fault=fault, run=args[0]):
+                parent = Path(self.tmp) / f"{fault}-{args[0]}"
                 parent.mkdir()
                 project = new_project(parent)
                 _, code, out = run_qa(project, "--only", *args, faults=(fault,))
@@ -365,6 +418,64 @@ class PartialRunTests(unittest.TestCase):
                 self.assertEqual({k for k, v in checks.items() if not v}, want, out)
                 self.assertGreater(len(checks), len(want))
                 self.assertEqual(code, 1)
+
+    def test_the_applovin_analytics_script_is_allowed_only_where_the_build_opted_in(self):
+        project = new_project(self.tmp)
+        # without --applovin-analytics the applovin file does not name the script: a request for it is stray
+        _, code, out = run_qa(project, "--only", "cta,gate", faults=("applovin_analytics",))
+        self.assertFalse(self.report(project, "cta+gate")["checks"]["zero_network_requests"], out)
+        self.assertEqual(code, 1)
+        page = project / "dist" / "applovin" / "index.html"
+        page.write_text(page.read_text(encoding="utf-8") + f'<script src="{fake_playwright.AL_ANALYTICS}"></script>',
+                        encoding="utf-8")
+        _, code, out = run_qa(project, "--only", "cta,gate", faults=("applovin_analytics",))
+        self.assertTrue(self.report(project, "cta+gate")["checks"]["zero_network_requests"], out)
+        self.assertEqual(code, 0, out)
+
+    def test_a_declared_best_beat_that_never_fires_fails(self):
+        bot = BOT + FAIL + STORY + (
+            'STORYBOARD.append(("h-best-never", {"event": "bonus", "best": lambda s: 1}))\n'
+            'STORYBOARD.append(("j-payoff-never", {"event": "bonus", "payoff": "boss"}))\n')
+        project = new_project(self.tmp, bot=bot)
+        _, code, out = run_qa(project, "--only", "active,shots")
+        checks = self.report(project, "active+shots")["checks"]
+        self.assertIs(checks["story_h-best-never_payoff_on_screen"], False, out)
+        self.assertIs(checks["story_j-payoff-never_payoff_on_screen"], False, out)  # scored on its payoff
+        self.assertEqual(code, 1)
+        # a run without storyboard shots plays no beat, so it judges none
+        run_qa(project, "--only", "active")
+        self.assertNotIn("story_h-best-never_payoff_on_screen", self.report(project, "active")["checks"])
+
+    def test_a_named_payoff_is_not_checked_on_the_global_box(self):
+        bot = BOT + FAIL + STORY + (
+            'STORYBOARD.append(("h-any", {"event": "pop", "best": lambda s: 1}))\n'
+            'STORYBOARD.append(("i-boss", {"event": "pop", "best": lambda s: 1, "payoff": "boss"}))\n')
+        project = new_project(self.tmp, bot=bot)
+        _, _, out = run_qa(project, "--only", "active,shots", faults=("payoff_rect",))
+        checks = self.report(project, "active+shots")["checks"]
+        self.assertIs(checks["story_h-any_banner_clear_of_payoff"], True, out)
+        self.assertIs(checks["story_i-boss_banner_clear_of_payoff"], False, out)
+
+    def test_midway_is_required_only_when_the_round_reaches_it(self):
+        project = new_project(self.tmp)
+        # the default 18 s mark is past this short round: no midway is fine, as is one
+        run_qa(project, "--only", "active", faults=("no_midway",))
+        self.assertTrue(self.report(project, "active")["checks"]["analytics_funnel_active"])
+        run_qa(project, "--only", "active")
+        self.assertTrue(self.report(project, "active")["checks"]["analytics_funnel_active"])
+        # a 1 s mark the round outlasts: midway is due, exactly once
+        run_qa(project, "--only", "active", faults=("no_midway", "midway_at_1"))
+        self.assertFalse(self.report(project, "active")["checks"]["analytics_funnel_active"])
+        run_qa(project, "--only", "active", faults=("midway_at_1",))
+        self.assertTrue(self.report(project, "active")["checks"]["analytics_funnel_active"])
+
+    def test_a_fail_run_far_from_the_goal_fails_ends_close(self):
+        project = new_project(self.tmp, bot=BOT + FAR_FAIL)
+        _, code, _ = run_qa(project, "--only", "fail")
+        checks = self.report(project, "fail")["checks"]
+        self.assertTrue(checks["fail_path_loses"])
+        self.assertFalse(checks["fail_path_ends_close"])
+        self.assertEqual(code, 1)
 
     def test_a_bot_without_fail_or_length_uses_the_default_window(self):
         project = new_project(self.tmp, bot=BOT)

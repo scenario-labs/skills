@@ -1,6 +1,6 @@
 ---
 name: scenario-playable-ads
-description: "Use when a mobile game's gameplay recording, screenshots, existing art and sound, or only an idea or a genre name should become a playable ad: an HTML5 interactive ad or end card for Meta, Google Ads App campaigns, AppLovin, Unity Ads, Mintegral, Moloco, Liftoff, TikTok Pangle or any MRAID network. Keywords: playable ad, HTML5 playable, MRAID, FbPlayableAd, ExitApi, crowd runner, merge, sort puzzle, survivor, tower defense, pin pull. Not for a video ad (scenario-game-ua-ads)."
+description: "Use when a mobile game's gameplay recording, screenshots, existing art and sound, or only an idea or a genre name should become a playable ad: an HTML5 interactive ad or end card for Meta, Google Ads App campaigns, AppLovin, Unity Ads, Mintegral, Moloco, Liftoff, TikTok Pangle or any MRAID network. Keywords: playable ad, HTML5 playable, MRAID, FbPlayableAd, ExitApi, crowd runner, merge, sort puzzle, survivor, tower defense, pin pull, reskin. Not for a video ad (scenario-game-ua-ads)."
 license: MIT
 ---
 
@@ -23,23 +23,19 @@ studio already has art, 3D, sound or music, the build uses those files as they a
 what is missing in their style, or derives the rest from one key art
 ([references/existing-assets.md](references/existing-assets.md)).
 
-**Output:** `dist/<network>/index.html` for nine networks and a local preview, the ZIP each ZIP
-network takes, and a bundle of all of them. A build ships only when it passes the 19 base QA checks
-plus the per-network checks.
+**Output:** `dist/<network>/index.html` for eleven networks and a local preview, the ZIP each ZIP
+network takes, and a bundle of all of them. A build ships only when every QA check passes.
 
-**What was tested.** The scripts pass 67 of 67 checks on the template's placeholder game inside fake
-containers in headless Chromium. On 2 November 2026 that game also passed AppLovin's playable
-preview (portrait), Google's HTML5 validator (App Campaigns profile) and Meta's playable preview
-(spec checks and the CTA tap). Google's Campaign Manager and Display & Video 360 reject the `google`
-ZIP, which needs a `clickTag` there. No other network's own tool was run. Run each network's preview
-first, and say which tools ran when you hand a build over
+**What was tested.** The scripts pass 120 of 120 checks on the template's placeholder game inside
+fake containers in headless Chromium. On 2 November 2026 an earlier build passed AppLovin's and
+Meta's playable previews and Google's HTML5 validator; no network's own tool has run on the current
+runtime. Run each network's preview first, and say which tools ran when you hand a build over
 ([references/networks.md](references/networks.md)).
 
-Requirements: a local shell, Python 3.12 or later with Pillow, numpy, scipy, fontTools and brotli;
-Playwright for Python with Chromium; ffmpeg. Install with
+Requirements: a local shell, Python 3.12 or later and ffmpeg. Install with
 `pip install "pillow>=13,<14" "numpy>=2.5,<3" "scipy>=1.18,<2" "fonttools>=4.60,<5" "brotli>=1.1,<2" "playwright>=1.64,<2"`
-then `playwright install chromium`; check with `ffmpeg -version`. The scripts, runtime and template
-sit in this skill's `scripts/` and `assets/` folders, so the agent needs file access to the skill.
+then `playwright install chromium`; check with `ffmpeg -version`. The agent needs file access to
+this skill's `scripts/` and `assets/` folders.
 
 Connection, uploads and the core loop: the `scenario` skill. Image edits: `scenario-image`. Sheets
 and cut-outs: `scenario-game-assets`. SFX and music: `scenario-audio`. Image-to-3D: `scenario-3d`.
@@ -51,13 +47,14 @@ unattended, proceed from tool schemas and flag the gap.
 
 1. **Intake:** `intake/`: recording and/or screenshots (or the brief and two concept screens), logo,
    `intake.json` (store links, networks, genre)
-2. **Analysis:** contact sheet, key frames, `analysis/brief.md` and `analysis/design.md` (beats,
-   asset map)
+2. **Analysis:** contact sheet, key frames, the gameplay read, `analysis/brief.md` and
+   `analysis/design.md` (beats, asset map)
 3. **Assets:** plate, transparent sheets, HUD crops, logo, SFX, music in `assets/raw/`, or studio
    files
 4. **Build:** `src/game.js`; `assets/manifest.json` + `sounds` in `index.src.html`; `prep_assets.py`
-5. **Package:** `build.py --networks all` (the default is `meta,google`)
-6. **QA:** `qa.py --speed 2`, then look at every frame it writes
+5. **Package:** `build.py --networks all`; each image entry names its source (`"from"`)
+6. **QA:** `qa.py --speed 2`, look at every frame it writes, then
+   [review](references/review-rubric.md)
 7. **Report:** `notes.md`: job ids, the source frame of every asset, tuning, open questions
 
 ```bash
@@ -66,28 +63,29 @@ cp -Rn "$SKILL/assets/template/." "$P/" && mkdir -p "$P/runtime" && cp "$SKILL/a
 python3 "$P/make_placeholders.py" "$P" --font "$SKILL/assets/fonts/fredoka/Fredoka-Bold.woff2"  # optional
 python3 "$SKILL/scripts/asset_inventory.py" "$P"    # only with the studio's own files: analysis/assets_inventory.md
 python3 "$SKILL/scripts/prep_assets.py" "$P"        # assets/raw and intake/ to assets/web/
-python3 "$SKILL/scripts/build.py" "$P" --networks all
+python3 "$SKILL/scripts/build.py" "$P" --networks all --draft   # placeholder art only
 python3 "$SKILL/scripts/qa.py" "$P" --speed 2       # qa/report.json and qa/*.png
 ```
 
-- `cp -Rn` never overwrites what the project already has, such as `intake/`.
-- Never edit the runtime or the scripts per game. Work around a gap in the game's own code and write
+- `cp -Rn` never overwrites what the project has, such as `intake/`.
+- Never edit the runtime or the scripts per game. Work around a gap in the game's own code and note
   it in `notes.md`.
 - Replace the template's game section with your genre. Keep its structure: config, reset, wait,
   play, result, input on pointerdown, draw, `qa()` with `progress`, boot.
-- The hint hand is a vector drawing unless the project adds `assets/web/hand.webp`.
+- The hint pointer is a vector arrow unless the manifest has a `hand` image
+  ([references/qa-checks.md](references/qa-checks.md#what-buildpy-refuses)).
 
 ## Start here
 
-When the user has not yet said what they have (for example "how do I make a playable ad?"), ask
-once, in one message, for everything the build needs, then wait. Do not generate anything yet.
+When the user has not yet said what they have, ask once, in one message, for everything the build
+needs, then wait. Do not generate anything yet.
 
 1. A gameplay recording of 30 s to 2 min and/or store screenshots. With neither (only an idea or a
    genre name), ask instead for one paragraph: the world, what the finger does, the big moment, how
    a round ends. Then follow "From an idea" below.
 2. The game name, the logo file, the App Store and Google Play links, and one line on what the
    player does.
-3. The ad networks they run, or "not sure" (the build covers nine).
+3. The ad networks they run, or "not sure" (the build covers eleven).
 4. Whether the game is 3D with a free camera (see the decision points below).
 5. Any art, 3D, sound or music they already have for the game, and whether they own it for ads
    ([references/existing-assets.md](references/existing-assets.md)).
@@ -163,6 +161,8 @@ Answer both in `analysis/brief.md`.
 8. **Orientation:** portrait first. Re-slice a landscape level along the portrait axis instead of
    letterboxing it, and collapse an on-screen pad to one finger (say it is drift and ask the user;
    unattended, ship the one-finger verb and record the drift in `notes.md`).
+9. **Detailed build,** only when the user asks to match the recording moment by moment:
+   [references/detailed-build.md](references/detailed-build.md).
 
 ## Archetype index
 
@@ -172,7 +172,7 @@ Each built guide, with its ad verb:
 - [Crowd runner with math gates](references/archetype-crowd-runner.md): drag left and right
 - [Lane shooter with gates](references/archetype-lane-shooter.md): drag left and right, auto-fire
 - [Merge-2](references/archetype-merge.md): drag an item onto its twin
-- [Sort puzzle](references/archetype-sort.md): tap source, tap target
+- [Sort puzzle](references/archetype-sort.md): tap source, tap target (preset)
 - [Conveyor color puzzle](references/archetype-paint-train.md): tap to dispatch a shooter
 - [Pin pull](references/archetype-pin-pull.md): tap or swipe a pin
 - [Idle arcade](references/archetype-idle-arcade.md): tap to move
@@ -181,9 +181,8 @@ Each built guide, with its ad verb:
   again in the air
 - [Racing, real 3D](references/archetype-racing.md): drag to steer, tap to boost
 
-A new archetype gets `references/archetype-<name>.md` with these sections: Controls, Beat sheet,
-Tuning, QA bot pattern, Asset map with source frames, Mistakes seen. Then add it here and mark it
-built in `genres.md`.
+A new archetype gets `references/archetype-<name>.md` with the sections of the guides above. Then
+add it here and mark it built in `genres.md`.
 
 ## Rules every playable follows
 
@@ -193,13 +192,13 @@ built in `genres.md`.
 - **Wait, alive, for the first touch.** The gameplay clock is held, the target glows, and the hand
   loops the exact gesture on a real good move. `qa()` exposes `progress`, which stays 0 until the
   first touch.
-- **Three endings:** the goal, a time cap of 35 to 45 s of play, and a 10 s idle timeout. After a
-  start, an honest line shows for at most 1.5 s before the end card.
+- **Three endings:** the goal, a time cap of 35 to 45 s of play, and a 10 s idle timeout. A started
+  round that times out shows an honest line for at most 1.5 s before the end card.
 - **Hint, never a move.** The hand returns after 2.5 s idle and only points.
 - **Mute button, always.** The runtime draws it and it cannot be turned off; `cfg.mute` only moves
   it. It never counts as the first touch.
-- **The first tap never opens the store** on `applovin`, `unity` and `mraid`. The runtime enforces
-  it.
+- **The first tap never opens the store** on `applovin`, `unity`, `mraid`, `ironsource` and
+  `chartboost`, and the pill waits for one real move there (runtime-enforced).
 - **Calm sounds.** Nothing repeats faster than about 3 times a second (`cfg.soundGap`). Duck the
   music around each payoff (`PA.audio.duck`) and boost quiet takes with `boost_db`, never plain
   gain.
@@ -210,10 +209,10 @@ built in `genres.md`.
 - **Replay** calls `PA.clearTweens()` before `reset()`, and the game waits again.
 
 Asset sourcing, prompts and model discovery:
-[references/scenario-assets.md](references/scenario-assets.md). Starting from the studio's own
-files: [references/existing-assets.md](references/existing-assets.md). Lessons and known runtime
-gaps: [references/build-lessons.md](references/build-lessons.md). Every QA check, build refusal and
-the game contract: [references/qa-checks.md](references/qa-checks.md).
+[references/scenario-assets.md](references/scenario-assets.md). With a recording, read the gameplay
+before any art or code: [references/gameplay-read.md](references/gameplay-read.md). Lessons and
+known runtime gaps: [references/build-lessons.md](references/build-lessons.md). Every QA check,
+build refusal and the game contract: [references/qa-checks.md](references/qa-checks.md).
 
 ## Worked example: a sort puzzle from a 40 s recording
 
@@ -226,17 +225,18 @@ the game contract: [references/qa-checks.md](references/qa-checks.md).
    transparent sheet of jars and the mascot, five SFX and a 30 s music loop, each via `recommend`,
    `model_schema_get`, `dry_run`, `model_run` with `wait=false`, and `jobs_wait`. Key the user's
    logo with `"key": true`.
-4. Write the solver and the game from [references/archetype-sort.md](references/archetype-sort.md).
-   Run `prep_assets.py`, then `build.py --networks all`.
-5. `qa.py --speed 2` fails `idle_never_autoplays`: a demo pour moved `progress` before the first
-   touch. Remove it, let the hand loop the pour gesture instead, and rebuild.
+4. Copy the sort preset ([PRESET.md](assets/presets/sort/PRESET.md)) and fill `config.json`; another
+   mechanic needs [references/archetype-sort.md](references/archetype-sort.md). Run
+   `prep_assets.py`, `tune.py`, then `build.py --networks all`.
+5. `qa.py --speed 2` passes `idle_never_autoplays`: `progress` stays 0 before the first touch while
+   the hand loops the pour gesture.
 6. Open every `qa/story_*.png`: a banner covers the jar it describes. Move it to the top band.
 7. Hand over the bundle ZIP with `notes.md`, naming the networks whose own tools ran
    ([references/networks.md](references/networks.md)); the rest ran only in fake containers.
 
 ## Common mistakes
 
-- **An ad that plays itself.** A demo takes the move away from the viewer.
+- **An ad that plays itself,** demo included.
 - **A dead waiting screen,** which fails `hook_moves_without_input` and looks broken.
 - **A hint on the wrong spot.** The hand must point at a real good move from the solver or the level
   script.
@@ -263,13 +263,27 @@ the game contract: [references/qa-checks.md](references/qa-checks.md).
   compress, subset fonts), [scripts/build.py](scripts/build.py) (inline and package per network),
   [scripts/qa.py](scripts/qa.py) (Playwright QA in fake containers),
   [scripts/pack_glb.py](scripts/pack_glb.py) (a GLB into a JS include for three.js).
-- Runtime, copied into each project: [assets/runtime/runtime.js](assets/runtime/runtime.js)
-  (`window.PA`).
+- Sort preset: [PRESET.md](assets/presets/sort/PRESET.md), [slots.md](assets/presets/sort/slots.md),
+  [config.example.json](assets/presets/sort/config.example.json),
+  [variant](assets/presets/sort/variants/nuts-bolts-hidden-moves.json),
+  [game.js](assets/presets/sort/src/game.js), [parts.js](assets/presets/sort/src/parts.js),
+  [index.src.html](assets/presets/sort/src/index.src.html),
+  [manifest.json](assets/presets/sort/assets/manifest.json),
+  [qa_bot.py](assets/presets/sort/qa_bot.py);
+  [scripts/preset_placeholders.py](scripts/preset_placeholders.py),
+  [scripts/preset_overlay.py](scripts/preset_overlay.py), [scripts/tune.py](scripts/tune.py).
+- Reskins (seasons, holidays, another cast): [references/variations.md](references/variations.md),
+  [scripts/variants.py](scripts/variants.py), [scripts/skin_check.py](scripts/skin_check.py),
+  [scripts/recolor.py](scripts/recolor.py), [scripts/align_sheet.py](scripts/align_sheet.py).
+- Runtime, per project: [assets/runtime/runtime.js](assets/runtime/runtime.js) (`window.PA`).
 - Template game: [index.src.html](assets/template/src/index.src.html),
   [game.js](assets/template/src/game.js), [manifest.json](assets/template/assets/manifest.json),
   [intake.json](assets/template/intake/intake.json), [qa_bot.py](assets/template/qa_bot.py),
   [make_placeholders.py](assets/template/make_placeholders.py).
-- OFL fonts with their licenses: [Fredoka](assets/fonts/fredoka/Fredoka-Bold.woff2)
+- Also: [actors](references/sprite-motion.md), [languages](references/localization.md),
+  [analytics](references/analytics.md), [variants](references/variants.md),
+  [variants.example.json](assets/template/variants.example.json).
+- OFL fonts: [Fredoka](assets/fonts/fredoka/Fredoka-Bold.woff2)
   ([OFL](assets/fonts/fredoka/OFL.txt)), [Rajdhani](assets/fonts/rajdhani/Rajdhani-Bold.woff2)
   ([OFL](assets/fonts/rajdhani/OFL.txt)),
   [Lilita One](assets/fonts/lilita-one/LilitaOne-Regular.woff2)

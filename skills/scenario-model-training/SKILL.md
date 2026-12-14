@@ -39,9 +39,10 @@ Training tools are not in the default toolset: get schemas with `scenario_tools_
 | Create the model shell   | `model_create` (`data.type` from the recommendation)                |
 | Upload the dataset       | `upload_asset` + `upload_asset_complete`                            |
 | Attach training images   | `train` action `upload_images`, any number of asset ids             |
-| Estimate cost            | `train` action `configure` with `dry_run: true` (a quote, no job)   |
+| Quote your settings      | `train` action `configure`, `config` holding at least one field     |
+| Quote the defaults       | `train` action `configure` with only the preview fields in `config` |
 | Preview every epoch      | `config.sample_prompts`, at least one on any multi-epoch run        |
-| Launch                   | `train` action `start`, with the same `config` or bare for defaults |
+| Launch (charges)         | `train` action `start` with the quoted `config`                     |
 | Wait                     | `jobs_wait` with the returned job id                                |
 | Generate                 | `model_schema_get` on YOUR model id, then `model_run`               |
 | Manage                   | `models_list`, `model_get`, `model_update`                          |
@@ -62,25 +63,27 @@ Training tools are not in the default toolset: get schemas with `scenario_tools_
    skill). For `image_pairs` datasets, then map pairs with `train` action `set_pairs`, all in one
    call: it replaces every pair.
 5. `train` with `action: "configure"`,
-   `config: {"epochs": 12, "sample_prompts": ["a rusty lantern icon, centered, plain field", "a blue mana potion icon, three-quarter view, plain field"]}`,
-   `dry_run: true` returns the quote and starts nothing. `epochs` is the main cost lever (scales
-   linearly); size the other levers by dataset size (dataset reference). `sample_prompts` is not
-   optional on a multi-epoch run: the trainer publishes a per-epoch checkpoint only for a run that
-   has them, so a run without them finishes with its final weights alone, one epoch to choose from
-   whatever `epochs` said, and a model that ends up overfit has nothing earlier to fall back to (a
-   12-epoch run that came back with a single selectable epoch was this). Caps are per family, 8 on
-   the Flux LoRA family and 4 on Flux.2, Qwen and ZImage LoRAs at authoring time, so read them off
-   the `train` schema. Write prompts that test the concept off-dataset, following the caption rules
-   of the training type (a style set names new subjects and never the style; a character set leads
-   with the trigger word and a new pose or setting): they are the previews you pick the epoch from,
-   and generic prompts return generic scenes at every epoch, which is how one run spent its whole
-   quote on twenty previews of four unrelated landscapes. Edit families and the video Reference type
-   take `sample_source_images`, one asset id per prompt in the same order; every other family
-   rejects the field. Show the user the quote and get a go-ahead, then launch with `action: "start"`
-   and the same `config` (unattended, launch only when the task already authorized training or a
-   budget covering it; otherwise stop and report the quote). `configure` always quotes and never
-   launches; `dry_run: false` there is rejected. Only `start` launches training; `start` with
-   `dry_run: true` quotes instead. Treat `start` as spending the whole quote: do not count on `stop`
+   `config: {"epochs": 12, "sample_prompts": ["a rusty lantern icon, centered, plain field", "a blue mana potion icon, three-quarter view, plain field"]}`
+   returns the quote and starts nothing. `epochs` is the main cost lever (scales linearly); size the
+   other levers by dataset size (dataset reference). `sample_prompts` is not optional on a
+   multi-epoch run: the trainer publishes a per-epoch checkpoint only for a run that has them, so a
+   run without them finishes with its final weights alone, one epoch to choose from whatever
+   `epochs` said, and a model that ends up overfit has nothing earlier to fall back to (a 12-epoch
+   run that came back with a single selectable epoch was this). Caps are per family, 8 on the Flux
+   LoRA family and 4 on Flux.2, Qwen and ZImage LoRAs at authoring time, so read them off the
+   `train` schema. Write prompts that test the concept off-dataset, following the caption rules of
+   the training type (a style set names new subjects and never the style; a character set leads with
+   the trigger word and a new pose or setting): they are the previews you pick the epoch from, and
+   generic prompts return generic scenes at every epoch, which is how one run spent its whole quote
+   on twenty previews of four unrelated landscapes. Edit families and the video Reference type take
+   `sample_source_images`, one asset id per prompt in the same order; every other family rejects the
+   field. Show the user the quote and get a go-ahead, then launch with `action: "start"` and the
+   same `config` (unattended, launch only when the task already authorized training or a budget
+   covering it; otherwise stop and report the quote). `configure` always quotes and never launches;
+   it rejects a missing or empty `config`. For default settings, quote and launch a `config` holding
+   only the preview fields above; a bare `start` runs defaults without previews. Never quote with
+   `start`: on an executor call, a `dry_run` outside `parameters` is dropped and the run launches,
+   billed at job creation. Treat `start` as spending the whole quote: do not count on `stop`
    returning any of it.
 6. The launch response includes a job: `jobs_wait` with its id in `job_ids`. No job id means nothing
    launched: report it instead of retrying. Training outlasts the server wait budget, so re-call
