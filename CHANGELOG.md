@@ -1,5 +1,38 @@
 # Changelog
 
+## [0.64.0](https://github.com/scenario-labs/skills/compare/skills-v0.63.2...skills-v0.64.0) (2026-12-14)
+
+
+### Features
+
+* **scenario-comic-creator:** check stories and inspect every cell ([#478](https://github.com/scenario-labs/skills/issues/478)) ([33d575a](https://github.com/scenario-labs/skills/commit/33d575ac02c4143507e13befabf8801e042ccd10))
+* **scenario-happywan-films:** add long-form films on HappyWan ([#505](https://github.com/scenario-labs/skills/issues/505)) ([d468b27](https://github.com/scenario-labs/skills/commit/d468b279650ec64f48e95367af24ea2acda21c80))
+* **scenario-mangaka:** add the manga layer over the comic skill ([#479](https://github.com/scenario-labs/skills/issues/479)) ([77daa5c](https://github.com/scenario-labs/skills/commit/77daa5cf7424e3cf2c6bce8a3fe630ff6fee0b3e))
+* **scenario-playable-ads:** add actor, locale, analytics, variant docs ([#488](https://github.com/scenario-labs/skills/issues/488)) ([b113a62](https://github.com/scenario-labs/skills/commit/b113a62a43d0d2de00200fad8e0d25586513a9af))
+* **scenario-playable-ads:** add genre presets, starting with sort ([#487](https://github.com/scenario-labs/skills/issues/487)) ([cc5a07b](https://github.com/scenario-labs/skills/commit/cc5a07b064ef78c10fc4892b8df208747fd03cf7))
+* **scenario-playable-ads:** add the detailed build setting ([#481](https://github.com/scenario-labs/skills/issues/481)) ([1f7c905](https://github.com/scenario-labs/skills/commit/1f7c905ab88a42cc59329c5b32d322ad4134ae12))
+* **scenario-playable-ads:** eleven networks, funnel and layout QA ([#482](https://github.com/scenario-labs/skills/issues/482)) ([5d35b4c](https://github.com/scenario-labs/skills/commit/5d35b4c3c42322b79bc5a4e728d09e028c730251))
+* **scenario-playable-ads:** read the gameplay before building ([#480](https://github.com/scenario-labs/skills/issues/480)) ([ba3d15f](https://github.com/scenario-labs/skills/commit/ba3d15f89c37577d588422be907635b0fd86a2f6))
+* **scenario-playable-ads:** reskin a finished playable ([#483](https://github.com/scenario-labs/skills/issues/483)) ([b5d7b8b](https://github.com/scenario-labs/skills/commit/b5d7b8b3167f424d88a8d95e16bfd0eb3f84394e))
+* **scenario-playable-ads:** review a build after QA passes ([#489](https://github.com/scenario-labs/skills/issues/489)) ([2bdd497](https://github.com/scenario-labs/skills/commit/2bdd497d3bef86cb67588b2159aebbd1e9c64377))
+* **skills:** add After Effects expert tools ([#459](https://github.com/scenario-labs/skills/issues/459)) ([8121d93](https://github.com/scenario-labs/skills/commit/8121d931041935c004842c1dae887417e6110a33))
+* **skills:** move scenario-blender to the Blender plugin repository ([#528](https://github.com/scenario-labs/skills/issues/528)) ([89a1536](https://github.com/scenario-labs/skills/commit/89a1536b55e4361309dc54491597f9429de2ca43))
+* **skills:** publish a manifest of the released skills ([#516](https://github.com/scenario-labs/skills/issues/516)) ([ef3746d](https://github.com/scenario-labs/skills/commit/ef3746d9d93da48f1536df6e6dcfd1d2cbeb6e7a))
+
+
+### Bug Fixes
+
+* **scenario-3d:** use rigging prompts for props with moving parts ([0c8a471](https://github.com/scenario-labs/skills/commit/0c8a47157d7a27cbad4c106223232eec66ec25f4))
+* **scenario-model-training:** quote training defaults via configure ([24e5854](https://github.com/scenario-labs/skills/commit/24e5854439c3257faa954543e037cecb79ced5d6))
+* **scenario-video:** check input duration limits before a run ([c47ff83](https://github.com/scenario-labs/skills/commit/c47ff83390b0e79bc8aae8f1f4c11a6f7b7ff352))
+* **scenario:** skip legacy models in name search, never guess ids ([d684079](https://github.com/scenario-labs/skills/commit/d684079ef6e754da88a0dde8cbaf69bcca88c8bf))
+* **scenario:** stop retrying when a payment method is required ([9f722a0](https://github.com/scenario-labs/skills/commit/9f722a0d0b9f223a693bb5158faa260acb79ffdd))
+
+
+### Documentation
+
+* **skills:** let a skill name the model it targets ([#517](https://github.com/scenario-labs/skills/issues/517)) ([edfdb54](https://github.com/scenario-labs/skills/commit/edfdb54c8877a87cb049285aa30902652543ab37))
+
 ## [0.63.2](https://github.com/scenario-labs/skills/compare/skills-v0.63.1...skills-v0.63.2) (2026-12-11)
 
 
