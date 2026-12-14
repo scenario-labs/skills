@@ -10,14 +10,14 @@ license: MIT
 
 Generate a concept image first, then run image-to-3D: it has a larger catalog and more art direction
 than text-to-3D (`txt23d`). Unattended, bill only inside the task's budget or count, else report the
-price and stop. Walkable scenes and Gaussian splats: `scenario-3d-worlds`. PBR retexture of a
-finished mesh or scene: `scenario-patina-retexture`. Inside Blender: `scenario-blender`, installed
-from the Scenario for Blender extension's
-[repository](https://github.com/scenario-labs/blender-plugin), so `skill_get` cannot fetch it.
-Connection and the core loop: the `scenario` skill. If a sibling skill named here is missing from
-your available skills, load it with `skill_get` (Scenario MCP) or ask the user to install it
-(https://github.com/scenario-labs/skills#install); unattended, proceed from tool schemas and flag
-the gap.
+price and stop. Per-family contracts: `scenario-meshy`, `scenario-rodin`, `scenario-sparc3d`.
+Walkable scenes and Gaussian splats: `scenario-3d-worlds`. PBR retexture of a finished mesh or
+scene: `scenario-patina-retexture`. Inside Blender: `scenario-blender`, installed from the Scenario
+for Blender extension's [repository](https://github.com/scenario-labs/blender-plugin), so
+`skill_get` cannot fetch it. Connection and the core loop: the `scenario` skill. If a sibling skill
+named here is missing from your available skills, load it with `skill_get` (Scenario MCP) or ask the
+user to install it (https://github.com/scenario-labs/skills#install); unattended, proceed from tool
+schemas and flag the gap.
 
 ## Quick reference
 
@@ -241,8 +241,8 @@ skeleton: see `scenario-video`.
 
 - `scenario-3d-builder`: a mesh with named parts from 1 to 8 images or a brief, or an uploaded mesh
   edited by instruction (the LLM-based members above).
-- `scenario-tripo`, `scenario-hunyuan-3d`, `scenario-meshy`, `scenario-rodin`, `scenario-trellis`,
-  `scenario-sparc3d`: image-to-3D families, each with its own controls and caps.
+- `scenario-tripo`, `scenario-hunyuan-3d`, `scenario-trellis`: more image-to-3D families, each with
+  its own controls and caps.
 - `scenario-rigging`: rig, skin or retarget a finished mesh. `scenario-segmentation`: split a mesh
   into parts.
 
