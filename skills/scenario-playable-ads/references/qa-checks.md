@@ -52,7 +52,9 @@ Analytics and the build stamp:
   after the first touch by default), at most once otherwise.
 - `analytics_near_fail_tracked`: the fail run tracks `near_fail` once.
 - `analytics_idle_timeout_tracked`: the untouched run tracks `idle_timeout` and no `first_touch`.
-- `analytics_cta_sources_tracked`: each CTA run tracks `cta` with the sources `pill` and `endcard`.
+- `analytics_cta_sources_tracked`: each CTA run tracks `cta` with the sources `pill` and `endcard`,
+  or `endcard` alone when `cfg.ctaPolicy.pill` is `false`. The `cta_{net}_pill_calls_*` checks then
+  pass with no pill to call.
 - `analytics_{meta,moloco}_logs_game_load`: the fake container saw `FbPlayableAd.logGameLoad()`.
 - `build_stamp_names_network`: every built file carries `PA_BUILD` with a real id and its own
   network.

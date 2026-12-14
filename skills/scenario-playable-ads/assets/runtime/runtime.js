@@ -37,6 +37,8 @@
  *                                  sent to the network's logger when it exists
  *   PA.build                       the build stamp from build.py: id, skill, game, variant, network, date
  *   cfg.ctaPolicy                  { pill: false, storeOpenCap: n }
+ *   cfg.fallbackFonts              [{ family, data }]: fonts for scripts the HUD font lacks; data is a font
+ *                                  token like fontData's, which build.py inlines
  *
  * v7: PA.net.ctaReady(source) says whether a CTA tap would open the store now. On the strict networks (below) the
  * pill, the side panel and any in-game CTA wait for the viewer's first real move (PA.input.plays), and the pill is
@@ -413,11 +415,13 @@
         /* a studio hook that throws */
       }
       try {
-        if (opts().postMessage && window.parent && window.parent !== window)
-          window.parent.postMessage(
-            Object.assign({ source: "playable" }, payload),
-            "*",
-          );
+        if (opts().postMessage && window.parent && window.parent !== window) {
+          // source stays "playable" so a listener can filter on it; a CTA's own source (pill, endcard...)
+          // moves to button (it overwrote "playable" on every cta message before)
+          const msg = Object.assign({}, payload, { source: "playable" });
+          if (payload.source != null) msg.button = payload.source;
+          window.parent.postMessage(msg, "*");
+        }
       } catch (e) {
         /* a parent that rejects the message */
       }
@@ -432,6 +436,8 @@
           firstTouchAt = PA.realTime;
           send("first_touch");
         } else if (name === "result") {
+          // one outcome a round: the first result counts, a later one of either kind is not a second step
+          if (sent.win || sent.near_fail) return;
           const r = data && data.result;
           send(r === "win" ? "win" : "near_fail", { result: r || null });
         } else if (name === "endcard") {
@@ -1340,13 +1346,27 @@
 
   // ---------- drawing helpers ----------
   const draw = (PA.draw = {});
+  // cfg.fallbackFonts: [{family, data}] after the HUD font, so a script it has no glyphs for (Arabic, Thai, CJK)
+  // draws in its own embedded font, character by character, before the device font. Only one embedded base64 font
+  // counts: a URL, or a second source appended after the data, would be a network request the ad may not make.
+  PA.fallbackFonts = function () {
+    return (PA.cfg.fallbackFonts || []).filter(function (f) {
+      return (
+        f &&
+        f.family &&
+        /^data:font\/[\w.+-]+;base64,[A-Za-z0-9+/]+={0,2}$/.test(
+          String(f.data || ""),
+        )
+      );
+    });
+  };
   draw.font = function (size) {
+    const families = [PA.cfg.font || "sans-serif"];
+    PA.fallbackFonts().forEach(function (f) {
+      families.push(f.family);
+    });
     return (
-      "700 " +
-      Math.round(size) +
-      "px " +
-      (PA.cfg.font || "sans-serif") +
-      ", sans-serif"
+      "700 " + Math.round(size) + "px " + families.join(", ") + ", sans-serif"
     );
   };
   draw.rrect = function (c, x, y, w, h, r) {
@@ -2577,21 +2597,25 @@
         im.src = srcs[k];
       });
     });
-    if (cfg.fontData && window.FontFace) {
-      const ff = new FontFace(cfg.font, "url(" + cfg.fontData + ")", {
-        weight: "700",
+    const faces = (
+      cfg.fontData ? [{ family: cfg.font, data: cfg.fontData }] : []
+    ).concat(PA.fallbackFonts());
+    if (window.FontFace)
+      faces.forEach(function (face) {
+        const ff = new FontFace(face.family, "url(" + face.data + ")", {
+          weight: "700",
+        });
+        jobs.push(
+          ff.load().then(
+            function (f) {
+              document.fonts.add(f);
+            },
+            function () {
+              /* fall back to sans-serif */
+            },
+          ),
+        );
       });
-      jobs.push(
-        ff.load().then(
-          function (f) {
-            document.fonts.add(f);
-          },
-          function () {
-            /* fall back to sans-serif */
-          },
-        ),
-      );
-    }
     Promise.all(jobs).then(function () {
       resize();
       PA.ambient.set(cfg.ambient); // v7.3: a skin's weather layer

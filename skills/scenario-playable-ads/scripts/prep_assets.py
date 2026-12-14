@@ -418,7 +418,7 @@ for spec in man.get("fonts", []):
     # v4: printable ASCII plus every other character the game's text uses (string tables in src/, config.json and
     # variants.json), so French accents, Turkish or Vietnamese letters stay in the HUD font. A script the font has
     # no glyphs for (Arabic, Thai, CJK in a Latin font) falls back to the device font: give that language its own
-    # font file in the manifest ("text" lists its characters).
+    # font file in the manifest ("text" lists its characters) and list it in GAME_CFG.fallbackFonts.
     used = set()
     for f in list((root / "src").glob("*.js")) + list((root / "src").glob("*.html")) + \
             [root / "config.json", root / "variants.json"]:
@@ -436,7 +436,7 @@ for spec in man.get("fonts", []):
     missing = sorted(ch for ch in used if ord(ch) not in font.getBestCmap())
     if missing:
         print(f"note: {spec['name']} has no glyph for {len(missing)} character(s) the game uses "
-              f"({''.join(missing[:20])}...): they draw in the device font")
+              f"({''.join(missing[:20])}...): they draw in a fallbackFonts font, else the device font")
     path = out / f"{spec['name']}.woff2"
     font.flavor = "woff2"
     font.save(path)

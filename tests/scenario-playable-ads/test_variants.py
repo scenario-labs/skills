@@ -59,7 +59,7 @@ class VariantBuildTests(unittest.TestCase):
             {"name": "tint_en", "skin": "tint"},
         ]}), encoding="utf-8")
         cls.before = tree_hash(cls.project / "assets")
-        cls.built = playable.run(VARIANTS, cls.project, "--networks", "web", "--no-qa", "--draft")
+        cls.built = playable.run(VARIANTS, cls.project, "--networks", "meta", "--no-qa", "--draft")
         cls.cells = cls.project / "variants"
         cls.summary = {r["variant"]: r for r in json.loads((cls.cells / "summary.json").read_text())}
 
@@ -76,6 +76,12 @@ class VariantBuildTests(unittest.TestCase):
             self.assertTrue(row["build_ok"], row)
             self.assertTrue((self.cell(name) / "dist" / "web" / "index.html").is_file(), name)
         self.assertIn("| night_en | night | ok | skipped |", (self.cells / "summary.md").read_text())
+
+    def test_the_summary_lists_every_network_files_build_id(self):
+        meta = stamp(self.cell("night_en") / "dist" / "meta" / "index.html")["id"]
+        self.assertEqual(self.summary["night_en"]["stamps"]["meta"], meta)
+        self.assertTrue(meta.endswith("-night_en-meta"), meta)
+        self.assertIn(f"| {meta} |", (self.cells / "summary.md").read_text())
 
     def test_the_stamp_names_the_cell_and_its_skin(self):
         got = stamp(self.cell("night_en") / "dist" / "web" / "index.html")
@@ -179,6 +185,29 @@ class VariantRefusalTests(unittest.TestCase):
             (qa / f).write_text("{}", encoding="utf-8")
         self.assertEqual(self.run_cells(p).returncode, 0)
         self.assertEqual(sorted(f.name for f in qa.iterdir()), ["story_1-hook.png"])
+
+    def test_the_summary_lists_only_the_files_this_run_built(self):
+        p = self.project("subset", [{"name": "a"}])
+        self.assertEqual(self.run_cells(p, "--networks", "meta").returncode, 0)  # run_cells passes web; last wins
+        self.assertEqual(self.run_cells(p).returncode, 0)
+        row = json.loads((p / "variants" / "summary.json").read_text(encoding="utf-8"))[0]
+        self.assertEqual(sorted(row["stamps"]), ["web"])  # the earlier run's meta file stays on disk, unlisted
+        self.assertTrue((p / "variants" / "demo-a" / "dist" / "meta" / "index.html").exists())
+
+    def test_a_refused_rebuild_keeps_the_last_good_files(self):
+        p = self.project("keep", [{"name": "a"}])
+        self.assertEqual(self.run_cells(p).returncode, 0)
+        page = p / "variants" / "demo-a" / "dist" / "web" / "index.html"
+        good = page.read_bytes()
+        (p / "variants.json").write_text(json.dumps({"variants": [
+            {"name": "a", "cfg": {"logo": "{{missing.webp}}"}}]}), encoding="utf-8")
+        self.assertNotEqual(self.run_cells(p).returncode, 0)
+        self.assertEqual(page.read_bytes(), good)
+        self.assertEqual(sorted(f.name for f in (p / "variants" / "demo-a").iterdir() if f.name.startswith("dist")),
+                         ["dist"])
+        row = json.loads((p / "variants" / "summary.json").read_text(encoding="utf-8"))[0]
+        self.assertFalse(row["build_ok"])
+        self.assertEqual(row["stamps"], {})  # the kept files are the earlier build's, not this run's
 
     @unittest.skipIf(sys.version_info < (3, 10), "EncodingWarning needs Python 3.10")
     def test_text_files_are_read_and_written_as_utf8(self):

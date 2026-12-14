@@ -41,7 +41,7 @@ def fail(s, t):
 
 # storyboard frames from the active run, matched to real gameplay frames in COMPARE
 STORYBOARD = [
-    ("1-hook", {"time": 0.9}),   # v6: after the hook banner and the hand have faded in (0.3 s caught them mid-fade)
+    ("1-hook", {"time": 0.9}),   # v6: the first move landing (the bot taps at 0.4 s); the untouched hook is 6-idle-hook
     ("2-core-loop", {"event": "pop", "nth": 3, "delay": 0.2}),
     # v5: "best" keeps the frame where the payoff is biggest within "window" s; "min" is what it must beat
     ("3-payoff", {"event": "payoff", "best": lambda s: s.get("payoff", 0), "window": 1.2, "min": 0.2}),

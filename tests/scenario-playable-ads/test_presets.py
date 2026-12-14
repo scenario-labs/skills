@@ -257,6 +257,96 @@ class TuneTests(unittest.TestCase):
         self.assertEqual(len(resumes), 2)
         self.assertTrue(last_goto < min(resumes) and max(resumes) < first_poll, log)
 
+    def tuned_cell(self, argv, cell_link=False, built_cell=False, base_edit=None):
+        """Run tune.main() on a small project with a fake browser whose bots always land in their bands."""
+        import contextlib
+        import io
+        import types
+        from unittest import mock
+
+        base = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, base)
+        cfg = {"difficulty": {"spare": 3}, "tune": {"knobs": [
+            {"path": "difficulty.spare", "bot": "active", "lo": 24, "hi": 4, "target": [0.0, 1.0]},
+            {"path": "difficulty.careless", "bot": "fail", "lo": 0.6, "hi": 2.5, "target": [-1.0, 0.0]}]}}
+        (base / "config.json").write_text(json.dumps(cfg), encoding="utf-8")
+        (base / "variants.json").write_text(json.dumps({"variants": [
+            {"name": "short", "preset": {"difficulty": {"spare": 6}}}]}), encoding="utf-8")
+        (base / "qa_bot.py").write_text("def active(s, t):\n    pass\n\n\ndef fail(s, t):\n    pass\n",
+                                        encoding="utf-8")
+        root = base
+        if built_cell:  # what variants.py leaves: the cell's own folder, mirroring the project
+            cell = base / "variants" / f"{base.name}-short"
+            cell.mkdir(parents=True)
+            for f in ("config.json", "variants.json", "qa_bot.py"):
+                shutil.copy(base / f, cell / f)
+        if base_edit:  # the base project changed after variants.py copied it into the cell
+            (base / "variants.json").write_text(json.dumps({"variants": [
+                {"name": "short", "preset": {"difficulty": {"spare": 8}}}]}), encoding="utf-8")
+        if cell_link:
+            root = base / "variants" / "demo-short"
+            root.mkdir(parents=True)
+            try:
+                os.symlink(base / "config.json", root / "config.json")
+            except OSError:
+                self.skipTest("this system refuses symlinks")
+            (root / "qa_bot.py").write_text((base / "qa_bot.py").read_text(encoding="utf-8"), encoding="utf-8")
+        before = (base / "config.json").read_bytes()
+        builds = []
+
+        def fake_play(browser, jobs, page_url, speed, bot):
+            return [{"result": "win", "margin": 0.5} if j["bot"] == "active" else {"result": "close", "margin": -0.5}
+                    for j in jobs]
+
+        @contextlib.contextmanager
+        def fake_pw():
+            yield object()
+
+        fake = types.ModuleType("playwright.sync_api")
+        fake.sync_playwright = fake_pw
+        out = io.StringIO()
+        with mock.patch.dict(sys.modules, {"playwright": types.ModuleType("playwright"), "playwright.sync_api": fake}), \
+                mock.patch.object(self.tune, "play", fake_play), \
+                mock.patch.object(self.tune, "chromium", lambda pw: mock.Mock()), \
+                mock.patch.object(self.tune.subprocess, "run", lambda cmd, **k: builds.append(cmd)), \
+                mock.patch.object(sys, "argv", ["tune.py", str(root), *argv]), \
+                contextlib.redirect_stdout(out), self.assertRaises(SystemExit) as end:
+            self.tune.main()
+        return base, root, before, builds, out.getvalue(), end.exception.code
+
+    def test_a_cell_is_tuned_from_its_own_overrides_and_never_edits_the_base_config(self):
+        base, _, before, builds, out, code = self.tuned_cell(["--variant", "short"], built_cell=True)
+        self.assertEqual(code, 0, out)
+        cell = base / "variants" / f"{base.name}-short"
+        self.assertEqual((base / "config.json").read_bytes(), before)
+        self.assertEqual((cell / "config.json").read_bytes(), before)
+        # built and played in the cell's own folder: its prepared skin art, its own dist/web, no other cell's page
+        self.assertEqual([(Path(c[2]).resolve(), c[-2:]) for c in builds], [(cell.resolve(), ["--variant", "short"])])
+        report = json.loads((cell / "qa" / "tune_short.json").read_text(encoding="utf-8"))
+        self.assertEqual(report["log"][0]["value"], 6)  # the cell's spare, not the base's 3
+        self.assertIn('"preset"', out)
+        self.assertIn("variants.json", out)
+
+    def test_variant_tuning_refuses_a_cell_copied_from_an_older_project(self):
+        _, _, _, builds, out, code = self.tuned_cell(["--variant", "short"], built_cell=True, base_edit=True)
+        self.assertNotEqual(code, 0)
+        self.assertEqual(builds, [])
+        self.assertIn("variants.json", str(code))
+        self.assertIn("variants.py", str(code))
+
+    def test_variant_tuning_needs_the_cell_variants_py_built(self):
+        _, _, _, builds, out, code = self.tuned_cell(["--variant", "short"])
+        self.assertNotEqual(code, 0)
+        self.assertEqual(builds, [])
+        self.assertIn("variants.py", out + str(code))
+
+    def test_tuning_inside_a_cell_refuses_to_write_through_its_linked_config(self):
+        base, _, before, builds, out, code = self.tuned_cell([], cell_link=True)
+        self.assertNotEqual(code, 0)
+        self.assertEqual(builds, [])
+        self.assertEqual((base / "config.json").read_bytes(), before)
+        self.assertIn("--variant", out + str(code))
+
     @unittest.skipIf(sys.version_info < (3, 10), "EncodingWarning needs Python 3.10")
     def test_the_config_is_read_as_utf8(self):
         p = Path(tempfile.mkdtemp())

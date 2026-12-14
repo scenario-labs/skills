@@ -1,6 +1,7 @@
 """Playwright QA for a built playable.
 
-Usage: python3 qa.py <project_dir> [--speed 2] [--only idle,active,fail,cta,shots]
+Usage: python3 qa.py <project_dir> [--speed 2]
+                    [--only hook,idle,touch_idle,active,fail,replay,cta,gate,lang,shots]  (the default: all)
 
 Needs <project_dir>/qa_bot.py with:
   def active(snap, t) -> action      # a good player
@@ -40,10 +41,10 @@ A partial run (--only) writes qa/report_<only>.json and leaves the full report.j
 Every network that was built (dist/<net>/index.html) gets its own fake container (FAKES_BY_NET): FbPlayableAd
 (meta, moloco), ExitApi (google), mraid with a delayed ready and viewable (applovin, unity, mraid), Mintegral's
 gameReady / gameStart / install / gameEnd / gameRetry, Liftoff's postMessage, the playable SDK's openAppStore (pangle).
-  cta    the pill and the end-card button call that network's CTA API (API map below); on applovin, unity and
-         mraid the viewer's first tap must not; mintegral also checks
+  cta    the pill and the end-card button call that network's CTA API (API map below); on FIRST_TAP_NO_STORE
+         the viewer's first tap must not; mintegral also checks
          gameReady at load, gameEnd at the end card and gameRetry on Replay; liftoff checks 'complete' at the end card
-  gate   (applovin, unity, mraid, mintegral) nothing runs before the container says viewable, it runs after,
+  gate   (GATED below) nothing runs before the container says viewable, it runs after,
          it pauses when the container hides the ad and resumes when it shows it again
   size / package   each built network's deliverable is under its cap; zip networks have index.html at the root
          (pangle also a config.json with playable_orientation)

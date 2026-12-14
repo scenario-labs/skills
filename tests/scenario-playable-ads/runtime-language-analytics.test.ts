@@ -118,6 +118,22 @@ describe("analytics funnel and build stamp", () => {
     expect(tracked(env)).not.toContain("idle_timeout");
   });
 
+  it("tracks only a round's first result, and the next round's after Replay", async () => {
+    const env = await loadRuntime();
+    await boot(env, {}, makeGame());
+    env.PA.emit("result", { result: "win" });
+    env.PA.emit("result", { result: "close" });
+    env.PA.emit("result", { result: "win" });
+    expect(
+      tracked(env).filter((n: string) => n === "win" || n === "near_fail"),
+    ).toEqual(["win"]);
+    env.PA.emit("replay");
+    env.PA.emit("result", { result: "close" });
+    expect(
+      tracked(env).filter((n: string) => n === "win" || n === "near_fail"),
+    ).toEqual(["win", "near_fail"]);
+  });
+
   it("still hands the event to the other sinks when one throws", async () => {
     const hook = vi.fn();
     const env = await loadRuntime({
@@ -143,6 +159,20 @@ describe("analytics funnel and build stamp", () => {
     expect(tracked(env)).toContain("endcard");
     const cta = env.events("track").find((e: any) => e.data.event === "cta");
     expect(cta.data.source).toBe("endcard");
+  });
+
+  it("posts every step to the parent as source playable, a CTA's button beside it", async () => {
+    const posted: any[] = [];
+    const parent = { postMessage: (m: any) => void posted.push(m) };
+    const env = await loadRuntime({ win: { parent } });
+    await boot(env, { analytics: { postMessage: true } }, makeGame());
+    env.PA.emit("endcard");
+    env.PA.net.cta("endcard");
+    expect(posted.map((m) => m.event)).toEqual(
+      expect.arrayContaining(["load", "endcard", "cta"]),
+    );
+    expect(posted.every((m) => m.source === "playable")).toBe(true);
+    expect(posted.find((m) => m.event === "cta").button).toBe("endcard");
   });
 });
 

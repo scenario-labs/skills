@@ -345,6 +345,24 @@ class BuildGuardTests(unittest.TestCase):
         html = (p / "dist" / "web" / "index.html").read_text(encoding="utf-8")
         self.assertIn("if(k==='__proto__'||k==='constructor'||k==='prototype')return;", html)
 
+    def test_a_cell_s_asset_tokens_are_inlined_like_the_page_s(self):
+        p = self.copy("celltoken")
+        (p / "variants.json").write_text(json.dumps({"variants": [
+            {"name": "ar", "cfg": {"fallbackFonts": [{"family": "HudArabic", "data": "{{font.woff2}}"}]}}]}),
+            encoding="utf-8")
+        playable.build(p, "--networks", "web", "--variant", "ar")
+        html = (p / "dist" / "web" / "index.html").read_text(encoding="utf-8")
+        self.assertNotIn("{{font.woff2}}", html)
+        cell = json.loads(re.search(r"window\.PA_VARIANT=(\{.*?\});", html).group(1))
+        self.assertTrue(cell["cfg"]["fallbackFonts"][0]["data"].startswith("data:font/woff2;base64,"))
+
+    def test_refuses_a_cell_token_with_no_asset(self):
+        p = self.copy("celltokenmissing")
+        (p / "variants.json").write_text(json.dumps({"variants": [
+            {"name": "ar", "cfg": {"fallbackFonts": [{"family": "HudArabic", "data": "{{arabic.woff2}}"}]}}]}),
+            encoding="utf-8")
+        self.refused(p, "arabic.woff2", "--networks", "web", "--variant", "ar")
+
     def test_a_project_hand_image_is_inlined(self):
         p = self.copy("hand")
         shutil.copy(p / "assets" / "web" / "piece.webp", p / "assets" / "web" / "hand.webp")
