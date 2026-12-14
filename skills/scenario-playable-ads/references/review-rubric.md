@@ -9,13 +9,13 @@ every change the review asks for.
 A reviewer that did not make the build: a separate agent session with no memory of this one (a
 subagent started with no context counts), or the user. Self-review passes everything.
 
-- Give the reviewer each network's built file (`dist/<network>/index.html`), the last run's `qa/`,
-  `src/` and `variants.json` when the project has one (T1 and T2 need them), this rubric, one line
-  ("a stranger sees this in a feed") and any scope the user set, such as "the art is a placeholder".
+- Give the reviewer each network's built file (`dist/<network>/index.html`), the last run's `qa/`
+  without `review.md` and the `review-<n>/` folders, `src/` and `variants.json` when the project has
+  one (T1 and T2 need them), this rubric, one line ("a stranger sees this in a feed") and any scope
+  the user set, such as "the art is a placeholder".
 - Ask for the verdict table only, with the frames it cites saved under `qa/review-<n>/`.
 - Never give it the maker's reasoning. A reviewer told what the maker intended confirms it. Withhold
-  `notes.md`, the conversation and every earlier review: move an earlier `qa/review.md` into its
-  `qa/review-<n>/` before the next reviewer starts. Code comments may stay.
+  `notes.md`, the conversation and every earlier review. Code comments may stay.
 - With no second reviewer available, review it yourself and write "self-review, not independent" in
   `notes.md` and in the hand-over.
 
@@ -97,7 +97,8 @@ Verdict:
 Draw the CTA pill from the first frame, dimmed, and hold its tap until the first real action. Hiding
 the pill until then satisfies C3 and breaks C1. The runtime does this on the strict networks:
 `PA.draw.ctaPill` dims the pill until `PA.net.ctaReady("pill")`, and a held tap emits `ctaHeld`, on
-which a game may show a short line such as "Sort one first".
+which a game may show a short line such as "Sort one first". There the first tap never opens the
+store, so when it is also the first real move the pill unlocks on the second tap.
 
 ## The verdict
 
