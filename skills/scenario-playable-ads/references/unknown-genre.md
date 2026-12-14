@@ -77,6 +77,9 @@ When there is no guide, build from the skeleton every playable shares:
 | 25–40 s | The ending: a win for good play, an honest near-fail otherwise, or the time cap                  |
 | end     | The end card, with a tease of what comes next (see [make-them-install.md](make-them-install.md)) |
 
+These times are the default for a genre with no guide. Where a genre guide times a beat differently,
+the guide wins.
+
 Plan one extra review round. After it passes QA:
 
 - write `references/archetype-<name>.md` with the same sections as the other guides;
