@@ -274,6 +274,11 @@ if prop.animation_data.action_slot is None:
 # or reuse one on purpose: prop.animation_data.action_slot = act.slots["OBHero"]
 ```
 
+Slot keys are identifiers, not display names: they carry the ID-type prefix, so the
+slot for object `Hero` is keyed `OBHero`, and `act.slots["Hero"]` raises `KeyError`.
+To look a slot up by display name instead, use
+`next(s for s in act.slots if s.name_display == "Hero")`.
+
 Verified: Blender picks a slot automatically only by name (the ID's name or its last used slot);
 keep one slot name per character across takes (module talk, BCON25).
 
