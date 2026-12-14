@@ -148,9 +148,6 @@ for name in names:
     # a rebuild drops every QA report of the earlier build (the cell is this script's), so skin_check.py never reads one
     for rep in (d / "qa").glob("report*.json"):
         rep.unlink()
-    # and its dist/, written only by build.py for this cell: a file a narrower rebuild leaves would be listed as built
-    if (d / "dist").is_dir() and not (d / "dist").is_symlink():
-        shutil.rmtree(d / "dist")
     rec = d / COPIES
     copies = set(json.loads(rec.read_text(encoding="utf-8"))) if rec.exists() else set()
     for item in LINKS:
@@ -172,7 +169,23 @@ for name in names:
         cmd.append("--draft")
     if args.pack:
         cmd.append("--pack")
+    # the cell's dist/ is build.py's output for this cell: the last build waits in dist.prev until this one succeeds,
+    # so a refused or interrupted rebuild keeps it, and a narrower rebuild never lists the older build's files
+    dist, prev = d / "dist", d / "dist.prev"
+    if prev.is_dir() and not dist.exists():
+        prev.rename(dist)  # an interrupted run's last good build
+    elif prev.is_dir():
+        shutil.rmtree(prev)
+    if dist.is_dir() and not dist.is_symlink():
+        dist.rename(prev)
     b = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace")
+    if prev.is_dir():
+        if b.returncode == 0:
+            shutil.rmtree(prev)
+        else:
+            if dist.is_dir():
+                shutil.rmtree(dist)
+            prev.rename(dist)
     row = {"variant": name, "skin": skin, "dir": str(d.relative_to(root)), "build_ok": b.returncode == 0,
            "note": next((v.get("note") for v in spec["variants"] if v["name"] == name), None)}
     print(f"[{name}] build {'ok' if row['build_ok'] else 'FAILED'}")
@@ -197,7 +210,7 @@ for name in names:
     # every network's build id, so the ids handed over match a network report (the web preview's alone did not)
     import re
     row["stamps"] = {}
-    for page in sorted((d / "dist").glob("*/index.html")):
+    for page in sorted((d / "dist").glob("*/index.html")) if row["build_ok"] else []:
         m = re.search(r'window\.PA_BUILD=(\{.*?\});', page.read_text(encoding="utf-8"))
         if m:
             row["stamps"][page.parent.name] = json.loads(m.group(1))["id"]

@@ -194,6 +194,21 @@ class VariantRefusalTests(unittest.TestCase):
         self.assertEqual(sorted(row["stamps"]), ["web"])
         self.assertFalse((p / "variants" / "demo-a" / "dist" / "meta").exists())
 
+    def test_a_refused_rebuild_keeps_the_last_good_files(self):
+        p = self.project("keep", [{"name": "a"}])
+        self.assertEqual(self.run_cells(p).returncode, 0)
+        page = p / "variants" / "demo-a" / "dist" / "web" / "index.html"
+        good = page.read_bytes()
+        (p / "variants.json").write_text(json.dumps({"variants": [
+            {"name": "a", "cfg": {"logo": "{{missing.webp}}"}}]}), encoding="utf-8")
+        self.assertNotEqual(self.run_cells(p).returncode, 0)
+        self.assertEqual(page.read_bytes(), good)
+        self.assertEqual(sorted(f.name for f in (p / "variants" / "demo-a").iterdir() if f.name.startswith("dist")),
+                         ["dist"])
+        row = json.loads((p / "variants" / "summary.json").read_text(encoding="utf-8"))[0]
+        self.assertFalse(row["build_ok"])
+        self.assertEqual(row["stamps"], {})  # the kept files are the earlier build's, not this run's
+
     @unittest.skipIf(sys.version_info < (3, 10), "EncodingWarning needs Python 3.10")
     def test_text_files_are_read_and_written_as_utf8(self):
         # a call without encoding= uses the locale's code page on Windows: the warning, made an error, catches it here

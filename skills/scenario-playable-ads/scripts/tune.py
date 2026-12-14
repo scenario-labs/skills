@@ -228,6 +228,10 @@ def main():
         cell = root / "variants" / f"{root.name}-{args.variant}"
         if not (cell / "config.json").exists():
             sys.exit(f"no cell folder {cell}: run variants.py --only {args.variant} first, then tune it")
+        for f in ("config.json", "variants.json"):  # where links are refused the cell holds copies: they must be current
+            if not (cell / f).is_symlink() and (cell / f).read_bytes() != (root / f).read_bytes():
+                sys.exit(f"{cell / f} is an older copy of the project's {f}: "
+                         f"run variants.py --only {args.variant} again, then tune it")
         root = cell  # build and play the cell's own page: its skin art, and never another cell's dist/web
     spec = cfg.get("tune") or {}
     knobs = spec.get("knobs") or []

@@ -257,7 +257,7 @@ class TuneTests(unittest.TestCase):
         self.assertEqual(len(resumes), 2)
         self.assertTrue(last_goto < min(resumes) and max(resumes) < first_poll, log)
 
-    def tuned_cell(self, argv, cell_link=False, built_cell=False):
+    def tuned_cell(self, argv, cell_link=False, built_cell=False, base_edit=None):
         """Run tune.main() on a small project with a fake browser whose bots always land in their bands."""
         import contextlib
         import io
@@ -280,6 +280,9 @@ class TuneTests(unittest.TestCase):
             cell.mkdir(parents=True)
             for f in ("config.json", "variants.json", "qa_bot.py"):
                 shutil.copy(base / f, cell / f)
+        if base_edit:  # the base project changed after variants.py copied it into the cell
+            (base / "variants.json").write_text(json.dumps({"variants": [
+                {"name": "short", "preset": {"difficulty": {"spare": 8}}}]}), encoding="utf-8")
         if cell_link:
             root = base / "variants" / "demo-short"
             root.mkdir(parents=True)
@@ -323,6 +326,13 @@ class TuneTests(unittest.TestCase):
         self.assertEqual(report["log"][0]["value"], 6)  # the cell's spare, not the base's 3
         self.assertIn('"preset"', out)
         self.assertIn("variants.json", out)
+
+    def test_variant_tuning_refuses_a_cell_copied_from_an_older_project(self):
+        _, _, _, builds, out, code = self.tuned_cell(["--variant", "short"], built_cell=True, base_edit=True)
+        self.assertNotEqual(code, 0)
+        self.assertEqual(builds, [])
+        self.assertIn("variants.json", str(code))
+        self.assertIn("variants.py", str(code))
 
     def test_variant_tuning_needs_the_cell_variants_py_built(self):
         _, _, _, builds, out, code = self.tuned_cell(["--variant", "short"])

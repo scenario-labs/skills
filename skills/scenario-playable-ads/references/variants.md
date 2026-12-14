@@ -66,11 +66,18 @@ play-length and near-fail checks run per cell and catch one that drifted.
 ## Build stamp
 
 Every file carries `window.PA_BUILD = {id, skill, game, variant, network, date}`. `id` is a hash of
-the game page, then the variant and the network: `21500440af-promise_fr-meta`. The hash is taken
-before the cell's `cfg` goes in, so cells that change only `cfg` share it and the variant name tells
-them apart. The runtime adds it to every analytics event ([analytics.md](analytics.md)). List the
-ids handed over in `notes.md`, from `summary.md`, so a live ad's events and its creative trace back
-to one build. `qa.py` checks it as `build_stamp_names_network`.
+the build's inputs (the game page, the cell's whole `variants.json` entry, its `cfg` included, and
+the orientation), then the variant and the network: `21500440af-promise_fr-meta`. Two cells never
+share a hash unless their entries are identical. The runtime adds `id` to every analytics event
+([analytics.md](analytics.md)).
+
+- `id` names the inputs, not the exact file: a rebuild of the same inputs on another day keeps the
+  `id` and changes `date`.
+- List the ids handed over in `notes.md`, from `summary.md`, so a live ad's events trace back to its
+  inputs.
+- When the exact file must be traced, also record each delivered file's SHA-256 in `notes.md`.
+
+`qa.py` checks the stamp as `build_stamp_names_network`.
 
 ## CTA policy
 
