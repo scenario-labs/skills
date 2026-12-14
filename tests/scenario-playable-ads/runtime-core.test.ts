@@ -429,6 +429,28 @@ describe("input", () => {
     expect(env.events("firstTouch")).toHaveLength(1);
   });
 
+  it("sends a cancelled pointer to onCancel, never to onUp, and to onUp without it", async () => {
+    const env = await loadRuntime();
+    const onCancel = vi.fn();
+    const game = await boot(env, {}, makeGame({ onCancel }));
+    env.frame(16);
+    env.pointer("pointerdown", 100, 200, 7);
+    env.pointer("pointermove", 150, 250, 7);
+    env.pointer("pointercancel", 0, 0, 8); // another pointer's cancel is ignored
+    expect(onCancel).not.toHaveBeenCalled();
+    env.pointer("pointercancel", 0, 0, 7);
+    expect(onCancel).toHaveBeenCalledWith(300, 500);
+    expect(game.onUp).not.toHaveBeenCalled();
+    expect(env.PA.input.down).toBe(false);
+
+    const env2 = await loadRuntime();
+    const plain = await boot(env2);
+    env2.frame(16);
+    env2.pointer("pointerdown", 100, 200, 7);
+    env2.pointer("pointercancel", 0, 0, 7);
+    expect(plain.onUp).toHaveBeenCalledWith(200, 400);
+  });
+
   it("gives a second finger's tap to onTap while the first finger is held", async () => {
     const env = await loadRuntime();
     const onTap = vi.fn();

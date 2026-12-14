@@ -54,6 +54,16 @@ describe("languages", () => {
     ]);
   });
 
+  it("sets right-to-left text from the base language of a regional table", async () => {
+    const env = await loadRuntime();
+    await boot(env, {
+      strings: { en: STRINGS.en, "ar-eg": { cta: "العب" } },
+      lang: "ar-EG",
+    });
+    expect(env.PA.lang).toBe("ar-eg");
+    expect(env.PA.rtl).toBe(true);
+  });
+
   it("words the CTA and Replay in the viewer's language", async () => {
     const env = await loadRuntime();
     await boot(env, {
@@ -91,6 +101,38 @@ describe("analytics funnel and build stamp", () => {
     expect(
       tracked(env).filter((n: string) => n === "first_touch"),
     ).toHaveLength(1);
+  });
+
+  it("tracks a replayed round's first touch, so its end card is not an idle timeout", async () => {
+    const env = await loadRuntime();
+    await boot(env, {}, makeGame());
+    env.frame(16);
+    env.tap(100, 400);
+    env.PA.emit("endcard");
+    env.PA.emit("replay");
+    env.tap(100, 400);
+    env.PA.emit("endcard");
+    expect(
+      tracked(env).filter((n: string) => n === "first_touch"),
+    ).toHaveLength(2);
+    expect(tracked(env)).not.toContain("idle_timeout");
+  });
+
+  it("still hands the event to the other sinks when one throws", async () => {
+    const hook = vi.fn();
+    const env = await loadRuntime({
+      network: "meta",
+      win: {
+        FbPlayableAd: {
+          logGameLoad: () => {
+            throw new Error("sdk");
+          },
+        },
+        PA_ANALYTICS: hook,
+      },
+    });
+    await boot(env, {}, makeGame());
+    expect(hook.mock.calls.map((c) => c[0])).toContain("load");
   });
 
   it("tracks the end card and a CTA tap with its source", async () => {
@@ -176,6 +218,21 @@ describe("actors from a prepared sheet", () => {
     expect([a.view.row, a.view.flip]).toEqual([0, true]);
     a.update(0.1, 100, -100); // up and right
     expect([a.view.row, a.view.flip]).toEqual([1, false]);
+  });
+
+  it("cycles each view through its own row's frame count", async () => {
+    // a sheet whose "ur" row holds 2 frames where "dr" holds 4
+    const sheet = { ...SHEET, counts: [4, 2] };
+    const env = await loadRuntime({ win: { PA_SHEETS: { walker: sheet } } });
+    await boot(env);
+    const a = env.PA.actor("walker", { size: 100, step: 20 });
+    const seen = new Set<number>();
+    for (let i = 0; i < 40; i++) {
+      a.update(0.05, 200, -200); // up and right: row 1
+      seen.add(a.frame);
+    }
+    expect(a.view.row).toBe(1);
+    expect([...seen].sort()).toEqual([0, 1]);
   });
 
   it("steps the walk frame by distance, so a standing walker does not animate", async () => {

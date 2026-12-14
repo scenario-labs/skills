@@ -36,6 +36,12 @@ class RecolorTests(unittest.TestCase):
         with Image.open(out) as im:
             return im.convert("RGBA").copy(), log
 
+    def test_a_numeric_range_across_zero_degrees_moves_the_reds(self):
+        im, log = self.recolor("--from", "340-20", "--to", "120")
+        self.assertAlmostEqual(hue(im.getpixel((35, 10))), 120, delta=3)
+        self.assertEqual(im.getpixel((5, 10)), BLUE)
+        self.assertNotIn(" 0% of", log)
+
     def test_a_named_hue_moves_and_keeps_its_shading(self):
         im, log = self.recolor("--from", "blue", "--to", "green")
         light, dark = im.getpixel((5, 10)), im.getpixel((15, 10))

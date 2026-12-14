@@ -43,7 +43,8 @@ rewritten to name no game.
   careless bot. The sort preset's cap is 60 s, above the 35 to 45 s rule in SKILL.md; its PRESET.md
   says why, and the two should be reconciled.
 - **Analytics without requests.** The runtime derives one funnel per round from events it already
-  has and hands it only to hooks the container defines. It makes no network request of its own.
+  has and hands it to hooks the container defines, plus a parent-frame message when
+  `cfg.analytics.postMessage` is on. It makes no network request of its own.
 - **The studio's own files.** Studios often have the art, 3D, sound and music already, so the skill
   does not only start from a recording. `references/existing-assets.md` covers the intake (files in
   `intake/assets/`, never edited there), three modes per kind of asset (as supplied, complement,

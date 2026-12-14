@@ -201,12 +201,13 @@ writes `variants/summary.md`.
 
 `skin_check.py` compares each skin cell with the base build and fails on:
 
-- `same_sheets`: a reskinned sheet has the same animations, views and frame counts;
+- `same_sheets`: a reskinned sheet has the same animations, views and frame counts. A declared sheet
+  that `sheets.js` lacks fails;
 - `same_size`: each sprite frame and each cut-out keeps its proportions within 15%. A cut-out named
   in `skin.json` `"size_ok"`, with the reason and what compensates, becomes a warning;
 - `same_layout`: a plate keeps its structure, with the base picture's edges where they were;
 - `same_game`: the careful bot and the careless bot end as in the base, and the careful run is
-  within 15% of its length;
+  within 15% of its length. A base or cell without both runs fails: a `--no-qa` build cannot pass;
 - `teams_apart`: each pair in `skin_check.pairs` stays 40 degrees of hue or 25 points of lightness
   apart. A pair names web images, or `palette:<key>` for a color drawn in code
   (`["palette:team", "palette:enemy"]`). A name it cannot find fails.
@@ -219,8 +220,9 @@ ground, or a hat that reads as the other team.
 
 ## Hand-over
 
-- One bundle per skin in `variants/<project>-<cell>/dist/`. The build stamp carries the cell and the
-  skin into every analytics event.
+- One bundle per skin in `variants/<project>-<cell>/dist/`. The build stamp names the cell and the
+  skin. Analytics events carry only the build id and the cell, so map a cell to its skin with
+  `variants/summary.md`.
 - `variants/summary.md`, `variants/skin_check.md` and `variants/skins.jpg`.
 - In `notes.md`: each skin's files with their job ids, which layers changed, what stayed and why,
   each seasonal skin's run window, and that restyled characters need the owner's approval.

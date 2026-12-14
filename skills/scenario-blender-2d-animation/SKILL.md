@@ -75,9 +75,11 @@ Pass `team_id` and `project_id` on every call (the `scenario` skill covers picki
    x 1440, opaque), the far layer and the mid layer (3072 x 1152, transparent), the ground strip
    (2048 x 768, transparent, a flat walkable top at about 30 percent from the top, no end caps) and
    a foreground sheet of five plant clusters (3072 x 1024, transparent). Price them, then run them
-   with `wait: false` in waves within the team's concurrency ceiling (the `parallel-custom-jobs` row
-   in the `scenario` skill: a launch refused with that 429 created no job, so relaunch it in the
-   next wave), retiring each wave with `jobs_wait`.
+   with `wait: false`, retiring them with `jobs_wait`. Stop launching at the first 429. On
+   `parallel-custom-jobs` the refused run created no job: keep at most `actionLimit` jobs in flight,
+   launching it and the rest only as `jobs_wait` retires jobs (with none in flight at the refusal,
+   report the items not launched and stop). Other classes follow the `scenario` skill, never a
+   re-submit inside `remainingSeconds`.
 3. **Props and tree.** A props sheet (2048 x 1536, transparent): numbered props in a loose grid with
    wide gaps (a pot, a tall vessel, a lidded jar, a heavy statue, the fruit that will fall, a coin,
    a floating island, a flat pedestal), and the tree alone (1024 x 1536) with no fruit in its crown.

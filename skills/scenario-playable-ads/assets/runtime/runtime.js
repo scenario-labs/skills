@@ -2,7 +2,8 @@
  *
  * Sections: config, network adapter, audio, scaling, tweens, input, effects, drawing helpers,
  * end card, main loop, boot. A game calls PA.boot(cfg, game); game provides init(), update(dt, realDt),
- * draw(ctx), and optionally onDown/onMove/onUp(x, y), onTap(x, y) for a second finger's tap, and qa().
+ * draw(ctx), and optionally onDown/onMove/onUp(x, y), onTap(x, y) for a second finger's tap, onCancel(x, y) when
+ * the browser takes the pointer (pointercancel; without it the game gets onUp), and qa().
  *
  * Coordinates: the game draws in logical units. The play area is at least 720x1280 logical
  * (portrait); wider screens letterbox the play area to 9:16 and draw side panels with the logo and
@@ -74,6 +75,7 @@
       if (name === "endcard") PA.net.gameEnd();
       else if (name === "replay") PA.net.gameRetry();
     }
+    if (name === "replay" && PA.input) PA.input.roundTouched = false; // the next tap is this round's first touch
     if (PA.analytics) PA.analytics.observe(name, data);
   };
 
@@ -112,11 +114,12 @@
   };
   // v7: Unity's specification also says the store opens only after gameplay, and a gameplay element that opens it
   // is a deceptive redirect. On the same networks every CTA except the end card's waits for one real move: a tap
-  // that reached the game (PA.input.plays), not the pill, the mute button or the side panel.
+  // that reached the game (PA.input.plays), not the pill, the mute button or the side panel. The end card's
+  // exception holds only while the end card is up (netEnded), whatever source a caller names.
   function ctaReady(source) {
     if (!FIRST_TAP_NO_STORE[NET]) return true;
     if (PA.input.taps < 2) return false;
-    return source === "endcard" || PA.input.plays > 0;
+    return (source === "endcard" && netEnded) || PA.input.plays > 0;
   }
   // v4 CTA policy, from cfg.ctaPolicy (all optional): { storeOpenCap: n } stops store opens after n (0 = no cap);
   // { pill: false } hides the in-play pill (the end card always keeps its button). Defaults keep the earlier behavior.
@@ -185,8 +188,9 @@
       } catch (e) {
         /* fall through to the plain link */
       }
-      // outside an ad container (local preview) a user tap opens the store in a new tab
-      window.open(PA.net.store(), "_blank");
+      // outside an ad container (local preview) a user tap opens the store in a new tab. A blocked
+      // popup returns null: give its slot back so the next tap can try again
+      if (!window.open(PA.net.store(), "_blank")) storeOpens--;
     },
     // end card shown: once per round (PA.emit('endcard') calls it, so a game does not have to)
     gameEnd: function () {
@@ -259,11 +263,22 @@
           } catch (e) {
             /* optional */
           }
+          // a silent device mutes the ad; sound comes back with the volume only if the viewer had not
+          // muted it before, and a mute or unmute the viewer makes meanwhile stands
+          let devMuted = false;
+          let viewerMuted = false;
+          const onVolume = function (vol) {
+            const d = Number(vol) === 0;
+            if (d === devMuted) return;
+            devMuted = d;
+            if (d) {
+              viewerMuted = audio.muted;
+              audio.setMuted(true);
+            } else if (audio.muted && !viewerMuted) audio.setMuted(false);
+          };
           try {
-            if (dp.getAudioVolume() === 0) audio.setMuted(true); // a silent device starts the ad muted
-            dp.addEventListener("audioVolumeChange", function (vol) {
-              audio.setMuted(Number(vol) === 0 || audio.muted);
-            });
+            onVolume(dp.getAudioVolume());
+            dp.addEventListener("audioVolumeChange", onVolume);
           } catch (e) {
             /* volume API optional */
           }
@@ -371,6 +386,7 @@
         extra || {},
       );
       PA.events.push({ name: "track", t: payload.t, data: payload });
+      // each sink in its own try, so one that throws never keeps the event from the others
       try {
         const fb = window.FbPlayableAd;
         if ((NET === "meta" || NET === "moloco") && fb) {
@@ -380,11 +396,23 @@
           if (event === "cta" && fb.logButtonClick)
             fb.logButtonClick(payload.source || "cta", 0, 0);
         }
+      } catch (e) {
+        /* analytics never breaks the ad */
+      }
+      try {
         const al = window.ALPlayableAnalytics;
         if (NET === "applovin" && al && al.trackEvent && AL_NAMES[event])
           al.trackEvent(AL_NAMES[event]);
+      } catch (e) {
+        /* nor does one sink stop the next */
+      }
+      try {
         if (typeof window.PA_ANALYTICS === "function")
           window.PA_ANALYTICS(event, payload);
+      } catch (e) {
+        /* a studio hook that throws */
+      }
+      try {
         if (opts().postMessage && window.parent && window.parent !== window) {
           // source stays "playable" so a listener can filter on it; a CTA's own source (pill, endcard...)
           // moves to button (it overwrote "playable" on every cta message before)
@@ -393,7 +421,7 @@
           window.parent.postMessage(msg, "*");
         }
       } catch (e) {
-        /* analytics never breaks the ad */
+        /* a parent that rejects the message */
       }
     }
     return {
@@ -562,7 +590,8 @@
     bufs: {},
     last: {},
     // sounds asked for before their clip decoded: the first tap creates the context, so its own sound
-    // (a pop, a jump) would be silent. They play when the clip is ready, if that is within 0.25 s.
+    // (a pop, a jump) would be silent. They play when the clip is ready, if that is within 0.25 s of wall
+    // time: PA.realTime moves at most 0.05 s a frame, so a stalled frame would let a stale sound through.
     early: {},
     music: null,
     musicGain: null,
@@ -599,7 +628,8 @@
             if (k === PA.cfg.music && audio.wantMusic) audio.startMusic();
             const e = audio.early[k];
             delete audio.early[k];
-            if (e && PA.realTime - e.t <= 0.25) audio.play(k, e.vol, e.rate);
+            if (e && Date.now() / 1000 - e.t <= 0.25)
+              audio.play(k, e.vol, e.rate);
           },
           function () {
             /* a bad clip only loses its sound */
@@ -612,7 +642,7 @@
       const b = audio.bufs[name];
       if (!b) {
         if ((PA.cfg.sounds || {})[name])
-          audio.early[name] = { t: PA.realTime, vol: vol, rate: rate };
+          audio.early[name] = { t: Date.now() / 1000, vol: vol, rate: rate };
         return;
       }
       if (audio.ctx.state !== "running") return;
@@ -818,17 +848,27 @@
     idle: 0, // seconds since the last input: the 2.5 s hint
     idleT: 0, // the same, for the 10 s timeout; held at zero while the game says the player is not the hold-up
     hold: false,
-    touched: false,
+    touched: false, // stays true after the first round: it drives the wait and hint states
+    roundTouched: false, // reset by Replay, so each round sends its own firstTouch
     taps: 0,
-    plays: 0, // v7: taps that reached the game (not a CTA, the mute button or the side panel)
+    plays: 0, // v7: taps that reached the game (not a CTA, a control such as Replay, the mute button or the side panel)
     id: null,
   });
   let hits = [],
     hitsNext = [];
   // games register clickable rects while drawing; hit-testing uses the last drawn frame
-  // o.cta marks a store button (the pill, the end card): a tap on it is not a move
+  // o.cta marks a store button (the pill, the end card) and o.control a button outside the gameplay
+  // (Replay, a menu): a tap on either is not a move, so it never unlocks the store on a strict network
   PA.hit = function (x, y, w, h, fn, o) {
-    hitsNext.push({ x: x, y: y, w: w, h: h, fn: fn, cta: !!(o && o.cta) });
+    hitsNext.push({
+      x: x,
+      y: y,
+      w: w,
+      h: h,
+      fn: fn,
+      cta: !!(o && o.cta),
+      control: !!(o && o.control),
+    });
   };
   function onDown(e) {
     e.preventDefault();
@@ -857,8 +897,9 @@
     }
     if (PA.cfg.music) audio.startMusic(); // any first tap starts the music, buttons included
     input.taps++; // the mute button never counts
-    if (!input.touched) {
-      input.touched = true;
+    input.touched = true;
+    if (!input.roundTouched) {
+      input.roundTouched = true;
       PA.emit("firstTouch");
     }
     input.idle = input.idleT = 0;
@@ -873,7 +914,7 @@
     for (let i = hits.length - 1; i >= 0; i--) {
       const h = hits[i];
       if (p.x >= h.x && p.x <= h.x + h.w && p.y >= h.y && p.y <= h.y + h.h) {
-        if (!h.cta) input.plays++;
+        if (!h.cta && !h.control) credit();
         h.fn(p.x, p.y);
         return;
       }
@@ -882,17 +923,21 @@
       // PA.input tracks one pointer, so a drag never jumps fingers. A second finger's tap still reaches a game
       // whose verb is a tap (onTap); a game without one ignores it, and it is not a move.
       if (PA.game.onTap) {
-        input.plays++;
+        credit();
         PA.game.onTap(p.x, p.y);
       }
       return;
     }
-    input.plays++;
+    credit();
     input.id = e.pointerId;
     input.down = true;
     input.x = input.sx = p.x;
     input.y = input.sy = p.y;
     if (PA.game.onDown) PA.game.onDown(p.x, p.y);
+  }
+  // a tap counts as a move only in play: one on the end card, outside its buttons, reaches no game
+  function credit() {
+    if (!netEnded) input.plays++;
   }
   function onMove(e) {
     if (e.pointerId !== input.id) return;
@@ -908,6 +953,15 @@
     input.down = false;
     input.idle = input.idleT = 0;
     if (PA.game.onUp) PA.game.onUp(input.x, input.y);
+  }
+  // a cancelled pointer is not a release: a game that can tell them apart gets onCancel, never a drop
+  function onCancel(e) {
+    if (e.pointerId !== input.id) return;
+    if (!PA.game.onCancel) return onUp(e);
+    input.id = null;
+    input.down = false;
+    input.idle = input.idleT = 0;
+    PA.game.onCancel(input.x, input.y);
   }
 
   // never-autoplay states, the same for every game:
@@ -1474,7 +1528,8 @@
     });
     return out;
   };
-  // v7: texts that run past the edge of the screen in the last frame (a headline cut off on both sides)
+  // v7: texts that run past an edge of the screen in the last frame (a headline cut off at the sides, a
+  // label cut by the top or bottom)
   PA.textOffView = function () {
     const vw = innerWidth,
       vh = innerHeight,
@@ -1483,12 +1538,16 @@
       if (t.w < 4 || t.x + t.w < 0 || t.x > vw || t.y + t.h < 0 || t.y > vh)
         return; // fully off: animating in or out
       const cut = Math.max(0, -t.x) + Math.max(0, t.x + t.w - vw);
-      if (cut > 4 && cut / t.w > 0.03)
+      const cutY = Math.max(0, -t.y) + Math.max(0, t.y + t.h - vh);
+      if ((cut > 4 && cut / t.w > 0.03) || (cutY > 4 && cutY / t.h > 0.03))
         out.push({
           s: t.s,
           x: Math.round(t.x),
+          y: Math.round(t.y),
           w: Math.round(t.w),
+          h: Math.round(t.h),
           cut: Math.round(cut),
+          cutY: Math.round(cutY),
         });
     });
     return out;
@@ -1843,13 +1902,20 @@
     c.save();
     c.globalAlpha *= alpha;
     c.fillStyle = "rgba(" + col + "," + a + ")";
+    // each layer is clipped to the outside of every hole in turn, so overlapping holes stay clear
+    // (one even-odd path would dim their intersection again)
     for (let i = 0; i < n; i++) {
+      c.save();
+      shapes.forEach(function (s) {
+        c.beginPath();
+        c.rect(-W, -H, W * 3, H * 3);
+        spotPath(c, s, pad + (fe * i) / n);
+        c.clip("evenodd");
+      });
       c.beginPath();
       c.rect(-W, -H, W * 3, H * 3);
-      shapes.forEach(function (s) {
-        spotPath(c, s, pad + (fe * i) / n);
-      });
-      c.fill("evenodd");
+      c.fill();
+      c.restore();
     }
     if (o.outline !== false) {
       const t = PA.realTime,
@@ -2050,7 +2116,7 @@
         color: "rgba(255,255,255,0.85)",
         stroke: false,
       });
-      PA.hit(w / 2 - 90, h * 0.9 - 30, 180, 60, o.replay);
+      PA.hit(w / 2 - 90, h * 0.9 - 30, 180, 60, o.replay, { control: true });
       PA.replayRect = {
         x: view.gx + (w / 2) * view.s,
         y: view.gy + h * 0.9 * view.s,
@@ -2307,6 +2373,10 @@
       ur: 315,
     };
     const animNames = Object.keys(S.anims);
+    // each view cycles through its own row: prep_assets writes every row's count in S.counts
+    function rowFrames(A, row) {
+      return (S.counts && S.counts[row]) || A.frames;
+    }
     function views(an) {
       const out = [];
       Object.keys(S.anims[an].views).forEach(function (v) {
@@ -2376,7 +2446,7 @@
           const v = views(an)[0];
           a.view = { row: v.row, flip: false, deg: v.deg, an: an };
         }
-        const n = A.frames;
+        const n = rowFrames(A, a.view.row);
         const fps = o.fps || A.fps;
         // walkers step with distance; flyers (fps) and an idle animation step with time; a still walker shows frame 0
         const ph =
@@ -2397,9 +2467,9 @@
         const size = d.size || o.size || S.h;
         const k = size / S.h;
         const A = S.anims[a.view.an];
+        const nf = rowFrames(A, a.view.row);
         const stride =
-          o.stride ||
-          (A.frames > 1 ? ((o.step || 24) * A.frames) / 2 : o.step || 24);
+          o.stride || (nf > 1 ? ((o.step || 24) * nf) / 2 : o.step || 24);
         const moving = a.speed > (o.minSpeed == null ? 8 : o.minSpeed);
         const w = Math.abs(Math.sin((a.dist / stride) * Math.PI));
         const ws = Math.sin((a.dist / stride) * Math.PI);
@@ -2486,7 +2556,8 @@
     if (PA.lang) {
       document.documentElement.lang = PA.lang;
       // right-to-left scripts: canvas text runs right to left (shaping is the browser's)
-      PA.rtl = /^(ar|he|fa|ur)$/.test(PA.lang); // the main loop sets ctx.direction each frame (a resize resets it)
+      // the base language decides (ar-eg is Arabic); the main loop sets ctx.direction each frame (a resize resets it)
+      PA.rtl = /^(ar|he|fa|ur)$/.test(PA.lang.split("-")[0].toLowerCase());
     }
     if (HAND.src.indexOf("data:") === 0) {
       const hi = new Image();
@@ -2530,7 +2601,7 @@
       canvas.addEventListener("pointerdown", onDown);
       window.addEventListener("pointermove", onMove);
       window.addEventListener("pointerup", onUp);
-      window.addEventListener("pointercancel", onUp);
+      window.addEventListener("pointercancel", onCancel);
       game.init();
       window.__qa = function () {
         return game.qa ? game.qa() : {};

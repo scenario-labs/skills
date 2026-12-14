@@ -20,14 +20,14 @@ schemas and flag the gap.
 
 ## Quick reference
 
-| Step           | Tool                                                                           | Notes                                                                                  |
-| -------------- | ------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------- |
-| Find 3D models | `recommend` with the capability and the user's own words (`search` for a name) | Capabilities: `txt23d`, `img23d`, `3d23d`                                              |
-| Inspect inputs | `model_schema_get`                                                             | Always call before `model_run`                                                         |
-| Generate       | `model_run`                                                                    | Pass reference images as asset IDs                                                     |
-| Wait           | `jobs_wait`                                                                    | Any `job_id` returned without assets goes in `job_ids`; never poll `job_get` in a loop |
-| Preview        | `asset_display`                                                                | Interactive GLB/FBX/VOX/OBJ viewer on MCP App hosts                                    |
-| Download       | `asset_download`                                                               | Returns a URL; save with `curl -L`                                                     |
+| Step           | Tool                                                                           | Notes                                                        |
+| -------------- | ------------------------------------------------------------------------------ | ------------------------------------------------------------ |
+| Find 3D models | `recommend` with the capability and the user's own words (`search` for a name) | Capabilities: `txt23d`, `img23d`, `3d23d`                    |
+| Inspect inputs | `model_schema_get`                                                             | Always call before `model_run`                               |
+| Generate       | `model_run`                                                                    | Pass reference images as asset IDs                           |
+| Wait           | `jobs_wait`                                                                    | Every `job_id` returned without assets; never loop `job_get` |
+| Preview        | `asset_display`                                                                | Interactive GLB/FBX/VOX/OBJ viewer on MCP App hosts          |
+| Download       | `asset_download`                                                               | Returns a URL; save with `curl -L`                           |
 
 ## Worked example: game-ready treasure chest
 
@@ -37,8 +37,9 @@ schemas and flag the gap.
   asks (`ask_user`) about existing concepts, step 1 covers either answer.
 - **Batch price.** Price per asset from one real concept: `dry_run` each candidate on it (later legs
   per step 4), times the count. At authoring time one LLM-based member quoted 1,300 CU at its
-  default effort, a single-image Tripo generator 45. Past the plan's credits, each job's wait grows
-  with its cost.
+  default effort, a single-image Tripo generator 45. Launch the set with `wait=false` and stop
+  launching at the first 429; recover per its class in the `scenario` skill (`parallel-custom-jobs`:
+  at most `actionLimit` jobs in flight).
 
 1. Generate the concept: pick a text-to-image model via `recommend`, then `model_schema_get` and
    `model_run`. Prompt a single centered subject on a plain background. Show a non-biped creature at
@@ -155,14 +156,14 @@ Step 2's LLM-based members also edit an existing mesh, prop or character:
 - Some members surface in rigging and UV-unwrap `recommend` calls on their tags alone, with no
   schema field for either.
 
-Splitting a finished mesh into parts is a contested lane: a `recommend` pick. At authoring time
-vendors offered granularity controls or a bundled PBR retexture; image-to-parts members built parts
-from the picture instead. A convincing mesh is not a game-ready one: part separation, joints,
-materials, and animation are each their own pass. Polygon caps differ by topology: read the slider's
-`max` before promising a count. A named provider feature is a valid `search` target, but an empty
-result or one member's enum does not prove it absent platform-wide. `recommend` the unmet need (a
-hinged prop), inspect the returned schemas, and report it unverified if none exposes it. Never
-invent a call from the provider's site.
+Several models split a finished mesh into parts: a `recommend` pick. At authoring time vendors
+offered granularity controls or a bundled PBR retexture; image-to-parts members built parts from the
+picture instead. A convincing mesh is not a game-ready one: part separation, joints, materials, and
+animation are each their own pass. Polygon caps differ by topology: read the slider's `max` before
+promising a count. A named provider feature is a valid `search` target, but an empty result or one
+member's enum does not prove it absent platform-wide. `recommend` the unmet need (a hinged prop),
+inspect the returned schemas, and report it unverified if none exposes it. Never invent a call from
+the provider's site.
 
 ## A staged chain toward game-ready
 
@@ -201,33 +202,35 @@ Fixing normals, origin, or naming by hand is DCC work, not an MCP call. The
 
 ## Rigging and animation
 
-Rigging is a separate `3d23d` step on a finished mesh, not a generator flag: `recommend` it.
+Rigging is a `3d23d` step on a finished mesh, not a generator flag: `recommend` it naming the body
+plan or moving parts.
 
-Body plan picks the model. Humanoid riggers take the mesh plus at most a front-facing hint or an
-approximate height, and infer a biped skeleton. Non-bipeds go to a model exposing `rigType`:
-`quadruped`, `hexapod`, `octopod`, `avian`, `serpentine`, `aquatic`. A static prop has no body plan:
-if `recommend` answers `ask_user`, part segmentation is the nearer step.
+Humanoid riggers infer a biped skeleton from the mesh plus at most a front-facing hint or height.
+Non-bipeds go to a model exposing `rigType`: `quadruped`, `hexapod`, `octopod`, `avian`,
+`serpentine`, `aquatic`. Props, vehicles, and machines with moving parts (a lid, wheels) go to a
+rigger whose `prompt` takes a rig instruction; a static prop needs none.
 
-A biped headed for a rig starts from a T- or A-pose concept (full body, front view, arms clear of
-the torso, plain background): riggers infer joints from the pose. A non-biped keeps step 1's view.
-For quads:
+That `prompt` rigs only what it lists, so write the whole rig, never one part: each moving part, its
+pivot or axis and range, which part follows which, the clips wanted (one per control). Left empty,
+it rigs every part. It ignores color or material requests: edit those first (Refining meshes).
+`buildEffort` moves the price (`standard`: few simple parts; `high`: many or linked): unsure,
+`dry_run` both.
 
-- Pick an image-to-3D member whose schema offers quad topology and set it; the default is usually
-  triangles. At authoring time the Tripo P2 and 3.1 members had a `quad` switch with a lower face
-  cap; `scenario-rodin` and `scenario-meshy` name their families' controls.
-- Quad output arrives as FBX. glTF stores triangles only, so `format: "glb"` or a GLB-only step
-  triangulates it.
-- Keep the FBX, rig it with a member whose file field lists FBX, and check each output's face type
-  in a DCC before promising quads. A rig returned as GLB is triangulated: deliver the quad FBX
-  beside it and say so.
+A biped starts from a T- or A-pose concept (full body, front view, arms clear of the torso, plain
+background): riggers infer joints from the pose. For quads:
 
-Three schema details decide usability:
+- Set quad topology where an image-to-3D schema offers it (`scenario-rodin` and `scenario-meshy`
+  name their controls); the default is usually triangles.
+- Quad output arrives as FBX. glTF stores triangles only, so any GLB step triangulates: rig with a
+  member whose file field lists FBX, check face type in a DCC before promising quads, and deliver
+  the quad FBX beside a GLB rig.
 
-- **Formats.** Riggers accept GLB, often OBJ, FBX, or STL, and expose no output-format field
-  (video-to-motion members may: `scenario-video-to-motion`). The rig comes back as GLB or FBX,
-  mostly unannounced: expect a DCC pass when the engine needs the other.
-- **Size ceiling.** A file `max_size` is rare (one humanoid rigger capped at 30 MB): check the
-  schema before decimating.
+Two schema details decide usability:
+
+- **Formats.** Riggers accept GLB, often OBJ, FBX, or STL (check any file `max_size` before
+  decimating), and expose no output-format field (video-to-motion members may:
+  `scenario-video-to-motion`). The rig returns as GLB or FBX, mostly unannounced: convert in a DCC
+  if needed.
 - **Animation versus rig.** Where a rigger exposes `animation`, it retargets a preset clip; its
   `allowed_values` are rig-type prefixed (`quadruped:walk`). By default only the retarget file comes
   back: set `includeRiggedModel` to keep the plain rig too. The two arrive as separate assets with
@@ -239,7 +242,6 @@ skeleton: see `scenario-video`.
 
 ## Common mistakes
 
-- Running `model_run` without `model_schema_get`: 3D parameters differ between models.
 - Hardcoding model IDs: catalogs rotate (a `deprecated:<replacement_id>` tag names the successor).
 - Promising a named skeleton, an influence count, or bones for wings and extra limbs the chosen
   member does not document: pick the closest body plan, then finish in a DCC.

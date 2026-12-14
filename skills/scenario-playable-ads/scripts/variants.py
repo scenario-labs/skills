@@ -9,7 +9,7 @@ Reads <project_dir>/variants.json (references/variants.md; skins in references/v
 raw/: such a cell gets its own assets/ (the project's raw files with the skin's over them, run through
 prep_assets.py) instead of a link to the project's.
 For each variant it makes variants/<project>-<name>/, a mirror of the project (src, assets, runtime, intake,
-qa_bot.py, config.json and variants.json are linked, or copied where the system refuses links, and never edited), runs
+qa_bot.py, config.json and variants.json are linked, or copied anew each run where the system refuses links, and never edited), runs
 build.py --variant <name> there, then qa.py, and writes variants/summary.json and variants/summary.md:
 one row per variant with the build id of each network file, sizes and the QA result. The deliverables of variant
 X are in variants/<project>-X/dist/<network>/: a ZIP is named <project>-X-<network>.zip, an HTML file is
@@ -28,14 +28,17 @@ HERE = Path(__file__).resolve().parent
 
 
 def link(target, at):
-    """A symlink to target at `at`; a copy where the system refuses one (Windows without Developer Mode)."""
+    """A symlink to target at `at`; a copy where the system refuses one (Windows without Developer Mode).
+    Returns True when it copied."""
     try:
         os.symlink(target, at)
+        return False
     except OSError:
         if Path(target).is_dir():
             shutil.copytree(target, at)
         else:
             shutil.copy2(target, at)
+        return True
 
 
 def unlink(p):
@@ -57,46 +60,51 @@ ap.add_argument("--full-qa", action="store_true",
                 help="run every QA run per cell (default: only what a cell can change; see CELL_QA)")
 args = ap.parse_args()
 root = Path(args.project).resolve()
-spec = json.loads((root / "variants.json").read_text())
+spec = json.loads((root / "variants.json").read_text(encoding="utf-8"))
 names = [v["name"] for v in spec["variants"]]
-if args.only:
-    names = [n for n in names if n in args.only.split(",")]
+if args.only is not None:
+    wanted = [n for n in args.only.split(",") if n]
+    unknown = sorted(set(wanted) - set(names))
+    if unknown or not wanted:
+        sys.exit(f"--only names no variant of variants.json: {unknown or args.only!r}")
+    names = [n for n in names if n in wanted]
 assert len(set(names)) == len(names), "variant names must be unique"
 # link everything the project has except what each cell makes for itself.
 # A fixed list would miss the analysis/ frames a manifest's "from" points at.
 OWN = {"dist", "qa", "variants", "capture", "notes.md", ".DS_Store"}
 LINKS = sorted(p.name for p in root.iterdir() if p.name not in OWN and not p.name.startswith("."))
 CELL_QA = "hook,idle,active,fail,cta,lang,shots"
+COPIES = ".copies.json"  # a cell's mirrors that are copies, not links: remade each run so project edits reach them
 BY_NAME = {v["name"]: v for v in spec["variants"]}
 
 
-def skin_assets(d, skin):
+def mirror(d, item, copies):
+    """d/item mirrors the project's item: a link kept as it is, or a copy of this script's that it remakes."""
+    target, at = root / item, d / item
+    if item in copies and at.exists() and not at.is_symlink():
+        unlink(at)
+    copies.discard(item)
+    if target.exists() and not at.exists():
+        if link(target, at):
+            copies.add(item)
+
+
+def skin_assets(d, skin, copies):
     """A cell with a skin that brings art gets its own assets/. assets/raw is the project's
     raw files (linked) with skins/<skin>/raw/* over them, the manifest is the project's with the skin's "manifest"
     overrides (by entry name), and prep_assets.py makes assets/web and sheets.js from them, so a reskinned sheet
     gets its own frame size and anchors. Returns an error string, or None."""
     sdir = root / "skins" / skin
-    sj = json.loads((sdir / "skin.json").read_text())
+    sj = json.loads((sdir / "skin.json").read_text(encoding="utf-8"))
     over = sorted(p for p in (sdir / "raw").iterdir() if not p.name.startswith(".")) if (sdir / "raw").is_dir() else []
     a = d / "assets"
     if not over and not sj.get("manifest"):
         if (a / ".skin").exists():
             unlink(a)  # this cell had a skin with art before
-        if not a.exists():
-            link(root / "assets", a)
+        mirror(d, "assets", copies)
         return None
-    unlink(a)
-    (a / "raw").mkdir(parents=True)
     names_over = {p.name for p in over}
-    for p in (root / "assets").iterdir():
-        if p.name not in ("raw", "web", "manifest.json"):
-            link(p, a / p.name)
-    for p in (root / "assets" / "raw").iterdir():
-        if p.name not in names_over:
-            link(p, a / "raw" / p.name)
-    for p in over:
-        link(p, a / "raw" / p.name)
-    man = json.loads((root / "assets" / "manifest.json").read_text())
+    man = json.loads((root / "assets" / "manifest.json").read_text(encoding="utf-8"))
     patch = sj.get("manifest") or {}
     seen = set()
     for kind in ("images", "sheets", "audio", "fonts"):
@@ -113,9 +121,22 @@ def skin_assets(d, skin):
     stray = sorted(names_over - used)
     if stray:
         return f"skin {skin}: raw files that replace nothing in assets/manifest.json: {stray}"
-    (a / "manifest.json").write_text(json.dumps(man, indent=2))
-    (a / ".skin").write_text(skin)
-    r = subprocess.run([sys.executable, str(HERE / "prep_assets.py"), str(d)], capture_output=True, text=True)
+    # checked before the cell's assets/ is touched: a refused skin leaves no partial folder for a later run to keep
+    unlink(a)
+    copies.discard("assets")
+    (a / "raw").mkdir(parents=True)
+    for p in (root / "assets").iterdir():
+        if p.name not in ("raw", "web", "manifest.json"):
+            link(p, a / p.name)
+    for p in (root / "assets" / "raw").iterdir():
+        if p.name not in names_over:
+            link(p, a / "raw" / p.name)
+    for p in over:
+        link(p, a / "raw" / p.name)
+    (a / "manifest.json").write_text(json.dumps(man, indent=2), encoding="utf-8")
+    (a / ".skin").write_text(skin, encoding="utf-8")
+    r = subprocess.run([sys.executable, str(HERE / "prep_assets.py"), str(d)], capture_output=True, text=True,
+                       encoding="utf-8", errors="replace")
     return None if r.returncode == 0 else "prep_assets failed: " + (r.stdout + r.stderr)[-1500:]
 
 
@@ -124,16 +145,20 @@ for name in names:
     d = root / "variants" / f"{root.name}-{name}"
     d.mkdir(parents=True, exist_ok=True)
     skin = BY_NAME[name].get("skin")
+    # a rebuild drops every QA report of the earlier build (the cell is this script's), so skin_check.py never reads one
+    for rep in (d / "qa").glob("report*.json"):
+        rep.unlink()
+    rec = d / COPIES
+    copies = set(json.loads(rec.read_text(encoding="utf-8"))) if rec.exists() else set()
     for item in LINKS:
-        target, at = root / item, d / item
         if item == "assets" and skin:
             continue
-        if item == "assets" and (at / ".skin").exists():
-            unlink(at)  # this cell had a skin before
-        if target.exists() and not at.exists():
-            link(target, at)
+        if item == "assets" and (d / item / ".skin").exists():
+            unlink(d / item)  # this cell had a skin before
+        mirror(d, item, copies)
+    err = skin_assets(d, skin, copies) if skin else None
+    rec.write_text(json.dumps(sorted(copies)), encoding="utf-8")
     if skin:
-        err = skin_assets(d, skin)
         if err:
             print(f"[{name}] skin FAILED: {err}")
             rows.append({"variant": name, "skin": skin, "dir": str(d.relative_to(root)), "build_ok": False,
@@ -144,7 +169,7 @@ for name in names:
         cmd.append("--draft")
     if args.pack:
         cmd.append("--pack")
-    b = subprocess.run(cmd, capture_output=True, text=True)
+    b = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace")
     row = {"variant": name, "skin": skin, "dir": str(d.relative_to(root)), "build_ok": b.returncode == 0,
            "note": next((v.get("note") for v in spec["variants"] if v["name"] == name), None)}
     print(f"[{name}] build {'ok' if row['build_ok'] else 'FAILED'}")
@@ -159,9 +184,9 @@ for name in names:
         if not args.full_qa:
             qa_cmd += ["--only", CELL_QA]
             rep_name = "report_" + "+".join(sorted(CELL_QA.split(","))) + ".json"
-        q = subprocess.run(qa_cmd, capture_output=True, text=True)
+        q = subprocess.run(qa_cmd, capture_output=True, text=True, encoding="utf-8", errors="replace")
         rp = d / "qa" / rep_name
-        rep = json.loads(rp.read_text()) if rp.exists() else {}
+        rep = json.loads(rp.read_text(encoding="utf-8")) if rp.exists() else {}
         checks = rep.get("checks", {})
         row.update({"qa_ok": q.returncode == 0, "passed": sum(checks.values()), "checks": len(checks),
                     "failed": [k for k, v in checks.items() if not v], "sizes": rep.get("sizes", {})})
@@ -176,12 +201,12 @@ for name in names:
     row["stamp"] = row["stamps"].get("web")
     rows.append(row)
 out = root / "variants"
-(out / "summary.json").write_text(json.dumps(rows, indent=2))
+(out / "summary.json").write_text(json.dumps(rows, indent=2), encoding="utf-8")
 lines = ["| Variant | Skin | Build | QA | Build ids | Note |", "|---|---|---|---|---|---|"]
 for r in rows:
     qa = "skipped" if "passed" not in r else f"{r['passed']}/{r['checks']}"
     ids = ", ".join(i for n, i in sorted(r.get("stamps", {}).items()) if n != "web") or r.get("stamp")
     lines.append(f"| {r['variant']} | {r.get('skin') or ''} | {'ok' if r['build_ok'] else 'FAILED'} | {qa} | {ids} | {r.get('note') or ''} |")
-(out / "summary.md").write_text("\n".join(lines) + "\n")
+(out / "summary.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
 print(f"summary: {out / 'summary.md'}")
 sys.exit(0 if all(r["build_ok"] and r.get("qa_ok", True) for r in rows) else 1)
