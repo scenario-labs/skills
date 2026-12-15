@@ -1498,6 +1498,7 @@ texel
 texturer
 tezuka
 theodox
+thimbled
 thock
 threed
 thresholded

@@ -149,6 +149,7 @@
         "scenario-kling",
         "scenario-vidu",
         "scenario-wan",
+        "scenario-magi",
         "scenario-runway",
         "scenario-luma-video"
       ]
