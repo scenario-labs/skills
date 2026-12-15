@@ -92,8 +92,12 @@ Describe what you want, not what you fear. "Aurora-free sky" produced an aurora.
 - **Reference audio guides, it is never played back.** Songs and narration are remade. For an exact
   song or voice, turn `generateAudio` off and lay the real track under the clip
   (`scenario-video-assembly`).
-- State a product's geometry in words, even with a sheet attached: "the handle arches front to back,
-  in line with the spout". Without that line, the handle came back turned 90 degrees.
+- State a product's geometry in words, even with a sheet attached. Look at the picture first and
+  describe that product. For one kettle the line was "the handle arches front to back, in line with
+  the spout": without it, the handle came back turned 90 degrees.
+- From a multi-view sheet, say "one object, several views: never show the sheet itself".
+- When a logo must be exact, overlay the real file in assembly and leave clean space for it in the
+  last time range.
 - Feed it stills with natural texture. Glossy, over-sharpened generated stills came back as fake,
   exaggerated material.
 
@@ -122,8 +126,8 @@ ranking, which is not a low rank.
 - Renders took 2 to 12 minutes, and up to 23 with a reference video. Progress stays at 0 until the
   end, so it says nothing about health. Keep calling `jobs_wait` with `pending_job_ids`, and never
   submit the job again while it runs.
-- A retry is billed work. Unattended, retry only inside the budget or count the task states.
-  Otherwise report the error and stop.
+- Unattended, count a retry as a run against the budget or count the task states, even when the
+  failed job was reimbursed. With no room left, report the error and stop.
 
 ## Worked example: a 15 second two-person scene from references
 
