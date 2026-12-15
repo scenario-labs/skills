@@ -8,16 +8,17 @@ members, each checked against its prompt.
 
 Three jobs, each with a standard and a Fast member that share one schema:
 
-| Job                                           | Member             | Inputs beside `prompt`                                          |
-| --------------------------------------------- | ------------------ | --------------------------------------------------------------- |
-| Shot from text                                | Text to Video      | none                                                            |
-| Animate a still                               | Image to Video     | `image`, the opening frame                                      |
-| Keep characters, products, places; edit clips | Reference to Video | `referenceImages`, `referenceVideos`, `referenceAudio` (arrays) |
+| Job                               | Member             | Inputs beside `prompt`                                          |
+| --------------------------------- | ------------------ | --------------------------------------------------------------- |
+| Shot from text                    | Text to Video      | none                                                            |
+| Animate a still                   | Image to Video     | `image`, the opening frame                                      |
+| Keep characters, products, places | Reference to Video | `referenceImages`, `referenceVideos`, `referenceAudio` (arrays) |
 
 - `duration`: a string, `"5"` to `"20"`, or `"auto"`. **Always set it.** `auto` is the default and
   is billed as 20 seconds, whatever length comes back: a 9 second result was billed as 20.
 - `resolution`: `720p`, `1080p` (default), `1440p`, `2160p`. Everything above 720p is rendered at
-  720p and upscaled, so approve a shot at 720p first.
+  720p and upscaled, so a 720p draft tests the prompt for less. With no seed, the final is a new
+  take, not the draft enlarged. Sides are multiples of 32: 2160p at `9:16` is 2176x3840.
 - `aspectRatio`: `auto` (default), `21:9`, `2:1`, `16:9`, `4:3`, `1:1`, `3:4`, `9:16`, `9:21`.
 - `prompt`: 10,000 characters.
 - Not available on any 3.1 member: `seed`, `generateAudio`, an end frame, keyframes, a negative
@@ -37,7 +38,7 @@ Three jobs, each with a standard and a Fast member that share one schema:
   uneven loudness.
 - **Standard or Fast**: Fast costs only slightly less and was not reliably faster, with slower runs
   at 1440p and 2160p. It adds details nobody asked for, and it redraws the opening frame more often.
-  Draft on it, deliver from standard.
+  Use standard unless the small saving matters.
 
 ## Prompt
 
@@ -68,13 +69,16 @@ The girl from image 1 walks forward along the pink path in image 3, carrying the
 
 - Name references by type and order, with no @ sign: `image 1`, `video 1`, `audio 1`. Give each one
   a job.
-- **Audio as it is**: "Play audio 1 unchanged" replayed the song or speech. Lip sync to it is
-  usable.
+- **Audio as it is**: "Play audio 1 unchanged" replayed the song or speech. Match `duration` to the
+  clip: a longer output repeated the last words. Lip sync to it is usable.
 - **A voice with new words**: "Same voice as audio 1, new words, do not play the clip."
-- **Edit a clip**: pass it in `referenceVideos` and write only the change: "Replace the woman in
-  video 1 with the woman in image 1. Keep everything else in video 1 exactly the same." Describing
-  the action again overrides the video: it added a move the clip never had and dropped one it did.
-  The source sound is kept, but returned as mono.
+- **Edit a clip**: not its strength. In the one person swap tried, the new character, the set, and
+  the source sound held, but she skipped a pose from the source and turned away at the end. The
+  prompt had described the action again, and both members followed the text over the video. Writing
+  only the change ("Replace the woman in video 1 with the woman in image 1. Keep everything else in
+  video 1 exactly the same.") is the likely fix, not yet tested. Set `duration` and `aspectRatio` to
+  the source's own, and compare the result with the source. Alternatives: Edit Video in the FLUX.3
+  line, or `recommend` with `video2video`.
 - **Storyboards**: a sheet guides the order of shots, not each frame. Do not send a storyboard and a
   blockout together, because they can contradict each other.
 - With a speech clip as reference, standard stayed silent between the lines. Add room tone
