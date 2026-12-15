@@ -1,6 +1,6 @@
 ---
 name: scenario-flux-video
-description: "Use when generating, extending, editing, or upscaling video with FLUX models on Scenario via MCP: text-to-video with native sound and dialogue, image-to-video from a start frame, first and last frame, keyframes pinned to exact frames, continuing a clip, instruction edits of an existing clip (relight, restyle, new setting), video upscaling, or choosing standard against Max. Keywords: FLUX.3 Video, FLUX.3 Max, FLUX Video Upscale, Black Forest Labs, T2V, I2V, V2V, extend, video to video."
+description: "Use when generating, extending, editing, or upscaling video with FLUX models on Scenario via MCP: text-to-video with sound, image-to-video, first and last frame, keyframes pinned to exact frames, characters or products held from image, video, and audio references, continuing a clip, instruction edits of a clip, video upscaling, or choosing between FLUX 3.1, Fast, FLUX.3, and Max. Keywords: FLUX 3.1 Video, FLUX.3 Video, Black Forest Labs, BFL, T2V, I2V, R2V, V2V, extend."
 license: MIT
 ---
 
@@ -13,8 +13,14 @@ Together they generate a shot from text, animate a still, travel between two fra
 pinned keyframes, continue a clip, edit a clip by instruction, and upscale. Picking the member is
 picking the job. Discover members with `search` and treat `model_schema_get` as the contract.
 
-Every image input here is a frame of the clip. No member takes a reference image for a character or
-a product, an audio file, a mask, or a negative prompt.
+**Two lines coexist.** FLUX 3.1 (text, image, and reference members, each with a Fast twin) is
+covered in [references/flux-3-1.md](references/flux-3-1.md): read it before running one. Its
+Reference to Video holds characters, products, and voices from references. Always set `duration` on
+3.1: `auto` is billed as 20 seconds.
+
+Everything below is the FLUX.3 line, the one with end frames, keyframes, Extend, a seed, and a sound
+switch. There, every image input is a frame of the clip, and no member takes a reference image, an
+audio file, a mask, or a negative prompt.
 
 Connection and the core loop: see the `scenario` skill in this repo; model-agnostic video work:
 `scenario-video`; cutting clips together: `scenario-video-assembly`; FLUX image members, including
@@ -149,9 +155,9 @@ low. When two picks are close and the output matters, run one same-input test
 
 Hard limits that send the request elsewhere (run `recommend` with the capability named):
 
-- A character, product, or outfit held from reference images: `img2video`, with the reference need
-  in the prompt.
-- A given voice track, lip sync to an audio file, or motion driven by audio: `audio2video`.
+- A character, product, or outfit held from reference images: 3.1 Reference to Video, or `img2video`
+  with the reference need in the prompt.
+- A given voice track or lip sync to an audio file: 3.1 Reference to Video, or `audio2video`.
 - An edit confined to a mask or a time range, or guided by a reference image: `video2video`.
 - A source longer than 15 seconds to edit or extend: cut it first with `model_scenario-video-cut` (a
   fixed platform utility), then rejoin the parts.
@@ -199,12 +205,10 @@ check only when the brief depends on that property.
   Image to Video): fix where a shot opens and lands.
 - **Keyframes pinned to frame numbers** (`keyframes`, each `image` and `frameIndex` on a 24 fps
   timeline): decide when each image appears.
-- **Duration** (`duration`, 5 to 20 s): sets the clip length and bounds the keyframe indexes.
 - **Continuation from a clip** (`video` plus `duration` on Extend Video): the new part starts on the
   source's last frames, so pieces chain.
 - **One instruction on an existing clip** (`prompt` on Edit Video): change the look while motion,
   timing and framing are kept; on the upscaler, `creativity` keeps it faithful or adds detail.
-- **Sound off** (`generateAudio` false): build one track separately for a whole sequence.
 
 ## Related skills
 
@@ -220,7 +224,6 @@ check only when the brief depends on that property.
 
 - **Pinning a character sheet as a keyframe or start frame**: the image is shown as a frame, white
   background included. Build the actual frame first (`scenario-flux-image`).
-- **Leaving `duration` on `auto` for Extend**: it is billed at the maximum. Set the seconds.
 - **Using `endImage` on the Max member or `lastFrameImage` on the standard one**: the end-frame
   field has a different name per tier.
 - **Keyframe indexes past the end**: an index above 24 times `duration` is out of range. Raise

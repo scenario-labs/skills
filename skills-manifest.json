@@ -881,7 +881,7 @@
     },
     {
       "name": "scenario-flux-video",
-      "description": "Use when generating, extending, editing, or upscaling video with FLUX models on Scenario via MCP: text-to-video with native sound and dialogue, image-to-video from a start frame, first and last frame, keyframes pinned to exact frames, continuing a clip, instruction edits of an existing clip (relight, restyle, new setting), video upscaling, or choosing standard against Max. Keywords: FLUX.3 Video, FLUX.3 Max, FLUX Video Upscale, Black Forest Labs, T2V, I2V, V2V, extend, video to video.",
+      "description": "Use when generating, extending, editing, or upscaling video with FLUX models on Scenario via MCP: text-to-video with sound, image-to-video, first and last frame, keyframes pinned to exact frames, characters or products held from image, video, and audio references, continuing a clip, instruction edits of a clip, video upscaling, or choosing between FLUX 3.1, Fast, FLUX.3, and Max. Keywords: FLUX 3.1 Video, FLUX.3 Video, Black Forest Labs, BFL, T2V, I2V, R2V, V2V, extend.",
       "group": "Video model families",
       "path": "skills/scenario-flux-video",
       "expert": false,
