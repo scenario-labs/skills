@@ -61,7 +61,7 @@ Decomposition, and Dense Perception it only adds side instructions:
 | Tool                | Inputs                                                                | Returns                                                               |
 | ------------------- | --------------------------------------------------------------------- | --------------------------------------------------------------------- |
 | Upscale             | 1 to 14 images, `resolution` 2K, 4K, 8K                               | each image enlarged, same order; 8K wants inputs near 1500 px or more |
-| Segment             | one image, `objects` (up to 16 names) or a `markedImage`, `placement` | one transparent PNG per object, in place or centered                  |
+| Segment             | one image, `objects` (up to 16 names) or a `markedImage`, `placement` | one transparent PNG per object, `original` (stackable) or `centered`  |
 | Layer Decomposition | one image, `numLayers` 3 to 6 or `layers` descriptions, back to front | aligned layers, background first                                      |
 | SVG Layering        | `prompt`, optional references                                         | a vector graphic; works far better from a finished flat picture       |
 | Dense Perception    | one image, `perceptionTask`, `target` for instance masks              | metric depth, surface normals, or instance masks, one per run         |

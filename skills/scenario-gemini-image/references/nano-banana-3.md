@@ -45,8 +45,9 @@ scene asked at 8 px came back at 3 px. For big pixels, use two runs:
 2. Pass it back as the only reference: "rebuild it on a coarse grid of 120 by 68 pixels, each a 16
    px block, and simplify every shape to fit".
 
-That gave a clean 12 px grid with the layout kept. It also uses more colors than a stated limit, so
-quantize afterwards when the palette must be exact.
+That gave a clean grid with the layout kept, though at 12 px, not the 16 asked. Measure the block
+size in the result before scaling it. It also uses more colors than a stated limit, so quantize
+afterwards when the palette must be exact.
 
 ## Seamless textures
 
@@ -66,8 +67,9 @@ instruments. Vectorizing a finished picture gave real, close vectors in every ru
    colors exactly." Then name every object, and ask for 50 to 120 shapes and one named group per
    object.
 3. Ask for large lettering "as vector shapes, not font text". Fonts are named in the file, not
-   embedded, so a live headline can change width and run off the edge. Small lines can stay live.
-   Bold lettering traces well, flowing script breaks.
+   embedded, so a live headline can change width and run off the edge. Small lines can stay live. If
+   the user must retype the headline, keep it as live text and tell them which font to install. Bold
+   lettering traces well, flowing script breaks.
 4. **Open the file before trusting the preview.** Painterly prompts (glow, gradients, textured
    strokes) returned an `.svg` that wraps one bitmap and holds no shapes. Count them:
    `grep -oE '<(path|rect|circle|ellipse|polygon|image)' out.svg | sort | uniq -c`. An `image` with
@@ -85,6 +87,7 @@ and Segment does more:
   removed.
 - Character parts for cut-out animation work: head, hair, each arm, legs. Name the head "with both
   eyes, without the glasses", or the eyes can leave with the glasses.
+- For layers that stack, keep `placement` at `original`: every PNG shares the source canvas.
 - List `objects` back to front. Each asset's `outputIndex` follows that order, while the job lists
   assets in another.
 - `placement: "centered"` ignores `resolution` and returns the object at its size in the source. Use
