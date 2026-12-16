@@ -14,7 +14,7 @@ is the reason to plan a second step: it is simple, dull, and close to mono.
 
 Claims here come from about 60 MAGI-2 clips made at authoring time, across all three members, each
 checked against its prompt. [references/evidence.md](references/evidence.md) holds what was measured
-and one full prompt that ran.
+and the structure of a full prompt that ran.
 
 Connection and the core generation loop: see the `scenario` skill in this repo. Assembly: the
 `scenario-video-assembly` skill. Voices and music: `scenario-audio`. Films past 30 seconds, or a
@@ -52,7 +52,7 @@ ignored.
 ## Write a timed script
 
 1. Open with one sentence: length, ratio, style or format, and the camera plan. "Generate a
-   15-second, 3:4 photoreal fragrance commercial, macro, one continuous shot."
+   15-second, 3:4 photoreal product commercial, one continuous shot."
 2. Describe each subject once, with a stable name and exact counts.
 3. Put each time range on its own line (`0.0-4.0 seconds`), then the action. Cover zero to the end
    with no gap, and match the total to `duration`.
@@ -69,7 +69,7 @@ of 8 text jobs were spelled exactly, small counts held, and spoken English, Fren
 lines came back word for word. Lines usually start within half a second of the script, but a few
 started up to 6 seconds late.
 
-Describe what you want, not what you fear. "Aurora-free sky" produced an aurora.
+Describe what you want, not what you fear. Naming a thing to keep it out put it in the picture.
 
 ## Frames and references
 
@@ -107,7 +107,7 @@ Describe what you want, not what you fear. "Aurora-free sky" produced an aurora.
 - **2D animation with several cuts**: motion and anatomy slipped in all three tests. Keep 2D to one
   shot, animated from a still.
 - **Live counters and HUD numbers**: they wobble. A counter tied to one visible action per change
-  ("each tap adds one shell") did hold.
+  ("each tap adds one") did hold.
 - **Seamless continuation of a clip**: from the last seconds plus the last frame it keeps the cast
   and set, but the join shows a small jump. Plan a cut there, or `recommend` with `video2video` for
   a member that extends.
@@ -141,7 +141,7 @@ ranking, which is not a low rank.
 ```json
 {
   "prompt": "<the script>",
-  "referenceImages": ["asset_barge", "asset_mender", "asset_visitor"],
+  "referenceImages": ["asset_shop", "asset_mechanic", "asset_customer"],
   "aspectRatio": "16:9",
   "duration": 15,
   "enablePromptExpansion": false
@@ -149,19 +149,19 @@ ranking, which is not a low rank.
 ```
 
 ```text
-Generate a 15-second, 16:9 live-action scene, 35mm, quiet and strange, three shots with hard cuts.
-@Image1: the location, a barge used as an umbrella workshop at blue hour. Keep the barge and light.
-@Image2: the mender. Keep her face, cape, and thimbles. Ignore the studio background.
-@Image3: the visitor. Keep his face, jacket, and the broken umbrella. Ignore the studio background.
+Generate a 15-second, 16:9 live-action scene, natural light, three shots with hard cuts.
+@Image1: the location, a bicycle repair shop. Keep the room, the workbench, and the light.
+@Image2: the mechanic. Keep her face and work apron. Ignore the studio background.
+@Image3: the customer. Keep his face, jacket, and the bent wheel. Ignore the studio background.
 
 0.0-5.0 seconds
-A low camera glides over still water toward the barge in @Image1.
+A low camera glides through the open door toward the workbench in @Image1.
 5.0-10.0 seconds
-Hard cut to a medium shot of @Image3 at the deck's edge, slow push-in. He holds up the umbrella and says, embarrassed: "It came back like this."
+Hard cut to a medium shot of @Image3 at the counter, slow push-in. He holds up the wheel and says, worried: "Can this be fixed today?"
 10.0-15.0 seconds
-Hard cut to @Image2. She turns the umbrella in her hands and says, dry and calm: "Leave it with me." The camera drifts slowly back.
+Hard cut to @Image2. She turns the wheel in her hands and says, calm: "Come back at five." The camera drifts slowly back.
 
-Sound: lapping water, creaking rope, the two lines, each said once. No music.
+Sound: street noise outside, the wheel ticking, the two lines, each said once. No music.
 Two people only. Timecodes are instructions only and must not appear in the image. No subtitles.
 ```
 
