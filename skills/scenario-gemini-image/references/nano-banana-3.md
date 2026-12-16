@@ -17,24 +17,23 @@ the part that matches the job. Fields and caps are in [SKILL.md](../SKILL.md).
 - **Grounding.** Headline facts were right, some secondary numbers were not, and a requested title
   was reworded. Check numbers before publishing.
 - **8K** arrived in about 95 seconds and was sharp at full size.
-- **Stock subjects.** "Lantern tower" beside water was drawn as a lighthouse. Avoid words that name
+- **Stock subjects.** An unusual tower beside water was drawn as a lighthouse. Avoid words that name
   a more common thing.
 
 ## Style: name the process, or show it
 
-- A style label drifts. "Flat vector, spray grain, mid-century" came back as an outlined storybook
-  drawing.
-- A physical process holds. "Two-ink risograph, cobalt and yellow overprinting to olive, halftone
-  dots, slight misregistration, cream paper" came back as asked. Name the inks, paper, tool, lens,
+- A style label drifts. A flat vector label with a grain and a period came back as an outlined
+  storybook drawing.
+- A physical process holds. A two-ink print prompt that named both inks, their overprint color, the
+  halftone, the misregistration, and the paper came back as asked. Name the inks, paper, tool, lens,
   or light.
 - A style reference holds best. Say which image is the content and which is the style.
 - **Restyle or simplify a character.** Image 1 is the character and the next images are the style.
   Ask to keep identity, pose, and outfit exactly, and to adopt only the style images' proportions,
   line, shading, palette, and texture. A detailed painted character came back as a clean, outlined
   game character.
-- **Stylized game props.** Ask for "chunky shapes, big rounded bevels, hand-painted color gradients,
-  clean silhouettes that read as inventory icons". Without that line, props came back as realistic
-  collectibles.
+- **Stylized game props.** Spell out the shape language, the edges, how the color is painted, and a
+  silhouette that reads at icon size. Without that, props came back as realistic collectibles.
 
 ## Pixel art
 
@@ -75,7 +74,7 @@ instruments. Vectorizing a finished picture gave real, close vectors in every ru
    `grep -oE '<(path|rect|circle|ellipse|polygon|image)' out.svg | sort | uniq -c`. An `image` with
    no shapes is not a vector.
 
-Keep the picture's detail moderate. A very busy cutaway traced into 293 shapes and lost its charm.
+Keep the picture's detail moderate. A very busy cutaway traced into 293 shapes and did not hold up.
 
 ## Segment or Layer Decomposition
 
