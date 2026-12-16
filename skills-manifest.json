@@ -720,6 +720,14 @@
       "scenarioAgent": true
     },
     {
+      "name": "scenario-magi",
+      "description": "Use when generating video with Sand AI's MAGI models on Scenario via MCP: 4 to 30 second clips from a timed shot script, cuts that land on cue, spoken lines in several languages, exact on-screen text, a first frame with an optional last frame, up to 10 reference images plus video and audio references, a blockout or playblast turned into finished shots, game ads from an asset kit, or a job blocked by the content checker. Keywords: MAGI-2, Sand AI, T2V, I2V, R2V, multi-shot, dialogue.",
+      "group": "Video model families",
+      "path": "skills/scenario-magi",
+      "expert": false,
+      "scenarioAgent": true
+    },
+    {
       "name": "scenario-runway",
       "description": "Use when generating or editing video with Runway models on Scenario via MCP: text-to-video or image-to-video from a first frame with Gen4.5 (cinematic motion, sequenced actions, camera choreography), or video-to-video editing of real footage with Aleph 2 (remove objects, swap products, restyle or relight shots, keyframe-pinned reference images, motion and audio preserved). Keywords: Runway ML, Gen4.5, Gen-4.5, Aleph, T2V, I2V, V2V, first frame.",
       "group": "Video model families",
