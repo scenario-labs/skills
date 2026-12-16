@@ -167,7 +167,8 @@ Weak, so check the 480p draft for these. Completion keeps the draft's mistakes:
 - Harmless scenes can fail with a generic internal error whose hint names content safety. Reword
   once, within the budget. If that fails too, propose another scene; unattended, report and stop.
 
-Write one action and one camera move per timed beat. Crowded prompts caused odd motion.
+Write one action and one camera move per timed beat. Crowded prompts caused odd motion. Two full
+prompts with their results: [references/v4-5-prompts.md](references/v4-5-prompts.md).
 
 ## Audio differs per generation
 
