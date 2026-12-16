@@ -119,14 +119,60 @@ Draft, review, complete:
 4. Read the `draftVideo` description in `model_schema_get` for which drafts still complete. On a
    refusal, re-render the draft rather than retrying.
 
-Drafts are the cheaper lane. `dry_run` prices each exact payload, draft and completion alike. Draft
-when you expect to discard takes; re-running the prompt at 1080p gives a different take.
+Drafts are the cheaper lane. `dry_run` prices each exact payload, draft and completion alike, but a
+completion only once its draft exists, so hold budget back for it. Draft when you expect to discard
+takes; re-running the prompt at 1080p gives a different take.
+
+### V4.5 Preview: what holds, what slips
+
+From about 40 test clips at authoring time, mostly one per prompt. Read these as tendencies.
+
+Reliable:
+
+- **Single takes**: most clips asked for one shot had no cut, up to 45 s. Still check the first
+  seconds: one 45 s clip cut twice early.
+- **Timed cuts**: hard cuts written with seconds ("cut at 8 s") landed on them.
+- **Camera paths**: a route with a viewpoint per beat is followed.
+- **Looks from text alone**: photoreal, macro, manga ink, flat vector, pixel art, and watercolor
+  each held for a whole clip.
+- **Speech**: short quoted lines in English, Spanish, Portuguese, and Japanese matched the script.
+- **Game interfaces**: icons and bars from a start frame stay fixed while the camera moves.
+
+Start plus end frame is the demanding mode. Both frames are reproduced almost exactly, so the clip
+is only as good as the weaker one:
+
+- Use two strong stills of the same aspect. Edit the end frame from the start frame, so characters,
+  props, and background match.
+- If the end frame stays doubtful, or breaks a rule below and cannot be fixed, pass `startImage`
+  alone and describe the ending.
+- The end must be reachable in one believable move within `duration`.
+- The schema accepts `endImage` alone, but these tests did not cover it.
+- Whatever the end frame omits fades out on screen. Keep it in both frames, or write how it leaves.
+- In the end frame, show a hand with its arm, or leave both out and write when the hand goes. A hand
+  alone leaves loose fingers while the arm fades.
+- A gradual change can finish all at once near the end frame.
+- For one simple action, write a few plain sentences. A long script over the same two frames added
+  errors.
+- If only the opening jumps, rerun with a clean frame from just after the jump as `startImage`.
+
+Weak, so check the 480p draft for these. Completion keeps the draft's mistakes:
+
+- Exact counts drift by one or two.
+- An object that passes behind something can return in the wrong place.
+- Unusual shapes and materials drift to familiar ones from text. Give a `startImage`.
+- A large moving object flips when the prompt asks for a view its motion rules out.
+- Small acting details, such as a tear forming, barely show.
+- Fast feet and long loose fabric smear or split for a few frames.
+- Harmless scenes can fail with a generic internal error whose hint names content safety. Reword
+  once, within the budget. If that fails too, propose another scene; unattended, report and stop.
+
+Write one action and one camera move per timed beat. Crowded prompts caused odd motion.
 
 ## Audio differs per generation
 
 - V4 has no audio switch. The T2V, I2V, R2V, and Flash descriptions promise native audio.
-- V4.5 Preview has no audio input, and its description promises no sound. Check the output before
-  counting on audio.
+- V4.5 Preview has no audio input or switch, and every test clip came with sound. Draft Complete
+  keeps the draft's soundtrack.
 - Only T2V's description names multilingual dialogue at authoring time. Before counting on
   non-English speech elsewhere, read the hit's description; the fallback is Lipsync with a recorded
   track.
