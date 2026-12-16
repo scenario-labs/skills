@@ -1,6 +1,6 @@
 ---
 name: scenario-kling
-description: "Use when generating or editing video with Kling models on Scenario via MCP: text-to-video, image-to-video with start and end frames, multi-shot scenes, reference-to-video with elements, images, and clips, prompt-based video editing, motion control, lipsync, talking avatars, native audio and dialogue, 4K tiers, or replacing a deprecated Kling member. Keywords: Kling V4, 4.0, Flash, V3, O1, 2.6, 2.5, Omni, Kuaishou, T2V, I2V, R2V, V2V."
+description: "Use when generating or editing video with Kling models on Scenario via MCP: text-to-video, image-to-video with start and end frames, 45 s takes, 480p drafts finalized to 1080p, multi-shot scenes, reference-to-video with elements, images, clips, prompt-based video editing, motion control, lipsync, talking avatars, native audio, dialogue, 4K tiers, or replacing a deprecated Kling member. Keywords: Kling V4.5 Preview, Draft Complete, V4, Flash, V3, O1, 2.6, 2.5, Omni, Kuaishou, T2V, I2V, R2V, V2V."
 license: MIT
 ---
 
@@ -8,12 +8,12 @@ license: MIT
 
 ## Overview
 
-Kling, Kuaishou's video family on Scenario, ships as specialists. At authoring time V4 (T2V, I2V,
-R2V, Video Edit, Flash) is current, beside V3 Omni, the V3 4K lines, V3 motion control, O1 Reference
-Video, Lipsync, and AI Avatar; the other V3, O1, and 2.x members are deprecated. Treat
-`model_schema_get` as the contract: the same parameter changes shape, default, and legality between
-members. Kling Video to Audio is audio output (`scenario-audio`); Kling image members belong to
-`scenario-image`.
+Kling, Kuaishou's video family on Scenario, ships as specialists. At authoring time V4.5 Preview
+(T2V and I2V, plus a Draft Complete finisher) is the newest, and V4 (T2V, I2V, R2V, Video Edit,
+Flash) is current beside V3 Omni, the V3 4K lines, V3 motion control, O1 Reference Video, Lipsync,
+and AI Avatar; the other V3, O1, and 2.x members are deprecated. Treat `model_schema_get` as the
+contract: the same parameter changes shape, default, and legality between members. Kling Video to
+Audio is audio output (`scenario-audio`); Kling image members belong to `scenario-image`.
 
 Connection and the core loop: see the `scenario` skill in this repo; model-agnostic video work: the
 `scenario-video` skill. If a sibling skill named here is missing from your available skills, load it
@@ -42,6 +42,8 @@ filter above):
 
 | Job                                       | Members                                                   |
 | ----------------------------------------- | --------------------------------------------------------- |
+| One take to 45 s, start and/or end frame  | V4.5 Preview                                              |
+| 480p draft, finalized at 1080p later      | V4.5 Preview, then V4.5 Preview Draft Complete            |
 | Text or a still to video, up to 30 s      | V4 T2V, V4 I2V (optional `endImage`)                      |
 | Fast 720p drafts, 3 to 20 s, any input    | V4 Flash                                                  |
 | Consistent characters, products, or style | V4 R2V (`images`, `elements`, `referenceVideos`)          |
@@ -93,9 +95,38 @@ Current V3 and O1 traps:
 Prompt in director order: scene, subject, action, one camera move, then audio and style. Natural
 sentences beat tag lists, and complex scenes hold together near 5 seconds, not 30.
 
+## V4.5 Preview: draft at 480p, complete the keeper
+
+V4.5 Preview (`model_kling-v4-5` at authoring time) is T2V and I2V in one member. Pick it for a
+single take past 30 s, an end frame without a start frame, or drafts to complete later; pick V4 for
+`multiPrompt` shots, references, or editing. Live schema, caps at authoring time:
+
+- `prompt` (2048 characters) is required only without a frame; `startImage` and `endImage` work
+  alone or together.
+- A frame needs 300 px or more per side and an aspect from 2:5 to 5:2. It overrides `aspectRatio`
+  (`16:9` default, `9:16`, `1:1`, `4:3`, `3:4`, `21:9`).
+- `duration` is a number, 3 to 45, default 10.
+- `resolution` is `480p` or `1080p` (default). There is no draft flag: `"480p"` is the draft.
+- No `multiPrompt`, `elements`, audio switch, seed, `negativePrompt`, or precision setting.
+
+Draft, review, complete:
+
+1. Render takes at `"480p"`, `dry_run` first. Record each take's asset id from `jobs_wait`.
+2. Review with `asset_display` and pick the keeper. Unattended, complete only a take the task's
+   criteria select; otherwise report the draft ids and stop.
+3. Run V4.5 Preview Draft Complete (`model_kling-v4-5-draft-complete` at authoring time) with its
+   one input, `draftVideo`: the draft's asset id. It returns the same take at 1080p.
+4. Only drafts under 14 days old, made by the same team, complete. Others are refused ("cannot be
+   finalized") before billing.
+
+At authoring time a 480p second cost a quarter of a 1080p one, and completion cost a direct 1080p
+run. Draft when you expect to discard takes; re-running the prompt at 1080p gives a different take.
+
 ## Audio differs per generation
 
 - V4 has no audio switch. The T2V, I2V, R2V, and Flash descriptions promise native audio.
+- V4.5 Preview has no audio input, and its description promises no sound. Check the output before
+  counting on audio.
 - Only T2V's description names multilingual dialogue at authoring time. Before counting on
   non-English speech elsewhere, read the hit's description; the fallback is Lipsync with a recorded
   track.
@@ -133,6 +164,9 @@ V3 Pro and Std Motion Control require a character `image` and a driving `video`.
 
 - Porting a V3 or 2.x payload to V4: `generateAudio`, `cfgScale`, `negativePrompt`, and `shotType`
   do not exist there, and durations are numbers outside Video Edit. Rebuild from its schema.
+- Drafting on V4.5 Preview with `resolution` unset: that is a full-price 1080p take, not a draft.
+- Passing a trimmed, re-encoded, or re-uploaded copy as `draftVideo`: only the draft job's own asset
+  completes.
 - Carrying one member's caps to another: 30 seconds, 4K, `elements`, and tag syntax each change
   between members.
 - Compound camera moves ("dolly in while orbiting"): one dominant move per shot; split the rest
