@@ -117,8 +117,9 @@ Draft, review, complete:
    criteria select; otherwise report the draft ids and stop.
 3. Run V4.5 Preview Draft Complete (`model_kling-v4-5-draft-complete` at authoring time) with its
    one input, `draftVideo`: the draft's asset id. It returns the same take at 1080p.
-4. Read the `draftVideo` description in `model_schema_get` for which drafts still complete. On a
-   refusal, re-render the draft rather than retrying.
+4. Complete within 14 days of the draft's creation (limit at authoring time: the `draftVideo`
+   description in `model_schema_get` states the current one). Unattended, report that deadline with
+   the draft ids. On a refusal, re-render the draft rather than retrying: that is a new take.
 
 Drafts are the cheaper lane. `dry_run` prices each exact payload, draft and completion alike, but a
 completion only once its draft exists, so hold budget back for it. Draft when you expect to discard
