@@ -913,7 +913,7 @@
     },
     {
       "name": "scenario-pixverse",
-      "description": "Use when generating or editing video with PixVerse models on Scenario via MCP: text-to-video, image-to-video from a first frame, multi-shot clips with cuts written in the prompt, native sound with music, effects and dialogue, extending an existing clip, swapping a person or a background in footage from one image, anime, 3D animation, clay, comic or cyberpunk style presets, or choosing between members. Keywords: PixVerse V6, V6 Max, T2V, I2V, Extend, Swap, multi-clip, video to video.",
+      "description": "Use when generating or editing video with PixVerse models on Scenario via MCP: text-to-video, image-to-video, stories up to 60 seconds in one run, multi-shot clips with cuts in the prompt, native sound and dialogue, image, video and audio references, extending a clip, swapping a person, object or background in footage, anime, clay or comic style presets, or choosing between members. Keywords: PixVerse V7, V6, V6 Max, T2V, I2V, R2V, Extend, Swap, multi-clip, video to video.",
       "group": "Video model families",
       "path": "skills/scenario-pixverse",
       "expert": false,

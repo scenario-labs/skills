@@ -1,6 +1,6 @@
 ---
 name: scenario-pixverse
-description: "Use when generating or editing video with PixVerse models on Scenario via MCP: text-to-video, image-to-video from a first frame, multi-shot clips with cuts written in the prompt, native sound with music, effects and dialogue, extending an existing clip, swapping a person or a background in footage from one image, anime, 3D animation, clay, comic or cyberpunk style presets, or choosing between members. Keywords: PixVerse V6, V6 Max, T2V, I2V, Extend, Swap, multi-clip, video to video."
+description: "Use when generating or editing video with PixVerse models on Scenario via MCP: text-to-video, image-to-video, stories up to 60 seconds in one run, multi-shot clips with cuts in the prompt, native sound and dialogue, image, video and audio references, extending a clip, swapping a person, object or background in footage, anime, clay or comic style presets, or choosing between members. Keywords: PixVerse V7, V6, V6 Max, T2V, I2V, R2V, Extend, Swap, multi-clip, video to video."
 license: MIT
 ---
 
@@ -12,9 +12,14 @@ PixVerse on Scenario is a video family that generates, continues, and edits. It 
 text or from a first frame, with optional generated sound and model-placed cuts. It adds seconds to
 an existing clip. It replaces the person or the background of filmed footage from one image.
 
-The family ships one member per job, and the members differ in ways that change the picture. Two of
-them list a `style` field whose schema default is `anime`. Read `model_schema_get` for the member
-you run: it is the contract, and the numbers below are authoring-time readings.
+**V7 is a separate line.** One member takes text, a first frame, or image, video, and audio
+references, and runs 3 to 60 seconds. Read [references/pixverse-v7.md](references/pixverse-v7.md)
+before running it. Unless V7 is named, everything below is about the V6 members, seeds and checks
+included.
+
+V6 ships one member per job, and the members differ in ways that change the picture. Two of them
+list a `style` field whose schema default is `anime`. Read `model_schema_get` for the member you
+run: it is the contract, and the numbers below are authoring-time readings.
 
 Connection and the core loop: see the `scenario` skill in this repo; model-agnostic video work: the
 `scenario-video` skill. If a sibling skill named here is missing from your available skills, load it
@@ -38,6 +43,9 @@ Pick the member by the job. Find members with `search` (`target="models"`, `quer
 | Continue a clip                        | Extend                | `video`, `prompt`, `duration` = seconds added      |
 | Replace the person in footage          | Swap                  | `video`, `image`, `mode: "person"`                 |
 | Replace the background of footage      | Swap                  | `video`, `image`, `mode: "background"`             |
+| A story of 16 to 60 s in one run       | V7                    | `prompt` with timed shots, `duration`              |
+| Characters or places from references   | V7                    | `referenceImages`, tagged in `prompt`              |
+| Swap an object, or follow a clip       | V7                    | `referenceVideos` plus `referenceImages`           |
 
 Member limits, read from the schemas at authoring time:
 
@@ -49,11 +57,11 @@ Member limits, read from the schemas at authoring time:
 | Extend | 1 to 15 added   | follows `video`           | empty keeps the source     | none           | No multi-clip switch                              |
 | Swap   | follows `video` | follows `video`           | none                       | no prompt      | Output up to 720p, input within 1920 by 1920      |
 
-All four generating members take `resolution` (360p to 1080p), `negativePrompt`, and `seed`.
+All four V6 generating members take `resolution` (360p to 1080p), `negativePrompt`, and `seed`.
 `resolution`, `duration`, and `generateAudioSwitch` carry a cost impact in the schema: `dry_run` the
 exact payload before a batch.
 
-No member takes reference images, an end frame, a text edit instruction, a per-shot field, or a
+No V6 member takes reference images, an end frame, a text edit instruction, a per-shot field, or a
 driving video. See "When to look elsewhere".
 
 ## Member choice: the style preset decides
@@ -94,7 +102,8 @@ places the cuts.
   ranges inside the clip length are a second accepted form.
 - Give every shot a change: an action, a camera move, a new angle.
 - Define each character once with fixed, checkable markers (one outfit and color, one distinctive
-  feature) and repeat the same words in every shot. No reference input exists to hold identity.
+  feature) and repeat the same words in every shot. No V6 member has a reference input to hold
+  identity.
 
 **Sound.** With `generateAudioSwitch` on, write the sound in the same prompt as the picture.
 
@@ -131,18 +140,18 @@ target ratio first.
 
 ## When to look elsewhere
 
-Hard limits of this family, at authoring time:
+No member takes an end frame: nothing controls where a clip lands. V7 covers the other needs below,
+within the limits in its reference file. Hard limits of the V6 members, at authoring time:
 
 - No reference images for character, product, or style: identity holds through a first frame and
   repeated wording only.
-- No end frame, and no control of where a clip lands.
 - No instruction edit ("make it night", "remove the sign"). Swap changes a person or a background
   from an image, nothing else.
 - No motion transfer from a driving video.
 - One run tops out at 15 seconds and 1080p.
 
-When the request needs one of these, call `recommend` with the capability (`txt2video`, `img2video`,
-`video2video`), the user's own words, and the required input names in `features`.
+When V7 does not fit the request either, call `recommend` with the capability (`txt2video`,
+`img2video`, `video2video`), the user's own words, and the required input names in `features`.
 
 Two lanes exist for footage edits, and neither is the default:
 
@@ -207,8 +216,8 @@ check only when the brief depends on that property.
 
 ## What you can control and keep consistent
 
-- **First frame** (`image` on Max and I2V): the clip opens on it; with repeated wording, the only
-  identity hold.
+- **First frame** (`image` on Max, I2V, and V7): the clip opens on it; with repeated wording, the
+  only identity hold.
 - **Multi-shot** (`generateMultiClipSwitch` on Max, T2V, I2V, shots written in `prompt`): cuts
   placed from the prompt, one fixed character description repeated per shot.
 - **Style preset** (`style` on T2V, I2V, Extend): a listed look, also stated in the prompt since a
@@ -216,6 +225,8 @@ check only when the brief depends on that property.
 - **Extension** (`video`, `duration` on Extend): 1 to 15 s continued from the clip's ending.
 - **Swap image and mode** (`image`, `mode` on Swap): which person or background goes into the
   footage.
+- **References** (`referenceImages`, `referenceVideos`, `referenceAudios` on V7, tagged in
+  `prompt`): characters, places, a clip to change or follow, a voice or a sound.
 - **Seed and exact wording** (`seed`; `thinkingType: "disabled"` on T2V, I2V): variations of a kept
   take; a shot script run verbatim.
 
@@ -223,7 +234,7 @@ check only when the brief depends on that property.
 
 - `scenario-viggle-video`: when motion from a driving clip must move a character.
 - `scenario-lipsync-avatars`: when an existing clip needs new speech, with PixVerse Lipsync.
-- `scenario-kling`: when a clip needs an end frame or reference images.
+- `scenario-kling`: when a clip needs an end frame.
 - `scenario-gemini-omni`: when footage needs an instruction edit such as "make it night".
 - `scenario-vidu`: when characters, props or locations must be held from indexed reference images.
 - `scenario-video`: for what all video families share.
@@ -232,7 +243,7 @@ check only when the brief depends on that property.
 
 - Counting on `style` to set the look: with a real subject in the prompt, the default and an
   explicit `anime` both came back photoreal. Put the look in the prompt and check the first take.
-- Passing `lastFrameImage`, `effect`, or reference images: no current member has these inputs.
+- Passing `lastFrameImage` or `effect`: no member has them. Only V7 takes references.
 - Turning the multi-clip switch on with a one-scene prompt: the model invents the cuts. Write the
   shots and the cut phrases.
 - Leaving `thinkingType` on `auto` with a written shot script or exact lines: the rewrite may change
@@ -240,7 +251,7 @@ check only when the brief depends on that property.
 - Setting `aspectRatio` with a first frame on Max: it is ignored. Resize the still.
 - A first-frame prompt over 2,048 characters on Max: the 5,000 cap applies to text mode only.
 - Reading Extend's `duration` as the total length: it is the seconds added.
-- Expecting the same prompt to repeat a good take: save its `seed`.
+- Expecting the same prompt to repeat a good take: save its `seed` (V7 has none).
 - Accepting the first take: character details, camera moves, and product finishes drift. Inspect
   each result against the brief, and check hands and moving parts.
 - A hinge or mechanism that bends wrong: rerun that shot with the action described step by step.
