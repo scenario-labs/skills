@@ -42,7 +42,7 @@ filter above):
 
 | Job                                       | Members                                                   |
 | ----------------------------------------- | --------------------------------------------------------- |
-| One take to 45 s, start and/or end frame  | V4.5 Preview                                              |
+| One take to 45 s, start (and end) frame   | V4.5 Preview                                              |
 | 480p draft, finalized at 1080p later      | V4.5 Preview, then V4.5 Preview Draft Complete            |
 | Text or a still to video, up to 30 s      | V4 T2V, V4 I2V (optional `endImage`)                      |
 | Fast 720p drafts, 3 to 20 s, any input    | V4 Flash                                                  |
@@ -98,11 +98,12 @@ sentences beat tag lists, and complex scenes hold together near 5 seconds, not 3
 ## V4.5 Preview: draft at 480p, complete the keeper
 
 V4.5 Preview (`model_kling-v4-5` at authoring time) is T2V and I2V in one member. Pick it for a
-single take past 30 s, an end frame without a start frame, or drafts to complete later; pick V4 for
-`multiPrompt` shots, references, or editing. Live schema, caps at authoring time:
+single take past 30 s or drafts to complete later; pick V4 for `multiPrompt` shots, references, or
+editing. Live schema, caps at authoring time:
 
-- `prompt` (2048 characters) is required only without a frame; `startImage` and `endImage` work
-  alone or together.
+- `prompt` (2048 characters) is required only without a frame. `startImage` works alone; `endImage`
+  needs a `startImage`. The field text says `endImage` works alone, but that job fails: "Last frame
+  without first frame is not supported".
 - A frame needs 300 px or more per side and an aspect from 2:5 to 5:2. It overrides `aspectRatio`
   (`16:9` default, `9:16`, `1:1`, `4:3`, `3:4`, `21:9`).
 - `duration` is a number, 3 to 45, default 10.
@@ -146,7 +147,6 @@ is only as good as the weaker one:
 - If the end frame stays doubtful, or breaks a rule below and cannot be fixed, pass `startImage`
   alone and describe the ending.
 - The end must be reachable in one believable move within `duration`.
-- The schema accepts `endImage` alone, but these tests did not cover it.
 - Whatever the end frame omits fades out on screen. Keep it in both frames, or write how it leaves.
 - In the end frame, show a hand with its arm, or leave both out and write when the hand goes. A hand
   alone leaves loose fingers while the arm fades.
