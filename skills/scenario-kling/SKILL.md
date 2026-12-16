@@ -116,11 +116,11 @@ Draft, review, complete:
    criteria select; otherwise report the draft ids and stop.
 3. Run V4.5 Preview Draft Complete (`model_kling-v4-5-draft-complete` at authoring time) with its
    one input, `draftVideo`: the draft's asset id. It returns the same take at 1080p.
-4. Only drafts under 14 days old, made by the same team, complete. Others are refused ("cannot be
-   finalized") before billing.
+4. Read the `draftVideo` description in `model_schema_get` for which drafts still complete. On a
+   refusal, re-render the draft rather than retrying.
 
-At authoring time a 480p second cost a quarter of a 1080p one, and completion cost a direct 1080p
-run. Draft when you expect to discard takes; re-running the prompt at 1080p gives a different take.
+Drafts are the cheaper lane. `dry_run` prices each exact payload, draft and completion alike. Draft
+when you expect to discard takes; re-running the prompt at 1080p gives a different take.
 
 ## Audio differs per generation
 
