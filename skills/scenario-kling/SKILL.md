@@ -101,9 +101,9 @@ V4.5 Preview (`model_kling-v4-5` at authoring time) is T2V and I2V in one member
 single take past 30 s or drafts to complete later; pick V4 for `multiPrompt` shots, references, or
 editing. Live schema, caps at authoring time:
 
-- `prompt` (2048 characters) is required only without a frame. `startImage` works alone; `endImage`
-  needs a `startImage`. The field text says `endImage` works alone, but that job fails: "Last frame
-  without first frame is not supported".
+- `prompt` (10,000 characters) is required only without a frame. `startImage` works alone;
+  `endImage` needs a `startImage`. `dry_run` still prices `endImage` alone, but that job fails:
+  "Last frame without first frame is not supported".
 - A frame needs 300 px or more per side and an aspect from 2:5 to 5:2. It overrides `aspectRatio`
   (`16:9` default, `9:16`, `1:1`, `4:3`, `3:4`, `21:9`).
 - `duration` is a number, 3 to 45, default 10.
@@ -173,8 +173,8 @@ prompts with their results: [references/v4-5-prompts.md](references/v4-5-prompts
 ## Audio differs per generation
 
 - V4 has no audio switch. The T2V, I2V, R2V, and Flash descriptions promise native audio.
-- V4.5 Preview has no audio input or switch, and every test clip came with sound. Draft Complete
-  keeps the draft's soundtrack.
+- V4.5 Preview has no audio input, and its sound cannot be turned off: describe the sound you want
+  in the prompt. Draft Complete keeps the draft's soundtrack.
 - Only T2V's description names multilingual dialogue at authoring time. Before counting on
   non-English speech elsewhere, read the hit's description; the fallback is Lipsync with a recorded
   track.
