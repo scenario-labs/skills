@@ -42,7 +42,7 @@ filter above):
 
 | Job                                       | Members                                                   |
 | ----------------------------------------- | --------------------------------------------------------- |
-| One take to 45 s, start and/or end frame  | V4.5 Preview                                              |
+| One take to 45 s, start (and end) frame   | V4.5 Preview                                              |
 | 480p draft, finalized at 1080p later      | V4.5 Preview, then V4.5 Preview Draft Complete            |
 | Text or a still to video, up to 30 s      | V4 T2V, V4 I2V (optional `endImage`)                      |
 | Fast 720p drafts, 3 to 20 s, any input    | V4 Flash                                                  |
@@ -98,11 +98,12 @@ sentences beat tag lists, and complex scenes hold together near 5 seconds, not 3
 ## V4.5 Preview: draft at 480p, complete the keeper
 
 V4.5 Preview (`model_kling-v4-5` at authoring time) is T2V and I2V in one member. Pick it for a
-single take past 30 s, an end frame without a start frame, or drafts to complete later; pick V4 for
-`multiPrompt` shots, references, or editing. Live schema, caps at authoring time:
+single take past 30 s or drafts to complete later; pick V4 for `multiPrompt` shots, references, or
+editing. Live schema, caps at authoring time:
 
-- `prompt` (2048 characters) is required only without a frame; `startImage` and `endImage` work
-  alone or together.
+- `prompt` (10,000 characters) is required only without a frame. `startImage` works alone;
+  `endImage` needs a `startImage`. `dry_run` still prices `endImage` alone, but that job fails:
+  "Last frame without first frame is not supported".
 - A frame needs 300 px or more per side and an aspect from 2:5 to 5:2. It overrides `aspectRatio`
   (`16:9` default, `9:16`, `1:1`, `4:3`, `3:4`, `21:9`).
 - `duration` is a number, 3 to 45, default 10.
@@ -116,17 +117,64 @@ Draft, review, complete:
    criteria select; otherwise report the draft ids and stop.
 3. Run V4.5 Preview Draft Complete (`model_kling-v4-5-draft-complete` at authoring time) with its
    one input, `draftVideo`: the draft's asset id. It returns the same take at 1080p.
-4. Read the `draftVideo` description in `model_schema_get` for which drafts still complete. On a
-   refusal, re-render the draft rather than retrying.
+4. Complete within 14 days of the draft's creation (limit at authoring time: the `draftVideo`
+   description in `model_schema_get` states the current one). Unattended, report that deadline with
+   the draft ids. On a refusal, re-render the draft rather than retrying: that is a new take.
 
-Drafts are the cheaper lane. `dry_run` prices each exact payload, draft and completion alike. Draft
-when you expect to discard takes; re-running the prompt at 1080p gives a different take.
+Drafts are the cheaper lane. `dry_run` prices each exact payload, draft and completion alike, but a
+completion only once its draft exists, so hold budget back for it. Draft when you expect to discard
+takes; re-running the prompt at 1080p gives a different take.
+
+### V4.5 Preview: what holds, what slips
+
+From about 40 test clips at authoring time, mostly one per prompt. Read these as tendencies.
+
+Reliable:
+
+- **Single takes**: most clips asked for one shot had no cut, up to 45 s. Still check the first
+  seconds: one 45 s clip cut twice early.
+- **Timed cuts**: hard cuts written with seconds ("cut at 8 s") landed on them.
+- **Camera paths**: a route with a viewpoint per beat is followed.
+- **Looks from text alone**: photoreal, macro, manga ink, flat vector, pixel art, and watercolor
+  each held for a whole clip.
+- **Speech**: short quoted lines in English, Spanish, Portuguese, and Japanese matched the script.
+- **Game interfaces**: icons and bars from a start frame stay fixed while the camera moves.
+
+Start plus end frame is the demanding mode. Both frames are reproduced almost exactly, so the clip
+is only as good as the weaker one:
+
+- Use two strong stills of the same aspect. Edit the end frame from the start frame, so characters,
+  props, and background match.
+- If the end frame stays doubtful, or breaks a rule below and cannot be fixed, pass `startImage`
+  alone and describe the ending.
+- The end must be reachable in one believable move within `duration`.
+- Whatever the end frame omits fades out on screen. Keep it in both frames, or write how it leaves.
+- In the end frame, show a hand with its arm, or leave both out and write when the hand goes. A hand
+  alone leaves loose fingers while the arm fades.
+- A gradual change can finish all at once near the end frame.
+- For one simple action, write a few plain sentences. A long script over the same two frames added
+  errors.
+- If only the opening jumps, rerun with a clean frame from just after the jump as `startImage`.
+
+Weak, so check the 480p draft for these. Completion keeps the draft's mistakes:
+
+- Exact counts drift by one or two.
+- An object that passes behind something can return in the wrong place.
+- Unusual shapes and materials drift to familiar ones from text. Give a `startImage`.
+- A large moving object flips when the prompt asks for a view its motion rules out.
+- Small acting details, such as a tear forming, barely show.
+- Fast feet and long loose fabric smear or split for a few frames.
+- Harmless scenes can fail with a generic internal error whose hint names content safety. Reword
+  once, within the budget. If that fails too, propose another scene; unattended, report and stop.
+
+Write one action and one camera move per timed beat. Crowded prompts caused odd motion. Two full
+prompts with their results: [references/v4-5-prompts.md](references/v4-5-prompts.md).
 
 ## Audio differs per generation
 
 - V4 has no audio switch. The T2V, I2V, R2V, and Flash descriptions promise native audio.
-- V4.5 Preview has no audio input, and its description promises no sound. Check the output before
-  counting on audio.
+- V4.5 Preview has no audio input, and its sound cannot be turned off: describe the sound you want
+  in the prompt. Draft Complete keeps the draft's soundtrack.
 - Only T2V's description names multilingual dialogue at authoring time. Before counting on
   non-English speech elsewhere, read the hit's description; the fallback is Lipsync with a recorded
   track.
