@@ -697,7 +697,7 @@
     },
     {
       "name": "scenario-kling",
-      "description": "Use when generating or editing video with Kling models on Scenario via MCP: text-to-video, image-to-video with start and end frames, multi-shot scenes, reference-to-video with elements, images, and clips, prompt-based video editing, motion control, lipsync, talking avatars, native audio and dialogue, 4K tiers, or replacing a deprecated Kling member. Keywords: Kling V4, 4.0, Flash, V3, O1, 2.6, 2.5, Omni, Kuaishou, T2V, I2V, R2V, V2V.",
+      "description": "Use when generating or editing video with Kling models on Scenario via MCP: text-to-video, image-to-video with start and end frames, 45 s takes, references in one composite first frame, 480p drafts finalized to 1080p, multi-shot, reference-to-video, prompt-based video editing, motion control, lipsync, talking avatars, native audio, 4K tiers, or replacing a deprecated Kling member. Keywords: Kling V4.5 Preview, Draft Complete, V4, Flash, V3, O1, 2.6, 2.5, Omni, Kuaishou, T2V, I2V, R2V, V2V.",
       "group": "Video model families",
       "path": "skills/scenario-kling",
       "expert": false,
