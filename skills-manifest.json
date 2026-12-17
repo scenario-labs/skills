@@ -721,7 +721,7 @@
     },
     {
       "name": "scenario-muse-image",
-      "description": "Use when generating or editing images with Meta Muse models on Scenario via MCP: text-to-image with in-image text, instruction editing of a photo or illustration, add or remove an object, relight, restyle, pose change, composing from 1 to 10 reference images, a new subject in a reference style, character sheets, expression grids, icon grids, posters with exact copy, ratios from 21:9 to 9:21. Keywords: Meta Muse Image, Muse Image Edit, txt2img, img2img, image edit, text rendering.",
+      "description": "Use when generating or editing images with Meta Muse models on Scenario via MCP: text-to-image with exact in-image text, posters, menus, infographics and banners from 1:4 to 4:1, instruction edits of a photo or illustration, add or remove an object, relight, restyle, pose change, composing from 1 to 10 reference images, a new subject in a reference style, character sheets, icon grids. Keywords: Meta Muse Image 2, Muse Image Edit, txt2img, img2img, text rendering.",
       "group": "Image model families",
       "path": "skills/scenario-muse-image",
       "expert": false,
@@ -916,6 +916,14 @@
       "description": "Use when generating or editing video with PixVerse models on Scenario via MCP: text-to-video, image-to-video from a first frame, multi-shot clips with cuts written in the prompt, native sound with music, effects and dialogue, extending an existing clip, swapping a person or a background in footage from one image, anime, 3D animation, clay, comic or cyberpunk style presets, or choosing between members. Keywords: PixVerse V6, V6 Max, T2V, I2V, Extend, Swap, multi-clip, video to video.",
       "group": "Video model families",
       "path": "skills/scenario-pixverse",
+      "expert": false,
+      "scenarioAgent": true
+    },
+    {
+      "name": "scenario-muse-video",
+      "description": "Use when generating or editing video with Meta Muse models on Scenario via MCP: text-to-video and image-to-video with native sound, spoken dialogue, narration and singing with lip sync, multi-shot scenes up to 30 s, talking animal or mascot characters, UGC-style clips, reference-to-video from up to 20 images and 5 voice or music clips, video-to-video edits that swap a character, object, season or weather. Keywords: Meta Muse Video 2, T2V, I2V, R2V, V2V, @Image1, @Audio1, @Video1.",
+      "group": "Video model families",
+      "path": "skills/scenario-muse-video",
       "expert": false,
       "scenarioAgent": true
     },

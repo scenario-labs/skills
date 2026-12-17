@@ -1,6 +1,6 @@
 ---
 name: scenario-muse-image
-description: "Use when generating or editing images with Meta Muse models on Scenario via MCP: text-to-image with in-image text, instruction editing of a photo or illustration, add or remove an object, relight, restyle, pose change, composing from 1 to 10 reference images, a new subject in a reference style, character sheets, expression grids, icon grids, posters with exact copy, ratios from 21:9 to 9:21. Keywords: Meta Muse Image, Muse Image Edit, txt2img, img2img, image edit, text rendering."
+description: "Use when generating or editing images with Meta Muse models on Scenario via MCP: text-to-image with exact in-image text, posters, menus, infographics and banners from 1:4 to 4:1, instruction edits of a photo or illustration, add or remove an object, relight, restyle, pose change, composing from 1 to 10 reference images, a new subject in a reference style, character sheets, icon grids. Keywords: Meta Muse Image 2, Muse Image Edit, txt2img, img2img, text rendering."
 license: MIT
 ---
 
@@ -8,7 +8,8 @@ license: MIT
 
 ## Overview
 
-Muse Image, Meta's image family on Scenario, has two members with the smallest control surface an
+Muse Image, Meta's image family on Scenario, pairs a text member with an edit member in each
+generation (Muse Image and Muse Image 2 at authoring time), with the smallest control surface an
 image family can have. The text member takes a prompt, a ratio and a count. The edit member takes
 the same three plus 1 to 10 images, and both edits a picture by instruction and composes a new one
 from references. Everything else is done in the prompt: there is no mask, no seed, no negative
@@ -46,14 +47,16 @@ Member differences:
 | `aspectRatio`     | 9 values, default 1:1      | the same 9 values, default 1:1, no auto |
 | `numOutputs`      | 1 to 4                     | 1 to 4                                  |
 
-The nine ratios are 21:9, 16:9, 4:3, 3:2, 1:1, 2:3, 3:4, 9:16 and 9:21. Output pixel size is not an
-input: read `width` and `height` from `asset_get` on a result, and run `recommend` for an upscaler
-when a larger file is needed. Only `numOutputs` carries `cost_impact`.
+The table is the first generation. The nine ratios are 21:9, 16:9, 4:3, 3:2, 1:1, 2:3, 3:4, 9:16 and
+9:21. Muse Image 2 differs (see "Muse Image 2" below): read the generation's caps off
+`model_schema_get`. Output pixel size is not an input: read `width` and `height` from `asset_get` on
+a result, and run `recommend` for an upscaler when a larger file is needed. Only `numOutputs`
+carries `cost_impact`.
 
 ## The edit member does not follow the source shape
 
-`aspectRatio` on the edit member defaults to 1:1 and has no auto value. Left alone, a landscape
-photo comes back on a square canvas. Before every edit:
+`aspectRatio` on the first-generation edit member defaults to 1:1 and has no auto value. Left alone,
+a landscape photo comes back on a square canvas. Before every edit:
 
 1. `asset_get` the source and read `width` and `height`.
 2. Set `aspectRatio` to the matching value, or to the nearest of the nine.
@@ -64,6 +67,25 @@ on a square canvas came back squeezed. The same request on 16:9, with the refere
 canvas of that ratio and the layout spelled out, returned four figures in one row. Six expressions
 returned a varying number of rows on a square, and held as 3 columns by 2 rows on 3:2 once the grid
 was written out. Pick the ratio from the layout, then state the layout.
+
+## Muse Image 2
+
+The second generation keeps the same fields with a wider ratio set and stronger text:
+
+- 13 ratios from 1:4 to 4:1 (adding 4:1, 5:4, 4:5 and 1:4), about 2.4 megapixels. A 1:4 run came
+  back at 1024 by 4096.
+- An empty `aspectRatio` lets the model pick the size. It is the edit member's default; the text
+  member still defaults to 1:1. Set the ratio on an edit anyway, from the source.
+- At authoring time it rendered long copy correctly: posters, menus with prices, a 1:4 infographic,
+  a 4:1 banner, UI screens, a newspaper front page, and signs in Japanese, Arabic, Hindi and
+  accented Portuguese in one image. Rare words in small body text could scramble.
+- It held exact counts that the first generation missed: seven placed objects, twelve numbered jars.
+- The edit member kept every subject of a 10-reference poster, and did clean recolors, text swaps,
+  translations, brand boards and sketch-to-render passes.
+
+Weak at authoring time: mirrors and reflections, "behind" read as "beside", invented extras (badges,
+boxes, a repeated subline) in empty space, and a 2D character drifting toward a 3D render in a new
+pose. Details, checks and tested prompts: [references/muse-image-2.md](references/muse-image-2.md).
 
 ## Prompting
 
@@ -88,9 +110,9 @@ other families put in settings.
 - Grids and sets in one image: give the exact count, the columns and rows, and the order. Nine named
   icons in a 3 by 3 grid from a style sheet came back as nine.
 - Several references: there is no role field. Say what each image is for, in the order uploaded.
-- Exact counts and positions from text alone are weak. A five-object scene with a size order, one
-  object upside down and fixed placements did not come back with every clause right. Split such a
-  brief: generate the base, then correct one clause per edit.
+- On the first generation, exact counts and positions from text alone are weak. A five-object scene
+  with a size order, one object upside down and fixed placements did not come back with every clause
+  right. Split such a brief: generate the base, then correct one clause per edit.
 
 There is no seed, so nothing reproduces exactly. Ask for up to four options with `numOutputs` and
 continue from the one kept, passing it to the edit member as the next source.
@@ -126,7 +148,7 @@ matters, run one same-input test.
 Hard limits decide before quality does. Look elsewhere when the request needs:
 
 - a mask, or a region that must stay pixel-identical;
-- a chosen resolution, an exact pixel size, or a ratio outside the nine;
+- a chosen resolution, an exact pixel size, or a ratio the generation does not list;
 - a seed, for a reproducible result or controlled variants;
 - a transparent background, layers or a vector file;
 - more than 10 reference images, or references with a weight or a role field;
@@ -151,9 +173,9 @@ check only when the brief depends on that property.
   restage or the style to follow; state each role in upload order.
 - **Keep list by name** (in the prompt): props and accessories listed with their count survive an
   edit; the prompt is the only other control.
-- **Aspect ratio** (`aspectRatio`, nine values from 21:9 to 9:21): match the source on every edit,
-  and pick it from the layout for sheets and grids (see "The edit member does not follow the source
-  shape").
+- **Aspect ratio** (`aspectRatio`, nine values on the first generation, 13 on Muse Image 2): match
+  the source on every edit, and pick it from the layout for sheets and grids (see "The edit member
+  does not follow the source shape").
 - **Chained edits** (the kept result as the next `referenceImages` entry): one change per pass holds
   everything else, with no seed to fall back on.
 - **Several takes per run** (`numOutputs`, 1 to 4): choose the keeper to continue from.
@@ -164,6 +186,7 @@ check only when the brief depends on that property.
 - `scenario-qwen-image`: when a seed or a trained LoRA is needed.
 - `scenario-gemini-image`: when an edit needs a mask, a transparent PNG or an exact pixel size.
 - `scenario-image-editing`: for upscaling and resizing.
+- `scenario-muse-video`: to animate a still or use it as a video reference.
 - `scenario-image`: for what all image families share.
 
 ## Common mistakes
