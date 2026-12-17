@@ -1,6 +1,6 @@
 ---
 name: scenario-pruna-image
-description: "Use when generating or editing images with Pruna's P-Image models on Scenario via MCP: fast text-to-image drafts at a free pixel size, instruction edits and multi-image composites from up to 10 images, restyle, relight, outfit or text swaps, posters and layouts with exact in-image text, virtual try-on of garments on a person, or upscaling a still to 8 MP. Keywords: Pruna, P-Image, P-Image Edit, P-Image Ideogram, P-Image Try-On, P-Image Upscale, txt2img, img2img, thinking, turbo."
+description: "Use when generating or editing images with Pruna's P-Image models on Scenario via MCP: fast text-to-image drafts at a free pixel size, instruction edits and composites from up to 10 images, restyle, relight, outfit or text swaps, exact in-image text on posters or packaging, transparent cut-outs, garment try-on, or upscaling a still to 8 MP. Keywords: Pruna, P-Image, P-Image 2, P-Image Edit, P-Image Ideogram, P-Image Try-On, P-Image Upscale, txt2img, img2img, thinking, turbo."
 license: MIT
 ---
 
@@ -11,9 +11,9 @@ license: MIT
 P-Image, Pruna's image family on Scenario, is five members with one job each: a text-to-image
 generator, an instruction editor that also composes from several images, a text-rendering generator
 with a reasoning dial, a garment try-on, and an upscaler. No member infers a mode from its inputs,
-so pick the member by the job. Every member returns one image per run, and none exposes a mask, a
-negative prompt, an output count, or an output format. The provider says larger models may suit
-highly complex or reasoning-heavy tasks.
+so pick the member by the job. These five return one image per run, and none exposes a mask, a
+negative prompt, an output count, or an output format. P-Image 2 is covered below. The provider says
+larger models may suit highly complex or reasoning-heavy tasks.
 
 Treat `model_schema_get` as the contract. Rules below marked "to test" come from the provider's
 guidance or from practitioner reports on related open-weight models, untested on Scenario at
@@ -80,9 +80,7 @@ Facts an agent guesses wrong:
   shadow, but "about one quarter of the frame height" gave a bottle at 44 percent, and "keep the
   label from image 2" made it draw a label the source bottle did not have. The rerun that passed
   (about 28 percent of the height, no label) stated the size as a scene fact and the label as an
-  exclusion: "The bottle is small in the frame: its height is about one quarter of the image height,
-  with a wide area of empty counter around it. Keep the bottle's shape and silver cap from image 2
-  exactly, with no label and no text added." Name only what image 2 really has.
+  exclusion, as in the worked example below. Name only what image 2 really has.
 - **P-Image Try-On.** Each garment image adds cost. The schema advises against `turbo` with four or
   more garments, and recommends up to 6 garments although 11 are accepted.
 - **P-Image Upscale.** Use it as a finisher on an approved image. Outputs of 5 MP or more cost more.
@@ -145,7 +143,7 @@ metallic fabric were the usual failures: route those to a general-purpose editin
 
 Hard limits decide first:
 
-- One image per run, no mask, no negative prompt, no transparent background setting.
+- Outside P-Image 2: one image per run, no mask, no negative prompt, no transparent background.
 - 1440 px per side on P-Image, 6 MP on P-Image Ideogram, 8 MP through P-Image Upscale.
 - No size control on P-Image Edit beyond the ratio. Read the delivered size with `asset_get`.
 - No reference image on the two generators, so a look held across images goes through P-Image Edit.
@@ -157,6 +155,19 @@ call. Call `recommend` with capability `txt2img` for generation or `img2img` for
 upscaling, passing the user's own words, and let it order the candidates. A model too new to be
 measured is not a weak one. When two candidates are close and the output matters, run the same input
 on both and compare.
+
+## P-Image 2
+
+It generates and edits. Confirm its id with `search` and its fields with `model_schema_get`. Tested
+at authoring time:
+
+- **Pick it for** exact new text, product and packaging shots, one simple edit per run, transparent
+  cut-outs, and fast drafts.
+- **Split** a multi-change edit into one change per run, and keep references few.
+- **Route** existing-text edits, relighting, style references, busy or 2D scenes, and poster
+  callouts to the general-purpose lane above.
+
+Details and example prompts: [references/p-image-2.md](references/p-image-2.md).
 
 ## Worked example: a product placed into a scene
 
