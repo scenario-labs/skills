@@ -1,6 +1,6 @@
 ---
 name: scenario-kling
-description: "Use when generating or editing video with Kling models on Scenario via MCP: text-to-video, image-to-video with start and end frames, 45 s takes, 480p drafts finalized to 1080p, multi-shot scenes, reference-to-video with elements, images, clips, prompt-based video editing, motion control, lipsync, talking avatars, native audio, dialogue, 4K tiers, or replacing a deprecated Kling member. Keywords: Kling V4.5 Preview, Draft Complete, V4, Flash, V3, O1, 2.6, 2.5, Omni, Kuaishou, T2V, I2V, R2V, V2V."
+description: "Use when generating or editing video with Kling models on Scenario via MCP: text-to-video, image-to-video with start and end frames, 45 s takes, references in one composite first frame, 480p drafts finalized to 1080p, multi-shot, reference-to-video, prompt-based video editing, motion control, lipsync, talking avatars, native audio, 4K tiers, or replacing a deprecated Kling member. Keywords: Kling V4.5 Preview, Draft Complete, V4, Flash, V3, O1, 2.6, 2.5, Omni, Kuaishou, T2V, I2V, R2V, V2V."
 license: MIT
 ---
 
@@ -42,7 +42,8 @@ filter above):
 
 | Job                                       | Members                                                   |
 | ----------------------------------------- | --------------------------------------------------------- |
-| One take to 45 s, start and/or end frame  | V4.5 Preview                                              |
+| One take to 45 s, start (and end) frame   | V4.5 Preview                                              |
+| Several references, no reference input    | V4.5 Preview, composite `startImage`                      |
 | 480p draft, finalized at 1080p later      | V4.5 Preview, then V4.5 Preview Draft Complete            |
 | Text or a still to video, up to 30 s      | V4 T2V, V4 I2V (optional `endImage`)                      |
 | Fast 720p drafts, 3 to 20 s, any input    | V4 Flash                                                  |
@@ -98,16 +99,45 @@ sentences beat tag lists, and complex scenes hold together near 5 seconds, not 3
 ## V4.5 Preview: draft at 480p, complete the keeper
 
 V4.5 Preview (`model_kling-v4-5` at authoring time) is T2V and I2V in one member. Pick it for a
-single take past 30 s, an end frame without a start frame, or drafts to complete later; pick V4 for
-`multiPrompt` shots, references, or editing. Live schema, caps at authoring time:
+single take past 30 s, long detailed prompts, or drafts to complete later; pick V4 for `multiPrompt`
+shots, native reference inputs, or editing. Live schema, caps at authoring time:
 
-- `prompt` (2048 characters) is required only without a frame; `startImage` and `endImage` work
-  alone or together.
+- `prompt` (10,000 characters) is required only without `startImage`. `endImage` needs a
+  `startImage`; an end frame alone is refused.
 - A frame needs 300 px or more per side and an aspect from 2:5 to 5:2. It overrides `aspectRatio`
   (`16:9` default, `9:16`, `1:1`, `4:3`, `3:4`, `21:9`).
-- `duration` is a number, 3 to 45, default 10.
+- `duration` is a number, 3 to 45, default 10. The prompt never changes it.
 - `resolution` is `480p` or `1080p` (default). There is no draft flag: `"480p"` is the draft.
-- No `multiPrompt`, `elements`, audio switch, seed, `negativePrompt`, or precision setting.
+- No `multiPrompt`, `elements`, reference inputs, audio switch, seed, `negativePrompt`, or precision
+  setting.
+
+References in one first frame (V4.5 has no reference input, but it reads a composite start frame):
+
+1. Build one image: a top row of references side by side (character turnaround or face close-up,
+   props, setting, product), and the opening shot below it, larger. Lay it out with
+   `model_scenario-compose-image`, the platform's one compositor, so the id is fixed.
+2. Pass the composite as `startImage`, with no `endImage`.
+3. Prompt in three parts:
+   - Name the top row left to right: "From left to right, the top row shows the character, the prop,
+     the setting, and the product."
+   - Then this line verbatim: "Push in on the bottom image and start the animation from there." The
+     strip leaves the frame within the first second.
+   - Then story, one camera move, style, and sound.
+
+Prompting V4.5:
+
+- Start from the opening pose and describe the action through to its end. The frame already shows
+  clothing, style, and light: do not restate them.
+- Write who does what ("her thumb presses the button and the lid pops open"), with stable names for
+  several people. A new subject enters from a named side.
+- One flowing paragraph for a continuous take. Cut only to change angle, time, or place: then label
+  `Shot 1 (0-5 s)`, `Shot 2 (5-12 s)`, covering the duration with no gap or overlap.
+- Quote dialogue in its own language and name who speaks to whom. Budget 2.5 to 3.5 English words (4
+  to 5 Chinese characters) per second, plus pauses. Keep the speaker's face in shot for lipsync.
+- Name the sound you want ("no music, just rain and footsteps", "dialogue, no subtitles") and tie
+  cues to actions. Describe the framing you want instead of listing negatives.
+- A key action missing from a draft either never happened (trim earlier action to make time) or fell
+  off camera (change the angle). Rewrite only that shot.
 
 Draft, review, complete:
 
@@ -125,8 +155,8 @@ when you expect to discard takes; re-running the prompt at 1080p gives a differe
 ## Audio differs per generation
 
 - V4 has no audio switch. The T2V, I2V, R2V, and Flash descriptions promise native audio.
-- V4.5 Preview has no audio input, and its description promises no sound. Check the output before
-  counting on audio.
+- V4.5 Preview always generates sound (dialogue, effects, music) and cannot mute it. Describe the
+  sound in the prompt; strip the track afterwards for a silent clip.
 - Only T2V's description names multilingual dialogue at authoring time. Before counting on
   non-English speech elsewhere, read the hit's description; the fallback is Lipsync with a recorded
   track.
