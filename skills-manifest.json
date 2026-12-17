@@ -737,7 +737,7 @@
     },
     {
       "name": "scenario-pruna-image",
-      "description": "Use when generating or editing images with Pruna's P-Image models on Scenario via MCP: fast text-to-image drafts at a free pixel size, instruction edits and multi-image composites from up to 10 images, restyle, relight, outfit or text swaps, posters and layouts with exact in-image text, virtual try-on of garments on a person, or upscaling a still to 8 MP. Keywords: Pruna, P-Image, P-Image Edit, P-Image Ideogram, P-Image Try-On, P-Image Upscale, txt2img, img2img, thinking, turbo.",
+      "description": "Use when generating or editing images with Pruna's P-Image models on Scenario via MCP: fast text-to-image drafts at a free pixel size, instruction edits and composites from up to 10 images, restyle, relight, outfit or text swaps, exact in-image text on posters or packaging, transparent cut-outs, garment try-on, or upscaling a still to 8 MP. Keywords: Pruna, P-Image, P-Image 2, P-Image Edit, P-Image Ideogram, P-Image Try-On, P-Image Upscale, txt2img, img2img, thinking, turbo.",
       "group": "Image model families",
       "path": "skills/scenario-pruna-image",
       "expert": false,
