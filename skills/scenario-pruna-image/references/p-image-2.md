@@ -1,8 +1,9 @@
 # P-Image 2: test notes and example prompts
 
-Read after the main skill when the job runs on P-Image 2. Treat `model_schema_get` as the contract:
-this file names no field, so take every field name from the schema. Everything below comes from one
-round of testing at authoring time, not from the provider: check the first output.
+Read after the main skill when the job runs on P-Image 2. Confirm its id with `search`, and treat
+`model_schema_get` as the contract: this file names no field, so take every field name from the
+schema. Everything below comes from one round of testing at authoring time, not from the provider:
+check the first output.
 
 ## What held up
 

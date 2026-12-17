@@ -12,8 +12,8 @@ P-Image, Pruna's image family on Scenario, is five members with one job each: a 
 generator, an instruction editor that also composes from several images, a text-rendering generator
 with a reasoning dial, a garment try-on, and an upscaler. No member infers a mode from its inputs,
 so pick the member by the job. These five return one image per run, and none exposes a mask, a
-negative prompt, an output count, or an output format. P-Image 2 is covered below. The provider says
-larger models may suit highly complex or reasoning-heavy tasks.
+negative prompt, an output count, or an output format. The provider says larger models may suit
+highly complex or reasoning-heavy tasks.
 
 Treat `model_schema_get` as the contract. Rules below marked "to test" come from the provider's
 guidance or from practitioner reports on related open-weight models, untested on Scenario at
@@ -158,16 +158,10 @@ on both and compare.
 
 ## P-Image 2
 
-It generates and edits. Confirm its id with `search` and its fields with `model_schema_get`. Tested
-at authoring time:
-
-- **Pick it for** exact new text, product and packaging shots, one simple edit per run, transparent
-  cut-outs, and fast drafts.
-- **Split** a multi-change edit into one change per run, and keep references few.
-- **Route** existing-text edits, relighting, style references, busy or 2D scenes, and poster
-  callouts to the general-purpose lane above.
-
-Details and example prompts: [references/p-image-2.md](references/p-image-2.md).
+It generates and edits. Pick it for exact new text, packaging and product shots, transparent
+cut-outs, and one simple edit per run. Split multi-change edits, one change per run, and keep
+references few. For other jobs, call `recommend`. See
+[references/p-image-2.md](references/p-image-2.md).
 
 ## Worked example: a product placed into a scene
 
