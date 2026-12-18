@@ -65,6 +65,16 @@ npx skills add scenario-labs/skills --skill scenario scenario-inspiration scenar
 **By role or goal.** [INSTALL.md](INSTALL.md) groups the skills by job, from 2D artist to producer,
 and by outcome, from game art to ChatGPT pets, with one command each.
 
+**claude.ai and Claude Desktop.** First try adding `scenario-labs/skills` as a plugin marketplace.
+This path is unverified. If it does not load, download the ZIP for the grouping you need from the
+[latest release](https://github.com/scenario-labs/skills/releases/latest) and upload it through
+**Customize > Plugins > Add > Upload plugin**.
+
+Start with one grouping, such as `scenario-socials.zip` for ChatGPT pets. Every enabled skill loads
+its description at startup. Each ZIP includes `scenario` and the Scenario MCP connector. Uploading a
+single skill ZIP is unsupported because links to sibling skills can break. Expert tools are
+unavailable here because they need access to software on your computer.
+
 **Expert tools.** A family installs as one set, since its specialists import the lead skill's
 scripts: select its "Expert tools" group in the installer menu, or run the command in its family
 README ([ZBrush](skills/dcc/zbrush/README.md), [Blender](skills/dcc/blender/README.md),
