@@ -41,11 +41,13 @@ function addSkill(files, skill) {
 }
 
 // Inline links and images share a destination syntax. Reference links store
-// their destination in a separate [label]: definition.
+// their destination in a separate [label]: definition. Escape pairs (\\ and
+// \`) are consumed before a backtick can open a code span, so an escaped
+// backtick stays literal text.
 function* destinations(markdown) {
   const prose = markdown
     .replace(/^ {0,3}(`{3,}|~{3,}).*?^ {0,3}\1[ \t]*$/gms, "")
-    .replace(/(`+)[^`]*?\1/g, "");
+    .replace(/\\[\\`]|(`+)[^`]*?\1/g, (match, ticks) => (ticks ? "" : match));
   const links =
     /(?:\]\(|^ {0,3}\[[^\]\n]+\]:)\s*(?:<([^>\n]+)>|((?:\\.|[^\s()\\]|\([^()\s]*\))+))/gm;
   for (const match of prose.matchAll(links)) {
