@@ -134,6 +134,12 @@ function build(plans) {
       });
       renameSync(path.join(stage, archive), path.join(output, archive));
     }
+    // Drop archives from earlier builds whose grouping no longer exists.
+    for (const file of readdirSync(output)) {
+      if (file.endsWith(".zip") && !plans.has(file.slice(0, -4))) {
+        rmSync(path.join(output, file));
+      }
+    }
   } finally {
     rmSync(stage, { recursive: true, force: true });
   }

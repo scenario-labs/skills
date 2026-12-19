@@ -73,6 +73,21 @@ test("builds one reproducible, self-contained ZIP per core grouping", (t) => {
   assert.deepEqual(readFileSync(archive), first);
 });
 
+test("rebuild removes archives for groupings that no longer exist", (t) => {
+  const { cwd, write, run } = fixture(t);
+  run();
+  const groupings = [
+    { title: "Getting started", skills: ["scenario"] },
+    { title: "Pets", skills: ["create", "update"] },
+  ];
+  write("skills.sh.json", JSON.stringify({ groupings }));
+  run();
+  assert.deepEqual(readdirSync(join(cwd, "dist/plugins")).sort(), [
+    "scenario-getting-started.zip",
+    "scenario-pets.zip",
+  ]);
+});
+
 test("--check validates without creating dist", (t) => {
   const { cwd, run } = fixture(t);
   run("--check");
