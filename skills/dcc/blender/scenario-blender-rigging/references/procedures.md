@@ -517,7 +517,12 @@ for pose in range(6):
                     pb = arm.pose.bones[name]
                     pb.matrix = delta @ pb.bone.matrix_local
                     bpy.context.view_layer.update()  # child assignment reads its posed parent
-    error = worst(R.world_coords(body), R.world_coords(moved))
+    original, transferred = R.world_coords(body), R.world_coords(moved)
+    if pose == 0:
+        rest = original, transferred
+    elif np.array_equal(original, rest[0]) or np.array_equal(transferred, rest[1]):
+        raise ValueError(f"Pose {pose} did not move both meshes. Check Pose Position and modifiers.")
+    error = worst(original, transferred)
     errors.append(error)
     if not error < 1e-4:
         raise ValueError(f"Pose {pose} differs by {error} m")
