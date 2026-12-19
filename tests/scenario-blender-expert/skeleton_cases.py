@@ -83,8 +83,10 @@ def scene():
     return dict(source=source, target=target, body=body)
 
 
-def run(repeat_turn=False):
+def run(repeat_turn=False, rest_position=False):
     scope = scene()
+    if rest_position:
+        scope["target"].data.pose_position = "REST"  # the copied rig keeps it
     samples = []
     world_coords = R.world_coords
 
@@ -102,9 +104,13 @@ def run(repeat_turn=False):
         try:
             exec(code, scope)
         except ValueError as error:
+            if rest_position:
+                return str(error)
             if not repeat_turn:
                 raise
             return str(error), scope["errors"][-1]
+    if rest_position:
+        raise AssertionError("The sweep accepted a rig in Rest Position")
     if repeat_turn:
         raise AssertionError("The sweep accepted a repeated local turn")
 
@@ -137,4 +143,5 @@ def run(repeat_turn=False):
 
 result = run()
 result["failure"], result["repeated_error"] = run(repeat_turn=True)
+result["stationary"] = run(rest_position=True)
 OUT.write_text(json.dumps(result, indent=1), encoding="utf-8")

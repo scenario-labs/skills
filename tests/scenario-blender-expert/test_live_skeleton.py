@@ -50,6 +50,9 @@ class SkeletonMove(unittest.TestCase):
         self.assertIn("Pose 1 differs", self.r["failure"])
         self.assertGreaterEqual(self.r["repeated_error"], 1e-4)
 
+    def test_rest_position_rig_fails_the_motion_gate(self):
+        self.assertIn("Pose 1 did not move both meshes", self.r["stationary"])
+
     def test_roll_and_baked_rest(self):
         self.assertLess(self.r["roll_error"], 1e-6)
         self.assertLess(self.r["axes_error"], 1e-5)
