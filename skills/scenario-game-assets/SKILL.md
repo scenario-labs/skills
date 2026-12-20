@@ -193,15 +193,15 @@ painted into one image.
   each cut leaves, also priced. It returns the cutouts plus a rebuilt background (the rearmost
   plane), one asset each; `asset_display` them one at a time. A plane cut from a viewport-sized
   painting is only viewport-wide, but a scrolling plane needs bleed past both camera edges.
-  Canvas-expansion tools repaint an opaque image and would fill a cutout's transparent gaps, so
-  widen the painting before splitting it (`recommend` with `capability: "img2img"` and the expand
-  need; size the painting for the largest required scroll range; all split planes inherit that
-  width), or take the second route for the near planes.
+  Canvas-expansion tools repaint an opaque image and would fill a cutout's transparent gaps. So
+  widen the painting before splitting it, or take the second route for the near planes. Widen with
+  `recommend` (`capability: "img2img"`, the expand need), sized for the largest required scroll
+  range: all split planes inherit that width.
 - **Generate one plane per run.** Fix the camera, horizon line, light direction and palette words,
-  then vary only the plane's content: the sky and far plane as an ordinary opaque image, each nearer
-  plane as a cutout (a native-alpha generator, or a plain field plus the removal pass above). Say
-  what the plane must not contain ("no ground, no sky") so the planes do not repeat each other, and
-  size each plane for the viewport plus its full horizontal scroll-offset range; looping requires
+  then vary only the plane's content. The sky and far plane are an ordinary opaque image; each
+  nearer plane is a cutout (a native-alpha generator, or a plain field plus the removal pass above).
+  Say what the plane must not contain ("no ground, no sky") so the planes do not repeat each other.
+  Size each plane for the viewport plus its full horizontal scroll-offset range; looping requires
   seamless edges.
 
 Check the stack before exporting: `model_scenario-compose-image` (a fixed first-party id, Scenario's
