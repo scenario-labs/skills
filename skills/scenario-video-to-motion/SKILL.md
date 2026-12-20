@@ -68,8 +68,8 @@ filling it:
 - Controls worth setting when present: `moveInPlace` for game locomotion driven by code, `loop` for
   cycles, the frame rate field (named `frameRate`, `fps`, or `targetFps`), keyframe cleanup, and the
   `forward` and `up` axes when the motion arrives turned or lying down.
-- A rest-pose field (such as `restPose`) adds a rest-pose frame at the start: turn it off for a loop
-  or an engine clip that must open on the move, and check the first frame either way.
+- A field that adds a rest-pose frame at the start (such as `restPose`): turn it off for a loop or
+  an engine clip that must open on the move, and check the first frame either way.
 - Face capture and multi-person tracking both carry `cost_impact`.
 
 ## Motion from a text prompt
