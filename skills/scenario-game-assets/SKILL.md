@@ -10,12 +10,12 @@ license: MIT
 
 Scenario's public catalog carries purpose-trained models per asset type (sprites, icons, props,
 tilesets, isometric scenes, pixel art, concept art) plus utilities for background removal,
-upscaling, and pixel cleanup. Discover by asset type, inspect the schema, generate, post-process,
-export. A sheet whose cells are one character's animation frames, and any walk cycle, loop, or GIF,
-belongs to `scenario-sprite-animation`. Connection and core loop: see the `scenario` skill. If a
-sibling skill named here is missing from your available skills, load it with `skill_get` (Scenario
-MCP) or ask the user to install it (https://github.com/scenario-labs/skills#install); unattended,
-proceed from tool schemas and flag the gap.
+upscaling, and pixel cleanup. A sheet whose cells are one character's animation frames, and any walk
+cycle, loop, or GIF, belongs to `scenario-sprite-animation`. Connection and core loop: see the
+`scenario` skill. If a sibling skill named here is missing from your available skills, load it with
+`skill_get` (Scenario MCP) or ask the user to install it
+(https://github.com/scenario-labs/skills#install); unattended, proceed from tool schemas and flag
+the gap.
 
 ## Quick reference
 
@@ -46,19 +46,19 @@ Request: "four style-matched potion icons with transparent backgrounds for an RP
    native-alpha model wants the subject alone, never the word transparent). The schema's
    sample-count parameter repeats one prompt for variants of one item; different items are separate
    runs varying only the item ("mana potion", "stamina potion") with the wording template fixed.
-   Price with `dry_run=true` first (one dry run prices one leg; multiply across the batch), then
-   launch with `wait=false`. Stop launching at the first 429. On `parallel-custom-jobs` the refused
-   run created no job: keep at most `actionLimit` jobs in flight, launching it and the rest only as
-   `jobs_wait` retires jobs (with none in flight at the refusal, report the items not launched and
-   stop). Other classes follow `scenario`, never a re-submit inside `remainingSeconds`.
+   Price with `dry_run=true` first, only legs whose inputs exist (one dry run prices one leg;
+   multiply across the batch). Quote steps 5 and 6 from their `recommend` entries and `dry_run` each
+   once its input exists, never on an invented id (see `scenario`). Launch with `wait=false`. Stop
+   launching at the first 429. On `parallel-custom-jobs` the refused run created no job: keep at
+   most `actionLimit` jobs in flight, launching it and the rest only as `jobs_wait` retires jobs
+   (with none in flight at the refusal, report the items not launched and stop). Other classes
+   follow `scenario`, never a re-submit inside `remainingSeconds`.
 4. `jobs_wait` job_ids=["<returned job_id>"] (up to 32 ids, one call covers the batch); on timeout
    re-call with the returned `pending_job_ids`, never a second `model_run`. Then `asset_display` to
    review, one `asset_id` per call.
-5. Transparency, only for an opaque pick: `recommend` for background removal (Photoroom, Pixelcut,
-   851 Labs at authoring time), `model_schema_get` the pick, then `model_run` with its image field
-   set to the generated asset id.
-6. Optional: upscale keepers (`recommend` for upscaling, `model_schema_get` as always; upscalers go
-   2x to 8x and beyond).
+5. Transparency, only for an opaque pick: `recommend` for background removal, `model_schema_get` the
+   pick, then `model_run` with its image field set to the generated asset id.
+6. Optional: upscale keepers (`recommend` for upscaling, `model_schema_get` as always).
 7. `asset_download` asset_id, format="png" (PNG keeps alpha). Follow redirects:
    `curl -L -o potion.png "<url>"`.
 
