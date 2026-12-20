@@ -81,7 +81,8 @@ the performance as video.
 
 - The output choice above still applies. For motion only, prefer a member that returns motion alone.
   At authoring time: Viggle Text to Motion picks its skeleton with `rig`, NVIDIA Kimodo and Meshy
-  Text to Motion take no character, and Uthana Text to Motion's `animationOnly` drops the mesh.
+  Text to Motion take no character, and Uthana Text to Motion needs no mesh: it animates its own
+  character, and `animationOnly` drops that mesh.
 - Fill fields by `kind` and set the controls as above.
 - Set one character field on Cartwheel Text to Motion and on Cartwheel Video to Motion (the
   multi-person member below), even though the schema marks both optional. With neither, the run and
@@ -94,7 +95,8 @@ the performance as video.
 - Cartwheel Swing Choreo falls back to a default Cartwheel character. It directs up to four people
   step by step. Its `restPose` is on by default.
 - NVIDIA Kimodo takes `prompts` as an array, one or two actions per entry, played in order with
-  transitions, and a matching `durations` array. Its `numOutputs` carries `cost_impact`.
+  transitions. `durations` takes one value for every prompt or one per prompt, each 1 to 10 seconds
+  at authoring time. Its `numOutputs` carries `cost_impact`.
 - Durations cap per member: at authoring time 3 to 8 seconds on Cartwheel Text to Motion, 5 to 15 on
   Swing Choreo. Read the duration field in `model_schema_get`.
 
