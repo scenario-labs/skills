@@ -130,8 +130,10 @@ Nearly every `train` failure is dataset handling, not hyper-parameters.
   `recommend` or `search`.
 - Passing local paths or URLs to `train`: upload with `upload_asset` first and pass asset ids;
   anything else surfaces as a body-shape error naming `assetId`.
-- Reading 400 `Custom models only are supported for this endpoint` as a parameter problem: the route
-  accepts your own trained models only; re-read the id from `models_list`.
+- Re-sending the trained id after `model_run` returns 400
+  `Custom models only are supported for this endpoint`. A LoRA or composition never runs by its own
+  id, and no parameter or id lookup fixes it. Call `model_schema_get` on the trained id and run the
+  base its `run_with` names (step 7).
 - Launching several epochs with no `sample_prompts`: the run completes, but with one epoch and no
   previews, so the quote bought no comparison.
 - Treating a quote as a launch. `configure` returns `training_started: false` and no job; launch
