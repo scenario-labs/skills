@@ -106,6 +106,7 @@ test("rejects broken links in nested Markdown before any output", (t) => {
     "\\```[x](missing.md)`",
     "```\ncode\n````\n[prose](missing.md)\n```",
     "~~~\ncode\n~~~~\n[prose](missing.md)\n~~~",
+    "``\\`\n\n[x](missing.md)\n\n``",
   ]) {
     write("skills/update/references/example.md", link);
     assert.throws(() => run(), /example.md: invalid plugin link/);
