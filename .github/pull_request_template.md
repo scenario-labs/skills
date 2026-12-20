@@ -21,8 +21,9 @@ change are three PRs. See CONTRIBUTING.md and AGENTS.md.
 - [ ] For a new or changed skill: the application test from docs/application-test.md ran
       (`/skills:validate <name>`), and the result is summarized below
 
-<!-- Application test result: the task used, pass or fail, what was fixed,
-     and a link to the report comment /skills:validate posted.
+<!-- For each skill, give the task, plan or live mode, tested SHA, verdict,
+     fixes and verified artifact link (docs/validation-evidence.md).
+     Flag older results and any publication blocker.
      When docs/application-test.md "When to run it" lets you skip it, write
      "not applicable" and the criterion that applies instead. -->
 
