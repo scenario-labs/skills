@@ -47,8 +47,9 @@ Request: "four style-matched potion icons with transparent backgrounds for an RP
    runs varying only the item ("mana potion", "stamina potion") with the wording template fixed.
    Price before launching:
    - `dry_run=true` prices one leg whose inputs exist; multiply across the batch.
-   - Add steps 5 and 6 at their `recommend` entry's `cost_summary`: a per-asset median of past runs,
-     which a `cost_impact` field (an upscale factor) can move. State the total as an estimate.
+   - Add steps 5 and 6, only where this run needs them, at their `recommend` entry's `cost_summary`:
+     a per-asset median of past runs, which a `cost_impact` field (an upscale factor) can move.
+     State the total as an estimate.
    - Over the task's budget, or when the budget allows no estimate error, report the quote and stop.
      Never buy a trial run to learn a price the budget does not cover.
    - `dry_run` each later leg once its input exists, never on an invented id (see `scenario`).
