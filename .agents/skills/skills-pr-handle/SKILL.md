@@ -222,14 +222,24 @@ head, so `--dir` finds nothing: take its name from the deleted path
 (`git diff --name-only --diff-filter=D "origin/$BASE"..."$HEAD_REF"`), the folder name under
 `skills/` or under the family.
 
-Apply the criteria in `docs/application-test.md` "When to run it" to each skill. When they call for
-the test, run `$skills-validate` (Claude: `/skills:validate`) for the skill name, following
-`.agents/skills/skills-validate/SKILL.md` end to end, including posting the report to this PR.
+Apply "When to run it" in `docs/application-test.md` to each skill after the fixes. List the
+qualifying skills, tasks and budgets together. Collect missing live scope choices once for the
+batch. Keep each generation minimal. `--plan-only` needs no live setup.
 
-If several skills qualify, run validate once per skill, sequentially. Pass `--plan-only` when that
-flag was in the invocation arguments. Live runs spend Scenario credits: keep generations minimal and
-ask which team and project to use before spending, exactly as the validation command requires. A
-quarantined fork runs it under the rules in step 1.
+Run `$skills-validate <name> --pr <PR>` (Claude: `/skills:validate`) for each qualifying skill.
+Follow `.agents/skills/skills-validate/SKILL.md`, including fork quarantine. Pass along full
+mechanical results for the same unchanged tree. Each skill gets a fresh tester and its own
+[validation artifact](../../../docs/validation-evidence.md).
+
+Forward `--plan-only` when requested. Independent plans can run concurrently in isolated contexts on
+the same revision. Keep live runs, fork reviews and publication sequential. After a fix, check which
+skills used the changed files and rerun affected tests with fresh agents.
+
+Collect the verified links in one table for the PR's Validation section. Include the skill, task,
+mode, tested SHA, verdict and fixes. When authorized to edit the same-repo PR body, refresh just
+that section once, preserving unrelated text and bot blocks. Read it back and check the links
+against the latest verified plan and live reports. Otherwise return the table. Flag results
+predating the current head. Never edit a fork PR's body. Keep local paths out of public text.
 
 ## 8. Report
 
@@ -243,7 +253,6 @@ End with a short status:
   raised, or noted as pre-existing)
 - Each open thread: its class and action, with the reply URL when you posted one, and the threads
   `--resolve` would close when it was not passed
-- Skills validated (name, verdict, report URL, and, when the run saved files, the upload pick and
-  the offer to open the evidence folder from the validation command's step 7) or an explicit "no
-  skill validation needed" with the skip criterion that applies
+- Validation table with artifact links or local paths and publication blockers, or "no skill
+  validation needed" with the skip criterion that applies
 - Anything still blocked on the user

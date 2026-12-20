@@ -1214,6 +1214,8 @@ interruptible
 interstitials
 ints
 iridesce
+isinstance
+itertools
 itoo
 jansson
 jitspoe
