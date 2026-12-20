@@ -44,10 +44,12 @@ function addSkill(files, skill) {
 // their destination in a separate [label]: definition. Escape pairs (\\ and
 // \`) are consumed before a backtick can open a code span, so an escaped
 // backtick stays literal text. A span opens and closes on backtick runs of
-// the same length; shorter or longer runs inside it are plain content.
+// the same length; shorter or longer runs inside it are plain content. A
+// fenced block closes on a run of its fence character at least as long as
+// the opener.
 function* destinations(markdown) {
   const prose = markdown
-    .replace(/^ {0,3}(`{3,}|~{3,}).*?^ {0,3}\1[ \t]*$/gms, "")
+    .replace(/^ {0,3}((`|~)\2{2,}).*?^ {0,3}\1\2*[ \t]*$/gms, "")
     .replace(/\\[\\`]|(`+)(?:[\s\S]*?(?<!`)\1(?!`))?/g, (match, ticks) =>
       ticks && match.length > ticks.length ? "" : match,
     );

@@ -104,6 +104,8 @@ test("rejects broken links in nested Markdown before any output", (t) => {
     "[example][ref]\n\n[ref]: missing.md",
     "\\` [escaped](missing.md) `",
     "\\```[x](missing.md)`",
+    "```\ncode\n````\n[prose](missing.md)\n```",
+    "~~~\ncode\n~~~~\n[prose](missing.md)\n~~~",
   ]) {
     write("skills/update/references/example.md", link);
     assert.throws(() => run(), /example.md: invalid plugin link/);
@@ -122,6 +124,17 @@ test("skips links in a code span holding a shorter backtick run", (t) => {
   const { write, run } = fixture(t);
   write("skills/update/references/example.md", "``\\`[x](missing.md)``");
   run("--check");
+});
+
+test("skips links in a fenced block closed by a longer run", (t) => {
+  const { write, run } = fixture(t);
+  for (const block of [
+    "```\n[x](missing.md)\n````",
+    "~~~\n[x](missing.md)\n~~~~~",
+  ]) {
+    write("skills/update/references/example.md", block);
+    run("--check");
+  }
 });
 
 test("rejects unknown skills, mixed groups and missing scenario", (t) => {
