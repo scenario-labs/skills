@@ -68,6 +68,8 @@ filling it:
 - Controls worth setting when present: `moveInPlace` for game locomotion driven by code, `loop` for
   cycles, the frame rate field (named `frameRate`, `fps`, or `targetFps`), keyframe cleanup, and the
   `forward` and `up` axes when the motion arrives turned or lying down.
+- A rest-pose field (such as `restPose`) adds a rest-pose frame at the start: turn it off for a loop
+  or an engine clip that must open on the move, and check the first frame either way.
 - Face capture and multi-person tracking both carry `cost_impact`.
 
 ## Motion from a text prompt
@@ -77,17 +79,20 @@ Choose them when there is no footage, or the user describes the action rather th
 Generating a reference clip first (see Footage below) adds a paid step, but lets the user approve
 the performance as video.
 
-- The output choice above still applies. Some take your character (a mesh, or a reference image),
-  some return motion on a skeleton picked with a field such as `rig`, and some take no character at
-  all.
+- The output choice above still applies. For motion only, prefer a member that returns motion alone.
+  At authoring time: Viggle Text to Motion picks its skeleton with `rig`, NVIDIA Kimodo and Meshy
+  Text to Motion take no character, and Uthana Text to Motion's `animationOnly` drops the mesh.
 - Fill fields by `kind` and set the controls as above.
 - Set one character field on Cartwheel Text to Motion and on Cartwheel Video to Motion (the
   multi-person member below), even though the schema marks both optional. With neither, the run and
-  its `dry_run` fail with 400 `Provide a reference image or a 3D model.` A character image carries
-  `cost_impact`.
+  its `dry_run` fail with 400 `Provide a reference image or a 3D model.`
+  - `characterModel` is auto-rigged; from a `characterFile` image, Cartwheel generates a character,
+    which carries `cost_impact`.
+  - Neither schema has an animation-only flag, so the mesh always comes back. For motion only,
+    retarget in a DCC, then drop it.
+  - The schema does not name the returned skeleton: inspect the download before retargeting.
 - Cartwheel Swing Choreo falls back to a default Cartwheel character. It directs up to four people
-  step by step. Its `restPose` (on by default) adds one rest-pose frame at the start: turn it off
-  for an engine clip that must open on the move.
+  step by step. Its `restPose` is on by default.
 - NVIDIA Kimodo takes `prompts` as an array, one or two actions per entry, played in order with
   transitions, and a matching `durations` array. Its `numOutputs` carries `cost_impact`.
 - Durations cap per member: at authoring time 3 to 8 seconds on Cartwheel Text to Motion, 5 to 15 on
@@ -172,8 +177,9 @@ The user has a phone clip of a dance and a character GLB, and wants an Unreal-re
 5. `model_run` with `dry_run: true` and quote the price. Then run with `wait: false`: these jobs
    take minutes. Retire it with `jobs_wait`, re-calling with `pending_job_ids` on timeout.
 6. `asset_display` the result, or open it in a DCC. Check the facing, that the feet meet the ground,
-   and that the loop point does not pop. If facing is wrong, check `forward` and `up` when the
-   schema exposes them before blaming the capture. A preview link alone is not a visual check.
+   that the first frame is not a rest pose, and that the loop point does not pop. If facing is
+   wrong, check `forward` and `up` when the schema exposes them before blaming the capture. A
+   preview link alone is not a visual check: unattended, report these checks as unverified.
 7. `asset_download` with no `format`, and hand over the file with the skeleton it uses.
 
 ## Common mistakes
