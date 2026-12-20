@@ -2,7 +2,7 @@
 
 Publish one Markdown artifact per skill and mode on the selected GitHub PR or issue. Put the
 verdict, tested revision and supporting evidence together. Use the same procedure for development
-comparisons and benchmarks. Use `benchmark-<skill>-<case>` for a standalone comparison.
+comparisons and benchmarks.
 
 ## Before the run
 
@@ -108,7 +108,11 @@ the original locally, publish the preview and state that the original is unavail
 
 ## Publish to the selected destination
 
-Run from the report directory. Set `NAME=validation-$SKILL-$MODE` with `MODE=plan` or `MODE=live`.
+Run from the report directory. Choose the name by report type before listing or publishing:
+
+- Validation report: `NAME=validation-$SKILL-$MODE` with `MODE=plan` or `MODE=live`.
+- Standalone benchmark: `NAME=benchmark-$SKILL-$CASE` with a stable case name such as `rig-import`.
+
 Pass one `--attach` per local reference. Omit all attachment flags for text alone.
 
 **Pull request.** Before each write, compare `gh pr view "$PR_URL" --json headRefOid -q .headRefOid`
@@ -158,9 +162,37 @@ gh api -X PUT "repos/$REPO/pulls/$PR/artifacts/$NAME" -F body=@report.md -f comm
 gh api "repos/$REPO/pulls/$PR/artifacts/$NUMBER" --jq .artifact
 ```
 
+The [issue list](https://docs.github.com/en/rest/issues/artifacts#list-issue-artifacts) omits the
+`Link` header. Request numbered pages until one is empty. Stop without writing if any request fails.
+
 ```bash
-gh api --paginate "repos/$REPO/issues/$ISSUE/artifacts"
-# Choose POST for creation or PATCH for an existing report.
+python3 - "$REPO" "$ISSUE" "$NAME" <<'PY'
+import json
+import sys
+from itertools import count
+from subprocess import check_output
+
+repo, issue, name = sys.argv[1:]
+matches = []
+for page in count(1):
+    endpoint = f"repos/{repo}/issues/{issue}/artifacts?per_page=100&page={page}"
+    rows = json.loads(check_output(["gh", "api", endpoint]))
+    if not isinstance(rows, list):
+        raise SystemExit("Unexpected issue artifact response")
+    if not rows:
+        break
+    for row in rows:
+        if row["name"] == name:
+            matches.append([row["number"], row["creator"]["login"], row["type"]])
+print(json.dumps(matches))
+PY
+```
+
+Use POST only after a successful lookup returns `[]`. For PATCH, verify the number, creator, type
+and purpose of the matching artifact. Stop on ambiguity.
+
+```bash
+# Run only the chosen write, then read back the artifact.
 gh api -X POST "repos/$REPO/issues/$ISSUE/artifacts" -f name="$NAME" -F body=@report.md
 gh api -X PATCH "repos/$REPO/issues/$ISSUE/artifacts/$NUMBER" -F body=@report.md
 gh api "repos/$REPO/issues/$ISSUE/artifacts/$NUMBER" --jq .artifact
