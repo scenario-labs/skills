@@ -43,11 +43,14 @@ function addSkill(files, skill) {
 // Inline links and images share a destination syntax. Reference links store
 // their destination in a separate [label]: definition. Escape pairs (\\ and
 // \`) are consumed before a backtick can open a code span, so an escaped
-// backtick stays literal text.
+// backtick stays literal text. A span opens and closes on backtick runs of
+// the same length; shorter or longer runs inside it are plain content.
 function* destinations(markdown) {
   const prose = markdown
     .replace(/^ {0,3}(`{3,}|~{3,}).*?^ {0,3}\1[ \t]*$/gms, "")
-    .replace(/\\[\\`]|(`+)[^`]*?\1/g, (match, ticks) => (ticks ? "" : match));
+    .replace(/\\[\\`]|(`+)(?:[\s\S]*?(?<!`)\1(?!`))?/g, (match, ticks) =>
+      ticks && match.length > ticks.length ? "" : match,
+    );
   const links =
     /(?:\]\(|^ {0,3}\[[^\]\n]+\]:)\s*(?:<([^>\n]+)>|((?:\\.|[^\s()\\]|\([^()\s]*\))+))/gm;
   for (const match of prose.matchAll(links)) {
@@ -135,9 +138,10 @@ function build(plans) {
       renameSync(path.join(stage, archive), path.join(output, archive));
     }
     // Drop archives from earlier builds whose grouping no longer exists.
-    for (const file of readdirSync(output)) {
-      if (file.endsWith(".zip") && !plans.has(file.slice(0, -4))) {
-        rmSync(path.join(output, file));
+    for (const entry of readdirSync(output, { withFileTypes: true })) {
+      const name = entry.name.slice(0, -4);
+      if (entry.isFile() && entry.name.endsWith(".zip") && !plans.has(name)) {
+        rmSync(path.join(output, entry.name));
       }
     }
   } finally {

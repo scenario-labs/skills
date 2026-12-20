@@ -103,6 +103,7 @@ test("rejects broken links in nested Markdown before any output", (t) => {
     "[absolute](/skills/scenario/SKILL.md)",
     "[example][ref]\n\n[ref]: missing.md",
     "\\` [escaped](missing.md) `",
+    "\\```[x](missing.md)`",
   ]) {
     write("skills/update/references/example.md", link);
     assert.throws(() => run(), /example.md: invalid plugin link/);
@@ -114,6 +115,12 @@ test("rejects broken links in nested Markdown before any output", (t) => {
 test("skips links inside a code span after an escaped backslash", (t) => {
   const { write, run } = fixture(t);
   write("skills/update/references/example.md", "\\\\`[code](missing.md)`");
+  run("--check");
+});
+
+test("skips links in a code span holding a shorter backtick run", (t) => {
+  const { write, run } = fixture(t);
+  write("skills/update/references/example.md", "``\\`[x](missing.md)``");
   run("--check");
 });
 
