@@ -384,8 +384,8 @@ Python, bridges, MCP servers, and command lines.
   - `/pr-handle-comments` answers review threads.
 - `/skills:pr-handle <PR>` (`.claude/commands/skills/`) handles a whole PR: it adds the fork
   quarantine, the discovery and script audits, and the validation decision to `/pr-handle-comments`.
-- A PR body follows the template, "What and why" in two sentences at most. It links the report
-  `/skills:validate` posts as a PR comment.
+- A PR body follows the template, "What and why" in two sentences at most. Link each verified
+  [validation artifact](docs/validation-evidence.md) with its mode, tested SHA and verdict.
 - Update a pushed PR branch by merging its base into it. Never rebase or force-push a pushed branch.
 - A branch built on an open PR's branch targets that branch, never `main`, and its body names the
   parent. After the parent lands, merge `main` into it.
@@ -442,10 +442,8 @@ never its copy `.cursor/BUGBOT.md`.
 - Before merging a new or changed skill, run the application test. Mechanical validation checks the
   format; the application test checks whether the skill actually teaches. When it may be skipped:
   [docs/application-test.md](docs/application-test.md#when-to-run-it).
-- `/skills:validate <name>` (`.claude/commands/skills/`) drives that test: a clean-room agent runs
-  the working-tree copy against the real MCP server, in a team and project you choose. The graded
-  report goes to the branch's PR; with none, it asks what to do. `--plan-only` runs the zero-cost
-  planning variant.
+- `/skills:validate <name>` runs a clean-room test in the chosen scope. Publish the report and
+  evidence together as a PR artifact. `--plan-only` costs nothing. `--no-post` keeps files local.
 - Before running or grading an application test, read
   [docs/application-test.md](docs/application-test.md): the protocol, plus the rules learned from
   past runs (MCP argument traps, `usage` and CU attribution, video checks, paid-run discipline).
