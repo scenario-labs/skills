@@ -1,11 +1,12 @@
 """Playwright QA for a built playable.
 
 Usage: python3 qa.py <project_dir> [--speed 2]
-                    [--only hook,idle,touch_idle,active,fail,replay,cta,gate,lang,shots]  (the default: all)
+                    [--only hook,idle,touch_idle,active,fail,hold,replay,cta,gate,lang,shots]  (the default: all)
 
 Needs <project_dir>/qa_bot.py with:
   def active(snap, t) -> action      # a good player
   def fail(snap, t) -> action        # a player who loses (optional)
+  def hold(snap, t) -> action        # a player who holds one position from the first touch (optional)
   STORYBOARD = [(name, trigger)]     # active run; trigger: {"time": s} | {"snap": fn} |
                                      #   {"event": n, "nth": k, "delay": s, "data": {key: value | {">=": v}}}
                                      # v5: add "best": fn(snap) -> score and "window": s (default 1.5) to keep
@@ -33,7 +34,7 @@ The game exposes window.__qa() (snapshot with client-coordinate targets) and win
 Checks: the untouched hook moves within 1.5 s and stays silent, the idle run and a touch-once-then-idle
 run reach the end card (untouched: nothing plays, qa().progress stays 0, end card by 15 s; a started round's line
 holds at most 1.5 s), Replay restarts the game, the active run wins in 33-52 s, the fail run loses (within a quarter
-of the goal when the result reports score and goal), both the in-play pill
+of the goal when the result reports score and goal), the hold run does not lose (when qa_bot.hold is defined), both the in-play pill
 (PA.pillRect) and the end-card CTA call the network API, zero network
 requests, no console errors, file sizes under each network's limit. Writes qa/report.json and qa/*.png.
 A partial run (--only) writes qa/report_<only>.json and leaves the full report.json alone.
@@ -74,7 +75,7 @@ from playwright.sync_api import TimeoutError as PlaywrightTimeoutError, sync_pla
 ap = argparse.ArgumentParser()
 ap.add_argument("project")
 ap.add_argument("--speed", type=float, default=2)
-ap.add_argument("--only", default="hook,idle,touch_idle,active,fail,replay,cta,gate,lang,shots")
+ap.add_argument("--only", default="hook,idle,touch_idle,active,fail,hold,replay,cta,gate,lang,shots")
 ap.add_argument("--timeout", type=float, default=95, help="max in-game seconds per run")
 args = ap.parse_args()
 root = Path(args.project).resolve()
@@ -288,7 +289,7 @@ def run(browser, mode, shots=False):
             return {"tap_rel": (0.5, 0.55)}
         return None
     policy = {"active": getattr(bot, "active", None), "fail": getattr(bot, "fail", None),
-              "touch_idle": touch_once}.get(mode)
+              "hold": getattr(bot, "hold", None), "touch_idle": touch_once}.get(mode)
     taken, board = set(), (list(getattr(bot, "STORYBOARD_IDLE" if mode == "idle" else "STORYBOARD", []))
                            if shots else [])
     pending, best_scores = {}, {}          # v5: "best" storyboard frames still being chosen
@@ -689,6 +690,8 @@ with sync_playwright() as pw:
         report["runs"]["active"] = run(browser, "active", shots="shots" in only)
     if "fail" in only and hasattr(bot, "fail"):
         report["runs"]["fail"] = run(browser, "fail")
+    if "hold" in only and hasattr(bot, "hold"):
+        report["runs"]["hold"] = run(browser, "hold")
     if "replay" in only:
         report["runs"]["replay"] = replay_check(browser)
     if "cta" in only:
@@ -742,6 +745,9 @@ if "fail" in R:
     _res = next((e.get("data") or {} for e in R["fail"]["events"] if e["name"] == "result"), {})
     if isinstance(_res.get("score"), (int, float)) and isinstance(_res.get("goal"), (int, float)) and _res["goal"] > 0:
         C["fail_path_ends_close"] = _res["score"] >= 0.75 * _res["goal"]
+if "hold" in R:
+    # a one-lane strategy is often what viewers try first: losing that way is a design defect QA should flag
+    C["hold_path_does_not_lose"] = R["hold"]["result"] == "win"
 for net, api in API.items():
     if f"cta_{net}" in R:
         C[f"cta_{net}_endcard_calls_{api}"] = api in R[f"cta_{net}"]["calls"]

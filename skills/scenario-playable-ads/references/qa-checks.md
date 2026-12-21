@@ -20,6 +20,7 @@ preview tool (see [networks.md](networks.md)).
 | `active_wins`, `active_length_33_52s`        | `qa_bot.active` wins, end card at 33 to 52 s                                  |
 | `fail_path_loses`                            | `qa_bot.fail` plays badly and does not win                                    |
 | `fail_path_ends_close`                       | the fail run's `result` reaches 75% of `goal`: one step short, not a wipeout  |
+| `hold_path_does_not_lose`                    | `qa_bot.hold` (optional) holds one position from first touch and wins         |
 | `cta_{meta,google}_{endcard,pill}_calls_...` | 4 checks: both buttons call the network's CTA                                 |
 | `zero_network_requests`, `no_console_errors` | across every run                                                              |
 | `meta_size_ok`, `google_size_ok`             | 2 MB HTML for Meta, 5 MB ZIP for Google                                       |
@@ -102,6 +103,9 @@ QA only; a shipped file never wraps the canvas.
 
 - `active(snap, t)` plays well; `fail(snap, t)` plays carelessly and ends one step short, not far
   behind. A fail bot that returns `None` is the idle run again, so the losing path stays untested.
+- Optional `hold(snap, t)` holds one position (for example the best lane) from the first touch and
+  never moves again. `qa.py` records its run in `report["runs"]["hold"]` and flags any non-win
+  result with `hold_path_does_not_lose`, since a one-lane strategy is what many viewers try first.
 - Bots make the first touch themselves and may read any field of the `qa()` snapshot.
 - `STORYBOARD` names frames of the active run; `STORYBOARD_IDLE` frames of the untouched run. Sample
   the hook at 0.6 s or later: the template tweens it in after 0.1 s.
