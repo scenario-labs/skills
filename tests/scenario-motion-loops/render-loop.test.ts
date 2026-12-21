@@ -60,6 +60,47 @@ function clip(name: string, speed: number, frames: number, tagged = true) {
   return file;
 }
 
+// A 48-frame clip from per-frame gray levels (0-255): frames 0-5 rise to 255, frame 6 drops to 35
+// (a fast move just after the loop point), frames 7-41 alternate between 15 and 35, and frames 42-47
+// rise to 200. All steps around the seam are about 20 except frame 5 -> 6, which is 220.
+function stepped(name: string, levels: number[]) {
+  const file = path.join(tmp, name);
+  const raw = Buffer.concat(
+    levels.map((value) => Buffer.alloc(320 * 180, value)),
+  );
+  const r = spawnSync(
+    "ffmpeg",
+    [
+      "-v",
+      "error",
+      "-f",
+      "rawvideo",
+      "-pix_fmt",
+      "gray",
+      "-s",
+      "320x180",
+      "-r",
+      "24",
+      "-i",
+      "-",
+      "-vf",
+      "format=yuv420p,setparams=colorspace=bt709:color_primaries=bt709:color_trc=bt709:range=tv",
+      "-frames:v",
+      String(levels.length),
+      "-pix_fmt",
+      "yuv420p",
+      "-c:v",
+      "libx264",
+      "-crf",
+      "16",
+      file,
+    ],
+    { encoding: "utf8", input: raw },
+  );
+  expect(r.status, r.stderr).toBe(0);
+  return file;
+}
+
 describe("render-loop.mjs arguments", () => {
   it("prints usage on --help", () => {
     const r = run(["--help"]);
@@ -116,6 +157,15 @@ describe("render-loop.mjs --qa", () => {
     const r = run(["--qa", clip("jump.mp4", 1 / 3, 48)]);
     expect(r.out).toMatch(/CHECK SEAM/);
     expect(r.code).toBe(1);
+  }, 30000);
+
+  it("compares the seam with the step from frame 5 to frame 6", () => {
+    const levels = [150, 175, 195, 215, 235, 255, 35];
+    for (let i = 7; i < 42; i++) levels.push(i % 2 ? 15 : 35);
+    levels.push(100, 120, 140, 160, 180, 200);
+    const r = run(["--qa", stepped("fast-after-seam.mp4", levels)]);
+    expect(r.out).toMatch(/vs up to 2\d\d\.\d+ around it -> ok/);
+    expect(r.code).toBe(0);
   }, 30000);
 
   it("passes a jump at the loop point with --ignore-seam", () => {
