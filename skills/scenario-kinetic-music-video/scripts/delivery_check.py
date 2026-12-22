@@ -64,12 +64,17 @@ def moov_first(path):
             if len(head) < 8:
                 break
             size, kind = struct.unpack(">I4s", head)
-            if size == 1:
-                size = struct.unpack(">Q", f.read(8))[0] - 8
-            elif size == 0:
-                break
             if kind in (b"moov", b"mdat"):
                 seen.append(kind)
+            if size == 0:
+                break
+            if size == 1:
+                ext = f.read(8)
+                if len(ext) < 8:
+                    break
+                size = struct.unpack(">Q", ext)[0] - 8
+            if size < 8:
+                break
             f.seek(size - 8, 1)
     if b"moov" not in seen or b"mdat" not in seen:
         return None
