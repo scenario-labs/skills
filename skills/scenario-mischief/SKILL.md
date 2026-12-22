@@ -55,8 +55,9 @@ task allows another model.
 
 Before sending confidential or customer inputs, check the model's current compliance status on
 Scenario: `complianceMetadata.enterpriseStatus` in `model_get` (via `scenario_tool_execute_read`).
-Read it for both members, even to run one. Unless both say `Ready`, choose a model that does;
-unattended, stop and report when none exists or the task allows no other model.
+Read it for both members, even to run one. Unless both say `Ready`, use neither: pick a model from
+another family whose status is `Ready`. Unattended, stop and report when none exists or the task
+allows no other model.
 
 ## Which member
 
