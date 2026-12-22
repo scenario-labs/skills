@@ -257,7 +257,7 @@
     },
     {
       "name": "scenario-video-to-motion",
-      "description": "Use when turning a reference video into 3D character animation through the Scenario MCP: markerless motion capture from a phone clip or generated performance, auto-rigging an uploaded FBX, GLB, or OBJ character with the captured motion, raw motion on a Mixamo or MetaHuman skeleton to retarget yourself, in-place locomotion, looping clips, facial capture, several or occluded performers, or FBX exports for Blender, Maya, Unreal, Unity, or Roblox. Keywords: mocap, multi-person, video23d.",
+      "description": "Use when animating a 3D character from a reference video or a text prompt through the Scenario MCP: motion capture from a phone clip or generated performance, text to motion from a described action, auto-rigging an uploaded FBX, GLB, or OBJ character, raw motion on a Mixamo or MetaHuman skeleton, in-place locomotion, looping clips, facial capture, several or occluded performers, or FBX exports for Blender, Maya, Unreal, Unity, or Roblox. Keywords: mocap, multi-person, video23d, txt23d.",
       "group": "Game art and 3D",
       "path": "skills/scenario-video-to-motion",
       "expert": false,
