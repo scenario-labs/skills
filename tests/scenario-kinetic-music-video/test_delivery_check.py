@@ -219,3 +219,27 @@ class Helpers(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+def test_moov_first_handles_eof_size_zero_and_malformed_small_box(tmp_path):
+    eof_mdat = tmp_path / "eof_mdat.mp4"
+    eof_mdat.write_bytes(
+        struct.pack(">I4s", 8, b"ftyp")
+        + struct.pack(">I4s", 8, b"moov")
+        + struct.pack(">I4s", 0, b"mdat")
+        + b"\x00" * 16
+    )
+    assert dc.moov_first(eof_mdat) is True
+
+    eof_moov = tmp_path / "eof_moov.mp4"
+    eof_moov.write_bytes(
+        struct.pack(">I4s", 8, b"ftyp")
+        + struct.pack(">I4s", 8, b"mdat")
+        + struct.pack(">I4s", 0, b"moov")
+        + b"\x00" * 16
+    )
+    assert dc.moov_first(eof_moov) is False
+
+    bad = tmp_path / "bad_size.mp4"
+    bad.write_bytes(struct.pack(">I4s", 4, b"free") + struct.pack(">I4s", 8, b"moov"))
+    assert dc.moov_first(bad) is None
