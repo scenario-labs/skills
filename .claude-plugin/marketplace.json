@@ -196,7 +196,8 @@
         "./skills/scenario-vidu",
         "./skills/scenario-wan",
         "./skills/scenario-runway",
-        "./skills/scenario-luma-video"
+        "./skills/scenario-luma-video",
+        "./skills/scenario-mischief"
       ]
     },
     {

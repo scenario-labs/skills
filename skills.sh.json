@@ -150,7 +150,8 @@
         "scenario-vidu",
         "scenario-wan",
         "scenario-runway",
-        "scenario-luma-video"
+        "scenario-luma-video",
+        "scenario-mischief"
       ]
     },
     {

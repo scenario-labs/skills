@@ -736,6 +736,14 @@
       "scenarioAgent": true
     },
     {
+      "name": "scenario-mischief",
+      "description": "Use when generating video with TBC's Mischief models on Scenario via MCP, or deciding whether a low-cost video model is good enough for a shot: animating a face or eye close-up, a flat 2D illustration, a calm slow-moving scene, or a slow transition between a start and an end image. Also use when a Mischief clip morphs, warps, comes back cropped, or sounds bad. Keywords: Mischief 1, Mischief 2, TBC, The Biological Computing Co, I2V, T2V, cheap, affordable, budget video.",
+      "group": "Video model families",
+      "path": "skills/scenario-mischief",
+      "expert": false,
+      "scenarioAgent": true
+    },
+    {
       "name": "scenario-minimax-music",
       "description": "Use when generating music with MiniMax models on Scenario via MCP: full songs with vocals from a lyric sheet, structure tags like [Verse] and [Chorus], auto-written lyrics from a plain-language brief, instrumental tracks from a style prompt, or covering an uploaded MP3 or WAV in a new genre while keeping the melody. Keywords: MiniMax Music 3.0, Music Cover, Hailuo, text-to-music, audio-to-audio, song generation, lyrics, vocals, instrumental, BPM, genre swap.",
       "group": "Audio model families",
