@@ -43,15 +43,16 @@ Pick something else when the shot needs any of these:
 - **Sound that ships**: Mischief 1 is silent, and Mischief 2's sound quality was very poor in
   testing.
 - **A ratio other than 16:9 or 9:16, or more than 768p from the generator.**
-- **Reference images or an edit of existing footage**: neither member lists them. For footage, see
-  `scenario-video-editing`.
+- **Reference images**: neither member lists them.
+- **An edit of existing footage**: neither member lists it. Skip `recommend` here: trims, grades and
+  effects are `scenario-video-editing`, a restyle is `scenario-video`.
 
-For those, call `recommend` with the user's own words and `capability` `img2video` or `txt2video`,
-and handle `next_step` as the `scenario` skill directs. Set `priority="cost"` when the budget is the
-constraint. If the user named Mischief for a shot on this list, say what is likely to fail and offer
-the alternative. Unattended, spend nothing on that shot: report why and the alternative with its
-estimate. Run it on Mischief only when the task accepts the risk, on the alternative only when the
-task allows another model.
+For the others, call `recommend` with the user's own words and `capability` `img2video` or
+`txt2video`, and handle `next_step` as the `scenario` skill directs. Set `priority="cost"` when the
+budget is the constraint. If the user named Mischief for a shot on this list, say what is likely to
+fail and offer the alternative. Unattended, spend nothing on that shot: report why and the
+alternative with its estimate. Run it on Mischief only when the task accepts the risk, on the
+alternative only when the task allows another model.
 
 Before sending confidential or customer inputs, check the model's current compliance status on
 Scenario: `complianceMetadata.enterpriseStatus` in `model_get` (via `scenario_tool_execute_read`).
@@ -104,14 +105,17 @@ fits Mischief 1.
    `model_tbc-mischief-1-i2v` (its sibling is `model_tbc-mischief-2-i2v`; live hits at authoring
    time, so re-discover each session). No hit: stop and report.
 2. `model_schema_get` with that id: the image field's name, durations, resolutions, image fit.
-3. Crop the square portrait to 16:9 with the whole face inside, or expand it sideways when no crop
-   keeps the face (`scenario-image-editing`), then `upload_asset` it.
-4. `model_run` with that `model_id`, `dry_run=true`, and
-   `parameters={"<image field>": "asset_portrait", "prompt": "She blinks once, then a faint smile forms. A few strands of hair drift slowly. Her head and shoulders stay still. Locked-off camera."}`,
+3. `upload_asset` the portrait unless it is already on Scenario. Crop that asset to 16:9 with the
+   whole face inside, or expand it sideways when no crop keeps the face (`scenario-image-editing`).
+   The edit is billed: `dry_run` it first. Unattended, run it only inside a budget or count the task
+   states that also covers the clip; otherwise report the estimate and stop.
+4. `model_run` with the Mischief `model_id`, `dry_run=true`, and the asset id the edit returned,
+   passed as is with no second upload:
+   `parameters={"<image field>": "<edited asset id>", "prompt": "She blinks once, then a faint smile forms. A few strands of hair drift slowly. Her head and shoulders stay still. Locked-off camera."}`,
    plus the schema's duration field at its shortest value. Unattended, run it only inside a budget
    or count the task states; otherwise report the estimate and stop.
-5. Re-run with `wait=false`, then `jobs_wait` with the returned job id, re-called with
-   `pending_job_ids` on timeout, never a second `model_run`.
+5. Re-run without `dry_run` and with `wait=false`, then `jobs_wait` with the returned job id,
+   re-called with `pending_job_ids` on timeout, never a second `model_run`.
 6. `asset_display` the clip. Watch the eyes, teeth, hands and object outlines from first frame to
    last. If the face changes shape, ask for less movement once, then switch models.
 
