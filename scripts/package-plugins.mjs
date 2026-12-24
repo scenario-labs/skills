@@ -52,7 +52,7 @@ function* destinations(markdown) {
   const prose = markdown
     .replace(/^ {0,3}((`|~)\2{2,}).*?^ {0,3}\1\2*[ \t]*$/gms, "")
     .replace(
-      /\\[\\`]|(`+)(?:(?:(?!\n[ \t]*\n)[\s\S])*?(?<!`)\1(?!`))?/g,
+      /\\[\\`]|(`+)(?:(?:(?!\r?\n[ \t]*\r?\n)[\s\S])*?(?<!`)\1(?!`))?/g,
       (match, ticks) => (ticks && match.length > ticks.length ? "" : match),
     );
   const links =
