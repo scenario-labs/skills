@@ -108,6 +108,10 @@ test("rejects broken links in nested Markdown before any output", (t) => {
     "~~~\ncode\n~~~~\n[prose](missing.md)\n~~~",
     "``\\`\n\n[x](missing.md)\n\n``",
     "``\\`\r\n\r\n[x](missing.md)\r\n\r\n``",
+    "````\ncode\n````\n[prose](missing.md)",
+    "````\ncode\n`````\n[prose](missing.md)",
+    "```\r\ncode\r\n```\r\n[prose](missing.md)",
+    "```code```\n[prose](missing.md)",
   ]) {
     write("skills/update/references/example.md", link);
     assert.throws(() => run(), /example.md: invalid plugin link/);
@@ -133,6 +137,10 @@ test("skips links in a fenced block closed by a longer run", (t) => {
   for (const block of [
     "```\n[x](missing.md)\n````",
     "~~~\n[x](missing.md)\n~~~~~",
+    "````\n```\n[x](missing.md)",
+    "```\n[x](missing.md)",
+    "````\n```\n[x](missing.md)\n````",
+    "```\r\n[x](missing.md)\r\n```\r\n",
   ]) {
     write("skills/update/references/example.md", block);
     run("--check");

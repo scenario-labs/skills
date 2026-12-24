@@ -46,11 +46,15 @@ function addSkill(files, skill) {
 // backtick stays literal text. A span opens and closes on backtick runs of
 // the same length; shorter or longer runs inside it are plain content, and it
 // cannot span a blank line, which ends the paragraph. A
-// fenced block closes on a run of its fence character at least as long as
-// the opener.
+// fenced block keeps its whole opening run and closes on a run of its fence
+// character at least as long; an unclosed block runs to the end of input.
+// A line with more backticks after a backtick run is inline code, not a fence.
 function* destinations(markdown) {
   const prose = markdown
-    .replace(/^ {0,3}((`|~)\2{2,}).*?^ {0,3}\1\2*[ \t]*$/gms, "")
+    .replace(
+      /^ {0,3}((`|~)\2{2,})(?!\2|(?<=`)[^\n]*`).*?(?:^ {0,3}\1\2*[ \t]*\r?$|(?![\s\S]))/gms,
+      "",
+    )
     .replace(
       /\\[\\`]|(`+)(?:(?:(?!\r?\n[ \t]*\r?\n)[\s\S])*?(?<!`)\1(?!`))?/g,
       (match, ticks) => (ticks && match.length > ticks.length ? "" : match),
