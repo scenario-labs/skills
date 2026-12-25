@@ -1,0 +1,143 @@
+{
+	"doc": "WHAT THE REGIONS OF THE SAMPLE WORLD SHARE. Every point is [east, north] in metres. maps: the regions' maps in the order they were opened (an earlier region keeps its ground). closure: what is neither a region nor the sea (fog: a bank of mist over a ground that waits for a region). arms: the arms of the sea between two regions. passages: the ways through between two regions. rules: the numbers of the check.",
+	"model": "overview",
+	"frame": {
+		"box": [
+			-200,
+			-440,
+			2750,
+			1400
+		],
+		"metres_a_pixel": 2,
+		"sign_scale": 0.8
+	},
+	"maps": {
+		"list": [
+			{
+				"id": "terrace_coast",
+				"tone": [
+					150,
+					160,
+					134
+				]
+			},
+			{
+				"id": "back_country",
+				"tone": [
+					156,
+					150,
+					118
+				]
+			}
+		]
+	},
+	"closure": {
+		"fog": [
+			{
+				"at": [
+					1500,
+					780
+				],
+				"spread": [
+					520,
+					330
+				],
+				"toward": "by land: what is left of the bank the back country was laid on; more ground waits there"
+			}
+		]
+	},
+	"arms": {
+		"list": []
+	},
+	"passages": {
+		"list": [
+			{
+				"id": "back_pass",
+				"name": "the Back Pass",
+				"kind": "pass",
+				"between": [
+					"terrace_coast",
+					"back_country"
+				],
+				"line": [
+					[
+						1290,
+						800
+					],
+					[
+						1400,
+						790
+					]
+				]
+			}
+		]
+	},
+	"rules": {
+		"doc": "The numbers the check holds a region of this world to: the project's own (a region's size, a town's plot, how far two towns stand apart, the corners of a resource, the straightest run of an outline, the open-ground measure under sight, the heights under heights).",
+		"area_km2": [
+			0.8,
+			1.6
+		],
+		"town_plot_m": 300,
+		"town_apart_m": 1200,
+		"passage_touch_m": 40,
+		"elite_camp_off_thread_m": 150,
+		"spot_from_town_m": 400,
+		"spot_step_m": [
+			50,
+			100
+		],
+		"river_end_m": 40,
+		"straight_run_m": 300,
+		"four_regions_window_m": 300,
+		"sight": {
+			"eye_m": 1.7,
+			"target_m": 1.8,
+			"level_m": 8,
+			"reach_m": 600,
+			"every_m": 32,
+			"rays": 16,
+			"stretch_m": 200,
+			"water_over_m": 24,
+			"flat_share_max": 0.05
+		},
+		"heights": {
+			"river_climb_m": 1.5,
+			"lake_level_m": 1.0,
+			"face_drop_m": 5,
+			"slope_over_m": 40,
+			"road_slope": 0.45,
+			"path_slope": 0.7,
+			"plot_level_m": 3,
+			"border_m": 4,
+			"same_height_share_max": 0.5,
+			"legend": {
+				"fr": {
+					"spot": "Altitude, en mètres sur la mer",
+					"tone": "Plus haut : plus clair",
+					"notes": [
+						"L'ombre est toujours au pied du ressaut ;",
+						"un bord qui se fond : une pente douce."
+					]
+				},
+				"en": {
+					"spot": "Height, in metres above the sea",
+					"tone": "Higher: lighter",
+					"notes": [
+						"The shade always lies at the foot of a drop;",
+						"an edge that fades: a gentle slope."
+					]
+				}
+			}
+		}
+	},
+	"signs": {
+		"list": [
+			"entry",
+			"elite",
+			"group",
+			"view",
+			"ford"
+		]
+	}
+}

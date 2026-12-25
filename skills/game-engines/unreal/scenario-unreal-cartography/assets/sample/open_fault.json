@@ -1,0 +1,12 @@
+{
+	"frame_m": [0, 0, 600, 240],
+	"land_m": 24,
+	"fault": {"line": [[50, 124], [300, 112], [550, 132]]},
+	"request": {
+		"id": "split", "reason": "Extension in a raised bed of hard rock.",
+		"min_length_m": 320, "depth_m": 18, "floor_m": 2, "wall_slope": 2.8,
+		"half_floor_m": 5, "apron_m": 6, "reach_m": 24, "road_buffer_m": 20, "grade": 0.3,
+		"entrance": {"fr": "Amont", "en": "Upper"}, "exit": {"fr": "Aval", "en": "Lower"}
+	},
+	"expect": {"depth_above_m": 21, "grade_below": 0.4, "crossing_road": "refuse", "flooded_centre": "refuse"}
+}

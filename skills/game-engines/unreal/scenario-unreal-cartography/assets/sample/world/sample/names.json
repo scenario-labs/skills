@@ -1,0 +1,114 @@
+{
+	"doc": "Every name written on the picture of the world, in its languages.",
+	"labels": {
+		"list": [
+			{
+				"text": {
+					"fr": "C O T E   D E S   T E R R A S S E S",
+					"en": "T E R R A C E   C O A S T"
+				},
+				"at": [
+					700,
+					1150
+				],
+				"style": "far"
+			},
+			{
+				"text": {
+					"fr": "A R R I E R E - P A Y S",
+					"en": "B A C K   C O U N T R Y"
+				},
+				"at": [
+					1950,
+					1260
+				],
+				"style": "far"
+			}
+		]
+	},
+	"legend": {
+		"title": {
+			"fr": "Legende",
+			"en": "Legend"
+		},
+		"countries_title": {
+			"fr": "Les pays, par leur sol",
+			"en": "The countries, by their ground"
+		},
+		"countries": {
+			"terrace_coast/shore": {
+				"fr": "Le rivage : herbe rase, sable",
+				"en": "The shore: short grass, sand"
+			},
+			"terrace_coast/upland": {
+				"fr": "Le haut : lande",
+				"en": "The upland: heath"
+			},
+			"back_country/basin": {
+				"fr": "La cuvette : prairie humide",
+				"en": "The basin: wet meadow"
+			},
+			"back_country/heath": {
+				"fr": "La lande haute",
+				"en": "The high heath"
+			}
+		},
+		"grounds": {
+			"wood": {
+				"fr": "Bois",
+				"en": "Woods"
+			},
+			"cliff": {
+				"fr": "Falaise, paroi",
+				"en": "Cliff, rock face"
+			},
+			"sea": {
+				"fr": "Mer",
+				"en": "Sea"
+			},
+			"mist": {
+				"fr": "Sol qui attend, dans la brume",
+				"en": "Ground that waits, in the mist"
+			}
+		},
+		"signs": {
+			"elite": {
+				"fr": "Elite et ses gardes",
+				"en": "Elite and its guards"
+			},
+			"group": {
+				"fr": "Camp d'elite (pour un groupe)",
+				"en": "Elite camp (for a group)"
+			},
+			"view": {
+				"fr": "Belvedere",
+				"en": "Viewpoint"
+			},
+			"ford": {
+				"fr": "Gue",
+				"en": "Ford"
+			}
+		},
+		"notes": [
+			{
+				"fr": "Monde d'exemple : 2 regions.",
+				"en": "Sample world: 2 regions."
+			}
+		],
+		"cartouche": {
+			"at": [
+				1450,
+				-60
+			],
+			"title": {
+				"fr": "Le monde d'exemple",
+				"en": "The sample world"
+			},
+			"sub": {
+				"fr": "une case de l'echelle : 250 m",
+				"en": "one square of the scale: 250 m"
+			},
+			"bar_m": 250
+		}
+	}
+}

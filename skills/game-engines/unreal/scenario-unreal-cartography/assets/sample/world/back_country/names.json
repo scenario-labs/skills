@@ -1,0 +1,102 @@
+{
+	"doc": "The names of the Back Country, in their languages.",
+	"labels": {
+		"list": [
+			{
+				"text": {
+					"fr": "A R R I E R E - P A Y S",
+					"en": "B A C K   C O U N T R Y"
+				},
+				"at": [
+					1950,
+					1260
+				],
+				"style": "far"
+			},
+			{
+				"text": {
+					"fr": "la Ville du Replat",
+					"en": "Shelf Town"
+				},
+				"at": [
+					2050,
+					832
+				],
+				"style": "town"
+			}
+		]
+	},
+	"legend": {
+		"title": {
+			"fr": "Legende",
+			"en": "Legend"
+		},
+		"countries_title": {
+			"fr": "Les pays, par leur sol",
+			"en": "The countries, by their ground"
+		},
+		"countries": {
+			"back_country/basin": {
+				"fr": "La cuvette : prairie humide",
+				"en": "The basin: wet meadow"
+			},
+			"back_country/heath": {
+				"fr": "La lande haute",
+				"en": "The high heath"
+			}
+		},
+		"grounds": {
+			"wood": {
+				"fr": "Bois",
+				"en": "Woods"
+			},
+			"cliff": {
+				"fr": "Falaise, paroi",
+				"en": "Cliff, rock face"
+			},
+			"sea": {
+				"fr": "Mer",
+				"en": "Sea"
+			},
+			"mist": {
+				"fr": "Region voisine, dans la brume",
+				"en": "Neighbouring region, in the mist"
+			}
+		},
+		"signs": {
+			"entry": {
+				"fr": "Entree depuis la cote",
+				"en": "Way in from the coast"
+			},
+			"elite": {
+				"fr": "Elite et ses gardes",
+				"en": "Elite and its guards"
+			},
+			"group": {
+				"fr": "Camp d'elite (pour un groupe)",
+				"en": "Elite camp (for a group)"
+			}
+		},
+		"notes": [
+			{
+				"fr": "Region d'exemple, un brouillon.",
+				"en": "A sample region, a draft."
+			}
+		],
+		"cartouche": {
+			"at": [
+				1000,
+				180
+			],
+			"title": {
+				"fr": "L'Arriere-pays",
+				"en": "The Back Country"
+			},
+			"sub": {
+				"fr": "region 2  -  niveaux 6 a 12",
+				"en": "region 2  -  levels 6 to 12"
+			},
+			"bar_m": 100
+		}
+	}
+}

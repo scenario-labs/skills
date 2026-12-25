@@ -1,0 +1,150 @@
+{
+	"doc": "THE WAYS. ways: road or path, its line as written. passages: the ways through to another region (between: the two maps, the earlier first).",
+	"ways": [
+		{
+			"id": "shore_road",
+			"kind": "road",
+			"line": [
+				[
+					250,
+					255
+				],
+				[
+					320,
+					300
+				],
+				[
+					400,
+					360
+				],
+				[
+					470,
+					450
+				],
+				[
+					500,
+					540
+				],
+				[
+					560,
+					600
+				],
+				[
+					630,
+					655
+				]
+			]
+		},
+		{
+			"id": "table_path",
+			"kind": "path",
+			"line": [
+				[
+					735,
+					730
+				],
+				[
+					810,
+					725
+				],
+				[
+					885,
+					705
+				],
+				[
+					960,
+					715
+				],
+				[
+					1030,
+					730
+				]
+			]
+		},
+		{
+			"id": "back_road",
+			"kind": "road",
+			"line": [
+				[
+					735,
+					730
+				],
+				[
+					790,
+					830
+				],
+				[
+					880,
+					910
+				],
+				[
+					1000,
+					935
+				],
+				[
+					1150,
+					900
+				],
+				[
+					1250,
+					830
+				],
+				[
+					1290,
+					800
+				]
+			]
+		},
+		{
+			"id": "tower_path",
+			"kind": "path",
+			"line": [
+				[
+					400,
+					360
+				],
+				[
+					520,
+					320
+				],
+				[
+					620,
+					305
+				],
+				[
+					800,
+					290
+				],
+				[
+					950,
+					310
+				],
+				[
+					1100,
+					300
+				]
+			]
+		}
+	],
+	"passages": [
+		{
+			"id": "back_pass",
+			"name": "the Back Pass",
+			"kind": "pass",
+			"between": [
+				"terrace_coast",
+				"back_country"
+			],
+			"line": [
+				[
+					1290,
+					800
+				],
+				[
+					1400,
+					790
+				]
+			]
+		}
+	]
+}
