@@ -1,0 +1,12 @@
+{
+  "settled": {
+    "what": "the people who live in a region: its towns and its farms, in the region's own vernacular, from what lies at hand there",
+    "builds": ["town", "farm"],
+    "walls": [],
+    "floors": [],
+    "coverings": [],
+    "stories_most": 2,
+    "pitch": "usual",
+    "symmetric": false
+  }
+}
