@@ -1144,6 +1144,14 @@
       "scenarioAgent": false
     },
     {
+      "name": "scenario-unreal-sites",
+      "description": "Use when a place of several buildings must be composed for Unreal Engine before anything is built: a village, a town with its streets, plots and wall, a camp, a ruin, a harbor, a mine, a temple precinct, an underground complex, or the ranked list of places a region needs. Covers why a place stands there, its history, levels, ways, views, one discovery, room for the body, the camera and a fight (a configuration, off for a film or a visit), and the walk in gray volumes, offline then in the engine. Also when a site reads as boxes on a lawn, streets are dead straight, a landmark looks small, every ruin tells the same story, the camera hits every wall, a fight has no room, a player is trapped or leaves by the way he came, a wall can be jumped, or a plan must be judged before money goes into stone. Terrain and rivers: scenario-unreal-cartography. The buildings: scenario-unreal-buildings. Breaks, heaps, plants: scenario-unreal-ruins.",
+      "group": "Expert tools: Unreal Engine",
+      "path": "skills/game-engines/unreal/scenario-unreal-sites",
+      "expert": true,
+      "scenarioAgent": false
+    },
+    {
       "name": "scenario-unreal-vfx",
       "description": "Use when a UE5 task involves Niagara or Chaos destruction: a Niagara fireball, projectile trail, impact explosion, muzzle flash, spell, smoke, sparks, debris, Niagara fluids or flipbooks; \"Niagara is too expensive\", stat NiagaraOverview, Effect Types, pooling, Data Channels, lightweight emitters, VFX scalability; judging an effect's readability, value, color, timing, white blowout or strobing; or a wall that shatters, geometry collection fracture, Dataflow, damage thresholds, floating chunks, debris cost, Chaos Visual Debugger.",
       "group": "Expert tools: Unreal Engine",

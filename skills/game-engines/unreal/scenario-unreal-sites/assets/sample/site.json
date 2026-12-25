@@ -1,0 +1,94 @@
+{
+  "about": "The shape of a site's plan. A form filled in by hand to show the fields: it was never laid. Metres of the site: x east, y north, z up from its datum.",
+  "id": "ferry_hamlet",
+  "profile": "profile.json",
+  "style": "style.json",
+  "datum_m": 12.0,
+  "map": null,
+  "why": {
+    "stands_here": "the only landing for a cart between two cliffs",
+    "built_by": "the ferrymen, for the abbey's wool",
+    "ended": "the bridge upstream, forty years ago",
+    "came_back": "one family, in the lowest house",
+    "absent": "no boat: the slip is empty"
+  },
+  "buildings": [
+    {
+      "id": "ferry_house",
+      "job": "dwelling and toll",
+      "age_years": 180,
+      "ruined_by": null,
+      "empty_years": 0,
+      "at": [0, 0],
+      "turn_deg": 4,
+      "size_m": [9.0, 5.5],
+      "levels_m": [0.0, 2.8],
+      "entered": true
+    },
+    {
+      "id": "wool_store",
+      "job": "store on the slip",
+      "age_years": 150,
+      "ruined_by": "its seaward gable was undercut by the flood and fell on the slip",
+      "empty_years": 40,
+      "at": [16, -3],
+      "turn_deg": -6,
+      "size_m": [14.0, 7.0],
+      "levels_m": [-1.2, 2.6],
+      "entered": true
+    }
+  ],
+  "ways": [
+    {
+      "id": "road_to_slip",
+      "kind": "main",
+      "points": [
+        [-30, 12, 3.0],
+        [-4, 8, 0.3],
+        [10, 3, 0.0],
+        [24, -9, -1.2]
+      ]
+    },
+    {
+      "id": "over_the_store",
+      "kind": "narrow",
+      "meant": "for the curious: the loft, down by the fallen gable",
+      "points": [
+        [12, 2, 0.0],
+        [16, 0, 2.6],
+        [24, -6, 0.2]
+      ]
+    }
+  ],
+  "fights": [],
+  "shut": [
+    {
+      "at": "ferry_house north door",
+      "why": "the family's room: a lamp, a voice"
+    }
+  ],
+  "kept": [
+    {
+      "id": "spring",
+      "at": [-12, -6],
+      "radius_m": 3.0
+    }
+  ],
+  "views": [
+    {
+      "id": "from_the_road",
+      "eye": [-60, 24, 9.0],
+      "to": [8, 0, 2.0],
+      "hours": [9.0, 16.5]
+    },
+    {
+      "id": "back_from_the_slip",
+      "eye": [26, -12, 0.5],
+      "to": [0, 0, 3.0],
+      "hours": [9.0, 16.5]
+    }
+  ],
+  "discovery": "from the store's loft, the drowned end of the slip runs on under the clear water",
+  "ground_asked": ["the road's last 20 m worn to two ruts"],
+  "proposals": ["everything: no person asked for this place"]
+}
