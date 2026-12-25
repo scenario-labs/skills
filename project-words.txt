@@ -591,6 +591,7 @@ Manesh
 Manny
 Marko
 Markowski
+Martelo
 Matsumoto
 Mauna
 Maxime
@@ -643,6 +644,7 @@ Nally
 Nanite
 Narkowicz
 Narukawa
+Naruto
 Nasolabial
 Naughtyy
 Nayar
@@ -1197,10 +1199,12 @@ guillemets
 gular
 hailuo
 hasattr
+heavyhooved
 hergé
 hitem
 hlsl
 homography
+hooved
 hsgrey
 hstack
 htdemucs
@@ -1226,6 +1230,7 @@ interruptible
 interstitials
 ints
 iridesce
+itchily
 itoo
 jansson
 jitspoe
@@ -1258,6 +1263,7 @@ lanczos
 layerize
 layerizer
 layerizers
+leanhooved
 legalizer
 lerp
 lerped
@@ -1477,6 +1483,7 @@ riso
 risograph
 rmbg
 roas
+rodentia
 rrect
 sbegrenzungen
 sbsar

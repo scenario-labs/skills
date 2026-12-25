@@ -106,7 +106,7 @@ Limits that decide usability:
 - **Retarget.** Uthana and Cartwheel motion members auto-rig the uploaded mesh and apply the clip in
   the run. Rodin `animationFiles` bakes FBX clips that match its rig, and Rodin `animations` bakes
   up to 10 stock ids as separate clips in one file (the texture is regenerated from the reference
-  image; ids carry no names, so read which clip is which). Meshy, Viggle, and Kimodo clips arrive
+  image; `scenario-rodin` links a list of each id's motion). Meshy, Viggle, and Kimodo clips arrive
   standalone: retarget them in the DCC. Viggle `mixamo` gives the generic 50-joint skeleton for
   that.
 - **In place or traveling.** Cartwheel has `moveInPlace` and `loop` as fields; no other member has

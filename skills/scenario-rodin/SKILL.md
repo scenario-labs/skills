@@ -115,12 +115,13 @@ the input has: an untextured mesh comes back bare, a textured one kept a texture
 time. `boneTemplate` offers auto, human, quadruped, bird, dragon, kaiju, and custom.
 `skinningMethod` is `shell` (general purpose) or `core` (tuned for humanoids). `animations` bakes up
 to 10 stock clips as separate clips of one file. Its enum values are a family prefix and an index
-(`human_`, `canine_`, `bird_`, and more) with no description of the motion, so bake a few and play
-them to learn which is idle, walk, or run. One human run with five stock ids returned one GLB with a
-52-joint skin, five separate clips, the input's face count, and the texture regenerated from the
-image. `animationFiles` takes up to 10 FBX clips that already match the rig, and the two inputs are
-mutually exclusive. The schema states no stock family for a custom skeleton: expect a rig without
-clips there.
+(`human_`, `canine_`, `bird_`, and more), and the schema does not describe the motion. Find the
+idle, walk, or run in [references/rigging-animations.md](references/rigging-animations.md) and
+submit the bare id, with a prefix that matches the skeleton. One human run with five stock ids
+returned one GLB with a 52-joint skin, five separate clips, the input's face count, and the texture
+regenerated from the image. `animationFiles` takes up to 10 FBX clips that already match the rig,
+and the two inputs are mutually exclusive. The schema states no stock family for a custom skeleton:
+expect a rig without clips there.
 
 For a hybrid body (a centaur: human torso on a horse body), set `boneTemplate` `custom` and write
 both halves in `skeletonDescription`. One centaur run returned one 67-joint skin under a single
