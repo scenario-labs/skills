@@ -283,6 +283,7 @@ COEP
 CPJKU
 CTEO
 CUDA
+Cadw
 Caillaud
 Caillaud's
 Cappiello
@@ -593,6 +594,7 @@ Manesh
 Manny
 Marko
 Markowski
+Marmion
 Matsumoto
 Mauna
 Maxime
@@ -826,6 +828,7 @@ SCAL
 SDFGI
 SMAA
 SMRT
+SPAB
 SPIR
 SRGB
 SSAO
@@ -1056,6 +1059,7 @@ applovin
 archs
 areaa
 areab
+arrises
 artic
 asetpts
 asyncio
@@ -1309,6 +1313,7 @@ mscorlib
 mtex
 mtoa
 mult
+muqarnas
 mux
 muxed
 muxes
@@ -1638,6 +1643,7 @@ vrimg
 vsync
 washi
 wdth
+weatherings
 webrtc
 webtoon
 webtoons
