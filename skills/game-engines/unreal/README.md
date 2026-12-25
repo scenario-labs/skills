@@ -20,6 +20,7 @@ Start with the lead skill, `scenario-unreal-expert`.
 | `scenario-unreal-materials`           | a UE5 task involves materials or textures: a master material and instances for a kit, Substrate or legacy, Blendable vs Adaptive GBuffer, glass...       |
 | `scenario-unreal-performance`         | an Unreal Engine 5.8 project misses its frame rate or stutters: "optimize to 60 fps", "we run at 38 fps", CPU or GPU bound, game or render thread too... |
 | `scenario-unreal-pipeline-automation` | importing FBX, USD, OBJ or glTF from Maya, ZBrush or Blender into Unreal Engine 5.8 in bulk or reimporting changed files, writing Editor Python tools... |
+| `scenario-unreal-ruins`               | a building made for Unreal Engine must show its years, in any style, matter or climate: lived in, worn, abandoned, or a ruin nature takes back...        |
 | `scenario-unreal-vfx`                 | a UE5 task involves Niagara or Chaos destruction: a Niagara fireball, projectile trail, impact explosion, muzzle flash, spell, smoke, sparks, debris...  |
 | `scenario-unreal-world-building`      | building or fixing an Unreal Engine 5 level or open world: World Partition, OFPA, Data Layers, Level Instances, Packed Level Actors, HLOD, landscape...  |
 
@@ -39,6 +40,8 @@ Start with the lead skill, `scenario-unreal-expert`.
   command in the skills is marked "not yet run in Unreal"; C++ builds and the MCP toolsets are
   untested. Treat the in-engine code paths as unverified until a first live run
   (`tests/OPEN_ISSUES.md` in the build project).
+- `scenario-unreal-ruins` ships a method and four sample settings, no script. Breaks and growth
+  stood in Unreal Engine 5.9 on a church and a stable yard.
 
 ## Requirements
 
@@ -50,7 +53,7 @@ console commands, commandlets and UAT. The offline layers of the modules run wit
 ## Install
 
 ```bash
-npx skills add scenario-labs/skills --skill scenario-unreal-expert scenario-unreal-animation scenario-unreal-cinematics scenario-unreal-gameplay scenario-unreal-lighting-rendering scenario-unreal-materials scenario-unreal-performance scenario-unreal-pipeline-automation scenario-unreal-vfx scenario-unreal-world-building
+npx skills add scenario-labs/skills --skill scenario-unreal-expert scenario-unreal-animation scenario-unreal-cinematics scenario-unreal-gameplay scenario-unreal-lighting-rendering scenario-unreal-materials scenario-unreal-performance scenario-unreal-pipeline-automation scenario-unreal-ruins scenario-unreal-vfx scenario-unreal-world-building
 ```
 
 The installer puts the skills side by side, which the specialists need: they import the lead skill's

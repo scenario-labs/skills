@@ -1144,6 +1144,14 @@
       "scenarioAgent": false
     },
     {
+      "name": "scenario-unreal-ruins",
+      "description": "Use when a building made for Unreal Engine must show its years, in any style, matter or climate: from lived in and swept, through worn and abandoned, to a ruin nature takes back. Broken walls, gables and vaults, lost facings, fallen roofs, rubble heaps, sagging ridges, leaning walls, slipped slates, melted earth walls, gray wood, moss, ivy, saplings in the cracks. Also when a building looks too new or too clean, every wall is equally ruined, a broken wall steps like a staircase, a gable has battlements, heaps are cones of cubes, stones or ivy hang in the air, every buttress has the same hole, grass grows through a floor in use or closes a door, green is spread like a texture or cannot be seen from 20 m. For the sound building use scenario-unreal-buildings (plan, checks, laying), scenario-unreal-stone and scenario-unreal-timber (the pieces and how each breaks); for why a place was abandoned and its composition scenario-unreal-sites; for terrain scenario-unreal-cartography.",
+      "group": "Expert tools: Unreal Engine",
+      "path": "skills/game-engines/unreal/scenario-unreal-ruins",
+      "expert": true,
+      "scenarioAgent": false
+    },
+    {
       "name": "scenario-unreal-vfx",
       "description": "Use when a UE5 task involves Niagara or Chaos destruction: a Niagara fireball, projectile trail, impact explosion, muzzle flash, spell, smoke, sparks, debris, Niagara fluids or flipbooks; \"Niagara is too expensive\", stat NiagaraOverview, Effect Types, pooling, Data Channels, lightweight emitters, VFX scalability; judging an effect's readability, value, color, timing, white blowout or strobing; or a wall that shatters, geometry collection fracture, Dataflow, damage thresholds, floating chunks, debris cost, Chaos Visual Debugger.",
       "group": "Expert tools: Unreal Engine",

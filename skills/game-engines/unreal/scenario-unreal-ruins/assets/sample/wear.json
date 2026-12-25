@@ -1,0 +1,173 @@
+{
+  "about": "Four settings of wear, to show the form: one short block a building, read after the profile's `worn` and the style sheet's `ageing`. Never built; every figure is usual or a choice. No style to copy.",
+  "form": {
+    "worn": "the dial, as in profile.json: state new, lived_in, worn, abandoned, ruin; nature none, edges, taking_back",
+    "events": "in order; `from` is the side or member that failed, `to` where it lies, `left_with` who took what away",
+    "bays": "a state a bay, 0 nearly whole to 4 nearly down; no two neighbours alike",
+    "lines": "share of the matter's own figure (page age); null: true lines",
+    "free": "what stays clear of stone and plant; widths come from the profile's `way` and `body`"
+  },
+  "settings": [
+    {
+      "id": "granite_farm_lived_in",
+      "place": "rainy temperate hills, rubble and slate",
+      "worn": {
+        "state": "lived_in",
+        "years": 90,
+        "nature": "edges",
+        "people_now": true
+      },
+      "events": [],
+      "bays": null,
+      "lines": 0.8,
+      "roof": {
+        "age": "weathered",
+        "lost": 0,
+        "replaced": 0.03,
+        "moss": "foot of the shaded slope"
+      },
+      "walls": {
+        "coat_lost": "a strip at the foot of the weather side",
+        "repairs": ["one paler patch of lime beside the door"]
+      },
+      "growth": {
+        "where": ["north gutter", "foot of the back wall"],
+        "never": ["doorstep", "way to the well", "south front"]
+      },
+      "free": ["door", "yard", "way_to_well"]
+    },
+    {
+      "id": "earth_house_dry_abandoned",
+      "place": "hot dry plain, mud brick, flat roof on poles",
+      "worn": {
+        "state": "abandoned",
+        "years": 40,
+        "nature": "none",
+        "people_now": false
+      },
+      "events": [
+        {
+          "what": "a roof spout blocked, water stood on the roof",
+          "from": "north_east_corner",
+          "to": "room_2"
+        },
+        {
+          "what": "poles and door taken for another house",
+          "from": "room_2",
+          "left_with": "neighbours"
+        }
+      ],
+      "bays": { "north": [1, 3, 2], "south": [0, 1] },
+      "lines": 1.0,
+      "roof": {
+        "age": "old",
+        "lost": ["room_2"],
+        "hangs": "stubs of two poles in their sockets"
+      },
+      "walls": {
+        "heads": "rounded, never torn",
+        "foot": "hollowed on the windward side",
+        "coat_lost": "all but the lee of the porch",
+        "bank": "a low smooth slope of the wall's own earth at each foot"
+      },
+      "growth": {
+        "where": ["one shrub in the corner that holds water"],
+        "never": ["walls", "heads"]
+      },
+      "free": ["door", "room_1"]
+    },
+    {
+      "id": "timber_hall_snow_ruin",
+      "place": "snowy forest valley, log walls, boards and turf on bark",
+      "worn": {
+        "state": "ruin",
+        "years": 70,
+        "nature": "taking_back",
+        "people_now": false
+      },
+      "events": [
+        {
+          "what": "ridge broke under old snow at its rotten bearing",
+          "from": "ridge_2",
+          "to": "hall_floor"
+        },
+        {
+          "what": "the slope it carried slid down into the hall",
+          "from": "south_slope_2",
+          "to": "hall_floor"
+        },
+        {
+          "what": "the wall it had tied leaned out",
+          "from": "south_wall",
+          "to": "stands, out by 1 in 40"
+        }
+      ],
+      "bays": { "south": [1, 4, 2], "north": [0, 2, 1] },
+      "lines": 1.0,
+      "roof": {
+        "age": "old",
+        "lost": ["south_slope_2"],
+        "hangs": "rafter feet still pegged to the plate"
+      },
+      "walls": {
+        "rot": "lowest two logs of the shaded side",
+        "grey": "where rain reaches",
+        "brown": "under what is left of the eave"
+      },
+      "growth": {
+        "where": [
+          "birch and spruce saplings in the fallen turf",
+          "moss on the logs under the hole"
+        ],
+        "never": ["entry", "hearth stones"]
+      },
+      "free": ["entry", "way_round_the_fall"]
+    },
+    {
+      "id": "great_church_reoccupied",
+      "place": "rainy temperate, squared stone, vaults",
+      "worn": {
+        "state": "ruin",
+        "years": 200,
+        "nature": "taking_back",
+        "people_now": true
+      },
+      "events": [
+        {
+          "what": "the spire burned and fell north west",
+          "from": "crossing",
+          "to": "four bays of the nave and the ground north of it"
+        },
+        {
+          "what": "lead and dressed stone carried off",
+          "from": "low walls beside the road",
+          "left_with": "a nearby village"
+        },
+        {
+          "what": "a few people roofed one chapel",
+          "from": "chapel_south",
+          "to": "stands"
+        }
+      ],
+      "bays": {
+        "nave_south": [4, 2, 0, 1, 2, 3],
+        "nave_north": [2, 4, 3, 4, 1, 0]
+      },
+      "lines": null,
+      "roof": { "age": null, "lost": "all but the chapel" },
+      "walls": {
+        "heads": "few bites, each a shear and a slide",
+        "facing": "robbed at the foot beside the road, up to a man's reach"
+      },
+      "growth": {
+        "where": [
+          "ivy on two shaded faces",
+          "mantles on the north heads",
+          "birch and bramble in the open falls"
+        ],
+        "never": ["chapel_south", "nave way", "stairs", "standing glass"]
+      },
+      "free": ["west door", "nave way", "chapel_south", "tower stair"]
+    }
+  ]
+}
