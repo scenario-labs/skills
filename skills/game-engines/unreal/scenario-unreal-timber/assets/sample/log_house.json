@@ -1,0 +1,170 @@
+{
+  "id": "log_house_example",
+  "about": "The form of a house set out in numbers: one warm room and an entry, logs under bark and turf, in a snowy forest valley. An example of the arithmetic of references/first-house.md, 3. A tester built a larger one by the same arithmetic, offline; this one is computed alone, and is no style to copy.",
+  "units": "metres, degrees; x along the front, y into the house, z up from the lowest ground beside the wall; walls said by their axes",
+  "given": {
+    "axes": [8.4, 5.6],
+    "plinth": 0.45,
+    "floor": 0.6,
+    "clear_under_plate": 2.7,
+    "log": {
+      "radius": 0.14,
+      "bed": 0.1,
+      "past_corner": 0.3,
+      "taper_per_m": 0.01
+    },
+    "roof": {
+      "pitch_deg": 27,
+      "form": "gable",
+      "carried_by": "log gables, one cross wall, ridge and two purlins",
+      "eave": 0.5,
+      "verge": 0.45,
+      "layers": [
+        ["boards, two coats", 0.07],
+        ["bark, six sheets", 0.01],
+        ["turf, two coats", 0.15]
+      ],
+      "ridge_log_radius": 0.15,
+      "purlin_radius": 0.13
+    },
+    "snow": {
+      "ground_kn_m2": 1.5,
+      "share": 0.8,
+      "weight_kn_m3": 2.0
+    }
+  },
+  "derived": {
+    "course_rise": 0.26,
+    "long_wall_first_axis": 0.59,
+    "cross_wall_first_axis": 0.72,
+    "long_wall_courses": 11,
+    "plate_axis": 3.19,
+    "plate_top": 3.33,
+    "boards_under_at_ridge": 4.77,
+    "ridge_log_axis": 4.61,
+    "purlin": {
+      "from_wall_axis": 1.4,
+      "axis": 3.92
+    },
+    "roof_top_at_ridge": 5.03,
+    "boards_under_at_eave_end": 3.09,
+    "slope_length": 3.7,
+    "turf_weight_kg": 17200,
+    "snow_depth": 0.6,
+    "stack_top_least": 5.64,
+    "sill_joints": {
+      "front": "0.59 + 3.5 x 0.26 = 1.50, and 0.06 of frame: 1.56",
+      "right": "0.72 + 2.5 x 0.26 = 1.37, and 0.06 of frame: 1.43",
+      "clear_height": "3 x 0.26 - 2 x 0.06 = 0.66: the head on a joint too"
+    }
+  },
+  "rooms": [
+    {
+      "id": "entry",
+      "x": [0, 2.4],
+      "y": [0, 5.6],
+      "heated": false
+    },
+    {
+      "id": "warm_room",
+      "x": [2.4, 8.4],
+      "y": [0, 5.6],
+      "heated": true,
+      "open_to_roof": true
+    }
+  ],
+  "cross_walls_at_x": [0, 2.4, 8.4],
+  "openings": [
+    {
+      "id": "outer_door",
+      "wall": "front",
+      "middle_x": 1.2,
+      "clear": [0.95, 1.9],
+      "foot": 0.6,
+      "swings": "in"
+    },
+    {
+      "id": "inner_door",
+      "wall": "cross_2.4",
+      "middle_y": 1.6,
+      "clear": [0.9, 1.85],
+      "foot": 0.6
+    },
+    {
+      "id": "window_front",
+      "wall": "front",
+      "middle_x": 5.4,
+      "clear": [0.7, 0.66],
+      "foot": 1.56,
+      "filled_with": "small panes, one shutter"
+    },
+    {
+      "id": "window_side",
+      "wall": "right",
+      "middle_y": 2.0,
+      "clear": [0.6, 0.66],
+      "foot": 1.43,
+      "filled_with": "small panes, one shutter"
+    }
+  ],
+  "settling_gap_over_door": 0.06,
+  "stove": {
+    "corner": [2.85, 3.3],
+    "size": [1.6, 1.8],
+    "height_over_floor": 1.6,
+    "mouth": {
+      "face": "front",
+      "wide": 0.64,
+      "sill_over_floor": 0.8,
+      "crown_over_floor": 1.28,
+      "chamber_deep": 0.95
+    },
+    "wood_niche": {
+      "wide": 0.44,
+      "over_floor": [0.15, 0.52],
+      "deep": 0.5
+    },
+    "bench": {
+      "side": "right",
+      "wide": 0.34,
+      "high": 0.5
+    },
+    "stands_on": "a crib of stones down to the ground",
+    "flue_middle": [3.55, 3.6],
+    "stack_outside": 0.55,
+    "clear_of_ridge_log": 0.375,
+    "clear_of_cross_wall_logs": 0.31,
+    "trimmed": "boards and turf stop on a curb; no purlin is cut"
+  },
+  "camera": {
+    "read_with": "profile.json, the sample of scenario-unreal-buildings: arm 3.2, cut under 2.2, most_cut 0.30",
+    "warm_room": {
+      "cut": 0.48,
+      "shut": 0.25
+    },
+    "entry": {
+      "cut": 0.8,
+      "shut": 0.45
+    },
+    "verdict": "refused by the rule: both rooms are over 0.30",
+    "exception": "kept small because the house is humble and the country cold; a project with that camera takes a cure or another house",
+    "cures": "a warm room of about 8 by 8 (0.30); or a shorter arm the game truly takes indoors: 1.8, cut under 1.2, gives 0.25, and 0.45 in the entry, still an exception",
+    "how": "computed on empty boxes with the stove, pivot 0.96 over the floor, 24 yaws, 3 pitches; never compared with an engine"
+  },
+  "plan_checks": [
+    "ridge at y 2.80 and purlins at y 1.40 and 4.20 miss the stack (y 3.325 to 3.875)",
+    "no opening within 0.6 of a corner or a cross wall",
+    "entry stands between the outer door and the warm room",
+    "first cross log (underside 0.58) is notched over the long sill (top 0.73) and cannot carry the boards (underside 0.56): a joist on each side of it"
+  ],
+  "members": [
+    ["sill and wall logs, long", "2 walls x 11"],
+    ["wall logs, cross, to the plate", "3 walls x 10"],
+    ["gable logs, shortening", "3 x 5 or 6"],
+    ["ridge log", 1],
+    ["purlins", 2],
+    ["floor joists", "every 0.6, and one each side of the cross wall at 2.4"],
+    ["roof boards", "2 coats, 0.2 wide"],
+    ["eave logs", 2]
+  ]
+}

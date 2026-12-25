@@ -107,17 +107,18 @@ Never report a level, material, shot or build as done without numbers and a fram
 
 ## 3. Persona pipelines
 
-| Brief                      | Chain                                                                                                                                       | Deliverable                            |
-| -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------- |
-| Open world or level        | scenario-unreal-world-building, scenario-unreal-materials (landscape, RVT), scenario-unreal-lighting-rendering, scenario-unreal-performance | streamed level, HLODs, budget report   |
-| Material kit               | scenario-unreal-materials, then scenario-unreal-lighting-rendering (test bench), scenario-unreal-performance (shader cost)                  | masters, instances, permutation audit  |
-| Lit interior or hero still | scenario-unreal-lighting-rendering (scenario-unreal-materials for emissives), scenario-unreal-cinematics for MRG output                     | gameplay lighting at budget, EXR still |
-| Gameplay prototype         | scenario-unreal-gameplay, scenario-unreal-animation, scenario-unreal-vfx for abilities, scenario-unreal-performance                         | playable map, automation tests         |
-| Character from Maya        | scenario-unreal-pipeline-automation (import), scenario-unreal-animation, scenario-unreal-gameplay                                           | retargeted, locomotion-ready character |
-| Trailer                    | scenario-unreal-cinematics (scenario-unreal-animation, scenario-unreal-lighting-rendering)                                                  | Sequencer shots, reviewed renders      |
-| VFX or destruction         | scenario-unreal-vfx, scenario-unreal-performance                                                                                            | systems within budget                  |
-| Batch import and build     | scenario-unreal-pipeline-automation, scenario-unreal-performance (packaging)                                                                | report, validated package              |
-| Frame-rate rescue          | scenario-unreal-performance, routing fixes to owners                                                                                        | proof capture, parity frames           |
+| Brief                       | Chain                                                                                                                                       | Deliverable                            |
+| --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------- |
+| Open world or level         | scenario-unreal-world-building, scenario-unreal-materials (landscape, RVT), scenario-unreal-lighting-rendering, scenario-unreal-performance | streamed level, HLODs, budget report   |
+| Timber house, roof, joinery | scenario-unreal-timber                                                                                                                      | checked timber pieces, laid            |
+| Material kit                | scenario-unreal-materials, then scenario-unreal-lighting-rendering (test bench), scenario-unreal-performance (shader cost)                  | masters, instances, permutation audit  |
+| Lit interior or hero still  | scenario-unreal-lighting-rendering (scenario-unreal-materials for emissives), scenario-unreal-cinematics for MRG output                     | gameplay lighting at budget, EXR still |
+| Gameplay prototype          | scenario-unreal-gameplay, scenario-unreal-animation, scenario-unreal-vfx for abilities, scenario-unreal-performance                         | playable map, automation tests         |
+| Character from Maya         | scenario-unreal-pipeline-automation (import), scenario-unreal-animation, scenario-unreal-gameplay                                           | retargeted, locomotion-ready character |
+| Trailer                     | scenario-unreal-cinematics (scenario-unreal-animation, scenario-unreal-lighting-rendering)                                                  | Sequencer shots, reviewed renders      |
+| VFX or destruction          | scenario-unreal-vfx, scenario-unreal-performance                                                                                            | systems within budget                  |
+| Batch import and build      | scenario-unreal-pipeline-automation, scenario-unreal-performance (packaging)                                                                | report, validated package              |
+| Frame-rate rescue           | scenario-unreal-performance, routing fixes to owners                                                                                        | proof capture, parity frames           |
 
 **Handoff contract:** saved assets in a named folder, the `ue_audit.verdict` for the receiver's
 profile with no error, stat or trace numbers when performance matters, the frames the sender looked

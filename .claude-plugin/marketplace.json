@@ -296,6 +296,7 @@
         "./skills/game-engines/unreal/scenario-unreal-materials",
         "./skills/game-engines/unreal/scenario-unreal-performance",
         "./skills/game-engines/unreal/scenario-unreal-pipeline-automation",
+        "./skills/game-engines/unreal/scenario-unreal-timber",
         "./skills/game-engines/unreal/scenario-unreal-vfx",
         "./skills/game-engines/unreal/scenario-unreal-world-building"
       ]

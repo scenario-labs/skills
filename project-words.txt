@@ -199,6 +199,7 @@ Agnieszka
 Aguiar
 Aguilera
 Aidan
+Akademisk
 Alessandro
 Alexa
 Alexandrov
@@ -237,6 +238,7 @@ BFECC
 BOTW
 BPOLY
 BPTC
+BRANZ
 BRDF
 BRNG
 BSDF
@@ -283,6 +285,7 @@ COEP
 CPJKU
 CTEO
 CUDA
+Cadw
 Caillaud
 Caillaud's
 Cappiello
@@ -312,6 +315,7 @@ Cristiana
 Crytek
 Csolver
 Csound
+Cupa
 Cura
 Cyanilux
 Cycore
@@ -483,6 +487,7 @@ Infogrames
 Insta
 Instancer
 Interp
+Izba
 JHILL
 JNLM
 JOUER
@@ -636,6 +641,7 @@ Mykaiju
 Myzta
 NFOR
 NGSP
+NHBC
 NPOT
 NURBS
 Nachman
@@ -729,6 +735,7 @@ Piktiv
 Pitela
 Pixezy
 Pixologic
+Pizarras
 PlayableBehaviour
 Playz
 Plemya
@@ -826,6 +833,7 @@ SCAL
 SDFGI
 SMAA
 SMRT
+SPAB
 SPIR
 SRGB
 SSAO
@@ -1087,6 +1095,7 @@ bluu
 bmap
 bmesh
 bokeh
+bressummer
 byref
 camo
 captioner
@@ -1103,6 +1112,7 @@ contrapposto
 coordsys
 coveragerc
 criss
+crucks
 csound
 cycs
 dapi
@@ -1165,6 +1175,7 @@ fbaipublicfiles
 fcurve
 fcurves
 ffprobe
+flaunches
 floreo
 fourcc
 fract
@@ -1239,12 +1250,14 @@ kbps
 kenzo
 ketsu
 keyer
+khata
 kling
 koma
 krea
 kuaishou
 lacunarity
 laggy
+laminations
 lanczos
 layerize
 legalizer
@@ -1261,6 +1274,8 @@ libraqm
 libvorbis
 libvpx
 libx264
+ligger
+liggers
 ligne
 limboai
 lkfs
@@ -1457,6 +1472,7 @@ riso
 risograph
 roas
 rrect
+sarking
 sbegrenzungen
 sbsar
 scipy
@@ -1470,6 +1486,7 @@ sfar
 shengshu
 shfmt
 shiboken
+shippon
 shmup
 shojo
 shonen
@@ -1612,6 +1629,7 @@ unweld
 unwired
 upgrader
 upscales
+upstand
 upvalue
 urasawa
 ustwo
