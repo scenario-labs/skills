@@ -1385,13 +1385,18 @@
   draw.text = function (c, str, x, y, o) {
     o = o || {};
     let size = o.size || 32;
+    const outline = () =>
+      o.stroke === false ? 0 : o.sw || Math.max(3, size * 0.18);
     c.font = draw.font(size);
-    // measured again after each shrink: hinted text (QA's headless Chromium on Linux) does not scale evenly
-    for (let i = 0; o.maxW && i < 3; i++) {
-      const wd =
-        c.measureText(str).width + (o.stroke !== false ? size * 0.18 : 0);
+    // measured again after each shrink: hinted text (QA's headless Chromium on Linux) does not scale evenly. Each
+    // pass drops at least one whole pixel: draw.font rounds, so a smaller fraction would draw the same size again
+    for (let i = 0; o.maxW && i < 5; i++) {
+      const wd = c.measureText(str).width + outline();
       if (wd <= o.maxW || size <= 8) break;
-      size = Math.max(8, (size * o.maxW) / wd);
+      size = Math.max(
+        8,
+        Math.min(Math.round(size) - 1, Math.round((size * o.maxW) / wd)),
+      );
       c.font = draw.font(size);
     }
     c.textAlign = o.align || "center";
@@ -1399,7 +1404,7 @@
     c.lineJoin = "round";
     if (o.stroke !== false) {
       c.strokeStyle = o.stroke || PA.cfg.ink || "#13244d";
-      c.lineWidth = o.sw || Math.max(3, size * 0.18);
+      c.lineWidth = outline();
       c.strokeText(str, x, y);
     }
     c.fillStyle = o.color || "#fff";
