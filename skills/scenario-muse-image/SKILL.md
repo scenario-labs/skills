@@ -56,7 +56,21 @@ Member differences:
 The catalog tags the first generation as deprecated. Move a request for Muse Image to Muse Image 2,
 and one for Muse Image Edit to Muse Image 2 - Edit.
 
-The measurements below were made on the first generation at authoring time. Treat them as starting
+## What Muse Image 2 showed
+
+From about 60 runs at authoring time. Prompts and checks:
+[references/muse-image-2.md](references/muse-image-2.md).
+
+- Long copy came back correct: posters, menus with prices, a 1:4 infographic, a 4:1 banner, and
+  signs in Japanese, Arabic, Hindi and accented Portuguese. Rare words in small body text could
+  scramble.
+- Exact counts held where the first generation missed: seven placed objects, twelve numbered jars.
+- The edit member kept every subject of a 10-reference poster. Recolors, text swaps, translations
+  and sketch-to-render passes came back clean.
+- Weak: mirrors and reflections, "behind" read as "beside", and invented extras in empty space.
+- A 2D character drifted toward a 3D render in a new pose: restate the medium.
+
+The measurements in the next sections were made on the first generation. Treat them as starting
 points, and check the first output on the current members before a batch.
 
 ## Set the ratio on every edit
@@ -98,9 +112,9 @@ is the only control, so it carries what other families put in settings.
 - Grids and sets in one image: give the exact count, the columns and rows, and the order. Nine named
   icons in a 3 by 3 grid from a style sheet came back as nine.
 - Several references: there is no role field. Say what each image is for, in the order uploaded.
-- Exact counts and positions from text alone were weak. A five-object scene with a size order, one
-  object upside down and fixed placements did not come back with every clause right. Split such a
-  brief: generate the base, then correct one clause per edit.
+- Exact counts and positions from text alone were weak on the first generation. A five-object scene
+  with a size order, one object upside down and fixed placements did not come back with every clause
+  right. Split such a brief: generate the base, then correct one clause per edit.
 
 There is no seed, so nothing reproduces exactly. Ask for up to four options with `numOutputs` and
 continue from the one kept, passing it to the edit member as the next source.
@@ -171,7 +185,7 @@ Use what the job already returns, then one local look at the file.
 - Passing one reference as a bare value. It is ignored: always send an array.
 - Writing "keep everything else" on an edit. List the props and accessories that must survive.
 - Asking for a sheet on a square canvas. Choose the ratio from the layout and write the grid out.
-- Packing counts, order and placements into one text prompt. Build the base, then fix one clause per
-  edit.
+- Packing counts, order and placements into one text prompt without checking each clause. Fix a miss
+  with one clause per edit.
 - Expecting the same image twice. There is no seed: keep the asset you approved.
 - Re-running because `jobs_wait` timed out. Re-call it with `pending_job_ids`.

@@ -47,7 +47,7 @@ The job decides the member (input names from the live schema):
 Both editors take up to 10 images. The catalog says P-Image 2 is less reliable at combining several
 into one scene. It can also partly ignore relighting, many changes at once, or a change to text
 already in the image: try P-Image Edit for those. Flat 2D illustration and busy scenes are weaker on
-P-Image 2.
+P-Image 2. Test notes and example prompts: [references/p-image-2.md](references/p-image-2.md).
 
 Limits and dials at authoring time:
 
@@ -100,9 +100,7 @@ Facts an agent guesses wrong:
   shadow. But "about one quarter of the frame height" gave a bottle at 44 percent. And "keep the
   label from image 2" made it draw a label the source bottle did not have. The rerun that passed
   (about 28 percent of the height, no label) stated the size as a scene fact and the label as an
-  exclusion: "The bottle is small in the frame: its height is about one quarter of the image height,
-  with a wide area of empty counter around it. Keep the bottle's shape and silver cap from image 2
-  exactly, with no label and no text added." Name only what image 2 really has.
+  exclusion, as in the worked example below. Name only what image 2 really has.
 - **P-Image Try-On.** Each garment image adds cost. The schema advises against `turbo` with four or
   more garments, and recommends up to 6 garments although 11 are accepted.
 - **P-Image Upscale.** Use it as a finisher on an approved image. Outputs of 5 MP or more cost more.
