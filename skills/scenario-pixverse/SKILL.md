@@ -14,7 +14,9 @@ and the single-job tools keep inputs V7 does not have: a seed, a negative prompt
 extension, a lip sync, a whole-song video.
 
 Each member has its own contract. Read `model_schema_get` for the one you run; the numbers below are
-authoring-time readings.
+authoring-time readings. **Before a V7 run, read
+[references/pixverse-v7.md](references/pixverse-v7.md)**: what 38 clips showed on shot count,
+dialogue, references, and failures.
 
 Connection and the core loop: see the `scenario` skill in this repo; model-agnostic video work: the
 `scenario-video` skill; joining clips, titles, and captions: the `scenario-video-assembly` skill. If
@@ -100,7 +102,8 @@ Write literal, visible facts in layers: subject and action, camera, light, sound
 **Multi-shot.**
 
 - On V7, write timed beats inside the duration ("0 to 5 s: ..."), one clear action each. Open with
-  one sentence of story and each character's look and clothes.
+  one sentence of story and each character's look and clothes. In a minute, 9 to 14 single-action
+  shots held together at authoring time, and 15 busy ones did not.
 - On V6 Max, T2V, and I2V, set `generateMultiClipSwitch: true` and mark each change with a cut
   phrase: "cut to", "then we see", "next shot". Without the switch, expect one continuous shot.
 - Give every shot a change: an action, a camera move, a new angle. A static description gives the

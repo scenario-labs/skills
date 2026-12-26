@@ -65,15 +65,17 @@ Member contracts:
 ## References (FLUX 3.1 Reference to Video)
 
 - Give 1 to 8 references in total across `referenceImages`, `referenceVideos`, and `referenceAudio`.
-  At least one is required. Each field is an array, even for one asset: a bare value is ignored.
+  At least one is required: `dry_run` still prices a call without any, and the job then fails. Each
+  field is an array, even for one asset: a bare value is ignored.
 - Name each one in the prompt by type and order: "the monk from image 1", "the camera move of video
   1", "the voice in audio 1". State what to take from it.
 - Only the first 20 seconds of each clip or track are used. A video reference is an MP4 of at most
   50 MB.
 - A reference video is either edited or used to drive motion: the prompt says which. The schema does
   not tie the output length to the clip, so set `duration` to match it.
-- An audio reference is guidance. The schema promises no lip sync to it: for a mouth that must
-  follow a given track, run `recommend` with `audio2video`.
+- An audio reference is guidance. The schema promises no lip sync to it, though authoring-time runs
+  gave usable sync. When the mouth must follow a given track exactly, run `recommend` with
+  `audio2video`.
 
 ## Frames pin the shot, the prompt moves it
 
@@ -110,11 +112,9 @@ There is no script field: speech, effects, and ambience are all written in the p
   and that asking for silence in the prompt does not remove it. For a silent clip, drop the track in
   the edit or use a FLUX.3 member.
 
-Prompt shape for 3.1, from its catalog description:
-
-- Open with the style and the shot, then one subject, one action, and one slow camera move.
-- Write "Single continuous shot, no cuts." for one take, or timed beats ("0-4 s: ...") for cuts.
-- Keep scenes slow and simple: fast or complex action often fails.
+**Before a FLUX 3.1 run, read [references/flux-3-1.md](references/flux-3-1.md)**: what about 100
+clips showed on prompts, references, speech, and failures. In short: one subject, one slow action,
+one slow camera move. Live action with people acting, crowds, and complex action often fail.
 
 Practitioner reports on FLUX.3, not run on Scenario at authoring time:
 
@@ -131,7 +131,8 @@ Practitioner reports on FLUX.3, not run on Scenario at authoring time:
 `resolution` and `duration` are the cost inputs. `dry_run` the exact payload at every step.
 
 1. Draft at `720p` with `duration` at its minimum. At authoring time, on one 5 s 720p text payload,
-   3.1 Fast quoted lowest, then 3.1. FLUX.3 and FLUX.3 Max quoted the same, above both.
+   3.1 Fast quoted lowest, then 3.1. Fast saves little and drifts more from the prompt and the
+   still. FLUX.3 and FLUX.3 Max quoted the same, above both.
 2. So a FLUX.3 draft saves nothing over Max. When the job needs Max, draft on Max: fix `seed` while
    you adjust the prompt, so one change is visible at a time.
 3. Without a seed, a rerun at a higher setting is a new take. To keep an approved take, upscale that

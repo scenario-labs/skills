@@ -768,6 +768,14 @@
       "scenarioAgent": true
     },
     {
+      "name": "scenario-muse-video",
+      "description": "Use when generating or editing video with Meta Muse models on Scenario via MCP: text-to-video and image-to-video with native sound, spoken dialogue, narration and singing with lip sync, multi-shot scenes up to 30 s, talking animal or mascot characters, UGC-style clips, reference-to-video from up to 20 images and 5 voice or music clips, video-to-video edits that swap a character, object, season or weather. Keywords: Meta Muse Video 2, T2V, I2V, R2V, V2V, @Image1, @Audio1, @Video1.",
+      "group": "Video model families",
+      "path": "skills/scenario-muse-video",
+      "expert": false,
+      "scenarioAgent": true
+    },
+    {
       "name": "scenario-pruna-video",
       "description": "Use when generating or editing video with Pruna's P-Video models on Scenario via MCP: text-to-video and image-to-video with sound and dialogue, first and last frame, loops, reference-to-video, instruction edits of a clip, restyle, motion transfer from a driver video, replacing people in footage, a talking portrait, lip sync, upscaling, or frame interpolation. Keywords: Pruna, P-Video 2, P-Video 2 Pro, Reference, Edit, Animate, Replace, Avatar, Lipsync, Upscale, T2V, I2V, V2V, draft.",
       "group": "Video model families",
