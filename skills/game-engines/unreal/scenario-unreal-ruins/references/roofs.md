@@ -99,7 +99,8 @@ chips.
 | **Metal**                     | Patched, creased                                                                                                                      | Carried off. A ruin with its lead still on needs a reason                                                                       |
 | **Vaults with no cover left** | -                                                                                                                                     | Earth on their backs, plants there, white runs of lime on the underside (usual)                                                 |
 
-**Snow** goes on last, on what is left: none under a hole's lip, a drift inside below it.
+**Snow** goes on last, on what is left: none under a hole's lip, one drift inside below it, thin to
+nothing at its edge. How it is made: page `roof-water` of scenario-unreal-timber, 4.
 
 ## 3. When the roof goes
 

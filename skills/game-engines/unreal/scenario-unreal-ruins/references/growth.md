@@ -20,10 +20,11 @@ frame it costs.
    page). Under a vault that holds: nothing, or moss at a leak.
 3. **Does anybody need this spot?** A plant is where nobody walks, opens, sits or looks through.
 
-**Never**: through a sound floor; on a way, a stair, a landing or a threshold in use; across a door
-or window that must open or be passed; over a pane that stands; on a hearth in use; on a face made
-again last year. A tree through a floor wants three things: the plan says that floor lost there,
-open sky over it, and another way round.
+**Never**: under a sound roof (no rain, no plant and no snow, whatever the years); through a sound
+floor; on a way, a stair, a landing or a threshold in use; across a door or window that must open or
+be passed; over a pane that stands; on a hearth in use; on a face made again last year. A tree
+through a floor wants three things: the plan says that floor lost there, open sky over it, and
+another way round.
 
 | Climate                                                       | Heads and ledges                                                                                         | Faces                                                                                             | Floors and heaps                                                                                                            |
 | ------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
@@ -63,6 +64,14 @@ distance to ways and glass. The buildings of a site are asked together, for they
 
 - **Draw each family round a heart**, most of them small, thinning outward; a slow noise of 13 m
   makes the few rich places. Evenly spaced tufts along a wall advertise the rule.
+- **Saplings come as they seed: an old one and those it sowed about it**, never a row, never alone
+  at even steps. In the engine on a camp: clumps of 2 to 7 within 2 to 5 m of the first, the oldest
+  half grown, the others from a tenth to a third of it. In a built thing (seats, a floor, a wall) a
+  tree stands only in a **gap found on the laid pieces**, nothing over its soil, the thing whole on
+  both sides of it.
+- **What lies under a roof is a mask of its own**, read from the made pieces: the ground's grass,
+  ferns and snow came up through the floors of a mill's hall and house until the ground was told
+  what is covered.
 - **Great bare walls are part of it**: green everywhere reads as a texture. **Ivies few, and masses,
   never fringes.** A rule that wanted one whole plane under the whole mass left 29 ivies on a great
   church and bare walls: let each plant be borne by one that stands and go where stone is: wide at

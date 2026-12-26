@@ -66,6 +66,14 @@ forgot a kind.
   never on the earth under that floor, and on the ground **as it will be** when earth is to be
   moved: two rows of heaps lay 5 to 9 m under it. Under a stair or a street two heights stand at one
   point: settle which floor caught it.
+- **One bay fallen in one piece tells more than a heap.** In the engine on a sawmill: a bay of roof,
+  its rafters, laths and shakes still on it, lies where it slid, its foot in the yard, its head on
+  the wall; the hole above has its size. A hall's end went the same way: feet pushed in, trusses
+  leaning on what stood, sheets of roof on the wreck, one of them a way down. Lose some of its
+  cover, bend it a little, let its lowest parts bear it.
+- **Every border thins to nothing**: rubble, silt, ash and snow end in smaller pieces and a thinner
+  sheet that goes under the soil. A sheet that stops at a height is cut paper, and one bank reads
+  better than ten patches laid side by side.
 - **Several scales**: one bonded piece with its joints still in, then blocks, then chips, a few
   rolled farther. A fan behind a wall may be invisible all the approach: show where the mass parted
   on the near face and where it came to rest beyond.
