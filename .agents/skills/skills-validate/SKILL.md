@@ -103,11 +103,12 @@ check `(cd "$RUN" && claude mcp list)`. Without the CLI use the subagent route b
   Scenario server:
 
   ```bash
-  DENY='{}'
-  if [ -f ~/.claude/settings.json ]; then
-    DENY=$(jq -c '{permissions: {deny: (.permissions.deny // [])}}' ~/.claude/settings.json) || exit 1
+  GUARDS='{}'
+  SETTINGS="${CLAUDE_CONFIG_DIR:-$HOME/.claude}/settings.json"
+  if [ -f "$SETTINGS" ]; then
+    GUARDS=$(jq -c '{permissions: {deny: (.permissions.deny // []), ask: (.permissions.ask // [])}, sandbox: (.sandbox // {})}' "$SETTINGS") || exit 1
   fi
-  cd "$RUN" && claude -p --setting-sources project --settings "$DENY" \
+  cd "$RUN" && claude -p --setting-sources project --settings "$GUARDS" \
     --append-system-prompt "$(cat "$RUN/contract.md")" \
     --allowedTools "mcp__<server> Read Write Edit Bash" \
     --output-format json "$(cat "$RUN/task.md")" < /dev/null | tee "$RESULT"
@@ -119,7 +120,8 @@ check `(cd "$RUN" && claude mcp list)`. Without the CLI use the subagent route b
   scripts run only in the container.
   - Never add `user` to `--setting-sources`: a personal copy in `~/.claude/skills/` wins over the
     copy under test in `$RUN/.claude/skills/`. It also carries the user's plugins and hooks in.
-    `--settings "$DENY"` brings back only the user's deny rules.
+    `--settings "$GUARDS"` brings back only the user's deny rules, ask rules and sandbox. An ask
+    rule refuses the call, since nobody can answer.
   - claude.ai connectors load without it. A server added with `claude mcp add --scope user` does
     not: pass its definition with `--mcp-config <file>`, and keep that file outside `$RUN`.
   - After the run, check the child's session transcript. It must show the skill under test loaded (a
