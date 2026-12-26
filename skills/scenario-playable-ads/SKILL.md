@@ -146,8 +146,8 @@ Answer both in `analysis/brief.md`.
    motion, or a clear promise. One short line on a backing plate. Fail-bait is allowed only as the
    player's own choice.
 3. **Signature payoff:** the moment that makes the genre (a screen wipe, a crowd clash, a legendary
-   merge), the ad's biggest and loudest. Follow the genre guide's timing; without a guide, 10 to 25
-   s of play.
+   merge), the ad's biggest and loudest. Follow the timing of the genre guide, or of
+   [references/unknown-genre.md](references/unknown-genre.md) without one.
 4. **Ending:** a good player wins, a careless one ends one step short, an untouched viewer gets the
    end card after 10 s. Cap play at 35 to 45 s after the first touch.
 5. **Original IP:** when the genre has a famous leader, list what the game must not share with it
