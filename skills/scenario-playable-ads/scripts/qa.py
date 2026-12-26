@@ -34,7 +34,7 @@ The game exposes window.__qa() (snapshot with client-coordinate targets) and win
 Checks: the untouched hook moves within 1.5 s and stays silent, the idle run and a touch-once-then-idle
 run reach the end card (untouched: nothing plays, qa().progress stays 0, end card by 15 s; a started round's line
 holds at most 1.5 s), Replay restarts the game, the active run wins in 33-52 s, the fail run loses (within a quarter
-of the goal when the result reports score and goal), the hold run does not lose (when qa_bot.hold is defined), both the in-play pill
+of the goal when the result reports score and goal), the hold run wins (when qa_bot.hold is defined), both the in-play pill
 (PA.pillRect) and the end-card CTA call the network API, zero network
 requests, no console errors, file sizes under each network's limit. Writes qa/report.json and qa/*.png.
 A partial run (--only) writes qa/report_<only>.json and leaves the full report.json alone.
@@ -954,6 +954,9 @@ for net in API:
             except (KeyError, ValueError):
                 ok = False
         C[f"package_ok_{net}"] = ok
+for player in ("fail", "hold"):
+    if player in only and player not in R:
+        print(f"NOTE {player}: not tested, qa_bot.py defines no {player}()")
 full = only == set(ap.get_default("only").split(","))
 name = "report.json" if full else "report_" + "+".join(sorted(only)) + ".json"
 (qa_dir / name).write_text(json.dumps(report, indent=2))

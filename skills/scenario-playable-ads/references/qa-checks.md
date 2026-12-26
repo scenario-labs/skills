@@ -106,6 +106,8 @@ QA only; a shipped file never wraps the canvas.
 - Optional `hold(snap, t)` holds one position (for example the best lane) from the first touch and
   never moves again. `qa.py` records its run in `report["runs"]["hold"]` and flags any non-win
   result with `hold_path_does_not_lose`, since a one-lane strategy is what many viewers try first.
+  The default run plays it when `qa_bot.py` defines it. Otherwise the check is absent, which is not
+  a pass, and `qa.py` prints `NOTE hold: not tested`.
 - Bots make the first touch themselves and may read any field of the `qa()` snapshot.
 - `STORYBOARD` names frames of the active run; `STORYBOARD_IDLE` frames of the untouched run. Sample
   the hook at 0.6 s or later: the template tweens it in after 0.1 s.
