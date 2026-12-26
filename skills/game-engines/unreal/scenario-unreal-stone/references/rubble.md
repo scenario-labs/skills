@@ -7,8 +7,9 @@ scenario-unreal-buildings.
 
 **Status.** In the engine, Unreal Engine 5.9: a proof piece of 86 m2 of face, a works of six
 buildings (1,527 m2, 157,000 stones and lime), a village of twelve (528,000 stones), a ring of
-vaulted galleries on two stories, all walked. The render was accepted beside scanned rock at 2 m.
-Every arch, jamb, sill, buttress, corner, chimney and stair of them is laid this way.
+vaulted galleries on two stories, the streets and the square of a town (8), all walked. The render
+was accepted beside scanned rock at 2 m. Every arch, jamb, sill, buttress, corner, chimney and stair
+of them is laid this way.
 
 ## 1. Why no surface does it
 
@@ -127,3 +128,28 @@ scenario-unreal-sites). What a severe eye still found on accepted work: run-off 
 a few small stones round as pebbles, deep black holes in the faces, dressed stones slightly soft at
 1.5 m, grass on the heads too dark. Walk every way in stone as it was walked in gray: a route that
 passed the plan at a 60 cm step stopped a character on a stair's flank.
+
+## 8. A paving that was walked on
+
+Streets, a square, a quay, a cellar, a bridge's deck. **Refused first**: too marked, too regular,
+too clean; on a quay, rows that ran from one end to the other over a void of 40 cm. In the engine
+since, on a town, a harbor's square and a bridge.
+
+- **Flat heads.** A stone feet have used for centuries is level, its edges round by millimeters; the
+  relief is between stones (a lift of some 3 mm, joints of 1 to 2.6 cm), never a dome a stone.
+- **Unlike sizes, no long line.** Cut the floor in stones of several breadths, and let no joint run
+  straight past 1.8 m. Strips of a street have two or three stones across and wander by some 6 cm.
+- **Sorted by who uses it.** Carts: two tracks of large worn stones, a rut of 1 to 2 cm, small
+  stones to the walls, a gutter each side. Feet: small stones, one gutter in the middle.
+- **Joints are full.** Earth and silt nearly to the heads: 8 mm under them where wheels sweep, 4
+  where nobody goes, over them along the walls. Then moss, weeds, straw and dung by place. An empty
+  joint is a black line, and a black line is a grid.
+- **What later hands did**: a mended patch of other stones, a sunk place, a length laid the other
+  way, a line of slabs over a drain. Few, each with its place in the data.
+- Each load from the quarry has its tone: patches, not a chequer.
+- **A new floor draws from its own numbers and still draws those of the old one**, or every stone
+  laid after it moves.
+- A shared lichen that knows height alone turns a deck gold: keep it off what is trodden.
+
+One town's streets went from 143 MB and 16.6 M triangles to 88.7 and 11.0: flat stones cost less
+than domes. Weak: moss of one tone over the whole.

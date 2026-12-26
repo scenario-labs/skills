@@ -17,8 +17,8 @@ horseshoe or four-centered arch, a muqarnas, a brick dome: not studied.
 
 **Status.** In the engine (Unreal Engine 5.9): arches, sills, buttresses in rubble; pointed orders,
 ribs and webs, barrel vaults, domes, tracery, flying buttresses, pinnacles, spires in squared stone;
-no sun through the vaults of a nave, then of a whole church. Offline alone: the cut of the lime
-behind the faces, the back of a barrel.
+no sun through the vaults of a nave, then of a whole church; a river bridge of bonded barrels,
+walked from bank to bank. Offline alone: the cut of the lime behind the faces, the back of a barrel.
 
 ## 1. The arch
 
@@ -191,6 +191,15 @@ The roof's frame stands over it and never touches it (usual).
   right crown and still hang several meters above the side arch: turn it down onto the wall rib, and
   check a second section along the window face. Offset its outer bed **across the web** at the
   springing, where a vertical offset gives almost no thickness.
+- **A barrel is bonded, course against course.** A joint lies at least a hand from the joints of the
+  courses above and below; a grid of joints is what the eye reads first on a bridge. Under 1 m of
+  length a stone goes through and two halves take turns; under 1.3 m two unlike lengths are turned
+  about; longer, draw the lengths, some 66 cm in the mean. A rule that finds no answer falls back
+  and is named; it never stops a building.
+- **Check it on the stones as made**: a stone of a vault is known by its lie (one axis level, two
+  leaning), so any building can be asked. Of 1,144 vaults 391 had joints that ran on; one bridge had
+  69% of its joints in line, and none of its vaults was named once laid again.
+- **An arch through a wall under 0.9 m is one stone deep**: two rows there have no room to bond.
 - **A door under a barrel.** Keep the crown of its ring under the springing, or put it in an end
   wall: the vault then never meets it. A door that goes higher **cuts the vault**: its ring runs
   through to the vault's face, the rows stop on the ring's back, each last stone cut to it, and the

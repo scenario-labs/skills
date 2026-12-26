@@ -5,13 +5,12 @@ page `grey-walk` of scenario-unreal-sites. The dressed parts: [squared.md](squar
 [spans.md](spans.md). "The trunk" is the skill scenario-unreal-buildings. How wide a gallery or a
 hall is comes from the profile (`way`, `fight`, `camera`), never from here.
 
-**Status.** Eleven rooms of one place made offline from one field, three of them seen in the engine
-on a trial level: laid, lit, walked, taken off. **Their rock was refused by eye: it read as modeling
-clay.** A gallery, then a great hall (54 x 35 m, 20.6 high: 19,934 pieces, 166 MB, 118 s) and three
-more rooms, made again with dressed stones laid one by one and rock cut by planes: crisp, **offline
-alone**. Of 105,000 rays a room, 0 to 17 still go through; nothing hangs, no lamp is without its
-source. Weak by eye: a vault's broken edge against its earth, dark walls. **Awaited**: any room made
-that way, in the engine, and its frame.
+**Status.** A first making, eleven rooms from one field, was **refused by eye in the engine: its
+rock read as modeling clay**. Made again with dressed stones laid one by one and rock cut by planes,
+sixteen rooms stand in Unreal Engine 5.9 (70,779 pieces, 1.3 GB of own meshes), lit by their own
+flames and walked: 2,246 points of 2,246 on a trial level, then on the true map. The great hall (54
+x 35 m, 20.6 high) costs 13.2 ms on the trial level and 21 under its true ground. A front cut in a
+hill (7) is laid and walked too. Weak by eye: a vault's broken edge against its earth.
 
 ## 1. One field, cut by the rooms
 
@@ -129,3 +128,38 @@ Those of the trunk's page `checks` (faces, falls, camera, lapped boxes), with th
 **Count a scene before a look at it.** One peek copied each place of stones of 750,000 triangles: 25
 GB beside a running engine, 0.9 GB of commit left on the machine. Shared or coarse bodies: 1.2 GB by
 the count.
+
+## 7. A front cut in a hill
+
+A door, a temple, a mine's mouth whose face **is** the hill. The first one was one sheet of its own,
+in the matter of dressed stone turned gray, and the eye said at once: blurred, patterns that repeat,
+not the rock of this country. The causes, measured beside the region's own cliff:
+
+| What was seen        | Cause                                                                                                           | Rule                                                                     |
+| -------------------- | --------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------ |
+| Another geology      | It sent back twice the light of the rock beside it (0.14 to 0.17 for 0.06 to 0.085), with nothing upright in it | Measure the tone of the neighbor first                                   |
+| Soft as clay         | A point each 8 to 22 cm, half of them dropped at the import; the region's pieces have one each 1 to 2 cm        | Real pieces where rock is bare; 4 to 5 cm where it was cut, none dropped |
+| Tufts of round spots | One channel of a stain picture, two or three blobs a tile, read at 74 cm: five times down one pier              | No stain from a picture at a small tile                                  |
+| Painted beds         | Beds in the color alone                                                                                         | Joints cut in the mesh                                                   |
+
+- **The hill round the front is the region's own rock pieces, whole, in their own material**, never
+  a generic rock nor a sheet of yours. Lay them by rule: the steep places are targets; a piece turns
+  its face to the hill's face and its head to the hill's top; it is kept if nothing of it stands in
+  a void, a way or a view, and if no twin (same kind, near turn, near size) stands within 13 m.
+  Great ones first, boulders at the foot.
+- **What was cut is cut in the same joints.** Upright columns of 1 to 3 m, each with level joints of
+  its own, read from the place alone, so that one joint runs from the brow through the front into
+  the door. Slots of 2 to 6 cm, corners fallen, each block some centimeters before the next.
+- **Its matter is the region's**, read at the same place of the world as on the pieces: nothing
+  changes from a piece to the brow. Then what the cut adds: dry bare stone, the pick's marks under a
+  man's reach, threads of black water from the brow, a green foot.
+- **The court is the hill's bed laid bare**: the same columns seen from over are its flags, with
+  grit and earth in the joints and along the walls.
+- Inside the door the hill's gray gives way to the room's rock over a few meters, by stains, never
+  on a line.
+- Between the pieces stands a sheet of your own set well back, with earth and turf in every slot a
+  body could not leave.
+
+**Checks proper to it**: ask each opening in the ground for **seen stone**, not for boxes (a walk
+held over 17 m of black, its boxes came from the plan); a light well's curb is measured from every
+place within a leap, not from its own foot; pieces of the hill stay clear of it.

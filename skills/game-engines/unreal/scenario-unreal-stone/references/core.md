@@ -70,3 +70,23 @@ its border and 66 in its middle.
 - One closed skin, its volume positive, no island in the air.
 - By eye: the end at 1.5 m in raking sun and in shade. Name what is seen: stones in lime, or lumps
   on a paste.
+
+## 5. Two stones in one wall
+
+A dressed skin of one stone over a heart of another tells two trades, or two ages, with no word:
+black facing on pale rubble, later courses on old ones. In the engine on one leaning tower of 14 x
+14 x 56 m, 8,857 pieces of 69 forms, 4.4 MB.
+
+- **The skin falls in sheets, before the wall does**, where iron cramps rusted, behind an arch, on
+  the side that leans. It leaves the heart clean, then streaked by the skin's color. The sheets lie
+  at the foot, under the place they left, and what they bore (a flight, a string) went with them.
+- **Some through stones stay** in the heart, broken at its face: they say how the two were tied.
+- The two never share a course height, a joint or a finish: fine dry joints on one, rough stones in
+  lime on the other.
+- At 80 m the wound is a pale mark that names the tower: one, on the side of the approach. Several
+  are camouflage.
+- A repair in a third matter (a lost flight hung again in wood and rope) has its feet where the
+  heart's stones were taken out.
+- **Lean the whole as one body**, foot to head (1.4 degrees here), then ask bearing and walk again.
+- A stock names its stones long, deep, high, a plan often long, high, deep: swapped, 7,000 stones
+  hung and the wall still looked right.
