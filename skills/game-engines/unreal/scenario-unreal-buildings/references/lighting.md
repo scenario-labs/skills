@@ -42,6 +42,31 @@ openings. A light is added only where a room judged at noon, dusk and night asks
   second: 6 stops a second in the draft, where the engine's default is 1.
 - Units, exposure and the cost of shadowed lights: scenario-unreal-lighting-rendering.
 
+## Rooms the day must reach, rooms it must not
+
+From sixteen rooms in rock under a hill and a church, in Unreal Engine 5.9. **Turn off one light at
+a time before tuning any** (lamps, sun, sky): exposure hides that a lamp lights nothing, or that the
+sun comes in.
+
+| Seen                                           | Cause                                                                                                                          | Cure                                                                                                                                                                                                  |
+| ---------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| A well open to the sky, black at its foot      | The hole cut in the Landscape was no hole for the rays: Lumen met a lid of ground. The shaft had no exposure of its own either | `r.RayTracing.Geometry.Landscape.VertexMask=1`: the foot went from 10 to 24 of 255 with nothing else changed, at no cost seen. Then a box of air with its own exposure: 95                            |
+| A hall under a church, washed by colored light | The windows overhead threw their beams and shadows into the rock                                                               | **What burns overhead and is not seen from a room in the rock goes out** for an eye in that room: here any lamp whose lowest light is 5 m over the eye. 22.1 to 19.7 ms on the card, the same picture |
+| A white ball in the dark                       | A window outside, seen by an eye made to the dark                                                                              | Less bloom in that room, and a ceiling to its exposure                                                                                                                                                |
+| A sheet of milk on a pool                      | The water's scattering is lit by a sun and a sky that no rock shuts out                                                        | Hardly any scattering in a pool under the ground                                                                                                                                                      |
+| Water over the rim of its basin                | The waves of open water lift it by 50 cm                                                                                       | No wave offset in a basin                                                                                                                                                                             |
+| A room pale at its door                        | A lamp for the day of 1,000,000 lumens                                                                                         | Some 28,000, and the exposure held                                                                                                                                                                    |
+
+- **A day by an opening is a rectangle light** of the opening's size, dimmed by the hour, inside the
+  depth of the opening. Where the sky already comes in, none.
+- **A trial level needs its lid.** Rooms meant to lie under the ground, stood alone, let the sun in
+  through the backs of their stones, and every judgment of light was false. Lay the ground's own
+  heights over them, cut at the openings: with its lamps off the hall then read 0.0.
+- Judge light with every room laid: a room without its neighbor lacks the lamp that stands in the
+  door between them.
+- **One light and one shadow for the flames of a crown**, hung under its iron.
+- The flame and its ember: page `hearth` of scenario-unreal-timber.
+
 ## Numbers of the built draft
 
 | Kind       | Lumens | Radius | Shadows |

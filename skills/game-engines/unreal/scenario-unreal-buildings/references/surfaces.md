@@ -120,6 +120,32 @@ cap of metal. The stone is not made again, and one word of the data takes the la
 - Old copper is brown-black. A fresh green was too bright at 40 m, and a lighter brown was the
   stone's own tone.
 
+## The line of still water
+
+A building that stands in water, or stood in it, carries **one level line on every matter**. In the
+engine on a tower and a hall in a lagoon.
+
+- It is **a height the matter reads**: the pixel's absolute height less the water's, the way its
+  face looks up, one noise. Written once as a function that stone, wood, reed and bronze all call.
+  It is neither in the vertices (one mesh stands at many heights) nor in the instance (which knows a
+  piece's two ends, not a line across it).
+- From below: silt on what looks up and weed on the sides; a green band just over the water (40 cm
+  here); a pale line of old storms (1.2 m); dry over that. The noise thins a band; an edge moves by
+  a centimeter at most, for water is level.
+- **Nothing tilts it**: a wall that leans keeps a level line.
+- A region that says no line has none, and its matters are not compiled again.
+- What is under water shows by the water's own numbers: page `ground-water-seen` of
+  scenario-unreal-cartography. Milk over drowned stones was a sheet of ground mist 30 cm thick, not
+  the water.
+
+## A matter reads the numbers of its own family
+
+Each family of matters gives its own meaning to the numbers an instance carries: eight for a timber
+(rain at each end, rot, dust ..), eight others for a stone. Bronze written in the timber's family
+and handed a stone's numbers came out white. **Name the family in the data of each piece**, and
+refuse a piece whose numbers belong to another. In the same way a mirror by a negative size stood
+forms on their heads in the engine: turn a form, or cut its twin.
+
 ## Diagnosing a wall that reads too dark from a distance
 
 Put the wall and a neighboring building in the same frame. Find similarly oriented sunlit faces, a

@@ -5,8 +5,9 @@ these run outside the engine, before any import. **A refused laying costs minute
 costs a day.**
 
 **Status.** Sections 1 to 3 held every building laid (a village, a mine, a church, a stable yard,
-Unreal Engine 5.9). The camera, the lamps, the glass, the coverage and the openings ran offline
-alone, on one building or two each. The buildings they mended are not all laid again.
+Unreal Engine 5.9). A town, a mill, a camp of logs, a tower, a gate and sixteen rooms in rock were
+laid by them since, each walked in the game. The lamps, the glass, the coverage and the openings ran
+offline alone; the camera's rule for thin timbers was proved in the game (4).
 
 ## 1. What holds a piece
 
@@ -37,23 +38,23 @@ alone, on one building or two each. The buildings they mended are not all laid a
 
 ## 2. The checks
 
-| Check                             | Measure                                                                                                                                                     | Limit that held                                                                                   |
-| --------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
-| Going through                     | Each piece's distance field, or its solid, against its neighbors in the first 4 cm of the face                                                              | 1 cm; joints cut on a radius up to 3. **Never cured by raising the limit**: cut the piece         |
-| Alone                             | No other piece, lime or ground within 1.5 cm                                                                                                                | none                                                                                              |
-| Hanging                           | The chain above; contact within 2 cm                                                                                                                        | none                                                                                              |
-| Past its bearing                  | A beam's end beyond or short of what bears it                                                                                                               | the trade's                                                                                       |
-| Daylight                          | Lines of sight through the body from every cell of its middle plane, on many slants, from both sides; in a room, rays from eyes that stand in it            | none but through true breaches, which are counted                                                 |
-| **Coverage**                      | From an eye before each sound face, 1,000 lines to points where the plan has a stone: the share that meets the core or the lime                             | 10%; joints alone give 2 to 3. A face the plan gave to nobody read 90 and had passed all the rest |
-| **Openings, stones in**           | Through each window, slit, roof eye and door of the plan, lines from one side to the other with **every** piece in place                                    | Half pass at least. An eye open to all lines through the lime alone let 5% through its stones     |
-| Feet                              | The lowest piece against the lowest ground within 25 cm in front, every 20 cm of wall                                                                       | 20 cm in the ground                                                                               |
-| Faces                             | The volume each closed body encloses, by the file's own winding                                                                                             | [below](#3-traps-of-the-measures)                                                                 |
-| Walk                              | The profile's body on the boxes the engine will lay, from the road, there and back, every floor and stair; the height of the feet against the plan's floors | no stop, no fall, no trap                                                                         |
-| Camera, where the profile has one | Section 4                                                                                                                                                   | the profile's                                                                                     |
-| Lamps                             | Each names its source, and the thing is there within half a meter                                                                                           | none without: a light from nowhere is refused                                                     |
-| Glass                             | Share of a sheet's border held by standing stone or lead; what stands where nothing holds                                                                   | 28% at least; 0.10 m2 at most                                                                     |
-| Joints between bodies             | Every open edge of one body against its neighbor                                                                                                            | the trade's                                                                                       |
-| Taste, held by number             | Runs of like steps in a broken head, twins side by side, a grid seen from afar                                                                              | the trade's and [style-sheet](style-sheet.md), 5                                                  |
+| Check                             | Measure                                                                                                                                                                        | Limit that held                                                                                   |
+| --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------- |
+| Going through                     | Each piece's distance field, or its solid, against its neighbors in the first 4 cm of the face                                                                                 | 1 cm; joints cut on a radius up to 3. **Never cured by raising the limit**: cut the piece         |
+| Alone                             | No other piece, lime or ground within 1.5 cm                                                                                                                                   | none                                                                                              |
+| Hanging                           | The chain above; contact within 2 cm                                                                                                                                           | none                                                                                              |
+| Past its bearing                  | A beam's end beyond or short of what bears it                                                                                                                                  | the trade's                                                                                       |
+| Daylight                          | Lines of sight through the body from every cell of its middle plane, on many slants, from both sides; in a room, rays from eyes that stand in it                               | none but through true breaches, which are counted                                                 |
+| **Coverage**                      | From an eye before each sound face, 1,000 lines to points where the plan has a stone: the share that meets the core or the lime                                                | 10%; joints alone give 2 to 3. A face the plan gave to nobody read 90 and had passed all the rest |
+| **Openings, stones in**           | Through each window, slit, roof eye and door of the plan, lines from one side to the other with **every** piece in place                                                       | Half pass at least. An eye open to all lines through the lime alone let 5% through its stones     |
+| Feet                              | The lowest piece against the lowest ground within 25 cm in front, every 20 cm of wall                                                                                          | 20 cm in the ground                                                                               |
+| Faces                             | The volume each closed body encloses, by the file's own winding                                                                                                                | [below](#3-traps-of-the-measures)                                                                 |
+| Walk                              | The profile's body on the **made** pieces' boxes, those the engine will lay, from the road, there and back, every floor and stair; the feet's height against the plan's floors | no stop, no fall, no trap                                                                         |
+| Camera, where the profile has one | Section 4                                                                                                                                                                      | the profile's                                                                                     |
+| Lamps                             | Each names its source, and the thing is there within half a meter                                                                                                              | none without: a light from nowhere is refused                                                     |
+| Glass                             | Share of a sheet's border held by standing stone or lead; what stands where nothing holds                                                                                      | 28% at least; 0.10 m2 at most                                                                     |
+| Joints between bodies             | Every open edge of one body against its neighbor                                                                                                                               | the trade's                                                                                       |
+| Taste, held by number             | Runs of like steps in a broken head, twins side by side, a grid seen from afar                                                                                                 | the trade's and [style-sheet](style-sheet.md), 5                                                  |
 
 - **Closing and holding undo each other.** What is put in to stop daylight touches nothing and is
   taken out as hanging. Run the two until both hold.
@@ -68,6 +69,15 @@ alone, on one building or two each. The buildings they mended are not all laid a
   silence.
 - **Walk each building the day it is made**, not the site once all stand. Seven made in a row and
   walked at the end gave 12 faults, and six of the seven could not be laid.
+- **Walk the made pieces, never the plan alone.** The plan of a camp passed; its made wood buried
+  the seats, shut a door with a bench and left a slot at each stake. The same walk runs three times:
+  gray, made, in the game.
+- **A walk does not see a hole**: its boxes may come from the plan and carry it over 17 m of
+  nothing. Ask each floor and each opening for a seen surface too.
+- **When a walk in the game stops, look at the route first**: a foot point 88 cm off a stair's axis
+  gave nine stops on a sound stair.
+- **What a check excuses hides what lies beside it.** A door excused by a radius hid the eave over
+  it: excuse a named piece, never a zone.
 - **A helper that drops an opening says which, and a door one walks through is asserted after it.**
   A routine that fits openings to a wall left out the arch of a cross wall without a word: the
   chapel behind it was shut by solid stone.
@@ -114,8 +124,19 @@ the share of views **cut** (arm under `cut_m`) and **shut** (under `shut_m`), by
 and the worst points. Do it on the gray plan, then on the boxes of what was made. Galleries of 3.4
 to 4.8 m cut a third of the views of an arm of 3.2 m; ways of 5 m and galleries of 8 one in twenty.
 In a room, swing it over the whole floor the body reaches; a side in meters is no pass
-([profile](profile.md)). A roof of timber with no box is not counted. Never compared yet with the
-engine's own arm.
+([profile](profile.md)). A roof of timber with no box is not counted.
+
+**Thin timbers stop the body and let the camera pass.** A frame of posts, braces and rails cuts half
+the views for wood that hides nobody. Give each box the camera's channel by a rule of the laying:
+ignored where the box's **middle** side is under a limit (26 cm here), blocked over it; a box may
+say otherwise by itself. Measure both ways, and write which.
+
+- Offline: five towers 42 to 51% cut, 12 to 29 with the rule; a keep's stair 31.5, then 24.7.
+- In the game: of 161 slim boxes tried, the camera's channel met none and the body's met 114, the
+  others having a stout timber against them.
+- It cures wood alone. A stair in a well of stone stays cut (45% offline in one 7 m wide, though the
+  engine's own arm kept 353 cm of 385 in the mean): the well is made wider, or the exception is
+  written.
 
 ## 5. Two proofs worth their cost
 

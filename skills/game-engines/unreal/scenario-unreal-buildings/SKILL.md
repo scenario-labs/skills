@@ -17,10 +17,11 @@ available skills, load it with `skill_get` (Scenario MCP) or ask the user to ins
 the gap.
 
 **Status.** Each page opens with what is proved in the engine, what only offline, what is awaited.
-Laid buildings of real pieces ran in Unreal Engine 5.9; houses drawn from a brief in 5.8.4. The two
-halves have not run as one, and no style but a medieval European one was ever laid there; two
-others, from one sentence each, stood offline. **This skill is the method and one sample, not its
-code**: the tools are written in the project from the pages, in plain Python.
+Laid buildings of real pieces ran in Unreal Engine 5.9, up to a town, a camp of logs and halls under
+the ground; houses drawn from a brief in 5.8.4. The two halves have not run as one, and no style but
+a medieval European one was ever laid there; two others, from one sentence each, stood offline.
+**This skill is the method and one sample, not its code**: the tools are written in the project from
+the pages, in plain Python.
 
 ## Two files before any plan
 
@@ -49,8 +50,8 @@ Each step with its files, defaults and mistakes: [method](references/method.md).
 
 - **Bearing.** Whatever stands is carried down to the ground, by measure; what a lost member carried
   falls with it.
-- **As made.** Glass, plants, lamps and walks read the pieces that were made, never the plan that
-  asked for them.
+- **As made.** Glass, plants, lamps **and the walk** read the pieces that were made, never the plan
+  that asked for them.
 - **Light.** Day through the openings first; no light from nowhere; behind a lost stone there is
   ground, a room or the sky, never a pocket.
 - **Neighbors.** The sound body is shared, the wear is chosen by the place: no two alike side by
@@ -76,7 +77,7 @@ brief-rules, plan-rooms and plan-stages. The rest when its turn comes.
 | Plan                                                 | [plan](references/plan.md) (fields, checks), [plan-rooms](references/plan-rooms.md) (rooms drawn, proof views, contact sheet), [plan-bodies](references/plan-bodies.md) (several bodies, party walls, heights), [plan-stages](references/plan-stages.md) (growth, works, kinds) |
 | What holds, what refuses                             | [checks](references/checks.md)                                                                                                                                                                                                                                                  |
 | Passing through                                      | [ways-stairs](references/ways-stairs.md)                                                                                                                                                                                                                                        |
-| Finish                                               | [surfaces](references/surfaces.md), [lighting](references/lighting.md), [furniture](references/furniture.md), [library](references/library.md) (requests, reuse)                                                                                                                |
+| Finish                                               | [surfaces](references/surfaces.md) (the line of still water too), [lighting](references/lighting.md) (rooms under the ground too), [furniture](references/furniture.md), [library](references/library.md) (requests, reuse)                                                     |
 | Making, keys, laying, frame, what offline cannot say | [unreal-runs](references/unreal-runs.md): read it before the engine is asked for anything                                                                                                                                                                                       |
 | Facts                                                | [sources](references/sources.md) (engine, styles), [sources-kinds](references/sources-kinds.md)                                                                                                                                                                                 |
 

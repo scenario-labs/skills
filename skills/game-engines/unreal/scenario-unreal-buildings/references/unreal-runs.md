@@ -40,14 +40,28 @@ can go to waiting, and a queue of long tasks leaves no slot to correct a mistake
     square.** The points of every node stay in memory and the editor hardly collects by itself; with
     the flush a laying of five squares held 48 to 55 GB from end to end and no longer climbed. Under
     10 GB free it saves, stops, and says to run it again.
-11. **A loop that waits has a limit, on the wait and never on the engine**, and never looks for a
-    process by words its own command line holds: it finds itself and never ends. A watcher that
-    writes only on a fault says nothing when it did not run: let it write that it ran. Three such
-    loops of finished jobs were found after 8 to 15 hours, one about to make a building again.
+11. **Every wait has a second way out**: the word it waits for, **or** the end of what should write
+    it, **or** a limit on the wait, never on the engine. A script that waited for one word of a log
+    stood still for two hours: the run had ended without it. A wait never looks for a process by
+    words its own command line holds: it finds itself and never ends. A watcher that writes only on
+    a fault says nothing when it did not run: let it write that it ran. Three such loops of finished
+    jobs were found after 8 to 15 hours, one about to make a building again. A lock is watched the
+    same way: a look at the machine's processes that fails in silence held a queue for 24 minutes
+    with the lock free.
 12. **A script refuses a word it does not know.** One that ignored its arguments was run to see its
     usage and rewrote its plan. Read a wrapper before running it.
 13. A chain of commands behind a ticket queues the next when the ticket is dropped: stop the chain
     first.
+
+14. **A change of a parent material asks for the shaders of the whole world.** Every material under
+    it is compiled again, 46 to 54 minutes at the first game of one project. So gather such changes,
+    open one place's own level after them, and **never open the assembled world uncooked**: one
+    capture of it took 105 GB and left 0.7 on the machine. Let the capture tool refuse that level
+    unless it is asked by name.
+15. **Numbers a tuning will touch are parameters**, so that a new value compiles nothing.
+16. **A show flag or a console value set for one picture stays for the next ones.** Each state says
+    every flag it depends on, back to its default as well; a whole turn of pictures was void for one
+    light left off.
 
 ## Making
 
@@ -166,8 +180,8 @@ different in them:
 
 ## Cost of a frame
 
-- **Never beside a render or another job**: the figure is false (making times doubled beside an
-  editor and two trials). Say in the run's name that it measures cost.
+- **On a quiet machine alone, never beside a render or another job**: the figure is false (making
+  times doubled beside an editor and two trials). Say in the run's name that it measures cost.
 - Shown, hidden, shown, hidden, on a warm game, after the shaders have compiled; medians and the
   99th hundredth; the gap between two unchanged laps is the noise, and nothing under it is a result.
   Judge a lever on the same stills before and after.
