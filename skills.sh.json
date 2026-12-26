@@ -150,7 +150,9 @@
         "scenario-vidu",
         "scenario-wan",
         "scenario-runway",
-        "scenario-luma-video"
+        "scenario-luma-video",
+        "scenario-magi-2",
+        "scenario-descript"
       ]
     },
     {

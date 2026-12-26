@@ -736,6 +736,22 @@
       "scenarioAgent": true
     },
     {
+      "name": "scenario-magi-2",
+      "description": "Use when generating video with MAGI-2 on Scenario via MCP: a long clip of 4 to 30 seconds with sound from a timed script, a start image and optional end frame, or tagged reference images, clips and audio, with hard cuts and spoken lines in one pass. Keywords: MAGI-2, Sand AI, text to video, image to video, reference to video, multi-shot, timed prompt, long video, native audio.",
+      "group": "Video model families",
+      "path": "skills/scenario-magi-2",
+      "expert": false,
+      "scenarioAgent": true
+    },
+    {
+      "name": "scenario-descript",
+      "description": "Use when changing what a person says in an existing video on Scenario via MCP with Descript Lipsync: dubbing a talking clip into another language from a finished voice track, rewriting a line, fixing a take, or making someone sing, with the mouth redrawn and the rest of the clip kept. Keywords: Descript Lipsync 2.5, lip sync, dubbing, re-voice, sync mode, replace speech.",
+      "group": "Video model families",
+      "path": "skills/scenario-descript",
+      "expert": false,
+      "scenarioAgent": true
+    },
+    {
       "name": "scenario-minimax-music",
       "description": "Use when generating music with MiniMax models on Scenario via MCP: full songs with vocals from a lyric sheet, structure tags like [Verse] and [Chorus], auto-written lyrics from a plain-language brief, instrumental tracks from a style prompt, or covering an uploaded MP3 or WAV in a new genre while keeping the melody. Keywords: MiniMax Music 3.0, Music Cover, Hailuo, text-to-music, audio-to-audio, song generation, lyrics, vocals, instrumental, BPM, genre swap.",
       "group": "Audio model families",
