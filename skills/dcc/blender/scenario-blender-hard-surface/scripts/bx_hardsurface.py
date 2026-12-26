@@ -1413,12 +1413,13 @@ def review(objs, out_dir, views=("front", "threequarter", "top", "low"),
     import bx_review
     orig = bx_review._set_mode
 
-    def patched(sc, world, mode, o, wires):
+    # Same signature as bx_review._set_mode, which bx_review.review() calls with culling.
+    def patched(sc, world, mode, o, wires, culling=False):
         if mode in EXTRA_MODES:
-            orig(sc, world, "matcap", o, wires)
+            orig(sc, world, "matcap", o, wires, culling)
             sc.display.shading.studio_light = EXTRA_MODES[mode]
         else:
-            orig(sc, world, mode, o, wires)
+            orig(sc, world, mode, o, wires, culling)
 
     copies = _collapsed_copies(objs)
     bx_review._set_mode = patched
