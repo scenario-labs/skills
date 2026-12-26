@@ -168,12 +168,12 @@ otherwise report both prices.
 
 1. `recommend` with `capability="img2img"` and the user's request; follow its `next_step`, and stop
    on `no_match`. To run this family, `search` with `target="models"`, `query="qwen image"`,
-   `public=true`, and read the names. Unless the user chose Pro, take the standard tier, e.g.
+   `public=true`, and read the names. Take the tier the user chose, else the standard one, e.g.
    `model_alibaba-qwen-image-3-0` (a live hit at authoring time: re-discover each session), and note
-   the Pro hit beside it.
-2. `model_schema_get` on the standard id: the `images` cap, the `size` presets, the defaults.
+   the Pro hit beside it. Steps 2 to 7 run on that tier.
+2. `model_schema_get` on the chosen id: the `images` cap, the `size` presets, the defaults.
 3. `upload_asset` the scene (4:3) and the product photo (see the `scenario` skill).
-4. `model_run` on the standard id with `dry_run=true` and
+4. `model_run` on the chosen id with `dry_run=true` and
    `parameters={"prompt": "Replace the kettle on the counter in image 1 with the teapot from image 2. Keep the teapot's shape, color, and pattern exactly as in image 2, at the size of the kettle. Match the light and shadows of image 1. Keep the counter, the window, the other objects, and the camera unchanged.", "images": ["asset_scene", "asset_product"], "negativePrompt": "extra objects, text, logo", "size": "1152*864", "promptExtend": false, "numOutputs": 2}`.
    Read `creativeUnitsCost`. Unattended, run only inside a budget or count the task states;
    otherwise report the price and stop.
