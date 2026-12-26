@@ -164,16 +164,17 @@ describe("text and shapes", () => {
   it("measures a shrunk label again when glyph widths do not scale evenly", async () => {
     const { PA } = await booted();
     const r = recorder();
+    const px = () =>
+      Number(/ (\d+)px /.exec(String(r.of("font=").at(-1)?.[0]))?.[1]);
     // hinted text: each glyph is half the size plus a fixed 1.5 px
-    const width = (s: string) =>
-      s.length *
-      (Number(/ (\d+)px /.exec(String(r.of("font=").at(-1)?.[0]))?.[1]) / 2 +
-        1.5);
+    const width = (s: string) => s.length * (px() / 2 + 1.5);
     r.ctx.measureText = (s: string) => ({ width: width(s) });
     PA.draw.button(r.ctx, 0, 0, 420, 116, "JETZT KOSTENLOS HERUNTERLADEN");
-    expect(width("JETZT KOSTENLOS HERUNTERLADEN")).toBeLessThanOrEqual(
-      420 - 116 * 0.36,
-    );
+    // the label and its outline fit
+    const outline = px() * 0.18;
+    expect(
+      width("JETZT KOSTENLOS HERUNTERLADEN") + outline,
+    ).toBeLessThanOrEqual(420 - 116 * 0.36);
   });
 
   it("registers a button hit area only when it has an action", async () => {
