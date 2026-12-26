@@ -177,6 +177,25 @@ describe("text and shapes", () => {
     ).toBeLessThanOrEqual(420 - 116 * 0.36);
   });
 
+  it("fits a shrunk label at every width, though the font size is a whole pixel", async () => {
+    const { PA } = await booted();
+    const r = recorder();
+    const px = () =>
+      Number(/ (\d+)px /.exec(String(r.of("font=").at(-1)?.[0]))?.[1]);
+    const width = (s: string) => s.length * px() * 0.6;
+    r.ctx.measureText = (s: string) => ({ width: width(s) });
+    const over: number[] = [];
+    for (let maxW = 200; maxW <= 700; maxW++) {
+      PA.draw.text(r.ctx, "JETZT KOSTENLOS HERUNTERLADEN", 0, 0, {
+        size: 52,
+        maxW,
+      });
+      const drawn = width("JETZT KOSTENLOS HERUNTERLADEN") + px() * 0.18;
+      if (drawn > maxW) over.push(maxW);
+    }
+    expect(over).toEqual([]);
+  });
+
   it("registers a button hit area only when it has an action", async () => {
     const fn = vi.fn();
     const env = await loadRuntime();

@@ -1386,12 +1386,16 @@
     o = o || {};
     let size = o.size || 32;
     c.font = draw.font(size);
-    // measured again after each shrink: hinted text (QA's headless Chromium on Linux) does not scale evenly
-    for (let i = 0; o.maxW && i < 3; i++) {
+    // measured again after each shrink: hinted text (QA's headless Chromium on Linux) does not scale evenly. Each
+    // pass drops at least one whole pixel: draw.font rounds, so a smaller fraction would draw the same size again
+    for (let i = 0; o.maxW && i < 5; i++) {
       const wd =
         c.measureText(str).width + (o.stroke !== false ? size * 0.18 : 0);
       if (wd <= o.maxW || size <= 8) break;
-      size = Math.max(8, (size * o.maxW) / wd);
+      size = Math.max(
+        8,
+        Math.min(Math.round(size) - 1, Math.round((size * o.maxW) / wd)),
+      );
       c.font = draw.font(size);
     }
     c.textAlign = o.align || "center";
