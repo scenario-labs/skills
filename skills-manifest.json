@@ -296,6 +296,14 @@
       "scenarioAgent": true
     },
     {
+      "name": "scenario-rigging",
+      "description": "Use when a 3D character or object must be rigged, skinned, animated, or retargeted through the Scenario MCP: auto-rig a humanoid, quadruped, creature, or mechanical object, engine skeleton or finger bones, custom skeleton, stock clips, text to motion, video to motion, in-place or looping clips, export for Unreal, Unity, Blender, Maya, or Roblox, or choosing between a rigging member and a 3D builder. Keywords: rig, skeleton, skin weights, mocap, retarget, 3d23d.",
+      "group": "Game art and 3D",
+      "path": "skills/scenario-rigging",
+      "expert": false,
+      "scenarioAgent": true
+    },
+    {
       "name": "scenario-video",
       "description": "Use when generating or editing video on Scenario via MCP: text-to-video, a music video from a song, image-to-video (still animation, frame anchors), motion prompting, lipsync and talking avatars, dubbing a clip, video upscale to 4K, prompt-based editing, trim, split, concat, extend, reframe, resize, background removal, frame or audio extraction, long video jobs, or a clip over a duration limit. Keywords: txt2video, img2video, video2video, audio2video, I2V, T2V, V2V, localization.",
       "group": "Video and audio",
@@ -412,6 +420,22 @@
       "description": "Use when a video needs its spoken words on screen through Scenario via MCP: burned-in styled captions for a TikTok, Reels, or Shorts cut, ad captions for sound-off feeds, YouTube subtitles, an SRT sidecar, transcription of a clip's audio, captions translated into another language, karaoke or word-by-word styles, or restyling and correcting an existing transcript. Keywords: captions, subtitles, SRT, transcribe, karaoke, word-by-word, burn in, closed captions, translate video, caption style.",
       "group": "Video and audio",
       "path": "skills/scenario-caption-studio",
+      "expert": false,
+      "scenarioAgent": true
+    },
+    {
+      "name": "scenario-lipsync-avatars",
+      "description": "Use when making a person, character or animal speak or sing from speech on Scenario via MCP: a talking avatar from one portrait and a voice track or typed script, new speech on existing footage, a translated talking video, or a talking cutout. Keywords: lipsync, talking head, dubbing, OmniHuman, Creatify Aurora, Kling AI Avatar, HeyGen Avatar, Talking Photo, Video Translate, Sync-3, React-1, Descript, VEED Fabric, PixVerse, MiniMax, P-Video Avatar.",
+      "group": "Video and audio",
+      "path": "skills/scenario-lipsync-avatars",
+      "expert": false,
+      "scenarioAgent": true
+    },
+    {
+      "name": "scenario-descript",
+      "description": "Use when changing what a person says in an existing video on Scenario via MCP with Descript Lipsync: dubbing a talking clip into another language from a finished voice track, rewriting a line, fixing a take, or making someone sing, with the mouth redrawn and the rest of the clip kept. Keywords: Descript Lipsync 2.5, lip sync, dubbing, re-voice, sync mode, replace speech.",
+      "group": "Video and audio",
+      "path": "skills/scenario-descript",
       "expert": false,
       "scenarioAgent": true
     },
@@ -796,6 +820,78 @@
       "description": "Use when generating navigable 3D worlds or Gaussian splat scenes on Scenario via MCP: text-to-world, image-to-world, a 360 panorama or skybox turned into a walkable splat, multi-view photos or a video walkthrough reconstructed as a splat, or one object photo to splat. Keywords: World Labs Marble 1.1, 1.1 Plus, 1.0 Draft, Hunyuan World, HY World, image-to-skybox, skybox-to-splat, multiview-to-splat, TripoSplat, gaussian splatting, 3DGS, spz, world generation, explorable scene, VR.",
       "group": "3D model families",
       "path": "skills/scenario-3d-worlds",
+      "expert": false,
+      "scenarioAgent": true
+    },
+    {
+      "name": "scenario-3d-builder",
+      "description": "Use when building, editing or rigging a 3D model with Scenario's 3D builder models via MCP: a model with named parts, bones and clips from text or 1 to 8 images, editing a GLB or FBX by instruction (recolor, reshape, split, retopologize, decimate, add a clip), rigging a character, creature, prop or machine by instruction, or picking a build effort. Keywords: GPT-6.3 Astra 3D, Opus 3D 5.6, Claude Fable 5.2 3D, Kimi K3.1 Pro 3D, Astra Rigging, Opus Rigging, sceneFile, buildEffort.",
+      "group": "3D model families",
+      "path": "skills/scenario-3d-builder",
+      "expert": false,
+      "scenarioAgent": true
+    },
+    {
+      "name": "scenario-hunyuan-3d",
+      "description": "Use when turning images into 3D meshes or finishing a mesh with Tencent Hunyuan 3D models on Scenario via MCP: image-to-3D from one image or eight named views, low-poly meshes to a triangle budget, geometry-only or PBR output, 8K textures, retopology, UV unwrapping, splitting a mesh into parts, texturing a mesh from a reference image. Keywords: Hunyuan 3D, Hy3D 3.6, 3.1 Pro, Multiview, Polygen Flash 3.0, Hy Polygen, Hunyuan 3D Texture 3.6, UV 3.0, Hy3D Part, GLB.",
+      "group": "3D model families",
+      "path": "skills/scenario-hunyuan-3d",
+      "expert": false,
+      "scenarioAgent": true
+    },
+    {
+      "name": "scenario-tripo",
+      "description": "Use when creating or processing 3D assets with Tripo models on Scenario via MCP: image-to-3D from one image or front, left, back, right views, text-to-3D, a low-poly mesh built to a face budget, quad topology, dense meshes for print or render, retexturing a mesh from a prompt or image, retopology, UV unwrap, splitting a mesh into parts, LEGO or voxel restyle, rigging a biped or creature with a preset clip. Keywords: Tripo P2, 3.1, H3.5, Smart Low Poly, PBR, delight, GLB, FBX.",
+      "group": "3D model families",
+      "path": "skills/scenario-tripo",
+      "expert": false,
+      "scenarioAgent": true
+    },
+    {
+      "name": "scenario-trellis",
+      "description": "Use when turning one image into a textured 3D mesh, or retexturing an existing mesh from a reference image, with Trellis models on Scenario via MCP: single-image image-to-3D with no prompt, dense detailed geometry, form, geometry and texture sampler settings, face count target, texture size, seed variants, texture variants or a new look on the same geometry. Keywords: Trellis 2, TRELLIS.2, Microsoft, Trellis 2 Retexture, img23d, 3d23d, image to 3D, retexture, GLB.",
+      "group": "3D model families",
+      "path": "skills/scenario-trellis",
+      "expert": false,
+      "scenarioAgent": true
+    },
+    {
+      "name": "scenario-sam-3d",
+      "description": "Use when lifting 3D out of a single photo with Meta's SAM 3D models on Scenario via MCP: reconstructing chosen objects from a scene photo as separate meshes, selecting them by noun phrase, mask, points or boxes, recovering a full-body human mesh in the pose held in the photo, or placing the body and an object from the same photo into one scene at matching scale. Keywords: SAM 3D, SAM3D Objects, SAM3D Human Body, SAM3D Align, img23d, 3d23d, photo to 3D, human mesh recovery, pose.",
+      "group": "3D model families",
+      "path": "skills/scenario-sam-3d",
+      "expert": false,
+      "scenarioAgent": true
+    },
+    {
+      "name": "scenario-sperid",
+      "description": "Use when turning one image into a 3D asset with Sperid Labs Idol models on Scenario via MCP: a Gaussian splat of a single object, a textured mesh from one image, roughness and metallic maps, a rigged character or creature with skeleton and skin weights, built-in walk, run, jump or idle loops in the same run, or choosing between Idol, Idol Max and Idol Max Turbo. Keywords: Sperid Labs, Idol, Idol Max, Idol Max Turbo, img23d, image to 3D, object splat, auto-rig, animated GLB, PBR.",
+      "group": "3D model families",
+      "path": "skills/scenario-sperid",
+      "expert": false,
+      "scenarioAgent": true
+    },
+    {
+      "name": "scenario-cartwheel",
+      "description": "Use when animating or rigging a 3D humanoid character with Cartwheel models on Scenario via MCP: text to motion from a short action prompt, markerless motion capture from one video, facial capture, up to four performers, auto-rigging an uploaded FBX, GLB, or OBJ mesh, building a rigged character from one image, looping or in-place game clips, fixed hand pose or face expression, or exports for Blender, Maya, Unreal, or Roblox. Keywords: Cartwheel, mocap, txt23d, video23d, auto-rig.",
+      "group": "3D model families",
+      "path": "skills/scenario-cartwheel",
+      "expert": false,
+      "scenarioAgent": true
+    },
+    {
+      "name": "scenario-uthana",
+      "description": "Use when animating or rigging a 3D humanoid character with Uthana models on Scenario via MCP: text to motion from a body-directed prompt, full, Lite, or Mini tier, markerless motion capture from one video of one person, applying the motion to an uploaded mesh auto-rigged in the same run, animation-only output without a character mesh, or auto-rigging a biped character. Keywords: Uthana Text to Motion 3.0, 3.0 Lite, 3.0 Mini, Video to Motion 3.0, Character Rigging, mocap, txt23d, video23d.",
+      "group": "3D model families",
+      "path": "skills/scenario-uthana",
+      "expert": false,
+      "scenarioAgent": true
+    },
+    {
+      "name": "scenario-viggle-3d",
+      "description": "Use when making 3D character animation data or a rigged splat character with Viggle 3D models on Scenario via MCP: text to motion from a short movement prompt, markerless motion capture from a video, skeletal animation as GLB or FBX on a Mixamo or MetaHuman skeleton for retargeting in Blender, Maya, Unreal, or Unity, or a rigged Gaussian splat character from one full-body image. Keywords: Viggle Character 3D, Text to Motion, Video to Motion 3D, mocap, vsplat, joint set.",
+      "group": "3D model families",
+      "path": "skills/scenario-viggle-3d",
       "expert": false,
       "scenarioAgent": true
     },

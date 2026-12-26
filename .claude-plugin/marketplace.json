@@ -61,7 +61,8 @@
         "./skills/scenario-patina-retexture",
         "./skills/scenario-orbit-views",
         "./skills/scenario-walkable-room",
-        "./skills/scenario-playable-ads"
+        "./skills/scenario-playable-ads",
+        "./skills/scenario-rigging"
       ]
     },
     {
@@ -84,7 +85,9 @@
         "./skills/scenario-video-assembly",
         "./skills/scenario-motion-loops",
         "./skills/scenario-kinetic-film",
-        "./skills/scenario-caption-studio"
+        "./skills/scenario-caption-studio",
+        "./skills/scenario-lipsync-avatars",
+        "./skills/scenario-descript"
       ]
     },
     {
@@ -220,7 +223,16 @@
         "./skills/scenario-meshy",
         "./skills/scenario-rodin",
         "./skills/scenario-sparc3d",
-        "./skills/scenario-3d-worlds"
+        "./skills/scenario-3d-worlds",
+        "./skills/scenario-3d-builder",
+        "./skills/scenario-hunyuan-3d",
+        "./skills/scenario-tripo",
+        "./skills/scenario-trellis",
+        "./skills/scenario-sam-3d",
+        "./skills/scenario-sperid",
+        "./skills/scenario-cartwheel",
+        "./skills/scenario-uthana",
+        "./skills/scenario-viggle-3d"
       ]
     },
     {

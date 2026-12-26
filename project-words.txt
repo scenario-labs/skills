@@ -337,6 +337,7 @@ Demucs
 Denoiser
 Denoisers
 Deoccluder
+Descript
 Develuper
 Dikko
 Dombrova
@@ -415,6 +416,7 @@ Galffy
 Gambrell
 Gamemakin
 Gast
+Gaussians
 Geert
 Gergely
 Geschwindigkeit
@@ -514,6 +516,7 @@ Kerstin
 Ketra
 Khamash
 Khronos
+Kimi
 Kimodo
 Kiraly
 Kiraly's
@@ -870,6 +873,7 @@ Sona
 Spannule
 Spannule's
 Speculars
+Sperid
 Sphynx
 Sponza
 Sprt
@@ -1102,6 +1106,7 @@ coaxiality
 contrapposto
 coordsys
 coveragerc
+creatify
 criss
 csound
 cycs
@@ -1128,6 +1133,7 @@ desaturated
 desaturates
 desaturating
 desaturation
+descript
 destructibles
 desync
 desynchronized
@@ -1239,8 +1245,11 @@ kbps
 kenzo
 ketsu
 keyer
+kimi
+kimodo
 kling
 koma
+kore
 krea
 kuaishou
 lacunarity
@@ -1370,7 +1379,9 @@ previs
 procerus
 proresks
 proxified
+pruna
 pyflakes
+pygltflib
 pymel
 pymxs
 qtmax
@@ -1481,6 +1492,7 @@ spammy
 spctl
 specularly
 speculars
+sperid
 sphn
 splotchiness
 ssel
@@ -1615,6 +1627,7 @@ upscales
 upvalue
 urasawa
 ustwo
+uthana
 utrace
 uxml
 vace
@@ -1626,6 +1639,7 @@ veraktt
 verts
 vfbl
 vidu
+viggle
 virtualizes
 viseme
 vivox
@@ -1635,6 +1649,7 @@ vray
 vraylightmix
 vraymtl
 vrimg
+vsplat
 vsync
 washi
 wdth
