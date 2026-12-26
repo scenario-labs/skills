@@ -10,14 +10,15 @@ license: MIT
 
 Generate a concept image first, then run image-to-3D: it has a larger catalog and more art direction
 than text-to-3D (`txt23d`). Unattended, bill only inside the task's budget or count, else report the
-price and stop. Per-family contracts: `scenario-meshy`, `scenario-rodin`, `scenario-sparc3d`.
-Walkable scenes and Gaussian splats: `scenario-3d-worlds`. PBR retexture of a finished mesh or
-scene: `scenario-patina-retexture`. Inside Blender: `scenario-blender`, installed from the Scenario
-for Blender extension's [repository](https://github.com/scenario-labs/blender-plugin), so
-`skill_get` cannot fetch it. Connection and the core loop: the `scenario` skill. If a sibling skill
-named here is missing from your available skills, load it with `skill_get` (Scenario MCP) or ask the
-user to install it (https://github.com/scenario-labs/skills#install); unattended, proceed from tool
-schemas and flag the gap.
+price and stop. Per-family contracts live in one skill per model family, named after it. Once a
+member is picked, load the skill whose description names it; none installed: find it with
+`skill_get()`. Walkable scenes and Gaussian splats: `scenario-3d-worlds`. Inside Blender:
+`scenario-blender`, installed from the Scenario for Blender extension's
+[repository](https://github.com/scenario-labs/blender-plugin), so `skill_get` cannot fetch it.
+Connection and the core loop: the `scenario` skill. If a sibling skill named here is missing from
+your available skills, load it with `skill_get` (Scenario MCP) or ask the user to install it
+(https://github.com/scenario-labs/skills#install); unattended, proceed from tool schemas and flag
+the gap.
 
 ## Quick reference
 
@@ -35,7 +36,7 @@ schemas and flag the gap.
 - **Plan check.** Before step 1, `recommend` every later step (step 2, any rig or retexture). An
   entry marked `requires_plan_upgrade` fails with a 403 (`ModelAccessRestrictedError`) only after
   earlier steps were paid: settle the upgrade or pick another member first. If the `img23d` call
-  asks (`ask_user`) about existing concepts, step 1 covers either answer.
+  asks about existing concepts, step 1 covers either answer.
 - **Batch price.** Price per asset from one real concept: `dry_run` each candidate on it (later legs
   per step 4), times the count. At authoring time one LLM-based member quoted 1,300 CU at its
   default effort, a single-image Tripo generator 45. Launch the set with `wait=false` and stop
@@ -51,14 +52,14 @@ schemas and flag the gap.
    subject's reflections of the scene, which image-to-3D bakes into the texture. Remove a busy one's
    background first (`recommend` the removal) and pass that output. An isolated subject matters, a
    transparent cutout does not, as an image field's `background_note` says when present.
-2. `recommend` with `capability="img23d"` and the user's own words as `prompt`. Live members include
-   the Hunyuan 3D, Meshy, Tripo, and Trellis families, and several Scenario LLM-based members,
-   priced far apart. The LLM-based members' schemas share `sceneFile`, `buildEffort`, `faceBudget`,
-   `outputFormat`, and `topology`. They:
+2. `recommend` with `capability="img23d"` and the user's own words as `prompt`; stop and report on
+   `no_match`. Live members include the Hunyuan 3D, Meshy, Tripo, and Trellis families, and several
+   Scenario LLM-based members, priced far apart. The LLM-based members' schemas share `sceneFile`,
+   `buildEffort`, `faceBudget`, `outputFormat`, and `topology`. They:
    - alone reconstruct one object from 1 to 8 photos or renders into an editable mesh with named
      parts and per-part PBR materials;
-   - suit props and hard-surface subjects, not characters or creatures: for a prop with distinct
-     parts (a weapon, this chest), price one before decimating or hand modeling;
+   - build props, machines, characters and creatures: for a subject with distinct parts (a weapon,
+     this chest), price one before hand modeling;
    - price by `buildEffort`: `standard`, `high` (the default), `maximum`;
    - cap triangles with `faceBudget`, whose default (250,000 at authoring time) is fine detail: set
      it in step 3's game range, even off its `step` grid (9,000 ran at authoring time);
@@ -69,16 +70,15 @@ schemas and flag the gap.
 3. `model_schema_get`: inspect image inputs, polycount, PBR, and topology controls. Target 10k to
    50k triangles for this prop; never assume defaults meet that budget. Use only exposed controls:
    - **Numeric field:** read `min` and `max`, else the description.
-   - **Enum:** read `allowed_values` and their topology and count meanings (`scenario-rodin` covers
+   - **Enum:** read `allowed_values` and their topology and count meanings (the Rodin skill covers
      `qualityMeshOption`). A quad count is not a triangle count.
    - **No face control, or the target is below its range:** generate, then remesh down if needed
-     (Refining meshes). Never invent a face field; `scenario-sparc3d` covers members without one.
+     (Refining meshes). Never invent a face field.
 
    Check the output's triangle count against the budget. On quad output, `asset_get` `faceCount`
    counts quads: double it. At authoring time:
-   - Tripo (`faceLimit`) and Meshy (`targetPolycount`, set where `scenario-meshy` says) reached both
-     ends. At 10k, an eight-legged creature kept every leg and claw, and a chest its padlock and
-     handles. Meshy's Smart Topology members capped lower, at 15k or 30k.
+   - Tripo (`faceLimit`) and Meshy (`targetPolycount`) reached both ends. At 10k, an eight-legged
+     creature kept every leg. Meshy's Smart Topology members capped lower, at 15k or 30k.
    - Hunyuan 3D (`faceCount`, from 40k) covers only the top of the range, and Trellis
      (`decimationTarget`, from 100k) starts above it. Remesh only for a target under the member's
      floor.
@@ -159,12 +159,11 @@ Step 2's LLM-based members also edit an existing mesh, prop or character:
 
 Several models split a finished mesh into parts: a `recommend` pick. At authoring time vendors
 offered granularity controls or a bundled PBR retexture; image-to-parts members built parts from the
-picture instead. A convincing mesh is not a game-ready one: part separation, joints, materials, and
-animation are each their own pass. Polygon caps differ by topology: read the slider's `max` before
-promising a count. A named provider feature is a valid `search` target, but an empty result or one
-member's enum does not prove it absent platform-wide. `recommend` the unmet need (a hinged prop),
-inspect the returned schemas, and report it unverified if none exposes it. Never invent a call from
-the provider's site.
+picture instead. Part separation, joints, materials, and animation are each their own pass. Polygon
+caps differ by topology: read the slider's `max` before promising a count. A named provider feature
+is a valid `search` target, but an empty result or one member's enum does not prove it absent
+platform-wide. `recommend` the unmet need (a hinged prop), inspect the returned schemas, and report
+it unverified if none exposes it. Never invent a call from the provider's site.
 
 ## A staged chain toward game-ready
 
@@ -198,40 +197,38 @@ the chain:
   may skip the format check, so the real run confirms it), else convert with `asset_download`
   `format`.
 
-Fixing normals, origin, or naming by hand is DCC work, not an MCP call: `scenario-blender-expert`,
-installed locally, so `skill_get` cannot fetch it.
+Fixing normals, origin, or naming by hand is DCC work: `scenario-blender-expert`, installed locally,
+so `skill_get` cannot fetch it.
 
 ## Rigging and animation
 
-Rigging is a `3d23d` step on a finished mesh, not a generator flag: `recommend` it naming the body
-plan or moving parts.
+Rigging is a `3d23d` step on a finished mesh: `recommend` it naming the body plan or moving parts.
 
 Humanoid riggers infer a biped skeleton from the mesh plus at most a front-facing hint or height.
-Non-bipeds go to a model exposing `rigType`: `quadruped`, `hexapod`, `octopod`, `avian`,
-`serpentine`, `aquatic`. Props, vehicles, and machines with moving parts (a lid, wheels) go to a
-rigger whose `prompt` takes a rig instruction; a static prop needs none.
+Non-bipeds go to a `rigType` model: `quadruped`, `hexapod`, `octopod`, `avian`, `serpentine`,
+`aquatic`. Moving parts, or any character by instruction, go to a rigger with a `prompt`; a static
+prop needs none.
 
-That `prompt` rigs only what it lists, so write the whole rig, never one part: each moving part, its
-pivot or axis and range, which part follows which, the clips wanted (one per control). Left empty,
-it rigs every part. It ignores color or material requests: edit those first (Refining meshes).
-`buildEffort` moves the price (`standard`: few simple parts; `high`: many or linked): unsure,
-`dry_run` both.
+That `prompt` rigs only what it lists, so write the whole rig: each moving part, its pivot or axis
+and range, which part follows which. An object returns one clip per control; for a character, ask
+for a full skeleton and name the clips ("Walk, Attack"): all return in one file. Left empty, it rigs
+every part. It ignores color or material requests: edit those first (Refining meshes). `buildEffort`
+moves the price (`standard`: few simple parts; `high`: many or linked): unsure, `dry_run` both.
 
 A biped starts from a T- or A-pose concept (full body, front view, arms clear of the torso, plain
 background): riggers infer joints from the pose. For quads:
 
-- Set quad topology where an image-to-3D schema offers it (`scenario-rodin` and `scenario-meshy`
-  name their controls); the default is usually triangles.
-- Quad output arrives as FBX. glTF stores triangles only, so any GLB step triangulates: rig with a
-  member whose file field lists FBX, check face type in a DCC before promising quads, and deliver
-  the quad FBX beside a GLB rig.
+- Set quad topology where an image-to-3D schema offers it (Rodin and Meshy do); the default is
+  usually triangles.
+- Quads arrive as FBX (Meshy: OBJ). glTF stores only triangles, so any GLB step triangulates: rig
+  with a member whose file field lists FBX, check face type in a DCC before promising quads, and
+  deliver the quad FBX beside a GLB rig.
 
 Two schema details decide usability:
 
 - **Formats.** Riggers accept GLB, often OBJ, FBX, or STL (check any file `max_size` before
   decimating), and expose no output-format field (video-to-motion members may:
-  `scenario-video-to-motion`). The rig returns as GLB or FBX, mostly unannounced: convert in a DCC
-  if needed.
+  `scenario-video-to-motion`). The rig returns as GLB or FBX: convert in a DCC if needed.
 - **Animation versus rig.** Where a rigger exposes `animation`, it retargets a preset clip; its
   `allowed_values` are rig-type prefixed (`quadruped:walk`). By default only the retarget file comes
   back: set `includeRiggedModel` to keep the plain rig too. The two arrive as separate assets with
@@ -239,7 +236,8 @@ Two schema details decide usability:
   `properties.hasAnimations` true and an `animationFrameCount`, the plain rig false and null.
 
 When only motion is wanted, motion-transfer video models animate a still character image with no
-skeleton: see `scenario-video`.
+skeleton: `recommend` with `capability="video2video"`. They need a driving clip. Without one, use
+`capability="img2video"`.
 
 ## Common mistakes
 

@@ -31,7 +31,8 @@ and flag the gap.
 | Trained model              | a house style, or a cast at scale | high   | references stop scaling (see below)   |
 
 Scenario's published pipeline guidance: generate one strong reference image, pass it as an image
-input to every scene generation, and prefer models with the most reference-image slots.
+input to every scene generation, and prefer models with the most reference-image slots. Unattended,
+bill only inside a budget or count the task states; otherwise report the prices and stop.
 
 ## The baseline-plus-delta prompt
 
@@ -171,8 +172,9 @@ instead of a generation per frame.
    models with reference-image slots, then `model_schema_get`: the reference field's name, cap,
    cardinality, requiredness. No reference field in the schema disqualifies the candidate: go back
    to the ranked list, and when that holds nothing reference-capable either (`recommend` ranks
-   community fine-tunes and can miss first-party models), take a family name from a sibling
-   model-family skill (`scenario-gemini-image`, `scenario-seedream`) and `search` for it.
+   community fine-tunes and can miss first-party models), take an image family name from any
+   image-family skill you have and `search` for it. No reference-capable image model at all: stop
+   and report.
 3. One `model_run` per pose, five in all, launched with `wait=false` under the 429 rule above: the
    byte-identical baseline, the pose alone in the final clause, the hero in the reference field
    shaped as the schema says: `["asset_hero"]` only under `array: true`. No seed. No control map: a

@@ -44,23 +44,27 @@ scope (`team_id`, `project_id`): see the `scenario` skill.
   compositor lays a finished track (score, voiceover, re-voiced take) over a clip as an audio layer,
   per `scenario-video-assembly`; for speech-to-text transcription, `recommend` with the need in the
   user's own words.
-- Stem separation: one named stem per run (discover with `recommend`), vocals included, with no
-  instrumental option. Voice isolation returns the clean speech and never the removed music and
-  effects as a second stem, so a two-stem split (voice against everything else) is a gap to report,
-  not a member to keep hunting for.
+- Stem separation (discover with `recommend`, `capability="audio2audio"`): one member returns
+  vocals, drums, bass, and other in one run, in any combination, one file each; another returns one
+  named stem per run. Neither has an instrumental option: for a song without its vocals, take the
+  other three and mix them locally. Voice isolation returns the clean speech and never the removed
+  music and effects as a second stem, so a two-stem split (voice against everything else) is a gap
+  to report, not a member to keep hunting for: deliver the speech file and name the missing half.
 
-Per-family contracts: `scenario-elevenlabs` (speech, dubbing, re-voicing, music, SFX),
-`scenario-ace-step` and `scenario-minimax-music` (songs), `scenario-sonilo` (SFX and video scoring).
+Per-family contracts live in one skill per model family, named after it (`scenario-ace-step` for
+ACE-Step). Once a member is picked, match its name against the skill descriptions you have and load
+that one family skill, never several to compare.
 
 ## Worked example: a game sound effect
 
 1. `recommend` with `capability="txt2audio"` and the user's own words as `prompt` ("a game sound
    effect: a heavy wooden chest creaking open"). The ranking returns txt2audio models such as
-   `model_elevenlabs-sound-effects-v2` (example only).
-2. `model_schema_get` with that `model_id`. Returns the exact fields: prompt plus controls such as
-   duration or looping.
-3. `model_run` with the same `model_id` and parameters={"prompt": "heavy wooden treasure chest
-   creaking open, single event, dry, no music"}.
+   `model_elevenlabs-sound-effects-v3` (example only). On `no_match`, stop and report.
+2. `model_schema_get` with that `model_id`. Returns the exact fields: the description (here `text`,
+   not `prompt`) plus controls such as duration or looping.
+3. `model_run` with the same `model_id` and parameters={"text": "heavy wooden treasure chest
+   creaking open, single event, dry, no music"} and `dry_run=true`. Unattended, run only inside the
+   task's budget or count; otherwise report the price and stop. Then repeat it without `dry_run`.
 4. `jobs_wait` job_ids=["job_xxx"] on any `job_id` returned without assets (`in_progress` after a
    timed-out wait, the backend's `queued` or `in-progress` after `wait=false`), re-calling with the
    returned pending_job_ids on timeout.

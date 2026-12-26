@@ -593,7 +593,7 @@
     },
     {
       "name": "scenario-gpt-image",
-      "description": "Use when generating or editing images with OpenAI's GPT Image models on Scenario via MCP: text-to-image, edits from reference images, inpainting with an alpha mask, in-image text for logos and infographics, transparent cutouts, pixel sizing up to 4K, quality tiers up to xhigh and max, input fidelity for product or face detail, or choosing between Flare, Sunburst, GPT Image 2 and 1.5. Keywords: GPT Image 2.5, GPT Image 2, OpenAI, DALL-E, gpt-image, ChatGPT image, txt2img, img2img, background.",
+      "description": "Use when generating or editing images with OpenAI's GPT Image models on Scenario via MCP: text-to-image, instruction edits from reference images, alpha-mask inpainting, markup edits, combining or restyling references, character and product sheets, exact in-image text, transparent cutouts, animated GIF or SVG, pixel sizing to 4K, quality tiers, input fidelity, or Flare versus Sunburst. Keywords: GPT Image 2.6, 2.5, 2, 1.5, OpenAI, DALL-E, gpt-image, ChatGPT image, txt2img, img2img.",
       "group": "Image model families",
       "path": "skills/scenario-gpt-image",
       "expert": false,
@@ -601,7 +601,7 @@
     },
     {
       "name": "scenario-mai-image",
-      "description": "Use when generating or editing images with Microsoft MAI Image models on Scenario via MCP: photoreal or stylized text-to-image with legible in-image typography, posters, packaging, magazine covers, ads, key art, or instruction-based editing such as text swaps, recoloring, object removal or replacement, background swaps, lighting changes, and full restyles. Keywords: MAI Image 2.5, 2.5 Pro, 2.5 Edit, 2.5 Pro Edit, Microsoft, txt2img, img2img, typography, text rendering, image edit.",
+      "description": "Use when generating or editing images with Microsoft MAI Image models on Scenario via MCP: text-to-image with legible in-image text, posters, packaging, stickers on a transparent background, or instruction edits from one to five images: text swaps, recolor, add or remove objects, restyle, compose characters into a scene, edit from marks drawn on the image, storyboard grids. Keywords: MAI Image 2.7, 2.7 Flash, 2.7 Edit, Flash Edit, 2.5 Pro, Microsoft, txt2img, img2img, typography.",
       "group": "Image model families",
       "path": "skills/scenario-mai-image",
       "expert": false,
@@ -609,7 +609,7 @@
     },
     {
       "name": "scenario-seedream",
-      "description": "Use when generating or editing images with Seedream models on Scenario via MCP: text-to-image, reference-image editing, posters or packaging with exact in-image text, transparent PNG output, keeping a cutout's alpha through an edit, sets of related images in one run, splitting an image into transparent PNG layers with Layerize, or replacing a retired Seedream version. Keywords: Seedream 5.5, 5.0 Pro, Lite, Flash, 4.5, 4.0, Layerize, ByteDance, txt2img, img2img, layer extraction.",
+      "description": "Use when generating or editing images with Seedream models on Scenario via MCP: text-to-image, image to image, edit by instruction, combining or restyling from reference images, character and product sheets, posters or packaging with exact in-image text, transparent PNG output, sets of related images in one run, splitting an image into layers, or replacing a retired version. Keywords: Seedream 5.5, 5.0 Pro, Lite, Flash, 4.5, Layerize, ByteDance, txt2img, img2img, multi-reference.",
       "group": "Image model families",
       "path": "skills/scenario-seedream",
       "expert": false,
@@ -617,7 +617,7 @@
     },
     {
       "name": "scenario-gemini-image",
-      "description": "Use when generating or editing images with Google's Gemini image models (Nano Banana) on Scenario via MCP: text-to-image, natural-language instruction editing, identity locking or style transfer from reference images, multi-image fusion, pulling stills from a video clip, Google Search grounding, thinking level tuning, 512 to 4K output, or choosing between Flash, Pro, and Lite. Keywords: Gemini 3.1 Flash, Gemini 3.0 Pro, Gemini 3.1 Lite, Nano Banana 2, Nano Banana Pro, txt2img, img2img.",
+      "description": "Use when generating or editing images with Google's Gemini image models (Nano Banana) on Scenario via MCP: text-to-image, instruction edits, masked inpainting, multi-image fusion, identity or style from references, transparent PNG, stills from video, Search grounding, upscale to 8K, object cutouts, layer split, SVG, depth or normal maps, or choosing a member. Keywords: Nano Banana 3, Nano Banana 2.1, Nano Banana Pro, Gemini 3.0 Pro, Gemini 3.1 Lite, txt2img, img2img, inpaint.",
       "group": "Image model families",
       "path": "skills/scenario-gemini-image",
       "expert": false,
@@ -633,7 +633,7 @@
     },
     {
       "name": "scenario-ideogram",
-      "description": "Use when generating or editing images with Ideogram models on Scenario via MCP: posters, logos, menus, packaging, or signage with exact in-image text, editing an image in place while keeping its exact size, transparent PNG generation, background removal that keeps hair and glass edges, editable text layers for localization, or one consistent character from a reference. Keywords: Ideogram 4.5, Precise Edit, V4, V3, typography, aspect ratio, layerize, character reference, inpainting.",
+      "description": "Use when generating or editing images with Ideogram models on Scenario via MCP: posters, logos, menus, packaging, or signage with exact in-image text, editing in place at the source's own size, inpainting, combining references, transparent PNG, background removal that keeps hair and glass edges, editable text layers for localization, SVG logos, seamless tiles, or one character from a reference. Keywords: Ideogram 4.6, 4.5, V3, Precise Edit, Vector, Tiling, Character, Layerize, JSON prompt.",
       "group": "Image model families",
       "path": "skills/scenario-ideogram",
       "expert": false,
@@ -641,7 +641,7 @@
     },
     {
       "name": "scenario-grok-imagine-image",
-      "description": "Use when generating or editing images with Grok Imagine models on Scenario via MCP: text-to-image, instruction editing with up to three reference images, posters, packaging, ads, or infographics with exact in-image text, photoreal shots from camera and lighting cues, extended aspect ratios up to 20:9 and 9:20, quality and resolution tiers, or batches of variations. Keywords: Grok Imagine Image 2.0, Image Quality, xAI, Aurora, Grok, txt2img, img2img, typography, 2K.",
+      "description": "Use when generating or editing images with Grok Imagine models on Scenario via MCP: text-to-image, image-to-image instruction edits (add, remove, replace, relight, restyle, repose, swap text), combining up to five reference images, posters, packaging, or ads with exact in-image text, character sheets, ratios up to 20:9 and 9:20, quality and resolution tiers, or batches of takes. Keywords: Grok Imagine Image 2.0, Image Quality, xAI, Aurora, Grok, txt2img, img2img, typography, 2K.",
       "group": "Image model families",
       "path": "skills/scenario-grok-imagine-image",
       "expert": false,
@@ -649,7 +649,7 @@
     },
     {
       "name": "scenario-luma-image",
-      "description": "Use when generating or editing images with Luma Uni-1 models on Scenario via MCP: text-to-image, prompt-based editing of an existing image, style or character reference images with named roles, web search grounding for real-world subjects, rendering exact title text into posters, aspect ratio control, or choosing between Uni-1 Max and Uni-1. Keywords: Luma Labs, Uni-1, Photon, txt2img, img2img, image edit, reference images, webSearch, reasoning image model.",
+      "description": "Use when generating or editing images with Luma Uni-1 models on Scenario via MCP: text-to-image, prompt-based editing (change, add, remove, relight, restyle), style or character reference images with named roles, a manga or anime look, web search grounding for real subjects, exact title text, splitting a flat image into transparent layers, or choosing between Uni-1 Max and Uni-1. Keywords: Luma Labs, Uni-1, Layerize, Photon, txt2img, img2img, image edit, layers, imageRef, webSearch.",
       "group": "Image model families",
       "path": "skills/scenario-luma-image",
       "expert": false,
@@ -657,7 +657,7 @@
     },
     {
       "name": "scenario-minimax-video",
-      "description": "Use when generating or editing video with MiniMax Hailuo models on Scenario via MCP: text-to-video, image-to-video, first and last frame anchors, reference images, videos, or audio, native stereo audio, bracketed camera commands, extending a clip, inserting a new scene into one, or recasting the people in it from photos. Keywords: MiniMax, Hailuo 3.0, H3, H3 Max, Turbo, Extend Video, Insert Video, Recast, Hailuo 2.3, T2V, I2V, V2V, 2K.",
+      "description": "Use when generating or editing video with MiniMax H3 (Hailuo) models on Scenario via MCP: text-to-video, image-to-video, first and last frame, reference images, videos, or audio, native sound and dialogue, drafting on the fast tier, extending a clip, inserting a scene, recasting people from photos, reframing, rendering a 3D blockout, lip sync from a still, LoRAs. Keywords: MiniMax, Hailuo 3.0, H3, H3 Fast, H3 Max, Turbo, Extend, Insert, Recast, Reframe, 3D to Video, T2V, I2V, V2V, 2K.",
       "group": "Video model families",
       "path": "skills/scenario-minimax-video",
       "expert": false,
@@ -665,7 +665,7 @@
     },
     {
       "name": "scenario-gemini-omni",
-      "description": "Use when generating, extending, editing, or upscaling video with Gemini Omni models on Scenario via MCP: text-to-video, image-to-video from first and last frames, reference-to-video keeping a character, product, or place consistent, appending footage to a clip, restyling footage by prompt, native audio with dialogue and ambience, or replacing a retired Gemini Omni member. Keywords: Gemini Omni 1.2 Flash, 1.1 Flash, Omni Flash, Google, T2V, I2V, R2V, V2V, extend, upscale, 4K.",
+      "description": "Use when generating, editing, extending, or upscaling video with Gemini Omni models on Scenario via MCP: text-to-video, image-to-video from first and last frames, reference-to-video with consistent characters or products, video-to-video edits (restyle, relight, swap, replace, add, remove), multi-shot clips, dialogue and native sound, 360p drafts, or a retired Omni id. Keywords: Gemini Omni 1.2 Flash, 1.1 Flash, Google, T2V, I2V, R2V, V2V, extend, upscale, 4K.",
       "group": "Video model families",
       "path": "skills/scenario-gemini-omni",
       "expert": false,
@@ -673,7 +673,7 @@
     },
     {
       "name": "scenario-grok-imagine-video",
-      "description": "Use when generating or editing video with Grok Imagine models on Scenario via MCP: text-to-video, image-to-video from a first frame, reference-to-video with @image tags for consistent people, products, or clothing, prompt-based editing, extending a clip from its last frame, native audio with lip-synced dialogue and sound effects, or choosing between first-frame and reference conditioning. Keywords: Grok Imagine Video 1.5, R2V, Grok Edit Video, Grok Extend Video, xAI, T2V, I2V, V2V.",
+      "description": "Use when generating or editing video with Grok Imagine models on Scenario via MCP: text-to-video, image-to-video from a start frame, end frame or timed keyframes, reference-to-video with @image tags, dialogue with preset voices, prompt-based edit, restyle, replace or swap in an existing clip, extending a clip, or choosing first-frame versus reference conditioning. Keywords: Grok Imagine Video 1.5, Lite, R2V, Grok Edit Video, Grok Extend Video, xAI, T2V, I2V, V2V, lip sync.",
       "group": "Video model families",
       "path": "skills/scenario-grok-imagine-video",
       "expert": false,
@@ -689,7 +689,7 @@
     },
     {
       "name": "scenario-seedance",
-      "description": "Use when generating or editing video with Seedance models on Scenario via MCP: text-to-video, image-to-video, first and last frame anchors, reference-to-video from identity, product, or world references, prompt-based editing, extending a clip, audio-conditioned motion or voice, shot sound without music, first-frame versus reference conditioning, or an output blocked by moderation. Keywords: Seedance 2.5 and 2.0, ByteDance, T2V, I2V, V2V, native audio, OutputVideoSensitiveContentDetected.",
+      "description": "Use when generating or editing video with Seedance models on Scenario via MCP: text-to-video, image-to-video, first and last frame, reference-to-video, editing a clip (recast, restyle, re-angle, add or remove an element), extending, motion or camera transfer, voice or song driven shots, shot sound without music, drafts, or a moderation block. Keywords: Seedance 2.6, 2.5, 2.0, Flash, Mini, ByteDance, T2V, I2V, V2V, native audio, OutputVideoSensitiveContentDetected.",
       "group": "Video model families",
       "path": "skills/scenario-seedance",
       "expert": false,
@@ -697,7 +697,7 @@
     },
     {
       "name": "scenario-kling",
-      "description": "Use when generating or editing video with Kling models on Scenario via MCP: text-to-video, image-to-video with start and end frames, multi-shot scenes, reference-to-video with elements, images, and clips, prompt-based video editing, motion control, lipsync, talking avatars, native audio and dialogue, 4K tiers, or replacing a deprecated Kling member. Keywords: Kling V4, 4.0, Flash, V3, O1, 2.6, 2.5, Omni, Kuaishou, T2V, I2V, R2V, V2V.",
+      "description": "Use when generating or editing video with Kling models on Scenario via MCP: text-to-video, image-to-video with start and end frames, multi-shot scenes, reference-to-video with elements, images, and clips, editing footage by prompt (replace, restyle, relight, remove), motion control, extending a clip, re-rendering a draft, lipsync, avatars, native audio and dialogue, 4K, or a deprecated Kling member. Keywords: Kling V4.5, V4, Flash, V3, Omni, O1, 2.6, 2.5, Kuaishou, T2V, I2V, R2V, V2V.",
       "group": "Video model families",
       "path": "skills/scenario-kling",
       "expert": false,
@@ -705,7 +705,7 @@
     },
     {
       "name": "scenario-vidu",
-      "description": "Use when generating video with Vidu models on Scenario via MCP: text-to-video, image-to-video from a single still, start and end frame interpolation, reference-to-video keeping characters and props consistent from up to 7 reference images or reference videos, anime-style motion, movement amplitude control, or deciding between Q3, Q2, Q1, and 2.0 tiers. Keywords: Vidu Q3 Pro, Q2 Turbo, Shengshu Technology, T2V, I2V, R2V, Reference2V, start end frame, background music toggle.",
+      "description": "Use when generating or editing video with Vidu models on Scenario via MCP: text-to-video, image-to-video, start and end frame interpolation, reference-to-video from indexed character, prop, and location images, a voice from reference audio, dialogue, sound or background music, multi-shot prompts, editing or adding elements through a reference video, or choosing a tier. Keywords: Vidu Q4, Q3 Pro, Q3 Turbo, Q2, Q1, 2.0, Shengshu, T2V, I2V, R2V, Reference2V, 4K, video to video.",
       "group": "Video model families",
       "path": "skills/scenario-vidu",
       "expert": false,
@@ -713,7 +713,7 @@
     },
     {
       "name": "scenario-wan",
-      "description": "Use when generating or editing video with Wan models on Scenario via MCP: text-to-video, image-to-video with first and last frames, reference-to-video from images, clips, and audio, video from a document or web page, instruction-based video editing, character motion transfer or person replacement (Animate), native audio, or replacing a deprecated Wan member. Keywords: Wan 3.0, 3.0 Prime, 2.7, 2.6, 2.5, 2.2, 2.1, Alibaba, T2V, I2V, R2V, V2V.",
+      "description": "Use when generating or editing video with Alibaba's Wan, HappyWan, or Happy Horse models on Scenario via MCP: text-to-video, first and last frame, reference-to-video from images, clips, and audio, multi-shot dialogue, editing, restyling, or extending a clip, swapping a person or outfit, motion transfer (Animate), video from a document or web page, native audio, or a deprecated Wan id. Keywords: HappyWan, Wan 3.0, Prime, 2.7, 2.6, 2.5, 2.2 Animate, 2.1, Happy Horse, 4K, T2V, I2V, R2V, V2V.",
       "group": "Video model families",
       "path": "skills/scenario-wan",
       "expert": false,
@@ -721,7 +721,7 @@
     },
     {
       "name": "scenario-runway",
-      "description": "Use when generating or editing video with Runway models on Scenario via MCP: text-to-video or image-to-video from a first frame with Gen4.5 (cinematic motion, sequenced actions, camera choreography), or video-to-video editing of real footage with Aleph 2 (remove objects, swap products, restyle or relight shots, keyframe-pinned reference images, motion and audio preserved). Keywords: Runway ML, Gen4.5, Gen-4.5, Aleph, T2V, I2V, V2V, first frame.",
+      "description": "Use when generating or editing video with Runway models on Scenario via MCP: text-to-video or first-frame image-to-video (sequenced actions, camera choreography), extending a clip from its last frame, editing real footage (remove, swap or replace a person or product, restyle, relight, change weather or background) with keyframe-pinned images, an edited start frame from tagged references, ProRes or HDR delivery. Keywords: Runway ML, Gen4.5, Gen-4.5, Gen-4, Aleph 2, Ruby, T2V, I2V, V2V.",
       "group": "Video model families",
       "path": "skills/scenario-runway",
       "expert": false,
@@ -729,7 +729,7 @@
     },
     {
       "name": "scenario-luma-video",
-      "description": "Use when generating or editing video with Luma Ray models on Scenario via MCP: cinematic text-to-video, image-to-video from a start frame, start plus end frame anchors, seamless looping clips, HDR output, restyling footage while preserving motion with edit strengths and face, pose, depth, or trajectory controls, reframing to another aspect ratio by outpainting, or budget prompt edits on real footage. Keywords: Luma, Dream Machine, Ray 3.2, Ray 3, Modify Video, Reframe, T2V, I2V, V2V, loop, HDR.",
+      "description": "Use when generating or editing video with Luma Ray models on Scenario via MCP: text-to-video, image-to-video from a start frame, start and end frame, seamless loops, HDR for grading, editing or restyling footage with motion kept (relight, swap a character, outfit or background, remove an object, guide frames, keyframes, pose and depth controls), or reframing to a new aspect ratio by outpainting. Keywords: Luma, Dream Machine, Ray 3.2, Ray 3, Edit, Modify, Reframe, T2V, I2V, V2V.",
       "group": "Video model families",
       "path": "skills/scenario-luma-video",
       "expert": false,
@@ -737,7 +737,7 @@
     },
     {
       "name": "scenario-minimax-music",
-      "description": "Use when generating music with MiniMax models on Scenario via MCP: full songs with vocals from a lyric sheet, structure tags like [Verse] and [Chorus], auto-written lyrics from a plain-language brief, instrumental tracks from a style prompt, or covering an uploaded MP3 or WAV in a new genre while keeping the melody. Keywords: MiniMax Music 3.0, Music Cover, Hailuo, text-to-music, audio-to-audio, song generation, lyrics, vocals, instrumental, BPM, genre swap.",
+      "description": "Use when making music with MiniMax models on Scenario via MCP: a full song sung from a lyric sheet with [Verse] and [Chorus] tags, auto-written lyrics from a brief, an instrumental from a style prompt, the same lyrics re-sung in another genre or language, or a cover that restyles an uploaded MP3 or WAV. Keywords: MiniMax Music 3.0, Music Cover, Hailuo, text-to-music, audio-to-audio, song, lyrics, vocals, cover, restyle, genre swap, song length.",
       "group": "Audio model families",
       "path": "skills/scenario-minimax-music",
       "expert": false,
@@ -745,7 +745,7 @@
     },
     {
       "name": "scenario-elevenlabs",
-      "description": "Use when generating or transforming audio with ElevenLabs models on Scenario via MCP: text-to-speech with inline emotion tags, music from a prompt or sectioned songs, sound effects and loops, dubbing audio or video into another language, re-voicing a recording with a preset or cloned voice, or isolating speech from noise. Keywords: ElevenLabs, Eleven v3, Multilingual v2, Turbo 2.5, Music v2, Sound Effects 2, Dubbing, Voice Changer, Speech to Speech, Voice Isolator, TTS, SFX, localization.",
+      "description": "Use when generating or transforming audio with ElevenLabs models on Scenario via MCP: text-to-speech directed by inline tags, music from a prompt or a section plan, extending a song or replacing one of its sections, sound effects and loops, dubbing audio or video, re-voicing a recording with a preset or cloned voice, or isolating speech from noise. Keywords: ElevenLabs, Eleven v4, v3, Music v2.5, Music Extend, Sound Effects v3, Dubbing v2, Voice Changer, Speech to Speech, TTS, SFX.",
       "group": "Audio model families",
       "path": "skills/scenario-elevenlabs",
       "expert": false,
@@ -753,7 +753,7 @@
     },
     {
       "name": "scenario-ace-step",
-      "description": "Use when creating or editing music with ACE-Step models on Scenario via MCP: text-to-music songs with sung vocals from a lyric sheet, instrumental tracks, covering or restyling an existing song, repainting one section in place, changing sung lyrics, adding an instrument layer, completing a partial recording into a full arrangement, extracting stems, or choosing between Turbo and Quality lanes. Keywords: ACE-Step 1.5, cover strength, repaint, Vocal2BGM, stem separation, karaoke, BPM.",
+      "description": "Use when creating or editing music with ACE-Step models on Scenario via MCP: text-to-music songs with sung vocals from a lyric sheet, instrumental tracks, covering or restyling an existing song, borrowing a reference track's style, repainting one section in place, changing sung lyrics, adding an instrument layer, completing a vocal or solo into a full arrangement, or extracting stems. Keywords: ACE-Step 1.5, audio to audio, cover strength, repaint, Vocal2BGM, stem separation, karaoke, BPM.",
       "group": "Audio model families",
       "path": "skills/scenario-ace-step",
       "expert": false,
@@ -761,7 +761,7 @@
     },
     {
       "name": "scenario-sonilo",
-      "description": "Use when adding sound to a video or generating standalone audio with Sonilo models on Scenario via MCP: text-to-sound-effects, text-to-music, video-to-sound-effects or video-to-music from a clip, scoring silent AI video, foley, ambience, muxed video-to-video variants returning the clip with the new track mixed in, keeping speech while replacing music, or per-segment sound control. Keywords: Sonilo V1.1, SFX, soundtrack, score, keepSpeechVocal, segments, royalty-free.",
+      "description": "Use when adding sound to a video or generating standalone audio with Sonilo models on Scenario via MCP: text-to-sound-effects, text-to-music, video-to-sound-effects or video-to-music from a clip, scoring silent AI video, foley, ambience, muxed video-to-video variants returning the clip with the new track, replacing a soundtrack, keeping speech under new music, scoring one segment, per-segment sound prompts. Keywords: Sonilo V1.1, SFX, soundtrack, score, keepSpeechVocal, segments.",
       "group": "Audio model families",
       "path": "skills/scenario-sonilo",
       "expert": false,
@@ -769,7 +769,7 @@
     },
     {
       "name": "scenario-meshy",
-      "description": "Use when creating or refining 3D assets with Meshy models on Scenario via MCP: image-to-3D from one photo or 1-4 angles, text-to-3D, retexturing a GLB, remeshing to a target polycount, UV unwrapping, auto-rigging a humanoid or four-legged character (dog, horse), or applying a library animation clip. Keywords: Meshy 7.1, Meshy T2.5 Smart Topology, Ultra 2K or 4K geometry, PBR maps, texture prompt, triangle or quad topology, low-poly game-ready mesh, biped, quadruped, A-pose, T-pose, GLB.",
+      "description": "Use when creating, editing, or refining 3D assets with Meshy models on Scenario via MCP: image-to-3D from one image or up to four views, text-to-3D, native low-poly at a set face count, editing a mesh's shape by prompt, retexturing from reference images, remesh, UV unwrap, auto-rigging a biped or quadruped, library animation clips, or motion clips from text or video. Keywords: Meshy 7.5, 7.1, T3 and T2.5 Smart Topology, N1 Retexture, Model Edit, PBR, quad, A-pose, T-pose, GLB.",
       "group": "3D model families",
       "path": "skills/scenario-meshy",
       "expert": false,
@@ -777,7 +777,7 @@
     },
     {
       "name": "scenario-rodin",
-      "description": "Use when generating 3D assets with Rodin Hyper3D models on Scenario via MCP: image-to-3D from up to five multiview stills, text-to-3D from a prompt, fast prototyping versus full quality tiers, quad or triangle topology, PBR materials, HighPack 4K textures, T-pose or A-pose characters for rigging, or splitting a finished mesh into parts and retexturing it with Bang!. Keywords: Rodin Gen-2.5, Hyper3D, Deemos, image to 3D, text to 3D, part segmentation, texture delight.",
+      "description": "Use when generating or processing 3D assets with Rodin Hyper3D models on Scenario via MCP: image-to-3D from up to five views, text-to-3D, fast drafts versus full tiers, quad or triangle presets, PBR and 4K textures, T-pose characters, splitting a mesh into parts with Bang!, auto-rigging with stock or custom clips, or low-poly retopology with PolyGen. Keywords: Rodin Gen-2.5, Hyper3D, Deemos, multiview, rig, skeleton, retopo, part segmentation, texture delight.",
       "group": "3D model families",
       "path": "skills/scenario-rodin",
       "expert": false,
@@ -785,7 +785,7 @@
     },
     {
       "name": "scenario-sparc3d",
-      "description": "Use when turning images or photos into 3D meshes with Sparc3D models on Scenario via MCP: single-image or multi-view image-to-3D, watertight meshes for game assets, AR/VR, or 3D printing, mesh-only versus PBR-textured output, face count targets, resolution tiers, or reconstructing human heads and busts with the Portrait variants. Keywords: Sparc3D 2.1 and 2.0, Hitem3D, image to 3D, img23d, multiview, watertight, PBR, GLB, OBJ, STL, FBX.",
+      "description": "Use when turning images into dense 3D meshes with Hitem3D (Hi3D) or Sparc3D models on Scenario via MCP: single-image or front, back, left, right image-to-3D, geometry-only or PBR-textured output, face targets and resolution tiers, heads and busts with the Portrait member, cutting a mesh into printable parts with ball or dovetail joints, or reducing a textured model to a few flat colors for multi-filament printing. Keywords: Hi3D, Hitem3D 3.0, Sparc3D 2.1, Multicolor, Split, 3D print.",
       "group": "3D model families",
       "path": "skills/scenario-sparc3d",
       "expert": false,

@@ -1,6 +1,6 @@
 ---
 name: scenario-wan
-description: "Use when generating or editing video with Wan models on Scenario via MCP: text-to-video, image-to-video with first and last frames, reference-to-video from images, clips, and audio, video from a document or web page, instruction-based video editing, character motion transfer or person replacement (Animate), native audio, or replacing a deprecated Wan member. Keywords: Wan 3.0, 3.0 Prime, 2.7, 2.6, 2.5, 2.2, 2.1, Alibaba, T2V, I2V, R2V, V2V."
+description: "Use when generating or editing video with Alibaba's Wan, HappyWan, or Happy Horse models on Scenario via MCP: text-to-video, first and last frame, reference-to-video from images, clips, and audio, multi-shot dialogue, editing, restyling, or extending a clip, swapping a person or outfit, motion transfer (Animate), video from a document or web page, native audio, or a deprecated Wan id. Keywords: HappyWan, Wan 3.0, Prime, 2.7, 2.6, 2.5, 2.2 Animate, 2.1, Happy Horse, 4K, T2V, I2V, R2V, V2V."
 license: MIT
 ---
 
@@ -8,126 +8,235 @@ license: MIT
 
 ## Overview
 
-Wan is Alibaba's video family on Scenario. At authoring time Wan 3.0 and 3.0 Prime generate from
-text, frames, or references in one member each, beside two specialists: 2.7 Video Edit and the 2.2
-Animate pair. Every 2.7, 2.6, 2.5, 2.2, and 2.1 T2V or I2V member is deprecated. Treat
-`model_schema_get` as the contract: field names, casing, and types change between generations. Wan
-2.7 Image is an image model, covered by the `scenario-image` skill.
+Wan is Alibaba's video family on Scenario. It generates, and it also edits, restyles, extends, and
+recasts footage: the inputs and, on HappyWan, one `taskType` field decide the job. At authoring time
+the family holds three lines:
 
-Connection and the core loop: see the `scenario` skill in this repo; model-agnostic video work: the
+- **HappyWan and HappyWan Prime**: text, frames, references, edit, and extend. Prime adds 4K and
+  HDR.
+- **Wan 3.0 and 3.0 Prime**: text, frames, references, plus a document or web page as the brief.
+- **Specialists**: Wan Video Edit, the Wan Animate pair (Move, Replace), and the Happy Horse trio
+  (generator, R2V, Video Edit).
+
+Treat `model_schema_get` as the contract: field names, casing, and caps change from line to line.
+The Wan image members belong to the `scenario-image` skill.
+
+Connection and the core loop: see the `scenario` skill; model-agnostic video work: the
 `scenario-video` skill. If a sibling skill named here is missing from your available skills, load it
 with `skill_get` (Scenario MCP) or ask the user to install it
 (https://github.com/scenario-labs/skills#install); unattended, proceed from tool schemas and flag
 the gap.
 
-## Skip deprecated members
-
-- A deprecated member carries the tag `Deprecated` plus `deprecated:<successor id>`. `search` hits
-  list their `tags`, and `model_get` (via `scenario_tool_execute_read`) shows them for a known id.
-- Copy the successor's id from that tag or from a `search` hit. Never build it from the display name
-  or an older id: at authoring time `model_wan-3-0` returned 404, while the tag named
-  `model_alibaba-wan-3-0`.
-- `search` ranks by keyword score, and deprecated members outrank Wan 3.0 at authoring time.
-  `recommend` still listed 2.7 I2V among its picks. Never take a hit without reading its tags.
-- Exclude them with the raw `filter` string, `filter='NOT tags = "Deprecated"'`; structured
-  `filters` only include.
-- A request or saved payload names a deprecated id: propose the successor with the payload rebuilt
-  from its schema, and run it only once the user agrees, in the request or in reply. Unattended
-  without that approval, stop and report the proposal.
-- The successor covers the lane, not every field. The proposal names what it drops:
-  - 2.7 I2V's `video` (extend a clip) has no 3.0 input. Continue from the clip's `lastFrame` id
-    (`asset_get`) as the start frame of a new run, then concatenate, per `scenario-video`.
-  - 2.7's `audio` file becomes a `referenceAudios` entry, which refuses `image` and `endImage`.
-  - `negativePrompt`, `seed`, `enablePromptExpansion`, `size`, and `multiShots` do not exist on 3.0.
+Unattended, every billed call counts (drafts, comparisons, retries, `prompt_spark`): stay inside the
+task's budget or count, else report the price and stop.
 
 ## Quick reference
 
-Members by job (at authoring time; discover ids with the filtered `search` above):
+Jobs and their triggers (at authoring time):
 
-| Job                                    | Member                | Required inputs                   |
-| -------------------------------------- | --------------------- | --------------------------------- |
-| Text to video                          | 3.0, 3.0 Prime        | `prompt`                          |
-| Animate a still, optional last frame   | 3.0, 3.0 Prime        | `prompt` + `image` (+ `endImage`) |
-| Subjects, style, or motion from assets | 3.0, 3.0 Prime        | `prompt` + `reference*` arrays    |
-| Video from a document or web page      | 3.0, 3.0 Prime        | `prompt` + `document` or `link`   |
-| Restyle footage                        | 2.7 Video Edit        | `video` + edit `prompt`           |
-| Character performs a video's motion    | 2.2 Animate (Move)    | `imageUrl` + `videoUrl`           |
-| Swap the person in footage             | 2.2 Animate (Replace) | `videoUrl` + `imageUrl`           |
+| Job                                   | Member                 | Trigger                                                 |
+| ------------------------------------- | ---------------------- | ------------------------------------------------------- |
+| Text to video                         | HappyWan, 3.0, Horse   | `prompt` alone                                          |
+| Animate a still                       | HappyWan, 3.0, Horse   | `image`                                                 |
+| Bracket a shot between two stills     | HappyWan, 3.0          | `image` + `endImage`                                    |
+| Land on a closing still               | HappyWan               | `endImage` alone                                        |
+| New clip from subjects, motion, voice | HappyWan, 3.0          | `referenceImages`, `referenceVideos`, `referenceAudios` |
+| New clip from a named cast            | Horse R2V              | `referenceImages` (1 to 9, required)                    |
+| Edit or restyle a clip                | HappyWan               | `taskType: "edit"` + `referenceVideos`                  |
+| Edit or restyle a clip                | Video Edit, Horse Edit | `video` + `prompt`                                      |
+| Extend a clip                         | HappyWan               | `taskType: "extend"` + `referenceVideos`                |
+| Video from a document or web page     | 3.0                    | `document` or `link`                                    |
+| A still character performs a clip     | Animate (Move)         | `imageUrl` + `videoUrl`, no prompt                      |
+| Swap the performer, keep the shot     | Animate (Replace)      | `videoUrl` + `imageUrl`, no prompt                      |
 
-No Wan member reframes or outpaints at authoring time: route those to `scenario-video-editing`.
+Limits per member (read them again off `model_schema_get`; Wan 3.0 and 3.0 Prime share one schema):
 
-Wan 3.0 contract (3.0 and Prime shared one schema at authoring time):
+| Member       | Clip      | Resolution                       | References (image, video, audio)  | Prompt tags               |
+| ------------ | --------- | -------------------------------- | --------------------------------- | ------------------------- |
+| HappyWan     | 2 to 45 s | `480P` to `1080P`, Prime to `4K` | 50, 10, 10 (45 s combined a type) | Image 1, Video 1, Audio 1 |
+| Wan 3.0      | 2 to 30 s | `480P` to `1080P`                | 10, 5, 5 (15 s combined a type)   | Image 1, Video 1, Audio 1 |
+| Horse        | 3 to 15 s | `720P`, `1080P`                  | none                              | none                      |
+| Horse R2V    | 3 to 15 s | `720P`, `1080P`                  | 9 images                          | character1 to character9  |
+| Horse Edit   | to 15 s   | `720P`, `1080P`                  | 5 images                          | @Image1 to @Image5        |
+| Video Edit   | 2 to 10 s | `720p`, `1080p`                  | 1 image (`referenceImage`)        | none                      |
+| Animate pair | source    | `480p`, `720p`                   | 1 image, 1 video                  | no prompt field           |
 
-- Frames and references are exclusive modes. Frames: `image`, plus `endImage` only beside it.
-  References: `referenceImages` (up to 10), `referenceVideos` and `referenceAudios` (up to 5 each,
-  15 s combined per type).
-- Reference fields are arrays even for one asset; a bare id is ignored.
-- `resolution` is `480P`, `720P` (default), or `1080P`, uppercase, unlike 2.7's `1080p`.
-- `duration` is a number, 2 to 30 (default 5), or `-1` to let the model choose.
-- `aspectRatio` defaults to `adaptive`, following the input media, else 16:9. Fixed values run 16:9,
-  4:3, 1:1, 3:4, 9:16.
-- `document` or `link` (a public https page) switches `enableThinking` on.
-- `dry_run` at authoring time, 5 s on 3.0: 30 CU at 480P, 60 at 720P, 120 at 1080P. 10 s at 720P,
-  and `-1`, quoted 120. Prime quoted 100 for 5 s at 720P, though `recommend` modeled it cheaper than
-  3.0: price the exact payload.
-- Default to 3.0, the member every `deprecated:` tag names at authoring time. Run Prime only when
-  the user asks for the higher tier.
+Rules the tables cannot hold:
 
-Specialist contracts:
+- Frames and references are exclusive on HappyWan and Wan 3.0. `image` or `endImage` cannot ride
+  with any `reference*` array, and edit and extend live on the reference arrays. A still that must
+  speak a supplied voice goes in `referenceImages`, which guides the look without pinning frame one.
+- Every `reference*` field is an array, even for one asset. A bare id is ignored.
+- Tags number separately per type, in list order. Give each one a role in the prompt: an unclaimed
+  reference is easily left unused.
+- On HappyWan, Video 1 is the first `referenceVideos` entry. `taskType: "edit"` changes it and
+  follows its length and shape (`duration` is ignored). `taskType: "extend"` continues it, and
+  `duration` is the length of the new part. Extend takes that one clip only: no second video,
+  reference image, or audio. `auto` lets the model decide, so set the task type.
+- Reference and source video seconds are billed on top of the output on HappyWan: trim the clip to
+  the seconds that matter before `dry_run`.
+- `duration` (Wan 3.0 default 5) takes `-1` to let the model choose the length and the price: set
+  the seconds.
+- `resolution` defaults to `720P` on HappyWan and Wan 3.0, and to 1080p on Happy Horse and Video
+  Edit.
+- HappyWan Prime's `4K` unlocks `aspectRatio` `UHD` and `DCI`, and `dynamicRange: "hdr"` at extra
+  cost. The 4K file is 10-bit HEVC, which some browsers cannot play.
+- `aspectRatio` defaults to `adaptive` on HappyWan and Wan 3.0 and follows the input media, else
+  16:9. Fixed values run 16:9, 4:3, 1:1, 3:4, 9:16; HappyWan adds 21:9, and Happy Horse adds 21:9,
+  9:21, 4:5, and 5:4. Edit and extend always follow the source.
+- Only Video Edit and the Animate pair take a `seed`. No member takes a negative prompt, a mask, or
+  a camera parameter.
+- `enableThinking` exists on Wan 3.0 only, and `document` or `link` (a public https page) switches
+  it on.
+- Resolution casing differs: `1080P` on HappyWan, Wan 3.0, and Happy Horse, `1080p` on Video Edit.
+- Video Edit's optional `duration` truncates; `aspectRatio: "auto"` keeps the source shape.
+- Animate's `720p` (default) costs twice `480p`, and raising `numInferenceSteps` (default 12, up
+  to 40) adds cost.
 
-- Video Edit takes a 2 to 10 second `video`, one optional `referenceImage` for a target look, and
-  `resolution` `720p` or `1080p` (default). Its optional `duration` truncates; `aspectRatio: "auto"`
-  keeps the source shape.
-- Animate takes `resolution` `720p` (default, twice the price) or `480p`. `numInferenceSteps`
-  (default 12, up to 40) adds cost.
+## Replaced members
 
-## Prompt the member's job
+A replaced member carries the tag `Deprecated` plus `deprecated:<successor id>`. `search` hits list
+their `tags`; `model_get` (through `scenario_tool_execute_read`) shows them for a known id.
 
-- Text only: a full scene in natural language: subject action, one camera move, lighting, style.
-- First-frame mode: motion only. The still fixes look and composition, so re-describing it wastes
-  the prompt.
-- Reference mode: name each input by type and order, "Image 1", "Video 1", "Audio 1", numbered
-  separately per type in list order. Give each its job: "Image 1 is the courier; Video 1 sets the
-  camera move."
-- Video Edit: instructions, one clear change per sentence with a precise target, plus preservation
-  language ("keep subject identity and camera path").
-- In-frame readable text is unreliable on every member. No current member takes a negative prompt.
+At authoring time Wan 3.0 replaced every Wan 2.1, 2.2, 2.5, 2.6, and 2.7 T2V or I2V member.
 
-## Where the audio comes from
+- `search` orders by keyword score, and replaced members came first at authoring time; `recommend`
+  also listed one. Exclude them with the raw `filter='NOT tags = "Deprecated"'` (structured
+  `filters` only include), and read a hit's tags before taking it.
+- Copy the successor's id from the tag or a `search` hit. Never build it from a display name or an
+  older id: `model_wan-3-0` returned 404 at authoring time, while the tag named
+  `model_alibaba-wan-3-0`.
+- When a request or saved payload names a replaced id, propose the successor with the payload
+  rebuilt from its schema. Run it once the user agrees; unattended, stop and report the proposal.
+- The proposal names what the successor drops. 2.7's `audio` file becomes a `referenceAudios` entry,
+  which refuses `image` and `endImage`. 2.7 I2V's `video` (extend) moves to HappyWan
+  `taskType: "extend"`. Wan 3.0 has no `negativePrompt`, `seed`, `enablePromptExpansion`, `size`, or
+  `multiShots`.
 
-- Wan 3.0 adds a soundtrack while `audio` (a boolean) stays true, the default, at the same price
-  either way. It follows the prompt, so describe the ambience and any dialogue.
-- A track in `referenceAudios` becomes the soundtrack itself. At authoring time, a 4-second track on
-  a 4-second clip came back aligned at full level, under a faint added noise layer, not as a remake.
-  The prompt still says what it is ("Audio 1 is her voice", "cuts land on the beats of Audio 1").
-- `referenceAudios` cannot ride with `image`: pass the still in `referenceImages` instead, which
-  guides the look but does not pin the first frame.
-- Video Edit's `audioSetting`: `origin` keeps the source track, `auto` (default) may regenerate it.
-- Animate keeps the source track while `mergeAudio` stays true (the default).
+## Prompt by mode
 
-## Worked example: bracket a shot between two stills
+- **Text.** Lead with the format: "one continuous take" or "three shots with hard cuts". Then one
+  line per shot or beat with its time range, one action each, and the last range ending at
+  `duration`. Style goes first with concrete markers ("bold cel shading, speed lines"). A simile
+  naming an object renders that object.
+- **Dialogue.** Write each line word for word in quotes, in the language to be spoken, with the
+  speaker named and a short voice description per speaker. Give a silence its own time range.
+- **First frame.** The still fixes look and composition: re-describing it wastes the prompt, and a
+  content change belongs to an edit member. The prompt carries the action and one camera move, and
+  asks to keep the character's identity. A first frame only locks characters clearly visible in it.
+- **References.** State each role in order: "Image 1 is the courier, take only her face, build, and
+  outfit. Video 1 sets the camera move. Audio 1 is her voice." Use one character sheet per recurring
+  character (front, back, face close-up, plain background, flat light) and an empty, clean location
+  image. Reference only what must look identical across shots.
+- **Camera from a clip.** Tag the clip and also name the move and its size: "Video 1 is a camera
+  reference only: copy its slow clockwise orbit of about 20 degrees, ignore everything else". A tag
+  alone is easily under-read. Set `aspectRatio`, since adaptive follows a portrait image.
+- **Edit.** One instruction per change with a precise target, then what stays: "Edit Video 1: change
+  only the jacket to bright red. Keep the man, the street, the walk and the timing exactly as in
+  Video 1." Output can run a little short (4.88 s for a 5.00 s source at authoring time).
+- **Digital twin.** On HappyWan (`taskType: "reference"`), pass a talking clip and its own audio as
+  Video 1 and Audio 1, name them as one person, then write the new shot and quoted line.
+- **Extend.** Describe what happens next, from the last frame onward.
 
-1. `search` with `target="models"`, `query="wan"`, `public=true`, and
-   `filter='NOT tags = "Deprecated"'`. Copy the id of Wan 3.0, `model_alibaba-wan-3-0` at authoring
-   time (re-discover each session).
-2. `model_schema_get` with that id: mode exclusivity, caps, defaults.
-3. `upload_asset` the opening and closing stills (see the `scenario` skill) for asset ids.
-4. `model_run` with that `model_id`, `dry_run=true`, and
-   `parameters={"prompt": "She turns from the window and walks toward the door, coat swaying; slow push-in. Room tone and distant traffic.", "image": "asset_open", "endImage": "asset_close", "duration": 5, "resolution": "1080P"}`
-   for the cost estimate; re-estimate after changing duration or resolution.
-5. Proceed only within the task's stated budget; otherwise report the estimate and stop. Re-run with
-   `wait=false`, then `jobs_wait` with the returned job id, re-called with `pending_job_ids` on
-   timeout, never a second `model_run`.
-6. `asset_display` the output and review motion and audio together.
+`prompt_spark` with the member's `model_id` expands a one-line idea.
+
+## Sound
+
+- HappyWan and Wan 3.0 add a soundtrack while `audio` (a boolean) stays true, the default, at the
+  same price either way. It follows the prompt: name the ambience, the effects, and the spoken
+  lines, and close the prompt with a sound line.
+- A track in `referenceAudios` becomes the soundtrack itself: a 4 second track on a 4 second Wan 3.0
+  clip came back aligned, at full level under a faint added noise layer, at authoring time. Say what
+  the track is: "cuts land on the beats of Audio 1".
+- Happy Horse has no audio field: sound is steered from the prompt alone.
+- Video Edit and Horse Edit: `audioSetting: "origin"` keeps the source track, `auto` (default) may
+  regenerate it. The Animate pair keeps it while `mergeAudio` stays true.
+- HappyWan edit may return a different track: to keep the original voice, lay the source audio back
+  over the edit.
+
+## Draft low, finish once
+
+`resolution` and `duration` both raise the price, and they compound. Draft at the lowest resolution
+and the shortest useful length, then run the keeper at final settings. Without a seed the final run
+is a new take. Prime is the costlier tier of each line: run it only when the user asks for it or
+needs its 4K.
+
+`dry_run` at authoring time, 5 s at `720P`: Wan 3.0 60 CU (30 at `480P`, 120 at `1080P`), 3.0 Prime
+100, HappyWan 80, HappyWan Prime 130 (460 at `4K`). On Wan 3.0, `-1` quoted 120, the price of 10 s.
+Price the exact payload, and again after any change: `recommend`'s modeled figures can disagree.
+
+Base HappyWan jobs can run past ten minutes: poll with `jobs_wait`, never resubmit.
+
+## When to pick this family, when to look elsewhere
+
+Call `recommend` with the capability and the user's own words: `txt2video` for text, `img2video` for
+frames and references, `video2video` for edit, extend, restyle, and swaps. A missing cost figure is
+not a low one.
+
+Most editing jobs have two lanes, inside the family too:
+
+- **Purpose-built**: Video Edit, Horse Edit, the Animate pair: fixed job, short sources, suited to
+  volume.
+- **General-purpose**: HappyWan, the same jobs as instructions plus references, longer clips.
+
+Test close pairs on one input at draft settings. Look outside the family for what no member offers
+at authoring time:
+
+- output above 1080P outside HappyWan Prime, a mask, or keyframes beyond a first and last frame;
+- a reframe or outpaint (see `scenario-video-editing`);
+- frame-accurate lip sync of existing footage to a new track (`recommend` with `audio2video`).
+
+## Check the result
+
+- `ffprobe`: duration, size, audio stream as asked.
+- One contact sheet: each `Image n` and `Video n` named in the prompt is visibly used; for a copied
+  camera move, compare the subject's angle between first and last frame.
+
+## Worked example: change a garment in an existing clip
+
+1. `recommend` with `capability="video2video"` and the user's request. On `no_match`, stop and
+   report. Continue here when it picks HappyWan or the user asked for Wan by name. When it picks
+   another member, keep that member and build its payload from its own schema.
+2. `search` with `target="models"`, `query="happywan"`, `public=true`, and
+   `filter='NOT tags = "Deprecated"'`. Copy the id from the hit, e.g. `model_alibaba-happywan` (a
+   live hit at authoring time: re-discover each session). `query="wan"` does not return the HappyWan
+   or Happy Horse lines: search each line by its own name.
+3. `model_schema_get` with that id: `taskType` values, caps, defaults.
+4. `upload_asset` the clip, trimmed to the seconds to change, and the raincoat photo (see the
+   `scenario` skill).
+5. `model_run` with that `model_id`, `dry_run=true`, and
+   `parameters={"prompt": "Edit Video 1: replace the jacket with the red raincoat from Image 1. Keep the action, the camera motion, her face, and the background the same.", "referenceVideos": ["asset_clip"], "referenceImages": ["asset_coat"], "taskType": "edit", "resolution": "480P"}`.
+   `dry_run` does not check mode exclusivity: check the frame and reference fields yourself.
+6. Proceed only within the task's stated budget or job count; otherwise report the estimate and
+   stop. Re-run with `wait=false`, then `jobs_wait`, re-called with `pending_job_ids` on timeout,
+   never a second `model_run`.
+7. `asset_display` the draft. Check the garment, the face, and the sound against the source, then
+   run once more at the final `resolution`, `dry_run` first under the same budget rule.
+
+## What you can control and keep consistent
+
+- **First and last frame** (`image`, `endImage`, HappyWan and Wan 3.0): fix the opening and closing
+  picture.
+- **Tagged references** (`referenceImages`, `referenceVideos`, `referenceAudios`): one character,
+  camera move or voice across shots.
+- **Named cast** (Horse R2V `referenceImages`, character1 to character9): the same cast or product
+  in a new scene.
+- **Edit and extend** (HappyWan `taskType`; Video Edit, Horse Edit): one change, or a continued
+  clip.
+- **Performer** (Animate `imageUrl`, `videoUrl`): the image decides who moves, the video how.
 
 ## Common mistakes
 
-- Reconstructing an id from a model's name: copy it from the `deprecated:` tag or a `search` hit.
-- Combining `image` or `endImage` with any `reference*` field on 3.0: the schema forbids it.
-- Porting a 2.x payload to 3.0: `audio` is a boolean there, not a file, and `resolution` is
-  uppercase. Rebuild from its schema.
-- Passing a single reference as a bare id instead of a one-item array: it is silently dropped.
-- Expecting 3.0 to edit or extend a clip: `referenceVideos` guide a new clip. Edit with Video Edit;
-  extend from the last frame.
-- Re-describing the still or requesting content changes in a first-frame prompt: frames animate;
-  Video Edit changes content.
+- Expecting Wan 3.0 to edit or extend: its `referenceVideos` guide a new clip. Edit with HappyWan or
+  an editor member; continue from the clip's `lastFrame` id (`asset_get`) as `image` of a new run,
+  then concatenate, per `scenario-video`.
+- Expecting an extension to contain the source: the output is described as the new part alone, so
+  check its length and concatenate.
+- Writing `@image1` or `character1` on HappyWan or Wan 3.0: each line has its own tag syntax.
+- A long text-only multi-shot prompt with a recurring character: the look drifts. Build references
+  first.
+- Counting on exact in-frame text: results are uneven. Add text in post.
+- Animate with two or more people in the driving clip, or an image framed unlike the video (it is
+  center-cropped to fit): use one performer, same aspect ratio, similar framing.
+- Trusting Animate (Replace) for a likeness: at authoring time it kept the motion exactly and lost
+  the face. Test it against the general-purpose lane on the same input.
