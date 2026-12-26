@@ -190,7 +190,9 @@ describe("text and shapes", () => {
         size: 52,
         maxW,
       });
-      const drawn = width("JETZT KOSTENLOS HERUNTERLADEN") + px() * 0.18;
+      // the outline is never painted thinner than 3 px
+      const outline = Math.max(3, px() * 0.18);
+      const drawn = width("JETZT KOSTENLOS HERUNTERLADEN") + outline;
       if (drawn > maxW) over.push(maxW);
     }
     expect(over).toEqual([]);
