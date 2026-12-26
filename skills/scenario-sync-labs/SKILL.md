@@ -14,13 +14,15 @@ existing footage with the rest of the frame kept, a talking clip from one still,
 performance on footage (a chosen emotion, with or without new head movement).
 
 Use the family as the last step of a pipeline: after a dub, after a line was rewritten, after a
-generated shot spoke the wrong words. It changes nothing outside the face.
+generated shot spoke the wrong words. It changes nothing outside the face, or the head in React's
+`head` mode.
 
-Connection and the core loop: see the `scenario` skill in this repo; model-agnostic video work and
-the dubbing chain: `scenario-video`; making the audio: `scenario-audio`. If a sibling skill named
-here is missing from your available skills, load it with `skill_get` (Scenario MCP) or ask the user
-to install it (https://github.com/scenario-labs/skills#install); unattended, proceed from tool
-schemas and flag the gap.
+Connection and the core loop: see the `scenario` skill; model-agnostic video work, the dubbing chain
+and cropping onto a face: `scenario-video`; making the audio: `scenario-audio`; translation,
+re-voice and lip sync in one run: `scenario-veed`. If a sibling skill named here is missing from
+your available skills, load it with `skill_get` (Scenario MCP) or ask the user to install it
+(https://github.com/scenario-labs/skills#install); unattended, proceed from tool schemas and flag
+the gap.
 
 ## Quick reference
 
@@ -32,8 +34,8 @@ Pick the member by the input in hand (field names from the live schema):
 | Talking clip from a still     | Avatar  | `image` + `audio`, no setting                                            |
 | Re-act the face or the head   | React   | `video` + `audio` + `modelMode`, `emotion`, `lipsyncMode`, `temperature` |
 
-Find them with `search` (`query="sync lipsync"`) and read every cap off `model_schema_get`. At
-authoring time:
+Find them with `search` (`query="sync lipsync"`, `public=true`: skip hits tagged `Deprecated`) and
+read every cap off `model_schema_get`. At authoring time:
 
 - Lipsync and Avatar state no length limit. React's audio field says 15 seconds at most, in its
   description only, so no typed constraint rejects a longer file for you: read the duration off
@@ -91,15 +93,17 @@ video member.
 Use `face` to repair acting on a shot whose framing is approved, and `head` when the delivery itself
 changed.
 
-Practitioners report on the provider's own app (untested on Scenario at authoring time): `lips`
-wants a medium close-up or tighter, the whole mouth and jawline visible, calm delivery; `face` wants
-eyebrows, eyes, cheeks, and mouth in clear view and no fast turns; `head` wants a medium shot or
-medium close-up, with room for the new head motion. The same source raises `temperature` toward 0.9.
+Practitioners report on the provider's own app (untested on Scenario at authoring time):
 
-For a line longer than the audio limit, split the audio and the footage at the same points
-(`model_scenario-audio-split`, `model_scenario-video-split`, fixed first-party ids: Scenario's
-single deterministic tools for the operation), run each pair, and join the results per
-`scenario-video-assembly`.
+- `lips` wants a medium close-up or tighter, the whole mouth and jawline visible, calm delivery.
+- `face` wants eyebrows, eyes, cheeks, and mouth in clear view and no fast turns.
+- `head` wants a medium shot or medium close-up, with room for the new head motion.
+- The same source raises `temperature` toward 0.9.
+
+For a line longer than the audio limit, split the audio and the footage at the same points with
+`model_scenario-audio-split` and `model_scenario-video-split`. Run each pair, then join the results
+with `model_scenario-video-concat`. These ids are fixed: each is Scenario's single deterministic
+tool for the operation.
 
 ## Prepare the face and the audio
 
@@ -111,7 +115,11 @@ bills, and returns a still mouth.
   the speaker first when they do not (see `scenario-video`).
 - A profile shot is the weak case: at authoring time, a previous-generation run kept the sync on the
   frontal windows of a shot and dropped it on the profile angle.
-- Several faces: no current member picks a speaker. Crop to one speaker first.
+- Several faces: no current member picks a speaker. Crop to one speaker first with
+  `model_scenario-compose-video` (the one deterministic compositor, so the id is fixed): one video
+  layer, `canvasMode: "custom"`, `canvasWidth` and `canvasHeight` at the crop size, `x` and `y` as
+  the negative offset of its top-left corner (`"-700"`), `fps` at the source's rate. Lay the synced
+  crop back over the source at the positive offset.
 - A stylized mouth can fail where a human one holds. At authoring time, the Lipsync member barely
   opened a cartoon mouth on a track that synced cleanly on a human face, and React opened it on the
   right words. The Avatar member held a bird's beak shut at pauses and open at most speech peaks.
@@ -124,8 +132,8 @@ bills, and returns a still mouth.
 
 ## When to pick this family, when to look elsewhere
 
-Hard limits: an audio file only, one face, nothing outside the face changes, no gesture or camera
-direction on the still-driven member, no resolution choice.
+Hard limits: an audio file only, one face, nothing outside the face or head changes, no gesture or
+camera direction on the still-driven member, no resolution choice.
 
 Two lanes answer "make this character say this". Purpose-built sync (this family) keeps an approved
 shot the same shot, with a fixed scope that suits volume and pipeline steps. A general-purpose video
@@ -179,25 +187,18 @@ check only when the brief depends on that property.
 - **The audio file** (`audio`, every member): sets what is said and, on Avatar, how long the clip
   runs; the face follows sound, not a script.
 - **Length handling** (Lipsync `syncMode`, React `lipsyncMode`): cut, loop, bounce, silence or remap
-  when clip and line differ; see "When the lengths differ".
-- **Edit scope** (React `modelMode`): lips only, face, or new head movement, so an approved shot
-  keeps its framing; see "The three scopes of React".
+  when clip and line differ.
+- **Edit scope** (React `modelMode`): lips only, face, or new head movement; `lips` and `face` keep
+  the head movement of an approved shot.
 - **Emotion and expressiveness** (React `emotion`, six values, and `temperature`): the tone of a
   take; no visible expression change was seen at authoring time.
 - **Who speaks** (Avatar `image`): one still sets the face of every talking clip of a series.
 
-## Related skills
-
-- `scenario-veed`: when a video must be translated with re-voice and lip sync in one run.
-- `scenario-elevenlabs`: when the track still has to be made, dubbed or cleaned.
-- `scenario-video-assembly`: when the synced shot joins a cut with other clips and sound.
-- `scenario-video`: for what video families share.
-
 ## Common mistakes
 
 - Looking for a prompt or a script field: there is none. Make the audio first.
-- Sending a dubbed video as the track: `audio` wants an audio asset. Extract it first
-  (`scenario-video`).
+- Sending a dubbed video as the track: `audio` wants an audio asset. Extract it first with
+  `model_scenario-audio-extract`.
 - Leaving the length mode on its default: the two footage members default differently.
 - Passing React a long take: no typed constraint catches its audio limit before the run.
 - Using the Avatar member to rescue a failed sync on footage: it animates a still, so the result is

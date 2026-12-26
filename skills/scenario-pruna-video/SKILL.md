@@ -1,6 +1,6 @@
 ---
 name: scenario-pruna-video
-description: "Use when generating or editing video with Pruna's P-Video models on Scenario via MCP: text-to-video and image-to-video with native sound and dialogue, first and last frame, loops, reference-to-video from images, clips, and audio, instruction edits of an existing clip, restyle, motion transfer from a driver video, replacing people in footage, upscaling, or frame interpolation. Keywords: Pruna, P-Video 2, P-Video 2 Pro, Reference, Edit, Animate, Replace, Upscale, T2V, I2V, V2V, draft, swap."
+description: "Use when generating or editing video with Pruna's P-Video models on Scenario via MCP: text-to-video and image-to-video with sound and dialogue, first and last frame, loops, reference-to-video, instruction edits of a clip, restyle, motion transfer from a driver video, replacing people in footage, a talking portrait, lip sync, upscaling, or frame interpolation. Keywords: Pruna, P-Video 2, P-Video 2 Pro, Reference, Edit, Animate, Replace, Avatar, Lipsync, Upscale, T2V, I2V, V2V, draft."
 license: MIT
 ---
 
@@ -9,19 +9,22 @@ license: MIT
 ## Overview
 
 P-Video, Pruna's video family on Scenario, covers generation and work on footage that already
-exists. Seven members were in use at authoring time: three generators (P-Video 2, P-Video 2 Pro,
-P-Video 2 Pro Reference) and four that take a clip in (P-Video Edit, P-Video Animate, P-Video 2 Pro
-Replace, P-Video Upscale). Each member has one job and its own field names, so the job picks the
-member and `model_schema_get` is the contract.
+exists. Nine members were current at authoring time:
+
+- three generators: P-Video 2, P-Video 2 Pro, P-Video 2 Pro Reference;
+- five that take a clip in: P-Video Edit, P-Video Animate, P-Video 2 Pro Replace, P-Video 2 Pro
+  Lipsync, P-Video Upscale;
+- one talking portrait: P-Video 2 Pro Avatar.
+
+Each member has one job and its own field names, so the job picks the member and `model_schema_get`
+is the contract.
 
 Rules marked "to test" come from the provider's guidance or practitioner reports, untested on
 Scenario at authoring time: check the first output.
 
-Connection and the core loop: see the `scenario` skill in this repo; model-agnostic video work: the
-`scenario-video` skill; trimming a clip before an edit: the `scenario-video-editing` skill; stills
-to animate: the `scenario-pruna-image` skill; a portrait that speaks or new speech on a clip: the
-`scenario-lipsync-avatars` skill. If a sibling skill named here is missing from your available
-skills, load it with `skill_get` (Scenario MCP) or ask the user to install it
+Connection and the core loop: see the `scenario` skill; model-agnostic video work: the
+`scenario-video` skill. If a sibling skill named here is missing from your available skills, load it
+with `skill_get` (Scenario MCP) or ask the user to install it
 (https://github.com/scenario-labs/skills#install); unattended, proceed from tool schemas and flag
 the gap.
 
@@ -36,10 +39,12 @@ The job decides the member (input names from the live schema):
 | First and last frame, loop                   | P-Video 2, P-Video 2 Pro | `image` plus `lastFrameImage`; the same asset in both for a loop                        |
 | Clip paced to an audio track                 | P-Video 2                | `audio`, up to 20 s; the clip lasts as long as the track                                |
 | New clip from references                     | P-Video 2 Pro Reference  | `referenceImages`, `referenceVideos`, `referenceAudio`, named Image 1, Video 1, Audio 1 |
-| Picture generated on a kept soundtrack       | P-Video 2 Pro Reference  | one `referenceAudio`, `keepAudio: true`, and at least one image or video                |
-| Edit a clip by instruction, restyle, relight | P-Video Edit             | `video` plus `prompt`, optional `images` for identity or style                          |
+| Picture generated on a kept soundtrack       | P-Video 2 Pro Reference  | exactly one `referenceAudio`, `keepAudio: true`, and at least one image or video        |
+| Edit a clip by instruction, restyle, relight | P-Video Edit             | `video` plus `prompt`, up to 4 `images` for identity or style                           |
 | Move a character image with a driver clip    | P-Video Animate          | `video` (driver) plus `image`, optional `instructionPrompt`                             |
 | Replace one or two people in a clip          | P-Video 2 Pro Replace    | `video` plus `images` (1 or 2), optional `instructionPrompt`                            |
+| New speech on an existing clip               | P-Video 2 Pro Lipsync    | `video` plus `audio`                                                                    |
+| Portrait that speaks                         | P-Video 2 Pro Avatar     | `image` plus `audio`, or plus `voiceScript` with `voice` and `voiceLanguage`            |
 | Upscale, interpolate frames                  | P-Video Upscale          | `video`, `resolution`, `targetFps`, `turbo`                                             |
 
 Generators at authoring time:
@@ -56,12 +61,13 @@ Generators at authoring time:
 
 Clip-in members at authoring time:
 
-| Member                | Source                              | Output                                             | Switches                                 |
-| --------------------- | ----------------------------------- | -------------------------------------------------- | ---------------------------------------- |
-| P-Video Edit          | mp4, up to 15 s, 100 MB             | no size or length field; follows the source        | `draft`, `promptUpsampling`, `saveAudio` |
-| P-Video Animate       | MP4, up to 2 min, 100 MB            | 720p or 1080p, as long as the driver               | `targetFps`, `saveAudio`                 |
-| P-Video 2 Pro Replace | MP4, MOV, WebM, 1 to 120 s, 10 MB   | 480p to 4k; above 768p is upscaled in the same run | `saveAudio`, `ignoreAudio`               |
-| P-Video Upscale       | up to 512 MB, within a frame budget | 720p to 4k, up to 60 fps, audio copied             | `turbo`                                  |
+| Member                | Source                                     | Output                                                               | Switches                                 |
+| --------------------- | ------------------------------------------ | -------------------------------------------------------------------- | ---------------------------------------- |
+| P-Video Edit          | mp4, up to 15 s, 100 MB                    | no size or length field; follows the source                          | `draft`, `promptUpsampling`, `saveAudio` |
+| P-Video Animate       | MP4, up to 2 min, 100 MB                   | 720p or 1080p, as long as the driver                                 | `targetFps`, `saveAudio`                 |
+| P-Video 2 Pro Replace | MP4, MOV, WebM, 1 to 120 s, 10 MB          | 480p to 4k; default 768p, higher is upscaled in the same run         | `saveAudio`, `ignoreAudio`               |
+| P-Video 2 Pro Lipsync | face visible, up to 10 min, 200 MB         | the shorter of video and audio, up to 60 s; source size, up to 1080p | none                                     |
+| P-Video Upscale       | up to 150 s, 512 MB, within a frame budget | 720p to 4k, up to 60 fps, audio copied                               | `turbo`                                  |
 
 Facts an agent guesses wrong:
 
@@ -71,12 +77,17 @@ Facts an agent guesses wrong:
 - P-Video 2 Pro Reference rejects a prompt alone, and a prompt with audio alone.
 - The P-Video Upscale budget is 2,400 processed frames at 720p, 1,200 at 1080p, 600 at 2K, and 300
   at 4K, counted at no more than 30 frames per second. It never shrinks a larger source.
-- File arrays stay arrays for one asset. Every prompt caps at 2,048 characters.
+- Reference videos run 2 to 15 s each and 15 s in total, at most 1920x1080 and 60 fps. Reference
+  audio totals 15 s.
+- P-Video 2 Pro Avatar takes 1 s to 3 min of audio, or a script of up to 3,000 characters. Audio
+  wins when both are sent. `voicePrompt` directs the delivery, and the image is the first frame.
+- File arrays stay arrays for one asset. Scene and instruction prompts cap at 2,048 characters.
 - No member has a negative prompt, a camera parameter, a mask, or a time-range field.
 
 ## Generating: frames, references, sound
 
-Settle the still first (see `scenario-pruna-image`), then animate it.
+Settle the still first, then animate it. For a new still, call `recommend` with capability
+`txt2img`.
 
 - **Prompt.** Provider formula for P-Video 2 Pro: subject, action, scene, camera, lighting, style,
   audio. Write dialogue, music, and sound effects into the prompt: sound is generated with the
@@ -89,17 +100,17 @@ Settle the still first (see `scenario-pruna-image`), then animate it.
 - **Longer scenes.** No member extends a clip. Use the last frame of one clip as `image` of the
   next.
 - **Audio in.** P-Video 2 is the one generator with an `audio` input. The provider advises writing
-  the line in the prompt over importing a speech file for lip sync. A talking shot from a still plus
-  a speech file is to test: route talking portraits to `scenario-lipsync-avatars`.
+  the line in the prompt over importing a speech file for lip sync. For a talking portrait from a
+  still plus a speech file, use P-Video 2 Pro Avatar.
 
 On P-Video 2 Pro Reference, give each asset one role and name it by order: "Image 1 is the woman's
 identity. Image 2 is the jacket material. Video 1 sets the camera rhythm. Audio 1 sets the timing."
 Send the smallest set that covers the shot and remove competing references. References condition the
 result and do not guarantee an exact copy. Its `image` and `lastFrameImage` are soft keyframes that
 count among the 9 images, so use P-Video 2 or P-Video 2 Pro when the first or last frame must be
-exact. Reference videos guide motion and are billed per second. With `keepAudio`, describe motion
-that follows the track and no other soundtrack. A shorter track plays first and the model generates
-the rest; a longer one is cut at `duration`.
+exact. Reference videos guide motion and are billed per second, up to the output duration. With
+`keepAudio`, describe motion that follows the track and no other soundtrack. A shorter track plays
+first and the model generates the rest; a longer one is cut at `duration`.
 
 ## Draft low, finish once
 
@@ -110,8 +121,9 @@ the rest; a longer one is cut at `duration`.
   resolutions (to test). Do not promise that a 480p draft previews the 768p composition.
 - Set the rewrite on purpose: off when copy or dialogue is locked, the default for everyday prompts,
   `max` for short prompts. Compare the three on one seed before a batch.
-- Deliver above 768p with a second run through P-Video Upscale. Its `turbo` trades a little quality
-  for a lower price, and a target above 30 fps costs more unless `turbo` is on.
+- Deliver above 768p with a second run through P-Video Upscale. Its `turbo` costs about a third of
+  the price, with slightly lower quality. A target above 30 fps costs twice as much, except with
+  `turbo`.
 - Run `dry_run=true` after any change to duration, resolution, mode, draft, or reference count. Read
   the delivered length with `asset_get`.
 
@@ -121,22 +133,22 @@ the rest; a longer one is cut at `duration`.
 motion, camera, lighting, unmentioned subjects]." Name the source element, quote exact strings for
 text edits, and map each reference image by order. The provider lists three weak jobs: a brand-new
 scene, a new object with its own motion (in a hand most of all), and a change of camera angle or
-move. The whole clip is edited, so cut the range first (see `scenario-video-editing`). Two leads
-from image edits on a related model, to test: a removal needs a description of what remains, and an
-element named but absent from the source gets drawn.
+move. The whole clip is edited, so cut the range first with `model_scenario-video-cut` (fixed id:
+Scenario's single deterministic cut tool). Two leads from image edits on a related model, to test: a
+removal needs a description of what remains, and an element named but absent from the source gets
+drawn.
 
-**P-Video Animate.** Match framing, pose, facing, and visible limbs between the still and the
-driver: a head-and-shoulders still under a full-body dance does not gain limbs. Leave
-`instructionPrompt` empty, or use it for one concrete end beat, and do not redescribe the still.
-Fast action, heavy occlusion, and extreme camera motion lower consistency. Cost follows the driver's
-length, so split long drivers.
+**P-Video Animate.** The driver's motion, timing and camera move onto the character. Match framing,
+pose, facing, and visible limbs between the still and the driver: a head-and-shoulders still under a
+full-body dance does not gain limbs. Leave `instructionPrompt` empty, or use it for one concrete end
+beat, and do not redescribe the still. Fast action, heavy occlusion, and extreme camera motion lower
+consistency. Cost follows the driver's length, so split long drivers.
 
 **P-Video 2 Pro Replace.** One picture replaces the main person. Two pictures map to two people from
 left to right unless `instructionPrompt` says who replaces whom. The whole person changes, the voice
 stays the source's, and with `ignoreAudio: false` the new face follows the source speech. The 10 MB
-source cap is the practical limit: trim or compress first. It is the one-call route to replace a
-person from character images. Its output was 768p at authoring time, so check it against the
-delivery size. For new speech on the result, see `scenario-lipsync-avatars`.
+source cap is the practical limit: trim or compress first. `resolution` sets the output size. For
+new speech on the result, run P-Video 2 Pro Lipsync.
 
 ## When to pick this family, when to look elsewhere
 
@@ -144,14 +156,14 @@ Hard limits decide first:
 
 - 768p native and 15 s on the Pro generators; 1080p and 20 s on P-Video 2.
 - 15 s sources on P-Video Edit; 10 MB and two people on P-Video 2 Pro Replace.
-- No extend member, no time-range edit, no mask, no negative prompt.
+- No extend member and no time-range edit: `scenario-seedance` extends a clip.
 - The provider rules P-Video 2 out for crash zooms, whip pans, multi-scene storytelling, and
   effects-led clips, and says speaker separation degrades past two speakers.
 
 Each job then has two lanes. The purpose-built lane is a member with fixed inputs for the job
-(motion transfer, people replacement, upscaling, instruction edit), suited to volume and to one step
-of a pipeline. The general-purpose lane is a frontier video model that generates, edits, extends,
-and replaces from one prompt with references. Call `recommend` with capability `txt2video`,
+(motion transfer, people replacement, lip sync, upscaling, instruction edit), suited to volume and
+to one step of a pipeline. The general-purpose lane is a frontier video model that generates, edits,
+extends, and replaces from one prompt with references. Call `recommend` with capability `txt2video`,
 `img2video`, or `video2video` and the user's own words, and let it order the candidates. When two
 are close and the output matters, run the same input on both.
 
@@ -178,6 +190,7 @@ are close and the output matters, run the same input on both.
 | --------------- | --------------------- |
 | P-Video         | P-Video 2             |
 | P-Video Replace | P-Video 2 Pro Replace |
+| P-Video Avatar  | P-Video 2 Pro Avatar  |
 
 ## Check the result
 
@@ -195,37 +208,22 @@ check only when the brief depends on that property.
 ## What you can control and keep consistent
 
 - **First and last frame** (`image`, `lastFrameImage` on P-Video 2 and 2 Pro): fix both ends of a
-  shot exactly; one asset at both ends loops.
-- **Audio track** (`audio` on P-Video 2): the clip lasts as long as the track, paced to a voiceover
-  or song.
-- **Named references** (`referenceImages`, `referenceVideos`, `referenceAudio` on 2 Pro Reference):
-  keep a character or product, borrow motion, follow a track; `keepAudio` makes one file the
-  soundtrack.
-- **Who becomes whom** (`images` plus `instructionPrompt` on 2 Pro Replace): map one or two person
-  photos to people in the clip.
-- **Driver and character** (`video`, `image` on Animate): the driver's motion, timing and camera
-  move onto one character.
-
-## Related skills
-
-- `scenario-seedance`: when a clip must be extended or edited with references.
-- `scenario-viggle-video`: when more than two people are replaced, or a performance moves onto a
-  character image.
-- `scenario-pixverse`: when several shots with cuts are written in one prompt.
-- `scenario-video-assembly`: when shots are cut together with music and captions.
+  shot; one asset at both ends loops.
+- **Audio track** (`audio` on P-Video 2, 2 Pro Avatar and 2 Pro Lipsync): sets the length on the
+  first two, the speech on the last two.
+- **Named references** (2 Pro Reference): keep a character or product, borrow motion, follow a
+  track.
+- **Who becomes whom** (`images`, `instructionPrompt` on 2 Pro Replace): one or two people.
+- **Driver and character** (`video`, `image` on Animate): one driver gives several characters the
+  same motion.
 
 ## Common mistakes
 
-- Treating the family as generation only: four members work on an existing clip.
 - Carrying a field name across members: `promptUpsampler: "off"` on one, `promptUpsampling: false`
   on the next.
 - Setting `aspectRatio` beside `image` and expecting it to apply.
 - Sending P-Video 2 Pro Reference a prompt with no image, video, or keyframe.
-- Expecting exact first and last frames from the soft keyframes of P-Video 2 Pro Reference.
 - Passing a reference clip to P-Video 2 Pro Reference to edit it: use P-Video Edit to keep footage.
-- Promising that a draft, a cheaper mode, or a lower resolution previews the final frame for frame.
-- Asking the Pro generators for 1080p: run P-Video Upscale as a second step.
-- Several changes in one P-Video Edit run, or a new camera angle asked of an edit.
-- A driver clip whose framing does not match the character still on P-Video Animate.
+- Expecting P-Video 2 Pro Lipsync to return more than 60 s: split the clip and the speech first.
 - A source over 10 MB on P-Video 2 Pro Replace, or a third person picture.
 - Leaving P-Video Animate on its 1080p default for a test pass.

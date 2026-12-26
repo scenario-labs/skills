@@ -14,13 +14,14 @@ length. Three jobs are covered: motion transfer onto one character image, replac
 in a clip by character images, and a 2x upscale. Nothing here generates a shot from text or from a
 still alone.
 
-Discover the members with `search` and treat `model_schema_get` as the contract. Connection and the
-core loop: see the `scenario` skill in this repo; model-agnostic video work: `scenario-video`;
-trimming and resizing a clip: `scenario-video-editing`. For skeleton animation files or a rigged 3D
-character from the same provider, hand off to `scenario-viggle-3d`. If a sibling skill named here is
-missing from your available skills, load it with `skill_get` (Scenario MCP) or ask the user to
-install it (https://github.com/scenario-labs/skills#install); unattended, proceed from tool schemas
-and flag the gap.
+Discover the members with `search` and treat `model_schema_get` as the contract. The same search
+returns Viggle members of other output types. For skeleton animation as GLB or FBX from the clip,
+hand off to `scenario-video-to-motion`.
+
+Connection and the core loop: see the `scenario` skill; model-agnostic video work: `scenario-video`.
+If a sibling skill named here is missing from your available skills, load it with `skill_get`
+(Scenario MCP) or ask the user to install it (https://github.com/scenario-labs/skills#install);
+unattended, proceed from tool schemas and flag the gap.
 
 ## Quick reference
 
@@ -40,7 +41,7 @@ Limits read from the schemas at authoring time (read them again before a run):
 - Videos cap at 100 MB and images at 20 MB on every member.
 - No member exposes a seed, a resolution, a duration, or an aspect ratio: the source clip decides.
 - No schema says whether the clip's audio survives. Check the output, and lay the original track
-  back with the video assembly tools when it is missing.
+  back with `model_scenario-compose-video` when it is missing.
 
 ## Pick the member by what must come back
 
@@ -59,8 +60,9 @@ Limits read from the schemas at authoring time (read them again before a run):
     unchanged and the second image was unused.
   - With a prompt telling it to replace both, both performers became the first character.
   - Reordering does not make both land. For two characters in one clip, run Video Remix once per
-    person on a clip with one performer, or run `recommend` with `video2video` and say "replace the
-    two people with my two characters".
+    person on a clip cropped to one performer (`model_scenario-compose-video` with a custom canvas
+    and a negative `x` or `y`, the one deterministic compositor, so the id is fixed), or run
+    `recommend` with `video2video` and say "replace the two people with my two characters".
 
 With one character on the original background, Video Remix and Animate overlap. When both fit, run
 the same clip and image through each once and keep the better take.
@@ -82,11 +84,18 @@ check the first output).
 - Variants: keep one driving video and change only the character image to get several versions with
   identical movement.
 - The output is a moving clip and nothing more. Sound design, background changes, and assembly are
-  separate steps (`scenario-video-assembly`).
+  separate steps.
 
 Prepare the clip before the first `dry_run`: `asset_get` returns its duration and dimensions. Trim
-and resize to even dimensions with the tools in `scenario-video-editing`. For footage longer than
-the Animate window, cut it into sections, run each with the same character array, and concatenate.
+it with `model_scenario-video-cut` and resize it to even dimensions with
+`model_scenario-resize-video`. For footage longer than the Animate window:
+
+1. Cut it into sections with `model_scenario-video-split`.
+2. Run each with the same character array.
+3. Join the results with `model_scenario-video-concat`.
+
+Every `model_scenario-*` id here is fixed: each is Scenario's single deterministic tool for the
+operation.
 
 ## When to pick this family, when to look elsewhere
 
@@ -95,13 +104,14 @@ audio input, at most five people replaced per run, and no control over resolutio
 
 Two lanes do motion transfer and character replacement. The purpose-built members here take fixed
 inputs and need no prompt, which suits volume and pipeline steps. General-purpose video models that
-accept a reference video plus character references take a prompt and can change more of the shot. Do
-not pick between the lanes from memory: call `recommend` with `capability: "video2video"` and the
-user's own words ("replace the two dancers with my characters, keep the camera and the room"). Ask
-with the capability of the input you really hold (an edit that starts from one frame can be asked as
-`img2video`), and read the whole list: purpose-built members can sit below the first three. When two
-candidates are close and the output matters, run one same-input test. For an upscale to a named
-resolution, call `recommend` with the same capability and the target stated in the prompt.
+accept a reference video plus character references take a prompt and can change more of the shot
+(for Kling Motion Control, see `scenario-kling`). Do not pick between the lanes from memory: call
+`recommend` with `capability: "video2video"` and the user's own words ("replace the two dancers with
+my characters, keep the camera and the room"). Ask with the capability of the input you really hold
+(an edit that starts from one frame can be asked as `img2video`), and read the whole list:
+purpose-built members can sit below the first three. When two candidates are close and the output
+matters, run one same-input test. For an upscale to a named resolution, call `recommend` with the
+same capability and the target stated in the prompt.
 
 ## Worked example: one dancer replaced by a character
 
@@ -113,7 +123,7 @@ The user has a 22-second clip of one dancer and one image of the new character.
 2. `model_schema_get` with that id. Confirm the clip window, the array length, and the field names.
 3. `upload_asset` the clip (`kind: "video"`) and the character image per the `scenario` skill.
 4. `asset_get` the clip. At 22 seconds it exceeds the window: cut the 12 seconds that matter with
-   the video cut tool (`scenario-video-editing`) and use the trimmed asset.
+   `model_scenario-video-cut` and use the trimmed asset.
 5. `model_run` with that `model_id`, `dry_run=true`, and
    `parameters={"characterImages": ["asset_char"], "drivingVideo": "asset_clip_12s", "prompt": "A stylized character dances in the same room, lighting and camera unchanged"}`.
    Unattended, run only inside a budget or count the task states; otherwise report the price and
@@ -140,20 +150,12 @@ check only when the brief depends on that property.
 - **Driving or motion video** (`drivingVideo` on Animate, `motionVideo` on Video Remix): the output
   keeps its motion, timing and length; one clip with several character images gives variants with
   identical movement.
-- **Character image** (`characterImage` on Video Remix, `characterImages` on Animate): who performs;
-  on Animate only the first image was applied at authoring time, so one character per run (see Pick
-  the member).
+- **Character image** (`characterImage` on Video Remix, `characterImages` on Animate): who performs.
+  On Animate only the first image was applied at authoring time, so plan one character per run.
 - **Background mode** (`backgroundMode`, `backgroundColor` on Video Remix): original scene, a solid
-  hex color, or transparent with a separate alpha mask video for compositing.
+  hex color, or transparent with a separate alpha mask video.
 - **Guidance prompt** (`prompt` on Animate): style or content guidance; character images stay
   required.
-
-## Related skills
-
-- `scenario-kling`: when a performance is copied onto a character by prompt and reference clip
-  rather than fixed inputs.
-- `scenario-seedance`: when a person, product or environment is replaced from a prompt.
-- `scenario-video-editing`: for trimming and resizing a clip.
 
 ## Common mistakes
 

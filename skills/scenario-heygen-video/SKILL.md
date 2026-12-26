@@ -1,6 +1,6 @@
 ---
 name: scenario-heygen-video
-description: "Use when generating with HeyGen's prompt-driven models on Scenario via MCP: a shot with sound from text, a first frame, or references, b-roll and cutaways, a short take with quoted dialogue, a whole presenter video written from one brief, or a person's face put into a scene still. Keywords: HeyGen Video 1, Video Agent, Image 1, text to video, first frame, reference to video, b-roll, presenter, identity image."
+description: "Use when generating or editing video with HeyGen models on Scenario via MCP: a shot with sound from text, a first frame, or references, b-roll, quoted dialogue, a presenter video written from one brief, a photo that speaks a script or an audio file, lip sync or translation of existing footage, short clips from a long talk, or a face put into a scene still. Keywords: HeyGen Video 1, Video Agent, Avatar 6, Talking Photo, Lipsync, Video Translate, AI Clipping, Image 1, presenter."
 license: MIT
 ---
 
@@ -8,34 +8,31 @@ license: MIT
 
 ## Overview
 
-Three HeyGen members work from a prompt or a brief rather than from a speech file:
+HeyGen's members on Scenario fall into two groups. Three work from a prompt or a brief:
 
-- Video 1 is the shot generator. It makes a clip with sound from a prompt, from a first frame, or
-  from references, and speaks any line written in double quotes. Its usual role next to the
-  presenter members is the footage around the talking head: b-roll, product cutaways, an attention
-  shot.
+- Video 1 is the shot generator. It makes a clip with sound from a prompt, a first frame, or
+  references, and speaks any line written in double quotes. Next to a presenter it supplies the
+  footage around the talking head: b-roll, product cutaways, an attention shot.
 - Video Agent writes the script and assembles a presenter video from one text brief.
-- Image 1 puts a person's face into a scene still. It returns an image, the one non-video output
-  here, and is the usual way to build the presenter still that an avatar member then animates.
+- Image 1 puts a person's face into a scene still. It returns an image, and is a way to build the
+  presenter still that an avatar member then animates.
+
+The others work from a photo, a speech file, or existing footage: Avatar 6, Talking Photo, Lipsync,
+Video Translate, AI Clipping, and Filler Word Removal. See "Members that take a photo or footage".
 
 Discover them with `search` (`query="heygen"`, `public=true`) and treat `model_schema_get` as the
-contract. The first sections are about Video 1; Video Agent and Image 1 follow.
+contract. Video 1 is the wrong instrument for a long scripted read, a finished speech file, or lip
+sync on existing footage.
 
-Video 1 is the wrong instrument for a long scripted read, a finished speech file, or lip sync on
-existing footage, and none of the three animates a photo or translates a clip: those belong to the
-`scenario-lipsync-avatars` skill (HeyGen Avatar, Talking Photo, Lipsync, and Video Translate are in
-its HeyGen reference). A voice track to use as a reference comes from the `scenario-heygen-voice`
-skill.
-
-Connection and the core loop: see the `scenario` skill in this repo; model-agnostic video work: the
-`scenario-video` skill. If a sibling skill named here is missing from your available skills, load it
-with `skill_get` (Scenario MCP) or ask the user to install it
-(https://github.com/scenario-labs/skills#install); unattended, proceed from tool schemas and flag
-the gap.
+Connection and the core loop: see the `scenario` skill; model-agnostic video work: the
+`scenario-video` skill; a voice track to use as a reference: the `scenario-audio` skill. If a
+sibling skill named here is missing from your available skills, load it with `skill_get` (Scenario
+MCP) or ask the user to install it (https://github.com/scenario-labs/skills#install); unattended,
+proceed from tool schemas and flag the gap.
 
 ## Quick reference
 
-Mode follows from the inputs (names from the live schema):
+Video 1's mode follows from the inputs (names from the live schema):
 
 | Mode         | Inputs                                                 | Behavior                                       |
 | ------------ | ------------------------------------------------------ | ---------------------------------------------- |
@@ -53,9 +50,10 @@ Rules that hold across modes, at authoring time:
 - The prompt addresses references by upload order: `<Picture 1>`, `<Video 1>`, `<Audio 1>`.
 - Caps: 9 reference images, 3 videos, 3 audio. The model reads 15 seconds of reference footage in
   all, from the start of each video. Reference videos cost more per second.
-- `duration` is a string: `"5"` to `"30"`, or `"auto"`. Over 15 seconds needs `promptEnhancement` on
-  `turbo` or `quality`; `ultraquality` and `disabled` stop at 15.
-- `resolution` runs from 480p to 2k. 1080p and 2k render in 16:9 or 9:16 only, and cost more.
+- `duration` is a string: `"5"` (default) to `"30"`, or `"auto"`. Over 15 seconds needs
+  `promptEnhancement` on `turbo` or `quality`; `ultraquality` and `disabled` stop at 15.
+- `resolution` runs from 480p to 2k, default 768p. 1080p and 2k render in 16:9 or 9:16 only, and
+  cost more.
 - `aspectRatio` empty means 16:9 or follows the references; `adaptive` follows the first reference
   and needs one.
 - `seed` repeats a result with the same inputs. Every clip comes with sound: there is no mute
@@ -79,7 +77,7 @@ model performs no speech file as is.
 
 `promptEnhancement` decides how much the prompt is rewritten before generation. Use `disabled` when
 the wording must be followed word for word, for example exact dialogue or a prompt already written
-shot by shot. Keep the default for a short idea.
+shot by shot. Keep the default, `quality`, for a short idea.
 
 Practitioners report these patterns on the provider's own app (untested on Scenario at authoring
 time: check the first output):
@@ -99,12 +97,12 @@ Treat it as an experiment on a cheap setting, not as a supported job.
 
 Video Agent takes one `prompt` and returns a finished presenter video: it writes the script and
 assembles the scenes. Give it a full brief: subject, audience, tone, number of key points, scenes to
-show, call to action. Set `duration` (approximate, 5 to 120 seconds) and `orientation` (`portrait`
-or `landscape`) as fields, not in the prompt, and pick `avatar` from the list in the schema. The
-names describe outfit, setting, and camera angle ("Front", "Side"), so choose the angle the brief
-needs. The presenter is a stock look: no own face, no own voice, no photo or audio input, no control
-of the exact wording. For an exact script or the user's own face, use `scenario-lipsync-avatars`.
-`duration` moves the price, so `dry_run` the chosen length.
+show, call to action. Set `duration` (approximate, 5 to 120 seconds, default 30) and `orientation`
+(`portrait` by default, or `landscape`) as fields, not in the prompt, and pick `avatar` from the
+list in the schema. The names describe outfit, setting, and camera angle ("Front", "Side"), so
+choose the angle the brief needs. The presenter is a stock look: no own face, no own voice, no photo
+or audio input, no control of the exact wording. For an exact script or the user's own face, use
+Avatar 6 or Talking Photo. `duration` moves the price, so `dry_run` the chosen length.
 
 ## Image 1: a face into a scene still
 
@@ -117,14 +115,38 @@ uses the next seed. For a still from a text description instead, run `recommend`
 `txt2img`. Use the person's photos with their permission, and check the result at full size before
 it becomes an avatar's first frame.
 
+## Members that take a photo or footage
+
+| Job                                | Member                           | Inputs                                 |
+| ---------------------------------- | -------------------------------- | -------------------------------------- |
+| A photo speaks, scene kept         | Avatar 6, Avatar 6 Turbo         | `image` + `prompt` (script) or `audio` |
+| A photo speaks, background removed | Talking Photo                    | `image` + `prompt` (script) or `audio` |
+| New speech on a clip               | Lipsync Precision, Lipsync Speed | `video` + `audio`                      |
+| Translate a clip                   | Video Translate Precision, Speed | `video` + `outputLanguage`             |
+| Short clips from a long talk       | AI Clipping                      | `video`, optional `prompt`             |
+| Cut ums, uhs and long pauses       | Filler Word Removal              | `video`                                |
+
+- **Avatar 6 and Talking Photo.** Here `prompt` is the script read aloud, up to 5,000 characters, by
+  one of 24 `voice` names. An uploaded `audio` (up to 300 s) wins over it and sets the length.
+  Direction goes in `motionPrompt`.
+- **Avatar 6** renders at 1080p or 2k. An optional `video` of the character drives the gestures. A
+  driving video of a realistic person needs HeyGen Enterprise access.
+- **Lipsync** takes video and audio up to 600 s each. `syncMode` is `loop` (default), `silence` or
+  `cut_off`. Set it on purpose: the default follows the audio length, and the price follows the
+  output length. `disableMusicTrack` removes the background music.
+- **Video Translate** handles one `outputLanguage` per run, by name (`Spanish (Mexico)`), default
+  `Spanish`. `translateAudioOnly` leaves the faces alone.
+- **AI Clipping** takes up to 2 hours of speech, 100 MB at most. It returns captioned portrait clips
+  unless `captions` or `aspectRatio` says otherwise.
+
 ## When to pick this, when to look elsewhere
 
 Two lanes reach "a person says a line in a video":
 
-- A generated shot (this member): the line is written in the prompt and performed by the model, 30
+- A generated shot (Video 1): the line is written in the prompt and performed by the model, 30
   seconds at most, with camera, action, and place free.
-- The purpose-built presenter members (`scenario-lipsync-avatars`): a script or a speech file is
-  performed as given, for minutes, on a fixed frame.
+- The purpose-built presenter members (Avatar 6, Talking Photo): a script or a speech file is
+  performed as given, for up to 300 s of audio, from one photo.
 
 Hard limits to weigh against the request, for Video 1: 30 seconds, two aspect ratios at the top
 resolutions, one first and one last frame with no keyframes in between, no negative prompt, no
@@ -167,25 +189,19 @@ check only when the brief depends on that property.
 
 ## What you can control and keep consistent
 
-- **First and last frame** (`firstFrameImage`, `lastFrameImage`, Video 1): fix the opening and
-  closing picture of a shot; excludes references.
+- **First and last frame** (`firstFrameImage`, `lastFrameImage`, Video 1): fix the opening and guide
+  the closing picture of a shot; excludes references.
 - **References by role** (`referenceImages`, `referenceVideos`, `referenceAudio`, called
   `<Picture 1>` and so on, Video 1): keep a product, a place, a camera move or a voice from shot to
   shot.
-- **Exact wording** (lines in double quotes, `promptEnhancement: "disabled"`, Video 1): the spoken
-  line and shot description are followed as written.
+- **Exact wording** (lines in double quotes, `promptEnhancement: "disabled"`, Video 1): the prompt
+  is followed word for word, for 15 seconds at most.
 - **Identity photos** (`identityImages`, 1 to 5, plus a scene `image`, Image 1): the same face in
   every presenter still, the scene's pose and light kept.
-- **Stock presenter** (`avatar`, `orientation`, `duration`, Video Agent): one named presenter,
-  outfit and angle across a series of videos.
-
-## Related skills
-
-- `scenario-seedance`: when one shot needs many identity references, a video guide or an instruction
-  edit.
-- `scenario-video-assembly`: when b-roll, presenter clips, captions and music must be cut into one
-  video.
-- `scenario-video`: for what all video families share.
+- **Script or speech** (`prompt` with `voice`, or `audio`, Avatar 6 and Talking Photo): one photo
+  and one voice across a series.
+- **Stock presenter** (`avatar`, `orientation`, Video Agent): one named presenter, outfit and angle
+  across a series.
 
 ## Common mistakes
 
@@ -197,8 +213,8 @@ check only when the brief depends on that property.
 - Asking for 1080p or 2k in 1:1, 4:3, 3:4, or 21:9.
 - Setting `aspectRatio` with a first frame: the clip takes the image's shape. Crop the image first.
 - Sending `duration` as a number: the field takes a string.
-- Expecting a voice picker or a performed speech file: use `referenceAudio` for the voice, or the
-  `scenario-lipsync-avatars` skill for an exact read.
+- Expecting a voice picker or a performed speech file: use `referenceAudio` for the voice, or Avatar
+  6 for an exact read.
 - Trusting a passing `dry_run` as proof the combination is valid.
 - Writing the exact words into a Video Agent brief and expecting them read as written: it writes its
   own lines for a stock presenter.
