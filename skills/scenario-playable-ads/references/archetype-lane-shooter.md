@@ -87,7 +87,8 @@ and the crowd slots; this file covers what shooting adds.
   - `count`, `peak`, `kills`, `weapons`, `boss` (hp, max, z), `result`, `cta`, `pill`;
   - `progress`: road distance since the first drag, 0 until the run starts.
 - `active`: steer to `goodX`. `fail`: steer to `badX` (worse gates, away from packs and crates,
-  beside the boss).
+  beside the boss). `hold`: lock `goodX` on the first touch and steer to that fixed lane without
+  moving again, so `hold_path_does_not_lose` flags a round lost to holding one lane.
 - Steering uses `{"move": ((target - X0) * pxPerX / 70, 0)}`; 70 is `qa.py`'s joystick radius in
   logical px. The bot holds the finger down, so it never trips the idle timeout.
 - `STORYBOARD`: hook, a gate shot up, the spread fan, gate 4, the huge wave, the boss, the result,
