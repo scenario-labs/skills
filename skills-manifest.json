@@ -312,6 +312,14 @@
       "scenarioAgent": true
     },
     {
+      "name": "scenario-video-segmentation",
+      "description": "Use when a clip must be cut apart on Scenario via MCP: a mask video of a named object, tracking several objects, removing a video background, a subject on transparency for compositing, keying a green or blue screen, an alpha matte, or splitting footage into layers. Keywords: segment video, SAM 3.1 Video, rotoscope, roto, matte, mask video, chroma key, green screen, WebM alpha, ProRes 4444, transparent video.",
+      "group": "Video and audio",
+      "path": "skills/scenario-video-segmentation",
+      "expert": false,
+      "scenarioAgent": true
+    },
+    {
       "name": "scenario-video-color-grade",
       "description": "Use when color grading, color correcting, or relighting an existing video or still with deterministic code instead of a generative model: cinematic looks (teal and orange, film stock, bleach bypass, noir, duotone, faded 70s), golden hour, blue hour or day-for-night, log footage (S-Log3) to Rec.709, matching a reference image's colors, black and white with one kept or swapped color, .cube LUT export, a look comparison grid, or a grading showreel.",
       "group": "Video and audio",
@@ -732,6 +740,94 @@
       "description": "Use when generating or editing video with Luma Ray models on Scenario via MCP: cinematic text-to-video, image-to-video from a start frame, start plus end frame anchors, seamless looping clips, HDR output, restyling footage while preserving motion with edit strengths and face, pose, depth, or trajectory controls, reframing to another aspect ratio by outpainting, or budget prompt edits on real footage. Keywords: Luma, Dream Machine, Ray 3.2, Ray 3, Modify Video, Reframe, T2V, I2V, V2V, loop, HDR.",
       "group": "Video model families",
       "path": "skills/scenario-luma-video",
+      "expert": false,
+      "scenarioAgent": true
+    },
+    {
+      "name": "scenario-magi-2",
+      "description": "Use when generating video with MAGI-2 on Scenario via MCP: a long clip of 4 to 30 seconds with sound from a timed script, a start image and optional end frame, or tagged reference images, clips and audio, with hard cuts and spoken lines in one pass. Keywords: MAGI-2, Sand AI, text to video, image to video, reference to video, multi-shot, timed prompt, long video, native audio.",
+      "group": "Video model families",
+      "path": "skills/scenario-magi-2",
+      "expert": false,
+      "scenarioAgent": true
+    },
+    {
+      "name": "scenario-flux-video",
+      "description": "Use when generating, extending, editing, or upscaling video with FLUX models on Scenario via MCP: text-to-video with native sound and dialogue, image-to-video, reference images, clips or audio held in a video, first and last frame, keyframes pinned to exact frames, continuing a clip, instruction edits (relight, restyle, new setting), video upscaling, 4K. Keywords: FLUX 3.1, FLUX.3 Video, FLUX.3 Max, FLUX Video Upscale, Black Forest Labs, T2V, I2V, R2V, V2V.",
+      "group": "Video model families",
+      "path": "skills/scenario-flux-video",
+      "expert": false,
+      "scenarioAgent": true
+    },
+    {
+      "name": "scenario-ltx",
+      "description": "Use when generating video with LTX models on Scenario via MCP: text-to-video, image-to-video from a first frame, first and last frame, multi-shot in one prompt, native sound and spoken lines, audio-driven video or lip sync from a voice or song track, camera presets, cinemagraph loops, slow motion from a still, reference sheet to video. Keywords: LTX-2.5 Pro and Fast, Lightricks, Audio to Video, T2V, I2V, A2V, 4K, 50 fps, 20 seconds.",
+      "group": "Video model families",
+      "path": "skills/scenario-ltx",
+      "expert": false,
+      "scenarioAgent": true
+    },
+    {
+      "name": "scenario-ltx-editing",
+      "description": "Use when changing an existing video with LTX models on Scenario via MCP: retake a time range, replace a spoken line or sound, extend a clip, carry edited frames through a shot, render a 3D layout, playblast or CG render to a finished shot, reframe without cropping, upscale to 4K or 8K, dub into another language, clean plate, alpha matte, day to night, colorize, deblur, restore, add water, SDR to HDR, blend a composite. Keywords: LTX Retake, Extend, Shot Edit, Render to Real, V2V.",
+      "group": "Video model families",
+      "path": "skills/scenario-ltx-editing",
+      "expert": false,
+      "scenarioAgent": true
+    },
+    {
+      "name": "scenario-pixverse",
+      "description": "Use when generating or editing video with PixVerse models on Scenario via MCP: one multi-shot clip up to 60 seconds, text-to-video, image-to-video from a first frame, reference images, clips and sounds held in a video, native sound and dialogue, extending a clip, swapping a person or a background, lip sync, a music video from a song, anime, 3D animation, clay, comic or cyberpunk presets. Keywords: PixVerse V7, V6, V6 Max, T2V, I2V, Extend, Swap, Lipsync, VibeMV.",
+      "group": "Video model families",
+      "path": "skills/scenario-pixverse",
+      "expert": false,
+      "scenarioAgent": true
+    },
+    {
+      "name": "scenario-muse-video",
+      "description": "Use when generating or editing video with Meta Muse models on Scenario via MCP: text-to-video and image-to-video with native sound, spoken dialogue, narration and singing with lip sync, multi-shot scenes up to 30 s, talking animal or mascot characters, UGC-style clips, reference-to-video from up to 20 images and 5 voice or music clips, video-to-video edits that swap a character, object, season or weather. Keywords: Meta Muse Video 2, T2V, I2V, R2V, V2V, @Image1, @Audio1, @Video1.",
+      "group": "Video model families",
+      "path": "skills/scenario-muse-video",
+      "expert": false,
+      "scenarioAgent": true
+    },
+    {
+      "name": "scenario-pruna-video",
+      "description": "Use when generating or editing video with Pruna's P-Video models on Scenario via MCP: text-to-video and image-to-video with sound and dialogue, first and last frame, loops, reference-to-video, instruction edits of a clip, restyle, motion transfer from a driver video, replacing people in footage, a talking portrait, lip sync, upscaling, or frame interpolation. Keywords: Pruna, P-Video 2, P-Video 2 Pro, Reference, Edit, Animate, Replace, Avatar, Lipsync, Upscale, T2V, I2V, V2V, draft.",
+      "group": "Video model families",
+      "path": "skills/scenario-pruna-video",
+      "expert": false,
+      "scenarioAgent": true
+    },
+    {
+      "name": "scenario-heygen-video",
+      "description": "Use when generating or editing video with HeyGen models on Scenario via MCP: a shot with sound from text, a first frame, or references, b-roll, quoted dialogue, a presenter video written from one brief, a photo that speaks a script or an audio file, lip sync or translation of existing footage, short clips from a long talk, or a real face in a presenter's opening still. Keywords: HeyGen Video 1, Video Agent, Avatar 6, Talking Photo, Lipsync, Video Translate, AI Clipping, Image 1, presenter.",
+      "group": "Video model families",
+      "path": "skills/scenario-heygen-video",
+      "expert": false,
+      "scenarioAgent": true
+    },
+    {
+      "name": "scenario-sync-labs",
+      "description": "Use when lip-syncing with Sync Labs models on Scenario via MCP: new speech or a song on an existing video, re-voicing or fixing a spoken line, the lip sync step after dubbing, a talking clip from one still and an audio file, changing the emotion, facial expression, or head motion of a filmed or generated performance, or handling audio and video of different lengths. Keywords: Sync-3 Lipsync, Sync-3 Avatar, React-1, sync.so, lipsync, video to video, syncMode, lipsyncMode.",
+      "group": "Video model families",
+      "path": "skills/scenario-sync-labs",
+      "expert": false,
+      "scenarioAgent": true
+    },
+    {
+      "name": "scenario-veed",
+      "description": "Use when lip-syncing, dubbing, reframing or animating a talking portrait with VEED models on Scenario via MCP: making a still image speak a supplied speech file, re-syncing the mouth in a talking video to a new voice track, translating a video with synced lips, regional accents, keeping brand names intact in a dub, or turning a landscape talk into captioned 9:16. Keywords: VEED Fabric 2.0 and 1.0, Lipsync v2, Dubbing Pro, Reframe, lip sync, talking avatar, video translation, video to video.",
+      "group": "Video model families",
+      "path": "skills/scenario-veed",
+      "expert": false,
+      "scenarioAgent": true
+    },
+    {
+      "name": "scenario-viggle-video",
+      "description": "Use when moving a character with existing footage using Viggle video models on Scenario via MCP: motion transfer from a dance, fight, or action clip onto one character image, character replacement of one to five people in a clip, a character alone on a solid color or with an alpha mask video for compositing, or a fixed 2x video upscale. Keywords: Viggle V4, Video Remix, Viggle Animate, Video Upscale, video to video, swap, recast, driving video, green screen.",
+      "group": "Video model families",
+      "path": "skills/scenario-viggle-video",
       "expert": false,
       "scenarioAgent": true
     },

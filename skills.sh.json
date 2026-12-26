@@ -52,6 +52,7 @@
       "skills": [
         "scenario-video",
         "scenario-video-editing",
+        "scenario-video-segmentation",
         "scenario-video-color-grade",
         "scenario-seedance-music-video",
         "scenario-seedance-storyboard",
@@ -150,7 +151,18 @@
         "scenario-vidu",
         "scenario-wan",
         "scenario-runway",
-        "scenario-luma-video"
+        "scenario-luma-video",
+        "scenario-magi-2",
+        "scenario-flux-video",
+        "scenario-ltx",
+        "scenario-ltx-editing",
+        "scenario-pixverse",
+        "scenario-muse-video",
+        "scenario-pruna-video",
+        "scenario-heygen-video",
+        "scenario-sync-labs",
+        "scenario-veed",
+        "scenario-viggle-video"
       ]
     },
     {
