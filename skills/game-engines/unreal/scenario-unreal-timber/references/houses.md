@@ -49,8 +49,8 @@ MB.
   is made to a step (lengths by 5 to 15%, board width 4 cm) and drawn in by its scale; three to
   eight variants each. Three halls took 441, then 124, then 75 new forms.
 - A change of the tool that names forms by their content renames all of them: a making ends by
-  removing those no building names (1.5 GB once). The sweep must know every word of a matter: one
-  with two words lost 52 forms still in use.
+  removing, from its own stock alone, those no building and no other asset uses (1.5 GB once). The
+  sweep must know every word of a matter: one with two words lost 52 forms still in use.
 - Slates and laths are half of all instances: lost area is what costs, not roof area.
 
 ## 3. A village or a camp of wood, in order

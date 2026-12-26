@@ -244,16 +244,16 @@ its pattern has a source in the sheet.
 Run the first five as arithmetic on the member list, on the mesh as made. All must say 0. Full list
 with limits: page `checks` of scenario-unreal-buildings.
 
-| Test              | How                                                                                                                                                                                                                                                      |
-| ----------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Borne**         | From the ground up: a member is carried when it is let into, or lies on, something already carried, on both sides of its middle                                                                                                                          |
-| **Joined**        | The middle of every end lies inside another part, by 1 cm or more; free ends have a reason named in [joints.md](joints.md). A board's end is measured to its own joist: within 3 cm                                                                      |
-| **Going through** | No member deeper into another than its joint. Notches, purlins in their beds and joists in the sill are judged by the depth of that joint, not left out                                                                                                  |
-| **Closed**        | From points at eye height in each room, 2,000 rays over the upper half: none meets the sky but through openings, smoke hole and stack. Snow is left out. Its broken case is a hole through **every** coat: two boards off one coat of two let nothing by |
-| **Feet**          | The lowest point of the plinth lies in the ground all round, every 20 cm                                                                                                                                                                                 |
-| **Water**         | From any point of the covering, straight down the slope: over an eave, into a valley or a gutter that ends clear of the wall. Eaves past the wall on every side                                                                                          |
-| **Walk**          | Where one enters: the profile's body from the ground outside, over the steps, past each leaf as it hangs, to every room and back                                                                                                                         |
-| **Signs**         | Every sign of the sheet is found on the gray house; nothing of `never` is                                                                                                                                                                                |
+| Test              | How                                                                                                                                                                                                                                                                       |
+| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Borne**         | From the ground up: a member is carried when it is let into, or lies on, something already carried, on both sides of its middle                                                                                                                                           |
+| **Joined**        | The middle of every end lies inside another part, by 1 cm or more; two twins cut to one shared plane (rafters at the ridge) need only pass it by a hair; free ends have a reason named in [joints.md](joints.md). A board's end is measured to its own joist: within 3 cm |
+| **Going through** | No member deeper into another than its joint. Notches, purlins in their beds and joists in the sill are judged by the depth of that joint, not left out                                                                                                                   |
+| **Closed**        | From points at eye height in each room, 2,000 rays over the upper half: none meets the sky but through openings, smoke hole and stack. Snow is left out. Its broken case is a hole through **every** coat: two boards off one coat of two let nothing by                  |
+| **Feet**          | The lowest point of the plinth lies in the ground all round, every 20 cm                                                                                                                                                                                                  |
+| **Water**         | From any point of the covering, straight down the slope: over an eave, into a valley or a gutter that ends clear of the wall. Eaves past the wall on every side                                                                                                           |
+| **Walk**          | Where one enters: the profile's body from the ground outside, over the steps, past each leaf as it hangs, to every room and back                                                                                                                                          |
+| **Signs**         | Every sign of the sheet is found on the gray house; nothing of `never` is                                                                                                                                                                                                 |
 
 **Then look, and name the worst fault before showing it**: whole front at 10 m by a low sun; the
 corner at 1.5 m; the eave from below; the door at 2 m; the roof at 40 m; inside, from the door, by
@@ -265,8 +265,9 @@ repeated, a ruled roof, a toy of thick parts, a floating or a sunken house.
 - One mesh a form, closed, meters turned to the engine's centimeters, its base point where it is
   laid. Interchange: glTF or FBX; the frame's handedness and the order of triangles are the first
   trap (page `unreal-runs` of scenario-unreal-buildings, "What a mesh must be").
-- Nanite on, no lightmap UV. Instances by form; the eight numbers of wear a piece as per-instance
-  custom data ([timber.md](timber.md), 3).
+- Nanite on, but for a see-through pane: Nanite takes opaque and masked materials alone, so that
+  pane is an ordinary static mesh. No lightmap UV. Instances by form; the eight numbers of wear a
+  piece as per-instance custom data ([timber.md](timber.md), 3).
 - **Every surface walked on or met has a body**: floors and stairs as boxes from the same rows as
   the boards; walls as one box a wall with the openings cut; door leaves apart.
 - Walls, floors and roof slopes are separate meshes: a room inside one mesh is not lit by Lumen.

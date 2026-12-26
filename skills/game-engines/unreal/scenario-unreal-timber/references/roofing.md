@@ -16,11 +16,12 @@ skill's roof refused a ridge of planted turf on thatch: no rain would leave it t
 stone slate and wood shingle, with a boarded deck, eave courses, units cut by hand, ridge stones or
 a cap of shingles, hips, the overhung and the coped verge, mortar fillets, the stack; ends as gable,
 hip and half hip, chosen by rule ([`roofing-ends.md`](roofing-ends.md)); roofs of several bodies
-(valley of a wing, abutment, lean-to) and at a shared wall. _As real pieces_ (5.9, trial levels):
-slates and thatch seen in the engine; shingle, plank and turf made offline
-([`roofing-build.md`](roofing-build.md), "Laid as real pieces"). Bark with turf, and snow: once,
-offline, by one tester. **Studied, not built**: plain tile, barrel tile, boards as studied
-([`roofing-boards-turf.md`](roofing-boards-turf.md)), gutters, lined valleys
+(valley of a wing, abutment, lean-to) and at a shared wall. _As real pieces_ (5.9): slates, thatch,
+turf on bark, a lead valley and snow seen in the engine; shingle and plank made offline
+([`roofing-build.md`](roofing-build.md), "Laid as real pieces";
+[`roofing-boards-turf.md`](roofing-boards-turf.md); [`roof-water.md`](roof-water.md)). **Studied,
+not built**: plain tile, barrel tile, boards as studied
+([`roofing-boards-turf.md`](roofing-boards-turf.md)), gutters, valleys with a board bed
 ([`roof-water.md`](roof-water.md)), a stack at mid ridge, a catslide, a cross wing. Facts with a
 link: [`sources-roofing.md`](sources-roofing.md). Figures marked (usual) are the trade's orders of
 magnitude and carry no citation yet.

@@ -61,12 +61,12 @@ and boards: made, never looked at.
   names is under `edges`, each saying what it `needs` and whether it is `built`. The numbers of
   appearance are in the look (`look.json`, `roof`, `coverings`).
 - **One layer lays every covering of units.** It reads `unit` and lays closed pieces by course. The
-  gauge comes from the length and the lap, and the lengths shrink by sets. Widths are random, each
-  joint is moved off the joints below, an open edge takes a wide unit and the eave its short course.
-  Each unit is cut to the arris of a hip and runs into the masonry of a stack. Slate, stone slate
-  and wood shingle are three entries of it. A new covering costs its entry, its numbers of
-  appearance and the edge works its study names that no covering had yet: the cap of lapped shingles
-  was one.
+  gauge comes from the length and the lap. The lengths shrink by sets where the entry says so
+  (slate, stone slate); shingles keep one length and one exposure. Widths are random, each joint is
+  moved off the joints below, an open edge takes a wide unit and the eave its short course. Each
+  unit is cut to the arris of a hip and runs into the masonry of a stack. Slate, stone slate and
+  wood shingle are three entries of it. A new covering costs its entry, its numbers of appearance
+  and the edge works its study names that no covering had yet: the cap of lapped shingles was one.
 - **A joint with no clear place steps back.** Under three layers the joints below can leave no spot
   clear of all of them by the side lap. The layer then chooses the previous joint again. It never
   stretches one unit over the gap: a unit wider than the widest of its course is a fault.

@@ -92,14 +92,15 @@ So a member is laid after what it ends in: the order of the makers follows the j
 ### The check `joined`
 
 The check reads every end of every member, as built. Its middle lies inside another part (a member,
-a wall, a floor, a stack, the roof's deck) by a set depth, and no corner of it stands out of every
-part by more than a small margin. An end cut to a face carries its hidden tenon in the data (its
-length and section), and it is the tenon's end the check reads; where the piece is drawn without
-one, sink it by the set depth. A flush halved corner stops a finger inside the outer face. Otherwise
-it is free by a reason of the study. An end that looks up is a seat: what it carries need not cover
-it (a king post's head under a narrower ridge piece). The check reads what was built, never what a
-maker said. Broken cases: a strut cut 5 cm short, struts cut square at the length of their line, an
-end left free for a reason the study does not name.
+a wall, a floor, a stack, the roof's deck) by a set depth, or by the hair of `cut` between twins on
+one plane, and no corner of it stands out of every part by more than a small margin. An end cut to a
+face carries its hidden tenon in the data (its length and section), and it is the tenon's end the
+check reads; where the piece is drawn without one, sink it by the set depth. A flush halved corner
+stops a finger inside the outer face. Otherwise it is free by a reason of the study. An end that
+looks up is a seat: what it carries need not cover it (a king post's head under a narrower ridge
+piece). The check reads what was built, never what a maker said. Broken cases: a strut cut 5 cm
+short, struts cut square at the length of their line, an end left free for a reason the study does
+not name.
 
 An end that has no part to end in yet is counted apart, by name, with the trade it waits for. It is
 never passed as free. Two waited for the roofer: the head of an overhung verge beside a stack that

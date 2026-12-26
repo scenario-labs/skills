@@ -95,8 +95,9 @@ steeper than 15 degrees.
 
 1. Drop rays straight down on a grid of 3 to 5 cm over the roof (small things: below). Keep the
    first hit whose face looks up by more than cos 60.
-2. Height at each point = depth x share by local pitch x wind factor (0.5 to 1.5, by the side and a
-   noise of 2 to 4 m), falling to nothing within 10 to 25 cm of a sharp edge the wind crosses.
+2. Height at each point = ground load / weight x share by local pitch (once: the depth above already
+   holds it) x wind factor (0.5 to 1.5, by the side and a noise of 2 to 4 m), falling to nothing
+   within 10 to 25 cm of a sharp edge the wind crosses.
 3. Smooth over 20 to 40 cm: snow bridges the courses of a cover and shows them only when thin (under
    some 5 cm).
 4. **Close it as a body**: top by the field, underside 1 cm in the cover, edges round with a radius

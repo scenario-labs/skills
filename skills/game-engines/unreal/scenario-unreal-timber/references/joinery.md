@@ -72,11 +72,11 @@ in by them, and each room was lit by its doors and its broken panes. Three ways,
 the first worked once offline, bars drawn on the floor, the room 5.3 stops under the day outside:
 
 1. **The pane is a mesh of its own that casts no shadow and stands out of the light's scene** (its
-   shadow off, out of the ray tracing scene and of the distance fields), thin and see-through; lead
-   and bars are another mesh, solid, that do cast. Sun and sky then come in by the true opening,
-   bars drawn on the floor. Give the glass a rough, slightly green, slightly uneven face that
-   mirrors the sky: each pane leans its own way by up to a degree, and each window draws its own:
-   two side by side mirrored one mottled picture.
+   shadow off, out of the ray tracing scene and of the distance fields), thin and see-through,
+   Nanite off; lead and bars are another mesh, solid, that do cast. Sun and sky then come in by the
+   true opening, bars drawn on the floor. Give the glass a rough, slightly green, slightly uneven
+   face that mirrors the sky: each pane leans its own way by up to a degree, and each window draws
+   its own: two side by side mirrored one mottled picture.
 2. **Skin, paper, oiled cloth**: the same, the sheet itself bright by the light behind it (two-sided
    foliage or a small glow that follows the sky, never above it), and a weak wide light inside the
    opening whose source is that sheet. No sun patch on the floor: it scatters.

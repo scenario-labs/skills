@@ -3,16 +3,16 @@
 A part of the roofer's sheet ([`roofing.md`](roofing.md)): the study of each covering, then what
 holds for every covering laid in units. Read "A covering in four steps" there first.
 
-| Section                                                                        | Holds                                                                           |
-| ------------------------------------------------------------------------------ | ------------------------------------------------------------------------------- |
-| Slate                                                                          | built: signs, layers, pitch                                                     |
-| Stone slate                                                                    | built: signs, layers, pitch                                                     |
-| Wood shingle, Thatch: [`roofing-shingle-thatch.md`](roofing-shingle-thatch.md) | shingle built; thatch laid as real patches, not as a shell                      |
-| Boards, bark and turf: [`roofing-boards-turf.md`](roofing-boards-turf.md)      | boards studied, `[not yet built]` as studied; bark and turf tried once, offline |
-| Plain tile, Barrel tile                                                        | `[not yet built]`: notes toward a study                                         |
-| A unit cut by hand                                                             | how far a hand-cut unit departs from true, for every covering                   |
-| What age does to a roof: page `roofs` of scenario-unreal-ruins                 | slipped, chipped, broken, missing, replaced, tone, growth                       |
-| A region has several roofs                                                     | who takes which covering, and why a street is mixed                             |
+| Section                                                                        | Holds                                                                    |
+| ------------------------------------------------------------------------------ | ------------------------------------------------------------------------ |
+| Slate                                                                          | built: signs, layers, pitch                                              |
+| Stone slate                                                                    | built: signs, layers, pitch                                              |
+| Wood shingle, Thatch: [`roofing-shingle-thatch.md`](roofing-shingle-thatch.md) | shingle built; thatch laid as real patches, not as a shell               |
+| Boards, bark and turf: [`roofing-boards-turf.md`](roofing-boards-turf.md)      | boards studied, `[not yet built]` as studied; turf on bark in the engine |
+| Plain tile, Barrel tile                                                        | `[not yet built]`: notes toward a study                                  |
+| A unit cut by hand                                                             | how far a hand-cut unit departs from true, for every covering            |
+| What age does to a roof: page `roofs` of scenario-unreal-ruins                 | slipped, chipped, broken, missing, replaced, tone, growth                |
+| A region has several roofs                                                     | who takes which covering, and why a street is mixed                      |
 
 Facts come from [`sources-roofing.md`](sources-roofing.md). Figures marked (usual) are the trade's
 orders of magnitude and carry no citation yet. What makes a roof read from the street comes first in
