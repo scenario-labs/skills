@@ -24,4 +24,7 @@ exclude = [
   # A bare URL whose id holds two underscores, which Markdown reads as emphasis
   # and lychee cuts there.
   '^https://www\.youtube\.com/watch\?v=$',
+  # Conservation and building sources whose bot protection answers automated requests with 403.
+  '^https://([a-z]+\.)?historicengland\.org\.uk/',
+  '^https://(www\.)?nhbc-standards\.co\.uk/',
 ]

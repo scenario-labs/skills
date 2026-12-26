@@ -1144,6 +1144,14 @@
       "scenarioAgent": false
     },
     {
+      "name": "scenario-unreal-timber",
+      "description": "Use when anything of wood, or any roof, must be built for Unreal Engine as real pieces, in any style: a timber house from one sentence, a log or half-timbered house, stave or board walls, a barn, camp or palisade; floors, trusses, joints; a roof of slate, stone, shingle, thatch, tile, boards or turf with its eaves, ridge, valleys, gutters, snow; doors, windows, stairs; hearth, stove, smoke; a wooden ship, winding drum, trestle or log crib. Also when wood looks like wax or plastic, beams float, end in the air or poke through, a roof reads as a slab or a ruled drawing, dots of sun show under slates, a line of light runs under the eave, patches or stripes show from afar, broken boards look like cut paper, a room is dark behind its panes, or one more house costs as much as the first. For the plan, style sheet, checks and laying use scenario-unreal-buildings; walls, arches and stacks of stone scenario-unreal-stone; streets and plots scenario-unreal-sites; decay and ruins scenario-unreal-ruins.",
+      "group": "Expert tools: Unreal Engine",
+      "path": "skills/game-engines/unreal/scenario-unreal-timber",
+      "expert": true,
+      "scenarioAgent": false
+    },
+    {
       "name": "scenario-unreal-vfx",
       "description": "Use when a UE5 task involves Niagara or Chaos destruction: a Niagara fireball, projectile trail, impact explosion, muzzle flash, spell, smoke, sparks, debris, Niagara fluids or flipbooks; \"Niagara is too expensive\", stat NiagaraOverview, Effect Types, pooling, Data Channels, lightweight emitters, VFX scalability; judging an effect's readability, value, color, timing, white blowout or strobing; or a wall that shatters, geometry collection fracture, Dataflow, damage thresholds, floating chunks, debris cost, Chaos Visual Debugger.",
       "group": "Expert tools: Unreal Engine",
