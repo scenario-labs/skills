@@ -72,7 +72,8 @@ chips.
 - **Chipped**: a tail corner is cut off. **Broken**: the unit loses a part along the line its matter
   breaks on. A slate breaks across a corner. A shingle splits along its grain.
 - **Missing**: the unit is not laid. Never in the eave courses, at an open edge or under the ridge:
-  those keep the roof's outline. The deck under it is closed, and the check `sky` holds.
+  those keep the roof's outline. The deck built here is closed, so the check `sky` holds. On open
+  battens the gap is an opening: the data says so, and `sky` leaves it out.
 - **Replaced**: the unit is laid true to its entry's newest tint. It is data of the unit, which the
   material reads. So is the tone of every unit.
 - **Growth is a mask from the roof's own geometry**: how near the eave, a valley, a stack above or
