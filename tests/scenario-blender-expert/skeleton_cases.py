@@ -83,10 +83,10 @@ def scene():
     return dict(source=source, target=target, body=body)
 
 
-def run(repeat_turn=False, rest_position=False):
+def run(repeat_turn=False, rest_position=()):
     scope = scene()
-    if rest_position:
-        scope["target"].data.pose_position = "REST"  # the copied rig keeps it
+    for name in rest_position:
+        scope[name].data.pose_position = "REST"  # the copied rig keeps the target's
     samples = []
     world_coords = R.world_coords
 
@@ -143,5 +143,10 @@ def run(repeat_turn=False, rest_position=False):
 
 result = run()
 result["failure"], result["repeated_error"] = run(repeat_turn=True)
-result["stationary"] = run(rest_position=True)
+result["stationary"] = {
+    "target": run(rest_position=("target",)),
+    "source": run(rest_position=("source",)),
+    # Neither mesh moves, so every distance stays near zero: only the motion guard fails this.
+    "both": run(rest_position=("source", "target")),
+}
 OUT.write_text(json.dumps(result, indent=1), encoding="utf-8")
