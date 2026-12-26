@@ -121,7 +121,7 @@ prompt. Neither wins by default. Call `recommend` with the capability (`txt2img`
 user's own words as `prompt`, a `priority`, and any required input name in `features` (for example
 `mask`); it ranks the eligible models live. A member missing from the ranking may be too new to be
 measured: read that as unknown. When two picks are close and the output matters, run the same input
-once through each.
+once through each. Unattended, only inside the task's budget or count; otherwise report both prices.
 
 ## Worked example: a branded label onto a product photo
 

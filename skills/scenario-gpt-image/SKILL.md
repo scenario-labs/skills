@@ -58,8 +58,8 @@ The input combination picks the job:
 Flare against Sunburst cannot be read off the schema. OpenAI describes Flare as the small, fast
 model, with quality comparable to GPT Image 2, and Sunburst as the base model with higher image
 quality. Draft composition on Flare and finish on Sunburst when texture, dense copy, or geometry
-matters. When the output matters, run both on the same input: in one run Sunburst swapped a letter
-for an icon where Flare spelled the copy correctly.
+matters. When the output matters and the budget or count covers it, run both on the same input: in
+one run Sunburst swapped a letter for an icon where Flare spelled the copy correctly.
 
 Start on the current generation. The previous one is for 11 to 16 references. GPT Image 1.5 is for
 `inputFidelity: "low"`, which reworks a reference instead of reproducing it (only the first five
@@ -171,7 +171,7 @@ layer splitting, seamless tiles and PBR maps, and seeded reproducible output.
 Decide live: call `recommend` with `capability` (`txt2img` or `img2img`) and the user's own words.
 It orders both lanes on measured data and names the purpose-built pick; a member too new to be
 measured is not a weak one. When two candidates are close, run one same-input test at the lowest
-tier.
+tier. Unattended, only inside the task's budget or count; otherwise report both prices.
 
 ## Worked example: change a product photo's setting, label intact
 
@@ -191,9 +191,9 @@ tier.
 6. `asset_display` the drafts and compare the label with the source at full size.
 7. Final: `model_schema_get` on the Sunburst id, then the same prompt and the original `asset_x`
    (not a draft) on it, `quality: "high"`, `numOutputs: 1`, `dry_run=true` first, same budget rule.
-   Run it and `jobs_wait` as in step 5. If the label still drifts, rerun with a `mask` whose
-   transparent area is the background only, then composite the original bottle back.
-   `asset_download` saves the file.
+   Run it and `jobs_wait` as in step 5. If the label still drifts, rerun once under the same budget
+   rule, with a `mask` whose transparent area is the background only. `jobs_wait` again, then
+   composite the original bottle back. `asset_download` saves the file.
 
 ## What you can control and keep consistent
 

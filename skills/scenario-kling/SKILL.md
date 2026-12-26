@@ -176,7 +176,7 @@ Look outside the family when the request needs what no schema here carries: a se
 reference for generation, a keyframe timeline, or several outputs per run. Call `recommend` with the
 capability (`txt2video`, `img2video`, `video2video`) and the user's own words. On `no_match`, stop
 and report. When two picks are close, run the same input once on each at the lowest tier before a
-batch.
+batch. Unattended, only inside the task's budget or count; otherwise report both prices.
 
 ## Replaced members
 
@@ -203,7 +203,7 @@ it once the user agrees; unattended, stop and report the proposal.
 
 1. `search` with `target="models"`, `query="kling reference"`, `public=true`, and
    `filter='NOT tags = "Deprecated"'`. Pick `model_kling-v4-r2v` (a live hit at authoring time:
-   re-discover each session).
+   re-discover each session). No hit: stop and report.
 2. `model_schema_get` with that id: multiPrompt shape, numeric durations, element and image caps.
 3. `upload_asset` the start frame, the frontal photo, and one side view (see the `scenario` skill).
 4. `model_run` with that `model_id`, `dry_run=true`, and

@@ -182,7 +182,8 @@ depends on it.
 ## Worked example: a new outfit on filmed footage, motion kept
 
 1. `search` with `target="models"`, `query="luma ray"`, `public=true`. Take the current edit member,
-   e.g. `model_luma-ray-3-2-edit` (a live hit at authoring time: re-discover each session).
+   e.g. `model_luma-ray-3-2-edit` (a live hit at authoring time: re-discover each session). No hit:
+   stop and report.
 2. `model_schema_get` with that id: strengths, controls, and exclusions before anything else.
 3. `upload_asset` the 6 second source clip (see the `scenario` skill), then its first frame,
    exported with `ffmpeg -i clip.mp4 -frames:v 1 frame.png`.

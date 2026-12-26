@@ -148,8 +148,9 @@ For an edit of existing footage there are two lanes. Aleph is the purpose-built 
 structure kept by design, no strength to tune. General-purpose video models that take a video
 reference do the same jobs from a prompt and may need no edited frame. Assume neither: call
 `recommend` with `capability="video2video"` and the user's own words as `prompt`, and follow its
-`next_step`. When two picks are close, run both on the same short clip. A model the user already
-works with and has approved is a reason to stay on it.
+`next_step`. When two picks are close, run both on the same short clip. Unattended, only inside the
+task's budget or count; otherwise report both prices. A model the user already works with and has
+approved is a reason to stay on it.
 
 ## Check the result
 
@@ -163,23 +164,24 @@ works with and has approved is a reason to stay on it.
 ## Worked example: replace a person in real footage
 
 1. `search` with `target="models"`, `query="runway"`, `public=true`, e.g. `model_runway-aleph-2` and
-   `model_runway-gen4-image-editing` (live hits at authoring time: re-discover each session).
+   `model_runway-gen4-image-editing` (live hits at authoring time: re-discover each session). No
+   hit: stop and report.
 2. `model_schema_get` for both ids before anything else.
 3. Trim or compress a source over the caps (see `scenario-video`); `upload_asset` the clip and the
    character image (see the `scenario` skill). `asset_get` the clip and note `firstFrame.assetId`.
    Extract a second frame at about 60% of the clip.
 4. Build the edited frame: `model_run` on the image member with `dry_run=true` and the exact
    `parameters={"referenceImages": ["asset_first_frame", "asset_character"], "prompt": "Replace the man in @image_1 with the young man in the yellow raincoat from @image_2, same pose and position. Keep the street, light, and framing of @image_1 unchanged. Take nothing of the background of @image_2.", "aspectRatio": "1280:720"}`.
-   Run it with `wait=false` and `jobs_wait`, then `asset_display` the result. Redo it until person
-   and street are both right, then edit the second frame the same way, with the first edited frame
-   as `@image_2` so the outfit matches.
+   Unattended, run each paid step only inside the budget or count the task states; otherwise report
+   the estimate and stop. Run it with `wait=false` and `jobs_wait` until no `pending_job_ids`
+   remain, then `asset_display` the result. Redo it until person and street are both right, then
+   edit the second frame the same way, with the first edited frame as `@image_2` so the outfit
+   matches.
 5. `model_run` on Aleph with `dry_run=true` and the exact
    `parameters={"prompt": "Replace the man with the young man in the long yellow raincoat shown in the pinned frames. He wears it for the whole clip. Keep the walk, the wave, the street, and the camera unchanged.", "video": "asset_clip", "keyframes": [{"uri": "asset_edited_start", "at": 0}, {"uri": "asset_edited_later", "at": 0.6}]}`;
-   re-estimate after any trim. Unattended, run each paid step only inside the budget or job count
-   the task states; otherwise report the estimate and stop.
+   re-estimate after any trim, same budget rule.
 6. Repeat with `wait=false`, then `jobs_wait` the returned job id, re-calling with
-   `pending_job_ids`; a timeout is not a failure and never justifies a second `model_run`. On
-   `no_match`, stop and report.
+   `pending_job_ids`; a timeout is not a failure and never justifies a second `model_run`.
 7. `asset_display` the output; check the person and the outfit, the action, and the background in
    every shot.
 

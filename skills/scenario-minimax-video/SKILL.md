@@ -157,7 +157,8 @@ Most of these jobs have two lanes: a purpose-built member (Recast, Reframe, Lip 
 with a fixed output, and a general-purpose model taking the job from a prompt and references. Decide
 live: call `recommend` with the `capability` (`txt2video`, `img2video`, `video2video`,
 `audio2video`) and the user's own words. On `no_match`, stop and report. When two candidates are
-close, run one same-input test at the lowest resolution and shortest duration.
+close, run one same-input test at the lowest resolution and shortest duration. Unattended, only
+inside the task's budget or count; otherwise report both prices.
 
 ## Check the result
 
@@ -172,7 +173,7 @@ close, run one same-input test at the lowest resolution and shortest duration.
 
 1. `search` with `target="models"`, `query="minimax h3"`, `public=true`, or `recommend` with
    `capability="img2video"`. Take the fast general member, e.g. `model_minimax-h3-fast` (a live hit
-   at authoring time: re-discover each session).
+   at authoring time: re-discover each session). No hit: stop and report.
 2. `model_schema_get` with that id: modes, caps, and allowed values first.
 3. `upload_asset` a character still on a plain background and an empty location still (see the
    `scenario` skill) to get asset ids.
@@ -184,8 +185,8 @@ close, run one same-input test at the lowest resolution and shortest duration.
    `pending_job_ids` on timeout, never a second `model_run`.
 6. `asset_display` the draft with sound on: identity, the spoken line, the camera. Fix the prompt or
    references and redraft.
-7. `dry_run` the kept payload on H3 at `"resolution": "2K"` under the same budget rule, then run it
-   and review it again: it is a new generation.
+7. `model_schema_get` on H3, then `dry_run` the kept payload on it at `"resolution": "2K"` under the
+   same budget rule, then run it and review it again: it is a new generation.
 
 ## What you can control and keep consistent
 

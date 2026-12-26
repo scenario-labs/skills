@@ -128,7 +128,8 @@ model, often lighter and with a fixed output. Hard limits that decide:
 For background removal, upscaling past 2K, vector output or a masked inpaint, run `recommend` with
 capability `img2img` and the user's own words, and read which lane it returns. For a plain
 generation, `recommend` with `txt2img` orders this family against the others on live figures. When
-two picks are close and the output matters, run one same-input test on each.
+two picks are close and the output matters, run one same-input test on each. Unattended, only inside
+the task's budget or count; otherwise report both prices.
 
 ## Worked example: stage two characters from a sketch, then a 2K pass
 
@@ -139,8 +140,8 @@ two picks are close and the output matters, run one same-input test on each.
 3. `upload_asset` the sketch and the two character images (see the `scenario` skill).
 4. `model_run` with that `model_id`, `dry_run=true` and
    `parameters={"referenceImages": ["asset_sketch", "asset_man", "asset_woman"], "prompt": "Image 1 is a layout sketch, image 2 is the old man, image 3 is the woman. A warm bakery interior at morning. Place the man on the left and the woman on the right as the sketch shows, keep both designs unchanged, and remove the sketch lines and labels.", "imageSize": "landscape_16_9", "resolution": "1K"}`.
-   Read the cost. Unattended, run only inside the task's budget; otherwise report the price and
-   stop. Then run it with `wait=false`.
+   Read the cost. Unattended, run only inside the task's budget or count; otherwise report the price
+   and stop. Then run it with `wait=false`.
 5. `jobs_wait` on the returned job id, re-called with `pending_job_ids` on timeout, never a second
    `model_run`. `asset_display` the result and check positions, designs and leftover marks.
 6. Detail pass: `model_run` with

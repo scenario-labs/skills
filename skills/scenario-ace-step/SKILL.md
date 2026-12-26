@@ -120,13 +120,14 @@ Inside those limits two lanes compete: this family's purpose-built members (one 
 fixed pipeline step) and a general-purpose music model that writes a whole song in one run. Neither
 wins by default. Call `recommend` with the user's own words and the capability: `txt2audio` for a
 new song, `audio2audio` for an edit, a cover, or stems. When two picks are close and the output
-matters, run the same input on both and compare by ear. A model the team already approved breaks a
-tie.
+matters, run the same input on both and compare by ear. Unattended, only inside the task's budget or
+count; otherwise report both prices. A model the team already approved breaks a tie.
 
 ## Worked example: fix a chorus in a generated song
 
-1. `search` with `target="models"`, `query="ace-step"`, `public=true`. Pick the Text to Music and
-   Repaint members by mode name (re-discover each session). Stop and report if nothing matches.
+1. `search` with `target="models"`, `query="ace-step"`, `public=true`. Pick the Text to Music,
+   Repaint and Cover members by mode name (re-discover each session). Stop and report if nothing
+   matches.
 2. `model_schema_get` on each id before running it.
 3. `model_run` the Text to Music member with `dry_run=true` and
    `parameters={"prompt": "indie folk, warm, fingerpicked guitar, soft female vocals", "lyrics": "[Verse]\n...\n[Chorus]\n...", "duration": 90, "vocalLanguage": "en"}`;
@@ -141,7 +142,7 @@ tie.
    allowing the voice to change. When source voice continuity matters, try the Cover member instead:
    `parameters={"srcAudio": "<asset id>", "lyrics": "<full sheet with the new chorus in place>", "audioCoverStrength": 1, "numOutputs": 3}`,
    then audition before cutting and splicing as the Editing section says. `dry_run=true` the edit
-   payload first, then run it with `wait=false` and `jobs_wait` as in step 4.
+   payload first, same budget rule, then run it with `wait=false` and `jobs_wait` as in step 4.
 7. Listen again, then `asset_download` the keeper (omit `format` for audio).
 
 ## Check the result

@@ -185,7 +185,7 @@ The user has a 10 s 16:9 clip of a hand placing a bottle, and a photo of the new
 
 1. `search` with `target="models"`, `query="gemini omni"`, `public=true`,
    `filter='NOT tags = "Deprecated"'`. Pick by job, here `model_google-omni-1-2-flash-edit` (a live
-   hit at authoring time: re-discover each session).
+   hit at authoring time: re-discover each session). No hit: stop and report.
 2. `model_schema_get` with that id: required fields, caps, and defaults.
 3. `upload_asset` the clip and the photo (see the `scenario` skill) to get asset ids.
 4. `model_run` with that `model_id`, `dry_run=true`, and

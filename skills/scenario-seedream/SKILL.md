@@ -179,7 +179,8 @@ transparent assets. Look elsewhere for:
 - named characters and public figures from text alone: supply them as images.
 
 Decide live: call `recommend` with `capability` (`txt2img` or `img2img`) and the user's own words.
-When two candidates are close, run one same-input test at the smallest canvas.
+When two candidates are close, run one same-input test at the smallest canvas. Unattended, only
+inside the task's budget or count; otherwise report both prices.
 
 ## Worked example: a product banner, then its layers
 

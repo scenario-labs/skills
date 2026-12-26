@@ -192,8 +192,9 @@ Inside those limits, general-purpose models compete, such as a video model with 
 - `video2video` for dubbing a video;
 - `video2audio` and `audio2txt` for the two jobs this family lacks.
 
-When two picks are close, run the same input on both and compare by ear. A voice or model the team
-already approved stays.
+When two picks are close, run the same input on both and compare by ear. Unattended, only inside the
+task's budget or count; otherwise report both prices. A voice or model the team already approved
+stays.
 
 ## Worked example: re-voice a generated clip
 
@@ -216,8 +217,9 @@ its operation, so discovery would only re-derive it.
 6. `asset_display` the result and listen: same words, same pacing, new voice. `asset_download` with
    no `format` saves it.
 7. `model_schema_get`, then `model_run`, `model_scenario-compose-video` with
-   `layers=[{"source": "asset_clip", "mute": true}, {"source": "asset_new_voice"}]`. The same
-   compositor lays a Music bed under a video; layer contract in the `scenario-video-assembly` skill.
+   `layers=[{"source": "asset_clip", "mute": true}, {"source": "asset_new_voice"}]`, then
+   `jobs_wait` as in step 5. The same compositor lays a Music bed under a video; layer contract in
+   the `scenario-video-assembly` skill.
 
 ## Check the result
 

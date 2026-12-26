@@ -58,11 +58,12 @@ Per-family contracts: `scenario-elevenlabs` (speech, dubbing, re-voicing, music,
 
 1. `recommend` with `capability="txt2audio"` and the user's own words as `prompt` ("a game sound
    effect: a heavy wooden chest creaking open"). The ranking returns txt2audio models such as
-   `model_elevenlabs-sound-effects-v3` (example only).
+   `model_elevenlabs-sound-effects-v3` (example only). On `no_match`, stop and report.
 2. `model_schema_get` with that `model_id`. Returns the exact fields: the description (here `text`,
    not `prompt`) plus controls such as duration or looping.
 3. `model_run` with the same `model_id` and parameters={"text": "heavy wooden treasure chest
-   creaking open, single event, dry, no music"}.
+   creaking open, single event, dry, no music"} and `dry_run=true`. Unattended, run only inside the
+   task's budget or count; otherwise report the price and stop. Then repeat it without `dry_run`.
 4. `jobs_wait` job_ids=["job_xxx"] on any `job_id` returned without assets (`in_progress` after a
    timed-out wait, the backend's `queued` or `in-progress` after `wait=false`), re-calling with the
    returned pending_job_ids on timeout.

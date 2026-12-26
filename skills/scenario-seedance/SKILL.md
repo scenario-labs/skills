@@ -199,7 +199,8 @@ instruction edit. Look elsewhere for:
 Call `recommend` with the capability and the user's words: `txt2video`, `img2video` for first-frame
 and reference jobs, `video2video` for edit and extend. With both image and video references, omit
 `capability` and let `recommend` infer it from the user's request. On `no_match`, stop and report.
-When two picks are close, run one short same-input test on each.
+When two picks are close, run one short same-input test on each. Unattended, only inside the task's
+budget or count; otherwise report both prices.
 
 ## Check the result
 
@@ -210,7 +211,8 @@ reference). Transcribe against `referenceAudio` only when the brief depends on t
 
 1. `search` with `target="models"`, `query="seedance"`, `public=true`. Skip deprecated hits. Default
    to the newest member, `model_bytedance-seedance-2-6` at authoring time. This job wants a draft
-   first, so take `model_bytedance-seedance-2-5` (re-discover each session).
+   first, so take `model_bytedance-seedance-2-5` (re-discover each session). No hit: stop and
+   report.
 2. `model_schema_get` with that id: fields, caps and defaults.
 3. `upload_asset` the source clip and the new jacket sheet (see the `scenario` skill).
 4. `model_run` with `dry_run=true` and

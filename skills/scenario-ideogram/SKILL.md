@@ -187,7 +187,7 @@ Decide live: call `recommend` with `capability` (`txt2img` or `img2img`) and the
    authoring time: re-discover each session).
 2. `model_schema_get` on the unified id: ratios, `quality` values, defaults.
 3. `model_run` with `dry_run=true` and
-   `parameters={"prompt": "Retro travel poster, warm dusk palette, a temple roof under cherry branches. The headline reads \"KYOTO IN BLOOM\" in bold serif capitals across the top. The caption \"April 2027\" sits bottom right in small italic serif.", "aspectRatio": "2:3", "resolution": "2K", "quality": "low", "magicPrompt": "off", "numOutputs": 2}`.
+   `parameters={"prompt": "Retro travel poster, warm dusk palette, a temple roof under cherry branches. The headline reads \"KYOTO IN BLOOM\" in bold serif capitals across the top. The caption \"April 2027\" sits bottom right in small italic serif.", "aspectRatio": "2:3", "resolution": "2K", "quality": "medium", "magicPrompt": "off", "numOutputs": 2}`.
    Unattended, run only inside a budget or count the task states; otherwise report the price and
    stop.
 4. Run it with `wait=false`, then `jobs_wait` on the job id, re-called with `pending_job_ids` on
@@ -198,11 +198,11 @@ Decide live: call `recommend` with `capability` (`txt2img` or `img2img`) and the
 6. Localize on the Precise Edit id: `model_schema_get`, then `dry_run`, then `model_run` with
    `parameters={"image": "<poster asset id>", "prompt": "Change the headline to \"KYOTO EN FLEURS\" in the same lettering, size, and color. Keep the illustration, the caption, and the layout exactly the same."}`,
    under the same budget rule.
-7. `jobs_wait`, `asset_display` (the rest unchanged?), and confirm with `asset_get` that the size
-   matches the source.
-8. If a word stays wrong after two takes, add a `mask` (white over the headline), or run Layerize on
-   the poster with `editableText: true` and `resolution: "source"`, then edit its SVG layer, same
-   budget rule.
+7. `jobs_wait` as in step 4, `asset_display` (the rest unchanged?), and confirm with `asset_get`
+   that the size matches the source.
+8. If a word stays wrong after two takes, add a `mask` (white over the headline), or
+   `model_schema_get` Layerize and run it on the poster with `editableText: true` and
+   `resolution: "source"`, then edit its SVG layer, same budget rule.
 
 ## What you can control and keep consistent
 

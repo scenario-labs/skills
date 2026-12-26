@@ -51,10 +51,10 @@ schemas and flag the gap.
    subject's reflections of the scene, which image-to-3D bakes into the texture. Remove a busy one's
    background first (`recommend` the removal) and pass that output. An isolated subject matters, a
    transparent cutout does not, as an image field's `background_note` says when present.
-2. `recommend` with `capability="img23d"` and the user's own words as `prompt`. Live members include
-   the Hunyuan 3D, Meshy, Tripo, and Trellis families, and several Scenario LLM-based members,
-   priced far apart. The LLM-based members' schemas share `sceneFile`, `buildEffort`, `faceBudget`,
-   `outputFormat`, and `topology`. They:
+2. `recommend` with `capability="img23d"` and the user's own words as `prompt`; stop and report on
+   `no_match`. Live members include the Hunyuan 3D, Meshy, Tripo, and Trellis families, and several
+   Scenario LLM-based members, priced far apart. The LLM-based members' schemas share `sceneFile`,
+   `buildEffort`, `faceBudget`, `outputFormat`, and `topology`. They:
    - alone reconstruct one object from 1 to 8 photos or renders into an editable mesh with named
      parts and per-part PBR materials;
    - build props, machines, characters and creatures: for a subject with distinct parts (a weapon,

@@ -156,8 +156,9 @@ Two lanes exist for most jobs, and `recommend` orders them live:
 - **Generation**: call `recommend` with `txt2video` or `img2video`, the user's words and their
   priority. A new member may have no measured figures yet: read a missing figure as unknown.
 
-When two candidates are close, run the same input on both at the lowest settings. When the user
-already works with this family and has approved its look, stay on it.
+When two candidates are close, run the same input on both at the lowest settings. Unattended, only
+inside the task's budget or count; otherwise report both prices. When the user already works with
+this family and has approved its look, stay on it.
 
 ## Replaced members
 

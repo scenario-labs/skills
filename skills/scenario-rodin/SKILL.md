@@ -155,7 +155,8 @@ inputs and a predictable output, suited to volume and pipeline steps. The genera
 frontier 3D model that takes a file and an instruction. Order them at request time: call `recommend`
 with the capability (`img23d`, `txt23d`, or `3d23d`) and the user's own words, then `dry_run` the
 exact payload to price it. When two candidates are close and the asset matters, run both on the same
-input and compare the meshes.
+input and compare the meshes. Unattended, only inside the task's budget or count; otherwise report
+both prices.
 
 ## Worked example: a rigged character from turnaround stills
 
@@ -168,8 +169,8 @@ input and compare the meshes.
 4. Draft: `model_run` on the Fast member with `dry_run=true` and
    `parameters={"images": ["asset_front", "asset_side", "asset_back"], "tier": "Gen-2.5-Low", "qualityMeshOption": "18K Quad", "material": "None", "TAPose": true}`.
    Unattended, run each paid step only inside the budget or count the task states; otherwise report
-   the price and stop. Then `model_run` with `wait=false` and `jobs_wait`; `asset_display` and check
-   the pose and the back.
+   the price and stop. Then `model_run` with `wait=false` and `jobs_wait` until no `pending_job_ids`
+   remain; `asset_display` and check the pose and the back.
 5. Final: `dry_run`, then `model_run` on the full member with
    `parameters={"images": ["asset_front", "asset_side", "asset_back"], "tier": "Gen-2.5-Medium", "qualityMeshOption": "18K Quad", "material": "PBR", "textureDelight": true, "TAPose": true}`
    and `wait=false`. Call `jobs_wait` with the job id, and again with `pending_job_ids` on timeout.

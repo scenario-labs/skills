@@ -153,8 +153,8 @@ prompt (`background: "transparent"`, one isolate edit per element, a re-render a
 `video2img`), the user's own words as `prompt`, a `priority`, and any required input name in
 `features` (for example `mask`); it ranks every eligible family live. A member missing from the
 ranking may be too new to be measured: read that as unknown. When two lanes are close and the output
-matters, run the same input once through each. For motion or repeatable seeds, run `recommend` with
-that need.
+matters, run the same input once through each. Unattended, only inside the task's budget or count;
+otherwise report both prices. For motion or repeatable seeds, run `recommend` with that need.
 
 ## Worked example: product restyle, drafted then finished
 

@@ -140,7 +140,8 @@ Both take a finished mesh in `mesh` and no prompt, image or cut position.
 Generation has two lanes: purpose-built image-to-3D members such as this family, and general-purpose
 3D builder members that take images plus a written instruction. Call `recommend` with
 `capability="img23d"` and the user's own words: its picks and prices move. When two candidates are
-close and the asset matters, run both on the same image.
+close and the asset matters, run both on the same image. Unattended, only inside the task's budget
+or count; otherwise report both prices.
 
 Hard limits that send a job elsewhere:
 

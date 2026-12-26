@@ -55,10 +55,11 @@ Rules the schema sets, at authoring time:
 - Layerize takes one `image` up to 30 MB, an optional `prompt` of at most 500 characters, and
   `resolution` `1k` (default) or `2k`.
 
-The Max member shares the standard member's schema apart from the reference cap, so a payload moves
-between them unchanged. Settle the prompt and references on the standard member, then `dry_run` the
-same payload on both before a batch: at authoring time one image priced 21 CU on Max against 9 on
-standard, despite near-identical public arena ratings. Pay for Max only where the difference shows.
+The Max member shares the standard member's schema apart from the reference cap, so a payload within
+the smaller cap (8 references at authoring time) moves between them unchanged. Settle the prompt and
+references on the standard member, then `dry_run` the same payload on both before a batch: at
+authoring time one image priced 21 CU on Max against 9 on standard, despite near-identical public
+arena ratings. Pay for Max only where the difference shows.
 
 ## References work by role
 
@@ -120,7 +121,7 @@ Layer splitting and instruction editing each have two lanes: a purpose-built too
 output, and general-purpose frontier image models that take the job from a prompt. "Can do it" is a
 filter, not a ranking. Decide live: call `recommend` with the `capability` (`txt2img`, `img2img`)
 and the user's own words. When two candidates are close and the output matters, run one same-input
-test.
+test. Unattended, only inside the task's budget or count; otherwise report both prices.
 
 ## Worked example: a travel poster with rendered title text
 

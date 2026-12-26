@@ -168,7 +168,8 @@ Look elsewhere, by capability, when the request hits a hard limit:
 Refinement has two lanes: this family's purpose-built utilities, and the prompt-driven 3D builders.
 Call `recommend` with the capability (`img23d`, `txt23d`, `3d23d`, `video23d`) and the user's own
 words, and let it order both lanes. When two picks are close and the output matters, run one
-same-input test and compare the files.
+same-input test and compare the files. Unattended, only inside the task's budget or count; otherwise
+report both prices.
 
 ## Worked example: concept image to animated character
 
