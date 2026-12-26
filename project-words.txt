@@ -1139,6 +1139,7 @@ ditko
 dkcgi
 dmrq
 dnach
+dreal
 dsdiv
 dsmax
 dsmaxbatch
@@ -1370,6 +1371,7 @@ previs
 procerus
 proresks
 proxified
+pruna
 pyflakes
 pymel
 pymxs
@@ -1403,6 +1405,7 @@ remeshers
 remeshes
 remeshing
 removability
+remux
 reparent
 reparented
 reparenting
@@ -1626,6 +1629,7 @@ veraktt
 verts
 vfbl
 vidu
+viggle
 virtualizes
 viseme
 vivox

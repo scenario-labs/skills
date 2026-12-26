@@ -150,7 +150,17 @@
         "scenario-vidu",
         "scenario-wan",
         "scenario-runway",
-        "scenario-luma-video"
+        "scenario-luma-video",
+        "scenario-flux-video",
+        "scenario-kandinsky",
+        "scenario-ltx",
+        "scenario-ltx-editing",
+        "scenario-pixverse",
+        "scenario-pruna-video",
+        "scenario-heygen-video",
+        "scenario-sync-labs",
+        "scenario-veed",
+        "scenario-viggle-video"
       ]
     },
     {
