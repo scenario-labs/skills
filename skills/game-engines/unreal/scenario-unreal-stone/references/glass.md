@@ -149,9 +149,10 @@ r.LightFunctionAtlas.MaxLightCount=64
 
 ## 7. Choose the window by the sun
 
-- Trace the sun to the glass and on to the first stone, at the hours the player comes. Windows on
-  the side away from the sun (north, in the northern hemisphere) never throw a patch. A beam through
-  a low row can die on its own sill; a course higher it lands across the room.
+- Trace the sun to the glass and on to the first stone, at the hours the player comes. A window on
+  the side away from the sun at that hour throws none. One to the north (northern hemisphere) throws
+  only between the spring and the autumn equinox, early and late, by a low sun: trace it too. A beam
+  through a low row can die on its own sill; a course higher it lands across the room.
 - A buttress shades the low lights.
 - High windows light the far arcade, low ones their own aisle: here no hour put color on the middle
   of the nave's floor. Say it before it is promised.

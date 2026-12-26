@@ -33,16 +33,16 @@ judged at 1.5 m offline. **Awaited**: a near view in the engine, collision, fram
 
 ## What fails
 
-| Fault                                                              | Rule                                                                                 |
-| ------------------------------------------------------------------ | ------------------------------------------------------------------------------------ |
-| Eyes: a figure pictured with shut eyes came out with open ones     | Look at the face first; run again with the model whose lids held, never carve them   |
-| Thin fingers, a brooch, a lock of hair torn to splinters by a chip | Where the other side of the stone lies within the chip, take a smaller piece or none |
-| The back made from one picture is fluted like a column             | Such a figure stands against a wall or a pier only                                   |
-| Hair inside a hood drawn as a zipper                               | Named in the data, smoothed                                                          |
-| A veil, a cowl, a beard with long hair                             | It reads as a saint of a real faith: refuse the picture                              |
-| A picture made from another as reference copies its dents          | Look for the same two holes on two figures                                           |
-| A cut whose solid is narrower than the figure                      | Slabs left in the air: make it wider than the whole, seen aslant                     |
-| A sawn slab standing on its edge beside a fallen piece             | Bed it in earth and stones, or turn it                                               |
+| Fault                                                              | Rule                                                                                                                           |
+| ------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------ |
+| Eyes: a figure pictured with shut eyes came out with open ones     | Look at the face first; run again with the model whose lids held, never carve them                                             |
+| Thin fingers, a brooch, a lock of hair torn to splinters by a chip | Where the other side of the stone lies within the chip, take a smaller piece or none                                           |
+| The back made from one picture is fluted like a column             | Such a figure stands against a wall or a pier only                                                                             |
+| Hair inside a hood drawn as a zipper                               | Named in the data, smoothed                                                                                                    |
+| A veil, a cowl, a beard with long hair                             | It reads as a saint of a real faith: refuse the picture where the sheet's `never` holds real faiths. Asked for, it is no fault |
+| A picture made from another as reference copies its dents          | Look for the same two holes on two figures                                                                                     |
+| A cut whose solid is narrower than the figure                      | Slabs left in the air: make it wider than the whole, seen aslant                                                               |
+| A sawn slab standing on its edge beside a fallen piece             | Bed it in earth and stones, or turn it                                                                                         |
 
 ## Lay them
 

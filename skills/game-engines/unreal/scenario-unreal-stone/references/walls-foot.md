@@ -17,9 +17,10 @@ What is seen where a building meets its ground. A fact has its page
   cold ground the trench goes "below the frost line" (page).
 - The widening is under the ground. From the street nothing is seen of a footing: the wall's own
   face goes into the ground, its lowest stones the largest (usual).
-- So the wall is built down past the ground by a set depth, 0.5 m at least (page), and on ground
-  that falls or is uneven the depth is taken from the lowest ground along the wall (usual). A gap
-  under a wall, or a wall that stops at the ground, is a fault.
+- So the wall is built down past the ground by a set depth: 0.5 m for a drawn shell (the page's
+  figure for a later strip), 32 cm under real stones as laid here ([rubble.md](rubble.md), 4). On
+  ground that falls or is uneven the depth is taken from the lowest ground along the wall (usual). A
+  gap under a wall, or a wall that stops at the ground, is a fault.
 
 **No slab.**
 
@@ -50,8 +51,8 @@ door frame" (page). In masonry it is one long stone.
   inches" into each jamb. "Slip sills are cheaper than lug sills, but they do not look as well."
 - A door's threshold is a lug sill: it runs under both jambs, and the jamb stones or the door posts
   stand on it (usual: in old work the jamb sits on the threshold). It is longer than the opening by
-  0.10 m at each end at least (page), 0.10 to 0.25 m as met (usual), and the two ends need not be
-  equal.
+  0.10 to 0.25 m at each end (usual), and the two ends need not be equal. The page's 4 inches are
+  the most for a window's lug sill, not the least for a threshold that carries its jambs.
 - It is as thick as one riser, 0.15 to 0.20 m, and bedded in the wall for its whole depth (usual).
   Its top stands at the floor or a finger above it, with a wash to the street (page: "all sills
   should be cut with a wash"). It stands 0.03 to 0.08 m proud of the wall's face (usual).
