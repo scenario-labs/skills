@@ -195,8 +195,8 @@ From a read of the Scenario skills and the live catalog through the Scenario MCP
 - Worlds: the world model writes `.spz`; one splat model writes an `.spz` preview plus `.ply`; one
   single-object model writes `.ply`. The world model's tiers share inputs and `seed`, so draft
   cheaply, then rerun the same parameters on a higher tier (`scenario-3d-worlds`).
-- Images: PNG by default from `asset_download`; webp and jpg on request. Transparency needs a
-  background field or a background-removal model (`scenario-image`).
+- Images: `asset_download` returns the stored file; `format` `png`, `webp` or `jpg` converts it.
+  Transparency needs a background field or a background-removal model (`scenario-image`).
 - Video: the video models read outputs mp4 or mov; edit mode takes reference videos. Whether 3ds Max
   plays them as textures or viewport backgrounds is not confirmed.
 - Not confirmed for 3ds Max: what the native glTF importer does with a Scenario GLB's units, axis
