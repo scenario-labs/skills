@@ -11,7 +11,7 @@ the README).
 
 ### 2D Artist
 
-Concept art, sprites, and effects in one consistent style. 38 skills.
+Concept art, sprites, and effects in one consistent style. 39 skills.
 
 - **Concept Sketches** (`scenario-inspiration`, `scenario-image`). Try: "Give me four directions for
   a desert outpost, then a moodboard for the one I pick."
@@ -28,7 +28,7 @@ Concept art, sprites, and effects in one consistent style. 38 skills.
   "Hatch a pet from our mascot, then give it a winter scarf."
 
 ```bash
-npx skills add scenario-labs/skills --skill scenario scenario-moderation scenario-report scenario-inspiration scenario-image scenario-sprite-animation scenario-side-view-game-kit scenario-blender-2d-animation scenario-game-assets scenario-image-editing scenario-text-overlay scenario-3d scenario-video scenario-consistency scenario-model-training scenario-refine-loop scenario-gpt-image scenario-mai-image scenario-seedream scenario-gemini-image scenario-reve scenario-ideogram scenario-grok-imagine-image scenario-luma-image scenario-multi-reference scenario-chatgpt-pet-create scenario-chatgpt-pet-update scenario-flux-image scenario-krea scenario-qwen-image scenario-recraft scenario-retro-diffusion scenario-z-image scenario-wan-image scenario-minimax-image scenario-muse-image scenario-kling-image scenario-pruna-image
+npx skills add scenario-labs/skills --skill scenario scenario-moderation scenario-report scenario-inspiration scenario-image scenario-sprite-animation scenario-side-view-game-kit scenario-blender-2d-animation scenario-game-assets scenario-image-editing scenario-image-segmentation scenario-text-overlay scenario-3d scenario-video scenario-consistency scenario-model-training scenario-refine-loop scenario-gpt-image scenario-mai-image scenario-seedream scenario-gemini-image scenario-reve scenario-ideogram scenario-grok-imagine-image scenario-luma-image scenario-multi-reference scenario-chatgpt-pet-create scenario-chatgpt-pet-update scenario-flux-image scenario-krea scenario-qwen-image scenario-recraft scenario-retro-diffusion scenario-z-image scenario-wan-image scenario-minimax-image scenario-muse-image scenario-kling-image scenario-pruna-image
 ```
 
 ### 3D Artist
@@ -241,10 +241,10 @@ npx skills add scenario-labs/skills --skill scenario scenario-consistency scenar
 
 ### Images and editing
 
-Images generated and edited, exact text overlays, and a sequence storyboarded. 42 skills.
+Images generated and edited, exact text overlays, and a sequence storyboarded. 43 skills.
 
 ```bash
-npx skills add scenario-labs/skills --skill scenario scenario-image scenario-multi-reference scenario-image-editing scenario-text-overlay scenario-storyboards scenario-comic-creator scenario-mangaka scenario-game-assets scenario-textures scenario-skyboxes scenario-video scenario-video-editing scenario-seedance-storyboard scenario-video-ads scenario-video-assembly scenario-consistency scenario-asset-analysis scenario-gpt-image scenario-mai-image scenario-seedream scenario-gemini-image scenario-reve scenario-ideogram scenario-grok-imagine-image scenario-luma-image scenario-ad-variants scenario-thumbnails scenario-flux-image scenario-bria scenario-kling-image scenario-krea scenario-minimax-image scenario-muse-image scenario-phota scenario-pruna-image scenario-qwen-image scenario-recraft scenario-retro-diffusion scenario-riverflow scenario-wan-image scenario-z-image
+npx skills add scenario-labs/skills --skill scenario scenario-image scenario-multi-reference scenario-image-editing scenario-image-segmentation scenario-text-overlay scenario-storyboards scenario-comic-creator scenario-mangaka scenario-game-assets scenario-textures scenario-skyboxes scenario-video scenario-video-editing scenario-seedance-storyboard scenario-video-ads scenario-video-assembly scenario-consistency scenario-asset-analysis scenario-gpt-image scenario-mai-image scenario-seedream scenario-gemini-image scenario-reve scenario-ideogram scenario-grok-imagine-image scenario-luma-image scenario-ad-variants scenario-thumbnails scenario-flux-image scenario-bria scenario-kling-image scenario-krea scenario-minimax-image scenario-muse-image scenario-phota scenario-pruna-image scenario-qwen-image scenario-recraft scenario-retro-diffusion scenario-riverflow scenario-wan-image scenario-z-image
 ```
 
 ### ChatGPT and Codex pets

@@ -250,6 +250,7 @@ Bergholz
 Biava
 Bieg
 Binormals
+Birefnet
 Bkgrd
 Blargis
 Blekoh
@@ -386,6 +387,7 @@ Faucher
 Faucher's
 Favrel
 Ferro
+FeyNobg
 Filmakademie
 Flassari
 Flpv
@@ -668,6 +670,7 @@ Nima
 Nisky
 Noara
 Nobbs
+Nobg
 Noell
 Noland
 Noob

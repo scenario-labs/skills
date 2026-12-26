@@ -191,8 +191,6 @@ check only when the brief depends on that property.
 
 ## Related skills
 
-- `scenario-gpt-image`: when the look needs free composition, exact text or sheets before a pixel
-  cleanup.
 - `scenario-sprite-animation`: when a walk needs more than four directions, or motion falls outside
   the fixed types.
 - `scenario-game-assets`: when grid snapping, palette reduction or engine-ready sets come next.

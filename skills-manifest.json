@@ -160,6 +160,14 @@
       "scenarioAgent": true
     },
     {
+      "name": "scenario-image-segmentation",
+      "description": "Use when an image must be cut apart on Scenario via MCP: a mask of a named, boxed or clicked object, an alpha cutout or transparent PNG, background removal, one PNG per object, splitting a flat picture or poster into transparent layers, or turning alpha into a black and white mask. Keywords: segment, SAM 3.1, mask, matte, cutout, RMBG, remove background, layerize, layers, inpainting mask, Nano Banana Segment.",
+      "group": "Images",
+      "path": "skills/scenario-image-segmentation",
+      "expert": false,
+      "scenarioAgent": true
+    },
+    {
       "name": "scenario-text-overlay",
       "description": "Use when text must appear letter-perfect on generated media: taglines, CTAs, prices, legal supers, lower thirds, end cards, nameplates, or styled rich cards composited over Scenario images and video. Keywords: text overlay, text card, caption card, CTA, legal super, tagline, end card, lower third, price card, HUD text, transparent PNG.",
       "group": "Images",
