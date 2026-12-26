@@ -55,10 +55,14 @@ Shared settings at authoring time:
 Output at authoring time: MP4, 1920 by 1080 at 25 fps for a 16:9 request, a little longer than the
 request (4.24 s for 4 s).
 
-Reference to Video limits: images up to 10 (30 MB each); video clips up to 5, MP4 or MOV, each 2 to
-30 s and 30 s combined; audio clips up to 5, WAV or MP3, each 2 to 30 s and 30 s combined. Every
-reference array takes an array, even for one file. Reference audio guides voice, timing and mood but
-is not played back: a song or narration is remade.
+Reference to Video limits at authoring time:
+
+- Images: up to 10, 30 MB each.
+- Video clips: up to 5, MP4 or MOV, each 2 to 30 s and 30 s combined.
+- Audio clips: up to 5, WAV or MP3, each 2 to 30 s and 30 s combined.
+
+Every reference field takes an array, even for one file. Reference audio guides voice, timing and
+mood but is not played back: a song or narration is remade.
 
 ## Worked example: a two-shot clip with a spoken line
 
