@@ -23,7 +23,7 @@ things:
 | Question                                                                                                                                     | Why it matters                                                                        |
 | -------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
 | **What does the finger do most of the time?** Tap, tap-tap, drag, swipe left/right, hold, aim and release, draw a line, or none (a cutscene) | The ad verb. It decides the controls, the hint hand, the QA bot and the nearest guide |
-| **What is the most satisfying moment?** (a wipe, a merge, a clear, a reveal, a win)                                                          | The signature payoff. It decides the beat sheet's peak at 10–25 s                     |
+| **What is the most satisfying moment?** (a wipe, a merge, a clear, a reveal, a win)                                                          | The signature payoff. It decides the beat sheet's peak                                |
 
 The verb narrows it to a family, and the payoff picks the genre inside it. The genre id goes in
 `intake.json`.
