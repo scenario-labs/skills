@@ -104,9 +104,8 @@ shot needs both, the schema allows the frame inside `referenceImages`, declared 
   - A blockout playblast guides the motion, finished stills the look. It passes on every limb that
     moves in it, so a stepped walk comes back stiff or sliding. Use legless capsule stand-ins and
     say they only mark position, height and pace.
-  - The `scenario-blender-blockout` skill builds them in Blender. It installs locally, so
-    `skill_get` cannot fetch it: unattended without it, run the playblast as given, still scope
-    `@video1` in the prompt, and report the gait risk.
+  - Building the playblast is work in the 3D application. Unattended, run the playblast as given,
+    still scope `@video1` in the prompt, and report the gait risk.
   - Blockout colors leak into the result; a grayscale clip stopped it.
   - To copy a filmed camera move, tag the clip (1280x720 or larger) and also name the move ("copy
     its camera movement, a smooth clockwise orbit"). A tag alone left the shot almost static.
@@ -157,13 +156,11 @@ and tempo, so the score restarts at every cut.
   room tone").
 - Never name what to leave out: "no music" is what the audio filter reads. A track blocked with
   `OutputAudioSensitiveContentDetected` usually traces to such an exclusion. Re-run on the same
-  model with the sound named positively before any provider switch (see the `scenario-moderation`
-  skill).
+  model with the sound named positively before any provider switch.
 - Spoken lines go in quotes, sized to the clip's seconds, speaker and language named, the delivery
   in two or three words, the speaker framed close.
-- Score the sequence once with a music model (see the `scenario-audio` skill) over the assembled cut
-  (`scenario-video-assembly`, or `scenario-seedance-music-video` when the song comes first):
-  re-scoring then costs one audio run, not every shot again.
+- Score the sequence once with a music model over the assembled cut (`scenario-seedance-music-video`
+  when the song comes first): re-scoring then costs one audio run, not every shot again.
 - When music leaks in, re-run with `generateAudio: false` and add sound from a sound-effects or
   video-to-audio model.
 
@@ -171,9 +168,8 @@ and tempo, so the score restarts at every cut.
 
 A `failed` row naming `OutputVideoSensitiveContentDetected` (often with `PolicyViolation`, sometimes
 worded as copyright) is the provider screening the render. The filter belongs to the family: a
-sibling member refuses the same payload, and so does an identical retry. Follow the
-`scenario-moderation` skill: switch provider first, prompt unchanged apart from moving the `@image`
-tags to the alternative's reference field.
+sibling member refuses the same payload, and so does an identical retry. Switch provider first,
+prompt unchanged apart from moving the `@image` tags to the alternative's reference field.
 
 - At authoring time a character read as existing intellectual property stayed blocked whatever the
   wording; a lesser-known one from the same studio passed.

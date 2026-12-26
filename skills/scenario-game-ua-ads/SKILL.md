@@ -44,7 +44,7 @@ or ask. Unattended with no ceiling, stop at the plan and estimate.
 | ----------- | --------------------------------------------------------------------------------- | ---------------------------------------- |
 | 1. Plan     | Ratio, safe zones, second-by-second timeline ([concepts](references/concepts.md)) |                                          |
 | 2. Board    | One text-free still per mechanic at the delivery ratio, from the user's material  | `scenario-game-assets`, `scenario-image` |
-| 3. Clips    | Final-quality takes from the still, or cuts of the user's footage                 | `scenario-video`, `scenario-seedance`    |
+| 3. Clips    | Final-quality takes from the still, or cuts of the user's footage                 | `scenario-video`                         |
 | 4. Logic    | Per take: timing, action crops, end frames, motion                                |                                          |
 | 5. UI       | Hook, HUD, hand, bursts, effects, end card ([ui](references/ui-layers.md))        | `scenario-text-overlay`                  |
 | 6. Assemble | One timeline at the exact length and canvas                                       | `scenario-video-assembly`                |

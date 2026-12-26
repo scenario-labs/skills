@@ -12,7 +12,8 @@ HappyWan generates up to 45 seconds in one pass, with sound, from text plus up t
 images, 10 videos, and 10 audio clips (caps at authoring time: read them off `model_schema_get`).
 This skill is for long-format work on that family: short films, animation, and music videos written
 as one timed script. It teaches the prompt that works, what each reference type controls, and the
-limits to plan around. The older Wan members belong to the `scenario-wan` skill.
+limits to plan around. The older Wan members are outside this skill: find them with `search`,
+`query="wan"`.
 
 Every claim here comes from eleven films of 20 to 45 seconds and one 10 second test, made at
 authoring time and each reviewed frame by frame.

@@ -51,8 +51,9 @@ scope (`team_id`, `project_id`): see the `scenario` skill.
   music and effects as a second stem, so a two-stem split (voice against everything else) is a gap
   to report, not a member to keep hunting for: deliver the speech file and name the missing half.
 
-Per-family contracts: `scenario-elevenlabs` (speech, dubbing, re-voicing, music, SFX),
-`scenario-ace-step` and `scenario-minimax-music` (songs), `scenario-sonilo` (SFX and video scoring).
+Per-family contracts live in one skill per model family, named after it (`scenario-ace-step` for
+ACE-Step). Once a member is picked, match its name against the skill descriptions you have and load
+that one family skill, never several to compare.
 
 ## Worked example: a game sound effect
 

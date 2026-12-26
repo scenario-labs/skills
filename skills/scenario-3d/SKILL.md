@@ -10,14 +10,14 @@ license: MIT
 
 Generate a concept image first, then run image-to-3D: it has a larger catalog and more art direction
 than text-to-3D (`txt23d`). Unattended, bill only inside the task's budget or count, else report the
-price and stop. Per-family contracts: `scenario-meshy`, `scenario-rodin`, `scenario-sparc3d`.
-Walkable scenes and Gaussian splats: `scenario-3d-worlds`. PBR retexture of a finished mesh or
-scene: `scenario-patina-retexture`. Inside Blender: `scenario-blender`, installed from the Scenario
-for Blender extension's [repository](https://github.com/scenario-labs/blender-plugin), so
-`skill_get` cannot fetch it. Connection and the core loop: the `scenario` skill. If a sibling skill
-named here is missing from your available skills, load it with `skill_get` (Scenario MCP) or ask the
-user to install it (https://github.com/scenario-labs/skills#install); unattended, proceed from tool
-schemas and flag the gap.
+price and stop. Per-family contracts live in one skill per model family, named after it. Once a
+member is picked, match its name against the skill descriptions you have and load that one. Walkable
+scenes and Gaussian splats: `scenario-3d-worlds`. Inside Blender: `scenario-blender`, installed from
+the Scenario for Blender extension's [repository](https://github.com/scenario-labs/blender-plugin),
+so `skill_get` cannot fetch it. Connection and the core loop: the `scenario` skill. If a sibling
+skill named here is missing from your available skills, load it with `skill_get` (Scenario MCP) or
+ask the user to install it (https://github.com/scenario-labs/skills#install); unattended, proceed
+from tool schemas and flag the gap.
 
 ## Quick reference
 
@@ -69,16 +69,15 @@ schemas and flag the gap.
 3. `model_schema_get`: inspect image inputs, polycount, PBR, and topology controls. Target 10k to
    50k triangles for this prop; never assume defaults meet that budget. Use only exposed controls:
    - **Numeric field:** read `min` and `max`, else the description.
-   - **Enum:** read `allowed_values` and their topology and count meanings (`scenario-rodin` covers
+   - **Enum:** read `allowed_values` and their topology and count meanings (the Rodin skill covers
      `qualityMeshOption`). A quad count is not a triangle count.
    - **No face control, or the target is below its range:** generate, then remesh down if needed
-     (Refining meshes). Never invent a face field; `scenario-sparc3d` covers members without one.
+     (Refining meshes). Never invent a face field.
 
    Check the output's triangle count against the budget. On quad output, `asset_get` `faceCount`
    counts quads: double it. At authoring time:
-   - Tripo (`faceLimit`) and Meshy (`targetPolycount`, set where `scenario-meshy` says) reached both
-     ends. At 10k, an eight-legged creature kept every leg. Meshy's Smart Topology members capped
-     lower, at 15k or 30k.
+   - Tripo (`faceLimit`) and Meshy (`targetPolycount`) reached both ends. At 10k, an eight-legged
+     creature kept every leg. Meshy's Smart Topology members capped lower, at 15k or 30k.
    - Hunyuan 3D (`faceCount`, from 40k) covers only the top of the range, and Trellis
      (`decimationTarget`, from 100k) starts above it. Remesh only for a target under the member's
      floor.
@@ -218,8 +217,8 @@ moves the price (`standard`: few simple parts; `high`: many or linked): unsure, 
 A biped starts from a T- or A-pose concept (full body, front view, arms clear of the torso, plain
 background): riggers infer joints from the pose. For quads:
 
-- Set quad topology where an image-to-3D schema offers it (`scenario-rodin` and `scenario-meshy`
-  name their controls); the default is usually triangles.
+- Set quad topology where an image-to-3D schema offers it (Rodin and Meshy do); the default is
+  usually triangles.
 - Quad output arrives as FBX. glTF stores triangles only, so any GLB step triangulates: rig with a
   member whose file field lists FBX, check face type in a DCC before promising quads, and deliver
   the quad FBX beside a GLB rig.
@@ -236,7 +235,8 @@ Two schema details decide usability:
   `properties.hasAnimations` true and an `animationFrameCount`, the plain rig false and null.
 
 When only motion is wanted, motion-transfer video models animate a still character image with no
-skeleton: see `scenario-video`.
+skeleton: `recommend` with `capability="video2video"`. They need a driving clip. Without one, use
+`capability="img2video"`.
 
 ## Common mistakes
 

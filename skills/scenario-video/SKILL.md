@@ -10,9 +10,9 @@ license: MIT
 
 Scenario exposes a large video catalog through one MCP loop: text-to-video and image-to-video
 generators plus video-to-video editors, lipsync, upscalers, and deterministic cut/split/concat
-tools. Per-family contracts: `scenario-kling`, `scenario-veo`, `scenario-seedance`,
-`scenario-gemini-omni`, `scenario-luma-video`, `scenario-runway`, `scenario-grok-imagine-video`,
-`scenario-wan`, `scenario-minimax-video`, `scenario-vidu`.
+tools. Per-family contracts live in one skill per model family, named after it (`scenario-veo` for
+Veo). Once a member is picked, match its name against the skill descriptions you have and load that
+one family skill, never several to compare.
 
 Connection and the core generation loop: see the `scenario` skill. If a sibling skill named here is
 missing from your available skills, load it with `skill_get` (Scenario MCP) or ask the user to
