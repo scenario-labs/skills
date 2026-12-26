@@ -29,8 +29,8 @@ is missing from your available skills, load it with `skill_get` (Scenario MCP) o
 install it (https://github.com/scenario-labs/skills#install); unattended, proceed from tool schemas
 and flag the gap.
 
-Family contracts: `scenario-3d-builder`, `scenario-meshy`, `scenario-rodin`,
-`scenario-video-to-motion`. Viewer, captures and engine import: `scenario-3d`.
+Building or reshaping the mesh itself: `scenario-3d-builder`. Viewer, captures and engine import:
+`scenario-3d`.
 
 ## Quick reference: job to member
 
@@ -104,10 +104,10 @@ Limits that decide usability:
   bend a rigid robot like rubber, so do not send rigid bodies to them.
 - **Retarget.** Uthana and Cartwheel motion members auto-rig the uploaded mesh and apply the clip in
   the run. Rodin `animationFiles` bakes FBX clips that match its rig. Rodin `animations` bakes up to
-  10 stock ids as separate clips in one file; ids carry no names, so look for the motion list in
-  `scenario-rodin`, or play a few to learn which clip is which. Rodin regenerates the texture from
-  the reference image. Meshy, Viggle, and Kimodo clips arrive standalone: retarget them in the DCC.
-  Viggle `mixamo` gives the generic 50-joint skeleton for that.
+  10 stock ids as separate clips in one file; ids carry no names, so play a few to learn which clip
+  is which. Rodin regenerates the texture from the reference image. Meshy, Viggle, and Kimodo clips
+  arrive standalone: retarget them in the DCC. Viggle `mixamo` gives the generic 50-joint skeleton
+  for that.
 - **In place or traveling.** Cartwheel has `moveInPlace` and `loop` as fields; no other member has
   one. With `moveInPlace` true the Hips stayed at 0.000 m; false, they moved 4.1 m. With `loop` true
   a clip ran 4 s for 3 asked. Frame 0 of a loop clip is a rest pose. A stock clip with root motion

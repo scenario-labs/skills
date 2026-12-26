@@ -212,7 +212,7 @@ current generation when `recommend` returns it.
 ## Related skills
 
 - `scenario-rigging`: when the mesh must be rigged or animated, which no Hunyuan member does.
-- `scenario-tripo`: when the start is text, or a low-poly mesh must come textured in one run.
+
 - `scenario-3d`: for the viewer, captures and engine import.
 
 ## Common mistakes

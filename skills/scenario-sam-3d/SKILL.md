@@ -63,18 +63,19 @@ Selection inputs on the objects member, used when no mask is given:
 - **Nothing selected means everything.** With no mask, prompt, point or box, the whole image is
   used. That is rarely the intent on a scene photo.
 - **Precise cut.** When a noun phrase picks the wrong instance, make the mask first: `recommend`
-  with `capability="img2img"` and "segment the object as a mask", then pass it in `mask`. Working
-  format for `mask`, seen in one run: an 8-bit RGB PNG, white object on black, the same width and
-  height as `image`, with both at about 1 megapixel (1248 x 832 in that run). Sent with
-  `mask: ["asset_mask"]` and `seed` 7, it returned one GLB of 10,074 faces, one mesh, 1.07 x 0.47 x
-  0.54: the sofa of a room photo, where the noun phrase route had returned 14 meshes. The same mask
-  at the photo's full 2,496 x 1,664 failed twice with the hint "input images have incompatible
-  dimensions", first as the 1-bit PNG a segmentation member returned, then as 8-bit RGB. At
-  authoring time an 8-bit grayscale PNG upload and its RGB twin became one asset. So: resize the
-  photo to about 1 megapixel, resize the mask to match (nearest neighbor, then threshold), convert
-  it to RGB, upload both. For a combined scene, do this before the body run and use the resized
-  photo in all three steps. A failed run was billed in full at authoring time: do not retry the
-  full-size pair.
+  with `capability="img2img"` and "segment the object as a mask", then pass it in `mask`. When
+  several look alike, pick a segmentation member that takes a point or a box: a name repeats the
+  same mistake. Working format for `mask`, seen in one run: an 8-bit RGB PNG, white object on black,
+  the same width and height as `image`, with both at about 1 megapixel (1248 x 832 in that run).
+  Sent with `mask: ["asset_mask"]` and `seed` 7, it returned one GLB of 10,074 faces, one mesh, 1.07
+  x 0.47 x 0.54: the sofa of a room photo, where the noun phrase route had returned 14 meshes. The
+  same mask at the photo's full 2,496 x 1,664 failed twice with the hint "input images have
+  incompatible dimensions", first as the 1-bit PNG a segmentation member returned, then as 8-bit
+  RGB. At authoring time an 8-bit grayscale PNG upload and its RGB twin became one asset. So: resize
+  the photo to about 1 megapixel, resize the mask to match (nearest neighbor, then threshold),
+  convert it to RGB, upload both. For a combined scene, do this before the body run and use the
+  resized photo in all three steps. A failed run was billed in full at authoring time: do not retry
+  the full-size pair.
 
 The schema does not state whether object meshes come textured, their face count, or whether several
 objects keep their positions relative to each other. One run with the prompt "chair" on a cafe photo

@@ -22,9 +22,8 @@ It is the wrong instrument for these jobs:
 
 - a talking video from one still: use an avatar member (`scenario-lipsync-avatars`);
 - a script typed as text: it has no text field and no built-in voice, so make the speech first
-  (`scenario-audio`, `scenario-elevenlabs`);
-- translation and dubbing in one run: use a video translation member (`scenario-lipsync-avatars`,
-  `scenario-video`);
+  (`scenario-audio`);
+- translation and dubbing in one run: use a video translation member (`scenario-lipsync-avatars`);
 - animals, mascots and anthropomorphic characters: the provider says they often sync poorly.
 
 Connection and the core loop: see the `scenario` skill in this repo. Other clip lip sync members,

@@ -226,7 +226,7 @@ When both lanes fit and the output matters, run the same input once on each and 
 
 - `scenario-rigging`: to choose between these rigging members, auto-riggers with stock clips, and
   text or video to motion.
-- `scenario-meshy`: when the mesh must follow a photo or named views closely.
+
 - `scenario-3d`: for the viewer, captures and engine import of the finished file.
 
 ## Common mistakes
