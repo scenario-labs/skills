@@ -18,10 +18,10 @@ the gap.
 
 **Status.** Each page opens with what is proved in the engine, what only offline, what is awaited.
 Laid buildings of real pieces ran in Unreal Engine 5.9, up to a town, a camp of logs and halls under
-the ground; houses drawn from a brief in 5.8.4. The two halves have not run as one, and no style but
-a medieval European one was ever laid there; two others, from one sentence each, stood offline.
-**This skill is the method and one sample, not its code**: the tools are written in the project from
-the pages, in plain Python.
+the ground; houses drawn from a brief in 5.8.4. The two halves have not run as one, and a medieval
+European style and those of three invented peoples were laid there, no other real one; two others,
+from one sentence each, stood offline. **This skill is the method and one sample, not its code**:
+the tools are written in the project from the pages, in plain Python.
 
 ## Two files before any plan
 
