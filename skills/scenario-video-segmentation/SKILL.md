@@ -22,17 +22,20 @@ it with `skill_get` (Scenario MCP) or ask the user to install it
 (https://github.com/scenario-labs/skills#install); unattended, proceed from tool schemas and flag
 the gap.
 
+Unattended, every billed call counts (drafts, comparisons, retries, `prompt_spark`): stay inside the
+task's budget or count, else report the price and stop.
+
 ## Quick reference
 
-| Need                          | Member                                                        |
-| ----------------------------- | ------------------------------------------------------------- |
-| Mask video of a named object  | SAM 3.1 Video                                                 |
-| Main subject on transparency  | Pixelcut Video Background Removal, Video Foreground Extractor |
-| Main subject and its mask     | Video Foreground Extractor, `outputMask: true`                |
-| Solid color keyed out         | Video Chroma Key                                              |
-| Alpha matte, nothing to name  | LTX-2.5 Alpha Gen                                             |
-| Several layers from one clip  | Video to Layers                                               |
-| Alpha or brightness to a mask | Scenario Video to Mask                                        |
+| Need                         | Member                                                        |
+| ---------------------------- | ------------------------------------------------------------- |
+| Mask video of a named object | SAM 3.1 Video                                                 |
+| Main subject on transparency | Pixelcut Video Background Removal, Video Foreground Extractor |
+| Main subject and its mask    | Video Foreground Extractor, `outputMask: true`                |
+| Solid color keyed out        | Video Chroma Key                                              |
+| Alpha matte, nothing to name | LTX-2.5 Alpha Gen                                             |
+| Several layers from one clip | Video to Layers                                               |
+| Brightness to a mask         | Scenario Video to Mask                                        |
 
 ## A named object: SAM 3.1 Video
 
@@ -74,8 +77,10 @@ To follow one person among several, name what sets them apart ("woman in red jac
   compositing.
 - **Video to Layers**: `separationInstruction` says how to divide the clip, not what it shows.
   `maxLayers` 1 to 10 moves the price.
-- **Video to Mask**: detects nothing. It converts `file` into a mask. `sourceChannel` is `auto`,
-  `alpha` or `luminance`, `threshold` runs 0 to 255, `invert` flips the result.
+- **Video to Mask**: detects nothing. It converts the brightness of an opaque `file` into a mask:
+  use `sourceChannel` `luminance`. The schema lists `alpha`, but the backend rejects it, and `auto`
+  did not read alpha in tests. `threshold` runs 0 to 255 (unset keeps the grays), `invert` flips the
+  result.
 
 ## Worked example: a mask video of one jacket
 

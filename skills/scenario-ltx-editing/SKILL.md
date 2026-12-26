@@ -21,6 +21,9 @@ from your available skills, load it with `skill_get` (Scenario MCP) or ask the u
 (https://github.com/scenario-labs/skills#install); unattended, proceed from tool schemas and flag
 the gap.
 
+Unattended, every billed call counts (drafts, comparisons, retries, `prompt_spark`): stay inside the
+task's budget or count, else report the price and stop.
+
 ## Quick reference
 
 Jobs that regenerate or add footage (field names from the live schema):
@@ -166,8 +169,8 @@ Video Translation translates the speech, re-syncs the lips and keeps the music a
 
 - An edit from a text instruction alone (swap an outfit, change the weather) has no member here.
   Shot Edit needs an edited frame; Retake changes a span of time, not a region.
-- The `referenceVideos` tools take 4 to 10 s and several return small frames. A delivery-size or
-  long clip needs chunks, or another instrument.
+- Most `referenceVideos` tools take only a few seconds (per-member caps in the table above) and
+  several return small frames. A delivery-size or long clip needs chunks, or another instrument.
 - Among the one-step tools, relight means day to night, removal means people, added elements mean
   water. Any other change goes through Shot Edit, or Compositing for a pasted element.
 - None of these members transfers motion from a pose or depth map.
@@ -198,8 +201,9 @@ A 10 s clip is good except from 4 s to 6 s, where a hand deforms.
    `parameters={"video": "asset_clip", "prompt": "She lifts the cup with her right hand, takes a slow sip and sets it back on the saucer. Soft cafe ambience, the cup clinks on the saucer.", "retakeMode": "replace_audio_and_video", "startTime": 4, "duration": 2, "aspectRatio": "auto"}`.
    Unattended, run the billed step only inside a budget or count the task states; otherwise report
    the `dry_run` price and stop.
-5. Repeat `model_run` with `wait=false`, then `jobs_wait` with the job id in `job_ids`. On timeout,
-   call it again with the returned `pending_job_ids`, never a second `model_run`.
+5. Repeat `model_run` without `dry_run` and with `wait=false`, then `jobs_wait` with the job id in
+   `job_ids`. On timeout, call it again with the returned `pending_job_ids`, never a second
+   `model_run`.
 6. `asset_display` the result. Watch both joins, at 4 s and 6 s, with sound.
 
 ## What you can control and keep consistent

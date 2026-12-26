@@ -23,6 +23,9 @@ is missing from your available skills, load it with `skill_get` (Scenario MCP) o
 install it (https://github.com/scenario-labs/skills#install); unattended, proceed from tool schemas
 and flag the gap.
 
+Unattended, every billed call counts (drafts, comparisons, retries, `prompt_spark`): stay inside the
+task's budget or count, else report the price and stop.
+
 ## Quick reference
 
 Jobs by the input that triggers them (member names and caps at authoring time):
@@ -53,8 +56,8 @@ Member contracts:
 | FLUX.3 Edit                  | follows the source               | follows the source | MP4 under 15 s and 50 MB, prompt only     |
 | FLUX Video Upscale           | follows the source               | 1.5x to 5x         | source up to 60 s and 50 MB               |
 
-- **Set `duration` on every run.** It defaults to `auto` on the string members, and `auto` is priced
-  as 20 seconds.
+- **Set `duration` on every member that has the field** (Edit does not). It defaults to `auto` on
+  the string members, and `auto` is priced as 20 seconds.
 - `duration` is a string on some members and a number on others. Copying a payload across members
   breaks on this field first.
 - `resolution` defaults to `1080p`. On 3.1, anything above 720p is generated at 720p and upscaled.

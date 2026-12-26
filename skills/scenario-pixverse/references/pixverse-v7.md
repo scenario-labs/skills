@@ -115,7 +115,7 @@ Give every file one job, and say what to take from it.
 - Price the exact payload with `dry_run`: duration and resolution set the price.
 - Waiting time: about 2.5 minutes for 10 seconds, 5 to 10 for 20 seconds, 10 to 14 for a minute.
   When `jobs_wait` times out, call it again with `pending_job_ids`.
-- Failed jobs were refunded, so only a successful run uses up a run limit.
+- Failed jobs were refunded. Each attempt still counts against a run limit the task states.
   - `moderation unavailable` is an outage. The same payload ran after a 3 minute wait. Retry it
     twice at most.
   - `flagged as sensitive` on a harmless prompt: look for a word with a second meaning, change it,

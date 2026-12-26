@@ -28,6 +28,9 @@ load it with `skill_get` (Scenario MCP) or ask the user to install it
 (https://github.com/scenario-labs/skills#install); unattended, proceed from tool schemas and flag
 the gap.
 
+Unattended, every billed call counts (drafts, comparisons, retries, `prompt_spark`): stay inside the
+task's budget or count, else report the price and stop.
+
 ## Quick reference
 
 Jobs and the input that triggers each (names and caps from the live schema, at authoring time):
@@ -145,12 +148,13 @@ input and compare. Unattended, only inside the task's budget or count; otherwise
 
 1. `recommend` with `capability="txt2audio"` and the line's intent ("a calm product voiceover in
    English") to pick a speech member; on `no_match`, stop and report. Run it through its own schema
-   (`model_schema_get`, `dry_run`, then the run inside the task's budget or count, `jobs_wait` until
-   no `pending_job_ids` remain) and keep the audio asset id.
+   (`model_schema_get`, `dry_run`, then the run inside the task's budget or count, else report the
+   price and stop; `jobs_wait` until no `pending_job_ids` remain) and keep the audio asset id.
 2. `search` with `target="models"`, `query="veed fabric"`, `public=true`. Take the newest member,
    e.g. `model_veed-fabric-2-0` (a live hit at authoring time: re-discover each session). No hit:
    stop and report.
-3. `model_schema_get` with that id. Confirm the name of the audio field and its length cap.
+3. `model_schema_get` with that id. Confirm the name of the audio field and its length cap. Read the
+   speech length with `asset_get`: over the cap, shorten the line or split it.
 4. `upload_asset` the portrait (see the `scenario` skill) for its asset id.
 5. `model_run` with `dry_run=true` and
    `parameters={"image": "asset_portrait", "audio": "asset_speech"}`. Read the price: it follows the

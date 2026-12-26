@@ -24,6 +24,9 @@ your available skills, load it with `skill_get` (Scenario MCP) or ask the user t
 (https://github.com/scenario-labs/skills#install); unattended, proceed from tool schemas and flag
 the gap.
 
+Unattended, every billed call counts (drafts, comparisons, retries, `prompt_spark`): stay inside the
+task's budget or count, else report the price and stop.
+
 ## Quick reference
 
 Pick the member by the input in hand (field names from the live schema):
@@ -34,8 +37,8 @@ Pick the member by the input in hand (field names from the live schema):
 | Talking clip from a still     | Avatar  | `image` + `audio`, no setting                                            |
 | Re-act the face or the head   | React   | `video` + `audio` + `modelMode`, `emotion`, `lipsyncMode`, `temperature` |
 
-Find them with `search` (`query="sync lipsync"`, `public=true`: skip hits tagged `Deprecated`) and
-read every cap off `model_schema_get`. At authoring time:
+Find them with `search` (`target="models"`, `query="sync lipsync"`, `public=true`: skip hits tagged
+`Deprecated`) and read every cap off `model_schema_get`. At authoring time:
 
 - Lipsync and Avatar state no length limit. React's audio field says 15 seconds at most, in its
   description only, so no typed constraint rejects a longer file for you: read the duration off
@@ -57,7 +60,7 @@ on Lipsync (default `cut_off`), `lipsyncMode` on React (default `bounce`).
 
 | Value     | Effect                                 | Use when                                   |
 | --------- | -------------------------------------- | ------------------------------------------ |
-| `cut_off` | Cuts off the extra                     | Clip and line already match; a correction  |
+| `cut_off` | Cuts to the shorter input              | Clip and line already match; a correction  |
 | `loop`    | Loops the video                        | A short idle clip under a longer line      |
 | `bounce`  | Bounces the video (forward, then back) | Same, when a loop point would jump         |
 | `silence` | Adds silence                           | The line is shorter and the shot must stay |
@@ -100,7 +103,8 @@ Practitioners report on the provider's own app (untested on Scenario at authorin
 - `head` wants a medium shot or medium close-up, with room for the new head motion.
 - The same source raises `temperature` toward 0.9.
 
-For a line longer than the audio limit, split the audio and the footage at the same points with
+For a line longer than the audio limit, first make the footage as long as the line (repeat the clip
+with `model_scenario-video-concat`). Then split the audio and the footage at the same points with
 `model_scenario-audio-split` and `model_scenario-video-split`. Run each pair, then join the results
 with `model_scenario-video-concat`. These ids are fixed: each is Scenario's single deterministic
 tool for the operation.
@@ -163,8 +167,9 @@ A 9 second generated shot is approved, and the line was rewritten.
    `parameters={"video": "asset_shot", "audio": "asset_line", "syncMode": "cut_off"}`. The cost
    follows the video length, so trim unused footage before pricing. Unattended, run only inside a
    budget or count the task states; otherwise report the price and stop.
-6. Repeat `model_run` with `wait=false`, then `jobs_wait` with the returned job id, re-called with
-   `pending_job_ids` on timeout, never a second `model_run`. Runs can take several minutes.
+6. Repeat `model_run` without `dry_run` and with `wait=false`, then `jobs_wait` with the returned
+   job id, re-called with `pending_job_ids` on timeout, never a second `model_run`. Runs can take
+   several minutes.
 7. `asset_display` the output and watch it with sound. No schema says what happens to the clip's
    original track: confirm the new line is the one you hear.
 8. If the new line now contradicts the face, try the React member on the original shot
@@ -177,8 +182,8 @@ A 9 second generated shot is approved, and the line was rewritten.
 Keep checks light: use what the job already returns, then one local look at the file. Run a heavier
 check only when the brief depends on that property.
 
-- `ffprobe`: duration equals the source (the audio is cut off at the video length with `cut_off`),
-  size and frame rate as the source.
+- `ffprobe`: with `cut_off`, duration equals the shorter of video and audio; size and frame rate as
+  the source.
 - Same frames, source against output (one stacked contact sheet): head position and framing
   identical, mouth moving; expression is read by eye.
 - Words: transcribe the output audio locally and compare with the audio file, only when the brief

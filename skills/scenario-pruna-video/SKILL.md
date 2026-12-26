@@ -28,6 +28,9 @@ with `skill_get` (Scenario MCP) or ask the user to install it
 (https://github.com/scenario-labs/skills#install); unattended, proceed from tool schemas and flag
 the gap.
 
+Unattended, every billed call counts (drafts, comparisons, retries, `prompt_spark`): stay inside the
+task's budget or count, else report the price and stop.
+
 ## Quick reference
 
 The job decides the member (input names from the live schema):
@@ -179,8 +182,8 @@ budget or count; otherwise report both prices.
    `parameters={"video": "asset_clip", "prompt": "Change only the background: replace the office behind the presenter with a sunlit greenhouse full of ferns. Preserve the presenter, her clothing, her motion and lip movement, the camera framing, and the desk in front of her.", "draft": true, "promptUpsampling": false, "seed": 1}`.
    Unattended, run it only inside a count or budget the task states; otherwise report the estimate
    and stop.
-5. Repeat `model_run` with `wait=false`, then `jobs_wait` with the returned job id, re-called with
-   `pending_job_ids` on timeout, never a second `model_run`.
+5. Repeat `model_run` without `dry_run` and with `wait=false`, then `jobs_wait` with the returned
+   job id, re-called with `pending_job_ids` on timeout, never a second `model_run`.
 6. `asset_display` the draft with sound, beside the source. Check what moved, then read the length
    and size with `asset_get`.
 7. Run the approved prompt again with `draft: false`, `dry_run=true` first, inside the same budget.

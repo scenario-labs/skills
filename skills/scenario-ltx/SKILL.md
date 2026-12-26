@@ -21,6 +21,9 @@ skills, load it with `skill_get` (Scenario MCP) or ask the user to install it
 (https://github.com/scenario-labs/skills#install); unattended, proceed from tool schemas and flag
 the gap.
 
+Unattended, every billed call counts (drafts, comparisons, retries, `prompt_spark`): stay inside the
+task's budget or count, else report the price and stop.
+
 ## Quick reference
 
 Jobs, and the input that triggers each:
@@ -126,7 +129,8 @@ s, the rain continuing across the cut.
 - Pass `audio`, an `image` of the performer as first frame, and a short prompt: who performs, the
   action ("a woman sings into a microphone"), the camera and how much the body moves.
 - Type the exact words heard in the track. "The person speaks" alone gives loose lip sync.
-- For a song, feed the isolated vocal, not the full mix.
+- For a song, feed the isolated vocal, not the full mix, then lay the full mix back over the result:
+  the track you feed becomes the soundtrack.
 - The members take the whole file, within their cap. Cut a longer track first with
   `model_scenario-audio-cut` (the platform's one audio trimmer).
 
@@ -196,8 +200,9 @@ The job agents route away from the family by mistake: a performer who follows a 
 4. `model_run` with `dry_run=true` and the exact
    `parameters={"audio": "asset_vocal", "image": "asset_frame", "prompt": "The woman sings into the vintage microphone, lips in sync with the vocal: \"Hold the line, I'm coming home.\" She sways slightly, eyes closing on the last word. The camera pushes in slowly.", "resolution": "720p", "cameraMotion": "dolly_in", "fps": 24}`.
    Unattended, run only inside the task's budget or count; otherwise report the price and stop.
-5. Repeat `model_run` with `wait=false`, then `jobs_wait` with the job id in `job_ids`. On timeout,
-   call it again with the returned `pending_job_ids`, never a second `model_run`.
+5. Repeat `model_run` without `dry_run` and with `wait=false`, then `jobs_wait` with the job id in
+   `job_ids`. On timeout, call it again with the returned `pending_job_ids`, never a second
+   `model_run`.
 6. `asset_display` the result and watch the mouth against the words before rerunning at the delivery
    resolution, `dry_run` first under the same budget rule.
 

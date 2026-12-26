@@ -1,6 +1,6 @@
 ---
 name: scenario-heygen-video
-description: "Use when generating or editing video with HeyGen models on Scenario via MCP: a shot with sound from text, a first frame, or references, b-roll, quoted dialogue, a presenter video written from one brief, a photo that speaks a script or an audio file, lip sync or translation of existing footage, short clips from a long talk, or a face put into a scene still. Keywords: HeyGen Video 1, Video Agent, Avatar 6, Talking Photo, Lipsync, Video Translate, AI Clipping, Image 1, presenter."
+description: "Use when generating or editing video with HeyGen models on Scenario via MCP: a shot with sound from text, a first frame, or references, b-roll, quoted dialogue, a presenter video written from one brief, a photo that speaks a script or an audio file, lip sync or translation of existing footage, short clips from a long talk, or a real face in a presenter's opening still. Keywords: HeyGen Video 1, Video Agent, Avatar 6, Talking Photo, Lipsync, Video Translate, AI Clipping, Image 1, presenter."
 license: MIT
 ---
 
@@ -20,15 +20,18 @@ HeyGen's members on Scenario fall into two groups. Three work from a prompt or a
 The others work from a photo, a speech file, or existing footage: Avatar 6, Talking Photo, Lipsync,
 Video Translate, AI Clipping, and Filler Word Removal. See "Members that take a photo or footage".
 
-Discover them with `search` (`query="heygen"`, `public=true`) and treat `model_schema_get` as the
-contract. Video 1 is the wrong instrument for a long scripted read, a finished speech file, or lip
-sync on existing footage.
+Discover them with `search` (`target="models"`, `query="heygen"`, `public=true`) and treat
+`model_schema_get` as the contract. Video 1 is the wrong instrument for a long scripted read, a
+finished speech file, or lip sync on existing footage.
 
 Connection and the core loop: see the `scenario` skill; model-agnostic video work: the
 `scenario-video` skill; a voice track to use as a reference: the `scenario-audio` skill. If a
 sibling skill named here is missing from your available skills, load it with `skill_get` (Scenario
 MCP) or ask the user to install it (https://github.com/scenario-labs/skills#install); unattended,
 proceed from tool schemas and flag the gap.
+
+Unattended, every billed call counts (drafts, comparisons, retries, `prompt_spark`): stay inside the
+task's budget or count, else report the price and stop.
 
 ## Quick reference
 
@@ -104,16 +107,16 @@ choose the angle the brief needs. The presenter is a stock look: no own face, no
 or audio input, no control of the exact wording. For an exact script or the user's own face, use
 Avatar 6 or Talking Photo. `duration` moves the price, so `dry_run` the chosen length.
 
-## Image 1: a face into a scene still
+## Image 1: the still a presenter video starts from
 
 Image 1 takes `identityImages` (one to five photos of the same person, always an array) and an
 `image`, a scene showing exactly one person. The scene's pose, clothing, light, and setting stay;
 the person's face, hair, and expression come from the photos. It takes no prompt and no mask.
 `aspectRatio` empty keeps the scene's shape. Ask for a few `numOutputs` (1 to 5, moves the price)
 and keep the one that holds identity: the `seed` of the first image is the base and each next image
-uses the next seed. For a still from a text description instead, run `recommend` with capability
-`txt2img`. Use the person's photos with their permission, and check the result at full size before
-it becomes an avatar's first frame.
+uses the next seed. A still that is itself the deliverable belongs to an image skill: run
+`recommend` with capability `img2img` or `txt2img`. Use the person's photos with their permission,
+and check the result at full size before it becomes an avatar's first frame.
 
 ## Members that take a photo or footage
 
@@ -169,8 +172,8 @@ otherwise report both prices.
    `parameters={"prompt": "<Picture 1> is the bottle, label facing camera. <Picture 2> is the kitchen counter it stands on. Slow push in on the bottle as a hand sets a glass beside it. Morning window light. Sound: glass on stone, quiet room.", "referenceImages": ["asset_product", "asset_place"], "duration": "5", "resolution": "480p", "aspectRatio": "16:9", "seed": 7}`.
    Unattended, run only inside a budget or count the task states; otherwise report the price and
    stop.
-5. Repeat `model_run` with `wait=false`, then `jobs_wait` with the returned job id, re-called with
-   `pending_job_ids` on timeout, never a second `model_run`.
+5. Repeat `model_run` without `dry_run` and with `wait=false`, then `jobs_wait` with the returned
+   job id, re-called with `pending_job_ids` on timeout, never a second `model_run`.
 6. `asset_display` the result and check the label against the photo. Once the shot is right, rerun
    at the delivery `resolution` after a new `dry_run`, inside the same budget, and check it again:
    the `seed` repeats a result only with identical inputs.

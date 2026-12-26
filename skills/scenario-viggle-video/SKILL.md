@@ -23,6 +23,9 @@ If a sibling skill named here is missing from your available skills, load it wit
 (Scenario MCP) or ask the user to install it (https://github.com/scenario-labs/skills#install);
 unattended, proceed from tool schemas and flag the gap.
 
+Unattended, every billed call counts (drafts, comparisons, retries, `prompt_spark`): stay inside the
+task's budget or count, else report the price and stop.
+
 ## Quick reference
 
 | Job                                     | Member        | Required inputs                   | Optional inputs                     |
@@ -61,8 +64,9 @@ Limits read from the schemas at authoring time (read them again before a run):
   - With a prompt telling it to replace both, both performers became the first character.
   - Reordering does not make both land. For two characters in one clip, run Video Remix once per
     person on a clip cropped to one performer (`model_scenario-compose-video` with a custom canvas
-    and a negative `x` or `y`, the one deterministic compositor, so the id is fixed), or run
-    `recommend` with `video2video` and say "replace the two people with my two characters".
+    and a negative `x` or `y`, the one deterministic compositor, so the id is fixed) and lay both
+    results back at their place on the original clip with the same compositor, or run `recommend`
+    with `video2video` and say "replace the two people with my two characters".
 
 With one character on the original background, Video Remix and Animate overlap. When both fit, run
 the same clip and image through each once and keep the better take.
