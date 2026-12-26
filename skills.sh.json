@@ -43,7 +43,8 @@
         "scenario-patina-retexture",
         "scenario-orbit-views",
         "scenario-walkable-room",
-        "scenario-playable-ads"
+        "scenario-playable-ads",
+        "scenario-rigging"
       ]
     },
     {
@@ -64,7 +65,8 @@
         "scenario-video-assembly",
         "scenario-motion-loops",
         "scenario-kinetic-film",
-        "scenario-caption-studio"
+        "scenario-caption-studio",
+        "scenario-lipsync-avatars"
       ]
     },
     {
@@ -170,7 +172,16 @@
         "scenario-meshy",
         "scenario-rodin",
         "scenario-sparc3d",
-        "scenario-3d-worlds"
+        "scenario-3d-worlds",
+        "scenario-3d-builder",
+        "scenario-hunyuan-3d",
+        "scenario-tripo",
+        "scenario-trellis",
+        "scenario-sam-3d",
+        "scenario-sperid",
+        "scenario-cartwheel",
+        "scenario-uthana",
+        "scenario-viggle-3d"
       ]
     },
     {
