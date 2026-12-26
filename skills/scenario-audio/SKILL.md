@@ -57,10 +57,11 @@ Per-family contracts: `scenario-elevenlabs` (speech, dubbing, re-voicing, music,
 1. `recommend` with `capability="txt2audio"` and the user's own words as `prompt` ("a game sound
    effect: a heavy wooden chest creaking open"). The ranking returns txt2audio models such as
    `model_elevenlabs-sound-effects-v2` (example only).
-2. `model_schema_get` with that `model_id`. Returns the exact fields: prompt plus controls such as
-   duration or looping.
-3. `model_run` with the same `model_id` and parameters={"prompt": "heavy wooden treasure chest
-   creaking open, single event, dry, no music"}.
+2. `model_schema_get` with that `model_id`. Note the name of the required description field: it
+   varies per family (`text` on the ElevenLabs SFX members, `prompt` on Sonilo's). Controls such as
+   duration or looping sit beside it.
+3. `model_run` with the same `model_id`, filling that field: parameters={"text": "heavy wooden
+   treasure chest creaking open, single event, dry, no music"} on this member.
 4. `jobs_wait` job_ids=["job_xxx"] on any `job_id` returned without assets (`in_progress` after a
    timed-out wait, the backend's `queued` or `in-progress` after `wait=false`), re-calling with the
    returned pending_job_ids on timeout.
@@ -150,8 +151,9 @@ so do not take that pick.
 - Hardcoding generative model IDs: availability differs per team and evolves. Re-discover each
   session, `recommend` for the need or `search` for a name; only the fixed first-party tool ids
   above stay constant.
-- Skipping `model_schema_get`: one audio model's parameters will not fit another (voices, durations,
-  and lyric fields all differ).
+- Skipping `model_schema_get`: one audio model's parameters will not fit another (description field
+  name, voices, durations, and lyric fields all differ). A `prompt` sent where the schema names
+  `text` returns 400 `Input text is required`.
 - Polling `job_get` in a loop: music jobs can run minutes. Use `jobs_wait`; on timeout re-call with
   pending_job_ids.
 - Pasting raw asset URLs into chat: use `asset_display` to play audio.
