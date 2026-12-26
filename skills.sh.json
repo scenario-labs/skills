@@ -160,7 +160,14 @@
         "scenario-minimax-music",
         "scenario-elevenlabs",
         "scenario-ace-step",
-        "scenario-sonilo"
+        "scenario-sonilo",
+        "scenario-audio-studio",
+        "scenario-gemini-tts",
+        "scenario-heygen-voice",
+        "scenario-lyria",
+        "scenario-minimax-speech",
+        "scenario-qwen-tts",
+        "scenario-seed-audio"
       ]
     },
     {

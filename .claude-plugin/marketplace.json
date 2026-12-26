@@ -208,7 +208,14 @@
         "./skills/scenario-minimax-music",
         "./skills/scenario-elevenlabs",
         "./skills/scenario-ace-step",
-        "./skills/scenario-sonilo"
+        "./skills/scenario-sonilo",
+        "./skills/scenario-audio-studio",
+        "./skills/scenario-gemini-tts",
+        "./skills/scenario-heygen-voice",
+        "./skills/scenario-lyria",
+        "./skills/scenario-minimax-speech",
+        "./skills/scenario-qwen-tts",
+        "./skills/scenario-seed-audio"
       ]
     },
     {
