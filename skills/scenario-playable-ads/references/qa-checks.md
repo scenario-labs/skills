@@ -119,7 +119,8 @@ QA only; a shipped file never wraps the canvas.
   check. The default is (0.5, 0.55) of the view: keep the screen center free of buttons.
 - `COMPARE` maps storyboard frames to recording frames for `storyboard_vs_real.jpg`.
 - A level a good player clears faster can declare `ACTIVE_LENGTH = (lo, hi)`; the check is then
-  named `active_length_<lo>_<hi>s`. Keep the ad itself 35 to 45 s, and never pad the level.
+  named `active_length_<lo>_<hi>s`. Keep the ad itself 35 to 45 s, and never pad the level. QA times
+  the end card, never the signature payoff.
 - `qa.py --only ...` writes `qa/report_<only>.json` and leaves `report.json` alone. A 3D game's full
   run takes about 2.5 minutes (WebGL in software).
 

@@ -23,7 +23,7 @@ things:
 | Question                                                                                                                                     | Why it matters                                                                        |
 | -------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
 | **What does the finger do most of the time?** Tap, tap-tap, drag, swipe left/right, hold, aim and release, draw a line, or none (a cutscene) | The ad verb. It decides the controls, the hint hand, the QA bot and the nearest guide |
-| **What is the most satisfying moment?** (a wipe, a merge, a clear, a reveal, a win)                                                          | The signature payoff. It decides the beat sheet's peak at 10–25 s                     |
+| **What is the most satisfying moment?** (a wipe, a merge, a clear, a reveal, a win)                                                          | The signature payoff. It decides the beat sheet's peak                                |
 
 The verb narrows it to a family, and the payoff picks the genre inside it. The genre id goes in
 `intake.json`.
@@ -76,6 +76,9 @@ When there is no guide, build from the skeleton every playable shares:
 | 10–25 s | Escalation to the signature payoff, the biggest and loudest moment                               |
 | 25–40 s | The ending: a win for good play, an honest near-fail otherwise, or the time cap                  |
 | end     | The end card, with a tease of what comes next (see [make-them-install.md](make-them-install.md)) |
+
+These times are the default for a genre with no guide. Where a genre guide times a beat differently,
+the guide wins.
 
 Plan one extra review round. After it passes QA:
 
