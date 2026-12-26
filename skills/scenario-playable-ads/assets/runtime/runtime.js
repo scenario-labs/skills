@@ -1382,6 +1382,7 @@
   // bold text with a dark outline, the house style of mobile game HUDs
   // o.maxW (v7): shrink the size until the text fits that width, for titles and headlines in any language
   // o.fixed (v7): a number that never changes by design (a price, a cost): hud_numbers_move_in_play skips it
+  // returns the size drawn: a second pass over the same text with another o.sw passes it as o.size, or the two differ
   draw.text = function (c, str, x, y, o) {
     o = o || {};
     let size = o.size || 32;
@@ -1411,6 +1412,7 @@
     c.fillText(str, x, y);
     if (QA.track && c.globalAlpha > 0.3)
       trackText(c, String(str), x, y, size, o.fixed);
+    return size;
   };
   // v5, QA only: where each text landed this frame, in CSS pixels, for the text-overlap check
   let textNow = [];

@@ -198,6 +198,23 @@ describe("text and shapes", () => {
     expect(over).toEqual([]);
   });
 
+  it("returns the size it drew, so a second pass with a thinner outline matches the first", async () => {
+    const { PA } = await booted();
+    const r = recorder();
+    const px = () =>
+      Number(/ (\d+)px /.exec(String(r.of("font=").at(-1)?.[0]))?.[1]);
+    r.ctx.measureText = (s: string) => ({ width: s.length * px() * 0.6 });
+    const off: number[] = [];
+    for (let maxW = 200; maxW <= 400; maxW++) {
+      const o = { size: 64, sw: 12, maxW };
+      const size = PA.draw.text(r.ctx, "LOCKED IN!", 0, 0, o);
+      const halo = px();
+      PA.draw.text(r.ctx, "LOCKED IN!", 0, 0, { size, sw: 5, maxW });
+      if (px() !== halo || size !== halo) off.push(maxW);
+    }
+    expect(off).toEqual([]);
+  });
+
   it("registers a button hit area only when it has an action", async () => {
     const fn = vi.fn();
     const env = await loadRuntime();
