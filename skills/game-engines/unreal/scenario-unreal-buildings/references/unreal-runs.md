@@ -65,9 +65,9 @@ can go to waiting, and a queue of long tasks leaves no slot to correct a mistake
 
 ## Making
 
-- **Remake what its inputs changed, nothing else**: a key by content of the plan resolved, the
-  ground, the trades it names and the code that acts. A proof (made from nothing aside, compared to
-  the byte) lets a tool be rewritten faster with no building made again.
+- **Remake what its inputs changed, nothing else**: a key by content of the plan resolved, the style
+  sheet and the profile, the ground, the trades it names and the code that acts. A proof (made from
+  nothing aside, compared to the byte) lets a tool be rewritten faster with no building made again.
 - As many buildings at once as there is room: one idle core, 10 GB of memory left. A process takes
   0.3 to 4 GB, the editor 16.
 - Never two makings of one building at once: they share a folder and one fails. A lock a building,

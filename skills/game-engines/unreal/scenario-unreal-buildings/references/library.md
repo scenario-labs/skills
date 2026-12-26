@@ -45,7 +45,9 @@ slate. As they are written there:
 - **A piece** gives `what` as its kind (`table`) and its plain words in `says`. Its `size_m` is
   three ranges: width, depth, height. It carries no `needs`: the front's rule, where it stands and
   what each sibling is made as are read in the catalog's entry of that kind, under `piece_kinds`
-  ([`catalog_programs.json`](../assets/sample/catalog_programs.json)).
+  ([`catalog_programs.json`](../assets/sample/catalog_programs.json)). The sample writes out three
+  kinds: `table`, `bed`, `settle`. The project writes the entry of each other kind it asks for
+  before that piece is made. Until then its request stays open.
 - **A small work** (firedogs, a lantern) is asked by a work of the constructions, with its three
   ranges and no words.
 

@@ -375,7 +375,7 @@
     "plan.frame": {
       "value": {
         "roof": "king_post_truss",
-        "trusses_at_m": [4.55],
+        "trusses_at_m": [4.25],
         "purlins_per_slope": 1,
         "beams": 4
       },
