@@ -73,6 +73,7 @@ Choose the route by what must survive:
 
 - The wording only: type the script and use a library voice. Suited to volume and plain information.
 - A specific person's voice: type the script and clone from a recording, with their permission.
+  Unattended with no permission stated in the task, stop and report.
 - A specific performance: record the take, then Speech to Speech. Pauses, emphasis, and pacing stay,
   and only the voice changes. Practitioners report that typed speech sounds read and that a clone
   misses the speaker's own pacing, which is the case for this route.
