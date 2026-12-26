@@ -86,7 +86,8 @@
         "./skills/scenario-motion-loops",
         "./skills/scenario-kinetic-film",
         "./skills/scenario-caption-studio",
-        "./skills/scenario-lipsync-avatars"
+        "./skills/scenario-lipsync-avatars",
+        "./skills/scenario-descript"
       ]
     },
     {

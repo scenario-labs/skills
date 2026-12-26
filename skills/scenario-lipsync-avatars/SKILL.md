@@ -22,7 +22,8 @@ direction for the performance, never a scene prompt.
 
 Provider depth, for the member in use: [references/pruna.md](references/pruna.md),
 [references/heygen.md](references/heygen.md),
-[references/other-providers.md](references/other-providers.md) (every other provider).
+[references/other-providers.md](references/other-providers.md) (every other provider). Descript
+Lipsync 2.5 also has its own skill, `scenario-descript`.
 
 Connection and the core loop: see the `scenario` skill in this repo; the dubbing chain, face
 preflight and general video generators: `scenario-video`; making the speech: `scenario-audio`. If a

@@ -1133,6 +1133,7 @@ desaturated
 desaturates
 desaturating
 desaturation
+descript
 destructibles
 desync
 desynchronized
