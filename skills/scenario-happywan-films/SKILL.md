@@ -54,10 +54,11 @@ authoring time: a standard member, cheaper and slower, and Prime, faster and dea
 - Renders are long: 18 to 64 minutes on the standard member and 3 to 30 on Prime at authoring time.
   Re-call `jobs_wait` with `pending_job_ids` until the job ends. Never resubmit a job that is still
   running.
-- Unattended, start billed work only inside a budget the task states. Otherwise report the `dry_run`
-  price and stop. Never lower a stated resolution, length, or aspect to fit a budget: report the
-  quotes and stop.
-- A job that ends in failure may be relaunched once, on Prime, when its quote still fits the budget.
+- Unattended, start billed work only inside a budget or count the task states. Otherwise report the
+  `dry_run` price and stop. Never lower a stated resolution, length, or aspect to fit a budget:
+  report the quotes and stop.
+- A job that ends in failure may be relaunched once, on Prime, when it still fits the budget or
+  count.
 
 ### How long, and with which member
 
