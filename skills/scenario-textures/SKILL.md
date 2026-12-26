@@ -86,6 +86,15 @@ schemas and flag the gap.
    sheet shows any seam instantly.
 8. `asset_download` the final asset for engine import.
 
+## Related skills
+
+- `scenario-patina`: for PATINA, the material family behind the map extractors and the
+  prompt-to-material model.
+- `scenario-patina-retexture`: to retexture an existing mesh with PATINA materials.
+- `scenario-meshy`: for the Meshy retexture contract.
+- `scenario-tripo`: for Tripo texturing of a mesh.
+- `scenario-3d`: for the 3D-to-3D pipeline.
+
 ## Common mistakes
 
 - Skipping `model_schema_get`: parameter names differ per model and most models reject an empty

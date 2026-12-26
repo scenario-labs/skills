@@ -92,6 +92,11 @@ criteria and report the checks it did not get.
    `canvasHeight` set to the completion's size, and `fps` at its frame rate (the field defaults to
    30). Check the sync per `scenario-video-assembly`, then `asset_download`.
 
+## Related skills
+
+- `scenario-seedance`: modes, conditioning and sound for the takes you draft.
+- `scenario-video-assembly`: laying music on the 1080p completion.
+
 ## Common mistakes
 
 - Rendering the variations at the delivery resolution: every discarded take costs its full 1080p

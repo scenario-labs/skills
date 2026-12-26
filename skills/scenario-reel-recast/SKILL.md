@@ -114,6 +114,14 @@ Outcomes at authoring time, best first:
    `canvasMode: "custom"` with numeric `canvasWidth` and `canvasHeight` at its size, `fps` at its
    frame rate. Then `asset_download` it and measure sync on that file (see Common mistakes).
 
+## Related skills
+
+- `scenario-seedance`: edit mode, references and moderation.
+- `scenario-seedance-drafts`: reviewing takes and finishing only the picks.
+- `scenario-viggle-video`: when the performer is a character image moved by the reel's motion, not
+  an edit of the reel.
+- `scenario-video-assembly`: timeline and sync of the final.
+
 ## Common mistakes
 
 - Muting, extracting or muxing the song with local ffmpeg: each step has a tool model above. Local

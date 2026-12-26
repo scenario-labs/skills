@@ -126,6 +126,13 @@ are `array: true`, where a bare id is silently dropped and the run succeeds havi
 4. Grain last, on that output, so its texture is sized for the shipping frame.
 5. `asset_display` to review, `asset_download` to save.
 
+## Related skills
+
+- `scenario-image`: prompt-driven edits and masked inpainting.
+- `scenario-segmentation`: masks, alpha cutouts and splitting an image into layers.
+- `scenario-gemini-image`: edits that include upscaling to 8K, cutouts or a layer split.
+- `scenario-recraft`: tracing a raster into editable SVG.
+
 ## Common mistakes
 
 - Reaching for an `image_edit` MCP tool, or for local ImageMagick or Pillow: the surface is

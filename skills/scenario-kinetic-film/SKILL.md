@@ -153,6 +153,13 @@ lands on the last hit.
 8. **Master.** `render.py . --res 4k` and `finish.py`: a 4K master under 1 GB and a 1080p version,
    each checked. `--vertical` adds a 9:16 version (the film centered on black) when the brief asks.
 
+## Related skills
+
+- `scenario-ace-step`: when the music bed needs a `bpm` field and an instrumental switch.
+- `scenario-audio-studio`: when the score must follow a tempo or hit the film's cuts.
+- `scenario-elevenlabs`: when the one-shot sound kit is made as sound effects.
+- `scenario-kinetic-music-video`: when the user brings the song.
+
 ## Common mistakes
 
 - **Parking between hits.** A film can land every cut on the beat and still read as slides: a word

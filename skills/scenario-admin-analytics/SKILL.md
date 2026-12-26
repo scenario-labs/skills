@@ -144,6 +144,12 @@ job counts, a three-month CSV, and a PDF."
    verification is unavailable. Test dashboard filters against known totals. Keep customer artifacts
    local.
 
+## Related skills
+
+- `scenario-team-admin`: acting on what the usage shows, such as restricting models, capping a
+  member's spend or auditing API keys.
+- `scenario-task-tracking`: a project that bills Creative Units to tasks of the team's tracker.
+
 ## Common mistakes
 
 - Treating an authentication project as the only possible analytics filter, or assuming team scope

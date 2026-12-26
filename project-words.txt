@@ -1036,6 +1036,7 @@ Zstd
 Zsub
 aabb
 abarichello
+adelay
 adge
 adtools
 aekit
@@ -1046,10 +1047,12 @@ aerendercore
 aerenders
 aescripts
 afade
+amix
 anguli
 animbp
 aniso
 anthropics
+anullsrc
 apad
 appleid
 applovin
@@ -1074,6 +1077,7 @@ bilal
 bilibin
 binet
 binormals
+birefnet
 birp
 bisociation
 bitangent
@@ -1087,6 +1091,7 @@ bluu
 bmap
 bmesh
 bokeh
+bria
 byref
 camo
 captioner
@@ -1102,6 +1107,7 @@ coaxiality
 contrapposto
 coordsys
 coveragerc
+creatify
 criss
 csound
 cycs
@@ -1139,6 +1145,7 @@ ditko
 dkcgi
 dmrq
 dnach
+dreal
 dsdiv
 dsmax
 dsmaxbatch
@@ -1148,6 +1155,7 @@ dynamesh
 dynres
 dyntopo
 ebur
+ecommerce
 edemaistre
 edstudios
 elttob
@@ -1165,6 +1173,8 @@ fbaipublicfiles
 fcurve
 fcurves
 ffprobe
+fibo
+fleurs
 floreo
 fourcc
 fract
@@ -1172,6 +1182,7 @@ fribidi
 frontalis
 furigana
 gacha
+gaussians
 gdext
 gdshader
 gdshaderinc
@@ -1204,6 +1215,7 @@ ijacobs
 imager
 imagers
 imgui
+imread
 inbetween
 ingame
 inlines
@@ -1239,14 +1251,19 @@ kbps
 kenzo
 ketsu
 keyer
+kimi
+kimodo
 kling
 koma
+kore
 krea
 kuaishou
 lacunarity
 laggy
 lanczos
 layerize
+layerizer
+layerizers
 legalizer
 lerp
 lerped
@@ -1265,6 +1282,7 @@ ligne
 limboai
 lkfs
 lmbake
+longanhuan
 lookdev
 lookdev's
 loras
@@ -1272,6 +1290,7 @@ lufs
 luhrmann
 luma
 luts
+lyria
 magick
 maketx
 mamoworld
@@ -1322,6 +1341,7 @@ nexrender
 ngons
 nihei
 nlapinski
+nobg
 nobuy
 noice
 nopill
@@ -1354,6 +1374,7 @@ pcall
 pdftoppm
 pheomelanin
 phonk
+phota
 physx
 pixol
 pixols
@@ -1370,7 +1391,10 @@ previs
 procerus
 proresks
 proxified
+pruna
 pyflakes
+pygltflib
+pyin
 pymel
 pymxs
 qtmax
@@ -1393,6 +1417,7 @@ rects
 redirector
 refmb
 refr
+refsr
 regenerable
 reimports
 relocators
@@ -1403,6 +1428,7 @@ remeshers
 remeshes
 remeshing
 removability
+remux
 reparent
 reparented
 reparenting
@@ -1455,6 +1481,7 @@ rigify
 rileyb
 riso
 risograph
+rmbg
 roas
 rrect
 sbegrenzungen
@@ -1477,15 +1504,19 @@ sleitnick
 slerp
 smin
 smpte
+sourceful
 spammy
 spctl
 specularly
 speculars
+sperid
 sphn
 splotchiness
 ssel
+ssml
 steamcmd
 sternocleidomastoid
+stft
 strobing
 strokey
 stylua
@@ -1508,6 +1539,7 @@ thock
 threed
 thresholded
 ticka
+tongyi
 toon
 tove
 traj
@@ -1615,6 +1647,7 @@ upscales
 upvalue
 urasawa
 ustwo
+uthana
 utrace
 uxml
 vace
@@ -1626,6 +1659,7 @@ veraktt
 verts
 vfbl
 vidu
+viggle
 virtualizes
 viseme
 vivox
@@ -1635,6 +1669,7 @@ vray
 vraylightmix
 vraymtl
 vrimg
+vsplat
 vsync
 washi
 wdth

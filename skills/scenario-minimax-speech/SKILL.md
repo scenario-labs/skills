@@ -1,0 +1,185 @@
+---
+name: scenario-minimax-speech
+description: "Use when generating speech with MiniMax Speech models on Scenario via MCP: narration, voiceover or character lines read by a preset voice, pauses of an exact length written in the script, laughs and sighs inside a line, an emotion setting per take, speed, pitch and volume control, a language or dialect boost, number reading in English, mono or stereo output at a chosen sample rate. Keywords: MiniMax Speech 2.8 HD, Speech 2.8 Turbo, text-to-speech, TTS, pause tags, emotion, languageBoost."
+license: MIT
+---
+
+# Scenario MiniMax Speech
+
+## Overview
+
+MiniMax Speech reads a script in one of a closed list of preset voices. Two tiers share one schema:
+HD and Turbo. Text is the only input, so the family does not clone a voice, re-voice a recording, or
+dub a video. Its controls are settings, not prose: an `emotion` value per take, numeric speed, pitch
+and volume, and two markups inside the script, one for timed pauses and one for reactions. Treat
+`model_schema_get` as the contract.
+
+| Job                                        | Trigger                                           |
+| ------------------------------------------ | ------------------------------------------------- |
+| Narration or a line in a preset voice      | `text`, `voiceId`                                 |
+| A pause of an exact length                 | `<#x#>` between two parts of `text`, x in seconds |
+| A laugh, sigh, or breath inside a line     | an interjection in parentheses in `text`          |
+| Set the mood of a take                     | `emotion`                                         |
+| Pace, register, loudness                   | `speed`, `pitch`, `volume`                        |
+| Native read in another language or dialect | `languageBoost`                                   |
+| Numbers read correctly in English          | `englishNormalization`                            |
+| Drafts and bulk lines                      | the Turbo tier, same fields                       |
+
+Connection and the core loop: see the `scenario` skill in this repo; model-agnostic audio work: the
+`scenario-audio` skill; laying voice tracks on a video: the `scenario-video-assembly` skill. If a
+sibling skill named here is missing from your available skills, load it with `skill_get` (Scenario
+MCP) or ask the user to install it (https://github.com/scenario-labs/skills#install); unattended,
+proceed from tool schemas and flag the gap.
+
+## Quick reference
+
+Both tiers, at authoring time, read off the live schemas:
+
+| Field                  | Values                                                                        | Default      |
+| ---------------------- | ----------------------------------------------------------------------------- | ------------ |
+| `text`                 | up to 10,000 characters; carries the cost                                     | required     |
+| `voiceId`              | 17 presets, named by character (age, gender, tone)                            | `Wise_Woman` |
+| `emotion`              | auto, happy, sad, angry, fearful, disgusted, surprised, calm, fluent, neutral | auto         |
+| `speed`                | 0.5 to 2                                                                      | 1            |
+| `pitch`                | -12 to 12                                                                     | 0            |
+| `volume`               | 0 to 10                                                                       | 1            |
+| `languageBoost`        | Automatic, None, or one of about 40 languages and dialects                    | Automatic    |
+| `englishNormalization` | boolean; slightly slower                                                      | false        |
+| `sampleRate`           | 8,000 to 44,100 Hz                                                            | 32,000       |
+| `bitrate`              | 32,000 to 256,000                                                             | 128,000      |
+| `channel`              | mono, stereo                                                                  | stereo       |
+
+The two tiers differ by tier only: same fields, same voices. Turbo is the draft and volume tier, HD
+the finishing tier; `dry_run` both on the real script to see the gap.
+
+Neither tier has a seed, a file format field, an instruction field, SSML, or a pronunciation
+dictionary. A take cannot be repeated, so keep every file you approve.
+
+## Direction: two markups and one setting
+
+**Pauses.** Write `<#x#>` between two parts of the script, with x in seconds from 0.01 to 99.99:
+`Step one. <#1.5#> Step two.` The pause is exact, which punctuation never is. Put it between spoken
+segments, not at the very start or end.
+
+**Reactions.** An interjection in parentheses is performed where it stands: `(laughs)`, `(sighs)`,
+`(breath)`. The schema gives examples, not a closed list, and the examples differ slightly between
+the tiers. Use them sparingly and check the take: an unsupported one may be read aloud. At authoring
+time, against a control take without the markup, `(laughs)` and `(sighs)` came back as short
+non-silent bursts of about 0.4 s in place, heard as a short laugh and a short sigh, and the words
+were not spoken. A laugh, a sigh and breathing as a run of sounds is better made one clip per sound
+(outside this family: `recommend` with `txt2audio`) and joined locally.
+
+**Emotion.** `emotion` is one value for the whole run. `auto` picks a tone from the text. For a
+script whose mood turns, split it at the turn and run each part with its own value, same `voiceId`
+and same numeric settings, then join the parts. The effect is mild: at authoring time, `sad` against
+`happy` on one line slowed it from 0.80 s to 1.14 s and left median pitch unchanged. Pair it with
+`speed` when the contrast must be clear.
+
+There is no field for a direction in plain words, and a stage direction written into `text` is
+spoken. The presets are named for a character, so cast the voice before tuning settings.
+
+Pronunciation has one lever: spelling. Respell a misread name the way it sounds, write an acronym as
+spaced letters, and turn on `englishNormalization` when an English script holds numbers, dates, or
+prices.
+
+## Language
+
+`languageBoost` improves handling of one language or dialect; `Automatic` detects it from the text.
+Set it explicitly for a non-English script, and keep one language per run. At authoring time a short
+English read kept every word, and a page read in three languages came back with several word errors
+(one run each): transcribe every non-English take before using it (`recommend` with capability
+`audio2txt`).
+
+## Output settings
+
+Mono is enough for a voice track and gives a smaller file. Raise `sampleRate` and `bitrate` for a
+final narration; the lowest `sampleRate` is phone quality. `volume` sets loudness, not intensity:
+use `emotion` for that.
+
+## When to pick this family, when to look elsewhere
+
+Pick it for a steady narration or a character line from a preset voice, when timing matters (exact
+pauses) and settings are preferred to prompt craft. When the voice matters, compare it with other
+speech members on the user's own script.
+
+Look elsewhere, by hard limit:
+
+- A cloned or custom voice, or a voice designed from a description: `recommend` with `txt2audio` and
+  that need in the prompt.
+- Delivery directed in plain words, a repeatable take by seed, or several speakers in one run:
+  `recommend` with `txt2audio`.
+- Re-voicing or cleaning a recording: `recommend` with `audio2audio`.
+- Dubbing a video or syncing lips: `recommend` with `video2video` or `audio2video`.
+
+Speech has two lanes: a purpose-built speech member like these, and general-purpose video models
+that generate picture and voice together. When the line ends up on a generated talking shot, check
+both with `recommend`, which compares the live members each session.
+
+## Worked example: a timed how-to narration
+
+Draft on Turbo, finish on HD.
+
+1. `search` with `target="models"`, `query="minimax speech"`, `public=true`, and take the newest
+   non-deprecated tier pair, e.g. `model_minimax-speech-2-8-turbo` (a live hit at authoring time:
+   re-discover each session).
+2. `model_schema_get` with that id: read the `voiceId` values and the caps.
+3. `model_run` with that `model_id`, `dry_run=true`, and
+   `parameters={"text": "Fold the paper in half. <#1.2#> Press the crease with your thumb. <#2#> Now open it again. (breath) You should see a clean line.", "voiceId": "Calm_Woman", "emotion": "calm", "speed": 0.95, "languageBoost": "English", "channel": "mono"}`:
+   the script length sets the price. Unattended, run only inside the budget the task states;
+   otherwise report the price and stop.
+4. Repeat `model_run` with `wait=false`, then `jobs_wait` with the returned job id, re-called with
+   `pending_job_ids` on timeout, never a second `model_run`. On `no_match`, stop and report.
+5. `asset_display` the take. Check the pauses against the picture, and transcribe it to confirm no
+   markup was spoken.
+6. When the script and settings hold, `dry_run` the same parameters on the HD member with
+   `sampleRate` and `bitrate` raised, then run it within the same budget. The take will differ
+   slightly: there is no seed.
+
+## Replaced members
+
+| Old member       | Use instead |
+| ---------------- | ----------- |
+| Speech 2.6 HD    | HD tier     |
+| Speech 2.6 Turbo | Turbo tier  |
+
+## Check the result
+
+Keep checks light: use what the job already returns, then one local look at the file. Run a heavier
+check only when the brief depends on that property.
+
+- `ffprobe` the duration: each `<#x#>` adds about x seconds.
+- Transcribe one take locally, word timestamps on: no pause tag or interjection word spoken.
+- Markup in place: gaps in the same word timestamps and a per-0.1 s level show a silent gap (pause
+  tag) or a non-silent burst (interjection) where the markup stands.
+
+## What you can control and keep consistent
+
+- **Preset voice** (`voiceId`, 17 presets, both tiers): one cast voice held across every line of a
+  series; cast it before tuning settings.
+- **Timed pauses** (`<#x#>` in `text`): exact gaps in seconds, to time narration against picture;
+  see "Direction: two markups and one setting".
+- **Emotion per take** (`emotion`): the tone of a whole run; split a script at a mood turn and keep
+  `voiceId` and the numbers the same.
+- **Pace, register, loudness** (`speed`, `pitch`, `volume`): the same values on every part keep
+  joined takes matching.
+- **Language and numbers** (`languageBoost`, `englishNormalization`): one language per run, numbers
+  and dates read correctly.
+
+## Related skills
+
+- `scenario-seed-audio`: when the voice is designed from a description or cloned, or several
+  speakers share one script.
+- `scenario-gemini-tts`: when two speakers share one file.
+- `scenario-qwen-tts`: when delivery is directed in plain words instead of settings.
+- `scenario-elevenlabs`: when a recording must be re-voiced or dubbed.
+- `scenario-audio`: for what audio families share.
+
+## Common mistakes
+
+- Writing a pause as "(pause)" or an ellipsis and expecting a set length: use `<#x#>`.
+- A pause tag at the start or end of `text`, or outside the 0.01 to 99.99 range.
+- A direction written as a sentence in `text`: it is spoken. Use `emotion`, the voice, or wording.
+- One `emotion` for a script whose mood turns: split into runs.
+- Leaving `languageBoost` on Automatic for a short non-English line, then not checking the words.
+- Expecting the same take twice: there is no seed.
+- Asking for a cloned voice or a re-voiced recording: no member takes audio.

@@ -99,11 +99,11 @@ fine locally: differencing, seam math, edge reads, and window searches need pixe
 
 Frame order is verified, never assumed. Extracted frames share one `createdAt` and carry no index in
 `metadata`, so their order exists only in the job row's `assetIds`, and that list has come back out
-of time order (a confirmed defect at authoring time). Before any stride math, slice, or assembly,
-pass the ids to the grid maker in returned order and read the contact sheet against the clip's free
-`firstFrame` and `lastFrame` (`asset_get`) and its motion: a frame that breaks continuity is out of
-place, and the corrected order is carried as your own id list from then on. Never rebuild order from
-listings, timestamps, or `search`.
+of time order. Before any stride math, slice, or assembly, pass the ids to the grid maker in
+returned order and read the contact sheet against the clip's free `firstFrame` and `lastFrame`
+(`asset_get`) and its motion: a frame that breaks continuity is out of place, and the corrected
+order is carried as your own id list from then on. Never rebuild order from listings, timestamps, or
+`search`.
 
 ## Worked example: a seamless idle loop from a still
 
@@ -158,6 +158,13 @@ listings, timestamps, or `search`.
    opaque frames already on its field. `asset_download` frames with `format="png"` and the preview
    with `format="gif"`, and omit `format` on a video asset, which rejects `mp4`.
 
+## Related skills
+
+- `scenario-retro-diffusion`: when the sprite is pixel art and its animation member makes the cycle.
+- `scenario-flux-video`: when poses must be pinned to frame indices.
+- `scenario-ltx`: when a cinemagraph or first-and-last-frame loop is the route.
+- `scenario-segmentation`: when frames need an alpha cutout.
+
 ## Common mistakes
 
 - Identical first and last frames with a bare prompt: that asks for a freeze, not a loop; the motion
@@ -177,21 +184,18 @@ listings, timestamps, or `search`.
   ([references/lane-schemas.md](references/lane-schemas.md)).
 - Photo upscalers on pixel frames: they invent texture; use the pixel-preserving routes in
   `scenario-game-assets`.
-- Shipping a sheet unstepped: per-frame steps return new ids and order lives only in the lists you
-  pass, so carry the frame-to-output mapping (never rebuild it from listings or timestamps), then
-  compare sheet to preview before delivery.
+- Shipping a sheet unstepped: per-frame steps return new ids, so carry the frame-to-output mapping,
+  then compare sheet to preview before delivery.
 - Assembling deliverables locally because the frames are already on disk: analysis pulls the clip
   down, local assembly then looks free, and the frames never become assets, leaving the collection
   holding a sheet nobody else can reach.
 - Ping-pong or loop flags set blind: watch the downloaded GIF and match the assembler to it.
-- Launching the rest of a batch after its first 429. On `parallel-custom-jobs` the refused run
-  created no job: keep at most `actionLimit` jobs in flight, launching it and the rest only as
-  `jobs_wait` retires jobs (with none in flight at the refusal, report the items not launched and
-  stop). Other classes follow the `scenario` skill, never a re-submit inside `remainingSeconds`.
-  Some video lanes accept a burst and return failed, refunded jobs instead
-  ([directional cycles](references/directional-cycles.md)). Relaunch those failed items within the
-  same limit. Never drop an item silently: relaunch it under these rules or report it as not
-  launched.
+- Launching the rest of a batch after its first 429. Follow the `scenario` skill's 429 classes: on
+  `parallel-custom-jobs` the refused run created no job, so keep at most `actionLimit` jobs in
+  flight and never re-submit inside `remainingSeconds`. Some video lanes accept a burst and return
+  failed, refunded jobs instead ([directional cycles](references/directional-cycles.md)). Relaunch
+  those failed items within the same limit. Never drop an item silently: relaunch it under these
+  rules or report it as not launched.
 - Softening an attack brief after a moderation block: the filter is the provider's, so try another
   general image model first per `scenario-moderation`, grid spec unchanged; rewording the beats
   loses what the lane exists to honor.

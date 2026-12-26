@@ -184,6 +184,13 @@ The user has a phone clip of a dance and a character GLB, and wants an Unreal-re
    preview link alone is not a visual check: unattended, report these checks as unverified.
 7. `asset_download` with no `format`, and hand over the file with the skeleton it uses.
 
+## Related skills
+
+- `scenario-rigging`: to rig, retarget or loop the captured motion.
+- `scenario-cartwheel`: for the Cartwheel motion capture and rigging members.
+- `scenario-uthana`: for the Uthana members, motion applied to an auto-rigged mesh.
+- `scenario-viggle-3d`: for the Viggle 3D members, motion on a Mixamo or MetaHuman skeleton.
+
 ## Common mistakes
 
 - Expecting the motion on the character's existing rig: mesh members auto-rig from scratch. Use a
