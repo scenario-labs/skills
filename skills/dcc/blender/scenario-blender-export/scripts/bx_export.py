@@ -136,12 +136,13 @@ def _image_nodes(tree, seen):
             yield from _image_nodes(n.node_tree, seen)
 
 
-def _pack_unsaved_images(objs, tmp):
+def _pack_unsaved_images(objs, tmp, swaps, copies):
     """The FBX exporter embeds a file's bytes, so an image made in Blender and never saved
-    (GENERATED, a new bake target) or edited since (is_dirty, packed or not) is missing or stale in the file,
-    and pack() leaves a GENERATED image unpacked (Blender 5.2.1). Swaps in a packed copy of the
-    current pixels under the same name; returns what to restore."""
-    swaps, copies, seen = [], {}, set()
+    (GENERATED, a new bake target) or edited since (is_dirty, packed or not) is missing or
+    stale in the file, and pack() leaves a GENERATED image unpacked (Blender 5.2.1). Swaps in a
+    packed copy of the current pixels under the same name. Records each change in `swaps` and
+    `copies` as it makes it, so the caller can restore the scene when a later image fails."""
+    seen = set()
     mats = {s.material for o in objs if o.type == "MESH" for s in o.material_slots if s.material}
     for mat in mats:
         if not mat.node_tree:
@@ -157,19 +158,20 @@ def _pack_unsaved_images(objs, tmp):
                 px = [0.0] * (w * h * 4)
                 img.pixels.foreach_get(px)
                 name = img.name
-                img.name = name + ".bx_original"
                 cp = bpy.data.images.new(name, w, h, alpha=True)
-                cp.pixels.foreach_set(px)
+                copies[img] = cp, name
+                img.name = name + ".bx_original"
+                cp.name = name
+                # Before the pixels: setting the color space resets a new image to black.
                 cp.colorspace_settings.name = img.colorspace_settings.name
                 cp.alpha_mode = img.alpha_mode
+                cp.pixels.foreach_set(px)
                 cp.filepath_raw = os.path.join(tmp, bpy.path.clean_name(name) + ".png")
                 cp.file_format = "PNG"
                 cp.save()
                 cp.pack()
-                copies[img] = cp
             swaps.append((n, img))
-            n.image = copies[img]
-    return swaps, copies
+            n.image = copies[img][0]
 
 
 def _fed_by_image(sock):
@@ -226,19 +228,21 @@ def export(path, preset, objects=None, **overrides):
         del args[k]
     embed = ext == ".fbx" and args.get("embed_textures")
     tmp = tempfile.TemporaryDirectory() if embed else None
-    swaps, copies = _pack_unsaved_images(objs, tmp.name) if embed else ([], {})
-    named = _name_packed_images() if embed else []
+    swaps, copies, named = [], {}, []
     try:
+        if embed:
+            _pack_unsaved_images(objs, tmp.name, swaps, copies)
+            named = _name_packed_images()
         _op(op)(filepath=path, **args)
     finally:
         for img, old in named:
             img.filepath_raw = old
         for n, img in swaps:
             n.image = img
-        for img, cp in copies.items():
-            name = cp.name
+        for img, (cp, name) in copies.items():
             bpy.data.images.remove(cp)
-            img.name = name
+            if img.name != name:  # a linked image never took the rename
+                img.name = name
         if tmp:
             tmp.cleanup()
         for o in view.objects:
