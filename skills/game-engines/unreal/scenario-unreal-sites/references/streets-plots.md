@@ -1,10 +1,10 @@
 # Streets and plots: a village or a town, from its ground to its list of briefs
 
 **Status.** Part A comes from one town composed in gray over a plan of streets and plots that was
-given, held offline and walked whole in Unreal Engine 5.9 (1,138 points of 1,138), never laid; its
-rules were not tried on a second town. Part B ran as code on streets of drawn houses and one town of
-some thirty buildings. Drawing a network of streets from nothing has **not** been done by this
-method: section A1 is the reading to try first.
+given, held offline and walked whole in Unreal Engine 5.9 (1,138 points of 1,138), then laid in real
+pieces and walked again (1,223 of 1,223); its rules were not tried on a second town. Part B ran as
+code on streets of drawn houses and one town of some thirty buildings. Drawing a network of streets
+from nothing has **not** been done by this method: section A1 is the reading to try first.
 
 ## A. Draw it
 

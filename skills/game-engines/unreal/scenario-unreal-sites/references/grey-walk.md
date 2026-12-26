@@ -1,11 +1,14 @@
 # The site as data, held offline, then walked in gray
 
-A great place is judged as composition, scale and way while a change still costs seconds. Eight
+A great place is judged as composition, scale and way while a change still costs seconds. Twelve
 sites went this road; each was changed by it.
 
 **Status.** Proved in the game: five sites, walked by a character over solid gray volumes on the
-real ground, nothing saved to a map. A sunken site (rooms under the ground) was walked for a sixth
-of its way only: its road is not proven.
+real ground, nothing saved to a map. Four more were walked in gray offline alone, then made, laid
+and walked in the game: two short stops on their own stones and logs. What the offline walk had not
+seen was the region's loose boulders on the ways between yards, four stops until a rule cleared
+them. A sunken site (rooms under the ground) was walked for a sixth of its way only: its road is not
+proven.
 
 ## 1. The plan is data, its measures written once
 
@@ -36,6 +39,16 @@ height, step, jump, and its camera arm if it has one.
 | Rock over a room under the ground  | The least thickness, against the lowest stones above too                                                                                                                                 |
 | Angles, corners, thicknesses       | What the mason's rule can lay                                                                                                                                                            |
 | Clear sight                        | Between fights, and from the road to the landmark, on bare ground: trees are not in it                                                                                                   |
+
+**Ask the ground in data, before anything is laid.** The plan holds a list: each bed with its level,
+its edge and what holds its side, each bank, each yard kept clear, each way that moves, each view to
+open, all with a reason. The map's owner answers it, the ground is generated, and then:
+
+1. **Cut the generated ground again** and hold the plan on it. It is not what was asked: a bank came
+   out flat for 7 m each side of its crest.
+2. Trades are drawn on that cut, never on the request.
+3. **The laying refuses to start without it**: on the wild ground a great house was buried by one
+   end under 7 m of rock.
 
 **When the ground is to be moved, every tool reads the ground as it will be**: heaps, floors, feet
 and walks. Walk the stones too once they are made: their boxes in place of the gray ones found an

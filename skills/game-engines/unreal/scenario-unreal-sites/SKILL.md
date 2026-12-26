@@ -12,10 +12,11 @@ begin.
 
 **Status.** Eight sites were composed this way for one game and every one was changed by its gray
 pictures or its walk. Five were walked whole in Unreal Engine 5.9, one sunk in the ground for a
-sixth of its way only; a church and a stable yard were then laid in stone and walked again. The town
-of [streets-plots](references/streets-plots.md) was walked whole in gray, never laid. No site was
-composed for a film, for a first person or for a modern city: the forms allow it, nothing proves it.
-**This skill is the method, not its code**: the checks are written in the project, in plain Python.
+sixth of its way only; a church and a stable yard were then laid in stone and walked again, and so
+was the town of [streets-plots](references/streets-plots.md). Since then a mill, a camp, a tower and
+a gate went from the offline walk to their laying, walked whole. No site was composed for a film,
+for a first person or for a modern city: the forms allow it, nothing proves it. **This skill is the
+method, not its code**: the checks are written in the project, in plain Python.
 
 **REQUIRED BACKGROUND:** scenario-unreal-expert (channels, review loop), for the walk in the engine
 only. If a sibling skill named here is missing from your available skills, load it with `skill_get`
@@ -72,16 +73,16 @@ The matter of a building is its trade's: scenario-unreal-stone, scenario-unreal-
 
 **One building alone** needs room, plot-edges and purpose 3; the rest is for several.
 
-| Subject                                                                             | Page                                         |
-| ----------------------------------------------------------------------------------- | -------------------------------------------- |
-| A region's list, ranking, history, who and why                                      | [purpose](references/purpose.md)             |
-| Silhouette, levels, journey, views, the judging table                               | [compose](references/compose.md)             |
-| Body, ways, camera, fights as a configuration                                       | [room](references/room.md)                   |
-| Streets, plots, rings, a town as a list of briefs, growth by level                  | [streets-plots](references/streets-plots.md) |
-| The foot of the walls, doorstep, yard, garden, fence; **the ground round one ruin** | [plot-edges](references/plot-edges.md)       |
-| Load, fall and water told on the ground                                             | [traces](references/traces.md)               |
-| The plan as data, offline checks, the walk in the engine, the hand-over             | [`grey-walk`](references/grey-walk.md)       |
-| What has gone wrong, by kind                                                        | [faults](references/faults.md)               |
+| Subject                                                                                  | Page                                         |
+| ---------------------------------------------------------------------------------------- | -------------------------------------------- |
+| A region's list, ranking, history, who and why                                           | [purpose](references/purpose.md)             |
+| Silhouette, levels, journey, **one line of sight**, towers from below, the judging table | [compose](references/compose.md)             |
+| Body, ways, camera, fights as a configuration                                            | [room](references/room.md)                   |
+| Streets, plots, rings, a town as a list of briefs, growth by level                       | [streets-plots](references/streets-plots.md) |
+| The foot of the walls, doorstep, yard, garden, fence; **the ground round one ruin**      | [plot-edges](references/plot-edges.md)       |
+| Load, fall and water told on the ground                                                  | [traces](references/traces.md)               |
+| The plan as data, offline checks, the walk in the engine, the hand-over                  | [`grey-walk`](references/grey-walk.md)       |
+| What has gone wrong, by kind                                                             | [faults](references/faults.md)               |
 
 [`assets/sample/site.json`](assets/sample/site.json) shows the shape of a site's plan. It is a form
 filled in by hand, not a site that was laid.
