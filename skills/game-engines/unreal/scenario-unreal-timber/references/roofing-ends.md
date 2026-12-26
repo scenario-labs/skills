@@ -155,18 +155,17 @@ wall. A wing whose eaves stand between the two would cut the main eave: it is a 
 - **A body set against the back stands in from the gable** by a wall's thickness and the eave's
   overhang (usual). The gable keeps its verge whole, and the valley's foot falls on the main eave.
 
-**A roof stops where it meets another** (in the engine, a town of 117 buildings; the first laying
-was refused for it). A lower wing's timbers went through the taller body and came out on the other
-side: the rule had cut slates and rafters alone, and purlins, ridge, ridge pieces and barge boards
-ran on.
+**A roof stops where it meets another** (in the engine, on a town; its first laying was refused for
+it). A lower wing's timbers went through the taller body and came out on the other side: the rule
+had cut slates and rafters alone, and purlins, ridge, ridge pieces and barge boards ran on.
 
 - **One rule cuts the roof whole**, cover, battens and timber alike, wherever the higher block
   stands, with a lead valley or a fillet at the line. Never a skip that knows the cover alone.
 - **No verge and no eave in a neighbor's room.** Each roof asks who stands beside it before its ends
   are drawn.
 - **The check, on made pieces**: roof parts that come out of another roof, roof parts in a room of
-  any neighbor, braces that end in the air or cross an opening. 74 pieces then, 0 after. Run it on
-  every timber building of the site in one go.
+  any neighbor, braces that end in the air or cross an opening. 74 pieces then, 0 after, over 117
+  buildings in 25 s: run it on every timber building in one go.
 - A gutter's lead laid inside a hall was seen as pale sheets on its wall: ask the metal too.
 - **Never take off a slate because no eye meets it.** That proves nothing of the sky: it left a hole
   over a rafter.

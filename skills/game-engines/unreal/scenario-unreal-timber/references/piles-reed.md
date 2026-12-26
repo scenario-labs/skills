@@ -5,9 +5,9 @@ of reed. Straw and reed as a roof's coat: [roofing-shingle-thatch.md](roofing-sh
 What the water does to **every** matter at its line: page `surfaces` of scenario-unreal-buildings.
 
 **Status.** In the engine (Unreal Engine 5.9): one hall of reed on 32 piles, 10.4 x 12 m, 2,352
-pieces and 32 MB, with its boards, porch, water stair and boat, walked. **Offline alone**: a street
-on piles, a sound house and a rotten one, a hall 18.8 m wide. Figures are the trade's usual order,
-from memory. A whole street was never made nor its frame measured.
+pieces and 32 MB, with its boards, porch, water stair and boat, walked. **Offline alone**: two
+houses on piles, one sound and one rotten, with 9 m of their street, a hall 18.8 m wide. Figures are
+the trade's usual order, from memory. A whole street was never made nor its frame measured.
 
 ## 1. Piles and their deck
 

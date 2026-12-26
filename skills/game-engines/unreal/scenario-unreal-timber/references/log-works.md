@@ -50,8 +50,9 @@ Told as it came, a sawmill weighed 246 MB; 114 with a third more buildings.
 - **The ground as generated is not the ground as planned.** A bank asked as one slope came out flat
   for 7 m and then at 45 degrees: seats drawn on the plan were buried by 2.7 m. Cut the true ground
   again before a trade is drawn on it.
-- **An earth bank as steep as 45 degrees is a bare cliff for most ground generators.** Say of each
-  bed up to what slope turf holds it: four fifths of the face were rock, a twentieth after.
+- **An earth bank as steep as 45 degrees is a bare cliff for a generator that lays rock by slope.**
+  Say of each bed up to what slope turf holds it: four fifths of the face were rock, a twentieth
+  after.
 - What is built says to the ground: earth under its floors, no plant there, what feet keep bare.
 - The logs that hold a cut are named to the ground in the same laying, or the bank is a slope until
   they stand.

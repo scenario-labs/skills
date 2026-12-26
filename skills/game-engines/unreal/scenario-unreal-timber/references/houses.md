@@ -6,7 +6,7 @@ For a house, a village, a camp or a mill of wood laid by data. One house by hand
 **Status.** Two houses seen in the engine on trial levels (two stories and a jetty under slates with
 brick and daub; a low old one under thatch): thatch, frames, brick and slates hold from 1.5 to 40 m.
 Forty more made for their count, offline. A town of framed houses, a camp and a mill were laid since
-and walked, stairs included. All are of one medieval European manner.
+and walked, stairs included. The houses are of one medieval European manner.
 
 ## 1. One word, in the order of the trades
 
