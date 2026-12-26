@@ -26,6 +26,9 @@ skills, load it with `skill_get` (Scenario MCP) or ask the user to install it
 (https://github.com/scenario-labs/skills#install); unattended, proceed from tool schemas and flag
 the gap.
 
+Unattended, every billed call counts (drafts, comparisons, retries, `prompt_spark`): stay inside the
+task's budget or count, else report the price and stop.
+
 ## Quick reference
 
 | Job                          | Member    | Inputs             | What to write                                         |
@@ -132,23 +135,23 @@ report both prices. A model the team already approved stays.
 
 1. `recommend` with capability `txt2audio` and the user's words ("a folk theme song for our game").
    On `no_match`, stop and report. When this family is the pick, confirm the member with `search`
-   (`target="models"`, `query="lyria"`, `public=true`). Take a hit with no deprecated tag, e.g.
-   `model_lyria-4` (a live hit at authoring time: re-discover each session).
+   (`target="models"`, `query="lyria"`, `public=true`). Take Lyria 4, e.g. `model_lyria-4`: step 3
+   sends `outputFormat`, which 3.5 lacks (a live hit at authoring time: re-discover each session).
 2. `model_schema_get` with that id: confirm the fields and their caps.
 3. `model_run` with that `model_id`, `dry_run=true`, and the exact
    `parameters={"prompt": "Warm indie folk theme song, 96 BPM, G major, about 90 seconds. Fingerpicked acoustic guitar, upright bass, brushed drums, fiddle. Soft female lead vocal, close harmonies in the chorus. End on a held final chord.\n\n[Intro]\n(solo guitar)\n\n[Verse]\nLantern on the harbor wall\nBoats come home before the squall\n\n[Chorus]\nCarry me, carry me, tide and stone\n\n[Outro]\n(fiddle alone, final chord)", "outputFormat": "wav"}`.
    Unattended, run only inside the budget or count the task states; otherwise report the price and
    stop.
-4. Repeat `model_run` with `wait=false`, then `jobs_wait` with the returned job id, re-called with
-   `pending_job_ids` on timeout, never a second `model_run`.
+4. Repeat `model_run` without `dry_run` and with `wait=false`, then `jobs_wait` with the returned
+   job id, re-called with `pending_job_ids` on timeout, never a second `model_run`.
 5. `asset_display` the output and listen. Check the length and the tempo before the track goes under
    a cut, and trim when it runs long.
 
 Variants of step 3, after `upload_asset` (see the `scenario` skill):
 
-- **From concept images**: `model_lyria-3-5`, the same prompt plus "Take the setting and two visible
-  details from the reference images for the lyrics", `"images": ["asset_a", "asset_b"]`, and no
-  `outputFormat`.
+- **From concept images**: `model_schema_get` on `model_lyria-3-5`, then that id with the same
+  prompt plus "Take the setting and two visible details from the reference images for the lyrics",
+  `"images": ["asset_a", "asset_b"]`, and no `outputFormat`.
 - **In the style of a track the user may use**: `model_lyria-4` with `"audio": "asset_t"`, one id
   and not an array, and a prompt naming what to keep (groove, instruments) and what to change.
 

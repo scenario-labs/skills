@@ -31,6 +31,9 @@ with `skill_get` (Scenario MCP) or ask the user to install it
 (https://github.com/scenario-labs/skills#install); unattended, proceed from tool schemas and flag
 the gap.
 
+Unattended, every billed call counts (drafts, comparisons, retries, `prompt_spark`): stay inside the
+task's budget or count, else report the price and stop.
+
 ## Quick reference
 
 Both tiers, at authoring time, read off the live schemas:
@@ -127,8 +130,8 @@ Draft on Turbo, finish on HD.
    `parameters={"text": "Fold the paper in half. <#1.2#> Press the crease with your thumb. <#2#> Now open it again. (breath) You should see a clean line.", "voiceId": "Calm_Woman", "emotion": "calm", "speed": 0.95, "languageBoost": "English", "channel": "mono"}`:
    the script length sets the price. Unattended, run only inside the budget or count the task
    states; otherwise report the price and stop.
-4. Repeat `model_run` with `wait=false`, then `jobs_wait` with the returned job id, re-called with
-   `pending_job_ids` on timeout, never a second `model_run`.
+4. Repeat `model_run` without `dry_run` and with `wait=false`, then `jobs_wait` with the returned
+   job id, re-called with `pending_job_ids` on timeout, never a second `model_run`.
 5. `asset_display` the take. Check the pauses against the picture, and transcribe it to confirm no
    markup was spoken.
 6. When the script and settings hold, `model_schema_get` on the HD member, then `dry_run` the same
@@ -148,7 +151,8 @@ Keep checks light: use what the job already returns, then one local look at the 
 check only when the brief depends on that property.
 
 - `ffprobe` the duration: each `<#x#>` adds about x seconds.
-- Transcribe one take locally, word timestamps on: no pause tag or interjection word spoken.
+- Transcribe one take, word timestamps on (locally if a speech-to-text tool is installed, else
+  `recommend` with `audio2txt`, a billed run): no pause tag or interjection word spoken.
 - Markup in place: gaps in the same word timestamps and a per-0.1 s level show a silent gap (pause
   tag) or a non-silent burst (interjection) where the markup stands.
 

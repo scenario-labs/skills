@@ -22,6 +22,9 @@ with `skill_get` (Scenario MCP) or ask the user to install it
 (https://github.com/scenario-labs/skills#install); unattended, proceed from tool schemas and flag
 the gap.
 
+Unattended, every billed call counts (drafts, comparisons, retries, `prompt_spark`): stay inside the
+task's budget or count, else report the price and stop.
+
 ## Quick reference
 
 | Job                                  | Member                   | Inputs that trigger it                        |
@@ -150,8 +153,9 @@ stop.
    `{"video": "asset_v", "audioReferences": ["asset_a"], "textPrompt": "For @Video1: a harbor at night. Rain on a tin roof, one distant foghorn near the end. Captain (@Audio1, weary, unhurried): 'We leave at first light.' Deckhand (young man, light quick voice, nervous): 'And if the tide turns?' Low strings enter after the last line. Dialogue stays clear above everything."}`.
    Unattended, run only inside a budget or count the task states; otherwise report the price and
    stop.
-5. Repeat `model_run` with `wait=false`, then `jobs_wait` with the job id, re-called with
-   `pending_job_ids` on timeout, never a second `model_run`. On `no_match`, stop and report.
+5. Repeat `model_run` without `dry_run` and with `wait=false`, then `jobs_wait` with the job id,
+   re-called with `pending_job_ids` on timeout, never a second `model_run`. On `no_match`, stop and
+   report.
 6. `asset_display` the returned video. Check each line is spoken once, in the right voice, with no
    added speech. A miss is a new run, within the same budget.
 

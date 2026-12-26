@@ -31,6 +31,9 @@ with `skill_get` (Scenario MCP) or ask the user to install it
 (https://github.com/scenario-labs/skills#install); unattended, proceed from tool schemas and flag
 the gap.
 
+Unattended, every billed call counts (drafts, comparisons, retries, `prompt_spark`): stay inside the
+task's budget or count, else report the price and stop.
+
 ## Quick reference
 
 At authoring time, read off the live schemas:
@@ -132,8 +135,9 @@ Plus, for an acted line on a multilingual voice.
    `parameters={"text": "[whispers] They are still in the vault. [sighing] [very slowly] Count to ten. [excited] Now run!", "voice": "longanhuan_v3.1", "language": "en", "instruction": "A tired veteran thief, low voice, dry humor, close to the microphone.", "format": "wav", "seed": 7}`:
    the script length sets the price. Unattended, run only inside the budget the task states;
    otherwise report the price and stop.
-4. Repeat `model_run` with `wait=false`, then `jobs_wait` with the returned job id, re-called with
-   `pending_job_ids` on timeout, never a second `model_run`. On `no_match`, stop and report.
+4. Repeat `model_run` without `dry_run` and with `wait=false`, then `jobs_wait` with the returned
+   job id, re-called with `pending_job_ids` on timeout, never a second `model_run`. On `no_match`,
+   stop and report.
 5. `asset_display` the take. Transcribe it and confirm no tag word was spoken. For another read,
    change `seed` only, within the same budget.
 
@@ -143,7 +147,8 @@ Keep checks light: use what the job already returns, then one local look at the 
 check only when the brief depends on that property.
 
 - `ffprobe` the format and sample rate against `format` and `sampleRate`.
-- Transcribe one take locally, word timestamps on: no tag or instruction word spoken.
+- Transcribe one take, word timestamps on (locally if a speech-to-text tool is installed, else
+  `recommend` with `audio2txt`, a billed run): no tag or instruction word spoken.
 - `seed`: the same text, voice, settings and seed return the same duration; a second generation, so
   only when the brief depends on reproducibility.
 

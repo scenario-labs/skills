@@ -11,8 +11,8 @@ license: MIT
 HeyGen's voice members on Scenario do two jobs: read a text aloud, in a library voice or in a voice
 cloned from a recording, and re-voice an existing recording. Their main use is the speech file that
 a presenter run performs: the avatar members list library voices only, so a cloned or re-voiced read
-is made here and passed to them as `audio`. Discover the members with `search`
-(`query="heygen voice"`, `public=true`) and treat `model_schema_get` as the contract.
+is made here and passed to them as `audio`. Discover the members with `search` (`target="models"`,
+`query="heygen voice"`, `public=true`) and treat `model_schema_get` as the contract.
 
 They are the wrong instrument for dialogue between several speakers in one run, for delivery steered
 by tags or instructions, and for music or sound effects.
@@ -23,6 +23,9 @@ or video translation, with `video2video`. If a sibling skill named here is missi
 available skills, load it with `skill_get` (Scenario MCP) or ask the user to install it
 (https://github.com/scenario-labs/skills#install); unattended, proceed from tool schemas and flag
 the gap.
+
+Unattended, every billed call counts (drafts, comparisons, retries, `prompt_spark`): stay inside the
+task's budget or count, else report the price and stop.
 
 ## Quick reference
 
@@ -112,15 +115,15 @@ count; otherwise report both prices.
    `parameters={"text": "Three things make a good demo. One, a clear problem. Two, a short path to the answer. Three, a reason to act today.", "audio": "asset_sample", "language": "en", "expressivenessBoost": 0.7}`.
    Unattended, run only inside the budget or count the task states; otherwise report the price and
    stop.
-5. Repeat `model_run` with `wait=false`, then `jobs_wait` with the returned job id, re-called with
-   `pending_job_ids` on timeout, never a second `model_run`.
+5. Repeat `model_run` without `dry_run` and with `wait=false`, then `jobs_wait` with the returned
+   job id, re-called with `pending_job_ids` on timeout, never a second `model_run`.
 6. `asset_display` the result and listen. If the read is flat or overplayed, change
    `expressivenessBoost` or the wording, and rerun within the same budget. Then send the full script
    with the same recording, on the standard member if the draft falls short: `model_schema_get` on
    it and `dry_run` first, same budget rule.
-7. Pass the final asset id as `audio` to the presenter member: `search` with `query="heygen avatar"`
-   for a photo that speaks, `query="heygen lipsync"` for an existing video. Then run
-   `model_schema_get` and `dry_run` on it as above.
+7. Pass the final asset id as `audio` to the presenter member: `search` with `target="models"` and
+   `query="heygen avatar"` for a photo that speaks, `query="heygen lipsync"` for an existing video.
+   Then run `model_schema_get` and `dry_run` on it as above.
 
 ## Check the result
 

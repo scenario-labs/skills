@@ -20,6 +20,9 @@ skills, load it with `skill_get` (Scenario MCP) or ask the user to install it
 (https://github.com/scenario-labs/skills#install); unattended, proceed from tool schemas and flag
 the gap.
 
+Unattended, every billed call counts (drafts, comparisons, retries, `prompt_spark`): stay inside the
+task's budget or count, else report the price and stop.
+
 ## Quick reference
 
 Jobs by input (names from the live schema, caps at authoring time):
@@ -132,8 +135,8 @@ the lite tier (untested on Scenario at authoring time: check by ear).
    `parameters={"text": "Maya: Welcome back to the workshop. <short pause> Today we open the box nobody dared to open.\nSam: <laugh> Speak for yourself, I opened it yesterday.\nMaya: <sigh> Of course you did.", "multiSpeakerConfig": [{"speaker": "Maya", "speakerVoice": "Kore"}, {"speaker": "Sam", "speakerVoice": "Puck"}], "language": "en-US"}`.
    Re-estimate after script edits: character count moves the price. Unattended, run only inside the
    budget or count the task states; otherwise report the price and stop.
-4. Repeat `model_run` with `wait=false`, then `jobs_wait` with the returned job id, re-called with
-   `pending_job_ids` on timeout, never a second `model_run`.
+4. Repeat `model_run` without `dry_run` and with `wait=false`, then `jobs_wait` with the returned
+   job id, re-called with `pending_job_ids` on timeout, never a second `model_run`.
 5. `asset_display` the output and listen: both voices present, the names not spoken, the tags
    performed and not read. Regenerate a turn that misses, since takes vary.
 
@@ -150,8 +153,9 @@ Keep checks light: use what the job already returns, then one local look at the 
 check only when the brief depends on that property.
 
 - `ffprobe` the duration: a spoken direction shows up as extra seconds.
-- Transcribe one take locally, word timestamps on: every tag word or direction word that appears is
-  a defect.
+- Transcribe one take, word timestamps on (locally if a speech-to-text tool is installed, else
+  `recommend` with `audio2txt`, a billed run): every tag word or direction word that appears is a
+  defect.
 - Pauses: from the same word timestamps, the gap on each side of a `<long pause>` against the gap
   between ordinary sentences.
 - Dialogue: median pitch per turn (`librosa.pyin`) differs between the two voices (138 Hz against

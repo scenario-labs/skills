@@ -41,6 +41,9 @@ with `skill_get` (Scenario MCP) or ask the user to install it
 (https://github.com/scenario-labs/skills#install); unattended, proceed from tool schemas and flag
 the gap.
 
+Unattended, every billed call counts (drafts, comparisons, retries, `prompt_spark`): stay inside the
+task's budget or count, else report the price and stop.
+
 ## Quick reference
 
 Every input is optional and at least one is needed. At authoring time:
@@ -124,8 +127,9 @@ the live members, so read it each session.
 2. `model_run` with that `model_id`, `dry_run=true`, and
    `parameters={"prompt": "8-bit dungeon theme, 110 BPM, A minor, square-wave lead, simple bass, steady drums, 4-bar phrase that can repeat", "audioType": "music", "duration": 16, "thinkingLevel": "low", "maxIterations": 2}`.
    Unattended, run only inside the budget the task states; otherwise report the price and stop.
-3. Repeat `model_run` with `wait=false`, then `jobs_wait` with the returned job id, re-called with
-   `pending_job_ids` on timeout, never a second `model_run`. On `no_match`, stop and report.
+3. Repeat `model_run` without `dry_run` and with `wait=false`, then `jobs_wait` with the returned
+   job id, re-called with `pending_job_ids` on timeout, never a second `model_run`. On `no_match`,
+   stop and report.
 4. `asset_display` the draft. Read the Strudel program from the job record (`job_get` with
    `verbose=true`, field `metadata.output.code`: the asset record did not carry it at authoring
    time) and save it with the audio.
