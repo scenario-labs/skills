@@ -1,0 +1,338 @@
+{
+  "standings": {
+    "order": ["humble", "common", "notable", "monumental"],
+    "imports_from": "notable",
+    "source": "https://en.wikipedia.org/wiki/Vernacular_architecture",
+    "says": "local materials would be used as a matter of course, other materials being chosen and imported quite exceptionally",
+    "note": "the four words are usual; https://www.designingbuildings.co.uk/wiki/Polite_architecture: polite building is the reserve of wealthy individuals and institutions and seldom pays any regard to materials or practices particular to a locality"
+  },
+  "footprint": {
+    "ratio": {
+      "v": [1.0, 2.0],
+      "usual": true
+    },
+    "ratio_most": {
+      "v": 4.0,
+      "usual": true
+    }
+  },
+  "programs": {
+    "house": {
+      "what": "a dwelling of one household: a heated hall or kitchen in the middle, a service room at one end, a private room at the other, chambers above",
+      "standing": "common",
+      "floor_over_ground_m": {
+        "v": [0.1, 0.35],
+        "usual": true
+      },
+      "built": true,
+      "sources": [
+        {
+          "url": "https://heritagecalling.com/2016/09/20/a-brief-introduction-to-vernacular-houses",
+          "says": "a hall in the centre, service rooms at one end and the private rooms at the other end"
+        },
+        {
+          "url": "https://en.wikipedia.org/wiki/Hall_and_parlor_house",
+          "says": "two rooms wide and one deep; an exterior door leads to the hall, the larger of the two rooms; from 16 to 20 feet (5 to 6 m) deep and 20 to 40 feet (6 to 12 m) wide"
+        },
+        {
+          "url": "https://www.phmc.state.pa.us/Portal/Communities/Architecture/types/traditional-house-forms.html",
+          "says": "a simple one room cabin; a single door opens directly into the living space; a ladder or corner stair leads to the upper story or loft"
+        },
+        {
+          "url": "https://en.wikipedia.org/wiki/I-house",
+          "says": "at least two rooms in length, one room deep, and two full stories in height; gables to the side"
+        }
+      ],
+      "stories": {
+        "v": [1, 3],
+        "usual": true
+      },
+      "bodies": [
+        {
+          "id": "main",
+          "what": "one body of two or three bays under one roof",
+          "from_stage": 1
+        },
+        {
+          "id": "rear",
+          "what": "a lean-to or a wing behind, for the rooms the main range does not hold",
+          "from_stage": 2,
+          "as": "rear"
+        }
+      ],
+      "rooms": [
+        {
+          "id": "hall",
+          "is": "the heated room one enters and lives in",
+          "furnish": ["house_hall", "hall", "tavern_room"],
+          "area_m2": [12, 40],
+          "level": 0,
+          "touches": ["entrance", "stair"],
+          "hearth": true,
+          "least": 1
+        },
+        {
+          "id": "service",
+          "is": "an unheated room for stores",
+          "furnish": ["store"],
+          "area_m2": [5, 20],
+          "level": 0,
+          "touches": ["hall"],
+          "least": 0
+        },
+        {
+          "id": "parlor",
+          "is": "the inner room, where the household sleeps when no floor lies above",
+          "furnish": ["chamber"],
+          "area_m2": [7, 25],
+          "level": 0,
+          "touches": ["hall"],
+          "least": 0
+        },
+        {
+          "id": "chamber",
+          "is": "a room to sleep in",
+          "furnish": ["chamber", "dormitory", "clerk_room"],
+          "area_m2": [8, 40],
+          "level": 1,
+          "touches": ["stair"],
+          "least": 0
+        },
+        {
+          "id": "loft",
+          "is": "a store under the roof",
+          "furnish": ["store"],
+          "area_m2": [5, 40],
+          "level": "roof",
+          "touches": [],
+          "least": 0
+        }
+      ],
+      "scale": {
+        "margin_m": {
+          "v": [0.0, 0.0, 2.0],
+          "usual": true
+        },
+        "plot_share": {
+          "v": [0.3, 0.9],
+          "usual": true
+        },
+        "stages": 2,
+        "grows": "by a lean-to, then by a story"
+      },
+      "bays": {
+        "v": [2, 3],
+        "usual": true
+      },
+      "story_m": {
+        "v": [2.4, 3.1],
+        "usual": true
+      },
+      "upper_wall_m": {
+        "v": [2.2, 2.8],
+        "usual": true
+      },
+      "stair": {
+        "width_m": {
+          "v": 1.0,
+          "usual": true
+        },
+        "going_m": {
+          "v": 0.24,
+          "usual": true
+        }
+      },
+      "hearth": {
+        "mouth_m": {
+          "v": [1.2, 1.1],
+          "usual": true
+        },
+        "breast_m": {
+          "v": [2.1, 0.5],
+          "usual": true
+        },
+        "stone_m": {
+          "v": 0.6,
+          "usual": true
+        },
+        "stack_m": {
+          "v": [0.9, 0.3],
+          "usual": true
+        },
+        "above_ridge_m": {
+          "v": 0.9,
+          "usual": true
+        }
+      },
+      "layouts": [
+        {
+          "id": "one_unit",
+          "what": "the hall alone under the roof, entered straight from the street, its hearth on a gable",
+          "units": ["hall"],
+          "above": ["chamber"],
+          "source": "https://www.phmc.state.pa.us/Portal/Communities/Architecture/types/traditional-house-forms.html",
+          "says": "a simple one room cabin; a single door opens directly into the living space"
+        },
+        {
+          "id": "two_unit",
+          "what": "the hall and an inner room side by side, the hall the larger and the one entered, its chimney at its own gable end",
+          "units": [
+            "hall",
+            {
+              "one_story": "parlor",
+              "storied": "service"
+            }
+          ],
+          "above": ["chamber", "chamber"],
+          "source": "https://en.wikipedia.org/wiki/Hall_and_parlor_house",
+          "says": "two rooms wide and one deep; an exterior door leads to the hall, the larger of the two rooms; flush or exterior gable-end chimneys on one or both sides of the house",
+          "note": "which room the inner one is (the parlor under no floor, a store under one) is usual"
+        },
+        {
+          "id": "three_unit",
+          "what": "service, hall and private room in a row, the hall in the middle under a stack on the ridge",
+          "waits": "axial_stack",
+          "source": "https://heritagecalling.com/2016/09/20/a-brief-introduction-to-vernacular-houses",
+          "says": "a hall in the centre, service rooms at one end and the private rooms at the other end"
+        }
+      ],
+      "works": ["hearth", "wall_light"],
+      "fixtures": [],
+      "signs": [
+        {
+          "id": "house_door",
+          "check": "entrance_size",
+          "range": [1.0, 1.2],
+          "says": "its door is a house door",
+          "usual": true
+        },
+        {
+          "id": "street_front",
+          "check": "entrance_on_front",
+          "says": "it is entered from the street",
+          "usual": true
+        },
+        {
+          "id": "narrow_front",
+          "check": "front_width",
+          "range": [4.5, 12.0],
+          "says": "a front of two or three bays",
+          "usual": true
+        },
+        {
+          "id": "hearth_stack",
+          "check": "stack",
+          "range": [1, 2],
+          "says": "a stack over its hearth",
+          "usual": true
+        }
+      ],
+      "shapes": {
+        "v": {
+          "plain": 0.75,
+          "L": 0.25
+        },
+        "usual": true
+      }
+    }
+  },
+  "room_kinds": {
+    "house_hall": {
+      "what": "the heated room a household lives, cooks and eats in",
+      "asks": [
+        "table",
+        "small_table",
+        "bench",
+        "stool",
+        "coffer",
+        "crockery",
+        "candlestick",
+        "woodpile",
+        "barrel",
+        "settle",
+        "dresser",
+        "cauldron"
+      ]
+    },
+    "chamber": {
+      "what": "a room a household sleeps in",
+      "asks": ["bed", "coffer", "stool"]
+    },
+    "store": {
+      "what": "a store",
+      "asks": ["barrel", "coffer", "stores", "woodpile", "stool"]
+    }
+  },
+  "piece_kinds": {
+    "table": {
+      "what": "a long table of boards",
+      "size_m": [
+        [1.4, 2.6],
+        [0.6, 1.0],
+        [0.7, 0.9]
+      ],
+      "variants": 2,
+      "makes": [
+        {
+          "size_m": [2.2, 0.83, 0.82],
+          "is": "a top of three thick planks pegged to two heavy plank trestle ends joined by one long stretcher rail wedged through them",
+          "wear": "the top worn pale and smooth by sleeves along its edges, knife nicks, ring stains and old ink spots on it, the feet scuffed and dented",
+          "bare": "nothing on it, no cloth, no dishes, no seats, no figures"
+        },
+        {
+          "size_m": [1.9, 0.8, 0.78],
+          "is": "a long table, more than twice as long as it is high: a top of two very wide planks 5 cm thick held by two cleats underneath, on four stout square legs joined near the floor by a stretcher on each side and one down the middle, every joint pegged, one corner of the top split and mended with a forged iron strap",
+          "wear": "the top scrubbed pale, scorched by one round ring, its edges rounded by hands, the stretchers worn hollow by feet",
+          "bare": "nothing on it, no cloth, no dishes, no seats, no figures",
+          "metal": true
+        }
+      ],
+      "carries": true,
+      "sized": "long"
+    },
+    "bed": {
+      "what": "a bed for one, boxed or framed",
+      "size_m": [
+        [1.9, 2.4],
+        [0.9, 1.5],
+        [0.5, 1.9]
+      ],
+      "variants": 2,
+      "makes": [
+        {
+          "size_m": [2.3, 1.27, 1.73],
+          "is": "a box bed: a plank cupboard closed on three sides and roofed, open on one long side, a straw mattress and a wool blanket inside",
+          "wear": "the sill of its opening worn pale by hands and knees",
+          "bare": "no figures"
+        },
+        {
+          "size_m": [1.95, 0.95, 0.85],
+          "is": "a low narrow bed for one, twice as long as it is wide, the top of its mattress 50 cm above the floor and its headboard 85 cm: four short square posts joined by deep plank sides pegged at each corner, a plain plank headboard a little higher than the footboard, and on it a thick straw mattress in coarse striped linen ticking, a flat bolster and one folded grey wool blanket",
+          "wear": "the tops of the posts worn round, the ticking faded and patched, a little straw showing at one seam, the blanket darned",
+          "bare": "no figures, no curtains, no canopy, nothing under the bed"
+        }
+      ],
+      "lays": {
+        "head_to_wall": true
+      },
+      "sized": "long"
+    },
+    "settle": {
+      "what": "a bench with a high back, that stands by the hearth",
+      "size_m": [
+        [1.2, 2.0],
+        [0.4, 0.6],
+        [1.2, 1.7]
+      ],
+      "front": "low",
+      "makes": [
+        {
+          "size_m": [1.5, 0.5, 1.45],
+          "is": "a settle, tall and shallow, almost as tall as it is wide: a narrow plank seat 45 cm deep and 45 cm above the floor between two solid board ends that rise to low shaped arm rests, a straight back of five wide upright boards that rises a full metre above the seat under a plain top rail, the seat boxed in down to the floor at the front",
+          "wear": "the seat and the arm rests worn pale and smooth, the foot of the boards dark and scuffed, the back darkened by smoke",
+          "bare": "no cushion, no cloth, nothing on the seat, no figures"
+        }
+      ]
+    }
+  }
+}

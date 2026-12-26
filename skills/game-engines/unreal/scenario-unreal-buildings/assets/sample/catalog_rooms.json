@@ -1,0 +1,157 @@
+{
+  "room_kinds": {
+    "hall": {
+      "what": "the heated room a household lives in, entered first: open to the roof in the medieval era, under a floor after",
+      "function": "live",
+      "eras": ["medieval", "early_modern"],
+      "instead": {
+        "late_vernacular": ["room:kitchen", "room:parlor"],
+        "modern": ["room:living_room"],
+        "future": ["room:living_room"]
+      },
+      "in_programs": ["hall", "common_room", "room"],
+      "furnish": ["house_hall", "hall", "tavern_room"],
+      "area_least_m2": {
+        "v": 12,
+        "usual": true
+      },
+      "area_usual_m2": {
+        "v": 25,
+        "usual": true
+      },
+      "side_least_m": {
+        "v": 3.6,
+        "usual": true
+      },
+      "proportion": {
+        "v": [1.5, 3.0],
+        "source": "https://en.wikipedia.org/wiki/Great_hall",
+        "says": "between one and a half and three times as long as it was wide"
+      },
+      "needs": {
+        "v": {
+          "outside_wall": true,
+          "window": true,
+          "hearth": true,
+          "water": false,
+          "drain": false
+        },
+        "source": "https://en.wikipedia.org/wiki/Hall_house",
+        "says": "an open hearth would be in the middle of the hall, its smoke rising to a vent in the roof",
+        "note": "windows on both long sides (the Great hall page: it had windows on the long sides); the rest usual"
+      },
+      "touches": {
+        "v": ["cross_passage", "lobby", "outside"],
+        "usual": true
+      },
+      "apart_from": {
+        "v": [
+          {
+            "room": "privy",
+            "why": "the privy stands outside or off a chamber, never on the room one eats in"
+          }
+        ],
+        "usual": true
+      },
+      "entered_from": {
+        "v": ["circulation", "outside"],
+        "source": "https://en.wikipedia.org/wiki/Great_hall",
+        "says": "it was entered through a screens passage at one end"
+      },
+      "through_way": {
+        "v": true,
+        "source": "https://en.wikipedia.org/wiki/Hallway",
+        "says": "residents passed through private spaces at any time: rooms were linked by walking through one another",
+        "note": "the hall is the way to the parlour, the service rooms and the stair"
+      },
+      "levels": {
+        "v": [0, "upper"],
+        "usual": true,
+        "note": "upper: the first-floor hall over an undercroft (vertical)"
+      },
+      "sources": [
+        {
+          "url": "https://en.wikipedia.org/wiki/Great_hall",
+          "says": "a rectangular room between one and a half and three times as long as it was wide; the dais end is generally referred to as the upper end, and the screens end as the lower end"
+        },
+        {
+          "url": "https://en.wikipedia.org/wiki/Hall_house",
+          "says": "Rufford Old Hall's hall is 46.5 feet (14.2 m) long and 22 feet (6.7 m) wide; as the hall itself had no upper floor within it, its outer walls always stood straight"
+        }
+      ]
+    },
+    "chamber": {
+      "what": "a room to sleep in before the modern era: the solar over the high end, then a chamber over every ground room",
+      "function": "sleep",
+      "eras": ["medieval", "early_modern", "late_vernacular"],
+      "instead": {
+        "modern": ["room:bedroom"],
+        "future": ["room:bedroom"]
+      },
+      "in_programs": ["chamber"],
+      "furnish": ["chamber", "dormitory", "clerk_room"],
+      "area_least_m2": {
+        "v": 7,
+        "usual": true
+      },
+      "area_usual_m2": {
+        "v": 14,
+        "usual": true
+      },
+      "side_least_m": {
+        "v": 2.7,
+        "usual": true
+      },
+      "needs": {
+        "v": {
+          "outside_wall": true,
+          "window": true,
+          "hearth": "may",
+          "water": false,
+          "drain": false
+        },
+        "usual": true
+      },
+      "touches": {
+        "v": ["stair_hall", "hall", "chamber", "gallery"],
+        "source": "https://en.wikipedia.org/wiki/Hall_house",
+        "says": "the upper floor provided rooms called solars"
+      },
+      "apart_from": {
+        "v": [],
+        "usual": true
+      },
+      "entered_from": {
+        "v": ["circulation", "through:chamber"],
+        "source": "https://en.wikipedia.org/wiki/Wealden_hall_house",
+        "says": "each end bay had an upper floor; the solars did not connect to each other",
+        "note": "an upper chamber is reached by its own stair or ladder, or through the chamber before it: no corridor serves it before the late vernacular era"
+      },
+      "through_way": {
+        "v": true,
+        "source": "https://en.wikipedia.org/wiki/Hallway",
+        "says": "residents passed through private spaces at any time: rooms were linked by walking through one another",
+        "note": "false from the late vernacular era on, where a landing serves each chamber"
+      },
+      "levels": {
+        "v": ["upper", 0],
+        "source": "https://en.wikipedia.org/wiki/Solar_(room)",
+        "says": "mostly on an upper story"
+      },
+      "sources": [
+        {
+          "url": "https://en.wikipedia.org/wiki/Solar_(room)",
+          "says": "designed as the family's private living and sleeping quarters; generally smaller than the great hall"
+        },
+        {
+          "url": "https://ihr-archive.github.io/vch-explore/sites/explore/files/explore_assets/2010/03/22/panel7whole.pdf",
+          "says": "in many cases there would have been sleeping accommodation above the service rooms and parlour, reached by ladders or crude stairways"
+        },
+        {
+          "url": "https://en.wikipedia.org/wiki/I-house",
+          "says": "the classical I-house has fireplaces in each room"
+        }
+      ]
+    }
+  }
+}
