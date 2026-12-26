@@ -140,4 +140,6 @@ from the LoRA's `type` (`model_get` or `models_list`):
   `type`.
 - `model_run` the base with `loras: ["<trained id>"]`, always an array, plus `prompt`, `duration`,
   `width` and `height`. Price it with `dry_run` first: size and duration move the cost.
+- Unattended, generate only inside a count or budget the task states. A training budget does not
+  cover it. Otherwise report the `dry_run` quote and stop.
 - `model_minimax-h3-ref-lora` also needs at least one reference image or video.
