@@ -10,12 +10,12 @@ license: MIT
 
 Scenario's public catalog carries purpose-trained models per asset type (sprites, icons, props,
 tilesets, isometric scenes, pixel art, concept art) plus utilities for background removal,
-upscaling, and pixel cleanup. Discover by asset type, inspect the schema, generate, post-process,
-export. A sheet whose cells are one character's animation frames, and any walk cycle, loop, or GIF,
-belongs to `scenario-sprite-animation`. Connection and core loop: see the `scenario` skill. If a
-sibling skill named here is missing from your available skills, load it with `skill_get` (Scenario
-MCP) or ask the user to install it (https://github.com/scenario-labs/skills#install); unattended,
-proceed from tool schemas and flag the gap.
+upscaling, and pixel cleanup. A sheet whose cells are one character's animation frames, and any walk
+cycle, loop, or GIF, belongs to `scenario-sprite-animation`. Connection and core loop: see the
+`scenario` skill. If a sibling skill named here is missing from your available skills, load it with
+`skill_get` (Scenario MCP) or ask the user to install it
+(https://github.com/scenario-labs/skills#install); unattended, proceed from tool schemas and flag
+the gap.
 
 ## Quick reference
 
@@ -23,7 +23,7 @@ proceed from tool schemas and flag the gap.
 | -------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Find a model by asset type | `recommend` with the asset need in the user's own words (sprite, game icon, tileset, isometric, pixel art); `search` is for a member known by name |
 | Inspect inputs             | `model_schema_get` (always before `model_run`)                                                                                                     |
-| Generate                   | `model_run` (`dry_run=true` prices a batch; `wait=false`; step 3 on a 429), then `jobs_wait`                                                       |
+| Generate                   | `model_run` (`dry_run=true` per leg; `wait=false`; step 3 on a 429), then `jobs_wait`                                                              |
 | Transparent background     | `recommend` for a native-alpha generator first; else for background removal on the asset                                                           |
 | Upscale or enhance         | `recommend` for upscaling (2x to 16x tools exist)                                                                                                  |
 | Pixel-art cleanup          | `recommend` for cleanup (grid snapping, palette reduction)                                                                                         |
@@ -36,9 +36,8 @@ Request: "four style-matched potion icons with transparent backgrounds for an RP
 
 1. `recommend` with the user's own words as `prompt`, then pick by `next_step` (see `scenario`);
    catalogs differ per team, so never hardcode model IDs. Settle transparency here, before anything
-   runs: prefer a member whose `recommend` entry or schema says it outputs alpha, since it makes the
-   icons transparent at the source and skips a billed removal pass per icon; treat any other pick as
-   opaque.
+   runs: prefer a member whose `recommend` entry or schema says it outputs alpha, since it skips a
+   billed removal pass per icon; treat any other pick as opaque.
 2. `model_schema_get` model_id="<picked id>". Note the prompt field, size fields, and any
    sample-count parameter.
 3. `model_run` parameters={"prompt": "health potion, corked glass bottle, glowing red liquid, bold
@@ -46,19 +45,26 @@ Request: "four style-matched potion icons with transparent backgrounds for an RP
    native-alpha model wants the subject alone, never the word transparent). The schema's
    sample-count parameter repeats one prompt for variants of one item; different items are separate
    runs varying only the item ("mana potion", "stamina potion") with the wording template fixed.
-   Price with `dry_run=true` first (one dry run prices one leg; multiply across the batch), then
-   launch with `wait=false`. Stop launching at the first 429. On `parallel-custom-jobs` the refused
+   Price before launching:
+   - `dry_run=true` prices one leg whose inputs exist; multiply across the batch.
+   - Add steps 5 and 6, only where this run needs them, at their `recommend` entry's `cost_summary`:
+     a per-asset median of past runs, which a `cost_impact` field (an upscale factor) can move.
+     State the total as an estimate.
+   - Over the task's budget, or when the budget allows no estimate error, report the quote and stop.
+     Never buy a trial run to learn a price the budget does not cover.
+   - `dry_run` each later leg once its input exists, never on an invented id (see `scenario`).
+
+   Launch with `wait=false`. Stop launching at the first 429. On `parallel-custom-jobs` the refused
    run created no job: keep at most `actionLimit` jobs in flight, launching it and the rest only as
    `jobs_wait` retires jobs (with none in flight at the refusal, report the items not launched and
    stop). Other classes follow `scenario`, never a re-submit inside `remainingSeconds`.
+
 4. `jobs_wait` job_ids=["<returned job_id>"] (up to 32 ids, one call covers the batch); on timeout
    re-call with the returned `pending_job_ids`, never a second `model_run`. Then `asset_display` to
    review, one `asset_id` per call.
-5. Transparency, only for an opaque pick: `recommend` for background removal (Photoroom, Pixelcut,
-   851 Labs at authoring time), `model_schema_get` the pick, then `model_run` with its image field
-   set to the generated asset id.
-6. Optional: upscale keepers (`recommend` for upscaling, `model_schema_get` as always; upscalers go
-   2x to 8x and beyond).
+5. Transparency, only for an opaque pick: `recommend` for background removal, `model_schema_get` the
+   pick, then `model_run` with its image field set to the generated asset id.
+6. Optional: upscale keepers (`recommend` for upscaling, `model_schema_get` as always).
 7. `asset_download` asset_id, format="png" (PNG keeps alpha). Follow redirects:
    `curl -L -o potion.png "<url>"`.
 
@@ -128,23 +134,22 @@ force a palette or faceted look. Resolve uploaded assets and publish new version
 `scenario` skill's [shared asset lifecycle](../scenario/references/shared-assets.md); upload local
 inputs only when no matching asset is accessible.
 
-Dedicated isometric members exist in the public catalog. `recommend` with the user's tile need, then
-`model_schema_get`. Read the reference, mask, seed, and strength fields instead of assuming they
-exist or that low strength preserves geometry: conventions vary. Keep the camera and lighting
-wording fixed while varying the subject. Reuse a seed only when supported. If the model drifts in
-projection or light despite a consistent reference, use `scenario-consistency`, then consider
-`scenario-model-training` on approved tiles.
+`recommend` with the user's tile need (dedicated isometric members exist), then `model_schema_get`.
+Read the reference, mask, seed, and strength fields instead of assuming they exist or that low
+strength preserves geometry: conventions vary. Keep the camera and lighting wording fixed while
+varying the subject. Reuse a seed only when supported. If the model drifts in projection or light
+despite a consistent reference, use `scenario-consistency`, then consider `scenario-model-training`
+on approved tiles.
 
 For a ground fill or content explicitly bounded to a shape, use masked `img2img`. If the specialty
 pick has no mask field, `recommend` again with `capability: "img2img"` and the mask need. Read mask
 polarity and any required base-image field from `model_schema_get` (`scenario-image` covers
 model-specific conventions). Template region images are white inside; adapt them to the model's
 convention, including alpha if required. The base canvas must match the mask dimensions and
-placement; an approved style reference does not replace it. When that canvas is opaque, preserve its
-background during the edit: asking for transparent output simultaneously contradicts the
-protected-canvas constraint. Extract transparency afterward. Use the ground region for terrain, and
-the taller object region for trees or buildings; the latter is editing space, never a final
-silhouette mask.
+placement; an approved style reference does not replace it. Keep an opaque canvas opaque during the
+edit, then extract transparency; asking for transparent output contradicts the protected canvas. Use
+the ground region for terrain, and the taller object region for trees or buildings; the latter is
+editing space, never a final silhouette mask.
 
 Run one tile first. Measure changes outside the edit region against the source canvas and inspect
 the result. A few-pixel overrun on a deliberately bounded ground fill can be clipped to its mask;
@@ -158,8 +163,7 @@ image model. The mesh is `scenario-3d`: whether the image-to-3D pick (`recommend
 `capability: "img23d"`) exposes a polycount target or a topology choice is read off
 `model_schema_get`, never assumed, and when it exposes neither a separate remesh utility (its own
 billed run, found with `recommend`, `capability: "3d23d"`) brings the count down afterwards. Either
-way the concept image feeding it wants flat shading, a clean silhouette, and a plain background so
-the geometry reads.
+way, feed it a concept image with flat shading, a clean silhouette, and a plain background.
 
 ## Terrain tilesets and transitions
 
@@ -170,16 +174,16 @@ time had a `style` enum: a full tileset from one terrain prompt, a two-terrain t
 (`extraPrompt` or `extraImage` for the second), plus single tile, variation, and object modes. Its
 `width` and `height` size one tile, not the sheet, and they and the mode move the price, so
 `dry_run` first. It promises a simple Wang set, not a 47-tile blob layout: map the tiles onto the
-engine's autotile rules, and paint a small test map with the downloaded sheet in the engine's tile
-editor and check the joins before more terrains.
+engine's autotile rules, and check the joins on a small test map in the engine's tile editor before
+more terrains.
 
 ## Parallax backgrounds
 
 A parallax background is a stack of depth planes the engine scrolls at different speeds: an opaque
 sky or far plane, then two or three cutout planes with transparent gaps the planes behind show
-through. Two routes produce the stack; writing "layers" or "parallax" into one generation prompt
-produces neither, it returns a single picture of stacked layers, and on a style-trained model it
-returns several layers painted into one image.
+through. Two routes produce the stack. Writing "layers" or "parallax" into one prompt produces
+neither: it returns one picture of stacked layers, or on a style-trained model several layers
+painted into one image.
 
 - **Split a painted background you already have.** Scenario's layer extractor competes with
   third-party splitters, so `recommend` with `capability: "img2img"` and the need in the user's
@@ -188,19 +192,18 @@ returns several layers painted into one image.
   and not a scene description ("four planes, front to back: foreground bushes, near trees, far
   hills, sky"), a `maxLayers` cap that moves the price, and an inpaint choice for filling the hole
   each cut leaves, also priced. It returns the cutouts plus a rebuilt background (the rearmost
-  plane), one asset each, so review them one at a time with `asset_display`. A plane cut from a
-  viewport-sized painting is only as wide as the viewport, and a scrolling plane needs bleed past
-  the camera on both sides. Canvas-expansion tools repaint an opaque image and would fill a cutout's
-  transparent gaps, so widen the painting before splitting it (`recommend` with
-  `capability: "img2img"` and the expand need; size the painting for the largest required scroll
-  range; all split planes inherit that width), or take the second route for the near planes.
+  plane), one asset each; `asset_display` them one at a time. A plane cut from a viewport-sized
+  painting is only viewport-wide, but a scrolling plane needs bleed past both camera edges.
+  Canvas-expansion tools repaint an opaque image and would fill a cutout's transparent gaps. So
+  widen the painting before splitting it, or take the second route for the near planes. Widen with
+  `recommend` (`capability: "img2img"`, the expand need), sized for the largest required scroll
+  range: all split planes inherit that width.
 - **Generate one plane per run.** Fix the camera, horizon line, light direction and palette words,
-  then vary only the plane's content: the sky and far plane as an ordinary opaque image, each nearer
-  plane as a cutout (a native-alpha generator, or a plain field plus the removal pass above; never
-  the word transparent at a diffusion model). Say what the plane must not contain ("no ground, no
-  sky") so the planes do not repeat each other, and size each plane for the viewport plus its full
-  horizontal scroll-offset range; larger offsets need more bleed, while looping requires seamless
-  edges.
+  then vary only the plane's content. The sky and far plane are an ordinary opaque image; each
+  nearer plane is a cutout (a native-alpha generator, or a plain field plus the removal pass above).
+  Say what the plane must not contain ("no ground, no sky") so the planes do not repeat each other.
+  Size each plane for the viewport plus its full horizontal scroll-offset range; looping requires
+  seamless edges.
 
 Check the stack before exporting: `model_scenario-compose-image` (a fixed first-party id, Scenario's
 single deterministic image compositor, so discovery would only re-derive it) takes the planes as
@@ -209,14 +212,14 @@ with numeric `canvasWidth` and `canvasHeight` and `backgroundColor: "transparent
 viewport dimensions, preserve each plane's source size, and position the shared canvas so bleed lies
 outside both viewport edges. Equal-width split planes work when that bleed covers each plane's
 offset range. A second composite with the near planes shifted a few percent in `x` (a percent
-string) within its available bleed previews the parallax offset the engine will produce; a seam, a
-doubled horizon or a plane whose cutout edge shows a halo is visible here, before any engine work.
-Verify actual alpha, not just the thumbnail. Reject a stack with cutout seams, missing scenery, or
-foreground objects left in the rebuilt background: shifting the planes exposes those duplicates.
-Revise the separation or inpaint settings, or use the one-plane-per-run route, within the user's
-budget; otherwise report a failed preview instead of an engine-ready set. `asset_download` each
-accepted plane with `format="png"` (the far plane too, so the set shares one format), tag them with
-their depth order, and leave scroll speeds and looping to the engine.
+string) within its available bleed previews the engine's parallax offset; a seam, a doubled horizon
+or a cutout halo shows here, before any engine work. Verify actual alpha, not just the thumbnail.
+Reject a stack with cutout seams, missing scenery, or foreground objects left in the rebuilt
+background: shifting the planes exposes those duplicates. Revise the separation or inpaint settings,
+or use the one-plane-per-run route, within the user's budget; otherwise report a failed preview
+instead of an engine-ready set. `asset_download` each accepted plane with `format="png"` (the far
+plane too, so the set shares one format), tag them with their depth order, and leave scroll speeds
+and looping to the engine.
 
 ## Common mistakes
 
