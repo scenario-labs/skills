@@ -7,9 +7,9 @@ scenario-unreal-stone, "What every wall holds". Which one a place has:
 
 **Status.** Frames with daub or brick, logs, a palisade and a boarded gable were laid as real pieces
 and seen in the engine on trial levels (5.9); frames, logs and boards before that as drawn shells
-(5.8.4). Panels of rubble: offline. **Never built**: staves, tents and cloth roofs, squared logs
-with dovetails. "(page)": [sources.md](sources.md); "(usual)": the trade's order of magnitude, no
-page.
+(5.8.4). Panels of rubble: offline. Lodges with walls of staves stood in the engine since, without
+the grooves and the frame studied here. **Never built**: tents and cloth roofs, squared logs with
+dovetails. "(page)": [sources.md](sources.md); "(usual)": the trade's order of magnitude, no page.
 
 ## Timber frame with wattle and daub
 
@@ -156,7 +156,9 @@ corner.
 
 ## Staves: a wall of upright planks in a frame
 
-`[not yet built]`: studied from a page on stave churches; its use for a house is a reading.
+Studied from a page on stave churches; its use for a house is a reading. The simple form (planks on
+end between sill and plate) was made for lodges and one house; the grooves, the wedge and the inner
+frame are `[not yet built]`.
 
 **Signs.** Planks standing on end, edge to edge, a thin shadow at each; a stout round or squared
 post at each corner, thicker than the wall; a heavy sill under and a plate over, both seen; no rail
@@ -188,7 +190,8 @@ hidden and not cut; the corner post first. **Checks**: every plank in both groov
 no ray through; sills clear of the ground.
 
 A **palisade** as a fence: stakes of 15 to 25 cm set a third in the ground, points cut by three or
-four strokes, uneven by 10 to 20 cm, a rail lashed or pegged behind. Laid in the engine once.
+four strokes, uneven by 10 to 20 cm, a rail lashed or pegged behind. In a bank, with a walk, a gate
+and towers: [log-works.md](log-works.md).
 
 ## Boards on a frame (weatherboard)
 

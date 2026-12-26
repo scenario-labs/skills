@@ -6,9 +6,10 @@ carpenter must leave him.
 
 **Status.** A masonry hearth in a gable, with its breast, mouth, flue and stack, was built as a
 drawn shell (5.8.4). A stack of brick or rubble through a sound roof was laid in the engine with two
-houses. A mass stove was made once, offline, by one tester. **Never built**: open fire with a smoke
-hole, smoke hood, timber chimney. They are written from sources ([sources.md](sources.md), "Fire and
-smoke"); figures marked (usual) have no page.
+houses. A mass stove was made once, offline, by one tester. Open fires on their stones burn in the
+engine in a camp's hall and lodges, and offline in a village's houses. **Never built**: smoke hood,
+timber chimney. They are written from sources ([sources.md](sources.md), "Fire and smoke"); figures
+marked (usual) have no page.
 
 ## 1. Which fire
 
@@ -61,6 +62,12 @@ seen. The same, as data: `stove` in [`log_house.json`](../assets/sample/log_hous
   the lamp only while the flames are the brightest thing in the mouth, then look from the door.
 - Soot: a tongue over the mouth, twice as high as the mouth is wide, dying upward; grime at hand
   height and at the foot.
+
+### An open fire that is not a lamp
+
+A hearth lit evenly is an orange plate. **The ember is between the stones**: a bed of coals in the
+gaps and under the logs, dark ash round it, and the stones stay stone: blackened by soot, never
+glowing. The brightest thing is the flame, then the ember.
 
 ## 3. The hole in the timber
 

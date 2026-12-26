@@ -6,8 +6,10 @@ Where water gathers on a roof, and where snow does. How two roofs meet as forms:
 
 **Status.** Built in gray: the close mitered valley, the mortar fillet, the saddle behind a stack.
 Laid in the engine: lead round a stack. Snow on a roof, on the ground and on small things: made
-once, offline, by one tester; the roof held, small things did not. **Never built, written from
-sources**: valleys with a lead or board bed as real pieces, swept valleys, gutters, icicles.
+offline by one tester (the roof held, small things did not), then laid in the engine on a mill and a
+camp by the rule of the thin edge below. A lead valley between two bodies stands in the engine on a
+town. **Never built, written from sources**: valleys with a board bed as real pieces, swept valleys,
+gutters, icicles.
 
 ## 1. A valley as real pieces
 
@@ -107,10 +109,11 @@ steeper than 15 degrees.
 neighbors at the same height** within 4 to 5 cm (half on a straight edge, one inside), never by a
 count of cells from the edge; a face that joins two heights over 3 cm apart is dropped, or ribbons
 hang between them. Tried so on a grid of 1.25 cm: the ribbons went, but **saw teeth stayed along
-every edge** and a flat scrap hung on the woodpile. What that asks (reasoned): move each border
-point onto the thing's true edge, or draw the cap from the piece's own top outline, set in by 1 cm;
-nothing on what is narrower than 4 cm; each cap closed, its edge round; refuse a cap with nothing
-under a third of it.
+every edge** and a flat scrap hung on the woodpile. **The cure: the sheet goes under what bears
+it.** Its height falls to nothing and then below the wood or the soil where the thaw ate it, so its
+edge is the thing's own line and no cut is ever seen. A brow 6 cm high at the border of a sheet read
+as cut paper from a meter. Nothing on what is narrower than 4 cm; refuse a cap with nothing under a
+third of it.
 
 **On the ground**: a surface of heights, dense near the house.
 
@@ -121,6 +124,11 @@ under a third of it.
   alone).
 - **The plinth**: 33 cm of snow against 45 cm of stone leave a line of it. Keep it clear by the
   scour, or say it is buried; never a wall that dives into a clean white line.
+- **On the ground it is the same sheet**: in the shade, in the lee of roofs, deeper where the wind
+  heaps it, passing under the soil at its edge in lobes. What slid from a slope is one drift, not a
+  tiling of patches.
+- **Snow that a matter paints on what looks up stops at each slab that is lost** and reads as
+  squares: turn it off where sheets lie.
 - **Ways are dug and trodden**: 0.7 to 0.9 m wide, down by most of the depth, a rim 5 cm high of
   lumps, footprints 30 by 12 cm every 0.36 m, 3 to 5 cm deep, soil and chips showing at the door and
   the chopping block.

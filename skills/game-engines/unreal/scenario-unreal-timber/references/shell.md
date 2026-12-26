@@ -35,6 +35,12 @@ it is seen.
 | **Log gables and purlins** | the length of a log, some 6 to 8 m between gables or cross walls (usual)  | the cross walls carry ridge and purlins; rafters or boards over them; no truss           |
 | **Posts to the ridge**     | two short spans                                                           | a line of posts under the ridge, in a barn or a hut                                      |
 
+**Knees and braces of a great room.** Seen from below they are the first thing an eye tests. Each is
+**one piece** from a post that stands on the floor to the tie; none ends in the air, none crosses a
+door, a window or a way. A brace cut to clear an opening reads as broken: move the truss to a bay
+with no opening, or leave the brace out. In a hall in the engine: king post trusses on their own
+posts, and a check that names each brace that breaks the rule.
+
 **Something must hold the feet of rafters from spreading**: a tie, a collar, a ridge that carries,
 or a wall heavy enough. Heavy covers need purlins and trusses; weights:
 [sources-roofing.md](sources-roofing.md).
@@ -46,7 +52,9 @@ or a wall heavy enough. Heavy covers need purlins and trusses; weights:
 - **Upper floor**: boards on joists, joists on main beams, beams in the walls or on posts with
   braces and pads. The gap over a beam between joists is closed by boards or clay.
 - **A hole** (stair, hearth, hatch) has its trimmers, and a rail on every open side.
-- Boards run across the joists and butt on one, never two joints side by side.
+- Boards run across the joists and butt on one, in several breadths, nailed by pairs. **No board
+  ends beside the end of the one next to it**: joints in one line read as sheets laid down.
+- Over a passage or a cellar put a strip under each joint, or the day comes up between the boards.
 
 ## A jetty
 

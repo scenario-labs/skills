@@ -102,6 +102,21 @@ longitudinal coordinate to follow the actual fracture. Measure signed UV area **
 precision conversion: on one stair a face collapsed even at float32, and at half precision 956
 triangles lost their UV area.
 
+### Wood that reads as plaster
+
+A great room's floor of true boards was taken for plaster by the eye. Measured: the picture's
+contrast was 0.53 near, at 2,048 px a meter, and 0.28 at the level a floor is seen at from 3 m; then
+two readings averaged it and dust lay over all; and each board was rounded over 16 mm. The cure, in
+the engine since:
+
+- **Judge a sheet at the level of the picture that will be seen**, not at its best. Choose sawn oak
+  with a strong figure, cut from real boards.
+- Two readings are **chosen** by a noise, never averaged.
+- Boards flat, their edges barely rounded; a breadth, a tone and a hue a tree.
+- Then what people did: polish on the ways, grime in pores and joints, spills under a table.
+- One matter for all the timber of a place, its numbers in data; the cost is counted in reads of a
+  picture (14 a pixel before, 6 under a roof after).
+
 ## 6. Judge it
 
 Under the hole at 1.5 m, the joint of post, brace and tie, the roof from below, the eave line at 20

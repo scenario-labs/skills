@@ -3,9 +3,10 @@
 Working gear, and what carries a load over a gap. Members and joints: [timber.md](timber.md),
 [joints.md](joints.md).
 
-**Status.** A winding drum with its head frame and rope was made and measured as meshes. Trestles
-and log cribs `[not yet built]`: sections 3 and 4 are written from sources
-([sources.md](sources.md)); figures marked (usual) have no page.
+**Status.** In the engine (5.9), on two sites: a water mill's wheels, gears, saw and trough on
+trestles, a ship on log cribs, walked; cart wheels and casks (5). Offline alone: a winding drum with
+its head frame and rope, a log bridge of 65 m on two cribs. Section 3 is written from sources
+([sources.md](sources.md)) and one trough; figures marked (usual) have no page.
 
 ## 1. Any mechanism: the force path first
 
@@ -79,11 +80,46 @@ trestle and needs no crane.
   a log high: the stones are seen, and larger than the gap.
 - A floor of logs two courses up holds the filling. In a river the upstream end is a point, faced
   with boards; stones heaped round the foot.
-- **A cantilever**: logs of the upper courses run out, each layer 0.6 to 1 m past the one below,
-  their tails held under the filling; two such ends and a few long logs between make a bridge. The
-  tail is at least twice as long as what stands out.
 - In a mine a crib of short squared timber props a roof and is wedged tight to it.
+
+- Under a house on a slope a crib goes down to the rock wherever it is; close it under the floor, or
+  the drop shows through the boards. A hole of half a meter left between a crib and its bank is a
+  trap: fill it with stones.
+
+### A bridge on two cribs (made and walked offline)
+
+65 m of floor, 3.4 wide, 40 m over the water, in single trees:
+
+1. **Find what bears first**: a step of rock on each side. The cribs stand there, 14 and 22 m high,
+   loaded with stones, cut to the rock.
+2. **Stacked arms**: on each crib four tiers of logs, each standing out past the one below, 11.3 m
+   at the last. On the short side the bank's rock holds the longest.
+3. **Each arm is held by its root**: the tiers above, the floor and a roofed hut lie on it. An arm
+   that carries nothing at its tail is a lever.
+4. **Single beams between the two ends**: 14.4 m in trees of 37 cm. If it is longer, add a tier,
+   never a thinner beam.
+5. **A slope is taken by the whole floor**: 7 m of difference are 5 m level, then one even fall of
+   0.118 a meter. No stair in the middle of a bridge.
+
+A bearing check calls every arm "past its support": the maker names the arms apart and prints how
+many and how far, never widens the limit.
 
 Checks: each log on two others; filling that touches, none through a gap; a cantilever whose tail
 carries weight. Aged: bark gone, silver above the water, black and slimed at its line, the top
 course lost and stones spilt to one side.
+
+## 5. Cart wheels and casks
+
+Two things every eye knows, and the first it refuses: a rim made of straight planks, a barrel turned
+like a bottle.
+
+- **A wheel**: a rim of six or seven pieces **sawn on the curve**, two spokes in each, joints open
+  by 2 mm; spokes shaved and dished, a turned hub with two bands, an iron tire with its nails, mud
+  where it rolls and none on one that hangs in a room. Two meshes, wood and iron, where 24 pieces
+  stood.
+- **A cask**: staves with their belly, their ends standing past the head, heads let in, a bung and
+  what ran from it, hoops of iron or split wood; one stave broken in on one of them. Let 2 mm open
+  between staves and put a strip behind each joint, or dots of day show through. Two meshes.
+- Its foot is wet when it stands on earth. No two of one tone side by side.
+- A check that asks a wheel's lowest spoke must ask it as it turned, or whole carts are said to
+  hang.

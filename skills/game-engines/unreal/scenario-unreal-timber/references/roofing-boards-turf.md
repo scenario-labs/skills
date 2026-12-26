@@ -7,8 +7,9 @@ the wall up. Both are found on log houses and in country with little slate or st
 never seen with its grass, which the engine must grow. The studies below were written afterwards
 from sources. **Bark and turf drove one roof, offline, by one tester**: closed, its layers in order,
 its eave and verge the weakest edges of the house; a second made one eave, whose bark was half
-right; boards as studied: `[not yet built]`. Facts: [sources-roofing.md](sources-roofing.md),
-"Boards and turf". (usual): no page.
+right; boards as studied: `[not yet built]`. **In the engine since** (5.9): turf on bark over six
+lodges, a house and a kitchen, with eave logs and cut sods. Facts:
+[sources-roofing.md](sources-roofing.md), "Boards and turf". (usual): no page.
 
 ## Boards down the slope
 
@@ -91,7 +92,9 @@ all the year is false there.
 there and close the rest with one bed. The sod is a body with a rough underside and a broken edge,
 in patches of 1 to 1.5 m that meet in roots; its top is the ground's own matter, so that grass grows
 on it by the engine's own rule. **Write out where it may grow**, denser at the eave and thin at the
-ridge. Without its grass it is bald and must not be shown.
+ridge. Without its grass it is bald and must not be shown. **It is never a carpet**: cut sods at the
+edges, one meadow over the rest, hollows where a joint opened. Lift the mats 8 to 9 cm at their
+base: hung lower, they came through the boards and showed as black scribbles from the room.
 
 **Age.** Thirty years is a usual life. The eave log rots first and the turf slumps over it;
 seedlings of birch; paths of goats; a hollow where a board gave way; the hole then widens from

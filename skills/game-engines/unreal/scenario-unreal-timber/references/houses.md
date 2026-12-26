@@ -5,8 +5,8 @@ For a house, a village, a camp or a mill of wood laid by data. One house by hand
 
 **Status.** Two houses seen in the engine on trial levels (two stories and a jetty under slates with
 brick and daub; a low old one under thatch): thatch, frames, brick and slates hold from 1.5 to 40 m.
-Forty more made for their count, offline. **Awaited**: a stair between stories in the engine, and
-the frame of a village. All are of one medieval European manner.
+Forty more made for their count, offline. A town of framed houses, a camp and a mill were laid since
+and walked, stairs included. All are of one medieval European manner.
 
 ## 1. One word, in the order of the trades
 
@@ -62,8 +62,8 @@ MB.
 3. Two sizes and two covers as samples, looked at from 1.5 m, 10 m and 40 m, and from the attic by
    day. Then the rest by data.
 4. Open buildings are bents: posts in a line, a beam, braces, under a plank roof. A shed, a saw
-   floor, a gallery, a gate or a lookout is this word with boards on joists. A camp's wall is the
-   palisade ([walls.md](walls.md)).
+   floor, a gallery, a gate or a lookout is this word with boards on joists. A camp's wall, its
+   gate, towers and hall: [log-works.md](log-works.md). Over water: [piles-reed.md](piles-reed.md).
 5. Working gear (wheel, drum, hoist), a bridge on trestles: [machines.md](machines.md).
 6. One building in the engine, both sun hours, before the site is laid. Then its frame.
 
@@ -84,12 +84,10 @@ A light test says nothing of a patch it was not run on: test each kind of roof i
 - **Weak**: slates in the shade are dark at 40 m; rails at two heights by turns read even at 10 m;
   brick has one bond and no fallen brick; dormers are blind, the slates go on under them; attics
   black.
-- **Written from sources, never built**: valleys and gutters ([roof-water.md](roof-water.md)); open
-  fires ([hearth.md](hearth.md)); a stair to the attic ([joinery.md](joinery.md)); stave walls,
-  cloth roofs and tents ([walls.md](walls.md)); a jetty on two sides ([shell.md](shell.md));
-  trestles and log cribs ([machines.md](machines.md)); roofs of boards as studied
+- **Written from sources, never built**: gutters ([roof-water.md](roof-water.md)); a stair to the
+  attic ([joinery.md](joinery.md)); cloth roofs and tents ([walls.md](walls.md)); a jetty on two
+  sides ([shell.md](shell.md)); roofs of boards as studied
   ([roofing-boards-turf.md](roofing-boards-turf.md)).
-- **Tried once, offline, by one tester**: turf on bark, snow, a mass stove, panes that let light in,
-  wood with no photograph ([timber.md](timber.md), 7). Weak: bark, small snow, the grain of the
-  logs, the fire.
-- **No method**: curved principals and crucks, bracket sets, paper screens, flumes.
+- **Tried once, offline, by one tester**: a mass stove, panes that let light in, wood with no
+  photograph ([timber.md](timber.md), 7). Weak: bark, the grain of the logs, the fire.
+- **No method**: curved principals and crucks, bracket sets, paper screens.
