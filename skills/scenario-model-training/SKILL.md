@@ -44,7 +44,7 @@ Training tools are not in the default toolset: get schemas with `scenario_tools_
 | Preview every epoch      | `config.sample_prompts`, at least one on any multi-epoch run        |
 | Launch (charges)         | `train` action `start` with the quoted `config`                     |
 | Wait                     | `jobs_wait` with the returned job id                                |
-| Generate                 | `model_schema_get` on YOUR model id, then `model_run`               |
+| Generate                 | `model_schema_get` on YOUR model id, then `model_run` per step 7    |
 | Manage                   | `models_list`, `model_get`, `model_update`                          |
 
 ## Worked example: a style LoRA for game props
@@ -133,7 +133,8 @@ Nearly every `train` failure is dataset handling, not hyper-parameters.
 - Re-sending the trained id after `model_run` returns 400
   `Custom models only are supported for this endpoint`. A LoRA or composition never runs by its own
   id, and no parameter or id lookup fixes it. Call `model_schema_get` on the trained id and run the
-  base its `run_with` names (step 7).
+  base its `run_with` names (step 7). If the schema has no `run_with` (H3 video LoRAs at authoring
+  time), see [references/video-lora.md](references/video-lora.md#generate).
 - Launching several epochs with no `sample_prompts`: the run completes, but with one epoch and no
   previews, so the quote bought no comparison.
 - Treating a quote as a launch. `configure` returns `training_started: false` and no job; launch
