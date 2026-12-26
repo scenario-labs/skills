@@ -104,7 +104,8 @@ there are examples, not a style.
   frost: the shapes of the second row, the frost at the foot and the plants of the sixth, none of
   its angular breaks. Write which row gave what.
 - **Another climate changes the kind of wear, never its amount alone.** A desert ruin is not a rainy
-  one with its moss off: its walls melt or are blown, they do not tear.
+  one with its moss off: its earth walls melt or are blown, they do not tear. Stone in a dry country
+  still breaks at an angle.
 - **Another structure changes the ruin's shape**: masonry keeps its walls and loses its roof; a
   frame leans, folds and hangs on its joints; earth goes back to a mound; concrete hangs on its bars
   (no page for it here: say so).

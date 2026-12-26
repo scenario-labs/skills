@@ -28,8 +28,10 @@ courses.
 - **Stone slate** splits along its beds, most at the head, and its peg hole wears through.
 - **Shingles** cup, curl and split along the grain as they dry on one face. Their butts wear thin.
   Sound wood erodes slowly, a few millimeters a century, into a washboard of grain.
-- **Missing units.** The course below shows in the gap, paler where it was covered. The roof stays
-  closed: two layers lie under every unit, and the deck under them.
+- **Missing units.** The course below shows in the gap, paler where it was covered. How much is left
+  there is the covering's own: shingles in three layers leave two; slates at double lap leave one,
+  with a joint of that course in the gap, and two only in the head lap. A closed deck keeps the roof
+  shut. On open battens daylight and rain come in by that joint.
 - **Replaced units** read as another tint: a new slate is matched to the weathered color and chosen
   a little lighter rather than darker. A new shingle is brown among gray ones.
 - **How much.** A roof is laid again when 5 to 10 in a hundred of its units have slipped or gone

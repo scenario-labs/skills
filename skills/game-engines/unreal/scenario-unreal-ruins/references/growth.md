@@ -141,7 +141,8 @@ count as ledges.
 ## 7. Cost, memory and the plant's own mesh
 
 - Only plants the region already draws, as instances: no new mesh, material or texture. No
-  collision, out of ray tracing (their bounce is lost, not their shadow).
+  collision. Out of ray tracing where shadows come from shadow maps: their bounce is lost, not their
+  shadow. With ray-traced shadows that goes too: keep in those whose shadow is seen.
 - Small tufts are put out between 25 and 100 m, where each is under three pixels; shrubs, trees and
   ivies never.
 - Instances are Nanite twins of the plants: the parts an assembled plant is made of may not be

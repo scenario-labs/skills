@@ -145,9 +145,11 @@ every vertex of every part, last, and what stands in the building with it.
   wall another. No slit opens.
 - **Long triangles are cut, small solids are not.** A triangle with an edge longer than a set length
   (0.75 m, usual) is cut along the cells, so that a wall face follows the field. A slate, a stone, a
-  peg keep their own triangles and move by their corners. A building of masonry gains a fifth to a
-  third more triangles, one of timber frame twice its own (every long member is cut), and the field
-  takes a third to a half of the time of its shell.
+  peg keep their own triangles and move by their corners. **Decide by edge where the two meet**: a
+  short triangle that shares an edge with a cut one takes the same points on that edge, or a slit
+  opens there `[not yet built]`: the tool behind this page decided by triangle. A building of
+  masonry gains a fifth to a third more triangles, one of timber frame twice its own (every long
+  member is cut), and the field takes a third to a half of the time of its shell.
 - **No thin flat piece.** A corner within a fifth of a millimeter of a cell face is on it: no piece
   thinner is cut. A piece with three corners almost in a line is fanned from the middle one: a
   triangle whose corner lies along its far edge turns over when the field bends that edge, and shows
@@ -181,6 +183,7 @@ every vertex of every part, last, and what stands in the building with it.
 - Nothing is stretched or turned by more than a set strain (0.2 a meter, usual).
 - Every walked floor is level, every door whole, the foot still, a shared side still.
 - Every closed solid is still closed and every face still looks out.
+- No shared edge has a point on one side alone `[not yet built]`.
 - `sky` is cast through the moved building, its eyes, its seams and the panes of its openings moved
   with it.
 - `closed`, the doors and the walk run on the moved triangles.

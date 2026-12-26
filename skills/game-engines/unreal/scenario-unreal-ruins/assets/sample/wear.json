@@ -42,7 +42,7 @@
       "worn": {
         "state": "abandoned",
         "years": 40,
-        "nature": "none",
+        "nature": "edges",
         "people_now": false
       },
       "events": [

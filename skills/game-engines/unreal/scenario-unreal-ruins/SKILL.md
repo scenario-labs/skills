@@ -57,8 +57,8 @@ A building that is lived in takes steps 1, 2, 8, 10 and a little of 9: no more.
 
 ## Pages
 
-**First ruin**: worn 1, falls 1 to 3, breaks, growth 1 and 2. Growth 4 to 8 and age 3 are for a
-second visit.
+**First ruin**: worn 1, falls 1 to 3, breaks, growth 1 to 3 and 5. Growth 4, growth 6 to 8 and age 3
+are for a second visit.
 
 | To do                                                                                            | Read                             |
 | ------------------------------------------------------------------------------------------------ | -------------------------------- |
