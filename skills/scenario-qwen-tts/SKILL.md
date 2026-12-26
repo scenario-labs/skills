@@ -26,20 +26,20 @@ differ per member.
 | Plain read by a named preset voice          | previous generation | `text`, `voice`, `language`              |
 
 Connection and the core loop: see the `scenario` skill in this repo; model-agnostic audio work: the
-`scenario-audio` skill; laying voice tracks on a video: the `scenario-video-assembly` skill. If a
-sibling skill named here is missing from your available skills, load it with `skill_get` (Scenario
-MCP) or ask the user to install it (https://github.com/scenario-labs/skills#install); unattended,
-proceed from tool schemas and flag the gap.
+`scenario-audio` skill. If a sibling skill named here is missing from your available skills, load it
+with `skill_get` (Scenario MCP) or ask the user to install it
+(https://github.com/scenario-labs/skills#install); unattended, proceed from tool schemas and flag
+the gap.
 
 ## Quick reference
 
 At authoring time, read off the live schemas:
 
-| Member              | Script cap | Voices                                                   | Languages                              | Direction and settings |
-| ------------------- | ---------- | -------------------------------------------------------- | -------------------------------------- | ---------------------- |
-| Plus                | 20,000     | 4, all multilingual                                      | 16 codes                               | all of the below       |
-| Flash               | 20,000     | the same 4, plus English-only and single-language voices | 16 codes, `other`, 20 Chinese dialects | all of the below       |
-| Previous generation | 2,000      | 45 named presets                                         | 10 names                               | none                   |
+| Member              | Script cap | Voices                                                | Languages                              | Direction and settings |
+| ------------------- | ---------- | ----------------------------------------------------- | -------------------------------------- | ---------------------- |
+| Plus                | 20,000     | 4, all multilingual                                   | 16 codes and `auto`, no dialect        | all of the below       |
+| Flash               | 20,000     | 84: the same 4, plus English-only and single-language | the same, `other`, 20 Chinese dialects | all of the below       |
+| Previous generation | 2,000      | 45 named presets                                      | 10 names and `Auto`, no dialect        | none                   |
 
 Fields shared by Plus and Flash:
 
@@ -50,9 +50,9 @@ Fields shared by Plus and Flash:
 - `instruction`: delivery in plain words, up to 1,000 characters. Set the language with `language`,
   never here.
 - `speed` (0.5 to 2), `pitch` (semitones, -12 to 12), `volume` (0 to 100, 50 normal).
-- `format`: mp3, wav, or opus (in an OGG file). `sampleRate` defaults to 24 kHz, 48 kHz for Opus;
-  Opus rejects 22.05 and 44.1 kHz.
-- `seed`: the same seed, text, voice, and settings give the same audio.
+- `format`: mp3, wav, or opus (in an OGG file). `sampleRate` (8000 to 48000, a closed list) defaults
+  to 24 kHz, 48 kHz for Opus. Opus rejects 22.05 and 44.1 kHz.
+- `seed` (0 to 65535): the same seed, text, voice, and settings give the same audio.
 
 The previous-generation member has `text`, `voice`, and `language` only: use it when a production
 already cast one of its named voices, never as the default.
@@ -82,13 +82,17 @@ taken from a document.
 
 - A multilingual voice speaks every listed language; `language` picks which.
 - A Chinese dialect is a `language` code on Flash and needs a multilingual voice.
-- A single-language voice on Flash speaks its own language only; its id ends with the language code.
-  Leave `language` on `auto`, or `other` when the language has no code of its own.
+- A single-language voice on Flash speaks its own language only; its id ends with the language code,
+  such as `_fr` or `_pt_br`. Leave `language` on `auto`, or `other` when the language has no code of
+  its own.
 - Keep one language per run: practitioners report mixed-language scripts failing on the Plus member
   (untested on Scenario at authoring time: check the first output).
 - One voice per run. A dialogue is one run per speaker, then an assembly step.
 
-The named presets of the previous generation are not valid on Plus or Flash.
+The named presets of the previous generation are not valid on Plus or Flash. So a voice cast there
+cannot read a dialect by code, take tags or an `instruction`, or repeat a line by `seed`. When the
+script needs one of those, recast the part on a multilingual voice and tell the user. When the voice
+matters more, keep it and archive the approved files.
 
 ## Draft to final
 
@@ -157,10 +161,9 @@ check only when the brief depends on that property.
 
 ## Related skills
 
-- `scenario-gemini-tts`: when two speakers must share one file.
-- `scenario-seed-audio`: when a voice is designed from a description or cloned from a clip.
+- `scenario-seed-audio`: when a voice is designed from a description or cloned from a clip, or
+  several speakers share one file.
 - `scenario-heygen-voice`: when a recorded take must be re-voiced, keeping its words and timing.
-- `scenario-audio`: for audio rules shared across families.
 
 ## Common mistakes
 

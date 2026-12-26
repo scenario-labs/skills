@@ -26,10 +26,10 @@ and volume, and two markups inside the script, one for timed pauses and one for 
 | Drafts and bulk lines                      | the Turbo tier, same fields                       |
 
 Connection and the core loop: see the `scenario` skill in this repo; model-agnostic audio work: the
-`scenario-audio` skill; laying voice tracks on a video: the `scenario-video-assembly` skill. If a
-sibling skill named here is missing from your available skills, load it with `skill_get` (Scenario
-MCP) or ask the user to install it (https://github.com/scenario-labs/skills#install); unattended,
-proceed from tool schemas and flag the gap.
+`scenario-audio` skill. If a sibling skill named here is missing from your available skills, load it
+with `skill_get` (Scenario MCP) or ask the user to install it
+(https://github.com/scenario-labs/skills#install); unattended, proceed from tool schemas and flag
+the gap.
 
 ## Quick reference
 
@@ -43,10 +43,10 @@ Both tiers, at authoring time, read off the live schemas:
 | `speed`                | 0.5 to 2                                                                      | 1            |
 | `pitch`                | -12 to 12                                                                     | 0            |
 | `volume`               | 0 to 10                                                                       | 1            |
-| `languageBoost`        | Automatic, None, or one of about 40 languages and dialects                    | Automatic    |
+| `languageBoost`        | Automatic, None, or one of 41 languages and dialects                          | Automatic    |
 | `englishNormalization` | boolean; slightly slower                                                      | false        |
-| `sampleRate`           | 8,000 to 44,100 Hz                                                            | 32,000       |
-| `bitrate`              | 32,000 to 256,000                                                             | 128,000      |
+| `sampleRate`           | 8000, 16000, 22050, 24000, 32000, 44100                                       | 32000        |
+| `bitrate`              | 32000, 64000, 128000, 256000                                                  | 128000       |
 | `channel`              | mono, stereo                                                                  | stereo       |
 
 The two tiers differ by tier only: same fields, same voices. Turbo is the draft and volume tier, HD
@@ -61,17 +61,17 @@ dictionary. A take cannot be repeated, so keep every file you approve.
 `Step one. <#1.5#> Step two.` The pause is exact, which punctuation never is. Put it between spoken
 segments, not at the very start or end.
 
-**Reactions.** An interjection in parentheses is performed where it stands: `(laughs)`, `(sighs)`,
-`(breath)`. The schema gives examples, not a closed list, and the examples differ slightly between
-the tiers. Use them sparingly and check the take: an unsupported one may be read aloud. At authoring
-time, against a control take without the markup, `(laughs)` and `(sighs)` came back as short
-non-silent bursts of about 0.4 s in place, heard as a short laugh and a short sigh, and the words
-were not spoken. A laugh, a sigh and breathing as a run of sounds is better made one clip per sound
-(outside this family: `recommend` with `txt2audio`) and joined locally.
+**Reactions.** An interjection in parentheses is performed where it stands: `(laughs)`, `(sighs)`.
+The schema gives examples, not a closed list: the HD tier adds `(applause)`, the Turbo tier
+`(breath)`. Use them sparingly and check the take: an unsupported one may be read aloud. At
+authoring time, against a control take without the markup, `(laughs)` and `(sighs)` came back as
+short bursts of about 0.4 s in place. They were heard as a short laugh and a short sigh, and the
+words were not spoken. A laugh, a sigh and breathing as a run of sounds is better made one clip per
+sound (outside this family: `recommend` with `txt2audio`) and joined locally.
 
 **Emotion.** `emotion` is one value for the whole run. `auto` picks a tone from the text. For a
-script whose mood turns, split it at the turn and run each part with its own value, same `voiceId`
-and same numeric settings, then join the parts. The effect is mild: at authoring time, `sad` against
+script whose mood turns, split it at the turn and run each part with its own value, same `voiceId`,
+`pitch` and `volume`, then join the parts. The effect is mild: at authoring time, `sad` against
 `happy` on one line slowed it from 0.80 s to 1.14 s and left median pitch unchanged. Pair it with
 `speed` when the contrast must be clear.
 
@@ -169,10 +169,7 @@ check only when the brief depends on that property.
 
 - `scenario-seed-audio`: when the voice is designed from a description or cloned, or several
   speakers share one script.
-- `scenario-gemini-tts`: when two speakers share one file.
-- `scenario-qwen-tts`: when delivery is directed in plain words instead of settings.
-- `scenario-elevenlabs`: when a recording must be re-voiced or dubbed.
-- `scenario-audio`: for what audio families share.
+- `scenario-qwen-tts`: when delivery is directed in plain words, or a take must repeat from a seed.
 
 ## Common mistakes
 

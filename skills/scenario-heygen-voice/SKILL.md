@@ -18,11 +18,11 @@ They are the wrong instrument for dialogue between several speakers in one run, 
 by tags or instructions, and for music or sound effects.
 
 Connection and the core loop: see the `scenario` skill in this repo; model-agnostic audio work: the
-`scenario-audio` skill; the talking presenter, lip sync, and video translation: the
-`scenario-lipsync-avatars` skill; prompt-driven shots: the `scenario-heygen-video` skill. If a
-sibling skill named here is missing from your available skills, load it with `skill_get` (Scenario
-MCP) or ask the user to install it (https://github.com/scenario-labs/skills#install); unattended,
-proceed from tool schemas and flag the gap.
+`scenario-audio` skill. For the talking presenter, call `recommend` with `img2video`; for lip sync
+or video translation, with `video2video`. If a sibling skill named here is missing from your
+available skills, load it with `skill_get` (Scenario MCP) or ask the user to install it
+(https://github.com/scenario-labs/skills#install); unattended, proceed from tool schemas and flag
+the gap.
 
 ## Quick reference
 
@@ -45,10 +45,12 @@ Facts read off the schema at authoring time:
   time, 1 and 0.1 on the same recording changed the take (8.15 s against 8.57 s), but which value
   sounds more expressive was not established. Listen, and keep one value per character. Clone
   fidelity by ear was not confirmed.
-- `language` pins the language of the text. Empty means detected from the text.
-- Speech to Speech has no text: `audio` is the take to say again (up to 5 minutes, words and timing
-  kept) and `referenceAudio` is the target voice (one speaker, up to 3 minutes). It adds
-  `removeBackgroundNoise`, which cleans both recordings and is slower, and a best-effort `seed`.
+- `language` pins the language of the text on the readers (39 codes), and the language of the
+  reference voice on Speech to Speech. Empty means detected.
+- Speech to Speech has no text, does not translate, and needs both recordings: `audio` is the take
+  to say again (up to 5 minutes, words and timing kept) and `referenceAudio` is the target voice
+  (one speaker, up to 3 minutes). It adds `removeBackgroundNoise`, which cleans both recordings and
+  is slower, and a best-effort `seed`.
 - No speed, pitch, output format, or tag field exists on any member, and no seed on the two readers.
 
 The same field name means two things: `audio` is the voice to clone on the readers and the
@@ -82,8 +84,9 @@ talking with varied pace and energy comes closer. Use a dedicated recording, not
 video. Clean it lightly: heavy noise reduction is reported to make the clone robotic.
 
 For a presenter video, finish the voice first. Listen to the read for names, pronunciation, and
-pacing, then pass its asset id as `audio` to the avatar or lip sync member. The performance on
-screen follows the speech, so a fix made here is cheaper than a video rerun.
+pacing, then pass its asset id as `audio` to the avatar or lip sync member. At authoring time the
+avatar members accept up to 300 seconds of speech and the lip sync members up to 600. The
+performance on screen follows the speech, so a fix made here is cheaper than a video rerun.
 
 ## When to pick this family, when to look elsewhere
 
@@ -110,7 +113,9 @@ the read matters, run the same two sentences on both.
 6. `asset_display` the result and listen. If the read is flat or overplayed, change
    `expressivenessBoost` or the wording, and rerun within the same budget. Then send the full script
    with the same recording, on the standard member if the draft falls short.
-7. Hand the final asset id to the `scenario-lipsync-avatars` skill as the `audio` input.
+7. Pass the final asset id as `audio` to the presenter member: `search` with `query="heygen avatar"`
+   for a photo that speaks, `query="heygen lipsync"` for an existing video. Then run
+   `model_schema_get` and `dry_run` on it as above.
 
 ## Check the result
 
@@ -131,7 +136,8 @@ check only when the brief depends on that property.
   back, so pass the same recording on every run of a series.
 - **Target voice for a take** (`referenceAudio` on Speech to Speech): the take keeps its words,
   pauses and timing, only the voice changes.
-- **Language** (`language`): pins the spoken language instead of detecting it from the text.
+- **Language** (`language` on the readers): pins the spoken language instead of detecting it from
+  the text.
 - **Expressiveness** (`expressivenessBoost`, cloned voices only): keep one value per character
   across runs.
 
@@ -139,7 +145,6 @@ check only when the brief depends on that property.
 
 - `scenario-qwen-tts`: when delivery is directed by bracket tags or a plain-words instruction.
 - `scenario-gemini-tts`: when two speakers share one file, or laughs, sighs and pauses are tagged.
-- `scenario-audio`: for audio questions shared by all speech families, such as cutting and mixing.
 
 ## Common mistakes
 

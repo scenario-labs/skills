@@ -53,13 +53,14 @@ Every input is optional and at least one is needed. At authoring time:
   downloaded file locally. Left empty, it matches the video or the reference audio (up to 180
   seconds), else 30 seconds of music or 3 seconds of sound effect.
 - **Inputs.** One `image`. One `audio` or one `video`, never both, each up to 600 seconds: a longer
-  source is covered for the first 180 seconds at most. Up to 8 `samples`, each kept for its first 60
-  seconds, passed as an array even for one file.
+  source is covered for the first 180 seconds at most. Up to 8 `samples`, each up to 600 seconds and
+  kept for its first 60, passed as an array even for one file.
 - **Samples.** The program plays them as sample1, sample2, in the order given. A single note is
   tuned and becomes melodies and chords, a loop plays at its own tempo, and loops and phrases can be
   chopped. Say in the prompt what each one is.
 - **Video.** `returnVideo` is on by default: the run also returns the video with the new soundtrack.
-  Turn it off when only the track is needed.
+  Turn it off when only the track is needed. `mixWithInput` (off by default) keeps the video's own
+  sound, or the reference recording, under the result.
 - **Output.** `outputFormat` mp3 (default), wav, or flac. No seed and no loop flag. With `wav`, the
   asset's default link was an mp3 and the wav sat behind `originalFileUrl` at authoring time.
 - **`prompt`.** Up to 4,000 characters. `code` up to 20,000.
@@ -71,10 +72,11 @@ The settings ladder, all of it priced:
 | `thinkingLevel` | low     | high (default), xhigh | richer arrangements                           |
 | `maxIterations` | 1 or 2  | 5 (default), up to 10 | render, listen, revise rounds, final included |
 | `duration`      | short   | full length           | longer results cost more                      |
-| `model`         | default | the other engine      | read the allowed values off the schema        |
+| `model`         | default | default               | four Claude engines, values on the schema     |
 
 `audioType`, `audio`, `video`, and `transcribeAudio` also change the price. `dry_run` every new
-combination.
+combination: at authoring time the default settings quoted about six times the draft settings of the
+worked example.
 
 ## Prompting
 
@@ -130,10 +132,12 @@ the live members, so read it each session.
 5. Revise: `dry_run`, then (within the same budget, else report and stop) `model_run` with
    `parameters={"code": "<the returned program>", "prompt": "Keep the melody and tempo. Add a counter-melody in the second half and a short fill at the end of bar 4.", "duration": 16, "thinkingLevel": "high", "maxIterations": 4}`.
    Wait on it with `jobs_wait` as in step 3.
-6. For a lossless file of an approved piece, send its `code` alone with `outputFormat: "wav"`,
-   priced like any run: `dry_run`, then run within the same budget (else report and stop) and wait
-   as in step 3. At authoring time the program came back character for character as sent, with no
-   rewrite. Take the wav from `originalFileUrl` and listen before approving.
+6. For a lossless file of an approved piece, send its `code` alone with `outputFormat: "wav"`, the
+   same `duration`, `thinkingLevel: "low"`, and `maxIterations: 1`. Code alone is rendered as is,
+   yet the price still follows those settings: at authoring time the defaults quoted about seven
+   times as much. `dry_run`, then run within the same budget (else report and stop) and wait as in
+   step 3. At authoring time the program came back character for character as sent, with no rewrite.
+   Take the wav from `originalFileUrl` and listen before approving.
 
 ## Check the result
 
@@ -152,7 +156,7 @@ check only when the brief depends on that property.
 - **Strudel program** (`code`): re-render an approved piece as is or revise one part, keeping its
   melody, tempo and arrangement from version to version; any series of game cues.
 - **Reference recording** (`audio`): the new piece follows its tempo and key and starts on its first
-  beat; `mixWithInput` lays it over the recording.
+  beat.
 - **Video** (`video`): hits land on its cuts, and the length follows the video; for scores.
 - **Your own samples** (`samples`, array of up to 8): the same recorded sounds recur in every cue,
   named in the prompt by order.
@@ -165,9 +169,6 @@ check only when the brief depends on that property.
   be covered or one section repainted.
 - `scenario-elevenlabs`: when a recorded-style sound effect, speech, or an extended song is wanted
   instead of synthesized sound.
-- `scenario-sonilo`: when the sound should be generated from a video clip and returned on it.
-- `scenario-video-assembly`: when the finished track must be laid under a cut video.
-- `scenario-audio`: for cutting, mixing and other audio work shared across families.
 
 ## Common mistakes
 
@@ -179,5 +180,5 @@ check only when the brief depends on that property.
 - Asking for a singer, lyrics, or a voiceover.
 - Setting `rightsConfirmed` without the user's statement.
 - Expecting a long video or recording to be covered past the result cap.
-- Drafting at default settings: lower `thinkingLevel` and `maxIterations` while the brief is still
-  moving.
+- Drafting, or re-rendering unchanged code, at default settings: lower `thinkingLevel` and
+  `maxIterations`.

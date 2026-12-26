@@ -1,6 +1,6 @@
 ---
 name: scenario-gemini-tts
-description: "Use when generating speech with Gemini TTS models on Scenario via MCP: narration and voiceover from a script with a preset voice, two-speaker dialogue or podcast in one file, inline tags for laughs, sighs, breaths and pauses, a music bed under speech from a tag, speech in another language, voice auditions, or character lines for a game or a talking video. Keywords: Gemini 3.8 Flash TTS, Flash-Lite TTS, text-to-speech, TTS, voiceover, narration, audiobook, multi-speaker, dialogue."
+description: "Use when generating speech with Gemini TTS models on Scenario via MCP: narration and voiceover from a script with a preset voice, two-speaker dialogue or podcast in one file, inline tags for laughs, sighs and pauses, speech in another language, voice auditions, or character lines for a game or a talking video. Keywords: Gemini 3.8 Flash TTS, Flash-Lite TTS, text-to-speech, TTS, voiceover, narration, audiobook, multi-speaker, dialogue."
 license: MIT
 ---
 
@@ -27,17 +27,17 @@ Jobs by input (names from the live schema, caps at authoring time):
 | Job                  | Inputs                                              | Behavior                                          |
 | -------------------- | --------------------------------------------------- | ------------------------------------------------- |
 | One-voice read       | `text` + `voice` + `language`                       | reads the script as written with one preset       |
-| Directed read        | the same, with tags inside `text`                   | laughs, sighs, breaths, pauses where the tags sit |
+| Directed read        | the same, with tags inside `text`                   | laughs, sighs, pauses where the tags sit          |
 | Two-speaker dialogue | `text` in "Name: line" turns + `multiSpeakerConfig` | one file, one preset per speaker, `voice` ignored |
 | Another language     | `text` in that language + matching `language`       | read in that locale                               |
 | Voice audition       | one short `text`, one run per candidate `voice`     | same line across presets, pick by ear             |
 
-| Field                | Both tiers                                       |
-| -------------------- | ------------------------------------------------ |
-| `text`               | required, 1 to 5,000 characters, drives the cost |
-| `voice`              | 30 presets, default Puck                         |
-| `multiSpeakerConfig` | up to 2 rows of `speaker` and `speakerVoice`     |
-| `language`           | 24 locales, default en-US                        |
+| Field                | Both tiers                                              |
+| -------------------- | ------------------------------------------------------- |
+| `text`               | required, 1 to 5,000 characters, drives the cost        |
+| `voice`              | 30 presets, default Puck                                |
+| `multiSpeakerConfig` | up to 2 rows: `speaker` (64 characters), `speakerVoice` |
+| `language`           | 24 locales, default en-US                               |
 
 - The two tiers share one schema, so a payload moves between them unchanged. The lite tier is the
   volume and draft tier. `dry_run` both on the real script.
@@ -51,26 +51,28 @@ Jobs by input (names from the live schema, caps at authoring time):
 The script is read word for word. Direction goes in tags in angle brackets, placed where the effect
 should happen.
 
-- **Listed tags.** The schema names `<laugh>`, `<sigh>`, and `<short pause>`. The catalog text adds
-  `<long pause>` and `<breath>`.
-- **Free-form tags and plain-words direction do not work.** At authoring time, on the standard tier,
-  `<whispering>` was read aloud as the word "Whispering" (word timestamps), and on Flash-Lite a
-  plain sentence asking for a whisper and a two second silence was read in full (17.7 s for three
-  short sentences). No tag or wording produced a whisper. Use only the listed tags. For a whispered
-  line, outside this family: call `recommend` with `txt2audio` and "whispered" in the prompt.
+- **Listed tags.** The schema names `<laugh>`, `<sigh>`, and `<short pause>`. `<long pause>` is not
+  listed but was performed in test runs (below).
+- **Free-form tags and plain-words direction are not dependable.** At authoring time, on the
+  standard tier, `<whispering>` was read aloud as the word "Whispering" (word timestamps). On
+  Flash-Lite, a plain sentence asking for a whisper and a two second silence was read in full (17.7
+  s for three short sentences). No tag or wording produced a whisper. Use only the tags above. For a
+  whispered line, outside this family: call `recommend` with `txt2audio` and "whispered" in the
+  prompt.
 - **`<long pause>`** is performed: on the standard tier it left a 1.18 s gap before "Now we go"
   against 0.42 s between ordinary sentences; on Flash-Lite 0.94 s against 0.72 s. Use the standard
   tier when the pause length matters, and measure it.
 - **Punctuation.** Commas, periods, ellipses, and line breaks set the rhythm. Write numbers,
   acronyms, and unusual names the way they should be said.
-- **Delivery changes length.** A direction that slows or heats the read changes the clip duration.
-  Check timing after every change when the audio has to fit picture.
+- **Delivery changes length.** A tag that slows the read changes the clip duration. Check timing
+  after every change when the audio has to fit picture.
 
 Observed on Scenario at authoring time, on the standard tier, judged on file metadata and automatic
 description, not by listening:
 
 - A leading tag asking for soft piano in the background, `<short pause>` tags, and a closing tag for
-  the fade returned one file described as piano under the voice, then a fade.
+  the fade returned one file described as piano under the voice, then a fade. One run only: for a
+  music bed you can control, mix a separate track.
 - A sound-effect tag inside a line (`<doorbell>`) was dropped once: the clip held the speech alone.
   Add effects as a separate layer.
 - Tags with no words around them (`<heavy breathing> <laugh> <sigh>`) returned breathing and a sigh,
@@ -83,10 +85,9 @@ description, not by listening:
 - **Casting.** The schema ties no preset to a locale or a character. Audition three or four presets
   on one real line of the script, in the target language, before voicing the rest.
 - **Dialogue.** Fill `multiSpeakerConfig` with one row per speaker and start `text` with a "Name: "
-  line that uses one of those names. A line with no prefix continues the previous turn. Tags work
-  per turn, so each line can carry its own direction. Filler words and short reactions in the script
-  make the exchange less stiff (practitioners report this; untested on Scenario at authoring time:
-  check the first output).
+  line that uses one of those names. A line with no prefix continues the previous turn. The listed
+  tags work inside each turn. Filler words and short reactions in the script make the exchange less
+  stiff (practitioners report this; untested on Scenario at authoring time: check the first output).
 - **More than two speakers, or a long script.** Split into several runs (per pair of speakers, per
   paragraph or chapter under the character cap), same voices and settings, then assemble the files.
   Takes vary between runs because no seed exists.
@@ -159,29 +160,28 @@ check only when the brief depends on that property.
   the tier and `language` fixed with it.
 - **Two named speakers** (`multiSpeakerConfig`, up to 2 rows): each speaker keeps its own preset
   through a dialogue; for a larger cast, reuse the same rows in every split run.
-- **Delivery tags** (`<laugh>`, `<sigh>`, `<short pause>`, `<long pause>`, `<breath>` inside
-  `text`): a delivery change lands on the exact word; free-form tags are read aloud.
+- **Delivery tags** (`<laugh>`, `<sigh>`, `<short pause>`, `<long pause>` inside `text`): a delivery
+  change lands on the exact word; free-form tags are read aloud.
 - **Locale** (`language`, 24 locales): the read stays in one language and accent; set it on every
   run.
 
 ## Related skills
 
-- `scenario-minimax-speech`: when speed, pitch, volume or an emotion setting per take is needed.
-- `scenario-qwen-tts`: when delivery is directed in plain words, or a take must repeat from a seed.
-- `scenario-elevenlabs`: when a voice must be cloned, a recording re-voiced, or a video dubbed.
-- `scenario-seed-audio`: when more than two voices share one script.
-- `scenario-audio`: for cutting, mixing and other audio work shared across families.
+- `scenario-qwen-tts`: when delivery is directed in plain words, speed or pitch has to be set, or a
+  take must repeat from a seed.
+- `scenario-seed-audio`: when a voice is cloned or described, or more than two voices share one
+  script.
 
 ## Common mistakes
 
 - Looking for a style, speed, or emotion field: none exists, direction lives in the script.
-- Writing a stage direction as plain text: it is read aloud. Put it in an angle-bracket tag.
 - Expecting a sound effect from a tag inside a line: dropped at authoring time. Layer it instead.
-- A free-form tag (`<whispering>`) or a stage direction in plain words: read aloud.
+- A free-form tag (`<whispering>`) or a stage direction in plain words: read aloud. Keep to the
+  listed tags.
 - Filling `voice` in dialogue mode: it is ignored once `multiSpeakerConfig` has rows.
 - Starting dialogue text without a "Name: " prefix, or with a name missing from the config.
 - Passing `multiSpeakerConfig` as a bare object: it is an array.
 - Leaving `language` at its default for a script in another language.
 - Asking for a cloned voice or a third speaker: outside the family, route through `recommend`.
 - Several brand names in one line: rejected by moderation once at authoring time. Reword or split
-  the line, and see the `scenario-moderation` skill.
+  the line.

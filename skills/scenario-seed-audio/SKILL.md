@@ -17,10 +17,10 @@ Wrong instrument: lip sync, transforming a recording (audio inputs are voice sam
 saved voice id.
 
 Connection and the core loop: see the `scenario` skill in this repo; model-agnostic audio work: the
-`scenario-audio` skill; laying a track on a cut: `scenario-video-assembly`. If a sibling skill named
-here is missing from your available skills, load it with `skill_get` (Scenario MCP) or ask the user
-to install it (https://github.com/scenario-labs/skills#install); unattended, proceed from tool
-schemas and flag the gap.
+`scenario-audio` skill. If a sibling skill named here is missing from your available skills, load it
+with `skill_get` (Scenario MCP) or ask the user to install it
+(https://github.com/scenario-labs/skills#install); unattended, proceed from tool schemas and flag
+the gap.
 
 ## Quick reference
 
@@ -37,21 +37,25 @@ schemas and flag the gap.
 
 Read caps off `model_schema_get`. At authoring time:
 
-|               | Seed Audio              | Multilingual            | Seed TTS              |
-| ------------- | ----------------------- | ----------------------- | --------------------- |
-| Script cap    | 3,000 characters        | 3,000 characters        | 10,000 characters     |
-| Voice source  | text, clips, image      | text, clips, image      | preset `voice` list   |
-| Video input   | one, 120 s, 100 MB      | none                    | none                  |
-| Timing data   | none                    | word and line           | word, off by default  |
-| Language      | written in the prompt   | detected from script    | `language` or `auto`  |
-| Speed, volume | -50 to 100, 0 is normal | -50 to 100, 0 is normal | 0.5 to 2, 1 is normal |
+|                  | Seed Audio                   | Multilingual                 | Seed TTS              |
+| ---------------- | ---------------------------- | ---------------------------- | --------------------- |
+| Script cap       | 3,000 characters             | 3,000 characters             | 10,000 characters     |
+| Voice source     | text, clips, image           | text, clips, image           | preset `voice` list   |
+| Video input      | one, 120 s, 100 MB           | none                         | none                  |
+| Timing data      | none                         | word and line                | word, off by default  |
+| Language         | written in the prompt        | detected from script         | `language` or `auto`  |
+| Speed, volume    | -50 to 100, 0 is normal      | -50 to 100, 0 is normal      | 0.5 to 2, 1 is normal |
+| Their fields     | `speechRate`, `loudnessRate` | `speechRate`, `loudnessRate` | `speed`, `volume`     |
+| Pitch, -12 to 12 | `pitchRate`                  | `pitchRate`                  | `pitch`               |
 
 Cost rides the script length, and the `video` on Seed Audio: `dry_run` the exact payload.
 
 Seed TTS: `voice` takes one id from a closed list, and any voice speaks any listed language. A
 dialect code in `language` also sets the accent. Delivery goes in `instructions`, an array of up to
 five short directions that not every voice follows: audition one sentence first. `text` and `ssml`
-exclude each other.
+exclude each other. `enableSubtitle` adds a JSON file of word times, not in every language.
+`textNormalization` is on by default: turn it off to read numbers and symbols as written. `format`
+is mp3, wav, or ogg_opus, and Opus runs at 48 kHz only.
 
 ## Write a scene, not a line
 
@@ -67,7 +71,7 @@ Seed Audio voices only the lines you type. Everything outside the quotation mark
   music. Characters: a young woman, warm natural voice. A woman reacts without speaking a single
   word, in this order: laughs out loud about two seconds, then a long tired sigh, then a sharp
   startled gasp. Vocal sounds only, no words, no dialogue." The 6.05 s file held three events in the
-  asked order (laugh pulses early, a breathy voiced event near 3 s, a sharp burst near 5 s), and the
+  asked order (laugh pulses early, a breathy voiced event near 3 s, a sharp burst near 5 s). The
   transcription held only laughter syllables and "Ah!". Listen to confirm the middle event is a sigh
   and the last a gasp.
 - Use three blocks: `Environment:` (place and sounds), `Characters:` (one voice note each),
@@ -100,15 +104,16 @@ member: keep ambience and music on Seed Audio.
 - Three clips at most, 30 seconds and 10 MB each at authoring time. Further voices come from
   descriptions. Trim a recording with `model_scenario-audio-cut` (a fixed id: Scenario's single
   deterministic tool for the operation).
-- `imageReference` gives the voice only and excludes `audioReferences` and `video`. A portrait can
-  miss an accent: when it matters, use a clip.
+- `imageReference` (one image, 10 MB) gives the voice only and excludes `audioReferences` and
+  `video`. A portrait can miss an accent: when it matters, use a clip.
 - A locked take carries across languages: pass it as `@Audio1` with the translated script on
   Multilingual, compare each take with the lock, and redo the ones that drift.
 
 ## Video in: sound, re-voice, dub
 
-- Check the clip against the schema floor (resolution, frame rate, length, size). Cut a longer edit
-  with `model_scenario-video-cut` (fixed id, same reason); the music restarts at each join.
+- Check the clip against the schema: at least 409,600 pixels in all (640 x 640), 300 pixels high and
+  23 fps, at most 120 seconds and 100 MB at authoring time. Cut a longer edit with
+  `model_scenario-video-cut` (fixed id, same reason); the music restarts at each join.
 - Open with `For @Video1:` and describe the soundtrack. Sounds are read from the picture, spoken
   words are not: type every line. When no speech is wanted, say so.
 - The result is the audio plus the same video with the new track. Picture and lips do not change.
@@ -184,9 +189,7 @@ check only when the brief depends on that property.
 ## Related skills
 
 - `scenario-heygen-voice`: when a recorded take must be re-voiced, keeping its words and timing.
-- `scenario-lyria`: when a song with vocals is the deliverable.
 - `scenario-sonilo`: when music or effects are written per time range of a clip.
-- `scenario-audio`: for what audio families share.
 
 ## Common mistakes
 
@@ -196,4 +199,5 @@ check only when the brief depends on that property.
 - A scene script or bracketed emotion tags sent to Seed TTS: its delivery field is `instructions`.
 - One member's scales on another: 0 is normal on Seed Audio, 1 on Seed TTS.
 - Rewriting a harmless prompt after one content-check failure: retry it unchanged first.
-- Asking for music alone: this family scores a scene with lines.
+- Asking for music or a song alone from text: this family voices scenes. Use `recommend` with
+  `txt2audio`.

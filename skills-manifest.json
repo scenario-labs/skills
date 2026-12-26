@@ -777,7 +777,7 @@
     },
     {
       "name": "scenario-gemini-tts",
-      "description": "Use when generating speech with Gemini TTS models on Scenario via MCP: narration and voiceover from a script with a preset voice, two-speaker dialogue or podcast in one file, inline tags for laughs, sighs, breaths and pauses, a music bed under speech from a tag, speech in another language, voice auditions, or character lines for a game or a talking video. Keywords: Gemini 3.8 Flash TTS, Flash-Lite TTS, text-to-speech, TTS, voiceover, narration, audiobook, multi-speaker, dialogue.",
+      "description": "Use when generating speech with Gemini TTS models on Scenario via MCP: narration and voiceover from a script with a preset voice, two-speaker dialogue or podcast in one file, inline tags for laughs, sighs and pauses, speech in another language, voice auditions, or character lines for a game or a talking video. Keywords: Gemini 3.8 Flash TTS, Flash-Lite TTS, text-to-speech, TTS, voiceover, narration, audiobook, multi-speaker, dialogue.",
       "group": "Audio model families",
       "path": "skills/scenario-gemini-tts",
       "expert": false,
@@ -793,7 +793,7 @@
     },
     {
       "name": "scenario-lyria",
-      "description": "Use when generating music with Google Lyria models on Scenario via MCP: full songs with vocals from a style brief and lyrics, instrumental beds and themes, section layouts with [Verse] and [Chorus] tags or timestamp ranges, wordless vocals, songs in a chosen language, or music written from reference images. Keywords: Lyria 3.5, Google Lyria, text-to-music, image-to-music, song generation, lyrics, vocals, instrumental, BPM, key, structure tags, background music, soundtrack.",
+      "description": "Use when generating music with Google Lyria models on Scenario via MCP: full songs with vocals from a style brief and lyrics, instrumental beds and themes, section layouts with [Verse] and [Chorus] tags or timestamp ranges, new music in the style of an instrumental reference track, or music written from reference images. Keywords: Lyria 4, Lyria 3.5, text-to-music, image-to-music, song generation, lyrics, vocals, instrumental, BPM, key, structure tags, soundtrack, WAV.",
       "group": "Audio model families",
       "path": "skills/scenario-lyria",
       "expert": false,
