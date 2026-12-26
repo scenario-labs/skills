@@ -138,6 +138,18 @@ class Presets(unittest.TestCase):
         self.assertTrue(r["node_kept"])
         self.assertEqual(r["images_after"], ["baked_albedo"])
 
+    def test_fbx_embeds_the_current_pixels(self):
+        r = self.c["fbx_pixels"]
+        self.assertEqual(r["embedded"], {"M_edited": [0.0, 0.0, 1.0, 1.0], "M_clean": [1.0, 0.0, 0.0, 1.0],
+                                         "M_unsaved": [0.0, 0.0, 1.0, 1.0]})
+        self.assertEqual(r["copied"], ["edited", "unsaved"])  # a clean packed image travels as it is
+        self.assertEqual(r["after"], r["before"])
+
+    def test_a_failed_image_copy_leaves_the_scene_as_it_was(self):
+        r = self.c["fbx_copy_fails"]
+        self.assertIn("second", r["raised"])
+        self.assertEqual(r["after"], r["before"])
+
     def test_roblox_leaves_control_bones_out(self):
         r = self.c["roblox_ctrl"]
         self.assertTrue(r["pass"], r["diffs"])
