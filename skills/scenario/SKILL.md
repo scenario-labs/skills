@@ -119,9 +119,9 @@ Generating a stylized game prop image:
    - `viewer`: lighter, for hosts rendering the widget.
    - `json`, `markdown`: metadata and links.
 8. `asset_download` returns a file URL, one call per asset; save it with `curl -L`.
-   - `format` converts images (`png`, `webp`, `jpg`; `gif` keeps an animated GIF animated; the `png`
-     default flattens it) and meshes (`glb`, `fbx`, `obj`). Omit it for video and audio, or it fails
-     with 400 `Invalid target format`.
+   - Without `format`: the stored file, animation included. `format` converts images (`png`, `webp`,
+     `jpg`; all flatten a GIF) and meshes (`glb`, `fbx`, `obj`). Omit it for video and audio, or it
+     fails with 400 `Invalid target format`.
    - `curl` failing with `host_not_allowed` or `CONNECT tunnel failed, response 403` while MCP calls
      work points at the host's egress policy. A CDN 403 alone does not: fetch a fresh URL first.
    - [Sandbox network access](https://mcp.scenario.com/docs/troubleshooting#sandbox-network-access)
