@@ -168,7 +168,8 @@ Each job then has two lanes. Purpose-built: a member with fixed inputs for the j
 text rendering). General-purpose: a frontier image model that generates and edits from many
 references in one call. Call `recommend` with capability `txt2img` for generation or `img2img` for
 edits, try-on, and upscaling, passing the user's own words, and let it order the candidates. When
-two candidates are close and the output matters, run the same input on both and compare.
+two candidates are close and the output matters, run the same input on both and compare. Unattended,
+only inside the task's budget or count; otherwise report both prices.
 
 ## Worked example: a product placed into a scene
 
@@ -186,7 +187,7 @@ two candidates are close and the output matters, run the same input on both and 
    `pending_job_ids` on timeout, never a second `model_run`.
 6. `asset_display` the result beside image 1. Check the scale, any invented label or text, and
    anything that moved in the scene. Fix one thing per follow-up run, with the output as the new
-   image 1.
+   image 1, `dry_run` first under the same unattended rule.
 7. For a larger file, find P-Image Upscale the same way, `model_schema_get` it, and run it on the
    approved image with `{"image": "asset_result", "upscaleMode": "target", "target": 4}` and both
    enhance switches off, `dry_run=true` first, under the same unattended rule.

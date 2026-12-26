@@ -108,7 +108,8 @@ send the job elsewhere:
 - illustration and stylized work: the members target photos.
 
 Run `recommend` with capability `txt2img` or `img2img` and the user's own words. When two picks are
-close and the output matters, run one same-input test.
+close and the output matters, run one same-input test. Unattended, only inside the task's budget or
+count; otherwise report both prices.
 
 ## Worked example: a headshot, an outfit change, an enhancement
 

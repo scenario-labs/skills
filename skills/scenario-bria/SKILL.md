@@ -109,7 +109,8 @@ Hard limits that send the job elsewhere:
 - in-image text set in a given font: the schema offers no control for it.
 
 Run `recommend` with capability `txt2img` or `img2img` and the user's own words. When two picks are
-close and the output matters, run one same-input test.
+close and the output matters, run one same-input test. Unattended, only inside the task's budget or
+count; otherwise report both prices.
 
 ## Worked example: a base image, then two controlled variants
 

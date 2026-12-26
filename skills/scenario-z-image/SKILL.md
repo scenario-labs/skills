@@ -155,11 +155,12 @@ Text-to-image and map-guided work have two lanes: this light one, and a general-
 member where quality comes first. Call `recommend` with the capability, a `priority`, and any
 required input in `features` (for example `["controlImage"]`) to order them at request time. A model
 with no measurement is unmeasured, not low. When two are close and the output matters, run one
-same-input test.
+same-input test. Unattended, only inside the task's budget or count; otherwise report both prices.
 
 ## Worked example: a new scene on a kept room layout
 
-1. `upload_asset` the room photo for its asset id.
+1. `search` with `target="models"`, `query="z-image"`, `public=true`; stop and report on `no_match`,
+   before any paid step. `upload_asset` the room photo for its asset id.
 2. `recommend` with `capability="img2img"`, `features=["modality"]`, and
    `prompt="make a canny edge map of this room photo to use as a control image"`. Stop and report on
    `no_match`. `model_schema_get` on the pick, then `model_run` on it with `dry_run=true` and, if
@@ -167,9 +168,8 @@ same-input test.
    billed work only inside a budget or count the task states; otherwise report the price and stop.
    Run it with `wait=false` and `jobs_wait`, re-called with `pending_job_ids` on timeout. The output
    is the edge map.
-3. `search` with `target="models"`, `query="z-image"`, `public=true`; stop and report on `no_match`.
-   `model_schema_get` on the Turbo hit, e.g. `model_z-image-turbo` (a live hit at authoring time:
-   re-discover each session). Check that `controlImage` is still an array field.
+3. `model_schema_get` on the Turbo hit of step 1, e.g. `model_z-image-turbo` (a live hit at
+   authoring time: re-discover each session). Check that `controlImage` is still an array field.
 4. `model_run` with `dry_run=true` and
    `parameters={"prompt": "A cozy bedroom at night, warm string lights along the headboard, a knitted blanket on the bed, snow visible through the window. Eye-level wide shot, soft warm practical lighting, shallow depth of field, muted teal and amber color grading.", "controlImage": ["asset_edge_map"], "controlnetConditioningScale": 0.7, "numOutputs": 1, "width": 1024, "height": 768}`
    to read the price; same unattended rule. Run it with `wait=false`, then `jobs_wait` on the job

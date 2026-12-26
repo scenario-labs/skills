@@ -138,8 +138,9 @@ Hard limits to check against the request first:
 
 When a limit blocks the job, or the user named no family, call `recommend` with the capability
 (`txt2img` or `img2img`) and the user's own words, and read its `next_step`. When two candidates are
-close and the output matters, run one same-input test. A team that already works with an approved
-member keeps it unless a hard limit blocks the job.
+close and the output matters, run one same-input test. Unattended, only inside the task's budget or
+count; otherwise report both prices. A team that already works with an approved member keeps it
+unless a hard limit blocks the job.
 
 ## Worked example: combine three images into one scene
 
@@ -159,7 +160,8 @@ member keeps it unless a hard limit blocks the job.
 6. `asset_display` the result next to the three inputs. Check the face, the prop, and the parts of
    the room that should not have moved.
 7. A missed detail: change the `seed` first. A drifted room: switch `model` to `berry` and tighten
-   the keep clause. `dry_run` again after any change, then `asset_download` the keeper.
+   the keep clause. After any change, `dry_run`, run and `jobs_wait` again under the same budget
+   rule. Then `asset_download` the keeper.
 
 ## Check the result
 

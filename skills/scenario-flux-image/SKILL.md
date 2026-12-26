@@ -117,7 +117,8 @@ calls a box by `<label>`.
 
 Run `recommend` with `txt2img` or `img2img` and the user's own words before committing. A member too
 new to be measured is missing from its answer, not judged weak. When two picks are close and the
-output matters, run one same-input test.
+output matters, run one same-input test. Unattended, only inside the task's budget or count;
+otherwise report both prices.
 
 Hard limits that send the request elsewhere (run `recommend` with the capability named):
 

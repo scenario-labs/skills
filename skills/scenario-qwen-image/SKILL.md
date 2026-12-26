@@ -56,7 +56,8 @@ The input combination picks the job:
 | Edit with a trained LoRA or a fixed seed | Qwen Edit only                                                   |
 
 Qwen Image standard and Pro share one schema. What Pro adds is not stated there: draft on standard,
-and run both on the same input when the output matters. Qwen Edit requires an image.
+and run both on the same input when the output matters and the budget or count covers it. Qwen Edit
+requires an image.
 
 | Replaced member                | Use instead        |
 | ------------------------------ | ------------------ |
@@ -157,7 +158,8 @@ Hard limits that send the job elsewhere, through `recommend` unless a skill abov
 Decide live: call `recommend` with `capability` (`txt2img` or `img2img`) and the user's own words.
 It orders the purpose-built tools and the general-purpose models on measured data. A member too new
 to be measured is not a weak one. When two candidates are close and the output matters, run one
-same-input test at the cheapest settings.
+same-input test at the cheapest settings. Unattended, only inside the task's budget or count;
+otherwise report both prices.
 
 ## Worked example: swap a product from a second image
 

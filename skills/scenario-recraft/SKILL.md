@@ -132,8 +132,9 @@ Two lanes exist for vector output. The purpose-built lane holds members that onl
 family's among them. The general-purpose lane holds frontier image models with an SVG output mode or
 reference inputs. Do not assume either lane wins. Run `recommend` with capability `txt2img`, the
 user's request in `prompt`, and the word SVG in it; follow its `next_step`. When two picks are close
-and the output matters, run one same-prompt test on each and compare the files. For tracing, call
-`recommend` with capability `img2img` and "vectorize to SVG".
+and the output matters, run one same-prompt test on each and compare the files. Unattended, only
+inside the task's budget or count; otherwise report both prices. For tracing, call `recommend` with
+capability `img2img` and "vectorize to SVG".
 
 A workable pattern when a real product must appear in an editorial photo: generate the photo here
 with a generic stand-in object, then place the real product with an edit-capable model found through
@@ -154,10 +155,10 @@ with a generic stand-in object, then place the real product with an edit-capable
 5. `asset_display` the four candidates. Tighten the prompt if the mark is crowded.
 6. Final on the SVG member with the preset contract:
    `parameters={"prompt": "<same prompt>", "imageSize": "square_hd", "backgroundColorR": 250, "backgroundColorG": 246, "backgroundColorB": 238, "colors": [{"r": 11, "g": 42, "b": 74}, {"r": 232, "g": 93, "b": 47}]}`.
-   `dry_run=true` first: a different member prices differently. Same unattended rule as step 3. The
-   SVG member has no seed, so it draws a new composition from the same brief. If one Flash candidate
-   must be kept as drawn, trace that asset with a tracer instead (`referenceImage` or `image`, per
-   its schema).
+   `dry_run=true` first: a different member prices differently. Same unattended rule as step 3, then
+   run it and `jobs_wait` as in step 4. The SVG member has no seed, so it draws a new composition
+   from the same brief. If one Flash candidate must be kept as drawn, trace that asset with a tracer
+   instead (`referenceImage` or `image`, per its schema), with the same steps.
 7. `asset_get` the output, fetch its `url` with `curl -L`, and check the file: paths present, fills
    close to the two brand colors, no stray shapes. `asset_display` to show it.
 
