@@ -121,9 +121,9 @@ count; otherwise report both prices.
    `expressivenessBoost` or the wording, and rerun within the same budget. Then send the full script
    with the same recording, on the standard member if the draft falls short: `model_schema_get` on
    it and `dry_run` first, same budget rule.
-7. Pass the final asset id as `audio` to the presenter member: `search` with `target="models"` and
-   `query="heygen avatar"` for a photo that speaks, `query="heygen lipsync"` for an existing video.
-   Then run `model_schema_get` and `dry_run` on it as above.
+7. Pass the final asset id as `audio` to the presenter member: `search` with `target="models"`,
+   `public=true` and `query="heygen avatar"` for a photo that speaks, or `query="heygen lipsync"`
+   for an existing video. Then run `model_schema_get` and `dry_run` on it as above.
 
 ## Check the result
 

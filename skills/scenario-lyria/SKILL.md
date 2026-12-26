@@ -135,8 +135,9 @@ report both prices. A model the team already approved stays.
 
 1. `recommend` with capability `txt2audio` and the user's words ("a folk theme song for our game").
    On `no_match`, stop and report. When this family is the pick, confirm the member with `search`
-   (`target="models"`, `query="lyria"`, `public=true`). Take Lyria 4, e.g. `model_lyria-4`: step 3
-   sends `outputFormat`, which 3.5 lacks (a live hit at authoring time: re-discover each session).
+   (`target="models"`, `query="lyria"`, `public=true`). Take Lyria 4, e.g. `model_lyria-4` (a live
+   hit at authoring time: re-discover each session): step 3 sends `outputFormat`, which 3.5 lacks.
+   With concept images, take the 3.5 hit instead and follow the variant below.
 2. `model_schema_get` with that id: confirm the fields and their caps.
 3. `model_run` with that `model_id`, `dry_run=true`, and the exact
    `parameters={"prompt": "Warm indie folk theme song, 96 BPM, G major, about 90 seconds. Fingerpicked acoustic guitar, upright bass, brushed drums, fiddle. Soft female lead vocal, close harmonies in the chorus. End on a held final chord.\n\n[Intro]\n(solo guitar)\n\n[Verse]\nLantern on the harbor wall\nBoats come home before the squall\n\n[Chorus]\nCarry me, carry me, tide and stone\n\n[Outro]\n(fiddle alone, final chord)", "outputFormat": "wav"}`.
@@ -149,9 +150,10 @@ report both prices. A model the team already approved stays.
 
 Variants of step 3, after `upload_asset` (see the `scenario` skill):
 
-- **From concept images**: `model_schema_get` on `model_lyria-3-5`, then that id with the same
-  prompt plus "Take the setting and two visible details from the reference images for the lyrics",
-  `"images": ["asset_a", "asset_b"]`, and no `outputFormat`.
+- **From concept images**: confirm the Lyria 3.5 hit, e.g. `model_lyria-3-5`, in the same `search`,
+  read its `model_schema_get`, then run it with the same prompt plus "Take the setting and two
+  visible details from the reference images for the lyrics", `"images": ["asset_a", "asset_b"]`, and
+  no `outputFormat`.
 - **In the style of a track the user may use**: `model_lyria-4` with `"audio": "asset_t"`, one id
   and not an array, and a prompt naming what to keep (groove, instruments) and what to change.
 
