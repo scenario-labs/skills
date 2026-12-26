@@ -39,12 +39,13 @@ Members at authoring time (caps are per member, read the live schema):
 | 2.0 (current)            | up to 5           | `low`, `medium` (default), `auto` | `auto`                |
 | Image Quality (previous) | up to 3           | no field                          | `1:1`                 |
 
-Start on the current member; the previous one answers by id and is never the default. Both share the
-rest: `prompt` up to 10000 characters, `numOutputs` 1 to 10, `resolution` at `1k` or `2k` (default
-`2k`), and 15 ratios from `5:2` to `9:20` plus `auto`, phone-screen shapes included. No seed, mask,
-negative prompt, pixel size, or transparent background field exists in the family. Size is ratio
-times resolution tier, and `aspectRatio` decides what is in frame, not only the crop.
-`quality: "auto"` is billed as medium, and no tier above medium exists.
+Start on the current member. The previous one is unlisted, tagged as replaced by 2.0, and still
+answers by id: never the default. Both share the rest: `prompt` up to 10000 characters, `numOutputs`
+1 to 10, `resolution` at `1k` or `2k` (default `2k`), and 15 ratios from `5:2` to `9:20` plus
+`auto`, phone-screen shapes included. No seed, mask, negative prompt, pixel size, or transparent
+background field exists in the family. Size is ratio times resolution tier, and `aspectRatio`
+decides what is in frame, not only the crop. `quality: "auto"` is billed as medium, and no tier
+above medium exists.
 
 Replaced members, for old ids only:
 
@@ -97,8 +98,7 @@ Every edit is prompt-driven and redraws the whole image.
   kept the source's proportions. A two-reference combine (a 9:16 person and a 3:4 can) came back
   16:9 at 1280 by 720 at authoring time, so the shape is not the first reference's: check it. For a
   wide sheet from a square character image, first center the image on a canvas of the target ratio,
-  padded with a flat color close to its background (see the `scenario-image-editing` skill), then
-  pass the padded image.
+  padded with a flat color close to its background, then pass the padded image.
 
 ## Draft low, finish once
 
@@ -127,9 +127,9 @@ once through each.
 
 1. `search` with `target="models"`, `query="grok imagine image"`, `public=true`. Take the newest hit
    not tagged `Deprecated`, e.g. `model_xai-grok-imagine-image-2-0` (a live hit at authoring time:
-   re-discover each session).
+   re-discover each session). If none shows up, stop and report.
 2. `model_schema_get` with that id: read the reference cap, the `quality` and `resolution` values,
-   and the ratio list. On `no_match`, stop and report.
+   and the ratio list.
 3. `upload_asset` the product photo (see the `scenario` skill) to get its asset id.
 4. `model_run` with that `model_id`, `dry_run=true`, and
    `parameters={"prompt": "Add a minimalist front label to the bottle where the title reads \"LUMEN\" in a clean white serif and a smaller line beneath reads \"Sparkling Citrus Soda\". Keep the bottle shape, glass tint, background, shadows, and lighting unchanged, no other text.", "referenceImages": ["asset_abc"], "quality": "low", "resolution": "1k", "numOutputs": 3}`.
@@ -167,14 +167,6 @@ Keep checks light: use what the job already returns, then one local look at the 
   posters and sheets; see "Write the copy and the frame, not a vibe".
 - **Frame shape** (`aspectRatio`, text-to-image only): one ratio across a set; with references, pad
   the source to the target ratio first.
-
-## Related skills
-
-- `scenario-gpt-image`: when an edit needs a mask or an exact pixel size.
-- `scenario-ideogram`: when exact in-image text is the main job and a mask edit or transparent PNG
-  may follow.
-- `scenario-grok-imagine-video`: when the finished image becomes a start frame for video.
-- `scenario-image`: for what image families share.
 
 ## Common mistakes
 

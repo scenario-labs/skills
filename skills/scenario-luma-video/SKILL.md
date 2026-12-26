@@ -52,15 +52,17 @@ On Ray 3.2 the options veto one another:
 - `endFrame` is valid only alongside `startFrame`.
 - `hdr` requires 720p or 1080p.
 
-`duration`, `resolution`, and `hdr` each move the price on Ray 3.2, and 1080p also waits longer.
-Edit and Reframe bill longer sources more. `dry_run` the exact option set before a batch. No member
-takes a seed, a negative prompt, or more than one output per run.
+`duration`, `resolution`, and `hdr` each move the price on Ray 3.2. At authoring time 5 s quoted 60
+CU at 720p and 240 at 1080p, which also waits longer. Edit and Reframe bill longer sources more.
+`dry_run` the exact option set before a batch. No member takes a seed, a negative prompt, or more
+than one output per run.
 
 ### Replaced members
 
-Modify Video is replaced by Ray 3.2 Edit, Video Reframe by Ray 3.2 Reframe. Parameter names differ
-(Modify took `firstFrame` and `mode`, not `startFrame` and `editStrength`): read the successor's
-schema, never carry a payload over.
+Modify Video is replaced by Ray 3.2 Edit, Video Reframe by Ray 3.2 Reframe. A replaced member
+carries the tag `Deprecated` plus `deprecated:<successor id>`. Parameter names differ (Modify took
+`firstFrame` and `mode`, with the same nine strengths): rebuild the payload from the successor's
+schema, and run it once the user agrees. Unattended, stop and report the proposal.
 
 ## Generate: prompt the shot, and move it
 
@@ -86,8 +88,8 @@ rising); concrete lighting language lands directly.
 - **No reference slot.** Identity travels only in the start and end frames. Across shots, approve
   one still per shot and repeat the same character description in every prompt.
 - **Loop.** Hold motion intensity constant (steady rain, drifting steam) so the cycle closes.
-- **Longer than the cap.** Take the last frame of the clip as the next `startFrame`, prompt the next
-  action, and join the clips (the `scenario-video-assembly` skill).
+- **Longer than the cap.** Take the last frame of the clip (`lastFrame` on `asset_get`) as the next
+  `startFrame`, prompt the next action, and join the clips.
 - **Changing one word drifts the rest.** Restate what must stay whenever you change a detail between
   takes.
 
@@ -161,7 +163,8 @@ Editing and reframing each have two lanes: a purpose-built member with fixed beh
 structure locks, the Reframe outpaint) and general-purpose frontier video models that take the same
 job from a prompt and references. Being able to do the job is a filter, not a choice. Decide live:
 call `recommend` with the `capability` (`txt2video`, `img2video`, `video2video`) and the user's own
-words. Test close pairs on one input at the lowest resolution and shortest clip.
+words. On `no_match`, stop and report. Test close pairs on one input at the lowest resolution and
+shortest clip.
 
 ## Check the result
 
@@ -181,8 +184,8 @@ depends on it.
 1. `search` with `target="models"`, `query="luma ray"`, `public=true`. Take the current edit member,
    e.g. `model_luma-ray-3-2-edit` (a live hit at authoring time: re-discover each session).
 2. `model_schema_get` with that id: strengths, controls, and exclusions before anything else.
-3. `upload_asset` the 6 second source clip (see the `scenario` skill), then export its first frame
-   as an image asset (the `scenario-video-editing` skill).
+3. `upload_asset` the 6 second source clip (see the `scenario` skill), then its first frame,
+   exported with `ffmpeg -i clip.mp4 -frames:v 1 frame.png`.
 4. Edit that frame into the target look: the `scenario-luma-image` skill, or `recommend` with
    `capability="img2img"`, prompt "change only the outfit to an orange mountaineering suit, keep the
    person, pose, and composition", run through the same `dry_run` and budget rule as step 5.
@@ -192,7 +195,7 @@ depends on it.
    re-estimate after any option change. Unattended, run only inside the task's budget or count;
    otherwise report the price and stop.
 6. Repeat `model_run` with `wait=false`, then `jobs_wait` with the returned job id, re-called with
-   `pending_job_ids` on timeout, never a second `model_run`. On `no_match`, stop and report.
+   `pending_job_ids` on timeout, never a second `model_run`.
 7. `asset_display` the draft against the source: motion match, hands, background figures. Motion
    drifted: step down to `adhere_3`. Look did not take: step up to `flex_2`. Then `dry_run` and run
    the kept payload at 1080p, and review again.
@@ -210,13 +213,6 @@ depends on it.
 - **Edit strength** (`editStrength`, Edit): from a light touch to full reimagining.
 - **Guide frame or keyframes** (`startFrame` or `keyframes`, Edit): show the target look at chosen
   moments (see "Edit").
-
-## Related skills
-
-- `scenario-seedance`: when identity from references, native sound or a video guide is needed.
-- `scenario-minimax-video`: when sound and dialogue must come in the same pass.
-- `scenario-sonilo`: when a silent clip needs sound generated for it.
-- `scenario-video`: for what all video families share.
 
 ## Common mistakes
 

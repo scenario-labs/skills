@@ -16,10 +16,10 @@ duration, seed, or output-count field, so each run returns one take of a length 
 set. Treat `model_schema_get` as the contract.
 
 Connection and the core loop: see the `scenario` skill; model-agnostic audio work: the
-`scenario-audio` skill; laying a track under a cut: the `scenario-video-assembly` skill. If a
-sibling skill named here is missing from your available skills, load it with `skill_get` (Scenario
-MCP) or ask the user to install it (https://github.com/scenario-labs/skills#install); unattended,
-proceed from tool schemas and flag the gap.
+`scenario-audio` skill. If a sibling skill named here is missing from your available skills, load it
+with `skill_get` (Scenario MCP) or ask the user to install it
+(https://github.com/scenario-labs/skills#install); unattended, proceed from tool schemas and flag
+the gap.
 
 ## Quick reference
 
@@ -91,14 +91,17 @@ That count is also the only length lever.
   Scenario at authoring time). Cut the line from a full section.
 
 With `lyricsOptimizer: true` the field flips meaning: pass a plain brief ("indie folk breakup song,
-walking alone at night") and the model writes the sheet. You never see that sheet before it is sung,
-so write the tagged sheet yourself when section order or arrangement matters.
+walking alone at night") and the model writes the sheet. You never see that sheet before it is sung.
+When section order or arrangement matters, write the tagged sheet yourself, or have `prompt_spark`
+draft `lyrics` from the brief and read the draft first. With the flag off, the field is sung as
+written, a brief included.
 
 ## Covers restyle a sung track
 
 Music Cover takes its source through `audioUrl`: `upload_asset` the MP3 or WAV first (see the
 `scenario` skill) and pass the asset id. The prompt sets genre, vocal character, instruments, and
-production. There is no lyrics field and no strength setting.
+production. The words come from the uploaded song: there is no lyrics field, and no strength
+setting.
 
 - It kept the words in order and about the source length (161.8 s from 165.2 s) in two runs at
   authoring time.
@@ -114,7 +117,7 @@ track. Look elsewhere when the request carries a hard limit:
 
 - an exact duration, or music that hits timed beats of a video;
 - a seamless loop (a looping theme failed at authoring time), or a repeatable take;
-- extending a track, replacing one section, or separating stems;
+- extending a track, replacing one section, following a reference track, or separating stems;
 - changing only the singer and keeping the recording: a deep male voice prompt left the vocal
   register unchanged or raised it at authoring time, on Cover and on the song member. Call
   `recommend` with `audio2audio`;
@@ -132,8 +135,8 @@ one. When both fit and the track matters, run one brief on each and listen. Pric
 
 1. `search` with `target="models"`, `query="minimax music"`, `public=true`. Prefer the newest
    non-deprecated hit, e.g. `model_minimax-music-3-0` (a live hit at authoring time: re-discover
-   each session); the cover member lists `audio2audio` in its capabilities. Stop and report on
-   `no_match`.
+   each session); the cover member lists `audio2audio` in its capabilities. Stop and report if
+   nothing matches.
 2. `model_schema_get` with that id: fields, caps, and defaults before anything else.
 3. Write the sheet for the target, then `model_run` with that `model_id`, `dry_run=true`, and the
    exact
@@ -156,8 +159,8 @@ check only when the brief depends on that property.
 
 - `ffprobe` or `asset_get` for the duration against the target.
 - Ending: `silencedetect` at the tail, and the level of the last seconds against the middle.
-- Lyrics: one local `whisper --word_timestamps True` run, only when the brief depends on the words:
-  lines in tag order, no tag names sung, `(ooh)` not spoken.
+- Lyrics: one transcription (`recommend` with `audio2txt`), only when the brief depends on the
+  words: lines in tag order, no tag names sung, `(ooh)` not spoken.
 - Cover: the duration against the source, and the transcription against the source lines when the
   brief depends on them.
 
@@ -181,11 +184,6 @@ check only when the brief depends on that property.
   is not.
 - **Cover source** (`audioUrl` on Music Cover, plus `prompt` for the new style): keeps the words,
   their order and about the source length, not the tune or the singer.
-
-## Related skills
-
-- `scenario-elevenlabs`: when a song must be extended or one section replaced.
-- `scenario-ace-step`: when a reference track's style must guide a new song.
 
 ## Common mistakes
 

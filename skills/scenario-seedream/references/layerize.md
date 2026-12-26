@@ -8,8 +8,8 @@ nothing, and there is no layered file export: the stack is rebuilt from separate
   of depth planes (sky, clouds, hills, town) gave parallax layers at authoring time.
 - **Region**: on the 5.0 members, `<bbox>x1 y1 x2 y2</bbox>` in the prompt (0 to 1000 grid, origin
   top left) confined the split to one region; 5.5's card names only full and named-part splits.
-- **5.5 Layerize**: `maxImages` (base included, default 10) caps the split. Higher usually splits
-  finer, and the run is billed for `maxImages` even when fewer layers come back.
+- **5.5 Layerize**: `maxImages` (3 to 100, base included, default 10) caps the split. Higher usually
+  splits finer, and the run is billed for `maxImages` even when fewer layers come back.
 - **Price**: a split often costs several times its source image. `dry_run` it before spending on the
   source.
 - **Text recognition**: `textRecognition: true` returns the text, font, and style of printed-text

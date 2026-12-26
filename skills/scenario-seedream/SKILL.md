@@ -48,22 +48,21 @@ The input combination picks the job:
 | Split into layers             | `image`, optional prompt naming the parts                              | Layerize       |
 | Read printed text from layers | `textRecognition: true`, no prompt, high `maxImages`                   | 5.5 Layerize   |
 
-- **Start on 5.5**: the default, prompt cap 3500 characters; at authoring time `recommend` modeled
-  it cheaper and faster than Pro.
+- **Start on 5.5**: the default, prompt cap 3500 characters; at authoring time `recommend` modeled a
+  2K square cheaper and faster than on Pro (about 30 s against 86 s).
 - **Pro**: on request, or to keep one cutout's alpha through an edit. `optimizePromptMode`
   `standard` (default) reasons about the prompt first and is slower; `fast` costs the same and is
   usually enough when a reference sets the composition.
 - **Lite**: past 10 references, or a set in one run. Input plus generated images cap at 15, and the
-  set may come back short of `maxImages`. Lite's catalog card claims no text rendering: proofread
-  every image of a set.
+  set may come back short of `maxImages`. Lite's catalog card sends exact in-image text to 5.5:
+  proofread every image of a set.
 - **`referenceImages` is an array** even for one asset. Empty is text-to-image.
 - **Size**: the generator schemas say `width` and `height` apply only under a Custom resolution, yet
-  none exposes that field. Send the pixels and read the delivered size from `asset_get`. 5.5's
-  schema caps the total near 8.3 million pixels, but its catalog card says about 4.2 million
-  (2048x2048, 2560x1440): treat 4.2 million as the ceiling until a run confirms more.
-- **Price**: `referenceImages`, sizing, `sequentialImageGeneration`, `maxImages`, and Layerize
-  `size` carry `cost_impact`. Run `dry_run=true` on the exact payload after touching any; it prices
-  a whole sequence as submitted.
+  none exposes that field. Send the pixels and read the delivered size from `asset_get`. 5.5 caps
+  the total near 8.3 million pixels: 2880x2880 or 3840x2160 fit, 4368 on both sides does not.
+- **Price**: `referenceImages` and sizing carry `cost_impact` on 5.5 and Pro, only the sequence
+  fields do on Lite, and `size` and `maxImages` do on 5.5 Layerize. Run `dry_run=true` on the exact
+  payload after touching any; it prices a whole sequence as submitted.
 
 ## Route to a current member
 
@@ -79,8 +78,9 @@ Read each `search` hit's `tags` before routing:
 | --------------------------- | ----------------------------------------------- |
 | 5.0 Flash                   | 5.5                                             |
 | 5.0 Flash Layerize          | 5.5 Layerize                                    |
-| 4.0, Dreamina 3.1           | Pro                                             |
-| 4.5 (bare tag)              | 5.5 for edits, Lite for sequence sets           |
+| 4.0                         | 5.5                                             |
+| 4.5                         | 5.5, or Lite for sequence sets                  |
+| Dreamina 3.1                | Pro                                             |
 | 4.5 or 5.0 Flash alpha edit | Pro, only when the cutout is the sole reference |
 
 Tell the user which member runs. Unattended, run it only inside the task's budget or count and
@@ -138,15 +138,15 @@ round. On Pro at authoring time:
   every run that must come back transparent, or opaque. One run at authoring time cut a labeled
   bottle out of an uploaded photo, label kept. No output-format field exists.
 - **Pro**: `background: "transparent"` only keeps an existing cutout transparent through an edit; it
-  does not cut a subject out. It needs exactly one reference that already carries alpha, is ignored
-  otherwise, and defaults to `opaque`, so a restyle that omits it flattens the cutout. With more
-  references, run 5.5 with `background: "transparent"` instead.
+  does not cut a subject out. Not run-tested at authoring time. It needs exactly one reference that
+  already carries alpha, is ignored otherwise, and defaults to `opaque`, so a restyle that omits it
+  flattens the cutout. With more references, run 5.5 with `background: "transparent"` instead.
 
-Check alpha on the downloaded file (`asset_display` hides it). With Pillow,
-`Image.open(path).getchannel("A").getextrema()` should start at 0; a file with no `A` channel was
-flattened. That proves only a transparent surround: a translucent part (glass, a soft shadow) can
-come back opaque and still pass, so on an edit compare that region's alpha with the source's. When
-the alpha is missing, generate on a plain field and run background removal (the
+Check alpha on the downloaded file (`asset_display` hides it). With Pillow (`uv run --with pillow`
+when it is missing), `Image.open(path).getchannel("A").getextrema()` should start at 0; a file with
+no `A` channel was flattened. That proves only a transparent surround: a translucent part (glass, a
+soft shadow) can come back opaque and still pass, so on an edit compare that region's alpha with the
+source's. When the alpha is missing, generate on a plain field and run background removal (the
 `scenario-image-editing` skill), or split the image with Layerize.
 
 ## Layerize: one image in, a stack out
@@ -157,7 +157,8 @@ edits nothing, and there is no layered file export.
 - **Prompt**: empty runs a full automatic split; a list of parts ("headline, product, shadow,
   background") cuts better than "all layers".
 - **5.5 Layerize**: `maxImages` (base included) caps the split and is billed in full even when fewer
-  layers come back. A split often costs several times its source image: `dry_run` it first.
+  layers come back. A split often costs several times its source image: at 1K, `maxImages` 4 priced
+  18 CU and 10 priced 42 at authoring time. `dry_run` it first.
 - **Size**: set `size` explicitly; auto inherits the source's tier, and the tier moves the price.
 - **Placement**: layers come back cropped or rescaled. `job_get` with `verbose: true` holds each
   layer's `bounding_box` and `z_index` under `metadata.output.layers`; `asset_get` holds none.
@@ -214,12 +215,6 @@ When two candidates are close, run one same-input test at the smallest canvas.
 - **Layer split** (part list in `prompt`; `maxImages` and `textRecognition` on 5.5 Layerize): which
   elements separate, how fine the split is, and printed text read back.
 
-## Related skills
-
-- `scenario-gpt-image`: when a region must stay identical under an alpha mask.
-- `scenario-textures`: when the need is seamless tiles or PBR maps.
-- `scenario-image-editing`: to upscale a finished image or remove a background.
-
 ## Common mistakes
 
 - Running a member tagged `Deprecated` because `recommend`, an old note, or the user named it:
@@ -231,7 +226,6 @@ When two candidates are close, run one same-input test at the smallest canvas.
 - Reusing one member's parameter block on another: 5.5's 4368 px side is past Pro's 3136 cap, Lite
   starts at 1024, a 3000-character prompt is past Lite's cap, and Layerize takes tier enums.
 - Passing `referenceImages` to Layerize or `image` to the generators.
-- Asking 5.5 or Pro for a sequence, or several outputs: only Lite has the sequence fields.
 - "Keep everything else" with nothing listed: the model invents (a logo on a plain hoodie, fake
   label text, a mustache after "retain any facial hair"). List what stays, and drop conditional
   clauses about things the reference does not show.

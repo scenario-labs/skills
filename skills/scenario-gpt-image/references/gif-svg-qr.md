@@ -5,8 +5,9 @@ current generation's `outputFormat` field or a reference; check `model_schema_ge
 
 ## Looping GIF
 
-- Set `outputFormat: "gif"`, optionally `frameCount` (2 to 16 at authoring time) and
-  `frameDurationMs`. It is a loop of at most 16 frames, not a video.
+- Set `outputFormat: "gif"`, optionally `frameCount` (2 to 16 at authoring time, 9 when unset) and
+  `frameDurationMs` (20 to 655350 by 10, 200 when unset). It is a loop of at most 16 frames, not a
+  video.
 - The output is scaled to about 1 megapixel, ratio kept, sides on the 16-pixel grid. At authoring
   time on Flare, 512 square came back 512 square, 1024 square came back 960 square, and 1536 by 1024
   came back 1232 by 816.
@@ -20,8 +21,8 @@ current generation's `outputFormat` field or a reference; check `model_schema_ge
 
 - Set `outputFormat: "svg"`, prompt only, one image per run; `svgModel` carries `cost_impact`, so
   `dry_run` again after changing it.
-- It is drawn from a prompt and cannot vectorize an upload: tracing an existing image belongs to the
-  `scenario-recraft` skill.
+- It is drawn from a prompt and cannot vectorize an upload: to trace an existing image, run
+  `recommend` with `capability="img2img"` and ask for raster-to-SVG tracing.
 - Practitioners report icons faring better than curved lettering (untested on Scenario at authoring
   time: check the first output).
 

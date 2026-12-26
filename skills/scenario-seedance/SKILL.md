@@ -1,6 +1,6 @@
 ---
 name: scenario-seedance
-description: "Use when generating or editing video with Seedance models on Scenario via MCP: text-to-video, image-to-video, first and last frame, reference-to-video, editing a clip (recast, restyle, re-angle, add or remove an element), extending, motion or camera transfer, voice or song driven shots, shot sound without music, drafts, or a moderation block. Keywords: Seedance 2.5, 2.0, Flash, Mini, ByteDance, T2V, I2V, V2V, native audio, OutputVideoSensitiveContentDetected."
+description: "Use when generating or editing video with Seedance models on Scenario via MCP: text-to-video, image-to-video, first and last frame, reference-to-video, editing a clip (recast, restyle, re-angle, add or remove an element), extending, motion or camera transfer, voice or song driven shots, shot sound without music, drafts, or a moderation block. Keywords: Seedance 2.6, 2.5, 2.0, Flash, Mini, ByteDance, T2V, I2V, V2V, native audio, OutputVideoSensitiveContentDetected."
 license: MIT
 ---
 
@@ -9,9 +9,9 @@ license: MIT
 ## Overview
 
 Seedance, ByteDance's video family on Scenario, infers its mode from the inputs and the prompt. It
-generates, and it also edits, recasts, restyles, re-angles and extends existing footage. The
-conditioning you pass decides more than prompt wording. Discover members with `search` and treat
-`model_schema_get` as the contract: members agree on the shape and disagree on every number.
+generates, and it also edits, recasts, restyles, re-angles and extends footage. The conditioning you
+pass decides more than prompt wording. Treat `model_schema_get` as the contract: members agree on
+the shape and disagree on every number.
 
 Connection and the core loop: see the `scenario` skill; model-agnostic video work: the
 `scenario-video` skill; choreography, storyboard sheets and chained first and last frames across
@@ -38,34 +38,36 @@ The job follows from the inputs (names from the live schema):
 
 Members at authoring time (re-read each cap off `model_schema_get`):
 
-| Member         | Resolution | Seconds | Images, videos, audio | Only here or missing                                  |
-| -------------- | ---------- | ------- | --------------------- | ----------------------------------------------------- |
-| 2.5            | 480p to 4k | 4 to 30 | 30, 10, 10            | `draft`; 4k is 10-bit HEVC                            |
-| 2.5 Flash      | 480p, 720p | 4 to 30 | 10, 5, 5              | lower-cost tier, no `draft`                           |
-| 2.0 Mini       | 480p, 720p | 4 to 15 | 9, 3, 3               | lowest tier; no `lastFrameImage`; shorter prompt cap  |
-| Draft Complete | 1080p, 4k  | source  | none                  | accepts only a draft of this family, up to 7 days old |
+| Member    | Resolution    | Seconds | Images, videos, audio | Only here or missing                    |
+| --------- | ------------- | ------- | --------------------- | --------------------------------------- |
+| 2.6       | 720p to 4k    | 4 to 30 | 30, 10, 10            | newest; no 480p, no `draft`             |
+| 2.6 Flash | 480p to 1080p | 4 to 30 | 10, 5, 5              | lowest quote; no `draft`                |
+| 2.5       | 480p to 4k    | 4 to 30 | 30, 10, 10            | the one member with `draft`             |
+| 2.5 Flash | 480p, 720p    | 4 to 30 | 10, 5, 5              | no `draft`                              |
+| 2.0 Mini  | 480p, 720p    | 4 to 15 | 9, 3, 3               | no `lastFrameImage`; shorter prompt cap |
 
-The 2.0 and 2.0 Fast members are replaced by 2.5 and 2.5 Flash. Mini's edit and extend support is
-unstated: read its schema.
+The top size of 2.6, 2.6 Flash, and 2.5 is 10-bit HEVC. The 2.0 and 2.0 Fast members are replaced by
+2.6 and 2.6 Flash. Mini's edit and extend support is unstated: read its schema.
 
 `image` and the reference arrays are mutually exclusive. `referenceVideos` and `referenceAudio`
-combine with `referenceImages`. Reference audio can also go alone, except on the 2.0 line, where it
+combine with `referenceImages`. Reference audio can also go alone, except on 2.0 Mini, where it
 requires one image or video reference. Reference parameters are arrays even for one asset. Prompt
 tags bind by array order: `@image1` is `referenceImages[0]`, likewise `@video1` and `@audio1`.
-Reference clips run 2 to 30 s each, 30 combined; at authoring time 640x360 was refused as too small,
-1280x720 passed. No seed, mask, negative prompt, time-window or camera parameter exists: all of it
-lives in the prompt.
+Reference images need 300 px or more per side and a ratio of 0.4 to 2.5. Reference clips run 2 to 30
+s each, 30 combined; at authoring time 640x360 was refused as too small, 1280x720 passed. No seed,
+mask, negative prompt, time-window or camera parameter exists: all of it lives in the prompt.
 
 `duration` defaults to Auto, which prices a generation as the full cap: set the seconds on every
-run. With `referenceVideos`, Auto follows the longest clip; an extend on Auto priced as the source
-length. Price moves further across members than the caps do: `dry_run` the same job on two members
-before a batch.
+run. At authoring time 2.6 at 720p quoted 304 CU for 8 s and 1138 on Auto. With `referenceVideos`,
+Auto follows the longest clip; an extend on Auto priced as the source length. Price moves further
+across members than the caps do. For 4 s at 480p, 2.6 Flash quoted 24 CU, Mini 34, 2.5 Flash 54, 2.5
+84: `dry_run` the same job on two members before a batch.
 
-**The ladder.** `draft: true` on the member that has it renders a 480p preview (`resolution`
-ignored), and `model_bytedance-seedance-2-5-draft-complete` (at authoring time) turns that take into
-the same video at 1080p or 4k within 7 days. Complete only the take you keep. On members without
-`draft`, test at 480p and a short `duration`, then rerun higher: that rerun is a new take, not the
-approved one.
+**The ladder.** `draft: true` on 2.5 renders a 480p preview (`resolution` ignored), and
+`model_bytedance-seedance-2-5-draft-complete` (at authoring time) turns that take into the same
+video at 1080p or 4k within 7 days. Complete only the take you keep. On members without `draft`,
+test at the lowest `resolution` and a short `duration`, then rerun higher: that rerun is a new take,
+not the approved one.
 
 ## Prompt structure
 
@@ -80,9 +82,9 @@ approved one.
 5. One short exclusion line ("no text, no captions").
 
 With references loaded, write action, camera and sound only. With `image`, describe only what
-changes. Name camera moves ("slow dolly-in", "orbit around the lighthouse"), never "cinematic".
-Positions go in frame terms ("always on the left side of the frame"). Front-load: instructions at
-the end of a long prompt get dropped.
+changes. Name camera moves ("slow dolly-in"), never "cinematic". Positions go in frame terms
+("always on the left side of the frame"). Front-load: instructions at the end of a long prompt get
+dropped.
 
 ## The conditioning rule
 
@@ -90,7 +92,7 @@ In reference mode, frame one anchors to the base state of the reference world, a
 opening state will not appear. If the shot must open in a specific state, render a still of it and
 pass it as `image`; use `referenceImages` when only identity, world and palette matter. When the
 shot needs both, the schema allows the frame inside `referenceImages`, declared in the prompt
-("@image1 is the first frame"). Decide this per shot before generating.
+("@image1 is the first frame, @image2 is the last frame").
 
 ## References
 
@@ -107,8 +109,7 @@ shot needs both, the schema allows the frame inside `referenceImages`, declared 
     `@video1` in the prompt, and report the gait risk.
   - Blockout colors leak into the result; a grayscale clip stopped it.
   - To copy a filmed camera move, tag the clip (1280x720 or larger) and also name the move ("copy
-    its camera movement, a smooth clockwise orbit"). At authoring time a tag alone left the shot
-    almost static.
+    its camera movement, a smooth clockwise orbit"). A tag alone left the shot almost static.
   - The output may open on a frame of the reference and run a few frames long: trim and conform.
 - **Audio.** A track the prompt does not claim is easily ignored, a generated voice line most of
   all. Bind it: "@audio1 is her own voice; she speaks it to camera, lips in sync" for speech, "each
@@ -126,8 +127,8 @@ shot needs both, the schema allows the frame inside `referenceImages`, declared 
 Put the clip in `referenceVideos`, set `duration: -1`, and write the change, then what stays: "Edit
 @video1: change only the jacket to bright red. Keep the man, the street, the walk, the camera and
 the timing." The word "edit" changes the clip. With a set `duration` and a new shot described, the
-clip is only a motion reference. The output can run a little short (4.71 s for a 5.00 s source at
-authoring time).
+clip is only a motion reference. Output can run short (4.71 s for a 5.00 s source at authoring
+time).
 
 - Replace a person, outfit or product: add its sheet as `@image1`; name the old element by a visible
   attribute.
@@ -140,7 +141,7 @@ authoring time).
 
 **A digital twin from a talking video.** Pass the talking clip as `referenceVideos` and its own
 audio as `referenceAudio`, `generateAudio: true`. Declare both as the same person, then write the
-new shot and the quoted line, "lips in sync". Check voice likeness by ear.
+new shot and the quoted line. Check voice likeness by ear.
 
 **Extend** is inferred from wording: "extend @video1", what holds (character, wardrobe, light), the
 action that continues, no cut; geometry follows the source. A 10 second source with `duration` 15
@@ -158,10 +159,11 @@ and tempo, so the score restarts at every cut.
   `OutputAudioSensitiveContentDetected` usually traces to such an exclusion. Re-run on the same
   model with the sound named positively before any provider switch (see the `scenario-moderation`
   skill).
-- Spoken lines go in quotes, sized to the clip's seconds, speaker and language named, the speaker
-  framed close.
+- Spoken lines go in quotes, sized to the clip's seconds, speaker and language named, the delivery
+  in two or three words, the speaker framed close.
 - Score the sequence once with a music model (see the `scenario-audio` skill) over the assembled cut
-  (`scenario-video-assembly`, or `scenario-seedance-music-video` when the song comes first).
+  (`scenario-video-assembly`, or `scenario-seedance-music-video` when the song comes first):
+  re-scoring then costs one audio run, not every shot again.
 - When music leaks in, re-run with `generateAudio: false` and add sound from a sound-effects or
   video-to-audio model.
 
@@ -169,13 +171,14 @@ and tempo, so the score restarts at every cut.
 
 A `failed` row naming `OutputVideoSensitiveContentDetected` (often with `PolicyViolation`, sometimes
 worded as copyright) is the provider screening the render. The filter belongs to the family: a
-sibling member refuses the same payload. Follow the `scenario-moderation` skill: switch provider
-first, prompt unchanged apart from moving the `@image` tags to the alternative's reference field.
+sibling member refuses the same payload, and so does an identical retry. Follow the
+`scenario-moderation` skill: switch provider first, prompt unchanged apart from moving the `@image`
+tags to the alternative's reference field.
 
 - At authoring time a character read as existing intellectual property stayed blocked whatever the
   wording; a lesser-known one from the same studio passed.
-- Weapon and harm vocabulary ("axe", "blade") tripped it even in a cartoon: that is where the
-  moderation skill's one rewrite belongs.
+- Weapon and harm vocabulary ("axe", "blade", "eliminated") tripped it even in a cartoon: that is
+  where the moderation skill's one rewrite belongs.
 - A dialogue prompt naming no brand was once blocked as copyright: reword before blaming dialogue.
 - If the block persists, the user can write to support@scenario.com with the failed job id.
 
@@ -188,15 +191,15 @@ Pick it when one shot needs several of: many identity references, a video guide,
 instruction edit. Look elsewhere for:
 
 - more seconds than the member's cap;
-- exact readable text (composite it, see `scenario-text-overlay`);
+- exact readable text;
 - relighting by instruction (one run barely changed the light);
 - sprite walk cycles, or new audio lip-synced onto an existing clip;
 - upscaling a clip that is not a draft.
 
 Call `recommend` with the capability and the user's words: `txt2video`, `img2video` for first-frame
 and reference jobs, `video2video` for edit and extend. With both image and video references, omit
-`capability` and let `recommend` infer it from the user's request. When two picks are close, run one
-short same-input test on each.
+`capability` and let `recommend` infer it from the user's request. On `no_match`, stop and report.
+When two picks are close, run one short same-input test on each.
 
 ## Check the result
 
@@ -205,9 +208,9 @@ reference). Transcribe against `referenceAudio` only when the brief depends on t
 
 ## Worked example: change one thing in a clip
 
-1. `search` with `target="models"`, `query="seedance"`, `public=true`. Take the newest
-   non-deprecated member, e.g. `model_bytedance-seedance-2-5` (a live hit at authoring time:
-   re-discover each session).
+1. `search` with `target="models"`, `query="seedance"`, `public=true`. Skip deprecated hits. Default
+   to the newest member, `model_bytedance-seedance-2-6` at authoring time. This job wants a draft
+   first, so take `model_bytedance-seedance-2-5` (re-discover each session).
 2. `model_schema_get` with that id: fields, caps and defaults.
 3. `upload_asset` the source clip and the new jacket sheet (see the `scenario` skill).
 4. `model_run` with `dry_run=true` and
@@ -215,7 +218,7 @@ reference). Transcribe against `referenceAudio` only when the brief depends on t
    Re-estimate after any change. Unattended, continue only inside the budget or job count the task
    states; otherwise report the quote and stop.
 5. `model_run` again with `wait=false`, then `jobs_wait`, re-called with `pending_job_ids` on
-   timeout, never a second `model_run`. On `no_match`, stop and report.
+   timeout, never a second `model_run`.
 6. `asset_display` the draft; compare motion, background and length with the source.
 7. Finalize the kept draft: `model_schema_get` the draft-complete member, then `model_run` with
    `{"draftVideo": "asset_draft", "resolution": "1080p"}`, `dry_run` first, under the same budget
@@ -230,19 +233,9 @@ reference). Transcribe against `referenceAudio` only when the brief depends on t
 - **Timecoded beats** (in the prompt): place each action and cut (see "Prompt structure").
 - **Edit or extend** (`referenceVideos`; edit: `duration: -1`): one change, motion and timing kept.
 
-## Related skills
-
-- `scenario-kling`: when the same video job should be compared on a family that takes elements,
-  images and clips as references.
-- `scenario-luma-video`: when a clip must be relit or restyled with its motion kept.
-
 ## Common mistakes
 
 - Trusting reference mode for a product ad: at authoring time a bottle cap changed between shots.
-  Compare each shot with the still and count cuts against the shot list.
-- Prompting an opening state in reference mode: it will not appear; pass it as `image`.
+  Compare each shot with the still.
 - A bare string where the schema says array: one reference still goes as `["asset_x"]`.
-- Leaving `duration` on Auto for a generation, or setting seconds on an edit: the first prices the
-  cap, and edit mode requires Auto (-1).
-- Writing "no music" into an audio-enabled prompt, or letting shots score themselves before a cut.
 - Rendering captions, prices, logos or UI: reserve clean space and composite text in post.

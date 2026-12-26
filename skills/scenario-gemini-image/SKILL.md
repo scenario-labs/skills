@@ -8,11 +8,12 @@ license: MIT
 
 ## Overview
 
-Gemini, Google's image family on Scenario (the Nano Banana line), is four generators and five
+Gemini, Google's image family on Scenario (the Nano Banana line), is five generators and five
 single-purpose tools. Every generator both creates and edits through one required `prompt`: an edit
 is an instruction against the images in `referenceImages`, and the newest generator adds a `mask`.
 Discover members with `search` (`query="nano banana"`, then `query="gemini"`: one query may miss
-some), skip hits tagged `Deprecated`, and treat `model_schema_get` as the contract.
+some), skip hits tagged `Deprecated` (their `deprecated:` tag names the successor), and treat
+`model_schema_get` as the contract.
 
 Connection and the core loop: see the `scenario` skill in this repo; model-agnostic image work: the
 `scenario-image` skill. Gemini video belongs to the `scenario-gemini-omni` skill; Gemini speech
@@ -25,28 +26,31 @@ the gap.
 
 The job follows from the inputs (names from the live schema):
 
-| Job                                               | Inputs that trigger it                             | Where                 |
-| ------------------------------------------------- | -------------------------------------------------- | --------------------- |
-| Generate                                          | `prompt`                                           | every generator       |
-| Edit, restyle, relight, add, remove, replace text | image to edit in `referenceImages` + instruction   | every generator       |
-| Combine images; carry identity, product, or style | 2 to 14 `referenceImages`, roles assigned by order | every generator       |
-| Masked edit                                       | one reference + `mask` (white edits, black keeps)  | Nano Banana 3         |
-| Transparent PNG; exact pixel size                 | `background: "transparent"`; `width` + `height`    | Nano Banana 3         |
-| New still from a clip (thumbnail, poster frame)   | `video` + `videoFps`, no `referenceImages`         | Nano Banana 3 and 2.1 |
+| Job                                               | Inputs that trigger it                             | Where                                |
+| ------------------------------------------------- | -------------------------------------------------- | ------------------------------------ |
+| Generate                                          | `prompt`                                           | every generator                      |
+| Edit, restyle, relight, add, remove, replace text | image to edit in `referenceImages` + instruction   | every generator                      |
+| Combine images; carry identity, product, or style | 2 to 14 `referenceImages`, roles assigned by order | every generator                      |
+| Masked edit                                       | one reference + `mask` (white edits, black keeps)  | Nano Banana 3                        |
+| Transparent PNG; exact pixel size                 | `background: "transparent"`; `width` + `height`    | Nano Banana 3                        |
+| New still from a clip (thumbnail, poster frame)   | `video` + `videoFps`, no `referenceImages`         | Nano Banana 3, 2.1, Gemini 3.1 Flash |
 
 Generators at authoring time (per-member facts move, so read the schema):
 
-| Member          | `resolution`             | `aspectRatio`         | `thinkingLevel`       | Web grounding                       |
-| --------------- | ------------------------ | --------------------- | --------------------- | ----------------------------------- |
-| Nano Banana 3   | `1K` to `8K`, default 1K | `8:1` through `1:8`   | MINIMAL, MEDIUM, HIGH | `useGoogleSearch`, `useImageSearch` |
-| Nano Banana 2.1 | `1K` to `4K`, default 1K | `8:1` through `1:8`   | MINIMAL, MEDIUM, HIGH | `useGoogleSearch`                   |
-| Gemini 3.0 Pro  | `1K` to `4K`, default 2K | `21:9` through `9:16` | no field              | `useGoogleSearch`                   |
-| Gemini 3.1 Lite | no field                 | `21:9` through `9:16` | MINIMAL, HIGH         | none                                |
+| Member           | `resolution`              | `aspectRatio`         | `thinkingLevel`            | Web grounding                       |
+| ---------------- | ------------------------- | --------------------- | -------------------------- | ----------------------------------- |
+| Nano Banana 3    | `1K` to `8K`, default 1K  | `8:1` through `1:8`   | MINIMAL, MEDIUM, HIGH      | `useGoogleSearch`, `useImageSearch` |
+| Nano Banana 2.1  | `1K` to `4K`, default 1K  | `8:1` through `1:8`   | MINIMAL, MEDIUM, HIGH      | `useGoogleSearch`                   |
+| Gemini 3.1 Flash | `512` to `4K`, default 1K | `21:9` through `9:16` | MINIMAL, LOW, MEDIUM, HIGH | `useGoogleSearch`                   |
+| Gemini 3.0 Pro   | `1K` to `4K`, default 2K  | `21:9` through `9:16` | no field                   | `useGoogleSearch`                   |
+| Gemini 3.1 Lite  | no field                  | `21:9` through `9:16` | MINIMAL, HIGH              | none                                |
 
 Nano Banana 3 is the newest line and the only member with `mask`, `background`, `width` and
-`height`, `systemInstruction` (a standing style rule), and `outputFormat`. Nano Banana 2.1 is the
-previous generation: the same contract without those fields, never the default. A request for "Nano
-Banana Pro" means Gemini 3.0 Pro.
+`height`, `systemInstruction` (a standing style rule), and `outputFormat`. `width` and `height` go
+together, between 512x512 and 2048x2048 in area, and override `resolution` and `aspectRatio`. Nano
+Banana 2.1 is the previous generation: the same contract without those fields, never the default.
+Gemini 3.1 Flash (Nano Banana 2) is older still and the only one with a `512` tier. A request for
+"Nano Banana Pro" means Gemini 3.0 Pro.
 
 Shared fields: `referenceImages` (up to 14, an array even for one: a bare value is ignored),
 `numOutputs` (1 to 4 separate takes, not a matched set), `aspectRatio` (default `auto`; pin it when
@@ -61,20 +65,16 @@ Decomposition, and Dense Perception it only adds side instructions:
 | Tool                | Inputs                                                                | Returns                                                               |
 | ------------------- | --------------------------------------------------------------------- | --------------------------------------------------------------------- |
 | Upscale             | 1 to 14 images, `resolution` 2K, 4K, 8K                               | each image enlarged, same order; 8K wants inputs near 1500 px or more |
-| Segment             | one image, `objects` (up to 10 names) or a `markedImage`, `placement` | one transparent PNG per object, in place or centered                  |
+| Segment             | one image, `objects` (up to 16 names) or a `markedImage`, `placement` | one transparent PNG per object, `original` or `centered`              |
 | Layer Decomposition | one image, `numLayers` 3 to 6 or `layers` descriptions, back to front | aligned layers, background first                                      |
 | SVG Layering        | `prompt`, optional references                                         | a new vector graphic; references guide it, tracing one is untested    |
 | Dense Perception    | one image, `perceptionTask`, `target` for instance masks              | metric depth, surface normals, or instance masks, one per run         |
 
-Depth maps come back shaded red (near) to violet (far), not grayscale: convert before using one as a
+Segment cuts visible pixels only: a part hidden behind another object comes back incomplete. Depth
+maps come back shaded red (near) to violet (far), not grayscale: convert before using one as a
 control image.
 
-Replaced members, for old ids only:
-
-| Old member                       | Use instead     |
-| -------------------------------- | --------------- |
-| Gemini 3.1 Flash (Nano Banana 2) | Nano Banana 2.1 |
-| Gemini 2.5 Flash image editing   | Nano Banana 2.1 |
+Replaced member, for old ids only: Gemini 2.5 Flash image editing, now Nano Banana 3.
 
 ## Write instructions, not tags
 
@@ -93,7 +93,8 @@ are stateless: every run carries its own references and its full instruction.
   sheet added as a second reference came back as the sheet.
 - **Text.** Quote in-image copy exactly and say where each block sits ("the title reads 'LUMEN', top
   third"); unquoted wording is treated as a theme. When one word keeps mangling, pass the keeper in
-  `referenceImages` and spell the word letter by letter, changing nothing else.
+  `referenceImages` and spell the word letter by letter ("spelled L, U, M, E, N"), changing nothing
+  else.
 - **Layouts.** Sheets and grids need a wide canvas and the layout spelled out (views in order, rows
   and columns).
 
@@ -130,13 +131,14 @@ chain. On Scenario, on a member since replaced, a face had moved after nine stac
 
 ## Draft cheap, finish once
 
-The price gap sits between members more than between resolutions, and Lite is the fastest. Draft on
-Lite, or at `1K` with `thinkingLevel: "MINIMAL"`, with `numOutputs` 2 to 4 to pick a take. Finish
-once on the member chosen for the job at `2K`; keep `4K` for print or sheets that will be cropped,
-and `8K` for images seen from a distance. Pro prices `1K` and `2K` alike, so a `1K` draft there
-saves nothing. Keep `thinkingLevel` at its `HIGH` default for dense layouts and text. Upscale only
-the keepers. `dry_run=true` the exact payload on each member before a batch, and again after
-touching any field marked `cost_impact`.
+At authoring time one image priced 7 CU on Lite, 8 at `1K` and 12 at `2K` on Nano Banana 3, and 24
+at `2K` on Pro. Lite returned in under half the time of Gemini 3.1 Flash. Draft on Lite, or at `1K`
+with `thinkingLevel: "MINIMAL"`, with `numOutputs` 2 to 4 to pick a take. Finish once on the member
+chosen for the job at `2K`; keep `4K` for print or sheets that will be cropped, and `8K` for images
+seen from a distance. Pro prices `1K` and `2K` alike, so a `1K` draft there saves nothing. Keep
+`thinkingLevel` at its `HIGH` default for dense layouts and text. Upscale only the keepers.
+`dry_run=true` the exact payload on each member before a batch, and again after touching any field
+marked `cost_impact`.
 
 ## When to pick this family, when to look elsewhere
 
@@ -151,22 +153,22 @@ prompt (`background: "transparent"`, one isolate edit per element, a re-render a
 `video2img`), the user's own words as `prompt`, a `priority`, and any required input name in
 `features` (for example `mask`); it ranks every eligible family live. A member missing from the
 ranking may be too new to be measured: read that as unknown. When two lanes are close and the output
-matters, run the same input once through each. A team that has already approved this family has a
-reason to stay on it. For motion, repeatable seeds, or tracing an existing image to vector, run
-`recommend` with that need.
+matters, run the same input once through each. For motion, repeatable seeds, or tracing an existing
+image to vector, run `recommend` with that need.
 
 ## Worked example: product restyle, drafted then finished
 
 1. `search` with `target="models"`, `query="nano banana"`, `public=true`, then `query="gemini"` for
    Lite. Draft on Lite, e.g. `model_google-gemini-3-1-flash-lite-image`, finish on Nano Banana 3,
    e.g. `model_google-gemini-nano-banana-3` (live hits at authoring time: re-discover each session).
+   If neither shows up, stop and report.
 2. `model_schema_get` on both: Lite has no `resolution`.
 3. `upload_asset` the product photo and the mood reference (see the `scenario` skill).
 4. `model_run` on Lite with `dry_run=true` and
    `parameters={"prompt": "Image 1 is the product: keep its shape, label text, and colors exactly. Image 2 sets the mood only: take its warm palette and soft shadows, none of its objects. Place the product on a marble counter in natural window light, camera at counter height. No added text, no other products.", "referenceImages": ["asset_a", "asset_b"], "aspectRatio": "4:5", "thinkingLevel": "MINIMAL", "numOutputs": 3}`
    for the estimate. Unattended, run only inside the task's budget; otherwise report the price and
    stop. Repeat with `wait=false`, then `jobs_wait` with the returned job id, re-called with
-   `pending_job_ids` on timeout, never a second `model_run`. On `no_match`, stop and report.
+   `pending_job_ids` on timeout, never a second `model_run`.
 5. `asset_display` the three takes. If the label drifted, fix the sentence that governs it and rerun
    the draft; do not stack a correction on the output.
 6. `model_run` on the finishing member with the locked prompt and references, `"resolution": "2K"`,
@@ -201,13 +203,6 @@ it.
   `numLayers` or `layers`; Dense Perception `perceptionTask` and `target`): which objects, how many
   layers, which map.
 
-## Related skills
-
-- `scenario-gpt-image`: when an edit needs an alpha-channel mask, an exact pixel size or a
-  transparent cutout.
-- `scenario-gemini-omni`: when the finished image should become a video.
-- `scenario-image`: for what image families share.
-
 ## Common mistakes
 
 - Splitting a flat image into editable layers by hand when one element is needed. Nano Banana 3 did
@@ -215,10 +210,8 @@ it.
   holding elements): poster as `referenceImages`, `background: "transparent"`, `resolution: "1K"`
   and a prompt to keep only the sun, same position and size, returned the sun alone, 1248x831 RGBA,
   within 1 percent of the original. One run per element.
-- Running an id tagged `Deprecated` because it is the first `search` hit: use the successor in the
-  replaced-members table.
-- Carrying fields across members: `resolution` fails on Lite, `thinkingLevel` on Pro, and the Nano
-  Banana 3 fields everywhere else.
+- Carrying fields across members: `resolution` fails on Lite, `thinkingLevel` on Pro, `video` on
+  both, and the Nano Banana 3 fields everywhere else.
 - Passing `video` and `referenceImages` together: they are mutually exclusive. Expect `video` to
   return a new still drawn from the clip, not an exact frame.
 - Expecting a matched set from `numOutputs`: the takes are independent; ask for a sheet or a grid in

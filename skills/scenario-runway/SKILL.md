@@ -15,10 +15,9 @@ the start frame for a generation or the edited frame that steers an edit. Ruby c
 SDR clip to HDR. Discover them with `search`; `model_schema_get` is the contract.
 
 Connection and the core loop: the `scenario` skill; model-agnostic video work: the `scenario-video`
-skill; trimming and frame extraction: the `scenario-video-editing` skill. If a sibling skill named
-here is missing from your available skills, load it with `skill_get` (Scenario MCP) or ask the user
-to install it (https://github.com/scenario-labs/skills#install); unattended, proceed from tool
-schemas and flag the gap.
+skill. If a sibling skill named here is missing from your available skills, load it with `skill_get`
+(Scenario MCP) or ask the user to install it (https://github.com/scenario-labs/skills#install);
+unattended, proceed from tool schemas and flag the gap.
 
 ## Quick reference
 
@@ -35,10 +34,11 @@ time):
 | Edit or combine stills, place a subject | Gen 4 image | `referenceImages` (1 to 3) + `prompt`             | one image at a fixed output size; tags `@image_1` to `@image_3` |
 | SDR to HDR                              | Ruby        | `video`, no prompt                                | content and size unchanged; HDR10, HLG, HDR ProRes, EXR frames  |
 
-What separates the members:
+What separates the members (Gen4.5, Aleph 2, and Gen 4 image each cap `prompt` at 1,000 characters):
 
 - **Gen4.5.** Silent output. No last frame, no reference images, no video input. Has `seed`.
   `outputFormat` delivers MP4, ProRes, PNG sequence, 10-bit SDR, or HDR; HDR and 10-bit cost more.
+  `proresProfile` sets the ProRes codec; HDR ProRes takes only 422, 422 HQ, and 4444.
 - **Aleph 2.** Source up to 30 seconds and 16 MB, separate limits: a high-bitrate clip hits the size
   cap first. No strength dial, no duration, ratio, or resolution setting. At authoring time a 5 s
   640x360 source came back as a 5 s 1920x1080 clip: do not count on the output size matching the
@@ -49,10 +49,11 @@ What separates the members:
   Aleph edit; Gen4.5 needs none.
 - Gen4 Turbo is replaced by Gen4.5.
 
-An Aleph edit costs more than a generation and its price follows the source video, so `dry_run` the
-exact payload. It runs for minutes: `jobs_wait` can time out mid-job, so re-call it with
-`pending_job_ids`. ProRes and frame-sequence outputs play as an SDR preview; the `.mov` or `.zip` is
-the download. Set `outputFormat` when the user names a post format: the default is MP4.
+An Aleph edit costs more than a generation, about three times for 10 seconds at authoring time, and
+its price follows the source video: `dry_run` the exact payload. It runs for minutes: `jobs_wait`
+can time out mid-job, so re-call it with `pending_job_ids`. ProRes and frame-sequence outputs play
+as an SDR preview; the `.mov` or `.zip` is the download. Set `outputFormat` when the user names a
+post format: the default is MP4.
 
 ## Gen4.5 prompts follow the mode
 
@@ -74,8 +75,9 @@ in the still (a malformed hand) carry into the clip, so fix the still first.
 9:16 pairs at authoring time; get other shapes (1:1, 4:3, 3:4, 21:9) from a first frame with that
 geometry.
 
-To extend, read the finished clip with `asset_get`: it returns `lastFrame` as an asset id. Pass it
-as `image` with a prompt on what happens next, then join the two clips (see `scenario-video`).
+To extend, read the finished clip with `asset_get` and take the asset id in `lastFrame.assetId`.
+Pass it as `image` with a prompt on what happens next, then join the two clips (see
+`scenario-video`).
 
 ## Aleph changes what you name, and reads a pinned image as the whole frame
 
@@ -96,8 +98,9 @@ backdrop, pinned at the start, turned the footage's street into that studio, and
 the walk. So pin a frame that already shows the finished result:
 
 1. Take the frame of the source where the change reads most clearly: the widest moment, or the frame
-   where an added or removed object should be seen. `asset_get` returns `firstFrame` and `lastFrame`
-   as asset ids; any other frame comes from the extractor (see `scenario-video-editing`).
+   where an added or removed object should be seen. `asset_get` returns the two ends as
+   `firstFrame.assetId` and `lastFrame.assetId`. For any other frame, run
+   `model_scenario-video-to-image-seq`, the platform's one frame extractor.
 2. Edit that frame with the Gen 4 image member until it is right: the frame as `@image_1`, the new
    character, product, or backdrop as `@image_2`, a prompt saying what `@image_2` brings and that
    everything else in `@image_1` stays. Set `aspectRatio` to the size matching the footage. Several
@@ -162,14 +165,16 @@ works with and has approved is a reason to stay on it.
 1. `search` with `target="models"`, `query="runway"`, `public=true`, e.g. `model_runway-aleph-2` and
    `model_runway-gen4-image-editing` (live hits at authoring time: re-discover each session).
 2. `model_schema_get` for both ids before anything else.
-3. Trim or compress a source over the caps (see `scenario-video-editing`); `upload_asset` the clip
-   and the character image (see the `scenario` skill). `asset_get` the clip and note `firstFrame`.
+3. Trim or compress a source over the caps (see `scenario-video`); `upload_asset` the clip and the
+   character image (see the `scenario` skill). `asset_get` the clip and note `firstFrame.assetId`.
+   Extract a second frame at about 60% of the clip.
 4. Build the edited frame: `model_run` on the image member with `dry_run=true` and the exact
    `parameters={"referenceImages": ["asset_first_frame", "asset_character"], "prompt": "Replace the man in @image_1 with the young man in the yellow raincoat from @image_2, same pose and position. Keep the street, light, and framing of @image_1 unchanged. Take nothing of the background of @image_2.", "aspectRatio": "1280:720"}`.
    Run it with `wait=false` and `jobs_wait`, then `asset_display` the result. Redo it until person
-   and street are both right.
+   and street are both right, then edit the second frame the same way, with the first edited frame
+   as `@image_2` so the outfit matches.
 5. `model_run` on Aleph with `dry_run=true` and the exact
-   `parameters={"prompt": "Replace the man with the young man in the yellow raincoat shown in the reference frame. Keep his walk and wave, the street, and the camera unchanged.", "video": "asset_clip", "keyframes": [{"uri": "asset_edited_frame", "at": 0}]}`;
+   `parameters={"prompt": "Replace the man with the young man in the long yellow raincoat shown in the pinned frames. He wears it for the whole clip. Keep the walk, the wave, the street, and the camera unchanged.", "video": "asset_clip", "keyframes": [{"uri": "asset_edited_start", "at": 0}, {"uri": "asset_edited_later", "at": 0.6}]}`;
    re-estimate after any trim. Unattended, run each paid step only inside the budget or job count
    the task states; otherwise report the estimate and stop.
 6. Repeat with `wait=false`, then `jobs_wait` the returned job id, re-calling with
@@ -180,7 +185,7 @@ works with and has approved is a reason to stay on it.
 
 ## What you can control and keep consistent
 
-- **Start image** (`image` on Gen4.5): sets the opening frame; a clip's `lastFrame` passed back
+- **Start image** (`image` on Gen4.5): sets the opening frame; a clip's last frame passed back
   extends a shot.
 - **Keyframes** (`keyframes` or `promptImage` on Aleph 2): pin up to 5 edited frames to a second or
   a fraction of the clip; two frames of the finished person held the outfit.
@@ -188,12 +193,6 @@ works with and has approved is a reason to stay on it.
   what each image keeps or brings to an edited frame or a start frame.
 - **Output format** (`outputFormat` on Gen4.5 and Aleph 2; Ruby for HDR10, HLG, HDR ProRes, EXR
   frames): one delivery format for every shot of an edit.
-
-## Related skills
-
-- `scenario-seedance`: when a last-frame anchor, or character and location references, go straight
-  to the video model.
-- `scenario-video-assembly`: when shots are cut together with sound.
 
 ## Common mistakes
 

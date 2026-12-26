@@ -26,11 +26,10 @@ return matches the delivery matters more than any prompt. Treat `model_schema_ge
 | Score one part of a clip                       | both music-from-video | `startOffset`, `duration`                |
 
 Connection and the core loop: see the `scenario` skill in this repo; model-agnostic audio work and
-the cut and split utilities: the `scenario-audio` skill; mixing tracks over a video: the
-`scenario-video-assembly` skill. If a sibling skill named here is missing from your available
-skills, load it with `skill_get` (Scenario MCP) or ask the user to install it
-(https://github.com/scenario-labs/skills#install); unattended, proceed from tool schemas and flag
-the gap.
+the cut, split, and compose utilities: the `scenario-audio` skill. If a sibling skill named here is
+missing from your available skills, load it with `skill_get` (Scenario MCP) or ask the user to
+install it (https://github.com/scenario-labs/skills#install); unattended, proceed from tool schemas
+and flag the gap.
 
 ## Quick reference
 
@@ -45,13 +44,13 @@ Member names state the mode; input names come from the live schemas:
 | Video to Video SFX   | as Video to SFX                                                     | the video with SFX mixed in, plus the track |
 | Video to Video Music | as Video to Music, plus `keepSpeechVocal`                           | the video with music mixed in               |
 
-At authoring time: text SFX ran 1 to 180 seconds (default 8), text music 1 to 600 (default 90),
-video inputs took up to 360 seconds, `segments` up to 50, `numSamples` 1 to 3, and `startOffset`
-moved in steps of 10 with `startOffset` plus `duration` capped at the video length. `audioFormat`
-(aac default, mp3, wav, flac; wav or flac for editing pipelines) exists on the SFX members only, and
-on the muxed one it formats the separate track: the video's own audio stays AAC. The music members
-have no format field. Every duration knob, each extra sample, and the length of the input video
-carry cost, so `dry_run` before a batch.
+At authoring time: text SFX ran 1 to 180 seconds (default 8), text music 1 to 600 (default 90), and
+video inputs took up to 360 seconds. `segments` took up to 50 ranges, `numSamples` 1 to 3, and
+`startOffset` moved in steps of 10 with `startOffset` plus `duration` capped at the video length.
+`audioFormat` (aac default, mp3, wav, flac; wav or flac for editing pipelines) exists on the SFX
+members only, and on the muxed one it formats the separate track: the video's own audio stays AAC.
+The music members have no format field. Every duration knob, each extra sample, and the length of
+the input video carry cost, so `dry_run` before a batch.
 
 No member takes a seed, a negative prompt, a loop flag, an audio file, lyrics, or a voice. So a take
 cannot be repeated: archive the ones you like. On the music members `numSamples` buys up to three
@@ -74,10 +73,10 @@ Three ways to steer the SFX members, cheapest first:
 
 Choose `prompt` or `segments`, not both: the schema does not say how they combine.
 
-Each segment gets its own sound. At authoring time, an 8 s silent clip with dry hand claps on 0 to 4
-s and a steady low wind on 4 to 8 s returned separated claps in the first range and an unbroken bed
-in the second. Write segment prompts that differ in kind. Timing inside a segment is approximate:
-"one clap every second" came back as about one every 0.5 s.
+Each segment gets its own sound. One 8 s silent clip at authoring time asked for dry hand claps on 0
+to 4 s and a steady low wind on 4 to 8 s. It returned separated claps in the first range and an
+unbroken bed in the second. Write segment prompts that differ in kind. Timing inside a segment is
+approximate: "one clap every second" came back as about one every 0.5 s.
 
 The music members take one window instead of segments: `startOffset` and `duration` score a single
 part of the clip. On the muxed member the schema does not say what the returned video carries
@@ -94,7 +93,9 @@ either way. So never score a clip after muxing foley into it.
 Video to Video SFX has no speech switch, and its schema does not say whether the clip's existing
 sound is kept, mixed, or replaced. Treat it as built for silent clips. When the clip already carries
 dialogue or music that must survive, or when it needs both effects and music, take standalone tracks
-from Video to SFX and Video to Music and mix them per `scenario-video-assembly`.
+from Video to SFX and Video to Music. Lay both over the clip as audio layers in
+`model_scenario-compose-video` (a fixed id: Scenario's one deterministic compositor). Leave the
+clip's `mute` off to keep its narration, and set each track with `volume` (0 to 2).
 
 ## Prompting the text members
 
@@ -146,7 +147,7 @@ Video to Video SFX returns the finished clip and the bare track.
 1. `search` with `target="models"`, `query="sonilo"`, `public=true`. Members list `txt2audio`,
    `video2audio`, or `video2video` capabilities; e.g.
    `model_sonilo-v1-1-video-to-video-sound-effects` (a live hit at authoring time: re-discover each
-   session). Stop and report on `no_match`.
+   session). Stop and report if nothing matches.
 2. `model_schema_get` with that id: fields and caps before anything else.
 3. `upload_asset` the clip (see the `scenario` skill) to get its asset id.
 4. `model_run` with that `model_id`, `dry_run=true`, and
@@ -189,10 +190,6 @@ check only when the brief depends on that property.
   music.
 - **Length and takes** (`duration` on the text members; `numSamples` up to 3 on the music members):
   a track fitted to a cut, and takes compared side by side, since no seed repeats one.
-
-## Related skills
-
-- `scenario-video-assembly`: to mix the new track with other clips into a finished video.
 
 ## Common mistakes
 

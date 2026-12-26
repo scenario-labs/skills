@@ -22,10 +22,10 @@ not to a new generation. The generating members return sound in the same pass. T
 models are the `scenario-gemini-image` skill's domain; Gemini TTS belongs to audio.
 
 Connection and the core loop: see the `scenario` skill; model-agnostic video work: the
-`scenario-video` skill; cutting clips together: the `scenario-video-assembly` skill. If a sibling
-skill named here is missing from your available skills, load it with `skill_get` (Scenario MCP) or
-ask the user to install it (https://github.com/scenario-labs/skills#install); unattended, proceed
-from tool schemas and flag the gap.
+`scenario-video` skill. If a sibling skill named here is missing from your available skills, load it
+with `skill_get` (Scenario MCP) or ask the user to install it
+(https://github.com/scenario-labs/skills#install); unattended, proceed from tool schemas and flag
+the gap.
 
 ## Quick reference
 
@@ -47,7 +47,7 @@ Limits at authoring time; re-read them with `model_schema_get`.
 - **Edit and Extend**: the shape follows the source. Edit returns the source length. Extend returns
   the source plus the appended seconds (default 6; 8 s plus 6 gives about 14 s).
 - **`resolution`** on every member but Upscale: `360p` draft, `720p` default, `1080p` and `4k`
-  upscaled, not native.
+  upscaled.
 - **Upscale** takes `720p`, `1080p` (default), or `4k`, one step per run: 360p to 720p or 1080p,
   720p to 1080p or 4K, 1080p to 4K. A 360p draft reaches 4K in two runs. A clip past 15 s is
   upscaled in pieces cut at shot cuts.
@@ -60,21 +60,29 @@ Limits at authoring time; re-read them with `model_schema_get`.
 1. Draft at `360p` with the shortest `duration` that shows the idea, and fix the prompt there.
 2. Finish the approved take with Upscale. A rerun at a higher `resolution` rolls a new take.
 3. `dry_run` the exact payload before each paid run. The schema flags `duration`, `resolution`,
-   `referenceImages`, and the source `video` as cost inputs. Price scales with seconds times tier,
-   and an Extend job is priced on its source too, so a longer source costs more.
+   `referenceImages`, and the source `video` as cost inputs. Price scales with seconds times tier.
+
+`dry_run` quotes at authoring time:
+
+- **Generator, 8 s**: 38 CU at 360p, 112 at 720p, 168 at 1080p, 334 at 4K. A first frame and 1 or 2
+  references did not move it.
+- **Edit, 12 s source**: 78 CU at 360p, 188 at 720p.
+- **Extend, same source at 720p**: 230 CU for 3 new seconds, 328 for 10. The source is priced too,
+  so a longer one costs more.
+- **Upscale, 12 s at 720p**: 84 CU to 1080p, 334 to 4K.
 
 ### Replaced members
 
-At authoring time 1.2 Flash was current, 1.1 Flash deprecated, and the unversioned Flash members
-retired. A previous-line member maps to the same-named member of the current line.
+At authoring time 1.2 Flash was the one current line; 1.1 Flash and the unversioned Flash members
+were retired. An old member maps to the same-named member of the current line.
 
 - A deprecated member carries `Deprecated` plus `deprecated:<successor id>` in its `search` tags.
   Exclude them with the raw `filter='NOT tags = "Deprecated"'`.
 - A retired id fails `model_schema_get` and `model_run` with a 410 whose
-  `details.replacementModelId` names a successor. That successor may itself be deprecated: follow
-  the chain to an untagged member.
-- Read one id's tags with catalog `model_get` through `scenario_tool_execute_read`. `recommend` can
-  still return a deprecated member, so check every pick's tags.
+  `details.replacementModelId` names a successor. That successor may itself be replaced: follow the
+  chain to an untagged member.
+- Read one id's tags with catalog `model_get` through `scenario_tool_execute_read`. `recommend` has
+  ranked a deprecated member, so check each pick's tags.
 - A saved payload names an old id: propose the current member with the payload rebuilt from its
   schema, naming every field dropped, clamped, or added (Extend's `prompt` became required). Run it
   only once the user agrees. Advance approval covers the swap, not a changed value such as a shorter
@@ -147,9 +155,7 @@ Pick it when the job fits one of the rows above and these limits hold:
 
 - two aspect ratios only, `16:9` and `9:16`;
 - 15 s per generated clip, 15 s per edited source, 30 s per extended source;
-- sound comes from the prompt only: no audio file drives lips or music, and no switch mutes it;
-- an edit covers the whole clip, with no mask, time range, or re-timing;
-- no seed, so a take cannot be reproduced.
+- sound comes from the prompt only: no audio file drives lips or music, and no switch mutes it.
 
 A request past those limits belongs to another model. Run `recommend` with the capability
 (`txt2video`, `img2video`, `video2video`, or `audio2video`) and the user's own words. Two lanes
@@ -159,8 +165,7 @@ usually answer:
   transfer).
 - **General-purpose frontier**: a current flagship video model that covers the job among others.
 
-Neither wins by default: let `recommend` order them, `dry_run` each, and test close pairs on one
-input at draft settings.
+Let `recommend` order them, `dry_run` each, and test close pairs on one input at draft settings.
 
 ## Check the result
 
@@ -208,21 +213,15 @@ The user has a 10 s 16:9 clip of a hand placing a bottle, and a photo of the new
 - **Duration and tier** (`duration` 3 to 15 s, `resolution`, then Upscale): length per clip; a 360p
   draft finished at delivery size, same take.
 
-## Related skills
-
-- `scenario-video-assembly`: to join approved clips, sound and titles into a finished video.
-- `scenario-video`: for video rules shared across families.
-
 ## Common mistakes
 
-- Overlooking this family for shots built from stills. At authoring time, three stills as
-  `referenceImages` with a timed "single continuous shot" prompt gave one take with no cut. Two
-  stills with three shots and hard cuts written in the prompt gave two cuts, both subjects matching
-  their stills.
+- Overlooking this family for shots built from stills. Three stills as `referenceImages` with a
+  timed "single continuous shot" prompt gave one take with no cut at authoring time. Two stills with
+  three shots and hard cuts in the prompt gave two cuts, both subjects matching their stills.
 - Generating a new clip when the user asked to change an existing one: that is Edit.
 - Running an id a note, `recommend`, or the user named without reading its tags: follow its
   `deprecated:` successor to a current member.
-- Drafting at `4k`: the costliest tier. Draft at `360p`, then Upscale the keeper.
+- Drafting at `4k`: nearly nine times the `360p` price. Draft at `360p`, then Upscale the keeper.
 - A cut inside a planned single take: write "single continuous shot", or list the shots.
 - An edit that changed a watch, a screen, or the background: complete the keep-list and rerun.
 - An edit that returns the source unchanged or an unrelated clip: rerun once before rewriting.

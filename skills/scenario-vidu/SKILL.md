@@ -76,13 +76,13 @@ Members in use at authoring time. Re-read every number off `model_schema_get`:
   2, in the bar from image 3."
 - **One job per reference**: one image for the place, one per character with its outfit, one per
   prop. Several views of one character may share the array; say they show the same character.
-- **Reference audio.** `referenceAudio` took up to 3 MP3 clips of 3 to 12 seconds. The schema does
-  not say what they govern; the catalog describes them as voice references. Claim the role in the
-  prompt: "@1 speaks with the voice of the first audio clip." Untested on Scenario at authoring
-  time: listen to the output.
+- **Reference audio.** `referenceAudio` took up to 3 MP3 clips of 3 to 12 seconds, 50 MB each. The
+  schema does not say what they govern; the catalog describes them as voice references. Claim the
+  role in the prompt: "@1 speaks with the voice of the first audio clip." Untested on Scenario at
+  authoring time: listen to the output.
 - Reference audio is not a lip-sync track. The words come from the prompt and the length from
   `duration`.
-- Reference prompts stay short, one or two sentences: who, from which reference, doing what, where.
+- Reference prompts stay short: who, from which reference, doing what, where.
 
 ## Editing through a reference video
 
@@ -90,8 +90,8 @@ One member took `videos` at authoring time. Its `prompt` field states: "With a r
 can also describe edits or replacements."
 
 - **Source limits**: one clip of up to 8 seconds, or two of up to 5 seconds each. At least 128 by
-  128 pixels, aspect between 1:4 and 4:1, 100 MB at most. Trim a longer source first (see the
-  `scenario-video-editing` skill).
+  128 pixels, aspect between 1:4 and 4:1, 100 MB at most. Trim a longer source first with
+  `model_scenario-video-cut`, the platform's one cut tool.
 - **Prompt**: name the clip, the change, and what stays. "From video 1, remove the laptop from the
   table. The man reads a newspaper instead. Same bar, same framing, same light."
 - **Output shape is yours to set.** `duration` and `aspectRatio` are not inherited from the source.
@@ -107,15 +107,15 @@ can also describe edits or replacements."
 
 ## Prompts, sound and dialogue
 
-- **Two shapes.** T2V and I2V prompts run as one present-tense paragraph, up to about 150 words:
+- **Two shapes.** T2V and I2V prompts run as one present-tense paragraph of 120 to 180 words. Cover
   scene and light, one or two motions, one camera move in plain verbs (pan, dolly, track, push in),
-  emotion as physical cues. Reference2V wants the opposite, one or two short sentences.
+  emotion as physical cues ("her shoulders slump"). Reference2V wants the opposite: one or two short
+  sentences, about 20 to 40 words. Q3 Turbo T2V caps the prompt at 2,000 characters.
 - **With a start frame**, describe motion, camera and mood only. Add nothing the still does not
   show.
 - **`audio` means three different things.** Dialogue and sound effects on the newest line,
   "synchronized audio" on the line before it, background music only on the member with `videos`.
-  Read the field description before promising speech. On Q2 members, `audio` silently did nothing at
-  9 or 10 seconds at authoring time.
+  Read the field description before promising speech.
 - **Spoken lines** go after a speech verb, in quotes, with the speaker named and the delivery in a
   few words: `The woman says calmly, "Every journey starts somewhere."` Size the line to the
   seconds. At authoring time one 4 s run on a "synchronized audio" member spoke that line once, with
@@ -127,7 +127,7 @@ can also describe edits or replacements."
   shot. Practitioners report this on the provider's own app (untested on Scenario at authoring
   time): verify it at low resolution first.
 - **Music.** A closing sentence can ask for a mood. A score written inside each clip restarts at
-  every cut, so score an assembled sequence once (see the `scenario-audio` skill).
+  every cut, so score an assembled sequence once, with a music model.
 
 ## Draft to final
 
@@ -164,15 +164,23 @@ already works with this family and has approved its look, stay on it.
 A replaced member carries the tag `Deprecated` plus `deprecated:<successor id>`. Propose the
 successor before running one; unattended, stop and report the proposal.
 
-| Replaced                               | Successor          |
-| -------------------------------------- | ------------------ |
-| Q2 T2V, Q1 T2V                         | Q3 Pro T2V         |
-| Q2 Pro, Pro Fast, Q1, Classic, 2.0 I2V | Q3 Pro I2V         |
-| Q2 Turbo I2V                           | Q3 Turbo I2V       |
-| Q2, Q1 and 2.0 Reference2V             | Q2 Pro Reference2V |
+| Replaced                               | Successor      |
+| -------------------------------------- | -------------- |
+| Q2 T2V, Q1 T2V                         | Q3 Pro T2V     |
+| Q2 Pro, Pro Fast, Q1, Classic, 2.0 I2V | Q3 Pro I2V     |
+| Q2 Turbo I2V                           | Q3 Turbo I2V   |
+| Q2, Q1 and 2.0 Reference2V             | Q4 Reference2V |
 
-Rebuild the payload from the successor's schema: `movementAmplitude` and the anime `style` selector
-of the Q1 and 2.0 lines do not exist on Q2 and later, so motion energy and style go in the prompt.
+Q2 Pro Reference2V is current, not replaced: it is the member that takes `videos`.
+
+Rebuild the payload from the successor's schema. What the replaced lines did differently:
+
+- `movementAmplitude` (auto, small, medium, large) exists on Q1 and 2.0 only, and the general or
+  anime `style` selector on Q1 only. On a successor, motion energy and style go in the prompt.
+- Q2 I2V ran 1 to 10 seconds, 8 at most with an end frame, and its `audio` (music only) did nothing
+  at 9 or 10 seconds.
+- 2.0 I2V took exactly 4 or 8 seconds, and 8 only at 720p. Q1 I2V exposed no duration or resolution,
+  and 2.0 Reference2V no duration.
 
 ## Check the result
 
@@ -211,25 +219,15 @@ of the Q1 and 2.0 lines do not exist on Q2 and later, so motion energy and style
 - **Length, shape, sound, seed** (`duration`, `aspectRatio`, `audio`, `seed`): one fixed seed while
   iterating.
 
-## Related skills
-
-- `scenario-seedance`: when text-to-video or an end frame is needed and the newest Vidu line lacks
-  it.
-- `scenario-video-editing`: to upscale, trim or grade a finished clip.
-- `scenario-video`: for what all video families share.
-
 ## Common mistakes
 
 - Two images with `generationType: "image_to_video"`, or one with start and end: the type must match
   the image count, and order sets start versus end.
-- Sending `generationType` or a second image to the newest I2V member: it takes one start frame. End
-  frames live one line back.
 - Expecting a Reference2V clip to open on a reference image: references fix identity, not frame one.
 - Writing `@1` on the older Reference2V member, or "image 1" on the newest: each has its own way to
   bind a reference.
-- A 150-word paragraph on Reference2V, or a bare sentence on T2V: the two modes want opposite prompt
+- A full paragraph on Reference2V, or a bare sentence on T2V: the two modes want opposite prompt
   shapes.
-- Prompting dialogue on the member with `videos`: its `audio` adds background music only.
 - Leaving `enhancePrompt` on with a scripted line: the prompt is rewritten before the run.
 - Passing `videos` to another member, or a source over the length limit: read the schema, trim
   first.
@@ -237,4 +235,3 @@ of the Q1 and 2.0 lines do not exist on Q2 and later, so motion energy and style
   defaults, not the source's shape.
 - Carrying caps across members: 4K, 16 seconds, 15 references and 20,000 characters are each true of
   one member and false of the next.
-- Treating a higher-resolution re-run as the same clip: it is a new take.

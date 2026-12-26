@@ -9,9 +9,9 @@ license: MIT
 ## Overview
 
 ACE-Step, a music production family on Scenario, splits every job into its own member. One member
-generates from text. The other five edit an existing recording: Cover, Repaint, Add Layer, Complete
-Track, and Stem Extract. Six members were public at authoring time. Discover them with `search`,
-pick the member by mode name, and treat `model_schema_get` as the contract.
+generates from text. The other five edit an existing recording: Cover, Repaint, and the edit trio
+(Add Layer, Complete Track, Stem Extract). Six members were public at authoring time. Discover them
+with `search`, pick the member by mode name, and treat `model_schema_get` as the contract.
 
 Connection and the core loop: see the `scenario` skill in this repo; model-agnostic audio work: the
 `scenario-audio` skill. If a sibling skill named here is missing from your available skills, load it
@@ -39,11 +39,13 @@ Numbers are at authoring time: read caps off `model_schema_get`.
   Cover takes a second audio, `referenceAudio`.
 - `numOutputs` (1 to 4) multiplies cost. `thinking` (default true, absent on Stem Extract) runs a
   planning pass. `vocalLanguage`, where present, defaults to auto-detect.
-- `guidanceScale` exists on the edit trio alone, `audioCoverStrength` on Cover alone, and
+- `guidanceScale` exists on the edit trio alone, `audioCoverStrength` on Cover alone.
+  `repaintingStart` and `repaintingEnd` set the window on Repaint and Add Layer, and
   `repaintingEnd: -1` runs to the end of the track.
 - The edit trio has no `lyrics` field: it can add a sung stem, not set its words.
-- Unlisted Turbo ids from older instructions still answered by id at authoring time, with the fields
-  of the public member of the same mode. Start new work from the public members.
+- Unlisted Turbo ids from older instructions still answered by id at authoring time, at half the
+  price, with the fields of the public member of the same mode (Repaint Turbo adds `audioFormat`).
+  Start new work from the public members.
 
 ## Takes, not seeds
 
@@ -66,7 +68,8 @@ Settle the caption and the sheet on a short `duration`, then run the full length
   steer, neither guarantees: check by ear when the tempo must match a cut.
 - On a short piece, name the ending in the caption ("hard ending, no fade"), or it may cut off.
 - For another language, write the sheet in it, match the caption, and set `vocalLanguage`.
-- `prompt_spark` can draft `lyrics` from a one-line idea. Read the draft before spending on it.
+- `prompt_spark` can draft `lyrics` for Text to Music from a one-line idea, and the `prompt` of Add
+  Layer and Complete Track. Read the draft before spending on it.
 
 ## Editing without regenerating
 
@@ -98,8 +101,10 @@ Settle the caption and the sheet on a short `duration`, then run the full length
   comes back muted or garbled, shrink the window and the change, then take a new batch.
 - Repaint suits sung words, a new intro, or a new ending. A new instrument part is Add Layer, with
   the part described, not only named: "syncopated sub bass following the kick", not "bass".
-- Stem Extract returns one generated stem per run: a full split is one run per stem, and two takes
-  can differ. Vocals and drums are reported cleaner than bass and keys.
+- Stem Extract returns one generated stem per run, and two takes can differ. Vocals and drums are
+  reported cleaner than bass and keys. For a full split in one run, call `recommend` with
+  `audio2audio`: at authoring time a separation member outside this family returned vocals, drums,
+  bass, and other as separate files.
 - Complete Track works best on a source with clear melody and rhythm. If it or Add Layer returns
   silence or unrelated audio, retry with `thinking: false`.
 
@@ -121,7 +126,7 @@ tie.
 ## Worked example: fix a chorus in a generated song
 
 1. `search` with `target="models"`, `query="ace-step"`, `public=true`. Pick the Text to Music and
-   Repaint members by mode name (re-discover each session). Stop and report on `no_match`.
+   Repaint members by mode name (re-discover each session). Stop and report if nothing matches.
 2. `model_schema_get` on each id before running it.
 3. `model_run` the Text to Music member with `dry_run=true` and
    `parameters={"prompt": "indie folk, warm, fingerpicked guitar, soft female vocals", "lyrics": "[Verse]\n...\n[Chorus]\n...", "duration": 90, "vocalLanguage": "en"}`;
@@ -146,8 +151,8 @@ check only when the brief depends on that property.
 
 - `ffprobe` the duration and streams: `duration` is a request, so read the delivered length (30 s
   asked, 30.000 s back from Text to Music; Repaint returned the source length).
-- Lyrics: one local Whisper run on one take (`small`, `--word_timestamps True`), only when the brief
-  depends on the words: every line in order and no tag, section name or in-tag direction sung.
+- Lyrics: one transcription of one take (`recommend` with `audio2txt`), only when the brief depends
+  on the words: every line in order and no tag, section name, or in-tag direction sung.
 - Repaint: a waveform correlation of the kept part against the source should sit near 1; only the
   window changes.
 - Tempo from onset autocorrelation against the `bpm` asked, only when the brief depends on it. Voice
@@ -166,12 +171,6 @@ check only when the brief depends on that property.
 - **Stem** (`trackName`, `completeTrackClasses`, twelve fixed values): the one part Add Layer adds,
   Complete Track builds or Stem Extract pulls out.
 - **Takes** (`numOutputs`): no seed, so batch and pick (see Takes, not seeds).
-
-## Related skills
-
-- `scenario-minimax-music`: when lyrics are re-sung in another genre or language, or an uploaded MP3
-  is restyled.
-- `scenario-audio`: for audio rules shared across families.
 
 ## Common mistakes
 

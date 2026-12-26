@@ -689,7 +689,7 @@
     },
     {
       "name": "scenario-seedance",
-      "description": "Use when generating or editing video with Seedance models on Scenario via MCP: text-to-video, image-to-video, first and last frame, reference-to-video, editing a clip (recast, restyle, re-angle, add or remove an element), extending, motion or camera transfer, voice or song driven shots, shot sound without music, drafts, or a moderation block. Keywords: Seedance 2.5, 2.0, Flash, Mini, ByteDance, T2V, I2V, V2V, native audio, OutputVideoSensitiveContentDetected.",
+      "description": "Use when generating or editing video with Seedance models on Scenario via MCP: text-to-video, image-to-video, first and last frame, reference-to-video, editing a clip (recast, restyle, re-angle, add or remove an element), extending, motion or camera transfer, voice or song driven shots, shot sound without music, drafts, or a moderation block. Keywords: Seedance 2.6, 2.5, 2.0, Flash, Mini, ByteDance, T2V, I2V, V2V, native audio, OutputVideoSensitiveContentDetected.",
       "group": "Video model families",
       "path": "skills/scenario-seedance",
       "expert": false,
@@ -697,7 +697,7 @@
     },
     {
       "name": "scenario-kling",
-      "description": "Use when generating or editing video with Kling models on Scenario via MCP: text-to-video, image-to-video with start and end frames, multi-shot scenes, reference-to-video with elements, images, and clips, editing footage by prompt (replace, restyle, relight, remove), motion control, extending a clip, re-rendering a draft, lipsync, avatars, native audio and dialogue, 4K, or a deprecated Kling member. Keywords: Kling V4, 4.0, Flash, V3, Omni, O1, 2.6, 2.5, Kuaishou, T2V, I2V, R2V, V2V.",
+      "description": "Use when generating or editing video with Kling models on Scenario via MCP: text-to-video, image-to-video with start and end frames, multi-shot scenes, reference-to-video with elements, images, and clips, editing footage by prompt (replace, restyle, relight, remove), motion control, extending a clip, re-rendering a draft, lipsync, avatars, native audio and dialogue, 4K, or a deprecated Kling member. Keywords: Kling V4.5, V4, Flash, V3, Omni, O1, 2.6, 2.5, Kuaishou, T2V, I2V, R2V, V2V.",
       "group": "Video model families",
       "path": "skills/scenario-kling",
       "expert": false,
@@ -713,7 +713,7 @@
     },
     {
       "name": "scenario-wan",
-      "description": "Use when generating or editing video with Alibaba's Wan, HappyWan, or Happy Horse models on Scenario via MCP: text-to-video, first and last frame, reference-to-video from images, clips, and audio, multi-shot dialogue, editing, restyling, or extending a clip, swapping a person or outfit, motion transfer (Animate), video from a document or web page, native audio, or a deprecated Wan id. Keywords: HappyWan, Wan 3.0, Prime, 2.7, 2.6, 2.5, 2.2 Animate, 2.1, Happy Horse, T2V, I2V, R2V, V2V.",
+      "description": "Use when generating or editing video with Alibaba's Wan, HappyWan, or Happy Horse models on Scenario via MCP: text-to-video, first and last frame, reference-to-video from images, clips, and audio, multi-shot dialogue, editing, restyling, or extending a clip, swapping a person or outfit, motion transfer (Animate), video from a document or web page, native audio, or a deprecated Wan id. Keywords: HappyWan, Wan 3.0, Prime, 2.7, 2.6, 2.5, 2.2 Animate, 2.1, Happy Horse, 4K, T2V, I2V, R2V, V2V.",
       "group": "Video model families",
       "path": "skills/scenario-wan",
       "expert": false,
@@ -769,7 +769,7 @@
     },
     {
       "name": "scenario-meshy",
-      "description": "Use when creating, editing, or refining 3D assets with Meshy models on Scenario via MCP: image-to-3D from one image or up to four views, text-to-3D, native low-poly at a set face count, editing a mesh's shape by prompt, retexturing from reference images, remesh, UV unwrap, auto-rigging a biped or quadruped, library animation clips, or motion clips from text or video. Keywords: Meshy 7.5, 7.1, T3 Preview, T2.5 Smart Topology, N1 Retexture, Model Edit, PBR, quad, A-pose, T-pose, GLB.",
+      "description": "Use when creating, editing, or refining 3D assets with Meshy models on Scenario via MCP: image-to-3D from one image or up to four views, text-to-3D, native low-poly at a set face count, editing a mesh's shape by prompt, retexturing from reference images, remesh, UV unwrap, auto-rigging a biped or quadruped, library animation clips, or motion clips from text or video. Keywords: Meshy 7.5, 7.1, T3 and T2.5 Smart Topology, N1 Retexture, Model Edit, PBR, quad, A-pose, T-pose, GLB.",
       "group": "3D model families",
       "path": "skills/scenario-meshy",
       "expert": false,

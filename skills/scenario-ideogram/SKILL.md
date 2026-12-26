@@ -10,8 +10,8 @@ license: MIT
 
 Ideogram's image family on Scenario is one unified member plus single-purpose members. The unified
 member generates with readable in-image copy, edits by instruction or mask, combines up to five
-images, and writes an alpha channel. Around it sit Precise Edit, Character, Generate Transparent,
-Remove Background, Layerize Text, Vector, and Tiling.
+images, and writes an alpha channel. Around it sit Precise Edit, Layerize, Layerize Text, Character,
+Generate Transparent, Remove Background, Vector, and Tiling.
 
 Names, casing, allowed values, and mask polarity change between members: treat each
 `model_schema_get` as the contract.
@@ -25,23 +25,24 @@ the gap.
 
 ## Quick reference
 
-| Job                                          | Member               | Trigger                                                                    |
-| -------------------------------------------- | -------------------- | -------------------------------------------------------------------------- |
-| Text to image with exact copy                | Unified              | `prompt` alone, explicit `aspectRatio` and `resolution`                    |
-| Edit by instruction, restyle                 | Unified              | source first in `referenceImages`; `aspectRatio: "source"` keeps its shape |
-| Masked edit                                  | Unified              | source plus `mask`, `aspectRatio` left on `auto`                           |
-| Combine characters, product, location, style | Unified              | several `referenceImages`, each given a role by position                   |
-| Transparent output, cutout of a source       | Unified              | `background: "transparent"`                                                |
-| Edit in place at the input's pixel size      | Precise Edit         | `image` plus `prompt`; optional `mask`, `referenceImages`, `contextWindow` |
-| Insert a product, repose from a skeleton     | Precise Edit         | the guide image in `referenceImages`                                       |
-| Same character, new scene                    | Character            | `characterReferenceImage` plus `prompt`                                    |
-| Character placed in an existing picture      | Character            | add `image` and `mask` together                                            |
-| Transparent sticker or icon from text        | Generate Transparent | `prompt`, optional `negativePrompt`                                        |
-| Cutout of an existing image                  | Remove Background    | `image` only                                                               |
-| Flat graphic to text layers                  | Layerize Text        | `image`; optional `prompt` and one font per tier                           |
-| SVG logo, icon, illustration                 | Vector               | `prompt` alone                                                             |
-| Raster to SVG, redrawn or restyled           | Vector               | the raster first in `referenceImages`, plus a prompt                       |
-| Seamless tile from text or from an image     | Tiling               | `prompt`; or `image` plus `strength`; `mask` redoes a region               |
+| Job                                          | Member               | Trigger                                                                        |
+| -------------------------------------------- | -------------------- | ------------------------------------------------------------------------------ |
+| Text to image with exact copy                | Unified              | `prompt` alone, explicit `aspectRatio` and `resolution`                        |
+| Edit by instruction, restyle                 | Unified              | source first in `referenceImages`; `aspectRatio: "source"` keeps its shape     |
+| Masked edit                                  | Unified              | source plus `mask`, `aspectRatio` left on `auto`                               |
+| Combine characters, product, location, style | Unified              | several `referenceImages`, each given a role by position                       |
+| Transparent output, cutout of a source       | Unified              | `background: "transparent"`                                                    |
+| Edit in place at the input's pixel size      | Precise Edit         | `image` plus `prompt`; optional `mask`, `referenceImages`, `contextWindow`     |
+| Insert a product, repose from a skeleton     | Precise Edit         | the guide image in `referenceImages`                                           |
+| Same character, new scene                    | Character            | `characterReferenceImage` plus `prompt`                                        |
+| Character placed in an existing picture      | Character            | add `image` and `mask` together                                                |
+| Transparent sticker or icon from text        | Generate Transparent | `prompt`, optional `negativePrompt`                                            |
+| Cutout of an existing image                  | Remove Background    | `image` only                                                                   |
+| Flat image to background plus layers         | Layerize             | `image`; optional `prompt` naming the parts; `editableText: true` for SVG text |
+| Flat graphic to text layers                  | Layerize Text        | `image`; optional `prompt` and one font per tier                               |
+| SVG logo, icon, illustration                 | Vector               | `prompt` alone                                                                 |
+| Raster to SVG, redrawn or restyled           | Vector               | the raster first in `referenceImages`, plus a prompt                           |
+| Seamless tile from text or from an image     | Tiling               | `prompt`; or `image` plus `strength`; `mask` redoes a region                   |
 
 Limits per member (read live, the numbers are authoring-time):
 
@@ -54,8 +55,8 @@ Limits per member (read live, the numbers are authoring-time):
 | Vector               | `aspectRatio` (auto, 4:1 to 1:4)                        | 5                               | 1 to 8  | `quality`, three levels                  | none             | none           |
 | Tiling               | `imageSize` (six presets)                               | 1 source                        | 1 to 4  | `renderingSpeed` TURBO to QUALITY        | `expansionModel` | white redoes   |
 
-- Layerize Text and Remove Background take one image and return one result, with no tier dial.
-  Remove Background caps the file at 10 MB.
+- Layerize, Layerize Text, and Remove Background take one image, with no tier dial. File caps: 50 MB
+  on Layerize, 10 MB on Remove Background.
 - Only Generate Transparent takes a `negativePrompt`.
 - `renderingSpeed` is uppercase on Generate Transparent and Tiling, Title case on Character.
 - `referenceImages` is always an array: a bare value is ignored.
@@ -70,25 +71,26 @@ Replaced members:
 
 ## Settings ladder
 
-- Read the `quality` default off the schema: on the previous generation the unified member defaulted
-  to its top tier, Precise Edit to medium. Draft low, finish on medium or high.
-- The lowest `quality` needs an input image: Precise Edit's `image`, or a `referenceImages` entry on
-  the unified member.
+- `quality` defaults to medium on both the unified member and Precise Edit (the previous unified
+  member defaulted to its top tier). Draft low, finish on medium or high.
+- The previous generation's lowest `quality` needed an input image. The current schema does not say
+  so, and text alone passes `dry_run` (not run-tested).
 - At authoring time the lowest tier held four references but garbled small text: judge copy on the
   final tier.
 - Tier names do not line up across families. Compare families at a matched `dry_run` price, never a
   matched tier name.
-- On the unified member `resolution` applies with an explicit ratio. The smallest resolution exists
-  only for 1:1, 4:5, 3:4, 2:3, 5:8, 9:16, 1:2 and their landscape counterparts. The largest is not
-  available at the lowest quality.
+- On the unified member `resolution` applies with an explicit ratio. `1K` exists only for 1:1, 4:5,
+  3:4, 2:3, 5:8, 9:16, 1:2 and their landscape counterparts. `4K` doubles the `2K` size, costs more,
+  and is not available at the lowest quality.
 - A pair outside that list can pass `dry_run`, then fail at run time. An unlisted ratio is a 400
   listing the allowed values.
-- At authoring time the long edge topped out near 3072 pixels: there is no 4K.
+- `2K` sizes measured on the previous generation: 2048 square (1:1), 2560 by 1440 (16:9), 3072 by
+  1024 (3:1). `1K` at 16:9 returned 1280 by 720.
 - `quality`, `resolution`, `numOutputs`, `referenceImages`, and `mask` move the price. A source over
   2048 by 2048 pixels of area kept at its size bills at the top resolution tier. `dry_run` the exact
   payload.
 - Precise Edit's top `quality` picks from several candidates and costs more.
-- Fix `seed` when comparing settings. `numOutputs` returns variations of one prompt, not a set.
+- Fix `seed` when comparing settings.
 
 ## Prompting
 
@@ -120,8 +122,7 @@ edit, state the change, then list what stays ("Keep the sofa's shape and the res
 exactly the same").
 
 **Characters.** Character wants one centered, front-facing image on a plain background and a prompt
-changing one thing at a time. `styleType` picks Fiction or Realistic. The unified member takes one
-to five images of the person as references.
+changing one thing at a time. `styleType` picks Fiction or Realistic.
 
 ## Edits, masks, and files that must not move
 
@@ -131,17 +132,19 @@ to five images of the person as references.
 - `auto` re-renders: at authoring time a 4.24:1 turnaround sheet came back as a full 3:1 scene.
 - A headline swap needs no `mask` on Precise Edit: at authoring time maskless left the rest
   untouched.
-- `contextWindow` empty or `auto` confines the work to a window around the mask or the place the
-  prompt names, which keeps a very large image at full resolution. `none` edits the whole image and
-  scales it down past 4096 by 4096 pixels of area.
+- `contextWindow` on Precise Edit: `auto` confines the work to a window around the mask or the place
+  the prompt names. Empty (default) does so only past 4096 by 4096 pixels of area (2048 by 2048 at
+  the lowest quality), which keeps full resolution. `none` edits the whole image and scales it down
+  past that area.
 - A mask repaints a region; it does not position a second asset (one hard-masked poster placement on
   Precise Edit missed its area).
 - Masks do not transfer. White marks the region to change on the unified member, Precise Edit, and
   Tiling. Black repaints on Character.
+- In a one-sample test of the previous generation, Ideogram disturbed two to four times fewer pixels
+  outside the edit than GPT Image 2.5 and read closer to a painterly medium. GPT Image 2.5 led on
+  photoreal product shots and character briefs (the `scenario-gpt-image` skill).
 - Color and material changes are a weak spot: on the previous generation, burnished gold armor came
   back olive brass, and Precise Edit recolored a sword the prompt said to keep. Check both.
-- Practitioners report that three stacked changes in one instruction dropped one, and a short second
-  edit fixed it (previous generation; check the first output).
 
 ## Transparency, vectors, tiles, layers
 
@@ -155,6 +158,11 @@ to five images of the person as references.
 - Vector redraws from the prompt. It is not a trace, so compare the SVG with the source.
 - Tiling returns a color image only. At authoring time grass and dirt tiles came back with lettering
   written into them twice: inspect each tile, and try `expansionModel: "None"`.
+- Layerize returns a rebuilt background plus transparent layers. The prompt (up to 2048 characters)
+  names what to separate, but the layer count cannot be set. `resolution: "source"` keeps the exact
+  input size, so layers overlay the original, and every option costs the same. With
+  `editableText: true` the text leaves the background and comes back as SVG layers with the font
+  embedded.
 - Layerize Text returns a text-free base plus text blocks with role, position, and content. Only
   text becomes layers, and decorative lettering may go undetected. A tier's font comes from a font
   name or a font file URL, never both.
@@ -162,16 +170,14 @@ to five images of the person as references.
 ## When to pick this family, when to look elsewhere
 
 Pick it for wording in the image, a one-place change to an approved file, painterly restyles
-(watercolor, gouache, pencil), or a cutout, SVG, tile, or text layers. Many jobs have two lanes in
-the family, a single-purpose member and the unified one: run the cheaper first.
+(watercolor, gouache, pencil), or a cutout, SVG, tile, or text layers.
 
 Hard limits: no style preset, style-only reference, palette field, or unified strength dial; no
 exact pixel size, no ratio wider than 3:1 on raster or 4:1 on vector, no upscaler, no PBR maps, no
 list of prompts in one run. Body copy and dense small labels come out wrong. Non-Latin scripts and
 accented letters can fail. Small faces distort.
 
-Decide live: call `recommend` with `capability` (`txt2img` or `img2img`) and the user's own words. A
-member too new to be measured is not a weak one.
+Decide live: call `recommend` with `capability` (`txt2img` or `img2img`) and the user's own words.
 
 ## Worked example: a poster, then its localized headline
 
@@ -186,17 +192,17 @@ member too new to be measured is not a weak one.
    stop.
 4. Run it with `wait=false`, then `jobs_wait` on the job id, re-called with `pending_job_ids` on
    timeout. Never send a second `model_run` for the same take.
-5. `asset_display` the drafts and read every string at full size against the quoted text: exact
-   spelling, no extra words, no JSON key drawn. Then rerun the chosen prompt at `quality: "high"`
-   with `numOutputs: 1`, priced, budgeted and awaited as in steps 3 and 4: the poster asset id comes
-   from `jobs_wait`.
+5. `asset_display` the drafts and read every string at full size against the quoted text. Then rerun
+   the chosen prompt at `quality: "high"` with `numOutputs: 1`, priced, budgeted and awaited as in
+   steps 3 and 4: the poster asset id comes from `jobs_wait`.
 6. Localize on the Precise Edit id: `model_schema_get`, then `dry_run`, then `model_run` with
    `parameters={"image": "<poster asset id>", "prompt": "Change the headline to \"KYOTO EN FLEURS\" in the same lettering, size, and color. Keep the illustration, the caption, and the layout exactly the same."}`,
    under the same budget rule.
 7. `jobs_wait`, `asset_display` (the rest unchanged?), and confirm with `asset_get` that the size
    matches the source.
-8. If a word stays wrong after two takes, add a `mask` (white over the headline), or run Layerize
-   Text on the poster and typeset the line on the text-free base.
+8. If a word stays wrong after two takes, add a `mask` (white over the headline), or run Layerize on
+   the poster with `editableText: true` and `resolution: "source"`, then edit its SVG layer, same
+   budget rule.
 
 ## What you can control and keep consistent
 
@@ -208,27 +214,21 @@ member too new to be measured is not a weak one.
   picture): one identity across scenes.
 - **Exact copy and layout** (quoted text with the rewrite off, or the JSON prompt's `bbox`): wording
   and placement held across a series.
+- **Layer split** (`prompt`, `editableText`, `resolution` on Layerize): which elements separate, and
+  text as SVG.
 - **Tiling mode** (`tilingMode` on Tiling): repeats both ways, or only horizontally or vertically.
-
-## Related skills
-
-- `scenario-image-editing`: to upscale a finished image.
 
 ## Common mistakes
 
 - Carrying one member's block to the next: `magicPrompt`, `background`, and `resolution` belong to
   the unified member; Precise Edit takes `image`, not `referenceImages`, for the source.
-- Drafting on a top-tier `quality` default: low or medium first, high for the final.
 - Asking for a transparent background in words: the image comes back opaque. Set the field, or use a
   transparent member.
-- Editing with `aspectRatio: "auto"` when the canvas must not change: use `source`, or Precise Edit.
-- Setting a ratio together with a `mask` on the unified member: the mask needs `auto`.
-- Reusing a mask across members without inverting it.
 - Using a keep mask to outpaint around a kept center: on the previous generation the kept area was
   redrawn and moved. Run `recommend` for an expand tool.
 - A title without quotes: at authoring time one returned "THE THE". Quote it once, add "written
   exactly once", and fix any duplicate with a text-only edit.
 - Inpainting on Character with `image` but no `mask`: they go together, `characterReferenceImage`
   stays required, and sizing fields are ignored.
-- Setting `fontNameH1` and `fontFileH1` together on Layerize Text. `upload_asset` has no font kind,
-  so with only a local font file use the font name route and flag the gap.
+- Counting on a local font file for Layerize Text: `upload_asset` has no font kind. Use the font
+  name and flag the gap.

@@ -14,10 +14,10 @@ The deciding move is picking the right member; then treat `model_schema_get` as 
 the members agree on almost nothing. Find them with `search`.
 
 Connection and the core loop: see the `scenario` skill in this repo; model-agnostic audio work: the
-`scenario-audio` skill; cloning the voice a `voiceId` points to: the `scenario-model-training`
-skill. If a sibling skill named here is missing from your available skills, load it with `skill_get`
-(Scenario MCP) or ask the user to install it (https://github.com/scenario-labs/skills#install);
-unattended, proceed from tool schemas and flag the gap.
+`scenario-audio` skill. If a sibling skill named here is missing from your available skills, load it
+with `skill_get` (Scenario MCP) or ask the user to install it
+(https://github.com/scenario-labs/skills#install); unattended, proceed from tool schemas and flag
+the gap.
 
 ## Quick reference
 
@@ -34,8 +34,9 @@ unattended, proceed from tool schemas and flag the gap.
 | Localize audio or video                     | Dubbing                         | `file`, `targetLang`, `keyterms`                 |
 
 The speaking and re-voicing members share one voice contract: `voiceId` takes a cloned ElevenLabs
-voice and always wins; `publicVoice` picks a preset (21 at authoring time) and is ignored beside it;
-neither set means the Adam preset. No member clones a voice inside the call.
+voice (a model of type `elevenlabs-voice`) and always wins; `publicVoice` picks a preset (21 at
+authoring time) and is ignored beside it; neither set means the Adam preset. No member clones a
+voice inside the call: that model must exist first.
 
 - **Output format**: WAV exists on the speech members alone, raw PCM on Sound Effects; elsewhere
   `outputFormat` is MP3 or Opus, absent on Dubbing and Voice Isolator.
@@ -45,8 +46,9 @@ neither set means the Adam preset. No member clones a voice inside the call.
   values, each priced alone. Two `[Verse]` blocks in one run return one file with no split point.
 - **Cost** rides the content (`text`, `durationSeconds`, `sections`, `file` or `audio`): `dry_run`
   long jobs and member comparisons.
-- **Caps** are per member: read them off `model_schema_get`. At authoring time speech took 40,000
-  characters, Music 3 to 600 seconds, Voice Changer 5 minutes of source.
+- **Caps** are per member: read them off `model_schema_get`. At authoring time speech took 10,000
+  characters, Music a 4,100 character prompt and 3 to 600 seconds, Voice Changer under 5 minutes of
+  source.
 
 ## Speech: direction lives in the text
 
@@ -64,10 +66,10 @@ into `text`.
   whispered:"). Strip them.
 
 One voice per run: dialogue is one run per speaker per line, assembled afterwards. Generate long
-narration paragraph by paragraph. Draft on Turbo, render finals on the standard tier, and keep one
-tier per character. Lower `stability` for a livelier read, raise it for unattended batches.
-Sound-effect tags inside speech (`[door slams]`) are hit and miss: generate the effect on Sound
-Effects and layer it.
+narration paragraph by paragraph. Draft on Turbo (half the price of the standard tier at authoring
+time), render finals on the standard tier, and keep one tier per character. Lower `stability` for a
+livelier read, raise it for unattended batches. Sound-effect tags inside speech (`[door slams]`) are
+hit and miss: generate the effect on Sound Effects and layer it.
 
 ## Music: a prompt, a plan, or an existing song
 
@@ -83,7 +85,7 @@ Effects and layer it.
 **Music Advanced** requires `sections`, an ordered plan (up to 30 at authoring time).
 
 - Each section has `text`, its own `durationSeconds` (3 to 120 at authoring time), `positiveStyles`
-  (required), `negativeStyles` (up to 10 each), and `contextAdherence`.
+  (required), `negativeStyles` (up to 50 styles in each list), and `contextAdherence`.
 - `contextAdherence` high binds a segment to its neighbors; low frees it for a contrast.
 - Section grammar: square brackets label ([Verse], [Chorus]), curly braces direct ({soft piano
   intro}), and plain text is sung as lyrics. Tempo, key, and vocal style go into `positiveStyles`.
@@ -117,10 +119,10 @@ same `sections` array. Each entry is either a kept slice (`sourceStartSeconds` a
 
 ## Sound effects: one sound per run
 
-Sound Effects is text in, one clip out, capped at 450 characters and 30 seconds at authoring time.
-Describe what happens: source, material, action, place, distance, and how the sound starts and stops
-("a glass of water falls onto a tile floor and shatters with a wet splash"). Exclusions go in the
-text ("no music, no voices"), since there is no negative field.
+Sound Effects is text in, one clip out: up to 450 characters, 0.5 to 30 seconds, default 5, at
+authoring time. Describe what happens: source, material, action, place, distance, and how the sound
+starts and stops ("a glass of water falls onto a tile floor and shatters with a wet splash").
+Exclusions go in the text ("no music, no voices"), since there is no negative field.
 
 Generate one sound per run and layer the results. Several sources in one prompt blur into one bed,
 and counts are unreliable: "exactly three knocks" returned nine at authoring time.
@@ -162,11 +164,12 @@ converted, music included. Changing only the singer of a song is a limit of this
 a vocal stem lost 11 of 28 sung words. Voice Isolator returns one file, the voice: noise and music
 are removed, not returned as stems.
 
-Dubbing takes an audio or video `file` and a required `targetLang` (31 codes at authoring time), one
-language per run; video in, dubbed video out. It replaces the track and never re-animates lips.
+Dubbing takes an audio or video `file` (`upload_asset` a local one first) and a `targetLang`, one
+language per run; video in, dubbed video out. Always set `targetLang` (31 codes at authoring time):
+the schema default is `en`. It replaces the track and never re-animates lips.
 
 - `sourceLang` defaults to `"auto"`.
-- `keyterms`, always an array, preserves names and jargon verbatim:
+- `keyterms`, always an array, preserves names, brands, and jargon verbatim:
   `{"file": "asset_x", "targetLang": "es", "keyterms": ["Aetherfall", "Kestrel Squad"]}`.
 - No voice choice, speaker count, or time range exists.
 - Cost rides the file: cut it first (`model_scenario-video-cut`, `model_scenario-audio-cut`).
@@ -185,7 +188,7 @@ Inside those limits, general-purpose models compete, such as a video model with 
 `recommend` with the capability and the user's own words:
 
 - `txt2audio` for speech, music, and effects;
-- `audio2audio` for re-voicing, cleaning, and extending;
+- `audio2audio` for re-voicing, cleaning, and extending, and for a reference track or stems;
 - `video2video` for dubbing a video;
 - `video2audio` and `audio2txt` for the two jobs this family lacks.
 
@@ -202,7 +205,7 @@ its operation, so discovery would only re-derive it.
    `pending_job_ids` remain.
 2. `search` with `target="models"`, `query="elevenlabs voice changer"`, `public=true`. Prefer the
    newest non-deprecated hit, e.g. `model_elevenlabs-voice-changer` (a live hit at authoring time:
-   re-discover each session). Stop and report on `no_match`.
+   re-discover each session). Stop and report if nothing matches.
 3. `model_schema_get` with that id: fields, caps, and defaults before anything else.
 4. `model_run` with that `model_id`, `dry_run=true`, and the exact
    `parameters={"audio": "asset_track", "publicVoice": "Matilda", "removeBackgroundNoise": true, "seed": 7}`.
@@ -210,7 +213,8 @@ its operation, so discovery would only re-derive it.
    count the task states; otherwise report the price and stop.
 5. Repeat `model_run` with `wait=false`, then `jobs_wait` with the returned job id, re-called with
    `pending_job_ids` on timeout, never a second `model_run`.
-6. `asset_display` the result and listen: same words, same pacing, new voice.
+6. `asset_display` the result and listen: same words, same pacing, new voice. `asset_download` with
+   no `format` saves it.
 7. `model_schema_get`, then `model_run`, `model_scenario-compose-video` with
    `layers=[{"source": "asset_clip", "mute": true}, {"source": "asset_new_voice"}]`. The same
    compositor lays a Music bed under a video; layer contract in the `scenario-video-assembly` skill.
@@ -222,7 +226,7 @@ depends on it.
 
 - `ffprobe` the duration: Music and Sound Effects return the length asked for (20 s asked, 20.04 s
   back at authoring time).
-- Speech or sung words: a local `whisper --word_timestamps True` pass on one short take confirms the
+- Speech or sung words: transcribe one short take (`recommend` with `audio2txt`) to confirm the
   words and that no tag, label, or section name was spoken.
 - Sections and counts: `silencedetect` or a 0.1 s RMS level shows where the sound sits.
 - Music Extend: correlate each kept slice with the source when continuity matters.
@@ -250,11 +254,6 @@ depends on it.
   fidelity.
 - **Key terms and language** (`keyterms`, `targetLang` on Dubbing): names stay as written, one
   language per run.
-
-## Related skills
-
-- `scenario-sonilo`: when sound must be matched to existing footage.
-- `scenario-ace-step`: when a reference track must guide the music, or a stem is extracted.
 
 ## Common mistakes
 

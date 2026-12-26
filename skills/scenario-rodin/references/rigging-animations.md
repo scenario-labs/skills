@@ -3,8 +3,11 @@
 The 281 preset ids that `animations` accepted on 2026-12-25, with the motion of each.
 
 - `model_schema_get` is the source of truth for valid ids. Send no id it does not list.
+- To refresh a motion label, run `model_get` through `scenario_tool_execute_read`: the labels sit in
+  `uiConfig.selects.animations`.
 - Submit the id alone (`canine_000007`), never the description. One run takes up to 10.
-- Match the preset to the skeleton: `human_` for a human, `canine_` for a quadruped.
+- Match the preset to the skeleton: `human_` for a human, `canine_` or a hooved prefix for a
+  quadruped.
 - A number in parentheses marks another clip with the same description.
 
 ## Human (114)

@@ -8,18 +8,18 @@ license: MIT
 
 ## Overview
 
-Grok Imagine, xAI's video family on Scenario, splits its jobs across single-purpose members:
-generation from text or frames, reference-to-video, prompt editing of an existing clip, and clip
-extension each live in their own model, so picking the member is picking the job. Every clip comes
-with sound and no switch turns it off. Discover the members with `search` and treat
-`model_schema_get` as the contract: members agree on prompt style and disagree on every cap. The
-Grok Imagine image models belong to the `scenario-grok-imagine-image` skill.
+Grok Imagine, xAI's video family on Scenario, splits its jobs across single-purpose members.
+Generation from text or frames, reference-to-video, prompt editing of an existing clip, and clip
+extension each live in their own model: picking the member is picking the job. Every clip comes with
+sound and no switch turns it off. Discover the members with `search` and treat `model_schema_get` as
+the contract: members agree on prompt style and disagree on every cap. The Grok Imagine image models
+belong to the `scenario-grok-imagine-image` skill.
 
 Connection and the core loop: see the `scenario` skill in this repo; model-agnostic video work: the
-`scenario-video` skill; joining clips: the `scenario-video-assembly` skill. If a sibling skill named
-here is missing from your available skills, load it with `skill_get` (Scenario MCP) or ask the user
-to install it (https://github.com/scenario-labs/skills#install); unattended, proceed from tool
-schemas and flag the gap.
+`scenario-video` skill. If a sibling skill named here is missing from your available skills, load it
+with `skill_get` (Scenario MCP) or ask the user to install it
+(https://github.com/scenario-labs/skills#install); unattended, proceed from tool schemas and flag
+the gap.
 
 ## Quick reference
 
@@ -48,10 +48,9 @@ Caps are per member, so read them off `model_schema_get`. At authoring time:
 
 - The three generation members take 1 to 4 `numOutputs` and ten `aspectRatio` values including auto.
   On R2V, auto is 16:9.
-- On the standard Video member, `lastFrame`, `keyframes`, or `voices` each make the run 720p, billed
-  as such, whatever `resolution` says. Its 1080p exists only for plain text or start-frame runs. At
-  authoring time a run with `voices` at 480p returned 848x480, so read the delivered size off
-  `asset_get`.
+- On the standard Video member, `lastFrame`, `keyframes`, or `voices` each cap the run at 720p: a
+  1080p request is made and billed at 720p. Its 1080p exists only for plain text or start-frame
+  runs. 480p stays 480p: at authoring time a 480p run with `voices` returned 848x480.
 - `keyframes`, `voices`, and `referenceImages` are arrays even for one value: a bare value is
   ignored.
 - No seed, negative prompt, mask, camera parameter, audio switch, audio input, or video reference
@@ -75,8 +74,9 @@ a face, product, or outfit must hold, use R2V.
 
 ### Replaced members
 
-The unversioned Grok Imagine Video is replaced by the current standard Video: same inputs, capped at
-720p.
+The unversioned Grok Imagine Video is tagged `Deprecated` and replaced by the current standard
+Video. It takes text or a start `image` only, stops at 720p, and defaults to 480p. At authoring time
+`dry_run` priced it lower than its successor.
 
 ## Prompt the shot
 
@@ -124,10 +124,9 @@ can music or stray lines.
   <AUDIO_0>: 'Two minutes.'" At authoring time a 3 s, 480p run with one preset (`eve`) spoke the
   quoted line once, lips moving, rain under it and no music.
 - A prompted voice changes from run to run. Name the same preset on every clip of a sequence; when a
-  voice must be identical or studio grade, re-voice the finished cut (see the `scenario-audio`
-  skill).
-- Video Lite's catalog description warns its audio can be very quiet: judge dialogue on the standard
-  member.
+  voice must be identical or studio grade, re-voice the finished cut (`recommend` with capability
+  `audio2audio`).
+- Video Lite's catalog description says its audio can be quiet: run dialogue on the standard member.
 
 ## Edit, extend, and chain
 
@@ -183,8 +182,8 @@ Use what the job returns, then one local look at the file:
 ## Worked example: two-line dialogue from references
 
 1. `search` with `target="models"`, `query="grok imagine video"`, `public=true`. Match the member by
-   name: references want e.g. `model_xai-grok-imagine-video-1-5-reference-to-video` (a live hit at
-   authoring time: re-discover each session).
+   name: references want e.g. `model_xai-grok-imagine-video-1-5-reference-to-video`, text or a start
+   frame `model_xai-grok-imagine-video-1-5` (live hits at authoring time: re-discover each session).
 2. `model_schema_get` with that id: fields, caps, defaults, and the allowed `voices` values.
 3. `upload_asset` the character sheet, the product still, and the location still (see the `scenario`
    skill) to get asset ids, in the order the tags will use.
@@ -207,10 +206,6 @@ Use what the job returns, then one local look at the file:
   speakers on every clip of a sequence.
 - **Timed beats and quoted lines** (`prompt`): when each action lands and the exact spoken words.
 - **New footage length** (`duration` on Extend Video, 2 to 10 s): how much continuation is added.
-
-## Related skills
-
-- `scenario-video-assembly`: to join approved parts into one video with sound.
 
 ## Common mistakes
 

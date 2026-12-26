@@ -45,7 +45,9 @@ Rules the schema sets, at authoring time:
 - `aspectRatio` has nine values from 1:3 to 3:1. `outputFormat` is png (default) or jpeg. `prompt`
   runs to 6000 characters.
 - `style: "manga"` generates only at 2:3, 9:16, 1:2, or 1:3. Any other ratio fails, and the default
-  3:2 is one of them, so set a portrait ratio with it. A manga edit keeps the source ratio.
+  3:2 is one of them, so set a portrait ratio with it. A manga edit keeps the source ratio. For a
+  landscape manga image, create it with `style` left on auto, then edit that result as `source` with
+  `style: "manga"`.
 - `webSearch` (default false) has the model fetch reference images from the web first. Enable it
   when the prompt names a real place, product, or style the model may not know.
 - No seed, mask, pixel-size, or batch-count field exists. Sizing is the ratio alone, each run
@@ -55,8 +57,8 @@ Rules the schema sets, at authoring time:
 
 The Max member shares the standard member's schema apart from the reference cap, so a payload moves
 between them unchanged. Settle the prompt and references on the standard member, then `dry_run` the
-same payload on both before a batch: Max was the costlier tier at authoring time, so pay for it only
-where the difference shows.
+same payload on both before a batch: at authoring time one image priced 21 CU on Max against 9 on
+standard, despite near-identical public arena ratings. Pay for Max only where the difference shows.
 
 ## References work by role
 
@@ -95,7 +97,7 @@ subject is cut out on transparency, no backdrop." returned 4 layers: the title, 
 real cutout (mean alpha about 0.63), the text lines, and a background rebuilt with no text left on
 it. The looser prompt "keep the title, the main subject, and the background as separate layers"
 returned the subject as a cropped rectangle with its own backdrop (alpha about 99.9 percent opaque)
-and left the two small text lines on the background layer: an element the prompt does not name stays
+and left the two small text lines on the background layer. An element the prompt does not name stays
 in the background layer. Layers are cropped to their content (the title came back at 625 by 108),
 not full canvas. The price is flat whatever the layer count, and `2k` costs more than `1k`. Layers
 are pictures: lettering comes back as pixels, not editable text. It is not a background remover for
@@ -123,9 +125,9 @@ test.
 ## Worked example: a travel poster with rendered title text
 
 1. `search` with `target="models"`, `query="luma uni"`, `public=true`. Take a current generating
-   member, e.g. `model_luma-uni-1` (a live hit at authoring time: re-discover each session).
-2. `model_schema_get` with that id: reference cap, ratio list, and defaults before anything else. On
-   `no_match`, stop and report.
+   member, e.g. `model_luma-uni-1` (a live hit at authoring time: re-discover each session). If none
+   shows up, stop and report.
+2. `model_schema_get` with that id: reference cap, ratio list, and defaults before anything else.
 3. `upload_asset` the palette reference (see the `scenario` skill) to get its asset id.
 4. `model_run` with that `model_id`, `dry_run=true`, and the exact
    `parameters={"prompt": "A travel poster of Kyoto in autumn, a pagoda above red maples, warm golden hour light, flat-print texture. Use the reference for color palette and print grain. The title text \"KYOTO\" in bold serif across the top.", "imageRef": ["asset_a"], "aspectRatio": "2:3", "webSearch": true}`
@@ -175,12 +177,6 @@ one `imageRef` array and no weights: the prompt assigns the roles.
   light and grade.
 - **Layer names** (`prompt` on Layerize): the elements kept apart; an unnamed element stays in the
   background layer.
-
-## Related skills
-
-- `scenario-ideogram`: when an edit must stay in a masked region, or the output must be SVG.
-- `scenario-image-editing`: to upscale a finished image.
-- `scenario-luma-video`: to animate an approved still.
 
 ## Common mistakes
 

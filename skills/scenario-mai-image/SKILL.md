@@ -16,10 +16,10 @@ taglines written from the prompt. Discover members with `search` and treat `mode
 contract.
 
 Connection and the core loop: see the `scenario` skill in this repo; model-agnostic image work: the
-`scenario-image` skill; tool models for upscale, cutout and effects: the `scenario-image-editing`
-skill. If a sibling skill named here is missing from your available skills, load it with `skill_get`
-(Scenario MCP) or ask the user to install it (https://github.com/scenario-labs/skills#install);
-unattended, proceed from tool schemas and flag the gap.
+`scenario-image` skill. If a sibling skill named here is missing from your available skills, load it
+with `skill_get` (Scenario MCP) or ask the user to install it
+(https://github.com/scenario-labs/skills#install); unattended, proceed from tool schemas and flag
+the gap.
 
 ## Quick reference
 
@@ -45,13 +45,14 @@ Shared contract:
 - `background`: `opaque` or `transparent`.
 - `referenceImages` (edit members only): required, an array even for one image, 1 to 5 images, 30 MB
   each.
-- One image per run. No seed, no mask, no negative prompt, no width or height.
+- One image per run. No seed, no mask, no width or height, and no negative prompt: state what you
+  want, not what to avoid.
 
-A previous Pro pair (MAI Image 2.5 Pro and 2.5 Pro Edit) is unlisted and still answers by id. Its
-contract differs: `aspectRatio` with an `auto` value, `numOutputs` 1 to 4, no `resolution`, no
-transparent background, and the Pro Edit source goes in `image` as a single file. Pro Edit is the
-costlier of that pair. Start new work on the current line and re-read the schema before porting a
-payload between the two.
+A previous Pro pair (MAI Image 2.5 Pro and 2.5 Pro Edit) is unlisted, tagged as replaced by the 2.7
+pair, and still answers by id. Its contract differs: `aspectRatio` with an `auto` value,
+`numOutputs` 1 to 4, no `resolution`, no transparent background, and the Pro Edit source goes in
+`image` as a single file. Pro Edit cost about four times the plain 2.5 Edit when both were current.
+Start new work on the current line and re-read the schema before porting a payload between the two.
 
 ## Prompting: prose, quoted copy
 
@@ -133,7 +134,7 @@ two picks are close and the output matters, run one same-input test on each.
 
 1. `search` with `target="models"`, `query="mai image"`, `public=true`. Keep the standard edit hit,
    e.g. `model_microsoft-mai-image-2-7-edit` (a live hit at authoring time: re-discover each
-   session).
+   session). If no current edit member shows up, stop and report.
 2. `model_schema_get` on it: confirm `referenceImages` bounds, `imageSize` values and defaults.
 3. `upload_asset` the sketch and the two character images (see the `scenario` skill).
 4. `model_run` with that `model_id`, `dry_run=true` and
@@ -141,8 +142,7 @@ two picks are close and the output matters, run one same-input test on each.
    Read the cost. Unattended, run only inside the task's budget; otherwise report the price and
    stop. Then run it with `wait=false`.
 5. `jobs_wait` on the returned job id, re-called with `pending_job_ids` on timeout, never a second
-   `model_run`. On `no_match`, stop and report. `asset_display` the result and check positions,
-   designs and leftover marks.
+   `model_run`. `asset_display` the result and check positions, designs and leftover marks.
 6. Detail pass: `model_run` with
    `parameters={"referenceImages": ["asset_approved"], "prompt": "Same image with more fine detail. Keep the characters, their positions and the lighting unchanged.", "imageSize": "landscape_16_9", "resolution": "2K"}`,
    `dry_run=true` first, same budget rule, then run it with `wait=false`, `jobs_wait` and
@@ -163,10 +163,10 @@ check only when the brief depends on that property.
 
 ## Replaced members
 
-| Old name           | Use instead        |
-| ------------------ | ------------------ |
-| MAI Image 2.5      | MAI Image 2.7      |
-| MAI Image 2.5 Edit | MAI Image 2.7 Edit |
+| Old name                         | Use instead        |
+| -------------------------------- | ------------------ |
+| MAI Image 2.5, 2.5 Pro           | MAI Image 2.7      |
+| MAI Image 2.5 Edit, 2.5 Pro Edit | MAI Image 2.7 Edit |
 
 ## What you can control and keep consistent
 
@@ -180,13 +180,6 @@ check only when the brief depends on that property.
 - **Size preset and resolution** (`imageSize`, `resolution`): one shape and pixel tier across a set;
   `2K` on edits only with a preset; see "Sizing, resolution and transparency".
 - **Transparent background** (`background`): cutouts with alpha for a sticker or icon series.
-
-## Related skills
-
-- `scenario-gemini-image`: when an edit needs a mask or an exact pixel size, or the output must go
-  past 2K.
-- `scenario-image-editing`: when the result needs upscaling past 2K or expanding to another ratio.
-- `scenario-image`: for what image families share.
 
 ## Common mistakes
 
@@ -207,4 +200,4 @@ check only when the brief depends on that property.
 - Rerunning to get the same picture: no seed exists.
 - Stacking several changes in one edit instruction: one change per pass, then chain.
 - Sending `aspectRatio`, width or height to the current line: sizing is the `imageSize` presets.
-- Shipping a 1K output to print: set `2K` or upscale (the `scenario-image-editing` skill).
+- Shipping a 1K output to print: set `2K`, or upscale downstream (see the `scenario-image` skill).

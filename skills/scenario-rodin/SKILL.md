@@ -42,17 +42,18 @@ Member limits at authoring time (read the live values off `model_schema_get`):
 | --------------- | --------------------------- | --------------------------------------------- | ----------------------------- |
 | Image generator | Extreme-Low to Extreme-High | 4K to 50K Quad, 2K to 500K Triangle           | prompt-only run               |
 | Text generator  | same                        | same presets, quad default                    | image input                   |
-| Fast (both)     | Extreme-Low, Low            | `Auto` or presets from 1K Quad to 20K         | symmetry control              |
+| Fast (both)     | Extreme-Low (default), Low  | `Auto` (20K Triangle) or 1K to 20K presets    | symmetry control              |
 | PolyGen         | none                        | `faceCount` 200 to 10,000, Quad, Raw, or NGon | rig, pose                     |
 | Bang!           | none                        | `meshMode` Raw or Quad, `qualityOverride`     | choosing parts by click       |
 | Rigging         | none                        | mesh kept                                     | motion from text, retargeting |
 
 Shared generator inputs: `tier`, `qualityMeshOption` (topology and budget in one enum string, "18K
-Quad"), `material` (PBR, Shaded, All, None), `textureDelight`, `TAPose`, `textureMode`, `hdTexture`,
-`previewRender`, `seed` (0 to 65535). Full members add `isSymmetric`, `geometryInstructMode`
-(faithful or creative), and HighPack as `addons: "HighPack"`. Fast members write HighPack as boolean
-`highPack` and creative mode as `enableCreativeMode`. HighPack lifts textures from 2K to 4K and
-leaves geometry alone. `useOriginalAlpha` and `previewRender` exist on the image members only.
+Quad"), `material` (PBR, Shaded, All by default, None), `textureDelight`, `TAPose`, `textureMode`,
+`hdTexture`, `previewRender`, `seed` (0 to 65535). Full members add `isSymmetric`,
+`geometryInstructMode` (faithful or creative), and HighPack as `addons: "HighPack"`. Fast members
+write HighPack as boolean `highPack` and creative mode as `enableCreativeMode`. HighPack lifts
+textures from 2K to 4K and leaves geometry alone. `useOriginalAlpha` exists on the image members
+only.
 
 ## References and prompts
 
@@ -90,9 +91,9 @@ again.
 2. **Rerun, do not repair.** A wrong shape is fixed by a new `seed`, a better still, or an added
    view. No member takes a batch count, so candidates are separate runs.
 3. **Final on a full member.** Medium is the default tier. Go higher for complex or hard-surface
-   assets. Extreme-High is the costliest tier and can add detail the reference never had on a simple
-   subject. `isMicro` only acts at Extreme-High. Leave it off when the detail belongs in the
-   texture, since it can turn a surface pattern into geometric noise.
+   assets. Extreme-High bills at double the base rate and can add detail the reference never had on
+   a simple subject. `isMicro` only acts at Extreme-High. Leave it off when the detail belongs in
+   the texture, since it can turn a surface pattern into geometric noise.
 4. **Pick the mesh for its destination.** Quad presets for a mesh that will be rigged, animated, or
    subdivided. Triangle presets for maximum detail or a mesh processed elsewhere. The image member
    defaults to 500K Triangle: set a preset on every run meant for a game engine.
@@ -105,23 +106,26 @@ again.
 **Bang!** takes a 3D asset as `model` and a reference `image`, required unless `material` is None.
 It splits the mesh into parts and regenerates each part's materials from that image, so the source
 textures are not kept. `strength` (1 to 12, default 5) sets how many parts come back, never an exact
-count. `material` defaults to PBR here, and `resolution` "Basic" is 2K, "High" 4K. The split is a
-guess: review it, then rerun with another `strength` or an `instruction` before accepting. A Bang!
-job ran several minutes and cost more than a default generator run at authoring time: `dry_run` it.
+count. `material` defaults to PBR here, and `resolution` "Basic" is 2K, "High" 4K. `qualityOverride`
+is the face total across all parts: 500 to 2,000,000, at most 50,000 in Quad. Left empty, it is
+150,000 in Raw and 18,000 in Quad. The split is a guess: review it, then rerun with another
+`strength` or an `instruction` before accepting. A Bang! job ran several minutes and cost more than
+a default generator run at authoring time: `dry_run` it.
 
 **Rigging** takes a mesh and the same reference image. The mesh's own materials are dropped and
-regenerated from the image, or skipped with `material: "None"`, which needs no image and keeps what
-the input has: an untextured mesh comes back bare, a textured one kept a texture image at authoring
-time. `boneTemplate` offers auto, human, quadruped, bird, dragon, kaiju, and custom.
-`skinningMethod` is `shell` (general purpose) or `core` (tuned for humanoids). `animations` bakes up
-to 10 stock clips as separate clips of one file. Its enum values are a family prefix and an index
-(`human_`, `canine_`, `bird_`, and more), and the schema does not describe the motion. Find the
-idle, walk, or run in [references/rigging-animations.md](references/rigging-animations.md) and
-submit the bare id, with a prefix that matches the skeleton. One human run with five stock ids
-returned one GLB with a 52-joint skin, five separate clips, the input's face count, and the texture
-regenerated from the image. `animationFiles` takes up to 10 FBX clips that already match the rig,
-and the two inputs are mutually exclusive. The schema states no stock family for a custom skeleton:
-expect a rig without clips there.
+regenerated from the image. `material: "None"` skips that, needs no image, and keeps what the input
+has: an untextured mesh comes back bare, a textured one kept a texture image at authoring time.
+`boneTemplate` offers auto (picked from the image), human, quadruped, bird, dragon, kaiju, and
+custom, which requires `skeletonDescription`. `skinningMethod` is `shell` (general purpose) or
+`core` (tuned for humanoids). `animations` bakes up to 10 stock clips as separate clips of one file.
+Its enum values are a family prefix and an index (`human_`, `canine_`, `bird_`, and more), and the
+schema does not describe the motion. Find the idle, walk, or run in
+[references/rigging-animations.md](references/rigging-animations.md) and submit the bare id, with a
+prefix that matches the skeleton. One human run with five stock ids returned one GLB with a 52-joint
+skin, five separate clips, the input's face count, and the texture regenerated from the image.
+`animationFiles` takes up to 10 FBX clips that already match the rig, and the two inputs are
+mutually exclusive. The schema states no stock family for a custom skeleton: expect a rig without
+clips there.
 
 For a hybrid body (a centaur: human torso on a horse body), set `boneTemplate` `custom` and write
 both halves in `skeletonDescription`. One centaur run returned one 67-joint skin under a single
@@ -129,18 +133,22 @@ root: two arms with fingers, four legs, a tail, no clip, no seam. Check waist de
 relying on it. The field gives structure in words only: there is no input for placed markers or
 joint coordinates.
 
-**PolyGen** rebuilds a mesh under a `faceCount` ceiling, or builds a new low-poly asset from images
-or a prompt. With a `model`, the source textures are transferred, and `prompt` and `material` are
-ignored. GLB stores triangles only: keep `geometryFileFormat: "fbx"` to preserve Quad or NGon faces.
-`faceCount` is a ceiling: one Quad run asked for 5,000 returned 2,868 faces, mixed quads and
-triangles, with the X and Z axes swapped against the source. Check the transform before import.
+**PolyGen** rebuilds a mesh under a `faceCount` ceiling (4,000 when left empty with a `model`), or
+builds a new low-poly asset from images or a prompt. With a `model`, the source textures are
+transferred, and `prompt` and `material` are ignored. GLB stores triangles only: keep
+`geometryFileFormat: "fbx"` to preserve Quad or NGon faces. `faceCount` is a ceiling: one Quad run
+asked for 5,000 returned 2,868 faces, mixed quads and triangles, with the X and Z axes swapped
+against the source. Check the transform before import.
 
 ## When to pick this family, when to look elsewhere
 
 Hard limits decide first. The generators take at most 5 images and stop at 500K triangles. Fast
 stops at 20K faces, PolyGen at 10,000. One run builds one object, never a laid-out scene. No member
 edits a region of an existing mesh, writes a motion from text, retargets a clip, or unwraps UVs as a
-job of its own.
+job of its own. For a written motion, a machine, or new clips on a file that is already rigged,
+Scenario's Opus Rigging and Astra Rigging members take the file and an instruction. They rig
+characters and creatures as well as props and machines. In authoring-time runs Astra Rigging rigged
+a character from a prompt, and both added new clips to a rigged file.
 
 Inside those limits two lanes exist for most jobs. The purpose-built lane is a member with fixed
 inputs and a predictable output, suited to volume and pipeline steps. The general-purpose lane is a
@@ -167,8 +175,9 @@ input and compare the meshes.
    and `wait=false`. Call `jobs_wait` with the job id, and again with `pending_job_ids` on timeout.
    A timeout is not a failure and never justifies a second `model_run`.
 6. Rig: `dry_run`, then `model_run` on Rigging with
-   `parameters={"model": "asset_mesh", "image": "asset_front", "boneTemplate": "human", "skinningMethod": "core", "animations": ["human_000000", "human_000001"], "geometryFileFormat": "fbx"}`.
-   The front still repaints the rigged mesh, so pass the one the mesh was built from.
+   `parameters={"model": "asset_mesh", "image": "asset_front", "boneTemplate": "human", "skinningMethod": "core", "animations": ["human_000090", "human_000089"], "geometryFileFormat": "fbx"}`.
+   The two ids are a standing idle and a walk. The front still repaints the rigged mesh, so pass the
+   one the mesh was built from.
 7. `wait=false`, `jobs_wait` until no `pending_job_ids`, `asset_display` the result, then
    `asset_download` for engine import (details in the `scenario-3d` skill). Play each clip before
    reporting what it shows.
@@ -196,10 +205,6 @@ check only when the brief depends on that property.
   many parts return.
 - **Skeleton and clips** (`boneTemplate`, `skeletonDescription`, `animations` or `animationFiles`,
   Rigging): one skeleton type and up to 10 baked clips per rig.
-
-## Related skills
-
-- `scenario-3d`: for what all 3D families share.
 
 ## Common mistakes
 

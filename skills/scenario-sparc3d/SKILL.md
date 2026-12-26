@@ -42,7 +42,8 @@ Jobs and the input that triggers each (names and caps from the live schema, at a
 | Flat color regions for print    | Hitem3D Multicolor                   | `mesh` (textured GLB, 200 MB); `numberColor` 1 to 8, default 4, 0 keeps the maximum    |
 
 Shared generator inputs: `images` (array of 1 to 4), `requestType`, `resolution`, `face` (100,000
-minimum, default 2,000,000), `pbr`. `requestType`, `resolution` and `pbr` carry `cost_impact`.
+minimum, default 2,000,000), `pbr`. `requestType`, `resolution` and `pbr` move the price, by up to
+four times on one member at authoring time; `face` does not.
 
 Replaced members: a hit tagged `Deprecated` carries `deprecated:<successor id>`; run the successor.
 
@@ -86,12 +87,13 @@ Four settings decide cost and weight. `dry_run` the exact payload after touching
   time it matched the quality tier at overview distance and was sharper in close-ups.
 - **`face`.** This sets delivered mesh weight, not generation detail. Set it by destination: high
   for resin or fine-detail printing, lower for other printers and anything that will be remeshed.
-  The schema pairs 2,000,000 with the quality tier and up to 5,000,000 with the master tier. The
-  field is a target above the tier's floor, not below it. At authoring time the Sparc3D generator at
-  `1536fast` returned about 190,000 to 200,000 triangles for `face` 100,000 or 150,000, and honored
-  500,000. The Hitem3D generator at `2048quality` returned 93,206 for 100,000. No member here takes
-  a mesh to reduce, so for fewer triangles run the reduction as a second step outside this family
-  (`recommend` with `capability="3d23d"`, "reduce to N triangles"). Count faces on the file.
+  The schemas suggest 500,000 for a lightweight asset and 2,000,000 for high fidelity, or up to
+  5,000,000 with the master tier. The field is a target above the tier's floor, not below it. At
+  authoring time the Sparc3D generator at `1536fast` returned about 190,000 to 200,000 triangles for
+  `face` 100,000 or 150,000, and honored 500,000. The Hitem3D generator at `2048quality` returned
+  93,206 for 100,000. No member here takes a mesh to reduce, so for fewer triangles run the
+  reduction as a second step outside this family (`recommend` with `capability="3d23d"`, "reduce to
+  N triangles"). Count faces on the file.
 - **`pbr`.** It acts only when `requestType` asks for texture.
 
 The ladder that follows from this:
@@ -203,12 +205,6 @@ check only when the brief depends on that property.
 - **Part template and joint** (`modelName`, `part`, `joint`, `level`, Split): how the mesh is cut,
   with ball, dovetail or no joints.
 - **Color count** (`numberColor`, Multicolor): 1 to 8 flat regions, or 0 for the maximum.
-
-## Related skills
-
-- `scenario-rodin`: when a quad or triangle preset is needed.
-- `scenario-meshy`: when the only input is a text prompt.
-- `scenario-3d`: for what all 3D families share.
 
 ## Common mistakes
 

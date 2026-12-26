@@ -16,10 +16,10 @@ members with `search` and treat `model_schema_get` as the contract: the two line
 per generation.
 
 Connection and the core loop: see the `scenario` skill in this repo. Model-agnostic image work: the
-`scenario-image` skill. Blocked prompts: the `scenario-moderation` skill. If a sibling skill named
-here is missing from your available skills, load it with `skill_get` (Scenario MCP) or ask the user
-to install it (https://github.com/scenario-labs/skills#install); unattended, proceed from tool
-schemas and flag the gap.
+`scenario-image` skill. If a sibling skill named here is missing from your available skills, load it
+with `skill_get` (Scenario MCP) or ask the user to install it
+(https://github.com/scenario-labs/skills#install); unattended, proceed from tool schemas and flag
+the gap.
 
 ## Quick reference
 
@@ -56,10 +56,10 @@ The input combination picks the job:
 | SVG                         | `outputFormat: "svg"`, prompt only, one image per run, `svgModel`         |
 
 Flare against Sunburst cannot be read off the schema. OpenAI describes Flare as the small, fast
-model and Sunburst as the base model with higher image quality. Draft composition on Flare and
-finish on Sunburst when texture, dense copy, or geometry matters. When the output matters, run both
-on the same input: in one run Sunburst swapped a letter for an icon where Flare spelled the copy
-correctly.
+model, with quality comparable to GPT Image 2, and Sunburst as the base model with higher image
+quality. Draft composition on Flare and finish on Sunburst when texture, dense copy, or geometry
+matters. When the output matters, run both on the same input: in one run Sunburst swapped a letter
+for an icon where Flare spelled the copy correctly.
 
 Start on the current generation. The previous one is for 11 to 16 references. GPT Image 1.5 is for
 `inputFidelity: "low"`, which reworks a reference instead of reproducing it (only the first five
@@ -73,13 +73,14 @@ references keep the higher fidelity), and for 3:2 or 2:3 output without pixel ma
 ## Settings ladder
 
 `quality` moves the price more than size does, and the same tier word does not price the same across
-members. Explore at `low` on a small canvas, use `medium` for everyday finals, and `high` for sheets
-and small text. Use `xhigh` or `max` only when `high` left a named requirement unmet; practitioners
-report oversharpened skin and eyes at the top tiers (untested on Scenario at authoring time: check
-the first output). `referenceImages`, `numOutputs`, `quality`, sizing, `outputFormat`, and
-`svgModel` carry `cost_impact`, so `dry_run=true` again after touching any; never quote a price from
-memory. `complexity` plans the image before drawing and does not change the cost: raise it for dense
-text or busy scenes.
+members. At authoring time a 1024 square on current Sunburst priced 6, 10, 12, 20, and 45 CU from
+`low` to `max`, and `auto` priced like `low`: name the tier. Explore at `low` on a small canvas, use
+`medium` for everyday finals, and `high` for sheets and small text. Use `xhigh` or `max` only when
+`high` left a named requirement unmet; practitioners report oversharpened skin and eyes at the top
+tiers (untested on Scenario at authoring time: check the first output). `referenceImages`,
+`numOutputs`, `quality`, sizing, `outputFormat`, and `svgModel` carry `cost_impact`, so
+`dry_run=true` again after touching any. `complexity` plans the image before drawing and does not
+change the cost: raise it for dense text or busy scenes.
 
 Set `width` and `height` on every run: a ratio asked in the prompt is not a size. The schema checks
 only the 16-pixel step, and `dry_run` prices any request, so hold to OpenAI's grid yourself:
@@ -89,27 +90,31 @@ only the 16-pixel step, and `dry_run` prices any request, so hold to OpenAI's gr
 - total pixels between 655,360 and 8,294,400, above 2560 by 1440 experimental.
 
 Off-grid requests succeed at another size with no error: at authoring time 1000 square came back 992
-square, and 3840 square came back 2880 square on Sunburst while Flare refused it. Common picks: 1024
-square (fastest), 1536 by 1024, 1024 by 1536, 3840 by 2160 for 4K, 2560 by 1088 for a true 21:9.
+square, and 3840 square came back 2880 square on Sunburst while Flare refused it. 3840 by 960 came
+back 3840 by 1280, clamped to 3:1. Common picks: 1024 square (fastest), 1536 by 1024, 1024 by 1536,
+3840 by 2160 for 4K, 2560 by 1088 for a true 21:9.
 
-An edit source wider than 3:1 comes back padded with white bands, not cropped. Read `width` and
-`height` from `asset_get` after every run. When the file must keep its exact canvas, crop the bands
-off or route the edit to a member that keeps the source size (see the `scenario-ideogram` skill).
-Match the canvas to the layout: a row of four views squeezed on a square and held on 16:9.
+An edit source wider than 3:1 comes back padded with white bands, not cropped: on the previous
+generation a 1326 by 313 sheet returned about 2132 by 738. Read `width` and `height` from
+`asset_get` after every run. When the file must keep its exact canvas, crop the bands off or route
+the edit to a member that keeps the source size (see the `scenario-ideogram` skill). Match the
+canvas to the layout: a row of four views squeezed on a square and held on 16:9.
 
 ## Prompting and references
 
 Write natural sentences, not tag lists, in this order: purpose or format, subject and action,
 camera, light and color, texture, exact text, constraints. Naming the use (ad, UI mock, key art)
 sets the polish level. Replace quality adjectives with camera facts (lens, angle, light direction).
-For people, describe framing, gaze, and what the hands do. State lighting, colors, and fonts, or
-layouts fall back to a generic look.
+For photorealism, say "photorealistic" and name concrete texture (pores, fabric wear). For people,
+describe framing, gaze, and what the hands do. State lighting, colors, and fonts, or layouts fall
+back to a generic look.
 
-Never add characters, brands, slogans, or placement the request did not imply. Past roughly seven
-distinct requirements some quietly drop: build a clean base, then one targeted change per edit.
-Exact counts, positions, and layout boxes held on the current Sunburst at `low`; say that the boxes
-themselves are not drawn. Prompts naming public figures are declined: describe an archetype. Complex
-prompts can run about two minutes, so wait through `jobs_wait`.
+A detailed brief gets normalized, not embellished, so expand only a generic prompt. Never add
+characters, brands, slogans, or placement the request did not imply. Past roughly seven distinct
+requirements some quietly drop: build a clean base, then one targeted change per edit. Exact counts,
+positions, and layout boxes held on the current Sunburst at `low`; say that the boxes themselves are
+not drawn. Prompts naming public figures are declined: describe an archetype. Complex prompts can
+run about two minutes, so wait through `jobs_wait`.
 
 References carry no role field, so the prompt assigns one per index and says what not to take:
 "image 1 is the room to keep, image 2 is the style only, none of its content". Unassigned references
@@ -137,13 +142,14 @@ pixel-identical, use a `mask`, then composite the original back outside it:
 
 With `markup`, refer to the mark in the prompt ("the chair in the red circle"). To place an asset in
 an area, draw the area on a copy of the photo and pass it as `markup` (same aspect ratio), with the
-photo and the asset as `referenceImages`, and ask to place the asset there and remove the marks. One
+photo and the asset as `referenceImages`. Ask to place the asset there and remove the marks. One
 Sunburst run landed a poster about 3 percent off, box removed and room kept.
 
 Text: quote the exact copy and spell tricky words letter by letter. Brief each element's zone, its
 size against the others, weight and case, and what stays empty. Say the copy appears once, and add
-"no other text, plain letters, no icon in place of a letter". Proofread at full size. Small type
-slips first: set fine print, legal lines, real logos, and diagram arrows in a compositing step.
+"no other text, no duplicate text, plain letters, no icon in place of a letter". Proofread at full
+size. Small type slips first: set fine print, legal lines, real logos, and diagram arrows in a
+compositing step.
 
 Cutouts: `background: "transparent"` returns real alpha. Ask for a crisp silhouette, fine edges and
 label text preserved, no halo. For many props, ask for one sheet with wide gaps on a transparent
@@ -200,14 +206,6 @@ tier.
 - **Exact size** (`width`, `height`): one canvas for every image of a set (GIF excepted).
 - **Transparent background** (`background`): cutouts with real alpha, the same on every prop.
 
-## Related skills
-
-- `scenario-ideogram`: when a poster, logo or package is built around exact in-image text, or an
-  edit must keep the source canvas.
-- `scenario-luma-image`: when a finished image must be split into transparent layers.
-- `scenario-image-editing`: when upscaling, denoising or color work comes next.
-- `scenario-textures`: when the need is seamless tiles or PBR maps.
-
 ## Common mistakes
 
 - Editing the last output again and again: drift and grain build up. Restart from the original with
@@ -219,14 +217,10 @@ tier.
   differs. A `quality` value a member lacks is a 400 even on a dry run. Read each schema.
 - Sending `mask` or `markup` without `referenceImages`, or one reference as a bare value: pass an
   array.
-- A white-on-black mask without alpha: it is ignored. Make the edit region transparent.
 - Naming a brand, a real logo, or a reference that shows one: the run is refused. Describe the
   style, use a plain "logo area", and overlay the real mark afterwards.
 - Leaving a clock, a map, or a dense diagram unverified: clocks default to 10:10, and labels can
   look right while being wrong.
 - Raising `quality` to fix a prompt problem: fix the wording at `low` first.
-- Trusting the requested size: off the grid, past 3:1, or as a GIF above about 1 MP, the job
-  succeeds at another size. Check `asset_get`.
 - Leaving `inputFidelity` at its high default on 1.5 when you wanted a reinterpretation: set it to
   low and `dry_run` again.
-- Shipping a cutout unchecked: confirm the file has an alpha channel with transparent pixels.
