@@ -195,6 +195,7 @@
         "./skills/scenario-kling",
         "./skills/scenario-vidu",
         "./skills/scenario-wan",
+        "./skills/scenario-magi",
         "./skills/scenario-runway",
         "./skills/scenario-luma-video"
       ]
