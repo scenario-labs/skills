@@ -35,7 +35,7 @@ schemas and flag the gap.
 - **Plan check.** Before step 1, `recommend` every later step (step 2, any rig or retexture). An
   entry marked `requires_plan_upgrade` fails with a 403 (`ModelAccessRestrictedError`) only after
   earlier steps were paid: settle the upgrade or pick another member first. If the `img23d` call
-  asks (`ask_user`) about existing concepts, step 1 covers either answer.
+  asks about existing concepts, step 1 covers either answer.
 - **Batch price.** Price per asset from one real concept: `dry_run` each candidate on it (later legs
   per step 4), times the count. At authoring time one LLM-based member quoted 1,300 CU at its
   default effort, a single-image Tripo generator 45. Launch the set with `wait=false` and stop
@@ -57,8 +57,8 @@ schemas and flag the gap.
    `outputFormat`, and `topology`. They:
    - alone reconstruct one object from 1 to 8 photos or renders into an editable mesh with named
      parts and per-part PBR materials;
-   - suit props and hard-surface subjects, not characters or creatures: for a prop with distinct
-     parts (a weapon, this chest), price one before decimating or hand modeling;
+   - build props, machines, characters and creatures: for a subject with distinct parts (a weapon,
+     this chest), price one before hand modeling;
    - price by `buildEffort`: `standard`, `high` (the default), `maximum`;
    - cap triangles with `faceBudget`, whose default (250,000 at authoring time) is fine detail: set
      it in step 3's game range, even off its `step` grid (9,000 ran at authoring time);
@@ -77,8 +77,8 @@ schemas and flag the gap.
    Check the output's triangle count against the budget. On quad output, `asset_get` `faceCount`
    counts quads: double it. At authoring time:
    - Tripo (`faceLimit`) and Meshy (`targetPolycount`, set where `scenario-meshy` says) reached both
-     ends. At 10k, an eight-legged creature kept every leg and claw, and a chest its padlock and
-     handles. Meshy's Smart Topology members capped lower, at 15k or 30k.
+     ends. At 10k, an eight-legged creature kept every leg. Meshy's Smart Topology members capped
+     lower, at 15k or 30k.
    - Hunyuan 3D (`faceCount`, from 40k) covers only the top of the range, and Trellis
      (`decimationTarget`, from 100k) starts above it. Remesh only for a target under the member's
      floor.
@@ -159,12 +159,11 @@ Step 2's LLM-based members also edit an existing mesh, prop or character:
 
 Several models split a finished mesh into parts: a `recommend` pick. At authoring time vendors
 offered granularity controls or a bundled PBR retexture; image-to-parts members built parts from the
-picture instead. A convincing mesh is not a game-ready one: part separation, joints, materials, and
-animation are each their own pass. Polygon caps differ by topology: read the slider's `max` before
-promising a count. A named provider feature is a valid `search` target, but an empty result or one
-member's enum does not prove it absent platform-wide. `recommend` the unmet need (a hinged prop),
-inspect the returned schemas, and report it unverified if none exposes it. Never invent a call from
-the provider's site.
+picture instead. Part separation, joints, materials, and animation are each their own pass. Polygon
+caps differ by topology: read the slider's `max` before promising a count. A named provider feature
+is a valid `search` target, but an empty result or one member's enum does not prove it absent
+platform-wide. `recommend` the unmet need (a hinged prop), inspect the returned schemas, and report
+it unverified if none exposes it. Never invent a call from the provider's site.
 
 ## A staged chain toward game-ready
 
@@ -198,24 +197,23 @@ the chain:
   may skip the format check, so the real run confirms it), else convert with `asset_download`
   `format`.
 
-Fixing normals, origin, or naming by hand is DCC work, not an MCP call: `scenario-blender-expert`,
-installed locally, so `skill_get` cannot fetch it.
+Fixing normals, origin, or naming by hand is DCC work: `scenario-blender-expert`, installed locally,
+so `skill_get` cannot fetch it.
 
 ## Rigging and animation
 
-Rigging is a `3d23d` step on a finished mesh, not a generator flag: `recommend` it naming the body
-plan or moving parts.
+Rigging is a `3d23d` step on a finished mesh: `recommend` it naming the body plan or moving parts.
 
 Humanoid riggers infer a biped skeleton from the mesh plus at most a front-facing hint or height.
-Non-bipeds go to a model exposing `rigType`: `quadruped`, `hexapod`, `octopod`, `avian`,
-`serpentine`, `aquatic`. Props, vehicles, and machines with moving parts (a lid, wheels) go to a
-rigger whose `prompt` takes a rig instruction; a static prop needs none.
+Non-bipeds go to a `rigType` model: `quadruped`, `hexapod`, `octopod`, `avian`, `serpentine`,
+`aquatic`. Moving parts, or any character by instruction, go to a rigger with a `prompt`; a static
+prop needs none.
 
-That `prompt` rigs only what it lists, so write the whole rig, never one part: each moving part, its
-pivot or axis and range, which part follows which, the clips wanted (one per control). Left empty,
-it rigs every part. It ignores color or material requests: edit those first (Refining meshes).
-`buildEffort` moves the price (`standard`: few simple parts; `high`: many or linked): unsure,
-`dry_run` both.
+That `prompt` rigs only what it lists, so write the whole rig: each moving part, its pivot or axis
+and range, which part follows which. An object returns one clip per control; for a character, ask
+for a full skeleton and name the clips ("Walk, Attack"): all return in one file. Left empty, it rigs
+every part. It ignores color or material requests: edit those first (Refining meshes). `buildEffort`
+moves the price (`standard`: few simple parts; `high`: many or linked): unsure, `dry_run` both.
 
 A biped starts from a T- or A-pose concept (full body, front view, arms clear of the torso, plain
 background): riggers infer joints from the pose. For quads:
@@ -230,8 +228,7 @@ Two schema details decide usability:
 
 - **Formats.** Riggers accept GLB, often OBJ, FBX, or STL (check any file `max_size` before
   decimating), and expose no output-format field (video-to-motion members may:
-  `scenario-video-to-motion`). The rig returns as GLB or FBX, mostly unannounced: convert in a DCC
-  if needed.
+  `scenario-video-to-motion`). The rig returns as GLB or FBX: convert in a DCC if needed.
 - **Animation versus rig.** Where a rigger exposes `animation`, it retargets a preset clip; its
   `allowed_values` are rig-type prefixed (`quadruped:walk`). By default only the retarget file comes
   back: set `includeRiggedModel` to keep the plain rig too. The two arrive as separate assets with
