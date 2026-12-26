@@ -106,7 +106,7 @@ check `(cd "$RUN" && claude mcp list)`. Without the CLI use the subagent route b
   GUARDS='{}'
   SETTINGS="${CLAUDE_CONFIG_DIR:-$HOME/.claude}/settings.json"
   if [ -f "$SETTINGS" ]; then
-    GUARDS=$(jq -ce '{permissions: {deny: (.permissions.deny // []), ask: (.permissions.ask // [])}, sandbox: (.sandbox // {})}' "$SETTINGS") || exit 1
+    GUARDS=$(jq -c '{permissions: {deny: (.permissions.deny // []), ask: (.permissions.ask // [])}, sandbox: (.sandbox // {})}' "$SETTINGS") && [ -n "$GUARDS" ] || exit 1
   fi
   cd "$RUN" && claude -p --setting-sources project --settings "$GUARDS" \
     --append-system-prompt "$(cat "$RUN/contract.md")" \
