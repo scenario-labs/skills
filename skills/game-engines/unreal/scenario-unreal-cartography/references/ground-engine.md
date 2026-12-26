@@ -10,7 +10,7 @@ memory and 16 of video memory. The numbers are that project's.
 
 A cave's mouth, a cut court or a light well is a hole in the terrain. The map's model is coarse: at
 one cliff it stood **16 to 20 m** from the ground a body walks, so its check refused two sound ways
-out and would have passed a bad one elsewhere.
+out.
 
 - Walk each way out **on the generated ground**, when every square the opening touches is this map's
   as it stands (its sources' sums, then the generator's key). Else on the model, and **the line says
