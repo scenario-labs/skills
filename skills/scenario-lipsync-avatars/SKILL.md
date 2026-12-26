@@ -104,6 +104,8 @@ Prepare the visual either way.
   `scenario-video`).
 - For an avatar, the still is the first frame, so its framing is the shot's framing. One person,
   facing camera, face large, nothing over the mouth.
+- A real person's face or voice needs that person's consent. Unattended, when the task does not
+  state it, stop and report.
 - Trim silence at the head of the audio. The track is performed as given.
 
 ## Direct the performance, never the words
