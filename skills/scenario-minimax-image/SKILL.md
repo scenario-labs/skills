@@ -10,8 +10,8 @@ license: MIT
 
 MiniMax's image family on Scenario generates and edits through one schema. A `prompt` alone makes an
 image. The same `prompt` with `referenceImages` edits a picture, combines several, or generates a
-new image guided by their subjects and style. Two members are in use, a standard one and a fast
-tier, and their schemas are identical field for field.
+new image guided by their subjects and style. Two members are in use, a standard one and a fast tier
+(Highspeed), and their schemas are identical field for field.
 
 The family has no mask, no seed, no negative prompt and no transparent, layered or vector output. An
 edit is therefore steered by words and references only, and a result cannot be reproduced exactly.
@@ -124,15 +124,14 @@ may move. Use it for a targeted change, not as an upscale.
 
 ## When to pick this family, when to look elsewhere
 
-For generation, editing and compositing, the general-purpose image members of several families
-overlap, this one included. Order them with a live call: `recommend` with `capability="txt2img"` or
-`"img2img"` and the user's own words. A recently added member may have no measurement yet: a missing
-figure is not a low one. When two candidates look close and the output matters, run one same-input
-test.
+Order candidates with a live call: `recommend` with `capability="txt2img"` or `"img2img"` and the
+user's own words. A recently added member may have no measurement yet: a missing figure is not a low
+one. When two candidates look close and the output matters, run one same-input test.
 
 Hard limits decide before quality does. Look elsewhere when the request needs:
 
-- a mask, or a region that must stay pixel-identical;
+- a mask (`recommend` with `img2img`), or a region that must stay pixel-identical (composite the
+  edit back over the source);
 - a seed, for a reproducible result;
 - a transparent background, layers or a vector file;
 - an exact pixel size, since sizing is by ratio and tier;
@@ -147,8 +146,7 @@ Hard limits decide before quality does. Look elsewhere when the request needs:
 
 ## Check the result
 
-Keep checks light: use what the job already returns, then one local look at the file. Run a heavier
-check only when the brief depends on that property.
+Use what the job already returns, then one local look at the file.
 
 - `asset_get` the size and ratio and count the assets against what was asked.
 - Edit with a keep list: the room, furniture and light are kept and the added object is
@@ -169,14 +167,6 @@ check only when the brief depends on that property.
   written, for quoted text.
 - **Several takes per run** (`numOutputs`, 1 to 4): choose at the final `resolution`, since a draft
   cannot be re-rendered.
-
-## Related skills
-
-- `scenario-flux-image`: when a region must stay pixel-identical under a mask.
-- `scenario-seedream`: when a character sheet or a set of related images must come from one run.
-- `scenario-recraft`: when a vector file is the deliverable.
-- `scenario-image-editing`: for upscaling, resizing and cropping.
-- `scenario-image`: for what all image families share.
 
 ## Common mistakes
 

@@ -13,10 +13,8 @@ with a planning level. One member edits and combines existing images by instruct
 generates under style reference images. The field a member exposes decides what it can do, so pick
 the member from the job, then treat `model_schema_get` as the contract.
 
-Not covered here: masks, upscaling, and background removal (see `scenario-image-editing`).
-
 Connection and the core loop: see the `scenario` skill in this repo; model-agnostic image work: the
-`scenario-image` skill; a same-input test against another family: `scenario-model-comparison`. If a
+`scenario-image` skill; upscaling, background removal, and finishing: `scenario-image-editing`. If a
 sibling skill named here is missing from your available skills, load it with `skill_get` (Scenario
 MCP) or ask the user to install it (https://github.com/scenario-labs/skills#install); unattended,
 proceed from tool schemas and flag the gap.
@@ -40,14 +38,18 @@ Member contracts:
 | ---------------------------------- | ------------------------------------------------------------ | ----------------------------------- | ------------------------------------------------------------ |
 | Krea 3                             | none                                                         | `imageSize`: `auto` or 6 presets    | `model`, `thinkingLevel` low or medium, `negativePrompt`     |
 | Krea 3 Edit                        | `referenceImages`, 1 to 8, required                          | same                                | same, plus `thinkingLevel` high                              |
-| Krea 2 Large, Medium, Medium Turbo | `styleReferenceImages`, 0 to 10, each with `strength` 0 to 1 | `aspectRatio`, 8 values with 2.35:1 | `creativity` raw, low, medium, high                          |
+| Krea 2 Large, Medium, Medium Turbo | `styleReferenceImages`, 0 to 10, each with `strength` 0 to 1 | `aspectRatio`, 9 values with 2.35:1 | `creativity`, `intensity`, `complexity`, `movement`          |
 | Krea 2 Turbo                       | none                                                         | `imageSize`: 6 presets              | `numOutputs` 1 to 4, `enablePromptExpansion`, `acceleration` |
 | Krea 2 Turbo Style                 | `styleReferenceImages`, 1 to 3, required                     | same                                | same, plus `styleScale` 0 to 4                               |
 
 - Every member takes a `prompt` up to 5,000 characters and a `seed`.
 - Only the two Turbo members return more than one image per run. Image i uses seed + i.
-- `model` on the Krea 3 members picks the inner model: `berry` favors quality, `jam` favors speed.
-  `negativePrompt` is read by `berry` only.
+- `model` on the Krea 3 members picks the inner model: `berry` (default) favors quality, `jam`
+  favors speed. `negativePrompt`, up to 1,024 characters, is read by `berry` only.
+- `imageSize: "auto"`, the Krea 3 default, lets the model pick the ratio at about 2048 by 2048.
+- `creativity` is `raw`, `low`, `medium` (default), or `high`.
+- `intensity`, `complexity`, and `movement` run from -100 to 100, with 0 as neutral. They push the
+  image from muted to stylized, from minimal to dense, and from static to dynamic.
 - No member takes a mask, a pixel size, or a transparent background setting.
 - Style images carry the look only. They are never edited and never act as a subject reference.
 - The two style shapes differ. Large, Medium, and Medium Turbo take objects:
@@ -57,8 +59,9 @@ Member contracts:
 
 Draft to final: explore wording on a Turbo member with `numOutputs`, then render the keeper on the
 member the job needs. On Krea 3, raise `thinkingLevel` only when the lower level missed part of the
-prompt. `imageSize`, `numOutputs`, `styleReferenceImages`, `referenceImages`, and `thinkingLevel` on
-the edit member all move the price: `dry_run=true` the exact payload after touching any.
+prompt. These move the price, so `dry_run=true` the exact payload after touching any: `imageSize`,
+`numOutputs`, `referenceImages`, `thinkingLevel` on the edit member, and `styleReferenceImages` on
+Large, Medium, and Medium Turbo.
 
 ## Prompt a generation
 
@@ -85,8 +88,9 @@ off when the wording is already exact. `prompt_spark` does the same job for any 
 
 ## Style references
 
-- Start a series from one approved style frame at `strength` 0.5 and `creativity` medium. Keep the
-  style sentence in the text and change only the content per image.
+- Start a series from one approved style frame at `strength` 0.5 and `creativity` medium. An omitted
+  `strength` is 1, full influence, and an omitted `styleScale` is 1 of 4. Keep the style sentence in
+  the text and change only the content per image.
 - A reference brings its motifs with its look. A lens flare in the reference returns in every
   output. Pick a reference without content you do not want repeated.
 - Full strength with a single image can reproduce the reference, background included. Lower the
@@ -132,19 +136,16 @@ Hard limits to check against the request first:
 - One image per run outside the two Turbo members.
 - Small in-image text is unreliable, after an edit too.
 
-Two lanes exist for most edit jobs. A purpose-built tool (background removal, upscale, reframe,
-try-on) returns a fixed output and suits volume or a pipeline step. A general-purpose member edits
-by instruction and suits one-off changes with judgment in them. Do not choose from this page: call
-`recommend` with the capability (`txt2img` or `img2img`) and the user's own words, and read its
-`next_step`. When two candidates are close and the output matters, run one same-input test (see
-`scenario-model-comparison`). A team that already works with an approved member keeps it unless a
-hard limit blocks the job.
+When a limit blocks the job, or the user named no family, call `recommend` with the capability
+(`txt2img` or `img2img`) and the user's own words, and read its `next_step`. When two candidates are
+close and the output matters, run one same-input test. A team that already works with an approved
+member keeps it unless a hard limit blocks the job.
 
 ## Worked example: combine three images into one scene
 
 1. `search` with `target="models"`, `query="krea"`, `public=true`, and read the names. Keep the edit
-   member, e.g. `model_krea-3-edit` (a live hit at authoring time: re-discover each session). No
-   hit: stop and report.
+   member, e.g. `model_krea-3-edit` (a live hit at authoring time: re-discover each session). FLUX 1
+   Krea (Dev), also returned, is a deprecated FLUX member. No hit: stop and report.
 2. `model_schema_get` with that id. Confirm the `referenceImages` range, the `thinkingLevel` values,
    and the `imageSize` presets.
 3. `upload_asset` the room, the person, and the prop (see the `scenario` skill). Note the order: it
@@ -153,9 +154,8 @@ hard limit blocks the job.
    `parameters={"prompt": "Use <image-1> as the scene. Place the woman from <image-2> behind the counter, holding the lantern from <image-3> in her right hand, its light falling on the counter. Keep the room, the camera angle, and the daylight of <image-1> unchanged.", "referenceImages": ["asset_room", "asset_woman", "asset_lantern"], "model": "jam", "imageSize": "landscape_16_9", "thinkingLevel": "low", "seed": 7}`.
    Read `creativeUnitsCost`. Unattended, run only inside a budget or count the task states;
    otherwise report the price and stop.
-5. Run the same payload with `wait=false` (unattended, only inside the stated budget), then
-   `jobs_wait` on the returned job id. On timeout, call `jobs_wait` again with `pending_job_ids`,
-   never a second `model_run`.
+5. Run the same payload with `wait=false`, then `jobs_wait` on the returned job id. On timeout, call
+   `jobs_wait` again with `pending_job_ids`, never a second `model_run`.
 6. `asset_display` the result next to the three inputs. Check the face, the prop, and the parts of
    the room that should not have moved.
 7. A missed detail: change the `seed` first. A drifted room: switch `model` to `berry` and tighten
@@ -163,8 +163,7 @@ hard limit blocks the job.
 
 ## Check the result
 
-Keep checks light: use what the job already returns, then one local look at the file. Run a heavier
-check only when the brief depends on that property.
+Use what the job already returns, then one local look at the file.
 
 - Read width and height with `asset_get`: the aspect follows `imageSize` (a 16:9 scene came back
   square at authoring time), so framing changes with it.
@@ -179,19 +178,14 @@ check only when the brief depends on that property.
   Large, Medium, Medium Turbo; 1 to 3 under one `styleScale` on Turbo Style): one look held across a
   series (see Style references).
 - **Creativity** (`creativity` on Large, Medium, Medium Turbo): stays close to the prompt or drifts.
+- **Look sliders** (`intensity`, `complexity`, `movement`, -100 to 100, on Large, Medium, Medium
+  Turbo): fixed values keep a series equally stylized, dense, and dynamic.
 - **Tagged references** (`referenceImages`, 1 to 8 on Krea 3 Edit, cited `<image-1>` to
   `<image-8>`): each image gets a role, so a person, product or scene carries into the result.
 - **Thinking level** (`thinkingLevel` on the Krea 3 members): plans a complex prompt first; `high`
   on the edit member keeps unedited areas and fixes required text.
 - **Negative prompt and seed** (`negativePrompt` with `model: "berry"`; `seed` on every member):
   keep named things out; one fixed seed compares settings.
-
-## Related skills
-
-- `scenario-flux-image`: when an edit must be confined to a mask, or objects placed by bounding box.
-- `scenario-minimax-image`: when more than eight references must be combined, cited by number.
-- `scenario-image-editing`: to upscale or finish an approved image.
-- `scenario-image`: for image rules shared across families.
 
 ## Common mistakes
 

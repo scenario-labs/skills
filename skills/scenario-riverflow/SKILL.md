@@ -48,7 +48,8 @@ Shared contract:
 - `referenceImages`: optional, an array even for one image. The schema calls them "images to edit or
   build from" and gives them no roles.
 - `aspectRatio`: `auto` (default), 21:9, 16:9, 3:2, 4:3, 5:4, 1:1, 4:5, 3:4, 2:3, 9:16.
-- `resolution`: default `1K`; higher values cost more.
+- `resolution`: default `1K`. On Fast, `2K` costs more than `1K`. On Pro, `1K` and `2K` cost the
+  same and `4K` costs more.
 - `enhancePrompt`: off by default. When on, the member expands the instruction before generating.
 - One image per run. No seed, no mask, no negative prompt.
 
@@ -59,14 +60,12 @@ ids, so the files must be reachable by link. `fontTexts` holds the string to ren
 the same order: the first entry uses the first font. Each string is capped at 300 characters, and
 each font adds to the cost.
 
-- How the text binds, at authoring time (Fast, `1K`, 4:5, one script font link): when the prompt
-  only said "the brand name sits centered in large cream lettering", the bag came back with the font
-  file's name and the `fontTexts` string was absent. When the prompt carried the exact string in
-  double quotes and said it was set in the supplied font ("The front of the bag shows the text
-  \"North Field\" centered in large cream lettering, set in the supplied font."), with the same
-  string in `fontTexts`, "North Field" came back once, spelled right, centered, on two runs. Rule:
-  put the exact copy in quotes in `prompt`, give its place and size there, and repeat it in
-  `fontTexts`.
+- Put the exact copy in quotes in `prompt`, give its place and size there, and repeat it in
+  `fontTexts`. Example: "The front of the bag shows the text \"North Field\" centered in large cream
+  lettering, set in the supplied font."
+- At authoring time (Fast, `1K`, 4:5, one script font link), two runs of that prompt returned "North
+  Field" once, spelled right, centered. A prompt that only said "the brand name sits centered in
+  large cream lettering" printed the font file's name, and the `fontTexts` string was absent.
 - Limit: on both of those runs the letterforms were a heavy serif, not the script font. The font
   file did not visibly set the typeface. Treat the typeface as unconfirmed: compare the output with
   a sample of your font once, and when the exact typeface matters, render the lettering in a
@@ -98,23 +97,17 @@ image: nothing in the schema says the scores come back.
 `background` takes `original` (default), `transparent`, or `solid` with a hex `backgroundColor`
 (default `#ffffff`). `transparent` removes the background of the result. Used on one supplied image
 with a prompt that asks to keep the subject unchanged, it returned an RGBA PNG with a real alpha
-channel and the same bottle (at authoring time, Fast at `1K`: the output was 1024 px square from a
-2048 px source, so the pixel size follows `resolution`, not the source). The schema still does not
+channel and the same bottle at authoring time. On Fast at `1K` the output was 1024 px square from a
+2048 px source: the pixel size follows `resolution`, not the source. The schema still does not
 promise the subject is untouched: check one run before a batch.
 
-## References and the previous generation
+## References
 
 Assign roles in the prompt by order ("image 1 is the bottle to keep, image 2 is the pattern for the
 label"). The schema states no roles.
 
-Riverflow 2.0 Fast and 2.0 Pro are the previous generation. Where `search` or `model_schema_get`
-still returns one, it carries an input the current members dropped (at authoring time):
-`superResolutionRefs`, up to four reference images for a detail fix, such as the true label or logo
-artwork. Their dialect differs: `transparency` is a boolean, depth is `maxIterations` (1 to 3) in
-place of `thinkingLevel`, and there is no scoring and no solid background. Reach for them only when
-that detail-fix input is the point. On the current members the route for a label repair is the base
-image plus the artwork in `referenceImages`, an instruction to rebuild the detail, and a high
-`resolution`. That route was not tested.
+For a label repair, send the base image plus the true artwork in `referenceImages`, an instruction
+to rebuild the detail, and a high `resolution` (untested at authoring time).
 
 ## When to pick this family, when to look elsewhere
 
@@ -135,7 +128,7 @@ from its answer. When two picks are close and the output matters, run one same-i
 
 1. `search` with `target="models"`, `query="riverflow"`, `public=true`. Keep the two current hits,
    Fast and Pro, e.g. `model_sourceful-riverflow-2-5-fast` (a live hit at authoring time:
-   re-discover each session, and skip any hit described as legacy). Stop and report on `no_match`.
+   re-discover each session, and skip any hit tagged Deprecated). Stop and report on `no_match`.
 2. `model_schema_get` on both: confirm the caps in the table above.
 3. `upload_asset` the product photo (see the `scenario` skill). Host the font file at a link.
 4. Draft on the Fast member: `model_run` with `dry_run=true` and
@@ -151,7 +144,8 @@ from its answer. When two picks are close and the output matters, run one same-i
    `"scoringPrompt": "Prefer the candidate where NORTH FIELD is fully legible and the bottle shape is unchanged."`.
    `dry_run=true` first, under the same unattended rule, then run it and `jobs_wait` as in step 5.
    With no seed the final is a new image: the draft validated the wording and the layout (the
-   typeface only if step 5 matched it), not the pixels.
+   typeface only if step 5 matched it), not the pixels. When the user wants that exact draft larger,
+   skip this step and enlarge it with an upscaler from `recommend` (`img2img`).
 
 ## Check the result
 
@@ -167,9 +161,11 @@ check only when the brief depends on that property.
 
 ## Replaced members
 
-| Old name            | Use instead       |
-| ------------------- | ----------------- |
-| Riverflow 2.0 REFSR | Riverflow 2.5 Pro |
+| Old name            | Use instead        |
+| ------------------- | ------------------ |
+| Riverflow 2.0 Fast  | Riverflow 2.5 Fast |
+| Riverflow 2.0 Pro   | Riverflow 2.5 Pro  |
+| Riverflow 2.0 REFSR | Riverflow 2.5 Pro  |
 
 ## What you can control and keep consistent
 
@@ -185,8 +181,6 @@ check only when the brief depends on that property.
 
 ## Related skills
 
-- `scenario-bria`: when an existing file needs a cutout or an upscale that keeps its alpha.
-- `scenario-ideogram`: when an edit must stay in a masked region.
 - `scenario-image-editing`: to upscale an existing file.
 - `scenario-image`: for image rules shared across families.
 
@@ -196,6 +190,6 @@ check only when the brief depends on that property.
 - Giving `fontTexts` in a different order than `fontUrls`: the pairing is by position.
 - Sending `4K` or `xhigh` to the Fast member: neither value is in its schema.
 - Carrying `superResolutionRefs`, `transparency` or `maxIterations` to the current members: those
-  inputs belong to the previous generation.
+  inputs belong to Riverflow 2.0. Use `background` and `thinkingLevel`.
 - Passing `scoringRubric` as an object: it is a string holding a JSON list of 1 to 8 dimensions.
 - Rerunning to get the same picture: no seed exists. Keep the approved asset.

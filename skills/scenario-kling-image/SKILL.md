@@ -16,10 +16,10 @@ series of related images in one run. Discover members with `search` and treat `m
 the contract.
 
 Kling video members, including what to do with a start frame or an element once it exists: the
-`scenario-kling` skill. Connection and the core loop: the `scenario` skill in this repo;
-model-agnostic image work: `scenario-image`; a same-input test against another family:
-`scenario-model-comparison`. If a sibling skill named here is missing from your available skills,
-load it with `skill_get` (Scenario MCP) or ask the user to install it
+`scenario-kling` skill. Planning the beats and shots of a storyboard before the images:
+`scenario-storyboards`. Connection and the core loop: the `scenario` skill in this repo;
+model-agnostic image work: `scenario-image`. If a sibling skill named here is missing from your
+available skills, load it with `skill_get` (Scenario MCP) or ask the user to install it
 (https://github.com/scenario-labs/skills#install); unattended, proceed from tool schemas and flag
 the gap.
 
@@ -46,13 +46,15 @@ Member contracts:
 | Long Image     | per `skill`, see below             | `resolution` 1K or 2K sets the width   | one page                    |
 
 - No member takes a mask, a seed, or a negative prompt.
+- `aspectRatio` is `auto` (default), 21:9, 16:9, 3:2, 4:3, 1:1, 3:4, 2:3, or 9:16.
 - Image to Image cannot run from text alone: `referenceImages` needs at least one entry, even when
   an element carries the subject. Images and elements together cannot exceed 10.
 - Input images need 300 px per side, a ratio between 0.4 and 2.5, and 30 MB or less.
 - `numOutputs` applies to `resultType: "single"` and returns independent takes. `seriesAmount`
-  applies to `"series"` and is a string. `"auto"` is billed as the maximum count: set the number.
-- Every image is billed, and reference images and elements are cost inputs. The schema states that
-  4K and 8K cost more per image than 2K. `dry_run` the exact payload.
+  applies to `"series"` and is a string, `"4"` by default. `"auto"` is billed as 10 images: set the
+  number.
+- Every image is billed, and reference images and elements are cost inputs. The schema puts 4K at
+  about 1.5 times and 8K at about 2.5 times the 2K price per image. `dry_run` the exact payload.
 
 ## Tag every reference
 
@@ -65,8 +67,8 @@ decides which is which, by tag: `@Image1` is the first entry of the array, `@Ima
   it as `@Element1`, in the order of the `elements` array.
 - With one photo of the subject, pass it in `referenceImages` and tag it. An element needs at least
   two views.
-- The element shape is the same on the current video members. Build the views once here, then reuse
-  them there (`scenario-kling`).
+- The V4 reference-to-video member takes the same element shape. Build the views once here, then
+  reuse them there (`scenario-kling`).
 - For a start frame, set `aspectRatio` to the ratio of the clip: image-led video modes take their
   ratio from the frame.
 
@@ -87,7 +89,7 @@ not run on Scenario at authoring time: check the first output before a batch.
 - Use a series when the images belong together and their order matters: storyboard beats, the views
   of one object, a set that keeps one design. Describe each image in turn (untested wording at
   authoring time).
-- A series on Image to Image keeps the tagged references and elements across the set.
+- A series on Image to Image runs with the same tagged references and elements for the whole set.
 - Draft at 2K. Move to 4K or 8K only for the keeper.
 
 ## Long Image is a page designer
@@ -98,20 +100,20 @@ a general image generator: send posters, stills, and single compositions to the 
 - `webpage` (default): describe the page section by section. Optional `styleImage` (cited as
   `@StyleImage`, sets the visual and layout style) and `subjectImage` (`@SubjectImage`, the subject
   the page is built around). `images` and `length` do not apply.
-- `ecommerce`: 1 to 3 product `images`, cited as `@Image1` to `@Image3`, are required. `length` is
-  `short`, `medium`, or `long`, by number of sections. `styleImage` and `subjectImage` do not apply.
-- There is no aspect ratio. `resolution` sets the width, and the page length sets the height.
+- `ecommerce`: 1 to 3 product `images`, cited as `@Image1` to `@Image3`, are required. `styleImage`
+  and `subjectImage` do not apply.
+- `length` on `ecommerce` is `short` (about 2 to 5 sections), `medium` (6 to 10, the default), or
+  `long` (11 to 18). Longer pages cost more.
+- There is no aspect ratio. `resolution` sets the width (1K by default, about 1024 px; 2K about
+  2048), and the page length sets the height.
 - Readable copy on the page is not stated by the schema. Read the first output at full size before
   relying on it.
 
-## When to pick this family, when to look elsewhere
-
-Text to Image and Image to Image are the general-purpose lane: one prompt and optional tagged
-references for most generation and editing. Long Image is purpose-built: a fixed kind of output.
+## When to look elsewhere
 
 Run `recommend` with `txt2img` or `img2img` and the user's own words before committing. A member too
 new to be measured is missing from its answer, not judged weak. When two picks are close and the
-output matters, run one same-input test (`scenario-model-comparison`).
+output matters, run one same-input test.
 
 Hard limits that send the request elsewhere (run `recommend` with the capability named):
 
@@ -137,8 +139,8 @@ A storyboard needs four ordered stills of one heroine in a market street. Three 
    `parameters={"prompt": "@Element1 in the market street of @Image1, late afternoon, warm light, film still. Image 1: wide shot, she enters the street. Image 2: medium shot, she stops at a fruit stall. Image 3: close-up, she looks over her shoulder. Image 4: wide shot from behind, she walks away.", "referenceImages": ["asset_street"], "elements": [{"frontalImage": "asset_front", "referenceImages": ["asset_side", "asset_back"]}], "resultType": "series", "seriesAmount": "4", "resolution": "2K", "aspectRatio": "16:9"}`.
    Unattended, run only inside a budget or count the task states. Otherwise report the price and
    stop.
-5. Run the same call with `wait=false` (unattended, only inside the stated budget), then `jobs_wait`
-   on the job id. On timeout, call it again with `pending_job_ids`, never a second `model_run`.
+5. Run the same call with `wait=false`, then `jobs_wait` on the job id. On timeout, call it again
+   with `pending_job_ids`, never a second `model_run`.
 6. `asset_display` the four images in order. Check her face and outfit against the element, the
    street against `@Image1`, and the order of the beats.
 7. If one beat is wrong, rerun that beat alone with `resultType: "single"` and the same references,
@@ -155,8 +157,7 @@ A storyboard needs four ordered stills of one heroine in a market street. Three 
 
 ## Check the result
 
-Keep checks light: use what the job already returns, then one local look at the file. Run a heavier
-check only when the brief depends on that property.
+Use what the job already returns, then one local look at the file.
 
 - Count the returned assets against the beats described and `asset_get` the size and ratio.
 - Look at the set once for the same character across images: face, hair, clothes colors.
@@ -169,24 +170,14 @@ check only when the brief depends on that property.
 - **Tagged references** (`referenceImages`, cited `@Image1` and on, Image to Image): each picture's
   role stated in the prompt, for edits and compositions; see "Tag every reference".
 - **Elements** (`elements`, a frontal image plus 1 to 3 views, cited `@Element1`, Image to Image):
-  one character or object held across images and Kling video.
+  one character or object held across images and the V4 reference-to-video member.
 - **Series** (`resultType: "series"`, `seriesAmount` 2 to 10, Text to Image and Image to Image): an
-  ordered set in one run that keeps references and elements; see "Series or separate takes".
+  ordered set in one run, with the same references and elements for the whole set; see "Series or
+  separate takes".
 - **Frame shape** (`aspectRatio`, `resolution`): one ratio across a set, or the ratio of the clip a
   start frame feeds.
 - **Page design** (Long Image `styleImage` and `subjectImage` for `webpage`, `length` for
   `ecommerce`): the page follows one look and one subject, with a set number of sections.
-
-## Related skills
-
-- `scenario-kling`: when a generated image becomes a start frame or element for Kling video.
-- `scenario-seedream`: when character sheets or a set of related images from another family are
-  wanted.
-- `scenario-wan-image`: when the still is a first frame for Wan video, or a consistent set comes
-  from one prompt.
-- `scenario-storyboards`: when the series is a storyboard whose beats and shots must be planned
-  first.
-- `scenario-image`: for what image families share.
 
 ## Common mistakes
 
@@ -195,8 +186,8 @@ check only when the brief depends on that property.
 - **An element with only a frontal image**: it needs 1 to 3 other views. Tag a single photo as
   `@Image1` instead.
 - **Untagged references**: an image the prompt never cites has no stated role. Cite every one.
-- **`seriesAmount` as a number, or left on `"auto"`**: it is a string, and `"auto"` is billed as the
-  maximum count.
+- **`seriesAmount` as a number, or set to `"auto"`**: it is a string, and `"auto"` is billed as 10
+  images.
 - **Expecting a set from `numOutputs`**: those are independent takes. Use `resultType: "series"`.
 - **Asking Long Image for a poster or a still**: every output is a multi-section page.
 - **Mixing the two page modes**: `images` belongs to `ecommerce`, `styleImage` and `subjectImage` to

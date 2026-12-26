@@ -657,7 +657,7 @@
     },
     {
       "name": "scenario-flux-image",
-      "description": "Use when generating or editing images with FLUX models on Scenario via MCP: text-to-image, instruction edits that keep the rest of the picture, combining up to 10 reference images, placing objects with bounding boxes, mask inpainting and outpainting, start-image redraws, control images, FLUX LoRAs, restyle, relight, text replacement, or choosing between members. Keywords: FLUX 3.1 Image, FLUX.3, FLUX.2 Dev, Klein, Kontext, FLUX.1 Fill, Schnell, Black Forest Labs, img2img, layout.",
+      "description": "Use when generating or editing images with FLUX models on Scenario via MCP: text-to-image, instruction edits that keep the rest of the picture, combining up to 10 numbered reference images, placing objects with bounding boxes, FLUX LoRAs, web-researched subjects, restyle, text replacement, choosing between members, or replacing a deprecated FLUX member. Keywords: FLUX 3.1 Image, FLUX.3, FLUX.2 Dev, Klein, Kontext, FLUX.1 Fill, Schnell, Black Forest Labs, img2img, layout.",
       "group": "Image model families",
       "path": "skills/scenario-flux-image",
       "expert": false,
@@ -697,7 +697,7 @@
     },
     {
       "name": "scenario-muse-image",
-      "description": "Use when generating or editing images with Meta Muse models on Scenario via MCP: text-to-image with in-image text, instruction editing of a photo or illustration, add or remove an object, relight, restyle, pose change, composing from 1 to 10 reference images, a new subject in a reference style, character sheets, expression grids, icon grids, posters with exact copy, ratios from 21:9 to 9:21. Keywords: Meta Muse Image, Muse Image Edit, txt2img, img2img, image edit, text rendering.",
+      "description": "Use when generating or editing images with Meta Muse models on Scenario via MCP: text-to-image with in-image text, instruction editing of a photo or illustration, add or remove an object, relight, restyle, pose change, composing from 1 to 10 reference images, a new subject in a reference style, character sheets, expression grids, icon grids, posters with exact copy, ratios from 4:1 to 1:4. Keywords: Meta Muse Image 2, Muse Image 2 Edit, Muse Image, txt2img, img2img, image edit, text rendering.",
       "group": "Image model families",
       "path": "skills/scenario-muse-image",
       "expert": false,
@@ -713,7 +713,7 @@
     },
     {
       "name": "scenario-pruna-image",
-      "description": "Use when generating or editing images with Pruna's P-Image models on Scenario via MCP: fast text-to-image drafts at a free pixel size, instruction edits and multi-image composites from up to 10 images, restyle, relight, outfit or text swaps, posters and layouts with exact in-image text, virtual try-on of garments on a person, or upscaling a still to 8 MP. Keywords: Pruna, P-Image, P-Image Edit, P-Image Ideogram, P-Image Try-On, P-Image Upscale, txt2img, img2img, thinking, turbo.",
+      "description": "Use when generating or editing images with Pruna's P-Image models on Scenario via MCP: text-to-image up to 8 MP, edits by instruction or mask, composites from up to 10 images, transparent cut-outs, a style reference, posters with exact in-image text, virtual try-on of garments on a person, or upscaling a still. Keywords: Pruna, P-Image 2, P-Image Edit, P-Image Ideogram, P-Image Try-On, P-Image Upscale, txt2img, img2img, inpaint, thinking, turbo.",
       "group": "Image model families",
       "path": "skills/scenario-pruna-image",
       "expert": false,

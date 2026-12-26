@@ -73,8 +73,9 @@ Qwen Image has no quality field. The dials are the tier, `size`, and `numOutputs
   1K, then choose among 2K takes.
 - `size` accepts presets only. 1K: `1024*1024`, `1344*768`, `1152*864`, `1216*832`, and their
   portrait twins. 2K: `2048*2048`, `2688*1536`, `2368*1728`, and twins. The 3:2 pair has no 2K twin.
-- On Pro, `size` carries `cost_impact`: the 2K presets bill at a higher step. `images` and
-  `numOutputs` carry it on both tiers. `dry_run=true` after touching any of them.
+- On Pro, `size` carries `cost_impact`: up to about 1.5 MP bills as 1K, larger as 2K. On standard it
+  does not. `images` and `numOutputs` carry it on both tiers. `dry_run=true` after touching any of
+  them.
 - Raise the size first when hands, faces, held objects, or small text fail.
 
 `promptExtend` is on by default and rewrites the prompt. Leave it on for a short prompt. Turn it off
@@ -123,11 +124,13 @@ and back, plain background". For a new pose, pass the sheet, not one portrait, a
 views show one character. A pose image as image 2 returns a similar pose, not an identical one.
 
 Generation: write long, explicit sentences, each element stated once, in this order: subject,
-composition, environment, lighting, details, output. Put exclusions in `negativePrompt`.
+composition, environment, lighting, details, output. Put exclusions in `negativePrompt`, capped at
+500 characters.
 
 Multiangle: 0 is the front, 90 the right side, 180 the back, 270 the left. `verticalAngle` runs from
 -30 (low angle) to 90 (top down), `zoom` from 0 (wide) to 10 (close). At authoring time, a 45 degree
-view at zoom 3 of a room still came back usable. Hidden sides are invented.
+view at zoom 3 of a room still came back usable. Hidden sides are invented. Its guidance field is
+`guidanceScale`, not `guidance`.
 
 Layered: `description` is a caption of the input, or `auto`. It steers the split and is not an edit
 instruction. Which element lands on which layer cannot be set, and each extra layer adds cost. Check
@@ -143,7 +146,7 @@ Two jobs have both lanes inside the family. A camera change goes to Multiangle (
 no other change) or to an instruction edit (a new view plus other changes). A layer split goes to
 Layered; isolating one element goes to an instruction edit on a plain background.
 
-Hard limits that send the job elsewhere:
+Hard limits that send the job elsewhere, through `recommend` unless a skill above covers it:
 
 - a region that must stay pixel-identical, or a mask-driven inpaint;
 - a size outside the presets on Qwen Image, or above 2048 pixels a side on Qwen Edit;
@@ -203,9 +206,6 @@ check only when the brief depends on that property.
 
 ## Related skills
 
-- `scenario-recraft`: when the output must be vector SVG.
-- `scenario-ideogram`: when copy is long or dense and must read exactly.
-- `scenario-flux-image`: when an edit needs a mask-driven inpaint.
 - `scenario-image-editing`: when an image must be upscaled without redrawing.
 - `scenario-image`: for what image families share.
 

@@ -19,10 +19,10 @@ Not covered here: LoRA training (`scenario-model-training`), instruction edits a
 (`scenario-image-editing`).
 
 Connection and the core loop: see the `scenario` skill in this repo; model-agnostic image work: the
-`scenario-image` skill; a same-input test against another family: `scenario-model-comparison`. If a
-sibling skill named here is missing from your available skills, load it with `skill_get` (Scenario
-MCP) or ask the user to install it (https://github.com/scenario-labs/skills#install); unattended,
-proceed from tool schemas and flag the gap.
+`scenario-image` skill. If a sibling skill named here is missing from your available skills, load it
+with `skill_get` (Scenario MCP) or ask the user to install it
+(https://github.com/scenario-labs/skills#install); unattended, proceed from tool schemas and flag
+the gap.
 
 ## Quick reference
 
@@ -58,9 +58,6 @@ Shared contract:
 
 Validation is loose. At authoring time `dry_run` priced a Turbo payload with `image`,
 `controlImage`, and a height of 1080, without an error. Hold to the schema yourself.
-
-An older control-only Turbo member is replaced by Turbo, which takes the same maps through
-`controlImage`.
 
 ## Draft on Turbo, finish on the base member
 
@@ -127,8 +124,11 @@ your own input:
 
 Control maps carry structure only, and they are made beforehand.
 
-- Make the map with `model_scenario-detection`, the fixed id of Scenario's one preprocessor tool:
-  `image` plus `modality` set to `canny`, `depth`, or `pose`.
+- Find the preprocessor with `recommend`: `capability="img2img"`, `features=["modality"]`, and the
+  map in words ("make a canny edge map of this photo to use as a control image"). Read its fields
+  with `model_schema_get`.
+- Keep the `features` filter. Without it, at authoring time, a depth request ranked first a model
+  that returns a color-coded map, not a grayscale one.
 - Pass the map in `controlImage`, never the photo.
 - Hold `controlnetConditioningScale` between 0.6 and 0.8. Near 1 the map overrides the prompt. At
   authoring time, a canny map of a living room at 0.7 kept the sofa, lamp, window, plant, table and
@@ -148,7 +148,7 @@ Hard limits, each with the live call that finds another route:
 - Follow a subject or style reference image with no LoRA: `recommend` with
   `features=["referenceImages"]`.
 - Exact copy on a poster, logo, or label: text comes back with typos and doubled labels. Route
-  through `recommend`, or composite the text (`scenario-text-overlay`).
+  through `recommend`, or add the text afterwards as an overlay.
 - Above 2048 px per side, or a transparent background: no field for either.
 
 Text-to-image and map-guided work have two lanes: this light one, and a general-purpose frontier
@@ -160,11 +160,13 @@ same-input test.
 ## Worked example: a new scene on a kept room layout
 
 1. `upload_asset` the room photo for its asset id.
-2. `model_schema_get` on `model_scenario-detection`, then `model_run` with `dry_run=true` and
-   `parameters={"image": "asset_room", "modality": "canny"}`. Unattended, run billed work only
-   inside a budget or count the task states; otherwise report the price and stop. Run it with
-   `wait=false` and `jobs_wait`, re-called with `pending_job_ids` on timeout. The output is the edge
-   map.
+2. `recommend` with `capability="img2img"`, `features=["modality"]`, and
+   `prompt="make a canny edge map of this room photo to use as a control image"`. Stop and report on
+   `no_match`. `model_schema_get` on the pick, then `model_run` on it with `dry_run=true` and, if
+   its fields match, `parameters={"image": "asset_room", "modality": "canny"}`. Unattended, run
+   billed work only inside a budget or count the task states; otherwise report the price and stop.
+   Run it with `wait=false` and `jobs_wait`, re-called with `pending_job_ids` on timeout. The output
+   is the edge map.
 3. `search` with `target="models"`, `query="z-image"`, `public=true`; stop and report on `no_match`.
    `model_schema_get` on the Turbo hit, e.g. `model_z-image-turbo` (a live hit at authoring time:
    re-discover each session). Check that `controlImage` is still an array field.
@@ -203,12 +205,6 @@ check only when the brief depends on that property.
 
 ## Related skills
 
-- `scenario-flux-image`: when an instruction edit, a masked fill or bounding-box placement is
-  needed.
-- `scenario-gpt-image`: when a poster or label needs exact text.
-- `scenario-pruna-image`: when a poster needs exact in-image text, or garments must be tried on a
-  person.
-- `scenario-mai-image`: when a poster or label needs legible in-image text.
 - `scenario-image`: for what all image families share.
 
 ## Common mistakes

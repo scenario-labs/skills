@@ -56,7 +56,8 @@ Member differences:
 | Output   | still, optional transparency    | animated GIF or PNG sheet    | sheet larger than the tile size |
 
 All three share `prompt` (required, 2,048 characters), `seed`, and `bypassPromptExpansion`. All
-three also take an image input: read it off the schema.
+three also take an image input, although the catalog lists them under `txt2img` only. With a source
+image, find them by `search`: `recommend` with `img2img` may leave them out.
 
 ## Size is the asset, and the style can lock it
 
@@ -149,9 +150,14 @@ Two lanes reach pixel art, and `recommend` orders them for the request at hand:
   reduction).
 
 Call `recommend` with `capability="txt2img"` (or `"img2img"` with a source) and the user's own
-words, and price the exact payload with `dry_run`. Look elsewhere when the request needs more than
-384 px per side natively, an animation outside the four types, more than four walk directions, a
-character holding a prop through an action, or a tileset that must follow a detailed layout brief.
+words, and price the exact payload with `dry_run`. Look elsewhere when the request needs one of
+these:
+
+- more than 384 px per side natively;
+- an animation outside the four types, or more than four walk directions;
+- a character holding a prop through an action;
+- a tileset that must follow a detailed layout brief.
+
 At authoring time, one tileset run returned a different set from the brief and one character run got
 a prop wrong. These are single runs: when the output matters and the lanes look close, run one
 same-input test.

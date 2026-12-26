@@ -53,8 +53,10 @@ to 4096 pixels per side or over 16 megapixels is resized to fit.
 
 Tier notes:
 
-- Pro, Utility Pro, and Pro SVG take the same fields as their standard siblings. No field states a
-  size, so read `width` and `height` off `asset_get` after the first run.
+- Pro, Utility Pro, and Pro SVG take the same fields as their standard siblings. They differ in
+  size.
+- Catalog sizes: about 1 MP on base and Utility, about 4 MP on Pro and Utility Pro (2048 by 2048 for
+  a square). The SVG canvas is 1024 by 1024 for a square, and 2048 by 2048 on Pro SVG.
 - Flash maps every ratio to about 1K pixels.
 - Utility targets product shots, banners, and app promos. Its schema equals the base member's, so
   judge the difference on one same-prompt pair before routing a batch to it.
@@ -117,7 +119,8 @@ paths.
 Hard limits, read from the schemas:
 
 - An image must guide the result (product, face, style, layout, mask): no member accepts one. Run
-  `recommend` with capability `img2img` and the user's own words.
+  `recommend` with capability `img2img` and the user's own words, naming SVG when the output must be
+  vector.
 - Exact pixel dimensions, or a ratio outside the presets: only Flash goes past six shapes, and no
   member takes a width and height.
 - Reproducibility or several candidates per run on a Pro, Utility, or SVG member: neither exists
@@ -191,8 +194,7 @@ check only when the brief depends on that property.
 
 ## Related skills
 
-- `scenario-ideogram`: when a logo or poster needs exact text with a transparent PNG or SVG.
-- `scenario-gemini-image`: when an image must guide the result and SVG output is also wanted.
+- `scenario-ideogram`: when a logo or poster needs exact text on a transparent PNG.
 - `scenario-image`: for what all image families share.
 
 ## Common mistakes

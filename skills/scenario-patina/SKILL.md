@@ -91,8 +91,8 @@ material (stone, plaster, wood, fabric, paper, metal foil, ground covers).
   and a travertine read as wood; both were replaced by a second run.
 - On Material Extract the prompt only names which surface to take: "the brick wall", "the wooden
   floor". There is no mask. At authoring time one extraction was refused by the provider's content
-  check, while a room photo with the prompt "the floor" returned a flat top-down oak-plank tile with
-  no perspective, no furniture, and no visible seam in a 2 by 2 tiling. Test your own photo before
+  check. A room photo with the prompt "the floor" returned a flat top-down oak-plank tile with no
+  perspective, no furniture, and no visible seam in a 2 by 2 tiling. Test your own photo before
   planning a batch.
 - Image to Maps expects a flat texture or a straight photo of a surface. For a surface seen in
   perspective inside a scene, use Material Extract.
@@ -108,12 +108,12 @@ authoring time the labels were `texture-albedo`, `texture-normal`, `texture-smoo
   returned exactly `texture-normal` and `texture-smoothness`, with dark mortar and light brick
   faces: smoothness values. `asset_display` the map for a finish you know (polished against matte)
   before inverting it, then calibrate roughness in the engine.
-- An empty `maps` list is read as the default, all five maps: on Material Extract it returned six
-  assets at authoring time, the five maps and the base texture.
+- The schema says clearing every map skips the PBR step and returns the texture alone. An
+  authoring-time run disagreed: an empty `maps` list on Material Extract returned six assets, the
+  five maps and the base texture. Count what comes back.
 - A one-entry list is honored: `maps: ["basecolor"]` returned the base texture
   (`inference-txt2img-texture`) and `texture-albedo`. To keep the texture alone, send one map and
-  ignore it. In that run the price did not drop with fewer maps: `dry_run` before trimming `maps` to
-  save.
+  ignore it. `dry_run` prices fewer maps lower.
 - Metalness can be wrong on non-metals: on Image to Maps a pearl surface can read as metal. Drop
   `metalness` from `maps` for surfaces that are plainly dielectric, or rebuild the metal mask from
   color.
@@ -154,9 +154,12 @@ Call `recommend` with `capability="txt2img"` (or `"img2img"` for a source textur
 words about the material, then `dry_run`. A set can keep this family's maps and take one finish's
 color from another member. When the look matters, run the same brief on both lanes once.
 
-Look elsewhere when the request is a picture of an object, a texture painted onto a specific mesh
-with its UVs (a 3D texturing member, see `scenario-3d`), a base texture above 2,048 px, or an
-upscale of an existing color texture.
+Look elsewhere when the request is one of these:
+
+- a picture of an object;
+- a texture painted onto a specific mesh with its UVs: `recommend` with capability `3d23d`;
+- a base texture above 2,048 px;
+- an upscale of an existing color texture.
 
 ## Check the result
 
@@ -188,10 +191,7 @@ check only when the brief depends on that property.
 - `scenario-patina-retexture`: when an existing GLB or Blender scene must be retextured with PATINA
   maps per material, geometry untouched.
 - `scenario-textures`: for model-agnostic texture work and engine sizing.
-- `scenario-meshy`: when an existing mesh must be retextured from a prompt.
 - `scenario-image-editing`: when an existing color texture needs upscaling.
-- `scenario-image`: for the color-only lane, a stylized or hand-painted look from general image
-  members.
 
 ## Common mistakes
 

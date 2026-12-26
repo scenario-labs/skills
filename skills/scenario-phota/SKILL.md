@@ -55,13 +55,14 @@ background").
 ## The editor: the first image is the source
 
 `referenceImages` is required and is an array even for one image. The first image is the primary
-source: it is the photo that gets edited. Up to nine more can follow. Use them as references (a
-garment, a place, a person); the schema states only that the first is primary. Refer to them by
-order in the prompt ("dress her in the coat from the second image"). At authoring time, one run used
-the second image as the place: a photo of a man edited into an illustrated bakery came back as that
-same bakery, with the man recognizable (glasses, hair, shirt) but redrawn in the illustration's
-style, on a 1365 by 768 canvas with `aspectRatio` on auto. When the second image is not a photo,
-expect the person to take its style, and confirm on one run before a batch.
+source: it is the photo that gets edited. Up to nine more can follow as references (a garment, a
+place, a person). Refer to them by order in the prompt ("dress her in the coat from the second
+image").
+
+When a reference is not a photo, the person can take its style, so confirm on one run before a
+batch. At authoring time, one run placed a photo of a man in an illustrated bakery given as the
+second image. The bakery was kept and the man stayed recognizable (glasses, hair, shirt), but he was
+redrawn in the illustration's style. The output was 1365 by 768 with `aspectRatio` on auto.
 
 `aspectRatio: "auto"` lets the member choose. Set a ratio only when the edit should also re-frame.
 
@@ -84,36 +85,37 @@ prompt is a new photo, not a larger copy of the `1K` pick. Two routes follow:
 
 Enhance takes one `image` and nothing else but `numOutputs`. There is no prompt, factor, size, mode
 or strength. Several outputs are alternative versions of the same pass. The schema promises better
-quality with the person's identity kept and states no output size. Limit: Enhance does not enlarge.
-One run on a clean 2048 by 2048 portrait returned 2048 by 2048, the same face, and only a subtle
-change (less lens glare, a slightly cleaner background) at authoring time. For a larger file or a
-visible gain on an already clean photo, this member is the wrong tool: call `recommend` with
-`capability="img2img"` and the user's words for an upscale, then run Enhance on the result only if
-the identity pass is wanted. `asset_get` the output for `width` and `height` and compare with the
+quality with the person's identity kept and states no output size.
+
+Do not count on Enhance to enlarge. At authoring time, one run on a clean 2048 by 2048 portrait
+returned the same size, the same face, and only a subtle change (less lens glare, a slightly cleaner
+background). For a larger file or a visible gain on an already clean photo, call `recommend` with
+`capability="img2img"` and the user's words for an upscale. Run Enhance on the result only if the
+identity pass is wanted. `asset_get` the output for `width` and `height` and compare with the
 source. It is meant for photos of people.
 
 ## When to pick this family, when to look elsewhere
 
 Pick it for photos of people when a short contract and several candidates per run suit the job, and
-for an enhancement pass where identity must hold and no setting should be tuned. Two lanes exist for
-each job: these purpose-built members, and general-purpose frontier models. Hard limits that send
-the job elsewhere:
+for an enhancement pass where identity must hold and no setting should be tuned. Hard limits that
+send the job elsewhere:
 
 - a mask or a region-exact edit;
 - a seed or any repeatable output;
-- in-image text, a transparent background, or a ratio outside the five listed;
+- a transparent background, or a ratio outside the five listed;
+- in-image text: the schema does not state it;
 - an upscale to a stated factor or size, or one that follows a prompt;
 - illustration and stylized work: the members target photos.
 
-Run `recommend` with capability `txt2img` or `img2img` and the user's own words, and read both lanes
-from its answer. When two picks are close and the output matters, run one same-input test.
+Run `recommend` with capability `txt2img` or `img2img` and the user's own words. When two picks are
+close and the output matters, run one same-input test.
 
 ## Worked example: a headshot, an outfit change, an enhancement
 
 1. `search` with `target="models"`, `query="phota"`, `public=true`. Keep the three hits whose name
    starts with Phota (Text to Image, Edit, Enhance), e.g. `model_phota` for the generator (a live
-   hit at authoring time: re-discover each session; the query also returns unrelated members). Stop
-   and report on `no_match`.
+   hit at authoring time: re-discover each session; the query also returns unrelated members). No
+   hit: stop and report.
 2. `model_schema_get` on each before its run.
 3. `model_run` on the generator with `dry_run=true` and
    `parameters={"prompt": "A woman in her forties with short gray hair, seated at a wooden desk in a bright studio office. Soft daylight from a window on the right. Head and shoulders, eye level, shallow depth of field.", "aspectRatio": "3:4", "resolution": "1K", "numOutputs": 4}`.
@@ -130,8 +132,7 @@ from its answer. When two picks are close and the output matters, run one same-i
 
 ## Check the result
 
-Keep checks light: use what the job already returns, then one local look at the file. Run a heavier
-check only when the brief depends on that property.
+Use what the job already returns, then one local look at the file.
 
 - `asset_get` on source and output: compare `width` and `height` (Enhance returned the source size).
 - Edit: read the output size against the first reference, and check the first image is the one
@@ -150,15 +151,6 @@ check only when the brief depends on that property.
 - **Shape and candidates** (`aspectRatio`, `resolution`, `numOutputs`): one ratio across a set, and
   up to four candidates of one prompt to pick from before the `4K` run.
 
-## Related skills
-
-- `scenario-gemini-image`: when a masked edit or a transparent PNG is needed.
-- `scenario-qwen-image`: when an edit needs a seed or a trained LoRA.
-- `scenario-luma-image`: when the work is illustration, such as a manga or anime look, rather than
-  photos.
-- `scenario-image-editing`: when an upscale to a stated factor or size is needed.
-- `scenario-image`: for what image families share.
-
 ## Common mistakes
 
 - Putting a reference first in `referenceImages`: the first image is the one edited.
@@ -167,5 +159,5 @@ check only when the brief depends on that property.
 - Expecting `numOutputs` to return different subjects: it returns candidates of one prompt.
 - Running the `1K` pick again at `4K` from text and expecting the same photo: no seed exists.
 - Sending a prompt to Enhance: it has none, and no strength or factor either.
-- Assuming Enhance returns a larger file: it returns the source size.
+- Assuming Enhance returns a larger file: at authoring time it returned the source size.
 - Asking for 3:2, 2:3 or 21:9: the ratio list stops at 16:9, 4:3, 1:1, 3:4 and 9:16.

@@ -1,6 +1,6 @@
 ---
 name: scenario-pruna-image
-description: "Use when generating or editing images with Pruna's P-Image models on Scenario via MCP: fast text-to-image drafts at a free pixel size, instruction edits and multi-image composites from up to 10 images, restyle, relight, outfit or text swaps, posters and layouts with exact in-image text, virtual try-on of garments on a person, or upscaling a still to 8 MP. Keywords: Pruna, P-Image, P-Image Edit, P-Image Ideogram, P-Image Try-On, P-Image Upscale, txt2img, img2img, thinking, turbo."
+description: "Use when generating or editing images with Pruna's P-Image models on Scenario via MCP: text-to-image up to 8 MP, edits by instruction or mask, composites from up to 10 images, transparent cut-outs, a style reference, posters with exact in-image text, virtual try-on of garments on a person, or upscaling a still. Keywords: Pruna, P-Image 2, P-Image Edit, P-Image Ideogram, P-Image Try-On, P-Image Upscale, txt2img, img2img, inpaint, thinking, turbo."
 license: MIT
 ---
 
@@ -8,76 +8,96 @@ license: MIT
 
 ## Overview
 
-P-Image, Pruna's image family on Scenario, is five members with one job each: a text-to-image
-generator, an instruction editor that also composes from several images, a text-rendering generator
-with a reasoning dial, a garment try-on, and an upscaler. No member infers a mode from its inputs,
-so pick the member by the job. Every member returns one image per run, and none exposes a mask, a
-negative prompt, an output count, or an output format. The provider says larger models may suit
-highly complex or reasoning-heavy tasks.
+P-Image, Pruna's image family on Scenario, is five members:
+
+- P-Image 2: text to image, and edits.
+- P-Image Edit: instruction edits and composites.
+- P-Image Ideogram: text and layouts.
+- P-Image Try-On: garments on a person.
+- P-Image Upscale: a larger still.
+
+Every member returns one image per run. None exposes a negative prompt, an output count, or an
+output format.
 
 Treat `model_schema_get` as the contract. Rules below marked "to test" come from the provider's
 guidance or from practitioner reports on related open-weight models, untested on Scenario at
 authoring time: check the first output.
 
-Connection and the core loop: see the `scenario` skill in this repo; model-agnostic image work: the
-`scenario-image` skill; crops, composites, and other tool-model edits: the `scenario-image-editing`
-skill; animating a still: the `scenario-pruna-video` skill; a portrait that speaks: the
-`scenario-lipsync-avatars` skill. If a sibling skill named here is missing from your available
-skills, load it with `skill_get` (Scenario MCP) or ask the user to install it
-(https://github.com/scenario-labs/skills#install); unattended, proceed from tool schemas and flag
-the gap.
+Connection and the core loop: see the `scenario` skill in this repo. If a sibling skill named here
+is missing from your available skills, load it with `skill_get` (Scenario MCP) or ask the user to
+install it (https://github.com/scenario-labs/skills#install); unattended, proceed from tool schemas
+and flag the gap.
 
 ## Quick reference
 
 The job decides the member (input names from the live schema):
 
-| Job                                                      | Member           | Inputs that trigger it                                                               |
-| -------------------------------------------------------- | ---------------- | ------------------------------------------------------------------------------------ |
-| Text to image at a free pixel size                       | P-Image          | `prompt`, `width`, `height`                                                          |
-| Text to image with exact words, posters, layouts         | P-Image Ideogram | `prompt` holding the words, `thinking`, `imageSize` or custom pixels                 |
-| Change, add, remove, relight, restyle, swap text, outfit | P-Image Edit     | `referenceImages` with the source first, plus `prompt`                               |
-| Compose one picture from several images                  | P-Image Edit     | `referenceImages`, each called "image 1", "image 2" in `prompt`                      |
-| Dress a person in garments, optional repose              | P-Image Try-On   | `personImage`, `referenceImages` (garments), optional `referencePose` and `prompt`   |
-| Enlarge a still                                          | P-Image Upscale  | `image`, `upscaleMode` with `target` or `factor`, `enhanceDetails`, `enhanceRealism` |
+| Job                                          | Member           | Inputs that trigger it                                                |
+| -------------------------------------------- | ---------------- | --------------------------------------------------------------------- |
+| Text to image, photoreal or with quoted text | P-Image 2        | `prompt`, `aspectRatio`, `megapixels`                                 |
+| Text to image in the look of a reference     | P-Image 2        | `prompt`, `styleImage`                                                |
+| One precise change, the rest kept            | P-Image 2        | one `referenceImages` entry, `precision: "high"` or `mask`            |
+| Transparent cut-out                          | P-Image 2        | `background: "transparent"`                                           |
+| Posters and layouts with exact words         | P-Image Ideogram | `prompt` holding the words, `thinking`, `imageSize`                   |
+| Relight, restyle, swap text or outfit        | P-Image Edit     | `referenceImages` with the source first, plus `prompt`                |
+| Compose one picture from several images      | P-Image Edit     | `referenceImages`, each called "image 1", "image 2" in `prompt`       |
+| Dress a person in garments, optional repose  | P-Image Try-On   | `personImage`, `referenceImages` (garments), optional `referencePose` |
+| Enlarge a still                              | P-Image Upscale  | `image`, `upscaleMode` with `target` or `factor`                      |
+
+Both editors take up to 10 images. The catalog says P-Image 2 is less reliable at combining several
+into one scene. It can also partly ignore relighting, many changes at once, or a change to text
+already in the image: try P-Image Edit for those. Flat 2D illustration and busy scenes are weaker on
+P-Image 2.
 
 Limits and dials at authoring time:
 
-| Member           | Size                                                              | Draft-to-final dial                  | Seed | Prompt rewrite                    |
-| ---------------- | ----------------------------------------------------------------- | ------------------------------------ | ---- | --------------------------------- |
-| P-Image          | `width` and `height`, 256 to 1440 px, multiples of 16             | pixel size                           | yes  | none                              |
-| P-Image Ideogram | ratio plus `imageSize` 1K or 2K, or custom up to 2560 px and 6 MP | `thinking`, five levels; `imageSize` | yes  | `promptUpsampling`, on by default |
-| P-Image Edit     | `aspectRatio` only; default `match_input_image` follows image 1   | `turbo`, on by default               | yes  | none                              |
-| P-Image Try-On   | person image size kept (`preserveInputSize`, on by default)       | `turbo`, off by default              | yes  | none                              |
-| P-Image Upscale  | `target` 1 to 8 MP, or `factor` 1 to 8 per side capped at 8 MP    | `target` or `factor`                 | no   | no prompt field                   |
+| Member           | Size                                                                 | Draft-to-final dial                  | Seed | Prompt rewrite                    |
+| ---------------- | -------------------------------------------------------------------- | ------------------------------------ | ---- | --------------------------------- |
+| P-Image 2        | ratio plus `megapixels` 0.25 to 8, or custom 256 to 3584 px per side | `mode`, `megapixels`                 | yes  | `promptUpsampling`, on by default |
+| P-Image Ideogram | ratio plus `imageSize` 1K or 2K, or custom up to 2560 px and 6 MP    | `thinking`, five levels; `imageSize` | yes  | `promptUpsampling`, on by default |
+| P-Image Edit     | `aspectRatio` only; default `match_input_image` follows image 1      | `turbo`, on by default               | yes  | none                              |
+| P-Image Try-On   | person image size kept (`preserveInputSize`, on by default)          | `turbo`, off by default              | yes  | none                              |
+| P-Image Upscale  | `target` 1 to 8 MP, or `factor` 1 to 8 per side capped at 8 MP       | `target` or `factor`                 | no   | no prompt field                   |
+
+The first P-Image is superseded by P-Image 2: `search` still returns it, tagged Deprecated.
 
 Member ids do not share one prefix, so confirm each with `search` instead of rebuilding it.
 
 Facts an agent guesses wrong:
 
-- P-Image has no `aspectRatio` field, although its field text mentions one. Set `width` and `height`
-  on every run; the default is 1216 by 832.
-- On P-Image Ideogram, `imageSize` is ignored once `aspectRatio` is `custom`, and `width` and
-  `height` become required.
+- With `aspectRatio: "custom"` on P-Image 2 or P-Image Ideogram, `width` and `height` are required
+  and `megapixels` or `imageSize` is ignored.
+- On P-Image 2, `aspectRatio` defaults to `match_input_image`: set a ratio for text to image.
+- P-Image 2 `mask` and `precision: "high"` take exactly one reference image and need
+  `mode: "quality"`. White marks the area to edit. The result keeps the image's size, scaled down
+  above about 4.4 MP, and is billed at that size.
+- P-Image 2 `styleImage` works for text to image only, never with `referenceImages` or
+  `mode: "max"`, and ignores `megapixels`.
+- P-Image 2 `background: "transparent"` is unavailable with `mode: "max"` or 8 MP.
+- `dry_run` priced excluded P-Image 2 combinations without an error at authoring time (transparent
+  at 8 MP, high precision in speed mode). Hold to the schema yourself.
 - P-Image Edit needs at least one image: there is no text-only run.
 - Every `prompt` caps at 2,048 characters.
 - Image arrays stay arrays for one asset: a bare value is ignored.
-- Variants are separate runs with different seeds.
+- Variants are separate runs with different seeds. On P-Image 2, `creativity` sets how far seeds
+  differ: 1 (default) gives a different image each time, 0.3 to 0.5 keeps characters and
+  composition.
 
 ## Draft low, finish once
 
 - **P-Image Ideogram.** `thinking` and `imageSize` both move the price, and the default `thinking`
   is `high`, so state the level on purpose. Provider guidance: `very low` and `low` for drafts
   (`low` shows artifacts and fails hard text), `medium` for everyday work, `high` at 2K or
-  `very high` for difficult, dense, or small text, `very high` for hero assets only. The provider
-  calls the levels "not a strict worse-to-better ladder", and `high` can add detail nobody asked for
-  to a vague prompt. Raise one step only when a named requirement failed.
-- **P-Image.** Draft small to settle the prompt, then render the final size. A size change is
-  reported to give a different image on the same seed (related model, to test), so choose the size
-  before hunting seeds. Past 1440 px per side, finish through P-Image Upscale.
+  `very high` for difficult, dense, or small text, `very high` for hero assets only. On a vague
+  prompt, `high` can add detail nobody asked for. Raise one step only when a named requirement
+  failed.
+- **P-Image 2.** Draft with `mode: "speed"` or `"cost"` (cheapest, may wait longer) at a low
+  `megapixels`, then finish in `quality`. `max` takes 20 to 40 seconds longer. 8 MP is generated at
+  4 MP and upscaled. A size or mode change may give a different image on the same seed (to test).
 - **P-Image Edit.** Keep `turbo: true` for a simple single change. Set `turbo: false` for
   composites, text edits, and restyles: the schema recommends it for complicated tasks. At authoring
   time, a first composite run with `turbo: false` kept image 1's ratio and scene and added a contact
-  shadow, but "about one quarter of the frame height" gave a bottle at 44 percent, and "keep the
+  shadow. But "about one quarter of the frame height" gave a bottle at 44 percent. And "keep the
   label from image 2" made it draw a label the source bottle did not have. The rerun that passed
   (about 28 percent of the height, no label) stated the size as a scene fact and the label as an
   exclusion: "The bottle is small in the frame: its height is about one quarter of the image height,
@@ -89,15 +109,14 @@ Facts an agent guesses wrong:
   `enhanceRealism` "can deviate more from the original", so leave it off when a face, a label, or a
   product must stay identical. The provider warns that both enhance switches amplify the flaws of a
   weak source. Feed the original file, never a pre-enlarged copy (to test).
-- Run `dry_run=true` after any change to a dial above.
-- For a repeatable image on P-Image Ideogram, set `seed` and turn `promptUpsampling` off once the
-  prompt is final: whether the rewrite is stable across runs is to test.
+- For a repeatable image on P-Image 2 or P-Image Ideogram, set `seed` and turn `promptUpsampling`
+  off once the prompt is final: whether the rewrite is stable across runs is to test.
 
 ## Prompting by member
 
-**P-Image.** Provider formula: subject, behavior, style, environment, in 20 to 50 concrete words.
-Describe what should be seen instead of negating what should not. Route dense readable text to
-P-Image Ideogram.
+**P-Image 2.** Put exact words in double quotes and name the surface that carries them. Turn
+`promptUpsampling` off to keep a detailed prompt as written. For an edit, call references "image 1",
+"image 2", and state one change. Route dense layouts to P-Image Ideogram.
 
 **P-Image Ideogram.** Put every word that must appear in double quotes, say where each block goes,
 and keep the copy short with fewer and larger text elements. Leave `promptUpsampling` on for a
@@ -111,7 +130,6 @@ before rerolling (to test).
 - Write "Change [one thing]. Keep [identity, pose, lighting, background] identical." and repeat the
   keep line on every round.
 - Make one change per run. Chain edits by passing each output back as image 1.
-- Name the source element in plain nouns and avoid pronouns.
 - For text, quote both strings: `Replace "OPEN" with "CLOSED", same letter style, size and place`.
   Regenerate a dense multi-panel layout instead of editing it.
 - For several images, image 1 is the one edited and sets the ratio. Give every other image a role by
@@ -128,8 +146,6 @@ time: check the first output.
 - For a full restyle, name the style first and end with "same pose, same layout, same framing". A
   list of objects to keep held those objects in the old style.
 - An edit redraws the whole image, so pose and small details can drift. Compare with the source.
-- There is no mask. A local edit is a chain: crop the region, edit the crop, composite it back (see
-  `scenario-image-editing`).
 - An `aspectRatio` other than the source's is accepted, and the schema does not say whether the
   frame is extended, redrawn, or cropped. Test it before using it as an outpaint.
 
@@ -145,18 +161,16 @@ metallic fabric were the usual failures: route those to a general-purpose editin
 
 Hard limits decide first:
 
-- One image per run, no mask, no negative prompt, no transparent background setting.
-- 1440 px per side on P-Image, 6 MP on P-Image Ideogram, 8 MP through P-Image Upscale.
+- Mask, style image, and transparent output exist on P-Image 2 only.
 - No size control on P-Image Edit beyond the ratio. Read the delivered size with `asset_get`.
-- No reference image on the two generators, so a look held across images goes through P-Image Edit.
+- No reference image on P-Image Ideogram.
+- No edge, depth, or pose map on any member, except the pose image of P-Image Try-On.
 
-Each job then has two lanes. The purpose-built lane is a member with fixed inputs for the job
-(try-on, upscale, text rendering), suited to volume and to one step of a pipeline. The
-general-purpose lane is a frontier image model that generates and edits from many references in one
-call. Call `recommend` with capability `txt2img` for generation or `img2img` for edits, try-on, and
-upscaling, passing the user's own words, and let it order the candidates. A model too new to be
-measured is not a weak one. When two candidates are close and the output matters, run the same input
-on both and compare.
+Each job then has two lanes. Purpose-built: a member with fixed inputs for the job (try-on, upscale,
+text rendering). General-purpose: a frontier image model that generates and edits from many
+references in one call. Call `recommend` with capability `txt2img` for generation or `img2img` for
+edits, try-on, and upscaling, passing the user's own words, and let it order the candidates. When
+two candidates are close and the output matters, run the same input on both and compare.
 
 ## Worked example: a product placed into a scene
 
@@ -191,35 +205,28 @@ check only when the brief depends on that property.
 
 ## What you can control and keep consistent
 
-- **Numbered images** (`referenceImages`, up to 10, Edit): image 1 is edited and sets the ratio, the
-  others play a stated role; chaining outputs as image 1 holds a scene across changes.
+- **Numbered images** (`referenceImages`, up to 10, Edit and P-Image 2): each plays a stated role.
+  On Edit, chaining outputs as image 1 holds a scene across changes.
 - **Person, garments and pose** (`personImage`, up to 11 garments in `referenceImages`,
   `referencePose`, Try-On): one person dressed in each outfit, or reposed.
-- **Pixel size** (`width`, `height`, 256 to 1440 px, P-Image): one exact size for every image of a
-  set.
+- **Masked or precise edit** (`mask`, `precision: "high"`, P-Image 2): everything outside the edit
+  is kept.
+- **Look and variation** (`styleImage`, `creativity`, P-Image 2): one style across text-to-image
+  runs, and how far seeds differ.
 - **Text care and repeatability** (`thinking`, `seed` with `promptUpsampling` off, Ideogram): trade
   speed for layout and spelling, then fix the final prompt.
-- **Upscale fidelity** (`upscaleMode`, `enhanceRealism` off, Upscale): a megapixel target or factor
-  that keeps faces and labels identical.
+- **Upscale fidelity** (`upscaleMode`, `enhanceRealism` off, Upscale): a megapixel target or factor,
+  with the least deviation.
 
 ## Related skills
 
-- `scenario-flux-image`: when objects must be placed by bounding box or a control image must fix the
-  layout.
-- `scenario-z-image`: when a layout or a pose must be locked by an edge, depth or pose map.
-- `scenario-gemini-image`: when an edit needs a mask.
-- `scenario-product-shots`: when a product image is the deliverable.
+- `scenario-image-editing`: for crops, composites, and other tool-model edits.
 
 ## Common mistakes
 
-- Sending `aspectRatio` to P-Image: the field does not exist there. Set `width` and `height`.
+- Picking the Deprecated first P-Image from `search`: use P-Image 2.
+- Sending two references with a `mask`, or a mask outside `mode: "quality"`.
 - Setting `imageSize: "2K"` together with `aspectRatio: "custom"`: the size is ignored.
-- Leaving `thinking` on its `high` default for drafts, or jumping to `very high` before a lower
-  level failed on something specific.
-- Running P-Image Edit with no image, or with a bare asset id where the schema wants an array.
-- Asking for several changes in one edit run.
-- Leaving `turbo` on for a composite or a text edit.
-- Turning `enhanceRealism` on for a face or a product that must stay identical.
 - Upscaling a rejected image to rescue it: the upscaler does not fix a weak source.
 - Writing a prompt for flat-lay garments on P-Image Try-On, or sending eyewear, gloves, or handheld
   items.

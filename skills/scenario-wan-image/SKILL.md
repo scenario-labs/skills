@@ -8,17 +8,16 @@ license: MIT
 
 ## Overview
 
-Wan's image line on Scenario is two members with one schema: a standard member and a Pro member.
-Each generates from text, edits an input image by instruction, transfers a style, builds a new
-picture from several references, and returns a consistent set of related images from one prompt. The
-inputs you fill decide the job. There is no mode field. Discover members with `search` and treat
-`model_schema_get` as the contract.
+Wan's image line on Scenario is two members whose schemas differ only in `size`: a standard member
+and a Pro member. Each generates from text, edits an input image by instruction, transfers a style,
+builds a new picture from several references, and returns a consistent set of related images from
+one prompt. The inputs you fill decide the job. There is no mode field. Discover members with
+`search` and treat `model_schema_get` as the contract.
 
 Wan video members, including what to do with a first frame or a reference still once it exists: the
 `scenario-wan` skill. Connection and the core loop: the `scenario` skill in this repo;
-model-agnostic image work: `scenario-image`; a same-input test against another family:
-`scenario-model-comparison`. If a sibling skill named here is missing from your available skills,
-load it with `skill_get` (Scenario MCP) or ask the user to install it
+model-agnostic image work: `scenario-image`. If a sibling skill named here is missing from your
+available skills, load it with `skill_get` (Scenario MCP) or ask the user to install it
 (https://github.com/scenario-labs/skills#install); unattended, proceed from tool schemas and flag
 the gap.
 
@@ -42,11 +41,14 @@ What separates the members:
 | Standard | `1K`, `2K`, and exact sizes up to 2048 px per side | same values       |
 | Pro      | adds `4K` and exact sizes up to 4096 px per side   | 1K and 2K only    |
 
-- `size` is the only sizing field. There is no `aspectRatio`. A tier (`1K`, `2K`, `4K`) sets the
-  detail, and an exact size sets the shape, written width by height with an asterisk: `"1280*720"`.
+- `prompt` is required and capped at 5,000 characters.
+- `size` is the only sizing field and defaults to `2K`. There is no `aspectRatio`. A tier (`1K`,
+  `2K`, `4K`) sets the detail, and an exact size sets the shape, written width by height with an
+  asterisk: `"1280*720"`.
 - The exact sizes cover five shapes: 1:1, 16:9, 9:16, 4:3, and 3:4. Read the list on each member.
 - `images` takes 0 to 9 entries and must be an array, even for one image.
-- `seed` exists on both members. `numOutputs` is a cost input.
+- `seed` exists on both members. `numOutputs` is a cost input. `size` is not: `dry_run` priced `1K`
+  and `4K` the same on Pro at authoring time.
 - `thinkingMode` is on by default. It applies to text to image only, outside image set mode, and it
   is slower.
 - No member takes a mask, a negative prompt, a strength value, or a LoRA.
@@ -74,11 +76,10 @@ below was untested on Scenario at authoring time: check the first output before 
   image: ...". The schema gives this wording.
 - Use it for ordered beats of one story, views of one subject, or a matching set of illustrations.
 - `numOutputs` is the size of the set when `imageSetMode` is true. At authoring time, a two-beat
-  prompt with `numOutputs: 1` returned one image (the second beat, no wide shot); the same kind of
-  prompt with `numOutputs: 2` (1280 by 720) returned two images, the wide shot of the keeper
-  climbing the cliff path and then the close-up at the lamp, in the order described, with the same
-  character in both (white beard, navy sweater, yellow oilskin coat). Set `numOutputs` to the number
-  of images you described, 1 to 4. Without a set it means several takes of one prompt.
+  prompt with `numOutputs: 1` returned one image, the second beat. The same kind of prompt with
+  `numOutputs: 2` returned both images in the order described, with the same character, beard, and
+  clothes. Set `numOutputs` to the number of images you described, 1 to 4. Without a set it means
+  several takes of one prompt.
 - A set with input images is not excluded by the schema and was untested at authoring time.
 
 ## Draft to final
@@ -103,7 +104,7 @@ family has no purpose-built member for a single operation.
 
 Run `recommend` with `txt2img` or `img2img` and the user's own words before committing. A member too
 new to be measured is absent from its answer, not a weak pick. When two picks are close and the
-output matters, run one same-input test (`scenario-model-comparison`).
+output matters, run one same-input test.
 
 Hard limits that send the request elsewhere (run `recommend` with the capability named):
 
@@ -159,9 +160,6 @@ check only when the brief depends on that property.
 
 ## Related skills
 
-- `scenario-gpt-image`: when an edit must stay inside an alpha mask.
-- `scenario-kling-image`: when an ordered series comes from one prompt, or tagged references keep a
-  character consistent.
 - `scenario-image-editing`: to upscale an approved image.
 - `scenario-wan`: to animate an approved still as a Wan first frame.
 

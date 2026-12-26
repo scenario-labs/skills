@@ -11,15 +11,15 @@ license: MIT
 Bria's family on Scenario holds two generative members and two tools. FIBO generates from text or
 from one inspiring image and returns a structured prompt with each result. FIBO Edit changes one
 image by instruction or under a mask, or combines up to four. RMBG cuts a subject out onto
-transparency. Upscale Exact enlarges an image and carries its alpha channel through. The family
-trait is repeatability: a seed plus a returned structured description reproduces a result. Discover
-members with `search` and treat `model_schema_get` as the contract.
+transparency. Upscale Exact enlarges an image and carries its alpha channel through. A seed plus the
+returned structured description reproduces a FIBO result. Discover members with `search` and treat
+`model_schema_get` as the contract.
 
 Connection and the core loop: see the `scenario` skill in this repo; model-agnostic image work: the
-`scenario-image` skill; tool models in general: the `scenario-image-editing` skill. If a sibling
-skill named here is missing from your available skills, load it with `skill_get` (Scenario MCP) or
-ask the user to install it (https://github.com/scenario-labs/skills#install); unattended, proceed
-from tool schemas and flag the gap.
+`scenario-image` skill; other upscalers, grades, and finishing tools: the `scenario-image-editing`
+skill. If a sibling skill named here is missing from your available skills, load it with `skill_get`
+(Scenario MCP) or ask the user to install it (https://github.com/scenario-labs/skills#install);
+unattended, proceed from tool schemas and flag the gap.
 
 ## Quick reference
 
@@ -38,8 +38,10 @@ Members and limits at authoring time (names from the live schema):
 | Remove the background         | RMBG          | `image`                                                    |
 | Upscale, transparency kept    | Upscale Exact | `image` + `upscaleFactor`                                  |
 
-Limits: prompts up to 2,048 characters, structured fields up to 30,000, images up to 10 MB each, one
-output per run. No negative prompt on any member. The two tools take no prompt.
+- Prompts run up to 2,048 characters and structured fields up to 30,000.
+- Images run up to 10 MB each on FIBO, FIBO Edit, and RMBG. Upscale Exact states no file size limit.
+- Every run returns one output. No member takes a negative prompt, and the two tools take no prompt.
+- An old request for Bria Remove Background goes to RMBG.
 
 ## The generator: three modes that exclude each other
 
@@ -48,19 +50,20 @@ FIBO runs in one of three modes, and the schema states they cannot be combined:
 1. **Prompt alone**, with an optional `style`: `kodak_film`, `hard_flash`, `hazy_dreamy` or
    `rough_realism`. A style applies with a prompt alone and at `1MP` only.
 2. **One reference image** to inspire the result, with or without a prompt. No `structuredPrompt`,
-   no `style`. The schema names no role for the image, so what the output keeps of it is yours to
-   check on one run.
+   no `style`. The schema names no role for the image, so check on one run what the output keeps.
 3. **A structured prompt** from a previous result. With that result's `seed` and no prompt it
    reproduces the image. With a new `prompt` it refines it, and the image itself is not sent back.
    No reference image, no `style`.
 
 One of `prompt`, `referenceImages` or `structuredPrompt` must be set.
 
-Sizing is `aspectRatio` (21 values, default `1:1`) and `resolution`. `1MP` gives about one megapixel
-at every ratio (1024 by 1024, 1408 by 792 at 16:9). `4MP` sets the longer side to 2048 px, so only
-`1:1` reaches four megapixels and 16:9 gives 2048 by 1152. The twelve widest ratios (16:10, 10:16,
-2:1, 1:2, 21:9, 9:21, 3:1, 1:3, 4:1, 1:4, 5:1, 1:5) exist at `1MP` only. `resolution` carries
-`cost_impact`.
+Sizing is `aspectRatio` (21 values, default `1:1`) and `resolution`, which is a cost input:
+
+- `1MP` (default) gives about one megapixel at every ratio: 1024 by 1024, or 1408 by 792 at 16:9.
+- `4MP` sets the longer side to 2048 px. Only `1:1` reaches four megapixels; 16:9 gives 2048
+  by 1152.
+- Twelve ratios exist at `1MP` only: 16:10, 10:16, 2:1, 1:2, 21:9, 9:21, 3:1, 1:3, 4:1, 1:4, 5:1,
+  1:5.
 
 For a series, set `seed` yourself on the first run and store the structured prompt with the asset.
 Each later image is then a refine of a known base instead of a fresh draw.
@@ -73,11 +76,11 @@ FIBO Edit always needs at least one image in `referenceImages`, an array even fo
 - **One image, a mask and a prompt.** White marks the region to edit, black the region to keep. The
   mask is resized to the image. It works with a single image only.
 - **Two to four images.** Refer to them as image 1, image 2 in the prompt. `aspectRatio: "auto"`
-  keeps the first image's shape; a fixed ratio applies in this mode only. The schema calls them all
-  images to edit and gives the later ones no role, so state each role in the prompt.
+  keeps the first image's shape; a fixed ratio applies in this mode only. The schema gives the later
+  images no role, so state each role in the prompt.
 - **Repeat.** Send the same images with the `structuredInstruction` the earlier edit returned and
-  its `seed`, in place of a prompt. The schema states reproduction only. Refining an edit by adding
-  a prompt to a structured instruction is not stated: test it before relying on it.
+  its `seed`, in place of a prompt. The schema states reproduction only. Adding a prompt to refine
+  an edit is not stated: test it before relying on it.
 
 The editor has no resolution setting and no transparency setting.
 
@@ -90,15 +93,13 @@ channel. There is no prompt to choose the subject, no color fill and no shadow.
 Upscale Exact takes one `image` with each side at least 256 px and an `upscaleFactor` from 1 to 4 in
 steps of 0.1 (default 2). The result is capped at 70 megapixels. `preserveAlpha` (default true)
 resizes existing transparency with the image; the member does not create transparency. It takes a
-`seed` and no prompt. Cost rises in steps with the output size: `dry_run` the exact factor.
+`seed`. Cost rises in steps with the output size: `dry_run` the exact factor.
 
 The members chain: generate, cut out, then upscale with alpha kept. Keep PNG through every hop.
 
-## When to pick this family, when to look elsewhere
+## When to look elsewhere
 
-Pick it when a result must be reproduced or varied in a controlled way, when an edit needs a mask,
-or when a cutout and an upscale must keep transparency. Most of these jobs have two lanes: a
-purpose-built tool and a general-purpose frontier model. Hard limits that send the job elsewhere:
+Hard limits that send the job elsewhere:
 
 - more than one reference on the generator, or more than four images on the editor;
 - several candidates in one run;
@@ -107,8 +108,8 @@ purpose-built tool and a general-purpose frontier model. Hard limits that send t
 - a cutout with a chosen subject, a color fill or a shadow;
 - in-image text set in a given font: the schema offers no control for it.
 
-Run `recommend` with capability `txt2img` or `img2img` and the user's own words, and read both lanes
-from its answer. When two picks are close and the output matters, run one same-input test.
+Run `recommend` with capability `txt2img` or `img2img` and the user's own words. When two picks are
+close and the output matters, run one same-input test.
 
 ## Worked example: a base image, then two controlled variants
 
@@ -121,39 +122,30 @@ from its answer. When two picks are close and the output matters, run one same-i
    Read the cost. Unattended, run only inside a budget or count the task states; otherwise report
    the price and stop. Then run it with `wait=false`.
 4. `jobs_wait` on the returned job id, re-called with `pending_job_ids` on timeout, never a second
-   `model_run`. `asset_display` the result. The structured prompt is not in the `model_run`,
-   `jobs_wait` or asset output: read it with `job_get` and `verbose=true`, field
-   `metadata.output.structured_prompt` (a JSON string), and store it next to the asset id.
-5. Variant: `model_run` with `dry_run=true`, then `wait=false` and `jobs_wait` as above, with
-   `parameters={"structuredPrompt": "<the JSON from step 4, unchanged>", "prompt": "Change the counter to dark walnut. Keep everything else.", "aspectRatio": "4:5", "resolution": "1MP", "seed": 4120}`.
+   `model_run`. `asset_display` the result.
+5. Read the structured prompt with `job_get` and `verbose=true`. At authoring time it sat in
+   `metadata.output.structured_prompt` (a JSON string), and `model_run`, `jobs_wait` and `asset_get`
+   did not return it. Store it next to the asset id.
+6. Variant: `model_run` with `dry_run=true`, then `wait=false` and `jobs_wait` as above, with
+   `parameters={"structuredPrompt": "<the JSON from step 5, unchanged>", "prompt": "Change the counter to dark walnut. Keep everything else.", "aspectRatio": "4:5", "resolution": "1MP", "seed": 4120}`.
    No `style` and no `referenceImages` in this mode.
-6. Final size: repeat the approved payload with `resolution: "4MP"` after a new `dry_run`. 4:5 is
-   available at `4MP`; the twelve widest ratios are not.
-
-## Replaced members
-
-| Old name               | Use instead |
-| ---------------------- | ----------- |
-| Bria Remove Background | Bria RMBG   |
+7. Final size: repeat the approved payload with `resolution: "4MP"` after a new `dry_run`. 4:5 is
+   available at `4MP`.
 
 ## Check the result
 
-Keep checks light: use what the job already returns, then one local look at the file. Run a heavier
-check only when the brief depends on that property.
+Use what the job already returns, then one local look at the file.
 
-- Read width and height with `asset_get`: a fixed 16:9 edit came back 1408x792 at authoring time. A
-  size or ratio asked is a request.
-- Edit with two images: one look at the result for the first image's scene kept and the object from
-  the second in place.
-- The structured prompt sits in `job_get` with `verbose=true` at
-  `metadata.output.structured_prompt`, not in `model_run`, `jobs_wait` or `asset_get`.
-- Reproducing a result from that prompt (same seed, no prompt) costs a second generation: only when
-  the brief depends on reproducibility.
+- Read width and height with `asset_get`: a fixed 16:9 edit came back 1408x792 at authoring time.
+- Edit with two images: look for the first image's scene kept and the object from the second in
+  place.
+- Reproducing a result to test it costs a second generation: do it only when the brief depends on
+  reproducibility.
 
 ## What you can control and keep consistent
 
-- **Structured prompt and seed** (`structuredPrompt`, `seed` on FIBO): reproduce a result exactly,
-  or refine it by one change, so a product or editorial series stays on one known base.
+- **Structured prompt and seed** (`structuredPrompt`, `seed` on FIBO): reproduce a result, or refine
+  it by one change, so a product or editorial series stays on one known base.
 - **One inspiring image** (`referenceImages` on FIBO): one picture steers the result; no role is
   stated, so check what it keeps on one run.
 - **Mask** (`mask` on FIBO Edit): limit an edit to the white region of a single image, the rest held
@@ -162,16 +154,6 @@ check only when the brief depends on that property.
   as image 1, image 2 in the prompt; `structuredInstruction` plus `seed` repeats an edit.
 - **Preserve alpha** (`preserveAlpha` on RMBG and Upscale Exact): keep or recompute existing partial
   transparency through a cutout then upscale chain.
-
-## Related skills
-
-- `scenario-gpt-image`: when an edit needs more than four images, or short exact text in the
-  picture.
-- `scenario-flux-image`: when up to 10 references must be combined, or objects placed with bounding
-  boxes.
-- `scenario-grok-imagine-image`: when a generation needs several candidates in one run, or up to
-  five references.
-- `scenario-image-editing`: when an upscale goes past factor 4, or a grade or color pass follows.
 
 ## Common mistakes
 
