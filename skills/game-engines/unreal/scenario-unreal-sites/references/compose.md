@@ -66,7 +66,7 @@ and still rules by its black and by the skyline it breaks, not by its size.
 
 An open story (a belfry, a lantern) shows sky only if its opening is **higher than its depth times
 the slope of the look**. The first one, 6.7 m high and 14 deep, showed its own far wall from 100 m;
-near 12 m it opened. For the same reason a low cap is never seen from its foot.
+made again some 12 m high, it shows sky. For the same reason a low cap is never seen from its foot.
 
 ## 4. What fell, written before the shape
 

@@ -7,8 +7,8 @@ sites went this road; each was changed by it.
 real ground, nothing saved to a map. Four more were walked in gray offline alone, then made, laid
 and walked in the game: two short stops on their own stones and logs. What the offline walk had not
 seen was the region's loose boulders on the ways between yards, four stops until a rule cleared
-them. A sunken site (rooms under the ground) was walked for a sixth of its way only: its road is not
-proven.
+them. A sunken site (rooms under the ground) was walked in gray for a sixth of its way only; rooms
+under the ground were walked whole once laid.
 
 ## 1. The plan is data, its measures written once
 
