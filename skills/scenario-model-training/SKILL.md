@@ -89,14 +89,17 @@ Training tools are not in the default toolset: get schemas with `scenario_tools_
    launched: report it instead of retrying. Training outlasts the server wait budget, so re-call
    with the returned `pending_job_ids` until completed; never poll `job_get`.
 7. Pick the epoch from the previews before generating: they sit on the model page in the web app,
-   and the strongest is rarely the last. The pick is the user's; unattended, generate with the model
-   as trained, say that the epoch choice was left open, and continue. Then `model_schema_get` on
-   your new model id and `model_run`; custom models carry their own parameter contract. A LoRA runs
-   on the base that the schema's `runs_as` and `run_with.required_arguments` name (see `scenario`)
-   and on no other variant of its family, with one documented exception, the Z-Image LoRAs that
-   carry across the Z-Image variants (base reference). A `size mismatch` or `weight dimension` error
-   at generation means another variant was sent as the base, not that the training failed: do not
-   retrain, re-read `run_with` and run the pair it names.
+   and the strongest is rarely the last. The pick is the user's; unattended, use the model as
+   trained and say that the epoch choice was left open. Unattended, generate only inside a count or
+   budget the task states: a training budget does not cover it. Otherwise report the `dry_run` quote
+   and stop. Then `model_schema_get` on your new model id and `model_run`; custom models carry their
+   own parameter contract. A LoRA runs on the base that the schema's `runs_as` and
+   `run_with.required_arguments` name (see `scenario`; an H3 video LoRA has no `run_with`: see
+   [references/video-lora.md](references/video-lora.md#generate)) and on no other variant of its
+   family, with one documented exception, the Z-Image LoRAs that carry across the Z-Image variants
+   (base reference). A `size mismatch` or `weight dimension` error at generation means another
+   variant was sent as the base, not that the training failed: do not retrain, re-read `run_with`
+   and run the pair it names.
 8. Manage: `models_list` with `filters: {"privacy": "private", "status": "trained"}` lists ready
    models. `model_get` with `include_description: true` fetches the full docs; `model_update` edits
    name, descriptions, privacy.
@@ -152,7 +155,7 @@ A video LoRA starts from the same `recommend_training` call with `modality: "vid
 `dataset_shape` `"video_clips"`, `"single_images"` (images only) or `"clips_with_references"`. It
 trains on images, clips, or clips paired with their references. The dataset rules, captions,
 pricing, and config fields differ from image training, and a license notice applies: follow
-[references/video-lora.md](references/video-lora.md) before starting one.
+[references/video-lora.md](references/video-lora.md) before training or running one.
 
 ## Voice cloning
 
