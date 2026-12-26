@@ -63,10 +63,12 @@ scale; no light, no plant, no rock. Put a red person of the body's height in eac
 
 Stand the volumes solid in an uncooked run with nothing saved, take the enemies off, 14 views at
 most, then the walk with the strict rule: a point taken within 65 cm, no jump, stop on a snag, feet
-and camera written at each point. **Where the tool set the player down further on is a stop**, even
-when every point was taken: read the stops beside the count. **Fix the time step**
-(`-UseFixedTimeStep -FPS=25`): at 1.8 s a frame a walk stopped at its third point. Compare the
-points reached with those asked, and the feet's height with the plan's floors.
+and camera written at each point. **Near is not through**: a point behind a thin wall is taken from
+this side, and only the next one, out of reach, makes the snag. So a route never ends just behind
+its last door or wall: end it well over 65 cm past it. **Where the tool set the player down further
+on is a stop**, even when every point was taken: read the stops beside the count. **Fix the time
+step** (`-UseFixedTimeStep -FPS=25`): at 1.8 s a frame a walk stopped at its third point. Compare
+the points reached with those asked, and the feet's height with the plan's floors.
 
 **Start on the road, never inside the place.** A port walked 1,479 points of 1,479 from its own
 square, and nobody could come to it: the road met a river with no bridge, four stops. **The bridge
