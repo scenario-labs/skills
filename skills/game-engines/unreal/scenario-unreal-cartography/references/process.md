@@ -8,7 +8,8 @@ its folder `sample/`, a region its folder `terrace_coast/` or `back_country/`): 
 or says its own in its side of the skill.
 
 A step is not finished by its check passing. It is finished when its picture, drawn at a coarse
-scale, is judged against the words of the brief.
+scale, is judged against the words of the brief. Unattended, an agent judges the coarse pictures to
+go on. The gate of step 9 stays open: report the pictures as awaiting a person's look.
 
 ## 0. The brief
 

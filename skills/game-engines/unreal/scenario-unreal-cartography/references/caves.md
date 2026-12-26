@@ -27,10 +27,10 @@ Use one stable id per request and process in id order.
 
 ## Solve on the surface
 
-1. Use the same height field, smoothed ways, blocks and water masks as the map. At a 4 m cell,
-   remove sea, off-map, nonpositive ground, pools, fresh water and stream corridors (width plus 4 m,
-   at least two cells). Keep one additional cell off water and borders. Also exclude towns, mapped
-   faces and open fissures.
+1. Use the same height field, smoothed ways, blocks and water masks as the map. At a 4 m cell, then
+   again at 2 m for the approach, remove sea, off-map, nonpositive ground, pools, fresh water and
+   stream corridors (width plus 4 m, at least two cells). Keep one additional cell off water and
+   borders. Also exclude towns, mapped faces and open fissures.
 2. Scan dry cells outside the host block within two cells of the face or the host. Test the eight
    principal directions into rock. The first stride stays open at path grade or less. Two strides
    into the rock the rise from the threshold must be at least one stride, using diagonal length
@@ -43,10 +43,11 @@ Use one stable id per request and process in id order.
    degrees of the outward direction. For distance d, preferred distance p and outward angle a,
    minimize `abs(d-p) + p*(1-cos(a))`. Tie-break by higher rise, then position, bearing, way id and
    way point.
-4. In order, test the straight approach on both 4 and 2 m grids. Step no more than half a cell,
-   reject corner cuts, and check neighboring cell height differences divided by distance against the
-   path grade. Choose the first passing candidate. Refuse when no safe site exists. Recompute to
-   check each recorded result after input changes.
+4. In order, test the straight approach on both 4 and 2 m grids, each with its own water and border
+   masks. Every cell crossed must be clear. Step no more than half a cell, reject corner cuts, and
+   check neighboring cell height differences divided by distance against the path grade. Choose the
+   first passing candidate. Refuse when no safe site exists. Recompute to check each recorded result
+   after input changes.
 5. Export the id, kind `cave`, block, position in meters east and north, size, reason, caption,
    bearing clockwise from north, two-way direction, rise, way id, approach point, distance and worst
    grade. Show an arch at the site, reserving room for a caption away from names. Never infer a

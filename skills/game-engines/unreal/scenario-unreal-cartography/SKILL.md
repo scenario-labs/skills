@@ -139,7 +139,9 @@ the **brief**. GATE: it has no fault, and every side of every region names what 
    unchanged to the byte.
 9. **The pictures.** The region at a meter a pixel, the world at two, in each language
    ([`references/pictures.md`](references/pictures.md)). GATE: a person reads which level is the
-   higher without the legend, and judges the picture against the words of the brief.
+   higher without the legend, and judges the picture against the words of the brief. Unattended,
+   write the sheet, then stop and report the pictures as awaiting that look: the gate is not passed
+   and nothing is frozen.
 10. **The sheet.** Written from the data and the check's own list. GATE: every level has its cause
     and its way up, every place its reason.
 11. **The hand-over.** Export the layers, freeze the region when it goes into use

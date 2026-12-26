@@ -11,11 +11,13 @@ The sample: [`../assets/sample/layers/terrace_coast/`](../assets/sample/layers/t
 ## Mixed ground on one terrain tile
 
 Carry the region id, biome id and a stable paint name together. Project each land at the same world
-vertices as the heights. At each vertex one owner has 255 and all others have zero. An outline with
-islands or holes uses ring parity. Resolve competing interiors by distance to the nearest boundary,
-deepest inside first. Use a stable tie order. Test each land boundary from both tiles at the same
-coordinates. Report submerged differences separately. Retain an existing common ocean. Never infer
-ownership from a percentage rounded for a report.
+vertices as the heights. At each vertex one owner has 255 and all others have zero. Take each land's
+rings after its ownership is settled ([C4](rules-water.md)), never from the written outlines: an
+overlap stays with the region opened first, or the frozen one. Lands then compete only by slivers,
+where their rings were simplified. An outline with islands or holes uses ring parity. Resolve those
+slivers by distance to the nearest boundary, deepest inside first. Use a stable tie order. Test each
+land boundary from both tiles at the same coordinates. Report submerged differences separately.
+Retain an existing common ocean. Never infer ownership from a percentage rounded for a report.
 
 Offshore, a winning coast can lie entirely outside the square. Take candidate rings from one common
 map model. Compare them at identical world vertices, translated back into each solver's native frame
@@ -64,7 +66,7 @@ not prove a specific platform's shader compilation.
 | A raster's format | PNG, one channel, 8 or 16 bits, never compressed with loss                                                                                                                                                                     | a class is a number, never a color                                                                      |
 | A vector          | JSON; a line is a list of points; a box is `[west, south, east, north]`                                                                                                                                                        | read by a script without a geometry library                                                             |
 | An id             | lower case, words joined by `_`, unique in its region; the world-wide name of a thing is `<region>/<id>`                                                                                                                       | G3: the game places by id                                                                               |
-| Off the region    | a raster says 0 outside the region's own land (but the height, which goes on under the sea and over a neighbor's ground)                                                                                                       | a ground has one owner (C4)                                                                             |
+| Off the region    | a raster says 0 outside the region's own land (but the height, which goes on under the sea and over a neighbor's ground, and `water.png`, which marks the sea 1 wherever it lies in the frame)                                 | a ground has one owner (C4)                                                                             |
 | The cell          | 4 m for a trial (the tool's default), 1 m for the hand-over                                                                                                                                                                    | the model is anchored in the world's meters (M2): the same ground at any cell                           |
 | The sums          | the manifest carries the sha256 of every layer, and of the region's data it was made from (a JSON file is summed with its line ends as LF)                                                                                     | a reader knows what it read and whether the map moved since                                             |
 
@@ -166,10 +168,10 @@ Compare every exported layer and every place file byte for byte.
   level, the pools of a wet ground.
 - **Form:** `water.json` (vector): `sea_level_m`; `rivers` (each: `id`, `width_m`, `ends`: sea,
   lake, river, falls_to_sea or goes_on_in:region; `line` as written from the source down; `course`:
-  `[east, north, bed's level]` every 16 m; `falls`: `[east, north, drop]`); `lakes` (`id`,
-  `level_m`, `level_from` data or model, `lobes`, `isles`, `ice`); `pools`
-  (`[east, north, radius]`). `water.png` (raster, 8 bits): 0 land, 1 sea, 2 lake, 3 pools and
-  channels, 4 ice.
+  `[east, north, bed's level]`, uneven steps of 16 m at most, so measure along it and never count
+  points; `falls`: `[east, north, drop]`); `lakes` (`id`, `level_m`, `level_from` data or model,
+  `lobes`, `isles`, `ice`); `pools` (`[east, north, radius]`). `water.png` (raster, 8 bits): 0 land,
+  1 sea, 2 lake, 3 pools and channels, 4 ice.
 - **Agreements:** a river's course never climbs (W1); a lake has one level (W5); the bed is in the
   height layer already, the course says the water's line.
 - **Meant reader:** the engine's water bodies (a river as a spline with a width, a lake at a level,
@@ -418,8 +420,8 @@ displacement separately.
 - **Form:** `borders.json` (vector): `borders`, each `to` (sea, a closure, a region), `kind` (coast,
   arm, land, rock_face, mountain, mist). A land border adds `owner` (the region that holds the
   ground: the one opened first, or the frozen one), `length_m`, and `points`:
-  `[east, north, the height of this region's ground]` every 16 m along it. Another side adds its
-  `side` and its `passage`.
+  `[east, north, the height of this region's ground]`, samples of the border's cells (8 to 11 m
+  apart in the sample), row by row from the north. Another side adds its `side` and its `passage`.
 - **Agreements:** one border, one owner (C4). The two regions' files give the same line; the heights
   are each one's own and agree within the check's number (C5).
 - **Meant reader:** the assembly of the regions' terrains, which proves the junction: no gap, no

@@ -62,7 +62,7 @@
 			"file": "water.json",
 			"kind": "vector",
 			"what": "the sea's level, each river with the level of its bed along its course, each lake with its level",
-			"sha256": "851b3a50dbf4e9992ec82c3f6cd004a3a6680b13467114e966885366d5a39200"
+			"sha256": "0c62a8e4cfe57073365405aa3c3dea9efd44b6d437e78d752b8d935b249b7883"
 		},
 		"water_classes": {
 			"file": "water.png",

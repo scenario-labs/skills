@@ -54,7 +54,10 @@ needs no editor, no cloud service and no account.
   fresh export of your own tool, with the same libraries and fonts, as the reference of a
   comparison.
 - **A model written anew from the sheets** gives a ground of the same character, never the same
-  cells: its noise is its own. It takes its own sums, so freeze the first region again with it.
+  cells: its noise is its own. It takes its own sums. So in your copy of the sample, before the
+  first `check`, remove the first region's `frozen.json` and freeze it again with your model. This
+  is for the disposable copy alone: a real region is unfrozen on the word of whoever directs the
+  project ([G1](growing.md)), never because its sums fail.
 - **`brief_one_region.json`** shows the form of a brief of one region. It is not checked against the
   two-region layout beside it.
 

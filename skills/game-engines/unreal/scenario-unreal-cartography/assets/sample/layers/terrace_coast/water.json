@@ -1,5 +1,5 @@
 {
-	"doc": "THE WATER. The sea is 0. rivers: line as written, from the source down; course: [east, north, the level of its bed] every 16 m (it never climbs); ends: sea, lake, river, falls_to_sea or goes_on_in:<region>; falls: [east, north, drop]. lakes: level from shore to shore (level_from: data where the brief of the water gives it, model where it is the middle height of its low). pools: [east, north, radius].",
+	"doc": "THE WATER. The sea is 0. rivers: line as written, from the source down; course: [east, north, the level of its bed], uneven steps of 16 m at most (it never climbs); ends: sea, lake, river, falls_to_sea or goes_on_in:<region>; falls: [east, north, drop]. lakes: level from shore to shore (level_from: data where the brief of the water gives it, model where it is the middle height of its low). pools: [east, north, radius].",
 	"sea_level_m": 0,
 	"rivers": [
 		{
