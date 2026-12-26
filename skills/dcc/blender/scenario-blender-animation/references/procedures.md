@@ -274,9 +274,10 @@ if prop.animation_data.action_slot is None:
 # or reuse one on purpose: prop.animation_data.action_slot = act.slots["OBHero"]
 ```
 
-Slot keys are identifiers, not display names: they carry the ID-type prefix, so the slot for object
-`Hero` is keyed `OBHero`, and `act.slots["Hero"]` raises `KeyError`. To look a slot up by display
-name, match the ID type too:
+Slot keys are identifiers, not display names: they carry the ID-type prefix, so an object slot named
+`Hero` is keyed `OBHero`, and `act.slots["Hero"]` raises `KeyError`. A new slot takes its object's
+name, but either can be renamed: for a slot already assigned, read
+`hero.animation_data.action_slot`. To look a slot up by display name, match the ID type too:
 
 ```python
 slot = next(s for s in act.slots if s.name_display == "Hero" and s.target_id_type == "OBJECT")
