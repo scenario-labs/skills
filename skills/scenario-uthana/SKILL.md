@@ -189,8 +189,6 @@ check only when the brief depends on that property.
   mechanical object, or an animation must be retargeted.
 - `scenario-video-to-motion`: when face capture or several performers are needed.
 
-- `scenario-3d-builder`: when a written instruction on a scene file should rig or keyframe it, with
-  named clips.
 - `scenario-3d`: for viewer, capture and engine import.
 
 ## Common mistakes

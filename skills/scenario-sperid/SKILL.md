@@ -18,10 +18,10 @@ The picture is the whole brief.
 
 Discover members with `search` and treat `model_schema_get` as the contract. Connection and the core
 loop: see the `scenario` skill in this repo; model-agnostic 3D work (viewer, capture, engine
-import): the `scenario-3d` skill; splats of whole scenes: the `scenario-3d-worlds` skill. If a
-sibling skill named here is missing from your available skills, load it with `skill_get` (Scenario
-MCP) or ask the user to install it (https://github.com/scenario-labs/skills#install); unattended,
-proceed from tool schemas and flag the gap.
+import): the `scenario-3d` skill. If a sibling skill named here is missing from your available
+skills, load it with `skill_get` (Scenario MCP) or ask the user to install it
+(https://github.com/scenario-labs/skills#install); unattended, proceed from tool schemas and flag
+the gap.
 
 ## Quick reference
 
@@ -175,8 +175,6 @@ check only when the brief depends on that property.
   or a mesh needs a rig, retargeting or a named skeleton standard.
 - `scenario-tripo`: when a text prompt, several views, quad topology or a face budget drive the
   build.
-- `scenario-sam-3d`: when several objects in one photo must become separate meshes.
-- `scenario-uthana`: when a humanoid needs motion outside the four loops, directed in plain words.
 
 ## Common mistakes
 

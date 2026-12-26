@@ -213,10 +213,6 @@ current generation when `recommend` returns it.
 
 - `scenario-rigging`: when the mesh must be rigged or animated, which no Hunyuan member does.
 - `scenario-tripo`: when the start is text, or a low-poly mesh must come textured in one run.
-- `scenario-sparc3d`: when a second image-to-3D lane is wanted for dense geometry; run both on the
-  same image.
-- `scenario-3d-builder`: when exact dimensions, named parts or a per-part edit of an uploaded mesh
-  is needed.
 - `scenario-3d`: for the viewer, captures and engine import.
 
 ## Common mistakes

@@ -179,7 +179,6 @@ check only when the brief depends on that property.
 - `scenario-tripo`: when a face count, quad topology or low-poly budget must be set on a clean
   isolated image.
 - `scenario-rigging`: when the body or object mesh must be rigged or animated.
-- `scenario-3d-worlds`: when a walkable environment or splat is wanted.
 - `scenario-3d`: for the viewer comparison and engine import.
 
 ## Common mistakes

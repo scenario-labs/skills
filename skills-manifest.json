@@ -425,7 +425,7 @@
     },
     {
       "name": "scenario-lipsync-avatars",
-      "description": "Use when making a person, character or animal speak or sing from speech on Scenario via MCP: a talking avatar from one portrait and a voice track or typed script, new speech on existing footage, a translated talking video, or a talking cutout. Keywords: OmniHuman, Creatify Aurora, Kling AI Avatar, Kling Lipsync, PixVerse Lipsync, MiniMax Lip Sync, Pruna P-Video Avatar, HeyGen Avatar, Talking Photo, Video Translate, lipsync, dubbing.",
+      "description": "Use when making a person, character or animal speak or sing from speech on Scenario via MCP: a talking avatar from one portrait and a voice track or typed script, new speech on existing footage, a translated talking video, or a talking cutout. Keywords: lipsync, talking head, dubbing, OmniHuman, Creatify Aurora, Kling AI Avatar, HeyGen Avatar, Talking Photo, Video Translate, Sync-3, React-1, Descript, VEED Fabric, PixVerse, MiniMax, P-Video Avatar.",
       "group": "Video and audio",
       "path": "skills/scenario-lipsync-avatars",
       "expert": false,

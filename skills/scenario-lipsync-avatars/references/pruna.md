@@ -6,15 +6,15 @@ both with `search` (`query="p-video"`, `public=true`).
 
 ## Contract at a glance
 
-| Contract      | P-Video 2 Pro Avatar                                               | P-Video 2 Pro Lipsync                      |
-| ------------- | ------------------------------------------------------------------ | ------------------------------------------ |
-| Required      | `image`, plus `voiceScript` or `audio`                             | `video` and `audio`                        |
-| Speech source | script read by `voice` in `voiceLanguage`, or an uploaded file     | uploaded file only                         |
-| Direction     | `voicePrompt` for delivery, `prompt` for the picture               | none: no prompt field                      |
-| Length        | follows the speech, up to 3 min; no `duration` field               | shorter of video and audio, capped at 60 s |
-| Size          | 480p or 768p; the portrait sets the ratio                          | source size and ratio, up to 1080p         |
-| Input caps    | portrait 20 MB; script 3,000 characters; audio 1 s to 3 min, 64 MB | video 10 min and 200 MB; audio 200 MB      |
-| Seed          | `seed`                                                             | `seed`                                     |
+| Contract      | P-Video 2 Pro Avatar                                               | P-Video 2 Pro Lipsync                            |
+| ------------- | ------------------------------------------------------------------ | ------------------------------------------------ |
+| Required      | `image`, plus `voiceScript` or `audio`                             | `video` and `audio`                              |
+| Speech source | script read by `voice` in `voiceLanguage`, or an uploaded file     | uploaded file only                               |
+| Direction     | `voicePrompt` for delivery, `prompt` for the picture               | none: no prompt field                            |
+| Length        | follows the speech, up to 3 min; no `duration` field               | shorter of video and audio, capped at 60 s       |
+| Size          | 480p or 768p; the portrait sets the ratio                          | source size and ratio, up to 1080p               |
+| Input caps    | portrait 20 MB; script 3,000 characters; audio 1 s to 3 min, 64 MB | video 10 min and 200 MB; audio 10 min and 200 MB |
+| Seed          | `seed`                                                             | `seed`                                           |
 
 On Avatar, an uploaded `audio` wins over `voiceScript`, and `voice` and `voiceLanguage` are then
 ignored. `voice` takes the full label from the schema, gender tag included. At authoring time the
@@ -32,7 +32,7 @@ all move the price, so `dry_run` the exact payload.
 
 Size the script to the seconds wanted before running: there is no other length control. The provider
 notes that long clips are stitched in chunks and a seam can show. The output stops at 768p: for more
-pixels, upscale the result (`scenario-pruna-video`).
+pixels, upscale the result (`recommend` with `capability="video2video"`).
 
 Observations at authoring time on the member this one replaced, each to test on the current member:
 
@@ -65,8 +65,8 @@ Observations at authoring time on the member this one replaced, each to test on 
    `parameters={"image": "asset_portrait", "voiceScript": "Hi, I'm Mira. Your order ships tomorrow morning.", "voice": "Kore (Female)", "voiceLanguage": "English (US)", "voicePrompt": "Warm and unhurried, with a small smile in the voice.", "prompt": "She looks into the lens, nods once, and blinks naturally. Static camera.", "resolution": "480p", "seed": 1}`.
    Unattended, run only inside a budget or count the task states; otherwise report the price and
    stop.
-5. Run with `wait=false`, then `jobs_wait` on the job id, re-called with `pending_job_ids` on
-   timeout, never a second `model_run`.
+5. Run with `wait=false`, then `jobs_wait` with the job id in `job_ids`. On timeout, call it again
+   with the returned `pending_job_ids`, never a second `model_run`.
 6. `asset_display` with sound: the words, the lips, the framing, then the length with `asset_get`.
 7. For the final, run the approved payload at `resolution: "768p"` after a new `dry_run`, inside the
    same budget. Whether the same seed returns the same take at the new size is to test.

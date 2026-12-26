@@ -16,11 +16,11 @@ the run: retargeting onto your own rig happens afterward in a DCC.
 
 Discover the members with `search` and treat `model_schema_get` as the contract. Connection and the
 core loop: see the `scenario` skill in this repo; meshes, rigging, and model-agnostic 3D work:
-`scenario-3d`; capture members that animate an uploaded mesh: `scenario-video-to-motion`. To render
-a character moving as a video instead of 3D data, hand off to `scenario-video`. If a sibling skill
-named here is missing from your available skills, load it with `skill_get` (Scenario MCP) or ask the
-user to install it (https://github.com/scenario-labs/skills#install); unattended, proceed from tool
-schemas and flag the gap.
+`scenario-3d`; capture members that animate an uploaded mesh: `scenario-video-to-motion`. These
+members return 3D data, never a rendered video. If a sibling skill named here is missing from your
+available skills, load it with `skill_get` (Scenario MCP) or ask the user to install it
+(https://github.com/scenario-labs/skills#install); unattended, proceed from tool schemas and flag
+the gap.
 
 ## Quick reference
 
@@ -86,8 +86,8 @@ scene input, so spend the 400 characters on movement.
 - Keep the whole body in frame for the whole clip, with one performer and feet visible. A moving
   camera, as in a film shot, gives an unclear capture.
 - A generated clip works as a source. Generate it full body on a plain background with a fixed
-  camera (`scenario-video`).
-- Resize to even width and height and trim to the move that ships (`scenario-video-editing`).
+  camera.
+- Resize to even width and height and trim to the move that ships.
 - `enableSmoothing` is off by default. Turn it on for jittery captures; `smoothVelocityThreshold`
   (0.12 when empty) tunes it.
 - `applyStdJoints` (default true) normalizes the skeleton to standard joint positions.
@@ -119,7 +119,7 @@ authoring-time run returned one asset of type `model/x-vsplat` (about 300 KB wit
   `scenario-video-to-motion`.
 - Several performers, face capture, or finger capture: not stated by these schemas. Ask `recommend`
   with those words.
-- A finished video of the character moving: `scenario-video`.
+- A finished video of the character moving: `recommend` with `capability="img2video"`.
 
 Motion on a skeleton is a technical format, so there is one lane: purpose-built motion members,
 which differ in skeleton, formats, clip length, and options. Call `recommend` with the capability
@@ -170,11 +170,6 @@ check only when the brief depends on that property.
 ## Related skills
 
 - `scenario-rigging`: when motion must be retargeted onto an engine skeleton or your own rig.
-- `scenario-cartwheel`: when facial capture or several performers are needed.
-- `scenario-uthana`: when text-driven motion must be applied to an uploaded mesh auto-rigged in the
-  same run.
-- `scenario-sperid`: when one image should become a textured, rigged character with a stock loop in
-  one call.
 - `scenario-3d`: for what all 3D families share.
 
 ## Common mistakes

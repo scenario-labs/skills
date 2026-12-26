@@ -211,7 +211,6 @@ check only when the brief depends on that property.
 - `scenario-rigging`: when one file needs several named or custom clips, motion comes from text or
   video, or a named engine skeleton is needed.
 - `scenario-3d-builder`: when an uploaded mesh must be changed by instruction.
-- `scenario-sparc3d`: when the mesh is for print and needs parts with joints or flat color regions.
 - `scenario-3d`: for what all 3D families share.
 
 ## Common mistakes

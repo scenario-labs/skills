@@ -337,6 +337,7 @@ Demucs
 Denoiser
 Denoisers
 Deoccluder
+Descript
 Develuper
 Dikko
 Dombrova

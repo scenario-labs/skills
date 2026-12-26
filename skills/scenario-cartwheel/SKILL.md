@@ -16,10 +16,10 @@ Cartwheel on Scenario is a character-motion family with four 3D members:
 - Character Rigging returns a rigged character with no animation.
 
 All four accept your own mesh or one reference image as the character, so rigging happens inside the
-motion run. A fifth member, Mascot, returns a video, not 3D: see `scenario-video`. Every 3D member
-targets human-shaped characters. In one run a truck came back with a 52-joint humanoid skeleton and
-no wheel or bed joint. No member takes an existing animation file, so nothing here retargets, edits,
-or extends a clip.
+motion run. A fifth member, Mascot, returns a video, not 3D. Every 3D member targets human-shaped
+characters. In one run a truck came back with a 52-joint humanoid skeleton and no wheel or bed
+joint. No member takes an existing animation file, so nothing here retargets, edits, or extends a
+clip.
 
 Discover the members with `search` (`target="models"`, `query="cartwheel"`, `public=true`) and treat
 `model_schema_get` as the contract. The rigging member lists the `3d23d` capability only, so an
@@ -174,12 +174,9 @@ check only when the brief depends on that property.
 ## Related skills
 
 - `scenario-rigging`: when the subject is a quadruped, creature or mechanical object, or a skeleton
-  template or finger bones are required.
+  template, finger bones, or several named clips in one file are required.
 - `scenario-uthana`: when a humanoid needs text to motion or capture from one video; run both on the
   same character to compare.
-- `scenario-viggle-3d`: when the clip must land on a Mixamo or MetaHuman skeleton for retargeting.
-- `scenario-3d-builder`: when several named clips in one file or animated mechanical parts are
-  needed; `scenario-rigging` covers the instruction riggers for the same job.
 - `scenario-3d`: for the viewer, captures and engine import of the exported clip.
 
 ## Common mistakes

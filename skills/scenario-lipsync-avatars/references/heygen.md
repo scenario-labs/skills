@@ -1,16 +1,17 @@
 # HeyGen members: Avatar, Avatar Turbo, Talking Photo, Lipsync pair, Video Translate pair
 
 Read after the main skill when the job runs on a HeyGen member. Discover them with `search`
-(`query="heygen"`, `public=true`) and treat `model_schema_get` as the contract. Three more HeyGen
-members, the prompt-driven video model, the presenter-from-a-brief model, and the face-into-scene
-still model, are in the `scenario-heygen-video` skill. The spoken track (library voice, cloned
-voice, re-voicing) is the `scenario-heygen-voice` skill.
+(`query="heygen"`, `public=true`) and treat `model_schema_get` as the contract. The provider's other
+members (a prompt-driven video, a presenter from a brief, a face placed into a scene still) are not
+covered here: read their schemas. A cloned or re-voiced speech track is made first, with `recommend`
+and `capability="txt2audio"`.
 
 ## Speech contract of the avatar trio
 
 Shared by Avatar, Avatar Turbo, and Talking Photo:
 
-- `prompt` is the script, read by `voice`. It is not a scene description.
+- `prompt` is the script, read by `voice` (up to 5,000 characters on Avatar). It is not a scene
+  description.
 - `voice` takes library names only (24 at authoring time). No voice id, no cloning in the call.
 - `audio` is a finished speech file. When set, it wins: `prompt` and `voice` are ignored, and the
   video takes the file's length. A cloned or re-voiced read therefore enters as `audio`.
@@ -24,7 +25,7 @@ Shared by Avatar, Avatar Turbo, and Talking Photo:
 | Translate pair       | follows the source              | none                                                 | one language per run, no script input      |
 
 Avatar and Avatar Turbo need `image` or `video`: a payload with neither is refused. Their optional
-`video` is a gesture clip of the same character (2 seconds or more) whose movement drives the
+`video` is a gesture clip of the same character (2 to 300 seconds, 100 MB) whose movement drives the
 motion; the photo still sets the look. A clip of a realistic person needs HeyGen Enterprise access,
 while animated or illustrated characters work everywhere. A gesture clip with no photo is accepted
 by the payload check but its result is not documented: test before relying on it. Talking Photo
@@ -41,18 +42,17 @@ These leads were untested on Scenario at authoring time: check the first output.
 
 The photo fixes everything static: outfit, setting, framing, seated or standing. One person, facing
 camera, face large in frame, even light, nothing over the face. To change the set or the outfit,
-change the image, never the prompt. To put a person's face into a scene still first, use the
-face-into-scene model in `scenario-heygen-video`; for a still from a description, run `recommend`
-with capability `txt2img`.
+change the image, never the prompt. To put a person's face into a scene still first, run `recommend`
+with `capability="img2img"`; for a still from a description, `capability="txt2img"`.
 
 Motion settings, in order of effect:
 
 1. Set `motionExpressiveness` to `less`, and keep Talking Photo `expressiveness` on `low`, for a
    first take. Practitioners report oversized or looping gestures at the higher settings.
-2. Add `motionPrompt` in plain words that name body parts, gaze, or posture. It overrides
-   `motionExpressiveness` where they overlap. Phrase a calm take as a situation ("calm and natural,
-   like talking to one friend across a desk"). It yields small gestures and no timed one-off action:
-   put a one-off gesture in the script wording.
+2. Add `motionPrompt` (up to 1,200 characters on Avatar) in plain words that name body parts, gaze,
+   posture, or camera. It overrides `motionExpressiveness` where they overlap. Phrase a calm take as
+   a situation ("calm and natural, like talking to one friend across a desk"). It yields small
+   gestures and no timed one-off action: put a one-off gesture in the script wording.
 3. Use the gesture clip only when the character must move like specific footage.
 
 Draft on Avatar Turbo with two or three sentences, then run the full script on the engine the take
@@ -62,12 +62,11 @@ default until the take is approved: 2k costs more.
 ## Lipsync pair: new speech on existing footage
 
 `video` of a person plus speech `audio`; the mouth is re-synced. No script, no voice: make the track
-first (`scenario-heygen-voice`). `syncMode` settles a length mismatch: `loop` (default) loops or
-cuts the video to the audio, `silence` pads or cuts the audio to the video, `cut_off` trims the
-longer one. Cost follows the output length: with `loop` the output follows the audio, with `silence`
-it follows the video. `disableMusicTrack` removes the source's background music;
-`enableSpeechEnhancement` cleans the voice. `enableDynamicDuration` lets the length adjust slightly
-to the new audio.
+first. `syncMode` settles a length mismatch: `loop` (default) loops or cuts the video to the audio,
+`silence` pads or cuts the audio to the video, `cut_off` trims the longer one. Cost follows the
+output length: with `loop` the output follows the audio, with `silence` it follows the video.
+`disableMusicTrack` removes the source's background music; `enableSpeechEnhancement` cleans the
+voice. `enableDynamicDuration` lets the length adjust slightly to the new audio.
 
 ## Translate pair: one language per run
 
@@ -83,8 +82,9 @@ the new read and use the Lipsync pair.
 
 The voice field cannot hold a clone, so the read is made first and passed as `audio`.
 
-1. Make the speech with `scenario-heygen-voice` (script plus a recording to clone). Listen: names,
-   pacing, pronunciation. Keep its asset id, `asset_speech`.
+1. Make the speech: `recommend` with `capability="txt2audio"` and a request naming the voice clone,
+   then the script plus a recording to clone. Listen: names, pacing, pronunciation. Keep its asset
+   id, `asset_speech`.
 2. `upload_asset` the presenter still to get `asset_photo`.
 3. `recommend` with `capability="img2video"`, `features=["audio"]`, and the job as `prompt`. Take
    the Turbo member for the draft (re-discover its id each session). On `no_match`, stop and report.
@@ -93,8 +93,8 @@ The voice field cannot hold a clone, so the read is made first and passed as `au
    `parameters={"image": "asset_photo", "audio": "asset_speech", "motionExpressiveness": "less", "motionPrompt": "Seated, relaxed shoulders, small open-palm gestures, eyes on the camera."}`.
    Unattended, run only inside a budget or count the task states; otherwise report the price and
    stop.
-6. Run with `wait=false`, then `jobs_wait`, re-called with `pending_job_ids` on timeout, never a
-   second `model_run`.
+6. Run with `wait=false`, then `jobs_wait` with the job id in `job_ids`. On timeout, call it again
+   with the returned `pending_job_ids`, never a second `model_run`.
 7. `asset_display`: judge lip sync on the face and gestures in the second half. If approved, rerun
    on the standard member after a new `dry_run`, inside the same budget, adding `resolution` only if
    the delivery needs it.

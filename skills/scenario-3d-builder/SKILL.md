@@ -111,19 +111,19 @@ the change, and what must not change.
   plain reduction can smear a face texture.
 - **Repair**: send the broken mesh as `sceneFile` and ask for a closed watertight solid with the
   shape kept. One run on a truck with holes and stray fragments returned one watertight component,
-  proportions kept. No report comes back: weld vertices and check `is_watertight` (trimesh).
+  proportions kept. Weld vertices and check `is_watertight` (trimesh).
 - **Merge a prop into a character**: `sceneFile` for the character, the prop image in `images`, the
   placement in `prompt` ("hold the sword in the right hand"). One run kept the knight unchanged and
-  returned the sword as separate parts, so it can be repositioned.
+  returned the sword as separate parts.
 - **Same volume, new shape**: a redesign prompt alone came back 1.9 times wider than the source in
   one run. Say "keep the bounding box" and check the extents on the file (trimesh `extents`). A new
-  look on unchanged geometry is a texturing job, not a build: `recommend` with `3d23d`.
-- **A set of assets**: one `sceneFile` per run, and no model takes several files in one call.
+  look on unchanged geometry is a texturing job: `recommend` with `3d23d`.
+- **A set of assets**: one `sceneFile` per run.
   - Put the assets in one scene file and ask for each by part name (one run textured a single scene
     file this way, with no remesh control).
-  - Or loop one run per asset and write the target count in each prompt.
+  - Or run once per asset, with the target count in each prompt.
 - **Detail on a blockout**: a coarse box plus a reference image came back detailed inside the same
-  bounds. With four views, bounds drifted by a few percent: state the size again in the prompt.
+  bounds. State the size again in the prompt: with four views, bounds drifted a few percent.
 
 ## Rig and animate
 
@@ -136,7 +136,7 @@ clip library.
 - An in-place switch exists only as words in the prompt. For a humanoid skeleton, stock clips or an
   in-place switch, `recommend` with `capability="3d23d"` for a dedicated rigging model.
 - Verify skinning on jaws, shoulders and hands before animating: one fused creature came back with
-  an armature and an unskinned mesh. For a mesh that resists, use a dedicated rigging model.
+  an armature and an unskinned mesh.
 - Face shape keys under the 52 ARKit names can be asked in the prompt (untested at authoring time:
   check the output).
 - The rigging members rig characters and creatures as well as lids, wheels, doors and machines.
@@ -226,9 +226,7 @@ When both lanes fit and the output matters, run the same input once on each and 
 
 - `scenario-rigging`: to choose between these rigging members, auto-riggers with stock clips, and
   text or video to motion.
-- `scenario-meshy`, `scenario-rodin`: when the mesh must follow a photo or named views closely.
-- `scenario-video-to-motion`: when a humanoid needs motion captured from a video.
-
+- `scenario-meshy`: when the mesh must follow a photo or named views closely.
 - `scenario-3d`: for the viewer, captures and engine import of the finished file.
 
 ## Common mistakes

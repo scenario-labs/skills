@@ -30,7 +30,7 @@ install it (https://github.com/scenario-labs/skills#install); unattended, procee
 and flag the gap.
 
 Family contracts: `scenario-3d-builder`, `scenario-meshy`, `scenario-rodin`,
-`scenario-video-to-motion`. A video of a character moving, with no skeleton: `scenario-video`.
+`scenario-video-to-motion`. Viewer, captures and engine import: `scenario-3d`.
 
 ## Quick reference: job to member
 
@@ -98,16 +98,16 @@ Limits that decide usability:
 - **Hybrid in two halves (centaur, harpy, mermaid).** Rodin `custom` with both halves written in
   `skeletonDescription`: one run on a centaur mesh returned one skin of 67 joints under a single
   Hips root, both halves rigged, no seam cut needed. Waist deformation was not tested. A builder
-  told to rig both halves rigged the animal half only. No member takes a body plan per region.
+  told to rig both halves rigged the animal half only.
 - **Mechanical or rigid parts.** Opus Rigging and Astra Rigging rig the parts the prompt lists, with
   one clip per control, and ignore text that is not about rigging. Humanoid and creature riggers can
   bend a rigid robot like rubber, so do not send rigid bodies to them.
 - **Retarget.** Uthana and Cartwheel motion members auto-rig the uploaded mesh and apply the clip in
   the run. Rodin `animationFiles` bakes FBX clips that match its rig. Rodin `animations` bakes up to
-  10 stock ids as separate clips in one file; ids carry no names, so read which clip is which. Rodin
-  regenerates the texture from the reference image. Meshy, Viggle, and Kimodo clips arrive
-  standalone: retarget them in the DCC. Viggle `mixamo` gives the generic 50-joint skeleton for
-  that.
+  10 stock ids as separate clips in one file; ids carry no names, so look for the motion list in
+  `scenario-rodin`, or play a few to learn which clip is which. Rodin regenerates the texture from
+  the reference image. Meshy, Viggle, and Kimodo clips arrive standalone: retarget them in the DCC.
+  Viggle `mixamo` gives the generic 50-joint skeleton for that.
 - **In place or traveling.** Cartwheel has `moveInPlace` and `loop` as fields; no other member has
   one. With `moveInPlace` true the Hips stayed at 0.000 m; false, they moved 4.1 m. With `loop` true
   a clip ran 4 s for 3 asked. Frame 0 of a loop clip is a rest pose. A stock clip with root motion
@@ -205,13 +205,6 @@ When two candidates are close, run the same mesh through both and compare in a D
   `animationFiles`, Sperid `animations`): stock or own clips applied to the same rig.
 - **Frame rate and facing** (Meshy `postProcessFps`; Uthana `autoRigFrontFacing`): clips at the
   project's fps, and the facing the auto-rig assumes.
-
-## Related skills
-
-- `scenario-3d-builder`: when a builder member is picked and its effort levels and edit conventions
-  are needed.
-- `scenario-video-to-motion`: when motion comes from a video.
-- `scenario-3d`: for the viewer, captures and engine import after rigging.
 
 ## Common mistakes
 

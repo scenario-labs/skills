@@ -169,8 +169,6 @@ check only when the brief depends on that property.
 
 - `scenario-rigging`: when the mesh needs a skeleton, skin weights or clips.
 - `scenario-tripo`: when the input is text or four views, or the mesh needs a face budget or quads.
-- `scenario-3d-builder`: when a retexture or reshape is described in words.
-
 - `scenario-3d`: for 3D rules shared across families.
 
 ## Common mistakes
