@@ -1,0 +1,166 @@
+{
+	"doc": "THE LAYERS OF ONE REGION, handed to the engine (the map tool's export). Every point is [east, north] in the world's metres; a raster covers frame.box at frame.cell_m, row 0 at the north, column 0 at the west. The specification: the skill scenario-unreal-cartography, references/layers.md. not_carried: the layers the model does not hold yet and what each needs.",
+	"format": 1,
+	"world": "sample",
+	"region": "terrace_coast",
+	"map": "terrace_coast",
+	"state": "in_use",
+	"biome": "slate coast",
+	"levels": [
+		1,
+		6
+	],
+	"frame": {
+		"unit": "m",
+		"axes": [
+			"east",
+			"north"
+		],
+		"origin": "the south-west corner of the first square of the engine's grid",
+		"sea_level_m": 0,
+		"box": [
+			-150.0,
+			-152.0,
+			1502.0,
+			1300.0
+		],
+		"cell_m": 4.0,
+		"rows": 363,
+		"cols": 413
+	},
+	"layers": {
+		"height": {
+			"file": "height.png",
+			"kind": "raster",
+			"what": "the heightfield, derived from the levels: metres above the sea = value * step_m + offset_m; the sea's bed under 0; row 0 is the north",
+			"bits": 16,
+			"offset_m": -200.0,
+			"step_m": 0.02,
+			"sha256": "ac834f4def9b2dabd04d7bf3b7d163f688b4e9f6df6a21a6e7d05fac3ddf20e1"
+		},
+		"levels": {
+			"file": "levels.json",
+			"kind": "vector",
+			"what": "the levels: the low ground, each block with its height, its outline and how it is climbed, the massifs, the spot heights",
+			"sha256": "6cd745a36a463a4a333ef02a266fbc0c39a821dc3a0ecd4aed8fb026c5e41a6a"
+		},
+		"blocks": {
+			"file": "blocks.png",
+			"kind": "raster",
+			"what": "which block a ground belongs to: 0 the low ground (and what is not the region's land), else the index of levels.json, blocks",
+			"bits": 8,
+			"sha256": "748c71f6dda511fdd043d26d0218eac28c4d879693d76778c8a9f2b82224a135"
+		},
+		"faces": {
+			"file": "faces.png",
+			"kind": "raster",
+			"what": "the rock faces: 255 where a face stands (a real piece of rock in the engine, never a stretched relief)",
+			"bits": 8,
+			"sha256": "1c095fc8e64b8a701d4b91b33c63c0bf4578467f6474c69dfec6335738a9adc7"
+		},
+		"water": {
+			"file": "water.json",
+			"kind": "vector",
+			"what": "the sea's level, each river with the level of its bed along its course, each lake with its level",
+			"sha256": "0c62a8e4cfe57073365405aa3c3dea9efd44b6d437e78d752b8d935b249b7883"
+		},
+		"water_classes": {
+			"file": "water.png",
+			"kind": "raster",
+			"what": "the water by class",
+			"bits": 8,
+			"classes": {
+				"0": "land",
+				"1": "sea",
+				"2": "lake",
+				"3": "pools and channels of a wet ground",
+				"4": "ice"
+			},
+			"sha256": "e8d93ae76dc046dd79cc75707027566649fe85b753e840c026b59c4f32fca487"
+		},
+		"ground": {
+			"file": "ground.png",
+			"kind": "raster",
+			"what": "the country a ground belongs to: 0 none, else its rank in countries (a country is one ground of the region's biome: its shares of heath, rock and wood are its numbers)",
+			"bits": 8,
+			"countries": [
+				{
+					"index": 1,
+					"id": "shore",
+					"heath": 0.3,
+					"rock": 0.05,
+					"forest": 0.05,
+					"pools": 0
+				},
+				{
+					"index": 2,
+					"id": "upland",
+					"heath": 0.4,
+					"rock": 0.06,
+					"forest": 0.1,
+					"pools": 0
+				}
+			],
+			"blend_m": 70,
+			"sha256": "ab4bc95d96a4f5b35aff193e1cd435629b4bce874c859d5c49ee92f39d6512e7"
+		},
+		"cover": {
+			"file": "cover.png",
+			"kind": "raster",
+			"what": "what lies on the ground",
+			"bits": 8,
+			"classes": {
+				"0": "the country's own ground",
+				"1": "strand (sand, mud)",
+				"2": "rock face",
+				"3": "snow",
+				"4": "fissure",
+				"5": "a town's ring"
+			},
+			"sha256": "204b6e329e0ab810f5f02d03ff72bbcb2744313697128cb565ce68c1f8912c26"
+		},
+		"vegetation": {
+			"file": "vegetation.png",
+			"kind": "raster",
+			"what": "the woods: 255 where a wood stands (a mask; no density yet: not_carried, vegetation_density)",
+			"bits": 8,
+			"sha256": "c0e7bd7fccad84ada74a6cf0fea6b3dfb98d00cc8b595f46af2d5483c624c886"
+		},
+		"ways": {
+			"file": "ways.json",
+			"kind": "vector",
+			"what": "the roads and the paths with their ids, the ways through to the neighbours",
+			"sha256": "ef26c15496f3e0bcce7bb4491ef933e0722c131aedd53d2f2fc6198b76dda8f3"
+		},
+		"places": {
+			"file": "places.json",
+			"kind": "vector",
+			"what": "the town's plot, the places a region must hold, the points of interest, the thread of the story",
+			"sha256": "5506ebb05eb9c31f9168f412e6657d772d6bf75cf9ee2e2faf6da5cacf42d029"
+		},
+		"resources": {
+			"file": "resources.json",
+			"kind": "vector",
+			"what": "the corners of the advanced resources, each spot a point",
+			"sha256": "a7c563dacfcf4df97dad0a82990c6a19b1e5528ae29d91cec4dc7486ee8f36ee"
+		},
+		"borders": {
+			"file": "borders.json",
+			"kind": "vector",
+			"what": "what the region ends on, side by side; along a land border the heights both grounds meet at, and who owns it",
+			"sha256": "49a0d45abb66d50e0b717d287336855535972e54aed6c950016ceebd631a88c3"
+		}
+	},
+	"not_carried": {
+		"walkability": "slope classes of the heightfield (walked, climbed with effort, never climbed) and what a player cannot jump over: derived from height.png once the game's own limits are data (the walkable floor angle, the step, the jump); the draft holds a road and a path to a slope along their course and nothing else",
+		"enemy_zones": "the model holds the zones with no enemy (places.json, zones) and two places of enemies a region (the last fight, the elite camp), and no zone of enemies: it needs polygons with an id, a level range, a density and the families met, laid by rule from the ways, the places and the relief",
+		"sight_lines": "the model measures open ground (how far a player sees level ground) and holds no line: it needs pairs (from, to: ids of places or levels) with what must be seen or hidden, and a check that casts them over the heightfield",
+		"vegetation_density": "vegetation.png is a mask of woods: a density a kind (trees, bushes, reeds, grass) needs the biome's own layers and their shares, which the countries carry only as one number (forest)",
+		"place_levels": "a place carries its kind and no level: the region's range is all the map knows; a level a place is given when its quests and its enemies are designed"
+	},
+	"files": {
+		"index.json": "61daeb52df64eb1728fd21e230708c5160517bcfb8abc319aae65ce45f84d15c",
+		"shape.json": "b950d5a5a6b9334299d29556e8f3f01e0aa9dc87c2aac3f08493de8c0abdac12",
+		"places.json": "caa36b7dff8c2301cfedb0bc63c596e87ce069a4481607090c2dbbcf4e0974a6"
+	}
+}

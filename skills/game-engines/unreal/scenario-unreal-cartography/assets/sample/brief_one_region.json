@@ -1,0 +1,92 @@
+{
+	"doc": "THE BRIEF OF THE SAMPLE WORLD WHEN IT HAD ONE REGION: a draft; its east side ends on a bank of mist, the ground that waits for the next region. Kept for the form of a brief of one region: the layout beside it (world/) is the same world grown to two. The format: references/brief.md.",
+	"format": 1,
+	"world": {
+		"id": "sample",
+		"frame": {
+			"unit": "m",
+			"axes": [
+				"east",
+				"north"
+			],
+			"origin": "the south-west corner of the first square of the engine's grid",
+			"sea_level_m": 0
+		},
+		"closures": [
+			{
+				"id": "back_mist",
+				"kind": "mist",
+				"side": "east",
+				"toward": "by land: the back country"
+			}
+		]
+	},
+	"regions": [
+		{
+			"id": "terrace_coast",
+			"map": "terrace_coast",
+			"state": "draft",
+			"biome": "slate coast",
+			"levels": [
+				1,
+				6
+			],
+			"size_km2": [
+				0.8,
+				1.6
+			],
+			"shape": "a coast in terraces: a strand and a low shore in the south, a sea terrace, a bench of hard rock with a table on it",
+			"borders": [
+				{
+					"side": "south",
+					"with": "sea",
+					"kind": "coast"
+				},
+				{
+					"side": "west",
+					"with": "sea",
+					"kind": "coast"
+				},
+				{
+					"side": "north",
+					"with": "sea",
+					"kind": "coast"
+				},
+				{
+					"side": "east",
+					"with": "back_mist",
+					"kind": "mist"
+				}
+			],
+			"way_in": null,
+			"holds": [
+				"arrival",
+				"town",
+				"last_fight",
+				"elite_camp"
+			],
+			"town": {
+				"plot_m": [
+					300,
+					300
+				]
+			},
+			"constraints": [
+				{
+					"kind": "seen_from",
+					"what": "the table over the town",
+					"from": "the arrival strand"
+				},
+				{
+					"kind": "no_enemy_zone",
+					"around": "arrival",
+					"radius_m": 100
+				},
+				{
+					"kind": "level_ground",
+					"what": "the town's plot"
+				}
+			]
+		}
+	]
+}

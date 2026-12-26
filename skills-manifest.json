@@ -1096,6 +1096,14 @@
       "scenarioAgent": false
     },
     {
+      "name": "scenario-unreal-cartography",
+      "description": "Use when creating or revising maps and natural environments for Unreal Engine, from a single region to an open world. Covers terrain, water, routes, biome boundaries, settlements, multilingual maps and layer exports. For a city map, use it for the overall setting, footprint and approaches. Streets, plots and the composition of a place: scenario-unreal-sites. Buildings: scenario-unreal-buildings.",
+      "group": "Expert tools: Unreal Engine",
+      "path": "skills/game-engines/unreal/scenario-unreal-cartography",
+      "expert": true,
+      "scenarioAgent": false
+    },
+    {
       "name": "scenario-unreal-cinematics",
       "description": "Use when making a trailer, cutscene, cinematic or short film in Unreal Engine 5.8 with Sequencer: shot lists, master and shot sequences, cameras, lenses, depth of field, camera cuts, spawnables, character animation in shots, per-shot lighting, Movie Render Graph or Movie Render Queue EXR renders, \"render darker than the viewport\", \"first frames pop\", \"last frame missing\", ACES or OCIO to DaVinci Resolve, the 180-degree rule, Sequencer Python, or reviewing a cut.",
       "group": "Expert tools: Unreal Engine",

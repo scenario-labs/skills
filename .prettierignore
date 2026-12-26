@@ -38,3 +38,5 @@ skills/scenario-kinetic-film/assets/examples/
 # ExtendScript (ES3) the After Effects expert tools send into After Effects,
 # kept as it was run there: prettier adds trailing commas, a syntax error in ES3
 skills/dcc/after-effects/*/scripts/
+# The sample's freeze and manifest hold the hashes of these JSON files.
+skills/game-engines/unreal/scenario-unreal-cartography/assets/sample/**/*.json

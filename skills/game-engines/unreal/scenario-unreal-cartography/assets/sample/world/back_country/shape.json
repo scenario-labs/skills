@@ -1,0 +1,411 @@
+{
+	"doc": "THE GROUND OF THE BACK COUNTRY. Its west end is the first region's bench carried on (from): the two grounds meet at one height along their border.",
+	"seed": 823,
+	"land": {
+		"outline": [
+			[
+				1180,
+				620
+			],
+			[
+				1400,
+				600
+			],
+			[
+				1600,
+				520
+			],
+			[
+				1780,
+				320
+			],
+			[
+				2050,
+				250
+			],
+			[
+				2300,
+				330
+			],
+			[
+				2450,
+				520
+			],
+			[
+				2480,
+				760
+			],
+			[
+				2400,
+				980
+			],
+			[
+				2240,
+				1140
+			],
+			[
+				1980,
+				1230
+			],
+			[
+				1740,
+				1150
+			],
+			[
+				1620,
+				1010
+			],
+			[
+				1380,
+				960
+			],
+			[
+				1200,
+				940
+			]
+		],
+		"warp_m": {
+			"swell": 50,
+			"swell_wavelength": 200,
+			"teeth": 20,
+			"teeth_wavelength": 60
+		},
+		"calm": [
+			[
+				1290,
+				790,
+				200
+			]
+		],
+		"coves": [
+			[
+				2470,
+				640,
+				50,
+				40
+			]
+		],
+		"strand_coves": [],
+		"capes": [],
+		"islets": [
+			[
+				2560,
+				900,
+				12,
+				8
+			]
+		],
+		"islands": []
+	},
+	"relief": {
+		"reason": "Behind the coast the hard bed goes on, then drops along a fault into a basin; east of the basin the same bed stands again, thrown up 14 m, and carries one remnant of the upper bed.",
+		"levels": [
+			[
+				1750,
+				700,
+				30,
+				400
+			],
+			[
+				2150,
+				420,
+				30,
+				400
+			]
+		],
+		"roll_m": 3,
+		"shore_m": 15,
+		"palette_span_m": [
+			20,
+			100
+		],
+		"plateaus": [
+			{
+				"id": "coast_bench",
+				"top_m": 44,
+				"from": "terrace_coast",
+				"cause": "the hard bed of the terrace coast, carried on: one bed, one height",
+				"gully_m": 0,
+				"lobes_m": 8,
+				"teeth_m": 6,
+				"outline": [
+					[
+						1100,
+						560
+					],
+					[
+						1100,
+						1000
+					],
+					[
+						1560,
+						1010
+					],
+					[
+						1620,
+						800
+					],
+					[
+						1560,
+						600
+					],
+					[
+						1400,
+						560
+					]
+				]
+			},
+			{
+				"id": "fault_slice",
+				"top_m": 44,
+				"cause": "a slice of the hard bed caught between two branches of the fault: it kept the height of the bed when the basin dropped",
+				"gully_m": 20,
+				"ramps": [
+					[
+						1700,
+						960
+					]
+				],
+				"outline": [
+					[
+						1700,
+						890
+					],
+					[
+						1680,
+						1020
+					],
+					[
+						1770,
+						1110
+					],
+					[
+						1870,
+						1070
+					],
+					[
+						1850,
+						910
+					],
+					[
+						1770,
+						870
+					]
+				]
+			},
+			{
+				"id": "town_shelf",
+				"top_m": 58,
+				"cause": "the hard bed east of the basin's fault, thrown up 14 m",
+				"outline": [
+					[
+						1850,
+						520
+					],
+					[
+						1830,
+						960
+					],
+					[
+						1990,
+						1010
+					],
+					[
+						2270,
+						960
+					],
+					[
+						2290,
+						600
+					],
+					[
+						2150,
+						500
+					]
+				]
+			},
+			{
+				"id": "far_table",
+				"top_m": 92,
+				"cause": "a remnant of the upper bed, 34 m above the hard bed as on the coast",
+				"gully_m": 25,
+				"ramps": [
+					[
+						2265,
+						800
+					]
+				],
+				"outline": [
+					[
+						2280,
+						700
+					],
+					[
+						2260,
+						880
+					],
+					[
+						2340,
+						960
+					],
+					[
+						2430,
+						900
+					],
+					[
+						2440,
+						740
+					],
+					[
+						2370,
+						680
+					]
+				]
+			}
+		]
+	},
+	"water": {
+		"reason": "One brook: the basin gathers what the two beds shed, and drains south to the sea.",
+		"rivers": {
+			"basin_brook": {
+				"name": "the Basin Brook",
+				"width_m": 5,
+				"valley_m": 2.0,
+				"cause": "the low of the basin, between the fault and the shelf",
+				"line": [
+					[
+						1700,
+						760
+					],
+					[
+						1740,
+						680
+					],
+					[
+						1700,
+						600
+					],
+					[
+						1760,
+						520
+					],
+					[
+						1820,
+						440
+					],
+					[
+						1900,
+						370
+					],
+					[
+						1960,
+						300
+					],
+					[
+						2010,
+						262
+					]
+				]
+			}
+		},
+		"lakes": [],
+		"pools": []
+	},
+	"countries": {
+		"blend_m": 70,
+		"list": {
+			"basin": {
+				"seeds": [
+					[
+						1700,
+						700
+					],
+					[
+						1800,
+						450
+					]
+				],
+				"palette": [
+					[
+						124,
+						150,
+						100
+					],
+					[
+						176,
+						180,
+						126
+					],
+					[
+						150,
+						136,
+						110
+					],
+					[
+						138,
+						140,
+						144
+					],
+					[
+						66,
+						102,
+						70
+					]
+				],
+				"heath": 0.2,
+				"rock": 0.03,
+				"forest": 0.2
+			},
+			"heath": {
+				"seeds": [
+					[
+						1350,
+						780
+					],
+					[
+						2100,
+						750
+					],
+					[
+						2350,
+						820
+					],
+					[
+						2150,
+						380
+					]
+				],
+				"palette": [
+					[
+						132,
+						150,
+						104
+					],
+					[
+						190,
+						186,
+						138
+					],
+					[
+						150,
+						132,
+						118
+					],
+					[
+						140,
+						142,
+						148
+					],
+					[
+						70,
+						104,
+						74
+					]
+				],
+				"heath": 0.45,
+				"rock": 0.06,
+				"forest": 0.08
+			}
+		}
+	}
+}

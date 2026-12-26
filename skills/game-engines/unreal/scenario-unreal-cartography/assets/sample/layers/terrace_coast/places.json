@@ -1,0 +1,143 @@
+{
+	"doc": "THE PLACES. Everything the game places is placed by an id of this file, never by a coordinate written elsewhere. towns: plot and ring as [west, south, east, north], gates, the height of its ground. places: what the region must hold, id and kind. signs: the points of interest (id null: not given yet; not_carried, sign_ids). fields: four corners each.",
+	"region": {
+		"id": "terrace_coast",
+		"levels": [
+			1,
+			6
+		],
+		"biome": "slate coast"
+	},
+	"towns": [
+		{
+			"id": "steps_town",
+			"plot": [
+				480,
+				580,
+				780,
+				880
+			],
+			"ring": [
+				525,
+				655,
+				735,
+				805
+			],
+			"gates": [
+				[
+					630,
+					655
+				],
+				[
+					735,
+					730
+				],
+				[
+					525,
+					730
+				]
+			],
+			"ground_m": 44.1
+		}
+	],
+	"places": [
+		{
+			"id": "arrival",
+			"kind": "arrival",
+			"at": [
+				250,
+				255
+			],
+			"ground_m": 7.8
+		},
+		{
+			"id": "town",
+			"kind": "town",
+			"at": [
+				630,
+				730
+			],
+			"ground_m": 44.1
+		},
+		{
+			"id": "last_fight",
+			"kind": "last_fight",
+			"at": [
+				1100,
+				300
+			],
+			"ground_m": 8.8
+		},
+		{
+			"id": "elite_camp",
+			"kind": "elite_camp",
+			"at": [
+				1030,
+				730
+			],
+			"ground_m": 78.3
+		}
+	],
+	"signs": [
+		{
+			"id": "old_tower",
+			"kind": "elite",
+			"at": [
+				1100,
+				300
+			]
+		},
+		{
+			"id": "table_camp",
+			"kind": "group",
+			"at": [
+				1030,
+				730
+			]
+		},
+		{
+			"id": "beck_ford",
+			"kind": "ford",
+			"at": [
+				620,
+				305
+			]
+		},
+		{
+			"id": "table_view",
+			"kind": "view",
+			"at": [
+				1140,
+				760
+			]
+		}
+	],
+	"fields": [],
+	"zones": {
+		"no_enemy": [
+			{
+				"id": "arrival_safe",
+				"around": "arrival",
+				"at": [
+					270,
+					270
+				],
+				"radius_m": 130
+			}
+		]
+	},
+	"thread": [
+		[
+			250,
+			255
+		],
+		[
+			630,
+			700
+		],
+		[
+			1100,
+			300
+		]
+	]
+}
