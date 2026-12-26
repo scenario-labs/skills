@@ -768,6 +768,62 @@
       "scenarioAgent": true
     },
     {
+      "name": "scenario-audio-studio",
+      "description": "Use when making or revising music and sound effects with Scenario Audio Studio via MCP: instrumental music or a synthesized sound effect from a prompt, music from an image, a score for a video with hits on its cuts, an accompaniment that follows a recording's tempo and key, rebuilding a recording on new instruments, playing your own samples, or editing a previous result through its returned Strudel code. Keywords: Audio Studio, Strudel, live coding, chiptune, game music, re-render, revise.",
+      "group": "Audio model families",
+      "path": "skills/scenario-audio-studio",
+      "expert": false,
+      "scenarioAgent": true
+    },
+    {
+      "name": "scenario-gemini-tts",
+      "description": "Use when generating speech with Gemini TTS models on Scenario via MCP: narration and voiceover from a script with a preset voice, two-speaker dialogue or podcast in one file, inline tags for laughs, sighs and pauses, speech in another language, voice auditions, or character lines for a game or a talking video. Keywords: Gemini 3.8 Flash TTS, Flash-Lite TTS, text-to-speech, TTS, voiceover, narration, audiobook, multi-speaker, dialogue.",
+      "group": "Audio model families",
+      "path": "skills/scenario-gemini-tts",
+      "expert": false,
+      "scenarioAgent": true
+    },
+    {
+      "name": "scenario-heygen-voice",
+      "description": "Use when making or changing a spoken track with HeyGen voice models on Scenario via MCP: reading a script in a library voice, reading it in a voice cloned from a recording, re-voicing a recorded take while keeping its words and timing, or preparing the speech file a HeyGen avatar or lip sync run will perform. Keywords: HeyGen Voice, Voice Turbo, Speech to Speech, text to speech, TTS, voice clone, voice changer, re-voice, narration.",
+      "group": "Audio model families",
+      "path": "skills/scenario-heygen-voice",
+      "expert": false,
+      "scenarioAgent": true
+    },
+    {
+      "name": "scenario-lyria",
+      "description": "Use when generating music with Google Lyria models on Scenario via MCP: full songs with vocals from a style brief and lyrics, instrumental beds and themes, section layouts with [Verse] and [Chorus] tags or timestamp ranges, new music in the style of an instrumental reference track, or music written from reference images. Keywords: Lyria 4, Lyria 3.5, text-to-music, image-to-music, song generation, lyrics, vocals, instrumental, BPM, key, structure tags, soundtrack, WAV.",
+      "group": "Audio model families",
+      "path": "skills/scenario-lyria",
+      "expert": false,
+      "scenarioAgent": true
+    },
+    {
+      "name": "scenario-minimax-speech",
+      "description": "Use when generating speech with MiniMax Speech models on Scenario via MCP: narration, voiceover or character lines read by a preset voice, pauses of an exact length written in the script, laughs and sighs inside a line, an emotion setting per take, speed, pitch and volume control, a language or dialect boost, number reading in English, mono or stereo output at a chosen sample rate. Keywords: MiniMax Speech 2.8 HD, Speech 2.8 Turbo, text-to-speech, TTS, pause tags, emotion, languageBoost.",
+      "group": "Audio model families",
+      "path": "skills/scenario-minimax-speech",
+      "expert": false,
+      "scenarioAgent": true
+    },
+    {
+      "name": "scenario-qwen-tts",
+      "description": "Use when generating speech with Qwen Audio TTS models on Scenario via MCP: narration or character lines read by a preset voice, delivery directed by bracket tags or a plain-words instruction, laughs and sighs inside a line, native narration in many languages or Chinese dialects, speed, pitch and volume control, SSML pauses and pronunciation, repeatable takes by seed. Keywords: Qwen Audio 3.1 TTS Plus, Flash, Qwen Audio 3.0 TTS, text-to-speech, voiceover, emotion tags, Cantonese.",
+      "group": "Audio model families",
+      "path": "skills/scenario-qwen-tts",
+      "expert": false,
+      "scenarioAgent": true
+    },
+    {
+      "name": "scenario-seed-audio",
+      "description": "Use when generating speech or scene audio with Seed Audio or Seed TTS models on Scenario via MCP: multi-speaker dialogue with ambience, effects and music from one script, a voice designed from a description, cloned from a short clip or derived from a portrait, adding sound to a silent video, re-voicing or dubbing a video from a script, narration with word timings for subtitles, or preset-voice TTS with SSML. Keywords: Seed Audio 1.5, Multilingual, Seed TTS 3.0, video to audio, dub, voice clone.",
+      "group": "Audio model families",
+      "path": "skills/scenario-seed-audio",
+      "expert": false,
+      "scenarioAgent": true
+    },
+    {
       "name": "scenario-meshy",
       "description": "Use when creating or refining 3D assets with Meshy models on Scenario via MCP: image-to-3D from one photo or 1-4 angles, text-to-3D, retexturing a GLB, remeshing to a target polycount, UV unwrapping, auto-rigging a humanoid or four-legged character (dog, horse), or applying a library animation clip. Keywords: Meshy 7.1, Meshy T2.5 Smart Topology, Ultra 2K or 4K geometry, PBR maps, texture prompt, triangle or quad topology, low-poly game-ready mesh, biped, quadruped, A-pose, T-pose, GLB.",
       "group": "3D model families",

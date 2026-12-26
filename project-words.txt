@@ -1241,6 +1241,7 @@ ketsu
 keyer
 kling
 koma
+kore
 krea
 kuaishou
 lacunarity
@@ -1265,6 +1266,7 @@ ligne
 limboai
 lkfs
 lmbake
+longanhuan
 lookdev
 lookdev's
 loras
@@ -1272,6 +1274,7 @@ lufs
 luhrmann
 luma
 luts
+lyria
 magick
 maketx
 mamoworld
@@ -1371,6 +1374,7 @@ procerus
 proresks
 proxified
 pyflakes
+pyin
 pymel
 pymxs
 qtmax
@@ -1484,8 +1488,10 @@ speculars
 sphn
 splotchiness
 ssel
+ssml
 steamcmd
 sternocleidomastoid
+stft
 strobing
 strokey
 stylua
