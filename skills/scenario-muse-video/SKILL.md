@@ -166,7 +166,6 @@ when the request needs:
 ## Related skills
 
 - `scenario-image`: stills, character sheets and first frames.
-- `scenario-elevenlabs`: voice clips and music tracks to pass as `referenceAudio`.
 
 - `scenario-video-editing`: trim, resize to 16:9 or 9:16, and join clips.
 - `scenario-video`: for what all video families share.

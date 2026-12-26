@@ -105,14 +105,14 @@ audio input, at most five people replaced per run, and no control over resolutio
 Two lanes do motion transfer and character replacement. The purpose-built members here take fixed
 inputs and need no prompt, which suits volume and pipeline steps. General-purpose video models that
 accept a reference video plus character references take a prompt and can change more of the shot
-(for Kling Motion Control, see `scenario-kling`). Do not pick between the lanes from memory: call
-`recommend` with `capability: "video2video"` and the user's own words ("replace the two dancers with
-my characters, keep the camera and the room"). Ask with the capability of the input you really hold
-(an edit that starts from one frame can be asked as `img2video`), and read the whole list:
-purpose-built members can sit below the first three. When two candidates are close and the output
-matters, run one same-input test. Unattended, only inside the task's budget or count; otherwise
-report both prices. For an upscale to a named resolution, call `recommend` with the same capability
-and the target stated in the prompt.
+(Kling Motion Control, for example). Do not pick between the lanes from memory: call `recommend`
+with `capability: "video2video"` and the user's own words ("replace the two dancers with my
+characters, keep the camera and the room"). Ask with the capability of the input you really hold (an
+edit that starts from one frame can be asked as `img2video`), and read the whole list: purpose-built
+members can sit below the first three. When two candidates are close and the output matters, run one
+same-input test. Unattended, only inside the task's budget or count; otherwise report both prices.
+For an upscale to a named resolution, call `recommend` with the same capability and the target
+stated in the prompt.
 
 ## Worked example: one dancer replaced by a character
 

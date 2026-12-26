@@ -72,6 +72,7 @@
       "skills": [
         "./skills/scenario-video",
         "./skills/scenario-video-editing",
+        "./skills/scenario-video-segmentation",
         "./skills/scenario-video-color-grade",
         "./skills/scenario-seedance-music-video",
         "./skills/scenario-seedance-storyboard",
