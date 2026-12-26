@@ -736,6 +736,14 @@
       "scenarioAgent": true
     },
     {
+      "name": "scenario-magi-2",
+      "description": "Use when generating video with MAGI-2 on Scenario via MCP: a long clip of 4 to 30 seconds with sound from a timed script, a start image and optional end frame, or tagged reference images, clips and audio, with hard cuts and spoken lines in one pass. Keywords: MAGI-2, Sand AI, text to video, image to video, reference to video, multi-shot, timed prompt, long video, native audio.",
+      "group": "Video model families",
+      "path": "skills/scenario-magi-2",
+      "expert": false,
+      "scenarioAgent": true
+    },
+    {
       "name": "scenario-flux-video",
       "description": "Use when generating, extending, editing, or upscaling video with FLUX models on Scenario via MCP: text-to-video with native sound and dialogue, image-to-video, reference images, clips or audio held in a video, first and last frame, keyframes pinned to exact frames, continuing a clip, instruction edits (relight, restyle, new setting), video upscaling, 4K. Keywords: FLUX 3.1, FLUX.3 Video, FLUX.3 Max, FLUX Video Upscale, Black Forest Labs, T2V, I2V, R2V, V2V.",
       "group": "Video model families",

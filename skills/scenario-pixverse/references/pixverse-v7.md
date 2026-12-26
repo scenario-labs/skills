@@ -43,7 +43,7 @@ Order: one sentence of story, the characters, timed shots, look, sound.
   lost a character, changed a room, and blanked a printed card. A 14-shot minute with one action per
   shot also kept its order. Plan 9 to 14, and split a shot that says "and then".
 - **Cuts:** write each shot with its time range. Up to 20 seconds, cuts landed within a tenth of a
-  second. Over 60 seconds they drifted, mostly by under 2 seconds and once by 5.
+  second. In 60 second clips they drifted, mostly by under 2 seconds and once by 5.
 - **One take:** say "one continuous shot, no cuts". It held in all 12 text clips of 10 to 20
   seconds, and a 40 second clip got one cut.
 - **Clothes and colors:** describe what every person wears and the color of every body part, also

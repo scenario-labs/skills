@@ -152,7 +152,8 @@ when the request needs:
 - a clip longer than 30 s (chain clips: the last frame of one as the next `image`);
 - an edit of a 21:9, 4:3, 3:4 or 1:1 source that cannot be resized first;
 - a full art-style change of a whole clip;
-- lip sync onto existing footage or a kept recorded voice (see `scenario-lipsync-avatars`).
+- lip sync onto existing footage, or a given recording heard word for word: `recommend` with
+  `audio2video`. Reference audio lends a voice to new lines.
 
 ## What you can control and keep consistent
 
@@ -178,6 +179,7 @@ when the request needs:
 - Expecting a whole-clip art-style change from Video to Video. Swap subjects, seasons or weather.
 - Writing dialogue without quotes or a speaker. Quote every line and name who says it.
 - Ending the prompt on the last line. Leave a beat of sound after it.
+- Promising a silent clip. There is no mute switch: strip the track from the file afterwards.
 - Redescribing the still on Image to Video. Describe motion, camera and sound.
 - Sending a lone reference as a bare value. Every reference field is an array.
 - Re-running because `jobs_wait` timed out. Re-call it with `pending_job_ids`.
