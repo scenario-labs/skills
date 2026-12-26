@@ -139,14 +139,14 @@ For each of these, call `recommend` with the capability (`audio2video`, `img2vid
 the capability of the input you really hold (an edit that starts from one frame can be asked as
 `img2video`), and read the whole list: purpose-built members can sit below the first three. When
 this family and a general-purpose member are close and the output matters, run both on the same
-input and compare.
+input and compare. Unattended, only inside the task's budget or count; otherwise report both prices.
 
 ## Worked example: a portrait speaks a typed line
 
 1. `recommend` with `capability="txt2audio"` and the line's intent ("a calm product voiceover in
    English") to pick a speech member; on `no_match`, stop and report. Run it through its own schema
-   (`model_schema_get`, `dry_run`, then the run inside the task's budget) and keep the audio asset
-   id.
+   (`model_schema_get`, `dry_run`, then the run inside the task's budget or count, `jobs_wait` until
+   no `pending_job_ids` remain) and keep the audio asset id.
 2. `search` with `target="models"`, `query="veed fabric"`, `public=true`. Take the newest member,
    e.g. `model_veed-fabric-2-0` (a live hit at authoring time: re-discover each session). No hit:
    stop and report.

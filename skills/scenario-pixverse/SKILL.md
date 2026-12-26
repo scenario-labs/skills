@@ -184,8 +184,9 @@ user's own words, and the required input names in `features`.
 6. Fix one thing at a time: change only the weak instruction and rerun. When the draft holds, set
    `resolution` to the final value, `dry_run` again, and run inside the same budget. V7 has no seed,
    so the final is a new take: check it again.
-7. A take that ends mid-action goes to V6 Extend with the output as `video`, a next-action prompt
-   with a keep list, and `duration` set to the seconds missing.
+7. A take that ends mid-action goes to V6 Extend (`model_schema_get` first, same loop and budget
+   rule) with the output as `video`, a next-action prompt with a keep list, and `duration` set to
+   the seconds missing.
 
 ## Replaced members
 

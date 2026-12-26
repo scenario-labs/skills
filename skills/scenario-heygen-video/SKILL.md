@@ -153,7 +153,8 @@ resolutions, one first and one last frame with no keyframes in between, no negat
 per-shot fields. For other video generators, call `recommend` with the job in `prompt` and
 capability `txt2video`, `img2video`, or `video2video`, and `features` naming a required input (for
 example `["referenceImages"]`). When two candidates are close and the output matters, run both on
-the same inputs at the lowest resolution.
+the same inputs at the lowest resolution. Unattended, only inside the task's budget or count;
+otherwise report both prices.
 
 ## Worked example: a product cutaway from two photos
 

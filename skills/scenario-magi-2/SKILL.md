@@ -67,7 +67,7 @@ mood but is not played back: a song or narration is remade.
 ## Worked example: a two-shot clip with a spoken line
 
 1. `search` with `target="models"`, `query="magi-2"`; take the live id (at authoring time
-   `model_sand-ai-magi-2-t2v`).
+   `model_sand-ai-magi-2-t2v`). No hit: stop and report.
 2. `model_schema_get` with that id.
 3. Write the script: one opening sentence with length, ratio, style and camera, then one line per
    timed section, the cut named, the spoken line in quotes. "4 seconds, 16:9, clean 3D animated

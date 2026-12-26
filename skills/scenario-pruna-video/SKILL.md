@@ -165,12 +165,14 @@ Each job then has two lanes. The purpose-built lane is a member with fixed input
 to one step of a pipeline. The general-purpose lane is a frontier video model that generates, edits,
 extends, and replaces from one prompt with references. Call `recommend` with capability `txt2video`,
 `img2video`, or `video2video` and the user's own words, and let it order the candidates. When two
-are close and the output matters, run the same input on both.
+are close and the output matters, run the same input on both. Unattended, only inside the task's
+budget or count; otherwise report both prices.
 
 ## Worked example: change the background of an existing clip
 
 1. `search` with `target="models"`, `query="p-video"`, `public=true`. Take the edit member, e.g.
-   `model_pruna-p-video-edit` (a live hit at authoring time: re-discover each session).
+   `model_pruna-p-video-edit` (a live hit at authoring time: re-discover each session). No hit: stop
+   and report.
 2. `model_schema_get` with that id: the source caps, `draft`, and `promptUpsampling`.
 3. `upload_asset` the clip as mp4, 15 s or less (see the `scenario` skill).
 4. `model_run` with that `model_id`, `dry_run=true`, and
@@ -182,7 +184,8 @@ are close and the output matters, run the same input on both.
 6. `asset_display` the draft with sound, beside the source. Check what moved, then read the length
    and size with `asset_get`.
 7. Run the approved prompt again with `draft: false`, `dry_run=true` first, inside the same budget.
-   If delivery needs more pixels, finish with P-Video Upscale.
+   If delivery needs more pixels, finish with P-Video Upscale: `model_schema_get`, then the same
+   loop.
 
 ## Replaced members
 

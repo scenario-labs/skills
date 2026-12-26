@@ -161,7 +161,8 @@ Practitioner reports on FLUX.3, not run on Scenario at authoring time:
 
 Run `recommend` with the capability (`txt2video`, `img2video`, `video2video`) and the user's own
 words before committing. A member too new to be measured is missing from the ranking, not ranked
-low. When two picks are close and the output matters, run one same-input test.
+low. When two picks are close and the output matters, run one same-input test. Unattended, only
+inside the task's budget or count; otherwise report both prices.
 
 Hard limits that send the request elsewhere:
 

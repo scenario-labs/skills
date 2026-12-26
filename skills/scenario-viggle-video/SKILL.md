@@ -110,8 +110,9 @@ accept a reference video plus character references take a prompt and can change 
 my characters, keep the camera and the room"). Ask with the capability of the input you really hold
 (an edit that starts from one frame can be asked as `img2video`), and read the whole list:
 purpose-built members can sit below the first three. When two candidates are close and the output
-matters, run one same-input test. For an upscale to a named resolution, call `recommend` with the
-same capability and the target stated in the prompt.
+matters, run one same-input test. Unattended, only inside the task's budget or count; otherwise
+report both prices. For an upscale to a named resolution, call `recommend` with the same capability
+and the target stated in the prompt.
 
 ## Worked example: one dancer replaced by a character
 
@@ -122,8 +123,9 @@ The user has a 22-second clip of one dancer and one image of the new character.
    and report.
 2. `model_schema_get` with that id. Confirm the clip window, the array length, and the field names.
 3. `upload_asset` the clip (`kind: "video"`) and the character image per the `scenario` skill.
-4. `asset_get` the clip. At 22 seconds it exceeds the window: cut the 12 seconds that matter with
-   `model_scenario-video-cut` and use the trimmed asset.
+4. `asset_get` the clip. At 22 seconds it exceeds the window. Ask which part to keep, or split it
+   and join the results (`scenario-video-assembly`). Here the user keeps 12 seconds, cut with
+   `model_scenario-video-cut`. Unattended, with no part named, split.
 5. `model_run` with that `model_id`, `dry_run=true`, and
    `parameters={"characterImages": ["asset_char"], "drivingVideo": "asset_clip_12s", "prompt": "A stylized character dances in the same room, lighting and camera unchanged"}`.
    Unattended, run only inside a budget or count the task states; otherwise report the price and
@@ -132,8 +134,8 @@ The user has a 22-second clip of one dancer and one image of the new character.
    `pending_job_ids` on timeout. A timeout is not a failure and never justifies a second
    `model_run`.
 7. `asset_display` the result. Check the hands and faces on turns and whether the audio is present.
-8. Optional: pass the approved clip as `video` to the upscale member, with its own `dry_run` first,
-   inside the same budget.
+8. Optional: pass the approved clip as `video` to the upscale member, with its own
+   `model_schema_get` and `dry_run` first, inside the same budget.
 
 ## Check the result
 

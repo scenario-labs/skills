@@ -167,8 +167,7 @@ when the request needs:
 
 - `scenario-image`: stills, character sheets and first frames.
 - `scenario-elevenlabs`: voice clips and music tracks to pass as `referenceAudio`.
-- `scenario-consistency`: one cast across many clips.
-- `scenario-ugc`: creator-style testimonial and review clips.
+
 - `scenario-video-editing`: trim, resize to 16:9 or 9:16, and join clips.
 - `scenario-video`: for what all video families share.
 

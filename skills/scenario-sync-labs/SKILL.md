@@ -142,10 +142,11 @@ with body, camera, and scene directed by prompt.
 
 Order them live: footage plus a track is `recommend` with `capability="video2video"`, a still plus a
 track is `capability="img2video"`, each with the request in the user's own words. When the lanes are
-close and the output matters, run both on the same input and compare with sound on. Ask with the
-capability of the input you really hold (an edit that starts from one frame can be asked as
-`img2video`), and read the whole list: purpose-built members can sit below the first three. For the
-audio itself, run `recommend` with `capability="txt2audio"`.
+close and the output matters, run both on the same input and compare with sound on. Unattended, only
+inside the task's budget or count; otherwise report both prices. Ask with the capability of the
+input you really hold (an edit that starts from one frame can be asked as `img2video`), and read the
+whole list: purpose-built members can sit below the first three. For the audio itself, run
+`recommend` with `capability="txt2audio"`.
 
 ## Worked example: a new line on a generated talking shot
 
@@ -153,7 +154,7 @@ A 9 second generated shot is approved, and the line was rewritten.
 
 1. `search` with `target="models"`, `query="sync lipsync"`, `public=true`. Take the newest
    non-deprecated footage member, e.g. `model_sync-lipsync-v3` (a live hit at authoring time:
-   re-discover each session).
+   re-discover each session). No hit: stop and report.
 2. `model_schema_get` with that id: fields, the length modes, the default.
 3. Make the new line as an audio asset (see `scenario-audio`), head silence trimmed.
 4. `asset_get` both assets. Compare durations and `asset_display` the clip's `firstFrame` to confirm
@@ -166,7 +167,8 @@ A 9 second generated shot is approved, and the line was rewritten.
    `pending_job_ids` on timeout, never a second `model_run`. Runs can take several minutes.
 7. `asset_display` the output and watch it with sound. No schema says what happens to the clip's
    original track: confirm the new line is the one you hear.
-8. If the new line now contradicts the face, run the React member on the original shot with
+8. If the new line now contradicts the face, try the React member on the original shot
+   (`model_schema_get` first; a visible change of expression is not assured, see above) with
    `{"modelMode": "face", "emotion": "sad", "lipsyncMode": "cut_off"}` and the same audio, after
    checking the audio fits its limit and a new `dry_run` inside the same budget.
 
