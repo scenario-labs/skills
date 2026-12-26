@@ -250,6 +250,7 @@ Bergholz
 Biava
 Bieg
 Binormals
+Birefnet
 Bkgrd
 Blargis
 Blekoh
@@ -386,6 +387,7 @@ Faucher
 Faucher's
 Favrel
 Ferro
+FeyNobg
 Filmakademie
 Flassari
 Flpv
@@ -668,6 +670,7 @@ Nima
 Nisky
 Noara
 Nobbs
+Nobg
 Noell
 Noland
 Noob
@@ -1087,6 +1090,7 @@ bluu
 bmap
 bmesh
 bokeh
+bria
 byref
 camo
 captioner
@@ -1148,6 +1152,7 @@ dynamesh
 dynres
 dyntopo
 ebur
+ecommerce
 edemaistre
 edstudios
 elttob
@@ -1165,6 +1170,7 @@ fbaipublicfiles
 fcurve
 fcurves
 ffprobe
+fibo
 floreo
 fourcc
 fract
@@ -1354,6 +1360,7 @@ pcall
 pdftoppm
 pheomelanin
 phonk
+phota
 physx
 pixol
 pixols
@@ -1370,6 +1377,7 @@ previs
 procerus
 proresks
 proxified
+pruna
 pyflakes
 pymel
 pymxs
@@ -1393,6 +1401,7 @@ rects
 redirector
 refmb
 refr
+refsr
 regenerable
 reimports
 relocators
@@ -1455,6 +1464,7 @@ rigify
 rileyb
 riso
 risograph
+rmbg
 roas
 rrect
 sbegrenzungen
@@ -1477,6 +1487,7 @@ sleitnick
 slerp
 smin
 smpte
+sourceful
 spammy
 spctl
 specularly
@@ -1508,6 +1519,7 @@ thock
 threed
 thresholded
 ticka
+tongyi
 toon
 tove
 traj

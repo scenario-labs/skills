@@ -160,6 +160,14 @@
       "scenarioAgent": true
     },
     {
+      "name": "scenario-image-segmentation",
+      "description": "Use when an image must be cut apart on Scenario via MCP: a mask of a named, boxed or clicked object, an alpha cutout or transparent PNG, background removal, one PNG per object, splitting a flat picture or poster into transparent layers, or turning alpha into a black and white mask. Keywords: segment, SAM 3.1, mask, matte, cutout, RMBG, remove background, layerize, layers, inpainting mask, Nano Banana Segment.",
+      "group": "Images",
+      "path": "skills/scenario-image-segmentation",
+      "expert": false,
+      "scenarioAgent": true
+    },
+    {
       "name": "scenario-text-overlay",
       "description": "Use when text must appear letter-perfect on generated media: taglines, CTAs, prices, legal supers, lower thirds, end cards, nameplates, or styled rich cards composited over Scenario images and video. Keywords: text overlay, text card, caption card, CTA, legal super, tagline, end card, lower third, price card, HUD text, transparent PNG.",
       "group": "Images",
@@ -652,6 +660,126 @@
       "description": "Use when generating or editing images with Luma Uni-1 models on Scenario via MCP: text-to-image, prompt-based editing of an existing image, style or character reference images with named roles, web search grounding for real-world subjects, rendering exact title text into posters, aspect ratio control, or choosing between Uni-1 Max and Uni-1. Keywords: Luma Labs, Uni-1, Photon, txt2img, img2img, image edit, reference images, webSearch, reasoning image model.",
       "group": "Image model families",
       "path": "skills/scenario-luma-image",
+      "expert": false,
+      "scenarioAgent": true
+    },
+    {
+      "name": "scenario-flux-image",
+      "description": "Use when generating or editing images with FLUX models on Scenario via MCP: text-to-image, instruction edits that keep the rest of the picture, combining up to 10 numbered reference images, placing objects with bounding boxes, FLUX LoRAs, web-researched subjects, restyle, text replacement, choosing between members, or replacing a deprecated FLUX member. Keywords: FLUX 3.1 Image, FLUX.3, FLUX.2 Dev, Klein, Kontext, FLUX.1 Fill, Schnell, Black Forest Labs, img2img, layout.",
+      "group": "Image model families",
+      "path": "skills/scenario-flux-image",
+      "expert": false,
+      "scenarioAgent": true
+    },
+    {
+      "name": "scenario-bria",
+      "description": "Use when generating or editing images with Bria models on Scenario via MCP: text-to-image that returns a structured prompt for repeatable series, reproducing or refining an earlier result, style presets, instruction or masked edits of one image, combining two to four images, background removal to a transparent PNG, or a faithful upscale that keeps alpha. Keywords: Bria FIBO 2.0, FIBO Edit, RMBG 3.0, Upscale Exact, structured prompt, seed, mask, inpaint, cutout, txt2img, img2img.",
+      "group": "Image model families",
+      "path": "skills/scenario-bria",
+      "expert": false,
+      "scenarioAgent": true
+    },
+    {
+      "name": "scenario-kling-image",
+      "description": "Use when generating or editing images with Kling models on Scenario via MCP: text-to-image up to 8K, an ordered series of related images from one prompt, instruction edits and composites from tagged reference images, elements that keep a character or object consistent, start frames and element views for Kling video, or a full webpage or product detail page as one tall image. Keywords: Kling V4 Text to Image, Image to Image, Long Image, Kuaishou, @Image1, @Element1, img2img, storyboard.",
+      "group": "Image model families",
+      "path": "skills/scenario-kling-image",
+      "expert": false,
+      "scenarioAgent": true
+    },
+    {
+      "name": "scenario-krea",
+      "description": "Use when generating or editing images with Krea models on Scenario via MCP: text-to-image from long prompts, style reference images with a strength per image, a style-consistent series, 2.35:1 widescreen frames, instruction edits with no mask, combining up to 8 images cited by tag, restyle, background swap, try-on, or choosing between members. Keywords: Krea 3, Krea 3 Edit, Krea 2 Large, Medium, Medium Turbo, Turbo, Turbo Style, txt2img, img2img, style transfer, moodboard.",
+      "group": "Image model families",
+      "path": "skills/scenario-krea",
+      "expert": false,
+      "scenarioAgent": true
+    },
+    {
+      "name": "scenario-minimax-image",
+      "description": "Use when generating or editing images with MiniMax image models on Scenario via MCP: text-to-image, instruction editing of an existing image, combining or compositing up to 16 reference images cited as image 1, image 2, subject or style guided generation, 1K, 2K or 4K output, ratios from 1:3 to 3:1, auto ratio, prompt enhancement on or off, a fast tier. Keywords: MiniMax H3 Image, H3 Image Highspeed, Minimax Image 01, txt2img, img2img, image edit, multi-reference.",
+      "group": "Image model families",
+      "path": "skills/scenario-minimax-image",
+      "expert": false,
+      "scenarioAgent": true
+    },
+    {
+      "name": "scenario-muse-image",
+      "description": "Use when generating or editing images with Meta Muse models on Scenario via MCP: text-to-image with in-image text, instruction editing of a photo or illustration, add or remove an object, relight, restyle, pose change, composing from 1 to 10 reference images, a new subject in a reference style, character sheets, expression grids, icon grids, posters with exact copy, ratios from 4:1 to 1:4. Keywords: Meta Muse Image 2, Muse Image 2 Edit, Muse Image, txt2img, img2img, image edit, text rendering.",
+      "group": "Image model families",
+      "path": "skills/scenario-muse-image",
+      "expert": false,
+      "scenarioAgent": true
+    },
+    {
+      "name": "scenario-phota",
+      "description": "Use when generating, editing or enhancing photos with Phota models on Scenario via MCP: photoreal photos of people from text, instruction edits of a photo such as outfit, background or lighting changes with up to ten images, a no-setting enhancement pass that keeps the person's identity, 1K or 4K output, or several candidates in one run. Keywords: Phota Text to Image, Phota Edit, Phota Enhance, portrait, headshot, photo edit, photo enhance, txt2img, img2img.",
+      "group": "Image model families",
+      "path": "skills/scenario-phota",
+      "expert": false,
+      "scenarioAgent": true
+    },
+    {
+      "name": "scenario-pruna-image",
+      "description": "Use when generating or editing images with Pruna's P-Image models on Scenario via MCP: text-to-image up to 8 MP, edits by instruction or mask, composites from up to 10 images, transparent cut-outs, a style reference, posters with exact in-image text, virtual try-on of garments on a person, or upscaling a still. Keywords: Pruna, P-Image 2, P-Image Edit, P-Image Ideogram, P-Image Try-On, P-Image Upscale, txt2img, img2img, inpaint, thinking, turbo.",
+      "group": "Image model families",
+      "path": "skills/scenario-pruna-image",
+      "expert": false,
+      "scenarioAgent": true
+    },
+    {
+      "name": "scenario-qwen-image",
+      "description": "Use when generating or editing images with Alibaba's Qwen image models on Scenario via MCP: text-to-image, image to image, edit by instruction, combine or swap from numbered reference images, remove, add, recolor, relight, restyle, in-image text, character sheets, a new camera angle set by numbers, splitting a flat image into layers, or edits with a trained LoRA and a seed. Keywords: Qwen Image 3.0, 3.0 Pro, Qwen Edit 2511, Multiangle, Qwen Image Layered, Alibaba, txt2img, img2img.",
+      "group": "Image model families",
+      "path": "skills/scenario-qwen-image",
+      "expert": false,
+      "scenarioAgent": true
+    },
+    {
+      "name": "scenario-recraft",
+      "description": "Use when generating images or vector graphics with Recraft models on Scenario via MCP: logos, emblems, icons, and illustrations as editable SVG, posters or packaging with exact in-image text, editorial photos, palette or background color steering with RGB values, drafting candidates with a seed, or tracing a raster image into SVG for print, cutters, or plotters. Keywords: Recraft V4.1, Pro, Flash, Utility, SVG, Vectorize, text-to-vector, txt2img, brand palette, cut out.",
+      "group": "Image model families",
+      "path": "skills/scenario-recraft",
+      "expert": false,
+      "scenarioAgent": true
+    },
+    {
+      "name": "scenario-retro-diffusion",
+      "description": "Use when making pixel art with Retro Diffusion models on Scenario via MCP: sprites, icons, item sheets, turnarounds, backgrounds, isometric or top-down assets drawn at their real pixel size, transparent sprites, image-to-image restyle into pixel art, palette-guided color, walk, idle and VFX animations as GIF or sprite sheet, animating an existing sprite, Wang tilesets, single tiles, tile variations. Keywords: Retro Diffusion Plus, Animation, Tile, pixel art, tileset, spritesheet.",
+      "group": "Image model families",
+      "path": "skills/scenario-retro-diffusion",
+      "expert": false,
+      "scenarioAgent": true
+    },
+    {
+      "name": "scenario-riverflow",
+      "description": "Use when generating or editing images with Sourceful Riverflow models on Scenario via MCP: brand and packaging images with text set from your own font files, edits or composites from up to ten reference images, transparent or solid-color backgrounds, thinking levels that trade time for quality, a scoring prompt or rubric that steers which candidate is returned, or output up to 4K. Keywords: Riverflow 2.5 Pro, 2.5 Fast, 2.0, Sourceful, custom fonts, label, txt2img, img2img.",
+      "group": "Image model families",
+      "path": "skills/scenario-riverflow",
+      "expert": false,
+      "scenarioAgent": true
+    },
+    {
+      "name": "scenario-wan-image",
+      "description": "Use when generating or editing images with Alibaba's Wan image models on Scenario via MCP: text-to-image, instruction edits of an input image, style transfer, multi-reference generation from up to 9 images, a consistent image set from one prompt, quoted in-image text, 4K text-to-image on the Pro member, first frames and reference stills for Wan video, or choosing standard against Pro. Keywords: Wan 2.7 Image, Wan 2.7 Image Pro, Alibaba, image set mode, thinking mode, img2img, txt2img.",
+      "group": "Image model families",
+      "path": "skills/scenario-wan-image",
+      "expert": false,
+      "scenarioAgent": true
+    },
+    {
+      "name": "scenario-z-image",
+      "description": "Use when generating or transforming images with Z-Image models on Scenario via MCP: fast text-to-image drafts, photoreal stills, image-to-image redraws by strength, low-strength light redraw passes, restyle, edge, depth, or pose control maps that keep a layout or a pose, Z-Image LoRAs, steps and guidance settings, or choosing between the base and Turbo members. Keywords: Z-Image, Z-Image Turbo, Tongyi, txt2img, img2img, ControlNet, canny, denoise, strength, LoRA.",
+      "group": "Image model families",
+      "path": "skills/scenario-z-image",
+      "expert": false,
+      "scenarioAgent": true
+    },
+    {
+      "name": "scenario-patina",
+      "description": "Use when making materials and textures with PATINA models on Scenario via MCP: a seamless tileable PBR material from text, basecolor, normal, roughness, metalness and height maps, a variation or masked inpaint of an existing texture, a tileable material extracted from a surface in a photo, PBR maps predicted from a flat texture, map upscale to 4K or 8K, tiling on one or both axes. Keywords: PATINA Material, Material Extract, Image to Maps, PBR, seamless texture, texture maps.",
+      "group": "Image model families",
+      "path": "skills/scenario-patina",
       "expert": false,
       "scenarioAgent": true
     },

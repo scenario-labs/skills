@@ -37,6 +37,7 @@
         "./skills/scenario-product-shots",
         "./skills/scenario-brand-kit",
         "./skills/scenario-image-editing",
+        "./skills/scenario-image-segmentation",
         "./skills/scenario-text-overlay",
         "./skills/scenario-storyboards",
         "./skills/scenario-comic-creator",
@@ -178,7 +179,22 @@
         "./skills/scenario-reve",
         "./skills/scenario-ideogram",
         "./skills/scenario-grok-imagine-image",
-        "./skills/scenario-luma-image"
+        "./skills/scenario-luma-image",
+        "./skills/scenario-flux-image",
+        "./skills/scenario-bria",
+        "./skills/scenario-kling-image",
+        "./skills/scenario-krea",
+        "./skills/scenario-minimax-image",
+        "./skills/scenario-muse-image",
+        "./skills/scenario-phota",
+        "./skills/scenario-pruna-image",
+        "./skills/scenario-qwen-image",
+        "./skills/scenario-recraft",
+        "./skills/scenario-retro-diffusion",
+        "./skills/scenario-riverflow",
+        "./skills/scenario-wan-image",
+        "./skills/scenario-z-image",
+        "./skills/scenario-patina"
       ]
     },
     {

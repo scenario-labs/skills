@@ -21,6 +21,7 @@
         "scenario-product-shots",
         "scenario-brand-kit",
         "scenario-image-editing",
+        "scenario-image-segmentation",
         "scenario-text-overlay",
         "scenario-storyboards",
         "scenario-comic-creator",
@@ -134,7 +135,22 @@
         "scenario-reve",
         "scenario-ideogram",
         "scenario-grok-imagine-image",
-        "scenario-luma-image"
+        "scenario-luma-image",
+        "scenario-flux-image",
+        "scenario-bria",
+        "scenario-kling-image",
+        "scenario-krea",
+        "scenario-minimax-image",
+        "scenario-muse-image",
+        "scenario-phota",
+        "scenario-pruna-image",
+        "scenario-qwen-image",
+        "scenario-recraft",
+        "scenario-retro-diffusion",
+        "scenario-riverflow",
+        "scenario-wan-image",
+        "scenario-z-image",
+        "scenario-patina"
       ]
     },
     {
