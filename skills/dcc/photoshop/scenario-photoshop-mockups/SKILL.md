@@ -9,9 +9,10 @@ license: MIT
 Scenario supplies what the brief lacks: a product plate or a lifestyle scene when there is no photo,
 a vector logo, new designs. Photoshop lands each one so it looks printed: a placeholder fitted to
 the printable area, light and creases from the product's own pixels, one group mask, one export per
-design or colorway. If a sibling skill named here is missing from your available skills, ask the
-user to install it (`npx skills add scenario-labs/skills --skill <name>`); unattended, proceed from
-tool schemas and flag the gap.
+design or colorway. If a sibling skill named here is missing from your available skills, load it
+with `skill_get` (Scenario MCP) or ask the user to install it
+(https://github.com/scenario-labs/skills#install); unattended, proceed from tool schemas and flag
+the gap.
 
 **REQUIRED BACKGROUND:** scenario-photoshop-expert (execution channel, round trip, gates).
 

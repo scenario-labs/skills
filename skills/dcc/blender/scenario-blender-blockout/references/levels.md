@@ -9,8 +9,9 @@ it held as well as the simple scene in the test below. A brief that names only i
 is silent on density, even when two heroes and two shots also fit the medium row: take advanced. Go
 down only when the brief is genuinely small (one actor, one place, one move); go up to expert when
 it asks for scale, a crowd or a cut sequence. Record the choice in the build plan. The brief's own
-length overrides the `seconds` and `shot_s` columns of `K.audit_budget`: a 6 s advanced brief fails
-only that row, and the rest of the budget still holds.
+length overrides the `seconds` and `shot_s` columns of `K.audit_budget`, and its shot count
+overrides `shots`. A 6 s advanced brief fails only `seconds`; a single 8 s shot fails `shots` and
+`shot_s`. The rest of the budget still holds.
 
 ## Density: how much scene
 
@@ -26,9 +27,9 @@ heroes, extras, shots, each shot's length, the take and the footprint. An empty 
 
 - **Elements are cheap, heroes and shots are not.** The video model keeps what the clip shows, so
   set dressing adds richness at no risk. Risk grows with independent actors and with cuts.
-- **Heroes** are the movers the story needs: each gets a saturated color of its own, a line in the
-  prompt with its direction of travel, and a clear path. Past four heroes in one shot, identities
-  start to swap: spread them over shots.
+- **Heroes** are the movers the story needs: each gets a saturated color (its own, unless the brief
+  puts two in one color), a line in the prompt with its direction of travel, and a clear path. Past
+  four heroes in one shot, identities start to swap: spread them over shots.
 - **Extras** are crowd and traffic, tagged by `K.crowd` or `K.mark_extra`. The prompt names them as
   one class ("the gray walkers are pedestrians"), never one by one. Keep sight lines clear:
   `K.crowd(..., keep_clear=[(frame_a, frame_b, (xmin, xmax, ymin, ymax))])` drops any walker that
@@ -43,28 +44,30 @@ heroes, extras, shots, each shot's length, the take and the footprint. An empty 
 
 ## Fidelity: how far each proxy is shaped
 
-| Tier     | Set                                                                                  | Figures                                              | Vehicles                                       |
-| -------- | ------------------------------------------------------------------------------------ | ---------------------------------------------------- | ---------------------------------------------- |
-| rough    | single boxes, cylinders, faceted crowns                                              | legless capsule with a head and a nose block; glides | one box body, marked front                     |
-| shaped   | plinth, floor bands, roof form, door; stalls with posts and canopy; trunk plus crown | thirteen jointed parts; `K.walk_path` steps them     | cab, wheels, headlights, grille, dark red rear |
-| detailed | windows, sills, signs, glass shop fronts, balconies, roof units                      | shaped plus a nose block and a hair cap              | shaped plus finer parts a camera reads at 2 m  |
+| Tier     | Set                                                                                  | Figures                                            | Vehicles                                       |
+| -------- | ------------------------------------------------------------------------------------ | -------------------------------------------------- | ---------------------------------------------- |
+| rough    | single boxes, cylinders, faceted crowns                                              | `capsule` by default (cast style, [cast](cast.md)) | one box body, marked front                     |
+| shaped   | plinth, floor bands, roof form, door; stalls with posts and canopy; trunk plus crown | `jointed` by default: thirteen parts that step     | cab, wheels, headlights, grille, dark red rear |
+| detailed | windows, sills, signs, glass shop fronts, balconies, roof units                      | `jointed` plus a nose block and a hair cap         | shaped plus finer parts a camera reads at 2 m  |
 
 - **Default to shaped.** Silhouette and identifying features (wheel count, a marked front, a roof
   form, a figure's facing) decide what the model renders; surface detail mostly does not. Detailed
   pays off in medium and close shots, where windows, signs and shop fronts set the rhythm the model
   keeps.
 - **Keep one tier per scene.** A detailed hero among rough proxies reads as the only real object.
-  The exception is a Seedance hero, which stays a capsule in any set (next bullet). Its nose block
-  barely reads in a wide shot, so the sheet gives its facing as its direction of travel.
-- **Figures depend on the video model.** On MiniMax H3 Max 3D to Video (one take per variant, see
-  the test at the end), shaped jointed walkers came back as people, gray capsule extras did too, and
-  a blue capsule hero in a close shot came back as a blue cylinder for part of the shot. Our
-  Seedance film work found the reverse for a rigged walk loop (copied as sliding feet), and a
-  legless capsule let the model invent the walk. So: shaped figures for a 3D-to-video model,
-  capsules for Seedance heroes, and check every hero in its closest shot.
+  Figures are the exception: their cast style is a separate dial (next bullet), and a capsule or a
+  featured capsule fits any set tier. A capsule's facing barely reads in a wide shot, so the sheet
+  gives it as its direction of travel.
+- **Figures depend on the video model.** The cast style (`capsule`, `featured`, `jointed`,
+  `mannequin`) is chosen per character and per model, independent of the set's fidelity: a stand-in
+  with limbs hands the model a gait it copies, one without lets it invent the motion. Without
+  `style`, `fidelity` keeps its old mapping (rough: capsule; shaped, detailed: jointed). Options,
+  per-model results and prompt clauses: [cast](cast.md).
 - **Past detailed**, when a detail must stay identical across many shots (a signature vehicle, a
   building facade): generate the asset as 3D through Scenario (`scenario-blender`'s 3D lane), place
   it at the proxy's position, height and facing, and keep filming it in the scheme's colors.
+  `scenario-blender` installs from the plugin's
+  [repository](https://github.com/scenario-labs/blender-plugin), so `skill_get` cannot fetch it.
 
 ## Color: what each mass reads as
 
@@ -84,7 +87,8 @@ On the same H3 Max test, no scheme came back as flat paint: hues moved into plau
 (sand stalls into wood, a red canopy color into red awnings), and the gray identity scheme came back
 colder, with steel stalls. Category kept the most market context behind the heroes. The model reads
 a hue as a material hint, so give a hue only where its real-world reading is right, and a hero's
-color only to something the hero really wears.
+color only to something the hero really wears: the garment the brief colors, when the palette has
+that color.
 
 ## The prompt per level
 

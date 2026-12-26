@@ -1,5 +1,248 @@
 # Changelog
 
+## [0.64.0](https://github.com/scenario-labs/skills/compare/skills-v0.63.2...skills-v0.64.0) (2026-12-14)
+
+
+### Features
+
+* **scenario-comic-creator:** check stories and inspect every cell ([#478](https://github.com/scenario-labs/skills/issues/478)) ([33d575a](https://github.com/scenario-labs/skills/commit/33d575ac02c4143507e13befabf8801e042ccd10))
+* **scenario-happywan-films:** add long-form films on HappyWan ([#505](https://github.com/scenario-labs/skills/issues/505)) ([d468b27](https://github.com/scenario-labs/skills/commit/d468b279650ec64f48e95367af24ea2acda21c80))
+* **scenario-mangaka:** add the manga layer over the comic skill ([#479](https://github.com/scenario-labs/skills/issues/479)) ([77daa5c](https://github.com/scenario-labs/skills/commit/77daa5cf7424e3cf2c6bce8a3fe630ff6fee0b3e))
+* **scenario-playable-ads:** add actor, locale, analytics, variant docs ([#488](https://github.com/scenario-labs/skills/issues/488)) ([b113a62](https://github.com/scenario-labs/skills/commit/b113a62a43d0d2de00200fad8e0d25586513a9af))
+* **scenario-playable-ads:** add genre presets, starting with sort ([#487](https://github.com/scenario-labs/skills/issues/487)) ([cc5a07b](https://github.com/scenario-labs/skills/commit/cc5a07b064ef78c10fc4892b8df208747fd03cf7))
+* **scenario-playable-ads:** add the detailed build setting ([#481](https://github.com/scenario-labs/skills/issues/481)) ([1f7c905](https://github.com/scenario-labs/skills/commit/1f7c905ab88a42cc59329c5b32d322ad4134ae12))
+* **scenario-playable-ads:** eleven networks, funnel and layout QA ([#482](https://github.com/scenario-labs/skills/issues/482)) ([5d35b4c](https://github.com/scenario-labs/skills/commit/5d35b4c3c42322b79bc5a4e728d09e028c730251))
+* **scenario-playable-ads:** read the gameplay before building ([#480](https://github.com/scenario-labs/skills/issues/480)) ([ba3d15f](https://github.com/scenario-labs/skills/commit/ba3d15f89c37577d588422be907635b0fd86a2f6))
+* **scenario-playable-ads:** reskin a finished playable ([#483](https://github.com/scenario-labs/skills/issues/483)) ([b5d7b8b](https://github.com/scenario-labs/skills/commit/b5d7b8b3167f424d88a8d95e16bfd0eb3f84394e))
+* **scenario-playable-ads:** review a build after QA passes ([#489](https://github.com/scenario-labs/skills/issues/489)) ([2bdd497](https://github.com/scenario-labs/skills/commit/2bdd497d3bef86cb67588b2159aebbd1e9c64377))
+* **skills:** add After Effects expert tools ([#459](https://github.com/scenario-labs/skills/issues/459)) ([8121d93](https://github.com/scenario-labs/skills/commit/8121d931041935c004842c1dae887417e6110a33))
+* **skills:** move scenario-blender to the Blender plugin repository ([#528](https://github.com/scenario-labs/skills/issues/528)) ([89a1536](https://github.com/scenario-labs/skills/commit/89a1536b55e4361309dc54491597f9429de2ca43))
+* **skills:** publish a manifest of the released skills ([#516](https://github.com/scenario-labs/skills/issues/516)) ([ef3746d](https://github.com/scenario-labs/skills/commit/ef3746d9d93da48f1536df6e6dcfd1d2cbeb6e7a))
+
+
+### Bug Fixes
+
+* **scenario-3d:** use rigging prompts for props with moving parts ([0c8a471](https://github.com/scenario-labs/skills/commit/0c8a47157d7a27cbad4c106223232eec66ec25f4))
+* **scenario-model-training:** quote training defaults via configure ([24e5854](https://github.com/scenario-labs/skills/commit/24e5854439c3257faa954543e037cecb79ced5d6))
+* **scenario-video:** check input duration limits before a run ([c47ff83](https://github.com/scenario-labs/skills/commit/c47ff83390b0e79bc8aae8f1f4c11a6f7b7ff352))
+* **scenario:** skip legacy models in name search, never guess ids ([d684079](https://github.com/scenario-labs/skills/commit/d684079ef6e754da88a0dde8cbaf69bcca88c8bf))
+* **scenario:** stop retrying when a payment method is required ([9f722a0](https://github.com/scenario-labs/skills/commit/9f722a0d0b9f223a693bb5158faa260acb79ffdd))
+
+
+### Documentation
+
+* **skills:** let a skill name the model it targets ([#517](https://github.com/scenario-labs/skills/issues/517)) ([edfdb54](https://github.com/scenario-labs/skills/commit/edfdb54c8877a87cb049285aa30902652543ab37))
+
+## [0.63.2](https://github.com/scenario-labs/skills/compare/skills-v0.63.1...skills-v0.63.2) (2026-12-11)
+
+
+### Bug Fixes
+
+* **scenario-kinetic-music-video:** use MediaPipe 1.x and Scenario mattes ([#515](https://github.com/scenario-labs/skills/issues/515)) ([ed854e8](https://github.com/scenario-labs/skills/commit/ed854e849267ab4d27d36ff81120889372d816cd))
+* **scenario-team-admin:** cap invitees on invite, correct usage reads ([#498](https://github.com/scenario-labs/skills/issues/498)) ([9e12f23](https://github.com/scenario-labs/skills/commit/9e12f239fbd15d9acb78ab304e38ec15133bba83))
+* **scenario-workflow-authoring:** stop listing CEL replace as available ([#503](https://github.com/scenario-labs/skills/issues/503)) ([95bfe9a](https://github.com/scenario-labs/skills/commit/95bfe9addf44a0b9dfc53d6fafe4fb58da465298))
+* **scenario-workflow-authoring:** teach unpublish via workflow_update ([#504](https://github.com/scenario-labs/skills/issues/504)) ([8818471](https://github.com/scenario-labs/skills/commit/88184716fa247c33bf243f97bdef820f68a4b928))
+* **scenario-workflows:** stop equating child-job cuCost with the quote ([#497](https://github.com/scenario-labs/skills/issues/497)) ([555551c](https://github.com/scenario-labs/skills/commit/555551c004b1e6205f5cba13d9e949f78cc484b5))
+* **scenario:** add ChatGPT app setup and workspace admin block ([#496](https://github.com/scenario-labs/skills/issues/496)) ([65cdc36](https://github.com/scenario-labs/skills/commit/65cdc363ac004173c644c0758265946c1fcdef22))
+* **scenario:** read a recommend pick's caveats and suggested inputs ([5389df8](https://github.com/scenario-labs/skills/commit/5389df8b8ffdd2e3ae1c3305f84b8fc219afb868))
+* **skills:** mark expert-tool siblings local, fix Blender render_form ([#499](https://github.com/scenario-labs/skills/issues/499)) ([bbd436d](https://github.com/scenario-labs/skills/commit/bbd436dd074d649229bcd908a941c1631007e47e))
+
+## [0.63.1](https://github.com/scenario-labs/skills/compare/skills-v0.63.0...skills-v0.63.1) (2026-12-06)
+
+
+### Bug Fixes
+
+* **scenario-gemini-omni:** route to Gemini Omni 1.2 members ([#466](https://github.com/scenario-labs/skills/issues/466)) ([8260ff5](https://github.com/scenario-labs/skills/commit/8260ff5b4ff75269221797ceec9a61013d3fdbb0))
+* **scenario-kinetic-film:** close three render guidance gaps ([#490](https://github.com/scenario-labs/skills/issues/490)) ([0df5fd9](https://github.com/scenario-labs/skills/commit/0df5fd933c0abb67bf9b89c98d68d5d4fdfd50bf))
+* **scenario-kinetic-music-video:** unpin yanked av 18.1.0 in the linux lock ([#469](https://github.com/scenario-labs/skills/issues/469)) ([b1354d7](https://github.com/scenario-labs/skills/commit/b1354d7893b63bc0667f6b4bcae0f0ee1eaac99d))
+* **scenario-text-overlay:** support Arabic RTL shaping and bidi layout ([#501](https://github.com/scenario-labs/skills/issues/501)) ([276ccda](https://github.com/scenario-labs/skills/commit/276ccda5d2fd738a0640c0751cdcb19312d65a6a))
+* **scenario-video-editing:** drop the retired Wan reframe member ([9caf879](https://github.com/scenario-labs/skills/commit/9caf879176ee3ceb14cf43e12a49adb761d03efe))
+* **scenario-wan:** route to Wan 3.0 and skip deprecated members ([#465](https://github.com/scenario-labs/skills/issues/465)) ([9caf879](https://github.com/scenario-labs/skills/commit/9caf879176ee3ceb14cf43e12a49adb761d03efe))
+* **scenario-workflows:** read the prompt cap from the model schema ([#458](https://github.com/scenario-labs/skills/issues/458)) ([fb93290](https://github.com/scenario-labs/skills/commit/fb9329086cbf9f4adc393eab63912cef3e2848f6))
+* **scenario:** diagnose an account outside the studio team ([#464](https://github.com/scenario-labs/skills/issues/464)) ([37a5d4f](https://github.com/scenario-labs/skills/commit/37a5d4ff9ab5358c2e6bb5720295d972dfb9f610))
+* **scenario:** recover from a retired model's 410 ([#467](https://github.com/scenario-labs/skills/issues/467)) ([b40e5e0](https://github.com/scenario-labs/skills/commit/b40e5e0480d5009a8138cf9b7171ba7423d26bc4))
+* **skills:** stop a batch at its first 429 ([#468](https://github.com/scenario-labs/skills/issues/468)) ([1820d31](https://github.com/scenario-labs/skills/commit/1820d318b4d2f47e1aba465f7e014773fdd0f75f))
+
+
+### Documentation
+
+* **scenario-workflows:** drop stale 200 limit ceiling note ([#456](https://github.com/scenario-labs/skills/issues/456)) ([90a863e](https://github.com/scenario-labs/skills/commit/90a863e445c8db41c580fd489842c4e905474efe)), closes [#447](https://github.com/scenario-labs/skills/issues/447)
+
+## [0.63.0](https://github.com/scenario-labs/skills/compare/skills-v0.62.0...skills-v0.63.0) (2026-11-22)
+
+
+### Features
+
+* **scenario-blender-animation:** measure foot slip on dense clips ([#358](https://github.com/scenario-labs/skills/issues/358)) ([bbcf395](https://github.com/scenario-labs/skills/commit/bbcf395cbfa22e2a923045d2d00201988ced9df7))
+* **scenario-blender-expert:** gate parts that stand on a ground plane ([932df75](https://github.com/scenario-labs/skills/commit/932df7551696a7c5c5381ad8be50f5214cedafc8))
+* **scenario-blender-rigging:** put a new body on an existing skeleton ([#360](https://github.com/scenario-labs/skills/issues/360)) ([cf3f0e5](https://github.com/scenario-labs/skills/commit/cf3f0e51febfa032fdbebaf2d52a450592241e94))
+* **scenario-blender-rigging:** robust garment weight transfer and a garment depth check ([#359](https://github.com/scenario-labs/skills/issues/359)) ([1338595](https://github.com/scenario-labs/skills/commit/13385958c76b956f1d4b3398e98a94479837d6f0))
+* **scenario-delete-restore:** delete safely and restore within 30 days ([31fe04f](https://github.com/scenario-labs/skills/commit/31fe04f80995f7191d1bddbf2bb7acd75c29a921))
+* **scenario-seedream:** route to Seedream 5.5 and retired successors ([0cb43a9](https://github.com/scenario-labs/skills/commit/0cb43a9d0c9ba72de8fe93b9dc5d206a26efdae3))
+* **scenario-video-to-motion:** capture performers hidden by others ([3fe4248](https://github.com/scenario-labs/skills/commit/3fe4248f5952daf823d0ff5bbdf5a59103dda4b0))
+
+
+### Bug Fixes
+
+* **scenario-3d:** set face budget and output format on LLM 3D runs ([766e7ef](https://github.com/scenario-labs/skills/commit/766e7ef0187524d410bc79e28e7c7739b3c9d637))
+* **scenario-blender-expert:** stop calling parts outside a thin shell enclosed ([#433](https://github.com/scenario-labs/skills/issues/433)) ([8907d39](https://github.com/scenario-labs/skills/commit/8907d390268a02d7d850bd9f9729814be96a26df))
+* **scenario-blender-rigging:** mirror _l/_r names in weight_report ([cf3f0e5](https://github.com/scenario-labs/skills/commit/cf3f0e51febfa032fdbebaf2d52a450592241e94))
+* **scenario-kinetic-film:** close the validation gaps ([d1265e1](https://github.com/scenario-labs/skills/commit/d1265e18fe8164c4c5c039ff67a39ae8f33ec5a4))
+* **scenario-kinetic-film:** close three gaps found by validation ([#432](https://github.com/scenario-labs/skills/issues/432)) ([5c0492a](https://github.com/scenario-labs/skills/commit/5c0492a7c923c9c2d41723d79e47cbbeae80aa2a))
+* **scenario-kinetic-music-video:** close four gaps found by validation ([#431](https://github.com/scenario-labs/skills/issues/431)) ([af157e1](https://github.com/scenario-labs/skills/commit/af157e13e2897b665bedfbe39e91a4f0cd9e4483))
+* **scenario-kinetic-music-video:** close the validation gaps ([648bad4](https://github.com/scenario-labs/skills/commit/648bad4b0ef4eee98c72428dc85e12af85128ca0))
+* **scenario-kling:** route to Kling V4 and skip deprecated members ([b9ca110](https://github.com/scenario-labs/skills/commit/b9ca11032dd8c66dbd1a14ae6ed886152a26e59e))
+* **scenario-meshy:** route to Meshy 7.1 and T2.5, rig quadrupeds ([099029a](https://github.com/scenario-labs/skills/commit/099029a0de26647bda29db1086eb2392f0747694))
+* **scenario-team-admin:** match current model access tools ([#450](https://github.com/scenario-labs/skills/issues/450)) ([db571fc](https://github.com/scenario-labs/skills/commit/db571fca39c982592a216f8bd69bc84eb1dd6874))
+* **scenario-workflow-authoring:** check CEL-built prompt length ([221ed89](https://github.com/scenario-labs/skills/commit/221ed89562795d4a7095c9530cf807062e7ad8d3))
+* **scenario:** recover from an upload completion refusal ([0bf119b](https://github.com/scenario-labs/skills/commit/0bf119bbb393d0342c8483560d8330fb4a8b34b4))
+* **scenario:** stop on a plan 403 instead of switching models ([1879dcc](https://github.com/scenario-labs/skills/commit/1879dccdfe49cfc64a2770a428717fdff7520e6d))
+* **skills:** budget on the dry-run quote, not cuCost ([8da0221](https://github.com/scenario-labs/skills/commit/8da022138ec69155f24e437ec904219c3d0ba802))
+
+## [0.62.0](https://github.com/scenario-labs/skills/compare/skills-v0.61.0...skills-v0.62.0) (2026-11-11)
+
+
+### Features
+
+* **scenario-model-training:** teach MiniMax H3 video LoRA training ([#414](https://github.com/scenario-labs/skills/issues/414)) ([2e1f272](https://github.com/scenario-labs/skills/commit/2e1f272919778b3c67dd60772bf8bf18bea50823))
+* **scenario-playable-ads:** start from an idea or a genre name ([#410](https://github.com/scenario-labs/skills/issues/410)) ([0afcbaa](https://github.com/scenario-labs/skills/commit/0afcbaa2bca4dd9d5b294609726ce50c89588f07))
+* **scenario-task-tracking:** bill work to the task the user chose ([#382](https://github.com/scenario-labs/skills/issues/382)) ([11e4097](https://github.com/scenario-labs/skills/commit/11e409705a0505b9cab21206ef8ec7f327e82e61))
+
+
+### Bug Fixes
+
+* **scenario-asset-analysis:** find team assets by tag through search ([#409](https://github.com/scenario-labs/skills/issues/409)) ([a5441ad](https://github.com/scenario-labs/skills/commit/a5441ad444058d6e9c56945159ee19576b6b99e0))
+* **scenario-model-training:** let upload_images take any id count ([2e1f272](https://github.com/scenario-labs/skills/commit/2e1f272919778b3c67dd60772bf8bf18bea50823))
+* **scenario:** diagnose Claude connectors saved without /mcp ([#408](https://github.com/scenario-labs/skills/issues/408)) ([f3aa03f](https://github.com/scenario-labs/skills/commit/f3aa03f0752e63bc4f6a631ca39adaa872283c6f))
+* **scenario:** map recommend's missing-prompt error to its fix ([#412](https://github.com/scenario-labs/skills/issues/412)) ([7ca28d6](https://github.com/scenario-labs/skills/commit/7ca28d6d388220d33cdc5635e601d43f2920b2ca))
+* **scenario:** send CU-left questions to consumption_limit_get ([#411](https://github.com/scenario-labs/skills/issues/411)) ([6c0ec3d](https://github.com/scenario-labs/skills/commit/6c0ec3dd00b0f7293def6d1596f2457b451bf46d))
+
+## [0.61.0](https://github.com/scenario-labs/skills/compare/skills-v0.60.1...skills-v0.61.0) (2026-11-08)
+
+
+### Features
+
+* **scenario-blender-blockout:** add a bicycle kind and a rider recipe ([#315](https://github.com/scenario-labs/skills/issues/315)) ([d12e237](https://github.com/scenario-labs/skills/commit/d12e237c7fbdb5ac15024252af0b4b327997f770))
+* **scenario-comic-creator:** add comic creation skill ([#353](https://github.com/scenario-labs/skills/issues/353)) ([7cde6f7](https://github.com/scenario-labs/skills/commit/7cde6f7c8434f6468c3b3c304065a2defce97273))
+* **scenario-game-ua-ads:** add mobile game UA ad skill ([#363](https://github.com/scenario-labs/skills/issues/363)) ([f38c3e8](https://github.com/scenario-labs/skills/commit/f38c3e8995a2a31681f37ef0039435a89f54f5ef))
+* **scenario-kinetic-film:** add kinetic-type launch films and teasers ([#338](https://github.com/scenario-labs/skills/issues/338)) ([adc5af0](https://github.com/scenario-labs/skills/commit/adc5af00c86754a2afe16b7e4cc7e688f5fdab0c))
+* **scenario-kinetic-music-video:** add a 4K master and motion blur ([#337](https://github.com/scenario-labs/skills/issues/337)) ([8e63f9a](https://github.com/scenario-labs/skills/commit/8e63f9a991c41ea362e5b136f1dc11656013f543))
+* **scenario-kinetic-music-video:** gate renders on per-section dynamism ([#336](https://github.com/scenario-labs/skills/issues/336)) ([e7e19d5](https://github.com/scenario-labs/skills/commit/e7e19d5f7cf14f3b84a16a261dfb6f77724bd637))
+* **scenario-playable-ads:** add playable ads skill ([#354](https://github.com/scenario-labs/skills/issues/354)) ([754d1ce](https://github.com/scenario-labs/skills/commit/754d1ceea270f1bf59651671b3471f385a5a80f9))
+* **scenario-video-editing:** teach reworking a finished video ([#347](https://github.com/scenario-labs/skills/issues/347)) ([a4a8409](https://github.com/scenario-labs/skills/commit/a4a8409b546f03e248ac52fb98507a35864fd900))
+
+
+### Bug Fixes
+
+* **scenario-3d:** correct the Tripo pbr defaults ([#404](https://github.com/scenario-labs/skills/issues/404)) ([a8520cc](https://github.com/scenario-labs/skills/commit/a8520cc6ea6b2327a1fcaaa55c5b58b7cc30d6d0))
+* **scenario-3d:** keep plain-background references as they are ([#348](https://github.com/scenario-labs/skills/issues/348)) ([f2d38db](https://github.com/scenario-labs/skills/commit/f2d38db44e8981b89bb7784676f038348462d58f))
+* **scenario-3d:** prefer plain-background shots of glossy subjects ([#392](https://github.com/scenario-labs/skills/issues/392)) ([6a51de2](https://github.com/scenario-labs/skills/commit/6a51de2113056a5848a9157411478c37a40d40c0))
+* **scenario-admin-analytics:** guard tab and CR led CSV cells ([#397](https://github.com/scenario-labs/skills/issues/397)) ([21e1afa](https://github.com/scenario-labs/skills/commit/21e1afadbe90b59337d5982f31bbeb6891bad600))
+* **scenario-blender-blockout:** a brief's shot count overrides shots ([#383](https://github.com/scenario-labs/skills/issues/383)) ([bf08a74](https://github.com/scenario-labs/skills/commit/bf08a746530ea87b160ee9555a36b008d59cc8bc)), closes [#305](https://github.com/scenario-labs/skills/issues/305)
+* **scenario-blender-blockout:** use K.REAR_RED for rear markers in example 2 ([#306](https://github.com/scenario-labs/skills/issues/306)) ([#377](https://github.com/scenario-labs/skills/issues/377)) ([f97b34e](https://github.com/scenario-labs/skills/commit/f97b34e726356b80f55666ea696cde36a3c9fa5c))
+* **scenario-blender-expert:** count parts that cross face to face as touching ([#345](https://github.com/scenario-labs/skills/issues/345)) ([3590932](https://github.com/scenario-labs/skills/commit/3590932e327a4dd1f52d606576b5006b313002f9))
+* **scenario-blender-export:** export web without meshopt before 5.2 ([#388](https://github.com/scenario-labs/skills/issues/388)) ([202c51f](https://github.com/scenario-labs/skills/commit/202c51fcb73075030bf6b8d1a4661a6b37959f01))
+* **scenario-chatgpt-pet-create:** check pixel.json before reading it ([#398](https://github.com/scenario-labs/skills/issues/398)) ([bcd35c5](https://github.com/scenario-labs/skills/commit/bcd35c553d978cee35d31d1871a30003f82c5722))
+* **scenario-game-ua-ads:** handle off-zone tap targets and masked props ([#393](https://github.com/scenario-labs/skills/issues/393)) ([632436a](https://github.com/scenario-labs/skills/commit/632436ae44057879bbb518499df6e74b73f2dd8d))
+* **scenario-kinetic-music-video:** fade subtitle words, fix edge cases ([#395](https://github.com/scenario-labs/skills/issues/395)) ([b648ebe](https://github.com/scenario-labs/skills/commit/b648ebe8d203f2dfcc5597157d36beba7005a653))
+* **scenario-kinetic-music-video:** harden serve, render and still ([#394](https://github.com/scenario-labs/skills/issues/394)) ([efbe737](https://github.com/scenario-labs/skills/commit/efbe7370f39a380db1a381b9dd668f61584876bb))
+* **scenario-playable-ads:** end the round at the goal, fix t=0 throttle ([#396](https://github.com/scenario-labs/skills/issues/396)) ([04988b5](https://github.com/scenario-labs/skills/commit/04988b52d39ff66d6ec3b6e9a0266ebcec372378))
+* **scenario-playable-ads:** stop paying for sound variants ([#405](https://github.com/scenario-labs/skills/issues/405)) ([ac71d38](https://github.com/scenario-labs/skills/commit/ac71d383c1fe149cd78864143fca0021c24aeb80))
+* **scenario-sprite-animation:** flag frozen clips with a finite score ([#399](https://github.com/scenario-labs/skills/issues/399)) ([292e974](https://github.com/scenario-labs/skills/commit/292e97495141cc12fad74c9ea5bfd3959f70b81f))
+* **scenario-sprite-animation:** lock one palette across pixel frames ([#351](https://github.com/scenario-labs/skills/issues/351)) ([b598d94](https://github.com/scenario-labs/skills/commit/b598d949d314ffcd69f0f77055becc81fd6bf4ae))
+* **scenario-video-color-grade:** fade the end card credit in ([#400](https://github.com/scenario-labs/skills/issues/400)) ([87e8862](https://github.com/scenario-labs/skills/commit/87e886297b22d1f694da37b91d1e40836de23ed1))
+* **scenario-workflow-authoring:** document the sticky note data contract ([#374](https://github.com/scenario-labs/skills/issues/374)) ([dc7b262](https://github.com/scenario-labs/skills/commit/dc7b262a20666a20285955b7f5f0faf63f305c8a))
+* **scenario:** name the discovery arguments agents leave out ([#403](https://github.com/scenario-labs/skills/issues/403)) ([51de5d7](https://github.com/scenario-labs/skills/commit/51de5d76388327d2e31d64b184df2312131be99c))
+* **scenario:** reuse the pair a write tool's scope refusal names ([#401](https://github.com/scenario-labs/skills/issues/401)) ([d4d1800](https://github.com/scenario-labs/skills/commit/d4d180077c3463d1448f10f96dc914dcf681bb30))
+* **scenario:** say that a team is the organization when resolving scope ([#350](https://github.com/scenario-labs/skills/issues/350)) ([bac5061](https://github.com/scenario-labs/skills/commit/bac506171641271edc981dffa83d3a8a873457c1))
+* **scenario:** show the catalog executor's call shape ([#402](https://github.com/scenario-labs/skills/issues/402)) ([bc5dbb7](https://github.com/scenario-labs/skills/commit/bc5dbb7842e2ee7088ccb56a4b65df8ff2331b8a))
+* **scenario:** stop on a 429 before the next model_run ([#349](https://github.com/scenario-labs/skills/issues/349)) ([77f68b8](https://github.com/scenario-labs/skills/commit/77f68b872f6f2d0d101466c11da03549b59f8114))
+* **skills:** close the file handles skill scripts left open ([#368](https://github.com/scenario-labs/skills/issues/368)) ([340a715](https://github.com/scenario-labs/skills/commit/340a715e3424c54b46a799980ee80f3075530fea))
+
+
+### Documentation
+
+* **docs:** require Node 22.18 and document Windows symlinks ([#361](https://github.com/scenario-labs/skills/issues/361)) ([3f397a5](https://github.com/scenario-labs/skills/commit/3f397a5abb4da500da3d9c8c7b60a7e603429c0b))
+* **scenario:** stop calling asset_download write-class ([#341](https://github.com/scenario-labs/skills/issues/341)) ([5d68b48](https://github.com/scenario-labs/skills/commit/5d68b48b70db3388e1ac3e064810d72d8fc3f7ac))
+
+## [0.60.1](https://github.com/scenario-labs/skills/compare/skills-v0.60.0...skills-v0.60.1) (2026-10-29)
+
+
+### Bug Fixes
+
+* **skills:** drop unversioned installs and pin the kinetic setup ([#340](https://github.com/scenario-labs/skills/issues/340)) ([b8544b9](https://github.com/scenario-labs/skills/commit/b8544b9c86e0685844cc6effbb27f3885f744d3a))
+
+
+### Documentation
+
+* **agents:** point skill-development at its new upstream home ([b8544b9](https://github.com/scenario-labs/skills/commit/b8544b9c86e0685844cc6effbb27f3885f744d3a))
+* **docs:** list the setup prerequisites, uv included ([#335](https://github.com/scenario-labs/skills/issues/335)) ([d44410f](https://github.com/scenario-labs/skills/commit/d44410f058991f677ccf733a8e86ce95110857eb))
+
+## [0.60.0](https://github.com/scenario-labs/skills/compare/skills-v0.59.0...skills-v0.60.0) (2026-10-26)
+
+
+### Features
+
+* **scenario-3d:** teach prompt-only 3D builds ([#316](https://github.com/scenario-labs/skills/issues/316)) ([b3cf5a4](https://github.com/scenario-labs/skills/commit/b3cf5a41efe603f93f5307b5bb7c7dad9fcd7925))
+* **scenario-motion-loops:** add seamless brand-color loops in code ([#283](https://github.com/scenario-labs/skills/issues/283)) ([6e7b8c3](https://github.com/scenario-labs/skills/commit/6e7b8c30f3589c57cf515a00820ddef7c81cc11f))
+* **scenario-video-editing:** teach green and blue screen keying ([#323](https://github.com/scenario-labs/skills/issues/323)) ([cf5b911](https://github.com/scenario-labs/skills/commit/cf5b911cee12a7542651cb374c0db3a0f27986fa))
+* **scenario-video-to-motion:** add video motion capture skill ([#324](https://github.com/scenario-labs/skills/issues/324)) ([0c853cf](https://github.com/scenario-labs/skills/commit/0c853cf79194bc07b6c4a19202d10e048b527150))
+
+
+### Bug Fixes
+
+* **deps:** lock installs and patch fast-uri ([#328](https://github.com/scenario-labs/skills/issues/328)) ([0158ff7](https://github.com/scenario-labs/skills/commit/0158ff76f771f3d11fa2714da67331cda498d9e0))
+* **scenario-3d:** apply game face budgets across image-to-3D ([#297](https://github.com/scenario-labs/skills/issues/297)) ([8cc9e9b](https://github.com/scenario-labs/skills/commit/8cc9e9b6a2848b6a16f7a6a727a937dab24b7cc6))
+* **scenario-3d:** keep a stored GLB as is on download ([#296](https://github.com/scenario-labs/skills/issues/296)) ([e0a051c](https://github.com/scenario-labs/skills/commit/e0a051cd6e3a7ce3b27b607f4f859611de0c49df)), closes [#289](https://github.com/scenario-labs/skills/issues/289)
+* **scenario-blender-blockout:** document headless build stages ([#295](https://github.com/scenario-labs/skills/issues/295)) ([e77c6fa](https://github.com/scenario-labs/skills/commit/e77c6fad59669ea2c6f2cc1a0f7c91d5a95bc9eb))
+* **scenario-blender-blockout:** take a hero's color from the brief ([#294](https://github.com/scenario-labs/skills/issues/294)) ([3d88cf5](https://github.com/scenario-labs/skills/commit/3d88cf53276c6f281e0314a021c76d67b044e123))
+* **scenario-blender-expert:** fail the gate on a mesh with no faces ([#291](https://github.com/scenario-labs/skills/issues/291)) ([9e052fa](https://github.com/scenario-labs/skills/commit/9e052fae613898464d52b93e3e947073c6934613))
+* **scenario-blender-expert:** look inside node groups for image textures ([#293](https://github.com/scenario-labs/skills/issues/293)) ([1662b7b](https://github.com/scenario-labs/skills/commit/1662b7b9f7b1f8a6061f3e2bacd9cf13c55a6975)), closes [#287](https://github.com/scenario-labs/skills/issues/287)
+* **scenario-blender-export:** close the gaps an application test found ([#302](https://github.com/scenario-labs/skills/issues/302)) ([06ba725](https://github.com/scenario-labs/skills/commit/06ba72576050043795aaad82184ba540a700e674))
+* **scenario-blender-export:** keep LODs of a glTF import closed ([#331](https://github.com/scenario-labs/skills/issues/331)) ([7598531](https://github.com/scenario-labs/skills/commit/759853164460184e7076097f938d93b9e954987f))
+* **scenario-kinetic-music-video:** document still plates and bloom ([#332](https://github.com/scenario-labs/skills/issues/332)) ([5ea59b5](https://github.com/scenario-labs/skills/commit/5ea59b5d664eb531e02ae15f4b38dbb21a68e979))
+* **scenario-workflow-authoring:** require only an output pin to publish ([#322](https://github.com/scenario-labs/skills/issues/322)) ([57754ca](https://github.com/scenario-labs/skills/commit/57754ca2d58d11e7675f16b87bbdf41358687a98))
+* **scenario:** bring the body back under the word cap ([#333](https://github.com/scenario-labs/skills/issues/333)) ([2fa1407](https://github.com/scenario-labs/skills/commit/2fa140761199a105bdd5c78d0c9a7eabde7ec2e6))
+* **scenario:** clarify payload-specific Relax-mode waits ([#321](https://github.com/scenario-labs/skills/issues/321)) ([059185f](https://github.com/scenario-labs/skills/commit/059185f954282d9981a7204a8cc72e1636506b50))
+* **scenario:** fit core guidance within the word budget ([cf5b911](https://github.com/scenario-labs/skills/commit/cf5b911cee12a7542651cb374c0db3a0f27986fa))
+* **scenario:** fit shared guidance within its word budget ([0c853cf](https://github.com/scenario-labs/skills/commit/0c853cf79194bc07b6c4a19202d10e048b527150))
+* **scenario:** route inline upload decode errors to the file_size path ([#320](https://github.com/scenario-labs/skills/issues/320)) ([78c951e](https://github.com/scenario-labs/skills/commit/78c951e280c1ad78a477907d713fa378702a52f9))
+* **scenario:** stop generation on unmatched recommendations ([b3cf5a4](https://github.com/scenario-labs/skills/commit/b3cf5a41efe603f93f5307b5bb7c7dad9fcd7925))
+* **skills:** repair dead links in the Roblox expert references ([#326](https://github.com/scenario-labs/skills/issues/326)) ([26aa322](https://github.com/scenario-labs/skills/commit/26aa3223461ca8688f7e8e1abfc981ae69968787))
+
+
+### Documentation
+
+* add SUPPORT.md and the release, Scorecard and license badges ([3102ff9](https://github.com/scenario-labs/skills/commit/3102ff980b454417132d3f69f1cc04b5b330afbc))
+
+## [0.59.0](https://github.com/scenario-labs/skills/compare/skills-v0.58.0...skills-v0.59.0) (2026-10-20)
+
+
+### Features
+
+* **scenario-blender-blockout:** add cast styles for character stand-ins ([#276](https://github.com/scenario-labs/skills/issues/276)) ([4c20188](https://github.com/scenario-labs/skills/commit/4c20188bd712983070cd7dc2b5ea28e9afcb96be))
+* **scenario-blender-expert:** gate assets before export or handoff ([#269](https://github.com/scenario-labs/skills/issues/269)) ([8615d6b](https://github.com/scenario-labs/skills/commit/8615d6bd281d84af3d59b51623da6a4a5ae66701))
+* **scenario-blender-export:** export Blender assets for game engines ([#270](https://github.com/scenario-labs/skills/issues/270)) ([020ff0b](https://github.com/scenario-labs/skills/commit/020ff0b51fe44455806c80997450f942e8db4c2e))
+* **scenario-blender-rigging:** add ARKit and viseme shape-key sets ([#271](https://github.com/scenario-labs/skills/issues/271)) ([054cf6e](https://github.com/scenario-labs/skills/commit/054cf6e4862a0274cf50f35bf6d92189d641e789))
+* **scenario-team-admin:** create, update, and delete projects ([#268](https://github.com/scenario-labs/skills/issues/268)) ([cf206e6](https://github.com/scenario-labs/skills/commit/cf206e66f9273c72dc5960069d5cca8280f38599))
+* **scenario-video-color-grade:** grade footage with code-written LUTs ([#277](https://github.com/scenario-labs/skills/issues/277)) ([f0adb5b](https://github.com/scenario-labs/skills/commit/f0adb5b5ebc1fc8f7e333554d2aeb767c5558d6b))
+* **skills:** add Roblox Studio expert tools ([#274](https://github.com/scenario-labs/skills/issues/274)) ([7d0a5d1](https://github.com/scenario-labs/skills/commit/7d0a5d1d413c3666327820d716a57788dbb5e5de))
+
+
+### Bug Fixes
+
+* **scenario-3d:** map multi-view side images from the subject's own left ([#266](https://github.com/scenario-labs/skills/issues/266)) ([0dc56b4](https://github.com/scenario-labs/skills/commit/0dc56b47be182f9e991e902d7c4f0d715132f584))
+* **scenario-3d:** price a 3D batch from one real concept ([#267](https://github.com/scenario-labs/skills/issues/267)) ([dd507b9](https://github.com/scenario-labs/skills/commit/dd507b95a5d0ba59b0e47624496e7f73240d4469))
+* **scenario-3d:** show creature concepts side-on and trim the body ([#280](https://github.com/scenario-labs/skills/issues/280)) ([8112eef](https://github.com/scenario-labs/skills/commit/8112eefea2c34bd4afc5cdacd77daad60d0e4775))
+* **scenario:** copy a private asset from another project with asset_copy ([#265](https://github.com/scenario-labs/skills/issues/265)) ([47d0795](https://github.com/scenario-labs/skills/commit/47d079566b1e87ae249a57f2b105af6100ef93d1))
+* **scenario:** stop a batch at the Relax-mode "wait N seconds" 429 ([#264](https://github.com/scenario-labs/skills/issues/264)) ([2068423](https://github.com/scenario-labs/skills/commit/2068423c01f14d507ed7f81ebd9d945daf1db444))
+* **scenario:** tighten the skill body and keep asset_copy to one team ([#279](https://github.com/scenario-labs/skills/issues/279)) ([c64908a](https://github.com/scenario-labs/skills/commit/c64908adb3e9bcc3989c3bd786c0436930d57e7c))
+
+
+### Documentation
+
+* **docs:** name the scenario-3d creature batch as a known test case ([#290](https://github.com/scenario-labs/skills/issues/290)) ([d4b07c0](https://github.com/scenario-labs/skills/commit/d4b07c032a8f30f965a2986f6b01187637f18710))
+
 ## [0.58.0](https://github.com/scenario-labs/skills/compare/skills-v0.57.0...skills-v0.58.0) (2026-10-17)
 
 

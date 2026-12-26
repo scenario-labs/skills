@@ -10,9 +10,9 @@ Expert generative editing changes exactly the pixels the brief names. The select
 of the result, context goes around it, and the prompt says what to change and what to keep. The
 result comes back through the mask, is measured at the seam and outside it, and is judged at 100%.
 Photoshop draws the selection and protects the rest; a Scenario model supplies the pixels. If a
-sibling skill named here is missing from your available skills, ask the user to install it
-(`npx skills add scenario-labs/skills --skill <name>`); unattended, proceed from tool schemas and
-flag the gap.
+sibling skill named here is missing from your available skills, load it with `skill_get` (Scenario
+MCP) or ask the user to install it (https://github.com/scenario-labs/skills#install); unattended,
+proceed from tool schemas and flag the gap.
 
 **REQUIRED BACKGROUND:** scenario-photoshop-expert (execution channel, round trip, gates).
 

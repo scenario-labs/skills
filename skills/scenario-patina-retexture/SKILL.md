@@ -23,9 +23,10 @@ belong to `scenario-textures`. Repainting a whole mesh with a 3D-to-3D texturing
 `scenario-3d` lane; this one keeps per-material control and editable Blender shaders. The agent's
 own steps stay on MCP; the bundled scripts (Blender 4.2 or newer, Python 3 with Pillow and numpy,
 ffmpeg) do the local repetition and never call Scenario. Connection and the core loop: the
-`scenario` skill. If a sibling skill named here is missing from your available skills, ask the user
-to install it (`npx skills add scenario-labs/skills --skill <name>`); unattended, proceed from tool
-schemas and flag the gap.
+`scenario` skill. If a sibling skill named here is missing from your available skills, load it with
+`skill_get` (Scenario MCP) or ask the user to install it
+(https://github.com/scenario-labs/skills#install); unattended, proceed from tool schemas and flag
+the gap.
 
 ## Quick reference
 
@@ -72,7 +73,11 @@ Keep `dry_run` and `wait` at the top level of `model_run`, beside `model_id`, `t
 `dry_run=true` (a cost estimate, not parameter validation), confirm the budget (families times
 cost), then launch every family with `wait=false` and one `jobs_wait` over all the job ids (32 per
 call), re-called with `pending_job_ids` on timeout rather than answered with a second `model_run`.
-On a transport error, `jobs_list` before re-running: the job usually landed.
+Stop launching at the first 429. On `parallel-custom-jobs` the refused run created no job: keep at
+most `actionLimit` jobs in flight, launching it and the rest only as `jobs_wait` retires jobs (with
+none in flight at the refusal, report the items not launched and stop). Other classes follow the
+`scenario` skill, never a re-submit inside `remainingSeconds`. On a transport error, `jobs_list`
+before re-running: the job usually landed.
 
 With the default five `maps` and `numOutputs` 1, a completed job carried six asset ids at authoring
 time: the base texture (`metadata.type` `inference-txt2img-texture`) and one asset per map, labeled
@@ -82,8 +87,9 @@ contract and map them to the five roles, never the order. The roughness request 
 smoothness, and at authoring time the values were roughness (a brushed brass map read darker than a
 matte gray one), so the label is the trap, not the data: `asset_display` that map for a family whose
 finish you know before touching `roughness_is_smoothness` in the manifest, which inverts it when
-true. `asset_download` each map (PNG by default) into `textures/<family>/<role>.png`, and record
-prompt, seed, job id, asset ids, scope pair, and billed `cuCost` under the manifest's `provenance`.
+true. `asset_download` each map with `format="png"` into `textures/<family>/<role>.png`, and record
+prompt, seed, job id, asset ids, scope pair, and the `dry_run` quote under the manifest's
+`provenance`.
 
 ## Applying in Blender
 

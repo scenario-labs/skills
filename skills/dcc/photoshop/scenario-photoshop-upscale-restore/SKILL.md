@@ -11,9 +11,10 @@ texture across the frame, and a restore model redraws everything, sometimes a fe
 each result lands as a named layer over a rebuilt baseline, identity is measured at a small size,
 texture is judged at 100%, and the original's tones or color are locked where they must not change.
 Photoshop prepares the input and lands, aligns and blends the results; Scenario models supply the
-pixels. If a sibling skill named here is missing from your available skills, ask the user to install
-it (`npx skills add scenario-labs/skills --skill <name>`); unattended, proceed from tool schemas and
-flag the gap.
+pixels. If a sibling skill named here is missing from your available skills, load it with
+`skill_get` (Scenario MCP) or ask the user to install it
+(https://github.com/scenario-labs/skills#install); unattended, proceed from tool schemas and flag
+the gap.
 
 **REQUIRED BACKGROUND:** scenario-photoshop-expert (execution channel, round trip, gates).
 

@@ -46,8 +46,16 @@ Typical real-world values; say in the plan which ones you assumed.
 
 - Palette (`B.PALETTE`, linear RGB): red (0.80, 0.05, 0.05), blue (0.05, 0.18, 0.85), green (0.05,
   0.60, 0.12), yellow (0.90, 0.72, 0.04), purple (0.50, 0.07, 0.78), cyan (0.04, 0.75, 0.80). The
-  hero takes red. These colors are load-bearing: the prompt later says which reference image each
-  one becomes.
+  hero takes the color the brief puts on them, red when it names none. Two heroes the brief puts in
+  one color both keep it, since a substitute hue reads as another garment: tell them apart with
+  `featured` signature features, and name each by its features in the legend. A brief color the
+  palette lacks (black, white, gray, brown) cannot carry an identity against the gray set and dark
+  world. Make that hero `featured`: the capsule takes the next free color, and the worn feature
+  closest to the garment (`coat`, `hood`, `hat`, `cape`, `skirt`) takes the brief's color through
+  `colors`. Name a garment for the capsule's color above that feature (a red hood and sweater over
+  the black coat), as for a default red hero: a color named as a marker only came back as a bare
+  capsule. The legend and the prompt name both garments. These colors are load-bearing: the prompt
+  later says which reference image each one becomes.
 - Set gray 0.32 to 0.55 (`B.NEUTRAL` 0.42), one light, world color about 0.035 to 0.055.
 - `B.paint` shares one material per color (`MAT_cc0d0d`); a figure gets its own (`MAT_FIG_<name>`
   via `material_name`) so it can be recolored alone. For linked duplicates put the material on the
@@ -170,6 +178,21 @@ measurement, not the setting. `animation_data_clear()` deletes the modifiers wit
 - Wheels: cylinders rotated so the spin axis is one local axis, centered at z = radius. `K.vehicle`
   builds them into the body mesh, which reads right at a distance; a close shot that reads rotation
   needs separate wheel objects with one keyed rotation channel.
+- Bicycles: `K.vehicle(name, "bicycle", size=h / 1.75)` for a rider of height h. It builds two
+  wheels at z = radius, a tube frame, a pale lamp in front and a dark red reflector behind, and
+  spinning cranks as a child object.
+- Riders: `K.pedal(fig, bike, (first, last))` seats a figure of any style on a bicycle.
+  - It parents the root to the bike with the pelvis on the saddle and leans the torso 25 degrees.
+  - A jointed figure or a mannequin also puts its hands on the bars and keys its legs on the cranks
+    every frame (70 rpm by default).
+  - A capsule only sits and leans. A featured rider's `arm_L` and `arm_R` hang: pose them onto the
+    bars with `K.pose`.
+  - A nonzero `overreach_m` in its result means the bike is too big for the rider: rebuild it with a
+    smaller `size`.
+  - Drive the bike with `K.drive`, never the rider. The rider counts with the bike in `K.movers`.
+  - It clears the rider's earlier keys, a `K.walk_path` included. Key gestures with `K.pose` after
+    it.
+  - Pass the bike, not the rider, to `B.audit_ground`: a pedaling foot is off the ground.
 - Interior shots: build the cabin (dashboard, steering wheel, a sphere-head driver) and give the
   cabin shell alpha (about 0.22, blended) so interior cameras see through it.
 

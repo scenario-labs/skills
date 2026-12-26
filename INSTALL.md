@@ -35,22 +35,27 @@ Working in Photoshop? Add the expert tools for it: [Photoshop](skills/dcc/photos
 
 ### 3D Artist
 
-Meshes from a picture, rigged and ready to animate. 13 skills.
+Meshes from a picture, rigged and ready to animate. 14 skills.
 
 - **Image to 3D** (`scenario-3d`, `scenario-orbit-views`). Try: "Turn this prop concept into a
   textured GLB, then show it from the back and from above."
 - **Rigging and Retargeting** (`scenario-meshy`). Try: "Rig this character mesh and give me a walk
   and an idle."
+- **Motion From a Video** (`scenario-video-to-motion`). Try: "Put the dance in this phone clip on my
+  character and export it for Unreal."
 - **Scenario for Blender** (`scenario-blender`). Try: "Turn what I see in the viewport into a 3D
-  prop and put it at my 3D cursor."
+  prop and put it at my 3D cursor." This skill installs from the
+  [extension's repository](https://github.com/scenario-labs/blender-plugin), not with the command
+  below.
 
 ```bash
-npx skills add scenario-labs/skills --skill scenario scenario-moderation scenario-report scenario-3d scenario-orbit-views scenario-meshy scenario-blender scenario-skyboxes scenario-patina-retexture scenario-video scenario-rodin scenario-sparc3d scenario-3d-worlds
+npx skills add scenario-labs/skills --skill scenario scenario-moderation scenario-report scenario-3d scenario-orbit-views scenario-meshy scenario-skyboxes scenario-patina-retexture scenario-video scenario-rodin scenario-sparc3d scenario-3d-worlds scenario-video-to-motion scenario-video-editing
 ```
 
-Working in ZBrush, Blender, Maya or Photoshop? Add the expert tools for it:
+Working in ZBrush, Blender, Maya, 3ds Max or Photoshop? Add the expert tools for it:
 [ZBrush](skills/dcc/zbrush/README.md), [Blender](skills/dcc/blender/README.md),
-[Maya](skills/dcc/maya/README.md), [Photoshop](skills/dcc/photoshop/README.md).
+[Maya](skills/dcc/maya/README.md), [3ds Max](skills/dcc/3dsmax/README.md),
+[Photoshop](skills/dcc/photoshop/README.md).
 
 ### Environment Artist
 
@@ -73,7 +78,7 @@ Working in Unreal Engine, Unity, or Godot? Add the expert tools for it:
 
 ### Art Director
 
-One look held across every asset, checked before it ships. 15 skills.
+One look held across every asset, checked before it ships. 20 skills.
 
 - **One Character, Every Shot** (`scenario-consistency`, `scenario-identity-library`). Try: "Keep
   this heroine identical across these twelve shots, poses and outfits included."
@@ -81,9 +86,12 @@ One look held across every asset, checked before it ships. 15 skills.
   "Check this batch against the brief and flag anything off-model."
 - **Our Style, Trained** (`scenario-model-training`). Try: "Train a model on our 40 approved
   illustrations and generate new props in that style."
+- **Comics and Graphic Novels** (`scenario-comic-creator`, `scenario-mangaka`,
+  `scenario-storyboards`). Try: "Turn this photo and idea into a six-page watercolor comic, then a
+  PDF."
 
 ```bash
-npx skills add scenario-labs/skills --skill scenario scenario-moderation scenario-report scenario-consistency scenario-identity-library scenario-quality-gate scenario-asset-analysis scenario-model-training scenario-image scenario-image-editing scenario-sprite-animation scenario-video scenario-refine-loop scenario-seedream scenario-gemini-image
+npx skills add scenario-labs/skills --skill scenario scenario-moderation scenario-report scenario-consistency scenario-identity-library scenario-quality-gate scenario-asset-analysis scenario-model-training scenario-image scenario-image-editing scenario-sprite-animation scenario-video scenario-refine-loop scenario-seedream scenario-gemini-image scenario-comic-creator scenario-mangaka scenario-multi-reference scenario-text-overlay scenario-storyboards
 ```
 
 ### Sound Designer
@@ -101,7 +109,7 @@ npx skills add scenario-labs/skills --skill scenario scenario-moderation scenari
 
 ### Video Producer
 
-Trailers and clips, storyboarded, generated, cut, and captioned. 33 skills.
+Trailers and clips, storyboarded, generated, cut, graded, and captioned. 38 skills.
 
 - **Cinematic Trailers** (`scenario-video`, `scenario-storyboards`, `scenario-video-assembly`). Try:
   "Storyboard a 30-second trailer from this script, generate the shots, and cut them to music."
@@ -109,33 +117,52 @@ Trailers and clips, storyboarded, generated, cut, and captioned. 33 skills.
   word-by-word captions to this video and export 9:16, 1:1, and 16:9 versions."
 - **Lyric Videos** (`scenario-kinetic-music-video`). Try: "Turn this song into a vertical
   kinetic-typography lyric video."
+- **Launch Films and Teasers** (`scenario-kinetic-film`). Try: "Make a 20-second kinetic-type teaser
+  for our game from this brief, with generated music on the beat and our key art."
+- **Brand Motion Loops** (`scenario-motion-loops`). Try: "Make a seamless 12-second background loop
+  in our brand blue with our mascot floating over it."
+- **Long Single-Pass Films** (`scenario-happywan-films`). Try: "Make a 20-second animated scene with
+  dialogue from these three character images, as one timed shot script."
 - **Takes Before Finals** (`scenario-seedance-drafts`). Try: "Draft five takes of this shot cheaply,
   review them, and finish only the best one at 1080p."
 - **Trend Reel Recasts** (`scenario-reel-recast`). Try: "Recreate this trending dance reel with our
   character from her sheet, same moves and song, in a redecorated room."
+- **Color Grades and LUTs** (`scenario-video-color-grade`). Try: "Grade this clip in six looks, keep
+  only the red jacket in color on the noir one, export the .cube LUTs, and cut a showreel comparing
+  them."
 
 ```bash
-npx skills add scenario-labs/skills --skill scenario scenario-moderation scenario-report scenario-video scenario-storyboards scenario-video-assembly scenario-caption-studio scenario-formats scenario-image scenario-image-editing scenario-text-overlay scenario-video-editing scenario-seedance-music-video scenario-seedance-storyboard scenario-seedance-drafts scenario-reel-recast scenario-video-ads scenario-consistency scenario-asset-analysis scenario-minimax-video scenario-gemini-omni scenario-grok-imagine-video scenario-veo scenario-seedance scenario-kling scenario-vidu scenario-wan scenario-runway scenario-luma-video scenario-ad-variants scenario-thumbnails scenario-kinetic-music-video scenario-ace-step
+npx skills add scenario-labs/skills --skill scenario scenario-moderation scenario-report scenario-video scenario-storyboards scenario-video-assembly scenario-caption-studio scenario-formats scenario-image scenario-image-editing scenario-text-overlay scenario-video-editing scenario-video-color-grade scenario-audio scenario-seedance-music-video scenario-seedance-storyboard scenario-seedance-drafts scenario-happywan-films scenario-reel-recast scenario-video-ads scenario-consistency scenario-asset-analysis scenario-minimax-video scenario-gemini-omni scenario-grok-imagine-video scenario-veo scenario-seedance scenario-kling scenario-vidu scenario-wan scenario-runway scenario-luma-video scenario-ad-variants scenario-thumbnails scenario-kinetic-music-video scenario-ace-step scenario-motion-loops scenario-kinetic-film
 ```
+
+Working in After Effects? Add the expert tools for it:
+[After Effects](skills/dcc/after-effects/README.md).
 
 ### Marketing Artist
 
-Store art and ads that stay on brand at every size. 25 skills.
+Store art and ads that stay on brand at every size. 31 skills.
 
 - **Store Art for Every Platform** (`scenario-formats`, `scenario-brand-kit`,
   `scenario-text-overlay`). Try: "Turn this key art into every storefront size, with our logo and
   the game's title."
 - **Ads From One Shot** (`scenario-product-shots`, `scenario-video-ads`, `scenario-ugc`). Try: "From
   this product shot, make a 15-second video ad and three UGC-style variants."
+- **Mobile Game UA Ads** (`scenario-game-ua-ads`). Try: "Make a 10-second vertical UA ad with a fail
+  tease for a pin-pull rescue puzzle, with hook text, win bursts, and an end card."
 - **Campaign Variants** (`scenario-ad-variants`). Try: "Make three hook-copy variants from this
   gameplay clip, preserving its action and audio."
 - **Video Thumbnails** (`scenario-thumbnails`). Try: "Make a readable boss-fight thumbnail with this
   character reference and the exact headline ONE HIT LEFT."
+- **Brand Films and Promos** (`scenario-kinetic-film`). Try: "Turn this product brief into a
+  30-second kinetic-type promo, scored with generated music and sound effects, delivered in 4K and
+  9:16."
 - **Fan-Cam Moments** (`scenario-fan-cam`). Try: "Put the person in this photo on the stadium
   jumbotron, cheering, then animate it."
+- **Playable Ads** (`scenario-playable-ads`). Try: "Turn this gameplay recording into a playable ad
+  for Meta, Google and AppLovin."
 
 ```bash
-npx skills add scenario-labs/skills --skill scenario scenario-moderation scenario-report scenario-formats scenario-brand-kit scenario-text-overlay scenario-product-shots scenario-video-ads scenario-ugc scenario-inspiration scenario-image scenario-image-editing scenario-video scenario-video-editing scenario-audio scenario-video-assembly scenario-consistency scenario-asset-analysis scenario-veo scenario-seedance scenario-kling scenario-elevenlabs scenario-ad-variants scenario-thumbnails scenario-fan-cam
+npx skills add scenario-labs/skills --skill scenario scenario-moderation scenario-report scenario-formats scenario-brand-kit scenario-text-overlay scenario-product-shots scenario-video-ads scenario-game-ua-ads scenario-ugc scenario-inspiration scenario-image scenario-image-editing scenario-video scenario-video-editing scenario-audio scenario-video-assembly scenario-consistency scenario-asset-analysis scenario-veo scenario-seedance scenario-kling scenario-elevenlabs scenario-ad-variants scenario-thumbnails scenario-fan-cam scenario-playable-ads scenario-game-assets scenario-3d scenario-kinetic-film scenario-kinetic-music-video
 ```
 
 Working in Photoshop? Add the expert tools for it: [Photoshop](skills/dcc/photoshop/README.md).
@@ -159,15 +186,17 @@ Working in Unreal Engine, Unity, or Godot? Add the expert tools for it:
 
 ### Producer
 
-The right model at the right cost, and spend under control. 8 skills.
+The right model at the right cost, and spend under control. 11 skills.
 
 - **Model Bake-Offs With Cost** (`scenario-model-comparison`). Try: "Compare three image models on
   this brief, with quality and credit cost side by side."
-- **Team Budgets** (`scenario-admin-analytics`, `scenario-team-admin`). Try: "Show last month's
-  credit use by project, and cap each freelancer's spend."
+- **Team Budgets** (`scenario-admin-analytics`, `scenario-team-admin`, `scenario-task-tracking`).
+  Try: "Show last month's credit use by project, and cap each freelancer's spend."
+- **Cleanup and Undo** (`scenario-delete-restore`). Try: "Delete last sprint's rejected drafts, then
+  bring back the LoRA I deleted by mistake."
 
 ```bash
-npx skills add scenario-labs/skills --skill scenario scenario-moderation scenario-report scenario-model-comparison scenario-admin-analytics scenario-team-admin scenario-video-editing scenario-refine-loop
+npx skills add scenario-labs/skills --skill scenario scenario-moderation scenario-report scenario-model-comparison scenario-admin-analytics scenario-team-admin scenario-task-tracking scenario-video-editing scenario-refine-loop scenario-delete-restore scenario-asset-analysis
 ```
 
 ### Game Developer
@@ -181,29 +210,29 @@ expert tools: each family installs as one set, with its command in the family RE
 
 ### Game art and 3D
 
-Sprites, tilesets, textures, skyboxes, 3D props, and walkable spaces in one consistent style. 23
+Sprites, tilesets, textures, skyboxes, 3D props, and walkable spaces in one consistent style. 24
 skills.
 
 ```bash
-npx skills add scenario-labs/skills --skill scenario scenario-game-assets scenario-sprite-animation scenario-side-view-game-kit scenario-blender-2d-animation scenario-textures scenario-skyboxes scenario-3d scenario-image scenario-patina-retexture scenario-walkable-room scenario-video scenario-consistency scenario-model-training scenario-refine-loop scenario-moderation scenario-meshy scenario-rodin scenario-sparc3d scenario-3d-worlds scenario-gemini-image scenario-audio scenario-sonilo
+npx skills add scenario-labs/skills --skill scenario scenario-game-assets scenario-sprite-animation scenario-side-view-game-kit scenario-blender-2d-animation scenario-textures scenario-skyboxes scenario-3d scenario-image scenario-patina-retexture scenario-walkable-room scenario-playable-ads scenario-video scenario-consistency scenario-model-training scenario-refine-loop scenario-moderation scenario-meshy scenario-rodin scenario-sparc3d scenario-3d-worlds scenario-gemini-image scenario-audio scenario-sonilo
 ```
 
 ### Marketing and brand visuals
 
-One product shot and a brief turned into on-brand stills, ads, UGC videos, and every placement size.
-22 skills.
+One product shot and a brief turned into on-brand stills, ads, UGC videos, kinetic-type promo films,
+and every placement size. 24 skills.
 
 ```bash
-npx skills add scenario-labs/skills --skill scenario scenario-product-shots scenario-brand-kit scenario-video-ads scenario-ugc scenario-formats scenario-inspiration scenario-image scenario-image-editing scenario-text-overlay scenario-video scenario-video-editing scenario-audio scenario-video-assembly scenario-consistency scenario-asset-analysis scenario-veo scenario-seedance scenario-kling scenario-elevenlabs scenario-ad-variants scenario-thumbnails
+npx skills add scenario-labs/skills --skill scenario scenario-product-shots scenario-brand-kit scenario-video-ads scenario-ugc scenario-formats scenario-inspiration scenario-image scenario-image-editing scenario-text-overlay scenario-video scenario-video-editing scenario-audio scenario-video-assembly scenario-consistency scenario-asset-analysis scenario-veo scenario-seedance scenario-kling scenario-elevenlabs scenario-ad-variants scenario-thumbnails scenario-kinetic-film scenario-kinetic-music-video
 ```
 
 ### Video, music video, and audio
 
 Video made, edited, and scored, from a single clip to a whole-song music video, with voice, music,
-and sound effects. 26 skills.
+and sound effects. 31 skills.
 
 ```bash
-npx skills add scenario-labs/skills --skill scenario scenario-video scenario-video-editing scenario-audio scenario-video-assembly scenario-image-editing scenario-text-overlay scenario-seedance-music-video scenario-seedance-drafts scenario-reel-recast scenario-image scenario-kinetic-music-video scenario-minimax-video scenario-gemini-omni scenario-grok-imagine-video scenario-veo scenario-seedance scenario-kling scenario-vidu scenario-wan scenario-runway scenario-luma-video scenario-minimax-music scenario-elevenlabs scenario-ace-step scenario-sonilo
+npx skills add scenario-labs/skills --skill scenario scenario-video scenario-video-editing scenario-video-color-grade scenario-audio scenario-video-assembly scenario-image-editing scenario-text-overlay scenario-seedance-music-video scenario-seedance-drafts scenario-happywan-films scenario-consistency scenario-reel-recast scenario-image scenario-kinetic-music-video scenario-minimax-video scenario-gemini-omni scenario-grok-imagine-video scenario-veo scenario-seedance scenario-kling scenario-vidu scenario-wan scenario-runway scenario-luma-video scenario-minimax-music scenario-elevenlabs scenario-ace-step scenario-sonilo scenario-motion-loops scenario-kinetic-film
 ```
 
 ### Consistent characters and custom models
@@ -217,10 +246,10 @@ npx skills add scenario-labs/skills --skill scenario scenario-consistency scenar
 
 ### Images and editing
 
-Images generated and edited, exact text overlays, and a sequence storyboarded. 26 skills.
+Images generated and edited, exact text overlays, and a sequence storyboarded. 28 skills.
 
 ```bash
-npx skills add scenario-labs/skills --skill scenario scenario-image scenario-multi-reference scenario-image-editing scenario-text-overlay scenario-storyboards scenario-game-assets scenario-textures scenario-skyboxes scenario-video scenario-video-editing scenario-seedance-storyboard scenario-video-ads scenario-video-assembly scenario-consistency scenario-asset-analysis scenario-gpt-image scenario-mai-image scenario-seedream scenario-gemini-image scenario-reve scenario-ideogram scenario-grok-imagine-image scenario-luma-image scenario-ad-variants scenario-thumbnails
+npx skills add scenario-labs/skills --skill scenario scenario-image scenario-multi-reference scenario-image-editing scenario-text-overlay scenario-storyboards scenario-comic-creator scenario-mangaka scenario-game-assets scenario-textures scenario-skyboxes scenario-video scenario-video-editing scenario-seedance-storyboard scenario-video-ads scenario-video-assembly scenario-consistency scenario-asset-analysis scenario-gpt-image scenario-mai-image scenario-seedream scenario-gemini-image scenario-reve scenario-ideogram scenario-grok-imagine-image scenario-luma-image scenario-ad-variants scenario-thumbnails
 ```
 
 ### ChatGPT and Codex pets
@@ -236,8 +265,8 @@ npx skills add scenario-labs/skills --skill scenario scenario-chatgpt-pet-create
 
 Teams of skills that drive DCC software and game engines installed on your machine. They need the
 application. The Photoshop family and the Blender blockout skill also call the Scenario MCP server;
-a few Godot and Unity skills take assets made through it by the Scenario skills. Each family
-installs as one set: [ZBrush](skills/dcc/zbrush/README.md), [Blender](skills/dcc/blender/README.md),
-[Maya](skills/dcc/maya/README.md), [Photoshop](skills/dcc/photoshop/README.md),
-[Unreal Engine](skills/game-engines/unreal/README.md), [Unity](skills/game-engines/unity/README.md),
-[Godot](skills/game-engines/godot/README.md).
+a few other skills take assets made through it by the Scenario skills. Each family installs as one
+set: [ZBrush](skills/dcc/zbrush/README.md), [Blender](skills/dcc/blender/README.md),
+[Maya](skills/dcc/maya/README.md), [Unreal Engine](skills/game-engines/unreal/README.md),
+[Unity](skills/game-engines/unity/README.md), [Godot](skills/game-engines/godot/README.md),
+[After Effects](skills/dcc/after-effects/README.md), [Photoshop](skills/dcc/photoshop/README.md).

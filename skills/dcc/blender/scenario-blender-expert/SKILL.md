@@ -1,6 +1,6 @@
 ---
 name: scenario-blender-expert
-description: "Use when doing any 3D work in Blender through Python or an MCP bridge, headless or in a live session: modeling, sculpting a character or head, retopology, UV unwrapping, baking, texturing, rigging, animating, previs, geometry nodes, lighting and rendering, grease pencil, or finishing an AI-generated mesh into a production asset. Also when a bpy script fails on Blender 5.x API changes, a brush or sculpt operator fails or crashes headless, or a result has to be judged like a professional 3D artist would."
+description: "Use when doing any 3D work in Blender through Python or an MCP bridge, headless or in a live session: modeling, sculpting a character or head, retopology, UV unwrapping, baking, texturing, rigging, animating, previs, geometry nodes, lighting and rendering, grease pencil, or finishing an AI-generated mesh into a production asset. Also before exporting or handing off an asset, to check it is ready for a game engine, a render or a 3D print (floating parts, z-fighting, inside-out normals, unapplied scale, missing UVs). Also when a bpy script fails on Blender 5.x API changes, a brush or sculpt operator fails or crashes headless, or a result has to be judged like a professional 3D artist would."
 license: MIT
 ---
 
@@ -10,9 +10,9 @@ Expert-level Blender work is a loop, not a script: build big to small, and at ev
 model, measure it and fix it before adding detail. This skill is the protocol every Blender task
 follows and the map to the domain skills distilled from Blender Studio artists, Blender Conference
 talks and top instructors (sources in each skill). If a sibling skill named here is missing from
-your available skills, ask the user to install it
-(`npx skills add scenario-labs/skills --skill <name>`); unattended, proceed from tool schemas and
-flag the gap.
+your available skills, load it with `skill_get` (Scenario MCP) or ask the user to install it
+(https://github.com/scenario-labs/skills#install); unattended, proceed from tool schemas and flag
+the gap.
 
 ## 1. Execution channel
 
@@ -34,10 +34,11 @@ one Blender process at a time per agent (other sessions may be rendering on the 
 
 **Live channel: the Scenario Blender Plugin.** When the user's Blender runs the Scenario Blender
 Plugin, its local MCP server `scenario-blender` is the bridge. Setup, quotes, generation and placing
-results are the `scenario-blender` skill's work; this section covers the bpy side (guide at
-[blender.scenario.com](https://blender.scenario.com/)). Its tool names differ from other Blender MCP
-servers: there is no `execute_blender_code`, `get_scene_info`, `get_viewport_screenshot` or
-`import_asset`.
+results are the `scenario-blender` skill's work (it installs from the plugin's
+[repository](https://github.com/scenario-labs/blender-plugin), so `skill_get` cannot fetch it); this
+section covers the bpy side (guide at [blender.scenario.com](https://blender.scenario.com/)). Its
+tool names differ from other Blender MCP servers: there is no `execute_blender_code`,
+`get_scene_info`, `get_viewport_screenshot` or `import_asset`.
 
 | Step                          | Plugin tool and main arguments                                                                                                                 |
 | ----------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -98,7 +99,9 @@ remembered operator, brush name or API.
    `references/critique.md`.
 5. **Fix before advancing.** A problem found at blockout costs one script; found after texturing it
    costs the stage.
-6. **Deliver with evidence:** final renders, audit numbers, and what was not verified.
+6. **Deliver with evidence:** run the delivery gate (`bx_audit.deliverable`, below) on the parts of
+   the asset before any export or handoff and fix every error. Then report final renders, gate and
+   audit numbers, and what was not verified.
 
 Never report a model, rig, animation or render as done without having looked at a render of it.
 
@@ -107,8 +110,8 @@ Never report a model, rig, animation or render as done without having looked at 
 | Persona / brief                                     | Skill chain                                                                                                                                                                                                | Deliverable                                                  |
 | --------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------ |
 | Character artist, stylized or realistic             | scenario-blender-sculpting, scenario-blender-retopology, scenario-blender-uv-baking, scenario-blender-texturing-shading, scenario-blender-hair                                                             | sculpt, animation-ready low poly, UVs, baked maps, materials |
-| AI-mesh finisher (Scenario 3D output to production) | audit the generated mesh, scenario-blender-retopology (or cleanup + remesh), scenario-blender-uv-baking (bake FROM the generated high), scenario-blender-texturing-shading; generation itself: scenario-3d | clean, UV'd, baked asset at a stated budget                  |
-| Game asset artist                                   | scenario-blender-hard-surface or scenario-blender-sculpting, scenario-blender-retopology (game budget), scenario-blender-uv-baking, scenario-blender-texturing-shading                                     | low poly + PBR set, exported glTF/FBX                        |
+| AI-mesh finisher (Scenario 3D output to production) | gate the generated asset, scenario-blender-retopology (or cleanup + remesh), scenario-blender-uv-baking (bake FROM the generated high), scenario-blender-texturing-shading; generation itself: scenario-3d | clean, UV'd, baked asset at a stated budget                  |
+| Game asset artist                                   | scenario-blender-hard-surface or scenario-blender-sculpting, scenario-blender-retopology (game budget), scenario-blender-uv-baking, scenario-blender-texturing-shading, scenario-blender-export            | low poly + PBR set, exported glTF/FBX                        |
 | Rigger / character TD                               | scenario-blender-rigging                                                                                                                                                                                   | rig with controls, weights, deformation tests                |
 | Animator                                            | scenario-blender-previs-storyboard (shot planning), scenario-blender-animation                                                                                                                             | blocked, splined, polished shot + playblast                  |
 | Story / previs artist                               | scenario-blender-previs-storyboard, scenario-blender-grease-pencil                                                                                                                                         | shots, cameras, animatic                                     |
@@ -125,10 +128,38 @@ textures).
   non-manifold, loose, duplicates, flipped faces, self-intersections, boundary loops, symmetry %,
   edge-length CV, and fidelity to a high poly; `verdict(report)` lists problems. CLI:
   `blender -b f.blend --python bx_audit.py -- --object Name [--high Sculpt] [--json out.json]`.
-- `bx_review.py`: `review(objs, out_dir, views, modes)` writes one contact sheet (rows = modes, cols
-  = views) in a temporary scene, user settings untouched; `playblast(out_path, res_pct=50)`;
-  `turntable(obj, out_path, frames=72, res=720)`. Only `review` has a command line: call the others
-  from a short wrapper script.
+- `bx_audit.deliverable(objs, profile="game")`: the delivery gate. `audit` grades topology; this
+  grades what an engine, renderer or slicer receives, across the parts of ONE asset:
+  - errors in every profile: a mesh with no faces after modifiers, floating parts and fragments,
+    closed parts inside out, negative scale; z-fighting between parts everywhere but `print`;
+  - by profile (`game`, `render`, `print`, `roblox`): unapplied scale, faces pointing into a part
+    (an error from 0.1% of its surface, a warning below except for `print`), duplicate faces, no UV
+    map under an image texture, open borders for `print` and `roblox`, any gap between parts for
+    `print`, the Roblox 20,000-triangle mesh limit (checked 2026-10-18).
+  - Returns `{pass, errors, warnings, per_object}`. Tolerances scale with the asset's diagonal.
+    UV-seam splits from a glTF import are welded for the checks, so seams never read as holes.
+  - Gate separate props one by one: every prop but the largest reads as floating. Pieces that each
+    rest on the floor (a rack's hoops, a scatter of stones) are one asset: pass `ground=0.0` (the
+    floor's z), and any part not connected to the floor group floats, however large.
+  - CLI, exit code 2 on failure:
+    `blender -b --factory-startup --python-exit-code 1 -P bx_audit.py -- --deliverable [--import model.glb | --objects A B] --profile game [--ground 0] [--json out.json]`.
+  - Fixes: apply scale (`obj.data.transform(Matrix.Diagonal(obj.scale).to_4x4())`, then
+    `obj.scale = (1, 1, 1)`; a scale the message puts on a parent: select the parent and its
+    children, `bpy.ops.object.transform_apply(scale=True)`), `bmesh.ops.recalc_face_normals` for
+    inside-out parts, `bmesh.ops.reverse_faces` for faces pointing inward
+    (`per_object[name]["inward_faces_at"]`), delete or offset the hidden face of a z-fighting pair,
+    move floating parts until they touch, delete fragments. A floating error names the nearest part:
+    `Sign: floating, 0.15 from Hoop_2`. Joining objects does not connect them: the gate then reports
+    a floating fragment.
+  - Engines cull back faces: to see what they draw, render
+    `bx_review.review(parts, out, culling=True)` (magenta shows through a face pointing inward) and
+    compare with a sheet without.
+- `bx_review.py`: `review(objs, out_dir, views, modes, culling=False)` takes objects or names and
+  writes one contact sheet (rows = modes, cols = views) in a temporary scene, user settings
+  untouched; `playblast(out_path, res_pct=50)`; `turntable(obj, out_path, frames=72, res=720)`. Only
+  `review` has a command line, with names comma-separated (unlike `bx_audit`'s):
+  `blender -b f.blend --factory-startup --python-exit-code 1 -P bx_review.py -- --objects A,B --out review_dir --res 400 [--culling 1]`.
+  Call the others from a short wrapper script.
 - `bx_gui.py`: real brushes in a live session: `set_view`, `activate_brush(mode, name)`,
   `stroke(mode, world_points, size, strength)`, `run(op, **kw)`, `set_paint_color`, `screenshot`.
 

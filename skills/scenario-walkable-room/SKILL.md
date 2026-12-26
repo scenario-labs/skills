@@ -29,8 +29,9 @@ Steps 1 and 7 are the agent's own work on downloaded files; every generation in 
 call. Connection, uploads, and the core loop: see the `scenario` skill. Edits: `scenario-image` or
 `scenario-gemini-image`. Worlds: `scenario-3d-worlds`. 3D models: `scenario-3d`. Sound:
 `scenario-audio` or `scenario-sonilo`. If a sibling skill named here is missing from your available
-skills, ask the user to install it (`npx skills add scenario-labs/skills --skill <name>`);
-unattended, proceed from tool schemas and flag the gap.
+skills, load it with `skill_get` (Scenario MCP) or ask the user to install it
+(https://github.com/scenario-labs/skills#install); unattended, proceed from tool schemas and flag
+the gap.
 
 ## Quick reference
 
@@ -51,11 +52,12 @@ the exact payload with `model_run` `dry_run=true` before running it.
 | Calibrate | none, local                   | Floor, level, scale, lens, heightfield, placement ([references/calibration.md](references/calibration.md))                                                      |
 | Viewer    | none, local                   | Paged splat streaming, heightfield walker, convex-hull props, grab and throw, panned sounds ([references/viewer.md](references/viewer.md))                      |
 
-Launch every batch with `wait=false` in waves within the team's concurrency ceiling (the
-`parallel-custom-jobs` row in the `scenario` skill: a launch refused with that 429 created no job,
-so relaunch it in the next wave), then `jobs_wait` on the ids, re-called with `pending_job_ids` on
-timeout. A world takes several minutes; a timeout is not a failure and never justifies a second
-`model_run`.
+Launch every batch with `wait=false`, then `jobs_wait` on the ids, re-called with `pending_job_ids`
+on timeout. Stop launching at the first 429. On `parallel-custom-jobs` the refused run created no
+job: keep at most `actionLimit` jobs in flight, launching it and the rest only as `jobs_wait`
+retires jobs (with none in flight at the refusal, report the items not launched and stop). Other
+classes follow the `scenario` skill, never a re-submit inside `remainingSeconds`. A world takes
+several minutes; a timeout is not a failure and never justifies a second `model_run`.
 
 ## Worked example: the user's living room, walkable, with things to throw
 

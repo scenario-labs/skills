@@ -11,6 +11,18 @@
   <a href="https://skills.sh/scenario-labs/skills">
     <img alt="skills.sh" src="https://skills.sh/b/scenario-labs/skills" />
   </a>
+  <a href="https://github.com/scenario-labs/skills/releases">
+    <img alt="Latest release" src="https://img.shields.io/github/v/release/scenario-labs/skills" />
+  </a>
+  <a href="https://github.com/scenario-labs/skills/actions/workflows/ci.yml">
+    <img alt="CI" src="https://github.com/scenario-labs/skills/actions/workflows/ci.yml/badge.svg?branch=main" />
+  </a>
+  <a href="https://scorecard.dev/viewer/?uri=github.com/scenario-labs/skills">
+    <img alt="OpenSSF Scorecard" src="https://img.shields.io/ossf-scorecard/github.com/scenario-labs/skills?label=openssf+scorecard&style=flat" />
+  </a>
+  <a href="LICENSE">
+    <img alt="License MIT" src="https://img.shields.io/badge/license-MIT-blue" />
+  </a>
   <a href="https://mcp.scenario.com/docs">
     <img alt="MCP documentation" src="https://img.shields.io/badge/documentation-mcp-black.svg" />
   </a>
@@ -33,11 +45,11 @@ to create production-ready content with [Scenario](https://scenario.com) through
 assets, and custom-trained models, for games, entertainment, and any creative vertical.
 
 The expert tools at the bottom of the list work differently: teams of skills that drive DCC (digital
-content creation) software and game engines installed on your machine (ZBrush, Blender, Maya,
-Photoshop, Unreal Engine, Unity, Godot), distilled from expert tutorials, conference talks, and
-official documentation. Most need only the application; the Photoshop family and the Blender
-blockout skill also use the Scenario MCP server for their generative steps. Each family folder's
-README records how it was built and how far it was verified.
+content creation) software and game engines installed on your machine (ZBrush, Blender, Maya, 3ds
+Max, Unreal Engine, Unity, Godot, Roblox Studio, After Effects, Photoshop), distilled from expert
+tutorials, conference talks, and official documentation. Most need only the application; the
+Photoshop family and the Blender blockout skill also use the Scenario MCP server for their
+generative steps. Each family folder's README records how it was built and how far it was verified.
 
 Skills follow the [Agent Skills](https://agentskills.io) format.
 
@@ -48,7 +60,7 @@ through the Scenario MCP.
 
 ```bash
 # Every Scenario skill, without the expert tools
-npx skills add scenario-labs/skills --skill scenario scenario-inspiration scenario-image scenario-multi-reference scenario-product-shots scenario-brand-kit scenario-image-editing scenario-text-overlay scenario-storyboards scenario-game-assets scenario-sprite-animation scenario-side-view-game-kit scenario-blender-2d-animation scenario-textures scenario-skyboxes scenario-3d scenario-blender scenario-patina-retexture scenario-orbit-views scenario-walkable-room scenario-video scenario-video-editing scenario-seedance-music-video scenario-kinetic-music-video scenario-chatgpt-pet-create scenario-chatgpt-pet-update scenario-seedance-storyboard scenario-seedance-drafts scenario-video-ads scenario-ugc scenario-fan-cam scenario-reel-recast scenario-audio scenario-video-assembly scenario-caption-studio scenario-consistency scenario-identity-library scenario-model-training scenario-asset-analysis scenario-quality-gate scenario-refine-loop scenario-model-comparison scenario-formats scenario-workflows scenario-workflow-authoring scenario-moderation scenario-report scenario-team-admin scenario-admin-analytics scenario-gpt-image scenario-mai-image scenario-seedream scenario-gemini-image scenario-reve scenario-ideogram scenario-grok-imagine-image scenario-luma-image scenario-minimax-video scenario-gemini-omni scenario-grok-imagine-video scenario-veo scenario-seedance scenario-kling scenario-vidu scenario-wan scenario-runway scenario-luma-video scenario-minimax-music scenario-elevenlabs scenario-ace-step scenario-sonilo scenario-meshy scenario-rodin scenario-sparc3d scenario-3d-worlds scenario-ad-variants scenario-thumbnails
+npx skills add scenario-labs/skills --skill scenario scenario-inspiration scenario-image scenario-multi-reference scenario-product-shots scenario-brand-kit scenario-image-editing scenario-text-overlay scenario-storyboards scenario-comic-creator scenario-mangaka scenario-game-assets scenario-sprite-animation scenario-side-view-game-kit scenario-blender-2d-animation scenario-textures scenario-skyboxes scenario-3d scenario-video-to-motion scenario-patina-retexture scenario-orbit-views scenario-walkable-room scenario-playable-ads scenario-video scenario-video-editing scenario-video-color-grade scenario-seedance-music-video scenario-kinetic-music-video scenario-chatgpt-pet-create scenario-chatgpt-pet-update scenario-seedance-storyboard scenario-seedance-drafts scenario-happywan-films scenario-video-ads scenario-game-ua-ads scenario-ugc scenario-fan-cam scenario-reel-recast scenario-audio scenario-video-assembly scenario-motion-loops scenario-kinetic-film scenario-caption-studio scenario-consistency scenario-identity-library scenario-model-training scenario-asset-analysis scenario-quality-gate scenario-refine-loop scenario-model-comparison scenario-delete-restore scenario-formats scenario-workflows scenario-workflow-authoring scenario-moderation scenario-report scenario-team-admin scenario-admin-analytics scenario-task-tracking scenario-gpt-image scenario-mai-image scenario-seedream scenario-gemini-image scenario-reve scenario-ideogram scenario-grok-imagine-image scenario-luma-image scenario-minimax-video scenario-gemini-omni scenario-grok-imagine-video scenario-veo scenario-seedance scenario-kling scenario-vidu scenario-wan scenario-runway scenario-luma-video scenario-minimax-music scenario-elevenlabs scenario-ace-step scenario-sonilo scenario-meshy scenario-rodin scenario-sparc3d scenario-3d-worlds scenario-ad-variants scenario-thumbnails
 ```
 
 **By role or goal.** [INSTALL.md](INSTALL.md) groups the skills by job, from 2D artist to producer,
@@ -59,7 +71,11 @@ scripts: select its "Expert tools" group in the installer menu, or run the comma
 README ([ZBrush](skills/dcc/zbrush/README.md), [Blender](skills/dcc/blender/README.md),
 [Maya](skills/dcc/maya/README.md), [Unreal Engine](skills/game-engines/unreal/README.md),
 [Unity](skills/game-engines/unity/README.md), [Godot](skills/game-engines/godot/README.md),
-[Photoshop](skills/dcc/photoshop/README.md)).
+[Roblox Studio](skills/game-engines/roblox/README.md), [3ds Max](skills/dcc/3dsmax/README.md),
+[After Effects](skills/dcc/after-effects/README.md), [Photoshop](skills/dcc/photoshop/README.md)).
+
+**Scenario for Blender.** The `scenario-blender` skill, for the extension's local MCP server,
+installs from the [extension's repository](https://github.com/scenario-labs/blender-plugin).
 
 **Pick, or install one skill.**
 
@@ -69,6 +85,14 @@ npx skills add scenario-labs/skills
 
 # A single skill
 npx skills add scenario-labs/skills --skill scenario
+```
+
+**Pin a reviewed release.** The commands above fetch the latest copy of each skill from `main`. To
+install a reviewed state instead, pin both the installer and the commit, taken from a release's tag.
+Run it again with a newer commit to move.
+
+```bash
+npx skills@1.7.4 add scenario-labs/skills#<commit> --skill <name>
 ```
 
 The menu's topic groups cannot be selected from the command line: the CLI matches `--skill` against
@@ -88,7 +112,6 @@ skill.
 
 ## Staying up to date
 
-Installs always fetch the latest copy of each skill from `main`; there is no version pinning.
 Releases are how changes become visible: every feature, fix, and documentation change merged to
 `main` lands in the next release, staged by release-please as an open release PR. Merging that PR
 tags a version, updates `CHANGELOG.md` in this repository, publishes a
@@ -100,6 +123,7 @@ tags a version, updates `CHANGELOG.md` in this repository, publishes a
   that skill's name; changes spanning several skills appear under broader scopes such as `skills`.
 - To pull the changes, run `npx skills update` where you installed, or re-run your original
   `npx skills add` command.
+- To stay on a reviewed state, pin the install (see [Install](#install)).
 
 ## Skills
 
@@ -125,16 +149,18 @@ batch runs from.
 Generate and edit images: model choice, sizing, references, masked edits, post-processing tools, and
 letter-perfect text overlay cards.
 
-| Skill                                                                | Use it for                                                                                                            |
-| -------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
-| [scenario-image](skills/scenario-image/SKILL.md)                     | Text-to-image and image editing: model choice, sizing fields, prompt limits, reference images, masked inpainting      |
-| [scenario-multi-reference](skills/scenario-multi-reference/SKILL.md) | One image composed from several references, each with one job (subject, place, pose, style, palette), leaks checked   |
-| [scenario-product-shots](skills/scenario-product-shots/SKILL.md)     | Product photography from a real photo: packshots, lifestyle scenes, relighting, label-fidelity gates                  |
-| [scenario-brand-kit](skills/scenario-brand-kit/SKILL.md)             | Visual identities: SVG logos and wordmarks, palette and type specs, gated variants and applications, the filed kit    |
-| [scenario-image-editing](skills/scenario-image-editing/SKILL.md)     | Tool-model image edits: 3D LUT grades, effects, expand and reframe, resize, slicing, layers, background removal       |
-| [scenario-text-overlay](skills/scenario-text-overlay/SKILL.md)       | Letter-perfect text overlays: templated transparent PNG cards (taglines, CTAs, legal supers, rich cards) to composite |
-| [scenario-storyboards](skills/scenario-storyboards/SKILL.md)         | Comic pages, storybooks, and pre-viz storyboards: script first, one run per panel, a locked cast, lettering in post   |
-| [scenario-thumbnails](skills/scenario-thumbnails/SKILL.md)           | Finished video covers with character fidelity, exact copy and small-preview readability                               |
+| Skill                                                                | Use it for                                                                                                                      |
+| -------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| [scenario-image](skills/scenario-image/SKILL.md)                     | Text-to-image and image editing: model choice, sizing fields, prompt limits, reference images, masked inpainting                |
+| [scenario-multi-reference](skills/scenario-multi-reference/SKILL.md) | One image composed from several references, each with one job (subject, place, pose, style, palette), leaks checked             |
+| [scenario-product-shots](skills/scenario-product-shots/SKILL.md)     | Product photography from a real photo: packshots, lifestyle scenes, relighting, label-fidelity gates                            |
+| [scenario-brand-kit](skills/scenario-brand-kit/SKILL.md)             | Visual identities: SVG logos and wordmarks, palette and type specs, gated variants and applications, the filed kit              |
+| [scenario-image-editing](skills/scenario-image-editing/SKILL.md)     | Tool-model image edits: 3D LUT grades, effects, expand and reframe, resize, slicing, layers, background removal                 |
+| [scenario-text-overlay](skills/scenario-text-overlay/SKILL.md)       | Letter-perfect text overlays: templated transparent PNG cards (taglines, CTAs, legal supers, rich cards) to composite           |
+| [scenario-storyboards](skills/scenario-storyboards/SKILL.md)         | Comic pages, storybooks, and pre-viz storyboards: script first, one run per panel, a locked cast, lettering in post             |
+| [scenario-comic-creator](skills/scenario-comic-creator/SKILL.md)     | Comics and graphic novels from a gift story to a book: guided intake, style round, cast sheets, whole pages, tiered review, PDF |
+| [scenario-mangaka](skills/scenario-mangaka/SKILL.md)                 | Manga on top of the comic skill: right-to-left pages, screentone, effect lines, 4-koma, manga lettering and SFX                 |
+| [scenario-thumbnails](skills/scenario-thumbnails/SKILL.md)           | Finished video covers with character fidelity, exact copy and small-preview readability                                         |
 
 ### Game art and 3D
 
@@ -150,27 +176,34 @@ interactive scenes.
 | [scenario-textures](skills/scenario-textures/SKILL.md)                         | Seamless and tileable textures, PBR materials, tiling-safe upscaling, engine-ready sizing                                                                                                                                                                                                         |
 | [scenario-skyboxes](skills/scenario-skyboxes/SKILL.md)                         | 360 equirectangular panoramas and skyboxes, seam-safe upscaling, engine export                                                                                                                                                                                                                    |
 | [scenario-3d](skills/scenario-3d/SKILL.md)                                     | Text or image to 3D meshes, multi-view reconstruction, retexture and remesh, inline 3D preview, GLB/FBX download                                                                                                                                                                                  |
-| [scenario-blender](skills/scenario-blender/SKILL.md)                           | Drive an open Blender scene through the Scenario for Blender extension's local MCP server: read the scene, quote and run generations, capture viewport references, place results, plan camera paths                                                                                               |
+| [scenario-video-to-motion](skills/scenario-video-to-motion/SKILL.md)           | Motion capture from a reference or generated video, or motion from a text prompt: an uploaded character auto-rigged and animated, or motion alone on a Mixamo or MetaHuman skeleton, with in-place, looping, and engine-ready exports                                                             |
 | [scenario-patina-retexture](skills/scenario-patina-retexture/SKILL.md)         | PATINA PBR retexture of a finished mesh: material families, one map set per family, Blender apply with geometry untouched, matched before/after comparison film                                                                                                                                   |
 | [scenario-orbit-views](skills/scenario-orbit-views/SKILL.md)                   | New camera angles of one picture through a 3D intermediary: clay layouts in a grounded panorama, repaint per camera, matched transparent set                                                                                                                                                      |
 | [scenario-walkable-room](skills/scenario-walkable-room/SKILL.md)               | A room from one interior photo to walk into: clean plate, splat world, PBR props with impact sounds, splat-based calibration, physics viewer with grab and throw                                                                                                                                  |
+| [scenario-playable-ads](skills/scenario-playable-ads/SKILL.md)                 | Playable ads from a gameplay recording, screenshots or only an idea: a one-verb HTML5 game with a hint hand, mute button and end card, packaged for nine ad networks, QA in fake containers                                                                                                       |
 
 ### Video and audio
 
-Video generation and editing, music, sound effects, voice, and speech.
+Video generation, editing, and color grading, kinetic-type launch films, seamless motion loops,
+music, sound effects, voice, and speech.
 
-| Skill                                                                          | Use it for                                                                                                                            |
-| ------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------- |
-| [scenario-video](skills/scenario-video/SKILL.md)                               | Text-to-video and image-to-video, motion prompting, lipsync, video editing, upscaling, cut/split/concat utilities                     |
-| [scenario-video-editing](skills/scenario-video-editing/SKILL.md)               | Tool-model footage edits: LUT grades and effects, trim, split, resize, reverse, frames, masks, layers                                 |
-| [scenario-seedance-music-video](skills/scenario-seedance-music-video/SKILL.md) | Turning a song into a music video: beat-aligned shots, lyric transcription, shot sound under the master, assembly                     |
-| [scenario-seedance-storyboard](skills/scenario-seedance-storyboard/SKILL.md)   | Movement that holds across cuts: timecoded shot scripts, character sheets and boards, pose-chained shots that play as one performance |
-| [scenario-seedance-drafts](skills/scenario-seedance-drafts/SKILL.md)           | Cheap 480p Seedance takes reviewed and ranked, only the picks finalized to 1080p, with the draft-versus-final cost math               |
-| [scenario-video-ads](skills/scenario-video-ads/SKILL.md)                       | Producing a video ad from a product shot: brief, storyboard, cinematic grammar, fidelity gates, budget, delivery                      |
-| [scenario-ad-variants](skills/scenario-ad-variants/SKILL.md)                   | Ordered independent campaign edits from existing footage, preserving original gameplay and audio                                      |
-| [scenario-audio](skills/scenario-audio/SKILL.md)                               | Music, sound effects, voice and speech generation, video scoring, audio utilities                                                     |
-| [scenario-video-assembly](skills/scenario-video-assembly/SKILL.md)             | Assembling clips into a finished video: timeline composition, concat with transitions, overlays, music, captions                      |
-| [scenario-caption-studio](skills/scenario-caption-studio/SKILL.md)             | Captioning a finished video per destination: styled burn-in or SRT, transcription hints, translation, per-platform placement          |
+| Skill                                                                          | Use it for                                                                                                                                  |
+| ------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| [scenario-video](skills/scenario-video/SKILL.md)                               | Text-to-video and image-to-video, motion prompting, lipsync, video editing, upscaling, cut/split/concat utilities                           |
+| [scenario-video-editing](skills/scenario-video-editing/SKILL.md)               | Tool-model footage edits: LUT grades and effects, trim, split, resize, reverse, frames, masks, layers                                       |
+| [scenario-video-color-grade](skills/scenario-video-color-grade/SKILL.md)       | Code-written grades on existing footage: looks, relight, log to Rec.709, reference match, one kept color with masks, .cube LUTs, a showreel |
+| [scenario-seedance-music-video](skills/scenario-seedance-music-video/SKILL.md) | Turning a song into a music video: beat-aligned shots, lyric transcription, shot sound under the master, assembly                           |
+| [scenario-seedance-storyboard](skills/scenario-seedance-storyboard/SKILL.md)   | Movement that holds across cuts: timecoded shot scripts, character sheets and boards, pose-chained shots that play as one performance       |
+| [scenario-seedance-drafts](skills/scenario-seedance-drafts/SKILL.md)           | Cheap 480p Seedance takes reviewed and ranked, only the picks finalized to 1080p, with the draft-versus-final cost math                     |
+| [scenario-happywan-films](skills/scenario-happywan-films/SKILL.md)             | Long single-pass films, animation and music videos on HappyWan: timed shot scripts, many references, edits, and its limits                  |
+| [scenario-video-ads](skills/scenario-video-ads/SKILL.md)                       | Producing a video ad from a product shot: brief, storyboard, cinematic grammar, fidelity gates, budget, delivery                            |
+| [scenario-game-ua-ads](skills/scenario-game-ua-ads/SKILL.md)                   | Mobile game UA video ads from a one-line concept: staged gameplay, composited game UI, fail tease, end card                                 |
+| [scenario-ad-variants](skills/scenario-ad-variants/SKILL.md)                   | Ordered independent campaign edits from existing footage, preserving original gameplay and audio                                            |
+| [scenario-audio](skills/scenario-audio/SKILL.md)                               | Music, sound effects, voice and speech generation, video scoring, audio utilities                                                           |
+| [scenario-video-assembly](skills/scenario-video-assembly/SKILL.md)             | Assembling clips into a finished video: timeline composition, concat with transitions, overlays, music, captions                            |
+| [scenario-motion-loops](skills/scenario-motion-loops/SKILL.md)                 | Seamless brand-color motion loops in code (backgrounds, bumpers, shape animations) rendered to MP4, with a Scenario cut-out over them       |
+| [scenario-kinetic-film](skills/scenario-kinetic-film/SKILL.md)                 | Kinetic-type launch films and teasers from a brief, in code: tempo-set music, sound kit and key art from Scenario, 4K with motion blur      |
+| [scenario-caption-studio](skills/scenario-caption-studio/SKILL.md)             | Captioning a finished video per destination: styled burn-in or SRT, transcription hints, translation, per-platform placement                |
 
 ### Socials
 
@@ -200,7 +233,8 @@ Hold one character, product, or style across a whole set, and train custom model
 ### Reviewing and organizing output
 
 Read finished assets back: caption them, extract a style or a control map, check a batch against a
-brief or the Quality Gate, compare candidate models on one brief, and file the keepers.
+brief or the Quality Gate, compare candidate models on one brief, file the keepers, and delete or
+restore what goes.
 
 | Skill                                                                  | Use it for                                                                                                                                                  |
 | ---------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -208,6 +242,7 @@ brief or the Quality Gate, compare candidate models on one brief, and file the k
 | [scenario-quality-gate](skills/scenario-quality-gate/SKILL.md)         | Pass/warn/fail image verdicts from the Quality Gate: free stored reads, dry-run pricing, feeding suggestions back into the next run                         |
 | [scenario-refine-loop](skills/scenario-refine-loop/SKILL.md)           | Iterating until output matches the brief: rubric first, batched critique verdicts, cheapest targeted fix, round caps                                        |
 | [scenario-model-comparison](skills/scenario-model-comparison/SKILL.md) | Bake-offs between candidate models on one brief: normalized inputs, a dry-run cost matrix, billed cost and latency, contact sheets, pre-registered criteria |
+| [scenario-delete-restore](skills/scenario-delete-restore/SKILL.md)     | Deleting assets, models, and collections safely, and restoring deleted assets and models within 30 days                                                     |
 
 ### Formats and placements
 
@@ -246,6 +281,7 @@ per-member spend caps, API key roles, and who spent what.
 | -------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
 | [scenario-team-admin](skills/scenario-team-admin/SKILL.md)           | Model access control, team and project membership, per-member Creative Unit caps, API key roles, and spend attribution |
 | [scenario-admin-analytics](skills/scenario-admin-analytics/SKILL.md) | Cached MCP usage analytics, model and user rankings, CSV exports, adoption PDFs, and a local dashboard                 |
+| [scenario-task-tracking](skills/scenario-task-tracking/SKILL.md)     | Bill each piece of work to the right task of the team's task tracker, and ask again when the work changes              |
 
 ### Image model families
 
@@ -256,7 +292,7 @@ differ per member.
 | -------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | [scenario-gpt-image](skills/scenario-gpt-image/SKILL.md)                   | GPT Image 2.5 Flare and Sunburst, GPT Image 2 and 1.5: member routing, the quality tiers up to max and their price ladder, alpha masks, transparent cutouts, in-image text, pixel sizing                                                             |
 | [scenario-mai-image](skills/scenario-mai-image/SKILL.md)                   | MAI Image: in-image typography, quoted copy prompts, instruction editing (preserve first, one change), per-editor source input shapes, edit cost split                                                                                               |
-| [scenario-seedream](skills/scenario-seedream/SKILL.md)                     | Seedream images: member selection (Pro, Lite, 4.5, Layerize), per-member sizing contracts, in-image text, sequence sets, layer splits, cost                                                                                                          |
+| [scenario-seedream](skills/scenario-seedream/SKILL.md)                     | Seedream images: member selection (5.5, Pro, Lite, Layerize), retired-member successors, per-member sizing contracts, in-image text, sequence sets, layer splits, cost                                                                               |
 | [scenario-gemini-image](skills/scenario-gemini-image/SKILL.md)             | Gemini image (Nano Banana): member choice (Flash, Pro, Lite), instruction editing, reference roles, video stills, Search grounding, cost                                                                                                             |
 | [scenario-reve](skills/scenario-reve/SKILL.md)                             | Reve image: v2.1 vs Remix selection, frame-tag reference wiring, maskless instruction edits, per-member caps and cost                                                                                                                                |
 | [scenario-ideogram](skills/scenario-ideogram/SKILL.md)                     | Ideogram images: member selection (4.5 typography and edits, Precise Edit, native transparency, layerize text, character, remove background), the 4.5 quality price ladder and sizes, edits that keep the exact canvas, expansion off for exact copy |
@@ -271,13 +307,13 @@ per-member caps and costs.
 | Skill                                                                      | Use it for                                                                                                                                                 |
 | -------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | [scenario-minimax-video](skills/scenario-minimax-video/SKILL.md)           | MiniMax Hailuo video: H3 keyframe vs reference modes, bracketed camera commands, native audio prompting, 2.3 duration coupling, cost                       |
-| [scenario-gemini-omni](skills/scenario-gemini-omni/SKILL.md)               | Gemini Omni video: member selection (first frame, references, edit, extend), prompted native audio, identity from references, motion-locked restyles       |
+| [scenario-gemini-omni](skills/scenario-gemini-omni/SKILL.md)               | Gemini Omni video: 1.2 Flash member selection (frames, references, edit, extend, upscale), retired-member successors, tier pricing, prompted native audio  |
 | [scenario-grok-imagine-video](skills/scenario-grok-imagine-video/SKILL.md) | Grok Imagine video: one member per mode (first frame, @image references, edit, extend), prompted audio and dialogue, resolution and preprocessing caps     |
 | [scenario-veo](skills/scenario-veo/SKILL.md)                               | Veo video: mode selection (first frame, transitions, references, extend), asset or style references, prompt-directed native audio, tier costs              |
 | [scenario-seedance](skills/scenario-seedance/SKILL.md)                     | Seedance video: mode selection (first frame, references, edit, extend), conditioning traps, native sound, cost                                             |
-| [scenario-kling](skills/scenario-kling/SKILL.md)                           | Kling video: picking a member across V3, O1, and 2.6 (multi-shot, elements, editing, motion control, lipsync, avatar), audio exclusivity, tier cost        |
+| [scenario-kling](skills/scenario-kling/SKILL.md)                           | Kling video: picking a current V4 or V3 member over deprecated ones (multi-shot, references, editing, motion control, lipsync, avatar), audio, cost        |
 | [scenario-vidu](skills/scenario-vidu/SKILL.md)                             | Vidu video: tier and mode selection (text, image, start/end frames, references), per-tier caps, two prompt shapes, music toggle traps                      |
-| [scenario-wan](skills/scenario-wan/SKILL.md)                               | Wan video: member-per-job selection (T2V, I2V, edit, Animate, reframe, outpainting), parameter drift across generations, multi-shot prompts, audio sources |
+| [scenario-wan](skills/scenario-wan/SKILL.md)                               | Wan video: routing to Wan 3.0 over deprecated members (text, first/last frames, references, documents), Video Edit and Animate specialists, audio settings |
 | [scenario-runway](skills/scenario-runway/SKILL.md)                         | Runway video: Gen4.5 generation (text, first frame), Aleph 2 footage edits (swap, remove, restyle), keyframe pinning, aspect ratio traps, cost             |
 | [scenario-luma-video](skills/scenario-luma-video/SKILL.md)                 | Luma Ray video: member routing (generate, edit, reframe, modify), option vetoes (10s, loop, HDR, anchors), twin editor ladders, cost                       |
 
@@ -300,7 +336,7 @@ explorable worlds and splats.
 
 | Skill                                                    | Use it for                                                                                                                                                                              |
 | -------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [scenario-meshy](skills/scenario-meshy/SKILL.md)         | Meshy 3D: generate from image, multi-view, or text, then retexture, remesh, UV unwrap, rig, or animate; texture precedence, Ultra mode, polycount traps                                 |
+| [scenario-meshy](skills/scenario-meshy/SKILL.md)         | Meshy 3D: generate from image, multi-view, or text, then retexture, remesh, UV unwrap, rig, or animate bipeds and quadrupeds; texture precedence, polycount traps                       |
 | [scenario-rodin](skills/scenario-rodin/SKILL.md)         | Rodin 3D: member selection (image-to-3D, text-to-3D, Fast lanes, Bang! mesh splitting), full versus Fast parameter dialects, topology and tier traps, cost                              |
 | [scenario-sparc3d](skills/scenario-sparc3d/SKILL.md)     | Sparc3D image-to-3D: ordered multi-view input, mesh vs textured output, per-member resolution spellings, face budgets, long-job waits                                                   |
 | [scenario-3d-worlds](skills/scenario-3d-worlds/SKILL.md) | 3D worlds and splats: member choice by input (text, image, pano, multi-view, video, object), Marble draft-then-upgrade seed reuse, HY World skybox-to-splat pipeline, long-job patience |
@@ -326,16 +362,17 @@ skill are still pending.
 
 ### Expert tools: Blender
 
-DCC software. A lead and thirteen specialists that drive Blender 5.2 through Python, headless or in
+DCC software. A lead and fourteen specialists that drive Blender 5.2 through Python, headless or in
 a live session: sculpting, retopology, UVs and baking, shading, hair, rigging, animation, previs,
-blockouts for render-to-real video, Geometry Nodes, lighting, Grease Pencil, hard surface. Twelve
-test suites pass headless on Blender 5.2.1.
+blockouts for render-to-real video, Geometry Nodes, lighting, Grease Pencil, hard surface, export to
+game engines. Twelve test suites pass headless on Blender 5.2.1.
 
 | Skill                                                                                                  | Use it for                                                                                                                                                     |
 | ------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | [scenario-blender-expert](skills/dcc/blender/scenario-blender-expert/SKILL.md)                         | Blender lead: Python headless or through a live MCP bridge, the expert review loop, the shared review and mesh-audit toolkit, Blender 5.2 API traps            |
 | [scenario-blender-animation](skills/dcc/blender/scenario-blender-animation/SKILL.md)                   | Blender animation: cycles, jumps, acting and lip sync, stepped blocking to spline and polish, timing and spacing, graph editor, slotted actions and NLA        |
 | [scenario-blender-blockout](skills/dcc/blender/scenario-blender-blockout/SKILL.md)                     | Blockouts that guide render-to-real video: color-coded proxies at metric scale, cameras locked to the timeline, framing audits, playblast and hand-off sheet   |
+| [scenario-blender-export](skills/dcc/blender/scenario-blender-export/SKILL.md)                         | Exports for game engines: FBX, GLB, USDZ and STL presets for Unity, Unreal, Godot, Roblox, three.js, round-trip checks, LODs, collision, batch                 |
 | [scenario-blender-geometry-nodes](skills/dcc/blender/scenario-blender-geometry-nodes/SKILL.md)         | Geometry Nodes: procedural modeling, scattering, curves and loops, simulation zones, 5.2 physics, closures and bundles, node-group assets                      |
 | [scenario-blender-grease-pencil](skills/dcc/blender/scenario-blender-grease-pencil/SKILL.md)           | Grease Pencil in Blender 5.x: 2D and 2.5D illustration, frame-by-frame and cutout animation, fills, interpolation, Line Art, strokes on meshes                 |
 | [scenario-blender-hair](skills/dcc/blender/scenario-blender-hair/SKILL.md)                             | Hair and fur with hair curves: hairstyles, animal fur, Essentials hair nodes, density masks and partings, hair cards and mesh hair for games                   |
@@ -435,6 +472,77 @@ export, pipeline automation. Every procedure was run live in Godot 4.7.2.
 | [scenario-godot-ui](skills/game-engines/godot/scenario-godot-ui/SKILL.md)                                   | Godot game UI: main menu, settings, HUD and health bars, Control layout, containers and anchors, themes, scaling to any screen, gamepad focus, localization    |
 | [scenario-godot-vfx](skills/game-engines/godot/scenario-godot-vfx/SKILL.md)                                 | Godot VFX and game feel: GPUParticles explosions, fireballs with trails, impacts, sparks and smoke, hit stop, screen shake, particle cost on phones            |
 
+### Expert tools: Roblox Studio
+
+Game engine. A lead and thirteen specialists that drive Roblox Studio on macOS through its built-in
+MCP server, playtests driven by code, offline Luau checks, and Rojo builds: architecture, Luau,
+networking and security, data, tooling, environment, VFX and audio, UI, animation, gameplay, assets
+and avatar items, performance, monetization. Procedures were run live in Roblox Studio 0.743.
+
+| Skill                                                                                            | Use it for                                                                                                                                                                               |
+| ------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [scenario-roblox-expert](skills/game-engines/roblox/scenario-roblox-expert/SKILL.md)             | Roblox lead: Studio's built-in MCP server, Luau run in Edit and in playtests, simulated input and captures, two-solver type checks, Rojo, RunScript, Open Cloud                          |
+| [scenario-roblox-animation](skills/game-engines/roblox/scenario-roblox-animation/SKILL.md)       | Roblox animation: priorities and blending, events and markers, Blender and FBX imports, custom and creature rigs, IKControl, FaceControls, Animate replacements, NPC animators           |
+| [scenario-roblox-architecture](skills/game-engines/roblox/scenario-roblox-architecture/SKILL.md) | Roblox code structure: where scripts go, RunContext, module loaders, services and controllers, signals and attributes, CollectionService tags, cleanup, Rojo layout                      |
+| [scenario-roblox-assets](skills/game-engines/roblox/scenario-roblox-assets/SKILL.md)             | Roblox 3D assets and avatar items: Blender, GLB, and FBX imports, AI-generated meshes, scale in studs, triangle and texture budgets, PBR SurfaceAppearance, UGC validation               |
+| [scenario-roblox-data](skills/game-engines/roblox/scenario-roblox-data/SKILL.md)                 | Roblox player data: DataStores and UpdateAsync, session locking with ProfileStore, schema migration, receipts granted once, trading, leaderboards, MemoryStore, teleports                |
+| [scenario-roblox-environment](skills/game-engines/roblox/scenario-roblox-environment/SKILL.md)   | Roblox maps and lighting: graybox, terrain, parts vs unions, collision fidelity, MaterialVariants, Lighting and Atmosphere moods, foliage scatter, streaming, level of detail            |
+| [scenario-roblox-gameplay](skills/game-engines/roblox/scenario-roblox-gameplay/SKILL.md)         | Roblox gameplay: NPC AI and pathfinding, hundreds of enemies, hitboxes and melee combos, raycasts and projectiles, knockback, physics movers, vehicles, round loops                      |
+| [scenario-roblox-luau](skills/game-engines/roblox/scenario-roblox-luau/SKILL.md)                 | Roblox Luau: task library and deferred events, --!strict and the new type solver, typed classes, memory leaks, Parallel Luau with Actors, --!native, buffers                             |
+| [scenario-roblox-monetization](skills/game-engines/roblox/scenario-roblox-monetization/SKILL.md) | Roblox monetization and live ops: Developer Products and passes, subscriptions, receipts granted once, loot odds and PolicyService, rewarded video, analytics funnels, A/B tests         |
+| [scenario-roblox-networking](skills/game-engines/roblox/scenario-roblox-networking/SKILL.md)     | Roblox networking and security: remote design and server validation, rate limits, speed, fly, and hitbox exploits, network ownership, Server Authority, bandwidth                        |
+| [scenario-roblox-performance](skills/game-engines/roblox/scenario-roblox-performance/SKILL.md)   | Roblox performance: mobile FPS and frame spikes, server heartbeat, physics and network load, memory leaks, MicroProfiler and Script Profiler, streaming, budgets, releases and rollbacks |
+| [scenario-roblox-tooling](skills/game-engines/roblox/scenario-roblox-tooling/SKILL.md)           | Roblox team tooling: Rojo and Script Sync, Wally, Rokit, luau-lsp, Selene, StyLua, Lune and in-engine tests, GitHub Actions CI, Open Cloud publishing and Luau Execution                 |
+| [scenario-roblox-ui](skills/game-engines/roblox/scenario-roblox-ui/SKILL.md)                     | Roblox game UI and input: HUD, menus, shop grids, scaling from phone to TV, safe areas, layouts and StyleSheets, gamepad navigation, the Input Action System, localization               |
+| [scenario-roblox-vfx-audio](skills/game-engines/roblox/scenario-roblox-vfx-audio/SKILL.md)       | Roblox VFX and audio: particles, beams, trails, flipbooks, hit and explosion effects, the Audio API with wires and emitters, 3D sound, music and ducking, footsteps                      |
+
+### Expert tools: 3ds Max
+
+DCC software. A lead and eleven specialists that drive Autodesk 3ds Max 2027 on Windows through
+pymxs and MAXScript, Autodesk's 3ds Max MCP server, community bridges, or 3dsmaxbatch: scenes,
+modeling, game assets, UVs and baking, materials, lighting and rendering with Arnold, V-Ray, and
+Corona, archviz, animation and rigging, FX, scripting, generated assets from Scenario.
+
+| Skill                                                                                               | Use it for                                                                                                                                   |
+| --------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| [scenario-3dsmax-expert](skills/dcc/3dsmax/scenario-3dsmax-expert/SKILL.md)                         | 3ds Max lead: pymxs and MAXScript, Autodesk's MCP server, community bridges, 3dsmaxbatch, the review loop, scene audits, 2027 traps, routing |
+| [scenario-3dsmax-animation-rigging](skills/dcc/3dsmax/scenario-3dsmax-animation-rigging/SKILL.md)   | 3ds Max animation and rigging: keys by script, Curve Editor, camera paths, constraint flips, CAT and Biped, Skin, FBX clips for engines      |
+| [scenario-3dsmax-archviz](skills/dcc/3dsmax/scenario-3dsmax-archviz/SKILL.md)                       | Archviz in 3ds Max: Revit, SketchUp, or DWG intake, camera sign-off, dressing and scatter, stills and animation budgets, batch delivery      |
+| [scenario-3dsmax-fx](skills/dcc/3dsmax/scenario-3dsmax-fx/SKILL.md)                                 | 3ds Max FX: tyFlow destruction and particles, PhysX rigid bodies, cloth drapes and reveals, scatter, caches, simulation budgets              |
+| [scenario-3dsmax-game-assets](skills/dcc/3dsmax/scenario-3dsmax-game-assets/SKILL.md)               | 3ds Max models for game engines: high to low poly, smoothing groups, weighted normals, LODs, UCX collision, sockets, pivots, FBX export      |
+| [scenario-3dsmax-generation](skills/dcc/3dsmax/scenario-3dsmax-generation/SKILL.md)                 | Generated assets in 3ds Max: Scenario GLB, FBX, textures, HDRIs, and splats landed at the right scale, renders sent out for enhancement      |
+| [scenario-3dsmax-lighting-rendering](skills/dcc/3dsmax/scenario-3dsmax-lighting-rendering/SKILL.md) | 3ds Max lighting and rendering with Arnold, V-Ray 7, or Corona: noise and fireflies, exposure, ACES and OCIO, light mixes, render times      |
+| [scenario-3dsmax-materials](skills/dcc/3dsmax/scenario-3dsmax-materials/SKILL.md)                   | 3ds Max materials: OpenPBR, Physical, VRayMtl, Corona Physical, PBR texture sets, color spaces, OCIO, layered wear, material audits          |
+| [scenario-3dsmax-modeling](skills/dcc/3dsmax/scenario-3dsmax-modeling/SKILL.md)                     | 3ds Max modeling: Editable Poly, the modifier stack, Boolean cuts, chamfer and Smart Bevel, OpenSubdiv and creases, splines, cleanup         |
+| [scenario-3dsmax-scene](skills/dcc/3dsmax/scenario-3dsmax-scene/SKILL.md)                           | 3ds Max scenes: system units and scale, import and merge, far-origin objects, layers and naming, XRefs, CAD cleanup, file hygiene            |
+| [scenario-3dsmax-scripting](skills/dcc/3dsmax/scenario-3dsmax-scripting/SKILL.md)                   | pymxs and MAXScript code: translation traps, undo and performance, batch jobs, tool packaging, plugin packages, porting old scripts          |
+| [scenario-3dsmax-uv-baking](skills/dcc/3dsmax/scenario-3dsmax-uv-baking/SKILL.md)                   | UVs and baking in 3ds Max: Unwrap UVW, Peel, packing, texel density, lightmap channels, Bake to Texture, normal map checks                   |
+
+### Expert tools: After Effects
+
+Motion design software. A lead and thirteen specialists that drive Adobe After Effects 27.0 and 2026
+through ExtendScript, a mailbox bridge in the open session, osascript, AfterFX.exe, or aerender:
+project hygiene, keyframe animation, shape layers, typography, expressions, scripting and batch
+versions, character rigging, compositing, tracking, 3D, effects, color and delivery, ads and
+variants.
+
+| Skill                                                                                                                  | Use it for                                                                                                                                |
+| ---------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| [scenario-after-effects-expert](skills/dcc/after-effects/scenario-after-effects-expert/SKILL.md)                       | After Effects lead: the mailbox bridge, osascript, AfterFX.exe, aerender, the inspect-change-verify loop, audits, contact sheets, routing |
+| [scenario-after-effects-3d](skills/dcc/after-effects/scenario-after-effects-3d/SKILL.md)                               | 3D in After Effects: GLB and FBX models, Advanced 3D, environment lights, shadow catchers, cameras, depth of field, 2.5D parallax         |
+| [scenario-after-effects-animation](skills/dcc/after-effects/scenario-after-effects-animation/SKILL.md)                 | Keyframe animation in After Effects: easing, overshoot, anticipation, overlap and stagger, arcs, nulls, motion blur, retiming             |
+| [scenario-after-effects-character-rigging](skills/dcc/after-effects/scenario-after-effects-character-rigging/SKILL.md) | 2D cut-out characters in After Effects: art prep, joints and parenting, IK, walk and run cycles, Puppet pins, lip sync                    |
+| [scenario-after-effects-color-delivery](skills/dcc/after-effects/scenario-after-effects-color-delivery/SKILL.md)       | Color and delivery in After Effects: color management, OCIO and ACES, banding, render settings, ProRes 4444 alpha, platform specs         |
+| [scenario-after-effects-compositing](skills/dcc/after-effects/scenario-after-effects-compositing/SKILL.md)             | Compositing in After Effects: keying green and blue screens, mattes, roto, object removal, clean plates, light wrap, grain match          |
+| [scenario-after-effects-expressions](skills/dcc/after-effects/scenario-after-effects-expressions/SKILL.md)             | After Effects expressions: sourceRectAtTime boxes, controllers, delays, loops, inertial bounce, counters, rigs that stay fast             |
+| [scenario-after-effects-motion-production](skills/dcc/after-effects/scenario-after-effects-motion-production/SKILL.md) | Ads and commercial motion in After Effects: briefs, hooks, pacing to music, end cards, safe zones, variants for A/B tests                 |
+| [scenario-after-effects-project](skills/dcc/after-effects/scenario-after-effects-project/SKILL.md)                     | After Effects projects: inherited or messy projects, naming, missing footage and fonts, frame rates, precomps, proxies, handover          |
+| [scenario-after-effects-scripting](skills/dcc/after-effects/scenario-after-effects-scripting/SKILL.md)                 | After Effects scripting: versions from CSV or JSON, localized end cards, batch renders, aerender, templates, ExtendScript tools           |
+| [scenario-after-effects-shape-layers](skills/dcc/after-effects/scenario-after-effects-shape-layers/SKILL.md)           | Shape layers in After Effects: line icons, logo reveals from SVG, Trim Paths, Repeater bursts, stroke taper, morphs, Lottie               |
+| [scenario-after-effects-tracking](skills/dcc/after-effects/scenario-after-effects-tracking/SKILL.md)                   | Tracking in After Effects: point and planar tracks, screen replacement, corner pins, Warp Stabilizer, 3D Camera Tracker                   |
+| [scenario-after-effects-typography](skills/dcc/after-effects/scenario-after-effects-typography/SKILL.md)               | Typography in After Effects: kinetic type, text animators and selectors, captions synced to audio, text that must fit                     |
+| [scenario-after-effects-vfx](skills/dcc/after-effects/scenario-after-effects-vfx/SKILL.md)                             | Effects in After Effects with built-in tools: glow, sparks, shockwaves, light rays, lightning, heat haze, smoke and flame                 |
+
 ### Expert tools: Photoshop
 
 DCC software. A lead and six specialists that drive Adobe Photoshop 2026 on macOS through
@@ -470,16 +578,17 @@ files into 70+ agents, and the ecosystem directory lives at [skills.sh](https://
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) for the contribution workflow, and [AGENTS.md](AGENTS.md) for
 the authoring contract, the public-content policy, validation, and the application-testing bar.
-One-time setup after cloning: `pnpm install` (installs commitlint, cspell, prettier, and the husky
-git hooks). `pnpm run validate` runs the same content checks CI runs; commit messages and the PR
-title are linted separately with commitlint. PRs welcome; PR titles follow Conventional Commits
-since they become the squash commit header on `main`.
+One-time setup after cloning: install the [prerequisites](CONTRIBUTING.md#setup), uv included, then
+run `pnpm install` (installs commitlint, cspell, prettier, and the husky git hooks).
+`pnpm run validate` runs the same content checks CI runs; commit messages and the PR title are
+linted separately with commitlint. PRs welcome; PR titles follow Conventional Commits since they
+become the squash commit header on `main`.
 
-Every script shipped with a skill has a test suite in `tests/<name>/`; `pnpm test` runs them all (CI
-does too). Suites need Python 3.11+, plus ffmpeg on PATH where a suite uses it. With uv installed,
-`pnpm test` gives each suite the dependencies in its `tests/<name>/requirements.txt`; without uv,
-install them into `python3` first. Python suites use stdlib `unittest`, TypeScript suites use
-vitest.
+Every script shipped with a core skill has a test suite in `tests/<name>/`; expert tools have one
+suite per family instead. `pnpm test` runs them all (CI does too). Suites need Python 3.11+, plus
+ffmpeg on PATH where a suite uses it. With uv installed, `pnpm test` gives each suite the
+dependencies in its `tests/<name>/requirements.txt`; without uv, install them into `python3` first.
+Python suites use stdlib `unittest`, TypeScript suites use vitest.
 
 ## License
 

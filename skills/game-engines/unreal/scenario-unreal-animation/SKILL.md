@@ -11,9 +11,9 @@ movement model that changes category on the input frame, animation that costs a 
 milliseconds on the target, and clean data at the source. The agent works through data and
 templates: it scripts assets, IK Rigs, retargeters, databases and settings, duplicates Epic's
 AnimBPs instead of drawing graphs, measures contact numerically, then looks at frames. If a sibling
-skill named here is missing from your available skills, ask the user to install it
-(`npx skills add scenario-labs/skills --skill <name>`); unattended, proceed from tool schemas and
-flag the gap.
+skill named here is missing from your available skills, load it with `skill_get` (Scenario MCP) or
+ask the user to install it (https://github.com/scenario-labs/skills#install); unattended, proceed
+from tool schemas and flag the gap.
 
 **REQUIRED BACKGROUND:** scenario-unreal-expert (channels, review loop, 5.8 traps).
 
@@ -181,7 +181,8 @@ scenario-unreal-performance.
 
 - **Receives** from scenario-maya-rigging, scenario-maya-animation, scenario-blender-rigging,
   scenario-blender-animation through scenario-unreal-pipeline-automation: FBX 2020.2, cm, one root
-  at the origin, joints only, one clip per file, `game_skeleton_check` JSON.
+  at the origin, joints only, one clip per file, `game_skeleton_check` JSON. Blender files come from
+  scenario-blender-export's `unreal_skeletal` preset.
 - **Delivers to scenario-maya-animation or scenario-blender-animation:** exported capsule
   trajectory, speed, acceleration and braking per direction, stop spec, chest tolerance, clip list
   with both feet.

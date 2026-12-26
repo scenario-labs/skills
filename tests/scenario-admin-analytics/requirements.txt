@@ -1,1 +1,1 @@
-reportlab>=4,<6
+reportlab>=5.1.3,<6

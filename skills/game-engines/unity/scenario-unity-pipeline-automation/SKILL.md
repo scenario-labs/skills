@@ -10,9 +10,9 @@ Expert level here means a pipeline that gives the same result on every machine a
 applied at import time, edits made through serialization, content packed by when it loads, tests
 that gate the build, and a build that CI runs from a clean checkout. The stance: nothing is done by
 hand twice, nothing is trusted without a count, a test or a frame, and a second run changes nothing.
-If a sibling skill named here is missing from your available skills, ask the user to install it
-(`npx skills add scenario-labs/skills --skill <name>`); unattended, proceed from tool schemas and
-flag the gap.
+If a sibling skill named here is missing from your available skills, load it with `skill_get`
+(Scenario MCP) or ask the user to install it (https://github.com/scenario-labs/skills#install);
+unattended, proceed from tool schemas and flag the gap.
 
 **REQUIRED BACKGROUND:** scenario-unity-expert (channels, job protocol, review loop, 6.3 traps).
 Import its toolkit; this skill adds [`scripts/ut_pipeline.py`](scripts/ut_pipeline.py) and
@@ -168,14 +168,14 @@ this Mac against a 200-FBX Blender drop: `tests/code/unity-pipeline-automation/`
 | tests in a test asmdef calling code in Assembly-CSharp-Editor                        | CS0103, every batch job aborts                     | pipeline code in its own Editor asmdef                       |
 | `-quit` with Accelerator, no wait flag; server unreachable                           | uploads lost; job passes silently                  | `-cacheServerWaitForUploadCompletion`; check `cache server=` |
 | release from a dirty tree                                                            | provenance `dirty: true`, the CLI still builds     | clean tree, `RELEASE=1`, gitignore Addressables' `link.xml`  |
-| Blender default FBX export                                                           | root rotated 90 degrees, scale 100                 | FBX All + Apply Transform (scenario-blender-expert)          |
+| Blender default FBX export                                                           | root rotated 90 degrees, scale 100                 | FBX All + Apply Transform (scenario-blender-export)          |
 | duplicate name resolved by order                                                     | the wrong asset silently wins                      | reject every copy, ask                                       |
 | Addressables settings created inside a job                                           | the next run rewrites the settings file once       | set the two provider types after `GetSettings(true)`         |
 | `-quit` with `-runTests`; relative `--output-path`                                   | no XML; build outside the project                  | omit `-quit`; absolute path                                  |
 
 ## Handoffs
 
-- **Receives:** FBX and textures with export settings from scenario-blender-expert,
+- **Receives:** FBX and textures with export settings from scenario-blender-export,
   scenario-maya-expert, scenario-3d, scenario-textures; code layout and asmdefs from
   scenario-unity-architecture; which props load together from scenario-unity-world-building.
 - **Delivers:** to scenario-unity-performance the build report, bundle sizes, per-label loads; to

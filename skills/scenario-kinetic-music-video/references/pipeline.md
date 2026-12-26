@@ -15,21 +15,48 @@
 ## 1. Scaffold
 
 ```bash
-bash <skill >/scripts/scaffold.sh /path/to/song.mp3 # run inside the new project folder
+bash "<skill>"/scripts/scaffold.sh /path/to/song.mp3 # run inside the new project folder
 ```
 
 This creates `audio/master.*`, the `engine/` template, `tools/` (with the matte binary on macOS),
-fonts, npm deps (three, playwright) and a Python 3.11 `.venv`. On a machine that already has a
-project, you can symlink `.venv` and `node_modules` from it to save time.
+fonts, the MediaPipe models in `models/`, npm deps (three, playwright) and a Python 3.11 `.venv`. On
+a machine that already has a project, you can symlink `.venv` and `node_modules` from it to save
+time.
 
 ## 2. Audio and lyrics
 
+**No song yet:** generate one before scaffolding. The `scenario-audio` skill owns song schemas
+(style and lyric fields, flags, pricing). This skill adds the length:
+
+- `recommend` with `capability: "txt2audio"`, the user's words, and the video's length as `duration`
+  (a minimum, in seconds).
+- The top pick can lack a length control; its `tradeoff` may say so, and `model_schema_get` decides.
+  Prefer a ranked member with a duration field, set to the video's length plus a few seconds.
+- Without one, the lyric sheet and a duration cue steer the length only loosely (`lessons.md`, song
+  models): a 20 s request came back 64.8 s with a 15 s instrumental intro. Write only the lines the
+  video needs, check the length with `ffprobe`, and cut a longer take.
+- A song model can sing the lines twice, or add its own, whatever the prompt says: one did against
+  "sing exactly these lyrics, nothing else". The full take's transcript shows what it sang.
+- The cut runs between two downbeats of the full take's analysis: the one before the first line the
+  video shows (a bar or more earlier when a title opens on music), and the first past the last line
+  it shows, or a later one when the video must run longer than its lines. Find the lines with a
+  `transcribe` pass on the full take: wordless singing can raise `env.vocal` before any lyric. Trim
+  inside the filter, before the fades: with an output `-ss`, fades run on the source's timeline, and
+  one such cut came out silent.
+
 ```bash
-.venv/bin/python tools/audio_analysis.py audio/master.mp3                              # stems + engine/data/audio.json (prints BPM and downbeats)
+.venv/bin/python tools/audio_analysis.py audio/master.mp3 # stems + engine/data/audio.json (prints BPM and downbeats)
+.venv/bin/python tools/lyrics_align.py transcribe         # a take longer than the video: find its lines before cutting
+# a take longer than the video only: cut it (A, B: the downbeats; FADE = B - A - 0.6; the braces keep zsh from reading
+# $A:e as a modifier), then analyze the cut, which audio.json then names
+ffmpeg -i audio/master.mp3 -af "atrim=start=${A}:end=${B},asetpts=PTS-STARTPTS,afade=t=in:d=0.02,afade=t=out:st=${FADE}:d=0.6" audio/master_cut.wav
+.venv/bin/python tools/audio_analysis.py audio/master_cut.wav
 .venv/bin/python tools/lyrics_align.py transcribe                                      # plain pass, also kept as analysis/lyrics_raw_plain.json
 .venv/bin/python tools/lyrics_align.py transcribe --prompt "<names, jargon, acronyms>" # hinted pass (lyrics_raw_hints.json); align reads the latest
+# → stderr lists vocal stretches of 3 s or more, 2 s clear of any word: Whisper skipped them, or they hold none
 # → hand-write analysis/lyrics.txt (sections + corrected lines; the user's lyrics win if supplied)
-.venv/bin/python tools/lyrics_align.py align analysis/lyrics.txt --no-fix <ACRONYMS >[--chant <section >: <WORD >]
+.venv/bin/python tools/lyrics_align.py align analysis/lyrics.txt --no-fix "<ACRONYMS>" [--chant "<section>:<WORD>"]
+# → stderr lists the words with no transcript match and the onsets they got: check those first in the plots
 .venv/bin/python tools/plot_lyrics.py 1:12 20:30 ... # Read the PNGs; fix outliers by hand in lyrics.json
 ```
 
@@ -44,8 +71,9 @@ project, you can symlink `.venv` and `node_modules` from it to save time.
 ## 3. Scenario: subject, style frames, assets
 
 - **Workspace.** Get the team and project with `teams_list`. If there is more than one, ask the
-  user. Pass `team_id` and `project_id` on every call. Log every asset and job id in
-  `analysis/jobs.md` as you go, because revisions need them.
+  user. Pass `team_id` and `project_id` on every call. Log every asset and job id, with each job's
+  `dry_run` quote, in `analysis/jobs.md` as you go: revisions need the ids, and the final report
+  sums the quotes.
 - **Upload references.** Use the multipart flow:
   `upload_asset(file_name, content_type, kind, file_size)` returns a presigned URL.
   `curl -fsS -X PUT -T file '<url>'` (no checksum headers), then `upload_asset_complete(upload_id)`.
@@ -155,29 +183,52 @@ timeout is not a failure: never relaunch on one, and never poll with `job_get`.
 ## 5. Footage prep: frames, mattes, tracking, checks
 
 ```bash
-bash tools/prep_clip.sh                       # every assets/clips/*.mp4 → assets/video/<clip>/ frames + m_*.png mattes + track.json
+bash tools/prep_clip.sh                       # every assets/clips/*.mp4 → assets/video/<clip>/ frames + m_*.png mattes (macOS) + track.json
 bash tools/prep_clip.sh lip_a dance_b         # or only some clips
-.venv/bin/python tools/fixmatte.py <clip>     # flat color-cyc clips: union a chroma key with the Vision matte (keeps floor shadows out)
+.venv/bin/python tools/fixmatte.py <clip>     # flat color-cyc clips: union a chroma key with the matte (keeps floor shadows out)
 .venv/bin/python tools/fixmatte.py <clip> --white   # white high-key clips (not when the subject wears white: a white hoodie reads as background and the matte gets holes)
+mkdir -p out/matte_<clip> && ffmpeg -y -framerate 24 -i assets/video/<clip>/f_%05d.jpg -framerate 24 -i assets/video/<clip>/m_%05d.png -filter_complex "[0]split=3[a][b][s];[b]drawbox=color=0x00FF00:t=fill[bg];[a][1]alphamerge[fg];[bg][fg]overlay,scale=270:-1[c];[s]curves=all='0/0 0.1/0.5 1/1',scale=270:-1[l];[l][c]hstack" -q:v 3 out/matte_<clip>/c_%05d.jpg   # matte check, every frame: brightened source | matte over green
+.venv/bin/python tools/sheet.py out/matte_<clip>_120.jpg 5 out/matte_<clip>/c_001[23]?.jpg --force   # frames 120-139, labeled by frame; then Read it. One sheet per 20 frames covers a clip
 .venv/bin/python tools/beatwarp.py <clip> <slot>                                     # dance clips: meta.warp time remap onto the song's accents
 .venv/bin/python tools/dance_sync_check.py assets/clips/<clip>.mp4 <slot>             # motion-onset vs beat correlation
 .venv/bin/python tools/lipsync_check.py assets/clips/<clip>.mp4 assets/audio_slices/<vocal>.wav out/ls_<clip>.png
 ffmpeg -i assets/clips/<clip>.mp4 -vf "fps=2,scale=320:-1,tile=6x4" -frames:v 1 out/sheet_<clip>.jpg   # then Read it
 ```
 
-- **Mattes:** `tools/matte` uses Apple Vision's foreground-instance mask. It is free and takes about
-  0.1 s per frame, writing 8-bit `m_#####.png` (white = subject).
-  - Open a few mattes and check them over a bright color, especially hair, fingers and anything near
-    a white background.
-  - Matte sources, in order. Apple Vision first: free, fast and good on people. When `tools/matte`
-    is missing (no macOS, or an unaccepted Xcode license blocks `swiftc`) or its matte fails on a
-    clip (white subject on a white set, props, hair), use Scenario: `recommend` with `video2video`
-    for video background removal, ask for a solid magenta background rather than transparency (a
-    transparent request can come back in a container without alpha), `dry_run` it, run it on the
-    clip's asset, `asset_download` the result, then
-    `.venv/bin/python tools/matte_keyed.py <clip> <keyed.mp4> --force`. MediaPipe last:
-    `.venv/bin/python tools/matte_fallback.py <clip> ...` is free but soft, keeps people and loses
-    props and fine detail.
+- **Mattes:** 8-bit `m_#####.png` beside the frames (white = subject), from two sources.
+  - **Scenario video background removal** is the default when the budget covers it.
+    - `recommend` with `video2video`: video background removal that keeps the subject and the props
+      it holds or throws, consistent across the whole clip, on a solid magenta background.
+    - Take a member that processes the clip as one video. At authoring time, on a black bag tossed
+      against a black backdrop, a frame-by-frame member lost the bag in the air and flashed it back
+      for single frames. A matte generator dropped a held microphone and capped clips near 6 s.
+    - Ask for solid magenta rather than transparency (a transparent request can come back in a
+      container without alpha). `model_schema_get` says which field takes the color and how long a
+      clip the member accepts. When the subject wears magenta, ask for green or blue and pass the
+      same `--key`.
+    - `dry_run` it, run it on the clip's asset, and `asset_download` the result into
+      `assets/keyed/`, in the container the member returned (a member may offer no mp4, and
+      `matte_keyed.py` reads whatever ffmpeg decodes). Then run
+      `.venv/bin/python tools/matte_keyed.py <clip> assets/keyed/<clip>.<ext> --force` and
+      `.venv/bin/python tools/track.py <clip>`.
+    - Keep the keyed file. Re-prepping a clip deletes its mattes, and `prep_clip.sh` with no names
+      re-preps every clip: prep later clips by name, or key again after.
+    - It is priced per clip: about 36 CU for a 10 s 1080x1920 clip at authoring time. On a lean
+      budget, matte only the clips whose scenes put type behind the subject.
+    - Attended, add its quotes to the total the user approves. Unattended, run it only inside a CU
+      budget the task states. Otherwise keep the Apple Vision matte. With no matte at all, design
+      that clip without behind-the-subject layers and say so in the report.
+  - **Apple Vision** (`tools/matte`, macOS only, run by `prep_clip.sh`) is the free matte: about 0.1
+    s per frame and good on people. It can lose a prop that leaves the body, hair against white and
+    fine detail. When `tools/matte` is missing (no macOS, or an unaccepted Xcode license blocks
+    `swiftc`), a clip has no matte until the Scenario run.
+  - Check the mattes over a bright color with the two matte-check commands above, especially hair,
+    fingers, props and anything near a white background.
+    - Step through fast motion and every thrown prop: neither source held one on every frame, and a
+      one-frame dropout flashes in type layered behind the subject.
+    - A dark prop on a dark set does not show in the frames: the brightened half of each tile is
+      where the prop really is.
+    - Write the frames a prop is lost on into the footage map.
   - Rerun `fixmatte.py` on flat-cyc clips after replacing a matte, then `track.py`.
 - **Pixel-art subjects:** soft mattes look dirty on pixel edges. Threshold to a hard binary mask on
   the pixel grid and add a 1-cell ink outline.
@@ -195,10 +246,11 @@ clip tracked before them has pose only.
 - **Before launching agents:**
   - Write STYLE.md and TREATMENT.md (see SKILL.md), and AGENTS_BRIEF.md from
     `references/agent_brief_template.md`. Copy ENGINE_API.md into the project.
-  - Fill in `engine/timeline.js` (`CANVAS`, sections on downbeats, `HUD`, `POST`) and set `PAL` in
-    `core.js`.
-  - Write a tiny `_smoke.js`: plate → type behind the subject → matte → tracked label. Render one
-    still and a 5 s clip, then run `av_sync_check.py`.
+  - Fill in `engine/timeline.js` (`CANVAS`, sections on downbeats with their `energy`, `HUD`,
+    `POST`) and set `PAL` in `core.js`.
+  - Write a tiny `_smoke.js`: plate → type behind the subject → matte → tracked label (graphics
+    only: the backdrop and one word on its sung onset). Render one still and a 5 s clip, then run
+    `av_sync_check.py`.
 - **Launch** one `general-purpose` agent per section in a single message (background). Each prompt
   names its file, time range, lyrics, must-have ideas and footage, and says to read the brief first.
   Log the agent ids in `analysis/agents.md`, so revisions can resume them.
@@ -208,15 +260,21 @@ clip tracked before them has pose only.
 ## 7. Assembly, grade and verification
 
 ```bash
-node tools/render.mjs --fps 60 --scale 1 --workers 3 --crf 17 --out out/final/v1.mp4 [--variant b] [--to <end >]
+# render.mjs ends with "wrote <file> (<N> frames)": delivery_check.py takes that N (§8)
+node tools/render.mjs --fps 60 --scale 1 --workers 3 --crf 17 --out out/final/v1.mp4 [--variant b] [--to "<end>"]
 .venv/bin/python tools/av_sync_check.py out/final/v1.mp4 0                                          # expect audio 0.0 ms; visual 0..+1 frame
+.venv/bin/python tools/dynamism_check.py gate out/final/v1.mp4 --json out/final/v1_dynamism.json    # per-section holds, still share, motion; flashes. Exit 1: fix first
 ffmpeg -i out/final/v1.mp4 -vf "freezedetect=n=0.003:d=0.25" -map 0:v -f null - 2>&1 | grep freeze_ # frozen footage or graphics
-ffmpeg -i out/final/v1.mp4 -vf "fps=2,scale=384:-1" -q:v 4 out/watch/f_%04d.jpg                     # then tile 8x5 per 20 s (`tools/sheet.py <out.jpg> <cols> <img>...`) and Read every sheet
+ffmpeg -i out/final/v1.mp4 -vf "fps=2,scale=384:-1" -q:v 4 out/watch/f_%04d.jpg                     # then tile 8x5 per 20 s (`tools/sheet.py <out.jpg> 8 <40 frames> --fps 2`, plus `--start <a>` for a render from song time a) and Read every sheet
 ```
 
 - **Freezes:** check every hit from `freezedetect`. A held footage frame (a clip that ran out, or a
   slot clip shown before its slot) was rejected as "static". Intentional holds of pure graphics are
   fine if something still moves.
+- **Dynamism:** a failing section lists its holds with song time, bar and beat. Fix it in its scene,
+  re-render the range and gate it with `--only` and `--start` ([dynamism.md](dynamism.md) §7). Gate
+  each variant's render too, with its `--variant`. Re-gating a render into the same `--json` needs
+  `--force`.
 - Check each section boundary at −1/0/+1 frames.
 - **Portrait safe band:** for each 20 s window,
   `node tools/still.mjs --range <a>:<a+20>:1 --scale 0.5 --safe --dir out/safe/<a> --sheet safe --cols 5`,
@@ -224,17 +282,47 @@ ffmpeg -i out/final/v1.mp4 -vf "fps=2,scale=384:-1" -q:v 4 out/watch/f_%04d.jpg 
   and graphics may run behind it.
 - Do a global look pass: a still sheet across all sections, then tune `POST`, the palette and the
   HUD theme before the final render.
+- **Older project:** when revising a project scaffolded before motion blur (no `engine/blur.js`),
+  copy the skill's `scripts/*.mjs` and `scripts/delivery_check.py` into `tools/`, and `main.js`,
+  `blur.js`, `canvas.js`, `core.js`, `plate.js`, `typekit.js` and `scenes/hud.js` from
+  `assets/engine/` into `engine/`. Reapply any engine fix the project made to them, then replace
+  `ENGINE_API.md` with `references/engine_api.md`. Its old `render.mjs` drops `--blur` without a
+  word, and §8 needs `delivery_check.py`.
+- **Motion blur:** decide it in the look pass. Render the fastest 5 s twice at `--fps 60 --scale 1`,
+  with `--blur` and without, and show the pair (unattended: leave it off, unless the user asked for
+  blur where it helps; then judge the pair yourself and say why). Once approved, set
+  `export const BLUR = { on: true }` in `engine/timeline.js`, so every later render carries it
+  (`ENGINE_API.md`, Motion blur). Then run a sheet of frames at each hard cut inside a scene
+  (`still.mjs --blur`): a double exposure there needs an `E.cut(t)`, and `render.mjs` lists the
+  frames it had to render without blur.
 
 ## 8. Delivery
 
 ```bash
+# 4K master, on request, first: the same cut at --scale 2 (render.mjs pins Level 5.2, caps the bitrate to it, and runs
+# only as many workers as fit in memory)
+node tools/render.mjs --fps 60 --scale 2 --workers 3 --crf 17 --out out/final/vN_4k.mp4
+# SRC is what every encode below reads. VF converts to limited range: -pix_fmt yuv420p alone keeps a full-range
+# master full range (an older render.mjs wrote one; that master fails delivery_check itself, so re-render it).
+# From a 4K master, VF also scales to 1080p.
+SRC=out/final/vN.mp4; VF=scale=out_range=tv
+# with a 4K master, every file below is made from it instead (portrait: scale=1080:-2:flags=lanczos:out_range=tv):
+# SRC=out/final/vN_4k.mp4; VF=scale=-2:1080:flags=lanczos:out_range=tv
 # landscape canvas: the X-ready file (YouTube takes the master itself)
-ffmpeg -i out/final/vN.mp4 -c:v libx264 -preset slow -b:v 21M -maxrate 25M -bufsize 42M -pass 1 -an -f mp4 /dev/null
-ffmpeg -i out/final/vN.mp4 -c:v libx264 -preset slow -b:v 21M -maxrate 25M -bufsize 42M -pass 2 -pix_fmt yuv420p -profile:v high -c:a aac -b:a 192k -ar 44100 -movflags +faststart out/final/vN_x_1080p60.mp4
+ffmpeg -i "$SRC" -vf "$VF" -c:v libx264 -preset slow -level 4.2 -b:v 21M -maxrate 25M -bufsize 42M -pass 1 -an -f mp4 /dev/null
+ffmpeg -i "$SRC" -vf "$VF" -c:v libx264 -preset slow -level 4.2 -b:v 21M -maxrate 25M -bufsize 42M -pass 2 -pix_fmt yuv420p -profile:v high -c:a aac -b:a 192k -ar 44100 -movflags +faststart out/final/vN_x_1080p60.mp4
 # portrait canvas: one vertical upload for TikTok, Reels and Shorts (the platforms re-encode, so keep quality high)
-ffmpeg -i out/final/vN.mp4 -c:v libx264 -preset slow -crf 17 -pix_fmt yuv420p -profile:v high -c:a aac -b:a 192k -ar 44100 -movflags +faststart out/final/vN_vertical_1080x1920.mp4
-# teaser: END is the teaser length in seconds, FADE = END - 0.6
-ffmpeg -i out/final/vN.mp4 -t "$END" -af "afade=t=out:st=$FADE:d=0.6" out/final/vN_teaser.mp4
+ffmpeg -i "$SRC" -vf "$VF" -c:v libx264 -preset slow -level 4.2 -crf 17 -pix_fmt yuv420p -profile:v high -c:a aac -b:a 192k -ar 44100 -movflags +faststart out/final/vN_vertical_1080x1920.mp4
+# teaser: START a downbeat rounded to a frame, n / 60 (0 opens on the hook; a verse plus first chorus starts later), LEN
+# its length in whole frames too (n / 60: delivery_check.py reads --frames as an integer), FADE = LEN - 0.6. Gate it with --start $START: the motion gate reads song times
+ffmpeg -ss "$START" -i "$SRC" -vf "$VF" -t "$LEN" -af "afade=t=in:d=0.05,afade=t=out:st=$FADE:d=0.6" -c:v libx264 -preset slow -level 4.2 -crf 17 -pix_fmt yuv420p -profile:v high -c:a aac -b:a 192k -ar 44100 -movflags +faststart out/final/vN_teaser.mp4
+# last, every delivered file: --frames as render.mjs printed it on a master (vN.mp4, vN_4k.mp4), LEN x 60 on the teaser,
+# --max-mb 512 on the X file
+.venv/bin/python tools/delivery_check.py out/final/vN.mp4 --frames <N>
+.venv/bin/python tools/delivery_check.py out/final/vN_4k.mp4 --frames <N>
+.venv/bin/python tools/delivery_check.py out/final/vN_x_1080p60.mp4 --max-mb 512
+.venv/bin/python tools/delivery_check.py out/final/vN_vertical_1080x1920.mp4
+.venv/bin/python tools/delivery_check.py out/final/vN_teaser.mp4 --frames <LEN x 60>
 ```
 
 - **Vertical length:** platform caps on vertical uploads change often (Shorts, Reels and TikTok each
@@ -243,11 +331,28 @@ ffmpeg -i out/final/vN.mp4 -t "$END" -af "afade=t=out:st=$FADE:d=0.6" out/final/
 - **Two ratios:** the renders are `vN_16x9.mp4` and `vN_9x16.mp4` (§9). Run each encode on its own
   canvas's render and carry the suffix into every output (`vN_9x16_vertical_1080x1920.mp4`,
   `vN_9x16_teaser.mp4`), so nothing collides.
+- **Levels:** keep `-level 4.2` on the `-preset slow` encodes. Without it x264 signals Level 5.0 at
+  1080p60, above what some phones and browsers decode; with it, x264 uses fewer reference frames.
+- **Check every delivered file** with `delivery_check.py`: H.264 4:2:0 in limited range, a level the
+  frame needs and devices decode (4.2 at 1080p, 5.2 at 4K), the frame count, a clean decode, the
+  audio track, faststart and the size. It warns when the busiest second outruns the level's bitrate.
+  Hand over nothing that fails.
+- **4K master:** only on request. `--scale 2` renders the same cut at 3840×2160 (2160×3840 on
+  portrait); bloom, grain and scanlines keep their 1080p size.
+  - Footage keeps its generated resolution (a 720p plate is upscaled 3×), so the gain is in type and
+    graphics.
+  - YouTube takes the 4K file; every other file is made from it at 1080p, as in the block above.
+  - Before the long render, compare one still per section at `--scale 2` with `--scale 1`: a size
+    that skips `E.SCALE` shows as a mismatch (`ENGINE_API.md`, Scene contract).
+  - A 4K frame takes about 3 times as long, and a worker needs about 6.5 GB, so `render.mjs` runs
+    one on 16 GB of RAM: budget 15 min (3 workers) to 45 min (one) for 2:00, about 2.5 times that
+    with motion blur on (authoring-time estimates).
 - **Name outputs distinctly.** macOS filenames are case-insensitive, so an encode named like its
   input with different case overwrites the input mid-encode.
 - **Variants:** render each with `--variant`, and name the files by what differs (`_ending_b.mp4`).
 - **Stills:** `node tools/still.mjs --t <times> --scale 1 --dir out/stills` gives lossless PNGs at
-  the canvas size (1920×1080 or 1080×1920) straight from the engine.
+  the canvas size (1920×1080 or 1080×1920) straight from the engine; `--scale 2` with a 4K master.
+  They stay sharp under motion blur unless you pass `--blur`.
 - **Style sheet / making-of:** publish an artifact or doc with the palette, type, subject sheets,
   source-vs-final footage pairs, a frame index, the pipeline and the iteration count.
 
@@ -283,6 +388,7 @@ cost. Footage is not.
 - **Render and verify each canvas:**
   `node tools/render.mjs --fps 60 --scale 1 --workers 3 --crf 17 --out out/final/vN_16x9.mp4`, then
   the same with `--canvas portrait --out out/final/vN_9x16.mp4` (swap them when portrait is the
-  primary). Run §7's checks on each file, plus the safe-band sheets on the portrait one
-  (`still.mjs --canvas portrait --safe` when the primary is landscape).
+  primary). Run §7's checks on each file, the dynamism gate included (windowed plates move less of
+  the frame), plus the safe-band sheets on the portrait one (`still.mjs --canvas portrait --safe`
+  when the primary is landscape).
 - **Deliver** one set per canvas, suffixed by ratio as in §8.

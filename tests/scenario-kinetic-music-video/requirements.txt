@@ -1,5 +1,5 @@
-numpy>=1.24
-soundfile>=0.12
-pillow>=10
-opencv-python-headless>=4.8
-scipy>=1.10
+numpy>=2.5.5
+soundfile>=0.14.0
+pillow>=13
+opencv-python-headless>=5.1.0.95
+scipy>=1.18.1

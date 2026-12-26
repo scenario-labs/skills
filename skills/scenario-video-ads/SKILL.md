@@ -14,8 +14,9 @@ creative.
 This skill is the director layer: it turns one product shot and a brief into a finished ad,
 delegating mechanics to the sibling skills it names per stage. Connection and the core loop: see the
 `scenario` skill in this repo. If a sibling skill named here is missing from your available skills,
-ask the user to install it (`npx skills add scenario-labs/skills --skill <name>`); unattended,
-proceed from tool schemas and flag the gap. The full sibling map and install commands:
+load it with `skill_get` (Scenario MCP) or ask the user to install it
+(https://github.com/scenario-labs/skills#install); unattended, proceed from tool schemas and flag
+the gap. The full sibling map and how to load a missing one:
 [references/dependencies.md](references/dependencies.md).
 
 Two rules bind every stage, because they carry the ad's credibility. The product is never generated:
@@ -58,7 +59,11 @@ approval.
    baseline-plus-delta prompts. Each still is approved before animating, by the user or by the
    fidelity checklist when nobody can answer: image money is cheap, video money is not.
 5. Animate each approved still: `model_schema_get` first, prompt movement first ("slow push-in over
-   4 seconds, the bottle rests fixed in place"), `generateAudio: false` when the schema lists it.
+   4 seconds, the bottle rests fixed in place"), `generateAudio: false` when the schema lists it,
+   `wait=false`. Stop launching at the first 429. On `parallel-custom-jobs` the refused run created
+   no job: keep at most `actionLimit` jobs in flight, launching it and the rest only as `jobs_wait`
+   retires jobs (with none in flight at the refusal, report the items not launched and stop). Other
+   classes follow the `scenario` skill, never a re-submit inside `remainingSeconds`.
 6. Gate every clip: frame-extract, then one `asset_analyze` call against the checklist. Label drift
    fails the clip; regenerate from the same still, never from the drifted output.
 7. Music at a stated BPM so cuts land on bars; compose the timeline, `scenario-text-overlay` renders

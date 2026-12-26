@@ -11,9 +11,9 @@ at it, fix it, then advance. An agent without a mouse gets there by choosing the
 each action, working like the Details panel (one transaction, explicit saves), and never trusting
 its own eyes alone. This skill is the protocol, the shared toolkit in [`scripts/`](scripts/), and
 the map to the team. Target: UE 5.8 on macOS Apple Silicon. If a sibling skill named here is missing
-from your available skills, ask the user to install it
-(`npx skills add scenario-labs/skills --skill <name>`); unattended, proceed from tool schemas and
-flag the gap.
+from your available skills, load it with `skill_get` (Scenario MCP) or ask the user to install it
+(https://github.com/scenario-labs/skills#install); unattended, proceed from tool schemas and flag
+the gap.
 
 **Status (2026-09-24):** UE 5.8 is not installed. Every in-engine call in `scripts/` and
 `references/` is **not yet run in Unreal**. The pure-Python parts ran offline and pass (eight test
@@ -123,8 +123,8 @@ Never report a level, material, shot or build as done without numbers and a fram
 profile with no error, stat or trace numbers when performance matters, the frames the sender looked
 at with their `image_checks`, each toolkit call with its engine call, and the Verified and Assumed
 lists. Units are centimeters, Z-up [added]. Sister teams: scenario-maya-expert (1 unit = 1 cm, Y-up
-in Maya), scenario-zbrush-expert, scenario-blender-expert; scenario-3d for generated meshes to
-finish.
+in Maya), scenario-zbrush-expert, scenario-blender-expert (FBX through scenario-blender-export);
+scenario-3d for generated meshes to finish.
 
 ## 4. Shared toolkit (`scripts/`, in-engine parts not yet run in Unreal)
 

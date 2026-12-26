@@ -11,12 +11,15 @@ snaps placed by hand, spacing designed, arcs checked. The Blender Studio stance 
 spline late and in parts, and judge from the shot camera at real speed. An agent cannot scrub, so it
 measures instead: per-frame positions, spacing charts, arc checks, framing, an onion-skin image, a
 curve plot, and a playblast it actually looks at. If a sibling skill named here is missing from your
-available skills, ask the user to install it (`npx skills add scenario-labs/skills --skill <name>`);
-unattended, proceed from tool schemas and flag the gap.
+available skills, load it with `skill_get` (Scenario MCP) or ask the user to install it
+(https://github.com/scenario-labs/skills#install); unattended, proceed from tool schemas and flag
+the gap.
 
 **REQUIRED BACKGROUND:** scenario-blender-expert (execution channel, review loop, 5.2 API changes).
 Shot planning, cameras and animatics belong to scenario-blender-previs-storyboard; building the rig
-to scenario-blender-rigging.
+to scenario-blender-rigging. A clip that guides a render-to-real video model belongs to
+scenario-blender-blockout: the model copies keyed limbs as they are, so its cast styles often hand
+it a limbless stand-in and let it animate the gait.
 
 Toolkit: [`scripts/bx_anim.py`](scripts/bx_anim.py) (keying, blocking-to-spline, curve checks,
 measurement, staging, playblast light, knee-pop, flip and balance checks, onion-skin and curve
@@ -104,11 +107,13 @@ images, one-object `bouncing_ball`; API in procedures.md, tested on 5.2.1) and
 7. **Face and lip sync, stepped** (P6, P7): jaw rhythm, corners (never dead center), shapes from a
    pose library on the lower face minus the jaw, accents and asymmetry in small doses, tongue last,
    then spline the face. Eyes dart in 1 to 2 frames and lead the head; brows 3 to 10 frames (Rik).
-   GATE: `transitions` meets those counts; accents clearly fewer than syllables.
-8. **Polish.** `foot_slip` under 1 mm, `lowest_point` for penetration, `rotation_flips` empty
-   (`fix_rotation_flips`), `limb_extension` under 0.99 wherever the leg should stay bent, smears 1
-   frame (Pablo), burst spacing only now (Raymond), subdivision on. GATE: critique.md rubric passes
-   on the final playblast, onion skin and graph image.
+   Keys an engine or capture app reads by name (ARKit, visemes): scenario-blender-rigging's
+   `shape_report` before keying. GATE: `transitions` meets those counts; accents clearly fewer than
+   syllables.
+8. **Polish.** `foot_slip` under 1 mm (dense keys: `foot_contacts`, P19), `lowest_point` for
+   penetration, `rotation_flips` empty (`fix_rotation_flips`), `limb_extension` under 0.99 wherever
+   the leg should stay bent, smears 1 frame (Pablo), burst spacing only now (Raymond), subdivision
+   on. GATE: critique.md rubric passes on the final playblast, onion skin and graph image.
 
 **Variants.** Bouncing ball (P16, P18):
 `bouncing_ball(obj=ANIM_ball, first_apex=-3, fit=False, ...)` keys ONE object: exact parabolas under

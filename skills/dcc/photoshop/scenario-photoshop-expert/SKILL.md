@@ -10,8 +10,9 @@ Expert Photoshop work with generated images is a round trip: capture pixels, gen
 Scenario model, land the result as a non-destructive layer, measure it, look at it at 100%, deliver
 a copy. This skill is that protocol, the shared toolkit the other scenario-photoshop-\* skills
 import, and the map to them. If a sibling skill named here is missing from your available skills,
-ask the user to install it (`npx skills add scenario-labs/skills --skill <name>`); unattended,
-proceed from tool schemas and flag the gap.
+load it with `skill_get` (Scenario MCP) or ask the user to install it
+(https://github.com/scenario-labs/skills#install); unattended, proceed from tool schemas and flag
+the gap.
 
 **Status (2026-10-19):** every toolkit call in Workflow is verified live on Photoshop 27.11 (macOS)
 by the io, gates, audit, history and restore suites and the specialists' suites. `test_io_live.py`

@@ -1,6 +1,6 @@
 ---
 name: scenario-blender-rigging
-description: 'Use when rigging a character, creature or prop in Blender through Python: "rig this character", Rigify metarig fitting or generation errors, automatic weights or "Bone Heat Weighting failed", weight painting fixes, clothes that do not follow, IK/FK switch, foot roll, twist bones, drivers and custom properties, corrective shape keys, a stylized face rig, a mechanical or hard-surface rig, or testing how a rig deforms.'
+description: 'Use when rigging a character, creature or prop in Blender through Python: "rig this character", Rigify metarig fitting or generation errors, automatic weights or "Bone Heat Weighting failed", weight painting fixes, clothes that do not follow, IK/FK switch, foot roll, twist bones, drivers and custom properties, corrective shape keys, a stylized face rig, ARKit 52 blend shapes or viseme shape keys for face capture, lip sync or a game engine, a mechanical or hard-surface rig, or testing how a rig deforms.'
 license: MIT
 ---
 
@@ -10,8 +10,9 @@ Expert rigging means the rig is specified by bone placement, proven by deformati
 poses, and shaped around what the animator will actually use. The stance of every source expert:
 place joints precisely, generate or build the simplest mechanism that works, then pose it, measure
 it, render it and fix it before calling it done. If a sibling skill named here is missing from your
-available skills, ask the user to install it (`npx skills add scenario-labs/skills --skill <name>`);
-unattended, proceed from tool schemas and flag the gap.
+available skills, load it with `skill_get` (Scenario MCP) or ask the user to install it
+(https://github.com/scenario-labs/skills#install); unattended, proceed from tool schemas and flag
+the gap.
 
 **REQUIRED BACKGROUND:** scenario-blender-expert (execution channel, review loop, 5.2 API changes).
 
@@ -36,7 +37,10 @@ Module: [`scripts/bx_rig.py`](scripts/bx_rig.py) (tested on 5.2.1, headless and 
   limit each seam to 2 or 3 bones ("bones fighting for influence"); slight intersection is better
   than rubbery transitions; rigid parts are assigned at 1.0, never painted (CGDive, Demeter, Dikko).
 - **Everything that deforms together gets weights from the same source,** transferred and applied,
-  so garments cannot drift while animating (Dikko, CGDive).
+  so garments cannot drift while animating (Dikko, CGDive). [added, measured] Nearest-face suits
+  parts that follow the skin; a part that hangs off it (skirt, coat tail, cape) takes
+  `garment_mapping="ROBUST"`, which copies only close, aligned skin and inpaints the rest (P15). It
+  applies to every garment in the `bind` call, and a tight one still copies whole.
 - **Export decides the deformation tools.** Four twist bones per segment instead of Preserve Volume;
   Preserve Volume, Corrective Smooth and B-bones are Blender-only, which is why Rigify segments its
   DEF bones (CGDive, Ivan).
@@ -76,8 +80,9 @@ Module: [`scripts/bx_rig.py`](scripts/bx_rig.py) (tested on 5.2.1, headless and 
    explained.
 3. **Fit.** Rigify: `meta = R.add_metarig("basic"|"human")`, `R.fit_metarig(meta, lm)` (joints as
    shared points, pre-bends, hinge rolls, left side symmetrized; hands and face by similarity,
-   coarse). Manual: build the deform skeleton with `new_bone` from the same landmarks. GATE:
-   `R.check_metarig(meta, body) == []` AND
+   coarse). Manual: build the deform skeleton with `new_bone` from the same landmarks. A body that
+   must share an existing skeleton (clips, an engine skeleton, other characters) still gets its own
+   rig and bind, then moves onto that skeleton (P16). GATE: `R.check_metarig(meta, body) == []` AND
    `R.placement_sheet([body, eyes], out, arm_obj=meta, views=("front","right","top"))` looked at;
    zoom the head with `center=`, `size=`.
 4. **Face (Rigify Human).** Fit, then `R.upgrade_face(meta)` (irreversible; eyelid follow Z 0.3,
@@ -95,9 +100,10 @@ Module: [`scripts/bx_rig.py`](scripts/bx_rig.py) (tested on 5.2.1, headless and 
    islands, clean and normalize, Armature after Mirror and before Subdivision. GATE: `rep["ok"]`,
    `unweighted == 0`, no non-deform groups; for export `max_influences=4`.
 7. **Range of motion.** `dr = R.deformation_report(rig, [body, *garments], R.RIGIFY_POSES)`,
-   `R.flag_report(dr)`, then `R.pose_sheet(...)` and `R.joint_sheet(...)` close-ups and LOOK at
-   them. GATE: no leaks, no unexplained collapse, renders acceptable at armpit, elbow, wrist twist,
-   groin, knee, collar.
+   `R.flag_report(dr)`, `R.garment_depth(rig, body, garments)` (skirts and coats: add P15's knee
+   lift), then `R.pose_sheet(...)` and `R.joint_sheet(...)` close-ups and LOOK at them. GATE: no
+   leaks, no unexplained collapse, no garment sinking into the body, renders acceptable at armpit,
+   elbow, wrist twist, groin, knee, collar.
 8. **Fix, in this order.** Placement or roll problems: back to the metarig and regenerate. Weights:
    targeted data edits (`strip_opposite_side`, `assign_rigid`, `smooth_weights` with a vertex mask,
    `clean_weights`). Volume at deep bends: corrective shape keys (`volume_restore_targets`,
@@ -141,6 +147,30 @@ intersecting, teeth and eyes lagging, widgets hidden inside the mesh. Numbers pa
 showed broken arms or crease spikes during testing: always open the render. Rubric:
 [`references/critique.md`](references/critique.md).
 
+## Face shapes for engines and capture
+
+Face capture apps, engines and lip-sync tools find shape keys by exact name. A key named with the
+wrong case (`JawOpen`) or still equal to the Basis animates nothing. Both survive FBX and glTF
+export [verified], so the file looks complete.
+
+- `R.SHAPE_SETS`: `"arkit"` (Apple's 52 names) and `"visemes"` (Meta Lipsync's 15, `sil` to `U`).
+  Lists, sources and Roblox's 50 FACS poses:
+  [`references/face-shapes.md`](references/face-shapes.md).
+- `R.shape_set(face, "arkit", rename={"JawOpen": "jawOpen"})` renames, then adds each missing key at
+  value 0 as a copy of the Basis, and returns the names it created. Existing keys keep their value:
+  set every key to 0 before export, or the face deforms at rest.
+- Sculpt the Left keys, then build each Right with `R.mirror_shape_key(face, n, n[:-4] + "Right")`
+  for every `n` in `R.ARKIT_52` ending in `Left`.
+- Before export, `R.shape_report(face, "arkit")`. GATE: `missing`, `wrong_case` and `side_conflicts`
+  empty, `left_is == "+X"`.
+- `empty` is the list of keys still to sculpt: report it when delivering placeholders, empty it for
+  a final head. The `sil` viseme is the neutral face, so it always stays in `empty`.
+- Sides: Apple's pages say "left eye" without saying whose, and its face coordinate space puts +X on
+  the face's own left. Build Left keys on the character's left (+X, the `.L` side) and check one
+  capture take before sculpting the whole set.
+- Roblox dynamic heads take joint poses, one per frame from frame 1 with the neutral face on frame
+  0, not shape keys.
+
 ## Common mistakes
 
 | Mistake                                             | What it looks like                        | Fix                                     |
@@ -149,17 +179,20 @@ showed broken arms or crease spikes during testing: always open the render. Rubr
 | Neck moved without the spine tip                    | "bone position is disjoint"               | move joints as units (`move_points`)    |
 | Straight knee or elbow                              | IK bends sideways or backward             | pre-bend in the bend view               |
 | Parented to the metarig                             | mesh follows nothing useful               | bind to the generated rig               |
+| A body for shared clips left on its own skeleton    | the shared clips do not play on it        | bind, then move it onto the names (P16) |
 | Heat failure unnoticed                              | mesh does not move                        | `weight_report`; proxy route            |
 | Armature below Subdivision, or before Mirror        | slow; mirrored half copies the posed half | `armature_first`                        |
 | Left thigh weights on the right leg                 | opposite side moves                       | `strip_opposite_side`                   |
 | Eyes and teeth auto-weighted                        | drift, poke through                       | `assign_rigid`                          |
 | Live Data Transfer on clothes                       | weights change while animating            | apply it                                |
+| A loose skirt bound like a close-fitting garment    | it tears between the legs                 | `garment_mapping='ROBUST'`              |
 | Driver on an animatable bone                        | channel cannot be keyed                   | Transformation or Copy Rotation Mix Add |
 | Inherit Rotation off for isolation                  | root rotation breaks the limb             | follow bones (World Copy Loc/Rot/Scale) |
 | IK target parented inside its chain                 | jitter, flips                             | clear parent; `static_cycles`           |
 | Re-parenting a connected bone                       | head jumps to the new parent's tail       | `reparent` clears use_connect first     |
 | Symmetrize expected to copy drivers; `.L.001` names | right side dead                           | `mirror_drivers`; `side_of`             |
 | IK/FK left at 0.86                                  | mixed, unreadable deformation             | exactly 0 or 1                          |
+| ARKit key misspelled or left at the Basis           | capture app or engine moves nothing       | `shape_set`, then `shape_report`        |
 
 ## Blender 5.2 notes
 
@@ -188,4 +221,6 @@ showed broken arms or crease spikes during testing: always open the render. Rubr
   internals, weighting, mechanisms, faces) with timestamps; load when a decision is not covered
   above.
 - `references/critique.md`: the review rubric; load at every gate.
+- [`references/face-shapes.md`](references/face-shapes.md): ARKit, viseme and Roblox FACS names with
+  their sources; load when naming face shapes for an engine or capture app.
 - [`references/sources.md`](references/sources.md): videos, experts, best timestamps.

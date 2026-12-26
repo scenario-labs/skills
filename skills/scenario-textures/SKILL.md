@@ -14,9 +14,9 @@ per team and evolves, so always discover models at run time instead of hardcodin
 with the need in the user's own words for a capability, `search` for a member known by name.
 
 Connection and the core generation loop: see the `scenario` skill in this repo. If a sibling skill
-named here is missing from your available skills, ask the user to install it
-(`npx skills add scenario-labs/skills --skill <name>`); unattended, proceed from tool schemas and
-flag the gap.
+named here is missing from your available skills, load it with `skill_get` (Scenario MCP) or ask the
+user to install it (https://github.com/scenario-labs/skills#install); unattended, proceed from tool
+schemas and flag the gap.
 
 ## Quick reference
 
@@ -65,7 +65,10 @@ flag the gap.
 3. `model_run` with
    `parameters={"prompt": "weathered red brick wall, moss in the mortar joints", "width": 1024, "height": 1024, "eraseSeam": true, "seed": 42}`.
    For a themed pack, price the batch with `dry_run=true` first, then launch the runs with
-   `wait=false`.
+   `wait=false`. Stop launching at the first 429. On `parallel-custom-jobs` the refused run created
+   no job: keep at most `actionLimit` jobs in flight, launching it and the rest only as `jobs_wait`
+   retires jobs (with none in flight at the refusal, report the items not launched and stop). Other
+   classes follow the `scenario` skill, never a re-submit inside `remainingSeconds`.
 4. `jobs_wait` with `job_ids=["job_..."]` (the ids returned by `model_run`). A ~180s timeout is not
    an error: re-call with the returned `pending_job_ids` as `job_ids`, never a second `model_run`.
    Then `asset_display` the output asset.

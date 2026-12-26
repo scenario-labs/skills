@@ -73,20 +73,21 @@ round-trip.
 Common `data` fields on every node: `title` (display name), `isInput` / `isOutput` (workflow pin
 flags), `inputHandles` / `outputHandles` (arrays of `{id, name, label, type}`).
 
-| Type            | Data fields                                                                                                                                                   |
-| --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `text`          | `value` (the string)                                                                                                                                          |
-| `asset`         | `type` (`image` \| `video` \| `audio` \| `3d`, note `3d` not `3d-model`), `value` (asset id, or array when `isMultiple: true`), `isRequired?`                 |
-| `model` / `llm` | `modelId`, `form` (scalar-only settings keyed by the model's input names, e.g. `{"guidance": 7.5}`; wired inputs like `prompt` never go here)                 |
-| `transformText` | `value` (a CEL expression, see below); one input handle `<id>-source-input` (type `text`) that takes any number of edges, and one output `<id>-target-output` |
-| `splitText`     | `splitDelimiter` (default `,`)                                                                                                                                |
-| `groupItems`    | `value` (a CEL list expression)                                                                                                                               |
-| `sliceAssets`   | `from`, `count`: STRINGS, not numbers (`"0"`, `"-3"`; negative `from` counts from the end)                                                                    |
-| `aspectRatio`   | `output` (exactly one of `21:9`, `16:9`, `3:2`, `4:3`, `5:4`, `1:1`, `4:5`, `3:4`, `2:3`, `9:16`, `9:21`), `quality`                                          |
-| `ifElse`        | `conditionBlocks` (see below)                                                                                                                                 |
-| `forEach`       | `isConcurrentRuns?` (parallel iterations; ignored on nested loops)                                                                                            |
-| `forEachEnd`    | `parentNodeId` (the paired `forEach` node id)                                                                                                                 |
-| `approval`      | `message` (prompt shown when paused; default "Continue ?")                                                                                                    |
+| Type            | Data fields                                                                                                                                                                  |
+| --------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `text`          | `value` (the string)                                                                                                                                                         |
+| `asset`         | `type` (`image` \| `video` \| `audio` \| `3d`, note `3d` not `3d-model`), `value` (asset id, or array when `isMultiple: true`), `isRequired?`                                |
+| `model` / `llm` | `modelId`, `form` (scalar-only settings keyed by the model's input names, e.g. `{"guidance": 7.5}`; wired inputs like `prompt` never go here)                                |
+| `transformText` | `value` (a CEL expression, see below); one input handle `<id>-source-input` (type `text`) that takes any number of edges, and one output `<id>-target-output`                |
+| `splitText`     | `splitDelimiter` (default `,`)                                                                                                                                               |
+| `groupItems`    | `value` (a CEL list expression)                                                                                                                                              |
+| `sliceAssets`   | `from`, `count`: STRINGS, not numbers (`"0"`, `"-3"`; negative `from` counts from the end)                                                                                   |
+| `aspectRatio`   | `output` (exactly one of `21:9`, `16:9`, `3:2`, `4:3`, `5:4`, `1:1`, `4:5`, `3:4`, `2:3`, `9:16`, `9:21`), `quality`                                                         |
+| `ifElse`        | `conditionBlocks` (see below)                                                                                                                                                |
+| `forEach`       | `isConcurrentRuns?` (parallel iterations; ignored on nested loops)                                                                                                           |
+| `forEachEnd`    | `parentNodeId` (the paired `forEach` node id)                                                                                                                                |
+| `approval`      | `message` (prompt shown when paused; default "Continue ?")                                                                                                                   |
+| `stickyNote`    | `content` (Markdown), `backgroundColor` (`#RRGGBB`; the field is not `color`), `fontSize` (`small` \| `medium` \| `large`), `backgroundColorOpacity?` (0.1 to 1); no handles |
 
 Only `image` and `video` asset nodes support `isMultiple` with an array `value`; `audio` and `3d`
 asset nodes hold a single asset id, always.
@@ -97,8 +98,14 @@ A workflow-level input is a node flagged `data.isInput: true`, ordered by `edito
 The published input's `name` IS the node id (`text1`, `image5`), which is why run-input keys look
 positional and non-contiguous. Outputs are `data.isOutput: true` pins on `model`, `llm`, or
 `forEachEnd` nodes; publish refuses a graph where no model or llm node is reachable from an output
-pin (the compiled flow would be empty). The webapp UI additionally requires at least one input pin
-and an output example image before it publishes; keep at least one of each for a usable app.
+pin with `Cannot publish: editor_info compiled to an empty flow`. That error means `isOutput` sits
+on another node type (a text or asset node) or on a model wired to nothing: move the flag to the
+model that produces the deliverable.
+
+Input pins are optional. A workflow whose prompt and settings live inside the graph publishes
+through `workflow_publish` with an empty `inputKeys` and an empty `inputs_definition`, and runs with
+no inputs. Only the webapp's Convert to App step requires an input pin (and an output example
+image), so never add a dummy input to satisfy it: publish through MCP instead.
 
 `inputs_definition` entries mirror the pinned nodes:
 
@@ -138,10 +145,22 @@ using one.
   canvas editor's rendering of the expression, observed at authoring time.
 - Concatenate with `+`:
   `'A portrait of ' + trim(text1_output) + ' in the style of ' + text2_output`.
-- Custom functions: `trim(string)`, `slice(list, start, end)`. Standard CEL is available (`size`,
-  `matches`, `startsWith`, `endsWith`, `contains`, `replace`, `split`, `substring`, `lowerAscii`,
-  `upperAscii`, and the `has` / `all` / `exists` / `map` / `filter` macros). The ternary
-  `condition ? a : b` works, which is how a prompt varies with an input (see the `ifElse` section).
+- Custom functions: `trim(string)`, `slice(list, start, end)`.
+- Confirmed by a real run at authoring time: `trim(s)`, `size(x)`, `s.split(sep)` with list indexing
+  (`[0]`), and the ternary `condition ? a : b`, which is how a prompt varies with an input (see the
+  `ifElse` section).
+- Standard CEL not yet confirmed by a real run: `s.matches(re)`, `s.startsWith(p)`, `s.endsWith(p)`,
+  `s.contains(sub)`, `s.substring(start, end)`, `s.lowerAscii()`, `s.upperAscii()`, and the `has` /
+  `all` / `exists` / `map` / `filter` macros.
+- `replace` is not available: `s.replace(old, new)` fails a real run with "found no matching
+  overload". Substitute a single token with `split` instead:
+  `s.split('{T}')[0] + x + s.split('{T}')[1]`, guarded by `size(s.split('{T}')) == 2`.
+  - A token that appears n times splits into n + 1 pieces. Indexing only `[0]` and `[1]` then drops
+    the text after the second token.
+  - For a fixed count, chain every piece with `+ x +` and guard on that size. Give any other count
+    its own ternary branch.
+- A dry run does not catch a CEL runtime error. Confirm a `transformText` expression with a real
+  run, inside the task's budget. Without one, report the dry-run price and stop.
 - Never feed a `splitText` output (a list) into `transformText` (single text); route lists through
   `forEach` or `sliceAssets`.
 
@@ -227,9 +246,10 @@ resolve it; reject cancels the workflow or the containing loop iteration.
   territory: ask before publishing.
 - Updating `editor_info` on an already `ready` workflow leaves it running the STALE previously
   compiled flow until you publish again; the response's publish hint is the only signal.
-- Unpublish (reverting a ready app to draft) is a webapp action: the underlying API accepts a
-  `status` field, but the MCP `workflow_update` tool does not expose one. Through MCP, fix a bad app
-  by editing `editor_info` and publishing over the top.
+- Unpublish a ready app with `workflow_update` and `status: "draft"`. Per the tool description,
+  setting draft unpublishes without deleting the graph or compiled flow. Unpublishing is
+  user-consent territory: ask before doing it; with consent granted in the task, proceed, otherwise
+  stop and report instead of unpublishing.
 - `workflow_update` includes `name` only when non-empty (renaming to `""` silently no-ops);
   `description: ""` does clear.
 - Statuses are exactly `draft`, `ready`, `deleted`. "Has an app" really means `flow` is non-empty.

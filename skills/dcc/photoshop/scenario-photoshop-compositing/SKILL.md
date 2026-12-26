@@ -12,9 +12,9 @@ and grain are matched to the ring of scene around the element, with numbers befo
 after a generative edit gets the same discipline: texture is measured against the original, the hue
 is checked against the skin line, and repairs go on their own layers. Photoshop masks, matches and
 measures; Scenario models supply plates, elements, relights and layer splits. If a sibling skill
-named here is missing from your available skills, ask the user to install it
-(`npx skills add scenario-labs/skills --skill <name>`); unattended, proceed from tool schemas and
-flag the gap.
+named here is missing from your available skills, load it with `skill_get` (Scenario MCP) or ask the
+user to install it (https://github.com/scenario-labs/skills#install); unattended, proceed from tool
+schemas and flag the gap.
 
 **REQUIRED BACKGROUND:** scenario-photoshop-expert (execution channel, round trip, gates).
 

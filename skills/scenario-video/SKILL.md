@@ -15,9 +15,9 @@ tools. Per-family contracts: `scenario-kling`, `scenario-veo`, `scenario-seedanc
 `scenario-wan`, `scenario-minimax-video`, `scenario-vidu`.
 
 Connection and the core generation loop: see the `scenario` skill. If a sibling skill named here is
-missing from your available skills, ask the user to install it
-(`npx skills add scenario-labs/skills --skill <name>`); unattended, proceed from tool schemas and
-flag the gap.
+missing from your available skills, load it with `skill_get` (Scenario MCP) or ask the user to
+install it (https://github.com/scenario-labs/skills#install); unattended, proceed from tool schemas
+and flag the gap.
 
 ## Quick reference
 
@@ -32,13 +32,13 @@ flag the gap.
 
 ## Worked example: animate a key art still into a short ad clip
 
-1. `recommend` with the user's own words as `prompt` (the need is a capability, `img2video`); handle
+1. `recommend` with `capability="img2video"` and the user's own words as `prompt`; handle
    `next_step` as the `scenario` skill directs.
-2. `model_schema_get` on the pick. Note the image field, duration options, and any last-frame
-   anchor.
+2. `model_schema_get` on the pick. Note the first-frame field's name (`image`, `startImage`,
+   `firstFrameImage`), duration options, and any last-frame anchor.
 3. `upload_asset` the still; it returns `asset_id="asset_abc"`.
 4. `model_run` with
-   `parameters={"image": "asset_abc", "prompt": "Close-up on the mug; slow dolly-in as steam curls through window light, shallow focus on the rim. Room tone and a soft kettle hiss, no subtitles."}`
+   `parameters={"<first-frame field>": "asset_abc", "prompt": "Close-up on the mug; slow dolly-in as steam curls through window light, shallow focus on the rim. Room tone and a soft kettle hiss, no subtitles."}`
    and `wait=false`. Returns a `job_id`.
 5. `jobs_wait` with `job_ids=["job_xyz"]`, re-called with `pending_job_ids` while any remain.
 6. `asset_display` the output (`asset_id`), then `asset_download` (no `format`).
@@ -57,8 +57,8 @@ for ("the reference audio is her own voice, lip-synced" for speech; the beat the
 music). Trained LoRAs do not ride along: at authoring time no video member took `loras`, so a custom
 style reaches video through a still generated with the LoRA and passed as the first frame or a
 reference. Iterate at the cheapest resolution tier and shortest useful `duration`, then upscale the
-keeper: a re-run at a higher tier is a new generation, since many video schemas expose no `seed` and
-none promises one reproduces a shot across tiers.
+keeper: a re-run at a higher tier is a new generation, since many schemas expose no `seed` and none
+promises one reproduces a shot across tiers.
 
 ## Prompting a shot
 
@@ -124,17 +124,18 @@ Judge a localized talking head on a stylized character before promising it on a 
 
 ## Duration limits
 
-Where a model bounds input length it rejects rather than trims: a 30.08 second reference against a
-30.0 second limit fails the whole run, with the error naming both numbers. A clean `dry_run` prices
-the payload and is not proof it clears a ceiling: read the input's duration off `asset_get` and
-compare it to the cap yourself. A ceiling can be a typed `max_duration` on the file field, prose in
-that field's description, or absent, so check both, on the audio input as readily as the video. When
-one applies, trim with the deterministic cut or split tools (`model_scenario-video-cut`,
-`model_scenario-video-split`, fixed ids for the same reason as the extractor above) before the run
-that enforces it, and before any step whose output must match the trimmed footage, such as a dub.
-Land inside the stated range, not on its edge.
+An overlong reference can fail the whole run. One error named both the 30.08 second input and the
+30.0 second limit. A successful `dry_run` gives a price without guaranteeing acceptance. Read each
+audio and video input's duration from `asset_get`. Check the file field's `min_duration`,
+`max_duration`, and description. Some members state limits only in prose or omit them. Accept an
+exact minimum or maximum unless the member explicitly excludes it. For inputs over the limit, use
+the deterministic cut or split tools (`model_scenario-video-cut`, `model_scenario-video-split`,
+fixed ids for the same reason as the extractor above) before the run that enforces it, and before
+any step whose output must match the trimmed footage, such as a dub. Never send a clip below the
+minimum. Pick another member or ask for a longer source (unattended, report and stop). Never pad or
+loop the clip itself to clear a floor unless the user agrees. Recheck the duration after trimming.
 
-Floors bind as hard as caps. The shortest clip a member renders is in its schema, as a `min` on a
+Output floors bind as hard. The shortest clip a member renders is in its schema, as a `min` on a
 numeric `duration`, as the smallest of a `duration` enum's `allowed_values`, or as a fixed length
 when the field is absent (5 seconds on one reference-conditioned member, 1 or 2 on others at
 authoring time), so a 1 to 2 second VFX element is not a `duration: 1` request on the first pick:
@@ -172,9 +173,10 @@ carries `cost_impact: true`, so trim to the shipped range before the run (Durati
 
 Plan gating is common here: `recommend` flags such members on their ranked entry with
 `requires_plan_upgrade: true` and names the plan in `required_plan` (unless its response says plan
-gating is `_degraded`), and running one anyway returns a 403 naming the model and the plan it needs,
-which no retry clears; pick an available member or surface the upgrade, per the `scenario` skill's
-plan row.
+gating is `_degraded`). Running one anyway returns a 403 naming the model and the plan it needs,
+which no retry clears. When choosing the model yourself, pick an unflagged member. When the user
+named a flagged one, surface the upgrade and switch only if the user (unattended: the task) agrees.
+After a 403, follow the `scenario` skill's plan entry.
 
 A completed job proves the model ran, not that the mouth moved. Before shipping, download the output
 and the source and compare frames at the same timestamps (sweep both into contact sheets locally,
@@ -210,8 +212,9 @@ the song.
 - Treating search hits as stable: catalogs evolve, so re-run `search` and prefer non-deprecated hits
   (a `deprecated:<replacement_id>` tag names the successor). Families retire whole generations on
   notice, and a retired member's per-member controls (a keyframe strength, an fps enum) do not carry
-  over: re-read the successor's schema rather than porting the old payload, and when a saved id
-  returns 404 `Model not found`, `search` the family name instead of retrying the id.
+  over: re-read the successor's schema rather than porting the old payload. A saved id answering 410
+  `has been retired` follows the `scenario` skill's entry; on 404 `Model not found`, `search` the
+  family name instead of retrying the id.
 - Excluding music in an audio-enabled prompt: the soundtrack is moderated on its own, and "no music"
   or a named genre or instrument trips it even inside an exclusion. Describe diegetic sound
   positively ("room tone, footsteps, one voice"), or turn the audio field off.

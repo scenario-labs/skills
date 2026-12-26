@@ -9,9 +9,9 @@ license: MIT
 Expert game art in Photoshop ships pixels an engine can use: a tile whose edges and blotches vanish
 when repeated, maps whose values survive export, sprites and UI parts that stretch and filter
 cleanly. Scenario supplies the pixels; Photoshop repairs, measures, packs and exports them. If a
-sibling skill named here is missing from your available skills, ask the user to install it
-(`npx skills add scenario-labs/skills --skill <name>`); unattended, proceed from tool schemas and
-flag the gap.
+sibling skill named here is missing from your available skills, load it with `skill_get` (Scenario
+MCP) or ask the user to install it (https://github.com/scenario-labs/skills#install); unattended,
+proceed from tool schemas and flag the gap.
 
 **REQUIRED BACKGROUND:** scenario-photoshop-expert (execution channel, round trip, gates).
 

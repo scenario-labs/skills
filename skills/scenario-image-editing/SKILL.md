@@ -12,9 +12,10 @@ Editing an existing image is a `model_run` on a tool model: one file in, a few n
 more assets out, nothing to prompt on most of them. Generating a new image, prompt-driven edits and
 masked inpainting are `scenario-image`; the same effects on footage are `scenario-video-editing`;
 stacking layers is `scenario-video-assembly` (Image Studio). Connection and the core loop:
-`scenario`. If a sibling skill named here is missing from your available skills, ask the user to
-install it (`npx skills add scenario-labs/skills --skill <name>`); unattended, proceed from tool
-schemas and flag the gap.
+`scenario`. If a sibling skill named here is missing from your available skills, load it with
+`skill_get` (Scenario MCP) or ask the user to install it
+(https://github.com/scenario-labs/skills#install); unattended, proceed from tool schemas and flag
+the gap.
 
 ## Quick reference
 
@@ -114,7 +115,8 @@ are `array: true`, where a bare id is silently dropped and the run succeeds havi
 
 ## Worked example: grade a key art, then export at size
 
-1. `upload_asset` the file, then `upload_asset_complete` unless it went inline under ~100KB.
+1. `upload_asset` the file, then `upload_asset_complete` unless an inline upload under ~100KB
+   returned the asset.
 2. Reshape first: Resize Image to the delivery size, with `images` as an array even for the one
    file.
 3. `model_schema_get` on `model_scenario-postprocessing-lut` (a fixed first-party id: Scenario's
@@ -132,5 +134,5 @@ are `array: true`, where a bare id is silently dropped and the run succeeds havi
   take text.
 - Slicing or extracting layers before grading: both return one asset per piece, so every piece then
   needs its own run.
-- Saving a traced SVG with `asset_download`: it comes back rasterized, so take the stored file from
-  `asset_get`'s `url` with `curl -L`.
+- Saving a traced SVG with `asset_download` and `format="png"`: it comes back rasterized. Omit
+  `format` to get the stored SVG.

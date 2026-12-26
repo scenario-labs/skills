@@ -38,13 +38,15 @@ function smoothPt(v, localT, idx) {
 
 export default {
   async load(E, layer) {
+    // under motion blur: E.cut(t) for each hard switch inside this scene, E.fast(t0, t1, 16) on slams (ENGINE_API.md)
     try {
       v = await E.loadVideo(CLIP);
     } catch (e) {
       console.warn("footage missing", CLIP);
     }
     g = E.makeG2D(E.W, E.H); // one full-res 2D surface, reused for MID and FRONT
-    // 3D hero type: emissive front face (HDR > 1 blooms on dark looks), darker extrusion sides
+    // 3D hero type: keep the front face's luminance below the bloom threshold, or a large face blurs (1.3 suits the amber accent; a near-white one needs 1 or less)
+    // these sides stay dark; for a glow, lift the side material past the threshold, never the front (ENGINE_API.md)
     scene = new THREE.Scene();
     cam = E.safeCamera(new THREE.PerspectiveCamera(40, E.W / E.H, 0.1, 200)); // origin = center of the safe band
     cam.position.set(0, 0, 10);

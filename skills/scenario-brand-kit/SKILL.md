@@ -14,9 +14,10 @@ references the approved mark instead of re-imagining it. Connection and the core
 `scenario` skill. Finding the direction when nothing is decided: `scenario-inspiration`. Image runs
 and reference wiring: `scenario-image`. Exact taglines and CTAs on applications:
 `scenario-text-overlay`. Per-placement sizes: `scenario-formats`. Gating contract:
-`scenario-asset-analysis`. If a sibling skill named here is missing from your available skills, ask
-the user to install it (`npx skills add scenario-labs/skills --skill <name>`); unattended, proceed
-from tool schemas and flag the gap.
+`scenario-asset-analysis`. If a sibling skill named here is missing from your available skills, load
+it with `skill_get` (Scenario MCP) or ask the user to install it
+(https://github.com/scenario-labs/skills#install); unattended, proceed from tool schemas and flag
+the gap.
 
 ## Quick reference
 
@@ -73,9 +74,9 @@ drawn once into the mark, gated letter by letter, and reused as artwork from the
    check is a local parse of the SVG's fills. Fail means re-run with the prompt tightened
    (`jobs_wait` the new job before re-gating), never an edit of the drifted output.
 4. Variants: `asset_get` the winning mark and save its `url` with `curl -L`, which serves the stored
-   SVG verbatim (`asset_download` converts to raster, `format` defaulting to `png`). Recolor fills
-   to make mono, reversed, and paper-background variants; `upload_asset` each (`kind` `image`). One
-   mark, colorways as data.
+   SVG verbatim (`asset_download` with no `format` also returns the stored file; `png` rasterizes
+   it). Recolor fills to make mono, reversed, and paper-background variants; `upload_asset` each
+   (`kind` `image`). One mark, colorways as data.
 5. Applications: `recommend` with `capability="img2img"`, skipping a pick whose
    `when_general_better` or `caveats` name the placement at hand; wire the approved mark as
    reference exactly as the schema says (an array only under `array: true`; a pick whose schema has

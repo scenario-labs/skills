@@ -18,9 +18,9 @@ between two models that do the same job, so read `model_schema_get` every time. 
 the other tool models: see `scenario-image-editing`. Holding one look across a set: see
 `scenario-consistency`. One image from several references, each with one job:
 `scenario-multi-reference`. Sprites, icons, and tilesets: see `scenario-game-assets`. If a sibling
-skill named here is missing from your available skills, ask the user to install it
-(`npx skills add scenario-labs/skills --skill <name>`); unattended, proceed from tool schemas and
-flag the gap.
+skill named here is missing from your available skills, load it with `skill_get` (Scenario MCP) or
+ask the user to install it (https://github.com/scenario-labs/skills#install); unattended, proceed
+from tool schemas and flag the gap.
 
 ## Quick reference
 
@@ -30,7 +30,7 @@ flag the gap.
 | Read the contract | `model_schema_get`, before every `model_run`                                                           |
 | Estimate cost     | `model_run` with `dry_run=true`; `cost_impact: true` marks the fields that move price                  |
 | Generate or edit  | `model_run`, then `jobs_wait`                                                                          |
-| Review and save   | `asset_display`, then `asset_download` (`png` default, `webp`, `jpg`)                                  |
+| Review and save   | `asset_display`, then `asset_download` (no `format`: the stored file; `png`, `webp`, `jpg` convert)    |
 | Land exact pixels | Generate at the nearest reachable size, then `model_scenario-resize-image` (see Landing an exact size) |
 
 Inpainting and outpainting are `img2img`, not capabilities of their own.
@@ -100,8 +100,9 @@ size and position". Anything unnamed is open to change.
 
 1. `recommend` with `capability="img2img"` and the user's own words as `prompt`. Handle `next_step`
    as the `scenario` skill directs, and never run a `requires_plan_upgrade` entry.
-2. `upload_asset` the product photo, then `upload_asset_complete`, which returns the `asset_id`.
-   Only the inline path under ~100KB skips the second call.
+2. `upload_asset` the product photo, then `upload_asset_complete`, which returns the `asset_id`. An
+   inline upload under ~100KB skips the second call only when it returns the asset; an `upload_id`
+   resumes with `upload_asset_complete`.
 3. `model_schema_get` on the pick: the reference field's name and cap, which sizing family it uses,
    the prompt `max_length`, and whether a `mask` field exists.
 4. For a masked edit, read the `mask` field's own description before building anything. Masks are
@@ -125,7 +126,7 @@ size and position". Anything unnamed is open to change.
 - Reusing one model's parameter block on another: `aspectRatio` and `width`/`height` rarely coexist,
   and unknown fields are rejected.
 - Retrying a 403 `ModelAccessRestrictedError`: it names `modelId` and `requiredPlan`, so surface the
-  upgrade or pick another model.
+  upgrade, and pick another model only if the user (unattended: the task) agrees.
 - Prompting "transparent background": diffusion outputs are opaque. Use a `background` field when
   the schema has one, otherwise run a background-removal model afterwards.
 - Re-running an approved frame at a higher size tier and expecting it back sharper: many models

@@ -369,8 +369,8 @@ def main(argv):
     elif a.ping:
         res = run(PING, timeout=a.timeout)
     elif a.code or a.job:
-        body = a.code if a.code else open(a.job, encoding="utf-8").read()
-        res = run(body, undo=a.undo, timeout=a.timeout, allow_unsafe=a.allow_unsafe)
+        opts = {"undo": a.undo, "timeout": a.timeout, "allow_unsafe": a.allow_unsafe}
+        res = run(a.code, **opts) if a.code else run_file(a.job, **opts)
     else:
         ap.print_usage()
         return 2

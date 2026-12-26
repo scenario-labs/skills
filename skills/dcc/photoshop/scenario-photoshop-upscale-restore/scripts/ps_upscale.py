@@ -497,7 +497,10 @@ def main(argv):
             out = prepare_input(argv[1], r.split(",") if r else None, max_px=_opt(argv, "--max", int))
         elif cmd == "place":
             p = _opt(argv, "--prep")
-            prep = json.load(open(p)) if p else None
+            prep = None
+            if p:
+                with open(p, encoding="utf-8") as f:
+                    prep = json.load(f)
             out = place_result(argv[1], argv[2], prep, _opt(argv, "--base"))
         elif cmd == "stack":
             cands = []

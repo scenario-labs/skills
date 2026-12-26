@@ -10,9 +10,9 @@ Expert key art is a layered file per channel that reads at the size people see i
 fills the canvas around its focus point, the copy is live type from the user's copy sheet, nothing
 that matters sits under the channel's own interface, and each export fits the channel's file-size
 cap. Scenario makes the plates; Photoshop holds layout, type, checks and export. If a sibling skill
-named here is missing from your available skills, ask the user to install it
-(`npx skills add scenario-labs/skills --skill <name>`); unattended, proceed from tool schemas and
-flag the gap.
+named here is missing from your available skills, load it with `skill_get` (Scenario MCP) or ask the
+user to install it (https://github.com/scenario-labs/skills#install); unattended, proceed from tool
+schemas and flag the gap.
 
 **REQUIRED BACKGROUND:** scenario-photoshop-expert (execution channel, round trip, gates).
 
