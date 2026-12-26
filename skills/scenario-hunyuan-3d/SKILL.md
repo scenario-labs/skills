@@ -142,7 +142,7 @@ suited to volume and to a step in a Scenario workflow. The general-purpose lane 
 members that take a mesh or images plus a written instruction. Call `recommend` with
 `capability="img23d"` for generation, or `"3d23d"` for a mesh tool, with the job in `prompt`: its
 order and prices move. When two candidates are close and the asset matters, run both on the same
-image.
+image. Unattended, only inside the task's budget or count; otherwise report both prices.
 
 Hard limits that send a job elsewhere:
 
@@ -166,7 +166,7 @@ Hard limits that send a job elsewhere:
    `pending_job_ids`, never a second `model_run`.
 5. `asset_get` the GLB and `asset_display` it. Check silhouette, thin parts and the back. If the
    form is wrong, change the image: there is no seed to reroll.
-6. Texture: `model_run` on Hunyuan 3D Texture 3.6 with
+6. Texture: `model_schema_get` on Hunyuan 3D Texture 3.6, then `model_run` with
    `parameters={"file3d": "<low-poly GLB id>", "image": "asset_concept", "textureResolution": "2k"}`,
    same loop and budget rule.
 7. `asset_get` the result: the face count of step 5, `hasUVs`, `materialCount` above 0. Compare it

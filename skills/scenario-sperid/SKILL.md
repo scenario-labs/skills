@@ -119,7 +119,8 @@ Hard limits that send the job elsewhere:
 
 For each, call `recommend` with the capability (`img23d`, `txt23d` or `3d23d`) and the user's own
 words, then `dry_run` on the real asset. When the single call and a chain are close and the output
-matters, run both on the same image and compare in the viewer.
+matters, run both on the same image and compare in the viewer. Unattended, only inside the task's
+budget or count; otherwise report both prices.
 
 ## Worked example: a creature with idle and walk loops
 

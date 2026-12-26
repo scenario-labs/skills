@@ -133,7 +133,7 @@ performers, a loop or in-place switch, a chosen export format or skeleton templa
 clips in one file, an existing animation to retarget, and reproducible takes. Call `recommend` with
 `capability` `txt23d`, `video23d`, or `3d23d` and the user's own words, then `dry_run` the exact
 payload. When two candidates are close and the clip matters, run both on the same character and
-compare.
+compare. Unattended, only inside the task's budget or count; otherwise report both prices.
 
 ## Worked example: a directed clip on your own character, drafted then finished
 

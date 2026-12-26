@@ -112,7 +112,8 @@ Prepare the visual either way.
 ## Direct the performance, never the words
 
 The words come from the audio or the script field. A direction field describes what happens around
-them, so never write the spoken line in it.
+them, so never write the spoken line in it. On the HeyGen avatars `prompt` is the script field: the
+line goes there.
 
 - Name the gesture, the expression, and one camera move, in the order they should happen. Several
   people in the still: designate the speaker by position.
@@ -179,9 +180,10 @@ Order them live with `recommend`: `capability="img2video"` for a still, `capabil
 for a clip, the request in the user's own words, `features` naming a required input such as
 `["audio"]`. A `features` name excludes members that spell the field differently. Read the whole
 list: purpose-built members can sit below the first three. When two are close and the output
-matters, run both on the same input and compare with sound on. An entry flagged
-`requires_plan_upgrade: true` is not run until the user has upgraded. A gesture clip of a realistic
-person on the HeyGen avatars needs HeyGen Enterprise access.
+matters, run both on the same input and compare with sound on. Unattended, only inside the task's
+budget or count; otherwise report both prices. An entry flagged `requires_plan_upgrade: true` is not
+run until the user has upgraded. A gesture clip of a realistic person on the HeyGen avatars needs
+HeyGen Enterprise access.
 
 At authoring time, three avatar members each kept the still's person and framing in one run: Pruna
 Avatar, OmniHuman 2, and HeyGen Avatar 6 with `motionExpressiveness` less. The input was a

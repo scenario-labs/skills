@@ -72,7 +72,8 @@ Selection inputs on the objects member, used when no mask is given:
   dimensions", first as the 1-bit PNG a segmentation member returned, then as 8-bit RGB. At
   authoring time an 8-bit grayscale PNG upload and its RGB twin became one asset. So: resize the
   photo to about 1 megapixel, resize the mask to match (nearest neighbor, then threshold), convert
-  it to RGB, upload both. A failed run was billed in full at authoring time: do not retry the
+  it to RGB, upload both. For a combined scene, do this before the body run and use the resized
+  photo in all three steps. A failed run was billed in full at authoring time: do not retry the
   full-size pair.
 
 The schema does not state whether object meshes come textured, their face count, or whether several

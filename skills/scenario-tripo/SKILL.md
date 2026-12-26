@@ -144,6 +144,7 @@ output, suited to volume and to a step inside a Scenario workflow. The general-p
 3D builder members that take a mesh plus a written instruction. Call `recommend` with
 `capability="3d23d"` and the job in `prompt` (`img23d` or `txt23d` for generation): its order and
 prices move. When two candidates are close and the asset matters, run both on the same input.
+Unattended, only inside the task's budget or count; otherwise report both prices.
 
 Hard limits that send a job elsewhere:
 

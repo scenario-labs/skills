@@ -127,7 +127,8 @@ Look elsewhere for quadrupeds and creatures, mechanical or prop animation, a ske
 placed joints, several named clips in one file, an existing animation to retarget or edit, clips
 longer than the caps above, and reproducible takes. Call `recommend` with `capability` `txt23d`,
 `video23d`, or `3d23d` and the user's own words, then `dry_run` the exact payload. When two
-candidates are close and the clip matters, run both on the same character and compare.
+candidates are close and the clip matters, run both on the same character and compare. Unattended,
+only inside the task's budget or count; otherwise report both prices.
 
 ## Worked example: a looping in-place walk on your own mesh, for Unreal
 
@@ -175,8 +176,7 @@ check only when the brief depends on that property.
 
 - `scenario-rigging`: when the subject is a quadruped, creature or mechanical object, or a skeleton
   template, finger bones, or several named clips in one file are required.
-- `scenario-uthana`: when a humanoid needs text to motion or capture from one video; run both on the
-  same character to compare.
+- `scenario-uthana`: when a humanoid needs text to motion or capture from one video.
 - `scenario-3d`: for the viewer, captures and engine import of the exported clip.
 
 ## Common mistakes

@@ -208,7 +208,7 @@ When both lanes fit and the output matters, run the same input once on each and 
 6. Edit: `model_run` with
    `parameters={"sceneFile": "<GLB asset id from step 4>", "prompt": "Add one clip named exactly PowerDown: Blades slow from full speed to a stop over 3 s, plays once. Keep every existing part name, origin, material and clip unchanged.", "buildEffort": "standard"}`,
    `dry_run` first (same budget rule), then `wait=false` and `jobs_wait`.
-7. Confirm three clips and five parts in the returned file, then `asset_download`.
+7. `asset_download` the edited file and confirm three clips and five parts in its glTF JSON.
 
 ## What you can control and keep consistent
 

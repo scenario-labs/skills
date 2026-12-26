@@ -61,7 +61,7 @@ files to the seconds that matter, then `dry_run` the exact payload. Never quote 
 ## Worked example: re-voice one line
 
 1. `search` with `target="models"`, `query="descript lipsync"`; take the live id (at authoring time
-   `model_descript-lipsync-v2-5`).
+   `model_descript-lipsync-v2-5`). No hit: stop and report.
 2. `model_schema_get` with that id.
 3. Check the source clip: one person, face visible and at least 64 px tall, speaking or at rest.
 4. Make the new voice track at the clip's length or close to it. Trim silence at both ends.

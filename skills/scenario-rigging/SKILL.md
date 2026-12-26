@@ -144,7 +144,8 @@ Both often do the job: a schema filters candidates, `recommend` orders them.
   shoulder and jaw weights fixed. Dedicated riggers bent plate armor, and one found six of eight
   spider legs. Test deformation first.
 
-When two candidates are close, run the same mesh through both and compare in a DCC.
+When two candidates are close, run the same mesh through both and compare in a DCC. Unattended, only
+inside the task's budget or count; otherwise report both prices.
 
 ## Prepare the input
 

@@ -106,7 +106,8 @@ Both jobs have two lanes. Purpose-built members have fixed inputs and suit volum
 Scenario workflow: this family sits there. General-purpose 3D builder members take a mesh or images
 plus a written instruction. Call `recommend` with `capability="img23d"` for generation or `"3d23d"`
 for retexture, with the user's words in `prompt`. When two candidates are close and the asset
-matters, run both on the same input.
+matters, run both on the same input. Unattended, only inside the task's budget or count; otherwise
+report both prices.
 
 Hard limits that send a job elsewhere:
 

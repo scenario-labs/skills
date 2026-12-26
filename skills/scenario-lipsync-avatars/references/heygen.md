@@ -95,9 +95,9 @@ The voice field cannot hold a clone, so the read is made first and passed as `au
    stop.
 6. Run with `wait=false`, then `jobs_wait` with the job id in `job_ids`. On timeout, call it again
    with the returned `pending_job_ids`, never a second `model_run`.
-7. `asset_display`: judge lip sync on the face and gestures in the second half. If approved, rerun
-   on the standard member after a new `dry_run`, inside the same budget, adding `resolution` only if
-   the delivery needs it.
+7. `asset_display`: judge lip sync on the face and gestures in the second half. If approved,
+   `model_schema_get` on the standard member and rerun there after a new `dry_run`, inside the same
+   budget, adding `resolution` only if the delivery needs it.
 
 ## Common mistakes
 
