@@ -172,8 +172,9 @@ instead of a generation per frame.
    models with reference-image slots, then `model_schema_get`: the reference field's name, cap,
    cardinality, requiredness. No reference field in the schema disqualifies the candidate: go back
    to the ranked list, and when that holds nothing reference-capable either (`recommend` ranks
-   community fine-tunes and can miss first-party models), take a family name from any model-family
-   skill you have and `search` for it.
+   community fine-tunes and can miss first-party models), take an image family name from any
+   image-family skill you have and `search` for it. No reference-capable image model at all: stop
+   and report.
 3. One `model_run` per pose, five in all, launched with `wait=false` under the 429 rule above: the
    byte-identical baseline, the pose alone in the final clause, the hero in the reference field
    shaped as the schema says: `["asset_hero"]` only under `array: true`. No seed. No control map: a

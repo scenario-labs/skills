@@ -10,15 +10,18 @@ license: MIT
 
 Grok Imagine, xAI's image family on Scenario, generates and edits with the same member. An empty
 `referenceImages` makes the run text-to-image; a filled one turns `prompt` into an edit instruction.
-Discover members with `search` (`query="grok imagine image"`), skip hits tagged `Deprecated`, and
-treat `model_schema_get` as the contract. The Grok Imagine video members belong to the
-`scenario-grok-imagine-video` skill.
+Discover members with `search` (`target="models"`, `query="grok imagine image"`), skip hits tagged
+`Deprecated`, and treat `model_schema_get` as the contract. The Grok Imagine video members belong to
+the `scenario-grok-imagine-video` skill.
 
 Connection and the core loop: see the `scenario` skill; model-agnostic image work: the
 `scenario-image` skill. If a sibling skill named here is missing from your available skills, load it
 with `skill_get` (Scenario MCP) or ask the user to install it
 (https://github.com/scenario-labs/skills#install); unattended, proceed from tool schemas and flag
 the gap.
+
+Unattended, every billed call counts (drafts, comparisons, retries, `prompt_spark`): stay inside the
+task's budget or count, else report the price and stop.
 
 ## Quick reference
 
@@ -112,8 +115,8 @@ changing any of them.
 ## When to pick this family, when to look elsewhere
 
 Hard limits: five references, `2k` ceiling, ten takes per run, no mask, no seed, no exact pixel
-size, no alpha output, and an edit that keeps the source's shape. Exact physical states (a glass
-filled to the brim, impossible geometry) fail in generation and in edits.
+size, no alpha output, and a one-image edit that keeps the source's shape. Exact physical states (a
+glass filled to the brim, impossible geometry) fail in generation and in edits.
 
 Most jobs outside those limits have two lanes: a purpose-built tool with a fixed output (background
 removal, upscale, expand or reframe, masked inpainting, layer split) and a general model steered by
@@ -135,8 +138,8 @@ once through each. Unattended, only inside the task's budget or count; otherwise
    `parameters={"prompt": "Add a minimalist front label to the bottle where the title reads \"LUMEN\" in a clean white serif and a smaller line beneath reads \"Sparkling Citrus Soda\". Keep the bottle shape, glass tint, background, shadows, and lighting unchanged, no other text.", "referenceImages": ["asset_abc"], "quality": "low", "resolution": "1k", "numOutputs": 3}`.
    No `aspectRatio`: the output follows the photo. Unattended, go on only inside the budget or count
    the task states; otherwise report the price and stop.
-5. Repeat `model_run` with `wait=false`, then `jobs_wait` with the returned job id, re-called with
-   `pending_job_ids` on timeout, never a second `model_run`.
+5. Repeat `model_run` without `dry_run` and with `wait=false`, then `jobs_wait` with the returned
+   job id, re-called with `pending_job_ids` on timeout, never a second `model_run`.
 6. `asset_display` the takes. If the label is off, fix the sentence that governs it and rerun the
    draft on the original photo.
 7. Run the final once with the locked prompt, the original `asset_abc`, `"quality": "medium"`,

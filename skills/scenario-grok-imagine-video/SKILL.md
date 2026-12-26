@@ -21,6 +21,9 @@ with `skill_get` (Scenario MCP) or ask the user to install it
 (https://github.com/scenario-labs/skills#install); unattended, proceed from tool schemas and flag
 the gap.
 
+Unattended, every billed call counts (drafts, comparisons, retries, `prompt_spark`): stay inside the
+task's budget or count, else report the price and stop.
+
 ## Quick reference
 
 Pick the member by job (input names from the live schema):
@@ -191,8 +194,9 @@ Use what the job returns, then one local look at the file:
    `parameters={"prompt": "One continuous shot, no cuts. @image1 is the courier: keep her exact face, braid, and yellow rain jacket. She stands in the alley from @image3 holding the thermos from @image2. Slow dolly-in to a medium close-up. She lifts the thermos, looks at the camera, and says in <AUDIO_0>, warm and quick: 'Still hot. Told you.' The camera holds on her smile to the last frame. Audio: light rain, a scooter passing, her line clear. No music.", "referenceImages": ["asset_courier", "asset_thermos", "asset_alley"], "voices": ["eve"], "duration": 6, "resolution": "480p", "aspectRatio": "9:16"}`
    for the cost estimate; re-estimate after any change to duration, resolution, or `numOutputs`.
    Unattended, run only inside the task's budget or count; otherwise report the price and stop.
-5. Repeat `model_run` with `wait=false`, then `jobs_wait` with the returned job id, re-called with
-   `pending_job_ids` on timeout, never a second `model_run`. On `no_match`, stop and report.
+5. Repeat `model_run` without `dry_run` and with `wait=false`, then `jobs_wait` with the returned
+   job id, re-called with `pending_job_ids` on timeout, never a second `model_run`. On `no_match`,
+   stop and report.
 6. `asset_display` the output and watch it with sound: identity, the line, and the voice are judged
    by eye and ear. Once approved, re-run at 720p. The takes differ, since no seed exists.
 

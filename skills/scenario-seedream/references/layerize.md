@@ -10,8 +10,9 @@ nothing, and there is no layered file export: the stack is rebuilt from separate
   top left) confined the split to one region; 5.5's card names only full and named-part splits.
 - **5.5 Layerize**: `maxImages` (3 to 100, base included, default 10) caps the split. Higher usually
   splits finer, and the run is billed for `maxImages` even when fewer layers come back.
-- **Price**: a split often costs several times its source image. `dry_run` it before spending on the
-  source.
+- **Price**: a split often costs several times its source image. Before spending on the source,
+  `dry_run` it on any image you already have, then again on the real one: the call needs an existing
+  `image`.
 - **Text recognition**: `textRecognition: true` returns the text, font, and style of printed-text
   layers. It works best with no prompt and a high `maxImages`. At `maxImages` 4 a one-line sign
   stayed baked into its graphic and no text came back. Artistic or handwritten text is never read.

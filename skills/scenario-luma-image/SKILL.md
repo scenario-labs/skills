@@ -23,6 +23,9 @@ missing from your available skills, load it with `skill_get` (Scenario MCP) or a
 install it (https://github.com/scenario-labs/skills#install); unattended, proceed from tool schemas
 and flag the gap.
 
+Unattended, every billed call counts (drafts, comparisons, retries, `prompt_spark`): stay inside the
+task's budget or count, else report the price and stop.
+
 ## Quick reference
 
 The job follows from the member and the inputs (names from the live schema):
@@ -134,9 +137,9 @@ test. Unattended, only inside the task's budget or count; otherwise report both 
    `parameters={"prompt": "A travel poster of Kyoto in autumn, a pagoda above red maples, warm golden hour light, flat-print texture. Use the reference for color palette and print grain. The title text \"KYOTO\" in bold serif across the top.", "imageRef": ["asset_a"], "aspectRatio": "2:3", "webSearch": true}`
    (a real place is named, so ground it). Unattended, go on only inside the budget or count the task
    states; otherwise report the price and stop.
-5. Repeat `model_run` with `wait=false`, then `jobs_wait` with the returned job id, re-called with
-   `pending_job_ids` on timeout. The model reasons before rendering, so a timeout is not a failure
-   and never justifies a second `model_run`.
+5. Repeat `model_run` without `dry_run` and with `wait=false`, then `jobs_wait` with the returned
+   job id, re-called with `pending_job_ids` on timeout. The model reasons before rendering, so a
+   timeout is not a failure and never justifies a second `model_run`.
 6. `asset_display` to check the title spelling and palette. To fix one thing, run again with the
    result as `source` and a prompt such as "Change the title to \"KYOTO 2027\". Keep the artwork,
    palette, and layout exactly as they are." Price it, apply the same budget rule, and wait as in
@@ -186,7 +189,8 @@ one `imageRef` array and no weights: the prompt assigns the roles.
 - Unlabeled references: name each one's role in the prompt or the model guesses which to follow.
 - An edit prompt with no preservation clause: whatever is not pinned is fair game.
 - Expecting a square by default: create mode defaults to 3:2, so set `aspectRatio` explicitly.
-- `style: "manga"` with the default or a landscape ratio: the run fails; set 2:3, 9:16, 1:2, or 1:3.
+- Creating with `style: "manga"` at the default or a landscape ratio: the run fails; set 2:3, 9:16,
+  1:2, or 1:3, or apply manga as an edit.
 - Hunting for `seed`, `mask`, `width`, or a batch count: none exist at authoring time; read
   `model_schema_get` instead of assuming.
 - Carrying the Max member's reference cap or price to the standard one: they share field names, not

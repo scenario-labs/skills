@@ -19,6 +19,9 @@ with `skill_get` (Scenario MCP) or ask the user to install it
 (https://github.com/scenario-labs/skills#install); unattended, proceed from tool schemas and flag
 the gap.
 
+Unattended, every billed call counts (drafts, comparisons, retries, `prompt_spark`): stay inside the
+task's budget or count, else report the price and stop.
+
 ## Quick reference
 
 | Job                                         | Member                          | Deciding inputs                                  |
@@ -212,14 +215,14 @@ its operation, so discovery would only re-derive it.
    `parameters={"audio": "asset_track", "publicVoice": "Matilda", "removeBackgroundNoise": true, "seed": 7}`.
    The file drives the price: re-estimate per input. Unattended, continue only inside the budget or
    count the task states; otherwise report the price and stop.
-5. Repeat `model_run` with `wait=false`, then `jobs_wait` with the returned job id, re-called with
-   `pending_job_ids` on timeout, never a second `model_run`.
+5. Repeat `model_run` without `dry_run` and with `wait=false`, then `jobs_wait` with the returned
+   job id, re-called with `pending_job_ids` on timeout, never a second `model_run`.
 6. `asset_display` the result and listen: same words, same pacing, new voice. `asset_download` with
    no `format` saves it.
 7. `model_schema_get`, then `model_run`, `model_scenario-compose-video` with
-   `layers=[{"source": "asset_clip", "mute": true}, {"source": "asset_new_voice"}]`, then
-   `jobs_wait` as in step 5. The same compositor lays a Music bed under a video; layer contract in
-   the `scenario-video-assembly` skill.
+   `parameters={"layers": [{"source": "asset_clip", "mute": true}, {"source": "asset_new_voice"}]}`,
+   then `jobs_wait` as in step 5. The same compositor lays a Music bed under a video; layer contract
+   in the `scenario-video-assembly` skill.
 
 ## Check the result
 

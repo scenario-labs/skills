@@ -20,6 +20,9 @@ with `skill_get` (Scenario MCP) or ask the user to install it
 (https://github.com/scenario-labs/skills#install); unattended, proceed from tool schemas and flag
 the gap.
 
+Unattended, every billed call counts (drafts, comparisons, retries, `prompt_spark`): stay inside the
+task's budget or count, else report the price and stop.
+
 ## Quick reference
 
 | Job                                          | Member                              | Inputs that trigger it                                 |
@@ -181,8 +184,8 @@ inside the task's budget or count; otherwise report both prices.
    `parameters={"prompt": "Image 1 is the only identity reference for the courier: keep her face, red hair, and green coat throughout. Image 2 is the cafe: use its layout and light. Medium shot, static camera. She walks in from the left, sets a parcel on the counter, and says, \"Delivery for table four.\" Audio: a door bell, low cafe chatter, her line clear and close.", "referenceImages": ["asset_a", "asset_b"], "duration": 5, "resolution": "480P", "aspectRatio": "16:9"}`
    for the cost estimate. Unattended, run only inside the budget or count the task states; otherwise
    report the price and stop.
-5. Repeat `model_run` with `wait=false`, then `jobs_wait` with the returned job id, re-called with
-   `pending_job_ids` on timeout, never a second `model_run`.
+5. Repeat `model_run` without `dry_run` and with `wait=false`, then `jobs_wait` with the returned
+   job id, re-called with `pending_job_ids` on timeout, never a second `model_run`.
 6. `asset_display` the draft with sound on: identity, the spoken line, the camera. Fix the prompt or
    references and redraft.
 7. `model_schema_get` on H3, then `dry_run` the kept payload on it at `"resolution": "2K"` under the

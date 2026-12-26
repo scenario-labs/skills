@@ -24,6 +24,9 @@ with `skill_get` (Scenario MCP) or ask the user to install it
 (https://github.com/scenario-labs/skills#install); unattended, proceed from tool schemas and flag
 the gap.
 
+Unattended, every billed call counts (drafts, comparisons, retries, `prompt_spark`): stay inside the
+task's budget or count, else report the price and stop.
+
 ## Quick reference
 
 Choose the member by the job (input names from the live schemas):
@@ -95,7 +98,8 @@ can also describe edits or replacements."
 - **Prompt**: name the clip, the change, and what stays. "From video 1, remove the laptop from the
   table. The man reads a newspaper instead. Same bar, same framing, same light."
 - **Output shape is yours to set.** `duration` and `aspectRatio` are not inherited from the source.
-  Set both to the source's values.
+  Set both to the source's values. When the schema offers no matching ratio, ask which one to use
+  (unattended: the task's, else stop and report).
 - **Expect a regeneration guided by the clip.** No field promises the source frames or timing back.
   Compare the result with the source before delivering it.
 - **Clip plus images in one call** ("add the woman from image 1 beside the man in video 1"): the

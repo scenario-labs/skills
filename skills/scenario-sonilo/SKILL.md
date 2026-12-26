@@ -31,6 +31,9 @@ missing from your available skills, load it with `skill_get` (Scenario MCP) or a
 install it (https://github.com/scenario-labs/skills#install); unattended, proceed from tool schemas
 and flag the gap.
 
+Unattended, every billed call counts (drafts, comparisons, retries, `prompt_spark`): stay inside the
+task's budget or count, else report the price and stop.
+
 ## Quick reference
 
 Member names state the mode; input names come from the live schemas:
@@ -154,8 +157,8 @@ Video to Video SFX returns the finished clip and the bare track.
    `parameters={"video": "asset_x", "segments": [{"start": 0, "end": 4, "prompt": "footsteps on wet metal, close and sharp"}, {"start": 4, "end": 12, "prompt": "plasma rifle shots, hollow hangar reverb"}], "audioFormat": "wav"}`:
    cost scales with clip length. Unattended, run only inside the budget or count the task states;
    otherwise report the price and stop.
-5. Repeat `model_run` with `wait=false`, then `jobs_wait` with the returned job id, re-called with
-   `pending_job_ids` on timeout, never a second `model_run`.
+5. Repeat `model_run` without `dry_run` and with `wait=false`, then `jobs_wait` with the returned
+   job id, re-called with `pending_job_ids` on timeout, never a second `model_run`.
 6. `asset_display` the muxed video, then `asset_download` it and the separate track.
 
 ## Check the result

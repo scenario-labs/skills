@@ -11,9 +11,9 @@ license: MIT
 Gemini, Google's image family on Scenario (the Nano Banana line), is five generators and five
 single-purpose tools. Every generator both creates and edits through one required `prompt`: an edit
 is an instruction against the images in `referenceImages`, and the newest generator adds a `mask`.
-Discover members with `search` (`query="nano banana"`, then `query="gemini"`: one query may miss
-some), skip hits tagged `Deprecated` (their `deprecated:` tag names the successor), and treat
-`model_schema_get` as the contract.
+Discover members with `search` (`target="models"`, `query="nano banana"`, then `query="gemini"`: one
+query may miss some), skip hits tagged `Deprecated` (their `deprecated:` tag names the successor),
+and treat `model_schema_get` as the contract.
 
 Connection and the core loop: see the `scenario` skill in this repo; model-agnostic image work: the
 `scenario-image` skill. Gemini video belongs to the `scenario-gemini-omni` skill; Gemini speech
@@ -21,6 +21,9 @@ models are the audio domain. If a sibling skill named here is missing from your 
 load it with `skill_get` (Scenario MCP) or ask the user to install it
 (https://github.com/scenario-labs/skills#install); unattended, proceed from tool schemas and flag
 the gap.
+
+Unattended, every billed call counts (drafts, comparisons, retries, `prompt_spark`): stay inside the
+task's budget or count, else report the price and stop.
 
 ## Quick reference
 

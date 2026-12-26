@@ -20,6 +20,9 @@ with `skill_get` (Scenario MCP) or ask the user to install it
 (https://github.com/scenario-labs/skills#install); unattended, proceed from tool schemas and flag
 the gap.
 
+Unattended, every billed call counts (drafts, comparisons, retries, `prompt_spark`): stay inside the
+task's budget or count, else report the price and stop.
+
 ## Quick reference
 
 Pick by job; discover ids with `search` (`target="models"`, `query="kling"`, `public=true`,
@@ -210,8 +213,8 @@ it once the user agrees; unattended, stop and report the proposal.
    `parameters={"startImage": "asset_s", "multiPrompt": [{"prompt": "Wide shot, @Element1 in her green coat crosses the plaza toward camera, slow dolly-in. Audio: footsteps on stone, light wind.", "duration": 5}, {"prompt": "Close-up, @Element1 in her green coat smiles and says in a relieved tone: \"We made it.\" Static camera.", "duration": 4}], "elements": [{"frontalImage": "asset_f", "referenceImages": ["asset_p"]}], "resolution": "720p"}`
    for the cost estimate; re-estimate after any change.
 5. Proceed only within the task's stated budget or job count; otherwise report the estimate and
-   stop. Repeat `model_run` with `wait=false`, then `jobs_wait`, re-called with `pending_job_ids` on
-   timeout, never a second `model_run`.
+   stop. Repeat `model_run` without `dry_run` and with `wait=false`, then `jobs_wait`, re-called
+   with `pending_job_ids` on timeout, never a second `model_run`.
 6. `asset_display` the output and review both shots with sound.
 
 ## What you can control and keep consistent

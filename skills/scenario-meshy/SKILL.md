@@ -25,6 +25,9 @@ available skills, load it with `skill_get` (Scenario MCP) or ask the user to ins
 (https://github.com/scenario-labs/skills#install); unattended, proceed from tool schemas and flag
 the gap.
 
+Unattended, every billed call counts (drafts, comparisons, retries, `prompt_spark`): stay inside the
+task's budget or count, else report the price and stop.
+
 ## Quick reference
 
 | Job                                 | Member             | Trigger                                                |
@@ -173,12 +176,12 @@ report both prices.
 
 ## Worked example: concept image to animated character
 
-1. `search` with `target="models"`, `query="meshy"`, `public=true`: pick a Meshy image generator and
-   the Meshy Animation member, since steps 3 and 5 use Meshy fields. `search` does not flag plan
-   access, and Rigging and Animation sat above the entry plans at authoring time: `recommend` with
-   `capability="3d23d"` and the user's words; stop on `no_match`. If the Animation entry carries
-   `requires_plan_upgrade`, surface the upgrade or stop at the static mesh: step 5 would otherwise
-   fail with a 403 (`ModelAccessRestrictedError`) after step 3 was billed.
+1. `search` with `target="models"`, `query="meshy"`, `public=true`: pick Meshy 7.5 Image to 3D (step
+   3 sends `textureImages`, which 7.1 Image to 3D lacks) and the Meshy Animation member. `search`
+   does not flag plan access, and Rigging and Animation sat above the entry plans at authoring time:
+   `recommend` with `capability="3d23d"` and the user's words; stop on `no_match`. If the Animation
+   entry carries `requires_plan_upgrade`, surface the upgrade or stop at the static mesh: step 5
+   would otherwise fail with a 403 (`ModelAccessRestrictedError`) after step 3 was billed.
 2. `model_schema_get` on the image generator, then `upload_asset` the full-body concept (see the
    `scenario` skill).
 3. `model_run` with `dry_run=true` and

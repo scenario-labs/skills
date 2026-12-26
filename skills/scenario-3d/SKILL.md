@@ -11,13 +11,14 @@ license: MIT
 Generate a concept image first, then run image-to-3D: it has a larger catalog and more art direction
 than text-to-3D (`txt23d`). Unattended, bill only inside the task's budget or count, else report the
 price and stop. Per-family contracts live in one skill per model family, named after it. Once a
-member is picked, match its name against the skill descriptions you have and load that one. Walkable
-scenes and Gaussian splats: `scenario-3d-worlds`. Inside Blender: `scenario-blender`, installed from
-the Scenario for Blender extension's [repository](https://github.com/scenario-labs/blender-plugin),
-so `skill_get` cannot fetch it. Connection and the core loop: the `scenario` skill. If a sibling
-skill named here is missing from your available skills, load it with `skill_get` (Scenario MCP) or
-ask the user to install it (https://github.com/scenario-labs/skills#install); unattended, proceed
-from tool schemas and flag the gap.
+member is picked, load the skill whose description names it; none installed: find it with
+`skill_get()`. Walkable scenes and Gaussian splats: `scenario-3d-worlds`. Inside Blender:
+`scenario-blender`, installed from the Scenario for Blender extension's
+[repository](https://github.com/scenario-labs/blender-plugin), so `skill_get` cannot fetch it.
+Connection and the core loop: the `scenario` skill. If a sibling skill named here is missing from
+your available skills, load it with `skill_get` (Scenario MCP) or ask the user to install it
+(https://github.com/scenario-labs/skills#install); unattended, proceed from tool schemas and flag
+the gap.
 
 ## Quick reference
 
@@ -219,9 +220,9 @@ background): riggers infer joints from the pose. For quads:
 
 - Set quad topology where an image-to-3D schema offers it (Rodin and Meshy do); the default is
   usually triangles.
-- Quad output arrives as FBX. glTF stores triangles only, so any GLB step triangulates: rig with a
-  member whose file field lists FBX, check face type in a DCC before promising quads, and deliver
-  the quad FBX beside a GLB rig.
+- Quads arrive as FBX (Meshy: OBJ). glTF stores only triangles, so any GLB step triangulates: rig
+  with a member whose file field lists FBX, check face type in a DCC before promising quads, and
+  deliver the quad FBX beside a GLB rig.
 
 Two schema details decide usability:
 

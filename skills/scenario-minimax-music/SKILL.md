@@ -21,6 +21,9 @@ with `skill_get` (Scenario MCP) or ask the user to install it
 (https://github.com/scenario-labs/skills#install); unattended, proceed from tool schemas and flag
 the gap.
 
+Unattended, every billed call counts (drafts, comparisons, retries, `prompt_spark`): stay inside the
+task's budget or count, else report the price and stop.
+
 ## Quick reference
 
 The inputs pick the job (names from the live schema):
@@ -145,9 +148,9 @@ one. When both fit and the track matters, run one brief on each and listen. Pric
    in tag order, the chorus repeated once more, the outro resolving on a held chord. Re-estimate
    after lyric edits: character count moves the price. Unattended, continue only inside the budget
    or count the task states; otherwise report the price and stop.
-4. Repeat `model_run` with `wait=false`, then `jobs_wait` with the returned job id, re-called with
-   `pending_job_ids` on timeout, never a second `model_run`. Unattended, run only the number of
-   takes the task states.
+4. Repeat `model_run` without `dry_run` and with `wait=false`, then `jobs_wait` with the returned
+   job id, re-called with `pending_job_ids` on timeout, never a second `model_run`. Unattended, run
+   only the number of takes the task states.
 5. `asset_display` the output and listen: words, pitch, ending. `asset_get` gives the duration.
 6. Wrong length: edit the sheet and rerun, or trim with `model_scenario-audio-cut`. Wrong style:
    change the prompt only and keep the lyrics identical.

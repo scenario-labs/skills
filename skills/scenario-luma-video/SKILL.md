@@ -21,6 +21,9 @@ with `skill_get` (Scenario MCP) or ask the user to install it
 (https://github.com/scenario-labs/skills#install); unattended, proceed from tool schemas and flag
 the gap.
 
+Unattended, every billed call counts (drafts, comparisons, retries, `prompt_spark`): stay inside the
+task's budget or count, else report the price and stop.
+
 ## Quick reference
 
 The job follows from the member and the inputs (names from the live schemas):
@@ -195,8 +198,8 @@ depends on it.
    `parameters={"prompt": "Keep the same man, his walk, the street, and the camera move. Change only his outfit to the orange mountaineering suit shown in the guide frame, with harness and gloves, for the whole clip.", "video": "asset_v", "startFrame": "asset_g", "editStrength": "flex_1", "poseControlEnabled": true, "resolution": "540p"}`;
    re-estimate after any option change. Unattended, run only inside the task's budget or count;
    otherwise report the price and stop.
-6. Repeat `model_run` with `wait=false`, then `jobs_wait` with the returned job id, re-called with
-   `pending_job_ids` on timeout, never a second `model_run`.
+6. Repeat `model_run` without `dry_run` and with `wait=false`, then `jobs_wait` with the returned
+   job id, re-called with `pending_job_ids` on timeout, never a second `model_run`.
 7. `asset_display` the draft against the source: motion match, hands, background figures. Motion
    drifted: step down to `adhere_3`. Look did not take: step up to `flex_2`. Then `dry_run` and run
    the kept payload at 1080p, and review again.

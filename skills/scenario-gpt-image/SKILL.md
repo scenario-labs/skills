@@ -21,6 +21,9 @@ with `skill_get` (Scenario MCP) or ask the user to install it
 (https://github.com/scenario-labs/skills#install); unattended, proceed from tool schemas and flag
 the gap.
 
+Unattended, every billed call counts (drafts, comparisons, retries, `prompt_spark`): stay inside the
+task's budget or count, else report the price and stop.
+
 ## Quick reference
 
 Shared at authoring time: `prompt` (required, cap 32000 characters), `referenceImages` (an array
@@ -92,7 +95,7 @@ only the 16-pixel step, and `dry_run` prices any request, so hold to OpenAI's gr
 Off-grid requests succeed at another size with no error: at authoring time 1000 square came back 992
 square, and 3840 square came back 2880 square on Sunburst while Flare refused it. 3840 by 960 came
 back 3840 by 1280, clamped to 3:1. Common picks: 1024 square (fastest), 1536 by 1024, 1024 by 1536,
-3840 by 2160 for 4K, 2560 by 1088 for a true 21:9.
+3840 by 2160 for 4K, 2576 by 1104 for a true 21:9.
 
 An edit source wider than 3:1 comes back padded with white bands, not cropped: on the previous
 generation a 1326 by 313 sheet returned about 2132 by 738. Read `width` and `height` from
