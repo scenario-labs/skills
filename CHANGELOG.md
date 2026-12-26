@@ -1,5 +1,28 @@
 # Changelog
 
+## [0.65.0](https://github.com/scenario-labs/skills/compare/skills-v0.64.0...skills-v0.65.0) (2026-12-26)
+
+
+### Features
+
+* **scenario-video-to-motion:** teach text-to-motion members ([#563](https://github.com/scenario-labs/skills/issues/563)) ([700e075](https://github.com/scenario-labs/skills/commit/700e07502ab57a7992c7e7ca52f78135d51c2d32))
+
+
+### Bug Fixes
+
+* **scenario-audio:** fill the SFX field the schema names ([#560](https://github.com/scenario-labs/skills/issues/560)) ([e71c3b1](https://github.com/scenario-labs/skills/commit/e71c3b1e3ad6fd6af75889277da9924487e24920))
+* **scenario-blender-hard-surface:** pass culling through review() ([#541](https://github.com/scenario-labs/skills/issues/541)) ([2e7b19e](https://github.com/scenario-labs/skills/commit/2e7b19edc8b08a2c2c8225fb5372732a055ffb1f))
+* **scenario-blender-uv-baking:** run the NORMAL pass first in any order ([#540](https://github.com/scenario-labs/skills/issues/540)) ([e779350](https://github.com/scenario-labs/skills/commit/e77935055e1cdbf26ee42378eb70a84102e58355))
+* **scenario-blender-uv-baking:** same ID color per material on every run ([#542](https://github.com/scenario-labs/skills/issues/542)) ([8a19d9f](https://github.com/scenario-labs/skills/commit/8a19d9f35b58965683f0049b7e30a3bc6baaca10))
+* **scenario-blender-uv-baking:** select enabled Mix sockets for AO previews ([#507](https://github.com/scenario-labs/skills/issues/507)) ([fee0c7c](https://github.com/scenario-labs/skills/commit/fee0c7c73ed29e7f5a802de6f82e939ba24aadde))
+* **scenario-game-assets:** quote later legs, never dry_run a placeholder ([#559](https://github.com/scenario-labs/skills/issues/559)) ([8a69a67](https://github.com/scenario-labs/skills/commit/8a69a6708753c391fce3b5279d733bc632b4f1e5))
+* **scenario-model-training:** run a trained LoRA through its base ([#561](https://github.com/scenario-labs/skills/issues/561)) ([e667f6c](https://github.com/scenario-labs/skills/commit/e667f6c41de835b373cd5728106035076e8bcfcb))
+* **scenario-playable-ads:** measure a shrunk label again ([#593](https://github.com/scenario-labs/skills/issues/593)) ([64dd615](https://github.com/scenario-labs/skills/commit/64dd615a4e7e6186c392ca3228e9644e4446cf60))
+* **scenario-playable-ads:** shrink a long button label to fit the button ([#545](https://github.com/scenario-labs/skills/issues/545)) ([dfc9669](https://github.com/scenario-labs/skills/commit/dfc966938fd1b78914f751bfbc2bb383636e71f8))
+* **scenario-video-to-motion:** clarify Cartwheel character inputs ([700e075](https://github.com/scenario-labs/skills/commit/700e07502ab57a7992c7e7ca52f78135d51c2d32))
+* **scenario-video:** fill the first-frame field the schema names ([#562](https://github.com/scenario-labs/skills/issues/562)) ([9ba8466](https://github.com/scenario-labs/skills/commit/9ba846688d020a045f06125b821534ec4feea8da))
+* **skills:** bring the skills in step with the Scenario MCP server ([#575](https://github.com/scenario-labs/skills/issues/575)) ([8ba2f9b](https://github.com/scenario-labs/skills/commit/8ba2f9ba9acbb00ea75a71e4e60d6105e7ff9c8d))
+
 ## [0.64.0](https://github.com/scenario-labs/skills/compare/skills-v0.63.2...skills-v0.64.0) (2026-12-14)
 
 
