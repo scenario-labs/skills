@@ -21,6 +21,9 @@ skill. If a sibling skill named here is missing from your available skills, load
 (Scenario MCP) or ask the user to install it (https://github.com/scenario-labs/skills#install);
 unattended, proceed from tool schemas and flag the gap.
 
+Unattended, every billed call counts (drafts, comparisons, retries, `prompt_spark`): stay inside the
+task's budget or count, else report the price and stop.
+
 ## Quick reference
 
 Members and limits at authoring time (names from the live schema):
@@ -130,8 +133,8 @@ count; otherwise report both prices.
 6. Variant: `model_run` with `dry_run=true`, then `wait=false` and `jobs_wait` as above, with
    `parameters={"structuredPrompt": "<the JSON from step 5, unchanged>", "prompt": "Change the counter to dark walnut. Keep everything else.", "aspectRatio": "4:5", "resolution": "1MP", "seed": 4120}`.
    No `style` and no `referenceImages` in this mode.
-7. Final size: repeat the approved payload with `resolution: "4MP"` after a new `dry_run`. 4:5 is
-   available at `4MP`.
+7. Final size: repeat the approved payload with `resolution: "4MP"` after a new `dry_run`, under the
+   same budget rule. 4:5 is available at `4MP`.
 
 ## Check the result
 

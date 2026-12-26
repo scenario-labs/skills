@@ -22,6 +22,9 @@ skills, load it with `skill_get` (Scenario MCP) or ask the user to install it
 (https://github.com/scenario-labs/skills#install); unattended, proceed from tool schemas and flag
 the gap.
 
+Unattended, every billed call counts (drafts, comparisons, retries, `prompt_spark`): stay inside the
+task's budget or count, else report the price and stop.
+
 ## Quick reference
 
 | Need                                  | Member                           |
@@ -119,7 +122,9 @@ Each member returns transparent PNGs. The number you can ask for differs, and so
 6. `asset_display` every mask returned. Two armchairs give two masks: keep the right one, or rerun
    with one point on the armchair instead of the text, under the same budget rule.
 7. `asset_download` the mask with `format="png"` and check its size against the source.
-8. Compare its polarity with the inpainting member's mask field. Flip it with Image to Mask
+8. Read what the inpainting member's mask field expects. Some, GPT Image among them, read
+   transparency and ignore black and white: this mask does not fit them without a conversion outside
+   this skill. Otherwise compare the polarity, and flip it if needed with Image to Mask
    (`{"file": "asset_mask", "sourceChannel": "luminance", "invert": true}`), found with `search` and
    run through the same steps.
 

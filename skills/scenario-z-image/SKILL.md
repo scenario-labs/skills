@@ -24,6 +24,9 @@ with `skill_get` (Scenario MCP) or ask the user to install it
 (https://github.com/scenario-labs/skills#install); unattended, proceed from tool schemas and flag
 the gap.
 
+Unattended, every billed call counts (drafts, comparisons, retries, `prompt_spark`): stay inside the
+task's budget or count, else report the price and stop.
+
 ## Quick reference
 
 Jobs by the input that triggers them, on both members:
@@ -160,7 +163,8 @@ same-input test. Unattended, only inside the task's budget or count; otherwise r
 ## Worked example: a new scene on a kept room layout
 
 1. `search` with `target="models"`, `query="z-image"`, `public=true`; stop and report on `no_match`,
-   before any paid step. `upload_asset` the room photo for its asset id.
+   before any paid step. `upload_asset` the room photo for its asset id. It is 4:3 here: for another
+   shape, set `width` and `height` in step 4 to the photo's ratio.
 2. `recommend` with `capability="img2img"`, `features=["modality"]`, and
    `prompt="make a canny edge map of this room photo to use as a control image"`. Stop and report on
    `no_match`. `model_schema_get` on the pick, then `model_run` on it with `dry_run=true` and, if

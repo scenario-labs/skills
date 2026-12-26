@@ -23,6 +23,9 @@ missing from your available skills, load it with `skill_get` (Scenario MCP) or a
 install it (https://github.com/scenario-labs/skills#install); unattended, proceed from tool schemas
 and flag the gap.
 
+Unattended, every billed call counts (drafts, comparisons, retries, `prompt_spark`): stay inside the
+task's budget or count, else report the price and stop.
+
 ## Quick reference
 
 Jobs and the input that triggers each (names and caps from the live schema, at authoring time):
@@ -130,8 +133,8 @@ authoring time the labels were `texture-albedo`, `texture-normal`, `texture-smoo
    `parameters={"prompt": "wet granite cobblestones, rounded worn tops, dark mortar joints, flat, evenly lit, seamless", "width": 1024, "height": 1024, "tileSize": 128, "maps": ["basecolor", "normal", "roughness", "height"], "enablePromptExpansion": false, "seed": 41}`.
    Metalness is left out: stone is not metal. No upload is needed for text. Unattended, start billed
    work only inside a budget or count the task states; otherwise report the estimate and stop.
-4. Repeat `model_run` with `wait=false`, then `jobs_wait` on the job id, re-called with
-   `pending_job_ids` on timeout, never a second `model_run`.
+4. Repeat `model_run` without `dry_run` and with `wait=false`, then `jobs_wait` on the job id,
+   re-called with `pending_job_ids` on timeout, never a second `model_run`.
 5. `asset_get` each returned asset and map `metadata.type` to its role. `asset_display` the
    basecolor: check that it is a flat surface and that the stones are the size intended.
 6. `asset_display` the smoothness-labeled map. Wet stone tops should read as the smooth value:

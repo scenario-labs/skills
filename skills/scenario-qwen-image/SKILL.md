@@ -27,6 +27,9 @@ sibling skill named here is missing from your available skills, load it with `sk
 MCP) or ask the user to install it (https://github.com/scenario-labs/skills#install); unattended,
 proceed from tool schemas and flag the gap.
 
+Unattended, every billed call counts (drafts, comparisons, retries, `prompt_spark`): stay inside the
+task's budget or count, else report the price and stop.
+
 ## Quick reference
 
 Members and limits, read from the schemas at authoring time:
@@ -163,10 +166,11 @@ otherwise report both prices.
 
 ## Worked example: swap a product from a second image
 
-1. `recommend` with `capability="img2img"` and the user's request; on `no_match`, stop. To run this
-   family, `search` with `target="models"`, `query="qwen image"`, `public=true`, and read the names.
-   Take the standard tier, e.g. `model_alibaba-qwen-image-3-0` (a live hit at authoring time:
-   re-discover each session), and note the Pro hit beside it.
+1. `recommend` with `capability="img2img"` and the user's request; follow its `next_step`, and stop
+   on `no_match`. To run this family, `search` with `target="models"`, `query="qwen image"`,
+   `public=true`, and read the names. Unless the user chose Pro, take the standard tier, e.g.
+   `model_alibaba-qwen-image-3-0` (a live hit at authoring time: re-discover each session), and note
+   the Pro hit beside it.
 2. `model_schema_get` on the standard id: the `images` cap, the `size` presets, the defaults.
 3. `upload_asset` the scene (4:3) and the product photo (see the `scenario` skill).
 4. `model_run` on the standard id with `dry_run=true` and

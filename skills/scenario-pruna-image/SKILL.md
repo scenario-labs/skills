@@ -28,6 +28,9 @@ is missing from your available skills, load it with `skill_get` (Scenario MCP) o
 install it (https://github.com/scenario-labs/skills#install); unattended, proceed from tool schemas
 and flag the gap.
 
+Unattended, every billed call counts (drafts, comparisons, retries, `prompt_spark`): stay inside the
+task's budget or count, else report the price and stop.
+
 ## Quick reference
 
 The job decides the member (input names from the live schema):
@@ -183,8 +186,8 @@ only inside the task's budget or count; otherwise report both prices.
    `parameters={"referenceImages": ["asset_scene", "asset_product"], "prompt": "Place the perfume bottle from image 2 on the marble counter in image 1, left of the sink. The bottle is small in the frame: its height is about one quarter of the image height, with a wide area of empty counter around it. Keep the bottle's shape and cap from image 2 exactly, with no label and no text added. Light it from the window on the right like the rest of image 1, with a small contact shadow under the bottle. Keep everything else in image 1 identical.", "turbo": false, "aspectRatio": "match_input_image", "seed": 1}`.
    Unattended, run it only inside a count or budget the task states; otherwise report the estimate
    and stop.
-5. Repeat `model_run` with `wait=false`, then `jobs_wait` with the returned job id, re-called with
-   `pending_job_ids` on timeout, never a second `model_run`.
+5. Repeat `model_run` without `dry_run` and with `wait=false`, then `jobs_wait` with the returned
+   job id, re-called with `pending_job_ids` on timeout, never a second `model_run`.
 6. `asset_display` the result beside image 1. Check the scale, any invented label or text, and
    anything that moved in the scene. Fix one thing per follow-up run, with the output as the new
    image 1, `dry_run` first under the same unattended rule.
