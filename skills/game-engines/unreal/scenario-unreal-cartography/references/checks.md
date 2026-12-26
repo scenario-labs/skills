@@ -183,6 +183,13 @@ terrace_coast: frozen (in_use): 3 files the same to the byte; its land and its h
 sample: brief and layout agree; 0 faults of the drafts' rules; 0 faults of the causes and the zones; 0 faults of the frozen regions
 ```
 
+**A square kept as it stands renews the receipt of its joins.** Where a ground is made square by
+square, each keeps a receipt of the edge it shares, with a fingerprint of the whole neighbor. The
+neighbor is made again, its edge has not moved, and the receipt is stale all the same: whatever
+hangs on the neighbor's face (fallen rock, a clearance) is then told out of reach. Measure the edge
+again and renew the receipt; refuse only an edge that moved. On one join 27.75 m2 of sound rock were
+told at fault, 10.5 after.
+
 ## 5. What the tool mends
 
 A fault whose answer can be measured carries, in its own line, the command that computes it (rule

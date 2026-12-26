@@ -200,6 +200,13 @@ every station, adjacent tiles agree at the crossing and zero rays leave their ti
 and reader with the layers whose pieces can be removed. Reuse the samples across passes. Still
 measure grade continuously through the seam and verify actual obstructions after placement.
 
+**No loose rock on a way, by rule and not by hand.** Every rule that lays rock avoids one mask: the
+way's half width, one meter more, and half the largest block besides, for it is the block's middle
+that is drawn. Trees and bushes of the wayside keep their own mask. Rock had been allowed on 37.8%
+of the samples of one region's ways, 0.2% after; four boulders had stopped a walk in the engine.
+Tell it to the yards and to a place's inner ways too, and to **every** kind that lays rock (loose
+blocks, ore, cliff pieces): one that did not read the mask was enough.
+
 _Born from:_ a 16 m wall under a mountain path, then a pool that cut a 14 m step. Both are faults of
 the map, and are settled in the map's data.
 
@@ -321,7 +328,12 @@ Not made up; each is a question for whoever directs the project, or a layer to c
 - **A step of the ground under two samples wide, on a line turned to the grid, has teeth.** Keep it
   for what a wall hides; give every free end of a terrace a bank of earth, one and a half times as
   long as it is high. **A bank left bare is a smooth gray face**: ask rock and shrubs for it in the
-  same request.
+  same request. **An earth bank asked at 45 degrees is a cliff to the generator**: let each bed say
+  up to which slope turf holds it (`hold_deg`), and it is grown over: 80% of its face was in the
+  cliff's zone, 4% after.
+- **A bed says what holds its sides.** Until the wall that holds a cut is built, the side is a slope
+  of earth; named as standing too early, it is a smooth band with nothing before it. The wall and
+  the word go in the same laying.
 - **Measure it**: square meters over the blend's weight, those under stone apart, and the longest
   straight run of the edge, before and after, from the masks alone. Seven sites: 5,799 m2 of earth
   to 445 on the largest church's, 15,698 to 1,020 on a harbor's. Seen in the engine on three: the

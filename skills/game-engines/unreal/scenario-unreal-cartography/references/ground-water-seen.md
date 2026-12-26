@@ -4,8 +4,10 @@ What a layer says is right and the picture is still wrong: water that glows, a g
 grid, brown discs under trees, a lawn past the grass. The numbers are one project's: keep the method
 and measure yours.
 
-**Status.** Water: laid and seen in Unreal Engine 5.9. **Ground: proved offline only**, drawn by the
-material's own arithmetic and its shader compiled outside the engine; never seen in the engine.
+**Status.** Laid and seen in Unreal Engine 5.9, water and ground, from 13 stands before and after:
+the grid is gone, the grain at 1.5 m as sharp, the ground's pass a little cheaper. Not looked at:
+shimmer in motion. Left: a fine line where the last grass ends; the near side of the litter is still
+a broad sheet.
 
 ## Water that turns fluorescent round pale things
 
@@ -60,3 +62,8 @@ Grass stops somewhere (60 m here) and bare soil or lawn shows past it, as a flat
 stretch of the grass (52 to 88 m) bring the ground to the **color of the meadow as seen at that
 distance** in a picture of the engine, clumps and seeding patches with it. A color read near is not
 the color far: the near lawn was darker and greener than its own meadow.
+
+**Read that gain once.** Taken from a picture of seeded grass and then multiplied by the seeding's
+own paint, it turned the far meadow ochre in the engine: red over green 1.21 to 1.35 where the grass
+before it had 1.00 to 1.08. Compare that ratio on both sides of the line, at two hours, and make the
+colors parameters: tuning them then compiles nothing.

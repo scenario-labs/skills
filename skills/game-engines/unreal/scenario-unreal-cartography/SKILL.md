@@ -204,6 +204,7 @@ The steps hold what is measured. By eye:
 | Turn a region's data into heights, land, water and grounds                       | [`model.md`](references/model.md)                                                                     |
 | A layer's specification; seeds, woods, stones, fog, snow                         | [`layers.md`](references/layers.md)                                                                   |
 | Water that glows, a ground that reads as a grid, litter, the far ground          | [`ground-water-seen.md`](references/ground-water-seen.md)                                             |
+| In the engine: openings, sweeps, memory, cost                                    | [`ground-engine.md`](references/ground-engine.md)                                                     |
 | A check, its number, the open-ground measure, features across tiles              | [`checks.md`](references/checks.md)                                                                   |
 | The painter, heights on a picture, names and languages, the legend               | [`pictures.md`](references/pictures.md)                                                               |
 | States, freezing, adding or remaking a region, placing by id                     | [`growing.md`](references/growing.md)                                                                 |
