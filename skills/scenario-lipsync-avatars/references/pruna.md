@@ -2,7 +2,7 @@
 
 Read after the main skill when the job runs on a Pruna member. Treat `model_schema_get` as the
 contract. Rules marked "to test" had no Scenario test on these two members at authoring time. Find
-both with `search` (`query="p-video"`, `public=true`).
+both with `search` (`target="models"`, `query="p-video"`, `public=true`).
 
 ## Contract at a glance
 

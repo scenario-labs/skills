@@ -1,10 +1,10 @@
 # HeyGen members: Avatar, Avatar Turbo, Talking Photo, Lipsync pair, Video Translate pair
 
 Read after the main skill when the job runs on a HeyGen member. Discover them with `search`
-(`query="heygen"`, `public=true`) and treat `model_schema_get` as the contract. The provider's other
-members (a prompt-driven video, a presenter from a brief, a face placed into a scene still) are not
-covered here: read their schemas. A cloned or re-voiced speech track is made first, with `recommend`
-and `capability="txt2audio"`.
+(`target="models"`, `query="heygen"`, `public=true`) and treat `model_schema_get` as the contract.
+The provider's other members (a prompt-driven video, a presenter from a brief, a face placed into a
+scene still) are not covered here: read their schemas. A cloned or re-voiced speech track is made
+first, with `recommend` and `capability="txt2audio"`.
 
 ## Speech contract of the avatar trio
 
@@ -83,8 +83,9 @@ the new read and use the Lipsync pair.
 The voice field cannot hold a clone, so the read is made first and passed as `audio`.
 
 1. Make the speech: `recommend` with `capability="txt2audio"` and a request naming the voice clone,
-   then the script plus a recording to clone. Listen: names, pacing, pronunciation. Keep its asset
-   id, `asset_speech`.
+   then the script plus a recording to clone. It is a billed run: `dry_run` first, and unattended
+   stay inside the task's budget or count, else report the price and stop. Listen: names, pacing,
+   pronunciation. Keep its asset id, `asset_speech`.
 2. `upload_asset` the presenter still to get `asset_photo`.
 3. `recommend` with `capability="img2video"`, `features=["audio"]`, and the job as `prompt`. Take
    the Turbo member for the draft (re-discover its id each session). On `no_match`, stop and report.

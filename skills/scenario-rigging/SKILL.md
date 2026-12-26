@@ -32,6 +32,9 @@ and flag the gap.
 Building or reshaping the mesh itself: `scenario-3d-builder`. Viewer, captures and engine import:
 `scenario-3d`.
 
+Unattended, every billed call counts (drafts, comparisons, retries, `prompt_spark`): stay inside the
+task's budget or count, else report the price and stop.
+
 ## Quick reference: job to member
 
 Names and caps are from live schemas at authoring time. Re-read them.
@@ -188,8 +191,8 @@ inside the task's budget or count; otherwise report both prices.
 4. `model_run` with `dry_run=true` and
    `parameters={"model": "asset_char", "rigType": "biped", "skeletonTemplate": "unity_humanoid", "includeFingers": true, "heightMeters": 1.8, "actionId": <biped walk id>, "postProcessOperation": "change_fps", "postProcessFps": 30}`.
    Unattended, bill only inside the task's budget or count; otherwise report the price and stop.
-5. Repeat `model_run` with `wait=false`, then `jobs_wait` with the job id, re-called with
-   `pending_job_ids` on timeout, never a second `model_run`.
+5. Repeat `model_run` without `dry_run` and with `wait=false`, then `jobs_wait` with the job id,
+   re-called with `pending_job_ids` on timeout, never a second `model_run`.
 6. `asset_get` each returned asset. In the DCC, check bone names against the engine's humanoid
    mapping, finger weights, and foot contact.
 7. If the deformation fails, fix the input (cleaner pose, separated fingers, no cape), then rerun

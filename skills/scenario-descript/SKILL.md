@@ -32,6 +32,9 @@ from your available skills, load it with `skill_get` (Scenario MCP) or ask the u
 (https://github.com/scenario-labs/skills#install); unattended, proceed from tool schemas and flag
 the gap.
 
+Unattended, every billed call counts (drafts, comparisons, retries, `prompt_spark`): stay inside the
+task's budget or count, else report the price and stop.
+
 ## Quick reference
 
 At authoring time the model has three fields. Read `model_schema_get` for the live contract.
@@ -55,7 +58,8 @@ There is no prompt, no seed and no resolution setting. The result keeps the sour
 | `remap`   | the audio               | the video is sped up or slowed down, from 0.5x to 2x |
 
 Cost follows the length of the result, and `video`, `audio` and `syncMode` all affect it: trim both
-files to the seconds that matter, then `dry_run` the exact payload. Never quote an amount.
+files to the seconds that matter, then `dry_run` the exact payload. Quote only the amount `dry_run`
+returns, never one from memory.
 
 ## Worked example: re-voice one line
 
@@ -68,7 +72,8 @@ files to the seconds that matter, then `dry_run` the exact payload. Never quote 
 6. `model_run` with `dry_run=true` and
    `{"video": "asset_v", "audio": "asset_a", "syncMode": "remap"}`. Unattended, run only inside a
    budget or count the task states; otherwise report the price and stop.
-7. Repeat without `dry_run` and with `wait=false`, then `jobs_wait` on the job id.
+7. Repeat without `dry_run` and with `wait=false`, then `jobs_wait` on the job id, re-called with
+   `pending_job_ids` until none remain, never a second `model_run`.
 8. `asset_display` the result and watch the mouth on the plosives and the last second before
    delivering.
 

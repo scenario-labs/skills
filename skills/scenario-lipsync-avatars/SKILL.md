@@ -31,6 +31,9 @@ sibling skill named here is missing from your available skills, load it with `sk
 MCP) or ask the user to install it (https://github.com/scenario-labs/skills#install); unattended,
 proceed from tool schemas and flag the gap.
 
+Unattended, every billed call counts (drafts, comparisons, retries, `prompt_spark`): stay inside the
+task's budget or count, else report the price and stop.
+
 ## Quick reference
 
 What the user has and wants decides the member group:
@@ -207,8 +210,9 @@ line.
    `parameters={"imageUrl": "asset_still", "audioUrl": "asset_chorus", "prompt": "She sings to the camera and sways gently with the rhythm. On the final line she raises her right hand, palm open. Slow push-in, ending on a close-up of her face."}`.
    Unattended, run only inside a budget or count the task states; otherwise report the price and
    stop.
-5. Repeat `model_run` with `wait=false`, then `jobs_wait` with the job id in `job_ids`. On timeout,
-   call it again with the returned `pending_job_ids`, never a second `model_run`.
+5. Repeat `model_run` without `dry_run` and with `wait=false`, then `jobs_wait` with the job id in
+   `job_ids`. On timeout, call it again with the returned `pending_job_ids`, never a second
+   `model_run`.
 6. `asset_display` the output and watch it with sound: mouth on the words, the gesture on the last
    line, the face still the character's.
 

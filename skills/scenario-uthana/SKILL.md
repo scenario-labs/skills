@@ -30,6 +30,9 @@ available skills, load it with `skill_get` (Scenario MCP) or ask the user to ins
 (https://github.com/scenario-labs/skills#install); unattended, proceed from tool schemas and flag
 the gap.
 
+Unattended, every billed call counts (drafts, comparisons, retries, `prompt_spark`): stay inside the
+task's budget or count, else report the price and stop.
+
 ## Quick reference
 
 Jobs and the input that triggers each:
@@ -145,9 +148,9 @@ compare. Unattended, only inside the task's budget or count; otherwise report bo
    `parameters={"prompt": "A person crosses the room with slow, hesitant steps, shoulders hunched, pauses halfway, then turns around and walks back with quick, confident strides", "length": 6, "fps": 30}`.
    Unattended, start billed work only inside a budget or count the task states; otherwise report the
    estimate and stop.
-4. Repeat `model_run` with `wait=false`, then `jobs_wait` with the returned job id, re-called with
-   `pending_job_ids` on timeout, never a second `model_run`. `asset_display` the take. If a beat is
-   missing, reword and rerun the draft, not the final.
+4. Repeat `model_run` without `dry_run` and with `wait=false`, then `jobs_wait` with the returned
+   job id, re-called with `pending_job_ids` on timeout, never a second `model_run`. `asset_display`
+   the take. If a beat is missing, reword and rerun the draft, not the final.
 5. `upload_asset` the character mesh. `dry_run` the full tier with the same parameters plus
    `"characterFile": "asset_mesh"`, then run it within the same budget and wait the same way. Expect
    a longer job.

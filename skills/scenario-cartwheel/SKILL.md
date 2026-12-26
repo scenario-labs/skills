@@ -31,6 +31,9 @@ available skills, load it with `skill_get` (Scenario MCP) or ask the user to ins
 (https://github.com/scenario-labs/skills#install); unattended, proceed from tool schemas and flag
 the gap.
 
+Unattended, every billed call counts (drafts, comparisons, retries, `prompt_spark`): stay inside the
+task's budget or count, else report the price and stop.
+
 ## Quick reference
 
 Jobs and the input that triggers each:
@@ -140,9 +143,9 @@ only inside the task's budget or count; otherwise report both prices.
    `parameters={"prompt": "relaxed walk, arms swinging loosely", "characterModel": "asset_mesh", "duration": 3, "loop": true, "moveInPlace": true, "frameRate": 30, "outputFormat": "fbx-unreal"}`.
    Expect a clip longer than 3 s with `loop` true (see "Game use"). Unattended, start billed work
    only inside a budget or count the task states; otherwise report the estimate and stop.
-5. Repeat `model_run` with `wait=false`, then `jobs_wait` with the returned job id, re-called with
-   `pending_job_ids` on timeout. Never send a second `model_run` for a job still in flight. On
-   `no_match` from discovery, stop and report.
+5. Repeat `model_run` without `dry_run` and with `wait=false`, then `jobs_wait` with the returned
+   job id, re-called with `pending_job_ids` on timeout. Never send a second `model_run` for a job
+   still in flight. On `no_match` from discovery, stop and report.
 6. `asset_display` the result, then `asset_download`. Check three things before delivery: the bones
    sit inside the arms and legs, the last frame flows into the first, and the root stays in place.
    If the take misses the action, rerun: there is no seed to adjust.
