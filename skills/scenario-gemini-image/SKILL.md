@@ -126,7 +126,7 @@ chain. On Scenario, on a member since replaced, a face had moved after nine stac
 - Run chains at `2K`; raise `resolution` on the final only.
 - When the rest must hold, use `mask` on Nano Banana 3: one reference, white over the region, and a
   prompt describing only what goes there. `aspectRatio` is ignored, and a larger source comes back
-  with its long side at 2048 px.
+  with its long side at 2048 px: to keep its size, paste the edited area back onto the original.
 - Marks drawn on a copy of the image (a circle, an arrow) can place an edit when the prompt refers
   to them and asks for their removal. No field declares the marks, so check that none remain.
 
