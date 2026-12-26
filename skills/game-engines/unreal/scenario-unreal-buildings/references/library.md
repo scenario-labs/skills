@@ -132,9 +132,10 @@ is the unit's length, not a wall's.
 - **The front has three rules**, and the catalog says which one a kind takes. `low`: the side where
   the piece stands lower, as a seat before its back or a cupboard before its shelves. `any`: a long
   side, the one nearest the face the photograph showed. `out`: away from its foot, for a piece held
-  by a wall that reaches into the room.
-- **A bed says its head.** Of its two long sides, the front is the one that puts the higher end
-  where the furnishing rule turns it to a wall.
+  by a wall that reaches into the room. A kind whose entry names none takes `any`: in the sample the
+  table and the bed.
+- **A bed says its head.** Under `any`, of its two long sides, the front is the one that puts the
+  higher end where the furnishing rule turns it to a wall.
 - **The size is chosen by the height.** The mesh is scaled so that its height is the one asked, then
   moved inside the range if a side is out. If no height brings the three sides in, it is refused.
 - **Sharpness is a number.** The gate measures the pixels a centimeter of every triangle from its
