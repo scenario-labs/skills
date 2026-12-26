@@ -8,7 +8,7 @@
   },
   "scripts": {
     "prepare": "husky",
-    "validate": "pnpm style && pnpm format:check && pnpm sync:agent-commands:check && pnpm skill-files && pnpm lint:py && pnpm groupings && pnpm manifest:check && pnpm skills-manifest:check && pnpm bugbot:check && pnpm readme && pnpm words:check && pnpm spell && pnpm spec",
+    "validate": "pnpm style && pnpm format:check && pnpm sync:agent-commands:check && pnpm skill-files && pnpm lint:py && pnpm groupings && pnpm manifest:check && pnpm plugins:check && pnpm skills-manifest:check && pnpm bugbot:check && pnpm readme && pnpm words:check && pnpm spell && pnpm spec",
     "style": "./scripts/check-style.sh",
     "format": "prettier --write . && pnpm sync:agent-commands",
     "format:check": "prettier --check .",
@@ -16,6 +16,8 @@
     "groupings": "node ./scripts/check-groupings.mjs",
     "manifest": "node ./scripts/generate-plugin-manifest.mjs",
     "manifest:check": "node ./scripts/generate-plugin-manifest.mjs --check",
+    "plugins:build": "node ./scripts/package-plugins.mjs",
+    "plugins:check": "node ./scripts/package-plugins.mjs --check",
     "skills-manifest": "node ./scripts/generate-skills-manifest.mjs",
     "skills-manifest:check": "node ./scripts/generate-skills-manifest.mjs --check",
     "bugbot": "node ./scripts/generate-bugbot.mjs",

@@ -20,6 +20,7 @@
 /release-please-config.json @hervenivon @scenario-labs/platform
 /.github/workflows/release-please.yml @hervenivon @scenario-labs/platform
 /.github/workflows/publish-changelog.yml @hervenivon @scenario-labs/platform
+/.github/workflows/publish-plugins.yml @hervenivon @scenario-labs/platform
 
 # Security: the policy, the supply-chain report, dependency updates, and the
 # file that decides who reviews them.
