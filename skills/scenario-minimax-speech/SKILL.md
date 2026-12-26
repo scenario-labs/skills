@@ -88,7 +88,7 @@ prices.
 Set it explicitly for a non-English script, and keep one language per run. At authoring time a short
 English read kept every word, and a page read in three languages came back with several word errors
 (one run each): transcribe every non-English take before using it (`recommend` with capability
-`audio2txt`).
+`audio2txt`, a paid run under the same budget rule).
 
 ## Output settings
 
@@ -121,19 +121,19 @@ Draft on Turbo, finish on HD.
 
 1. `search` with `target="models"`, `query="minimax speech"`, `public=true`, and take the newest
    non-deprecated tier pair, e.g. `model_minimax-speech-2-8-turbo` (a live hit at authoring time:
-   re-discover each session).
+   re-discover each session). No hit: stop and report.
 2. `model_schema_get` with that id: read the `voiceId` values and the caps.
 3. `model_run` with that `model_id`, `dry_run=true`, and
    `parameters={"text": "Fold the paper in half. <#1.2#> Press the crease with your thumb. <#2#> Now open it again. (breath) You should see a clean line.", "voiceId": "Calm_Woman", "emotion": "calm", "speed": 0.95, "languageBoost": "English", "channel": "mono"}`:
-   the script length sets the price. Unattended, run only inside the budget the task states;
-   otherwise report the price and stop.
+   the script length sets the price. Unattended, run only inside the budget or count the task
+   states; otherwise report the price and stop.
 4. Repeat `model_run` with `wait=false`, then `jobs_wait` with the returned job id, re-called with
-   `pending_job_ids` on timeout, never a second `model_run`. On `no_match`, stop and report.
+   `pending_job_ids` on timeout, never a second `model_run`.
 5. `asset_display` the take. Check the pauses against the picture, and transcribe it to confirm no
    markup was spoken.
-6. When the script and settings hold, `dry_run` the same parameters on the HD member with
-   `sampleRate` and `bitrate` raised, then run it within the same budget. The take will differ
-   slightly: there is no seed.
+6. When the script and settings hold, `model_schema_get` on the HD member, then `dry_run` the same
+   parameters on it with `sampleRate` and `bitrate` raised, then run it within the same budget. The
+   take will differ slightly: there is no seed.
 
 ## Replaced members
 

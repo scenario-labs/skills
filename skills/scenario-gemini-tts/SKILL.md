@@ -83,7 +83,8 @@ description, not by listening:
 ## Voices, dialogue, and long scripts
 
 - **Casting.** The schema ties no preset to a locale or a character. Audition three or four presets
-  on one real line of the script, in the target language, before voicing the rest.
+  on one real line of the script, in the target language, before voicing the rest, inside the budget
+  or count.
 - **Dialogue.** Fill `multiSpeakerConfig` with one row per speaker and start `text` with a "Name: "
   line that uses one of those names. A line with no prefix continues the previous turn. The listed
   tags work inside each turn. Filler words and short reactions in the script make the exchange less
@@ -91,10 +92,11 @@ description, not by listening:
 - **More than two speakers, or a long script.** Split into several runs (per pair of speakers, per
   paragraph or chapter under the character cap), same voices and settings, then assemble the files.
   Takes vary between runs because no seed exists.
-- **Fixes.** To repair a sentence, voice that passage again alone and splice it in with the audio
-  cut utility (`model_scenario-audio-cut`, the one platform tool for that operation, which is why
-  the id is fixed). In another language, transcribe the take and compare it with the script before
-  it ships: a mispronounced line is cheaper to catch there than after the mix.
+- **Fixes.** To repair a sentence, voice that passage again alone. Cut the old one out with
+  `model_scenario-audio-cut` (fixed id: the one platform tool for that operation), then join the
+  pieces locally: it does not join files. In another language, transcribe the take and compare it
+  with the script before it ships: a mispronounced line is cheaper to catch there than after the
+  mix.
 - **Downstream.** A finished line can drive a lip-sync step or serve a video model as audio
   reference. Approve the read first.
 
@@ -111,7 +113,8 @@ good for volume or a pipeline step) and speech members built around a voice iden
 designed voices, numeric expressiveness settings). Neither wins by default. Call `recommend` with
 the capability and the user's own words: `txt2audio` for speech from text, `audio2audio` for
 re-voicing a recording. When two picks are close and the read matters, voice the same two lines on
-both and compare by ear. A voice the team already approved stays.
+both and compare by ear. Unattended, only inside the task's budget or count; otherwise report both
+prices. A voice the team already approved stays.
 
 Inside the family, draft and bulk-generate on the lite tier, and move a line to the standard tier
 when the delivery has to carry emotion. Practitioners report flatter delivery and longer clips on
@@ -120,17 +123,17 @@ the lite tier (untested on Scenario at authoring time: check by ear).
 ## Worked example: a two-host intro in one file
 
 1. `recommend` with capability `txt2audio` and the user's words ("a 20 second podcast intro, two
-   hosts, friendly"). When this family is the pick, confirm the members with `search`
-   (`target="models"`, `query="gemini tts"`, `public=true`) and take a hit that carries no
-   deprecated tag, e.g. `model_google-gemini-3-8-flash-tts` (a live hit at authoring time:
-   re-discover each session).
+   hosts, friendly"). On `no_match`, stop and report. When this family is the pick, confirm the
+   members with `search` (`target="models"`, `query="gemini tts"`, `public=true`) and take a hit
+   that carries no deprecated tag, e.g. `model_google-gemini-3-8-flash-tts` (a live hit at authoring
+   time: re-discover each session).
 2. `model_schema_get` with that id: read the preset list, the locales, and the caps.
 3. `model_run` with that `model_id`, `dry_run=true`, and the exact
    `parameters={"text": "Maya: Welcome back to the workshop. <short pause> Today we open the box nobody dared to open.\nSam: <laugh> Speak for yourself, I opened it yesterday.\nMaya: <sigh> Of course you did.", "multiSpeakerConfig": [{"speaker": "Maya", "speakerVoice": "Kore"}, {"speaker": "Sam", "speakerVoice": "Puck"}], "language": "en-US"}`.
    Re-estimate after script edits: character count moves the price. Unattended, run only inside the
-   budget the task states; otherwise report the price and stop.
+   budget or count the task states; otherwise report the price and stop.
 4. Repeat `model_run` with `wait=false`, then `jobs_wait` with the returned job id, re-called with
-   `pending_job_ids` on timeout, never a second `model_run`. On `no_match`, stop and report.
+   `pending_job_ids` on timeout, never a second `model_run`.
 5. `asset_display` the output and listen: both voices present, the names not spoken, the tags
    performed and not read. Regenerate a turn that misses, since takes vary.
 
@@ -159,7 +162,8 @@ check only when the brief depends on that property.
 - **Voice preset** (`voice`, 30 presets): one voice held for a whole character or narration; keep
   the tier and `language` fixed with it.
 - **Two named speakers** (`multiSpeakerConfig`, up to 2 rows): each speaker keeps its own preset
-  through a dialogue; for a larger cast, reuse the same rows in every split run.
+  through a dialogue; for a larger cast, give each split run the rows of its own two speakers and
+  keep each speaker on the same preset.
 - **Delivery tags** (`<laugh>`, `<sigh>`, `<short pause>`, `<long pause>` inside `text`): a delivery
   change lands on the exact word; free-form tags are read aloud.
 - **Locale** (`language`, 24 locales): the read stays in one language and accent; set it on every

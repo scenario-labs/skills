@@ -125,20 +125,22 @@ Inside those limits two lanes compete: a prompt-driven song model like this one,
 around explicit controls (a duration field, a lyric sheet field, a section plan, a seed). Neither
 wins by default. Call `recommend` with the user's own words: `txt2audio` for a new track,
 `audio2audio` when a recording is the input. When two picks are close and the track matters, run the
-same brief on both and compare by ear. A model the team already approved stays.
+same brief on both and compare by ear. Unattended, only inside the task's budget or count; otherwise
+report both prices. A model the team already approved stays.
 
 ## Worked example: a sung theme
 
 1. `recommend` with capability `txt2audio` and the user's words ("a folk theme song for our game").
-   When this family is the pick, confirm the member with `search` (`target="models"`,
-   `query="lyria"`, `public=true`). Take a hit with no deprecated tag, e.g. `model_lyria-4` (a live
-   hit at authoring time: re-discover each session).
+   On `no_match`, stop and report. When this family is the pick, confirm the member with `search`
+   (`target="models"`, `query="lyria"`, `public=true`). Take a hit with no deprecated tag, e.g.
+   `model_lyria-4` (a live hit at authoring time: re-discover each session).
 2. `model_schema_get` with that id: confirm the fields and their caps.
 3. `model_run` with that `model_id`, `dry_run=true`, and the exact
    `parameters={"prompt": "Warm indie folk theme song, 96 BPM, G major, about 90 seconds. Fingerpicked acoustic guitar, upright bass, brushed drums, fiddle. Soft female lead vocal, close harmonies in the chorus. End on a held final chord.\n\n[Intro]\n(solo guitar)\n\n[Verse]\nLantern on the harbor wall\nBoats come home before the squall\n\n[Chorus]\nCarry me, carry me, tide and stone\n\n[Outro]\n(fiddle alone, final chord)", "outputFormat": "wav"}`.
-   Unattended, run only inside the budget the task states; otherwise report the price and stop.
+   Unattended, run only inside the budget or count the task states; otherwise report the price and
+   stop.
 4. Repeat `model_run` with `wait=false`, then `jobs_wait` with the returned job id, re-called with
-   `pending_job_ids` on timeout, never a second `model_run`. On `no_match`, stop and report.
+   `pending_job_ids` on timeout, never a second `model_run`.
 5. `asset_display` the output and listen. Check the length and the tempo before the track goes under
    a cut, and trim when it runs long.
 
@@ -164,8 +166,8 @@ check only when the brief depends on that property.
 - Lyrics: one local speech-to-text pass, only when the brief depends on sung words. Use a
   transcription with speaker labels to check a duet.
 - Instrumental: in the same pass, turn off conditioning on previous text and raise the no-speech
-  threshold to about 0.5. Defaults invent stock phrases on music, and an empty transcript means no
-  voice.
+  threshold to about 0.5: defaults invent stock phrases on music. An empty transcript means no
+  words. Listen for wordless singing.
 - With an image reference and sung words, the transcribed lyrics should name what the image shows.
 - Tempo: onset autocorrelation gives a rough figure, only when the brief depends on it. Style,
   singer delivery and mix need a person.

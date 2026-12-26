@@ -96,23 +96,27 @@ presenter run, or when a clone made from one recording in the same call is enoug
 when the request needs a saved, reusable voice id, several speakers in one run, tagged emotion,
 speed control, timestamps, or a set output format. Call `recommend` with the job in `prompt` and
 capability `txt2audio` (reading) or `audio2audio` (re-voicing). When two candidates are close and
-the read matters, run the same two sentences on both.
+the read matters, run the same two sentences on both. Unattended, only inside the task's budget or
+count; otherwise report both prices.
 
 ## Worked example: a cloned read for a presenter video
 
 1. `upload_asset` the speaker's recording (see the `scenario` skill) to get `asset_sample`.
 2. `recommend` with `capability="txt2audio"` and the job as `prompt` ("read this script in a voice
-   cloned from one recording"). Suppose the HeyGen readers come back; take the Turbo member for the
-   draft, e.g. `model_heygen-voice-turbo` (a live hit at authoring time: re-discover each session).
+   cloned from one recording"). On `no_match`, stop and report. Suppose the HeyGen readers come
+   back; take the Turbo member for the draft, e.g. `model_heygen-voice-turbo` (a live hit at
+   authoring time: re-discover each session).
 3. `model_schema_get` with that id: confirm `text`, `audio`, `language`, `expressivenessBoost`.
 4. `model_run` with `dry_run=true` and the exact
    `parameters={"text": "Three things make a good demo. One, a clear problem. Two, a short path to the answer. Three, a reason to act today.", "audio": "asset_sample", "language": "en", "expressivenessBoost": 0.7}`.
-   Unattended, run only inside the budget the task states; otherwise report the price and stop.
+   Unattended, run only inside the budget or count the task states; otherwise report the price and
+   stop.
 5. Repeat `model_run` with `wait=false`, then `jobs_wait` with the returned job id, re-called with
-   `pending_job_ids` on timeout, never a second `model_run`. On `no_match`, stop and report.
+   `pending_job_ids` on timeout, never a second `model_run`.
 6. `asset_display` the result and listen. If the read is flat or overplayed, change
    `expressivenessBoost` or the wording, and rerun within the same budget. Then send the full script
-   with the same recording, on the standard member if the draft falls short.
+   with the same recording, on the standard member if the draft falls short: `model_schema_get` on
+   it and `dry_run` first, same budget rule.
 7. Pass the final asset id as `audio` to the presenter member: `search` with `query="heygen avatar"`
    for a photo that speaks, `query="heygen lipsync"` for an existing video. Then run
    `model_schema_get` and `dry_run` on it as above.
