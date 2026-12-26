@@ -138,7 +138,7 @@ def _image_nodes(tree, seen):
 
 def _pack_unsaved_images(objs, tmp):
     """The FBX exporter embeds a file's bytes, so an image made in Blender and never saved
-    (GENERATED, a new bake target) or edited since (is_dirty) is missing or stale in the file,
+    (GENERATED, a new bake target) or edited since (is_dirty, packed or not) is missing or stale in the file,
     and pack() leaves a GENERATED image unpacked (Blender 5.2.1). Swaps in a packed copy of the
     current pixels under the same name; returns what to restore."""
     swaps, copies, seen = [], {}, set()
@@ -148,7 +148,9 @@ def _pack_unsaved_images(objs, tmp):
             continue
         for n in _image_nodes(mat.node_tree, seen):
             img = n.image
-            if img.packed_file is not None or not (img.source == "GENERATED" or img.is_dirty):
+            # A packed image edited or rebaked since it was packed is dirty too: the exporter
+            # would embed its old packed bytes (#473). Skip only clean ones.
+            if not (img.is_dirty or (img.source == "GENERATED" and img.packed_file is None)):
                 continue
             if img not in copies:
                 w, h = img.size
