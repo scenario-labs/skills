@@ -1,0 +1,124 @@
+# The site as data, held offline, then walked in gray
+
+A great place is judged as composition, scale and way while a change still costs seconds. Twelve
+sites went this road; each was changed by it.
+
+**Status.** Proved in the game: five sites, walked by a character over solid gray volumes on the
+real ground, nothing saved to a map. Four more were walked in gray offline alone, then made, laid
+and walked in the game: two short stops on their own stones and logs. What the offline walk had not
+seen was the region's loose boulders on the ways between yards, four stops until a rule cleared
+them. A sunken site (rooms under the ground) was walked in gray for a sixth of its way only; rooms
+under the ground were walked whole once laid.
+
+## 1. The plan is data, its measures written once
+
+**Survey first.** A box round the site; the body let down over all of it, natural rock and trees
+included; levels, rock (how many, how high), trees, water, ways, what is kept, in numbers. Notes had
+one site's middle and heights wrong. Harvested or kept things are read from the project's own data.
+
+One script holds the measures and what fell, and writes the plan the tools read: buildings, ways,
+walks, views, lights, fights, what is asked of the ground, what stays shut and why. Change a number
+there, run it, and everything follows. Parts under 40 KB. A plan names no map until it may be laid.
+For each building it says its job, its age, what ruined it, how many years it is empty. Its shape:
+[`site.json`](../assets/sample/site.json).
+
+## 2. Offline: every fault at once, in seconds
+
+The volumes are upright boxes and stairs. The walker is the profile's ([room](room.md)): its radius,
+height, step, jump, and its camera arm if it has one.
+
+| Check                              | Holds when                                                                                                                                                                               |
+| ---------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Ways                               | Walked end to end and back, a cell at a time, with the least width and height said, against the profile's for that kind of way                                                           |
+| Camera, where the profile has one  | The share of views cut, by way and by fight ([room](room.md), 3). A plan that passed its least width of 2.2 m, with galleries of 3.4 to 4.8, cut a third of the views of an arm of 3.2 m |
+| Traps                              | Flood the floors from the way in, on foot and by any fall: every pocket reached can be left. This found 53 m2 in a ship's hold and a ledge in a cave                                     |
+| Bodies                             | Each volume on the ground or on one that is; none wholly under it                                                                                                                        |
+| Fights, where the profile has them | A circle free of everything over the knee, of the profile's radius                                                                                                                       |
+| A closed ring                      | From outside, gates shut, no floor is reached by a step, a jump or a leap from a roof, a rail or a sill                                                                                  |
+| Rooms that touch                   | Two rooms are open to one another only where the plan says so: rooms grown larger met by a niche's back and a vault's haunch                                                             |
+| Rock over a room under the ground  | The least thickness, against the lowest stones above too                                                                                                                                 |
+| Angles, corners, thicknesses       | What the mason's rule can lay                                                                                                                                                            |
+| Clear sight                        | Between fights, and from the road to the landmark, on bare ground: trees are not in it                                                                                                   |
+
+**Ask the ground in data, before anything is laid.** The plan holds a list: each bed with its level,
+its edge and what holds its side, each bank, each yard kept clear, each way that moves, each view to
+open, all with a reason. The map's owner answers it, the ground is generated, and then:
+
+1. **Cut the generated ground again** and hold the plan on it. It is not what was asked: a bank came
+   out flat for 7 m each side of its crest.
+2. Trades are drawn on that cut, never on the request.
+3. **The laying refuses to start without it**: on the wild ground a great house was buried by one
+   end under 7 m of rock.
+
+**When the ground is to be moved, every tool reads the ground as it will be**: heaps, floors, feet
+and walks. Walk the stones too once they are made: their boxes in place of the gray ones found an
+arch's floor 1 to 3 m over the slope and a corner with no way out.
+
+If the game has no swimming, who falls in walks on the bed: the bed is ground in the check.
+
+Pictures: a plan sheet, two sections, then the views in a plain renderer. They say silhouette and
+scale; no light, no plant, no rock. Put a red person of the body's height in each.
+
+## 3. One walk in the engine
+
+Stand the volumes solid in an uncooked run with nothing saved, take the enemies off, 14 views at
+most, then the walk with the strict rule: a point taken within 65 cm, no jump, stop on a snag, feet
+and camera written at each point. **Near is not through**: a point behind a thin wall is taken from
+this side, and only the next one, out of reach, makes the snag. So a route never ends just behind
+its last door or wall: end it well over 65 cm past it. **Where the tool set the player down further
+on is a stop**, even when every point was taken: read the stops beside the count. **Fix the time
+step** (`-UseFixedTimeStep -FPS=25`): at 1.8 s a frame a walk stopped at its third point. Compare
+the points reached with those asked, and the feet's height with the plan's floors.
+
+**Start on the road, never inside the place.** A port walked 1,479 points of 1,479 from its own
+square, and nobody could come to it: the road met a river with no bridge, four stops. **The bridge
+on the road is made before the place it leads to.** With it, and one rock taken off the last bend,
+the walk held from the road and back to it: 2,159 of 2,159, the feet within 41 cm of the plan's
+floors, but 58 in the tower's stair and 71 on rubble.
+
+What only the engine showed, site after site:
+
+- **Rocks and trees**: boulders before two doors in a cliff, trees that hide the church from the
+  crest road, a tree before the lens. The height field knows none of them. Survey what stands before
+  the plan is fitted.
+- **The shade at the hour**: a great front that looks north has the sun behind it; its relief must
+  come from depth, not from light. A stable feared dark was lit at every pier.
+- **Plants through floors**: grass, heather and leaves come up in gray rooms; the laying must take
+  them off.
+- The line of a route that cuts through a wall between two ways (move the route), an opening a meter
+  and a half off its flight (move the plan).
+- An eye that stands against a pier is lifted elsewhere: move it in the plan.
+- **What gray does not show, even there**: the collision of real stones (arches shut by a tread's
+  box), holes in floors of flags, ivy that closes a door. Walk again in stone.
+
+**In stone, walk the heights and not the floor alone**: lofts, wall walks, tower stairs, the way
+down again. Checks of width and of hanging stones never ask whether a floor is there. Walk the route
+first offline on the very boxes the engine will lay (stones, solid timbers, ground, rocks): it names
+each hole in seconds. Two stairs of one tower ended 73 and 112 cm under the floor they should reach,
+where the gray stair had a landing: gray saw nothing, a player falls 1.6 m and cannot climb back. In
+another tower the well had turned one corner too many: 0 of 104 cm of floor stood before its high
+door. Ask each stair for the width of floor at its two doors.
+
+## 4. Rooms under the ground
+
+- Take them out of the rock as one closed body and check on that body. **Wind its faces into the
+  rooms** and give the walls a back: rock drawn inside out shows the day through everything, and
+  walls of one side let the sun in by bounced light.
+- One light a room at least, and a calculation of what the walker sees meter by meter under the
+  game's one exposure. A picture with its own exposure proves nothing.
+- Stand it for a trial high over its place, no map cut. Judge it once with the sun and sky off, by
+  its own lights.
+- A riser meshed on a coarse grid becomes a slope or a wall for the feet.
+
+## 5. Judge the composition
+
+The table of [compose](compose.md), 5, on the pictures and on the walk; then the
+[faults](faults.md).
+
+## 6. Hand it to the trades
+
+The same measures, said in the words of the trades (scenario-unreal-buildings and its trades'
+skills), nothing measured anew: square meters by trade, pieces by the trades' own ratios, the trades
+that are missing, what is asked of the ground (never done by the building's job), the order of
+laying: each step a place by itself, the piece seen from everywhere first, an unproved trade on its
+smallest example (a small dome before the great one).

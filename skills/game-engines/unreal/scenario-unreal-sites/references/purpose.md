@@ -1,0 +1,79 @@
+# Why a place stands, and which places a region needs
+
+**Status.** The list of section 1 and 2 was drawn for two regions of one game; the places it ranked
+first are partly built. The history of section 3 opened every site of this method.
+
+## 1. Measure the region before proposing
+
+- **Leg by leg**, in the order it is traveled: what is met, the longest stretch with no built place
+  within sight of the way (45 m on that project), the longest with nothing at all. One region had
+  106 groups of enemies on its ways and two first roads of 1,803 and 1,544 m without a building:
+  what lacked was not things to do, it was things built and high.
+- **The pace.** Time between two discoveries, times the traveler's speed, is a distance. Example:
+  one point of interest every 40 s at 10 m/s is 400 m. Both numbers are the project's.
+- **The ground**: flats by size, edges, ways in and their slope, water, wind. Say what was read on
+  the ground and what was not.
+- **What is seen from where**: the share of the ways from which each place shows. On bare ground it
+  flatters: trees hid a church from its own road.
+- **What stands or is on its way already**, or it is planned twice.
+- Distances from the **edges** of a place, not its middle. A gap across a cliff looks short on a
+  map.
+
+## 2. Rank
+
+**MUST** is what the region lacks without it, in this order: what the story asks, the first two or
+three roads taken, the longest empty stretch, the far landmark. **SHOULD** cuts a stretch in two or
+gives a road its shape. **LATER** is one prop, one view, one idea.
+
+| Column                   | It must say                                                                                    |
+| ------------------------ | ---------------------------------------------------------------------------------------------- |
+| Place, point, whose idea | Asked, or a proposal                                                                           |
+| Role                     | What one does or learns there that no other place gives                                        |
+| Size and height          | In meters. Something high in each country of the region                                        |
+| Seen from, sees          | The share of the ways; what its top gives                                                      |
+| Trades                   | Which exist, which are missing. A missing trade that serves four places comes before the place |
+| Effort                   | Low, medium, high, and what it rests on                                                        |
+
+- **The list proves itself**: the longest stretches with the MUST places against without. In the
+  example 1,803 fell to 669 m, 1,544 to 518.
+- **Order of building**: the plan whose trades are ready; the cheap ones that give the first road
+  its shape; the dearest one's plan early. A new way of building begins with its **smallest** place
+  that needs it.
+- **Open on purpose**: name the stretches kept bare, and why. A place beside a town reads as its
+  annex.
+- **Small things are rules, not places**: a shelter where the wind has no obstacle for some 240 m, a
+  cairn seen from the last one, stumps uphill of what is wooden.
+
+## 3. History before shape
+
+Write one row a phase: **who, why, with what means, what they changed, what is left of it, what is
+absent**. Keep apart what is established, what the ground proves and what you propose.
+
+- Who paid for stone at this scale? What moved through the place? What did its builders see from the
+  threshold?
+- **What ended it?** Draw the line of failure; follow a lost load to where it lies. Which breaks are
+  old, which recent, which were cleared?
+- How long was it empty? Which roof went first, where did the water go next, what survived because
+  it lay behind the last whole vault?
+- **Who came back**, what could they lift, cut and carry? Their working area is smaller than the
+  original. Their marks lie on the ways they need, not everywhere.
+- What is happening this morning? Never invent a service or a conflict to explain a prop.
+
+**Follow the dependency out of the site.** A great quarry asks for a patron, a road, food, fuel,
+water, a destination. Test the width, slope and distance of the link on the real ground. A link that
+is missing is evidence: a vanished road, a change of load. Look first whether a place that exists
+answers.
+
+**One material family, several uses.** One stone, one way of cutting it, one motif known without a
+text; then finer joints for the powerful, rough work for the mine. That family is the style sheet's
+(`matters`, `ornament`).
+
+## 4. Hold the region together
+
+- **Unlike silhouettes**: spire, wheel, sails, half a dome, a torn tower. A second circle of stones
+  is dropped.
+- **Unlike work, way of building and way of failing** from one region to the next: masonry keeps its
+  walls and loses its roof; in wood the roof is the building, and the ruin leans, folds and hangs on
+  its joints; in a marsh things stand in water. Never the same settlement in another texture.
+- Carry the reasoning to the next region, never the site.
+- What the map must change is a list for whoever owns the ground.
