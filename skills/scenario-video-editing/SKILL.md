@@ -111,8 +111,7 @@ Checking costs nothing: `asset_get` returns `firstFrame` and `lastFrame` as thei
   pass the track through.
 - Enum values are copied, not retyped: one `lutStyle` string contains a space.
 - `asset_download` takes no `format` for a video: it converts image formats only. A GIF from the
-  sequence tool is an image asset and takes `format: "gif"`; the `png` default flattens it to one
-  frame.
+  sequence tool is an image asset: omit `format` there too, since `png` flattens it to one frame.
 
 ## Resizing is not reframing
 

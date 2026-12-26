@@ -66,6 +66,21 @@ FAR_FAIL = '''
 def fail(snap, t):  # one tap, then nothing: loses far from the goal
     return {"click": (100, 200)} if 0.4 <= t < 0.5 else None
 '''
+HOLD_WIN = '''
+
+def hold(snap, t):  # holds one position and scores enough to win
+    return {"click": (100, 200)} if t >= 0.4 and snap["phase"] == "play" else None
+'''
+HOLD_LOSE = '''
+
+def hold(snap, t):  # presses once at the starting position and holds it without moving again
+    return {"move": (0, 0)} if t >= 0.4 and snap["phase"] == "play" else None
+'''
+HOLD_NONE = '''
+
+def hold(snap, t):  # never touches: ends without a win result
+    return None
+'''
 STORY = '''
 
 STORYBOARD = [
@@ -479,13 +494,57 @@ class PartialRunTests(unittest.TestCase):
 
     def test_a_bot_without_fail_or_length_uses_the_default_window(self):
         project = new_project(self.tmp, bot=BOT)
-        _, code, _ = run_qa(project, "--only", "active,fail")
-        rep = self.report(project, "active+fail")
+        _, code, _ = run_qa(project, "--only", "active,fail,hold")
+        rep = self.report(project, "active+fail+hold")
         self.assertEqual(set(rep["runs"]), {"active"})
         self.assertTrue(rep["checks"]["active_wins"])
         # the fake game ends in about 2 s, far under the default 33 to 52 s
         self.assertFalse(rep["checks"]["active_length_33_52s"])
         self.assertNotIn("fail_path_loses", rep["checks"])
+        self.assertNotIn("hold_path_does_not_lose", rep["checks"])
+        self.assertEqual(code, 1)
+
+    def test_a_hold_bot_that_wins_passes_and_reports_its_result(self):
+        project = new_project(self.tmp, bot=BOT + FAIL + HOLD_WIN)
+        _, code, out = run_qa(project, "--only", "hold")
+        rep = self.report(project, "hold")
+        self.assertEqual(rep["runs"]["hold"]["result"], "win")
+        self.assertIs(rep["checks"]["hold_path_does_not_lose"], True)
+        self.assertIn("PASS hold_path_does_not_lose", out)
+        self.assertIn("hold: result=win", out)
+        self.assertEqual(code, 0)
+
+    def test_a_hold_bot_that_loses_is_flagged(self):
+        project = new_project(self.tmp, bot=BOT + FAIL + HOLD_LOSE)
+        _, code, out = run_qa(project, "--only", "hold")
+        rep = self.report(project, "hold")
+        self.assertEqual(rep["runs"]["hold"]["result"], "lose")
+        self.assertIs(rep["checks"]["hold_path_does_not_lose"], False)
+        self.assertIn("FAIL hold_path_does_not_lose", out)
+        self.assertIn("hold: result=lose", out)
+        self.assertEqual(code, 1)
+        # the finger stayed down from the first touch until the round ended
+        log = fake_playwright.PAGES[0].mouse_log
+        self.assertEqual(sum(1 for e in log if e[0] == "down"), 1)
+        self.assertEqual(log.count(("up",)), 1)
+        self.assertEqual(log[-1], ("up",))
+
+    def test_a_hold_bot_without_a_result_fails(self):
+        project = new_project(self.tmp, bot=BOT + FAIL + HOLD_NONE)
+        _, code, _ = run_qa(project, "--only", "hold")
+        rep = self.report(project, "hold")
+        self.assertIsNone(rep["runs"]["hold"]["result"])
+        self.assertIs(rep["checks"]["hold_path_does_not_lose"], False)
+        self.assertEqual(code, 1)
+
+    def test_a_full_run_includes_hold_when_the_bot_defines_it(self):
+        project = new_project(self.tmp, bot=BOT + FAIL + HOLD_LOSE + STORY)
+        _, code, out = run_qa(project)
+        rep = json.loads((project / "qa" / "report.json").read_text(encoding="utf-8"))
+        self.assertIn("hold", rep["runs"])
+        self.assertEqual(rep["runs"]["hold"]["result"], "lose")
+        self.assertIs(rep["checks"]["hold_path_does_not_lose"], False)
+        self.assertIn("FAIL hold_path_does_not_lose", out)
         self.assertEqual(code, 1)
 
 
