@@ -1144,6 +1144,14 @@
       "scenarioAgent": false
     },
     {
+      "name": "scenario-unreal-stone",
+      "description": "Use when anything of stone must be built for Unreal Engine as real pieces, in any style: a rubble house, wall, bridge or paving, a church, tower or rampart of squared stone, arches, ribbed or barrel vaults, buttresses, tracery, a rose, stained glass and the light it throws, statues, tombs, a catacomb or hall cut in rock, a mole, quay or sea bridge, a wall of cob. Also when a wall is a grid from afar, stone looks like concrete, clay or a picture on a box, corners or arches read as fake, sun leaks through a vault as bright dashes, a wheel window has no spokes, glass floats or can be walked through, colored light is gray or thrown like a poster, a statue is wax, rock is modeling clay, or stones cost too much memory or frame. For the plan, the style sheet, the checks and the laying use scenario-unreal-buildings; frames, boards and roofs scenario-unreal-timber; how old walls break, fall and grow over scenario-unreal-ruins; a whole site scenario-unreal-sites.",
+      "group": "Expert tools: Unreal Engine",
+      "path": "skills/game-engines/unreal/scenario-unreal-stone",
+      "expert": true,
+      "scenarioAgent": false
+    },
+    {
       "name": "scenario-unreal-vfx",
       "description": "Use when a UE5 task involves Niagara or Chaos destruction: a Niagara fireball, projectile trail, impact explosion, muzzle flash, spell, smoke, sparks, debris, Niagara fluids or flipbooks; \"Niagara is too expensive\", stat NiagaraOverview, Effect Types, pooling, Data Channels, lightweight emitters, VFX scalability; judging an effect's readability, value, color, timing, white blowout or strobing; or a wall that shatters, geometry collection fracture, Dataflow, damage thresholds, floating chunks, debris cost, Chaos Visual Debugger.",
       "group": "Expert tools: Unreal Engine",
