@@ -67,12 +67,13 @@ Decomposition, and Dense Perception it only adds side instructions:
 | Upscale             | 1 to 14 images, `resolution` 2K, 4K, 8K                               | each image enlarged, same order; 8K wants inputs near 1500 px or more |
 | Segment             | one image, `objects` (up to 16 names) or a `markedImage`, `placement` | one transparent PNG per object, `original` or `centered`              |
 | Layer Decomposition | one image, `numLayers` 3 to 6 or `layers` descriptions, back to front | aligned layers, background first                                      |
-| SVG Layering        | `prompt`, optional references                                         | a new vector graphic; references guide it, tracing one is untested    |
+| SVG Layering        | `prompt`, optional references                                         | a vector graphic; works far better from a finished flat picture       |
 | Dense Perception    | one image, `perceptionTask`, `target` for instance masks              | metric depth, surface normals, or instance masks, one per run         |
 
-Segment cuts visible pixels only: a part hidden behind another object comes back incomplete. Depth
-maps come back shaded red (near) to violet (far), not grayscale: convert before using one as a
-control image.
+Read [references/nano-banana-3.md](references/nano-banana-3.md) before a vector, cutouts, a layer
+split, pixel art, a tileable texture, or a restyle. Segment cuts visible pixels unless the prompt
+asks it to recreate the hidden parts. Depth maps come back shaded red (near) to violet (far), not
+grayscale: convert before using one as a control image.
 
 Replaced member, for old ids only: Gemini 2.5 Flash image editing, now Nano Banana 3.
 
@@ -124,8 +125,8 @@ chain. On Scenario, on a member since replaced, a face had moved after nine stac
 - When a chain stalls, restart from the last approved image with only the failed edit.
 - Run chains at `2K`; raise `resolution` on the final only.
 - When the rest must hold, use `mask` on Nano Banana 3: one reference, white over the region, and a
-  prompt describing only what goes there. The image keeps its size, `aspectRatio` is ignored, and
-  the edit runs at up to 2048 px.
+  prompt describing only what goes there. `aspectRatio` is ignored, and a larger source comes back
+  with its long side at 2048 px.
 - Marks drawn on a copy of the image (a circle, an arrow) can place an edit when the prompt refers
   to them and asks for their removal. No field declares the marks, so check that none remain.
 
@@ -143,8 +144,7 @@ marked `cost_impact`.
 ## When to pick this family, when to look elsewhere
 
 Hard limits: 14 references, 4 takes per run, no seed, no reference weight, no style-only slot. Exact
-counts and positions miss often, and pixel art came back without a true pixel grid on an earlier
-member.
+counts and positions miss often, and pixel art lands on a finer grid than asked.
 
 Most jobs have two lanes. The purpose-built lane is a tool with a fixed output (Segment for cutouts,
 Layer Decomposition for a full stack, Upscale for size). The general lane is a generator steered by
@@ -153,8 +153,8 @@ prompt (`background: "transparent"`, one isolate edit per element, a re-render a
 `video2img`), the user's own words as `prompt`, a `priority`, and any required input name in
 `features` (for example `mask`); it ranks every eligible family live. A member missing from the
 ranking may be too new to be measured: read that as unknown. When two lanes are close and the output
-matters, run the same input once through each. For motion, repeatable seeds, or tracing an existing
-image to vector, run `recommend` with that need.
+matters, run the same input once through each. For motion or repeatable seeds, run `recommend` with
+that need.
 
 ## Worked example: product restyle, drafted then finished
 
@@ -219,7 +219,7 @@ it.
 - Keyword-tag prompts: comma lists underperform; write the sentence you would give a designer.
 - Cropping a grid cell for downstream use: cells are small and soft; re-render the cell by number
   with the grid attached, then check it, since it is a new generation.
-- Asking Segment for a background plate or Layer Decomposition for fewer than 3 layers: Segment
-  returns objects only, and the layer stack starts at 3.
+- Asking Layer Decomposition for fewer than 3 layers: the stack starts at 3. Use Segment, which also
+  returns a filled background plate when `objects` names "the background".
 - Enabling the grounding switches for stylistic work: they raise cost and help only on factual,
   real-world subjects, and their output still needs a fact check.
