@@ -481,10 +481,11 @@ class PartialRunTests(unittest.TestCase):
 
     def test_a_fail_run_far_from_the_goal_fails_ends_close(self):
         project = new_project(self.tmp, bot=BOT + FAR_FAIL)
-        _, code, _ = run_qa(project, "--only", "fail")
+        _, code, out = run_qa(project, "--only", "fail")
         checks = self.report(project, "fail")["checks"]
         self.assertTrue(checks["fail_path_loses"])
         self.assertFalse(checks["fail_path_ends_close"])
+        self.assertNotIn("NOTE", out)  # the bot has no hold(), but --only left it out
         self.assertEqual(code, 1)
 
     def test_a_bot_without_fail_or_length_uses_the_default_window(self):
@@ -546,6 +547,7 @@ class PartialRunTests(unittest.TestCase):
         self.assertEqual(rep["runs"]["hold"]["result"], "lose")
         self.assertIs(rep["checks"]["hold_path_does_not_lose"], False)
         self.assertIn("FAIL hold_path_does_not_lose", out)
+        self.assertNotIn("NOTE", out)  # the bot defines both fail() and hold()
         self.assertEqual(code, 1)
 
 
