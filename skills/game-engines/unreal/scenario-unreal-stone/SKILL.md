@@ -87,7 +87,8 @@ never replaced in silence.
 | Drawn shells of ashlar and cob, in gray; works in the sea (mole, light, quay, bridge), walked whole                                          |                                                                                                                                                                                                   |
 |                                                                                                                                              | **One ruined gatehouse of another people, from one sentence, by a tester with these skills alone**: arches, abutments and bond held; the matter at 1.5 m, the torn core and one bare face did not |
 
-Nothing was laid in the engine in a style other than a medieval European one.
+In the engine stand a medieval European style and works of one invented people in black stone: no
+other real style was laid there.
 
 ## Rules of the trade
 
