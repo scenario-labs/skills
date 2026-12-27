@@ -132,7 +132,7 @@ s, the rain continuing across the cut.
 - Type the exact words heard in the track. "The person speaks" alone gives loose lip sync.
 - Give the track half a second of silence first (`ffmpeg -i line.wav -af adelay=500:all=1 out.wav`).
   A line starting at 0 s played its first 0.3 s over the closed mouth of the still. The mouth can
-  still lead the sound by 3 frames: shift the track.
+  still lead the sound by 3 to 5 frames: start the track that much earlier.
 - For a song, feed the isolated vocal, not the full mix, then lay the full mix back over the result:
   the track you feed becomes the soundtrack.
 - The members take the whole file, within their cap. Cut a longer track first with

@@ -160,14 +160,14 @@ A 9 second generated shot is approved, and the line was rewritten.
    non-deprecated footage member, e.g. `model_sync-lipsync-v3` (a live hit at authoring time:
    re-discover each session). No hit: stop and report.
 2. `model_schema_get` with that id: fields, the length modes, the default.
-3. Make the new line as an audio asset (see `scenario-audio`), head silence trimmed.
+3. Make the new line as an audio asset (see `scenario-audio`), head silence trimmed. Cut the shot to
+   the line plus half a second before uploading or pricing it: the cost follows the video length.
+   Use `model_scenario-video-cut` (the platform's one cutting tool) or `ffmpeg`.
 4. `asset_get` both assets. Compare durations and `asset_display` the clip's `firstFrame` to confirm
    the mouth reads. Here the line runs 8.4 seconds against 9.
 5. `model_run` with `dry_run=true` and the exact
-   `parameters={"video": "asset_shot", "audio": "asset_line", "syncMode": "cut_off"}`. The cost
-   follows the video length, so first cut the shot to the line plus half a second
-   (`model_scenario-video-cut`, the platform's one cutting tool, or `ffmpeg`). Unattended, run only
-   inside a budget or count the task states; otherwise report the price and stop.
+   `parameters={"video": "asset_shot", "audio": "asset_line", "syncMode": "cut_off"}`. Unattended,
+   run only inside a budget or count the task states; otherwise report the price and stop.
 6. Repeat `model_run` without `dry_run` and with `wait=false`, then `jobs_wait` with the returned
    job id, re-called with `pending_job_ids` on timeout, never a second `model_run`. Runs can take
    several minutes.
@@ -191,8 +191,9 @@ check only when the brief depends on that property.
   the words, by `upload_asset` of the extracted track: `asset_get` returned a `transcription` of
   clear speech at no charge at authoring time. With none, use a `recommend` (`audio2txt`) member as
   a billed call.
-- Lip timing: crop the mouth in every frame and check that the lips close on b, m and p. Without a
-  listener, report it as checked by eye only.
+- Lip timing: crop the mouth in every frame and check that the lips close on b, m and p. Look at the
+  opening first: in two authoring-time runs a line starting at 0 s played its first 0.3 s over a
+  shut mouth. Without a listener, report it as checked by eye only.
 
 ## What you can control and keep consistent
 

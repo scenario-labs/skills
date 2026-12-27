@@ -88,7 +88,9 @@ the sound.
   felt puppet, pixel art, flat 2D, photoreal.
 - **Style.** Name the medium and its motion ("stop-motion on twos"), the light and the lens.
 - **Sound.** List ambience, effects and score after the dialogue. Leave 1 to 2 s after the last
-  line.
+  line. Quiet ambience under a spoken line came back near silent in two authoring-time runs (about
+  -64 dB in the pauses): measure it (`ffmpeg -af volumedetect`), and when the brief needs it, lay an
+  ambience track in the edit.
 - **Image to Video.** The image is the first frame. Describe motion, camera and sound only, not the
   picture again. Lettering, pixel art and embroidery in the still held while the rest moved.
 - **Video to Video.** Say what changes and what stays: motion, camera, timing, set. New narration or
