@@ -48,21 +48,21 @@ task's budget or count, else report the price and stop.
 
 Members and their limits (authoring time; read the live schema):
 
-| Member                      | Limits to read first                                                                                                                               |
-| --------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 7.5 Image to 3D             | raw mesh by default; `textureImages`; `addLowPoly`; geometry `standard`, `2k`, `4k`                                                                |
-| 7.5 Text-to-3D              | `prompt` 600 chars; no `shouldTexture`, so no untextured run (same on 7.1)                                                                         |
-| 7.1 Image to 3D, Text-to-3D | previous generation; `4k` geometry takes one image; no `addLowPoly`                                                                                |
-| 7.1 Multi Image to 3D       | previous generation, no newer twin; always remeshes; geometry stops at `2k`; `savePreRemeshedModel` keeps the raw GLB; adds `autoSize`, `originAt` |
-| T2.5 Smart Topology         | 100 to 30,000 faces, triangles; `prompt` or one `image`, never both                                                                                |
-| T3 Smart Topology           | adds `topology`, quad by default, quads capped at 15,000; tagged `preview`                                                                         |
-| Model Edit                  | GLB up to 400 MB and 4,000,000 faces, no Draco; output is always untextured                                                                        |
-| N1 Retexture                | no prompt; 1 to 4 `referenceImages`; mesh up to 7,999,999 triangles                                                                                |
-| Remesh                      | 100 to 300,000 polygons, triangle or quad; `targetPolycount` always applies                                                                        |
-| UV Unwrap                   | rejects meshes above 44,000 faces: Remesh down first                                                                                               |
-| Rigging, Animation          | `biped` or `quadruped`; engine skeletons and fingers on bipeds only                                                                                |
-| Text to Motion              | `prompt` 400 chars, 2 to 10 s in 0.5 s steps; one action per prompt                                                                                |
-| Video to Motion             | MP4, MOV, or AVI, 2 to 60 s, 24 to 120 fps, sides 300 to 4,096 px, whole body in frame                                                             |
+| Member                      | Limits to read first                                                                                                                                                             |
+| --------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 7.5 Image to 3D             | raw mesh by default; `textureImages`; `addLowPoly`; geometry `standard`, `2k`, `4k`                                                                                              |
+| 7.5 Text-to-3D              | `prompt` 600 chars; no `shouldTexture`, so no untextured run (same on 7.1)                                                                                                       |
+| 7.1 Image to 3D, Text-to-3D | previous generation; `4k` geometry takes one image; no `addLowPoly`                                                                                                              |
+| 7.1 Multi Image to 3D       | previous generation: 7.5 Image to 3D takes the same 1 to 4 views; always remeshes; geometry stops at `2k`; `savePreRemeshedModel` keeps the raw GLB; adds `autoSize`, `originAt` |
+| T2.5 Smart Topology         | 100 to 30,000 faces, triangles; `prompt` or one `image`, never both                                                                                                              |
+| T3 Smart Topology           | adds `topology`, quad by default, quads capped at 15,000; tagged `preview`                                                                                                       |
+| Model Edit                  | GLB up to 400 MB and 4,000,000 faces, no Draco; output is always untextured                                                                                                      |
+| N1 Retexture                | no prompt; 1 to 4 `referenceImages`; mesh up to 7,999,999 triangles                                                                                                              |
+| Remesh                      | 100 to 300,000 polygons, triangle or quad; `targetPolycount` always applies                                                                                                      |
+| UV Unwrap                   | rejects meshes above 44,000 faces: Remesh down first                                                                                                                             |
+| Rigging, Animation          | `biped` or `quadruped`; engine skeletons and fingers on bipeds only                                                                                                              |
+| Text to Motion              | `prompt` 400 chars, 2 to 10 s in 0.5 s steps; one action per prompt                                                                                                              |
+| Video to Motion             | MP4, MOV, or AVI, 2 to 60 s, 24 to 120 fps, sides 300 to 4,096 px, whole body in frame                                                                                           |
 
 Replaced member: T2 Smart Topology, now T3 Smart Topology. On both current Smart Topology members,
 `autoPolycount` lets Meshy choose the count from an `image`; with a `prompt` it is ignored.
@@ -209,15 +209,13 @@ depends on it.
 
 ## What you can control and keep consistent
 
-- **Views and pose** (`image`, 1 to 4 views, front first; `poseMode`): every side of one subject,
-  and a biped in A or T pose for rigging.
 - **Face budget** (`targetPolycount`, `topology`, `addLowPoly`; `resizeHeight`, `originAt` on
   Remesh): the same face count, topology, height and pivot across a set.
 - **Texture from pictures** (`textureImage` or `textureImages`; `referenceImages`,
   `enableOriginalUv` on N1 Retexture): the look set or repainted from images, geometry and UVs kept.
-- **Shape edit** (`prompt`, `referenceImages` on Model Edit): one part added, removed or reshaped.
-- **Skeleton, clip, frame rate** (`skeletonTemplate`, `includeFingers`, `actionId`,
-  `postProcessFps`): engine bone names, a library clip, the project's fps.
+
+- **Skeleton, clip, fps** (`skeletonTemplate`, `includeFingers`, `actionId`, `postProcessFps`):
+  engine bone names, a library clip, the project's fps.
 
 ## Common mistakes
 

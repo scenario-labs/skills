@@ -60,7 +60,8 @@ Limits at authoring time; re-read them with `model_schema_get`.
 
 ### Settings ladder
 
-1. Draft at `360p` with the shortest `duration` that shows the idea, and fix the prompt there.
+1. Fix the prompt at `360p` on a short `duration`, then draft at the final `duration`: Upscale keeps
+   the length.
 2. Finish the approved take with Upscale. A rerun at a higher `resolution` rolls a new take.
 3. `dry_run` the exact payload before each paid run. Cost inputs: `duration`, `resolution`,
    `referenceImages`, `referenceVideo`, `video`. Price scales with seconds times tier.
