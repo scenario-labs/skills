@@ -128,12 +128,11 @@ chain. On a member since replaced, a face had moved after nine stacked edits.
 - When the rest must hold, use `mask` on Nano Banana 3: one reference, white over the region, and a
   prompt describing only what goes there. `aspectRatio` is ignored, and 4K or 8K bills at 2K.
   - Leave a margin around the object: a mug drawn larger than a tight mask crossed its edge.
-  - Sources 2720 and 2752 px wide came back 2048 px wide, whatever the schema says: check with
-    `asset_get`.
+  - Sources 2720 and 2752 px wide came back 2048 px wide, despite the schema: check `asset_get`.
   - To keep the original's size and pixels, paste the area back with `model_scenario-compose-image`
-    (Scenario's one image compositor). `layers`: the original, the edit at the original's `width`
-    and `height` with `maskLayer: 2`, then a mask image opaque only over the area, transparent
-    elsewhere.
+    (the one image compositor). `layers`: the original, the edit at the original's `width` and
+    `height` with `maskLayer: 2`, then a mask image (`type: "mask"`, else the job fails), opaque
+    only there.
 - Marks drawn on a copy of the image (a circle, an arrow) can place an edit when the prompt refers
   to them and asks for their removal. No field declares the marks, so check that none remain.
 
