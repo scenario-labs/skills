@@ -102,7 +102,9 @@ Facts an agent guesses wrong:
   composites, text edits, and restyles: the schema recommends it for complicated tasks.
   - Object size follows a fraction loosely. At authoring time "about one quarter of the image
     height" gave a bottle at 44, 28, and 10 percent in different scenes, and inflating the number
-    grew a spike out of its cap. Tie the size to a landmark in image 1, then measure.
+    grew a spike out of its cap. Compare the whole object with one in image 1 ("the whole closed
+    bottle is as tall as the red armchair" gave 27 percent), then measure. Aligning only its tip
+    with a landmark stretched the dropper instead.
   - Name only what image 2 really has: "keep the label" drew a label on a plain bottle.
   - The whole scene is redrawn: a 1152 by 864 photo came back at 1184 by 896 with furniture 2 to 5
     px off. When the rest must stay identical, paste the object's area over the source photo
@@ -188,7 +190,7 @@ only inside the task's budget or count; otherwise report both prices.
 3. `upload_asset` the scene photo and the product photo (see the `scenario` skill) for two asset
    ids.
 4. `model_run` with that `model_id`, `dry_run=true`, and
-   `parameters={"referenceImages": ["asset_scene", "asset_product"], "prompt": "Place the perfume bottle from image 2 on the marble counter in image 1, left of the sink. The top of its cap reaches the same height as the top of the mirror frame behind it, with empty counter around it. Keep the bottle's shape and cap from image 2 exactly, with no label and no text added. Match the existing light of image 1, with a small contact shadow under the bottle. Keep everything else in image 1 identical.", "turbo": false, "aspectRatio": "match_input_image", "seed": 1}`.
+   `parameters={"referenceImages": ["asset_scene", "asset_product"], "prompt": "Place the perfume bottle from image 2 on the marble counter in image 1, left of the sink. The whole closed bottle is as tall as the faucet beside it, with empty counter around it. Keep the bottle's shape and cap from image 2 exactly, with no label and no text added. Match the existing light of image 1, with a small contact shadow under the bottle. Keep everything else in image 1 identical.", "turbo": false, "aspectRatio": "match_input_image", "seed": 1}`.
    Unattended, run it only inside a count or budget the task states; otherwise report the estimate
    and stop.
 5. Repeat `model_run` without `dry_run` and with `wait=false`, then `jobs_wait` with the returned

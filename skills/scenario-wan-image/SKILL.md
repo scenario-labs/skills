@@ -81,9 +81,10 @@ below was untested on Scenario at authoring time: check the first output before 
 - Use it for ordered beats of one story, views of one subject, or a matching set of illustrations.
 - `numOutputs` is the size of the set when `imageSetMode` is true. At authoring time, a two-beat
   prompt with `numOutputs: 1` returned one image, the second beat. The same kind of prompt with
-  `numOutputs: 2` returned both images in the order described, with the same character, beard, and
-  clothes. Set `numOutputs` to the number of images you described, 1 to 4. Without a set it means
-  several takes of one prompt.
+  `numOutputs: 2` returned both images with the same character, beard, and clothes: in the order
+  described on one run, reversed on another. Match each image to its beat by content. Set
+  `numOutputs` to the number of images you described, 1 to 4. Without a set it means several takes
+  of one prompt.
 - A set with input images is not excluded by the schema and was untested at authoring time.
 
 ## Draft to final
@@ -125,7 +126,8 @@ Hard limits that send the request elsewhere (run `recommend` with the capability
 A short film needs three ordered stills of one character, in the shape of the clips that follow.
 
 1. `recommend` with `capability="txt2img"` and the user's request as `prompt`. Continue here when a
-   Wan member is among the picks or the user asked for Wan. Stop and report on `no_match`.
+   Wan member is among the picks or the user asked for Wan. On any other `no_match`, stop and
+   report.
 2. `model_schema_get` on the standard member, at authoring time `model_wan-2-7-image` (re-discover
    each session with `search`). Confirm `imageSetMode`, the `size` values, and `seed`.
 3. `model_run` with `dry_run=true` and
@@ -135,8 +137,8 @@ A short film needs three ordered stills of one character, in the shape of the cl
 4. Set `numOutputs` to the number of beats described. Run the same call with `wait=false`, then
    `jobs_wait` on the job id. On timeout, call it again with `pending_job_ids`, never a second
    `model_run`.
-5. `asset_display` the results in order. Count them, then check the beard, the sweater, and the coat
-   from one image to the next.
+5. `asset_display` the results. Count them and match each to its beat, then check the beard, the
+   sweater, and the coat from one image to the next.
 6. If one still is off, fix it as an edit: pass the two good stills in `images` and ask for the
    missing beat with the same character. This run takes the edit route, so `thinkingMode` does not
    apply.

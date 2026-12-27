@@ -86,6 +86,10 @@ material (stone, plaster, wood, fabric, paper, metal foil, ground covers).
 
 - Name the material and its finish: "aged lime plaster, fine mineral grain", "wet cobblestones",
   "brushed brass". Leave out objects, lighting and scenes.
+- Put one finish in one material. "Mirror-polished steel with rust patches" came back as cloudy
+  steel in every authoring-time run, with specks of rust or with large drips. For two contrasting
+  finishes, make two materials and blend them with a mask in the engine (the blend is untested
+  here).
 - Do not name the product the material is for. A suede prompt written around a shoe came back as a
   whole sneaker.
 - Say whether there is a pattern. A wood asked for without that came back as planks, and a road as
@@ -107,17 +111,18 @@ authoring time the labels were `texture-albedo`, `texture-normal`, `texture-smoo
 `texture-metallic` and `texture-height`, plus the base texture on the generating members.
 
 - The roughness request comes back labeled smoothness, and the label does not settle which way the
-  values run. At authoring time two Material runs of steel with rust held roughness: rust crust
-  bright, clean steel dark, so no inversion. An Image to Maps run on brick (dark mortar, light
-  faces) looked like smoothness. On each set, measure the map at two finishes you know (polished
-  against matte), invert only if the polished one is brighter, then calibrate in the engine.
+  values run. At authoring time, on Material sets of steel with rust, one map had rust bright and
+  steel dark (176 against 46: roughness), and another had them 10 levels apart, too flat to tell. An
+  Image to Maps run on brick looked like smoothness. On each set, measure the map at two finishes
+  you know (polished against matte). Invert only when the polished one is clearly brighter. When
+  they are close, the map does not separate them: set each finish from a color mask instead.
 - The schema says clearing every map skips the PBR step and returns the texture alone. An
   authoring-time run disagreed: an empty `maps` list on Material Extract returned six assets, the
   five maps and the base texture. Count what comes back.
 - A one-entry list is honored: `maps: ["basecolor"]` returned the base texture
   (`inference-txt2img-texture`) and `texture-albedo`. To keep the texture alone, send one map and
   ignore it. `dry_run` prices fewer maps lower.
-- Metalness can be wrong both ways. On Image to Maps a pearl surface can read as metal, and both
+- Metalness can be wrong both ways. On Image to Maps a pearl surface can read as metal, and all four
   steel-with-rust Material runs returned a metallic map black at every pixel. Check it, and when it
   is wrong rebuild the metal mask from color. Drop `metalness` from `maps` for surfaces that are
   plainly dielectric.

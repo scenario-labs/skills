@@ -68,7 +68,8 @@ decides which is which, by tag: `@Image1` is the first entry of the array, `@Ima
 - State the role of each tag: "Replace the jacket of the woman in @Image1 with the jacket from
   @Image2. Keep her face, pose, and the street behind her."
 - An element is a `frontalImage` plus 1 to 3 `referenceImages` of other angles, both required. Cite
-  it as `@Element1`, in the order of the `elements` array.
+  it as `@Element1`, in the order of the `elements` array. When the views disagree on a detail (the
+  boots, say), name the right one in the prompt.
 - With one photo of the subject, pass it in `referenceImages` and tag it. An element needs at least
   two views.
 - The V4 reference-to-video member takes the same element shape. Build the views once here, then
@@ -166,6 +167,9 @@ Use what the job already returns, then one local look at the file.
 
 - Count the returned assets against the beats described and `asset_get` the size and ratio.
 - Look at the set once for the same character across images: face, hair, clothes colors.
+- Zoom in on hands and faces when the figure is small in the frame. At authoring time a wide pair
+  looked right at full view, but a hand was missing and the glasses were bent. A rerun framed
+  closer, with the hands described ("both hands on the grips"), came back clean.
 - With an element or a location reference, check that the character stands in that location and that
   the style matches. At authoring time, a flat vector character in a photographic street came back
   unblended.

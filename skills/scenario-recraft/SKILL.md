@@ -111,7 +111,9 @@ Review marks and icons at thumbnail size and at large size, on a light and on a 
 `shapeStacking` decides what the traced file is for. `hierarchical` (default) stacks overlapping
 shapes, which suits screen use and later editing. `cut_out` gives every region to exactly one shape
 with no overlap, for cutters, plotters, and multi-color print. Flat art with few colors and clean
-edges traces into fewer shapes than a photo.
+edges traces into fewer shapes than a photo. At authoring time the standard tracer left wobbly edges
+on a two-color emblem, and Vectorize Pro, at 2.6 times the price, traced them straight. Start with
+standard, zoom in, and pay for Pro only when the edges need it.
 
 Saving the file: at authoring time, `asset_download` with no format, and with `format` set to `svg`,
 returned the SVG (`image/svg+xml`); `format` set to `png` returned a raster. The stored file from

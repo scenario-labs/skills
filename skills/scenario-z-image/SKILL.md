@@ -141,7 +141,9 @@ Control maps carry structure only, and they are made beforehand.
 - Hold `controlnetConditioningScale` between 0.6 and 0.8. Near 1 the map overrides the prompt. At
   authoring time, a canny map of a living room at 0.7 kept the sofa, lamp, window, plant, table and
   camera angle in a new night scene on Turbo.
-- Describe the new picture in full. The map adds no subject, color, or light.
+- Describe the new picture in full. The map adds no subject, color, or light. When a run invents
+  furniture or swaps colors, tie each color to a place ("the armchair left of the table is red"),
+  say what is empty, and raise the scale to 0.8.
 - Give `width` and `height` the map's aspect ratio.
 
 ## When to pick this family, when to look elsewhere
@@ -185,9 +187,10 @@ same-input test. Unattended, only inside the task's budget or count; otherwise r
    id. On a timeout call `jobs_wait` again with `pending_job_ids`, never a second `model_run`.
 5. `asset_display` the result next to the photo. Walls or furniture moved: raise the scale to 0.8.
    Prompt ignored: lower it to 0.6.
-6. For a larger final, enlarge the approved Turbo output with an upscaler (`recommend` with
-   `capability="img2img"`), `dry_run` first, same unattended rule. Do not send the map to the base
-   member: it returned noise at authoring time.
+6. To finish on the base member, pass the approved Turbo output as `image`, with no `controlImage`,
+   `strength` 0.3, `guidance` 4 and 28 steps, `dry_run` first, same unattended rule. At authoring
+   time this kept the furniture within a few pixels and refined the snow and light. For a larger
+   file, use an upscaler (`recommend` with `capability="img2img"`).
 
 ## Check the result
 
@@ -218,7 +221,8 @@ check only when the brief depends on that property.
 - Passing `controlImage` or `loras` as a bare value: it is ignored without an error.
 - Sending `image` and `controlImage` together on Turbo: the schema excludes it and `dry_run` does
   not catch it.
-- Finishing a map run on the base member: noise came back at authoring time. Finish on Turbo.
+- Sending a control map to the base member: noise came back at authoring time. Pass it the Turbo
+  output as `image` instead.
 - Running a light pass at the default `strength`: the picture is redrawn. Set 0.2 to 0.3.
 - Expecting a low-`strength` pass to add skin or fabric detail: it keeps the layout and can shift
   small details.
