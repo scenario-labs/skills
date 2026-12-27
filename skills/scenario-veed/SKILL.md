@@ -171,7 +171,7 @@ For several lines, run the shortest one first and watch it before the rest.
 Keep checks light: use what the job already returns, then one local look at the file. Run a heavier
 check only when the brief depends on that property.
 
-- `job_get`: on `failure`, read `hint` (minimum length, no face), not the error text.
+- On a failed job, read `hint` (minimum length, no face), not the error text.
 - `ffprobe`: duration within one second of the source, audio stream present.
 - Dub: extract the audio, transcribe it with the target language set, and compare with the expected
   translation; every `keyterms` entry must appear as written. Only when the brief depends on the

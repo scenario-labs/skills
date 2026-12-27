@@ -15,10 +15,10 @@ prompt. There is no seed, no negative prompt, no resolution field, no mute switc
 per run.
 
 Discover members with `search` (`target="models"`, `query="muse video"`, `public=true`) and treat
-`model_schema_get` as the contract. Connection and the core loop: see the `scenario` skill in this
-repo; model-agnostic video work: the `scenario-video` skill; stills to animate or to use as
-references: the `scenario-image` skill. If a sibling skill named here is missing from your available
-skills, load it with `skill_get` (Scenario MCP) or ask the user to install it
+`model_schema_get` as the contract. Connection and the core loop: see the `scenario` skill;
+model-agnostic video work: the `scenario-video` skill; stills to animate or to use as references:
+the `scenario-image` skill. If a sibling skill named here is missing from your available skills,
+load it with `skill_get` (Scenario MCP) or ask the user to install it
 (https://github.com/scenario-labs/skills#install); unattended, proceed from tool schemas and flag
 the gap.
 
@@ -137,9 +137,10 @@ More tested prompts, one per member, with what each showed:
 Keep checks light: use what the job already returns, then one local look at the file.
 
 - `asset_get` for duration and size: 720p, the ratio asked.
-- `asset_display` first and last frames: characters on model, lettering intact, no drift at the end.
-- Dialogue, only when lines were scripted: a speech-to-text member (find it with `search`) accepts
-  the video directly. Compare the transcript to the quoted lines.
+- `asset_download` the clip and extract its first and last frames: characters on model, lettering
+  intact, no drift at the end.
+- Dialogue, only when lines were scripted: a speech-to-text member (`recommend` with `audio2txt`)
+  accepts the video directly. Compare the transcript to the quoted lines.
 - Video to Video: the source and the result side by side, for the swap in every shot and the motion
   kept.
 
@@ -169,7 +170,6 @@ when the request needs:
 ## Related skills
 
 - `scenario-image`: stills, character sheets and first frames.
-
 - `scenario-video-editing`: trim, resize to 16:9 or 9:16, and join clips.
 - `scenario-video`: for what all video families share.
 

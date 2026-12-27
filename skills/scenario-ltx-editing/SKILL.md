@@ -210,13 +210,11 @@ A 10 s clip is good except from 4 s to 6 s, where a hand deforms.
 
 - **Time window** (Retake `startTime`, `duration`, `retakeMode`): redo one span, picture, sound or
   both, the rest returned as is.
-- **Added footage** (Extend `extendMode`, `duration`): 2 to 20 s before or after the clip.
 - **Edited frames** (Shot Edit `keyframeImages`, `keyframeTimes`, `editStrength`): a change painted
   on stills carried through the clip at chosen seconds.
 - **Look and pinned moments** (Layout to Render `image`, `keyframeImages`, `keyframeTimes`; Render
   to Real `image`, `intensity`): motion and camera kept, look set by one image, up to 3 stills
   pinned.
-- **Languages** (Video Translation `targetLanguages`, `mode`): one dubbed version per language.
 - **Framing** (Video Reframe `anchor`, `aspectRatio`): where the original sits in the new shape.
 
 ## Common mistakes

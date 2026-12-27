@@ -876,10 +876,10 @@
       "scenarioAgent": true
     },
     {
-      "name": "scenario-magi-2",
-      "description": "Use when generating video with MAGI-2 on Scenario via MCP: a long clip of 4 to 30 seconds with sound from a timed script, a start image and optional end frame, or tagged reference images, clips and audio, with hard cuts and spoken lines in one pass. Keywords: MAGI-2, Sand AI, text to video, image to video, reference to video, multi-shot, timed prompt, long video, native audio.",
+      "name": "scenario-magi",
+      "description": "Use when generating video with Sand AI's MAGI models (MAGI-2) on Scenario via MCP: 4 to 30 second clips from a timed shot script, cuts that land on cue, spoken lines, exact on-screen text, a first and last frame, tagged image, video and audio references, a blockout or playblast turned into finished shots, game ads from an asset kit, or a job blocked by the content checker. Keywords: MAGI, MAGI 2, Sand AI, T2V, I2V, R2V, multi-shot, timed prompt, long video, dialogue, native audio.",
       "group": "Video model families",
-      "path": "skills/scenario-magi-2",
+      "path": "skills/scenario-magi",
       "expert": false,
       "scenarioAgent": true
     },
