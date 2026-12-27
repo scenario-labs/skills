@@ -194,10 +194,34 @@ return {id: L.id, name: L.name, content_size: pu_so_size(L), bounds: ARGS.bounds
 """
 
 STACK_JS = r"""
+// Scaling a normal layer blends its outermost pixels with nothing: a translucent 1 px border at the
+// canvas edge (alpha 222, measured on 28.1.0). A Background has none, so an opaque copy becomes one.
+function pu_opaque(doc) {
+  if (doc.activeLayer.isBackgroundLayer) return true;
+  var ch = doc.channels.add(), some = true, full = false;
+  doc.selection.deselect();
+  doc.activeChannels = doc.componentChannels;
+  var to = new ActionReference(), from = new ActionReference(), ld = new ActionDescriptor();
+  to.putProperty(charIDToTypeID("Chnl"), charIDToTypeID("fsel"));
+  from.putEnumerated(charIDToTypeID("Chnl"), charIDToTypeID("Chnl"), charIDToTypeID("Trsp"));
+  ld.putReference(charIDToTypeID("null"), to); ld.putReference(charIDToTypeID("T   "), from);
+  try { executeAction(charIDToTypeID("setd"), ld, DialogModes.NO); }
+  catch (e) { some = false; }   // an empty layer has no transparency to load
+  if (some) {
+    doc.selection.store(ch);
+    ch.visible = true;          // a hidden channel has no histogram
+    full = ch.histogram[255] === Math.round(doc.width.as("px")) * Math.round(doc.height.as("px"));
+  }
+  ch.remove();
+  doc.selection.deselect();
+  doc.activeChannels = doc.componentChannels;
+  return full;
+}
 var W = Math.round(d.width.as("px") * ARGS.factor), H = Math.round(d.height.as("px") * ARGS.factor);
 var s = psr_dup(d, ARGS.name, true);
 app.activeDocument = s;
 pu_srgb8(s);
+if (pu_opaque(s)) s.flatten();
 pu_resize(s, W, H, "deepUpscale");
 var base = s.activeLayer;
 if (base.isBackgroundLayer) base.isBackgroundLayer = false;

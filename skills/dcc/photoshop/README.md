@@ -64,6 +64,13 @@ lead skill, `scenario-photoshop-expert`.
   - `displace` moved the whole print on a light or dark product, since the map's mean was not 128;
   - `place_edit` and a masked `placeholder` dropped the user's selection;
   - a job that closed the front document failed and left the ruler and type units changed.
+- Later that day, six fresh agents ran the paid Scenario steps on 28.1.0, one task per specialist.
+  All six delivered, and found three more defects, each now fixed:
+  - the layer-split recipe stretched a cropped piece over the canvas: `locate_piece` finds its
+    place;
+  - the colorway check failed a correct shirt on the background under the mask's edge;
+  - the upscale baseline had a translucent 1 px border when the source was a normal layer. Photoshop
+    crashed once, during a job the agent wrote itself. Four reruns of that job did not repeat it.
 
 ## Requirements
 

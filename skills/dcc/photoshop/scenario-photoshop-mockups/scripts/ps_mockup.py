@@ -906,14 +906,18 @@ def swatch_check(base, result, rgb, lab=None):
 
 
 def _area_pixels(path, mask, size=400):
-    """[(r, g, b)] under the mask (white = in), both scaled to a `size` px long side. The same
-    mask gives the same pixels in the same order for every image of one canvas."""
-    from PIL import Image  # optional dependency, only for colorway matching and checks
+    """[(r, g, b)] under the mask (white = in), both scaled to a `size` px long side, without the
+    mask's outermost pixel: background mixed in there lowers `folds` on a correct colorway. The
+    same mask gives the same pixels in the same order for every image of one canvas."""
+    from PIL import Image, ImageFilter  # optional dependency, only for colorway matching and checks
     with Image.open(path) as im, Image.open(mask) as m:
         k = min(1.0, float(size) / max(im.size))
         dims = (max(1, round(im.width * k)), max(1, round(im.height * k)))
         px = im.convert("RGB").resize(dims, Image.BOX).tobytes()
-        mk = m.convert("L").resize(dims, Image.BOX).tobytes()
+        area = m.convert("L").resize(dims, Image.BOX)
+        inner = area.filter(ImageFilter.MinFilter(3))
+        # A product a few pixels wide has no inside left: keep it whole.
+        mk = (inner if inner.getextrema()[1] >= 128 else area).tobytes()
     return [tuple(px[i * 3:i * 3 + 3]) for i in range(len(mk)) if mk[i] >= 128]
 
 

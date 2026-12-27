@@ -209,7 +209,8 @@ job are not tested.
 ```python
 # Scenario MCP (scenario-textures): extract maps from the exported albedo (P7 first export).
 # Ask for normal, roughness or smoothness, metallic, height. Confirm which one the extractor
-# returned: a roughness request can come back labeled smoothness.
+# returned: a roughness request can come back labeled smoothness. A visibly wet or polished area
+# reads dark in roughness, bright in smoothness.
 maps = {"Normal": OUT + "/maps/normal.png", "Roughness": OUT + "/maps/roughness.png",
         "Metallic": OUT + "/maps/metallic.png", "Height": OUT + "/maps/height.png"}
 from PIL import Image
@@ -224,6 +225,18 @@ for name, path in maps.items():
 ```
 
 Hide the map layers before the color export: they sit above the albedo.
+
+`tile_check` raises on a map of one flat value (metallic 0 on stone): a constant has no seam, so
+record its value instead.
+
+Unreal reads DirectX normals (green points down), Unity OpenGL ones (green points up). When the
+extractor's convention is the other one, flip green in the file before `IO.place`, or leave the file
+and tell the user to turn on the engine's Flip Green Channel setting; never both:
+
+```python
+r, g, b = Image.open(OUT + "/maps/normal.png").convert("RGB").split()
+Image.merge("RGB", (r, g.point(lambda v: 255 - v), b)).save(OUT + "/maps/normal_dx.png")
+```
 
 Invert a copy when the shader wants the other convention (Unity's HDRP mask map stores smoothness):
 

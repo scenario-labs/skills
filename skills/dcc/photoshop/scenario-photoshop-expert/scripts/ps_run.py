@@ -329,7 +329,8 @@ def _osascript(script, timeout):
             return None, err, 6
         if "-1712" in err or "timed out" in err:
             return None, err, 4
-        if "-600" in err or "isn’t running" in err or "isn't running" in err:
+        # -609: the connection broke, so Photoshop quit or crashed while the job ran.
+        if "-600" in err or "-609" in err or "isn’t running" in err or "isn't running" in err:
             return None, err, 3
         return None, err, 1
     return p.stdout.rstrip("\n"), err, 0
@@ -437,7 +438,9 @@ def run(body, undo=None, timeout=120, allow_unsafe=False, ps=None, launch=False,
     out, err, code = _osascript(script, timeout)
     ms = int((time.time() - t0) * 1000)
     if code != 0:
-        hints = {3: "Photoshop is not answering", 4: "timed out; a modal dialog may be open "
+        hints = {3: "Photoshop quit or crashed during the job: its open documents may be lost or "
+                 "reopened as unsaved \"-Recovered\" copies" if "-609" in err else
+                 "Photoshop is not answering", 4: "timed out; a modal dialog may be open "
                  "in Photoshop", 6: "macOS refused automation: allow the terminal to control "
                  "Photoshop in System Settings > Privacy & Security > Automation"}
         return {"ok": False, "error": hints.get(code, "osascript failed") + ": " + err[-400:],

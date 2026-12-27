@@ -13,6 +13,9 @@ import sys
 import tempfile
 import unittest
 import zlib
+from unittest import mock
+
+from PIL import Image
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 FAMILY = os.path.join(ROOT, "skills", "dcc", "photoshop")
@@ -352,6 +355,57 @@ def read_png(path):
     return size, zlib.decompress(idat)
 
 
+class CrashTest(unittest.TestCase):
+    def test_a_broken_connection_reads_as_a_crash(self):
+        gone = mock.Mock(returncode=1, stdout="", stderr="execution error: Connection is invalid. (-609)")
+        app = {"path": "/Applications/X.app", "name": "X", "version": "28"}
+        with mock.patch.object(ps_run.subprocess, "run", return_value=gone), \
+                mock.patch.object(ps_run, "is_running", return_value=True):
+            r = ps_run.run("return 1;", ps=app)
+        self.assertEqual((r["ok"], r["exit"]), (False, 3))
+        self.assertIn("crashed", r["error"])
+        self.assertIn("-Recovered", r["error"])
+
+
+class LocatePieceTest(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.dir = tmp.name
+        self.source = Image.effect_noise((700, 460), 60).convert("RGB")
+        self.source.paste((40, 90, 50), (433, 217, 520, 330))
+        self.source.paste((200, 40, 40), (450, 240, 480, 300))
+        self.src = self.save(self.source, "source.png")
+
+    def save(self, im, name):
+        path = os.path.join(self.dir, name)
+        im.save(path)
+        return path
+
+    def test_finds_a_cropped_piece_by_its_opaque_pixels(self):
+        box = (421, 205, 540, 345)
+        piece = self.source.crop(box).convert("RGBA")
+        alpha = Image.new("L", piece.size, 0)
+        alpha.paste(255, (12, 12, 99, 125))
+        alpha.paste(90, (99, 60, 119, 125))          # a soft shadow: the match leaves it out
+        piece.putalpha(alpha)
+        piece.paste((0, 0, 0, 90), (99, 60, 119, 125))
+        r = ps_composite.locate_piece(self.save(piece, "piece.png"), self.src)
+        self.assertEqual(r, {"bounds": list(box), "error": 0.0})
+
+    def test_a_full_size_piece_stays_on_the_canvas(self):
+        r = ps_composite.locate_piece(self.src, self.src)
+        self.assertEqual(r, {"bounds": [0, 0, 700, 460], "error": 0.0})
+
+    def test_refuses_what_it_cannot_place(self):
+        big = self.save(Image.new("RGBA", (701, 10), (1, 2, 3, 255)), "big.png")
+        empty = self.save(Image.new("RGBA", (30, 30), (0, 0, 0, 0)), "empty.png")
+        with self.assertRaisesRegex(ValueError, "larger than its source"):
+            ps_composite.locate_piece(big, self.src)
+        with self.assertRaisesRegex(ValueError, "transparent"):
+            ps_composite.locate_piece(empty, self.src)
+
+
 class MockupHelpersTest(unittest.TestCase):
     def test_quad_size_averages_opposite_sides(self):
         self.assertEqual(ps_mockup.quad_size([[0, 0], [400, 0], [400, 300], [0, 300]]), (400, 300))
@@ -401,6 +455,30 @@ class MockupHelpersTest(unittest.TestCase):
         tones = ps_mockup.garment_tones([ps_mockup._lum(p) for p in base])
         self.assertEqual(tones["pixels"], 100)
         self.assertTrue(tones["p25"] <= tones["mid"] <= tones["p75"])
+
+    def test_folds_ignore_the_background_under_the_masks_edge(self):
+        with tempfile.TemporaryDirectory() as d:
+            # A shirt with folds on gray, recolored exactly, under a mask 2 px too large.
+            before, after = (Image.new("RGB", (400, 400), (150, 150, 150)) for _ in range(2))
+            for x in range(100, 300):
+                v = 205 + 15 * (x % 20 > 9)
+                before.paste((v, v, v), (x, 100, x + 1, 300))
+                after.paste((round(v * 0.14), round(v * 0.35), round(v * 0.24)), (x, 100, x + 1, 300))
+            mask = Image.new("L", (400, 400), 0)
+            mask.paste(255, (99, 99, 301, 301))
+            paths = [os.path.join(d, n) for n in ("before.png", "after.png", "mask.png")]
+            for im, path in zip((before, after, mask), paths):
+                im.save(path)
+            a, b = (ps_mockup._area_pixels(p, paths[2]) for p in paths[:2])
+            self.assertEqual(len(a), 200 * 200)
+            self.assertGreater(ps_mockup.swatch_check(a, b, (30, 77, 54))["folds"], 0.99)
+            # A product with no inside is kept whole.
+            Image.new("L", (400, 400), 0).save(paths[2])
+            with Image.open(paths[2]) as thin:
+                thin = thin.copy()
+            thin.paste(255, (150, 100, 152, 300))
+            thin.save(paths[2])
+            self.assertEqual(len(ps_mockup._area_pixels(paths[0], paths[2])), 2 * 200)
 
     def test_lighter_swatch_is_flagged_flat(self):
         dark = [(v, v, v) for v in range(20, 52)]
