@@ -113,8 +113,8 @@ after one raises or times out, recover as the lead's Quality gates say. Code:
    ratio at least 0.6 against the original; identity and edges at 100%.
 5. **Shadows.** `C.shadows(layer, angle=a)`: contact and cast Multiply layers under the element.
    Sharp sun: lower `cast_blur`. The silhouette follows the layer mask. GATE: ground under the
-   contact darker than before; cast direction matches the plate's shadows at fit-to-screen; contact
-   densest where the element touches.
+   contact darker than before; the cast's `falls` is the side away from the light, and matches the
+   plate's shadows at fit-to-screen; contact densest where the element touches.
 6. **Tone.** `t = C.match_tone(layer, strength=0.5)`: clipped Curves toward the scene ring,
    luminance kept. Contrast or brightness off: a clipped Levels by hand. GATE: `cast_after` closer
    to `cast_scene` than `cast_before`; luminance within 12%; no new cast at fit-to-screen.

@@ -134,10 +134,10 @@ for i in (1, 2):
 
 ```python
 best = passed[0]                             # the take chosen by eye at 100% on the cross
-L = GE.place_edit(cap, best, "Seam repair, take 1", feather=2,
+L = GE.place_edit(cap, best, "Seam repair, take 1", feather=0,
                   xmp={"modelId": "<member id>", "assetId": "<asset id>", "prompt": "<prompt>"})
-v = GE.verify(cap)
-assert v["untouched"], v["outside"]          # past the band and its feather, the source is exact
+v = GE.verify(cap, feather=0)
+assert v["untouched"], v["outside"]          # past the band, the source is exact
 c = [W // 2 - 128, H // 2 - 128, W // 2 + 128, H // 2 + 128]
 R.preview(OUT + "/seam/cross_100.png", crop=c, max_px=0)
 GA.offset(dx=-o["dx"], dy=-o["dy"])          # the edges go back to the canvas edges first
@@ -150,6 +150,9 @@ GATE: the cross at 100% shows whole stones, no half objects, no soft band; the 3
 shows no grid. The seam numbers passed a take the eye rejected for style drift, so the look is the
 last word.
 
+- `feather=0`: a feather blends the band's edge with the source, so damage that reaches the edge
+  stays as a faint line. `verify` skips that band and `tile_check` reads only the wrap: look for it
+  in the cross. If a line shows, repeat with a wider band.
 - The top layer is the repaired tile with its edges back at the canvas edges. Never check the offset
   copy: its edges are the source's interior.
 - A wider band gives the member more to invent. On the same texture a 96 px band through a tiling
@@ -208,11 +211,18 @@ job are not tested.
 # returned: a roughness request can come back labeled smoothness.
 maps = {"Normal": OUT + "/maps/normal.png", "Roughness": OUT + "/maps/roughness.png",
         "Metallic": OUT + "/maps/metallic.png", "Height": OUT + "/maps/height.png"}
+from PIL import Image
 for name, path in maps.items():
+    with Image.open(path) as im:             # a gray file is converted on placing: values shift
+        if im.mode == "L":
+            path = os.path.splitext(path)[0] + "_rgb.png"
+            im.convert("RGB").save(path)
     IO.place(path, name, bounds=[0, 0, W, H], undo="Scenario: Place " + name)
     r = GA.tile_check(layer=name)
     print(name, r["ratio_x"], r["ratio_y"], r["seam_ok"])
 ```
+
+Hide the map layers before the color export: they sit above the albedo.
 
 Invert a copy when the shader wants the other convention (Unity's HDRP mask map stores smoothness):
 
@@ -425,6 +435,14 @@ assert res["ok"], res
 
 Status: verified live (guides on a flat frame; check passes a flat and a gradient frame, flags
 rivets in the top edge and stone texture in the center, leaves the plain left edge alone).
+
+Both calls read the active document. For a panel on disk, open it first:
+
+```python
+ps_run.job("var d = psr_open(%s); app.activeDocument = d; return d.id;" % json.dumps(PANEL),
+           doc=ps_run.ANY_DOC)
+ps_run.pin(os.path.basename(PANEL))          # pin the user's document again afterwards
+```
 
 ```python
 g = GA.nine_slice(28, 28, 28, 28)            # guides at the insets, one History state

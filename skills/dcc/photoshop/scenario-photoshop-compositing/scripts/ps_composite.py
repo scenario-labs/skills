@@ -194,19 +194,25 @@ var l = pc_layer(ARGS.layer), b = pc_bounds(l), h = b[3] - b[1], out = {layer: l
 if (h <= 0) throw new Error("layer is empty: " + l.name);
 var held = psr_hold_selection(d);
 // The contact shadow hugs the base; the cast shadow falls away from the light.
-function silhouette(name) {
+function silhouette(name, band) {
   var s = d.artLayers.add(); s.name = name;
   s.move(l, ElementPlacement.PLACEAFTER);
   d.activeLayer = s;
   pc_select_transparency(l.id);
   out.masked = pc_intersect_user_mask(l.id);
+  if (band < 1) {
+    // Only the base touches the ground: the whole outline would darken the wall behind.
+    var q = d.selection.bounds, x0 = q[0].as("px"), x1 = q[2].as("px"), y1 = q[3].as("px");
+    var y0 = y1 - Math.max(2, Math.round((y1 - q[1].as("px")) * band));
+    d.selection.select([[x0, y0], [x1, y0], [x1, y1], [x0, y1]], SelectionType.INTERSECT);
+  }
   pc_fill(ARGS.color); d.selection.deselect();
   s.blendMode = BlendMode.MULTIPLY;
   return s;
 }
 var rad = ARGS.angle * Math.PI / 180;
 if (ARGS.cast) {
-  var c = silhouette(ARGS.prefix + "Shadow (cast)");
+  var c = silhouette(ARGS.prefix + "Shadow (cast)", 1), upright = pc_bounds(c);
   // Squash toward the base, then skew away from the light: one free transform.
   var t = new ActionDescriptor(), ref = new ActionReference();
   ref.putEnumerated(pc_c("Lyr "), pc_c("Ordn"), pc_c("Trgt")); t.putReference(pc_c("null"), ref);
@@ -214,16 +220,21 @@ if (ARGS.cast) {
   t.putUnitDouble(pc_c("Hght"), pc_c("#Prc"), ARGS.cast_height * 100);
   t.putUnitDouble(pc_c("Wdth"), pc_c("#Prc"), 100);
   var sk = new ActionDescriptor();
-  var lean = Math.max(-70, Math.min(70, -Math.cos(rad) * ARGS.cast_lean));
+  var lean = Math.max(-70, Math.min(70, Math.cos(rad) * ARGS.cast_lean));   // positive skews the top left
   sk.putUnitDouble(pc_c("Hrzn"), pc_c("#Ang"), lean); sk.putUnitDouble(pc_c("Vrtc"), pc_c("#Ang"), 0);
   t.putObject(pc_c("Skew"), pc_c("Pnt "), sk);
   executeAction(pc_c("Trnf"), t, DialogModes.NO);
   c.applyGaussianBlur(Math.max(1, Math.round(h * ARGS.cast_blur * 10) / 10));
   c.opacity = ARGS.cast_opacity;
-  out.made.push({name: c.name, id: c.id, bounds: pc_bounds(c), lean_deg: Math.round(lean)});
+  // Read back: a skew the wrong way puts the shadow on the lit side, and no luminance gate sees it.
+  var cb = pc_bounds(c), dx = (cb[0] + cb[2] - upright[0] - upright[2]) / 2;
+  var falls = "under";
+  if (dx > 2) falls = "right";
+  if (dx < -2) falls = "left";
+  out.made.push({name: c.name, id: c.id, bounds: cb, falls: falls});
 }
 if (ARGS.contact) {
-  var k = silhouette(ARGS.prefix + "Shadow (contact)");
+  var k = silhouette(ARGS.prefix + "Shadow (contact)", ARGS.contact_band);
   k.translate(0, Math.max(1, Math.round(h * 0.01)));
   k.applyGaussianBlur(Math.max(1, Math.round(h * ARGS.contact_blur * 10) / 10));
   k.opacity = ARGS.contact_opacity;
@@ -360,14 +371,17 @@ def fix_halo(layer, px=1, band=2, undo="Scenario: Clean edge"):
 
 def shadows(layer, angle=135, contact=True, cast=True, color=(20, 18, 16), cast_height=0.35,
             cast_lean=45, cast_blur=0.03, cast_opacity=45, contact_blur=0.008,
-            contact_opacity=80, prefix="", undo="Scenario: Shadows"):
+            contact_opacity=80, contact_band=0.15, prefix="", undo="Scenario: Shadows"):
     """angle: where the light comes from, in degrees (0 = right, 90 = top, 135 = top left).
+    The cast entry's `falls` is the side it was measured on, away from the light. The contact
+    shadow covers the bottom `contact_band` of the silhouette.
     The silhouette is the layer's transparency cut by its layer mask when the mask is on."""
     return _run(SHADOWS_JS, {"layer": _key(layer), "angle": angle, "contact": contact,
                              "cast": cast, "color": list(color), "cast_height": cast_height,
                              "cast_lean": cast_lean, "cast_blur": cast_blur,
                              "cast_opacity": cast_opacity, "contact_blur": contact_blur,
-                             "contact_opacity": contact_opacity, "prefix": prefix}, undo=undo)
+                             "contact_opacity": contact_opacity,
+                             "contact_band": contact_band, "prefix": prefix}, undo=undo)
 
 
 def _measure(layer, ring, gap):

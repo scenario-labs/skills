@@ -156,8 +156,14 @@ R.preview(OUT + "/car/canvas.png")
 seam = R.preview(OUT + "/car/seam_100.png", crop=around(box, 32, canvas), max_px=0)
 ```
 
-- `place_edit` adds one History state, "Scenario: Generative edit", and refuses when the canvas size
-  changed since the capture.
+- `place_edit` adds one History state, "Scenario: Generative edit", keeps the user's selection, and
+  refuses when the canvas size changed since the capture.
+- The feather is centered on the mask's edge, so the default 2 px blends a few pixels past it, and
+  `verify` skips that band. For a strict "inside my selection only", pass `feather=0` to both calls.
+- `check` measures outside the mask only. A take that redrew the background inside the mask passes
+  it and shows as a soft patch: compare the grain inside the mask at 100%.
+- To cut such a take down to its object, paint a tighter mask (white = keep the take) at the size of
+  `mask_edit.png` and place with it: `GE.place_edit(dict(cap, mask_edit=tight), ...)`.
 - For a 200% look, enlarge the 100% crop with nearest-neighbor resampling (Pillow, `Image.NEAREST`)
   and open it.
 - A residual between 4 and 6 is borderline:

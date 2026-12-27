@@ -33,7 +33,9 @@ s = A.doc_state()                       # name, path, saved, width, height, ppi,
 ```
 
 - Check `s["name"]` against the brief before any edit. If the user names another document, ask them
-  to bring it to the front; never switch documents under them.
+  to bring it to the front; never switch documents under them. Unattended, activate the document the
+  task names in a job with `doc=ps_run.ANY_DOC`, `ps_run.pin` it, and put the first one back at the
+  end.
 - Record `s["saved"]`, `s["bits"]` and `s["profile"]`. At the end, `saved` must be unchanged by the
   agent.
 - `s["history"]`, or `A.history()` alone, is the active History state:
@@ -219,7 +221,7 @@ R.preview(OUT + "/seam_1.png", crop=[300, 220, 560, 400], max_px=0)   # 100%: se
 ## P9. Deliver
 
 Status: `deliverable` profiles web, game-texture, print and psd-handoff verified live
-(`test_audit_live.py`); social not run; the PSD copy job not tested.
+(`test_audit_live.py`); social not run. The PSD copy job ran live on 28.1.0.
 
 ```python
 probs = A.deliverable("psd-handoff")    # [] = pass
@@ -244,8 +246,8 @@ ps_run.job('return psr_export(app.activeDocument, %s, "psd");' % json.dumps(OUT 
 
 ## P10. The same edit over many files
 
-Status: not tested as a loop. The mockups and generative-edit toolkits open files with `psr_open`
-too.
+Status: the loop ran live on two files on Photoshop 28.1.0. The mockups and generative-edit toolkits
+open files with `psr_open` too.
 
 1. Prove the recipe on one file through P1 to P9. Keep the job bodies as files: they are the recipe,
    replayable and reviewable.

@@ -105,7 +105,8 @@ Quality gates say. Code: [procedures](references/procedures.md).
 5. **Type.** `t = K.type_layers(copy)`: live point text per item, shrunk to fit its box, aligned in
    it, one History state. Split lines before letting a line shrink. Stroke, shadow or a dark band
    behind small copy: procedures P5 (not tested). GATE: every `fits`; every
-   `font_used == font_asked`, else report the font and stop.
+   `font_used == font_asked`, else ask for another font; unattended, set the closest installed cut
+   and report it.
 6. **Check.** `r = K.check("youtube-thumbnail")` after the last change to type or styles. Then
    `R.preview(out, max_px=...)` at display size and `R.preview(out)`, and open both. `max_px` is a
    long edge: for a portrait canvas pass display x height / width. GATE: `r["problems"] == []`; at

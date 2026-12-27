@@ -117,8 +117,8 @@ Reading the numbers:
 - **`texture_change`:** information only. Real generative upscales measured 9.4 to 9.5, bicubic 3.3:
   a high value means the texture was redrawn, so look at it.
 - **`detail_vs_base`:** real upscales 0.95 to 1.00, bicubic 0.65, a 2 px blur 0.08. Far under 1
-  means the member smoothed the image; over 1 can be new detail or invented detail. Only the crops
-  tell which.
+  means the member smoothed the image; over 1 can be new detail, sharpening or invented detail (a
+  sharpened take measured 1.60). Only the crops tell which.
 
 ## P2b. Cheapest proof first: baseline, then a crop, then the winner
 
@@ -350,6 +350,12 @@ R.preview(OUT + "/final_face.png", crop=face, max_px=0)
 - The "web" profile caps the long edge at 4096: a 4x upscale for print fails it by design.
 - Losing takes stay hidden inside a group named "Takes", where `A.deliverable("psd-handoff")`
   accepts them; it flags hidden layers anywhere else. Ask before removing any.
+
+```python
+ps_run.job("""var d = app.activeDocument, g = d.layerSets.add(), names = %s; g.name = "Takes";
+for (var i = 0; i < names.length; i++) d.layers.getByName(names[i]).move(g, ElementPlacement.INSIDE);
+g.visible = false; return g.id;""" % json.dumps(losing), undo="Scenario: Group losing takes")
+```
 
 ## P11. Rejoin one changed layer at full resolution
 

@@ -234,6 +234,7 @@ function __psr_main() {
 (function () {
   var t0 = new Date().getTime();
   var src = app.documents.length > 0 ? app.activeDocument : null, want = %DOC%;
+  var had = src !== null;  // src itself throws "Object is invalid" once the job closes that document
   var ru = app.preferences.rulerUnits, tu = app.preferences.typeUnits, dm = app.displayDialogs;
   app.preferences.rulerUnits = Units.PIXELS;
   app.preferences.typeUnits = TypeUnits.POINTS;
@@ -255,7 +256,7 @@ function __psr_main() {
     }
   }
   // Closing a temp document leaves the front to whichever tab Photoshop picks.
-  if (src !== null && __psr_created.length > 0) {
+  if (had && __psr_created.length > 0) {
     try { if (__psr_err !== null || !psr_owned(app.activeDocument)) app.activeDocument = src; } catch (e3) {}
   }
   app.preferences.rulerUnits = ru;

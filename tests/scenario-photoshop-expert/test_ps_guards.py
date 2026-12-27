@@ -317,6 +317,30 @@ class GateTest(unittest.TestCase):
             touched = [js.find(t) for t in ("deselect()", "selectAll()", "autoCutout") if t in js]
             self.assertTrue(all(hold < i < back for i in touched), name)
 
+    def test_a_placed_edit_gives_the_selection_back(self):
+        js = ps_generative.PLACE_JS
+        hold, back = js.index("psr_hold_selection(d)"), js.rindex("psr_return_selection(d, held)")
+        self.assertLess(js.index("pg_mask_channel(d, ARGS.mask, b)"), hold)
+        self.assertTrue(hold < js.index("d.selection.load(ch)") < back)
+
+    def test_a_masked_placeholder_gives_the_selection_back(self):
+        js = ps_mockup.PLACEHOLDER_JS
+        self.assertRegex(js, r"pm_mask_from_selection\(\);\s+d\.selection\.load\(ch\); ch\.remove\(\)")
+
+    def test_the_runner_survives_a_job_that_closes_the_front_document(self):
+        after = ps_run.WRAPPER.split("else __psr_main();")[1]
+        self.assertNotRegex(after, r"src\s*[!=]==")   # comparing a closed document throws in Photoshop
+
+    def test_the_cast_shadow_leans_away_from_the_light(self):
+        js = ps_composite.SHADOWS_JS
+        self.assertRegex(js, r"[^-]Math\.cos\(rad\) \* ARGS\.cast_lean")
+        self.assertRegex(js, r'if \(dx > 2\) falls = "right";\s+if \(dx < -2\) falls = "left";')
+
+    def test_a_displace_map_is_centered_on_no_movement(self):
+        js = ps_mockup.DISPLACE_JS
+        shift, export = js.index("var shift = 128 - Math.round(sum / n)"), js.index("psr_export(t, map")
+        self.assertTrue(js.index("applyGaussianBlur") < shift < js.index("adjustLevels(-shift") < export)
+
     def test_match_tone_reads_before_and_after_the_same_way(self):
         seen = []
 

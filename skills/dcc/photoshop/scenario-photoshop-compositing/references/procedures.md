@@ -186,6 +186,7 @@ under 0.6 of the element's height, ground under the base darker by more than 3 l
 base = [820, 1290, 1180, 1310]                   # a strip of ground just under the element
 before = G.stats(None, base)["luminance"]
 r = C.shadows(EL, angle=light)                   # sun: cast_blur=0.01; overcast: cast_blur=0.05
+assert r["made"][0]["falls"] == "right"          # light from the left (angle over 90); "left" under 90
 after = G.stats(None, base)["luminance"]
 assert after < before - 3, (before, after)
 R.preview(OUT + "/p6.png")                       # cast direction against the plate's own shadows
@@ -209,8 +210,12 @@ assert dist(t["cast_after"], t["cast_scene"]) < dist(t["cast_before"], t["cast_s
 assert abs(t["luminance_after"] - t["luminance_before"]) <= 0.12 * t["luminance_before"]
 ```
 
-`match_tone` moves color only. Brightness and contrast against the key light are a clipped Levels or
-Curves by eye; White fixes too-dark variations that way.
+`match_tone` moves color only, near-black details included: dark seams or type can turn blue or
+brown while the numbers pass. Look at them at 100%, then lower the Curves layer's opacity or protect
+them with Blend If (P3).
+
+Brightness and contrast against the key light are a clipped Levels or Curves by eye; White fixes
+too-dark variations that way.
 
 ## P8. Grain
 

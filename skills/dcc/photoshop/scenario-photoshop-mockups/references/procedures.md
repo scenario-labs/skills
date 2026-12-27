@@ -272,10 +272,11 @@ R.preview(OUT + "/ramp_lit.png")
   lightens. Both are desaturated and clipped above the top of the design's clipping chain.
 - Lower `shade` or `light` (percent opacity) when the fabric reads heavier than the photo; set one
   to 0 to skip that copy.
-- `displace` crops the product's pixels to the design's bounds, desaturates and blurs them, saves
-  the map as a PSD, and applies Displace as a Smart Filter (Stretch To Fit, Repeat Edge Pixels).
-  Default blur: max(1, document width / 1500). Without `map_dir`, the map goes in "<document> maps/"
-  next to a saved document, else in Documents/Scenario Photoshop/displace maps/.
+- `displace` crops the product's pixels to the design's bounds, desaturates and blurs them, moves
+  their mean to 128 (Displace's zero, so only the folds move the print), saves the map as a PSD, and
+  applies Displace as a Smart Filter (Stretch To Fit, Repeat Edge Pixels). Default blur: max(1,
+  document width / 1500). Without `map_dir`, the map goes in "<document> maps/" next to a saved
+  document, else in Documents/Scenario Photoshop/displace maps/.
 - Scale is in pixels of displacement. Start at the toolkit's 8 and look; experts used 4 on a 4000
   px-wide fabric scene, 15 on a crushed can, 10 to 20 on a t-shirt (Dinda [_VNqOhHJIm8 06:11];
   Geller [0l2Ma_2B-A8 05:24]; Dinda [sy1w5mTif-E 06:27]).
@@ -322,7 +323,8 @@ R.sheet([r["out"] for r in res], OUT + "/mockups sheet.jpg",
 
 - Each design is one History state named "Scenario: Batch design", exported from a merged temporary
   copy, then stepped back. Deleting a snapshot instead would send the document to its opening state.
-- Output names are "<design file stem> mockup.png", at the document's full size.
+- Output names are "<design file stem> mockup.png", at the document's full size. Two designs with
+  the same stem, letter case ignored, are refused: one `batch` and one output folder per client.
 - Plates from different photos give the same design at different apparent sizes; Stanik's second mug
   came out "way smaller" (Stanik [QTS-IWB3MKY 13:35]). Batch one plate at a time.
 
@@ -347,6 +349,23 @@ offline only. The same math ran offline on two frames from Anders [rrxTM5AZALU]:
 its relative fold contrast (0.21) for navy, red and sand, and kept the blank for white; a black
 sweatshirt fell from 1.13 to 0.57 (navy) and 0.39 (red), both kept, and to 0.14 (sand) and 0.004
 (white), both `flat` ([sources.md](sources.md)).
+
+`colorways` refuses a document that is untagged or not sRGB. Run it on a copy, never on the user's
+document, and say in the report that untagged numbers were read as sRGB:
+
+```python
+SRGB = r"""
+var d = app.activeDocument, tagged = true;
+try { d.colorProfileName; } catch (e) { tagged = false; }
+var t = psr_dup(d, "colorways sRGB", false);
+if (tagged) t.convertProfile("sRGB IEC61966-2.1", Intent.RELATIVECOLORIMETRIC, true, true);
+else t.colorProfileName = "sRGB IEC61966-2.1";
+return {id: t.id, profile: t.colorProfileName, tagged: tagged};
+"""
+if "srgb" not in str(s["profile"]).lower():
+    c = ps_run.job(SRGB)
+    ps_run.pin(c["id"])               # the copy is in front; it stays open, so name it in the report
+```
 
 ```python
 check_doc()

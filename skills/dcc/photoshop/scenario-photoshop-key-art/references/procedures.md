@@ -62,6 +62,8 @@ missing = [f for f, ok in job(FONTS.replace("%WANT%", json.dumps(want))).items()
   it.
 - The `box` is the area the copy may use. Leave a margin to the canvas edge and to every unsafe
   zone: `check` fails text that touches either.
+- Copy asked for inside an unsafe zone (a badge in the YouTube corner) goes just outside it: say so
+  in the report.
 - `size` is the largest point size wanted. `type_layers` only shrinks.
 
 ## P2. Plate brief and scale
@@ -83,6 +85,8 @@ for name in CHANNELS:
 
 - Over 1 on any channel: upscale the plate first (scenario-photoshop-upscale-restore), or ask for a
   larger plate. A 9:16 story from a 16:9 plate needs a plate at least 1920 px tall.
+- Unattended with no budget for either: enlarge with Photoshop's Preserve Details, report the scale,
+  and flag the canvas as not final past 2x. Grain in the plate turns into streaks at 3x.
 - One plate across 16:9, 4:5 and 9:16 only works when the subject sits near the focus point with
   room on every side. Otherwise brief one plate per aspect, or expand it (P4).
 
@@ -148,6 +152,7 @@ for x in t:
 - A line that shrinks below what reads at display size (P6) needs a line break, shorter copy agreed
   with the user, or a larger box. Never a smaller minimum.
 - A missing font keeps Myriad Pro and raises nothing: the `font_used` comparison is the only signal.
+  Search `app.fonts` for the family's other cuts, and set `font` to a PostScript name it lists.
 - A text layer scaled with Free Transform may report its size before the scale (not tested): change
   sizes through `type_layers`.
 - To change copy, remove the layers (P10) and run `type_layers` again. Editing contents in place

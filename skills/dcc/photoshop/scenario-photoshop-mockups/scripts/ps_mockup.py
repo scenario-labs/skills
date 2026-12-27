@@ -374,8 +374,8 @@ var fit = pm_fit(L, pm_quad_mesh(ARGS.quad));
 L = fit.layer;
 L.fillOpacity = ARGS.fill;
 if (ch) {
-  d.activeLayer = grp; d.selection.load(ch); pm_mask_from_selection(); d.selection.deselect();
-  ch.remove(); d.activeChannels = d.componentChannels;
+  d.activeLayer = grp; d.selection.load(ch); pm_mask_from_selection();
+  d.selection.load(ch); ch.remove(); d.activeChannels = d.componentChannels;
 }
 var c = pm_corners(L).corners;
 return {id: L.id, name: L.name, group: grp.name, size: pm_size(L), print_size: fit.print_size, corners: pm_round(c),
@@ -491,6 +491,13 @@ t.activeLayer.desaturate();
 var r = ARGS.blur;
 if (r === null) r = Math.max(1, Math.round(d.width.as("px") / 1500 * 10) / 10);
 if (r > 0) t.activeLayer.applyGaussianBlur(r);
+// Displace reads 128 as no movement: a light or dark product would shift the whole print, so the
+// map's mean is moved to 128 with the folds' contrast kept.
+var hist = t.channels[0].histogram, n = 0, sum = 0;
+for (var h = 0; h < 256; h++) { n += hist[h]; sum += h * hist[h]; }
+var shift = 128 - Math.round(sum / n);
+if (shift > 0) t.activeLayer.adjustLevels(0, 255 - shift, 1, shift, 255);
+if (shift < 0) t.activeLayer.adjustLevels(-shift, 255, 1, 0, 255 + shift);
 psr_export(t, map.fsName, "psd");
 psr_close(t);
 app.activeDocument = d;
@@ -503,7 +510,7 @@ dd.putEnumerated(pm_c("UndA"), pm_c("UndA"), pm_c("RptE"));
 dd.putPath(pm_c("DspF"), map);
 executeAction(pm_c("Dspl"), dd, DialogModes.NO);
 psr_return_selection(d, held);
-return {id: L.id, map: map.fsName, map_box: b, blur: r, scale: ARGS.scale};
+return {id: L.id, map: map.fsName, map_box: b, blur: r, scale: ARGS.scale, shift: shift};
 """
 
 COLORWAY_JS = r"""

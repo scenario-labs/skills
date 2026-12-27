@@ -232,7 +232,7 @@ var d = app.activeDocument, b = ARGS.bounds;
 if (d.width.as("px") !== ARGS.canvas[0] || d.height.as("px") !== ARGS.canvas[1])
   throw new Error("canvas is " + d.width.as("px") + "x" + d.height.as("px") + ", the capture was " +
                   ARGS.canvas[0] + "x" + ARGS.canvas[1]);
-var ch = pg_mask_channel(d, ARGS.mask, b);
+var ch = pg_mask_channel(d, ARGS.mask, b), held = psr_hold_selection(d);
 var pd = new ActionDescriptor(); pd.putPath(pg_c("null"), new File(ARGS.path));
 pd.putEnumerated(pg_c("FTcs"), pg_c("QCSt"), pg_c("Qcsa"));
 executeAction(pg_c("Plc "), pd, DialogModes.NO);
@@ -263,6 +263,7 @@ executeAction(pg_c("Mk  "), md, DialogModes.NO);
 ch.remove();
 d.activeChannels = d.componentChannels;
 if (ARGS.xmp) L.xmpMetadata.rawData = ARGS.xmp;
+psr_return_selection(d, held);
 c = box();
 return {id: L.id, name: L.name, bounds: [Math.round(c[0]), Math.round(c[1]), Math.round(c[2]), Math.round(c[3])],
         moved_out_of: moved};
