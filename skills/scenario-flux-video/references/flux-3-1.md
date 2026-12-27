@@ -38,8 +38,7 @@ Three jobs, each with a standard and a Fast member that share one schema:
   uneven loudness.
 - **Standard or Fast**: Fast costs only slightly less and was not reliably faster, with slower runs
   at 1440p and 2160p. It adds details nobody asked for, and it redraws the opening frame more often.
-  Use standard whenever a product, face or place must match its still, even when the brief asks for
-  a draft or the lowest price. Use Fast for a look test with nothing to match.
+  Use standard when a product, face or place must match its still, even for a cheap draft.
 
 ## Prompt
 
@@ -99,19 +98,23 @@ as disposable. Strip it and lay your own (`scenario-video-assembly`).
 
 ## Worked example: a product held from references
 
+References hold the shape, not the brightness. In a backlit room a teal teapot came back far darker
+than its still in three runs, on both tiers, whatever the prompt said about color and light. When
+the color must match, make one still of the product in the place first (`recommend` with `img2img`,
+same budget), check its color against the photo, and animate that still with Image to Video.
+Otherwise:
+
 1. `search` with `target="models"`, `query="flux 3.1"`, `public=true`. Image members rank first:
    pick Reference to Video, e.g. `model_bfl-flux-3-1-r2v` (a live hit at authoring time: re-discover
    each session). If it is missing, report that and stop.
 2. `model_schema_get` with that id.
 3. `upload_asset` the product still and the room still (see the `scenario` skill).
-4. `model_run` with `dry_run=true` and the payload below. Name the color yourself, and light the
-   product from the camera side. In a backlit room a teal teapot came back darker than its still
-   twice, more so on Fast, even with its color named.
-   `parameters={"prompt": "The teapot from image 1 stands on the table in the room from image 2. Single continuous shot, no cuts. The camera moves slowly in a half circle around it. The teapot is <its color in plain words>. Soft daylight from the camera side lights it evenly, as bright as in image 1. Keep its shape and color exactly.", "referenceImages": ["asset_teapot", "asset_room"], "aspectRatio": "4:3", "resolution": "720p", "duration": "8"}`.
+4. `model_run` with `dry_run=true` and the payload below.
+   `parameters={"prompt": "The teapot from image 1 stands on the table in the room from image 2. Single continuous shot, no cuts. The camera moves slowly in a half circle around it. Keep the teapot's shape and color exactly.", "referenceImages": ["asset_teapot", "asset_room"], "aspectRatio": "4:3", "resolution": "720p", "duration": "8"}`.
 5. Unattended, run only inside a budget or count the task states. Otherwise report the price and
    stop.
 6. The same call with `wait=false`, then `jobs_wait`, called again with `pending_job_ids` until none
    remain.
-7. Check the teapot against its still (shape, then color, in its best-lit frame), the shot for cuts,
-   and the last second for drift. Rerun at the delivery resolution only after the 720p take is
-   approved. There is no seed, so the rerun is a new take: check it again.
+7. Check the teapot against its still (shape, then color), the shot for cuts, and the last second
+   for drift. Rerun at the delivery resolution only after the 720p take is approved. There is no
+   seed, so the rerun is a new take: check it again.

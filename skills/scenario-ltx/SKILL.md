@@ -62,7 +62,7 @@ Rules the tables do not show:
 - `cameraMotion` (Pro, Fast and their Audio to Video members) takes one preset per call: `dolly_in`,
   `dolly_out`, `dolly_left`, `dolly_right`, `jib_up`, `jib_down`, `static`, `focus_shift`. It
   defaults to `static`. A preset moves far on a short clip: `dolly_in` made a face 2.4 times larger
-  in 3.8 s at authoring time. For a slow push, run `static` and zoom in the edit.
+  in 3.8 s at authoring time. For a slow push, run `static` and zoom to about 1.15 in the edit.
 - `aspectRatio` is `auto`, 16:9, 9:16, 1:1, 3:2 or 2:3. `auto` picks the shape closest to the first
   frame and falls back to 16:9 without one.
 - `dry_run` prices a payload without checking the cross-field limits: a 20 s 4k 50 fps request on
@@ -131,7 +131,8 @@ s, the rain continuing across the cut.
   action ("a woman sings into a microphone"), the camera and how much the body moves.
 - Type the exact words heard in the track. "The person speaks" alone gives loose lip sync.
 - Give the track half a second of silence first (`ffmpeg -i line.wav -af adelay=500:all=1 out.wav`).
-  A line starting at 0 s played its first 0.3 s over the closed mouth of the still.
+  A line starting at 0 s played its first 0.3 s over the closed mouth of the still. The mouth can
+  still lead the sound by 3 frames: shift the track.
 - For a song, feed the isolated vocal, not the full mix, then lay the full mix back over the result:
   the track you feed becomes the soundtrack.
 - The members take the whole file, within their cap. Cut a longer track first with
@@ -190,8 +191,6 @@ Use what the job returns, then one local look at the file.
 
 ## Worked example: a lip-synced singing shot
 
-The job agents route away from the family by mistake: a performer who follows a supplied vocal.
-
 1. `search` with `target="models"`, `query="ltx"`, `public=true`. Skip hits tagged `Deprecated`. No
    hit: stop and report. Pick the Pro or Fast audio-driven member by track length: the Fast member
    takes the longer track at authoring time.
@@ -199,7 +198,7 @@ The job agents route away from the family by mistake: a performer who follows a 
 3. `upload_asset` the style frame of the singer and the isolated vocal slice (see the `scenario`
    skill) to get asset ids.
 4. `model_run` with `dry_run=true` and the exact
-   `parameters={"audio": "asset_vocal", "image": "asset_frame", "prompt": "The woman sings into the vintage microphone, lips in sync with the vocal: \"Hold the line, I'm coming home.\" She sways slightly, eyes closing on the last word. The camera pushes in.", "resolution": "720p", "cameraMotion": "dolly_in", "fps": 24}`.
+   `parameters={"audio": "asset_vocal", "image": "asset_frame", "prompt": "The woman sings into the vintage microphone, lips in sync with the vocal: \"Hold the line, I'm coming home.\" She sways slightly, eyes closing on the last word.", "resolution": "720p", "cameraMotion": "static", "fps": 24}`.
    Unattended, run only inside the task's budget or count; otherwise report the price and stop.
 5. Repeat `model_run` without `dry_run` and with `wait=false`, then `jobs_wait` with the job id in
    `job_ids`. On timeout, call it again with the returned `pending_job_ids`, never a second
