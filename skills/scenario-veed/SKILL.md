@@ -162,7 +162,8 @@ input and compare. Unattended, only inside the task's budget or count; otherwise
    price and stop.
 6. Run the same payload with `wait=false`, then `jobs_wait` on the job id. On timeout, call
    `jobs_wait` again with `pending_job_ids`, never a second `model_run`.
-7. `asset_display` the clip. Check closed consonants (b, m, p), teeth and the frame rate.
+7. `asset_download` the clip. Crop the mouth in every frame: the lips close on b, m and p, and the
+   teeth stay whole. Read the frame rate with `ffprobe` (25 fps on Fabric 2.0 at authoring time).
 
 For several lines, run the shortest one first and watch it before the rest.
 
@@ -171,9 +172,10 @@ For several lines, run the shortest one first and watch it before the rest.
 Keep checks light: use what the job already returns, then one local look at the file. Run a heavier
 check only when the brief depends on that property.
 
-- `job_get`: on `failure`, read `hint` (minimum length, no face), not the error text.
+- On a failed job, read `hint` (minimum length, no face), not the error text.
 - `ffprobe`: duration within one second of the source, audio stream present.
-- Dub: extract the audio, transcribe it with the target language set, and compare with the expected
+- Dub: extract the audio, transcribe it with the target language set (with a local tool if one is
+  installed, else a `recommend` `audio2txt` member as a billed call), and compare with the expected
   translation; every `keyterms` entry must appear as written. Only when the brief depends on the
   translation.
 

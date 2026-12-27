@@ -44,7 +44,7 @@ voice inside the call: that model must exist first.
 - **Output format**: WAV exists on the speech members alone, raw PCM on Sound Effects; elsewhere
   `outputFormat` is MP3 or Opus, absent on Dubbing and Voice Isolator.
 - **Repeatability**: `seed` exists except on Sound Effects, Dubbing, and Voice Isolator. Same seed
-  and settings reproduce the same audio, so change `seed` for another take.
+  and settings reproduce the same audio, so change `seed`, or leave it empty, for another take.
 - **Batches**: no member takes `numOutputs`. A batch of takes is parallel runs with distinct `seed`
   values, each priced alone. Two `[Verse]` blocks in one run return one file with no split point.
 - **Cost** rides the content (`text`, `durationSeconds`, `sections`, `file` or `audio`): `dry_run`
@@ -177,7 +177,7 @@ the schema default is `en`. It replaces the track and never re-animates lips.
 - No voice choice, speaker count, or time range exists.
 - Cost rides the file: cut it first (`model_scenario-video-cut`, `model_scenario-audio-cut`).
 
-The two voice converters and Voice Isolator take `audio` only, whatever the catalog blurb says.
+The two voice converters and Voice Isolator take `audio` only.
 
 ## When to pick this family, when to look elsewhere
 
@@ -204,7 +204,7 @@ stays.
 The extract, cut, and compose ids below are fixed: each is Scenario's single deterministic tool for
 its operation, so discovery would only re-derive it.
 
-1. `model_schema_get`, then `model_run`, `model_scenario-audio-extract` with
+1. `model_schema_get`, `dry_run`, then `model_run`, `model_scenario-audio-extract` with
    `parameters={"video": "asset_clip"}` and `wait=false`, then `jobs_wait` until no
    `pending_job_ids` remain.
 2. `search` with `target="models"`, `query="elevenlabs voice changer"`, `public=true`. Prefer the
@@ -219,7 +219,7 @@ its operation, so discovery would only re-derive it.
    job id, re-called with `pending_job_ids` on timeout, never a second `model_run`.
 6. `asset_display` the result and listen: same words, same pacing, new voice. `asset_download` with
    no `format` saves it.
-7. `model_schema_get`, then `model_run`, `model_scenario-compose-video` with
+7. `model_schema_get`, `dry_run`, then `model_run`, `model_scenario-compose-video` with
    `parameters={"layers": [{"source": "asset_clip", "mute": true}, {"source": "asset_new_voice"}]}`,
    then `jobs_wait` as in step 5. The same compositor lays a Music bed under a video; layer contract
    in the `scenario-video-assembly` skill.
@@ -247,22 +247,18 @@ depends on it.
 
 ## What you can control and keep consistent
 
-- **Voice** (`voiceId` or `publicVoice`, contract above): one voice held per character across lines,
-  and the target voice when re-voicing.
+- **Voice** (`voiceId` or `publicVoice`): one voice per character across lines.
+
 - **Delivery** (tags in `text` on speech; `stability`, `similarityBoost`, `styleExaggeration` on
   Voice Changer): emotion where a line turns, closeness and expression of a converted voice.
 - **Timed sections** (`sections[]` on Music Advanced and Extend): `durationSeconds` places a hit,
   drop, or silence; `contextAdherence` smooths or contrasts neighbors; source slices keep chosen
   seconds.
-- **Length, vocals, loop** (`durationSeconds`, `forceInstrumental` on Music; `loop`,
-  `promptInfluence` on Sound Effects): fit a cut, drop vocals, repeat a bed, trade variety for
-  fidelity.
-- **Key terms and language** (`keyterms`, `targetLang` on Dubbing): names stay as written, one
-  language per run.
+- **Length, vocals, loop** (`durationSeconds`, `forceInstrumental`, `loop`, `promptInfluence`): fit
+  a cut, drop vocals, repeat a bed, trade variety for fidelity.
 
 ## Common mistakes
 
-- Setting `publicVoice` next to `voiceId`: a set `voiceId` always wins.
 - Looking for a speed or language field on speech: delivery is written into `text`.
 - Leaving speaker names or headers in `text`, or two speakers in one run: one voice reads it all.
 - Writing "instrumental" in a Music prompt instead of `forceInstrumental`; Music Advanced has no
@@ -270,6 +266,6 @@ depends on it.
 - A whole scene, a count, or a sequence in one Sound Effects prompt: use the one-sound-per-run
   steps.
 - Expecting lip sync from Dubbing: the picture does not change.
-- Repeating a run for a new take without changing `seed`: the same audio comes back.
+- Repeating a run with the same `seed` for a new take: the same audio comes back.
 - Carrying one member's caps to another: characters, seconds, sections, and source length each
   differ by lane.

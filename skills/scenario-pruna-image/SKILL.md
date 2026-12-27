@@ -1,6 +1,6 @@
 ---
 name: scenario-pruna-image
-description: "Use when generating or editing images with Pruna's P-Image models on Scenario via MCP: text-to-image up to 8 MP, edits by instruction or mask, composites from up to 10 images, transparent cut-outs, a style reference, posters with exact in-image text, virtual try-on of garments on a person, or upscaling a still. Keywords: Pruna, P-Image 2, P-Image Edit, P-Image Ideogram, P-Image Try-On, P-Image Upscale, txt2img, img2img, inpaint, thinking, turbo."
+description: "Use when generating or editing images with Pruna's P-Image models on Scenario via MCP: text-to-image up to 8 MP, edits by instruction or mask, composites from up to 10 images, transparent cut-outs, a style reference, posters or packaging with exact in-image text, virtual try-on of garments on a person, or upscaling a still. Keywords: Pruna, P-Image 2, P-Image Edit, P-Image Ideogram, P-Image Try-On, P-Image Upscale, txt2img, img2img, inpaint, thinking, turbo."
 license: MIT
 ---
 
@@ -23,10 +23,10 @@ Treat `model_schema_get` as the contract. Rules below marked "to test" come from
 guidance or from practitioner reports on related open-weight models, untested on Scenario at
 authoring time: check the first output.
 
-Connection and the core loop: see the `scenario` skill in this repo. If a sibling skill named here
-is missing from your available skills, load it with `skill_get` (Scenario MCP) or ask the user to
-install it (https://github.com/scenario-labs/skills#install); unattended, proceed from tool schemas
-and flag the gap.
+Connection and the core loop: see the `scenario` skill. If a sibling skill named here is missing
+from your available skills, load it with `skill_get` (Scenario MCP) or ask the user to install it
+(https://github.com/scenario-labs/skills#install); unattended, proceed from tool schemas and flag
+the gap.
 
 Unattended, every billed call counts (drafts, comparisons, retries, `prompt_spark`): stay inside the
 task's budget or count, else report the price and stop.
@@ -95,15 +95,20 @@ Facts an agent guesses wrong:
   prompt, `high` can add detail nobody asked for. Raise one step only when a named requirement
   failed.
 - **P-Image 2.** Draft with `mode: "speed"` or `"cost"` (cheapest, may wait longer) at a low
-  `megapixels`, then finish in `quality`. `max` takes 20 to 40 seconds longer. 8 MP is generated at
-  4 MP and upscaled. A size or mode change may give a different image on the same seed (to test).
+  `megapixels`, then finish in `quality`. A run with references is billed at 1 MP or more, so going
+  lower saves nothing. `max` takes 20 to 40 seconds longer. 8 MP is generated at 4 MP and upscaled.
+  A size or mode change may give a different image on the same seed (to test).
 - **P-Image Edit.** Keep `turbo: true` for a simple single change. Set `turbo: false` for
-  composites, text edits, and restyles: the schema recommends it for complicated tasks. At authoring
-  time, a first composite run with `turbo: false` kept image 1's ratio and scene and added a contact
-  shadow. But "about one quarter of the frame height" gave a bottle at 44 percent. And "keep the
-  label from image 2" made it draw a label the source bottle did not have. The rerun that passed
-  (about 28 percent of the height, no label) stated the size as a scene fact and the label as an
-  exclusion, as in the worked example below. Name only what image 2 really has.
+  composites, text edits, and restyles: the schema recommends it for complicated tasks.
+  - No wording fixes an object's size. At authoring time "about one quarter of the image height"
+    gave a bottle at 44, 28, and 10 percent, and "the whole closed bottle is as tall as the red
+    armchair" gave 27 percent on one run and 12 on another. Ask once with a landmark, then measure.
+    When the size is a requirement, do not re-roll: cut the object out, scale it, and paste it with
+    a soft shadow onto the source photo locally.
+  - Name only what image 2 really has: "keep the label" drew a label on a plain bottle.
+  - The whole scene is redrawn: a 1152 by 864 photo came back at 1184 by 896 with furniture 2 to 5
+    px off. When the rest must stay identical, paste the object's area over the source photo
+    locally.
 - **P-Image Try-On.** Each garment image adds cost. The schema advises against `turbo` with four or
   more garments, and recommends up to 6 garments although 11 are accepted.
 - **P-Image Upscale.** Use it as a finisher on an approved image. Outputs of 5 MP or more cost more.
@@ -132,7 +137,7 @@ before rerolling (to test).
   keep line on every round.
 - Make one change per run. Chain edits by passing each output back as image 1.
 - For text, quote both strings: `Replace "OPEN" with "CLOSED", same letter style, size and place`.
-  Regenerate a dense multi-panel layout instead of editing it.
+
 - For several images, image 1 is the one edited and sets the ratio. Give every other image a role by
   number: "the person from image 1 wears the jacket from image 2".
 - The provider documents 1 to 5 input images and the schema accepts 10. Images past the fifth are to
@@ -146,7 +151,7 @@ time: check the first output.
 - An element named in the prompt but absent from the source gets drawn, or its color leaks.
 - For a full restyle, name the style first and end with "same pose, same layout, same framing". A
   list of objects to keep held those objects in the old style.
-- An edit redraws the whole image, so pose and small details can drift. Compare with the source.
+
 - An `aspectRatio` other than the source's is accepted, and the schema does not say whether the
   frame is extended, redrawn, or cropped. Test it before using it as an outpaint.
 
@@ -163,9 +168,11 @@ metallic fabric were the usual failures: route those to a general-purpose editin
 Hard limits decide first:
 
 - Mask, style image, and transparent output exist on P-Image 2 only.
-- No size control on P-Image Edit beyond the ratio. Read the delivered size with `asset_get`.
+- No size control on P-Image Edit beyond the ratio.
+
 - No reference image on P-Image Ideogram.
 - No edge, depth, or pose map on any member, except the pose image of P-Image Try-On.
+- Crops, exact composites, and other tool-model edits: `scenario-image-editing`.
 
 Each job then has two lanes. Purpose-built: a member with fixed inputs for the job (try-on, upscale,
 text rendering). General-purpose: a frontier image model that generates and edits from many
@@ -177,20 +184,21 @@ only inside the task's budget or count; otherwise report both prices.
 ## Worked example: a product placed into a scene
 
 1. `search` with `target="models"`, `query="p-image"`, `public=true`. Take the edit member, e.g.
-   `model_p-image-editing` (a live hit at authoring time: re-discover each session). Stop and report
-   on `no_match`.
+   `model_p-image-editing` (a live hit at authoring time: re-discover each session). No hit: stop
+   and report.
 2. `model_schema_get` with that id: field names, the `turbo` default, and the ratio list.
 3. `upload_asset` the scene photo and the product photo (see the `scenario` skill) for two asset
    ids.
 4. `model_run` with that `model_id`, `dry_run=true`, and
-   `parameters={"referenceImages": ["asset_scene", "asset_product"], "prompt": "Place the perfume bottle from image 2 on the marble counter in image 1, left of the sink. The bottle is small in the frame: its height is about one quarter of the image height, with a wide area of empty counter around it. Keep the bottle's shape and cap from image 2 exactly, with no label and no text added. Light it from the window on the right like the rest of image 1, with a small contact shadow under the bottle. Keep everything else in image 1 identical.", "turbo": false, "aspectRatio": "match_input_image", "seed": 1}`.
+   `parameters={"referenceImages": ["asset_scene", "asset_product"], "prompt": "Place the perfume bottle from image 2 on the marble counter in image 1, left of the sink. The whole closed bottle is as tall as the faucet beside it, with empty counter around it. Keep the bottle's shape and cap from image 2 exactly, with no label and no text added. Match the existing light of image 1, with a small contact shadow under the bottle. Keep everything else in image 1 identical.", "turbo": false, "aspectRatio": "match_input_image", "seed": 1}`.
    Unattended, run it only inside a count or budget the task states; otherwise report the estimate
    and stop.
 5. Repeat `model_run` without `dry_run` and with `wait=false`, then `jobs_wait` with the returned
    job id, re-called with `pending_job_ids` on timeout, never a second `model_run`.
 6. `asset_display` the result beside image 1. Check the scale, any invented label or text, and
-   anything that moved in the scene. Fix one thing per follow-up run, with the output as the new
-   image 1, `dry_run` first under the same unattended rule.
+   anything that moved in the scene. Wrong scale: resize the object locally, as above. Another fix:
+   pass the output as the new image 1. One fix per run, `dry_run` first under the same unattended
+   rule.
 7. For a larger file, find P-Image Upscale the same way, `model_schema_get` it, and run it on the
    approved image with `{"image": "asset_result", "upscaleMode": "target", "target": 4}` and both
    enhance switches off, `dry_run=true` first, under the same unattended rule.
@@ -200,7 +208,7 @@ only inside the task's budget or count; otherwise report both prices.
 Keep checks light: use what the job already returns, then one local look at the file. Run a heavier
 check only when the brief depends on that property.
 
-- `asset_get` the output: Edit with `match_input_image` keeps image 1's ratio; compare the size.
+- `asset_get` the output size: Edit follows image 1's ratio, not its exact pixels.
 - Look for text or labels on the object that image 2 does not have.
 - Measure the placed object against the frame (bounding box height over image height) instead of
   trusting the prompt's fraction, only when the brief gives a size.
@@ -217,18 +225,11 @@ check only when the brief depends on that property.
   runs, and how far seeds differ.
 - **Text care and repeatability** (`thinking`, `seed` with `promptUpsampling` off, Ideogram): trade
   speed for layout and spelling, then fix the final prompt.
-- **Upscale fidelity** (`upscaleMode`, `enhanceRealism` off, Upscale): a megapixel target or factor,
-  with the least deviation.
-
-## Related skills
-
-- `scenario-image-editing`: for crops, composites, and other tool-model edits.
 
 ## Common mistakes
 
 - Picking the Deprecated first P-Image from `search`: use P-Image 2.
 - Sending two references with a `mask`, or a mask outside `mode: "quality"`.
-- Setting `imageSize: "2K"` together with `aspectRatio: "custom"`: the size is ignored.
 - Upscaling a rejected image to rescue it: the upscaler does not fix a weak source.
 - Writing a prompt for flat-lay garments on P-Image Try-On, or sending eyewear, gloves, or handheld
   items.

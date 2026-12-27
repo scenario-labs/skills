@@ -15,10 +15,10 @@ prompt. There is no seed, no negative prompt, no resolution field, no mute switc
 per run.
 
 Discover members with `search` (`target="models"`, `query="muse video"`, `public=true`) and treat
-`model_schema_get` as the contract. Connection and the core loop: see the `scenario` skill in this
-repo; model-agnostic video work: the `scenario-video` skill; stills to animate or to use as
-references: the `scenario-image` skill. If a sibling skill named here is missing from your available
-skills, load it with `skill_get` (Scenario MCP) or ask the user to install it
+`model_schema_get` as the contract. Connection and the core loop: see the `scenario` skill;
+model-agnostic video work: the `scenario-video` skill; stills to animate or to use as references:
+the `scenario-image` skill. If a sibling skill named here is missing from your available skills,
+load it with `skill_get` (Scenario MCP) or ask the user to install it
 (https://github.com/scenario-labs/skills#install); unattended, proceed from tool schemas and flag
 the gap.
 
@@ -69,8 +69,8 @@ Call each input by its tag, in the order added: `@Image1` to `@Image20`, `@Audio
 - "Replace the cat in @Video1 with...": the source clip to edit.
 
 An input passed without a role in the prompt is easily ignored. Repeat the visual traits that matter
-(outfit, color, prop) beside the tag: at authoring time four references held three characters on
-model over 20 s with that wording.
+(outfit, color, prop, small marks such as a badge) beside the tag: at authoring time four references
+held three characters on model over 20 s with that wording.
 
 ## Prompting
 
@@ -88,7 +88,9 @@ the sound.
   felt puppet, pixel art, flat 2D, photoreal.
 - **Style.** Name the medium and its motion ("stop-motion on twos"), the light and the lens.
 - **Sound.** List ambience, effects and score after the dialogue. Leave 1 to 2 s after the last
-  line.
+  line. Quiet ambience under a spoken line came back near silent in two authoring-time runs (about
+  -64 dB in the pauses): measure it (`ffmpeg -af volumedetect`), and when the brief needs it, lay an
+  ambience track in the edit.
 - **Image to Video.** The image is the first frame. Describe motion, camera and sound only, not the
   picture again. Lettering, pixel art and embroidery in the still held while the rest moved.
 - **Video to Video.** Say what changes and what stays: motion, camera, timing, set. New narration or
@@ -137,9 +139,10 @@ More tested prompts, one per member, with what each showed:
 Keep checks light: use what the job already returns, then one local look at the file.
 
 - `asset_get` for duration and size: 720p, the ratio asked.
-- `asset_display` first and last frames: characters on model, lettering intact, no drift at the end.
-- Dialogue, only when lines were scripted: a speech-to-text member (find it with `search`) accepts
-  the video directly. Compare the transcript to the quoted lines.
+- `asset_download` the clip and extract its first and last frames: characters on model, lettering
+  intact, no drift at the end.
+- Dialogue, only when lines were scripted: a speech-to-text member (`recommend` with `audio2txt`)
+  accepts the video directly. Compare the transcript to the quoted lines.
 - Video to Video: the source and the result side by side, for the swap in every shot and the motion
   kept.
 
@@ -169,7 +172,6 @@ when the request needs:
 ## Related skills
 
 - `scenario-image`: stills, character sheets and first frames.
-
 - `scenario-video-editing`: trim, resize to 16:9 or 9:16, and join clips.
 - `scenario-video`: for what all video families share.
 

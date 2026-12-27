@@ -613,7 +613,7 @@
     },
     {
       "name": "scenario-gpt-image",
-      "description": "Use when generating or editing images with OpenAI's GPT Image models on Scenario via MCP: text-to-image, instruction edits from reference images, alpha-mask inpainting, markup edits, combining or restyling references, character and product sheets, exact in-image text, transparent cutouts, animated GIF or SVG, pixel sizing to 4K, quality tiers, input fidelity, or Flare versus Sunburst. Keywords: GPT Image 2.6, 2.5, 2, 1.5, OpenAI, DALL-E, gpt-image, ChatGPT image, txt2img, img2img.",
+      "description": "Use when generating or editing images with OpenAI's GPT Image models on Scenario via MCP: text-to-image, instruction edits from reference images, multi-turn or iterative edit chains, mask inpainting, markup edits, restyling references, character and product sheets, exact in-image text, transparent cutouts, animated GIF or SVG, pixel sizing to 4K, quality tiers, or Flare versus Sunburst. Keywords: GPT Image 2.6, 2.5, 2, 1.5, OpenAI, DALL-E, gpt-image, ChatGPT image, txt2img, img2img.",
       "group": "Image model families",
       "path": "skills/scenario-gpt-image",
       "expert": false,
@@ -733,7 +733,7 @@
     },
     {
       "name": "scenario-pruna-image",
-      "description": "Use when generating or editing images with Pruna's P-Image models on Scenario via MCP: text-to-image up to 8 MP, edits by instruction or mask, composites from up to 10 images, transparent cut-outs, a style reference, posters with exact in-image text, virtual try-on of garments on a person, or upscaling a still. Keywords: Pruna, P-Image 2, P-Image Edit, P-Image Ideogram, P-Image Try-On, P-Image Upscale, txt2img, img2img, inpaint, thinking, turbo.",
+      "description": "Use when generating or editing images with Pruna's P-Image models on Scenario via MCP: text-to-image up to 8 MP, edits by instruction or mask, composites from up to 10 images, transparent cut-outs, a style reference, posters or packaging with exact in-image text, virtual try-on of garments on a person, or upscaling a still. Keywords: Pruna, P-Image 2, P-Image Edit, P-Image Ideogram, P-Image Try-On, P-Image Upscale, txt2img, img2img, inpaint, thinking, turbo.",
       "group": "Image model families",
       "path": "skills/scenario-pruna-image",
       "expert": false,
@@ -837,7 +837,7 @@
     },
     {
       "name": "scenario-kling",
-      "description": "Use when generating or editing video with Kling models on Scenario via MCP: text-to-video, image-to-video with start and end frames, multi-shot scenes, reference-to-video with elements, images, and clips, editing footage by prompt (replace, restyle, relight, remove), motion control, extending a clip, re-rendering a draft, lipsync, avatars, native audio and dialogue, 4K, or a deprecated Kling member. Keywords: Kling V4.5, V4, Flash, V3, Omni, O1, 2.6, 2.5, Kuaishou, T2V, I2V, R2V, V2V.",
+      "description": "Use when generating or editing video with Kling models on Scenario via MCP: text-to-video, image-to-video with start and end frames, takes up to 45 s, multi-shot scenes, reference-to-video with elements, images, and clips, editing footage by prompt, motion control, extending a clip, 480p drafts completed at 1080p, lipsync, avatars, native audio, 4K, or a deprecated Kling member. Keywords: Kling V4.5 Preview, Draft Complete, V4, Flash, V3, Omni, O1, 2.6, 2.5, Kuaishou, T2V, I2V, R2V, V2V.",
       "group": "Video model families",
       "path": "skills/scenario-kling",
       "expert": false,
@@ -876,10 +876,10 @@
       "scenarioAgent": true
     },
     {
-      "name": "scenario-magi-2",
-      "description": "Use when generating video with MAGI-2 on Scenario via MCP: a long clip of 4 to 30 seconds with sound from a timed script, a start image and optional end frame, or tagged reference images, clips and audio, with hard cuts and spoken lines in one pass. Keywords: MAGI-2, Sand AI, text to video, image to video, reference to video, multi-shot, timed prompt, long video, native audio.",
+      "name": "scenario-magi",
+      "description": "Use when generating video with Sand AI's MAGI models (MAGI-2) on Scenario via MCP: 4 to 30 second clips from a timed shot script, cuts that land on cue, spoken lines, exact on-screen text, a first and last frame, tagged image, video and audio references, a blockout or playblast turned into finished shots, game ads from an asset kit, or a job blocked by the content checker. Keywords: MAGI, MAGI 2, Sand AI, T2V, I2V, R2V, multi-shot, timed prompt, long video, dialogue, native audio.",
       "group": "Video model families",
-      "path": "skills/scenario-magi-2",
+      "path": "skills/scenario-magi",
       "expert": false,
       "scenarioAgent": true
     },

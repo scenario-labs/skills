@@ -38,7 +38,7 @@ Three jobs, each with a standard and a Fast member that share one schema:
   uneven loudness.
 - **Standard or Fast**: Fast costs only slightly less and was not reliably faster, with slower runs
   at 1440p and 2160p. It adds details nobody asked for, and it redraws the opening frame more often.
-  Use standard unless the small saving matters.
+  Use standard when a product, face or place must match its still, even for a cheap draft.
 
 ## Prompt
 
@@ -57,7 +57,8 @@ The girl from image 1 walks forward along the pink path in image 3, carrying the
 - Repeat each key prop in every shot. Props and poses did not always carry over a cut.
 - Short on-screen text in quotes comes out right. Long or engraved text slips.
 - Put spoken lines in quotes and name the speaker. Text to Video lines were mostly word for word. On
-  Image to Video some came out wrong or twice: write "said exactly once", and transcribe the result.
+  Image to Video some came out wrong or twice: write "said exactly once", and transcribe the result
+  (`recommend` with `audio2txt`, a billed call).
 
 ## Image to Video
 
@@ -97,17 +98,27 @@ as disposable. Strip it and lay your own (`scenario-video-assembly`).
 
 ## Worked example: a product held from references
 
+References hold the shape, not the brightness. In a backlit room a teal teapot came back far darker
+than its still in three runs, on both tiers, whatever the prompt said about color and light. When
+the color must match, make one still of the product in the place first (`recommend` with `img2img`,
+same budget), check its color against the photo on the same patch of the product, and animate that
+still with Image to Video (`image`, one slow move, the ratio of the still). That run kept the teal,
+but still darkened in the middle of the move: report the difference, or correct it in the edit. A
+camera that turns also invents the parts of the room the photo does not show.
+
+With references, when a close color is enough:
+
 1. `search` with `target="models"`, `query="flux 3.1"`, `public=true`. Image members rank first:
    pick Reference to Video, e.g. `model_bfl-flux-3-1-r2v` (a live hit at authoring time: re-discover
    each session). If it is missing, report that and stop.
 2. `model_schema_get` with that id.
 3. `upload_asset` the product still and the room still (see the `scenario` skill).
-4. `model_run` with `dry_run=true` and
+4. `model_run` with `dry_run=true` and the payload below.
    `parameters={"prompt": "The teapot from image 1 stands on the table in the room from image 2. Single continuous shot, no cuts. The camera moves slowly in a half circle around it. Keep the teapot's shape and color exactly.", "referenceImages": ["asset_teapot", "asset_room"], "aspectRatio": "4:3", "resolution": "720p", "duration": "8"}`.
 5. Unattended, run only inside a budget or count the task states. Otherwise report the price and
    stop.
 6. The same call with `wait=false`, then `jobs_wait`, called again with `pending_job_ids` until none
    remain.
-7. Check the teapot against its still, the shot for cuts, and the last second for drift. Rerun at
-   the delivery resolution only after the 720p take is approved. There is no seed, so the rerun is a
-   new take: check it again.
+7. Check the teapot against its still (shape, then color), the shot for cuts, and the last second
+   for drift. Rerun at the delivery resolution only after the 720p take is approved. There is no
+   seed, so the rerun is a new take: check it again.

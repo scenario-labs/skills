@@ -70,17 +70,17 @@ Rules that keep it working:
 
 The lyric sheet is an arrangement script. Structure tags go on their own line in square brackets:
 [Intro], [Verse], [Pre Chorus], [Chorus], [Hook], [Drop], [Bridge], [Solo], [Build Up], [Inst],
-[Interlude], [Break], [Transition], [Outro]; the schema lists more. Newlines separate lines and a
-blank line reads as a pause. Keep sections to two to four short lines. Put wordless or backing parts
-and short performance cues in parentheses: (ooh), (whispered), (belted). For an instrumental passage
-use [Inst] or [Solo] with a parenthetical cue, never filler words. Keep sound effects and producer
-notes out: practitioners report they break the song.
+[Interlude], [Break], [Transition], [Outro]; the schema names no others. Newlines separate lines and
+a blank line reads as a pause. Keep sections to two to four short lines. Put wordless or backing
+parts and short performance cues in parentheses: (ooh), (whispered), (belted). For an instrumental
+passage use [Inst] or [Solo] with a parenthetical cue, never filler words. Keep sound effects and
+producer notes out: practitioners report they break the song.
 
 The schema bills about 700 characters per billable minute, one to five minutes, at authoring time.
 That count is also the only length lever.
 
 - Size the sheet to the target, then read the delivered duration off `asset_get`. At authoring time,
-  about 175 characters (a Verse, a Chorus and an Outro of two short lines each) gave 70 seconds with
+  about 165 characters (a Verse, a Chorus and an Outro of two short lines each) gave 70 seconds with
   an 8 second intro; about 650 characters gave 165 seconds, with a 17 second intro and the outro
   lines spread over the last 50 seconds; other short sheets gave 44 to 53 seconds. For a 45 to 90
   second track, write about 150 to 250 characters, then read the duration and trim. The model may
@@ -144,7 +144,7 @@ one. When both fit and the track matters, run one brief on each and listen. Pric
 3. Write the sheet for the target, then `model_run` with that `model_id`, `dry_run=true`, and the
    exact
    `parameters={"prompt": "Indie folk ballad, 84 BPM, G major, warm. Soft breathy female voice, sung in English. Fingerpicked guitar and upright bass; quiet verse, fuller chorus with brushed drums, gentle outro that ends on a held chord.", "lyrics": "[Verse]\nPaper lanterns on the river\nCarry what we could not say\n\n[Chorus]\nHold the light a little longer\nTill the morning finds the way\n\n[Outro]\n(ooh)\nHold the light"}`.
-   At authoring time this 175 character sheet returned a 70.0 s MP3: a soft female voice, the lines
+   At authoring time this 165 character sheet returned a 70.0 s MP3: a soft female voice, the lines
    in tag order, the chorus repeated once more, the outro resolving on a held chord. Re-estimate
    after lyric edits: character count moves the price. Unattended, continue only inside the budget
    or count the task states; otherwise report the price and stop.

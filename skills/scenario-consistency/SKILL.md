@@ -157,15 +157,14 @@ share scenes, or when every run needs the same rendering style whatever the subj
 per recurring character and a separate one for the style: a single model carrying both drifts on
 whichever it saw less of. Multi-character scenes composite rather than co-generate, because
 reference slots split attention: generate each identity alone against its baseline, then place them
-together with the edit workflows in `scenario-image-editing`. Dataset size, base choice, and the
+together with an instruction edit (`img2img`). Dataset size, base choice, and the
 quote-before-launch rule: `scenario-model-training`. A trained model never runs by its own id
 (`runs_as` and `run_with`, see `scenario`), and it still takes the baseline-plus-delta prompt:
 training lightens the enumeration, not the delta discipline.
 
 Sprite sheets and animation frames are the hard case: adjacent frames from a general image model
-drift in proportion, scale, and silhouette, which an engine exposes at once. Frames of one character
-come from the video lanes in `scenario-sprite-animation`, where one render holds the identity
-instead of a generation per frame.
+drift in proportion, scale, and silhouette, which an engine exposes at once. Take frames of one
+character from one video render, which holds the identity, never from a generation per frame.
 
 ## Worked example: five poses of one mascot
 
@@ -178,10 +177,10 @@ instead of a generation per frame.
    community fine-tunes and can miss first-party models), take an image family name from any
    image-family skill you have and `search` for it. No reference-capable image model at all: stop
    and report.
-3. One `model_run` per pose, five in all, launched with `wait=false` under the 429 rule above: the
-   byte-identical baseline, the pose alone in the final clause, the hero in the reference field
-   shaped as the schema says: `["asset_hero"]` only under `array: true`. No seed. No control map: a
-   pose map from the hero locks the pose being changed.
+3. One `model_run` per pose, five in all, `dry_run=true` on the first payload, then launched with
+   `wait=false` under the 429 rule above: the byte-identical baseline, the pose alone in the final
+   clause, the hero in the reference field shaped as the schema says: `["asset_hero"]` only under
+   `array: true`. No seed. No control map: a pose map from the hero locks the pose being changed.
 4. `jobs_wait` on the launched ids, re-calling with `pending_job_ids`. After a
    `parallel-custom-jobs` 429, launch the next pose only as a job retires, until all five are done.
    `asset_display` each against the hero; fix drift by tightening the enumeration, not by chaining

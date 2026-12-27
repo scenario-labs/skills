@@ -90,12 +90,12 @@ Enhance takes one `image` and nothing else but `numOutputs`. There is no prompt,
 or strength. Several outputs are alternative versions of the same pass. The schema promises better
 quality with the person's identity kept and states no output size.
 
-Do not count on Enhance to enlarge. At authoring time, one run on a clean 2048 by 2048 portrait
-returned the same size, the same face, and only a subtle change (less lens glare, a slightly cleaner
-background). For a larger file or a visible gain on an already clean photo, call `recommend` with
-`capability="img2img"` and the user's words for an upscale. Run Enhance on the result only if the
-identity pass is wanted. `asset_get` the output for `width` and `height` and compare with the
-source. It is meant for photos of people.
+The output size varies and cannot be set. At authoring time, a clean 2048 by 2048 portrait came back
+at the same size with only a subtle change (less lens glare, a slightly cleaner background), and a
+1200 by 896 edit came back at 2400 by 1792 with sharper hair and fabric. For a larger file or a
+visible gain on an already clean photo, call `recommend` with `capability="img2img"` and the user's
+words for an upscale. Run Enhance on the result only if the identity pass is wanted. `asset_get` the
+output for `width` and `height` and compare with the source. It is meant for photos of people.
 
 ## When to pick this family, when to look elsewhere
 
@@ -138,7 +138,7 @@ count; otherwise report both prices.
 
 Use what the job already returns, then one local look at the file.
 
-- `asset_get` on source and output: compare `width` and `height` (Enhance returned the source size).
+- `asset_get` on source and output: compare `width` and `height` (Enhance may keep or double it).
 - Edit: read the output size against the first reference, and check the first image is the one
   edited.
 - Look at source and output side by side once for the face; the change on a clean source is subtle.
@@ -163,5 +163,5 @@ Use what the job already returns, then one local look at the file.
 - Expecting `numOutputs` to return different subjects: it returns candidates of one prompt.
 - Running the `1K` pick again at `4K` from text and expecting the same photo: no seed exists.
 - Sending a prompt to Enhance: it has none, and no strength or factor either.
-- Assuming Enhance returns a larger file: at authoring time it returned the source size.
+- Assuming Enhance returns a given size: one run kept the source size, another doubled each side.
 - Asking for 3:2, 2:3 or 21:9: the ratio list stops at 16:9, 4:3, 1:1, 3:4 and 9:16.

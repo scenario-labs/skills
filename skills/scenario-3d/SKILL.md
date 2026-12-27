@@ -103,9 +103,8 @@ chest's `lid`, `body`, and `padlock` returned as those node names.
 
 Multi-view models take several images of one subject; read the count and fields off
 `model_schema_get`. Side fields follow the subject: on the Tripo multi-view members at authoring
-time, `leftImage` was the character's own left (nose toward frame left), `rightImage` the mirror. A
-sheet labeled by the viewer's side reverses them, and a swapped pair can fuse front and back into
-one shell.
+time, `leftImage` was the character's own left (nose toward frame left). A sheet labeled by the
+viewer's side reverses them, and a swapped pair can fuse front and back into one shell.
 
 ## Texture and lighting controls
 
@@ -121,8 +120,6 @@ before promising a look. Authoring-time examples from the Tripo members:
 - `pbr`: the P2 generators defaulted it off (on forces texturing, billed as such); the 3.1
   generators and the texturing member defaulted it on, then ignored the texture parameters. Read its
   description and say which won.
-- No Tripo member exposed symmetry: a result unlike the vendor's own app may come from an app-only
-  setting.
 - Geometry and texture take separate seeds (`seed`, `textureSeed`): hold `seed` and the image, vary
   `textureSeed` for texture variants on one shape.
 - `autoSize` scales the output to real-world meters and defaulted to off: set `true` for a
@@ -157,13 +154,12 @@ Step 2's LLM-based members also edit an existing mesh, prop or character:
 - Some members surface in rigging and UV-unwrap `recommend` calls on their tags alone, with no
   schema field for either.
 
-Several models split a finished mesh into parts: a `recommend` pick. At authoring time vendors
-offered granularity controls or a bundled PBR retexture; image-to-parts members built parts from the
-picture instead. Part separation, joints, materials, and animation are each their own pass. Polygon
-caps differ by topology: read the slider's `max` before promising a count. A named provider feature
-is a valid `search` target, but an empty result or one member's enum does not prove it absent
-platform-wide. `recommend` the unmet need (a hinged prop), inspect the returned schemas, and report
-it unverified if none exposes it. Never invent a call from the provider's site.
+Several models split a finished mesh into parts: a `recommend` pick. Image-to-parts members built
+parts from the picture instead. Part separation, joints, materials, and animation are each their own
+pass. Polygon caps differ by topology: read the slider's `max` before promising a count. An empty
+`search` for a provider feature does not prove it absent: `recommend` the unmet need (a hinged
+prop), inspect the returned schemas, and report it unverified if none exposes it. Never invent a
+call from the provider's site.
 
 ## A staged chain toward game-ready
 
@@ -187,8 +183,7 @@ the chain:
   `smartLowPoly`), or remesh down first.
 - **Checks between steps.** `asset_display` each output. Without a viewer, compare face count, UVs,
   and `dimensions` from `asset_get` between steps, plus the thumbnail asset, which can lag the job
-  by seconds. `hasUVs` proves UVs exist, not a clean layout; an unwrapper's "albedo" PNG may be a
-  preview, not the atlas.
+  by seconds. `hasUVs` proves UVs exist, not a clean layout.
 - **Inherited defects.** Faces rendering dark or inside out are flipped normals, which later steps
   inherit. Scale and pivot can shift between steps, even within one vendor (`autoSize` above):
   confirm both in a DCC before the rig.

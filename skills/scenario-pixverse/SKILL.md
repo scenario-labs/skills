@@ -18,7 +18,7 @@ authoring-time readings. **Before a V7 run, read
 [references/pixverse-v7.md](references/pixverse-v7.md)**: what 38 clips showed on shot count,
 dialogue, references, and failures.
 
-Connection and the core loop: see the `scenario` skill in this repo; model-agnostic video work: the
+Connection and the core loop: see the `scenario` skill; model-agnostic video work: the
 `scenario-video` skill; joining clips, titles, and captions: the `scenario-video-assembly` skill. If
 a sibling skill named here is missing from your available skills, load it with `skill_get` (Scenario
 MCP) or ask the user to install it (https://github.com/scenario-labs/skills#install); unattended,

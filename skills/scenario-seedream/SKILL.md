@@ -64,7 +64,7 @@ The input combination picks the job:
   none exposes that field. Send the pixels and read the delivered size from `asset_get`. 5.5 caps
   the total near 8.3 million pixels: 2880x2880 or 3840x2160 fit, 4368 on both sides does not.
 - **Price**: `referenceImages` and sizing carry `cost_impact` on 5.5 and Pro, only the sequence
-  fields do on Lite, and `size` and `maxImages` do on 5.5 Layerize. Run `dry_run=true` on the exact
+  fields on Lite, and `image`, `size`, `maxImages` on 5.5 Layerize. Run `dry_run=true` on the exact
   payload after touching any; it prices a whole sequence as submitted.
 
 ## Route to a current member
@@ -122,7 +122,7 @@ round. On Pro at authoring time:
 
 ## Write the exact copy into the prompt
 
-5.5 and Pro render legible in-image text; Pro's catalog card also names non-Latin scripts.
+5.5 and Pro render legible in-image text; neither card names non-Latin scripts.
 
 - Say what the asset is, then the layout, then the exact copy in quotes, line by line, with
   position, relative size, weight, and color. Never paraphrase the strings.
@@ -214,8 +214,7 @@ inside the task's budget or count; otherwise report both prices.
   each image a job by position and list what stays (see Prompting and references).
 - **Transparent background** (`background`): a PNG with alpha on 5.5; on Pro, only an existing
   cutout keeps it (see Transparent output).
-- **Sequence mode** (`sequentialImageGeneration`, `maxImages` on Lite): a set of related images from
-  one prompt.
+
 - **Layer split** (part list in `prompt`; `maxImages` and `textRecognition` on 5.5 Layerize): which
   elements separate, how fine the split is, and printed text read back.
 
@@ -229,7 +228,7 @@ inside the task's budget or count; otherwise report both prices.
   on a transparent background.
 - Reusing one member's parameter block on another: 5.5's 4368 px side is past Pro's 3136 cap, Lite
   starts at 1024, a 3000-character prompt is past Lite's cap, and Layerize takes tier enums.
-- Passing `referenceImages` to Layerize or `image` to the generators.
+
 - "Keep everything else" with nothing listed: the model invents (a logo on a plain hoodie, fake
   label text, a mustache after "retain any facial hair"). List what stays, and drop conditional
   clauses about things the reference does not show.

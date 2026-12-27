@@ -10,7 +10,7 @@ license: MIT
 
 Sonilo, an audio family on Scenario, splits along two axes: what the sound is (sound effects or
 instrumental music) and what comes back (a standalone track, or the source video with the generated
-track muxed in, picture untouched). Half the members work on footage that already exists: they add
+track muxed in, picture untouched). Four members work on footage that already exists: they add
 effects to a clip, replace its soundtrack, or lay music under its dialogue. Picking the member whose
 return matches the delivery matters more than any prompt. Treat `model_schema_get` as the contract.
 

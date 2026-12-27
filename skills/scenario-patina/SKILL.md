@@ -86,6 +86,10 @@ material (stone, plaster, wood, fabric, paper, metal foil, ground covers).
 
 - Name the material and its finish: "aged lime plaster, fine mineral grain", "wet cobblestones",
   "brushed brass". Leave out objects, lighting and scenes.
+- Put one finish in one material. "Mirror-polished steel with rust patches" came back as cloudy
+  steel in every authoring-time run, with specks of rust or with large drips. For two contrasting
+  finishes, make two materials and blend them with a mask in the engine (the blend is untested
+  here).
 - Do not name the product the material is for. A suede prompt written around a shoe came back as a
   whole sneaker.
 - Say whether there is a pattern. A wood asked for without that came back as planks, and a road as
@@ -106,26 +110,28 @@ Identify each returned asset with `asset_get` and its `metadata.type`, never by 
 authoring time the labels were `texture-albedo`, `texture-normal`, `texture-smoothness`,
 `texture-metallic` and `texture-height`, plus the base texture on the generating members.
 
-- The roughness request comes back labeled smoothness, and whether the values are inverted is not
-  stated. One authoring-time run (Image to Maps, `maps: ["normal", "roughness"]` on a brick texture)
-  returned exactly `texture-normal` and `texture-smoothness`, with dark mortar and light brick
-  faces: smoothness values. `asset_display` the map for a finish you know (polished against matte)
-  before inverting it, then calibrate roughness in the engine.
+- The roughness request comes back labeled smoothness, and the label does not settle which way the
+  values run. At authoring time, on Material sets of steel with rust, one map had rust bright and
+  steel dark (176 against 46: roughness), and another had them 10 levels apart, too flat to tell. An
+  Image to Maps run on brick looked like smoothness. On each set, measure the map at two finishes
+  you know (polished against matte). Invert only when the polished one is clearly brighter. When
+  they are close, the map does not separate them: set each finish from a color mask instead.
 - The schema says clearing every map skips the PBR step and returns the texture alone. An
   authoring-time run disagreed: an empty `maps` list on Material Extract returned six assets, the
   five maps and the base texture. Count what comes back.
 - A one-entry list is honored: `maps: ["basecolor"]` returned the base texture
   (`inference-txt2img-texture`) and `texture-albedo`. To keep the texture alone, send one map and
   ignore it. `dry_run` prices fewer maps lower.
-- Metalness can be wrong on non-metals: on Image to Maps a pearl surface can read as metal. Drop
-  `metalness` from `maps` for surfaces that are plainly dielectric, or rebuild the metal mask from
-  color.
+- Metalness can be wrong both ways. On Image to Maps a pearl surface can read as metal, and all four
+  steel-with-rust Material runs returned a metallic map black at every pixel. Check it, and when it
+  is wrong rebuild the metal mask from color. Drop `metalness` from `maps` for surfaces that are
+  plainly dielectric.
 - Image to Maps derives usable normal maps from existing color textures.
 
 ## Worked example: a cobblestone set for a street scene
 
 1. `search` with `target="models"`, `query="patina"`, `public=true`. Take the Material member, e.g.
-   `model_patina-material` (a live hit at authoring time: re-discover each session). On `no_match`,
+   `model_patina-material` (a live hit at authoring time: re-discover each session). With no hit,
    stop and report.
 2. `model_schema_get` on the Material member. Read the size bounds, the `maps` values and the
    `tileSize` note.
@@ -137,8 +143,8 @@ authoring time the labels were `texture-albedo`, `texture-normal`, `texture-smoo
    re-called with `pending_job_ids` on timeout, never a second `model_run`.
 5. `asset_get` each returned asset and map `metadata.type` to its role. `asset_display` the
    basecolor: check that it is a flat surface and that the stones are the size intended.
-6. `asset_display` the smoothness-labeled map. Wet stone tops should read as the smooth value:
-   settle the polarity from that before wiring.
+6. `asset_display` the smoothness-labeled map. Wet stone tops are the smooth finish: dark there
+   means roughness values, bright means smoothness. Settle it before wiring.
 7. For 4K maps, repeat the same payload and `seed` with `"upscaleFactor": 4` after a new `dry_run`,
    under the same unattended rule, and wait as in step 4. For a wall course that repeats sideways
    only, set `"tilingMode": "horizontal"`.
@@ -204,7 +210,7 @@ check only when the brief depends on that property.
 - Sending a `mask` without an `image`, or painting the kept area white. White is regenerated.
 - Naming an object or a scene in a material prompt. The result stops being a flat surface.
 - Wiring the smoothness-labeled map as roughness, or inverting it, without looking at it first.
-- Trusting metalness on pearl, glazed or wet non-metal surfaces. Check it or leave it out.
+- Trusting metalness, on pearl, glazed or wet non-metals and on bare metal alike. Check it.
 - Sending a scene photo to Image to Maps. Flatten the surface with Material Extract first.
 - Mapping outputs by order. Read `metadata.type`.
 - Re-running because `jobs_wait` timed out. Re-call it with `pending_job_ids`.

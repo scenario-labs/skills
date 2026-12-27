@@ -85,16 +85,19 @@ Rules the tables do not show (authoring-time figures, re-read each session):
 
 ## Retake and extend
 
-**Retake** regenerates one section and returns everything outside it unchanged. The change is
-located in time only: no mask, nothing held inside the section.
+**Retake** regenerates one section and blends it into the rest. The change is located in time only:
+no mask, nothing held inside the section.
 
+- **The rest comes back close, not identical.** On a 4 s clip at authoring time, the picture drifted
+  up to 0.6 s outside a 2 s section, and `replace_video` changed its sound. For an exact rest, scale
+  the output to the source size, match its brightness, join it where the two match again or blend a
+  few frames inside a fixed window, and lay the source track over it (`scenario-video-assembly`).
+- A new picture over speech gets new lips: place the section in a pause, or lip-sync afterwards.
+- Left and right can swap: a wave asked from the right hand came from the left.
 - Select only the span with the defect and reissue roughly the prompt that made the clip.
-- The section rejoins the original at both ends. Write events that enter and leave ("a whale swims
-  past behind her"). **Write the whole section, not only the event.**
-- At authoring time, on a 2 s section, a prompt naming only the event ("a cyclist rides past behind
-  the man, bell rings") returned the original action with no cyclist. Restating the whole scene (the
-  man keeps walking, the cyclist crosses and leaves) showed the cyclist with no jump at either join.
-  The bell was not heard.
+- Write events that enter and leave ("a whale swims past behind her"), and **write the whole
+  section, not only the event**. At authoring time, a prompt with only the event returned the
+  original action.
 - `retakeMode` picks `replace_audio`, `replace_video` or `replace_audio_and_video` (default). The
   prompt carries new sound or dialogue, a line in quotation marks. Sections run from 2 s to about 21
   s. The source runs at least 3 s and at most 32 MB. The bill follows its whole length, and the
@@ -108,8 +111,8 @@ default) a clip of at least 3 s and at most 100 MB. `duration` is the footage ad
 
 - Describe the next actions only. Without a prompt the clip just continues.
 - A clip that is not 16:9 or 9:16 is center-cropped to one of them. Conform the source first.
-- Practitioners report that a new camera angle asked by prompt during an extension does not appear
-  (untested on Scenario at authoring time). Generate that shot apart, with `scenario-ltx`.
+- A new camera angle asked by prompt reportedly does not appear: generate that shot apart, with
+  `scenario-ltx`.
 - Read the delivered length off `asset_get` before chaining a second extension.
 
 ## Carry an edited frame through a shot
@@ -169,16 +172,14 @@ Video Translation translates the speech, re-syncs the lips and keeps the music a
 
 - An edit from a text instruction alone (swap an outfit, change the weather) has no member here.
   Shot Edit needs an edited frame; Retake changes a span of time, not a region.
-- Most `referenceVideos` tools take only a few seconds (per-member caps in the table above) and
-  several return small frames. A delivery-size or long clip needs chunks, or another instrument.
+- Most `referenceVideos` tools take only a few seconds and several return small frames. A
+  delivery-size or long clip needs chunks, or another instrument.
 - Among the one-step tools, relight means day to night, removal means people, added elements mean
   water. Any other change goes through Shot Edit, or Compositing for a pasted element.
 - None of these members transfers motion from a pose or depth map.
 
 Call `recommend` with `video2video` and the user's own words, and read the whole list: purpose-built
-members can sit well below the top. A fixed tool suits a pipeline step. A general-purpose model
-edits from a clip plus an instruction, and decides more by itself. Test close pairs on the same
-clip.
+members can sit well below the top.
 
 ## Check the result
 
@@ -186,8 +187,7 @@ clip.
   authoring time).
 - Look: frames every 0.5 s in one contact sheet.
 - Section only, when the brief limits the edit to a window: the frame difference to the source (at
-  the output size) stays at the baseline outside the section and rises inside.
-- Added sound: listen to one take, only when the brief depends on it.
+  the output size) rises inside, and shows how far the change spills outside.
 
 ## Worked example: retake a faulty two seconds
 
@@ -204,19 +204,17 @@ A 10 s clip is good except from 4 s to 6 s, where a hand deforms.
 5. Repeat `model_run` without `dry_run` and with `wait=false`, then `jobs_wait` with the job id in
    `job_ids`. On timeout, call it again with the returned `pending_job_ids`, never a second
    `model_run`.
-6. `asset_display` the result. Watch both joins, at 4 s and 6 s, with sound.
+6. `asset_download` the result. Check both joins, at 4 s and 6 s, and the sound against the source.
 
 ## What you can control and keep consistent
 
 - **Time window** (Retake `startTime`, `duration`, `retakeMode`): redo one span, picture, sound or
-  both, the rest returned as is.
-- **Added footage** (Extend `extendMode`, `duration`): 2 to 20 s before or after the clip.
+  both. For an exact rest, lay the source back.
 - **Edited frames** (Shot Edit `keyframeImages`, `keyframeTimes`, `editStrength`): a change painted
   on stills carried through the clip at chosen seconds.
 - **Look and pinned moments** (Layout to Render `image`, `keyframeImages`, `keyframeTimes`; Render
   to Real `image`, `intensity`): motion and camera kept, look set by one image, up to 3 stills
   pinned.
-- **Languages** (Video Translation `targetLanguages`, `mode`): one dubbed version per language.
 - **Framing** (Video Reframe `anchor`, `aspectRatio`): where the original sits in the new shape.
 
 ## Common mistakes

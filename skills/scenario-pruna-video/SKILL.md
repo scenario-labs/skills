@@ -66,7 +66,7 @@ Clip-in members at authoring time:
 
 | Member                | Source                                     | Output                                                               | Switches                                 |
 | --------------------- | ------------------------------------------ | -------------------------------------------------------------------- | ---------------------------------------- |
-| P-Video Edit          | mp4, up to 15 s, 100 MB                    | no size or length field; follows the source                          | `draft`, `promptUpsampling`, `saveAudio` |
+| P-Video Edit          | mp4, up to 15 s, 100 MB                    | source length; a draft came back 480p, 25 fps                        | `draft`, `promptUpsampling`, `saveAudio` |
 | P-Video Animate       | MP4, up to 2 min, 100 MB                   | 720p or 1080p, as long as the driver                                 | `targetFps`, `saveAudio`                 |
 | P-Video 2 Pro Replace | MP4, MOV, WebM, 1 to 120 s, 10 MB          | 480p to 4k; default 768p, higher is upscaled in the same run         | `saveAudio`, `ignoreAudio`               |
 | P-Video 2 Pro Lipsync | face visible, up to 10 min, 200 MB         | the shorter of video and audio, up to 60 s; source size, up to 1080p | none                                     |
@@ -200,8 +200,7 @@ budget or count; otherwise report both prices.
 
 ## Check the result
 
-Keep checks light: use what the job already returns, then one local look at the file. Run a heavier
-check only when the brief depends on that property.
+Use what the job already returns, then one local look at the file.
 
 - `ffprobe` duration, size and streams (5.04 s at 848x480 with an audio stream in one run at
   authoring time). Read them on the file.
@@ -219,7 +218,6 @@ check only when the brief depends on that property.
   first two, the speech on the last two.
 - **Named references** (2 Pro Reference): keep a character or product, borrow motion, follow a
   track.
-- **Who becomes whom** (`images`, `instructionPrompt` on 2 Pro Replace): one or two people.
 - **Driver and character** (`video`, `image` on Animate): one driver gives several characters the
   same motion.
 
@@ -228,8 +226,6 @@ check only when the brief depends on that property.
 - Carrying a field name across members: `promptUpsampler: "off"` on one, `promptUpsampling: false`
   on the next.
 - Setting `aspectRatio` beside `image` and expecting it to apply.
-- Sending P-Video 2 Pro Reference a prompt with no image, video, or keyframe.
 - Passing a reference clip to P-Video 2 Pro Reference to edit it: use P-Video Edit to keep footage.
 - Expecting P-Video 2 Pro Lipsync to return more than 60 s: split the clip and the speech first.
-- A source over 10 MB on P-Video 2 Pro Replace, or a third person picture.
 - Leaving P-Video Animate on its 1080p default for a test pass.

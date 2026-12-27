@@ -169,14 +169,14 @@ otherwise report both prices.
 3. `model_schema_get` with that id: confirm the reference arrays, `duration` values, and the
    `resolution` and `promptEnhancement` rules.
 4. `model_run` with `dry_run=true` and the exact
-   `parameters={"prompt": "<Picture 1> is the bottle, label facing camera. <Picture 2> is the kitchen counter it stands on. Slow push in on the bottle as a hand sets a glass beside it. Morning window light. Sound: glass on stone, quiet room.", "referenceImages": ["asset_product", "asset_place"], "duration": "5", "resolution": "480p", "aspectRatio": "16:9", "seed": 7}`.
+   `parameters={"prompt": "<Picture 1> is the bottle, label facing camera. <Picture 2> is the kitchen counter it stands on. Slow push in on the bottle as a hand sets a glass beside it. Morning window light. Sound: glass on stone, quiet room.", "referenceImages": ["asset_product", "asset_place"], "duration": "5", "resolution": "480p", "aspectRatio": "16:9", "promptEnhancement": "disabled", "seed": 7}`.
    Unattended, run only inside a budget or count the task states; otherwise report the price and
    stop.
 5. Repeat `model_run` without `dry_run` and with `wait=false`, then `jobs_wait` with the returned
    job id, re-called with `pending_job_ids` on timeout, never a second `model_run`.
-6. `asset_display` the result and check the label against the photo. Once the shot is right, rerun
-   at the delivery `resolution` after a new `dry_run`, inside the same budget, and check it again:
-   the `seed` repeats a result only with identical inputs.
+6. `asset_download` the result and check the product against the photo: shape, parts, color, label.
+   Once the shot is right, rerun at the delivery `resolution` after a new `dry_run`, inside the same
+   budget, and check it again: the `seed` repeats a result only with identical inputs.
 
 ## Check the result
 
@@ -187,9 +187,10 @@ check only when the brief depends on that property.
   audio track at authoring time. Seconds asked are a request; read them on the file.
 - One contact sheet (`ffmpeg` tile, 1600 px wide): subject, scene, mouth moving, and for a cutaway a
   framing that is not a copy of either photo.
-- A spoken line: extract the audio (`ffmpeg -i clip.mp4 -vn -ac 1 -ar 16000 a.wav`) and run a local
-  speech-to-text check once against the quoted line, only when a line is quoted. Lip sync and voice
-  quality need a person.
+- A spoken line, only when a line is quoted: extract the audio
+  (`ffmpeg -i clip.mp4 -vn -ac 1 -ar 16000 a.wav`) and `upload_asset` it: `asset_get` returned a
+  `transcription` of clear speech at no charge at authoring time. With none (sound under the voice),
+  use a `recommend` (`audio2txt`) member as a billed call. Lip sync and voice quality need a person.
 
 ## What you can control and keep consistent
 

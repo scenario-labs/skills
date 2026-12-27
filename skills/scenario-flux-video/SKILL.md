@@ -17,11 +17,11 @@ Picking the member is picking the job. Three generations of contract coexist:
 
 Discover members with `search` and treat `model_schema_get` as the contract.
 
-Connection and the core loop: see the `scenario` skill in this repo; model-agnostic video work:
-`scenario-video`; cutting clips together: `scenario-video-assembly`. If a sibling skill named here
-is missing from your available skills, load it with `skill_get` (Scenario MCP) or ask the user to
-install it (https://github.com/scenario-labs/skills#install); unattended, proceed from tool schemas
-and flag the gap.
+Connection and the core loop: see the `scenario` skill; model-agnostic video work: `scenario-video`;
+cutting clips together: `scenario-video-assembly`. If a sibling skill named here is missing from
+your available skills, load it with `skill_get` (Scenario MCP) or ask the user to install it
+(https://github.com/scenario-labs/skills#install); unattended, proceed from tool schemas and flag
+the gap.
 
 Unattended, every billed call counts (drafts, comparisons, retries, `prompt_spark`): stay inside the
 task's budget or count, else report the price and stop.
@@ -208,7 +208,8 @@ Use what the job already returns, then one local look at the file.
   for `duration` 5), audio stream present or absent as asked.
 - Keyframes: extract the frames at index / 24 seconds into one contact sheet and look once.
 - Cuts, only when the brief asks for one continuous shot:
-  `ffmpeg -i clip.mp4 -vf "select='gt(scene,0.05)',metadata=print" -f null -` lists hard cuts.
+  `ffmpeg -i clip.mp4 -vf "select='gt(scene,0.05)',metadata=print" -f null -` lists candidates
+  (frame 2 is usually false).
 
 ## What you can control and keep consistent
 
@@ -216,14 +217,12 @@ Use what the job already returns, then one local look at the file.
   hold a character, product, place, or sound, or borrow a clip's motion.
 - **First and last frame** (`image` plus `endImage` on First Last Frame, `lastFrameImage` on Max
   Image to Video): fix where a shot opens and lands.
-- **Keyframes pinned to frame numbers** (`keyframes`): decide when each image appears.
-- **Duration** (`duration`, 5 to 20 s): sets the clip length and bounds the keyframe indexes.
+- **Keyframes** (`keyframes`): decide when each image appears.
 - **Continuation from a clip** (`video` plus `duration` on Extend): the new part starts on the
   source's last frames, so pieces chain.
 - **One instruction on an existing clip** (`prompt` on Edit): change the look while motion, timing,
   and framing are kept.
 - **Seed** (`seed`, Max only): move one prompt clause at a time on the same take.
-- **Sound off** (`generateAudio` false, FLUX.3 and Max): build one track for a whole sequence.
 
 ## Common mistakes
 
@@ -231,7 +230,6 @@ Use what the job already returns, then one local look at the file.
 - **Pinning a character sheet as a keyframe or start frame**: the image is shown as a frame, white
   background included. Pass it as a reference on 3.1, or build the actual frame first (`recommend`
   with `img2img`).
-- **Sending `generateAudio` or `seed` to a 3.1 member**: neither field exists there.
 - **Using `endImage` on the Max member or `lastFrameImage` on the first-last-frame one**: the
   end-frame field has a different name per member.
 - **Describing the whole scene to Edit**: write the change, and name what must stay only when it

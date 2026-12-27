@@ -58,9 +58,19 @@ FIBO runs in one of three modes, and the schema states they cannot be combined:
    reproduces the image. With a new `prompt` it refines it, and the image itself is not sent back.
    No reference image, no `style`.
 
+A refine redraws the subject. At authoring time a one-line recolor with the same seed kept the wall,
+light and framing but lost a figurine's railing, redrew its roof, and gave a dull blue for "cobalt
+blue". The same request to FIBO Edit, with the picture in `referenceImages`, kept the shape and
+landed the color. When only one attribute may change, use FIBO Edit. If you do refine, name the
+parts to keep: a run that listed the railing, roof, windows and door moved only a few railing posts
+and window panes.
+
+`dry_run` does not check the mode rules: it priced `21:9` with `4MP` and a `style` without an error.
+
 One of `prompt`, `referenceImages` or `structuredPrompt` must be set.
 
-Sizing is `aspectRatio` (21 values, default `1:1`) and `resolution`, which is a cost input:
+Sizing is `aspectRatio` (21 values, default `1:1`) and `resolution`, a cost input that `dry_run`
+priced the same at both values at authoring time:
 
 - `1MP` (default) gives about one megapixel at every ratio: 1024 by 1024, or 1408 by 792 at 16:9.
 - `4MP` sets the longer side to 2048 px. Only `1:1` reaches four megapixels; 16:9 gives 2048
@@ -69,7 +79,7 @@ Sizing is `aspectRatio` (21 values, default `1:1`) and `resolution`, which is a 
   1:5.
 
 For a series, set `seed` yourself on the first run and store the structured prompt with the asset.
-Each later image is then a refine of a known base instead of a fresh draw.
+Each later image is then a refine close to a known base instead of a fresh draw.
 
 ## The editor: one image, a mask, or several
 
@@ -132,7 +142,8 @@ count; otherwise report both prices.
    did not return it. Store it next to the asset id.
 6. Variant: `model_run` with `dry_run=true`, then `wait=false` and `jobs_wait` as above, with
    `parameters={"structuredPrompt": "<the JSON from step 5, unchanged>", "prompt": "Change the counter to dark walnut. Keep everything else.", "aspectRatio": "4:5", "resolution": "1MP", "seed": 4120}`.
-   No `style` and no `referenceImages` in this mode.
+   No `style` and no `referenceImages` in this mode. Compare the subject's shape with the first
+   result: if it drifted, send the approved picture to FIBO Edit instead.
 7. Final size: repeat the approved payload with `resolution: "4MP"` after a new `dry_run`, under the
    same budget rule. 4:5 is available at `4MP`.
 
@@ -149,7 +160,8 @@ Use what the job already returns, then one local look at the file.
 ## What you can control and keep consistent
 
 - **Structured prompt and seed** (`structuredPrompt`, `seed` on FIBO): reproduce a result, or refine
-  it by one change, so a product or editorial series stays on one known base.
+  it by one change, so an editorial series stays close to one base. For the same object unchanged,
+  use FIBO Edit.
 - **One inspiring image** (`referenceImages` on FIBO): one picture steers the result; no role is
   stated, so check what it keeps on one run.
 - **Mask** (`mask` on FIBO Edit): limit an edit to the white region of a single image, the rest held
