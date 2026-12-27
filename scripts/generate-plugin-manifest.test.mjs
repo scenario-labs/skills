@@ -5,6 +5,7 @@ import {
   copyFileSync,
   mkdirSync,
   mkdtempSync,
+  readFileSync,
   renameSync,
   rmSync,
   writeFileSync,
@@ -32,15 +33,17 @@ function repo(t) {
     mkdirSync(dirname(join(root, "scripts", file)), { recursive: true });
     copyFileSync(join(scripts, file), join(root, "scripts", file));
   }
-  for (const dir of [`skills/dcc/zbrush/${EXPERT}`, `skills/${CORE}`]) {
+  for (const dir of [
+    `skills/dcc/zbrush/${EXPERT}`,
+    `skills/${CORE}`,
+    "skills/scenario",
+  ]) {
     mkdirSync(join(root, dir), { recursive: true });
     writeFileSync(join(root, dir, "SKILL.md"), "");
   }
-  const groupings = (title) =>
-    writeFileSync(
-      join(root, "skills.sh.json"),
-      JSON.stringify({ groupings: [{ title, skills: [EXPERT, CORE] }] }),
-    );
+  const write = (groupings) =>
+    writeFileSync(join(root, "skills.sh.json"), JSON.stringify({ groupings }));
+  const groupings = (title) => write([{ title, skills: [EXPERT, CORE] }]);
   groupings("Expert tools: ZBrush");
   const run = (file, args) =>
     execFileSync(file, args, {
@@ -57,8 +60,11 @@ function repo(t) {
       "user.email=test@example.com",
       ...args,
     ]);
-  const manifest = () =>
-    run(process.execPath, [join(root, "scripts/generate-plugin-manifest.mjs")]);
+  const manifest = (...args) =>
+    run(process.execPath, [
+      join(root, "scripts/generate-plugin-manifest.mjs"),
+      ...args,
+    ]);
   const staged = () =>
     git("diff", "--cached", "--name-only").trim().split("\n");
   const stagedManifest = () => JSON.parse(git("show", `:${MANIFEST}`));
@@ -67,7 +73,7 @@ function repo(t) {
   git("add", "-A");
   git("commit", "-q", "-m", "init");
   mkdirSync(join(root, "skills/dcc/zbrush-tools"));
-  return { root, git, groupings, manifest, staged, stagedManifest };
+  return { root, git, groupings, manifest, staged, stagedManifest, write };
 }
 
 test("a staged skill move re-stages the manifest it changes", (t) => {
@@ -98,6 +104,54 @@ test("an unstaged skills.sh.json edit stays out of the staged manifest", (t) => 
   groupings("Expert tools: ZBrush 2");
   manifest();
   const [plugin] = stagedManifest().plugins;
-  assert.equal(plugin.name, "01.-expert-tools-zbrush");
+  assert.equal(plugin.name, "01-expert-tools-zbrush");
   assert.ok(plugin.skills.includes(MOVED));
+});
+
+test("a core plugin carries scenario once and the connector", (t) => {
+  const { root, git, manifest, stagedManifest, write } = repo(t);
+  write([
+    { title: "Getting started", skills: ["scenario"] },
+    { title: "3D & Art (2.0)", skills: [CORE] },
+    { title: "Expert tools: ZBrush", skills: [EXPERT] },
+  ]);
+  git("add", "skills.sh.json");
+  manifest();
+  const { plugins } = JSON.parse(readFileSync(join(root, MANIFEST), "utf8"));
+  assert.deepEqual(stagedManifest().plugins, plugins);
+  const [start, art, expert] = plugins;
+  assert.deepEqual(start.skills, ["./skills/scenario"]);
+  assert.deepEqual(art.skills, [`./skills/${CORE}`, "./skills/scenario"]);
+  for (const plugin of [start, art]) {
+    assert.deepEqual(plugin.mcpServers, {
+      scenario: { type: "http", url: "https://mcp.scenario.com/mcp" },
+    });
+  }
+  assert.deepEqual(expert.skills, [`./skills/dcc/zbrush/${EXPERT}`]);
+  assert.ok(!("mcpServers" in expert));
+  // claude.ai refuses the whole marketplace over one other character.
+  for (const { name } of plugins) {
+    assert.match(name, /^[a-z0-9]+(?:-[a-z0-9]+)*$/);
+  }
+});
+
+test("a former plugin name points to the current one, whatever its number", (t) => {
+  const { git, manifest, stagedManifest, write } = repo(t);
+  write([
+    { title: "Images", skills: [CORE] },
+    { title: "Getting started", skills: ["scenario"] },
+  ]);
+  git("add", "skills.sh.json");
+  manifest();
+  assert.deepEqual(stagedManifest().renames, {
+    "01.-getting-started": "02-getting-started",
+    "03.-images": "01-images",
+  });
+});
+
+test("--check fails on a former name whose grouping is gone", (t) => {
+  const { manifest, write } = repo(t);
+  write([{ title: "Pictures", skills: [CORE] }]);
+  manifest();
+  assert.throws(() => manifest("--check"), /no grouping matches .*03\.-images/);
 });
