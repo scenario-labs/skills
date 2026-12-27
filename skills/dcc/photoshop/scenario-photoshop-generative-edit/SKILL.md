@@ -87,8 +87,8 @@ Code: [procedures](references/procedures.md).
 
 **Scenario for Photoshop.** When the plugin's tools are connected and signed in, run this skill's
 image, edit, upscale, expand and background-removal steps through them, as the lead's Live channel
-maps them, gates included; other Scenario steps stay on hosted Scenario MCP. Not tested end to end.
-The calls it replaces: [plugin-route](references/plugin-route.md).
+maps them, gates included; other Scenario steps stay on hosted Scenario MCP. The calls it replaces:
+[plugin-route](references/plugin-route.md).
 
 1. **Intake.** `A.doc_state()`: name, size, mode, bits, profile, active layer, selection bounds.
    Write the brief as one line to change and one line to keep, then route (last Stance bullet).

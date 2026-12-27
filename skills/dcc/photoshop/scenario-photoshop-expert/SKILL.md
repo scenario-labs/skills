@@ -16,7 +16,7 @@ the gap.
 
 **Status (2026-10-23):** every toolkit call in the stages is verified live on Photoshop 27.11
 (macOS) by the live suites. The toolkits changed on 2026-12-27; 30 live cases passed on 28.1.0
-since. Not tested: most of the Live channel, the `social` profile, `app.doAction` and Windows.
+since. Not tested: the `social` profile, `app.doAction` and Windows.
 
 ## Stance (the expert delta)
 

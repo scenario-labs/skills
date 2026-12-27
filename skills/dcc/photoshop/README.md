@@ -37,13 +37,15 @@ lead skill, `scenario-photoshop-expert`.
   development tools, and landed masked with nothing changed outside. The free steps ran on
   2026-10-23 (status, document read, model list, ranking and schema, an upscale capture and its
   price check, a script-made document seen at once).
-- Not run live yet: `inspect_result_previews` on an edit, the toolkit gates after a plugin landing,
-  the upload card on screen, and a masked edit landed through the proposal card with the agent
-  polling `job_status`. The plugin's take checks (`shift_px`, badges), its `lands_unmasked` warning,
-  `DocumentClosed` refusal, apply retry after `PhotoshopBusy` and expand anchors are tested
-  automated only. Paid upscale, expand and cutout landings through the agent tools have not run live
-  either; the panel's own runs of those are verified live. Each specialist's pipeline end to end
-  through the plugin is not tested.
+- Three clean-room agents then ran the route on plugin 0.9.1 on 2026-12-27, for 114.75 CU: an edit
+  with every step on a card, an edit under a spending allowance, and an expand plus a cutout. All
+  results landed as editable layers and no file on disk changed. They found that the plugin's soft
+  mask edge reaches past the user's selection, and that an expand fades over the original's edge.
+  `outside_check` reports neither. The lead's plugin-route now says so, with a mask trim checked
+  live.
+- Not run live: an upscale landing through the agent tools, the plugin's `DocumentClosed` refusal
+  and apply retry after `PhotoshopBusy`, and the key-art, mockups and game-art pipelines through the
+  plugin.
 - Blind grading on seven briefs, one per skill: the same model answered with the skills and from
   memory alone, and a separate grader scored the shuffled pairs without knowing which was which. On
   the final skills: 103 of 105 with the skills (four briefs won, three ties), 95 without. The gain
