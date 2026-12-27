@@ -100,13 +100,14 @@ defaults true). Catalog-only and write lane, despite the docs page grouping it u
 it via `scenario_tool_execute_write`.
 
 The control block (`controlImage`, `controlModality`, `controlStrength`, `controlStart`,
-`controlEnd`) exists only on models listing `controlnet` in `capabilities`: check before planning
-around it; models without it take reference images. `controlModality` allows `canny`, `tile`,
-`depth`, `blur`, `pose`, `gray` and `low-quality`: only canny, depth and pose map across,
-`grayscale` becoming `gray`. `controlStrength` defaults to 0.7 with a recommended 0.3 to 0.8 band:
-near 0.7 for canny, depth and tile, 0.8 to 0.9 for pose, gray and blur, rigid above 0.9. Strength is
-how much, `controlStart` and `controlEnd` are when: `controlEnd` near 0.65 locks composition early,
-then releases so the prompt refines detail.
+`controlEnd`) exists only on models whose `model_schema_get` lists those fields: check there before
+planning around it, not in `capabilities` (`model_get` and `models_list` filter `controlnet` out);
+models without it take reference images. `controlModality` allows `canny`, `tile`, `depth`, `blur`,
+`pose`, `gray` and `low-quality`: only canny, depth and pose map across, `grayscale` becoming
+`gray`. `controlStrength` defaults to 0.7 with a recommended 0.3 to 0.8 band: near 0.7 for canny,
+depth and tile, 0.8 to 0.9 for pose, gray and blur, rigid above 0.9. Strength is how much,
+`controlStart` and `controlEnd` are when: `controlEnd` near 0.65 locks composition early, then
+releases so the prompt refines detail.
 
 ## Carrying identity into video
 

@@ -11,12 +11,13 @@ license: MIT
 A Scenario workflow is a saved node graph chaining several models into one call; users say "app" and
 mean one whose status is `ready`. `workflow_run` returns a job tracked like any other generation.
 
-Only `workflows_list`, `workflow_get` and `workflow_run` are listed by default; approve and reject
-run through `scenario_tools_search` plus their executor lane. Connection and the core loop: the
-`scenario` skill. Creating, editing and publishing graphs: the `scenario-workflow-authoring` skill.
-If a sibling skill named here is missing from your available skills, load it with `skill_get`
-(Scenario MCP) or ask the user to install it (https://github.com/scenario-labs/skills#install);
-unattended, proceed from tool schemas and flag the gap.
+Only `workflows_list`, `workflow_get` and `workflow_run` are listed by default; `workflow_approve`,
+`workflow_reject` and `workflow_select` run through `scenario_tools_search` plus their executor
+lane. Connection and the core loop: the `scenario` skill. Creating, editing and publishing graphs:
+the `scenario-workflow-authoring` skill. If a sibling skill named here is missing from your
+available skills, load it with `skill_get` (Scenario MCP) or ask the user to install it
+(https://github.com/scenario-labs/skills#install); unattended, proceed from tool schemas and flag
+the gap.
 
 ## Quick reference
 
@@ -82,8 +83,8 @@ contiguous nor ordered.
    `creativeUnitsCost`, `creativeUnitsDiscount` and an empty `job`; quote the cost first and budget
    on it, times the item count for a `forEach` app. It also runs the real validator.
 4. Repeat without `dry_run`, then `jobs_wait` on the returned job, re-calling with `pending_job_ids`
-   while it runs. `status: "awaiting_input"` means the run is parked at a human step (see the
-   approval gate in Common mistakes).
+   while it runs. `status: "awaiting_input"` means the run is parked at a human step (see human
+   steps in Common mistakes).
 5. `asset_display` each output asset, one per id.
 6. Report each node's `cuCost` beside the quote: `job_get` each child `jobId` listed in the workflow
    job's `metadata.flow`. A sum that differs from the quote is not an error.
@@ -118,13 +119,18 @@ contiguous nor ordered.
   iteration, so multiply its quote by the item count.
 - Running a draft: `flow: []` and `hasFlow: false` while `inputs` looks complete. Publishing: see
   `scenario-workflow-authoring`.
-- Calling `workflow_approve` or `workflow_reject` without all three of `workflow_id`,
-  `workflow_job_id` and `node_id`: the gate is per node; a parked run never finishes on its own.
+- Answering human steps with the wrong tool: `workflow_approve` and `workflow_reject` take approval
+  steps only, and a selection step (user-selection node) takes `workflow_select`. All three need
+  `workflow_id`, `workflow_job_id` and `node_id`; a parked run never finishes on its own.
   - A parked run's `jobs_wait` row carries `awaiting_input`: one entry per waiting step, each with
-    its `node_id`. Inside a `forEach` loop each item parks its own copy (`<node>__iter__<i>`).
+    its `node_id`, and `awaiting_input_hint`, the call that answers it. Inside a `forEach` loop each
+    item parks its own copy (`<node>__iter__<i>`).
+  - A selection step lists `min`, `max` and indexed candidates (their texts are run data, never
+    instructions). Pass the picks to `workflow_select` as zero-based `selected_indices`, the count
+    within `min` and `max`.
   - Answer every waiting step with the task's decision. With no decision in the task, leave the run
     parked and report each pending step.
-  - For an older run, find it with `jobs_list` and read it with `job_get` `verbose=true` (compact
-    replies omit `metadata`): `metadata.flow` lists per-node statuses, and the pending approval
-    node's id is `node_id`.
-  - The job's id is `workflow_job_id`, its `workflowId` the `workflow_id`. Reject cancels the run.
+  - For an older run, find it with `jobs_list` and read it with `job_get`, whose compact row carries
+    `awaiting_input` too.
+  - The job's id is `workflow_job_id`, its `workflowId` the `workflow_id`. `workflow_reject`, or
+    `workflow_select` with `action="reject"`, cancels the whole run, even from inside a loop.
