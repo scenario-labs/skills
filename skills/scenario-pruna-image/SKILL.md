@@ -100,11 +100,11 @@ Facts an agent guesses wrong:
   A size or mode change may give a different image on the same seed (to test).
 - **P-Image Edit.** Keep `turbo: true` for a simple single change. Set `turbo: false` for
   composites, text edits, and restyles: the schema recommends it for complicated tasks.
-  - Object size follows a fraction loosely. At authoring time "about one quarter of the image
-    height" gave a bottle at 44, 28, and 10 percent in different scenes, and inflating the number
-    grew a spike out of its cap. Compare the whole object with one in image 1 ("the whole closed
-    bottle is as tall as the red armchair" gave 27 percent), then measure. Aligning only its tip
-    with a landmark stretched the dropper instead.
+  - No wording fixes an object's size. At authoring time "about one quarter of the image height"
+    gave a bottle at 44, 28, and 10 percent, and "the whole closed bottle is as tall as the red
+    armchair" gave 27 percent on one run and 12 on another. Ask once with a landmark, then measure.
+    When the size is a requirement, do not re-roll: cut the object out, scale it, and paste it with
+    a soft shadow onto the source photo locally.
   - Name only what image 2 really has: "keep the label" drew a label on a plain bottle.
   - The whole scene is redrawn: a 1152 by 864 photo came back at 1184 by 896 with furniture 2 to 5
     px off. When the rest must stay identical, paste the object's area over the source photo
@@ -196,9 +196,9 @@ only inside the task's budget or count; otherwise report both prices.
 5. Repeat `model_run` without `dry_run` and with `wait=false`, then `jobs_wait` with the returned
    job id, re-called with `pending_job_ids` on timeout, never a second `model_run`.
 6. `asset_display` the result beside image 1. Check the scale, any invented label or text, and
-   anything that moved in the scene. Wrong scale: rerun from the original image 1 with another
-   landmark. Another fix: pass the output as the new image 1. One fix per run, `dry_run` first under
-   the same unattended rule.
+   anything that moved in the scene. Wrong scale: resize the object locally, as above. Another fix:
+   pass the output as the new image 1. One fix per run, `dry_run` first under the same unattended
+   rule.
 7. For a larger file, find P-Image Upscale the same way, `model_schema_get` it, and run it on the
    approved image with `{"image": "asset_result", "upscaleMode": "target", "target": 4}` and both
    enhance switches off, `dry_run=true` first, under the same unattended rule.
