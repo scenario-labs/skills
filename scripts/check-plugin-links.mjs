@@ -30,10 +30,11 @@ function targetsOf(skills) {
   return targets;
 }
 
-// Every `](target)` and `]: target` in the raw text, code samples included.
+// Every `](target)`, `]: target` and `<file:...>` in the raw text, code samples
+// included. Any other autolink needs a web or mail scheme, so it is not local.
 // Prettier's parser takes about 20 ms a file, so only a file where one of these
 // does not resolve is parsed, to tell a broken link from a code sample.
-const candidates = /\](?:\(|:)\s*(?:<([^>\n]*)>|([^\s)]+))/g;
+const candidates = /\](?:\(|:)\s*(?:<([^>\n]*)>|([^\s)]+))|<(file:[^>\s]*)>/gi;
 
 function* destinations(markdown) {
   const nodes = [parsers.markdown.parse(markdown, {})];
@@ -64,7 +65,7 @@ for (const { name, skills } of plugins) {
     if (!/\.(?:md|mdx|markdown|mdown)$/i.test(file)) continue;
     const markdown = readFileSync(file, "utf8");
     const suspect = [...markdown.matchAll(candidates)].some(
-      (match) => !resolves(targets, file, match[1] ?? match[2]),
+      (match) => !resolves(targets, file, match[1] ?? match[2] ?? match[3]),
     );
     if (!suspect) continue;
     for (const link of destinations(markdown)) {

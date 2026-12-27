@@ -71,6 +71,7 @@ test("rejects broken links in nested Markdown", (t) => {
     "[outside](../../../../version.txt)",
     "[absolute](/skills/scenario/SKILL.md)",
     "[example][ref]\n\n[ref]: missing.md",
+    "<file:///missing.md>",
     "\\` [escaped](missing.md) `",
     "\\```[x](missing.md)`",
     "```\ncode\n````\n[prose](missing.md)\n```",
@@ -90,6 +91,8 @@ test("rejects broken links in nested Markdown", (t) => {
 test("skips links inside a code span after an escaped backslash", (t) => {
   const { write, run } = fixture(t);
   write("skills/update/references/example.md", "\\\\`[code](missing.md)`");
+  run();
+  write("skills/update/references/example.md", "`<file:///missing.md>`");
   run();
 });
 
