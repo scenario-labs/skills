@@ -827,8 +827,10 @@ Thin Film Thickness, Thin Film IOR (4.2). `distribution` default `MULTI_GGX`; `s
   [5.0/python_api](https://developer.blender.org/docs/release_notes/5.0/python_api/))
 - **Reusing an action on another object does not animate it** until a slot is assigned: after
   `other.animation_data.action = act`, `action_slot` was `None`; do
-  `ad.action_slot = ad.action_suitable_slots[0]` or create a new slot. NLA strips and Action
-  constraints auto-pick a compatible slot. [verified in 5.2.1]
+  `ad.action_slot = source.animation_data.action_slot` or create a new slot.
+  `ad.action_suitable_slots[0]` is safe only when the action has one slot of that ID type: in a
+  shared action it can be another object's. NLA strips and Action constraints auto-pick a compatible
+  slot. [verified in 5.2.1]
   ([4.4/animation_rigging](https://developer.blender.org/docs/release_notes/4.4/animation_rigging/))
 - **Layered animation / animation layers: not available yet in 5.2.1.** The data model has
   `action.layers` and strips, but `act.layers.new("Layer2")` fails with "An Action may not have more
