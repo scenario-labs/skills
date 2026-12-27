@@ -51,7 +51,9 @@ Read caps off `model_schema_get`. At authoring time:
 | Their fields     | `speechRate`, `loudnessRate` | `speechRate`, `loudnessRate` | `speed`, `volume`     |
 | Pitch, -12 to 12 | `pitchRate`                  | `pitchRate`                  | `pitch`               |
 
-Cost rides the script length, and the `video` on Seed Audio: `dry_run` the exact payload.
+Cost rides the script length, and the `video` on Seed Audio: `dry_run` the exact payload. With a
+video, a shorter script quoted the same price at authoring time, several times a text-only scene:
+trimming words does not make a retake fit the budget.
 
 Seed TTS: `voice` takes one id from a closed list, and any voice speaks any listed language. A
 dialect code in `language` also sets the accent. Delivery goes in `instructions`, an array of up to
@@ -89,9 +91,11 @@ Seed Audio voices only the lines you type. Everything outside the quotation mark
   At authoring time a 10 s scene came back at 10.1 s with the first line at 2.0 to 3.9 s, 4.9 s of
   ambience alone, and the second line at 9.2 to 10.0 s, right at the end: pace is general, so leave
   tail room after the last line.
-- The mix comes back quiet: ambience at about -64 dB and speech peaking near -29 dB RMS in that run.
-  Normalize (`loudnorm`) before mixing.
-- Time windows on lines are direction, not a guarantee. Do final sync in assembly.
+- The level varies by run: that scene came back quiet (ambience near -64 dB, speech peaking near -29
+  dB RMS), and a scored video came back at -23 LUFS with its peak at -1 dBTP. Measure with
+  `loudnorm` or `ebur128` before you add gain.
+- Time windows on lines are direction, not a guarantee. In one run on a 12 s video, lines asked at
+  about 2 and 6 seconds started at 1.98 and 6.24 s. Measure, then do final sync in assembly.
 
 On Multilingual, wrap the script in a read instruction:
 `In the calm voice of a museum guide in her fifties, read the following: "..."`. The language comes
@@ -119,7 +123,9 @@ member: keep ambience and music on Seed Audio.
   `model_scenario-video-cut` (fixed id, same reason); the music restarts at each join.
 - Open with `For @Video1:` and describe the soundtrack. Sounds are read from the picture, spoken
   words are not: type every line. When no speech is wanted, say so.
-- The result is the audio plus the same video with the new track. Picture and lips do not change.
+- The result is the audio plus the same video with the new track. Lips, length and size do not
+  change, but the picture is re-encoded. For a master, put the returned audio on the original file:
+  `ffmpeg -i source.mp4 -i audio.mp3 -map 0:v -map 1:a -c:v copy -c:a aac out.mp4`.
 - To dub, write only the script, already translated. There is no language field and no translation
   step. To keep the speaker's voice, pass a clip of it, pulled with `model_scenario-audio-extract`
   (fixed id), then trimmed with `model_scenario-audio-cut` to one stretch of that speaker within the
@@ -173,18 +179,19 @@ check only when the brief depends on that property.
 - `ffprobe` the duration against the stated length.
 - Ambience: per-0.1 s level in the gaps between lines. A steady level well above digital silence
   (about -64 dB at authoring time) means a bed is present.
-- Lines: one local speech-to-text pass for the quoted lines and no label or emotion word, only when
-  the brief depends on the words.
-- Speaker labels: a transcription member with speaker labels (`recommend` with `audio2txt`), a paid
-  run, only when the brief depends on one label per character.
+- Lines: one speech-to-text pass for the quoted lines and no label or emotion word, only when the
+  brief depends on the words. Use a local tool; without one, or for one speaker label per character,
+  `recommend` with `audio2txt` (a paid run).
+- Line times, for subtitles: read them off the waveform. A transcription's times may be per line and
+  rounded.
 
 ## What you can control and keep consistent
 
 - **Voice clips** (`audioReferences`, up to 3, cited `@Audio1` to `@Audio3`, on Seed Audio and
   Multilingual): one approved take locks a character's voice across runs and languages (see Voices).
 - **Voice image** (`imageReference`): a voice derived from a portrait, without clips or video.
-- **Video** (`video` on Seed Audio, cited `@Video1`): sound or a dub timed to the picture, which
-  stays unchanged.
+- **Video** (`video` on Seed Audio, cited `@Video1`): sound or a dub timed to the picture, which is
+  re-encoded but not altered.
 - **Preset voice, language, delivery** (`voice`, `language`, `instructions` or `ssml` on Seed TTS):
   one fixed voice and accent, with directed pauses and pronunciation.
 - **Speech rate** (`speechRate` on Seed Audio and Multilingual): the pace; left at 0 with a video.

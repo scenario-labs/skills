@@ -64,8 +64,11 @@ Every input is optional and at least one is needed. At authoring time:
 - **Video.** `returnVideo` is on by default: the run also returns the video with the new soundtrack.
   Turn it off when only the track is needed. `mixWithInput` (off by default) keeps the video's own
   sound, or the reference recording, under the result.
-- **Output.** `outputFormat` mp3 (default), wav, or flac. No seed and no loop flag. With `wav`, the
-  asset's default link was an mp3 and the wav sat behind `originalFileUrl` at authoring time.
+- **Loops.** No loop flag, and at authoring time each render faded out over about its last 0.8 s, so
+  the file as returned dips when it repeats. Work out the loop in whole bars (bars x beats per bar x
+  60 / BPM), set `duration` at least one second longer, and cut the file at the loop length.
+- **Output.** `outputFormat` mp3 (default), wav, or flac. No seed. With `wav`, the asset's default
+  link was an mp3 and the wav sat behind `originalFileUrl` at authoring time.
 - **`prompt`.** Up to 4,000 characters. `code` up to 20,000.
 
 The settings ladder, all of it priced:
@@ -78,8 +81,8 @@ The settings ladder, all of it priced:
 | `model`         | default | default               | four Claude engines, values on the schema     |
 
 `audioType`, `audio`, `video`, and `transcribeAudio` also change the price. `dry_run` every new
-combination: at authoring time the default settings quoted about six times the draft settings of the
-worked example.
+combination: at authoring time the default settings quoted between four and five times the draft
+settings of the worked example.
 
 ## Prompting
 
@@ -117,31 +120,35 @@ Look elsewhere, by hard limit:
 
 Music and sound effects have two lanes: generative audio models (one pass, nothing to edit
 afterward) and this code-based tool (synthesized, revisable). When both fit and the output matters,
-run `recommend` with the user's own words, then one same-brief test of each lane inside the task's
-budget or count (else report both prices and stop): `recommend` compares the live members, so read
-it each session.
+run `recommend` with the user's own words: it compares the live members each session. Then run one
+same-brief test of each lane, only inside the task's budget or count; otherwise report both prices
+and stop.
 
 ## Worked example: draft a game loop, then revise it through its code
 
 1. `model_schema_get` with `model_scenario-audio-studio`: fields, caps, and the allowed `model`
    values. If the id is not found, stop and report.
 2. `model_run` with that `model_id`, `dry_run=true`, and
-   `parameters={"prompt": "8-bit dungeon theme, 110 BPM, A minor, square-wave lead, simple bass, steady drums, 4-bar phrase that can repeat", "audioType": "music", "duration": 16, "thinkingLevel": "low", "maxIterations": 2}`.
-   Unattended, run only inside the budget the task states; otherwise report the price and stop.
+   `parameters={"prompt": "8-bit dungeon theme, 110 BPM, A minor, square-wave lead, simple bass, steady drums, 4-bar phrase that repeats to the end, no intro and no ending", "audioType": "music", "duration": 19, "thinkingLevel": "low", "maxIterations": 2}`.
+   The loop is 8 bars, 17.45 s at 110 BPM; 19 leaves the fade outside it. Unattended, run only
+   inside the budget the task states; otherwise report the price and stop.
 3. Repeat `model_run` without `dry_run` and with `wait=false`, then `jobs_wait` with the returned
    job id, re-called with `pending_job_ids` on timeout, never a second `model_run`.
 4. `asset_display` the draft. Read the Strudel program from the job record (`job_get` with
-   `verbose=true`, field `metadata.output.code`: the asset record did not carry it at authoring
-   time) and save it with the audio.
+   `verbose=true`, field `metadata.output.code`; the asset record does not always carry it) and save
+   it with the audio.
 5. Revise: `dry_run`, then (within the same budget, else report and stop) `model_run` with
-   `parameters={"code": "<the returned program>", "prompt": "Keep the melody and tempo. Add a counter-melody in the second half and a short fill at the end of bar 4.", "duration": 16, "thinkingLevel": "high", "maxIterations": 4}`.
+   `parameters={"code": "<the returned program>", "prompt": "Keep the melody and tempo. Add a counter-melody in the second half and a short fill at the end of bar 4.", "duration": 19, "thinkingLevel": "high", "maxIterations": 4}`.
    Wait on it with `jobs_wait` as in step 3.
 6. For a lossless file of an approved piece, send its `code` alone with `outputFormat: "wav"`, the
    same `duration`, `thinkingLevel: "low"`, and `maxIterations: 1`. Code alone is rendered as is,
-   yet the price still follows those settings: at authoring time the defaults quoted about seven
+   yet the price still follows those settings: at authoring time the defaults quoted almost six
    times as much. `dry_run`, then run within the same budget (else report and stop) and wait as in
    step 3. At authoring time the program came back character for character as sent, with no rewrite.
-   Take the wav from `originalFileUrl` and listen before approving.
+   Take the wav from `originalFileUrl`.
+7. Cut the wav at the loop length (`ffmpeg -i in.wav -t 17.4545 loop.wav`), play it twice in a row
+   and listen to the seam. Unattended, compare the level just before the cut with the level at the
+   start, and say what nobody heard.
 
 ## Check the result
 
@@ -149,7 +156,9 @@ Keep checks light: use what the job already returns, then one local look at the 
 check only when the brief depends on that property.
 
 - `ffprobe` the duration and read it against the target: it is a target only.
-- The Strudel program is in the job record, not on the asset: confirm it came back and save it.
+- The Strudel program is in the job record: confirm it came back and save it. To show a revision
+  kept the tempo and melody, compare the two programs: the `setcpm` and lead lines should be
+  identical.
 - Notes and rises: dominant frequency per 10 ms window of the decoded file (`librosa.stft`, argmax),
   only when the brief names notes or a rise.
 - Do not judge the sound from the asset's auto description: at authoring time one coin sound was

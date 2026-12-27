@@ -48,7 +48,7 @@ Fields, read off the live schemas at authoring time:
 | `prompt`       | required, up to 5,000 characters      | up to 5,000, optional beside `images` |
 | `audio`        | one MP3 or WAV, 3 to 300 s, 100 MB    | none                                  |
 | `images`       | none                                  | array of up to 10 asset ids           |
-| `outputFormat` | `mp3` (default) or `wav`, both 48 kHz | none                                  |
+| `outputFormat` | `mp3` (default) or `wav`, both 48 kHz | none (one run: MP3, 44.1 kHz)         |
 | Capability     | `txt2audio`, `audio2audio`            | `txt2audio`                           |
 
 - The reference track must be instrumental: one with singing or speech is refused. Take the
@@ -75,12 +75,15 @@ timestamp ranges such as [0:00 - 0:10]. Use tags to order a song. Use ranges whe
 sit at a point in time, and treat the times as a request (see the limits below).
 
 Observed on Lyria 3.5 at authoring time, judged on file metadata and automatic transcription, not by
-listening. Lyria 4 was not measured, so check its first output the same way:
+listening. On Lyria 4, one run sang each of three given lines once, in order, with nothing added,
+after the prompt said "Sing only the lyric lines written below, no ad-libs". The other points were
+not tested there:
 
 - **Casting.** A duet brief with each section tagged by who sings returned a 157 s song. A diarized
   transcription showed three speakers, with the second verse on a different voice from the first.
   Gender and delivery were not confirmed by ear.
-- **Added words.** The same run added lyrics beyond those given.
+- **Added words.** The same run added lyrics beyond those given. Say in the prompt to sing only the
+  lines written, then check.
 - **Style from descriptors.** A 1970s soft-rock brief (walking bass, Rhodes, brushed drums, strings,
   no artist names) returned a track described as piano and slow chords. The band sound was not
   confirmed, so judge a style match by ear.
@@ -103,16 +106,18 @@ first output):
 ## What the prompt cannot guarantee
 
 Length, tempo, and repeatability have no field, and the prompt does not replace one. The figures are
-single runs on Lyria 3.5 at authoring time.
+single runs at authoring time, on Lyria 3.5 unless a line names Lyria 4.
 
-- **Length.** Asked for 30 seconds, with lyrics sized to fit, one run returned about 62 s. Asked for
-  45 s, another returned 61.6 s. Other runs came back between about one and three minutes. Ask for a
-  length to steer, then cut with `model_scenario-audio-cut` (a fixed id: the one platform tool for
-  that operation). End the prompt on a clean final chord so the cut has somewhere to land.
+- **Length.** Asked for 30 seconds, two runs returned about 62 s. Asked for 45 s, another returned
+  61.6 s. Other runs came back between about one and three minutes. Lyria 4, asked for 60 s,
+  returned 57.9 s. Ask for a length to steer, then cut with `model_scenario-audio-cut` (a fixed id:
+  the one platform tool for that operation). End the prompt on a clean final chord so the cut has
+  somewhere to land.
 - **Timestamp ranges.** Ranges written for 20 s returned a 59 s file with sound from 0.5 s to 56 s.
   Treat them as a hint, not a timeline.
-- **Tempo.** A 128 BPM request measured about 89 BPM, and an 80 BPM request about 83. Measure the
-  result before cutting picture to it.
+- **Tempo.** A 128 BPM request measured about 89 BPM, an 80 BPM request about 83, and a 70 BPM
+  request about 72. Lyria 4 measured 96 BPM for 96 asked. Measure the result before cutting picture
+  to it.
 - **Repeatability.** Without a seed, every run is a new song, melody included. Keep the asset id of
   a take you like: it cannot be regenerated or patched.
 
@@ -145,8 +150,9 @@ report both prices. A model the team already approved stays.
    stop.
 4. Repeat `model_run` without `dry_run` and with `wait=false`, then `jobs_wait` with the returned
    job id, re-called with `pending_job_ids` on timeout, never a second `model_run`.
-5. `asset_display` the output and listen. Check the length and the tempo before the track goes under
-   a cut, and trim when it runs long.
+5. `asset_display` the output and listen; unattended, run the checks below and say what nobody
+   heard. Check the length and the tempo before the track goes under a cut, and trim when it runs
+   long.
 
 Variants of step 3, after `upload_asset` (see the `scenario` skill):
 
@@ -167,12 +173,16 @@ successor. For a Lyria 3 job that used images, use Lyria 3.5.
 Keep checks light: use what the job already returns, then one local look at the file. Run a heavier
 check only when the brief depends on that property.
 
-- `ffprobe` the duration against the length asked.
-- Lyrics: one local speech-to-text pass, only when the brief depends on sung words. Use a
-  transcription with speaker labels to check a duet.
-- Instrumental: in the same pass, turn off conditioning on previous text and raise the no-speech
-  threshold to about 0.5: defaults invent stock phrases on music. An empty transcript means no
-  words. Listen for wordless singing.
+- `ffprobe` the duration against the length asked. A track already inside the limit needs no cut.
+- Lyrics: one speech-to-text pass, only when the brief depends on sung words. Use a local tool, or
+  `recommend` with capability `audio2txt`. Use speaker labels to check a duet. A single
+  near-homophone ("storm" for "stone") may be the transcriber's error: report it for a listen before
+  paying for a new song.
+- Instrumental: run the same pass. An empty transcript means no words, not no voice: wordless
+  singing needs a listen. Transcribers invent short stock words on music, so report a lone "Yeah"
+  with its time as a doubt, not as a vocal. A local Whisper invents fewer with conditioning on
+  previous text off and the no-speech threshold near 0.5; Scenario's transcription models expose
+  neither setting.
 - With an image reference and sung words, the transcribed lyrics should name what the image shows.
 - Tempo: onset autocorrelation gives a rough figure, only when the brief depends on it. Style,
   singer delivery and mix need a person.

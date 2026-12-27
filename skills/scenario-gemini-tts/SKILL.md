@@ -55,16 +55,20 @@ The script is read word for word. Direction goes in tags in angle brackets, plac
 should happen.
 
 - **Listed tags.** The schema names `<laugh>`, `<sigh>`, and `<short pause>`. `<long pause>` is not
-  listed but was performed in test runs (below).
+  listed: it is not read aloud, but its length is not dependable (below). A `<laugh>` can come back
+  as a faint chuckle: check it.
 - **Free-form tags and plain-words direction are not dependable.** At authoring time, on the
   standard tier, `<whispering>` was read aloud as the word "Whispering" (word timestamps). On
   Flash-Lite, a plain sentence asking for a whisper and a two second silence was read in full (17.7
   s for three short sentences). No tag or wording produced a whisper. Use only the tags above. For a
-  whispered line, outside this family: call `recommend` with `txt2audio` and "whispered" in the
-  prompt.
-- **`<long pause>`** is performed: on the standard tier it left a 1.18 s gap before "Now we go"
-  against 0.42 s between ordinary sentences; on Flash-Lite 0.94 s against 0.72 s. Use the standard
-  tier when the pause length matters, and measure it.
+  whispered line, outside this family: the `scenario-qwen-tts` skill has a whisper tag, or call
+  `recommend` with `txt2audio` and "whispered" in the prompt. The speaker's voice changes with the
+  family.
+- **`<long pause>`** may add little. On the standard tier at authoring time, one read left a 1.18 s
+  gap against 0.42 s between ordinary sentences, and three takes of a dialogue left 0.44 to 0.67 s
+  against 0.37 s. Doubling the tag or giving it its own line did not help. When the pause has to be
+  long or exact, do not buy retakes: measure the gap and widen it locally with ffmpeg, using a
+  stretch of the take's own room tone.
 - **Punctuation.** Commas, periods, ellipses, and line breaks set the rhythm. Write numbers,
   acronyms, and unusual names the way they should be said.
 - **Delivery changes length.** A tag that slows the read changes the clip duration. Check timing
@@ -138,7 +142,8 @@ the lite tier (untested on Scenario at authoring time: check by ear).
 4. Repeat `model_run` without `dry_run` and with `wait=false`, then `jobs_wait` with the returned
    job id, re-called with `pending_job_ids` on timeout, never a second `model_run`.
 5. `asset_display` the output and listen: both voices present, the names not spoken, the tags
-   performed and not read. Regenerate a turn that misses, since takes vary.
+   performed and not read. Regenerate a turn that misses, since takes vary, within the same budget.
+   Unattended, run the checks below and say what nobody heard.
 
 ## Replaced members
 
@@ -153,13 +158,17 @@ Keep checks light: use what the job already returns, then one local look at the 
 check only when the brief depends on that property.
 
 - `ffprobe` the duration: a spoken direction shows up as extra seconds.
-- Transcribe one take, word timestamps on (locally if a speech-to-text tool is installed, else
-  `recommend` with `audio2txt`, a billed run): every tag word or direction word that appears is a
-  defect.
-- Pauses: from the same word timestamps, the gap on each side of a `<long pause>` against the gap
-  between ordinary sentences.
-- Dialogue: median pitch per turn (`librosa.pyin`) differs between the two voices (138 Hz against
-  211 Hz in one run at authoring time), only when the brief has two voices.
+- Words: `asset_display` with `format=json` carries an automatic transcript of a speech asset, at no
+  cost. Every name, tag word or direction word in it is a defect. Pay for a transcription
+  (`recommend` with `audio2txt`) only when it is missing or doubtful, or for speaker labels.
+- Pauses: `ffmpeg` `silencedetect` (about -35 dB), the gap at the tag against the gap between
+  ordinary sentences. Do not count on a transcription for gaps: with word timestamps on, it can
+  return one time per turn.
+- Laugh or sigh: a level or spectrogram look at the spot shows a breathy, unvoiced burst. Whether it
+  sounds like a laugh needs a listen: unattended, report it as unheard.
+- Dialogue: median pitch per turn (`librosa.pyin`, or any autocorrelation tracker) differs between
+  the two voices (138 Hz against 211 Hz in one run at authoring time), only when the brief has two
+  voices.
 
 ## What you can control and keep consistent
 
@@ -168,15 +177,15 @@ check only when the brief depends on that property.
 - **Two named speakers** (`multiSpeakerConfig`, up to 2 rows): each speaker keeps its own preset
   through a dialogue; for a larger cast, give each split run the rows of its own two speakers and
   keep each speaker on the same preset.
-- **Delivery tags** (`<laugh>`, `<sigh>`, `<short pause>`, `<long pause>` inside `text`): a delivery
-  change lands on the exact word; free-form tags are read aloud.
+- **Delivery tags** (`<laugh>`, `<sigh>`, `<short pause>` inside `text`): a delivery change lands on
+  the exact word; free-form tags are read aloud.
 - **Locale** (`language`, 24 locales): the read stays in one language and accent; set it on every
   run.
 
 ## Related skills
 
-- `scenario-qwen-tts`: when delivery is directed in plain words, speed or pitch has to be set, or a
-  take must repeat from a seed.
+- `scenario-qwen-tts`: when a line must be whispered, delivery is directed in plain words, or speed
+  or pitch has to be set.
 - `scenario-seed-audio`: when a voice is cloned or described, or more than two voices share one
   script.
 
@@ -189,6 +198,7 @@ check only when the brief depends on that property.
 - Filling `voice` in dialogue mode: it is ignored once `multiSpeakerConfig` has rows.
 - Starting dialogue text without a "Name: " prefix, or with a name missing from the config.
 - Passing `multiSpeakerConfig` as a bare object: it is an array.
+- Buying retakes for a longer pause: widen the gap locally.
 - Leaving `language` at its default for a script in another language.
 - Asking for a cloned voice or a third speaker: outside the family, route through `recommend`.
 - Several brand names in one line: rejected by moderation once at authoring time. Reword or split

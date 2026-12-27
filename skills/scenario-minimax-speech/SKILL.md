@@ -1,6 +1,6 @@
 ---
 name: scenario-minimax-speech
-description: "Use when generating speech with MiniMax Speech models on Scenario via MCP: narration, voiceover or character lines read by a preset voice, pauses of an exact length written in the script, laughs and sighs inside a line, an emotion setting per take, speed, pitch and volume control, a language or dialect boost, number reading in English, mono or stereo output at a chosen sample rate. Keywords: MiniMax Speech 2.8 HD, Speech 2.8 Turbo, text-to-speech, TTS, pause tags, emotion, languageBoost."
+description: "Use when generating speech with MiniMax Speech models on Scenario via MCP: narration, voiceover or character lines read by a preset voice, pauses in seconds written in the script, laughs and sighs inside a line, an emotion setting per take, speed, pitch and volume control, a language or dialect boost, number reading in English, mono or stereo output at a chosen sample rate. Keywords: MiniMax Speech 2.8 HD, Speech 2.8 Turbo, text-to-speech, TTS, pause tags, emotion, languageBoost."
 license: MIT
 ---
 
@@ -17,7 +17,7 @@ and volume, and two markups inside the script, one for timed pauses and one for 
 | Job                                        | Trigger                                           |
 | ------------------------------------------ | ------------------------------------------------- |
 | Narration or a line in a preset voice      | `text`, `voiceId`                                 |
-| A pause of an exact length                 | `<#x#>` between two parts of `text`, x in seconds |
+| A pause of a set length                    | `<#x#>` between two parts of `text`, x in seconds |
 | A laugh, sigh, or breath inside a line     | an interjection in parentheses in `text`          |
 | Set the mood of a take                     | `emotion`                                         |
 | Pace, register, loudness                   | `speed`, `pitch`, `volume`                        |
@@ -61,8 +61,13 @@ dictionary. A take cannot be repeated, so keep every file you approve.
 ## Direction: two markups and one setting
 
 **Pauses.** Write `<#x#>` between two parts of the script, with x in seconds from 0.01 to 99.99:
-`Step one. <#1.5#> Step two.` The pause is exact, which punctuation never is. Put it between spoken
+`Step one. <#1.5#> Step two.` It sets a length, which punctuation never does. Put it between spoken
 segments, not at the very start or end.
+
+The silence you get is longer than x, because the voice's own quiet edges add to it. At authoring
+time, four gaps between sentences ran 0.35 to 0.55 s over their tags. When the timing matters,
+measure the draft (`ffmpeg` `silencedetect` at -50 dB) and lower each tag by its excess. The next
+take shifts by about 0.1 s, so trim the last of it locally.
 
 **Reactions.** An interjection in parentheses is performed where it stands: `(laughs)`, `(sighs)`.
 The schema gives examples, not a closed list: the HD tier adds `(applause)`, the Turbo tier
@@ -96,21 +101,22 @@ English read kept every word, and a page read in three languages came back with 
 ## Output settings
 
 Mono is enough for a voice track and gives a smaller file. Raise `sampleRate` and `bitrate` for a
-final narration; the lowest `sampleRate` is phone quality. `volume` sets loudness, not intensity:
-use `emotion` for that.
+final narration; the lowest `sampleRate` is phone quality. Check both with `ffprobe`: at authoring
+time an HD run that asked for 44100 and 256000 returned 32 kHz at 256 kb/s. A second run is not a
+fix, and upsampling adds no quality: report it. `volume` sets loudness, not intensity: use `emotion`
+for that.
 
 ## When to pick this family, when to look elsewhere
 
-Pick it for a steady narration or a character line from a preset voice, when timing matters (exact
-pauses) and settings are preferred to prompt craft. When the voice matters, compare it with other
-speech members on the user's own script.
+Pick it for a steady narration or a character line from a preset voice, when timing matters (pauses
+set in seconds) and settings are preferred to prompt craft. When the voice matters, compare it with
+other speech members on the user's own script.
 
 Look elsewhere, by hard limit:
 
 - A cloned or custom voice, or a voice designed from a description: `recommend` with `txt2audio` and
   that need in the prompt.
-- Delivery directed in plain words, a repeatable take by seed, or several speakers in one run:
-  `recommend` with `txt2audio`.
+- Delivery directed in plain words, or several speakers in one run: `recommend` with `txt2audio`.
 - Re-voicing or cleaning a recording: `recommend` with `audio2audio`.
 - Dubbing a video or syncing lips: `recommend` with `video2video` or `audio2video`.
 
@@ -132,11 +138,11 @@ Draft on Turbo, finish on HD.
    states; otherwise report the price and stop.
 4. Repeat `model_run` without `dry_run` and with `wait=false`, then `jobs_wait` with the returned
    job id, re-called with `pending_job_ids` on timeout, never a second `model_run`.
-5. `asset_display` the take. Check the pauses against the picture, and transcribe it to confirm no
-   markup was spoken.
+5. `asset_display` the take with `format=json`: its transcript shows whether any markup was spoken.
+   Download it, measure each pause, and lower the tags by the excess (see Pauses).
 6. When the script and settings hold, `model_schema_get` on the HD member, then `dry_run` the same
-   parameters on it with `sampleRate` and `bitrate` raised, then run it within the same budget. The
-   take will differ slightly: there is no seed.
+   parameters on it, with the corrected tags and with `sampleRate` and `bitrate` raised, then run it
+   within the same budget. The take will differ slightly: there is no seed.
 
 ## Replaced members
 
@@ -150,18 +156,21 @@ Draft on Turbo, finish on HD.
 Keep checks light: use what the job already returns, then one local look at the file. Run a heavier
 check only when the brief depends on that property.
 
-- `ffprobe` the duration: each `<#x#>` adds about x seconds.
-- Transcribe one take, word timestamps on (locally if a speech-to-text tool is installed, else
-  `recommend` with `audio2txt`, a billed run): no pause tag or interjection word spoken.
-- Markup in place: gaps in the same word timestamps and a per-0.1 s level show a silent gap (pause
-  tag) or a non-silent burst (interjection) where the markup stands.
+- `ffprobe` the duration, sample rate and bitrate against the values sent.
+- Words: `asset_display` with `format=json` carries an automatic transcript of a speech asset, at no
+  cost: no pause tag or interjection word in it. Pay for a transcription (`recommend` with
+  `audio2txt`) only when it is missing or doubtful.
+- Markup in place: `silencedetect` and a per-0.1 s level show a silent gap (pause tag) or a
+  non-silent burst (interjection) where the markup stands. A `(breath)` can be faint: about 28 dB
+  under the voice in one HD take. Do not count on a transcription for gaps: with word timestamps on,
+  it can return one time per line.
 
 ## What you can control and keep consistent
 
 - **Preset voice** (`voiceId`, 17 presets, both tiers): one cast voice held across every line of a
   series; cast it before tuning settings.
-- **Timed pauses** (`<#x#>` in `text`): exact gaps in seconds, to time narration against picture;
-  see "Direction: two markups and one setting".
+- **Timed pauses** (`<#x#>` in `text`): gaps set in seconds and corrected once, to time narration
+  against picture; see "Direction: two markups and one setting".
 - **Emotion per take** (`emotion`): the tone of a whole run; split a script at a mood turn and keep
   `voiceId` and the numbers the same.
 - **Pace, register, loudness** (`speed`, `pitch`, `volume`): the same values on every part keep
@@ -173,11 +182,12 @@ check only when the brief depends on that property.
 
 - `scenario-seed-audio`: when the voice is designed from a description or cloned, or several
   speakers share one script.
-- `scenario-qwen-tts`: when delivery is directed in plain words, or a take must repeat from a seed.
+- `scenario-qwen-tts`: when delivery is directed in plain words, or by tags such as a whisper.
 
 ## Common mistakes
 
 - Writing a pause as "(pause)" or an ellipsis and expecting a set length: use `<#x#>`.
+- Taking the tag's value for the silence heard: measure the draft and correct the tag.
 - A pause tag at the start or end of `text`, or outside the 0.01 to 99.99 range.
 - A direction written as a sentence in `text`: it is spoken. Use `emotion`, the voice, or wording.
 - One `emotion` for a script whose mood turns: split into runs.

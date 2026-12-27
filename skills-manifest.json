@@ -1029,7 +1029,7 @@
     },
     {
       "name": "scenario-minimax-speech",
-      "description": "Use when generating speech with MiniMax Speech models on Scenario via MCP: narration, voiceover or character lines read by a preset voice, pauses of an exact length written in the script, laughs and sighs inside a line, an emotion setting per take, speed, pitch and volume control, a language or dialect boost, number reading in English, mono or stereo output at a chosen sample rate. Keywords: MiniMax Speech 2.8 HD, Speech 2.8 Turbo, text-to-speech, TTS, pause tags, emotion, languageBoost.",
+      "description": "Use when generating speech with MiniMax Speech models on Scenario via MCP: narration, voiceover or character lines read by a preset voice, pauses in seconds written in the script, laughs and sighs inside a line, an emotion setting per take, speed, pitch and volume control, a language or dialect boost, number reading in English, mono or stereo output at a chosen sample rate. Keywords: MiniMax Speech 2.8 HD, Speech 2.8 Turbo, text-to-speech, TTS, pause tags, emotion, languageBoost.",
       "group": "Audio model families",
       "path": "skills/scenario-minimax-speech",
       "expert": false,
@@ -1037,7 +1037,7 @@
     },
     {
       "name": "scenario-qwen-tts",
-      "description": "Use when generating speech with Qwen Audio TTS models on Scenario via MCP: narration or character lines read by a preset voice, delivery directed by bracket tags or a plain-words instruction, laughs and sighs inside a line, native narration in many languages or Chinese dialects, speed, pitch and volume control, SSML pauses and pronunciation, repeatable takes by seed. Keywords: Qwen Audio 3.1 TTS Plus, Flash, Qwen Audio 3.0 TTS, text-to-speech, voiceover, emotion tags, Cantonese.",
+      "description": "Use when generating speech with Qwen Audio TTS models on Scenario via MCP: narration or character lines read by a preset voice, delivery directed by bracket tags or a plain-words instruction, laughs and sighs inside a line, native narration in many languages or Chinese dialects, speed, pitch and volume control, SSML pauses and pronunciation. Keywords: Qwen Audio 3.1 TTS Plus, Flash, Qwen Audio 3.0 TTS, text-to-speech, voiceover, emotion tags, Cantonese.",
       "group": "Audio model families",
       "path": "skills/scenario-qwen-tts",
       "expert": false,

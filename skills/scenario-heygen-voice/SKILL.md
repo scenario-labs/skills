@@ -39,9 +39,10 @@ Facts read off the schema at authoring time:
 
 - Voice and Voice Turbo share one schema: `text` (5,000 characters), `voice`, `audio`, `language`,
   `expressivenessBoost`. A payload moves between them unchanged.
-- `voice` takes library names (24). The schema says it is ignored when `audio` is set. Runs at
-  authoring time agreed: with both fields set, output pitch followed the recording (a 187 Hz
-  recording gave 187 Hz and 184 Hz), not the library voice.
+- `voice` takes library names (24). The schema gives no gender, age or accent: audition candidates
+  on one short sentence, inside the budget or count. The schema says `voice` is ignored when `audio`
+  is set. Runs at authoring time agreed: with both fields set, output pitch followed the recording
+  (a 187 Hz recording gave 187 Hz and 184 Hz), not the library voice.
 - `audio` on these two is the recording to clone: one speaker, up to 3 minutes. The clone lives for
   that run. No voice id comes back, so every later run passes the recording again.
 - `expressivenessBoost` (0 to 1, default 1) acts on a cloned voice only per the schema. At authoring
@@ -106,10 +107,10 @@ count; otherwise report both prices.
 ## Worked example: a cloned read for a presenter video
 
 1. `upload_asset` the speaker's recording (see the `scenario` skill) to get `asset_sample`.
-2. `recommend` with `capability="txt2audio"` and the job as `prompt` ("read this script in a voice
-   cloned from one recording"). On `no_match`, stop and report. Suppose the HeyGen readers come
-   back; take the Turbo member for the draft, e.g. `model_heygen-voice-turbo` (a live hit at
-   authoring time: re-discover each session).
+2. `search` with `target="models"`, `public=true` and `query="heygen voice"`, and take the Turbo
+   member for the draft, e.g. `model_heygen-voice-turbo` (a live hit at authoring time: re-discover
+   each session). No hit: stop and report. Do not settle this with `recommend`: at authoring time it
+   called HeyGen Voice unavailable while `search` listed it and it ran.
 3. `model_schema_get` with that id: confirm `text`, `audio`, `language`, `expressivenessBoost`.
 4. `model_run` with `dry_run=true` and the exact
    `parameters={"text": "Three things make a good demo. One, a clear problem. Two, a short path to the answer. Three, a reason to act today.", "audio": "asset_sample", "language": "en", "expressivenessBoost": 0.7}`.
@@ -132,9 +133,14 @@ check only when the brief depends on that property.
 
 - `ffprobe` the duration: a clone of a different recording or a changed `expressivenessBoost` moves
   it.
-- Transcribe one output locally against the script: the words must match.
+- Words: `asset_display` with `format=json` carries an automatic transcript of a speech asset, at no
+  cost: compare it with the script. Pay for a transcription (`recommend` with `audio2txt`) only when
+  it is missing or doubtful.
+- Speech to Speech: the same duration as the take, and the same pauses (`ffmpeg` `silencedetect` on
+  both). At authoring time one 9.4 s take kept its length exactly and its phrase edges within 0.1 s.
 - Clone or library voice: median pitch of the output against the recording (`librosa.pyin`, 70 to
-  500 Hz), only when the brief depends on voice identity.
+  500 Hz, or any autocorrelation tracker), only when the brief depends on voice identity. A close
+  pitch does not prove likeness: that needs a listen.
 
 ## What you can control and keep consistent
 

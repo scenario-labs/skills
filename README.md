@@ -376,7 +376,7 @@ scoring.
 | [scenario-gemini-tts](skills/scenario-gemini-tts/SKILL.md)         | Gemini TTS: narration with preset voices, two-speaker dialogue in one file, inline delivery tags, languages, voice auditions                     |
 | [scenario-heygen-voice](skills/scenario-heygen-voice/SKILL.md)     | HeyGen voice: scripts in library or cloned voices, re-voicing a take with its words and timing, speech files for avatar runs                     |
 | [scenario-lyria](skills/scenario-lyria/SKILL.md)                   | Lyria music: songs with vocals from a brief and lyrics, instrumental beds, section tags or timestamp ranges, music from images                   |
-| [scenario-minimax-speech](skills/scenario-minimax-speech/SKILL.md) | MiniMax Speech: preset-voice narration, exact pauses in the script, inline laughs and sighs, emotion, speed and pitch, language boost            |
+| [scenario-minimax-speech](skills/scenario-minimax-speech/SKILL.md) | MiniMax Speech: preset-voice narration, timed pauses in the script, inline laughs and sighs, emotion, speed and pitch, language boost            |
 | [scenario-qwen-tts](skills/scenario-qwen-tts/SKILL.md)             | Qwen TTS: preset voices directed by tags or a plain-words instruction, many languages and dialects, speed, pitch and volume, SSML                |
 | [scenario-seed-audio](skills/scenario-seed-audio/SKILL.md)         | Seed Audio: multi-speaker dialogue with ambience and music, designed or cloned voices, sound for silent video, re-voicing and dubbing            |
 

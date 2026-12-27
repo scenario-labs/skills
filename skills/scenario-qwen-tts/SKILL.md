@@ -1,6 +1,6 @@
 ---
 name: scenario-qwen-tts
-description: "Use when generating speech with Qwen Audio TTS models on Scenario via MCP: narration or character lines read by a preset voice, delivery directed by bracket tags or a plain-words instruction, laughs and sighs inside a line, native narration in many languages or Chinese dialects, speed, pitch and volume control, SSML pauses and pronunciation, repeatable takes by seed. Keywords: Qwen Audio 3.1 TTS Plus, Flash, Qwen Audio 3.0 TTS, text-to-speech, voiceover, emotion tags, Cantonese."
+description: "Use when generating speech with Qwen Audio TTS models on Scenario via MCP: narration or character lines read by a preset voice, delivery directed by bracket tags or a plain-words instruction, laughs and sighs inside a line, native narration in many languages or Chinese dialects, speed, pitch and volume control, SSML pauses and pronunciation. Keywords: Qwen Audio 3.1 TTS Plus, Flash, Qwen Audio 3.0 TTS, text-to-speech, voiceover, emotion tags, Cantonese."
 license: MIT
 ---
 
@@ -22,7 +22,7 @@ differ per member.
 | Shift delivery inside one take              | Plus, Flash         | bracket tags in `text`                   |
 | Laugh, sigh, or cough inside a line         | Plus, Flash         | sound tags in `text`                     |
 | Exact pauses and pronunciation              | Plus, Flash         | `enableSsml` with an SSML document       |
-| Re-render a line identically, or reroll it  | Plus, Flash         | `seed`                                   |
+| Reroll a line, or repeat a plain one        | Plus, Flash         | `seed` (see Draft to final)              |
 | Plain read by a named preset voice          | previous generation | `text`, `voice`, `language`              |
 
 Connection and the core loop: see the `scenario` skill in this repo; model-agnostic audio work: the
@@ -47,7 +47,9 @@ At authoring time, read off the live schemas:
 Fields shared by Plus and Flash:
 
 - `text`: the script, with bracket tags. It carries the cost: `dry_run` long scripts.
-- `voice`: one preset per run. The four multilingual voices carry the same ids on both members.
+- `voice`: one preset per run. The four multilingual voices carry the same ids on both members. The
+  schema does not describe them. Median pitch measured in English on Plus: `xunanchuan_v3.1` about
+  93 Hz (low), `longanfengyue_v3.1` 223, `longanhuan_v3.1` 225, `longanlingxin_v3.1` 237 (high).
 - `language`: how numbers and symbols are read and which language a multilingual voice speaks. Not
   needed for Mandarin or English.
 - `instruction`: delivery in plain words, up to 1,000 characters. Set the language with `language`,
@@ -55,7 +57,8 @@ Fields shared by Plus and Flash:
 - `speed` (0.5 to 2), `pitch` (semitones, -12 to 12), `volume` (0 to 100, 50 normal).
 - `format`: mp3, wav, or opus (in an OGG file). `sampleRate` (8000 to 48000, a closed list) defaults
   to 24 kHz, 48 kHz for Opus. Opus rejects 22.05 and 44.1 kHz.
-- `seed` (0 to 65535): the same seed, text, voice, and settings give the same audio.
+- `seed` (0 to 65535): the schema says the same seed, text, voice, and settings give the same audio.
+  At authoring time that held only for plain lines on Plus (see Draft to final).
 
 The previous-generation member has `text`, `voice`, and `language` only: use it when a production
 already cast one of its named voices, never as the default.
@@ -102,14 +105,22 @@ matters more, keep it and archive the approved files.
 Audition a short excerpt on Flash, then fix `voice`, `instruction`, tags, and a `seed`. Move to Plus
 only when the chosen voice is one of the four multilingual ones; the schema does not say a voice
 sounds identical on both tiers, so re-check the first line. To redo one line, rerun it alone with a
-new `seed`; to reproduce a kept line, reuse its seed with nothing else changed. Verify the words by
-transcription (`recommend` with capability `audio2txt`) before assembly. That run is billed:
-unattended, run it only inside the budget the task states; otherwise report the price and stop.
+new `seed`; the opening can stay the same and only the later part change.
+
+**Keep the file of every take you approve: the seed is not a backup.** Identical payloads sent twice
+at authoring time:
+
+- Plus, plain `text`, no tags and no `instruction`: identical sample for sample in 3 pairs of 3.
+- Plus, with tags and an `instruction`: a different take in 2 pairs of 2, up to 0.6 s apart, one
+  without its sigh.
+- Flash: a different take in 2 pairs of 2, plain or tagged.
+
+Verify the words before assembly (see Check the result).
 
 ## When to pick this family, when to look elsewhere
 
-Pick it for directed reads from preset voices, for wide language and dialect coverage, and for
-repeatable takes. Look elsewhere, by hard limit:
+Pick it for directed reads from preset voices, and for wide language and dialect coverage. Look
+elsewhere, by hard limit:
 
 - A cloned or custom voice, or a voice designed from a description: `recommend` with `txt2audio` and
   that need in the prompt.
@@ -132,12 +143,13 @@ Plus, for an acted line on a multilingual voice.
    time: re-discover each session). No hit: stop and report.
 2. `model_schema_get` with that id: read the `voice` and `language` values.
 3. `model_run` with that `model_id`, `dry_run=true`, and
-   `parameters={"text": "[whispers] They are still in the vault. [sighing] [very slowly] Count to ten. [excited] Now run!", "voice": "longanhuan_v3.1", "language": "en", "instruction": "A tired veteran thief, low voice, dry humor, close to the microphone.", "format": "wav", "seed": 7}`:
+   `parameters={"text": "[whispers] They are still in the vault. [sighing] [very slowly] Count to ten. [excited] Now run!", "voice": "xunanchuan_v3.1", "language": "en", "instruction": "A tired veteran thief, low voice, dry humor, close to the microphone.", "format": "wav", "seed": 7}`:
    the script length sets the price. Unattended, run only inside the budget the task states;
    otherwise report the price and stop.
 4. Repeat `model_run` without `dry_run` and with `wait=false`, then `jobs_wait` with the returned
    job id, re-called with `pending_job_ids` on timeout, never a second `model_run`.
-5. `asset_display` the take. Transcribe it and confirm no tag word was spoken. For another read,
+5. `asset_display` the take with `format=json`: its transcript shows whether a tag word was spoken.
+   Download the file and keep it: a directed take may not come back from its seed. For another read,
    change `seed` only, within the same budget.
 
 ## Check the result
@@ -146,10 +158,13 @@ Keep checks light: use what the job already returns, then one local look at the 
 check only when the brief depends on that property.
 
 - `ffprobe` the format and sample rate against `format` and `sampleRate`.
-- Transcribe one take, word timestamps on (locally if a speech-to-text tool is installed, else
-  `recommend` with `audio2txt`, a billed run): no tag or instruction word spoken.
-- `seed`: the same text, voice, settings and seed return the same duration; a second generation, so
-  only when the brief depends on reproducibility.
+- Words: `asset_display` with `format=json` carries an automatic transcript of a speech asset, at no
+  cost: no tag or instruction word in it. Pay for a transcription (`recommend` with `audio2txt`)
+  only when it is missing or doubtful.
+- Sound tags: a level or spectrogram look where the tag stands. A `[sighing]` was missing from one
+  take of three.
+- `seed`: only when the brief depends on reproducibility, a second generation compared sample by
+  sample. An equal duration alone does not prove it.
 
 ## What you can control and keep consistent
 
@@ -161,7 +176,7 @@ check only when the brief depends on that property.
   (see Direction lives in two places).
 - **Speed, pitch, volume, language** (`speed`, `pitch`, `volume`, `language`): one read held across
   lines, numbers and symbols read the same way.
-- **Seed** (`seed`): a kept line reproduced exactly, or one line rerolled with nothing else changed.
+- **Seed** (`seed`): one line rerolled with nothing else changed. To keep a line, keep its file.
 
 ## Related skills
 
