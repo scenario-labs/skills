@@ -90,10 +90,10 @@ no mask, nothing held inside the section.
 
 - **The rest comes back close, not identical.** On a 4 s clip at authoring time, the picture drifted
   up to 0.6 s outside a 2 s section, and `replace_video` changed its sound. For an exact rest, scale
-  the output to the source size, join it where the two match again (a join at `startTime` jumps),
-  and lay the source track over it (`scenario-video-assembly`).
+  the output to the source size, match its brightness, join it where the two match again or blend a
+  few frames inside a fixed window, and lay the source track over it (`scenario-video-assembly`).
 - A new picture over speech gets new lips: place the section in a pause, or lip-sync afterwards.
-- Left and right can swap: a wave asked from the right hand came from the left. Check it.
+- Left and right can swap: a wave asked from the right hand came from the left.
 - Select only the span with the defect and reissue roughly the prompt that made the clip.
 - Write events that enter and leave ("a whale swims past behind her"), and **write the whole
   section, not only the event**. At authoring time, a prompt with only the event returned the
@@ -179,7 +179,7 @@ Video Translation translates the speech, re-syncs the lips and keeps the music a
 - None of these members transfers motion from a pose or depth map.
 
 Call `recommend` with `video2video` and the user's own words, and read the whole list: purpose-built
-members can sit well below the top. Test close pairs on the same clip.
+members can sit well below the top.
 
 ## Check the result
 
