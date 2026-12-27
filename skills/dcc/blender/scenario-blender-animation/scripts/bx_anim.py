@@ -465,6 +465,7 @@ def push_layer(idb, name="Layer", blend="ADD", influence=1.0):
     ad = idb.animation_data
     base, slot = ad.action, ad.action_slot
     start, end = base.frame_range
+    layered = any(t.strips for t in ad.nla_tracks)
     tr = ad.nla_tracks.new()
     tr.name = base.name
     strip = tr.strips.new(base.name, int(start), base)
@@ -475,12 +476,15 @@ def push_layer(idb, name="Layer", blend="ADD", influence=1.0):
     # the start twice: Blender limits the start and the end to each other's current value
     strip.action_frame_start, strip.action_frame_end = start, end
     strip.action_frame_start = start
-    # a layer pushed in its turn stays the delta it was: a new strip replaces what is below it
-    strip.blend_type = ad.action_blend_type
-    if ad.action_influence < 1.0:
-        # Blender reads a strip's influence only from its curve, and an empty curve gives 0
-        strip.use_animated_influence = True
-        strip.fcurves.find("influence").keyframe_points.insert(start, ad.action_influence)
+    # a layer pushed in its turn stays the delta it was: a new strip replaces what is below it.
+    # With no strip below, Blender plays the action in full and ignores both settings.
+    if layered:
+        strip.blend_type = ad.action_blend_type
+        if ad.action_influence < 1.0:
+            # Blender reads a strip's influence only from its curve. Turning the curve on keys the
+            # current value at the strip's start, so set the value first.
+            strip.influence = ad.action_influence
+            strip.use_animated_influence = True
     ad.action = None
     ad.action = bpy.data.actions.new(name)
     ensure_action(idb)

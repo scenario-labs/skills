@@ -119,6 +119,30 @@ for blend, influence in (("ADD", 1.0), ("ADD", 0.5), ("COMBINE", 1.0), ("COMBINE
         "before": before, "after": after, "x": [t[14][3] for t in (before, after, pose_track(ob))]}
     bpy.data.objects.remove(ob)
 
+# a layer keyed between frames keeps its influence on every frame, also from before frame 0
+result["between_frames"] = {}
+for first in (20.75, -6.5):
+    ob = new("Between")
+    A.key_pose(ob, {"location": (2, 0, 0)}, 1)
+    A.push_layer(ob, "shake", influence=0.5)
+    for frame in (first, first + 10):
+        A.key_pose(ob, {"location": {0: 1.0}}, frame)
+    A.push_layer(ob, "detail")
+    result["between_frames"][first] = sorted({p[0] for p in track(ob, range(-10, 40))})
+    bpy.data.objects.remove(ob)
+
+# with no strip below, Blender plays an action in full, whatever its blend and influence
+result["alone"] = {}
+for blend, influence in (("REPLACE", 0.5), ("ADD", 0.5), ("SUBTRACT", 1.0)):
+    ob = new("Alone")
+    move((4, 0, 0))(ob, 1)
+    ob.animation_data.action_blend_type = blend
+    ob.animation_data.action_influence = influence
+    before = track(ob)
+    A.push_layer(ob, "noise")
+    result["alone"][f"{blend} {influence}"] = {"before": before, "after": track(ob)}
+    bpy.data.objects.remove(ob)
+
 
 # two rigs pose the same bone in one action; other rigs are driven by it
 def rig(name):

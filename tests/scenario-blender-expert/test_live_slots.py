@@ -58,6 +58,16 @@ class SharedActionSlots(unittest.TestCase):
                 self.assertEqual(got["x"], [x, x, x + 0.25])
                 self.assertEqual(got["after"], got["before"])
 
+    def test_push_layer_keeps_the_influence_of_a_layer_keyed_between_frames(self):
+        self.assertEqual(self.r["between_frames"], {"20.75": [2.5], "-6.5": [2.5]})
+
+    def test_push_layer_keeps_an_action_that_has_no_strip_below(self):
+        self.assertEqual(len(self.r["alone"]), 3)
+        for name, got in self.r["alone"].items():
+            with self.subTest(action=name):
+                self.assertEqual(got["before"][-1], [4, 0, 0])
+                self.assertEqual(got["after"], got["before"])
+
     def test_action_drive_refuses_to_guess(self):
         self.assertIn("OBRigA", self.r["ambiguous"] or "")
         self.assertIn("OBRigB", self.r["ambiguous"] or "")
