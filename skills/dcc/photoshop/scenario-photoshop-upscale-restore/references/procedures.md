@@ -131,13 +131,26 @@ IO.export_region(OUT + "/risk.png", bounds=box)  # on the source, before the sta
 st = U.build_stack([], 2)                        # the scripted baseline alone; now the active document
 base = U.crops(OUT + "/base", boxes=[[2 * v for v in box]])   # stack pixels: the box at 2x
 # Look at the baseline crop at 100%. If it holds, deliver it: no paid run.
-# Scenario MCP: dry-run each candidate on risk.png and on prep["path"]. Same price: run both on the
-# full frame, stack them (P2), crop the same box. Cheaper crop: both on risk.png, one quote, a yes.
+# Scenario MCP: dry-run each candidate on risk.png and on prep["path"].
+# Same price: go back to the source (below), run both on the full frame, stack them (P2), crop the
+# same box, and stop here. Cheaper crop: both on risk.png, one quote, a yes.
 R.sheet(base["files"] + [OUT + "/risk_a.png", OUT + "/risk_b.png"], OUT + "/risk sheet.jpg",
         labels=["baseline", "<member A>", "<member B>"])
 # The winner only, on the full frame (quoted): prep["path"] as in P1.
 L = U.place_result(OUT + "/up_win.png", "<member A>, 2x scale", prep=prep, base=st["base"])
+assert L["aspect_ok"], L                         # reframed or cropped, and stretched to fit: reject
 print(L["match"])                                # mean under 6 at 256 px
+```
+
+Back to the source, which P2 reads as the active document (the 2x baseline is active here, and P2
+would build a 4x stack from it):
+
+```python
+BACK = """for (var i = 0; i < app.documents.length; i++) if (app.documents[i].id === %d) {
+  app.activeDocument = app.documents[i]; return app.activeDocument.name; }
+throw new Error("the source is closed");"""
+ps_run.job(BACK % s["id"], doc=ps_run.ANY_DOC)    # s: P0's doc_state
+ps_run.follow(s["id"])                            # moves a pin, if one is set
 ```
 
 - Dry-run each candidate on the crop and on the full frame before the quote. Some upscalers price by
@@ -219,11 +232,13 @@ not tested.
 #   Dinda's keep-clause: "without changing anything about the image. Just repair it, clean it
 #   and sharpen it" (Dinda [knYusnpB9zI 00:33])
 #   two outputs, one quote, the user's yes; download take_1.png and take_2.png
+BASE = s["layers"][-1]["name"]    # P0's doc_state: the bottom layer, "Background" on a flat scan. Set it
+                                  # by hand when the original sits higher.
 takes = []
 for i in (1, 2):
     L = U.place_result(OUT + "/take_%d.png" % i, "Restore, take %d" % i, prep=prep,
-                       base="Background")
-    print(L["name"], L["content_size"], L["match"])
+                       base=BASE)
+    print(L["name"], L["content_size"], L["aspect_ok"], L["match"])
     takes.append(L["name"])
 ```
 
@@ -242,10 +257,10 @@ overlay shows less fringe on the restore than on the drifted copy, with no Histo
 
 ```python
 for t in takes:
-    st = G.structure(t, "Background")["score"]
-    plain = G.diff(t, "Background", size=[256, 256])["worst"]["mean"]
+    st = G.structure(t, BASE)["score"]
+    plain = G.diff(t, BASE, size=[256, 256])["worst"]["mean"]
     print(t, "structure", st, "plain", plain)
-    R.overlay(OUT + "/overlay %s.png" % t, "Background", t)
+    R.overlay(OUT + "/overlay %s.png" % t, BASE, t)
 ```
 
 - `G.structure` desaturates, equalizes and high-passes both at a 256 px long side, so color and tone
@@ -265,7 +280,7 @@ still a Background and no temporary layers left; on the aligned restore the alig
 the layers were unchanged.
 
 ```python
-r = U.align("Restore, take 1", "Background")      # gain=0.9: keep on a 10% drop or more
+r = U.align("Restore, take 1", BASE)      # gain=0.9: keep on a 10% drop or more
 print(r["kept"], r["structure_before"], "->", r["structure_after"], r["moved"], r["scale"],
       r["uncovered"])
 if r["kept"] and (any(r["uncovered"]) or r["bare_pct"]):
@@ -292,19 +307,20 @@ compositing suite. `region_blend` verified live (restore test 4).
 
 ```python
 take = "Restore, take 1"      # "Restore, take 1, aligned" when P8 ran and kept it
-r = U.lock(take, "color", base="Background")
+r = U.lock(take, "color", base=BASE)
 print(r["blend"], r["before"]["worst"]["mean"], "->", r["after"]["worst"]["mean"])
 
 SUBJECT = r"""
 var d = app.activeDocument;
-d.activeLayer = d.layers.getByName("Background");      // Select Subject reads the active layer
+d.activeLayer = d.layers.getByName(%BASE%);      // Select Subject reads the active layer
 var desc = new ActionDescriptor();
 desc.putBoolean(stringIDToTypeID("sampleAllLayers"), false);
 executeAction(stringIDToTypeID("autoCutout"), desc, DialogModes.NO);
 try { return app.activeDocument.selection.bounds.toString(); } catch (e) { return null; }
 """
 # the people from take 2 over take 1: select them on the original, then mask take 2 to it
-ps_run.job(SUBJECT, undo="Scenario: Select subject")   # or select_box(face) for one face
+ps_run.job(SUBJECT.replace("%BASE%", json.dumps(BASE)), undo="Scenario: Select subject")
+# or select_box([l, t, r, b]) for one face
 U.region_blend("Restore, take 2", feather=8)
 ps_run.job("app.activeDocument.selection.deselect(); return 1;")
 ```
@@ -337,7 +353,8 @@ r = ps_run.run("var d = app.activeDocument; d.resizeImage(undefined, undefined, 
 assert r["ok"] and A.history_gate(h0, "Scenario: Print resolution") == []
 print(A.deliverable("print"))     # or "web" (sRGB 8-bit, long edge 4096 or less), "psd-handoff"
 R.preview(OUT + "/final.png")
-R.preview(OUT + "/final_face.png", crop=face, max_px=0)
+risk = [1180, 520, 1436, 776]     # the face, text or texture most likely to fail, in this document's px
+R.preview(OUT + "/final_risk.png", crop=risk, max_px=0)
 ```
 
 - A downloaded restore can arrive over-sharpened: Dinda blurs a copy 1 px, then 0.8, then sharpens

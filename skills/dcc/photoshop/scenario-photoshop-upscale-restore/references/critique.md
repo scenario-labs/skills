@@ -69,9 +69,10 @@ Read each region type in every row, against the baseline row at the bottom.
 
 ## 4. Restore and colorize: alignment and likeness
 
-- **Overlay first.** `R.overlay(out, "Background", take)`: gray where aligned. Red and cyan fringes
-  on the eyes mean a shift; fringes growing toward the edges mean a scale change. Plain Difference
-  is useless after a colorize: the measured aligned restore scored a mean of 29.
+- **Overlay first.** `R.overlay(out, BASE, take)` (`BASE`: the original's layer): gray where
+  aligned. Red and cyan fringes on the eyes mean a shift; fringes growing toward the edges mean a
+  scale change. Plain Difference is useless after a colorize: the measured aligned restore scored a
+  mean of 29.
 - **Eyes are the anchor.** Experts align on the eyes and tolerate small movement in arms and clothes
   (Dinda [mSgSaisb6Kg 05:28]; [knYusnpB9zI 01:06]).
 - **Same person.** "Not even the same person anymore" is the failure Dinda opens with (Dinda
