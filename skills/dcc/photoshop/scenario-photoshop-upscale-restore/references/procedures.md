@@ -291,7 +291,7 @@ levels, hue from the candidate within 5 degrees). Select Subject (`autoCutout`) 
 compositing suite. `region_blend` verified live (restore test 4).
 
 ```python
-take = "Restore, take 1, aligned" if r["kept"] else "Restore, take 1"   # r: P8's result
+take = "Restore, take 1"      # "Restore, take 1, aligned" when P8 ran and kept it
 r = U.lock(take, "color", base="Background")
 print(r["blend"], r["before"]["worst"]["mean"], "->", r["after"]["worst"]["mean"])
 

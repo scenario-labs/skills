@@ -366,6 +366,7 @@ function isText(l) {   // layer.kind throws "Internal error" on a Clarity layer 
 function strip(c) {
   for (var i = c.layers.length - 1; i >= 0; i--) {
     var l = c.layers[i];
+    if (!l.visible) continue;   // a losing take kept hidden stays
     if (l.typename === "LayerSet") { strip(l); continue; }
     if (!isText(l)) continue;
     for (var j = 0; j < names.length; j++) if (l.name === names[j]) { l.remove(); n++; break; }
@@ -387,8 +388,8 @@ for v, copy in VARIANTS.items():
 
 - One change per variant: the copy, the plate, or one layer's visibility. Badis Designs tests a
   version with text and one without [TuF4RMJtq-4 06:30].
-- `REMOVE` also reads groups. `type_layers` does not write into one: move the new copy back into its
-  group when the group carries an effect.
+- `REMOVE` reads visible groups too, and leaves hidden layers alone. `type_layers` does not write
+  into one: move the new copy back into its group when the group carries an effect.
 - `type_layers` makes new layers, so P5's styles (`FX`) are gone: re-run `FX` on them before
   `check`. A variant with no copy also hides P5's band (`Band, subline`), or it shows as an empty
   stripe.
