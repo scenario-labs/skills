@@ -100,6 +100,10 @@
     {
       "title": "Expert tools: After Effects",
       "description": "Motion design software. A lead and thirteen specialists that drive Adobe After Effects 27.0 and 2026 through ExtendScript, a mailbox bridge in the open session, osascript, AfterFX.exe, or aerender: project hygiene, keyframe animation, shape layers, typography, expressions, scripting and batch versions, character rigging, compositing, tracking, 3D, effects, color and delivery, ads and variants."
+    },
+    {
+      "title": "Expert tools: Photoshop",
+      "description": "DCC software. A lead and six specialists that drive Adobe Photoshop 2026 on macOS through ExtendScript and Action Manager jobs, with Scenario models for the generative steps: selection edits and expand, upscale and restore, compositing and skin, key art and store capsules, product mockups, game textures and UI. Each toolkit has a live test suite run in Photoshop 27.11."
     }
   ],
   "skills": [
@@ -1700,6 +1704,62 @@
       "description": "Use when building effects in After Effects with built-in tools: glow, sparks, bursts, embers, dust, smoke, flame, shockwave rings, light rays, lightning, heat haze, lens finish, or when a glow burns to white, rays gray the frame, particles look like sand, or the effect does not sit in the plate.",
       "group": "Expert tools: After Effects",
       "path": "skills/dcc/after-effects/scenario-after-effects-vfx",
+      "expert": true,
+      "scenarioAgent": false
+    },
+    {
+      "name": "scenario-photoshop-expert",
+      "description": "Use when an agent drives Adobe Photoshop on macOS for any task: running ExtendScript or Action Manager code in a live Photoshop 2026 (27.x), sending a selection, layer or canvas from an open PSD to a Scenario model and bringing the result back as a layer, checking a generated edit with numbers (pixels changed outside the mask, texture loss, edge halo, skin tone) or 100% crops, auditing a PSD before delivery (web, print, social, game texture, layered handoff), running one edit or a recorded Action over many files, turning a Photoshop frame into a video, or routing a Photoshop brief to a specialist. Also when a Photoshop script fails silently or oddly: a transform that does nothing, an interpolation name accepted but ignored, a reserved word, a layer kind that throws, error 8800, or an agent that saved or closed the user's file.",
+      "group": "Expert tools: Photoshop",
+      "path": "skills/dcc/photoshop/scenario-photoshop-expert",
+      "expert": true,
+      "scenarioAgent": false
+    },
+    {
+      "name": "scenario-photoshop-compositing",
+      "description": "Use when placing a person, product or generated element into a new scene in Photoshop, or when a composite looks pasted on: hard, white or dark fringed cutout edges, hair, trees or sky to separate, Blend If or a channel mask, missing contact or cast shadows, light from the wrong side, a color cast that does not match the scene or brightness to grade by eye, a generated patch smoother than the photo, Harmonize or a relight that changed the subject, or a flat image to split into editable layers. Also when skin on a generated, edited or upscaled face looks plastic, waxy or smoothed, a face or eyes changed after an edit, or generated skin turned orange, magenta or green and needs frequency separation, dodge and burn or a High Pass smoother.",
+      "group": "Expert tools: Photoshop",
+      "path": "skills/dcc/photoshop/scenario-photoshop-compositing",
+      "expert": true,
+      "scenarioAgent": false
+    },
+    {
+      "name": "scenario-photoshop-game-art",
+      "description": "Use when making or finishing game art in Photoshop with Scenario: a seamless or tileable texture that shows a seam, a grid or repeating blotches when tiled, a photo turned into a tile, PBR maps (normal, roughness, metallic, AO, height) to export, channel packing (a mask map, ORM, smoothness in alpha), power-of-two sizes, TGA with alpha, data maps that come out washed out or shifted, a paintover or style pass on a Blender or Maya render, an ID or material pass used to select one object, sprites, icons or UI kits with fringes, halos or holes in the cut-out, 9-slice buttons and panels that smear when stretched, or UI colorways. Also when a texture looks seamless in Photoshop but tiles badly in Unity, Unreal or Godot, or a packed map loses its alpha on export.",
+      "group": "Expert tools: Photoshop",
+      "path": "skills/dcc/photoshop/scenario-photoshop-game-art",
+      "expert": true,
+      "scenarioAgent": false
+    },
+    {
+      "name": "scenario-photoshop-generative-edit",
+      "description": "Use when changing only part of an image open in Photoshop with a Scenario model: inpainting or replacing an object inside a selection, removing a person, object or text, recoloring, swapping clothing or a product from a reference image, extending the canvas (expand, outpaint, uncrop, a new aspect ratio), filling a large area in tiles, turning an object to a new angle, markup or annotation-driven edits, or our style from a trained model or LoRA applied inside a selection. Also when a generative fill shows a seam, a soft low-resolution patch or a halo, changes pixels outside the selection, grows past what was selected, comes back stretched or shifted, or when choosing between Photoshop's Generative Fill or Remove tool and a Scenario model.",
+      "group": "Expert tools: Photoshop",
+      "path": "skills/dcc/photoshop/scenario-photoshop-generative-edit",
+      "expert": true,
+      "scenarioAgent": false
+    },
+    {
+      "name": "scenario-photoshop-key-art",
+      "description": "Use when building key art, ads, YouTube thumbnails, Steam store capsules, social posts, digital posters or campaign files in Adobe Photoshop around a Scenario image: a canvas per channel at the channel's size, a generated plate or subject that has to fill it, live headline and copy text from a copy sheet, a size set (16:9, 4:5, 9:16, store capsules) or campaign variants from one master, Variables and Data Sets, or an export under a file-size cap such as an ad network's 150 KB. Also when a headline is unreadable at phone size, copy hides under a duration badge or a story bar, Photoshop silently swaps a missing font, paragraph text is cut off without warning, a plate looks soft or cropped wrong in one format, or an export is over the size limit. Not for print: a printed poster goes to scenario-photoshop-upscale-restore's print path.",
+      "group": "Expert tools: Photoshop",
+      "path": "skills/dcc/photoshop/scenario-photoshop-key-art",
+      "expert": true,
+      "scenarioAgent": false
+    },
+    {
+      "name": "scenario-photoshop-mockups",
+      "description": "Use when putting a design, logo, label, pattern or Scenario result onto a product photo in Photoshop: a print, packaging or merchandise mockup on a tote, t-shirt, box, bag, can, bottle, mug, poster, phone or billboard screen, a product plate or lifestyle scene when there is no photo, a smart-object placeholder fitted to four corners or wrapped around a can or mug, swapping many designs into one mockup with one export per design, garment or product colorways, lighting and creases taken from the product photo (Multiply and Screen copies, Displace), masking the printable area, or a logo to vectorize. Also when a design looks pasted on, a dark garment swallows the design, a scripted warp misses its corners, Replace Contents comes back at the wrong size or renames the layer, Replace Contents fails with file not found after a Displace, or a batch export leaves the document changed.",
+      "group": "Expert tools: Photoshop",
+      "path": "skills/dcc/photoshop/scenario-photoshop-mockups",
+      "expert": true,
+      "scenarioAgent": false
+    },
+    {
+      "name": "scenario-photoshop-upscale-restore",
+      "description": "Use when enlarging or repairing an image open in Photoshop with a Scenario model: upscaling a small photo, crop, scan or generated image for print or a larger display, comparing upscalers side by side against Photoshop's own enlargement (Image Size, Preserve Details 2.0) or Generative Upscale, mixing two upscales by mask, restoring a scratched, faded or torn old photo, colorizing a black-and-white photo while keeping it the same photo, or upscaling one changed layer to rejoin the image. Also when an upscale changes a face, smooths skin, invents texture, garbles product text or bands a sky, a restore or colorize comes back shifted or reframed, Auto-Align makes the alignment worse, Difference blend lights up everywhere after a colorize, a padded result lands offset, or an Image Size resample method seems ignored.",
+      "group": "Expert tools: Photoshop",
+      "path": "skills/dcc/photoshop/scenario-photoshop-upscale-restore",
       "expert": true,
       "scenarioAgent": false
     }
