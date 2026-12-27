@@ -118,7 +118,7 @@ image), so never add a dummy input to satisfy it: publish through MCP instead.
 
 The full input `type` set observed on live workflows: `string`, `integer` (typed as `number` in some
 layers), `boolean`, `file`, `file_array`, `string_array`, `model_array`, `number_array`,
-`inputs_array`. The API silently drops a bare scalar sent to an array input at run time
+`inputs_array`. The API silently drops a bare value sent to an array input at run time
 (`workflow_run` wraps one for every array type here except `inputs_array`), so declare arrays only
 when the input truly takes a list.
 
