@@ -106,14 +106,16 @@ test("an unstaged skills.sh.json edit stays out of the staged manifest", (t) => 
 });
 
 test("a core plugin carries scenario once and the connector", (t) => {
-  const { root, manifest, write } = repo(t);
+  const { root, git, manifest, stagedManifest, write } = repo(t);
   write([
     { title: "Getting started", skills: ["scenario"] },
     { title: "3D & Art (2.0)", skills: [CORE] },
     { title: "Expert tools: ZBrush", skills: [EXPERT] },
   ]);
+  git("add", "skills.sh.json");
   manifest();
   const { plugins } = JSON.parse(readFileSync(join(root, MANIFEST), "utf8"));
+  assert.deepEqual(stagedManifest().plugins, plugins);
   const [start, art, expert] = plugins;
   assert.deepEqual(start.skills, ["./skills/scenario"]);
   assert.deepEqual(art.skills, [`./skills/${CORE}`, "./skills/scenario"]);

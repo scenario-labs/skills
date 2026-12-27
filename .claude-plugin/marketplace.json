@@ -348,15 +348,8 @@
         "./skills/dcc/zbrush/scenario-zbrush-pose-print",
         "./skills/dcc/zbrush/scenario-zbrush-retopology-export",
         "./skills/dcc/zbrush/scenario-zbrush-sculpting",
-        "./skills/dcc/zbrush/scenario-zbrush-stylized",
-        "./skills/scenario"
-      ],
-      "mcpServers": {
-        "scenario": {
-          "type": "http",
-          "url": "https://mcp.scenario.com/mcp"
-        }
-      }
+        "./skills/dcc/zbrush/scenario-zbrush-stylized"
+      ]
     },
     {
       "name": "18-expert-tools-blender",
@@ -378,15 +371,8 @@
         "./skills/dcc/blender/scenario-blender-rigging",
         "./skills/dcc/blender/scenario-blender-sculpting",
         "./skills/dcc/blender/scenario-blender-texturing-shading",
-        "./skills/dcc/blender/scenario-blender-uv-baking",
-        "./skills/scenario"
-      ],
-      "mcpServers": {
-        "scenario": {
-          "type": "http",
-          "url": "https://mcp.scenario.com/mcp"
-        }
-      }
+        "./skills/dcc/blender/scenario-blender-uv-baking"
+      ]
     },
     {
       "name": "19-expert-tools-maya",
@@ -404,15 +390,8 @@
         "./skills/dcc/maya/scenario-maya-modeling",
         "./skills/dcc/maya/scenario-maya-pipeline-scripting",
         "./skills/dcc/maya/scenario-maya-retopology-uv",
-        "./skills/dcc/maya/scenario-maya-rigging",
-        "./skills/scenario"
-      ],
-      "mcpServers": {
-        "scenario": {
-          "type": "http",
-          "url": "https://mcp.scenario.com/mcp"
-        }
-      }
+        "./skills/dcc/maya/scenario-maya-rigging"
+      ]
     },
     {
       "name": "20-expert-tools-unreal-engine",
@@ -429,15 +408,8 @@
         "./skills/game-engines/unreal/scenario-unreal-performance",
         "./skills/game-engines/unreal/scenario-unreal-pipeline-automation",
         "./skills/game-engines/unreal/scenario-unreal-vfx",
-        "./skills/game-engines/unreal/scenario-unreal-world-building",
-        "./skills/scenario"
-      ],
-      "mcpServers": {
-        "scenario": {
-          "type": "http",
-          "url": "https://mcp.scenario.com/mcp"
-        }
-      }
+        "./skills/game-engines/unreal/scenario-unreal-world-building"
+      ]
     },
     {
       "name": "21-expert-tools-unity",
@@ -458,15 +430,8 @@
         "./skills/game-engines/unity/scenario-unity-ui",
         "./skills/game-engines/unity/scenario-unity-vfx",
         "./skills/game-engines/unity/scenario-unity-web",
-        "./skills/game-engines/unity/scenario-unity-world-building",
-        "./skills/scenario"
-      ],
-      "mcpServers": {
-        "scenario": {
-          "type": "http",
-          "url": "https://mcp.scenario.com/mcp"
-        }
-      }
+        "./skills/game-engines/unity/scenario-unity-world-building"
+      ]
     },
     {
       "name": "22-expert-tools-godot",
@@ -487,15 +452,8 @@
         "./skills/game-engines/godot/scenario-godot-rendering-lighting",
         "./skills/game-engines/godot/scenario-godot-shaders",
         "./skills/game-engines/godot/scenario-godot-ui",
-        "./skills/game-engines/godot/scenario-godot-vfx",
-        "./skills/scenario"
-      ],
-      "mcpServers": {
-        "scenario": {
-          "type": "http",
-          "url": "https://mcp.scenario.com/mcp"
-        }
-      }
+        "./skills/game-engines/godot/scenario-godot-vfx"
+      ]
     },
     {
       "name": "23-expert-tools-roblox-studio",
@@ -516,15 +474,8 @@
         "./skills/game-engines/roblox/scenario-roblox-performance",
         "./skills/game-engines/roblox/scenario-roblox-tooling",
         "./skills/game-engines/roblox/scenario-roblox-ui",
-        "./skills/game-engines/roblox/scenario-roblox-vfx-audio",
-        "./skills/scenario"
-      ],
-      "mcpServers": {
-        "scenario": {
-          "type": "http",
-          "url": "https://mcp.scenario.com/mcp"
-        }
-      }
+        "./skills/game-engines/roblox/scenario-roblox-vfx-audio"
+      ]
     },
     {
       "name": "24-expert-tools-3ds-max",
@@ -543,15 +494,8 @@
         "./skills/dcc/3dsmax/scenario-3dsmax-modeling",
         "./skills/dcc/3dsmax/scenario-3dsmax-scene",
         "./skills/dcc/3dsmax/scenario-3dsmax-scripting",
-        "./skills/dcc/3dsmax/scenario-3dsmax-uv-baking",
-        "./skills/scenario"
-      ],
-      "mcpServers": {
-        "scenario": {
-          "type": "http",
-          "url": "https://mcp.scenario.com/mcp"
-        }
-      }
+        "./skills/dcc/3dsmax/scenario-3dsmax-uv-baking"
+      ]
     },
     {
       "name": "25-expert-tools-after-effects",
@@ -572,15 +516,8 @@
         "./skills/dcc/after-effects/scenario-after-effects-shape-layers",
         "./skills/dcc/after-effects/scenario-after-effects-tracking",
         "./skills/dcc/after-effects/scenario-after-effects-typography",
-        "./skills/dcc/after-effects/scenario-after-effects-vfx",
-        "./skills/scenario"
-      ],
-      "mcpServers": {
-        "scenario": {
-          "type": "http",
-          "url": "https://mcp.scenario.com/mcp"
-        }
-      }
+        "./skills/dcc/after-effects/scenario-after-effects-vfx"
+      ]
     }
   ]
 }
