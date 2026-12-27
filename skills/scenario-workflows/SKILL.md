@@ -134,3 +134,5 @@ contiguous nor ordered.
     `awaiting_input` too.
   - The job's id is `workflow_job_id`, its `workflowId` the `workflow_id`. `workflow_reject`, or
     `workflow_select` with `action="reject"`, cancels the whole run, even from inside a loop.
+  - With mixed decisions in one loop, answer the kept items first, `jobs_wait` until only the
+    rejected steps still wait, save the outputs, then reject.
