@@ -42,6 +42,9 @@ the frame, and the mask hides it.
 ## 3. Every take, inside the mask, at 100%
 
 - **The brief:** the named change happened, and only that. Nothing listed as "keep" moved.
+- **Cut by the selection:** the whole object, its cord, tassel and shadow included, ends inside the
+  selection. No code gate sees a part the mask edge cuts off: both first takes of one paid run
+  passed that way. Reject the take, or widen the selection and capture again.
 - **Footprint:** the new object stops where it should. A selection wider than the subject makes the
   subject grow into its neighbors.
 - **Light:** direction, color and hardness match the scene. Shadows fall the same way as the photo's

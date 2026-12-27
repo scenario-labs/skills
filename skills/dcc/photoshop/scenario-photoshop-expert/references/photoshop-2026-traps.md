@@ -182,8 +182,9 @@ MCP and describe Adobe's features as manual alternatives in [gui-paths.md](gui-p
 - **One job, one History state.** `ps_run` wraps the body in
   `app.activeDocument.suspendHistory(name, ...)` when `undo` is given; the state carries the name
   (measured in the generative-edit suite). Without `undo`, every DOM call may add its own state.
-- **History calls need the document frontmost.** After `psr_dup`, the copy is the active document;
-  switch back before stepping the source's History (found building `ps_io`).
+- **History calls need the document frontmost**, reading `activeHistoryState` included ("requires
+  that the target document is the frontmost document"). After `psr_dup`, the copy is the active
+  document; switch back before reading or stepping the source's History (measured).
 - **Deleting the active History snapshot** sends the document back to its opening state. Step back
   one state instead (measured).
 - **Gate on the active state, never the list length.** Captures, previews and exports step History

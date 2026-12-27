@@ -12,8 +12,8 @@ import struct
 import sys
 import tempfile
 import unittest
+import unittest.mock
 import zlib
-from unittest import mock
 
 from PIL import Image
 
@@ -357,10 +357,10 @@ def read_png(path):
 
 class CrashTest(unittest.TestCase):
     def test_a_broken_connection_reads_as_a_crash(self):
-        gone = mock.Mock(returncode=1, stdout="", stderr="execution error: Connection is invalid. (-609)")
+        gone = unittest.mock.Mock(returncode=1, stdout="", stderr="execution error: Connection is invalid. (-609)")
         app = {"path": "/Applications/X.app", "name": "X", "version": "28"}
-        with mock.patch.object(ps_run.subprocess, "run", return_value=gone), \
-                mock.patch.object(ps_run, "is_running", return_value=True):
+        with unittest.mock.patch.object(ps_run.subprocess, "run", return_value=gone), \
+                unittest.mock.patch.object(ps_run, "is_running", return_value=True):
             r = ps_run.run("return 1;", ps=app)
         self.assertEqual((r["ok"], r["exit"]), (False, 3))
         self.assertIn("crashed", r["error"])
