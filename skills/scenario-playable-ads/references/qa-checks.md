@@ -106,6 +106,8 @@ QA only; a shipped file never wraps the canvas.
 - Optional `hold(snap, t)` holds one position (for example the best lane) from the first touch and
   never moves again. `qa.py` records its run in `report["runs"]["hold"]` and flags any non-win
   result with `hold_path_does_not_lose`, since a one-lane strategy is what many viewers try first.
+  The default run plays it when `qa_bot.py` defines it. Otherwise the check is absent, which is not
+  a pass, and `qa.py` prints `NOTE hold: not tested`.
 - Bots make the first touch themselves and may read any field of the `qa()` snapshot.
 - `STORYBOARD` names frames of the active run; `STORYBOARD_IDLE` frames of the untouched run. Sample
   the hook at 0.6 s or later: the template tweens it in after 0.1 s.
@@ -121,6 +123,13 @@ QA only; a shipped file never wraps the canvas.
 - A level a good player clears faster can declare `ACTIVE_LENGTH = (lo, hi)`; the check is then
   named `active_length_<lo>_<hi>s`. Keep the ad itself 35 to 45 s, and never pad the level. QA times
   the end card, never the signature payoff.
+- QA's times count from page load. Beat sheets and play caps count from the first touch: add the
+  bot's wait before its first move (0.4 s in the template) to compare them. A play cap ends at the
+  `result` event. The end card comes later, after the result's hold (3 s in the template).
+- Count the cap with the second argument of `update(gd, rd)`. The first slows down in slow motion,
+  so a cap counted with it ends late. `rd` is real time down to 20 frames a second: the runtime
+  counts at most 50 ms per frame, so on a slower phone the cap ends late, and QA's clock with it. Do
+  not switch to `Date.now()`, which keeps running while the container hides the ad.
 - `qa.py --only ...` writes `qa/report_<only>.json` and leaves `report.json` alone. A 3D game's full
   run takes about 2.5 minutes (WebGL in software).
 
