@@ -98,9 +98,12 @@ again.
    reference never had on a simple subject. `isMicro` only acts at Extreme-High. Leave it off when
    the detail belongs in the texture: it can turn a surface pattern into geometric noise.
 4. **Pick the mesh for its destination.** Quad presets for a mesh that will be rigged, animated, or
-   subdivided. Triangle presets for maximum detail or a mesh processed elsewhere: 1.5M needs the
-   High tier or above, 3M and 5M need Extreme-High or Max. The image member defaults to 500K
-   Triangle: set a preset on every run meant for a game engine.
+   subdivided. The generators return GLB, so a Quad preset arrives as triangles (one 18K Quad run
+   held 35,164). When the file itself must keep quads, use PolyGen with `geometryFileFormat: "fbx"`
+   (mostly quads). Triangle presets for maximum detail or a mesh processed elsewhere: 1.5M needs the
+   High tier or above, 3M and 5M need Extreme-High or Max. `dry_run` prices an invalid pair without
+   an error, so check it yourself. The image member defaults to 500K Triangle: set a preset on every
+   run meant for a game engine.
 5. **Pick the material.** `PBR` returns base color, metallic-roughness, and normal maps. `Shaded`
    bakes lighting into one color texture. `Hybrid` returns PBR maps with lighting baked into the
    base color. `All` returns PBR and Shaded. Set `textureDelight: true` when the reference is a
@@ -127,33 +130,32 @@ Its enum values are a family prefix and an index (`human_`, `canine_`, `bird_`, 
 schema does not describe the motion. Find the idle, walk, or run in
 [references/rigging-animations.md](references/rigging-animations.md) and submit the bare id, with a
 prefix that matches the skeleton. One human run with five stock ids returned one GLB with a 52-joint
-skin, five separate clips, the input's face count, and the texture regenerated from the image.
-`animationFiles` takes up to 10 FBX clips that already match the rig, and the two inputs are
-mutually exclusive. The schema states no stock family for a custom skeleton: expect a rig without
-clips there.
+skin and five separate clips. `animationFiles` takes up to 10 FBX clips that already match the rig,
+and the two inputs are mutually exclusive. The schema states no stock family for a custom skeleton:
+expect a rig without clips there.
 
 For a hybrid body (a centaur: human torso on a horse body), set `boneTemplate` `custom` and write
-both halves in `skeletonDescription`. One centaur run returned one 67-joint skin under a single
-root: two arms with fingers, four legs, a tail, no clip, no seam. Check waist deformation before
-relying on it. The field gives structure in words only: there is no input for placed markers or
-joint coordinates.
+both halves in `skeletonDescription`. One centaur run returned one 67-joint skin: two arms with
+fingers, four legs, a tail, no clip. Check waist deformation before relying on it. The field gives
+structure in words only: there is no input for placed markers or joint coordinates.
 
 **PolyGen** rebuilds a mesh under a `faceCount` ceiling (4,000 when left empty with a `model`), or
 builds a new low-poly asset from images or a prompt. With a `model`, the source textures are
 transferred, and `prompt` and `material` are ignored. GLB stores triangles only: keep
-`geometryFileFormat: "fbx"` to preserve Quad or NGon faces. `faceCount` is a ceiling: one Quad run
-asked for 5,000 returned 2,868 faces, mixed quads and triangles, with the X and Z axes swapped
-against the source. Check the transform before import.
+`geometryFileFormat: "fbx"` to preserve Quad or NGon faces. `faceCount` is a ceiling: Quad runs
+returned about half (5,000 gave 2,868 faces, 8,000 gave 3,615 and 4,049, a quarter triangles). For a
+target count, ask for about double, up to 10,000. One retopology swapped X and Z: check before
+import.
 
 ## When to pick this family, when to look elsewhere
 
 Hard limits decide first. The generators take at most 5 images and stop at 5M triangles. Fast stops
-at 20K faces, PolyGen at 10,000. One run builds one object, never a laid-out scene. No member edits
-a region of an existing mesh, writes a motion from text, retargets a clip, or unwraps UVs as a job
-of its own. For a written motion, a machine, or new clips on a file that is already rigged,
-Scenario's Opus Rigging and Astra Rigging members take the file and an instruction. They rig
-characters and creatures as well as props and machines. In authoring-time runs Astra Rigging rigged
-a character from a prompt, and both added new clips to a rigged file.
+at 20K faces, PolyGen at 10,000. One run builds one object, not a scene. No member edits a region of
+an existing mesh, writes a motion from text, retargets a clip, or unwraps UVs as a job of its own.
+For a written motion, a machine, or new clips on a file that is already rigged, Scenario's Opus
+Rigging and Astra Rigging members take the file and an instruction. They rig characters and
+creatures as well as props and machines. In authoring-time runs Astra Rigging rigged a character
+from a prompt, and both added new clips to a rigged file.
 
 Inside those limits two lanes exist for most jobs. The purpose-built lane is a member with fixed
 inputs and a predictable output. The general-purpose lane is a frontier 3D model that takes a file
@@ -178,7 +180,7 @@ task's budget or count; otherwise report both prices.
 5. Final: `dry_run`, then `model_run` on the full member with
    `parameters={"images": ["asset_front", "asset_side", "asset_back"], "tier": "Gen-2.5-Medium", "qualityMeshOption": "18K Quad", "material": "PBR", "textureDelight": true, "TAPose": true}`
    and `wait=false`. Call `jobs_wait` with the job id, and again with `pending_job_ids` on timeout.
-   A timeout is not a failure and never justifies a second `model_run`.
+   A timeout never justifies a second `model_run`.
 6. Rig: `dry_run`, then `model_run` on Rigging with
    `parameters={"model": "asset_mesh", "image": "asset_front", "boneTemplate": "human", "skinningMethod": "core", "animations": ["human_000090", "human_000089"], "geometryFileFormat": "fbx"}`.
    The two ids are a standing idle and a walk. The front still repaints the rigged mesh, so pass the
@@ -192,7 +194,7 @@ task's budget or count; otherwise report both prices.
 - One load of the GLB with `trimesh` or a glTF parser: for a rig, one skin (52 joints on `human` at
   authoring time), one animation per stock id, weights on every vertex, the input's face count.
 - Bare result: `len(gltf.images)` is 0 only when the input mesh had no texture.
-- PolyGen: count faces on the file against `faceCount`; GLB holds triangles only.
+- PolyGen: count faces by type on the file against `faceCount` (an FBX needs a DCC such as Blender).
 
 ## What you can control and keep consistent
 
@@ -227,4 +229,3 @@ task's budget or count; otherwise report both prices.
 - Accepting the first Bang! split: armor fused to the body is a known outcome. Use `instruction` and
   another `strength`.
 - Setting `skeletonDescription` with a named template: it is allowed with `custom` only.
-- Requesting Quad or NGon from PolyGen as GLB: the faces come back as triangles.

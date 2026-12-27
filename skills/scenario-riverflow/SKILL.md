@@ -70,10 +70,10 @@ each font adds to the cost.
   Field" once, spelled right, centered. A prompt that only said "the brand name sits centered in
   large cream lettering" printed the font file's name, and the `fontTexts` string was absent.
 - The typeface is not guaranteed. Both of those runs came back in a heavy serif, not the script
-  font. A later run (Fast, `1K`, 1:1, a direct link to a TTF, a one-word label) matched the script
-  font letter for letter. Compare the output with a sample of your font each time, and when the
-  exact typeface matters, render the lettering in a compositing step (see the
-  `scenario-text-overlay` skill) and use this member for the surrounding scene.
+  font. Of two later runs (Fast, `1K`, 1:1, a direct link to a TTF, a one-word label), one matched
+  the script font letter for letter and one came back in a serif. Compare the output with a sample
+  of your font each time, and when the exact typeface matters, render the lettering in a compositing
+  step (see the `scenario-text-overlay` skill) and use this member for the surrounding scene.
 - Keep `enhancePrompt` off when the wording of the instruction matters.
 - Proofread the rendered strings before a batch.
 

@@ -1,0 +1,12 @@
+* text=auto eol=lf
+
+# Binary files
+*.gif binary
+*.jpg binary
+*.mp4 binary
+*.pdf binary
+*.png binary
+*.woff2 binary
+
+# Test evidence, kept as the skill's script wrote it (CRLF CSV included)
+tests/*/evidence/**/*.csv -text

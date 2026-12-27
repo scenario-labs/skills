@@ -61,10 +61,10 @@ generating; a cropped 16:9 master frames like television.
 ## Worked example: 25-second founder ad from a portrait
 
 1. Brief once: offer, platform, runtime, the facts the founder may claim, tone. Collect the portrait
-   and the real product photo, then run without stopping.
+   and the real product photo, then stop only for the script in step 3.
 2. Create this run's collection before the first generation (`collection_create`, catalog write
-   lane, `name` only), then `collection_add_assets` each keeper as it lands; its returned
-   `itemCount` is the receipt.
+   lane, `name` plus the scope pair), then `collection_add_assets` each keeper as it lands; its
+   returned `itemCount` is the receipt.
 3. Draft the six beats at about 60 words and confirm the wording with the user; the script is a
    claims surface, not just copy. Unattended, keep every line to wording the brief already supplied
    and cut any beat that would need a new claim.

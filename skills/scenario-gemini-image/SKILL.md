@@ -108,38 +108,41 @@ me'") the output decoded to exactly that URL. With a real QR PNG made by a QR li
 `referenceImages` and "place it exactly as given, unaltered, centered and large, quiet border kept"
 it decoded too. Check by decoding the output, one line:
 `python3 -c "import cv2;print(cv2.QRCodeDetector().detectAndDecode(cv2.imread('out.png'))[0])"`;
-before calling a miss, retry at other scales (0.25 to 3x) with a white border added. Stability
-across takes was not measured.
+before calling a miss, retry at other scales (0.25 to 3x) with a white border added.
 
-**A film poster from reference sheets** (one run, Nano Banana 3, `2:3`): four sheets cited as image
-1 to 4, a quoted title and tagline. All four matched by eye, and each text appeared once.
+**A film poster from reference sheets** (one run, `2:3`): four sheets cited as image 1 to 4, a
+quoted title and tagline. All matched, and each text appeared once.
 
-Held on Nano Banana 3 in single runs on Scenario at authoring time: a storyboard grid from one
-image, one numbered panel re-rendered at full size, a pasted style block reused across subjects, a
+Held on Nano Banana 3 in single runs at authoring time: a storyboard grid from one image, one
+numbered panel re-rendered at full size, a pasted style block reused across subjects, a
 lighting-only reference, and one element isolated in place with `background: "transparent"`.
 
 ## Edits redraw the whole image
 
 An instruction edit regenerates every pixel, so small unasked changes appear and pile up over a
-chain. On Scenario, on a member since replaced, a face had moved after nine stacked edits.
+chain. On a member since replaced, a face had moved after nine stacked edits.
 
 - Batch planned changes into one prompt on the original instead of stacking runs.
 - When a chain stalls, restart from the last approved image with only the failed edit.
 - Run chains at `2K`; raise `resolution` on the final only.
 - When the rest must hold, use `mask` on Nano Banana 3: one reference, white over the region, and a
-  prompt describing only what goes there. `aspectRatio` is ignored. The edit runs at up to 2048 px
-  and bills 4K or 8K at 2K: confirm the returned size with `asset_get`.
+  prompt describing only what goes there. `aspectRatio` is ignored, and 4K or 8K bills at 2K.
+  - Leave a margin around the object: a mug drawn larger than a tight mask crossed its edge.
+  - Sources 2720 and 2752 px wide came back 2048 px wide, despite the schema: check `asset_get`.
+  - To keep the original's size and pixels, paste the area back with `model_scenario-compose-image`
+    (the one image compositor). `layers`: the original, the edit at the original's `width` and
+    `height` with `maskLayer: 2`, then a mask image (`type: "mask"`, else the job fails), opaque
+    only there.
 - Marks drawn on a copy of the image (a circle, an arrow) can place an edit when the prompt refers
   to them and asks for their removal. No field declares the marks, so check that none remain.
 
 ## Draft cheap, finish once
 
-At authoring time one image priced 7 CU on Lite, 8 at `1K` and 12 at `2K` on Nano Banana 3, and 24
-at `2K` on Pro. Lite returned in under half the time of Gemini 3.1 Flash. Draft on Lite, or at `1K`
-with `thinkingLevel: "MINIMAL"`, with `numOutputs` 2 to 4 to pick a take. Finish once on the member
-chosen for the job at `2K`; keep `4K` for print or sheets that will be cropped, and `8K` for images
-seen from a distance. Pro prices `1K` and `2K` alike, so a `1K` draft there saves nothing. Keep
-`thinkingLevel` at its `HIGH` default for dense layouts and text. Upscale only the keepers.
+At authoring time one image priced 7 CU on Lite, 8 at `1K` and 13 at `2K` on Nano Banana 3, and 24
+at `2K` on Pro. Draft on Lite, or at `1K` with `thinkingLevel: "MINIMAL"`, with `numOutputs` 2 to 4
+to pick a take. Finish once on the chosen member at `2K`; keep `4K` for print or sheets that will be
+cropped, and `8K` for images seen from a distance. Pro prices `1K` and `2K` alike, so a `1K` draft
+there saves nothing. Keep `thinkingLevel` at its `HIGH` default for dense layouts and text.
 `dry_run=true` the exact payload on each member before a batch, and again after touching any field
 marked `cost_impact`.
 
@@ -151,12 +154,11 @@ counts and positions miss often, and pixel art lands on a finer grid than asked.
 Most jobs have two lanes. The purpose-built lane is a tool with a fixed output (Segment for cutouts,
 Layer Decomposition for a full stack, Upscale for size). The general lane is a generator steered by
 prompt (`background: "transparent"`, one isolate edit per element, a re-render at higher
-`resolution`). Neither wins by default. Call `recommend` with the capability (`txt2img`, `img2img`,
-`video2img`), the user's own words as `prompt`, a `priority`, and any required input name in
-`features` (for example `mask`); it ranks every eligible family live. A member missing from the
-ranking may be too new to be measured: read that as unknown. When two lanes are close and the output
-matters, run the same input once through each. Unattended, only inside the task's budget or count;
-otherwise report both prices. For motion or repeatable seeds, run `recommend` with that need.
+`resolution`). Call `recommend` with the capability (`txt2img`, `img2img`, `video2img`), the user's
+own words as `prompt`, a `priority`, and any required input name in `features` (for example `mask`).
+When two lanes are close and the output matters, run the same input once through each. Unattended,
+only inside the task's budget or count; otherwise report both prices. For motion or repeatable
+seeds, run `recommend` with that need.
 
 ## Worked example: product restyle, drafted then finished
 

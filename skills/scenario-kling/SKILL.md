@@ -66,10 +66,11 @@ or a scripted prompt: what holds, what slips, and two prompts that ran.
   `aspectRatio` does.
 - `resolution: "480p"` is a draft. Unset, the run is a full-price 1080p take.
 - `model_kling-v4-5-draft-complete` returns the draft at 1080p, same take and sound, within 14 days.
-  `draftVideo` is the draft job's own asset, never a trimmed or re-uploaded copy. If refused, render
-  a new draft.
-- A completion has a price only once its draft exists: hold budget back. Unattended, complete only a
-  take the task's criteria select; otherwise report the draft ids and the deadline.
+  `draftVideo` is the draft job's own asset, never a trimmed or re-uploaded copy. If refused,
+  redraft.
+- A completion has a price only once its draft exists: hold back the direct 1080p quote (one
+  matched). Unattended, complete only a take the task's criteria select; otherwise report the draft
+  ids and the deadline.
 
 V4 contract:
 
@@ -143,7 +144,7 @@ Older members:
 - Speech: the exact line in quotes after a speech verb, the speaker named by a visible trait, the
   delivery beside it ("says in an anxious tone").
 - Two speakers in one shot: give each a visible trait and their own quoted line. Words can come back
-  slightly off: check each line by transcript.
+  slightly off: check each line by transcript (`recommend`, `capability="audio2txt"`).
 - Name the sounds you want. "No music" and "no dialogue" are unreliable: on a leak, strip the track
   and add sound afterwards (`scenario-audio`).
 - No generation member takes an audio input, and voices change between runs. For a recorded voice:
@@ -184,8 +185,7 @@ survives.
 Look outside the family for what no schema here carries: a seed, a mask, an audio reference for
 generation, a keyframe timeline, or several outputs per run. Call `recommend` with the capability
 (`txt2video`, `img2video`, `video2video`) and the user's own words. On `no_match`, stop and report.
-When two picks are close, test one input on both, lowest tier. Unattended, only inside the task's
-budget or count; otherwise report both prices.
+When two picks are close, test one input on both, lowest tier; unattended, only inside the budget.
 
 ## Replaced members
 
@@ -230,4 +230,5 @@ field it drops. Run it once the user agrees; unattended, stop and report the pro
   several views.
 - Dense on-screen text: only a short title holds.
 - Skipping `dry_run`: resolution, reference videos, and avatar audio length move the price. For 4 s
-  at authoring time, a V4.5 draft quoted 40 CU, Flash 61, R2V at `720p` 101, T2V 4K 202.
+  at authoring time, a V4.5 draft quoted 40 CU (43 with two references), Flash 61, R2V at `720p`
+  101, T2V 4K 202.

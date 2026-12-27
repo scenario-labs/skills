@@ -52,10 +52,11 @@ the gap.
    subject's reflections of the scene, which image-to-3D bakes into the texture. Remove a busy one's
    background first (`recommend` the removal) and pass that output. An isolated subject matters, a
    transparent cutout does not, as an image field's `background_note` says when present.
-2. `recommend` with `capability="img23d"` and the user's own words as `prompt`; stop and report on
-   `no_match`. Live members include the Hunyuan 3D, Meshy, Tripo, and Trellis families, and several
-   Scenario LLM-based members, priced far apart. The LLM-based members' schemas share `sceneFile`,
-   `buildEffort`, `faceBudget`, `outputFormat`, and `topology`. They:
+2. `recommend` with `capability="img23d"` and the user's own words as `prompt`, a CU limit in
+   `max_cost_cu` (in the prompt it returned `no_match`); stop and report on `no_match`. Live members
+   include the Hunyuan 3D, Meshy, Tripo, and Trellis families, and several Scenario LLM-based
+   members, priced far apart. The LLM-based members' schemas share `sceneFile`, `buildEffort`,
+   `faceBudget`, `outputFormat`, and `topology`. They:
    - alone reconstruct one object from 1 to 8 photos or renders into an editable mesh with named
      parts and per-part PBR materials;
    - build props, machines, characters and creatures: for a subject with distinct parts (a weapon,
@@ -85,8 +86,8 @@ the gap.
 
 4. `model_run` with `parameters={"image": "asset_xxx", ...}` and `dry_run=true` to price it. Then
    run it with `wait=false` and pass its `job_id` to `jobs_wait` (`job_ids=["<job_id>"]`) until no
-   `pending_job_ids` remain. A downstream step (rig, retexture) has no payload to `dry_run` until
-   its input mesh exists: quote it from `recommend`, then `dry_run` the real asset before launching.
+   `pending_job_ids` remain. Before its input mesh exists, quote a downstream step (rig, split) with
+   a `dry_run` on any project mesh, then `dry_run` the real asset before launching.
 5. `asset_display` the output `asset_id`, then `asset_download` and
    `curl -L -o chest.<format> "<url>"`. Omitting `format` returns the stored original; `format`
    converts to `glb`, `fbx`, or `obj`. LLM-based members store a Blender original. At authoring
@@ -155,11 +156,11 @@ Step 2's LLM-based members also edit an existing mesh, prop or character:
   schema field for either.
 
 Several models split a finished mesh into parts: a `recommend` pick. Image-to-parts members built
-parts from the picture instead. Part separation, joints, materials, and animation are each their own
-pass. Polygon caps differ by topology: read the slider's `max` before promising a count. An empty
-`search` for a provider feature does not prove it absent: `recommend` the unmet need (a hinged
-prop), inspect the returned schemas, and report it unverified if none exposes it. Never invent a
-call from the provider's site.
+parts from the picture instead. A single-image mesh can come back as one fused shell, a well's crank
+included: plan the split before promising a moving part. Part separation, joints, materials, and
+animation are each their own pass. Polygon caps differ by topology: read the slider's `max` before
+promising a count. An empty `search` does not prove a provider feature absent: `recommend` the need
+(a hinged prop), and report it unverified if no schema exposes it.
 
 ## A staged chain toward game-ready
 
@@ -182,11 +183,10 @@ the chain:
   generator's face limit under it (the Tripo multi-view member exposed `faceLimit` and
   `smartLowPoly`), or remesh down first.
 - **Checks between steps.** `asset_display` each output. Without a viewer, compare face count, UVs,
-  and `dimensions` from `asset_get` between steps, plus the thumbnail asset, which can lag the job
-  by seconds. `hasUVs` proves UVs exist, not a clean layout.
-- **Inherited defects.** Faces rendering dark or inside out are flipped normals, which later steps
-  inherit. Scale and pivot can shift between steps, even within one vendor (`autoSize` above):
-  confirm both in a DCC before the rig.
+  and `dimensions` from `asset_get` between steps, plus the thumbnail asset. `hasUVs` proves UVs
+  exist, not a clean layout.
+- **Inherited defects.** Faces rendering dark or inside out are flipped normals. Scale and pivot can
+  shift between steps, even within one vendor (`autoSize` above): confirm both before the rig.
 - **Sibling formats.** Feed the GLB onward unless the next schema asks otherwise or the mesh is
   quads (Rigging and animation). With no GLB, feed the OBJ or FBX the next schema lists (a `dry_run`
   may skip the format check, so the real run confirms it), else convert with `asset_download`
