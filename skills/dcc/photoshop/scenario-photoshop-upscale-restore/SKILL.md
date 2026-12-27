@@ -88,6 +88,11 @@ Photoshop's Generative Upscale and Neural Filters, Windows.
 editing call leaves one named History state, and `align` steps back its own; after one raises or
 times out, recover as the lead's Quality gates say. Code: [procedures](references/procedures.md).
 
+**Scenario for Photoshop.** When the plugin's tools are connected and signed in, run this skill's
+image, edit, upscale, expand and background-removal steps through them, as the lead's Live channel
+maps them, gates included; other Scenario steps stay on hosted Scenario MCP. Not tested end to end.
+For a single upscale only, never a stack: [plugin-route](references/plugin-route.md).
+
 1. **Intake.** `A.doc_state()`: name, size, mode, bits, profile, layers. Note faces, text, gradients
    and damage. For a colorize on a Grayscale master, ask before switching it to RGB (Dinda
    [G5yuLhm0SdM 12:32]); unattended, work on a duplicate document. GATE: document read by name; job,
@@ -104,7 +109,7 @@ times out, recover as the lead's Quality gates say. Code: [procedures](reference
 4. **Candidates on the riskiest crop (paid).** `scenario` for the connection, `recommend`, the quote
    and the user's yes; `scenario-image-editing` for upscale tool models, run on `risk.png`.
    Unattended, run paid jobs only inside a budget or count the task states; otherwise report the
-   price and stop. Two candidates, one quote: an upscale is judged by comparison. Price the crop and
+   price and stop. Two candidates, one yes: an upscale is judged by comparison. Price the crop and
    the full frame first; when they quote the same, run the candidates on the full frame (P2b). GATE:
    one beats the baseline's crop at 100% (`R.sheet` of both), else stop at the baseline.
 5. **Winner on the full frame (paid).** Quote the winner on `prep["path"]`. In the stack,
