@@ -296,10 +296,11 @@ R.con(rig, "plate_ctrl", "LIMIT_LOCATION", owner_space="LOCAL", use_transform_li
 ```
 
 `key_action` keys rest on frame 1 and the pose on frame 10, sets LINEAR through the slot channelbag
-(`bpy_extras.anim_utils.action_get_channelbag_for_slot`), fake user on, unlinks the action. Half the
-control travel gave exactly half the rotation; driven plates stay hand-animatable. Hinges:
-`rotation_mode='XYZ'`, `lock_rotation=(False, True, True)`, and `lock_ik_y/z` on IK bones. Verified:
-`test_mechanical.py` (7/7).
+(`bpy_extras.anim_utils.action_get_channelbag_for_slot`), fake user on, unlinks the action. When
+several rigs share the action, pass `action_drive(..., slot=...)`: it raises rather than guess whose
+slot to use. Half the control travel gave exactly half the rotation; driven plates stay
+hand-animatable. Hinges: `rotation_mode='XYZ'`, `lock_rotation=(False, True, True)`, and
+`lock_ik_y/z` on IK bones. Verified: `test_mechanical.py` (7/7).
 
 ## P13. Test character
 

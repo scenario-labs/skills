@@ -3351,16 +3351,21 @@ def key_action(rig, name, poses, frames=(1, 10)):
 
 
 def action_drive(rig, bones, action, control, channel="LOCATION_Y", vmin=0.0, vmax=1.0,
-                 frames=(1, 10), space="LOCAL"):
+                 frames=(1, 10), space="LOCAL", slot=None):
     """Action constraints on `bones`: the control's channel scrubs `action` between
-    frames (5.x: the action slot is picked automatically when there is one). The
+    frames. Blender picks the slot when only one fits or one carries the rig's name; for
+    any other shared action pass `slot`, or this raises instead of guessing. The
     driven bones stay animatable (CGDive: 'feels like cheating')."""
     out = []
     for b in bones:
         c = con(rig, b, "ACTION", subtarget=control, transform_channel=channel, target_space=space,
                 action=action, frame_start=frames[0], frame_end=frames[1], min=vmin, max=vmax)
-        if c.action_slot is None and len(c.action_suitable_slots):
-            c.action_slot = c.action_suitable_slots[0]
+        if slot is not None:
+            c.action_slot = slot
+        elif c.action_slot is None:
+            names = [s.identifier for s in c.action_suitable_slots]
+            rig.pose.bones[b].constraints.remove(c)
+            raise ValueError(f"{action.name}: no slot is {rig.name}'s, pass slot= one of {names}")
         out.append(c)
     return out
 
