@@ -20,7 +20,8 @@ generates ordinary OBJ geometry offline. It needs no Unreal installation or asse
 1. Decide the tree's scale, silhouette, root exposure, pedestrian clearance and wind response. A
    gnarled bole can end in several irregular, tapering primary limbs. Reserve thin forks for the
    generator. Preserve intentional broken stubs. Start from an existing mesh when available.
-   External generation needs its own authorization.
+   External generation needs its own authorization. A generated mesh gives the mass, never the near
+   surface: [refine it](references/generated-stock.md) before fitting sockets.
 2. Fit the stock once in centimeters, +Z up. Set the origin where the trunk center meets the
    planting plane, allowing enough root below grade to anchor it. Apply transforms before measuring.
    Save this fitted shape, its source, orientation and transform. An OBJ carries no reliable units
