@@ -113,7 +113,8 @@ Added objects come back too large. At authoring time a dropper bottle on a coffe
 1.1 to 1.5 times the table's height when asked for in centimeters, and at 0.9 to 1.0 times when
 asked for as 4 percent of the image height with landmarks in the room. No wording reached true
 scale. State the size against a landmark in image 1, then measure. When the scale is a requirement,
-composite the object locally instead of paying for more runs.
+do not pay for more runs: cut the object out, scale it to the landmark, and paste it with a soft
+shadow onto the original photo, locally. That also keeps every other pixel.
 
 ## Worked example: a product placed in a room
 
@@ -125,13 +126,14 @@ composite the object locally instead of paying for more runs.
 3. `upload_asset` the room photo and the bottle photo (see the `scenario` skill). `asset_get` the
    room photo for its `width` and `height`: it is 3:2.
 4. `model_run` with `dry_run=true` and
-   `parameters={"prompt": "Image 1 is the room to keep. Image 2 is the bottle to add. Place the bottle from image 2 on the low table in image 1, at a believable size, lit by the window on the left with a soft shadow on the table. Keep the room, the furniture, the framing and the light of image 1 unchanged. Keep the bottle's shape, label and color from image 2.", "referenceImages": ["<room asset id>", "<bottle asset id>"], "aspectRatio": "3:2", "resolution": "2K", "numOutputs": 2}`.
+   `parameters={"prompt": "Image 1 is the room to keep. Image 2 is the bottle to add. Place the bottle from image 2 on the low table in image 1, about one quarter as tall as the table, lit by the window on the left with a soft shadow on the table. Keep the room, the furniture, the framing and the light of image 1 unchanged. Keep the bottle's shape, label and color from image 2.", "referenceImages": ["<room asset id>", "<bottle asset id>"], "aspectRatio": "3:2", "resolution": "2K", "numOutputs": 2}`.
    `enhancePrompt` is left at true: an edit cannot turn it off. Unattended, run only inside a budget
    or count the task states; otherwise report the price and stop.
 5. Run it with `wait=false`, then `jobs_wait` on the job id, re-called with `pending_job_ids` on
    timeout, never a second `model_run`.
 6. `asset_display` both options. Compare the room against the source and the label against the
-   bottle photo. If the room moved, lengthen the keep list and run again.
+   bottle photo. If the room moved, lengthen the keep list and run again. Measure the bottle against
+   the table: too large is the usual result, and the fix is the local composite above.
 7. Only when the brief needs more pixels, repeat the settled payload at `"resolution": "4K"`, with
    `dry_run=true` first and the same budget rule: 4K costs more, and it is a new take.
 

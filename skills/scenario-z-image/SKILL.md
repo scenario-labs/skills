@@ -189,8 +189,9 @@ same-input test. Unattended, only inside the task's budget or count; otherwise r
    Prompt ignored: lower it to 0.6.
 6. To finish on the base member, pass the approved Turbo output as `image`, with no `controlImage`,
    `strength` 0.3, `guidance` 4 and 28 steps, `dry_run` first, same unattended rule. At authoring
-   time this kept the furniture within a few pixels and refined the snow and light. For a larger
-   file, use an upscaler (`recommend` with `capability="img2img"`).
+   time this kept the furniture within a few pixels and refined the snow and light, but one run
+   changed a plant's species. For a larger file, use an upscaler (`recommend` with
+   `capability="img2img"`).
 
 ## Check the result
 
