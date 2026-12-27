@@ -1,6 +1,6 @@
 ---
 name: scenario-kling
-description: "Use when generating or editing video with Kling models on Scenario via MCP: text-to-video, image-to-video with start and end frames, 45 s takes, references in one composite first frame, 480p drafts finalized to 1080p, multi-shot, reference-to-video, prompt-based video editing, motion control, lipsync, talking avatars, native audio, 4K tiers, or replacing a deprecated Kling member. Keywords: Kling V4.5 Preview, Draft Complete, V4, Flash, V3, O1, 2.6, 2.5, Omni, Kuaishou, T2V, I2V, R2V, V2V."
+description: "Use when generating or editing video with Kling models on Scenario via MCP: text-to-video, image-to-video with start and end frames, 45 s takes, up to 9 reference images, 480p drafts finalized to 1080p, multi-shot, reference-to-video, prompt-based video editing, motion control, lipsync, talking avatars, native audio, 4K tiers, or replacing a deprecated Kling member. Keywords: Kling V4.5 Preview, Draft Complete, V4, Flash, V3, O1, 2.6, 2.5, Omni, Kuaishou, T2V, I2V, R2V, V2V."
 license: MIT
 ---
 
@@ -9,11 +9,12 @@ license: MIT
 ## Overview
 
 Kling, Kuaishou's video family on Scenario, ships as specialists. At authoring time V4.5 Preview
-(T2V and I2V, plus a Draft Complete finisher) is the newest, and V4 (T2V, I2V, R2V, Video Edit,
-Flash) is current beside V3 Omni, the V3 4K lines, V3 motion control, O1 Reference Video, Lipsync,
-and AI Avatar; the other V3, O1, and 2.x members are deprecated. Treat `model_schema_get` as the
-contract: the same parameter changes shape, default, and legality between members. Kling Video to
-Audio is audio output (`scenario-audio`); Kling image members belong to `scenario-image`.
+(T2V, I2V, and reference images, plus a Draft Complete finisher) is the newest, and V4 (T2V, I2V,
+R2V, Video Edit, Flash) is current beside V3 Omni, the V3 4K lines, V3 motion control, O1 Reference
+Video, Lipsync, and AI Avatar; the other V3, O1, and 2.x members are deprecated. Treat
+`model_schema_get` as the contract: the same parameter changes shape, default, and legality between
+members. Kling Video to Audio is audio output (`scenario-audio`); Kling image members belong to
+`scenario-image`.
 
 Connection and the core loop: see the `scenario` skill in this repo; model-agnostic video work: the
 `scenario-video` skill. If a sibling skill named here is missing from your available skills, load it
@@ -43,11 +44,11 @@ filter above):
 | Job                                       | Members                                                   |
 | ----------------------------------------- | --------------------------------------------------------- |
 | One take to 45 s, start (and end) frame   | V4.5 Preview                                              |
-| Several references, no reference input    | V4.5 Preview, composite `startImage`                      |
 | 480p draft, finalized at 1080p later      | V4.5 Preview, then V4.5 Preview Draft Complete            |
 | Text or a still to video, up to 30 s      | V4 T2V, V4 I2V (optional `endImage`)                      |
 | Fast 720p drafts, 3 to 20 s, any input    | V4 Flash                                                  |
-| Consistent characters, products, or style | V4 R2V (`images`, `elements`, `referenceVideos`)          |
+| Consistent characters, products, or style | V4.5 Preview (`referenceImages`), V4 R2V (`images`)       |
+| Elements or reference videos as input     | V4 R2V (`elements`, `referenceVideos`)                    |
 | Edit or restyle footage by prompt         | V4 Video Edit, Omni (`videoReferenceType: "base"`)        |
 | New scene guided by a source clip         | V4 R2V, O1 Reference Video, Omni (`"feature"`)            |
 | Native 4K (V4 stops at 1080p: upscale)    | V3 T2V 4K / I2V 4K, Omni (`mode: "4k"`)                   |
@@ -98,36 +99,42 @@ sentences beat tag lists, and complex scenes hold together near 5 seconds, not 3
 
 ## V4.5 Preview: draft at 480p, complete the keeper
 
-V4.5 Preview (`model_kling-v4-5` at authoring time) is T2V and I2V in one member. Pick it for a
-single take past 30 s, long detailed prompts, or drafts to complete later; pick V4 for `multiPrompt`
-shots, native reference inputs, or editing. Live schema, caps at authoring time:
+V4.5 Preview (`model_kling-v4-5` at authoring time) takes text, a start frame, or reference images
+in one member. Pick it for a single take past 30 s, long detailed prompts, or drafts to complete
+later. Pick V4 for `multiPrompt` shots, `elements`, reference videos, or editing. Live schema, caps
+at authoring time:
 
 - `prompt` (10,000 characters) is required only without `startImage`. `endImage` needs a
   `startImage`; an end frame alone is refused.
-- A frame needs 300 px or more per side and an aspect from 2:5 to 5:2. It overrides `aspectRatio`
-  (`16:9` default, `9:16`, `1:1`, `4:3`, `3:4`, `21:9`).
+- Every input image needs 300 px or more per side and an aspect from 2:5 to 5:2.
+- `startImage` sets the aspect ratio. Without one, `aspectRatio` does (`16:9` default, `9:16`,
+  `1:1`, `4:3`, `3:4`, `21:9`).
 - `duration` is a number, 3 to 45, default 10. The prompt never changes it.
 - `resolution` is `480p` or `1080p` (default). There is no draft flag: `"480p"` is the draft.
-- No `multiPrompt`, `elements`, reference inputs, audio switch, seed, `negativePrompt`, or precision
+- No `multiPrompt`, `elements`, reference videos, audio switch, seed, `negativePrompt`, or precision
   setting.
 
-References in one first frame (V4.5 has no reference input, but it reads a composite start frame):
+Reference images, the main way to keep a character, product, or style consistent:
 
-1. Build one image: a top row of references side by side (character turnaround or face close-up,
-   props, setting, product), and the opening shot below it, larger. Lay it out with
-   `model_scenario-compose-image`, the platform's one compositor, so the id is fixed.
-2. Pass the composite as `startImage`, with no `endImage`.
-3. Prompt in three parts:
-   - Name the top row left to right: "From left to right, the top row shows the character, the prop,
-     the setting, and the product."
-   - Then this line verbatim: "Push in on the bottom image and start the animation from there." The
-     strip leaves the frame within the first second.
-   - Then story, one camera move, style, and sound.
+- `referenceImages` takes up to 9 images of characters, objects, scenes, or styles.
+- Say in the prompt what each one is for: "@Image1 is the courier, @Image2 her scooter, @Image3 the
+  watercolor style."
+- They need a `prompt` and cannot be combined with `startImage` or `endImage`.
+- The clip can come back up to about 2 seconds shorter than `duration`: allow for it when length
+  matters.
+
+Composite start image, only when the opening shot must also be fixed:
+
+1. Build one image with `model_scenario-compose-image` (the platform's one compositor, so the id is
+   fixed): a row of references on top, the opening shot below it, larger.
+2. Pass it as `startImage`, with no `endImage`.
+3. Prompt: name the top row left to right, then "Push in on the bottom image and start the animation
+   from there.", then story, one camera move, style, and sound.
 
 Prompting V4.5:
 
-- Start from the opening pose and describe the action through to its end. The frame already shows
-  clothing, style, and light: do not restate them.
+- Describe the action through to its end. With a start image, begin from its pose and do not restate
+  the clothing, style, and light it shows.
 - Write who does what ("her thumb presses the button and the lid pops open"), with stable names for
   several people. A new subject enters from a named side.
 - One flowing paragraph for a continuous take. Cut only to change angle, time, or place: then label
