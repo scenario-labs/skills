@@ -19,11 +19,12 @@ the gap.
 
 ## Quick reference
 
-Two discovery lanes. A family is browsed with `search` (`target="models"`, `public=true`) by tag. A
-single utility is a capability, so it goes to `recommend` with `capability="img2img"` and the need
-in the user's own words, which names the purpose-built tool and prices it against the general
-editors; when it answers a utility job with general editors only, find the tool by name with
-`search` and `filters={"tags": ["tool"]}`, as the watermark row does:
+Two discovery lanes. A family is browsed with `search` (`target="models"`, `public=true`,
+`limit=100`, since the default page of 20 cuts the effects list) by tag. A single utility is a
+capability, so it goes to `recommend` with `capability="img2img"` and the need in the user's own
+words, which names the purpose-built tool and prices it against the general editors; when it answers
+a utility job with general editors only, find the tool by name with `search` and
+`filters={"tags": ["tool"]}`, as the watermark row does:
 
 | Need                             | Route                                                                                                                                                                                                             |
 | -------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
