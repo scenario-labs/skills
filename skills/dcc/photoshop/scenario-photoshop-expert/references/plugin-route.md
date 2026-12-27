@@ -25,8 +25,9 @@ Scenario calls inside one stage. Toolkit reads between plugin calls are fine.
 
 ## Before the capture
 
-- Before an edit, export the user's selection and the document. A landed edit leaves the active
-  selection about 3 px wider per side, so stage 6's `G.diff` outside no longer tests the user's own:
+- Before an edit of a selection, export that selection and the document. A landed edit leaves the
+  active selection about 3 px wider per side, so stage 6's `G.diff` outside no longer tests the
+  user's own. A whole-layer edit has no selection, so skip this and the outside check:
 
 ```python
 s = A.doc_state()
@@ -50,14 +51,16 @@ pixels are exact.
 - **Expand:** the new frame fades in over the original's edge (about 31 px deep with the default
   overlap), and repaints it visibly.
 
-The outside check for an edit, in place of `G.diff(..., region="outside")` (needs Pillow):
+The outside check for an edit of a selection, in place of `G.diff(..., region="outside")` (needs
+Pillow):
 
 ```python
 from PIL import Image, ImageChops
 IO.export_region(OUT + "/after.png", bounds=FULL)
 a, b, sel = (Image.open(OUT + "/%s.png" % n) for n in ("before", "after", "selection"))
-r, g, bl = ImageChops.difference(a.convert("RGB"), b.convert("RGB")).split()
-worst = ImageChops.lighter(ImageChops.lighter(r, g), bl)
+worst = Image.new("L", a.size)
+for x, y in zip(a.convert("RGBA").split(), b.convert("RGBA").split()):       # color and transparency
+    worst = ImageChops.lighter(worst, ImageChops.difference(x, y))
 worst.paste(0, mask=sel.convert("L").point(lambda v: 255 if v else 0))     # keep the outside only
 changed = worst.width * worst.height - worst.histogram()[0]
 print("outside: changed", changed, "worst", worst.getextrema()[1])
