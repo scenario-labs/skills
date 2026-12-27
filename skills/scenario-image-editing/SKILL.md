@@ -134,5 +134,5 @@ are `array: true`, where a bare id is silently dropped and the run succeeds havi
   take text.
 - Slicing or extracting layers before grading: both return one asset per piece, so every piece then
   needs its own run.
-- Saving a traced SVG with `asset_download`: it comes back rasterized, so take the stored file from
-  `asset_get`'s `url` with `curl -L`.
+- Saving a traced SVG with `asset_download` and `format="png"`: it comes back rasterized. Omit
+  `format` to get the stored SVG.

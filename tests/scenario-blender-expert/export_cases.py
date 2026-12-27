@@ -9,6 +9,8 @@ import math
 import os
 import shutil
 import sys
+import tempfile
+import types
 import zipfile
 
 import bmesh
@@ -241,6 +243,86 @@ cases["generated_fbx"] = {
     "source_after": gen.source, "name_after": gen.name, "node_kept": tex.image == gen,
     "images_after": sorted(i.name for i in bpy.data.images),
 }
+
+
+# The pixels the FBX embeds, read back by re-importing it: a packed image edited or rebaked
+# since it was packed, a clean packed one, and one never saved.
+RED, BLUE = [1.0, 0.0, 0.0, 1.0], [0.0, 0.0, 1.0, 1.0]
+
+
+def solid(name, before, after=None, pack=True):
+    im = bpy.data.images.new(name, 8, 8)
+    im.pixels.foreach_set(before * 64)
+    if pack:
+        im.filepath_raw, im.file_format = os.path.join(TMP, name + ".png"), "PNG"
+        im.save()
+        im.pack()
+    if after:
+        im.pixels.foreach_set(after * 64)
+    im.update()
+    return im
+
+
+def textured(images):
+    """A crate with one image per material, one material per face."""
+    ob = crate()
+    ob.data.materials.clear()
+    texs = []
+    for i, im in enumerate(images):
+        m = bpy.data.materials.new("M_" + im.name)
+        if m.node_tree is None:
+            m.use_nodes = True
+        t = m.node_tree.nodes.new("ShaderNodeTexImage")
+        t.image = im
+        b = next(n for n in m.node_tree.nodes if n.type == "BSDF_PRINCIPLED")
+        m.node_tree.links.new(t.outputs["Color"], b.inputs["Base Color"])
+        ob.data.materials.append(m)
+        ob.data.polygons[i].material_index = i
+        texs.append(t)
+    return ob, texs
+
+
+def image_state(texs):
+    return {"nodes": [t.image.name for t in texs], "linked": [t.outputs["Color"].is_linked for t in texs],
+            "images": {i.name: [i.is_dirty, i.packed_file is not None, i.filepath_raw, list(i.pixels[:4])]
+                       for i in bpy.data.images},
+            "selected": sorted(o.name for o in bpy.context.view_layer.objects if o.select_get())}
+
+
+bpy.ops.wm.read_factory_settings(use_empty=True)
+ob, texs = textured([solid("edited", RED, BLUE), solid("clean", RED), solid("unsaved", BLUE, pack=False)])
+state = image_state(texs)
+pixels_fbx = os.path.join(TMP, "pixels.fbx")
+r = bxe.export(pixels_fbx, "unity", ["Crate"])
+cases["fbx_pixels"] = {"copied": r["packed_unsaved_images"], "before": state, "after": image_state(texs)}
+bpy.ops.wm.read_factory_settings(use_empty=True)
+bpy.ops.import_scene.fbx(filepath=pixels_fbx)
+cases["fbx_pixels"]["embedded"] = {
+    m.name: [round(v, 2) for v in n.image.pixels[:4]]
+    for m in bpy.data.materials if m.node_tree for n in m.node_tree.nodes if n.type == "TEX_IMAGE" and n.image}
+
+
+# A copy that cannot be written (a full disk; here a folder sits on the second image's path):
+# export() raises, and the scene is as it was.
+class BlockedFolder(tempfile.TemporaryDirectory):
+    def __init__(self):
+        super().__init__(dir=TMP)
+        os.makedirs(os.path.join(self.name, "second.png", "full"))
+
+
+bpy.ops.wm.read_factory_settings(use_empty=True)
+ob, texs = textured([solid("first", RED, BLUE), solid("second", RED, BLUE)])
+ob.select_set(False)
+state = image_state(texs)
+bxe.tempfile = types.SimpleNamespace(TemporaryDirectory=BlockedFolder)
+try:
+    bxe.export(os.path.join(TMP, "blocked.fbx"), "unity", ["Crate"])
+    raised = ""
+except RuntimeError as exc:
+    raised = str(exc)
+finally:
+    bxe.tempfile = tempfile
+cases["fbx_copy_fails"] = {"raised": raised, "before": state, "after": image_state(texs)}
 
 # A control bone outside the deform hierarchy and a second, stored action.
 scene()

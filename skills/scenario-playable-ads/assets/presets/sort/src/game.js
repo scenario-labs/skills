@@ -2555,7 +2555,8 @@
       c.globalAlpha = Math.max(0, a);
       c.translate(cx, k.y - k.t * 30);
       c.scale(k.s, k.s);
-      D.text(c, k.text, 0, 0, {
+      // the white halo is the wider outline: the ink pass on top takes the size it fitted at
+      const size = D.text(c, k.text, 0, 0, {
         size: 64,
         color: k.color,
         stroke: "#fff",
@@ -2563,7 +2564,7 @@
         maxW: mw,
       });
       D.text(c, k.text, 0, 0, {
-        size: 64,
+        size,
         color: k.color,
         stroke: INK,
         sw: 5,
