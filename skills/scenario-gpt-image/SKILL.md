@@ -1,6 +1,6 @@
 ---
 name: scenario-gpt-image
-description: "Use when generating or editing images with OpenAI's GPT Image models on Scenario via MCP: text-to-image, instruction edits from reference images, alpha-mask inpainting, markup edits, combining or restyling references, character and product sheets, exact in-image text, transparent cutouts, animated GIF or SVG, pixel sizing to 4K, quality tiers, input fidelity, or Flare versus Sunburst. Keywords: GPT Image 2.6, 2.5, 2, 1.5, OpenAI, DALL-E, gpt-image, ChatGPT image, txt2img, img2img."
+description: "Use when generating or editing images with OpenAI's GPT Image models on Scenario via MCP: text-to-image, instruction edits from reference images, multi-turn or iterative edit chains, mask inpainting, markup edits, restyling references, character and product sheets, exact in-image text, transparent cutouts, animated GIF or SVG, pixel sizing to 4K, quality tiers, or Flare versus Sunburst. Keywords: GPT Image 2.6, 2.5, 2, 1.5, OpenAI, DALL-E, gpt-image, ChatGPT image, txt2img, img2img."
 license: MIT
 ---
 
@@ -9,11 +9,10 @@ license: MIT
 ## Overview
 
 GPT Image is OpenAI's image family on Scenario. Every member generates and edits through one
-`prompt`: `referenceImages` carry the image to edit or the images to build from, and the inputs you
-add decide the job. Two lines are in use, Flare and Sunburst, each in a current generation (2.6 at
-authoring time) and a previous one (2.5), plus GPT Image 1.5, unlisted and reachable by id. Discover
-members with `search` and treat `model_schema_get` as the contract: the two lines share one schema
-per generation.
+`prompt`, and the inputs you add decide the job. Two lines are in use, Flare and Sunburst, each in a
+current generation (2.6 at authoring time) and a previous one (2.5), plus GPT Image 1.5, unlisted
+and reachable by id. Discover members with `search` and treat `model_schema_get` as the contract:
+the two lines share one schema per generation.
 
 Connection and the core loop: see the `scenario` skill in this repo. Model-agnostic image work: the
 `scenario-image` skill. If a sibling skill named here is missing from your available skills, load it
@@ -79,11 +78,10 @@ references keep the higher fidelity), and for 3:2 or 2:3 output without pixel ma
 members. At authoring time a 1024 square on current Sunburst priced 6, 10, 12, 20, and 45 CU from
 `low` to `max`, and `auto` priced like `low`: name the tier. Explore at `low` on a small canvas, use
 `medium` for everyday finals, and `high` for sheets and small text. Use `xhigh` or `max` only when
-`high` left a named requirement unmet; practitioners report oversharpened skin and eyes at the top
-tiers (untested on Scenario at authoring time: check the first output). `referenceImages`,
-`numOutputs`, `quality`, sizing, `outputFormat`, and `svgModel` carry `cost_impact`, so
-`dry_run=true` again after touching any. `complexity` plans the image before drawing and does not
-change the cost: raise it for dense text or busy scenes.
+`high` left a named requirement unmet, and check skin and eyes for oversharpening.
+`referenceImages`, `numOutputs`, `quality`, sizing, `outputFormat`, and `svgModel` carry
+`cost_impact`, so `dry_run=true` again after touching any. `complexity` plans the image before
+drawing and does not change the cost: raise it for dense text or busy scenes.
 
 Set `width` and `height` on every run: a ratio asked in the prompt is not a size. The schema checks
 only the 16-pixel step, and `dry_run` prices any request, so hold to OpenAI's grid yourself:
@@ -108,13 +106,11 @@ canvas to the layout: a row of four views squeezed on a square and held on 16:9.
 Write natural sentences, not tag lists, in this order: purpose or format, subject and action,
 camera, light and color, texture, exact text, constraints. Naming the use (ad, UI mock, key art)
 sets the polish level. Replace quality adjectives with camera facts (lens, angle, light direction).
-For photorealism, say "photorealistic" and name concrete texture (pores, fabric wear). For people,
-describe framing, gaze, and what the hands do. State lighting, colors, and fonts, or layouts fall
-back to a generic look.
+For photorealism, say "photorealistic" and name concrete texture (pores, fabric wear). State
+lighting, colors, and fonts, or layouts fall back to a generic look.
 
-A detailed brief gets normalized, not embellished, so expand only a generic prompt. Never add
-characters, brands, slogans, or placement the request did not imply. Past roughly seven distinct
-requirements some quietly drop: build a clean base, then one targeted change per edit. Exact counts,
+Never add characters, brands, slogans, or placement the request did not imply. Past roughly seven
+distinct requirements some quietly drop: build a clean base, then one change per edit. Exact counts,
 positions, and layout boxes held on the current Sunburst at `low`; say that the boxes themselves are
 not drawn. Prompts naming public figures are declined: describe an archetype. Complex prompts can
 run about two minutes, so wait through `jobs_wait`.
@@ -125,17 +121,15 @@ blur together. A reference given for style or mood makes the run a generation, n
 
 - Build a sheet first (front, side, back, face close-up, flat gray ground, flat light) and attach it
   to every later still. Lighting and clutter in a reference carry into the output.
-- Start each still from the original references, not an earlier output. Chained edits drift and
-  build a grain pattern; keep a chain to about three passes.
+- Start each still of a set from the original references, not an earlier output.
+- Sheets fix identity and style, not dimensions: never measure from them.
 - A 3D render or blockout passed as reference needs "layout and camera only" wording, or the result
-  is a recolored render. Guide shapes are read literally: box guides returned square rocks.
-- Sheets fix identity and style, not dimensions: views in one image are not consistent enough to
-  measure from.
+  is a recolored render.
 
 Edits repaint the whole frame. Name the one change, then enumerate what stays (floor, walls,
-lighting, camera, face, pose, label), and repeat that list on every iteration. Prompt-only edits
-landed every change and still moved pixels across the scene. When a region must stay
-pixel-identical, use a `mask`, then composite the original back outside it:
+lighting, camera, face, pose, label). Prompt-only edits landed every change and still moved pixels
+across the scene. When a region must stay pixel-identical, use a `mask`, then composite the original
+back outside it:
 
 - The mask is read through its alpha channel only: transparent pixels are edited, opaque pixels
   kept. RGB white or black without alpha is ignored, so convert a white-on-black mask's white region
@@ -145,8 +139,26 @@ pixel-identical, use a `mask`, then composite the original back outside it:
 
 With `markup`, refer to the mark in the prompt ("the chair in the red circle"). To place an asset in
 an area, draw the area on a copy of the photo and pass it as `markup` (same aspect ratio), with the
-photo and the asset as `referenceImages`. Ask to place the asset there and remove the marks. One
-Sunburst run landed a poster about 3 percent off, box removed and room kept.
+photo and the asset as `referenceImages`. Ask to place the asset there and remove the marks.
+
+### Edit over several turns
+
+Changes known up front go into one prompt on the original. Chain runs only when changes arrive turn
+by turn:
+
+- Pass the previous output's asset id as the first `referenceImages` entry. Never re-upload it, or
+  pass a crop, thumbnail, or JPEG copy.
+- No member keeps a session. Every turn's prompt names one change and restates the whole keep list.
+- Hold the member, `quality`, `width`, and `height`. Keep `outputFormat: "png"` until the last turn.
+- `mask` and `markup` must match the new first reference: read its size with `asset_get` and redraw
+  them.
+- Log each turn's asset id, so a bad turn rolls back to the one before.
+- When a face or label drifts, add the original as the second reference and say so ("image 2 is the
+  original; the face must match it"). Grain builds too: after about three turns, restart from the
+  original with one prompt for the final state.
+- Every turn is billed: `dry_run` the first. Unattended, run only the turns the task counts.
+
+### Text, cutouts, and other outputs
 
 Text: quote the exact copy and spell tricky words letter by letter. Brief each element's zone, its
 size against the others, weight and case, and what stays empty. Say the copy appears once, and add
@@ -171,10 +183,10 @@ text, and concept images for image-to-3D. Most image jobs also have a purpose-bu
 for upscaling or denoising, background removal on busy or semi-transparent subjects, tracing or
 layer splitting, seamless tiles and PBR maps, and seeded reproducible output.
 
-Decide live: call `recommend` with `capability` (`txt2img` or `img2img`) and the user's own words.
-It orders both lanes on measured data and names the purpose-built pick; a member too new to be
-measured is not a weak one. When two candidates are close, run one same-input test at the lowest
-tier. Unattended, only inside the task's budget or count; otherwise report both prices.
+Decide live: call `recommend` with `capability` (`txt2img` or `img2img`) and the user's own words. A
+member too new to be measured is not a weak one. When two candidates are close, run one same-input
+test at the lowest tier. Unattended, only inside the task's budget or count; otherwise report both
+prices.
 
 ## Worked example: change a product photo's setting, label intact
 
@@ -196,23 +208,13 @@ tier. Unattended, only inside the task's budget or count; otherwise report both 
    (not a draft) on it, `quality: "high"`, `numOutputs: 1`, `dry_run=true` first, same budget rule.
    Run it and `jobs_wait` as in step 5. If the label still drifts, rerun once under the same budget
    rule, with a `mask` whose transparent area is the background only. `jobs_wait` again, then
-   composite the original bottle back. `asset_download` saves the file.
-
-## What you can control and keep consistent
-
-- **Reference images by index** (`referenceImages`, up to 10 on the current generation, 16 on the
-  previous): give each a role in the prompt; one sheet attached to every still holds a character or
-  product.
-- **Mask or markup** (`mask`; `markup` on the current generation only): say where the edit goes
-  while the rest is kept.
-- **Counts and positions** (`prompt`, held on the current Sunburst): exact counts and placements.
-- **Exact size** (`width`, `height`): one canvas for every image of a set (GIF excepted).
-- **Transparent background** (`background`): cutouts with real alpha, the same on every prop.
+   composite the original bottle back.
+8. A follow-up turn ("make the light warmer") takes the final's asset id as `referenceImages`, the
+   same size and `quality`, and a prompt with that one change plus the full keep list. `dry_run`,
+   run, `jobs_wait`, and compare again. `asset_download` saves the approved turn.
 
 ## Common mistakes
 
-- Editing the last output again and again: drift and grain build up. Restart from the original with
-  one prompt that describes the final state.
 - "Keep everything else": unnamed neighbors (contact shadow, wall, label line) change. Enumerate the
   keep list.
 - Carrying parameters across members: `markup`, `outputFormat`, and `complexity` exist on the
@@ -222,8 +224,5 @@ tier. Unattended, only inside the task's budget or count; otherwise report both 
   array.
 - Naming a brand, a real logo, or a reference that shows one: the run is refused. Describe the
   style, use a plain "logo area", and overlay the real mark afterwards.
-- Leaving a clock, a map, or a dense diagram unverified: clocks default to 10:10, and labels can
-  look right while being wrong.
+- Leaving a clock, a map, or a dense diagram unverified: clocks default to 10:10.
 - Raising `quality` to fix a prompt problem: fix the wording at `low` first.
-- Leaving `inputFidelity` at its high default on 1.5 when you wanted a reinterpretation: set it to
-  low and `dry_run` again.

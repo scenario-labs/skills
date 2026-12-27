@@ -15,8 +15,7 @@ held an I2V and a Reference2V member only, text-to-video and end frames lived on
 video input sat on Q2 Pro Reference2V. So choose the member by the job, `search` the family to
 confirm it is live, and treat `model_schema_get` as the contract.
 
-The family generates and also edits: a clip passed as a reference video with an edit prompt is its
-video-to-video route.
+The family also edits: a clip passed as a reference video with an edit prompt.
 
 Connection and the core loop: see the `scenario` skill in this repo; model-agnostic video work: the
 `scenario-video` skill. If a sibling skill named here is missing from your available skills, load it
@@ -198,7 +197,7 @@ Rebuild the payload from the successor's schema. What the replaced lines did dif
 
 1. `search` with `target="models"`, `query="vidu"`, `public=true`. Take the newest member that
    accepts an end frame, e.g. `model_vidu-i2v-q3-pro` (a live hit at authoring time: re-discover
-   each session).
+   each session). No hit: stop and report.
 2. `model_schema_get` with that id: confirm `generationType`, duration bounds, resolutions,
    defaults.
 3. `upload_asset` the start and end stills (see the `scenario` skill) for two asset ids. Both stills
@@ -209,7 +208,7 @@ Rebuild the payload from the successor's schema. What the replaced lines did dif
    Unattended, continue only inside the budget or job count the task states; otherwise report the
    quote and stop.
 5. Re-run `model_run` with `wait=false`, then `jobs_wait`, re-called with `pending_job_ids` on
-   timeout, never a second `model_run`. On `no_match`, stop and report.
+   timeout, never a second `model_run`.
 6. `asset_display` the output and check both anchor frames landed.
 
 ## What you can control and keep consistent
@@ -218,11 +217,10 @@ Rebuild the payload from the successor's schema. What the replaced lines did dif
   I2V): the clip opens on one still and closes on the other.
 - **Indexed references** (`images`: up to 15 cited `@1`, `@2` on Q4 Reference2V, up to 7 by position
   on Q2 Pro): characters, props and places held across clips.
-- **Voice clips** (`referenceAudio`, up to 3 on Q4 Reference2V): a voice per character, claimed in
-  the prompt.
+- **Voice clips** (`referenceAudio` on Q4 Reference2V): a voice per character, claimed in the
+  prompt.
+
 - **Reference video** (`videos` on Q2 Pro Reference2V): edit, replace or add things in a clip.
-- **Length, shape, sound, seed** (`duration`, `aspectRatio`, `audio`, `seed`): one fixed seed while
-  iterating.
 
 ## Common mistakes
 
@@ -234,8 +232,8 @@ Rebuild the payload from the successor's schema. What the replaced lines did dif
 - A full paragraph on Reference2V, or a bare sentence on T2V: the two modes want opposite prompt
   shapes.
 - Leaving `enhancePrompt` on with a scripted line: the prompt is rewritten before the run.
-- Passing `videos` to another member, or a source over the length limit: read the schema, trim
-  first.
+- Passing `videos` to another member, or an overlong source: trim first.
+
 - Leaving `duration` and `aspectRatio` at their defaults on a video edit: the output takes the
   defaults, not the source's shape.
 - Carrying caps across members: 4K, 16 seconds, 15 references and 20,000 characters are each true of

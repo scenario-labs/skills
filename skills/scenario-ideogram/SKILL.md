@@ -45,7 +45,7 @@ task's budget or count, else report the price and stop.
 | Flat graphic to text layers                  | Layerize Text        | `image`; optional `prompt` and one font per tier                               |
 | SVG logo, icon, illustration                 | Vector               | `prompt` alone                                                                 |
 | Raster to SVG, redrawn or restyled           | Vector               | the raster first in `referenceImages`, plus a prompt                           |
-| Seamless tile from text or from an image     | Tiling               | `prompt`; or `image` plus `strength`; `mask` redoes a region                   |
+| Seamless tile from text or from an image     | Tiling               | `prompt`; add `image`, `strength`; `mask` redoes a region                      |
 
 Limits per member (read live, the numbers are authoring-time):
 
@@ -89,9 +89,8 @@ Replaced members:
   listing the allowed values.
 - `2K` sizes measured on the previous generation: 2048 square (1:1), 2560 by 1440 (16:9), 3072 by
   1024 (3:1). `1K` at 16:9 returned 1280 by 720.
-- `quality`, `resolution`, `numOutputs`, `referenceImages`, and `mask` move the price. A source over
-  2048 by 2048 pixels of area kept at its size bills at the top resolution tier. `dry_run` the exact
-  payload.
+- Size, count, `quality`, reference, and mask fields move the price. A source over 2048 by 2048
+  pixels of area kept at its size bills at the top resolution tier. `dry_run` the exact payload.
 - Precise Edit's top `quality` picks from several candidates and costs more.
 - Fix `seed` when comparing settings.
 
@@ -129,9 +128,9 @@ changing one thing at a time. `styleType` picks Fiction or Realistic.
 
 ## Edits, masks, and files that must not move
 
-- Use Precise Edit, or `aspectRatio: "source"` on the unified member, when the edited file must drop
-  back into a layout, sprite sheet, or template unchanged. Both return the source's exact pixel
-  size, even one outside the ratio list.
+- Use Precise Edit when the edited file must drop back into a layout, sprite sheet, or template
+  unchanged: it returns the source's exact pixel size. `aspectRatio: "source"` on the unified member
+  promises only the shape.
 - `auto` re-renders: at authoring time a 4.24:1 turnaround sheet came back as a full 3:1 scene.
 - A headline swap needs no `mask` on Precise Edit: at authoring time maskless left the rest
   untouched.
@@ -175,10 +174,10 @@ changing one thing at a time. `styleType` picks Fiction or Realistic.
 Pick it for wording in the image, a one-place change to an approved file, painterly restyles
 (watercolor, gouache, pencil), or a cutout, SVG, tile, or text layers.
 
-Hard limits: no style preset, style-only reference, palette field, or unified strength dial; no
-exact pixel size, no ratio wider than 3:1 on raster or 4:1 on vector, no upscaler, no PBR maps, no
-list of prompts in one run. Body copy and dense small labels come out wrong. Non-Latin scripts and
-accented letters can fail. Small faces distort.
+Hard limits: no style preset, style-only reference, palette field, or unified strength dial; no free
+pixel size, no ratio wider than 3:1 on raster or 4:1 on vector, no upscaler, no PBR maps, no list of
+prompts in one run. Body copy and dense small labels come out wrong. Non-Latin scripts and accented
+letters can fail. Small faces distort.
 
 Decide live: call `recommend` with `capability` (`txt2img` or `img2img`) and the user's own words.
 
@@ -217,9 +216,6 @@ Decide live: call `recommend` with `capability` (`txt2img` or `img2img`) and the
   picture): one identity across scenes.
 - **Exact copy and layout** (quoted text with the rewrite off, or the JSON prompt's `bbox`): wording
   and placement held across a series.
-- **Layer split** (`prompt`, `editableText`, `resolution` on Layerize): which elements separate, and
-  text as SVG.
-- **Tiling mode** (`tilingMode` on Tiling): repeats both ways, or only horizontally or vertically.
 
 ## Common mistakes
 

@@ -11,8 +11,9 @@ license: MIT
 A UA ad that plays like gameplay: Scenario generates or adapts the board art and the motion, and
 every piece of game UI is composited on top. The deliverable is the requested length and format at
 final render quality, never a draft or a single clip. The test of every beat: a stranger who has
-never heard of the game thinks "I really want to try this". For ads from a product photo, use
-`scenario-video-ads`; for hook, CTA, or end-card variants of a finished ad, `scenario-ad-variants`.
+never heard of the game thinks "I really want to try this". Ads from a product photo, and hook or
+end-card variants of a finished ad, belong to other skills (`skill_get()` lists them).
+
 Connection, discovery, and recovery follow `scenario`. If a sibling skill named here is missing from
 your available skills, load it with `skill_get` (Scenario MCP) or ask the user to install it
 (https://github.com/scenario-labs/skills#install); unattended, proceed from tool schemas and flag
@@ -40,16 +41,16 @@ or ask. Unattended with no ceiling, stop at the plan and estimate.
 
 ## Quick reference
 
-| Stage       | What happens                                                                      | Sibling                                  |
-| ----------- | --------------------------------------------------------------------------------- | ---------------------------------------- |
-| 1. Plan     | Ratio, safe zones, second-by-second timeline ([concepts](references/concepts.md)) |                                          |
-| 2. Board    | One text-free still per mechanic at the delivery ratio, from the user's material  | `scenario-game-assets`, `scenario-image` |
-| 3. Clips    | Final-quality takes from the still, or cuts of the user's footage                 | `scenario-video`                         |
-| 4. Logic    | Per take: timing, action crops, end frames, motion                                |                                          |
-| 5. UI       | Hook, HUD, hand, bursts, effects, end card ([ui](references/ui-layers.md))        | `scenario-text-overlay`                  |
-| 6. Assemble | One timeline at the exact length and canvas                                       | `scenario-video-assembly`                |
-| 7. Sound    | A hit on every event, a separate music bed, mixed in assembly                     | `scenario-audio`                         |
-| 8. Check    | Probe, levels, a 2 fps sheet, the reject list                                     |                                          |
+| Stage       | What happens                                                                      | Sibling                   |
+| ----------- | --------------------------------------------------------------------------------- | ------------------------- |
+| 1. Plan     | Ratio, safe zones, second-by-second timeline ([concepts](references/concepts.md)) |                           |
+| 2. Board    | One text-free still per mechanic at the delivery ratio, from the user's material  | step 2                    |
+| 3. Clips    | Final-quality takes from the still, or cuts of the user's footage                 | `scenario-video`          |
+| 4. Logic    | Per take: timing, action crops, end frames, motion                                |                           |
+| 5. UI       | Hook, HUD, hand, bursts, effects, end card ([ui](references/ui-layers.md))        | `scenario-text-overlay`   |
+| 6. Assemble | One timeline at the exact length and canvas                                       | `scenario-video-assembly` |
+| 7. Sound    | A hit on every event, a separate music bed, mixed in assembly                     | `scenario-audio`          |
+| 8. Check    | Probe, levels, a 2 fps sheet, the reject list                                     |                           |
 
 ## Length and format
 
@@ -116,7 +117,7 @@ cleverness, order, growth, rescue) and its **Fun** line in [concepts](references
   - A precise move a model cannot do cleanly (a two-piece swap, a free drop) is built as layers from
     the still; the model animates only the consequence.
   - A barrier drawn locally over a generated take (a drawn line, a patch) gets a mask check inside
-    it on every frame: bees sat inside a drawn dome for 74 frames.
+    it on every frame.
   - A board whose every move must be exact (tile match, sort, merge, screw puzzle) is scripted
     whole: cut the pieces from the board still or the user's screenshot and animate them as layers.
     A video model adds only ambient motion behind them.
@@ -134,7 +135,7 @@ cleverness, order, growth, rescue) and its **Fun** line in [concepts](references
     millisecond;
   - loudness, only when the sound pass misses -16 to -14 LUFS or peaks above -1 dBTP:
     `model_scenario-audio-extract` with `normalizeLoudness: true`, then the silent master plus that
-    one track. Scenario ships one tool for each of these jobs, so the ids are fixed.
+    one track. Each is Scenario's one tool for the job, so the ids are fixed.
 - End on the payoff, then an end card designed in the plan, like the hook, from this game's world:
   its level-complete screen with the label where "next level" sits, the next harder board frozen
   under "CAN YOU SOLVE IT?", or the hero carrying the label. Words from the game: SAVE HIM, DIG NOW,
@@ -167,14 +168,14 @@ plan; uploads and compose runs stay MCP calls. Each takes a JSON spec; `--help` 
    lava, FAIL at 2.5 s, rewind. Water pin at 3.8 s sets the lava into a stone ramp under a punch-in;
    gold pin at 5.8 s; cell pin at 8.3 s, the miner runs up the ramp into the cart. End card 11.2 to
    15 s.
-2. Board: `recommend` an image model for polished casual game art; if two rank close, run both on
-   one prompt and keep the better. Glass chambers, text-free: water and gold on golden pins, lava
-   below, the miner locked beside it, an empty cart. Then one state still per step, each edited from
-   the last: stone ramp, gold in the cart, miner in the cart.
-3. Clips: `model_schema_get`, then one run per step with `wait: false`, final tier, first and last
-   frame pinned to consecutive states, one visible move each. The fail take starts from the board.
-   Stop launching at the first 429: a `parallel-custom-jobs` one created no job, so relaunch it as
-   `jobs_wait` retires jobs, within `actionLimit`.
+2. Board: `recommend` an image model for polished casual game art; on `no_match`, stop and report.
+   Glass chambers, text-free: water and gold on golden pins, lava below, the miner locked beside it,
+   an empty cart. Then one state still per step, each edited from the last: stone ramp, gold in the
+   cart, miner in the cart.
+3. Clips: `model_schema_get`, `dry_run`, then one run per step with `wait: false`, final tier, first
+   and last frame pinned to consecutive states, one visible move each. The fail take starts from the
+   board. Stop launching at the first 429: a `parallel-custom-jobs` one created no job, so relaunch
+   it as `jobs_wait` (re-called with `pending_job_ids`) retires jobs, within `actionLimit`.
 4. Logic, with `check_take.py` on each take, never frame by frame: `sheet` for timing;
    `action --at 4.5 --box 270 600 540 540` tiles crops of the water hitting the lava; `ends` for
    counts; `motion --allow` the chamber boxes flags anything else moving. Nothing passes a closed
@@ -200,11 +201,8 @@ plan; uploads and compose runs stay MCP calls. Each takes a JSON spec; `--help` 
   hero, a piece shifting elsewhere (`check_take.py motion`).
 - A hand gesture with no matching action, an action with no gesture, or a count that contradicts the
   screen.
-- A win that leaves a piece on the board ("cleared" with one car still parked), even half under the
-  HUD.
-- A timer or meter faster than real seconds.
-- A character or item off-model against the user's assets, or a board that no longer matches their
-  screenshots.
+- A win that leaves a piece on the board, even half under the HUD.
+- A character, item, or board off-model against the user's assets.
 - UI outside the placement's safe zone, overlapping elements, or HUD digits under 72 px on 1080
   wide.
 - A black frame at a cut: the end card starts exactly when the last clip ends, with no fade.
@@ -213,7 +211,6 @@ plan; uploads and compose runs stay MCP calls. Each takes a JSON spec; `--help` 
   pinned takes to settle a second early (steam gone, pieces still).
 - An event with no hit, a hit more than 0.1 s off its frame, a quiet first second, or a peak above
   -1 dBTP.
-- A counter step, reward, burst, or star with no event on screen to cause it.
 
 ## Common mistakes
 
@@ -222,5 +219,5 @@ plan; uploads and compose runs stay MCP calls. Each takes a JSON spec; `--help` 
   frame. Render it at final size.
 - Naming a real game, studio, or character in invented gameplay, or letting an archetype drift into
   one: an angry driver came back in a red cap, mustache, and blue shirt. Name an original look and
-  check the still before animating. A take flagged for IP: reword it generically and rerun; flagged
-  again, build that beat as layers from the stills.
+  check the still before animating. A take flagged for IP: reword it once; flagged again, build that
+  beat as layers from the stills.

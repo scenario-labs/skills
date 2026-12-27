@@ -162,8 +162,8 @@ For real-time use, plan a second step: `recommend` with `capability="3d23d"` and
 
 1. `search` with `target="models"`, `query="hitem3d"`, then `query="sparc3d"`, `public=true`. Keep
    the hits not tagged `Deprecated`, e.g. `model_hitem-sparc-3d-2-1` (a live hit at authoring time:
-   re-discover each session). Stop and report on `no_match`. `model_schema_get` on each member you
-   will run.
+   re-discover each session). No hit: stop and report. `model_schema_get` on each member you will
+   run.
 2. `upload_asset` the figure image: full body, front view, plain background. If the back matters,
    make a back view with an image model first and review it. Without one, drop `asset_back` from
    `images` in steps 3 and 5.
@@ -177,8 +177,7 @@ For real-time use, plan a second step: `recommend` with `capability="3d23d"` and
 5. Final. `model_run` on the Hitem3D generator with `dry_run: true`, then with `wait=false`, with
    `parameters={"images": ["asset_front", "asset_back"], "requestType": 3, "resolution": "2048quality", "face": 1000000, "pbr": true}`.
    `jobs_wait` again; expect several rounds.
-6. `asset_display` the result and confirm its container. No schema field selects the format (the
-   catalog advertises GLB, OBJ, STL, and FBX).
+6. `asset_display` the result and confirm its container. No schema field selects the format.
 7. `model_schema_get` on the Multicolor member, `dry_run`, then `model_run` with
    `parameters={"mesh": "<textured GLB asset id>", "numberColor": 4}`, `wait=false`, and
    `jobs_wait`.

@@ -211,12 +211,9 @@ depends on it.
 - **Loop** (`loop`, Ray 3.2 at `"5s"`): the clip ends where it begins.
 - **HDR** (`hdr`, Ray 3.2 and Edit, 720p or 1080p): keeps highlight and shadow detail so shots grade
   to one look.
-- **Structure locks** (`faceControlEnabled`, `poseControlEnabled`, `depthControlEnabled`,
-  `normalsControlEnabled`, `trajectoryControlEnabled`, Edit): keep the source's people, movement,
-  layout, shape or motion paths through an edit.
+- **Structure locks** (the `...ControlEnabled` switches, Edit): keep the source's people, movement,
+  layout, shape or motion paths.
 - **Edit strength** (`editStrength`, Edit): from a light touch to full reimagining.
-- **Guide frame or keyframes** (`startFrame` or `keyframes`, Edit): show the target look at chosen
-  moments (see "Edit").
 
 ## Common mistakes
 
@@ -228,7 +225,7 @@ depends on it.
   itself, same pose and framing.
 - A `keyframeIndex` in seconds: it is a source frame position, and `keyframes` is an array even for
   one item.
-- Expecting sound: the family returns picture only. A character may still mouth words.
+- Expecting generated sound: no member makes any. A character may still mouth words.
 - Prompting the whole scene on Reframe: the prompt describes only the added canvas.
 - Expecting an edit to touch only what was named: removals can alter light elsewhere or add
   background figures, so compare against the source and restate what stays.

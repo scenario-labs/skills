@@ -147,9 +147,8 @@ the original (`sourceStartSeconds` and `sourceEndSeconds`) or generates a new on
 `[Verse]`-style tags, `durationSeconds`, `positiveStyles` as an array), with `contextAdherence`
 deciding how closely new sections follow their neighbors. Kept slices bill like generated audio of
 the same length, so `dry_run` the whole plan first. The repaint, edit and add-layer members
-regenerate inside the original's duration and never lengthen it, and `recommend` ranked an older
-text-to-music member for "extend a song" at authoring time: an extension is not a `txt2audio` need,
-so do not take that pick.
+regenerate inside the original's duration and never lengthen it, and an extension is never a
+`txt2audio` need: refuse a text-to-music pick.
 
 ## Common mistakes
 
@@ -165,7 +164,7 @@ so do not take that pick.
 - Passing `format` to `asset_download` for audio: it converts image formats only, so omit it. WAV is
   requested at generation, through the output-format field where the member's schema has one.
 - Putting voice direction inside TTS text ("say this angrily"): direction can end up spoken. Use the
-  schema's emotion or voice fields.
+  schema's emotion or voice fields, or its inline tags.
 - Writing a dialogue as one voice reading both parts: on a multi-speaker member, fill the speaker
   rows and prefix every turn with its label, since with the rows empty the member reads everything
   in its single voice.

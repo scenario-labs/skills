@@ -12,12 +12,11 @@ HappyWan generates up to 45 seconds in one pass, with sound, from text plus up t
 images, 10 videos, and 10 audio clips (caps at authoring time: read them off `model_schema_get`).
 This skill is for long-format work on that family: short films, animation, and music videos written
 as one timed script. It teaches the prompt that works, what each reference type controls, and the
-limits to plan around. The older Wan members are outside this skill: find them with `search`,
-`query="wan"`.
+limits to plan around. The other Wan members belong to the Wan skill.
 
-Every claim here comes from eleven films of 20 to 45 seconds and one 10 second test, made at
-authoring time and each reviewed frame by frame.
-[references/limitations.md](references/limitations.md) holds the evidence.
+Every claim here comes from eleven films of 20 to 45 seconds, two later Prime films, and one 10
+second test, all from authoring time. [references/limitations.md](references/limitations.md) holds
+the evidence.
 
 Connection and the core generation loop: see the `scenario` skill in this repo. Assembly and
 lip-sync: `scenario-video`. Voices and music: `scenario-audio`. Reference images that hold a
@@ -31,19 +30,19 @@ task's budget or count, else report the price and stop.
 
 ## Quick reference
 
-Find the members with `search` (`target=models`, query "HappyWan"). Two shared one schema at
-authoring time: a standard member, cheaper and slower, and Prime, faster and dearer.
+Find the members with `search` (`target=models`, query "HappyWan"). Two at authoring time: a
+standard member, cheaper and slower, and Prime, faster and dearer, with 4K and HDR.
 
-| Need                           | Set                                                             |
-| ------------------------------ | --------------------------------------------------------------- |
-| New film from references       | `taskType: "reference"`, `referenceImages`, optional video      |
-| Swap a person, vehicle or prop | `taskType: "edit"`, source in `referenceVideos`, one image      |
-| Continue a clip                | `taskType: "extend"`; `duration` is the new part only           |
-| Open or close on a still       | `image`, `endImage`; never together with any reference input    |
-| Open on a still and keep refs  | no such payload: stage the still's composition in beat one      |
-| Song as the soundtrack         | `referenceAudios`, and the prompt says to keep it exactly       |
-| Camera and staging from previs | a blockout in `referenceVideos`, stand-ins named in the prompt  |
-| Cheap test of a risky idea     | `resolution: "480P"`, a quarter of the 1080P price at authoring |
+| Need                           | Set                                                                             |
+| ------------------------------ | ------------------------------------------------------------------------------- |
+| New film from references       | `taskType: "reference"`, `referenceImages`, optional video                      |
+| Swap a person, vehicle or prop | `taskType: "edit"`, source in `referenceVideos`, one image                      |
+| Continue a clip                | `taskType: "extend"`, one video, no images or audio; `duration` is the new part |
+| Open or close on a still       | `image`, `endImage`; never together with any reference input                    |
+| Open on a still and keep refs  | no such payload: stage the still's composition in beat one                      |
+| Song as the soundtrack         | `referenceAudios`, and the prompt says to keep it exactly                       |
+| Camera and staging from previs | a blockout in `referenceVideos`, stand-ins named in the prompt                  |
+| Cheap test of a risky idea     | `resolution: "480P"`, a quarter of the 1080P price at authoring                 |
 
 - Pass every reference list as an array, even for one asset.
 - The prompt names inputs per type, in list order: Image 1, Video 1, Audio 1.
@@ -94,7 +93,8 @@ authoring time: a standard member, cheaper and slower, and Prime, faster and dea
 
 ## Worked example: a 20 second scene with dialogue
 
-1. `search` for the HappyWan members, then `model_schema_get` on the one chosen.
+1. `search` for the HappyWan members, then `model_schema_get` on the one chosen. No hit: stop and
+   report.
 2. Make or gather one image per subject: the heroine, the second character with their set, the
    creature. Upload each: `upload_asset`, then `upload_asset_complete` (see the `scenario` skill).
 3. Write the prompt as a shooting script. The limit was 25,000 characters at authoring time, and
@@ -130,11 +130,12 @@ Sound: blades on water, then silence, clicking steps, the two lines in sync, a s
 }
 ```
 
-5. Run it with `wait: false`, then `jobs_wait` until no `pending_job_ids` remain.
+5. Within the budget or count, run it with `wait: false`, then `jobs_wait` until no
+   `pending_job_ids` remain.
 6. `asset_download`, then review against the prompt with the checklist in
    [references/limitations.md](references/limitations.md). A person has to judge the sound.
 
-The full prompt pattern, the three lock rules, and four prompts that ran:
+The full prompt pattern, the three lock rules, and five prompts that ran:
 [references/prompting.md](references/prompting.md) and
 [references/examples.md](references/examples.md).
 

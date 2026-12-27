@@ -65,11 +65,12 @@ Input rules shared by the members that take them:
 - The reference members took 9 images, 3 videos, and 3 audio files at authoring time. Videos and
   audio ran 2 to 15 seconds each and 2 to 15 seconds in total. Max Reference to Video and Ref LoRA
   cap all files at 12.
-- Reference videos bill per second of footage. Reference images bill past the first 5 on H3 and H3
-  Fast, past the first 2 on Max Reference to Video.
+- Except on Ref LoRA, reference videos bill per second. Reference images bill past the first 5 on H3
+  and H3 Fast, the first 2 on Max Reference to Video.
 - H3 and H3 Fast return sound with the picture and no parameter turns it off. The Turbo twins have
-  `generateAudio` (default true, no extra cost) and `audio`, a file of 2 s or more that replaces the
-  soundtrack. On the other generators, listen to the first output before planning on sound.
+  `generateAudio` (default true, free) and `audio`, a file of 2 s or more that replaces the
+  soundtrack and needs `generateAudio` on. On the other generators, listen to the first output
+  before planning on sound.
 
 The older Video 01, 01 Director, Video 02, Hailuo 2.3, and Hailuo 2.3 Fast are deprecated: use H3,
 since they can disappear from the catalog. A 2.3 payload pairs `duration` 10 with `768p` and `1080p`
@@ -86,7 +87,7 @@ s at authoring time, H3 Fast quoted 20 CU at `480P`, Turbo 25, Max T2V 50, and H
 
 A draft is a composition and motion check, not a preview of the final pixels: a different member or
 resolution is a new generation, even with the same `seed`. A defect that returns on several takes is
-a prompt or reference problem: stop rerolling.
+a prompt or reference problem.
 
 ## Prompt and references
 
@@ -95,7 +96,7 @@ Describe each person by appearance: a name alone identifies nobody.
 
 - **Several beats or shots in one run.** Use time ranges ("0 to 2 seconds: ...") or labeled shots
   with "hard cut" between them. The beats must fit `duration`: a 10 second plan run at 5 comes back
-  sped up. Plan about one action per 5 seconds.
+  sped up. One action per 5 seconds.
 - **Sound.** Close the prompt with a line that starts "Audio:". Write spoken lines in quotes, in
   spoken order, next to the speaker's appearance ("the man in the yellow shirt says ..."), at two or
   three words per second. Voices described only in text come out alike: pass a voice sample in
@@ -103,7 +104,7 @@ Describe each person by appearance: a name alone identifies nobody.
 - **A still that speaks a quoted line.** One H3 run from `firstFrameImage` alone (5 s, `768P`)
   voiced the line itself at authoring time, and the person held. The camera pushed in from full
   length to a face close-up, so the still's framing was lost. For a supplied voice, use Max Lip
-  Sync, or call `recommend` with `audio2video`.
+  Sync.
 - **First frame.** Describe the movement, not the picture. With a last frame, say how the first
   becomes the second, prepare both at the same aspect ratio, and keep out of the end frame any
   character who should have left: they come out doubled.
@@ -169,8 +170,7 @@ inside the task's budget or count; otherwise report both prices.
   returned 4.46 s and 5.17 s at 864x480, 24 fps, with an AAC track at authoring time.
 - One contact sheet: a reference scene opens on the location, not a reference picture, with the
   person walking in. For an edit, a 2 fps sheet next to the source shows what changed.
-- A quoted spoken line: one local speech-to-text pass, only when a line is quoted. Voice quality
-  needs a human listener.
+- A quoted spoken line: one local speech-to-text pass, only when a line is quoted.
 
 ## Worked example: a speaking character in a location, drafted then finished
 
@@ -193,18 +193,15 @@ inside the task's budget or count; otherwise report both prices.
 
 ## What you can control and keep consistent
 
-- **First and last frame** (`firstFrameImage`, `lastFrameImage` on H3, H3 Fast, Max I2V): fix how a
-  shot opens and ends.
-- **References** (`referenceImages` up to 9, `referenceVideos` and `referenceAudio` up to 3): hold a
-  character, product, or place; carry motion; guide voice and sound.
+- **First and last frame** (`firstFrameImage`, `lastFrameImage`): how a shot opens and ends.
+- **References** (`referenceImages`, `referenceVideos`, `referenceAudio`): hold a character,
+  product, or place; carry motion; guide voice and sound.
 - **Sound** (`generateAudio`, `audio` on the Turbo twins): silence, generated sound, or your own
   track.
 - **Trained LoRAs** (`loras`, `lorasScale` on the two LoRA members): up to 6 trained characters,
   products, or styles.
 - **Edits on a source** (`startTime`, `resumeTime` on Insert; `output`, `duration` on Extend; one
   photo per person on Recast): where a scene goes, what is added, who replaces whom.
-- **Exact wording** (`promptExpansionMode: "disabled"` on Max T2V, I2V, and their Turbos): prompts
-  run verbatim.
 
 ## Common mistakes
 
@@ -219,5 +216,5 @@ inside the task's budget or count; otherwise report both prices.
   and `continuation` opens on a copy of the source's last 1.625 s. For pieces assembled later (the
   `scenario-video-assembly` skill), take `continuation` and cut it from `startTime` 1.7.
 - Framing a face small in a wide shot: faces soften, so use medium shots and close-ups.
-- Writing fast, complex action (fights, spins, crowds): keep moves simple and plan several takes.
+- Writing fast, complex action (fights, spins, crowds): keep moves simple.
 - Trusting small text, labels, or UI in the shot: check every clip, or composite in post.
