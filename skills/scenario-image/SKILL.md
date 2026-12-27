@@ -86,11 +86,13 @@ before the run.
 In-image text: quote each string exactly and say where it sits ("the label reads 'NORTH', top
 center"), keep to a few short strings, and spell a word that keeps mangling letter by letter (NORTH:
 N, O, R, T, H); unquoted copy gets reworded. Copy that must be letter-perfect (prices, legal lines)
-is composited with `scenario-text-overlay`, never prompted. A film-still or cinematic prompt, or a
-ratio written in prose (2.39:1), can bake letterbox bars into the pixels, and an `asset_get`
-dimension check reads them as picture: ask for full frame edge to edge, no letterboxing, no black
-bars, and carry the ratio in the sizing field alone. Where skin shows, name its texture (visible
-pores, fine hairs, a faint highlight) or it tends to come back retouched smooth.
+is composited with `scenario-text-overlay`, never prompted. Name the light, lens and material, not
+the quality you want: "low sun through gaps in the canopy, visible shafts in the mist", not
+"realistic" or "cinematic". A film-still or cinematic prompt, or a ratio written in prose (2.39:1),
+can bake letterbox bars into the pixels, and an `asset_get` dimension check reads them as picture:
+ask for full frame edge to edge, no letterboxing, no black bars, and carry the ratio in the sizing
+field alone. Where skin shows, name its texture (visible pores, fine hairs, a faint highlight) or it
+tends to come back retouched smooth.
 
 An instruction edit names the change and pins the rest: "put the chair on a sunlit terrace; keep its
 shape, fabric and shadow exactly", or for text, "change only the headline to 'NORTH', same typeface,

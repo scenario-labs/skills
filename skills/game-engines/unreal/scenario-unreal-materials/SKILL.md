@@ -171,12 +171,12 @@ yet run in Unreal**: run P0 first.
   scenario-unreal-pipeline-automation (Interchange); meshes with slots named by family; exposure
   targets from scenario-unreal-lighting-rendering.
 - **Delivers:** to scenario-unreal-world-building, masters, presets and instances (paths,
-  parameters, CPD indices), the landscape master, RVT writer rules, decals and receivers' Decal
-  Response. To scenario-unreal-lighting-rendering, emissive and glass materials, Substrate state and
-  GBuffer format, albedo in range. To scenario-unreal-vfx, Niagara materials (flag on the instance,
-  Used with Static Mesh off). To scenario-unreal-performance, census, lint, texture and
-  cooked-memory reports. To scenario-unreal-pipeline-automation, `audit_rules()` and the permutation
-  gate.
+  parameters, CPD indices), the landscape master, the water surface (P4), RVT writer rules, decals
+  and receivers' Decal Response. To scenario-unreal-lighting-rendering, emissive and glass
+  materials, Substrate state and GBuffer format, albedo in range. To scenario-unreal-vfx, Niagara
+  materials (flag on the instance, Used with Static Mesh off). To scenario-unreal-performance,
+  census, lint, texture and cooked-memory reports. To scenario-unreal-pipeline-automation,
+  `audit_rules()` and the permutation gate.
 
 ## UE 5.8 notes
 

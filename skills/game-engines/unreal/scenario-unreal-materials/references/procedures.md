@@ -229,6 +229,14 @@ Frosted panels also need Project Settings > Rendering > Substrate > "Substrate t
 rough refraction" (distortion pass costs more; ini key [verify]). Decal masters come out with Used
 with Static Mesh off (`build_decal(..., mesh_decal=False)`).
 
+Water surface (river, lake, sea): its own master too, and `ue_materials` has no builder for it.
+Shading Model Single Layer Water, Blend Mode Opaque or Masked, and a Single Layer Water Material
+output node for scattering and absorption
+([Epic doc](https://dev.epicgames.com/documentation/en-us/unreal-engine/single-layer-water-shading-model-in-unreal-engine))
+[verify]. It is a perfect mirror by default (Campbell [BKaAzhMHJZ0 00:20:24]), so moving water needs
+some Roughness and an animated ripple normal [added]. Check a low capture across the surface: bank
+and sky reflected, broken by ripples. Not yet run in Unreal.
+
 Screens: keep emissive intensity calibrated against the lighter's exposure (handoff to
 scenario-unreal-lighting-rendering). Keep scanline, flicker and scroll math independent of the
 Content sample so it runs inside the fetch latency (Tech Art Aid [y0QASid1v8w 00:46:03]); HDR screen
