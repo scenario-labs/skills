@@ -7,27 +7,67 @@
   "metadata": {
     "description": "Agent Skills for creating production-ready images, video, audio, 3D, and custom models with Scenario, plus expert tools for DCC software and game engines"
   },
+  "renames": {
+    "01.-getting-started": "01-getting-started",
+    "02.-finding-a-direction": "02-finding-a-direction",
+    "03.-images": "03-images",
+    "04.-game-art-and-3d": "04-game-art-and-3d",
+    "05.-video-and-audio": "05-video-and-audio",
+    "06.-socials": "06-socials",
+    "07.-consistency-and-custom-models": "07-consistency-and-custom-models",
+    "08.-reviewing-and-organizing-output": "08-reviewing-and-organizing-output",
+    "09.-formats-and-placements": "09-formats-and-placements",
+    "10.-workflows-and-apps": "10-workflows-and-apps",
+    "11.-troubleshooting": "11-troubleshooting",
+    "12.-team-administration": "12-team-administration",
+    "13.-image-model-families": "13-image-model-families",
+    "14.-video-model-families": "14-video-model-families",
+    "15.-audio-model-families": "15-audio-model-families",
+    "16.-3d-model-families": "16-3d-model-families",
+    "17.-expert-tools-zbrush": "17-expert-tools-zbrush",
+    "18.-expert-tools-blender": "18-expert-tools-blender",
+    "19.-expert-tools-maya": "19-expert-tools-maya",
+    "20.-expert-tools-unreal-engine": "20-expert-tools-unreal-engine",
+    "21.-expert-tools-unity": "21-expert-tools-unity",
+    "22.-expert-tools-godot": "22-expert-tools-godot",
+    "23.-expert-tools-roblox-studio": "23-expert-tools-roblox-studio",
+    "24.-expert-tools-3ds-max": "24-expert-tools-3ds-max",
+    "25.-expert-tools-after-effects": "25-expert-tools-after-effects"
+  },
   "plugins": [
     {
-      "name": "01.-getting-started",
+      "name": "01-getting-started",
       "description": "Connect the Scenario MCP server and learn the core generation loop every other skill builds on.",
       "source": "./",
       "strict": false,
       "skills": [
         "./skills/scenario"
-      ]
+      ],
+      "mcpServers": {
+        "scenario": {
+          "type": "http",
+          "url": "https://mcp.scenario.com/mcp"
+        }
+      }
     },
     {
-      "name": "02.-finding-a-direction",
+      "name": "02-finding-a-direction",
       "description": "Turn a blank brief into references, options someone can choose between, and a moodboard the next batch runs from.",
       "source": "./",
       "strict": false,
       "skills": [
-        "./skills/scenario-inspiration"
-      ]
+        "./skills/scenario-inspiration",
+        "./skills/scenario"
+      ],
+      "mcpServers": {
+        "scenario": {
+          "type": "http",
+          "url": "https://mcp.scenario.com/mcp"
+        }
+      }
     },
     {
-      "name": "03.-images",
+      "name": "03-images",
       "description": "Generate and edit images: model choice, sizing, references, masked edits, post-processing tools, and letter-perfect text overlay cards.",
       "source": "./",
       "strict": false,
@@ -41,11 +81,18 @@
         "./skills/scenario-storyboards",
         "./skills/scenario-comic-creator",
         "./skills/scenario-mangaka",
-        "./skills/scenario-thumbnails"
-      ]
+        "./skills/scenario-thumbnails",
+        "./skills/scenario"
+      ],
+      "mcpServers": {
+        "scenario": {
+          "type": "http",
+          "url": "https://mcp.scenario.com/mcp"
+        }
+      }
     },
     {
-      "name": "04.-game-art-and-3d",
+      "name": "04-game-art-and-3d",
       "description": "Sprites, icons, tilesets, textures, skyboxes, 3D models, and walkable spaces for games, the web, and interactive scenes.",
       "source": "./",
       "strict": false,
@@ -61,11 +108,18 @@
         "./skills/scenario-patina-retexture",
         "./skills/scenario-orbit-views",
         "./skills/scenario-walkable-room",
-        "./skills/scenario-playable-ads"
-      ]
+        "./skills/scenario-playable-ads",
+        "./skills/scenario"
+      ],
+      "mcpServers": {
+        "scenario": {
+          "type": "http",
+          "url": "https://mcp.scenario.com/mcp"
+        }
+      }
     },
     {
-      "name": "05.-video-and-audio",
+      "name": "05-video-and-audio",
       "description": "Video generation, editing, and color grading, kinetic-type launch films, seamless motion loops, music, sound effects, voice, and speech.",
       "source": "./",
       "strict": false,
@@ -84,11 +138,18 @@
         "./skills/scenario-video-assembly",
         "./skills/scenario-motion-loops",
         "./skills/scenario-kinetic-film",
-        "./skills/scenario-caption-studio"
-      ]
+        "./skills/scenario-caption-studio",
+        "./skills/scenario"
+      ],
+      "mcpServers": {
+        "scenario": {
+          "type": "http",
+          "url": "https://mcp.scenario.com/mcp"
+        }
+      }
     },
     {
-      "name": "06.-socials",
+      "name": "06-socials",
       "description": "Made for social feeds and chat apps: UGC-style creator videos, fan-cam reactions from a photo, trend reels recast with your own character, kinetic-typography lyric videos, and animated ChatGPT and Codex pets, new or updated.",
       "source": "./",
       "strict": false,
@@ -98,22 +159,36 @@
         "./skills/scenario-reel-recast",
         "./skills/scenario-kinetic-music-video",
         "./skills/scenario-chatgpt-pet-create",
-        "./skills/scenario-chatgpt-pet-update"
-      ]
+        "./skills/scenario-chatgpt-pet-update",
+        "./skills/scenario"
+      ],
+      "mcpServers": {
+        "scenario": {
+          "type": "http",
+          "url": "https://mcp.scenario.com/mcp"
+        }
+      }
     },
     {
-      "name": "07.-consistency-and-custom-models",
+      "name": "07-consistency-and-custom-models",
       "description": "Hold one character, product, or style across a whole set, and train custom models on your own art.",
       "source": "./",
       "strict": false,
       "skills": [
         "./skills/scenario-consistency",
         "./skills/scenario-identity-library",
-        "./skills/scenario-model-training"
-      ]
+        "./skills/scenario-model-training",
+        "./skills/scenario"
+      ],
+      "mcpServers": {
+        "scenario": {
+          "type": "http",
+          "url": "https://mcp.scenario.com/mcp"
+        }
+      }
     },
     {
-      "name": "08.-reviewing-and-organizing-output",
+      "name": "08-reviewing-and-organizing-output",
       "description": "Read finished assets back: caption them, extract a style or a control map, check a batch against a brief or the Quality Gate, compare candidate models on one brief, file the keepers, and delete or restore what goes.",
       "source": "./",
       "strict": false,
@@ -122,51 +197,86 @@
         "./skills/scenario-quality-gate",
         "./skills/scenario-refine-loop",
         "./skills/scenario-model-comparison",
-        "./skills/scenario-delete-restore"
-      ]
+        "./skills/scenario-delete-restore",
+        "./skills/scenario"
+      ],
+      "mcpServers": {
+        "scenario": {
+          "type": "http",
+          "url": "https://mcp.scenario.com/mcp"
+        }
+      }
     },
     {
-      "name": "09.-formats-and-placements",
+      "name": "09-formats-and-placements",
       "description": "Ship one approved master, image or video, to every placement: ratios, safe zones, and platform specs from social feeds to shops, storefronts, and print.",
       "source": "./",
       "strict": false,
       "skills": [
-        "./skills/scenario-formats"
-      ]
+        "./skills/scenario-formats",
+        "./skills/scenario"
+      ],
+      "mcpServers": {
+        "scenario": {
+          "type": "http",
+          "url": "https://mcp.scenario.com/mcp"
+        }
+      }
     },
     {
-      "name": "10.-workflows-and-apps",
+      "name": "10-workflows-and-apps",
       "description": "Discover, run, build, and publish Scenario workflows (apps), and migrate graphs from Weavy, ComfyUI, or other node editors.",
       "source": "./",
       "strict": false,
       "skills": [
         "./skills/scenario-workflows",
-        "./skills/scenario-workflow-authoring"
-      ]
+        "./skills/scenario-workflow-authoring",
+        "./skills/scenario"
+      ],
+      "mcpServers": {
+        "scenario": {
+          "type": "http",
+          "url": "https://mcp.scenario.com/mcp"
+        }
+      }
     },
     {
-      "name": "11.-troubleshooting",
+      "name": "11-troubleshooting",
       "description": "Get past a blocked generation, and turn a stuck session into a reproducible public issue.",
       "source": "./",
       "strict": false,
       "skills": [
         "./skills/scenario-moderation",
-        "./skills/scenario-report"
-      ]
+        "./skills/scenario-report",
+        "./skills/scenario"
+      ],
+      "mcpServers": {
+        "scenario": {
+          "type": "http",
+          "url": "https://mcp.scenario.com/mcp"
+        }
+      }
     },
     {
-      "name": "12.-team-administration",
+      "name": "12-team-administration",
       "description": "Govern a team from the agent: which models it can run, who is on it and in which projects, per-member spend caps, API key roles, and who spent what.",
       "source": "./",
       "strict": false,
       "skills": [
         "./skills/scenario-team-admin",
         "./skills/scenario-admin-analytics",
-        "./skills/scenario-task-tracking"
-      ]
+        "./skills/scenario-task-tracking",
+        "./skills/scenario"
+      ],
+      "mcpServers": {
+        "scenario": {
+          "type": "http",
+          "url": "https://mcp.scenario.com/mcp"
+        }
+      }
     },
     {
-      "name": "13.-image-model-families",
+      "name": "13-image-model-families",
       "description": "The top image families in depth: generation and editing modes, reference rules, and the caps that differ per member.",
       "source": "./",
       "strict": false,
@@ -178,11 +288,18 @@
         "./skills/scenario-reve",
         "./skills/scenario-ideogram",
         "./skills/scenario-grok-imagine-image",
-        "./skills/scenario-luma-image"
-      ]
+        "./skills/scenario-luma-image",
+        "./skills/scenario"
+      ],
+      "mcpServers": {
+        "scenario": {
+          "type": "http",
+          "url": "https://mcp.scenario.com/mcp"
+        }
+      }
     },
     {
-      "name": "14.-video-model-families",
+      "name": "14-video-model-families",
       "description": "The top video families in depth: conditioning modes, native audio, editing and extension, and per-member caps and costs.",
       "source": "./",
       "strict": false,
@@ -196,11 +313,18 @@
         "./skills/scenario-vidu",
         "./skills/scenario-wan",
         "./skills/scenario-runway",
-        "./skills/scenario-luma-video"
-      ]
+        "./skills/scenario-luma-video",
+        "./skills/scenario"
+      ],
+      "mcpServers": {
+        "scenario": {
+          "type": "http",
+          "url": "https://mcp.scenario.com/mcp"
+        }
+      }
     },
     {
-      "name": "15.-audio-model-families",
+      "name": "15-audio-model-families",
       "description": "The top audio families in depth: music, covers and stems, sound effects, speech, dubbing, and video scoring.",
       "source": "./",
       "strict": false,
@@ -208,11 +332,18 @@
         "./skills/scenario-minimax-music",
         "./skills/scenario-elevenlabs",
         "./skills/scenario-ace-step",
-        "./skills/scenario-sonilo"
-      ]
+        "./skills/scenario-sonilo",
+        "./skills/scenario"
+      ],
+      "mcpServers": {
+        "scenario": {
+          "type": "http",
+          "url": "https://mcp.scenario.com/mcp"
+        }
+      }
     },
     {
-      "name": "16.-3d-model-families",
+      "name": "16-3d-model-families",
       "description": "The top 3D families in depth: mesh generation, retexture and rigging toolchains, portraits, and explorable worlds and splats.",
       "source": "./",
       "strict": false,
@@ -220,11 +351,18 @@
         "./skills/scenario-meshy",
         "./skills/scenario-rodin",
         "./skills/scenario-sparc3d",
-        "./skills/scenario-3d-worlds"
-      ]
+        "./skills/scenario-3d-worlds",
+        "./skills/scenario"
+      ],
+      "mcpServers": {
+        "scenario": {
+          "type": "http",
+          "url": "https://mcp.scenario.com/mcp"
+        }
+      }
     },
     {
-      "name": "17.-expert-tools-zbrush",
+      "name": "17-expert-tools-zbrush",
       "description": "DCC software. A lead and eight specialists that drive Maxon ZBrush 2026 through its agent bridge: sculpting, characters and creatures, stylized work, hard surface, polypaint and renders, posing and 3D print, retopology and export, automation. The bridge was proven live; full live tests of every skill are still pending.",
       "source": "./",
       "strict": false,
@@ -241,7 +379,7 @@
       ]
     },
     {
-      "name": "18.-expert-tools-blender",
+      "name": "18-expert-tools-blender",
       "description": "DCC software. A lead and fourteen specialists that drive Blender 5.2 through Python, headless or in a live session: sculpting, retopology, UVs and baking, shading, hair, rigging, animation, previs, blockouts for render-to-real video, Geometry Nodes, lighting, Grease Pencil, hard surface, export to game engines. Twelve test suites pass headless on Blender 5.2.1.",
       "source": "./",
       "strict": false,
@@ -264,7 +402,7 @@
       ]
     },
     {
-      "name": "19.-expert-tools-maya",
+      "name": "19-expert-tools-maya",
       "description": "DCC software. A lead and ten specialists that drive Autodesk Maya 2027 through Python, batch or live: modeling, retopology and UVs, rigging, skinning, animation, groom, FX, look dev, Arnold lighting and rendering, pipeline scripting.",
       "source": "./",
       "strict": false,
@@ -283,7 +421,7 @@
       ]
     },
     {
-      "name": "20.-expert-tools-unreal-engine",
+      "name": "20-expert-tools-unreal-engine",
       "description": "Game engine. A lead and nine specialists that drive Unreal Engine 5.8 on macOS through Editor Python, headless jobs, and Epic's Unreal MCP server: world building, materials, lighting and rendering, gameplay, animation, cinematics, VFX, pipeline automation, performance.",
       "source": "./",
       "strict": false,
@@ -301,7 +439,7 @@
       ]
     },
     {
-      "name": "21.-expert-tools-unity",
+      "name": "21-expert-tools-unity",
       "description": "Game engine. A lead and thirteen specialists that drive Unity 6.3 LTS on macOS through batch mode, a live editor, and command-line builds: architecture, gameplay, 2D, animation, UI, VFX, shaders, rendering and lighting, world building, performance, mobile, Web, pipeline automation. Every procedure was run live in Unity 6.3.",
       "source": "./",
       "strict": false,
@@ -323,7 +461,7 @@
       ]
     },
     {
-      "name": "22.-expert-tools-godot",
+      "name": "22-expert-tools-godot",
       "description": "Game engine. A lead and thirteen specialists that drive Godot 4.7 on macOS through headless jobs, windowed captures, GUT and gdUnit4 tests, and command-line exports: architecture, gameplay, 2D, 3D worlds, animation, UI, VFX, shaders, rendering and lighting, audio, multiplayer, performance and export, pipeline automation. Every procedure was run live in Godot 4.7.2.",
       "source": "./",
       "strict": false,
@@ -345,7 +483,7 @@
       ]
     },
     {
-      "name": "23.-expert-tools-roblox-studio",
+      "name": "23-expert-tools-roblox-studio",
       "description": "Game engine. A lead and thirteen specialists that drive Roblox Studio on macOS through its built-in MCP server, playtests driven by code, offline Luau checks, and Rojo builds: architecture, Luau, networking and security, data, tooling, environment, VFX and audio, UI, animation, gameplay, assets and avatar items, performance, monetization. Procedures were run live in Roblox Studio 0.743.",
       "source": "./",
       "strict": false,
@@ -367,7 +505,7 @@
       ]
     },
     {
-      "name": "24.-expert-tools-3ds-max",
+      "name": "24-expert-tools-3ds-max",
       "description": "DCC software. A lead and eleven specialists that drive Autodesk 3ds Max 2027 on Windows through pymxs and MAXScript, Autodesk's 3ds Max MCP server, community bridges, or 3dsmaxbatch: scenes, modeling, game assets, UVs and baking, materials, lighting and rendering with Arnold, V-Ray, and Corona, archviz, animation and rigging, FX, scripting, generated assets from Scenario.",
       "source": "./",
       "strict": false,
@@ -387,7 +525,7 @@
       ]
     },
     {
-      "name": "25.-expert-tools-after-effects",
+      "name": "25-expert-tools-after-effects",
       "description": "Motion design software. A lead and thirteen specialists that drive Adobe After Effects 27.0 and 2026 through ExtendScript, a mailbox bridge in the open session, osascript, AfterFX.exe, or aerender: project hygiene, keyframe animation, shape layers, typography, expressions, scripting and batch versions, character rigging, compositing, tracking, 3D, effects, color and delivery, ads and variants.",
       "source": "./",
       "strict": false,
@@ -409,7 +547,7 @@
       ]
     },
     {
-      "name": "26.-expert-tools-photoshop",
+      "name": "26-expert-tools-photoshop",
       "description": "DCC software. A lead and six specialists that drive Adobe Photoshop 2026 on macOS through ExtendScript and Action Manager jobs, with Scenario models for the generative steps: selection edits and expand, upscale and restore, compositing and skin, key art and store capsules, product mockups, game textures and UI. Each toolkit has a live test suite run in Photoshop 27.11.",
       "source": "./",
       "strict": false,

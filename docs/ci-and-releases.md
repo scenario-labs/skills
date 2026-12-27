@@ -76,6 +76,9 @@ of its checks as a separate step:
     per-folder one, so a new file is checked. `ruff.toml` says how to review and recount them.
 - **`pnpm groupings`**: every skill sits in a `skills.sh.json` grouping, every listed skill exists,
   and the file satisfies the published skills.sh schema.
+- **`pnpm plugins:check`**: every local Markdown link or image in a skill resolves inside its own
+  plugin, a skill's own `README.md` excepted. Someone who picks one group gets only that group's
+  skills, so a link to any other skill breaks.
 - **`pnpm manifest:check`**: the plugin marketplace manifest matches `skills.sh.json`.
 - **`pnpm skills-manifest:check`**: `skills-manifest.json` matches the skill frontmatter,
   `skills.sh.json`, and `scenario-agent.json` ([skills-manifest.md](skills-manifest.md)).

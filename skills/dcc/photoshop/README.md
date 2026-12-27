@@ -79,6 +79,9 @@ lead skill, `scenario-photoshop-expert`.
   - a file edited while its job ran stayed listed as the toolkit's own;
   - an edit could land in another document of the same name;
   - the swatch check read every layer sharing the product's name.
+- A second code review corrected the written procedures: the subject check now runs per channel, a
+  no-text variant fails on any text left, exports must be sRGB, and the restore route finds the
+  original's layer instead of assuming `Background`. The live suite, now 40 cases, passed on 28.1.0.
 
 ## Requirements
 

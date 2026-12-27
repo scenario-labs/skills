@@ -535,6 +535,18 @@ test("fails an expert description of 1025 code points", (t) => {
   failsWith(style, `${EXPERT}: description is 1025 characters`);
 });
 
+test("fails a description with angle brackets", (t) => {
+  const { write, style } = repo(t);
+  write(
+    SKILL,
+    frontmatter("scenario-demo", [
+      'description: "Use when testing (character: <name>)."',
+      "license: MIT",
+    ]),
+  );
+  failsWith(style, `${SKILL}: description holds < or >`);
+});
+
 test("fails a frontmatter key beyond name, description, and license", (t) => {
   const { write, style } = repo(t);
   write(

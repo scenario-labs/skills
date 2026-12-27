@@ -119,17 +119,17 @@ For a single upscale only, never a stack: [plugin-route](references/plugin-route
    to 5 in this order are not tested; P2 tests a stack built with two candidates.
 6. **Restore: land and align.** `scenario-image` runs the instruction restore or colorize, quoted,
    with a keep-clause such as "without changing anything about the image" (Dinda [knYusnpB9zI
-   00:33]). `L = U.place_result(path, "Restore, take 1", prep=prep, base="Background")`: the source
-   area covers the canvas; `L["match"]` is the 256 px difference, which a colorize fails by design.
-   Then `G.structure(layer, "Background")` per take (lower is better, relative only) and
-   `R.overlay(out, "Background", layer)`: gray where aligned, red and cyan fringes where not. On
-   visible drift, `r = U.align(layer, "Background")`. GATE: no fringe on the eyes; `r["kept"]` read;
-   `r["uncovered"]` and `r["bare_pct"]` zero, or cropped back.
-7. **Lock and blend.** `U.lock(layer, "color", base="Background")` keeps the original's tones under
-   a colorize; `"luminosity"` keeps the original's color under an upscale. For a region mix, select
-   it (Select Subject, a marquee, or the user), then `U.region_blend(layer, feather=8)`. GATE:
-   `after` under `before` (tested in both modes); inside the region the chosen take, outside it the
-   layer below; the edge checked at 100%.
+   00:33]). `L = U.place_result(path, "Restore, take 1", prep=prep, base=BASE)`, `BASE` being the
+   original's layer name (P6); the source area covers the canvas; `L["match"]` is the 256 px
+   difference, which a colorize fails by design. Then `G.structure(layer, BASE)` per take (lower is
+   better, relative only) and `R.overlay(out, BASE, layer)`: gray where aligned, red and cyan
+   fringes where not. On visible drift, `r = U.align(layer, BASE)`. GATE: no fringe on the eyes;
+   `r["kept"]` read; `r["uncovered"]` and `r["bare_pct"]` zero, or cropped back.
+7. **Lock and blend.** `U.lock(layer, "color", base=BASE)` keeps the original's tones under a
+   colorize; `"luminosity"` keeps the original's color under an upscale. For a region mix, select it
+   (Select Subject, a marquee, or the user), then `U.region_blend(layer, feather=8)`. GATE: `after`
+   under `before` (tested in both modes); inside the region the chosen take, outside it the layer
+   below; the edge checked at 100%.
 8. **Finish and deliver.** Downloads can come over-sharpened: blur 0.8 to 1 px, sharpen once, add
    grain (Dinda [knYusnpB9zI 08:29]; [knYusnpB9zI 09:35]). Tone down hot color with Vibrance or
    Saturation (Geller [jIvcJtPsJss 02:56]). For print: 300 ppi, no resampling (procedures P10).

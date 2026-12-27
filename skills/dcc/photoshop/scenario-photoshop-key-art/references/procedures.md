@@ -60,8 +60,8 @@ missing = [f for f, ok in job(FONTS.replace("%WANT%", json.dumps(want))).items()
 
 - `name` is the layer name and stays the same across channels and variants, so checks and swaps find
   it.
-- The `box` is the area the copy may use. Leave a margin to the canvas edge and to every unsafe
-  zone: `check` fails text that touches either.
+- The `box` is the area the copy may use. Leave the margin to the canvas edge and to every unsafe
+  zone here: `check` fails text that crosses either, and passes text that only touches.
 - Copy asked for inside an unsafe zone (a badge in the YouTube corner) goes just outside it: say so
   in the report.
 - `size` is the largest point size wanted. `type_layers` only shrinks.
@@ -123,7 +123,8 @@ def map_box(fr, box):          # subject box in plate fractions -> canvas px
 def hits(a, z):
     return a[0] < z[2] and z[0] < a[2] and a[1] < z[3] and z[1] < a[3]
 
-subject = map_box((0.55, 0.15, 0.9, 0.95), b)      # read off the plate by eye
+SUBJECT = (0.55, 0.15, 0.83, 0.82)                 # read off the plate by eye
+subject = map_box(SUBJECT, b)
 assert subject[0] >= 0 and subject[1] >= 0 and subject[2] <= W and subject[3] <= H, subject
 assert not any(hits(subject, z) for z in K.PRESETS["youtube-thumbnail"]["unsafe"]), subject
 assert not any(hits(subject, c["box"]) for c in COPY_YT), "subject under the copy"
@@ -214,15 +215,21 @@ A dark blurred band behind copy on a busy plate (Dharnyelpeter [i2N09bhDllE 04:5
 ```python
 BAND = r"""
 var a = %ARGS%, d = app.activeDocument, b = a.box;
-var t = d.artLayers.getByName(a.text), L = d.artLayers.add();
-L.name = a.name;
-d.selection.select([[b[0], b[1]], [b[2], b[1]], [b[2], b[3]], [b[0], b[3]]]);
-var c = new SolidColor(); c.rgb.hexValue = a.color;
-d.selection.fill(c);
-d.selection.deselect();
-L.opacity = a.opacity;
-L.applyGaussianBlur(a.blur);
-L.move(t, ElementPlacement.PLACEAFTER);
+var t = d.artLayers.getByName(a.text), held = psr_hold_selection(d), L;
+try {
+  L = d.artLayers.add();
+  L.name = a.name;
+  d.selection.select([[b[0], b[1]], [b[2], b[1]], [b[2], b[3]], [b[0], b[3]]]);
+  var c = new SolidColor(); c.rgb.hexValue = a.color;
+  d.selection.fill(c);
+  d.selection.deselect();
+  L.opacity = a.opacity;
+  L.applyGaussianBlur(a.blur);
+  L.move(t, ElementPlacement.PLACEAFTER);
+} finally {   // the user's selection comes back, after a failure too
+  d.selection.deselect();
+  psr_return_selection(d, held);
+}
 return {name: L.name, id: L.id};
 """
 args = {"text": "Subline", "name": "Band, subline", "box": [32, 490, 540, 662],
@@ -282,7 +289,7 @@ Status: verified live (2 MB at quality 12, 150 KB fits below 12, 20 KB never fit
 
 ```python
 e = K.export_under(OUT + "/owl_youtube.jpg", P["max_bytes"])
-assert e["fits"] and e["size"] == P["size"], e
+assert e["fits"] and e["srgb"] and e["size"] == P["size"], e
 print(e["quality"], e["bytes"], e["tried"])      # tried: [quality, bytes] per attempt
 
 small = K.export_under(OUT + "/owl_youtube_640.jpg", 500000, size=[640, 360])   # same aspect only
@@ -293,6 +300,7 @@ small = K.export_under(OUT + "/owl_youtube_640.jpg", 500000, size=[640, 360])   
 - A channel with no cap in its preset: ask the user, or take the channel's documented limit.
 - `fmt="png"` saves one PNG and does not search; `fits` tells whether it passed.
 - The export flattens a duplicate and converts it to sRGB 8-bit. The canvas is not changed.
+  `srgb: False` means the conversion failed: do not ship the file.
 
 ## P8. Deliver
 
@@ -302,7 +310,8 @@ the PSD copy not tested here (the lead's P9 job).
 ```python
 probs = A.deliverable("social")         # canvases for social feeds; "web" for store capsules
 handoff = A.deliverable("psd-handoff")
-ps_run.job('return psr_export(app.activeDocument, %s, "psd");' % json.dumps(OUT + "/owl_youtube.psd"))
+path = OUT + "/owl_%s.psd" % name       # name: the active canvas's channel, so no copy replaces another
+ps_run.job('return psr_export(app.activeDocument, %s, "psd");' % json.dumps(path))
 ```
 
 - Expected findings: "layers extend past the canvas" for a cover plate; "long edge 462 px below 600"
@@ -317,20 +326,29 @@ ps_run.job('return psr_export(app.activeDocument, %s, "psd");' % json.dumps(OUT 
 Status: not tested as a loop; each call inside is verified live except a cover placement.
 
 ```python
-PLAN = {   # per channel: focus point and copy (built like COPY_YT, boxes in that canvas's px)
-    "youtube-thumbnail": {"focus": (0.7, 0.4), "copy": COPY_YT},
-    "instagram-story": {"focus": (0.6, 0.45), "copy": COPY_STORY},
-    "steam-header": {"focus": (0.7, 0.4), "copy": COPY_STEAM},
+WIDE = {"plate": (PLATE, pw, ph), "subject": SUBJECT, "focus": (0.7, 0.4)}     # P2, P4
+# A story would enlarge this 16:9 plate 1.67 times (P2): it gets its own plate.
+TALL = {"plate": (OUT + "/plate_owl_story.png", 1152, 2048), "subject": (0.2, 0.3, 0.8, 0.6),
+        "focus": (0.5, 0.45)}
+PLAN = {   # per channel: a plate and its copy (built like COPY_YT, boxes in that canvas's px)
+    "youtube-thumbnail": dict(WIDE, copy=COPY_YT),
+    "instagram-story": dict(TALL, copy=COPY_STORY),
+    "steam-header": dict(WIDE, copy=COPY_STEAM),
 }
 CAPS = {"instagram-story": 1000000, "steam-header": 1000000}   # from the user or channel docs
 report = {}
 for name, ch in PLAN.items():
     P = K.PRESETS[name]
     W, H = P["size"]
-    b = K.cover_bounds(pw, ph, W, H, focus=ch["focus"])
-    assert (b[2] - b[0]) / pw <= 1, (name, "plate enlarged")
+    plate, w, h = ch["plate"]
+    b = K.cover_bounds(w, h, W, H, focus=ch["focus"])
+    assert (b[2] - b[0]) / w <= 1, (name, "plate enlarged")
+    s = map_box(ch["subject"], b)        # P4's checks, before anything is made
+    assert s[0] >= 0 and s[1] >= 0 and s[2] <= W and s[3] <= H, (name, "subject cropped", s)
+    assert not any(hits(s, z) for z in P["unsafe"]), (name, "subject under the interface", s)
+    assert not any(hits(s, c["box"]) for c in ch["copy"]), (name, "subject under the copy", s)
     K.new_canvas(name, name="Owl, " + name)
-    IO.place(PLATE, "Plate, owl", bounds=b)
+    IO.place(plate, "Plate, owl", bounds=b)
     if not P.get("no_text"):
         t = K.type_layers(ch["copy"])
         assert all(x["fits"] and x["font_used"] == x["font_asked"] for x in t), (name, t)
@@ -338,13 +356,16 @@ for name, ch in PLAN.items():
     assert not r["problems"], (name, r["problems"])
     R.preview("%s/%s_display.png" % (OUT, name), max_px=round(P["display"] * max(W, H) / W))
     e = K.export_under("%s/%s.jpg" % (OUT, name), P.get("max_bytes") or CAPS[name])
-    assert e["fits"] and e["size"] == [W, H], (name, e)
+    assert e["fits"] and e["srgb"] and e["size"] == [W, H], (name, e)
     report[name] = {"quality": e["quality"], "bytes": e["bytes"]}
 ```
 
 - Copy boxes are laid out per canvas: a 9:16 story stacks the copy above the reply bar, a 920 x 430
   header puts it beside the subject. Never scale one channel's boxes to another.
-- Every canvas stays open. Write its PSD copy (P8) before the user closes them.
+- A failed subject check: move that channel's `focus`, expand the plate for its aspect, or brief it
+  its own plate (P2, P4).
+- Every canvas stays open. Write its PSD copy before the user closes them: P8 with that canvas
+  active and `name` set to its channel.
 - Read every display preview in one contact sheet: `R.sheet(paths, OUT + "/set.png", labels=...)`.
 - To switch back to an open canvas, then `ps_run.pin("Owl, steam-header")` if the session is pinned
   (the pin is still on the last canvas made):
@@ -366,6 +387,7 @@ function isText(l) {   // layer.kind throws "Internal error" on a Clarity layer 
 function strip(c) {
   for (var i = c.layers.length - 1; i >= 0; i--) {
     var l = c.layers[i];
+    if (!l.visible) continue;   // a losing take kept hidden stays
     if (l.typename === "LayerSet") { strip(l); continue; }
     if (!isText(l)) continue;
     for (var j = 0; j < names.length; j++) if (l.name === names[j]) { l.remove(); n++; break; }
@@ -374,21 +396,24 @@ function strip(c) {
 strip(d);
 return n;
 """
+TEXT = ["Headline", "Subline"]       # every live text layer the variants change, a price or badge too
 VARIANTS = {"A": COPY_YT, "B": COPY_YT_B, "no-text": []}   # B: another headline, same boxes
 for v, copy in VARIANTS.items():
-    job(REMOVE.replace("%NAMES%", json.dumps(["Headline", "Subline"])), undo="Scenario: Remove copy")
+    job(REMOVE.replace("%NAMES%", json.dumps(TEXT)), undo="Scenario: Remove copy")
     if copy:
         t = K.type_layers(copy)
         assert all(x["fits"] and x["font_used"] == x["font_asked"] for x in t), (v, t)
-    assert not K.check("youtube-thumbnail", expect_text=bool(copy))["problems"], v
+    r = K.check("youtube-thumbnail", expect_text=bool(copy))
+    assert not r["problems"], (v, r["problems"])
+    assert copy or not r["texts"], (v, "text still visible", r["texts"])   # check does not fail on it
     e = K.export_under("%s/owl_youtube_%s.jpg" % (OUT, v), K.PRESETS["youtube-thumbnail"]["max_bytes"])
-    assert e["fits"], (v, e)
+    assert e["fits"] and e["srgb"], (v, e)
 ```
 
 - One change per variant: the copy, the plate, or one layer's visibility. Badis Designs tests a
   version with text and one without [TuF4RMJtq-4 06:30].
-- `REMOVE` also reads groups. `type_layers` does not write into one: move the new copy back into its
-  group when the group carries an effect.
+- `REMOVE` reads visible groups too, and leaves hidden layers alone. `type_layers` does not write
+  into one: move the new copy back into its group when the group carries an effect.
 - `type_layers` makes new layers, so P5's styles (`FX`) are gone: re-run `FX` on them before
   `check`. A variant with no copy also hides P5's band (`Band, subline`), or it shows as an empty
   stripe.
