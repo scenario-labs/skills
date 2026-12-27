@@ -460,7 +460,8 @@ def add_cycles(idb, bones=None, data_paths=None, mode="REPEAT"):
 def push_layer(idb, name="Layer", blend="ADD", influence=1.0):
     """5.2 has one layer per action: push the current action to an NLA strip and start
     a new action on top with `blend` (ADD, or COMBINE for quaternion rigs). key_pose on
-    it writes deltas; obj.keyframe_insert on it stores remapped deltas. Returns it."""
+    it writes deltas; obj.keyframe_insert on it stores remapped deltas. Call it again for
+    another layer: the one below keeps its blend and influence. Returns the new action."""
     ad = idb.animation_data
     base, slot = ad.action, ad.action_slot
     start, end = base.frame_range
@@ -474,6 +475,12 @@ def push_layer(idb, name="Layer", blend="ADD", influence=1.0):
     # the start twice: Blender limits the start and the end to each other's current value
     strip.action_frame_start, strip.action_frame_end = start, end
     strip.action_frame_start = start
+    # a layer pushed in its turn stays the delta it was: a new strip replaces what is below it
+    strip.blend_type = ad.action_blend_type
+    if ad.action_influence < 1.0:
+        # Blender reads a strip's influence only from its curve, and an empty curve gives 0
+        strip.use_animated_influence = True
+        strip.fcurves.find("influence").keyframe_points.insert(start, ad.action_influence)
     ad.action = None
     ad.action = bpy.data.actions.new(name)
     ensure_action(idb)

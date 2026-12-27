@@ -38,6 +38,14 @@ def track(ob, frames=range(1, 46)):
     return out
 
 
+def pose_track(ob):
+    out = []
+    for frame in range(-3, 20):
+        scene.frame_set(frame)
+        out.append([round(v, 3) for row in evaluated(ob).matrix_world for v in row])
+    return out
+
+
 def share(objects):
     """Keys every object in one action, each in its own slot: (object, first frame, end)."""
     act = None
@@ -90,6 +98,26 @@ for first in (21, -30, -6):
     }
     for ob in (d, e, lent):
         bpy.data.objects.remove(ob)
+
+# a keyed layer gets another layer on top, which is empty at first and then keyed
+result["stacked"] = {}
+for blend, influence in (("ADD", 1.0), ("ADD", 0.5), ("COMBINE", 1.0), ("COMBINE", 0.5)):
+    ob = new("Stack")
+    ob.rotation_mode = "QUATERNION"
+    turn = [(math.cos(v / 2), 0, 0, math.sin(v / 2)) for v in (0.0, 0.8, 0.4)]
+    A.key_pose(ob, {"location": (0, 0, 0), "rotation_quaternion": turn[0]}, 1)
+    A.key_pose(ob, {"location": (2, 0, 0), "rotation_quaternion": turn[1]}, 11)
+    A.push_layer(ob, "shake", blend=blend, influence=influence)
+    delta = {} if blend == "ADD" else {"rotation_quaternion": turn[2]}
+    A.key_pose(ob, {"location": {0: 0.0}} | {k: turn[0] for k in delta}, 1)
+    A.key_pose(ob, {"location": {0: 0.5}} | delta, 11)
+    before = pose_track(ob)
+    A.push_layer(ob, "detail", blend="ADD")
+    after = pose_track(ob)
+    A.key_pose(ob, {"location": {0: 0.25}}, 11)
+    result["stacked"][f"{blend} {influence}"] = {
+        "before": before, "after": after, "x": [t[14][3] for t in (before, after, pose_track(ob))]}
+    bpy.data.objects.remove(ob)
 
 
 # two rigs pose the same bone in one action; other rigs are driven by it

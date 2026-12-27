@@ -50,6 +50,14 @@ class SharedActionSlots(unittest.TestCase):
                 self.assertEqual(got["source"][-1], [0, 0, 5])
                 self.assertEqual(got["layered"], got["source"])
 
+    def test_push_layer_keeps_the_blend_and_influence_of_the_layer_below(self):
+        self.assertEqual(len(self.r["stacked"]), 4)
+        for name, got in self.r["stacked"].items():
+            with self.subTest(layer=name):
+                x = 2.25 if name.endswith("0.5") else 2.5
+                self.assertEqual(got["x"], [x, x, x + 0.25])
+                self.assertEqual(got["after"], got["before"])
+
     def test_action_drive_refuses_to_guess(self):
         self.assertIn("OBRigA", self.r["ambiguous"] or "")
         self.assertIn("OBRigB", self.r["ambiguous"] or "")
