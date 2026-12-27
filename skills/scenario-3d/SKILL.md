@@ -86,8 +86,8 @@ the gap.
 
 4. `model_run` with `parameters={"image": "asset_xxx", ...}` and `dry_run=true` to price it. Then
    run it with `wait=false` and pass its `job_id` to `jobs_wait` (`job_ids=["<job_id>"]`) until no
-   `pending_job_ids` remain. A downstream step (rig, retexture) has no payload to `dry_run` until
-   its input mesh exists: quote it from `recommend`, then `dry_run` the real asset before launching.
+   `pending_job_ids` remain. Before its input mesh exists, quote a downstream step (rig, split) with
+   a `dry_run` on any project mesh, then `dry_run` the real asset before launching.
 5. `asset_display` the output `asset_id`, then `asset_download` and
    `curl -L -o chest.<format> "<url>"`. Omitting `format` returns the stored original; `format`
    converts to `glb`, `fbx`, or `obj`. LLM-based members store a Blender original. At authoring

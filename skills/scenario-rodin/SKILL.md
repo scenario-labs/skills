@@ -99,11 +99,11 @@ again.
    the detail belongs in the texture: it can turn a surface pattern into geometric noise.
 4. **Pick the mesh for its destination.** Quad presets for a mesh that will be rigged, animated, or
    subdivided. The generators return GLB, so a Quad preset arrives as triangles (one 18K Quad run
-   held 35,164). When the file itself must keep quads, use PolyGen with `geometryFileFormat: "fbx"`.
-   Triangle presets for maximum detail or a mesh processed elsewhere: 1.5M needs the High tier or
-   above, 3M and 5M need Extreme-High or Max. `dry_run` prices an invalid pair without an error, so
-   check it yourself. The image member defaults to 500K Triangle: set a preset on every run meant
-   for a game engine.
+   held 35,164). When the file itself must keep quads, use PolyGen with `geometryFileFormat: "fbx"`
+   (mostly quads). Triangle presets for maximum detail or a mesh processed elsewhere: 1.5M needs the
+   High tier or above, 3M and 5M need Extreme-High or Max. `dry_run` prices an invalid pair without
+   an error, so check it yourself. The image member defaults to 500K Triangle: set a preset on every
+   run meant for a game engine.
 5. **Pick the material.** `PBR` returns base color, metallic-roughness, and normal maps. `Shaded`
    bakes lighting into one color texture. `Hybrid` returns PBR maps with lighting baked into the
    base color. `All` returns PBR and Shaded. Set `textureDelight: true` when the reference is a
@@ -142,10 +142,10 @@ structure in words only: there is no input for placed markers or joint coordinat
 **PolyGen** rebuilds a mesh under a `faceCount` ceiling (4,000 when left empty with a `model`), or
 builds a new low-poly asset from images or a prompt. With a `model`, the source textures are
 transferred, and `prompt` and `material` are ignored. GLB stores triangles only: keep
-`geometryFileFormat: "fbx"` to preserve Quad or NGon faces. `faceCount` is a ceiling: two Quad runs
-returned about half (5,000 gave 2,868 faces, 8,000 gave 4,049), quads mixed with triangles. For a
-target count, ask for about double, up to 10,000. One retopology swapped the X and Z axes: check the
-transform before import.
+`geometryFileFormat: "fbx"` to preserve Quad or NGon faces. `faceCount` is a ceiling: Quad runs
+returned about half (5,000 gave 2,868 faces, 8,000 gave 3,615 and 4,049, a quarter triangles). For a
+target count, ask for about double, up to 10,000. One retopology swapped X and Z: check before
+import.
 
 ## When to pick this family, when to look elsewhere
 
