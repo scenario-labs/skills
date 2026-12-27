@@ -162,7 +162,8 @@ input and compare. Unattended, only inside the task's budget or count; otherwise
    price and stop.
 6. Run the same payload with `wait=false`, then `jobs_wait` on the job id. On timeout, call
    `jobs_wait` again with `pending_job_ids`, never a second `model_run`.
-7. `asset_display` the clip. Check closed consonants (b, m, p), teeth and the frame rate.
+7. `asset_download` the clip. Crop the mouth in every frame: the lips close on b, m and p, and the
+   teeth stay whole. Read the frame rate with `ffprobe` (25 fps on Fabric 2.0 at authoring time).
 
 For several lines, run the shortest one first and watch it before the rest.
 

@@ -165,13 +165,14 @@ A 9 second generated shot is approved, and the line was rewritten.
    the mouth reads. Here the line runs 8.4 seconds against 9.
 5. `model_run` with `dry_run=true` and the exact
    `parameters={"video": "asset_shot", "audio": "asset_line", "syncMode": "cut_off"}`. The cost
-   follows the video length, so trim unused footage before pricing. Unattended, run only inside a
-   budget or count the task states; otherwise report the price and stop.
+   follows the video length, so first cut the shot to the line plus half a second
+   (`model_scenario-video-cut`, the platform's one cutting tool, or `ffmpeg`). Unattended, run only
+   inside a budget or count the task states; otherwise report the price and stop.
 6. Repeat `model_run` without `dry_run` and with `wait=false`, then `jobs_wait` with the returned
    job id, re-called with `pending_job_ids` on timeout, never a second `model_run`. Runs can take
    several minutes.
 7. `asset_display` the output and watch it with sound. No schema says what happens to the clip's
-   original track: confirm the new line is the one you hear.
+   original track (one `cut_off` run replaced it whole): confirm the new line is the one you hear.
 8. If the new line now contradicts the face, try the React member on the original shot
    (`model_schema_get` first; a visible change of expression is not assured, see above) with
    `{"modelMode": "face", "emotion": "sad", "lipsyncMode": "cut_off"}` and the same audio, after
@@ -187,8 +188,11 @@ check only when the brief depends on that property.
 - Same frames, source against output (one stacked contact sheet): head position and framing
   identical, mouth moving; expression is read by eye.
 - Words: transcribe the output audio and compare with the audio file, only when the brief depends on
-  the words, with a local tool if one is installed, else a `recommend` (`audio2txt`) member as a
-  billed call; lip timing needs a listener.
+  the words, by `upload_asset` of the extracted track: `asset_get` returned a `transcription` of
+  clear speech at no charge at authoring time. With none, use a `recommend` (`audio2txt`) member as
+  a billed call.
+- Lip timing: crop the mouth in every frame and check that the lips close on b, m and p. Without a
+  listener, report it as checked by eye only.
 
 ## What you can control and keep consistent
 

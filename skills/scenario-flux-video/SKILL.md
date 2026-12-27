@@ -208,8 +208,8 @@ Use what the job already returns, then one local look at the file.
   for `duration` 5), audio stream present or absent as asked.
 - Keyframes: extract the frames at index / 24 seconds into one contact sheet and look once.
 - Cuts, only when the brief asks for one continuous shot:
-  `ffmpeg -i clip.mp4 -vf "select='gt(scene,0.05)',metadata=print" -f null -` lists possible cuts:
-  look at each.
+  `ffmpeg -i clip.mp4 -vf "select='gt(scene,0.05)',metadata=print" -f null -` lists candidates
+  (frame 2 is usually false).
 
 ## What you can control and keep consistent
 

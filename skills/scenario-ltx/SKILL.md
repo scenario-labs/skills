@@ -61,11 +61,12 @@ Rules the tables do not show:
   121 for five.
 - `cameraMotion` (Pro, Fast and their Audio to Video members) takes one preset per call: `dolly_in`,
   `dolly_out`, `dolly_left`, `dolly_right`, `jib_up`, `jib_down`, `static`, `focus_shift`. It
-  defaults to `static` and has no off value.
+  defaults to `static`. A preset moves far on a short clip: `dolly_in` made a face 2.4 times larger
+  in 3.8 s at authoring time. For a slow push, run `static` and zoom in the edit.
 - `aspectRatio` is `auto`, 16:9, 9:16, 1:1, 3:2 or 2:3. `auto` picks the shape closest to the first
   frame and falls back to 16:9 without one.
 - `dry_run` prices a payload without checking the cross-field limits: a 20 s 4k 50 fps request on
-  Fast returned a quote at authoring time. Check the combination against the schema text yourself.
+  Fast returned a quote at authoring time. Check the combination against the schema text.
 
 Members to avoid (an old id maps to its successor in the `deprecated:<id>` tag of the catalog hit):
 
@@ -82,8 +83,8 @@ around a 22b member only when its schema opens.
 
 ## Prompt structure
 
-Practitioners report the patterns below, many on the previous generation. Use them as the starting
-structure and judge the first draft, sound on.
+Practitioners report the patterns below, many on the previous generation: judge the first draft,
+sound on.
 
 Write one paragraph in present tense with five blocks: subject, action, setting, camera, sound.
 
@@ -117,8 +118,8 @@ s, the rain continuing across the cut.
 
 - Tie each sound to something visible and name it: "rain pattering softly on the wooden platform, a
   low distant train rumble".
-- Write a spoken line in quotation marks after the action, as in the recipe above. Name who says
-  what for two speakers. Add voice traits (gender, accent, tone) in words.
+- Write a spoken line in quotation marks after the action. Name who says what for two speakers. Add
+  voice traits (gender, accent, tone).
 - Exclusions are reported to work: "no music, voices, or narration" returned effects and ambience,
   and on Fast one authoring-time run with it carried no speech.
 - The voice changes with every generation and no member takes a voice reference. For one fixed
@@ -129,6 +130,8 @@ s, the rain continuing across the cut.
 - Pass `audio`, an `image` of the performer as first frame, and a short prompt: who performs, the
   action ("a woman sings into a microphone"), the camera and how much the body moves.
 - Type the exact words heard in the track. "The person speaks" alone gives loose lip sync.
+- Give the track half a second of silence first (`ffmpeg -i line.wav -af adelay=500:all=1 out.wav`).
+  A line starting at 0 s played its first 0.3 s over the closed mouth of the still.
 - For a song, feed the isolated vocal, not the full mix, then lay the full mix back over the result:
   the track you feed becomes the soundtrack.
 - The members take the whole file, within their cap. Cut a longer track first with
@@ -170,9 +173,7 @@ Read the request against the hard limits first:
 - Free camera paths, new angles of an existing shot, and per-shot timing fields do not exist here.
 
 Call `recommend` with the capability (`txt2video`, `img2video`, `audio2video`) and the user's own
-words. A purpose-built member (audio-driven, cinemagraph, slow motion) suits volume and pipeline
-steps; a general-purpose generator takes more kinds of input in one call. Read which lane it puts
-first, and test close pairs on the same input.
+words. Test close pairs on the same input.
 
 ## Check the result
 
@@ -182,8 +183,8 @@ Use what the job returns, then one local look at the file.
 - Multi-shot, only when the brief asks for several shots:
   `ffmpeg -i clip.mp4 -vf "select='gt(scene,0.1)',metadata=print" -f null -` prints one line per cut
   with its time. No line means the cut did not happen.
-- Spoken line, only when a line is quoted: transcribe it locally, or with `recommend` (`audio2txt`,
-  billed). The text must equal the quoted line.
+- Spoken line, only when a line is quoted: transcribe it with `recommend` (`audio2txt`, billed). The
+  text must equal the line.
 - Ambience came out rough in two authoring-time runs: for clean ambience, add sound in a separate
   step (`recommend` a sound model). Music absence is not decidable from the file.
 
@@ -192,19 +193,19 @@ Use what the job returns, then one local look at the file.
 The job agents route away from the family by mistake: a performer who follows a supplied vocal.
 
 1. `search` with `target="models"`, `query="ltx"`, `public=true`. Skip hits tagged `Deprecated`. No
-   hit: stop and report. Pick the Pro or Fast audio-driven member by the track length: the Fast
-   member takes the longer track at authoring time.
+   hit: stop and report. Pick the Pro or Fast audio-driven member by track length: the Fast member
+   takes the longer track at authoring time.
 2. `model_schema_get` with that id: the audio cap, the resolutions and the presets.
 3. `upload_asset` the style frame of the singer and the isolated vocal slice (see the `scenario`
    skill) to get asset ids.
 4. `model_run` with `dry_run=true` and the exact
-   `parameters={"audio": "asset_vocal", "image": "asset_frame", "prompt": "The woman sings into the vintage microphone, lips in sync with the vocal: \"Hold the line, I'm coming home.\" She sways slightly, eyes closing on the last word. The camera pushes in slowly.", "resolution": "720p", "cameraMotion": "dolly_in", "fps": 24}`.
+   `parameters={"audio": "asset_vocal", "image": "asset_frame", "prompt": "The woman sings into the vintage microphone, lips in sync with the vocal: \"Hold the line, I'm coming home.\" She sways slightly, eyes closing on the last word. The camera pushes in.", "resolution": "720p", "cameraMotion": "dolly_in", "fps": 24}`.
    Unattended, run only inside the task's budget or count; otherwise report the price and stop.
 5. Repeat `model_run` without `dry_run` and with `wait=false`, then `jobs_wait` with the job id in
    `job_ids`. On timeout, call it again with the returned `pending_job_ids`, never a second
    `model_run`.
-6. `asset_display` the result and watch the mouth against the words before rerunning at the delivery
-   resolution, `dry_run` first under the same budget rule.
+6. `asset_download` the result. Check the mouth against the words, in crops of every frame, before
+   rerunning at the delivery resolution, `dry_run` first under the same budget rule.
 
 ## What you can control and keep consistent
 
