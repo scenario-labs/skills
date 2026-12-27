@@ -21,9 +21,9 @@ timeout; touch once then idle, 12.4 s ("TIME OUT!"). Meta 996 KB (Google ZIP 722
   needs 3%).
 - Any first tap starts the run; a tap on the glowing pad also builds. **Hint:** after 2.5 s idle the
   hand points at the next good build or upgrade. It only points.
-- **Endings:** the boss settles it (goal); the 46 s cap ("TIME'S UP!" + the boss's real HP); 10 s
-  idle. Untouched goes straight to the end card ("HOLD THE BASE!", no stats); after a start, "TIME
-  OUT!" + "WAVE n/3, n CRITTERS POPPED" shows for 1.5 s.
+- **Endings:** the boss settles it (goal); the cap ("TIME'S UP!" + the boss's real HP), 46 s in this
+  build: keep yours within 45 s; 10 s idle. Untouched goes straight to the end card ("HOLD THE
+  BASE!", no stats); after a start, "TIME OUT!" + "WAVE n/3, n CRITTERS POPPED" shows for 1.5 s.
 
 ## Beat sheet (35–45 s)
 
@@ -65,7 +65,9 @@ Times after the first touch, from the active QA run.
   own short-range attack. Without it "held at the gate" could not be tuned.
 - **Near-fail = the fail bot:** it builds only the top-right spike tower (early on the path, far
   from the gate) and then taps empty ground. Boss HP 30 (9 × 1.4, floor 30). The hearts run out
-  first: "SO CLOSE!" with the boss at 73%, end card 44.3 s.
+  first: "SO CLOSE!" with the boss at 73%, end card 44.3 s. That is 27% of the damage, and
+  `fail_path_ends_close` needs 75% when the game reports `score` and `goal`: tune your careless run
+  to leave the boss at 25% or less.
 - **Cannon up-angle.** A second view, `cannonUp1` / `cannonUp2` (three-quarter back, muzzle
   up-right), shows when the target is more than 30 px above the cannon; the front view comes back
   under 10 px (hysteresis, no flicker). Both views face right and flip to the target's side.
