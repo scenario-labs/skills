@@ -199,8 +199,8 @@ desc.putObject(cTID("T   "), cTID("Lefx"), fx);
 executeAction(cTID("setd"), desc, DialogModes.NO);
 return a.layer;
 """
-args = {"layer": "Subline", "stroke": "000000", "stroke_px": 4, "shadow_opacity": 60, "shadow_px": 6}
-job(FX.replace("%ARGS%", json.dumps(args)), undo="Scenario: Type styles")
+style = {"layer": "Subline", "stroke": "000000", "stroke_px": 4, "shadow_opacity": 60, "shadow_px": 6}
+job(FX.replace("%ARGS%", json.dumps(style)), undo="Scenario: Type styles")
 ```
 
 - Dharnyelpeter groups the headline words and strokes the group from Blending Options [i2N09bhDllE
@@ -232,9 +232,9 @@ try {
 }
 return {name: L.name, id: L.id};
 """
-args = {"text": "Subline", "name": "Band, subline", "box": [32, 490, 540, 662],
+band = {"text": "Subline", "name": "Band, subline", "box": [32, 490, 540, 662],
         "color": "000000", "opacity": 55, "blur": 40}
-job(BAND.replace("%ARGS%", json.dumps(args)), undo="Scenario: Band")
+job(BAND.replace("%ARGS%", json.dumps(band)), undo="Scenario: Band")
 ```
 
 Contrast estimate, for the report only (the mean hides a busy background):
@@ -399,7 +399,7 @@ return n;
 """
 TEXT = ["Headline", "Subline"]       # every live text layer the variants change, a price or badge too
 VARIANTS = {"A": COPY_YT, "B": COPY_YT_B, "no-text": []}   # B: another headline, same boxes
-STYLES = [args]                      # P5's FX arguments, one per styled layer; [] without styles
+STYLES = [style]                     # P5's FX arguments, one per styled layer; [] without styles
 BANDS = ["Band, subline"]            # P5's bands; [] without one
 SHOW = """var d = app.activeDocument, n = %s;
 for (var i = 0; i < n.length; i++) d.layers.getByName(n[i]).visible = %s; return n.length;"""
@@ -408,8 +408,9 @@ for v, copy in VARIANTS.items():
     if copy:
         t = K.type_layers(copy)
         assert all(x["fits"] and x["font_used"] == x["font_asked"] for x in t), (v, t)
-        for a in STYLES:             # new layers carry no effects
-            job(FX.replace("%ARGS%", json.dumps(a)), undo="Scenario: Type styles")
+        for a in STYLES:             # new layers carry no effects; a variant may drop a styled one
+            if a["layer"] in [c["name"] for c in copy]:
+                job(FX.replace("%ARGS%", json.dumps(a)), undo="Scenario: Type styles")
     job(SHOW % (json.dumps(BANDS), json.dumps(bool(copy))), undo="Scenario: Band visibility")
     r = K.check("youtube-thumbnail", expect_text=bool(copy))
     assert not r["problems"], (v, r["problems"])
@@ -422,8 +423,7 @@ for v, copy in VARIANTS.items():
   version with text and one without [TuF4RMJtq-4 06:30].
 - `REMOVE` reads visible groups too, and leaves hidden layers alone. `type_layers` does not write
   into one: move the new copy back into its group when the group carries an effect.
-- `type_layers` makes new layers without P5's styles, so the loop runs `FX` again before `check`. P5
-  reuses the name `args`: set `STYLES` to the `FX` arguments, not the band's.
+- `type_layers` makes new layers without P5's styles, so the loop runs `FX` again before `check`.
 - A variant with no copy hides P5's band, or it shows as an empty stripe. The next variant with copy
   shows it again.
 - A new plate of the same pixel size: `IO.replace("Plate, owl", path)` keeps the placed box, since
