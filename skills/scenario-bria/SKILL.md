@@ -62,8 +62,8 @@ A refine redraws the subject. At authoring time a one-line recolor with the same
 light and framing but lost a figurine's railing, redrew its roof, and gave a dull blue for "cobalt
 blue". The same request to FIBO Edit, with the picture in `referenceImages`, kept the shape and
 landed the color. When only one attribute may change, use FIBO Edit. If you do refine, name the
-parts to keep: a run that listed the railing, roof, windows and door moved only a few railing posts
-and window panes.
+parts to keep: one run that listed the railing, roof, windows and door moved only a few railing
+posts and window panes, but another also redrew the lantern room and moved the shelf.
 
 `dry_run` does not check the mode rules: it priced `21:9` with `4MP` and a `style` without an error.
 

@@ -116,8 +116,9 @@ its place. Set an explicit `seed` on the GIF run, then repeat the identical payl
 the downloaded file (`asset_download` with `format="gif"`), since `asset_display` shows a still.
 Read the sheet's grid from the file. At authoring time one `vfx` run returned 16 frames in a 4 by 4
 sheet. A `four_angle_walking` sheet had 4 frames per row, the rows facing up, right, down, left. Its
-first "up" frame faced the viewer, so check that every frame of a row faces the same way, and
-re-roll the `seed` when one does not.
+first "up" frame faced the viewer on both authoring-time runs, so check that every frame of a row
+faces the same way. When one does not, re-roll the `seed`, or replace it with the mirrored opposite
+stride of the same row, which costs nothing.
 
 With `image`, the animation is based on your sprite and a prompt is still required. Transparency is
 removed from the input, so send the sprite on a plain background. Held props are the weak point: at

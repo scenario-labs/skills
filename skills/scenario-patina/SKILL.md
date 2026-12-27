@@ -88,8 +88,8 @@ material (stone, plaster, wood, fabric, paper, metal foil, ground covers).
   "brushed brass". Leave out objects, lighting and scenes.
 - Put one finish in one material. "Mirror-polished steel with rust patches" came back as cloudy
   steel in every authoring-time run, with specks of rust or with large drips. For two contrasting
-  finishes, make two materials and blend them with a mask in the engine (the blend is untested
-  here).
+  finishes, make two materials and blend them with a mask that wraps at the edges. One
+  authoring-time run did this locally: polished steel and rust, no visible seam.
 - Do not name the product the material is for. A suede prompt written around a shoe came back as a
   whole sneaker.
 - Say whether there is a pattern. A wood asked for without that came back as planks, and a road as
@@ -123,9 +123,9 @@ authoring time the labels were `texture-albedo`, `texture-normal`, `texture-smoo
   (`inference-txt2img-texture`) and `texture-albedo`. To keep the texture alone, send one map and
   ignore it. `dry_run` prices fewer maps lower.
 - Metalness can be wrong both ways. On Image to Maps a pearl surface can read as metal, and all four
-  steel-with-rust Material runs returned a metallic map black at every pixel. Check it, and when it
-  is wrong rebuild the metal mask from color. Drop `metalness` from `maps` for surfaces that are
-  plainly dielectric.
+  steel-with-rust Material runs, and one of plain polished steel, returned a metallic map black at
+  every pixel. Check it, and when it is wrong rebuild the metal mask from color. Drop `metalness`
+  from `maps` for surfaces that are plainly dielectric.
 - Image to Maps derives usable normal maps from existing color textures.
 
 ## Worked example: a cobblestone set for a street scene
