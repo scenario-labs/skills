@@ -1,6 +1,6 @@
 ---
 name: scenario-video-to-motion
-description: "Use when turning a reference video into 3D character animation through the Scenario MCP: markerless motion capture from a phone clip or generated performance, auto-rigging an uploaded FBX, GLB, or OBJ character with the captured motion, raw motion on a Mixamo or MetaHuman skeleton to retarget yourself, in-place locomotion, looping clips, facial capture, several or occluded performers, or FBX exports for Blender, Maya, Unreal, Unity, or Roblox. Keywords: mocap, multi-person, video23d."
+description: "Use when animating a 3D character from a reference video or a text prompt through the Scenario MCP: motion capture from a phone clip or generated performance, text to motion from a described action, auto-rigging an uploaded FBX, GLB, or OBJ character, raw motion on a Mixamo or MetaHuman skeleton, in-place locomotion, looping clips, facial capture, several or occluded performers, or FBX exports for Blender, Maya, Unreal, Unity, or Roblox. Keywords: mocap, multi-person, video23d, txt23d."
 license: MIT
 ---
 
@@ -11,7 +11,8 @@ license: MIT
 Video-to-motion members watch the people in a clip and return 3D animation: either your character
 mesh, auto-rigged and moving, or the motion alone on a standard skeleton. They are the `video23d`
 capability, and they differ more than their shared name suggests: which character input they take,
-which skeleton comes back, and which file formats they write.
+which skeleton comes back, and which file formats they write. Text-to-motion members return the same
+animation from a prompt instead of a clip (see Motion from a text prompt).
 
 Siblings: `scenario` (connection, scope, upload, `jobs_wait`), `scenario-3d` (making or rigging the
 mesh first), `scenario-video` (generating a reference performance when no footage exists), and
@@ -24,9 +25,10 @@ the gap.
 
 | Step             | Call                                                               | Watch for                                            |
 | ---------------- | ------------------------------------------------------------------ | ---------------------------------------------------- |
-| Upload inputs    | `upload_asset` with `kind: "video"`, then `kind: "3d"` for a mesh  | The mesh is optional on every member                 |
+| Upload inputs    | `upload_asset` with `kind: "video"`, then `kind: "3d"` for a mesh  | Some members refuse a run with no character set      |
 | Fit the clip     | `asset_get`, then trim or resize per `scenario-video-editing`      | Duration, size, and even-dimension limits per member |
 | Pick a member    | `recommend` with `capability: "video23d"` and the user's own words | Read `next_step` per the `scenario` skill            |
+| Or from text     | `recommend` with `capability: "txt23d"` and the described action   | No clip to upload or fit; the prompt is the motion   |
 | Read the inputs  | `model_schema_get`                                                 | Each file field's `kind`, the output enums           |
 | Price, then run  | `model_run` with `dry_run: true`, then `wait: false`               | The `video` field carries `cost_impact`              |
 | Wait and inspect | `jobs_wait`, then `asset_display`                                  | Facing, foot contact, and frame count                |
@@ -66,7 +68,37 @@ filling it:
 - Controls worth setting when present: `moveInPlace` for game locomotion driven by code, `loop` for
   cycles, the frame rate field (named `frameRate`, `fps`, or `targetFps`), keyframe cleanup, and the
   `forward` and `up` axes when the motion arrives turned or lying down.
+- A field that adds a rest-pose frame at the start (such as `restPose`): turn it off for a loop or
+  an engine clip that must open on the move, and check the first frame either way.
 - Face capture and multi-person tracking both carry `cost_impact`.
+
+## Motion from a text prompt
+
+Text-to-motion members take a prompt ("walks forward, then jumps and waves") instead of a video.
+Choose them when there is no footage, or the user describes the action rather than showing it.
+Generating a reference clip first (see Footage below) adds a paid step, but lets the user approve
+the performance as video.
+
+- The output choice above still applies. For motion only, prefer a member that returns motion alone.
+  At authoring time: Viggle Text to Motion picks its skeleton with `rig`, NVIDIA Kimodo and Meshy
+  Text to Motion take no character, and Uthana Text to Motion needs no mesh: it animates its own
+  character, and `animationOnly` drops that mesh.
+- Fill fields by `kind` and set the controls as above.
+- Set one character field on Cartwheel Text to Motion and on Cartwheel Video to Motion (the
+  multi-person member below), even though the schema marks both optional. With neither, the run and
+  its `dry_run` fail with 400 `Provide a reference image or a 3D model.`
+  - `characterModel` is auto-rigged; from a `characterFile` image, Cartwheel generates a character,
+    which carries `cost_impact`.
+  - Neither schema has an animation-only flag, so the mesh always comes back. For motion only,
+    retarget in a DCC, then drop it.
+  - The schema does not name the returned skeleton: inspect the download before retargeting.
+- Cartwheel Swing Choreo falls back to a default Cartwheel character. It directs up to four people
+  step by step. Its `restPose` is on by default.
+- NVIDIA Kimodo takes `prompts` as an array, one or two actions per entry, played in order with
+  transitions. `durations` takes one value for every prompt or one per prompt, each 1 to 10 seconds
+  at authoring time. Its `numOutputs` carries `cost_impact`.
+- Durations cap per member: at authoring time 3 to 8 seconds on Cartwheel Text to Motion, 5 to 15 on
+  Swing Choreo. Read the duration field in `model_schema_get`.
 
 ## Several performers, one hiding another
 
@@ -77,7 +109,7 @@ filling it:
   (read it in `model_schema_get`): it may capture one person, and the count can change the price. It
   is also the cap (four at authoring time). A shorter clip keeps the crowd, so split a larger one
   into groups with the removal edit below, one clip per group.
-- The multi-person member may refuse to run without a character (mesh or reference image), even for
+- The multi-person member refuses to run without a character (mesh or reference image), even for
   motion only and with both marked optional. An image can multiply the price: at authoring time,
   1,804 CU for three people on a 5-second clip, against 60 CU per capture on a single-person member.
   If the group capture cannot run or does not fit the budget, isolate each performer below and
@@ -125,9 +157,9 @@ filling it:
   one capped it at 30 seconds and about 30 MB, another required even pixel width and height. Read
   `min_duration`, `max_duration`, and `max_size` when exposed by the schema. An absent cap is not a
   promise of unlimited input. Fix an over-cap clip with the video editing tools before pricing.
-- No footage? Generate the performance with a video model per `scenario-video`: a single full-body
-  character on a plain background, a locked-off camera, and the action described beat by beat. The
-  generated clip is then the input like any other.
+- No footage? Use a text-to-motion member (above), or generate the performance with a video model
+  per `scenario-video`: a single full-body character on a plain background, a locked-off camera, and
+  the action described beat by beat. The generated clip is then the input like any other.
 - Motion extraction targets human movement. A creature or a non-biped mesh needs checking frame by
   frame, and often a DCC pass.
 
@@ -147,8 +179,9 @@ The user has a phone clip of a dance and a character GLB, and wants an Unreal-re
 5. `model_run` with `dry_run: true` and quote the price. Then run with `wait: false`: these jobs
    take minutes. Retire it with `jobs_wait`, re-calling with `pending_job_ids` on timeout.
 6. `asset_display` the result, or open it in a DCC. Check the facing, that the feet meet the ground,
-   and that the loop point does not pop. If facing is wrong, check `forward` and `up` when the
-   schema exposes them before blaming the capture. A preview link alone is not a visual check.
+   that the first frame is not a rest pose, and that the loop point does not pop. If facing is
+   wrong, check `forward` and `up` when the schema exposes them before blaming the capture. A
+   preview link alone is not a visual check: unattended, report these checks as unverified.
 7. `asset_download` with no `format`, and hand over the file with the skeleton it uses.
 
 ## Common mistakes
@@ -156,6 +189,8 @@ The user has a phone clip of a dance and a character GLB, and wants an Unreal-re
 - Expecting the motion on the character's existing rig: mesh members auto-rig from scratch. Use a
   motion-only member and retarget when the rig must stay.
 - Filling a field by its name: `characterFile` is a mesh on one member and an image on another.
+- Leaving both character fields empty on Cartwheel Text to Motion or Video to Motion because the
+  schema marks them optional: the run fails with a 400.
 - Leaving `numPeople` at its default on a group clip: the capture may keep one person.
 - Sending the full source video: the price grows with the clip, and over-cap clips fail.
 - Converting the download to another 3D format instead of setting the export target in the run.

@@ -115,3 +115,25 @@ Setting `component` plus `include-component-in-tag` by hand produced the `skills
 
 A one-frame-per-shot spot check read clean at 10.5s on a clip whose artifact appears at 11.0s. Hence
 contact sheets that sweep the whole clip.
+
+## Validation artifacts
+
+Of the 354 PRs opened September 1 through December 18, 2026 (UTC) and merged by December 19, 191 had
+comments starting with `## Skill validation:`. Those 365 comments show where the old reporting
+process added work:
+
+- Reports on 54 PRs linked GitHub user attachments. Another 26 hosted evidence separately.
+  [PR 505](https://github.com/scenario-labs/skills/pull/505#issuecomment-7640693368) needed both a
+  GIF preview and a video link. A Markdown artifact can carry the video directly.
+- On 75 PRs, two or more reports named the same skill.
+  [PR 497](https://github.com/scenario-labs/skills/pull/497) had four planning reports as fixes
+  landed. Version each skill's report under a stable name.
+- Fourteen PR bodies linked an earlier report but omitted the latest report URL.
+  [PR 505](https://github.com/scenario-labs/skills/pull/505) still pointed to the plan after the
+  live test. Keep both modes visible and check their tested revisions.
+- [PR 459](https://github.com/scenario-labs/skills/pull/459) had 14 reports for 14 skills. Each
+  needs an independent tester. Full mechanical results can serve all tests on one unchanged tree.
+
+Median time from opening to merge was 16.5 hours for the 101 PRs with one report and 49.9 hours for
+the 90 with several. The latter also had more review threads (median three versus one). These
+intervals include review and waiting time. They cannot measure the cost of a validation run.

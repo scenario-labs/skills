@@ -30,7 +30,7 @@ from tool schemas and flag the gap.
 | Read the contract | `model_schema_get`, before every `model_run`                                                           |
 | Estimate cost     | `model_run` with `dry_run=true`; `cost_impact: true` marks the fields that move price                  |
 | Generate or edit  | `model_run`, then `jobs_wait`                                                                          |
-| Review and save   | `asset_display`, then `asset_download` (`png` default, `webp`, `jpg`)                                  |
+| Review and save   | `asset_display`, then `asset_download` (no `format`: the stored file; `png`, `webp`, `jpg` convert)    |
 | Land exact pixels | Generate at the nearest reachable size, then `model_scenario-resize-image` (see Landing an exact size) |
 
 Inpainting and outpainting are `img2img`, not capabilities of their own.

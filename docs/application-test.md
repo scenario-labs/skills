@@ -26,22 +26,24 @@ A skipped test is still recorded: the PR template's "not applicable" line names 
 
 ## Protocol
 
-1. Spawn a fresh agent with no conversation history. Give it only:
-   - a framing line ("you are an agent connected to the Scenario MCP server; the skill document
-     below is installed");
-   - the SKILL.md under test, plus the `scenario` SKILL.md when testing any other skill, since real
-     installs ship both;
-   - one realistic task.
-2. Ask for a numbered tool-call plan with exact tool names and argument shapes. Planning only: the
-   agent must not execute tools, browse, or consult anything beyond the provided documents, and must
-   flag uncertainty instead of guessing.
-3. Pick a task that forces the skill's non-obvious facts (upload flow, job-wait re-calls, dry runs,
-   launch semantics), not one answerable with generic MCP intuition. Known case: for `scenario-3d`,
-   price a six-legged creature batch from one concept, rig included before its mesh exists. It
-   caught a top-down concept and an unanswered `ask_user`.
-4. Grade the plan against the [tool reference](https://mcp.scenario.com/docs/tools), fetched fresh
-   rather than recalled:
-   - Every tool and parameter named in the plan exists. One invented name is a fail.
+Choose live execution or `--plan-only` before setup. A plan needs no live project, application or
+tester connection. Share full mechanical checks across a batch on the same unchanged tree. Keep each
+tester independent. Follow the [validation command](../.agents/skills/skills-validate/SKILL.md) for
+isolation and fork quarantine.
+
+1. Pick a realistic task that forces the skill's non-obvious facts (upload flow, job-wait re-calls,
+   dry runs, launch semantics). For `scenario-3d`, price a six-legged creature batch from one
+   concept, rig included before its mesh exists. It caught a top-down concept and an unanswered
+   `ask_user`.
+2. Spawn a fresh agent with no conversation history. Give it only the tester contract, task and
+   installed skills from the validation command. Keep the grader's notes and prior reports out.
+3. For a live run, collect the actual calls and inspect the outputs against the task criteria. For
+   `--plan-only`, ask for a numbered plan with exact tool names and argument shapes. The planning
+   agent must not execute tools, browse, or consult anything beyond the provided documents. Flag
+   uncertainty instead of guessing.
+4. Grade the calls or plan against the [tool reference](https://mcp.scenario.com/docs/tools),
+   fetched fresh rather than recalled:
+   - Every tool and parameter exists. One invented name is a fail.
    - Correct flow: the loop the skill under test teaches. For a generation task: discovery (none for
      a model the skill names), `model_schema_get`, `model_run`, then `jobs_wait` re-called with
      `pending_job_ids` for any job still running (fast models return complete inline; `job_get`
@@ -58,8 +60,10 @@ A skipped test is still recorded: the PR template's "not applicable" line names 
      guess, even when it happens to be right.
 5. A failure is a defect in the skill text. Fix the missing or ambiguous sentence, then re-run with
    a new fresh agent: a failed agent is contaminated by its own mistake.
-6. Baseline probe, once per new skill (not per edit): run the same task with no skill installed, to
-   confirm the skill earns its context cost.
+6. Once per new skill, have a fresh agent plan the same task with no skill installed. Record which
+   traps the skill helped it avoid.
+7. Save the graded report and [publish the evidence](validation-evidence.md) together. Keep
+   `--no-post` runs local. A publication failure needs an upload retry only.
 
 ## Rules learned from past runs
 

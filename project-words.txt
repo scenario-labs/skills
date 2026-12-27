@@ -293,6 +293,7 @@ Changsoo
 Chema
 Chervenka
 Chervenka's
+Choreo
 Christo
 Cinzel
 Ciri
@@ -513,6 +514,7 @@ Kerstin
 Ketra
 Khamash
 Khronos
+Kimodo
 Kiraly
 Kiraly's
 Klich
@@ -963,12 +965,14 @@ Unwrella
 Upgrader
 Upnode
 Urellity
+Uthana
 VRML
 Valheim
 Vazgriz
 Vecchio
 Veras
 Vercidium
+Viggle
 Viguier
 Viguier's
 Viktoras
@@ -1214,6 +1218,8 @@ interruptible
 interstitials
 ints
 iridesce
+isinstance
+itertools
 itoo
 jansson
 jitspoe

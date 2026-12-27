@@ -109,6 +109,11 @@ only the skill installed, and its plan is graded against the public tool referen
 `/skills:validate <name>` drives it end to end. Mechanical validation checks the format; the
 application test checks whether the skill actually teaches.
 
+Use [GitHub artifacts](docs/validation-evidence.md) for development benchmarks, issue evidence and
+validation reports. Link the verified artifact in the PR's Validation section. To review a report
+locally before publishing, run `$skills-validate <name> --no-post`. Publish from the saved files
+without repeating the test.
+
 ## Commits and pull requests
 
 - Commit messages and PR titles follow [Conventional Commits](https://www.conventionalcommits.org),

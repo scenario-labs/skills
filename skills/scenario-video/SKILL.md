@@ -32,13 +32,13 @@ and flag the gap.
 
 ## Worked example: animate a key art still into a short ad clip
 
-1. `recommend` with the user's own words as `prompt` (the need is a capability, `img2video`); handle
+1. `recommend` with `capability="img2video"` and the user's own words as `prompt`; handle
    `next_step` as the `scenario` skill directs.
-2. `model_schema_get` on the pick. Note the image field, duration options, and any last-frame
-   anchor.
+2. `model_schema_get` on the pick. Note the first-frame field's name (`image`, `startImage`,
+   `firstFrameImage`), duration options, and any last-frame anchor.
 3. `upload_asset` the still; it returns `asset_id="asset_abc"`.
 4. `model_run` with
-   `parameters={"image": "asset_abc", "prompt": "Close-up on the mug; slow dolly-in as steam curls through window light, shallow focus on the rim. Room tone and a soft kettle hiss, no subtitles."}`
+   `parameters={"<first-frame field>": "asset_abc", "prompt": "Close-up on the mug; slow dolly-in as steam curls through window light, shallow focus on the rim. Room tone and a soft kettle hiss, no subtitles."}`
    and `wait=false`. Returns a `job_id`.
 5. `jobs_wait` with `job_ids=["job_xyz"]`, re-called with `pending_job_ids` while any remain.
 6. `asset_display` the output (`asset_id`), then `asset_download` (no `format`).
@@ -57,8 +57,8 @@ for ("the reference audio is her own voice, lip-synced" for speech; the beat the
 music). Trained LoRAs do not ride along: at authoring time no video member took `loras`, so a custom
 style reaches video through a still generated with the LoRA and passed as the first frame or a
 reference. Iterate at the cheapest resolution tier and shortest useful `duration`, then upscale the
-keeper: a re-run at a higher tier is a new generation, since many video schemas expose no `seed` and
-none promises one reproduces a shot across tiers.
+keeper: a re-run at a higher tier is a new generation, since many schemas expose no `seed` and none
+promises one reproduces a shot across tiers.
 
 ## Prompting a shot
 
