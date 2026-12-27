@@ -161,9 +161,14 @@ class Presets(unittest.TestCase):
 
     def test_an_edited_image_in_a_linked_material_raises_until_packed(self):
         r = self.c["fbx_linked_material"]
-        self.assertIn("edits to its image 'shared'", r["raised"])
+        self.assertIn("current pixels of its image 'shared'", r["raised"])
         self.assertEqual(r["after"], r["before"])
         self.assertEqual(r["embedded"], {"M_shared": [0.0, 0.0, 1.0, 1.0]})
+
+    def test_the_linked_material_advice_works_for_an_image_never_painted(self):
+        r = self.c["fbx_linked_blank"]
+        self.assertIn("run img.pixels[0] = img.pixels[0] and img.pack()", r["raised"])
+        self.assertEqual(r["embedded"], {"M_blank": [0.0, 1.0, 0.0, 1.0]})
 
     def test_a_failed_image_copy_leaves_the_scene_as_it_was(self):
         r = self.c["fbx_copy_fails"]

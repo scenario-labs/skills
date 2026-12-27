@@ -188,8 +188,10 @@ def _pack_unsaved_images(objs, tmp, swaps, copies):
             swaps.append((n, img))
             n.image = copies[img][0]
             if n.image != copies[img][0]:  # Blender ignores the assignment on a linked node
+                # pack() alone skips a GENERATED image nobody painted; writing one pixel marks it edited.
                 raise RuntimeError(f"material {mat.name!r} or a node group in it is linked, so export() cannot embed "
-                                   f"the edits to its image {img.name!r}: pack() the image, then export again")
+                                   f"the current pixels of its image {img.name!r}: run img.pixels[0] = img.pixels[0] "
+                                   "and img.pack() on it, then export again")
 
 
 def _fed_by_image(sock):

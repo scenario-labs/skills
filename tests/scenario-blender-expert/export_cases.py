@@ -360,6 +360,27 @@ im.pack()  # what the message asks for
 bxe.export(os.path.join(TMP, "asset.fbx"), "unity", [to.objects[0]])
 cases["fbx_linked_material"]["embedded"] = fbx_colors(os.path.join(TMP, "asset.fbx"))
 
+# The same with an image never painted, which pack() alone leaves unpacked.
+bpy.ops.wm.read_factory_settings(use_empty=True)
+blank = bpy.data.images.new("blank", 8, 8)
+blank.generated_color = GREEN
+textured([blank])
+bpy.data.libraries.write(asset, {bpy.data.objects["Crate"]})
+bpy.ops.wm.read_factory_settings(use_empty=True)
+with bpy.data.libraries.load(asset, link=True) as (_, to):
+    to.objects = ["Crate"]
+bpy.context.scene.collection.objects.link(to.objects[0])
+img = bpy.data.images[0]
+try:
+    bxe.export(os.path.join(TMP, "blank.fbx"), "unity", [to.objects[0]])
+    raised = ""
+except RuntimeError as exc:
+    raised = str(exc)
+img.pixels[0] = img.pixels[0]  # what the message asks for
+img.pack()
+bxe.export(os.path.join(TMP, "blank.fbx"), "unity", [to.objects[0]])
+cases["fbx_linked_blank"] = {"raised": raised, "embedded": fbx_colors(os.path.join(TMP, "blank.fbx"))}
+
 
 # A copy that cannot be written (a full disk; here a folder sits on the second image's path):
 # export() raises, and the scene is as it was.
