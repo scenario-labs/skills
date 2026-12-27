@@ -89,9 +89,9 @@ editing call leaves one named History state, and `align` steps back its own; aft
 times out, recover as the lead's Quality gates say. Code: [procedures](references/procedures.md).
 
 **Scenario for Photoshop.** When the plugin's tools are connected and signed in, run this skill's
-image, edit, upscale, expand and background-removal steps through them, as the lead's Live channel
-maps them, gates included; other Scenario steps stay on hosted Scenario MCP. Not tested end to end.
-For a single upscale only, never a stack: [plugin-route](references/plugin-route.md).
+image, edit, expand, background-removal and single-upscale steps through them, as the lead's Live
+channel maps, gates included. Stacks and other Scenario steps stay on hosted Scenario MCP. Not
+tested end to end: [plugin-route](references/plugin-route.md).
 
 1. **Intake.** `A.doc_state()`: name, size, mode, bits, profile, layers. Note faces, text, gradients
    and damage. For a colorize on a Grayscale master, ask before switching it to RGB (Dinda
