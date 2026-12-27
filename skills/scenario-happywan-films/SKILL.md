@@ -12,7 +12,8 @@ HappyWan generates up to 45 seconds in one pass, with sound, from text plus up t
 images, 10 videos, and 10 audio clips (caps at authoring time: read them off `model_schema_get`).
 This skill is for long-format work on that family: short films, animation, and music videos written
 as one timed script. It teaches the prompt that works, what each reference type controls, and the
-limits to plan around. The older Wan members belong to the `scenario-wan` skill.
+limits to plan around. The older Wan members are outside this skill: find them with `search`,
+`query="wan"`.
 
 Every claim here comes from eleven films of 20 to 45 seconds and one 10 second test, made at
 authoring time and each reviewed frame by frame.
@@ -24,6 +25,9 @@ character: `scenario-consistency`. If a sibling skill named here is missing from
 skills, load it with `skill_get` (Scenario MCP) or ask the user to install it
 (https://github.com/scenario-labs/skills#install); unattended, proceed from tool schemas and flag
 the gap.
+
+Unattended, every billed call counts (drafts, comparisons, retries, `prompt_spark`): stay inside the
+task's budget or count, else report the price and stop.
 
 ## Quick reference
 
@@ -50,10 +54,11 @@ authoring time: a standard member, cheaper and slower, and Prime, faster and dea
 - Renders are long: 18 to 64 minutes on the standard member and 3 to 30 on Prime at authoring time.
   Re-call `jobs_wait` with `pending_job_ids` until the job ends. Never resubmit a job that is still
   running.
-- Unattended, start billed work only inside a budget the task states. Otherwise report the `dry_run`
-  price and stop. Never lower a stated resolution, length, or aspect to fit a budget: report the
-  quotes and stop.
-- A job that ends in failure may be relaunched once, on Prime, when its quote still fits the budget.
+- Unattended, start billed work only inside a budget or count the task states. Otherwise report the
+  `dry_run` price and stop. Never lower a stated resolution, length, or aspect to fit a budget:
+  report the quotes and stop.
+- A job that ends in failure may be relaunched once, on Prime, when it still fits the budget or
+  count.
 
 ### How long, and with which member
 

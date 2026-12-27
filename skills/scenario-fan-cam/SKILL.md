@@ -34,7 +34,7 @@ below: there is exactly one of each, so discovering them would only re-derive a 
 | ----------------- | -------------------------------------------------------------------------------- | -------------------------------------------------- |
 | 1. Identity still | Image-edit member (`img2img`) composites the person into a 16:9 crowd frame      | `scenario-image`, `scenario-consistency`           |
 | 2. Still gate     | Likeness checked against the photo before any video money is spent               | `scenario-asset-analysis`                          |
-| 3. Animate        | Image-to-video from the approved still, reaction beats, one camera move          | `scenario-kling`, `scenario-video`                 |
+| 3. Animate        | Image-to-video from the approved still, reaction beats, one camera move          | `scenario-video`                                   |
 | 4. Identity gate  | Frames extracted from the clip, compared to the approved still                   | `scenario-asset-analysis`                          |
 | 5. Overlays       | Score strip, channel bug, lower third composited as post layers, never generated | `scenario-text-overlay`, `scenario-video-assembly` |
 | 6. Derivatives    | 9:16 and 1:1 social cuts off the 16:9 master                                     | `scenario-formats`                                 |
@@ -67,9 +67,11 @@ prompting per the video family's contract keeps the turn inside one clip.
    `scenario-asset-analysis`; a change in any inventoried feature fails. Unattended, that inventory
    stands in for the user's sign-off.
 6. `recommend` with `capability="img2video"` and the reaction described in words, then check the
-   pick against `scenario-kling` or `scenario-video`. The brief's length filters members: `duration`
-   is usually a fixed enum a member either reaches or does not, and the tiers that reach it sit far
-   apart on price, so `model_schema_get` each candidate and compare with `model_run` `dry_run=true`.
+   pick against `scenario-video`. The brief's length filters members: `duration` is usually a fixed
+   enum a member either reaches or does not, and the tiers that reach it sit far apart on price, so
+   `model_schema_get` each candidate and compare with `model_run` `dry_run=true`. For every paid
+   step: unattended, bill only inside a budget or count the task states; otherwise report the prices
+   and stop.
 7. Run with the approved still as the start image and two beats: "she chats, unaware" then "she
    spots herself on the stadium screen, stands, and cheers", one slow reframing move, `wait=false`,
    then `jobs_wait` re-called with `pending_job_ids` on timeout, never a second `model_run`.
