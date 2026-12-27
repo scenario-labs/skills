@@ -826,12 +826,17 @@ Thin Film Thickness, Thin Film IOR (4.2). `distribution` default `MULTI_GGX`; `s
   ([4.4/upgrading/slotted_actions](https://developer.blender.org/docs/release_notes/4.4/upgrading/slotted_actions/),
   [5.0/python_api](https://developer.blender.org/docs/release_notes/5.0/python_api/))
 - **Reusing an action on another object does not animate it** until a slot is assigned: after
-  `other.animation_data.action = act`, `action_slot` was `None`; do
-  `ad.action_slot = source.animation_data.action_slot` or create a new slot.
-  `ad.action_suitable_slots[0]` is safe only when the action has one slot of that ID type: in a
-  shared action it can be another object's. NLA strips and Action constraints auto-pick a compatible
-  slot. [verified in 5.2.1]
+  `other.animation_data_create()` and `other.animation_data.action = act`,
+  `other.animation_data.action_slot` was `None`, unless a slot carries the object's name. For the
+  same motion as `obj`, do `other.animation_data.action_slot = obj.animation_data.action_slot`. A
+  new slot has no keys: create one only to key the object's own motion. `action_suitable_slots[0]`
+  is safe only when the action has one slot of that ID type: in a shared action it is the slot
+  created first, often another object's. [verified in 5.2.1]
   ([4.4/animation_rigging](https://developer.blender.org/docs/release_notes/4.4/animation_rigging/))
+- **NLA strips and Action constraints** pick a slot themselves only when one fits or one carries the
+  object's name. In any other shared action `action_slot` stays `None` and nothing moves, with no
+  error: set it from `obj` too. A strip made without a slot also reads action frames 0 to 1, so then
+  set `strip.action_frame_start, strip.action_frame_end = act.frame_range`. [verified in 5.2.1]
 - **Layered animation / animation layers: not available yet in 5.2.1.** The data model has
   `action.layers` and strips, but `act.layers.new("Layer2")` fails with "An Action may not have more
   than one layer". Use the NLA for layering. [verified in 5.2.1]
