@@ -7,13 +7,18 @@
 // - each grouping becomes one plugin entry (title lowercased and hyphenated as
 //   the plugin name, same description, one path per skill, nested for the
 //   expert tools under skills/<category>/<family>/),
-//   which also makes the repo installable as a Claude Code plugin marketplace,
-//   one plugin per grouping
-// - plugin names carry a two-digit position prefix (01.-getting-started,
-//   displayed by the picker as "01. Getting Started") because the picker sorts
+//   which also makes the repo installable as a plugin marketplace in Claude Code
+//   and claude.ai, one plugin per grouping
+// - a core plugin also carries `scenario`, which its skills link and name, and
+//   the Scenario MCP connector, so one plugin works on its own; an expert one
+//   drives local software and needs neither
+// - plugin names carry a two-digit position prefix (01-getting-started,
+//   displayed by the picker as "01 Getting Started") because the picker sorts
 //   group names alphabetically, so the prefix is what makes it follow
 //   skills.sh.json order; inserting or merging a grouping renumbers the plugin
 //   identifiers on the next regeneration
+// - a name holds lowercase letters, digits, and hyphens only: claude.ai refuses
+//   the whole marketplace over any other character, a dot included
 // Never edit the manifest by hand; edit skills.sh.json and run `pnpm manifest`.
 // By default regenerates the file in place and, for the pre-commit hook, its
 // staged copy from the staged skills.sh.json and skill folders. --check
@@ -23,17 +28,26 @@ import { execFileSync } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { pluginNameOf } from "./lib/plugin-name.mjs";
 import { listSkills, listSkillsFromPaths } from "./lib/skills.mjs";
 
 process.chdir(path.join(path.dirname(fileURLToPath(import.meta.url)), ".."));
 
 const MANIFEST_PATH = ".claude-plugin/marketplace.json";
+const SETUP_SKILL = "scenario";
+const MCP_SERVERS = {
+  scenario: { type: "http", url: "https://mcp.scenario.com/mcp" },
+};
 
 const bail = (message) => {
   console.error(message);
   process.exit(1);
 };
+
+const pluginNameOf = (title) =>
+  title
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
 
 // `source` names the skills.sh.json being read in error messages.
 function render(source, read, skills) {
@@ -47,7 +61,7 @@ function render(source, read, skills) {
     bail(`${source}: groupings must be a non-empty array (see pnpm groupings)`);
   }
 
-  const skillDirOf = new Map(skills.map((skill) => [skill.name, skill.dir]));
+  const skillOf = new Map(skills.map((skill) => [skill.name, skill]));
   const seen = new Map();
   const plugins = config.groupings.map((group, index) => {
     if (group === null || typeof group !== "object" || Array.isArray(group)) {
@@ -71,19 +85,23 @@ function render(source, read, skills) {
         `${source}: grouping "${title}" needs a skills array (see pnpm groupings)`,
       );
     }
-    const name = `${String(index + 1).padStart(2, "0")}.-${slug}`;
+    const name = `${String(index + 1).padStart(2, "0")}-${slug}`;
     const plugin = { name };
     if (group.description) plugin.description = group.description;
     plugin.source = "./";
     plugin.strict = false;
-    plugin.skills = group.skills.map((skill) => {
-      if (!skillDirOf.has(skill)) {
+    const members = new Set(group.skills);
+    const core = !group.skills.some((skill) => skillOf.get(skill)?.expert);
+    if (core) members.add(SETUP_SKILL);
+    plugin.skills = [...members].map((skill) => {
+      if (!skillOf.has(skill)) {
         bail(
           `${source}: "${skill}" in grouping "${title}" has no skill directory (see pnpm groupings)`,
         );
       }
-      return `./${skillDirOf.get(skill)}`;
+      return `./${skillOf.get(skill).dir}`;
     });
+    if (core) plugin.mcpServers = MCP_SERVERS;
     return plugin;
   });
 

@@ -5,6 +5,7 @@ import {
   copyFileSync,
   mkdirSync,
   mkdtempSync,
+  readFileSync,
   renameSync,
   rmSync,
   writeFileSync,
@@ -28,23 +29,21 @@ const env = Object.fromEntries(
 function repo(t) {
   const root = mkdtempSync(join(tmpdir(), "skills-manifest-"));
   t.after(() => rmSync(root, { recursive: true, force: true }));
-  for (const file of [
-    "generate-plugin-manifest.mjs",
-    "lib/plugin-name.mjs",
-    "lib/skills.mjs",
-  ]) {
+  for (const file of ["generate-plugin-manifest.mjs", "lib/skills.mjs"]) {
     mkdirSync(dirname(join(root, "scripts", file)), { recursive: true });
     copyFileSync(join(scripts, file), join(root, "scripts", file));
   }
-  for (const dir of [`skills/dcc/zbrush/${EXPERT}`, `skills/${CORE}`]) {
+  for (const dir of [
+    `skills/dcc/zbrush/${EXPERT}`,
+    `skills/${CORE}`,
+    "skills/scenario",
+  ]) {
     mkdirSync(join(root, dir), { recursive: true });
     writeFileSync(join(root, dir, "SKILL.md"), "");
   }
-  const groupings = (title) =>
-    writeFileSync(
-      join(root, "skills.sh.json"),
-      JSON.stringify({ groupings: [{ title, skills: [EXPERT, CORE] }] }),
-    );
+  const write = (groupings) =>
+    writeFileSync(join(root, "skills.sh.json"), JSON.stringify({ groupings }));
+  const groupings = (title) => write([{ title, skills: [EXPERT, CORE] }]);
   groupings("Expert tools: ZBrush");
   const run = (file, args) =>
     execFileSync(file, args, {
@@ -71,7 +70,7 @@ function repo(t) {
   git("add", "-A");
   git("commit", "-q", "-m", "init");
   mkdirSync(join(root, "skills/dcc/zbrush-tools"));
-  return { root, git, groupings, manifest, staged, stagedManifest };
+  return { root, git, groupings, manifest, staged, stagedManifest, write };
 }
 
 test("a staged skill move re-stages the manifest it changes", (t) => {
@@ -102,6 +101,31 @@ test("an unstaged skills.sh.json edit stays out of the staged manifest", (t) => 
   groupings("Expert tools: ZBrush 2");
   manifest();
   const [plugin] = stagedManifest().plugins;
-  assert.equal(plugin.name, "01.-expert-tools-zbrush");
+  assert.equal(plugin.name, "01-expert-tools-zbrush");
   assert.ok(plugin.skills.includes(MOVED));
+});
+
+test("a core plugin carries scenario once and the connector", (t) => {
+  const { root, manifest, write } = repo(t);
+  write([
+    { title: "Getting started", skills: ["scenario"] },
+    { title: "3D & Art (2.0)", skills: [CORE] },
+    { title: "Expert tools: ZBrush", skills: [EXPERT] },
+  ]);
+  manifest();
+  const { plugins } = JSON.parse(readFileSync(join(root, MANIFEST), "utf8"));
+  const [start, art, expert] = plugins;
+  assert.deepEqual(start.skills, ["./skills/scenario"]);
+  assert.deepEqual(art.skills, [`./skills/${CORE}`, "./skills/scenario"]);
+  for (const plugin of [start, art]) {
+    assert.deepEqual(plugin.mcpServers, {
+      scenario: { type: "http", url: "https://mcp.scenario.com/mcp" },
+    });
+  }
+  assert.deepEqual(expert.skills, [`./skills/dcc/zbrush/${EXPERT}`]);
+  assert.ok(!("mcpServers" in expert));
+  // claude.ai refuses the whole marketplace over one other character.
+  for (const { name } of plugins) {
+    assert.match(name, /^[a-z0-9]+(?:-[a-z0-9]+)*$/);
+  }
 });

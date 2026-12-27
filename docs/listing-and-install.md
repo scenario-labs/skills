@@ -18,11 +18,12 @@ How skills.sh, the installer picker, and the install commands work. [AGENTS.md](
   - The manifest gives the `npx skills add` picker its group headers. The skills CLI groups the
     picker by the manifest's plugin entries and never reads `skills.sh.json`, which only drives the
     skills.sh repo page.
-  - Plugin names carry a two-digit position prefix (`01.-getting-started`, shown as "01. Getting
+  - Plugin names carry a two-digit position prefix (`01-getting-started`, shown as "01 Getting
     Started"), because the picker sorts group names alphabetically. The prefix makes it follow the
     `skills.sh.json` order, so inserting or merging a grouping renumbers the plugin ids on
     regeneration.
-  - The manifest also makes the repo a Claude Code plugin marketplace, one plugin per grouping.
+  - The manifest also makes the repo a plugin marketplace for Claude Code and claude.ai, one plugin
+    per grouping. See [Plugin marketplace](#plugin-marketplace).
 - Install commands:
   - `npx skills add scenario-labs/skills` opens a picker with nothing preselected, so a reader who
     runs the bare command and hits enter installs nothing. The README says so on the command.
@@ -47,22 +48,22 @@ How skills.sh, the installer picker, and the install commands work. [AGENTS.md](
     preselects a set. Packs are created manually on skills.sh behind a Vercel sign-in (no CLI or
     API); pack links belong in README.md's Install section.
 
-## Plugin uploads for claude.ai and Claude Desktop
+## Plugin marketplace
 
-Try adding `scenario-labs/skills` as a marketplace first. Support in these clients is unverified. If
-the marketplace fails to load, use **Customize > Plugins > Add > Upload plugin** with a grouping ZIP
-from the [latest release](https://github.com/scenario-labs/skills/releases/latest). Choose only the
-groupings you need because every enabled skill description loads at startup.
+claude.ai has no `npx skills add`. Its users add this repository as a marketplace, with the steps in
+the README's Install section. What it needs, checked on claude.ai on 2026-12-27:
 
-`pnpm plugins:build` creates `dist/plugins/scenario-<group-slug>.zip` for each core grouping in
-`skills.sh.json`. The plugin folder uses the same slug as the marketplace without its position
-prefix. It contains `.claude-plugin/plugin.json` with the version from `version.txt`, `.mcp.json`
-for the Scenario HTTP connector and `skills/` with the grouping plus `scenario`. Each skill's
-top-level `README.md` stays out of the archive. Expert tools require local software beyond the
-sandbox. The build skips expert groupings and rejects mixed groupings, unknown skills and a missing
-`scenario`.
+- **Names**: lowercase letters, digits, and hyphens only. claude.ai refused all 25 plugins ("25
+  plugins failed validation") while names held a dot (`01.-getting-started`). Claude Code accepted
+  them, so `claude plugin validate` passing proves nothing about claude.ai.
+- **Self-contained groups**: each core plugin lists `scenario` besides its own skills, since they
+  link its shared references and name it for setup. The `npx skills add` picker then shows
+  `scenario` in every core group.
+- **Connector**: each core plugin declares the Scenario MCP server. Claude Code and claude.ai reuse
+  a connection to the same URL instead of adding a second one.
+- **Descriptions**: no `<` or `>`. claude.ai strips them and shows a sync warning. `pnpm style`
+  fails on one.
+- **Expert tools**: listed, without the connector. They drive software the claude.ai sandbox cannot
+  reach.
 
-A single skill ZIP can break sibling links. For example, `scenario-chatgpt-pet-update` uses scripts
-from `scenario-chatgpt-pet-create` in the Socials grouping. Before writing any ZIP, the build checks
-local Markdown links and images against the files in that plugin. `pnpm plugins:check` runs the same
-checks without writing files.
+Releases attach no plugin ZIPs: an uploaded ZIP never updates, while a marketplace can sync.
