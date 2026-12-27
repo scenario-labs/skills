@@ -101,8 +101,12 @@ as disposable. Strip it and lay your own (`scenario-video-assembly`).
 References hold the shape, not the brightness. In a backlit room a teal teapot came back far darker
 than its still in three runs, on both tiers, whatever the prompt said about color and light. When
 the color must match, make one still of the product in the place first (`recommend` with `img2img`,
-same budget), check its color against the photo, and animate that still with Image to Video.
-Otherwise:
+same budget), check its color against the photo on the same patch of the product, and animate that
+still with Image to Video (`image`, one slow move, the ratio of the still). That run kept the teal,
+but still darkened in the middle of the move: report the difference, or correct it in the edit. A
+camera that turns also invents the parts of the room the photo does not show.
+
+With references, when a close color is enough:
 
 1. `search` with `target="models"`, `query="flux 3.1"`, `public=true`. Image members rank first:
    pick Reference to Video, e.g. `model_bfl-flux-3-1-r2v` (a live hit at authoring time: re-discover
