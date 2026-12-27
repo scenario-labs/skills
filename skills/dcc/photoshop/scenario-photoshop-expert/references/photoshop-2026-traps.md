@@ -63,6 +63,10 @@ MCP and describe Adobe's features as manual alternatives in [gui-paths.md](gui-p
   Adobe Photoshop.
 - **Modal dialogs block the channel.** `ps_run` sets `DialogModes.NO`, but a filter or third-party
   dialog can still open; the job then times out (exit 4). A filter left in edit mode also blocks.
+- **Photoshop can crash during a job** (exit 3, error -609; seen once on 28.1.0).
+  `ps_run.py --launch` starts it again. It may reopen the work as an unsaved "<name>-Recovered"
+  document: `pin` that name, compare its layers with the file on disk and with your record, redo
+  only the lost step, and never save it over the original. Tell the user first thing in the report.
 - **The active document can change between jobs.** The user keeps working. Read
   `app.activeDocument.name` in every job that edits, and keep dependent steps in one job.
 - **ExtendScript is ES3.** No `let`, arrow functions, template strings or `Array.prototype.map` by

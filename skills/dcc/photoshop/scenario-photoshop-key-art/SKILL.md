@@ -21,7 +21,8 @@ schemas and flag the gap.
 Photoshop 27.11 (macOS) by `test_keyart_live.py` (6 tests on a YouTube thumbnail, previews checked
 by eye, a canvas holding a Clarity layer included). `cover_bounds` is tested offline only. Not
 tested: a cover plate past the canvas, layer styles on type, the contrast estimate, variant loops,
-Variables and Data Sets, the `social` profile, a paid plate, Windows.
+Variables and Data Sets, the `social` profile, Windows. A paid plate ran end to end on 28.1.0
+(2026-12-27).
 
 ## Stance (the expert delta)
 

@@ -167,8 +167,9 @@ for x, y in quad:
   the product show through while fitting, as builders lower opacity or Fill (Quick Fix Up
   [boONV-waIUk 00:33]; WeJustClickme [-VM3ee1O_8U 01:06]).
 - `size` is the print size (or its ratio in pixels). It rides in the layer's XMP as
-  `scenario:printSize`, through every re-fit, and `replace_design` crops each design to it. `size`
-  in the result is the content size Photoshop holds, which can differ.
+  `scenario:printSize`, through every re-fit, and `replace_design` crops each design to it. It sets
+  proportions, never resolution: the content holds the quad's own pixels at 97% (a 400 px wide quad
+  holds 388, returned as `size`). For a larger export, build the mockup on a plate of that size.
 - `mask_selection=False` ignores an active selection.
 - Open each corner crop: the red edge meets the face's corner, with no gap and no overlap past the
   rim.
@@ -426,6 +427,9 @@ R.sheet([r["out"] for r in res], OUT + "/colorways sheet.jpg", labels=list(color
 - Why a light blank: the offset keeps a dark garment's folds at their depth in levels, so relative
   to a light swatch they shrink to about mid-tones over swatch. A gain instead clips the highlights
   and lifts noise out of the black. No curve turns a black blank into a credible light colorway.
+- Look at the garment's edge at 100%: a pale rim is the blank showing past the mask. Step back, grow
+  the selection by 1 px (`d.selection.expand(UnitValue(1, "px"))`) and run it again. The numbers do
+  not see it, since the check leaves the mask's outermost pixel out.
 - The check exports the product with only its colorway layers, reads the pixels under the mask at a
   400 px long side, and returns:
   - `mean`, the mid-tones' color, and `delta_e`: CIE76 against the swatch, or against its Lab value

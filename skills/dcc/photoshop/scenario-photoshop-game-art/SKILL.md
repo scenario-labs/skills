@@ -18,8 +18,9 @@ proceed from tool schemas and flag the gap.
 **Status (2026-10-19):** every call in [`scripts/ps_gameart.py`](scripts/ps_gameart.py) is verified
 live on Photoshop 27.11 (macOS) by `test_gameart_live.py` (15 tests; tile checks on real Scenario
 textures, one of them seam-repaired), and `ps_audit.deliverable("game-texture")` by
-`test_audit_live.py`. Not tested: a style pass on a render, maps landed in a PSD, sprite export with
-transparency, `tif` and 16-bit exports, every GUI path, Windows.
+`test_audit_live.py`. A paid seam repair, map extraction and ORM pack ran end to end on 28.1.0
+(2026-12-27). Not tested: a style pass on a render, sprite export with transparency, `tif` and
+16-bit exports, every GUI path, Windows.
 
 ## Stance (the expert delta)
 

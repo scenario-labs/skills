@@ -23,9 +23,9 @@ schemas and flag the gap.
 verified live on Photoshop 27.11 (macOS) by `test_composite_live.py` (10 tests on a sample photo and
 a fringed disc). [`scripts/ps_retouch.py`](scripts/ps_retouch.py) is verified by
 `test_retouch_live.py` (frequency separation at 8 and 16 bits, radius pick, smoother, dodge and
-burn). `skin_tone` is not run live; the `G.stats` skin line it wraps is, on a flat patch. Not
-tested: a real portrait, hair through `subject_mask`, Harmonize, any Scenario step, layer-split
-placement, Windows.
+burn). `skin_tone` is not run live; the `G.stats` skin line it wraps is, on a flat patch. A paid
+element, cutout and layer split ran end to end on 28.1.0 (2026-12-27). Not tested: a real portrait,
+hair through `subject_mask`, Harmonize, a relight, Windows.
 
 ## Stance (the expert delta)
 
@@ -127,9 +127,10 @@ after one raises or times out, recover as the lead's Quality gates say. Code:
    Blotches: `RT.frequency_separation(RT.suggest_radius(box)["pick"])`, then `RT.verify_fs()`.
    Shape: `RT.dodge_burn()`; quick smoothing: `RT.highpass_smoother()`; the user paints the masks.
    GATE: ratio at least 0.6; `skin_line_delta` within 10; `verify_fs` max 2 or less (8-bit).
-9. **Split into layers (not tested).** The split-into-layers capability in `scenario-image-editing`,
-   quoted. Place each piece with `IO.place` on the source bounds, named, in a group above the hidden
-   source. GATE: `G.diff(group, source)` small; holes behind objects seen at 100%.
+9. **Split into layers.** The split-into-layers capability in `scenario-image-editing`, quoted. A
+   piece can come back cropped: `IO.place` each on `C.locate_piece(piece, source)["bounds"]`, named,
+   in a group above the hidden source. GATE: `G.diff(group, source)` small; holes behind objects
+   seen at 100%.
 10. **Deliver.** `A.deliverable("psd-handoff")` returns `[]`; canvas preview plus 100% crops of
     edges, contact and skin. GATE: the report names layers, gate numbers and what was not verified.
 

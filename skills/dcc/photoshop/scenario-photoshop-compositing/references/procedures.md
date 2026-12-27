@@ -338,14 +338,18 @@ skin line within 10.
 
 ## P10. Split a flat image into layers
 
-Status: not tested.
+Status: `C.locate_piece` tested offline and on a paid split of one 1200x800 composite, where it
+found the box measured by hand. The placing and grouping block below is not run as shown.
 
 ```python
 # Scenario: quote, yes, then the split-into-layers capability (scenario-image-editing) on the
-#   flattened image; download every returned piece.
+#   flattened image, at the source's own size if the schema offers it; download every piece.
+SRC = OUT + "/flat.png"                          # the image that was split, at canvas size
 pieces = [("Sky", OUT + "/l0.png"), ("Castle", OUT + "/l1.png"), ("Hero", OUT + "/l2.png")]
 for name, path in pieces:                        # bottom first, so the last lands on top
-    IO.place(path, name, bounds=[0, 0, canvas[0], canvas[1]], fit="exact",
+    spot = C.locate_piece(path, SRC)             # a piece can come back cropped, with no position
+    print(name, spot)
+    IO.place(path, name, bounds=spot["bounds"], fit="exact",
              xmp={"modelId": "<model id>", "assetId": "<asset id>"})
 GROUP = r"""
 var d = app.activeDocument, g = d.layerSets.add(); g.name = "Split layers";
@@ -357,6 +361,13 @@ ps_run.job(GROUP.replace("%NAMES%", json.dumps([n for n, _ in pieces])), undo="S
 print(G.diff("Split layers", "Background"))     # small mean: the pieces rebuild the source
 # Check the stacking order inside the group after the moves: the first piece belongs at the bottom.
 ```
+
+- An `error` far above the other pieces' means a wrong place: look before going on. A model that
+  redraws the grain puts every piece about 10 levels off (measured on one split).
+- An object and its shadow can share one piece, with the soft shadow cut straight at the piece's
+  edge. Fade that edge, or rebuild the shadow with P6.
+- A second PSD: the first `IO.place` in a new document takes over its empty starting layer, so there
+  is none left to remove.
 
 Hide one piece at a time and look at 100%: the piece below must be filled where the upper one sat,
 or moving the upper one opens a hole.

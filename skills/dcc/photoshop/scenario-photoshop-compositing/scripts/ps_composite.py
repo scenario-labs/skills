@@ -21,10 +21,13 @@ Library:
                                         # back, so one named state remains (checked, else raises).
                                         # Layer "Grain match: <layer>", one per element; a layer
                                         # of that name clipped to another element raises
+  C.locate_piece(piece, source)         # where a cropped piece of a split image sits in the image
+                                        # it came from: {"bounds": [l, t, r, b], "error": mean
+                                        # levels off}, for IO.place (no Photoshop; needs Pillow)
 Shell:
   python3 ps_composite.py mask LAYER | pick L,T,R,B L,T,R,B | blendif LAYER [--channel gray]
       [--this a,b,c,d] [--under a,b,c,d] | halo LAYER [--px 1] | shadows LAYER [--angle 135]
-      | tone LAYER [--strength 0.5] | grain LAYER
+      | tone LAYER [--strength 0.5] | grain LAYER | locate PIECE.png SOURCE.png
 
 Sources: compositing videos summarized in the skill (contact then cast shadow, Minimum on the
 mask for fringes, Blend If by the channel with the most contrast, grain clipped to AI patches).
@@ -454,6 +457,56 @@ def match_grain(layer, ring=40, gap=4, name=None, amounts=(1.5, 3, 5, 8, 12),
     return out
 
 
+def locate_piece(piece, source):
+    """Box of a cropped split piece in the image it was split from, matched on its opaque pixels at
+    the piece's own scale: coarse on a small copy, then refined to the pixel. The files say nothing
+    about position. `error` is the mean difference there, in levels: a high one means another
+    scale, or a piece the model redrew."""
+    from PIL import Image, ImageChops, ImageStat  # optional dependency, only for this match
+    with Image.open(source) as im:
+        src = im.convert("RGB")
+    with Image.open(piece) as im:
+        rgba = im.convert("RGBA")
+    (W, H), (w, h) = src.size, rgba.size
+    if w > W or h > H:
+        raise ValueError("the piece (%dx%d) is larger than its source (%dx%d)" % (w, h, W, H))
+    rgb, alpha = rgba.convert("RGB"), rgba.getchannel("A")
+    if not alpha.getextrema()[1]:
+        raise ValueError("the piece is fully transparent")
+    # A small copy of about 160 px, the piece at least 8 px on its short side.
+    k = 1
+    while max(W, H) / (k * 2) >= 160 and min(w, h) / (k * 2) >= 8:
+        k *= 2
+    spots = None
+    while True:
+        size = (max(1, w // k), max(1, h // k))
+        box = (0, 0, size[0] * k, size[1] * k)
+        small = src.crop((0, 0, W // k * k, H // k * k)).resize((W // k, H // k), Image.BOX)
+        cut = rgb.crop(box).resize(size, Image.BOX)
+        a = alpha.crop(box).resize(size, Image.BOX)
+        # Opaque pixels only: a soft edge or a shadow shows the background through it.
+        mask = next((m for m in (a.point(lambda v, t=t: 255 if v >= t else 0) for t in (250, 128, 1))
+                     if m.getbbox()), None)
+        if mask is None:
+            raise ValueError("the piece has too few visible pixels to match")
+        nx, ny = W // k - size[0], H // k - size[1]
+        if spots is None:
+            tries = {(x, y) for x in range(nx + 1) for y in range(ny + 1)}
+        else:
+            tries = {(min(max(2 * x + i, 0), nx), min(max(2 * y + j, 0), ny))
+                     for _, x, y in spots for i in range(-2, 4) for j in range(-2, 4)}
+        scored = []
+        for x, y in tries:
+            diff = ImageChops.difference(small.crop((x, y, x + size[0], y + size[1])), cut)
+            scored.append((sum(ImageStat.Stat(diff, mask).mean) / 3, x, y))
+        spots = sorted(scored)[:5]
+        if k == 1:
+            break
+        k //= 2
+    err, x, y = spots[0]
+    return {"bounds": [x, y, x + w, y + h], "error": round(err, 2)}
+
+
 def _opt(argv, flag, cast=str, default=None):
     if flag in argv:
         return cast(argv[argv.index(flag) + 1])
@@ -485,10 +538,12 @@ def main(argv):
             out = match_tone(argv[1], _opt(argv, "--strength", float, 0.5))
         elif cmd == "grain":
             out = match_grain(argv[1])
+        elif cmd == "locate":
+            out = locate_piece(argv[1], argv[2])
         else:
             print("unknown command: " + cmd, file=sys.stderr)
             return 2
-    except RuntimeError as e:
+    except (RuntimeError, ValueError) as e:
         print(json.dumps({"ok": False, "error": str(e)}))
         return 1
     print(json.dumps({"ok": True, "result": out}, indent=1))
