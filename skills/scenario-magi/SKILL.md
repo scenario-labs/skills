@@ -65,7 +65,8 @@ Reference to Video limits at authoring time:
 
 1. Open with one sentence: length, ratio, style or format, and the camera plan. "Generate a
    15-second, 3:4 photoreal product commercial, one continuous shot."
-2. Describe each subject once, with a stable name and exact counts.
+2. Describe each subject once, with a stable name and exact counts. Name the clothes a cropped still
+   does not show, or they are invented.
 3. Put each time range on its own line (`0.0-4.0 seconds`), then the action. Cover zero to the end
    with no gap, and match the total to `duration`.
 4. Name every cut: "Hard cut to a low side view." For one take, write "one continuous shot, no
@@ -79,7 +80,8 @@ Reference to Video limits at authoring time:
 What that buys, as measured: every requested text-to-video cut landed within about half a second, 7
 of 8 text jobs were spelled exactly, small counts held, and spoken English, French, and Japanese
 lines came back word for word. Lines usually start within half a second of the script, but a few
-started up to 6 seconds late.
+started up to 6 seconds late. Leave 2 seconds of slack after the last line: one line asked for right
+at the cut came 2 seconds later and ended as the clip did.
 
 Describe what you want, not what you fear. Naming a thing to keep it out put it in the picture.
 
@@ -184,8 +186,9 @@ Two people only. Timecodes are instructions only and must not appear in the imag
 5. Report the price. Unattended, run only inside a budget the task states; otherwise stop here.
 6. The same call with `wait=false`, then `jobs_wait` until no `pending_job_ids` remain.
 7. `asset_download`, then check: cut times, each face against its still, and stray text. Check each
-   line by transcription (`recommend` with `audio2txt`), a billed call under the same budget. No
-   tool here judges the mix, so say it is unchecked.
+   line by transcription (`recommend` with `audio2txt`), a billed call under the same budget; some
+   members take the audio track only. No tool here judges the mix, so say it is unchecked. Cuts:
+   `ffmpeg -i clip.mp4 -vf "select='gt(scene,0.1)',metadata=print" -f null -`.
 
 ## Common mistakes
 

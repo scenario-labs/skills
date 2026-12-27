@@ -36,7 +36,8 @@ task's budget or count, else report the price and stop.
 
 Limits read from the schemas at authoring time (read them again before a run):
 
-- Video Remix: no clip length cap stated; even width and height, each at least 64 px.
+- Video Remix: no clip length limit stated; even width and height, each at least 64 px. A 3.75 s
+  clip ran, so this is the member for a clip under Animate's 5 seconds.
 - Animate: clip of 5 to 15 seconds; `characterImages` is an array of 1 to 5; prompt up to 4,096
   characters.
 - Video Upscale: clip of 0.5 to 600 seconds; even width and height.
@@ -49,7 +50,8 @@ Limits read from the schemas at authoring time (read them again before a run):
 ## Pick the member by what must come back
 
 - **The character inside the original scene, one performer.** Video Remix with `backgroundMode` left
-  at `original` keeps the background of the motion video.
+  at `original` keeps the background of the motion video. The character kept the light of its still
+  at authoring time, so start from a still lit like the scene.
 - **The character alone, for compositing.** Video Remix is the only member with a background switch.
   `solid` fills the background with one color and requires `backgroundColor` as a hex code
   (`#00FF00`); that field is valid only with `solid`. `transparent` also returns an alpha mask video
@@ -146,8 +148,9 @@ The user has a 22-second clip of one dancer and one image of the new character.
 Keep checks light: use what the job already returns, then one local look at the file. Run a heavier
 check only when the brief depends on that property.
 
-- `ffprobe`: duration equals the driving video, size (1280x736 for a 1280x720 source at authoring
-  time), audio stream present or not.
+- `ffprobe`: duration within 0.1 s of the driving video, size (at authoring time 1280x736 for a
+  1280x720 source, 854x480 kept), frame rate (a 24 fps clip came back at 25), audio stream present
+  or not.
 - One contact sheet of four frames: every performer checked against its character image; an
   unchanged performer means that image was not used.
 

@@ -96,9 +96,10 @@ To follow one person among several, name what sets them apart ("woman in red jac
    stop.
 5. Repeat with `wait=false`, then `jobs_wait` on the job id, re-called with `pending_job_ids` on
    timeout, never a second `model_run`.
-6. `asset_download` the mask video. Check three frames: which side is white, the edge on fast
-   motion, a second jacket picked up. Raise `videoDetectionThreshold` when extras appear, under the
-   same budget rule.
+6. `asset_download` the mask video. At authoring time SAM returned the object white on black, with
+   hard edges and no motion blur: plan a feather. Check three frames: which side is white, the edge
+   on fast motion, a second jacket picked up. Raise `videoDetectionThreshold` when extras appear,
+   under the same budget rule.
 7. When the compositing step wants the opposite polarity, run Video to Mask
    (`{"file": "asset_mask", "sourceChannel": "luminance", "invert": true}`), found with `search` and
    run through the same steps.
@@ -107,7 +108,7 @@ To follow one person among several, name what sets them apart ("woman in red jac
 
 - `asset_display` hides transparency. Download the file and read its pixel format or alpha tag with
   `ffprobe`.
-- Compare frame count and length with the source before laying the mask over it.
+- Compare frame count, length and frame size with the source before laying the mask over it.
 - Watch the first second and the fastest move: that is where a track starts late or slips.
 
 ## What you can control and keep consistent

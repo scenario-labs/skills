@@ -69,8 +69,8 @@ Call each input by its tag, in the order added: `@Image1` to `@Image20`, `@Audio
 - "Replace the cat in @Video1 with...": the source clip to edit.
 
 An input passed without a role in the prompt is easily ignored. Repeat the visual traits that matter
-(outfit, color, prop) beside the tag: at authoring time four references held three characters on
-model over 20 s with that wording.
+(outfit, color, prop, small marks such as a badge) beside the tag: at authoring time four references
+held three characters on model over 20 s with that wording.
 
 ## Prompting
 
