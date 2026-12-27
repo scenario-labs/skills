@@ -103,24 +103,35 @@ check `(cd "$RUN" && claude mcp list)`. Without the CLI use the subagent route b
   Scenario server:
 
   ```bash
-  cd "$RUN" && claude -p --setting-sources user,project \
+  GUARDS='{}'
+  SETTINGS="${CLAUDE_CONFIG_DIR:-$HOME/.claude}/settings.json"
+  if [ -f "$SETTINGS" ]; then
+    GUARDS=$(jq -c '{permissions: {deny: (.permissions.deny // []), ask: (.permissions.ask // [])}, sandbox: (.sandbox // {})}' "$SETTINGS") && [ -n "$GUARDS" ] || exit 1
+  fi
+  cd "$RUN" && claude -p --setting-sources project --settings "$GUARDS" \
     --append-system-prompt "$(cat "$RUN/contract.md")" \
     --allowedTools "mcp__<server> Read Write Edit Bash" \
     --output-format json "$(cat "$RUN/task.md")" < /dev/null | tee "$RESULT"
   ```
 
   Use the server name `claude mcp list` printed, normalized the way tool prefixes are: dots and
-  spaces become underscores, so `claude.ai Scenario` is `mcp__claude_ai_Scenario`. The child loads
-  the skills from `$RUN/.claude/skills/` and never sees this repository, though
-  `--setting-sources user,project` (which a user-scope connector needs) also carries the user's
-  plugins and hooks into it. Watch the transcript for injected noise. For a quarantined fork enforce
-  step 1 of `skills-pr-handle` instead. Its scripts run only in the container.
+  spaces become underscores, so `claude.ai Scenario` is `mcp__claude_ai_Scenario`. The child never
+  sees this repository. For a quarantined fork enforce step 1 of `skills-pr-handle` instead. Its
+  scripts run only in the container.
+  - Never add `user` to `--setting-sources`: a personal copy in `~/.claude/skills/` wins over the
+    copy under test in `$RUN/.claude/skills/`. It also carries the user's plugins and hooks in.
+    `--settings "$GUARDS"` brings back only the user's deny rules, ask rules and sandbox. An ask
+    rule refuses the call, since nobody can answer.
+  - claude.ai connectors load without it. A server added with `claude mcp add --scope user` does
+    not: pass its definition with `--mcp-config <file>`, and keep that file outside `$RUN`.
+  - After the run, check the child's session transcript. It must show the skill under test loaded (a
+    `Base directory for this skill` line) or its `SKILL.md` read, and every such path must be inside
+    `$RUN`. No such line, or a path outside, makes the run void.
   - `Edit` lets the tester fix its own run files; without it, it ships defects it already found.
   - `< /dev/null` keeps a stdin warning out of the JSON.
 
-- **Local-only expert run** (the task makes no Scenario call): no server is needed. Run with
-  `--setting-sources project`, drop `mcp__<server>` from `--allowedTools`, and name no team or
-  project in the task.
+- **Local-only expert run** (the task makes no Scenario call): no server is needed. Drop
+  `mcp__<server>` from `--allowedTools`, and name no team or project in the task.
 
 - **Subagent** when the CLI is unavailable or the list has no connected Scenario server. Spawn a
   fresh agent with the contract, the task, and the run directory path (Claude Code can use its

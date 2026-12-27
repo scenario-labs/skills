@@ -252,4 +252,30 @@ describe("the sort preset's moves", () => {
       st: ["RRR", "R", ""],
     });
   });
+
+  it("draws a callout's white halo and its ink outline at one size, though it shrinks to fit", async () => {
+    const s = await sort({
+      ...level(["R", "YGYG", "GYGY", "", "RRR"]),
+      text: { callouts: ["LOCKED IN!"] },
+    });
+    const c = s.env.canvas.getContext();
+    const px = () => Number(/ (\d+)px /.exec(c.font)?.[1]);
+    c.measureText = (t: string) => ({ width: t.length * px() * 0.55 });
+    const drawn: Record<string, Set<number>> = {
+      "5": new Set(),
+      "12": new Set(),
+    };
+    const off: number[][] = [];
+    let halo = 0;
+    c.strokeText = (t: string) => {
+      if (t !== "LOCKED IN!") return;
+      drawn[c.lineWidth].add(px());
+      if (c.lineWidth === 12) halo = px();
+      else if (px() !== halo) off.push([halo, px()]);
+    };
+    s.move(0, 4);
+    for (let k = 0; k < 60; k++) s.env.frame(16);
+    expect(Math.min(...drawn["12"])).toBeLessThan(64); // by the edge, so it had to shrink
+    expect(off).toEqual([]);
+  });
 });
