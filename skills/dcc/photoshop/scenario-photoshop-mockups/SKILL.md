@@ -18,11 +18,12 @@ the gap.
 
 **Status (2026-10-19):** every call in [`scripts/ps_mockup.py`](scripts/ps_mockup.py) is verified
 live on Photoshop 27.11 (macOS) except `lab_to_rgb` and a Lab swatch (`{"lab": ...}`), tested
-offline only. `test_mockup_live.py` runs 15 tests on synthetic fixtures (stripes, checks, a white
-and a black shirt with folds). On the black shirt, white loses its folds and sand keeps faint ones
-(both `flat`). Not tested: `fit="contain"`, `color=`, `prefix=`, the default map folder, the shell
-commands, lighting from a Background layer, SVG placement, corners read from a path, Windows and the
-GUI paths. A paid blank and logo ran end to end on 28.1.0 (2026-12-27).
+offline only. `test_mockup_live.py` (kept outside this repository) runs 15 tests on synthetic
+fixtures (stripes, checks, a white and a black shirt with folds). On the black shirt, white loses
+its folds and sand keeps faint ones (both `flat`). Not tested: `fit="contain"`, `color=`, `prefix=`,
+the default map folder, the shell commands, lighting from a Background layer, SVG placement, corners
+read from a path, Windows and the GUI paths. A paid blank and logo ran end to end on 28.1.0
+(2026-12-27).
 
 ## Stance (the expert delta)
 

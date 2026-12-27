@@ -15,6 +15,8 @@ import sys
 import tempfile
 import unittest.mock
 
+from PIL import Image
+
 mock = unittest.mock
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 FAMILY = os.path.join(ROOT, "skills", "dcc", "photoshop")
@@ -24,10 +26,12 @@ for skill in ("expert", "compositing", "game-art", "generative-edit", "key-art",
 import ps_audit  # noqa: E402
 import ps_composite  # noqa: E402
 import ps_gameart  # noqa: E402
+import ps_gates  # noqa: E402
 import ps_generative  # noqa: E402
 import ps_keyart  # noqa: E402
 import ps_mockup  # noqa: E402
 import ps_retouch  # noqa: E402
+import ps_review  # noqa: E402
 import ps_run  # noqa: E402
 import ps_upscale  # noqa: E402
 
@@ -43,7 +47,9 @@ def setUpModule():
 FAKE_APP = r"""
 const disk = new Set(DISK);
 class File { constructor(p) { this.fsName = p; this.parent = {exists: true}; }
-  get exists() { return disk.has(this.fsName); } }
+  get exists() { return disk.has(this.fsName); }
+  get length() { return 11; }
+  get modified() { return new Date(5000); } }
 class UnitValue {}
 const Units = {}, TypeUnits = {}, DialogModes = {}, Extension = {}, SaveOptions = {};
 const SelectionType = {REPLACE: 1};
@@ -116,6 +122,25 @@ class PreludeTest(unittest.TestCase):
             self.assertEqual((res["ok"], res["wrote"]), (True, ["/out/a.png"]))
         res, _ = self.job((body % "").replace("return ", "") + (body % ""))      # twice in one job
         self.assertTrue(res["ok"], res)
+        self.assertEqual(res["stamps"], [[11, 5000]] * 2)
+
+    def test_a_name_that_differs_by_case_is_not_ours(self):
+        res, _ = self.job("return psr_export(app.activeDocument, '/out/A.png', 'png');", disk=["/out/A.png"], ours=["/out/a.png"])
+        self.assertIn("did not write it", res["error"])
+
+    def test_the_swatch_check_keeps_the_asked_layer_when_two_share_a_name(self):
+        js = "var d = app.activeDocument, ARGS = {product: 12, keep: [], path: '/out/p.png'};" + ps_mockup.SOLO_EXPORT_JS
+        tree = ("""
+const mk = (id, name, kids) => ({id, name, visible: true, typename: kids ? "LayerSet" : "ArtLayer", layers: kids});
+const wire = (c) => { for (const l of c.layers) { l.parent = c; if (l.layers) wire(l); } return c; };
+const build = (c, o) => { c.typename = "Document"; c.layers = [mk(o + 1, "Product"), mk(o + 2, "Set", [mk(o + 4, "Product"), mk(o + 3, "Other")])]; return wire(c); };
+build(mine, 0); mine.layers[1].layers[0].id = 12;
+mine.duplicate = function (n) { const s = Doc.prototype.duplicate.call(this, n); build(s, 100); s.mergeVisibleLayers = () => {};
+  s.saveAs = function () { app.shown = [s.layers[0].visible, s.layers[1].visible, s.layers[1].layers[0].visible, s.layers[1].layers[1].visible]; }; return s; };
+globalThis.pm_find = (c, k) => { for (const l of c.layers) { if (l.id === k) return l; const r = l.layers && pm_find(l, k); if (r) return r; } return null; };
+""")
+        res, _ = self.job(js.replace("return ARGS.path;", "return app.shown;"), setup=tree)
+        self.assertEqual(res.get("result"), [False, True, True, False], res)
 
     def test_wrong_document_is_refused_before_the_body(self):
         body = "app.touched = true; return app.activeDocument.name;"
@@ -195,6 +220,29 @@ class RunnerTest(unittest.TestCase):
                 with open(out, "w", encoding="utf-8") as f:
                     f.write("the user's own file now")
                 self.assertNotIn(out, ps_run._ours())
+                size, ms = os.path.getsize(out), os.stat(out).st_mtime_ns / 1e6
+                for at, ours in (([size, ms - 900], True), ([size + 1, ms], False), ([size, ms - 5000], False)):
+                    ps_run._record([out], [at])           # edited by someone while the job still ran
+                    self.assertEqual(out in ps_run._ours(), ours, at)
+
+    def test_python_writes_never_replace_a_users_file(self):
+        with tempfile.TemporaryDirectory() as tmp, \
+                mock.patch.object(ps_run, "_ledger_path", lambda: os.path.join(tmp, "written.json")):
+            photo, sheet = os.path.join(tmp, "photo.png"), os.path.join(tmp, "sheet.jpg")
+            Image.new("RGB", (40, 30)).save(photo)
+            with open(photo, "rb") as f:
+                before = f.read()
+            self.assertRaisesRegex(RuntimeError, "did not write", ps_review.sheet, [photo], photo)
+            for _ in range(2):                            # its own sheet may be made again
+                ps_review.before_after(photo, photo, sheet)
+            manifest = os.path.join(tmp, "capture.json")
+            with open(manifest, "w", encoding="utf-8") as f:
+                f.write("mine")
+            for call in (lambda: ps_generative.capture(tmp), lambda: ps_generative.expand(tmp, left=10),
+                         lambda: ps_run.main(["-e", "return 1;", "--json", manifest])):
+                self.assertRaisesRegex(RuntimeError, "did not write", call)
+            with open(photo, "rb") as f, open(manifest, encoding="utf-8") as g:
+                self.assertEqual((f.read(), g.read()), (before, "mine"))
 
     def test_job_raises_where_run_reports(self):
         with mock.patch.object(ps_run, "run", lambda *a, **k: {"ok": False, "error": "boom", "line": 3}):
@@ -215,6 +263,17 @@ class GateTest(unittest.TestCase):
                "outside": {"mean": 5.0, "max": 30}, "seam": {"bias": 2.0, "residual": 3.0}}
         raw.update(kw)
         return raw
+
+    def test_a_texture_needs_both_sides_in_range(self):
+        for size, want in (((1024, 64), 1), ((1024, 256), 0), ((64, 64), 1)):
+            state = {"open": True, "width": size[0], "height": size[1], "mode": "rgb", "bits": 8, "ppi": 72, "layers": []}
+            self.assertEqual(len(ps_audit.deliverable("game-texture", state)), want, size)
+
+    def test_a_region_layer_name_may_hold_colons(self):
+        for text, want in (("alpha:Hero", {"alpha": "Hero"}), ("alpha:7:ring:4:gap:2", {"alpha": 7, "ring": 4, "gap": 2}),
+                           ("alpha:Grain match: element", {"alpha": "Grain match: element"}),
+                           ("alpha:Grain match: element:contract:3", {"alpha": "Grain match: element", "contract": 3})):
+            self.assertEqual(ps_gates._region(text), want)
 
     def test_a_truncated_document_is_not_a_clean_handoff(self):
         s = {"open": True, "mode": "rgb", "bits": 8, "profile": "sRGB IEC61966-2.1", "width": 1000, "height": 1000, "ppi": 72,
@@ -413,6 +472,14 @@ class GenerativeGateTest(unittest.TestCase):
         for args in ((9, "other.psd"), (9, "poster.psd", [(4, "poster.psd")])):
             with self.assertRaisesRegex(RuntimeError, "bring the captured document"):
                 now(*args)
+        cap = dict(self.CAP, doc={"id": 4, "name": "poster.psd", "path": "/a/poster.psd"})
+        for path, ok in (("/a/poster.psd", True), ("/b/poster.psd", False), (None, False)):
+            doc = {"id": 9, "name": "poster.psd", "path": path, "size": [400, 400], "open": [[9, "poster.psd"]]}
+            with mock.patch.object(ps_generative, "_doc", lambda: doc):
+                if ok:
+                    self.assertEqual(ps_generative._captured_doc(cap), 9)
+                else:
+                    self.assertRaisesRegex(RuntimeError, "bring the captured document", ps_generative._captured_doc, cap)
 
 
 if __name__ == "__main__":

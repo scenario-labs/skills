@@ -346,7 +346,8 @@ for name, ch in PLAN.items():
   header puts it beside the subject. Never scale one channel's boxes to another.
 - Every canvas stays open. Write its PSD copy (P8) before the user closes them.
 - Read every display preview in one contact sheet: `R.sheet(paths, OUT + "/set.png", labels=...)`.
-- To switch back to an open canvas:
+- To switch back to an open canvas, then `ps_run.pin("Owl, steam-header")` if the session is pinned
+  (the pin is still on the last canvas made):
   `job("app.activeDocument = app.documents.getByName(%s); return 1;" % json.dumps("Owl, steam-header"))`.
 
 ## P10. Variants from one master
@@ -362,11 +363,15 @@ function isText(l) {   // layer.kind throws "Internal error" on a Clarity layer 
   try { var r = new ActionReference(); r.putIdentifier(charIDToTypeID("Lyr "), l.id);
         return executeActionGet(r).getInteger(stringIDToTypeID("layerKind")) === 3; } catch (e) { return false; }
 }
-for (var i = d.layers.length - 1; i >= 0; i--) {
-  var l = d.layers[i];
-  if (l.typename !== "ArtLayer" || !isText(l)) continue;
-  for (var j = 0; j < names.length; j++) if (l.name === names[j]) { l.remove(); n++; break; }
+function strip(c) {
+  for (var i = c.layers.length - 1; i >= 0; i--) {
+    var l = c.layers[i];
+    if (l.typename === "LayerSet") { strip(l); continue; }
+    if (!isText(l)) continue;
+    for (var j = 0; j < names.length; j++) if (l.name === names[j]) { l.remove(); n++; break; }
+  }
 }
+strip(d);
 return n;
 """
 VARIANTS = {"A": COPY_YT, "B": COPY_YT_B, "no-text": []}   # B: another headline, same boxes
@@ -375,13 +380,15 @@ for v, copy in VARIANTS.items():
     if copy:
         t = K.type_layers(copy)
         assert all(x["fits"] and x["font_used"] == x["font_asked"] for x in t), (v, t)
-    assert not K.check("youtube-thumbnail")["problems"], v
+    assert not K.check("youtube-thumbnail", expect_text=bool(copy))["problems"], v
     e = K.export_under("%s/owl_youtube_%s.jpg" % (OUT, v), K.PRESETS["youtube-thumbnail"]["max_bytes"])
     assert e["fits"], (v, e)
 ```
 
 - One change per variant: the copy, the plate, or one layer's visibility. Badis Designs tests a
   version with text and one without [TuF4RMJtq-4 06:30].
+- `REMOVE` also reads groups. `type_layers` does not write into one: move the new copy back into its
+  group when the group carries an effect.
 - `type_layers` makes new layers, so P5's styles (`FX`) are gone: re-run `FX` on them before
   `check`. A variant with no copy also hides P5's band (`Band, subline`), or it shows as an empty
   stripe.

@@ -16,10 +16,10 @@ the gap.
 
 **Status (2026-10-19):** every toolkit call in Workflow is verified live on Photoshop 27.11 (macOS)
 by the io, gates, audit, history and restore suites and the specialists' suites. `test_io_live.py`
-runs stage 5 as written (a masked placement with provenance, then the outside gate);
-`test_history_live.py` runs the History gate and `step_back` at the History limit. Not tested: the
-`social` profile, `app.doAction` and Windows. The toolkits changed on 2026-12-27; 30 live cases
-passed on 28.1.0 since.
+(kept outside this repository) runs stage 5 as written (a masked placement with provenance, then the
+outside gate); `test_history_live.py` runs the History gate and `step_back` at the History limit.
+Not tested: the `social` profile, `app.doAction` and Windows. The toolkits changed on 2026-12-27; 30
+live cases passed on 28.1.0 since.
 
 ## Stance (the expert delta)
 
@@ -101,8 +101,8 @@ screen, or open a modal dialog.
    with [critique.md](references/critique.md). GATE: every crop opened; verdict pass, fix or reject.
 8. **Deliver.** `A.deliverable(profile)`, `A.histogram_clip()`, then `R.preview(out, max_px=0)` or
    `psr_export` for copies (png, jpg, tif, psd, tga). GATE: `deliverable` returns `[]` (for an
-   exported copy, mode, depth and profile findings on the master are expected); `saved` is unchanged
-   by the agent.
+   `R.preview` copy, mode, depth and profile findings on the master are expected); the user's file
+   has the same modification time.
 
 **Many files.** Prove stages 1 to 8 on one file, quote the whole batch once, then run one job per
 file that opens it with `psr_open`, applies the recipe, exports and closes it. Skip files the user
@@ -151,7 +151,8 @@ Code gates, in order:
   compare captured files instead.
 - Texture ratio, halo rims and skin line within Numbers; structure compared between candidates,
   never against a fixed value.
-- `A.deliverable(profile) == []`; `saved` and the file's modification time unchanged by the agent.
+- `A.deliverable(profile) == []`; the file's modification time unchanged (an edit turns `saved` to
+  false).
 
 Visual gates:
 

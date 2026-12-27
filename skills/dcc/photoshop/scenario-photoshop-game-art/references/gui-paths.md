@@ -78,8 +78,8 @@ Menu names can move between releases. Shortcuts are macOS first, Windows second.
   on, Trim Layers off [vU-_9R-Tq18 13:23].
 - **9-slice guides by hand:** View > Guides > New Guide, once per inset (Vertical at the left inset
   and at width minus the right inset; Horizontal likewise). The script route is `GA.nine_slice`.
-- **Stretch test:** duplicate the layer, Edit > Free Transform, drag a side handle to twice the
-  width, read the edges and center at 100%, then undo.
+- **Stretch test:** in the engine, on a sliced sprite at twice the width (below). Free Transform
+  scales the corners too, so it says nothing about the slices.
 
 ## Engine side (Unity documentation)
 

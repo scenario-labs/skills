@@ -50,6 +50,7 @@ Shell:
 
 import json
 import os
+import re
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -454,11 +455,10 @@ def _region(s):
     if s is None or s in ("selection", "outside"):
         return s
     if s.startswith("alpha:"):
-        parts = s.split(":")
-        out = {"alpha": _key(parts[1])}
-        for k, v in zip(parts[2::2], parts[3::2]):
-            out[k] = int(v)
-        return out
+        # A layer name can hold colons ("Grain match: element"), so the options are read off the end.
+        name, opts = re.fullmatch(r"alpha:(.+?)((?::(?:ring|gap|contract):\d+)*)", s, re.S).groups()
+        parts = opts.split(":")[1:]
+        return dict({"alpha": _key(name)}, **{k: int(v) for k, v in zip(parts[::2], parts[1::2])})
     return [int(float(x)) for x in s.split(",")]
 
 

@@ -300,6 +300,8 @@ def deliverable(profile, state=None):
         w, h = s["width"], s["height"]
         if w & (w - 1) or h & (h - 1):
             probs.append("size %dx%d is not a power of two" % (w, h))
+        if min(w, h) < min_edge <= long_edge:
+            probs.append("short edge %d px below %d" % (min(w, h), min_edge))
     if profile == "psd-handoff":
         if s.get("truncated"):
             probs.append("only the first %s layers were read: pass state=doc_state(max_layers=...)"

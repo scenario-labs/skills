@@ -265,6 +265,7 @@ Restore identity from the original, under the user's eye:
 ```python
 RESTORE = r"""
 var d = app.activeDocument, o = d.layers.getByName(%ORIG%), top = d.layers.getByName(%NEW%);
+var held = psr_hold_selection(d);
 var c = o.duplicate(top, ElementPlacement.PLACEBEFORE); c.name = %NAME%;
 c.visible = true; d.activeLayer = c;
 var boxes = %BOXES%, first = true;
@@ -280,7 +281,7 @@ var r = new ActionReference(); r.putEnumerated(charIDToTypeID("Chnl"), charIDToT
 m.putReference(charIDToTypeID("At  "), r);
 m.putEnumerated(charIDToTypeID("Usng"), charIDToTypeID("UsrM"), charIDToTypeID("RvlS"));
 executeAction(charIDToTypeID("Mk  "), m, DialogModes.NO);
-d.selection.deselect(); return c.name;
+d.selection.deselect(); psr_return_selection(d, held); return c.name;
 """
 eyes = [[560, 640, 660, 700], [720, 640, 820, 700]]
 ps_run.job(RESTORE.replace("%ORIG%", json.dumps(ORIG)).replace("%NEW%", json.dumps(NEW))

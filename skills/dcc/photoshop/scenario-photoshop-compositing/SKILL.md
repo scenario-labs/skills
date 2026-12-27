@@ -20,12 +20,12 @@ schemas and flag the gap.
 
 **Status (2026-10-19):** every call in [`scripts/ps_composite.py`](scripts/ps_composite.py)
 (`subject_mask`, `channel_pick`, `blend_if`, `fix_halo`, `shadows`, `match_tone`, `match_grain`) is
-verified live on Photoshop 27.11 (macOS) by `test_composite_live.py` (10 tests on a sample photo and
-a fringed disc). [`scripts/ps_retouch.py`](scripts/ps_retouch.py) is verified by
-`test_retouch_live.py` (frequency separation at 8 and 16 bits, radius pick, smoother, dodge and
-burn). `skin_tone` is not run live; the `G.stats` skin line it wraps is, on a flat patch. A paid
-element, cutout and layer split ran end to end on 28.1.0 (2026-12-27). Not tested: a real portrait,
-hair through `subject_mask`, Harmonize, a relight, Windows.
+verified live on Photoshop 27.11 (macOS) by `test_composite_live.py` (kept outside this repository;
+10 tests on a sample photo and a fringed disc). [`scripts/ps_retouch.py`](scripts/ps_retouch.py) is
+verified by `test_retouch_live.py` (frequency separation at 8 and 16 bits, radius pick, smoother,
+dodge and burn). `skin_tone` is not run live; the `G.stats` skin line it wraps is, on a flat patch.
+A paid element, cutout and layer split ran end to end on 28.1.0 (2026-12-27). Not tested: a real
+portrait, hair through `subject_mask`, Harmonize, a relight, Windows.
 
 ## Stance (the expert delta)
 

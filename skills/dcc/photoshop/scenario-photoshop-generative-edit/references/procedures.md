@@ -435,7 +435,9 @@ for (var i = 0; i < a.names.length; i++)
   if (a.names[i] !== a.keep) d.artLayers.getByName(a.names[i]).move(g, ElementPlacement.INSIDE);
 return g.name;
 """
-ps_run.job(GROUP.replace("%ARGS%", json.dumps({"names": names, "keep": names[0]})),
+pick = {"names": names, "keep": names[0]}      # the user's choice
+ps_run.job(SHOW.replace("%ARGS%", json.dumps(pick)))   # the loop above left the last take visible
+ps_run.job(GROUP.replace("%ARGS%", json.dumps(pick)),
            undo="Scenario: Group takes")
 ```
 

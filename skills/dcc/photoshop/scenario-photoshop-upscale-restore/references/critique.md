@@ -41,7 +41,9 @@ other zoom level can be misleading" (Ramirez [a7E4HlrAc3w 01:05]).
 | `A.deliverable(profile)` | returns `[]`                            | size, mode, profile, hidden layers outside "Takes" |
 
 Thresholds are authoring-time, from one 512 px photo and two real upscales. A smoother subject
-scores lower everywhere. A candidate that fails `aspect_ok` or `match` is not judged further.
+scores lower everywhere. A candidate that fails `aspect_ok` is not judged further, nor an upscale
+that fails `match`. A colorized restore fails `match` by design: judge it on `G.structure` and the
+overlay.
 
 ## 3. Upscale: every row of the crop grid, at 100%
 

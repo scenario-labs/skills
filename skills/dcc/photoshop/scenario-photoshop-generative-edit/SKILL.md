@@ -18,10 +18,10 @@ proceed from tool schemas and flag the gap.
 
 **Status (2026-10-19):** every call in [`scripts/ps_generative.py`](scripts/ps_generative.py)
 (`capture` in four mask polarities, `check`, `place_edit`, `verify`, `expand`, `tile_plan`) is
-verified live on Photoshop 27.11 (macOS) by `test_generative_live.py` (9 tests, two on a real
-Scenario inpaint, one placing out of a hidden markup group). Not tested: reference images
-(procedures P4), new angles (P7), a tile loop end to end, where an expand model puts the source,
-trained-model alignment, annotation edits, gray (partial) selections, Windows.
+verified live on Photoshop 27.11 (macOS) by `test_generative_live.py` (kept outside this repository;
+9 tests, two on a real Scenario inpaint, one placing out of a hidden markup group). Not tested:
+reference images (procedures P4), new angles (P7), a tile loop end to end, where an expand model
+puts the source, trained-model alignment, annotation edits, gray (partial) selections, Windows.
 
 ## Stance (the expert delta)
 

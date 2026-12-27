@@ -573,12 +573,12 @@ return {id: F.id, tone_id: T ? T.id : null, masked: sel, clipped: F.grouped};
 # The product (and its colorway layers) alone, in the document's own color space: what the swatch
 # check reads, without the print above it.
 SOLO_EXPORT_JS = r"""
-function pm_keep(c, keep) {
+function pm_keep(c, keep, id) {
   var any = false;
   for (var i = 0; i < c.layers.length; i++) {
-    var l = c.layers[i], k = false;
+    var l = c.layers[i], k = l.id === id;
     for (var j = 0; j < keep.length; j++) if (l.name === keep[j]) k = true;
-    if (!k && l.typename === "LayerSet") k = pm_keep(l, keep);
+    if (!k && l.typename === "LayerSet") k = pm_keep(l, keep, id);
     l.visible = k;
     if (k) any = true;
   }
@@ -586,10 +586,15 @@ function pm_keep(c, keep) {
 }
 var pl = pm_find(d, ARGS.product);
 if (!pl) throw new Error("layer not found: " + ARGS.product);
-var keep = [pl.name].concat(ARGS.keep), s = psr_dup(d, d.name + " check", false);
+// The copy has new layer ids and two layers can share a name, so the product is found by position.
+var at = [], p, i;
+for (p = pl; p.typename !== "Document"; p = p.parent)
+  for (i = 0; i < p.parent.layers.length; i++) if (p.parent.layers[i].id === p.id) { at.unshift(i); break; }
+var s = psr_dup(d, d.name + " check", false), t = s;
 try {
   app.activeDocument = s;
-  if (!pm_keep(s, keep)) throw new Error("layer not found: " + pl.name);
+  for (i = 0; i < at.length; i++) t = t.layers[at[i]];
+  pm_keep(s, ARGS.keep, t.id);
   try { s.mergeVisibleLayers(); } catch (e) {}
   psr_export(s, ARGS.path, "png");
 } finally { psr_close(s); app.activeDocument = d; }
@@ -936,37 +941,37 @@ def colorways(product, colors, out_dir, match=True, check=True):
     _need_srgb()
     os.makedirs(out_dir, exist_ok=True)
     state = "Scenario: Colorway"
-    work = tempfile.mkdtemp(prefix="scenario_colorways_")
-    mask, tones, base = os.path.join(work, "area.png"), None, None
-    if match or check:
-        from PIL import Image  # optional dependency, only for colorway matching and checks
-        sel = IO.selection()
-        bp = _run(SOLO_EXPORT_JS, {"product": _key(product), "keep": [],
-                                   "path": os.path.join(work, "base.png")})
-        if sel["bounds"]:
-            IO.export_mask(mask, bounds=[0, 0] + sel["canvas"])
-        else:
-            # Clipped to the product: the colorway covers the product's opaque pixels.
-            with Image.open(bp) as im:
-                im.convert("RGBA").getchannel("A").point(lambda a: 255 if a >= 128 else 0).save(mask)
-        base = _area_pixels(bp, mask)
-        tones = garment_tones([_lum(p) for p in base])
-    results = []
-    for name, color in colors.items():
-        rgb = _rgb(color)
-        lab = list(color["lab"]) if isinstance(color, dict) else None
-        curve = tone_curve(tones, rgb) if match else None
-        r = _run(COLORWAY_JS, {"product": _key(product), "name": name, "rgb": rgb, "curve": curve},
-                 undo=state)
-        out = outs[name]
-        if check:
-            keep = ["Colorway: " + name, "Colorway tone: " + name]
-            cp = _run(SOLO_EXPORT_JS, {"product": _key(product), "keep": keep,
-                                       "path": os.path.join(work, "check %d.png" % len(results))})
-            r["check"] = swatch_check(base, _area_pixels(cp, mask), rgb, lab=lab)
-        r["out"] = _run(EXPORT_JS, {"out": out, "state": state})
-        r.update({"colorway": name, "curve": curve, "tones": tones})
-        results.append(r)
+    with tempfile.TemporaryDirectory(prefix="scenario_colorways_") as work:
+        mask, tones, base = os.path.join(work, "area.png"), None, None
+        if match or check:
+            from PIL import Image  # optional dependency, only for colorway matching and checks
+            sel = IO.selection()
+            bp = _run(SOLO_EXPORT_JS, {"product": _key(product), "keep": [],
+                                       "path": os.path.join(work, "base.png")})
+            if sel["bounds"]:
+                IO.export_mask(mask, bounds=[0, 0] + sel["canvas"])
+            else:
+                # Clipped to the product: the colorway covers the product's opaque pixels.
+                with Image.open(bp) as im:
+                    im.convert("RGBA").getchannel("A").point(lambda a: 255 if a >= 128 else 0).save(mask)
+            base = _area_pixels(bp, mask)
+            tones = garment_tones([_lum(p) for p in base])
+        results = []
+        for name, color in colors.items():
+            rgb = _rgb(color)
+            lab = list(color["lab"]) if isinstance(color, dict) else None
+            curve = tone_curve(tones, rgb) if match else None
+            r = _run(COLORWAY_JS, {"product": _key(product), "name": name, "rgb": rgb, "curve": curve},
+                     undo=state)
+            out = outs[name]
+            if check:
+                keep = ["Colorway: " + name, "Colorway tone: " + name]
+                cp = _run(SOLO_EXPORT_JS, {"product": _key(product), "keep": keep,
+                                           "path": os.path.join(work, "check %d.png" % len(results))})
+                r["check"] = swatch_check(base, _area_pixels(cp, mask), rgb, lab=lab)
+            r["out"] = _run(EXPORT_JS, {"out": out, "state": state})
+            r.update({"colorway": name, "curve": curve, "tones": tones})
+            results.append(r)
     return results
 
 

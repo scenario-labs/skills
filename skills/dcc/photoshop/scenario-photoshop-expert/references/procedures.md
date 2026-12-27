@@ -36,8 +36,8 @@ s = A.doc_state()                       # name, path, saved, width, height, ppi,
   to bring it to the front; never switch documents under them. Unattended, activate the document the
   task names in a job with `doc=ps_run.ANY_DOC`, `ps_run.pin` it, and put the first one back at the
   end.
-- Record `s["saved"]`, `s["bits"]` and `s["profile"]`. At the end, `saved` must be unchanged by the
-  agent.
+- Record `s["saved"]`, `s["bits"]` and `s["profile"]`. An edit turns `saved` from true to false. The
+  agent never turns it back to true, and the file's modification time stays the same.
 - `s["history"]`, or `A.history()` alone, is the active History state:
   `{index, name, prev, id, prev_id, count, limit, full}`. Gate an edit on it: `h0 = A.history()`
   right before the call, then `A.history_gate(h0, undo) == []` after it. The gate passes when the
@@ -232,8 +232,9 @@ ps_run.job('return psr_export(app.activeDocument, %s, "psd");' % json.dumps(OUT 
 
 - The document itself is the deliverable (a PSD handoff, a print master): `deliverable(profile)`
   must return `[]`.
-- An exported copy is the deliverable (web, social): the export converts to sRGB 8-bit, so mode,
+- An exported copy is the deliverable (web, social): `R.preview` converts to sRGB 8-bit, so mode,
   depth and profile findings on a 16-bit or wide-gamut master are expected. Size findings are not.
+  `psr_export` converts nothing: with it, those findings are defects of the copy too.
 - `psr_export(doc, path, fmt, opts)` writes a copy as png, jpg, tif, psd or tga and refuses the file
   of any open document and an existing file these scripts did not write (`{overwrite: true}` when
   the user asked for it). The user saves their own PSD.
