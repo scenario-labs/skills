@@ -117,19 +117,19 @@ Look elsewhere, by hard limit:
 
 Music and sound effects have two lanes: generative audio models (one pass, nothing to edit
 afterward) and this code-based tool (synthesized, revisable). When both fit and the output matters,
-run `recommend` with the user's own words and one same-brief test of each lane: `recommend` compares
-the live members, so read it each session.
+run `recommend` with the user's own words, then one same-brief test of each lane inside the task's
+budget or count (else report both prices and stop): `recommend` compares the live members, so read
+it each session.
 
 ## Worked example: draft a game loop, then revise it through its code
 
 1. `model_schema_get` with `model_scenario-audio-studio`: fields, caps, and the allowed `model`
-   values.
+   values. If the id is not found, stop and report.
 2. `model_run` with that `model_id`, `dry_run=true`, and
    `parameters={"prompt": "8-bit dungeon theme, 110 BPM, A minor, square-wave lead, simple bass, steady drums, 4-bar phrase that can repeat", "audioType": "music", "duration": 16, "thinkingLevel": "low", "maxIterations": 2}`.
    Unattended, run only inside the budget the task states; otherwise report the price and stop.
 3. Repeat `model_run` without `dry_run` and with `wait=false`, then `jobs_wait` with the returned
-   job id, re-called with `pending_job_ids` on timeout, never a second `model_run`. On `no_match`,
-   stop and report.
+   job id, re-called with `pending_job_ids` on timeout, never a second `model_run`.
 4. `asset_display` the draft. Read the Strudel program from the job record (`job_get` with
    `verbose=true`, field `metadata.output.code`: the asset record did not carry it at authoring
    time) and save it with the audio.

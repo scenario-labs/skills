@@ -18,9 +18,9 @@ They are the wrong instrument for dialogue between several speakers in one run, 
 by tags or instructions, and for music or sound effects.
 
 Connection and the core loop: see the `scenario` skill in this repo; model-agnostic audio work: the
-`scenario-audio` skill. For the talking presenter, call `recommend` with `img2video`; for lip sync
-or video translation, with `video2video`. If a sibling skill named here is missing from your
-available skills, load it with `skill_get` (Scenario MCP) or ask the user to install it
+`scenario-audio` skill. The talking presenter, lip sync, and video translation: the
+`scenario-heygen-video` skill. If a sibling skill named here is missing from your available skills,
+load it with `skill_get` (Scenario MCP) or ask the user to install it
 (https://github.com/scenario-labs/skills#install); unattended, proceed from tool schemas and flag
 the gap.
 
@@ -151,6 +151,8 @@ check only when the brief depends on that property.
 
 ## Related skills
 
+- `scenario-heygen-video`: when the finished speech file drives a talking photo, an avatar, or a lip
+  sync run.
 - `scenario-qwen-tts`: when delivery is directed by bracket tags or a plain-words instruction.
 - `scenario-gemini-tts`: when two speakers share one file, or laughs, sighs and pauses are tagged.
 

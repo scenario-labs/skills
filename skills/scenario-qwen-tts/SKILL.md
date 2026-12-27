@@ -129,15 +129,14 @@ Plus, for an acted line on a multilingual voice.
 
 1. `search` with `target="models"`, `query="qwen audio tts"`, `public=true`, and take the newest
    non-deprecated Plus hit, e.g. `model_alibaba-qwen-audio-3-1-tts-plus` (a live hit at authoring
-   time: re-discover each session).
+   time: re-discover each session). No hit: stop and report.
 2. `model_schema_get` with that id: read the `voice` and `language` values.
 3. `model_run` with that `model_id`, `dry_run=true`, and
    `parameters={"text": "[whispers] They are still in the vault. [sighing] [very slowly] Count to ten. [excited] Now run!", "voice": "longanhuan_v3.1", "language": "en", "instruction": "A tired veteran thief, low voice, dry humor, close to the microphone.", "format": "wav", "seed": 7}`:
    the script length sets the price. Unattended, run only inside the budget the task states;
    otherwise report the price and stop.
 4. Repeat `model_run` without `dry_run` and with `wait=false`, then `jobs_wait` with the returned
-   job id, re-called with `pending_job_ids` on timeout, never a second `model_run`. On `no_match`,
-   stop and report.
+   job id, re-called with `pending_job_ids` on timeout, never a second `model_run`.
 5. `asset_display` the take. Transcribe it and confirm no tag word was spoken. For another read,
    change `seed` only, within the same budget.
 

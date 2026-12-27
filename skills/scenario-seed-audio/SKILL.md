@@ -146,7 +146,7 @@ stop.
 
 1. `search` with `target="models"`, `query="seed audio"`, `public=true`. Take the newest
    non-deprecated hit with `video2audio`, e.g. `model_byteplus-seed-audio-1-5` (a live hit at
-   authoring time: re-discover each session).
+   authoring time: re-discover each session). No hit: stop and report.
 2. `model_schema_get` with that id. Check the video floor against the clip.
 3. `upload_asset` the silent cut and the approved voice clip of the captain.
 4. `model_run` with `dry_run=true` and the exact parameters:
@@ -154,8 +154,7 @@ stop.
    Unattended, run only inside a budget or count the task states; otherwise report the price and
    stop.
 5. Repeat `model_run` without `dry_run` and with `wait=false`, then `jobs_wait` with the job id,
-   re-called with `pending_job_ids` on timeout, never a second `model_run`. On `no_match`, stop and
-   report.
+   re-called with `pending_job_ids` on timeout, never a second `model_run`.
 6. `asset_display` the returned video. Check each line is spoken once, in the right voice, with no
    added speech. A miss is a new run, within the same budget.
 
