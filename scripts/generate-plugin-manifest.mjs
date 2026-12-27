@@ -38,6 +38,39 @@ const MCP_SERVERS = {
   scenario: { type: "http", url: "https://mcp.scenario.com/mcp" },
 };
 
+// Plugin names that shipped before. Through the manifest's `renames`, Claude Code
+// moves an installed plugin to its new name; without an entry the plugin stops
+// loading ("not found in marketplace"). Before a change that renumbers the
+// plugins, append their current names here. Never remove one.
+const FORMER_NAMES = [
+  "01.-getting-started",
+  "02.-finding-a-direction",
+  "03.-images",
+  "04.-game-art-and-3d",
+  "05.-video-and-audio",
+  "06.-socials",
+  "07.-consistency-and-custom-models",
+  "08.-reviewing-and-organizing-output",
+  "09.-formats-and-placements",
+  "10.-workflows-and-apps",
+  "11.-troubleshooting",
+  "12.-team-administration",
+  "13.-image-model-families",
+  "14.-video-model-families",
+  "15.-audio-model-families",
+  "16.-3d-model-families",
+  "17.-expert-tools-zbrush",
+  "18.-expert-tools-blender",
+  "19.-expert-tools-maya",
+  "20.-expert-tools-unreal-engine",
+  "21.-expert-tools-unity",
+  "22.-expert-tools-godot",
+  "23.-expert-tools-roblox-studio",
+  "24.-expert-tools-3ds-max",
+  "25.-expert-tools-after-effects",
+];
+const slugOf = (name) => name.replace(/^\d+\.?-/, "");
+
 const bail = (message) => {
   console.error(message);
   process.exit(1);
@@ -105,6 +138,12 @@ function render(source, read, skills) {
     return plugin;
   });
 
+  const nameOf = new Map(plugins.map(({ name }) => [slugOf(name), name]));
+  const renames = Object.fromEntries(
+    FORMER_NAMES.map((name) => [name, nameOf.get(slugOf(name))]).filter(
+      ([name, current]) => current && current !== name,
+    ),
+  );
   const manifest = {
     name: "scenario-skills",
     owner: { name: "Scenario", url: "https://scenario.com" },
@@ -112,6 +151,7 @@ function render(source, read, skills) {
       description:
         "Agent Skills for creating production-ready images, video, audio, 3D, and custom models with Scenario, plus expert tools for DCC software and game engines",
     },
+    renames,
     plugins,
   };
   return {

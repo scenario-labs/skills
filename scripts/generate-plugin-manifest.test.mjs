@@ -131,3 +131,17 @@ test("a core plugin carries scenario once and the connector", (t) => {
     assert.match(name, /^[a-z0-9]+(?:-[a-z0-9]+)*$/);
   }
 });
+
+test("a former plugin name points to the current one, whatever its number", (t) => {
+  const { git, manifest, stagedManifest, write } = repo(t);
+  write([
+    { title: "Images", skills: [CORE] },
+    { title: "Getting started", skills: ["scenario"] },
+  ]);
+  git("add", "skills.sh.json");
+  manifest();
+  assert.deepEqual(stagedManifest().renames, {
+    "01.-getting-started": "02-getting-started",
+    "03.-images": "01-images",
+  });
+});

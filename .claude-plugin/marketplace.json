@@ -7,6 +7,33 @@
   "metadata": {
     "description": "Agent Skills for creating production-ready images, video, audio, 3D, and custom models with Scenario, plus expert tools for DCC software and game engines"
   },
+  "renames": {
+    "01.-getting-started": "01-getting-started",
+    "02.-finding-a-direction": "02-finding-a-direction",
+    "03.-images": "03-images",
+    "04.-game-art-and-3d": "04-game-art-and-3d",
+    "05.-video-and-audio": "05-video-and-audio",
+    "06.-socials": "06-socials",
+    "07.-consistency-and-custom-models": "07-consistency-and-custom-models",
+    "08.-reviewing-and-organizing-output": "08-reviewing-and-organizing-output",
+    "09.-formats-and-placements": "09-formats-and-placements",
+    "10.-workflows-and-apps": "10-workflows-and-apps",
+    "11.-troubleshooting": "11-troubleshooting",
+    "12.-team-administration": "12-team-administration",
+    "13.-image-model-families": "13-image-model-families",
+    "14.-video-model-families": "14-video-model-families",
+    "15.-audio-model-families": "15-audio-model-families",
+    "16.-3d-model-families": "16-3d-model-families",
+    "17.-expert-tools-zbrush": "17-expert-tools-zbrush",
+    "18.-expert-tools-blender": "18-expert-tools-blender",
+    "19.-expert-tools-maya": "19-expert-tools-maya",
+    "20.-expert-tools-unreal-engine": "20-expert-tools-unreal-engine",
+    "21.-expert-tools-unity": "21-expert-tools-unity",
+    "22.-expert-tools-godot": "22-expert-tools-godot",
+    "23.-expert-tools-roblox-studio": "23-expert-tools-roblox-studio",
+    "24.-expert-tools-3ds-max": "24-expert-tools-3ds-max",
+    "25.-expert-tools-after-effects": "25-expert-tools-after-effects"
+  },
   "plugins": [
     {
       "name": "01-getting-started",
