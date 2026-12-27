@@ -88,6 +88,11 @@ changed-layer rejoin, Photoshop's Generative Upscale and Neural Filters, Windows
 editing call leaves one named History state, and `align` steps back its own; after one raises or
 times out, recover as the lead's Quality gates say. Code: [procedures](references/procedures.md).
 
+**Scenario for Photoshop.** When the plugin's tools are connected and signed in, run a single
+upscale through them, as the lead's Live channel maps, gates included. Restores, stacks and other
+Scenario steps stay on hosted Scenario MCP. Not tested end to end:
+[plugin-route](references/plugin-route.md).
+
 1. **Intake.** `A.doc_state()`: name, size, mode, bits, profile, layers. Note faces, text, gradients
    and damage. A restore runs on a merged copy (P6), in RGB for a colorize (Dinda [G5yuLhm0SdM
    12:32]). GATE: document read by name; job, fidelity and factor written.
@@ -103,7 +108,7 @@ times out, recover as the lead's Quality gates say. Code: [procedures](reference
 4. **Candidates on the riskiest crop (paid).** `scenario` for the connection, `recommend`, the quote
    and the user's yes; `scenario-image-editing` for upscale tool models, run on `risk.png`.
    Unattended, run paid jobs only inside a budget or count the task states; otherwise report the
-   price and stop. Two candidates, one quote: an upscale is judged by comparison. Price the crop and
+   price and stop. Two candidates, one yes: an upscale is judged by comparison. Price the crop and
    the full frame first; when they quote the same, run the candidates on the full frame (P2b). GATE:
    one beats the baseline's crop at 100% (P2b's sheet), else stop at the baseline.
 5. **Winner on the full frame (paid).** Quote the winner on `prep["path"]`. In the stack,

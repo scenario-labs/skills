@@ -16,11 +16,11 @@ proceed from tool schemas and flag the gap.
 **REQUIRED BACKGROUND:** scenario-photoshop-expert (execution channel, round trip, gates).
 
 **Status (2026-10-19):** every call in [`scripts/ps_gameart.py`](scripts/ps_gameart.py) is verified
-live on Photoshop 27.11 (macOS) by `test_gameart_live.py` (kept outside this repository; 15 tests;
-tile checks on real Scenario textures, one of them seam-repaired), and
-`ps_audit.deliverable("game-texture")` by `test_audit_live.py`. A paid seam repair, map extraction
-and ORM pack ran end to end on 28.1.0 (2026-12-27). Not tested: a style pass on a render, sprite
-export with transparency, `tif` and 16-bit exports, every GUI path, Windows.
+live on Photoshop 27.11 (macOS) by `test_gameart_live.py` (kept outside this repository; 15 tests,
+some on real Scenario textures), and `ps_audit.deliverable("game-texture")` by `test_audit_live.py`.
+A paid seam repair, map extraction and ORM pack ran end to end on 28.1.0 (2026-12-27). Not tested: a
+style pass on a render, sprite export with transparency, `tif` and 16-bit exports, every GUI path,
+Windows.
 
 ## Stance (the expert delta)
 
@@ -80,6 +80,12 @@ export with transparency, `tif` and 16-bit exports, every GUI path, Windows.
 seam repair also imports `ps_generative as GE` from scenario-photoshop-generative-edit. Each call is
 one `ps_run` job; after one raises or times out, recover as the lead's Quality gates say. Code:
 [procedures](references/procedures.md).
+
+**Scenario for Photoshop.** When the plugin's tools are connected and signed in, run this skill's
+image, edit, upscale, expand and background-removal steps through them, as the lead's Live channel
+maps them, gates included; other Scenario steps stay on hosted MCP. Not tested end to end. In stage
+3, `inspect_result_previews` replaces `GE.check`, the Live channel's landing `GE.place_edit`, its
+outside gate `GE.verify`. `GA.offset` stays.
 
 **A. Seamless texture with maps**
 

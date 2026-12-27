@@ -90,6 +90,9 @@ README ([ZBrush](skills/dcc/zbrush/README.md), [Blender](skills/dcc/blender/READ
 **Scenario for Blender.** The `scenario-blender` skill, for the extension's local MCP server,
 installs from the [extension's repository](https://github.com/scenario-labs/blender-plugin).
 
+**Scenario for Photoshop.** The `scenario-photoshop` skill, for the plugin's local MCP server,
+installs from the [plugin's repository](https://github.com/scenario-labs/photoshop-plugin).
+
 **Pick, or install one skill.**
 
 ```bash

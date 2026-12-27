@@ -14,12 +14,9 @@ load it with `skill_get` (Scenario MCP) or ask the user to install it
 (https://github.com/scenario-labs/skills#install); unattended, proceed from tool schemas and flag
 the gap.
 
-**Status (2026-10-19):** every toolkit call in Workflow is verified live on Photoshop 27.11 (macOS)
-by the io, gates, audit, history and restore suites and the specialists' suites. `test_io_live.py`
-(kept outside this repository) runs stage 5 as written (a masked placement with provenance, then the
-outside gate); `test_history_live.py` runs the History gate and `step_back` at the History limit.
-Not tested: the `social` profile, `app.doAction` and Windows. The toolkits changed on 2026-12-27; 30
-live cases passed on 28.1.0 since.
+**Status (2026-12-27):** every toolkit call in the stages is verified live on Photoshop 27.11
+(macOS) by the live suites, kept outside this repository. The toolkits changed on 2026-12-27; 35
+live cases passed on 28.1.0 since. Not tested: the `social` profile, `app.doAction` and Windows.
 
 ## Stance (the expert delta)
 
@@ -35,7 +32,7 @@ live cases passed on 28.1.0 since.
   layers good practice [MQDF-UW5-Uk 06:38].
 - **Select tight, capture with padding.** The model fills the selection it gets: Julieanne Kost
   [1bFcFVbbzjc 07:13]. A model shown only the crop lacks context: Jesús Ramirez [Ot_h4s1mXas 01:36],
-  Kost [1bFcFVbbzjc 07:46]. The selection marks the change; `pad` gives the context.
+  Kost [1bFcFVbbzjc 07:46].
 - **The mask in Photoshop, not the model, keeps the outside exact.** Colin Smith shows Harmonize
   regenerating the whole image and masking it [dWiOA5YZXwc 03:19]. Measured on one Scenario
   image-edit job, two takes: outside mean difference 17 to 18 before masking, max 0 after masked
@@ -47,10 +44,9 @@ live cases passed on 28.1.0 since.
 - **Judge at 100%, then at viewing size.** Ramirez: "Any other zoom level can be misleading"
   [a7E4HlrAc3w 01:05]. Jared Verdi's agent renders the canvas and reads it before finishing
   [ojOTkInaZIk 11:08].
-- **Quote before every paid run; one quote for a batch.** A bad take still "counts against your
-  limits": Dinda [mSgSaisb6Kg 08:44]. [added] The user owns the spend, so the agent asks first.
-  Unattended, run paid jobs only inside a budget or count the task states; otherwise report the
-  price and stop.
+- **Quote before every paid run; one yes for a batch.** A bad take still "counts against your
+  limits": Dinda [mSgSaisb6Kg 08:44]. [added] The user owns the spend. Unattended, run paid jobs
+  only inside a budget or count the task states; otherwise report the price and stop.
 
 ## Establish first
 
@@ -76,6 +72,11 @@ on failure (`ValueError` for a bad argument, before any job); a raw `ps_run.run`
 `error` and `exit`. The user keeps working meanwhile: never bring Photoshop to the front, click the
 screen, or open a modal dialog.
 
+**Live channel: Scenario for Photoshop.** When the plugin's `scenario-photoshop` tools return
+`connected` and `signed_in` true, stages 3 to 5 of a step in the plugin's lanes go through them:
+read [plugin-route](references/plugin-route.md) first. Its skill installs from
+https://github.com/scenario-labs/photoshop-plugin; `skill_get` cannot fetch it.
+
 1. **Connect and read.** `ps_run.find_photoshop()`, `ps_run.run("return app.version;")` (exit 3:
    `ps_run.py --launch`; exit 6: the user allows automation), then `A.doc_state()`. GATE: exit 0;
    the document name matches the brief, then `ps_run.pin(name)`, so a later job refuses any other
@@ -85,10 +86,11 @@ screen, or open a modal dialog.
 3. **Capture.** `sel = IO.selection()["bounds"]`, `cap = IO.export_region(out, pad=32)`,
    `IO.export_mask(out_mask, bounds=cap["bounds"])`. Whole-image edits capture the canvas with no
    mask. GATE: both files share `cap["bounds"]`; the selection covers only what should change.
-4. **Quote and generate** through the Scenario MCP with the `scenario` skill: `recommend` for the
-   capability, upload, price the exact payload, get the user's yes (unattended: the Stance rule),
-   run, wait, download. A saved Scenario workflow runs through `scenario-workflows`. GATE: the user
-   approved this payload's price; the result has the capture's aspect.
+4. **Quote and generate** through the Scenario MCP with the `scenario` skill (or the Live channel):
+   `recommend` for the capability, upload, price the exact payload, get the user's yes (unattended:
+   the Stance rule), run, wait, download. A saved Scenario workflow runs through
+   `scenario-workflows`. GATE: the user approved this payload's price; the result has the capture's
+   aspect.
 5. **Land.** `h0 = A.history()` right before, then
    `IO.place(result, name, bounds=cap["bounds"], mask_selection=True, xmp={...}, undo="Scenario: <action>")`:
    an embedded smart object, fitted, masked, with provenance; the selection stays active for
@@ -104,7 +106,7 @@ screen, or open a modal dialog.
    `R.preview` copy, mode, depth and profile findings on the master are expected); the user's file
    has the same modification time.
 
-**Many files.** Prove stages 1 to 8 on one file, quote the whole batch once, then run one job per
+**Many files.** Prove stages 1 to 8 on one file, get one yes for the batch, then run one job per
 file that opens it with `psr_open`, applies the recipe, exports and closes it. Skip files the user
 has open; stop at the first failure ([procedures](references/procedures.md) P10). **The user's
 Actions:** read the steps first, then `app.doAction` (P11).
@@ -160,7 +162,7 @@ Visual gates:
 - 100% crops: no seam, tone step, halo, soft or smeared patch, grain mismatch.
 - Must-keep elements unchanged; hands, eyes, text and logos intact.
 - Losing takes hidden and named in a group named "Takes", never deleted (`A.deliverable` accepts
-  hidden layers there); every agent layer named.
+  them there); every agent layer named.
 
 ## Common mistakes
 
@@ -195,9 +197,9 @@ Receives any Photoshop brief. Routes it:
 | One character across a series of frames (animation, learning)                 | `scenario-consistency`, outside Photoshop                 |
 | Image to video                                                                | `scenario-video`, outside Photoshop                       |
 
-Connection, model choice and quoting go to `scenario`. A brief can chain: a packshot campaign is
-compositing (product into a generated scene), then mockups (label per variant), then key-art (sizes
-and type), then the audit per channel.
+Connection, model choice and quoting go to `scenario`, or to `scenario-photoshop` on the Live
+channel. A brief can chain: a packshot campaign is compositing (product into a generated scene),
+then mockups (label per variant), then key-art (sizes and type), then the audit per channel.
 
 **Handoff contract:** the receiving skill gets the document name, the layers made and their History
 state names, the gate numbers, the crops looked at, and the list of what was not verified.
@@ -205,8 +207,6 @@ state names, the gate numbers, the crops looked at, and the list of what was not
 ## Photoshop 2026 notes
 
 - Measured on 27.11. Read `app.version` every session: descriptors are undocumented and move.
-- 27.6 redesigned Actions and added Layer Cleanup; 27.9 changed the UI backend (re-test older code);
-  27.10 added Prompt to edit; 27.11 Enhance Edge.
 - Photoshop's generative tools have no toolkit call and no documented script call (traps, section
   1). Offer them to the user as manual steps, and play no Action that holds one.
 - AppleScript given a file alias fails with error 8800; `ps_run` inlines `$.evalFile`.
