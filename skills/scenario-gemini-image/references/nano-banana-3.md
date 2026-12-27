@@ -10,8 +10,8 @@ the part that matches the job. Fields and caps are in [SKILL.md](../SKILL.md).
   it smaller and drop its audio before cutting it.
 - **Dense exact text.** A full timetable (headline, six routes, a grid, three rules, a footer) came
   back word-perfect at `2K`.
-- **Mask.** Pixels outside the white area did not visibly change. The schema says the source size is
-  kept, but one 2752 px wide source came back 2048 px wide.
+- **Mask.** The scene outside the white area did not visibly change, but an object drawn larger than
+  the mask crossed its edge by about 30 px.
 - **Transparency.** Smoke and steam fade properly. Glass stays opaque, even when asked to be
   see-through.
 - **Grounding.** Headline facts were right, some secondary numbers were not, and a requested title

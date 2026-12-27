@@ -43,7 +43,8 @@ scope (`team_id`, `project_id`): see the `scenario` skill.
   single deterministic tool for its operation, so discovery would only re-derive them); the
   compositor lays a finished track (score, voiceover, re-voiced take) over a clip as an audio layer,
   per `scenario-video-assembly`; for speech-to-text transcription, `recommend` with the need in the
-  user's own words.
+  user's own words. Read `asset_get` first: on a generated line, `properties.transcription` already
+  held the words.
 - Stem separation (discover with `recommend`, `capability="audio2audio"`): one member returns
   vocals, drums, bass, and other in one run, in any combination, one file each; another returns one
   named stem per run. Neither has an instrumental option: for a song without its vocals, take the
@@ -79,7 +80,9 @@ Prompting tips:
 - SFX: name the source, material, action, and acoustic space, and say what to exclude ("no music",
   "no reverb"). One event per clip; generate variations as separate runs.
 - Music: give genre, mood, tempo, and instrumentation. Short beds usually take a single prompt, with
-  duration or looping in the schema.
+  duration or looping in the schema. Words do not make a loop: without a loop field, a 10 second
+  "loop" opened on 0.3 s of near silence and stopped at full level. Play the end into the start
+  before calling it seamless; else trim with `model_scenario-audio-cut` and report the seam.
 - Speech: keep the text field to the words to speak; voice, language, emotion, and pacing live in
   separate schema fields or inline tags.
 
