@@ -138,12 +138,14 @@ var d = app.activeDocument;
 MASK_JS = r"""
 var l = pc_layer(ARGS.layer);
 if (pc_has_mask()) throw new Error("layer already has a mask: apply or delete it first");
+var held = psr_hold_selection(d);
 var desc = new ActionDescriptor(); desc.putBoolean(pc_s("sampleAllLayers"), false);
 executeAction(pc_s("autoCutout"), desc, DialogModes.NO);
 var ok = true; try { d.selection.bounds; } catch (e) { ok = false; }
-if (!ok) throw new Error("Select Subject found nothing on " + l.name);
+if (!ok) { psr_return_selection(d, held); throw new Error("Select Subject found nothing on " + l.name); }
 pc_mask_from_selection();
 d.selection.deselect();
+psr_return_selection(d, held);
 return {layer: l.name, id: l.id};
 """
 
@@ -190,6 +192,7 @@ return {layer: l.name, mask_made_from_transparency: made, minimum_px: ARGS.px};
 SHADOWS_JS = r"""
 var l = pc_layer(ARGS.layer), b = pc_bounds(l), h = b[3] - b[1], out = {layer: l.name, made: []};
 if (h <= 0) throw new Error("layer is empty: " + l.name);
+var held = psr_hold_selection(d);
 // The contact shadow hugs the base; the cast shadow falls away from the light.
 function silhouette(name) {
   var s = d.artLayers.add(); s.name = name;
@@ -227,6 +230,7 @@ if (ARGS.contact) {
   out.made.push({name: k.name, id: k.id, bounds: pc_bounds(k)});
 }
 d.activeLayer = l;
+psr_return_selection(d, held);
 out.element_bounds = b;
 return out;
 """
@@ -300,8 +304,10 @@ if (!g) {
   g.blendMode = BlendMode.OVERLAY;
 }
 d.activeLayer = g;
+var held = psr_hold_selection(d);
 d.selection.selectAll(); pc_fill([128, 128, 128]); d.selection.deselect();
 if (ARGS.amount > 0) g.applyAddNoise(ARGS.amount, NoiseDistribution.GAUSSIAN, true);
+psr_return_selection(d, held);
 return {layer: g.name, id: g.id, amount: ARGS.amount};
 """
 

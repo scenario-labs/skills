@@ -126,7 +126,9 @@ function psg_shape_channel(d) {
     d.selection.store(ch, SelectionType.DIMINISH);
     a.remove();
   } else {
-    if (r.contract) d.selection.contract(UnitValue(r.contract, "px"));
+    // Contracting a shape away either throws or leaves no selection; both are an empty region.
+    try { if (r.contract) d.selection.contract(UnitValue(r.contract, "px")); d.selection.bounds; }
+    catch (e) { throw new Error("empty region: contract " + r.contract + " px leaves no pixel of " + r.alpha); }
     d.selection.store(ch);
   }
   d.activeChannels = d.componentChannels;

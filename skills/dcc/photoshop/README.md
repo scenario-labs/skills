@@ -40,16 +40,19 @@ lead skill, `scenario-photoshop-expert`.
 
 - On 2026-12-27 a review changed every toolkit: a document pin and file guards in the runner, edits
   that hold the user's selection, gates that fail on an unmeasured or empty reading, and
-  command-line exit codes that follow the gates. These changes are tested offline, not yet in a live
-  Photoshop, and nothing here has run on Photoshop 2027 (28.x).
+  command-line exit codes that follow the gates. The same day a new live suite of 21 cases, covering
+  every toolkit on throwaway documents, passed on Photoshop 2027 (28.1.0) on macOS. It is kept
+  outside this repository, like the others. Its first run found that `shadows`, `match_grain` and
+  `subject_mask` dropped the user's selection; they now hold it. The 98 tests above have not been
+  rerun since the review.
 
 ## Requirements
 
-Adobe Photoshop 2026 (27.x) on macOS, Python 3 with Pillow, and the Scenario MCP server for the
-generative steps. Placing a vector logo in a mockup needs an SVG renderer, such as librsvg's
-`rsvg-convert`. The lead skill explains the execution channel: ExtendScript jobs sent through
-AppleScript `do javascript`, each wrapped in one named History state, with Photoshop left in the
-background.
+Adobe Photoshop 2026 (27.x) or 2027 (28.x) on macOS, Python 3 with Pillow, and the Scenario MCP
+server for the generative steps. Placing a vector logo in a mockup needs an SVG renderer, such as
+librsvg's `rsvg-convert`. The lead skill explains the execution channel: ExtendScript jobs sent
+through AppleScript `do javascript`, each wrapped in one named History state, with Photoshop left in
+the background.
 
 ## Install
 

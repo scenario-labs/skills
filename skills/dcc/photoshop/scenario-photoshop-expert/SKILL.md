@@ -19,7 +19,7 @@ by the io, gates, audit, history and restore suites and the specialists' suites.
 runs stage 5 as written (a masked placement with provenance, then the outside gate);
 `test_history_live.py` runs the History gate and `step_back` at the History limit. Not tested: the
 `social` profile, `app.doAction`, the batch loop, and Windows. The toolkits changed on 2026-12-27;
-those changes are tested offline only.
+21 live cases passed on 28.1.0 since.
 
 ## Stance (the expert delta)
 

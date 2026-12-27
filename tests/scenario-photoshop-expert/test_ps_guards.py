@@ -310,6 +310,13 @@ class GateTest(unittest.TestCase):
                 ps_upscale.align("Restore", "Background")
         self.assertIs(calls[-1], ps_upscale.STEP_BACK_JS)
 
+    def test_compositing_steps_give_the_selection_back(self):
+        for name in ("MASK_JS", "SHADOWS_JS", "HALO_FIX_JS", "CURVES_JS", "GRAIN_JS"):
+            js = getattr(ps_composite, name)
+            hold, back = js.index("psr_hold_selection(d)"), js.rindex("psr_return_selection(d, held)")
+            touched = [js.find(t) for t in ("deselect()", "selectAll()", "autoCutout") if t in js]
+            self.assertTrue(all(hold < i < back for i in touched), name)
+
     def test_match_tone_reads_before_and_after_the_same_way(self):
         seen = []
 
