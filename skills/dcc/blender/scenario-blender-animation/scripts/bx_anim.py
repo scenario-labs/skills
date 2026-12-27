@@ -462,10 +462,18 @@ def push_layer(idb, name="Layer", blend="ADD", influence=1.0):
     a new action on top with `blend` (ADD, or COMBINE for quaternion rigs). key_pose on
     it writes deltas; obj.keyframe_insert on it stores remapped deltas. Returns it."""
     ad = idb.animation_data
-    base = ad.action
+    base, slot = ad.action, ad.action_slot
+    start, end = base.frame_range
     tr = ad.nla_tracks.new()
     tr.name = base.name
-    tr.strips.new(base.name, int(base.frame_range[0]), base)
+    strip = tr.strips.new(base.name, int(start), base)
+    # In a shared action Blender may pick no slot, and the strip then reads one frame; with a
+    # slot it reads that slot's own range, which can start later than the strip does.
+    if slot is not None:
+        strip.action_slot = slot
+    # the start twice: Blender limits the start and the end to each other's current value
+    strip.action_frame_start, strip.action_frame_end = start, end
+    strip.action_frame_start = start
     ad.action = None
     ad.action = bpy.data.actions.new(name)
     ensure_action(idb)
