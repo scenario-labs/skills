@@ -145,6 +145,15 @@ class Presets(unittest.TestCase):
         self.assertEqual(r["copied"], ["edited", "unsaved"])  # a clean packed image travels as it is
         self.assertEqual(r["after"], r["before"])
 
+    def test_edited_images_with_one_clean_name_stay_apart(self):
+        self.assertEqual(self.c["fbx_twin_names"], {
+            "M_wood.a": [0.0, 0.0, 1.0, 1.0], "M_wood a": [1.0, 0.0, 0.0, 1.0], "M_wood_a_2": [0.0, 1.0, 0.0, 1.0]})
+
+    def test_an_edited_linked_image_exports_its_current_pixels(self):
+        r = self.c["fbx_linked_image"]
+        self.assertEqual(r["embedded"], {"M_shared": [0.0, 0.0, 1.0, 1.0]})
+        self.assertEqual(r["after"], r["before"])
+
     def test_a_failed_image_copy_leaves_the_scene_as_it_was(self):
         r = self.c["fbx_copy_fails"]
         self.assertIn("second", r["raised"])

@@ -302,6 +302,35 @@ cases["fbx_pixels"]["embedded"] = {
     for m in bpy.data.materials if m.node_tree for n in m.node_tree.nodes if n.type == "TEX_IMAGE" and n.image}
 
 
+# Edited images whose names clean to one file name (or to its numbered form), and an edited image linked from a library.
+def fbx_colors(path):
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    bpy.ops.import_scene.fbx(filepath=path)
+    return {m.name: [round(v, 2) for v in ln.from_node.image.pixels[:4]]
+            for m in bpy.data.materials if m.node_tree for ln in m.node_tree.links
+            if ln.to_socket.name == "Base Color" and ln.from_node.type == "TEX_IMAGE"}
+
+
+bpy.ops.wm.read_factory_settings(use_empty=True)
+GREEN = [0.0, 1.0, 0.0, 1.0]
+ob, texs = textured([solid("wood.a", RED, BLUE), solid("wood a", BLUE, RED), solid("wood_a_2", RED, GREEN)])
+bxe.export(os.path.join(TMP, "twins.fbx"), "unity", ["Crate"])
+cases["fbx_twin_names"] = fbx_colors(os.path.join(TMP, "twins.fbx"))
+
+bpy.ops.wm.read_factory_settings(use_empty=True)
+library = os.path.join(TMP, "library.blend")
+bpy.data.libraries.write(library, {solid("shared", RED)})
+bpy.ops.wm.read_factory_settings(use_empty=True)
+with bpy.data.libraries.load(library, link=True) as (_, to):
+    to.images = ["shared"]
+to.images[0].pixels.foreach_set(BLUE * 64)
+ob, texs = textured([to.images[0]])
+state = image_state(texs)
+bxe.export(os.path.join(TMP, "linked.fbx"), "unity", ["Crate"])
+cases["fbx_linked_image"] = {"before": state, "after": image_state(texs)}
+cases["fbx_linked_image"]["embedded"] = fbx_colors(os.path.join(TMP, "linked.fbx"))
+
+
 # A copy that cannot be written (a full disk; here a folder sits on the second image's path):
 # export() raises, and the scene is as it was.
 class BlockedFolder(tempfile.TemporaryDirectory):

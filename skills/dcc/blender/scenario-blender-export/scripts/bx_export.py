@@ -142,7 +142,7 @@ def _pack_unsaved_images(objs, tmp, swaps, copies):
     stale in the file, and pack() leaves a GENERATED image unpacked (Blender 5.2.1). Swaps in a
     packed copy of the current pixels under the same name. Records each change in `swaps` and
     `copies` as it makes it, so the caller can restore the scene when a later image fails."""
-    seen = set()
+    seen, stems = set(), set()
     mats = {s.material for o in objs if o.type == "MESH" for s in o.material_slots if s.material}
     for mat in mats:
         if not mat.node_tree:
@@ -160,13 +160,20 @@ def _pack_unsaved_images(objs, tmp, swaps, copies):
                 name = img.name
                 cp = bpy.data.images.new(name, w, h, alpha=True)
                 copies[img] = cp, name
-                img.name = name + ".bx_original"
+                if img.library is None:  # a linked image cannot be renamed, and never holds a local name
+                    img.name = name + ".bx_original"
                 cp.name = name
                 # Before the pixels: setting the color space resets a new image to black.
                 cp.colorspace_settings.name = img.colorspace_settings.name
                 cp.alpha_mode = img.alpha_mode
                 cp.pixels.foreach_set(px)
-                cp.filepath_raw = os.path.join(tmp, bpy.path.clean_name(name) + ".png")
+                stem = base = bpy.path.clean_name(name)
+                copy_no = 1
+                while stem.lower() in stems:  # "wood.a" and "wood a": importers match textures by file name
+                    copy_no += 1
+                    stem = f"{base}_{copy_no}"
+                stems.add(stem.lower())
+                cp.filepath_raw = os.path.join(tmp, stem + ".png")
                 cp.file_format = "PNG"
                 cp.save()
                 cp.pack()
@@ -241,7 +248,7 @@ def export(path, preset, objects=None, **overrides):
             n.image = img
         for img, (cp, name) in copies.items():
             bpy.data.images.remove(cp)
-            if img.name != name:  # a linked image never took the rename
+            if img.library is None:
                 img.name = name
         if tmp:
             tmp.cleanup()
