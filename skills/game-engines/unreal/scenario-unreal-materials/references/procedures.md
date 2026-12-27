@@ -236,11 +236,10 @@ output node for scattering and absorption
 [verify]. With Substrate on, use the Substrate Single Layer Water BSDF node into Front Material
 instead
 ([Epic API](https://dev.epicgames.com/documentation/en-us/unreal-engine/python-api/class/MaterialExpressionSubstrateSingleLayerWaterBSDF))
-[verify]. On Blendable that node fails the ray tracing hit shader in 5.7 and 5.8
-([UE-384718](https://issues.unrealengine.com/issue/UE-384718)) [verify]: compile it on a scratch
-material first. It is a perfect mirror by default (Campbell [BKaAzhMHJZ0 00:20:24]), so moving water
-needs some Roughness and an animated ripple normal [added]. Check a low capture across the surface:
-bank and sky reflected, broken by ripples. Not yet run in Unreal.
+[verify]: compile it on a scratch material first. It is a perfect mirror by default (Campbell
+[BKaAzhMHJZ0 00:20:24]), so moving water needs some Roughness and an animated ripple normal [added].
+Check a low capture across the surface: bank and sky reflected, broken by ripples. Not yet run in
+Unreal.
 
 Screens: keep emissive intensity calibrated against the lighter's exposure (handoff to
 scenario-unreal-lighting-rendering). Keep scanline, flicker and scroll math independent of the
