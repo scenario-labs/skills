@@ -15,8 +15,8 @@ and upscale after on a pixel-preserving route per `scenario-game-assets`.
 the preview run and repeat the identical payload with `returnSpritesheet` for the sheet, since a
 seedless preview cannot be re-run to match.
 
-Judge the preview from the downloaded file (`asset_download` with `format="gif"`): `asset_display`
-shows a still, and the png default flattens it to one frame.
+Judge the preview from the downloaded file (`asset_download` with no `format`): `asset_display`
+shows a still, and `png` flattens it to one frame.
 
 Never slice the GIF preview for engine frames: those come from the same-seed `returnSpritesheet`
 re-run, sliced on the grid you counted. Verify row order and facing before naming frames.

@@ -80,7 +80,7 @@ RESULT_TAG = "PS_RESULT "
 PRELUDE = r"""
 var __psr_log = [];
 var __psr_created = [];
-var __psr_wrote = [];
+var __psr_wrote = [], __psr_stamps = [];
 function psr_log(m) { __psr_log.push(String(m)); }
 function __json(v) {
   // ExtendScript's regex engine rejects \u escapes in character classes: escape by code point.
@@ -150,6 +150,8 @@ function psr_dup(doc, name, merged) {
   __psr_created.push(d.id);
   return d;
 }
+// Case folded only to refuse more: two names that differ by case can be two files, so ownership in
+// psr_export compares fsName as it is.
 function psr_path(f) { return String(f.fsName).toLowerCase(); }
 // The open document backed by file f, or null. An unsaved document has no fullName and throws.
 function psr_doc_of(f) {
@@ -192,13 +194,13 @@ function psr_close(doc) {
 }
 function psr_export(doc, path, fmt, opts) {
   opts = opts || {};
-  var f = new File(path), key = psr_path(f), ours = false;
+  var f = new File(path), ours = false;
   // doc is usually an unsaved duplicate, so its own path says nothing: check every open document.
   var holder = psr_doc_of(f);
   if (holder) throw new Error("psr_export refused: target is the file of the open document '" + holder.name + "'");
   if (f.exists && opts.overwrite !== true) {
-    for (var i = 0; i < __psr_wrote.length; i++) if (psr_path(new File(__psr_wrote[i])) === key) ours = true;
-    for (var j = 0; j < __psr_ours.length; j++) if (psr_path(new File(__psr_ours[j])) === key) ours = true;
+    for (var i = 0; i < __psr_wrote.length; i++) if (new File(__psr_wrote[i]).fsName === f.fsName) ours = true;
+    for (var j = 0; j < __psr_ours.length; j++) if (new File(__psr_ours[j]).fsName === f.fsName) ours = true;
     if (!ours) throw new Error("psr_export refused: the file exists and these scripts did not write it, " +
                                "choose another path: " + f.fsName);
   }
@@ -218,7 +220,9 @@ function psr_export(doc, path, fmt, opts) {
   }
   else throw new Error("psr_export: unknown format " + fmt);
   doc.saveAs(f, so, true, Extension.LOWERCASE);
+  var w = new File(f.fsName);
   __psr_wrote.push(f.fsName);
+  __psr_stamps.push([w.length || 0, w.modified ? w.modified.getTime() : null]);
   return f.fsName;
 }
 """
@@ -263,7 +267,7 @@ function __psr_main() {
   app.preferences.typeUnits = tu;
   app.displayDialogs = dm;
   return "%TAG%" + __json({ok: __psr_err === null, result: __psr_res, error: __psr_err,
-                           line: __psr_line, log: __psr_log, wrote: __psr_wrote, ms: new Date().getTime() - t0});
+                           line: __psr_line, log: __psr_log, wrote: __psr_wrote, stamps: __psr_stamps, ms: new Date().getTime() - t0});
 })();
 """
 
@@ -393,14 +397,32 @@ def _ours():
         return {}
 
 
-def _record(paths):
-    known = _ours()
-    known.update({p: _stamp(p) for p in paths if _stamp(p)})
+def _record(paths, exported=()):
+    """Add files to the ledger. `exported`: their [size, modified ms] as the job left them. A file
+    that differs by now was changed by someone else while the job ran, so it is not ours."""
+    known, at_export = _ours(), dict(zip(paths, exported))
+    for p in paths:
+        st, at = _stamp(p), at_export.get(p)
+        # ExtendScript rounds the modification time to the second.
+        if not st or (at and at[1] is not None and (st[0] != at[0] or abs(st[1] / 1e6 - at[1]) >= 1000)):
+            known.pop(p, None)
+        else:
+            known[p] = st
     os.makedirs(os.path.dirname(_ledger_path()), exist_ok=True)
     tmp = "%s.%d" % (_ledger_path(), os.getpid())
     with open(tmp, "w", encoding="utf-8") as f:
         json.dump(known, f)
     os.replace(tmp, _ledger_path())
+
+
+def claim(path):
+    """The absolute path of a file Python is about to write itself. Raises when it exists and these
+    scripts did not write it. Call _record([path]) after writing."""
+    path = os.path.abspath(path)
+    if os.path.exists(path) and path not in _ours():
+        raise RuntimeError("refused: the file exists and these scripts did not write it, choose "
+                           "another path: %s" % path)
+    return path
 
 
 _counter = [0]
@@ -452,7 +474,7 @@ def run(body, undo=None, timeout=120, allow_unsafe=False, ps=None, launch=False,
     res = json.loads(tagged[len(RESULT_TAG):])
     res["exit"] = 0 if res.get("ok") else 1
     if res.get("wrote"):
-        _record(res["wrote"])
+        _record(res["wrote"], res.pop("stamps", None) or ())
     offset = (PRELUDE + WRAPPER.split("%BODY%")[0]).count("\n")
     if isinstance(res.get("line"), int) and res["line"] > offset:
         res["body_line"] = res["line"] - offset
@@ -517,6 +539,8 @@ def main(argv):
     ap.add_argument("--launch", action="store_true")
     ap.add_argument("--ping", action="store_true")
     a = ap.parse_args(argv)
+    if a.json_out:
+        a.json_out = claim(a.json_out)      # before the job runs, so a refusal loses nothing
     if a.find:
         ps = find_photoshop()
         print(json.dumps(ps or {"error": "not found"}))
@@ -534,6 +558,7 @@ def main(argv):
     if a.json_out:
         with open(a.json_out, "w", encoding="utf-8") as f:
             json.dump(res, f, indent=2)
+        _record([a.json_out])
     print(RESULT_TAG + json.dumps(res))
     return res.get("exit", 1)
 

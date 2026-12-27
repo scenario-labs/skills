@@ -14,9 +14,9 @@ load it with `skill_get` (Scenario MCP) or ask the user to install it
 (https://github.com/scenario-labs/skills#install); unattended, proceed from tool schemas and flag
 the gap.
 
-**Status (2026-10-23):** every toolkit call in the stages is verified live on Photoshop 27.11
-(macOS) by the live suites. The toolkits changed on 2026-12-27; 30 live cases passed on 28.1.0
-since. Not tested: the `social` profile, `app.doAction` and Windows.
+**Status (2026-12-27):** every toolkit call in the stages is verified live on Photoshop 27.11
+(macOS) by the live suites, kept outside this repository. The toolkits changed on 2026-12-27; 35
+live cases passed on 28.1.0 since. Not tested: the `social` profile, `app.doAction` and Windows.
 
 ## Stance (the expert delta)
 
@@ -103,8 +103,8 @@ https://github.com/scenario-labs/photoshop-plugin; `skill_get` cannot fetch it.
    with [critique.md](references/critique.md). GATE: every crop opened; verdict pass, fix or reject.
 8. **Deliver.** `A.deliverable(profile)`, `A.histogram_clip()`, then `R.preview(out, max_px=0)` or
    `psr_export` for copies (png, jpg, tif, psd, tga). GATE: `deliverable` returns `[]` (for an
-   exported copy, mode, depth and profile findings on the master are expected); `saved` is unchanged
-   by the agent.
+   `R.preview` copy, mode, depth and profile findings on the master are expected); the user's file
+   has the same modification time.
 
 **Many files.** Prove stages 1 to 8 on one file, get one yes for the batch, then run one job per
 file that opens it with `psr_open`, applies the recipe, exports and closes it. Skip files the user
@@ -153,7 +153,8 @@ Code gates, in order:
   compare captured files instead.
 - Texture ratio, halo rims and skin line within Numbers; structure compared between candidates,
   never against a fixed value.
-- `A.deliverable(profile) == []`; `saved` and the file's modification time unchanged by the agent.
+- `A.deliverable(profile) == []`; the file's modification time unchanged (an edit turns `saved` to
+  false).
 
 Visual gates:
 

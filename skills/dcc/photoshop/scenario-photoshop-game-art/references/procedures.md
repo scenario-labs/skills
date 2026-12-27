@@ -309,10 +309,10 @@ Read back, as the suite does (Pillow):
 ```python
 from PIL import Image
 with Image.open(m["path"]) as im:
-    print(im.mode, im.size, im.getpixel((W // 4, H // 4)))   # "RGBA" for a pack with alpha
+    print(im.mode, im.size, im.getpixel((im.width // 4, im.height // 4)))   # "RGBA" for a pack with alpha
 s = GA.export_texture(OUT + "/check/smooth.png", size=1024, data=True, gray=True, layer="Smoothness")
 with Image.open(s["path"]) as g, Image.open(m["path"]) as im:
-    xy = (W // 4, H // 4)
+    xy = (im.width // 4, im.height // 4)   # the export's size, not the master's
     assert abs(g.getpixel(xy) - im.getpixel(xy)[3]) <= 1     # alpha equals the source map
 ```
 

@@ -9,7 +9,7 @@ Library:
   R.preview(path, crop=[l, t, r, b], max_px=0)         # 100% crop: edges, halos, seams, grain
   R.preview(path, layers_only=["Hero", "Shadow"])      # only these layers visible in the copy
   R.sheet([p1, p2, p3], "/tmp/review/sheet.jpg", labels=["before", "v1", "v2"])
-  R.before_after(p_before, p_after, out)               # side by side, same height
+  R.before_after(p_before, p_after, out)               # side by side, same width
   R.overlay(out, a, b, crop=None, max_px=1600)         # alignment overlay: layer a's luminance
                                                        # in red, b's in cyan. Gray where they
                                                        # line up, red/cyan fringes where they
@@ -185,6 +185,7 @@ def sheet(paths, out_path, labels=None, cols=None, tile=800):
     """Tile images into one contact sheet (needs Pillow). Returns the sheet path."""
     from PIL import Image, ImageDraw  # optional dependency, only for sheets
 
+    out_path = ps_run.claim(out_path)
     ims = [Image.open(p).convert("RGB") for p in paths]
     cols = cols or min(3, len(ims))
     rows = (len(ims) + cols - 1) // cols
@@ -197,8 +198,9 @@ def sheet(paths, out_path, labels=None, cols=None, tile=800):
         canvas.paste(im, (x, y + 28))
         label = labels[i] if labels and i < len(labels) else os.path.basename(paths[i])
         draw.text((x + 6, y + 6), label, fill=(255, 220, 0))
-    os.makedirs(os.path.dirname(os.path.abspath(out_path)), exist_ok=True)
+    os.makedirs(os.path.dirname(out_path), exist_ok=True)
     canvas.save(out_path, quality=88)
+    ps_run._record([out_path])
     return out_path
 
 

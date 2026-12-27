@@ -19,12 +19,12 @@ the gap.
 **REQUIRED BACKGROUND:** scenario-photoshop-expert (execution channel, round trip, gates).
 
 **Status (2026-10-19):** every call in [`scripts/ps_upscale.py`](scripts/ps_upscale.py) is verified
-live on Photoshop 27.11 (macOS). `test_upscale_live.py` (7 tests, two real Scenario 2x upscales as
-fixtures) runs `prepare_input`, `build_stack`, `crops`, `lock` in Luminosity and Color modes,
-`place_result` and the print resolution step. `test_restore_live.py` (5 tests, one real colorized
-Scenario restore) runs `align`, `region_blend`, `G.structure` and `R.overlay`. Not tested:
-`prepare_input(layer=)`, custom crop boxes, the shell commands, the changed-layer rejoin,
-Photoshop's Generative Upscale and Neural Filters, Windows.
+live on Photoshop 27.11 (macOS). `test_upscale_live.py` (kept outside this repository; 7 tests, two
+real Scenario 2x upscales as fixtures) runs `prepare_input`, `build_stack`, `crops`, `lock` in
+Luminosity and Color modes, `place_result` and the print resolution step. `test_restore_live.py` (5
+tests, one real colorized Scenario restore) runs `align`, `region_blend`, `G.structure` and
+`R.overlay`. Not tested: `prepare_input(layer=)`, custom crop boxes, the shell commands, the
+changed-layer rejoin, Photoshop's Generative Upscale and Neural Filters, Windows.
 
 ## Stance (the expert delta)
 

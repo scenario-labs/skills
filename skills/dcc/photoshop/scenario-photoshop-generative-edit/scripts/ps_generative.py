@@ -301,9 +301,10 @@ def _load(cap):
 
 DOC_JS = r"""
 if (app.documents.length === 0) throw new Error("no document open");
-var d = app.activeDocument, open = [];
+var d = app.activeDocument, open = [], path = null;
+try { path = d.fullName.fsName; } catch (e) {}   // never saved
 for (var i = 0; i < app.documents.length; i++) open.push([app.documents[i].id, app.documents[i].name]);
-return {id: d.id, name: d.name, size: [d.width.as("px"), d.height.as("px")], open: open};
+return {id: d.id, name: d.name, path: path, size: [d.width.as("px"), d.height.as("px")], open: open};
 """
 
 
@@ -316,12 +317,15 @@ def _doc():
 
 def _captured_doc(cap):
     """The active document's id, once it is the one captured: the user may have changed tabs during
-    a paid run. Same id, or same name when the captured one is no longer open (a restart)."""
+    a paid run. Same id, or the same file (same name if it was
+    never saved) when the captured one is no longer open (a restart)."""
     doc, was = _doc(), cap.get("doc")
     if was and doc["id"] != was["id"]:
-        if doc["name"] != was["name"] or [was["id"], was["name"]] in doc["open"]:
+        file = was.get("path")
+        if doc["name"] != was["name"] or (file and doc.get("path") != file) or \
+                [was["id"], was["name"]] in doc["open"]:
             raise RuntimeError("the capture came from document %r, the active one is %r: bring the "
-                               "captured document to the front" % (was["name"], doc["name"]))
+                               "captured document to the front" % (file or was["name"], doc.get("path") or doc["name"]))
     return doc["id"]
 
 
@@ -334,6 +338,7 @@ def capture(out_dir, margin=None, polarity="white", max_px=None):
     if polarity not in ("white", "black", "alpha", "punch"):
         raise ValueError("polarity must be white, black, alpha or punch")
     out_dir = os.path.abspath(out_dir)
+    manifest = ps_run.claim(os.path.join(out_dir, "capture.json"))
     os.makedirs(out_dir, exist_ok=True)
     doc = _doc()
     with ps_run.pinned(doc["id"]):
@@ -345,7 +350,7 @@ def capture(out_dir, margin=None, polarity="white", max_px=None):
         b = ctx["bounds"]
         edit = IO.export_mask(os.path.join(out_dir, "mask_edit.png"), bounds=b, max_px=max_px)
         cap = {"bounds": b, "selection": sel, "margin": pad, "scale": ctx["scale"],
-               "size": [ctx["width"], ctx["height"]], "canvas": doc["size"], "doc": {"id": doc["id"], "name": doc["name"]}, "polarity": polarity,
+               "size": [ctx["width"], ctx["height"]], "canvas": doc["size"], "doc": {k: doc.get(k) for k in ("id", "name", "path")}, "polarity": polarity,
                "max_px": max_px, "context": ctx["path"], "mask_edit": edit["path"], "dir": out_dir}
         if polarity == "punch":
             cap["input"] = IO.export_region(os.path.join(out_dir, "input.png"), bounds=b, max_px=max_px,
@@ -359,8 +364,9 @@ def capture(out_dir, margin=None, polarity="white", max_px=None):
             cap["input"] = cap["context"]
             cap["mask_model"] = edit["path"] if polarity == "white" else IO.export_mask(
                 os.path.join(out_dir, "mask_model.png"), bounds=b, invert=True, max_px=max_px)["path"]
-        with open(os.path.join(out_dir, "capture.json"), "w", encoding="utf-8") as f:
+        with open(manifest, "w", encoding="utf-8") as f:
             json.dump(cap, f, indent=1)
+        ps_run._record([manifest])
         return cap
 
 
@@ -428,6 +434,7 @@ def expand(out_dir, left=0, top=0, right=0, bottom=0, overlap=32, max_px=None,
     if min(left, top, right, bottom) < 0 or not (left or top or right or bottom):
         raise ValueError("give at least one side to expand, in positive pixels")
     out_dir = os.path.abspath(out_dir)
+    manifest = ps_run.claim(os.path.join(out_dir, "capture.json"))
     os.makedirs(out_dir, exist_ok=True)
     doc = _doc()
     pre = doc["size"]
@@ -442,12 +449,13 @@ def expand(out_dir, left=0, top=0, right=0, bottom=0, overlap=32, max_px=None,
                                punch_selection=True)
         edit = IO.export_mask(os.path.join(out_dir, "mask_edit.png"), bounds=full, max_px=max_px)
         cap = {"bounds": full, "selection": None, "margin": 0, "scale": ctx["scale"],
-               "size": [ctx["width"], ctx["height"]], "canvas": e["canvas"], "doc": {"id": doc["id"], "name": doc["name"]}, "polarity": "punch",
+               "size": [ctx["width"], ctx["height"]], "canvas": e["canvas"], "doc": {k: doc.get(k) for k in ("id", "name", "path")}, "polarity": "punch",
                "max_px": max_px, "context": ctx["path"], "mask_edit": edit["path"], "input": inp["path"],
                "mask_model": edit["path"], "original": original["path"], "old": e["old"], "keep": e["keep"],
                "dir": out_dir}
-        with open(os.path.join(out_dir, "capture.json"), "w", encoding="utf-8") as f:
+        with open(manifest, "w", encoding="utf-8") as f:
             json.dump(cap, f, indent=1)
+        ps_run._record([manifest])
         return cap
 
 

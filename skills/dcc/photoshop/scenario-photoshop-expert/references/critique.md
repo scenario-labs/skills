@@ -37,7 +37,7 @@ good" with no crop listed is not a verdict.
 | Identity after an upscale | `G.diff(a, b, size=[256, 256])` or the specialist's match | mean under 6 at a 256 px long side | the upscaler changed content, not only detail          |
 | Clipping                  | `A.histogram_clip()`                                      | no unintended 0 or 255 piles       | blown highlights or crushed shadows                    |
 | Delivery                  | `A.deliverable(profile)`                                  | `[]`                               | size, mode, depth, profile or layer hygiene            |
-| User's file untouched     | `doc_state()["saved"]`, the file's mtime                  | unchanged by the agent             | a save slipped through: tell the user at once          |
+| User's file untouched     | `doc_state()["saved"]`, the file's mtime                  | never false to true; mtime same    | a save slipped through: tell the user at once          |
 
 ## Visual rubric
 

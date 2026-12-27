@@ -369,6 +369,7 @@ return {id: t.id, profile: t.colorProfileName, tagged: tagged};
 if "srgb" not in str(s["profile"]).lower():
     c = ps_run.job(SRGB)
     ps_run.pin(c["id"])               # the copy is in front; it stays open, so name it in the report
+    DOC = "colorways sRGB"            # what check_doc() expects from here on
 ```
 
 ```python
@@ -494,6 +495,11 @@ Status: not tested (no Scenario job runs in the suite).
 #   a raster logo: scenario-image-editing (vectorize, recommend with the user's words)
 #     or scenario-brand-kit: trace an existing mark to editable SVG, do not regenerate it
 #   asset_get the result; save its url with curl -L (or asset_download without format)
+```
+
+Render an SVG logo after P3, since the placeholder's corners give its size:
+
+```python
 import subprocess
 size = M.corners("Place Design Here")["size"]
 subprocess.run(["rsvg-convert", "-w", str(size[0] * 2), "-o", OUT + "/logo.png",

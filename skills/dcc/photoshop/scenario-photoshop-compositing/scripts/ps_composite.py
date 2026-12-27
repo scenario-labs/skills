@@ -33,6 +33,7 @@ Sources: compositing videos summarized in the skill (contact then cast shadow, M
 mask for fringes, Blend If by the channel with the most contrast, grain clipped to AI patches).
 """
 
+import heapq
 import json
 import math
 import os
@@ -491,15 +492,15 @@ def locate_piece(piece, source):
             raise ValueError("the piece has too few visible pixels to match")
         nx, ny = W // k - size[0], H // k - size[1]
         if spots is None:
-            tries = {(x, y) for x in range(nx + 1) for y in range(ny + 1)}
+            tries = ((x, y) for x in range(nx + 1) for y in range(ny + 1))   # millions for a tiny piece
         else:
             tries = {(min(max(2 * x + i, 0), nx), min(max(2 * y + j, 0), ny))
                      for _, x, y in spots for i in range(-2, 4) for j in range(-2, 4)}
-        scored = []
-        for x, y in tries:
+
+        def error(x, y):
             diff = ImageChops.difference(small.crop((x, y, x + size[0], y + size[1])), cut)
-            scored.append((sum(ImageStat.Stat(diff, mask).mean) / 3, x, y))
-        spots = sorted(scored)[:5]
+            return sum(ImageStat.Stat(diff, mask).mean) / 3
+        spots = heapq.nsmallest(5, ((error(x, y), x, y) for x, y in tries))
         if k == 1:
             break
         k //= 2

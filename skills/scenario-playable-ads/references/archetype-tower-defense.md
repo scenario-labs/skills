@@ -57,17 +57,24 @@ Times after the first touch, from the active QA run.
 - **All towers target the boss first**, then the critter furthest along. That keeps the boss
   simulation true.
 - **Set the boss HP at spawn, honestly:** walk the boss down the path past the towers that exist
-  then (ranges, rates, the slow tower's slow, the helper) and sum the damage D. HP = max(30, D × f),
-  f = 1.0 after 2 or more builds or upgrades, else 1.4. Sweep f with the active bot: 0.85 dies 488
-  px out, 0.95 at 282 px, **1.0 at 85–230 px**, 1.15 at 4 px, 1.3 reaches the objective. About 15%
-  margin.
+  then (ranges, rates, the slow tower's slow, the helper) and sum the damage D. HP = D × f, f = 1.0
+  after 2 or more builds or upgrades, else 1.15. This build used max(30, D × f) and 1.4, which fail
+  QA (see the near-fail). Sweep f with the active bot: 0.85 dies 488 px out, 0.95 at 282 px, **1.0
+  at 85–230 px**, 1.15 at 4 px, 1.3 reaches the objective. About 15% margin.
 - **Cover the whole path.** No pad covers the last 150 px, so the helper guards the gate with its
   own short-range attack. Without it "held at the gate" could not be tuned.
 - **Near-fail = the fail bot:** it builds only the top-right spike tower (early on the path, far
   from the gate) and then taps empty ground. Boss HP 30 (9 × 1.4, floor 30). The hearts run out
   first: "SO CLOSE!" with the boss at 73%, end card 44.3 s. That is 27% of the damage, and
   `fail_path_ends_close` needs 75% when the game reports `score` and `goal`: tune your careless run
-  to leave the boss at 25% or less.
+  to leave the boss at 25% or less. It takes four changes together:
+  - f = 1.15. At 1.4 the towers standing at spawn deal at most 71% of the health. 1.3 allows 77%, so
+    one lost shot can fail the check.
+  - No floor. Against a D of 9, a boss with 30 health keeps 70% whatever f is.
+  - Enough hearts for the boss to end the run. With these waves 20 run out first, and a rebuild
+    needed 25.
+  - Every tower and the helper ready to fire when the boss enters its range, in the game and in the
+    sum.
 - **Cannon up-angle.** A second view, `cannonUp1` / `cannonUp2` (three-quarter back, muzzle
   up-right), shows when the target is more than 30 px above the cannon; the front view comes back
   under 10 px (hysteresis, no flicker). Both views face right and flip to the target's side.

@@ -73,6 +73,12 @@ lead skill, `scenario-photoshop-expert`.
   - the colorway check failed a correct shirt on the background under the mask's edge;
   - the upscale baseline had a translucent 1 px border when the source was a normal layer. Photoshop
     crashed once, during a job the agent wrote itself. Four reruns of that job did not repeat it.
+- A code review then closed gaps no run had met. The live suite, now 35 cases, passed again on
+  28.1.0:
+  - files Python writes itself could replace a user's file;
+  - a file edited while its job ran stayed listed as the toolkit's own;
+  - an edit could land in another document of the same name;
+  - the swatch check read every layer sharing the product's name.
 
 ## Requirements
 
