@@ -317,15 +317,14 @@ def _doc():
 
 def _captured_doc(cap):
     """The active document's id, once it is the one captured: the user may have changed tabs during
-    a paid run. Same id, or the same file (same name if it was
-    never saved) when the captured one is no longer open (a restart)."""
+    a paid run. Same id, or the same file when the captured one is no longer open (a restart). A
+    document that was never saved has no file to match."""
     doc, was = _doc(), cap.get("doc")
     if was and doc["id"] != was["id"]:
         file = was.get("path")
-        if doc["name"] != was["name"] or (file and doc.get("path") != file) or \
-                [was["id"], was["name"]] in doc["open"]:
+        if not file or doc.get("path") != file or was["id"] in [i for i, _ in doc["open"]]:
             raise RuntimeError("the capture came from document %r, the active one is %r: bring the "
-                               "captured document to the front" % (file or was["name"], doc.get("path") or doc["name"]))
+                               "captured document to the front, or capture again" % (file or was["name"], doc.get("path") or doc["name"]))
     return doc["id"]
 
 

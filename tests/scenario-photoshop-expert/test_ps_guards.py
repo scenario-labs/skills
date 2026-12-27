@@ -468,11 +468,11 @@ class GenerativeGateTest(unittest.TestCase):
             with mock.patch.object(ps_generative, "_doc", lambda: doc):
                 return ps_generative._captured_doc(self.CAP)
         self.assertEqual(now(4, "poster v2.psd"), 4)          # renamed by a Save As
-        self.assertEqual(now(9, "poster.psd"), 9)             # reopened after a restart
-        for args in ((9, "other.psd"), (9, "poster.psd", [(4, "poster.psd")])):
+        for args in ((9, "other.psd"), (9, "poster.psd"), (9, "poster.psd", [(4, "poster.psd")])):   # never saved: a name is no proof
             with self.assertRaisesRegex(RuntimeError, "bring the captured document"):
                 now(*args)
         cap = dict(self.CAP, doc={"id": 4, "name": "poster.psd", "path": "/a/poster.psd"})
+        # Saved, closed and reopened, as after a restart.
         for path, ok in (("/a/poster.psd", True), ("/b/poster.psd", False), (None, False)):
             doc = {"id": 9, "name": "poster.psd", "path": path, "size": [400, 400], "open": [[9, "poster.psd"]]}
             with mock.patch.object(ps_generative, "_doc", lambda: doc):
