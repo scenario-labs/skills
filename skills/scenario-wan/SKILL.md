@@ -66,7 +66,7 @@ Rules the tables cannot hold:
 - Frames and references are exclusive on HappyWan and Wan 3.0. `image` or `endImage` cannot ride
   with any `reference*` array, and edit and extend live on the reference arrays. A still that must
   speak a supplied voice goes in `referenceImages`, which guides the look without pinning frame one.
-- Every `reference*` field is an array, even for one asset. A bare id is ignored.
+- Plural reference fields (`referenceImages`) are arrays, even for one asset: a bare id is ignored.
 - Tags number separately per type, in list order. Give each one a role in the prompt: an unclaimed
   reference is easily left unused.
 - On HappyWan, Video 1 is the first `referenceVideos` entry. `taskType: "edit"` changes it and
@@ -75,8 +75,8 @@ Rules the tables cannot hold:
   reference image, or audio. `auto` lets the model decide, so set the task type.
 - Reference and source video seconds are billed on top of the output on HappyWan: trim the clip to
   the seconds that matter before `dry_run`.
-- `duration` (Wan 3.0 default 5) takes `-1` to let the model choose the length and the price: set
-  the seconds.
+- `duration` (default 5 on HappyWan and Wan 3.0) takes `-1` there, which lets the model choose
+  length and price: set the seconds.
 - `resolution` defaults to `720P` on HappyWan and Wan 3.0, and to 1080p on Happy Horse and Video
   Edit.
 - HappyWan Prime's `4K` unlocks `aspectRatio` `UHD` and `DCI`, and `dynamicRange: "hdr"` at extra
@@ -219,11 +219,9 @@ at authoring time:
   picture.
 - **Tagged references** (`referenceImages`, `referenceVideos`, `referenceAudios`): one character,
   camera move or voice across shots.
-- **Named cast** (Horse R2V `referenceImages`, character1 to character9): the same cast or product
-  in a new scene.
-- **Edit and extend** (HappyWan `taskType`; Video Edit, Horse Edit): one change, or a continued
-  clip.
-- **Performer** (Animate `imageUrl`, `videoUrl`): the image decides who moves, the video how.
+- **Named cast** (Horse R2V, character1 to character9): the same cast in a new scene.
+
+- **Edit and extend** (HappyWan `taskType`; Video Edit, Horse Edit): one change, or more clip.
 
 ## Common mistakes
 
@@ -238,5 +236,5 @@ at authoring time:
 - Counting on exact in-frame text: results are uneven. Add text in post.
 - Animate with two or more people in the driving clip, or an image framed unlike the video (it is
   center-cropped to fit): use one performer, same aspect ratio, similar framing.
-- Trusting Animate (Replace) for a likeness: at authoring time it kept the motion exactly and lost
-  the face. Test it against the general-purpose lane on the same input.
+- Trusting Animate (Replace) for a likeness: at authoring time it kept the motion and lost the face.
+  Test it against the general-purpose lane on the same input.

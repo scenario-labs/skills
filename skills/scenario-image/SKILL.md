@@ -99,7 +99,8 @@ size and position". Anything unnamed is open to change.
 ## Worked example: replacing a label on a product shot
 
 1. `recommend` with `capability="img2img"` and the user's own words as `prompt`. Handle `next_step`
-   as the `scenario` skill directs, and never run a `requires_plan_upgrade` entry.
+   as the `scenario` skill directs, stop and report on `no_match`, and never run a
+   `requires_plan_upgrade` entry.
 2. `upload_asset` the product photo, then `upload_asset_complete`, which returns the `asset_id`. An
    inline upload under ~100KB skips the second call only when it returns the asset; an `upload_id`
    resumes with `upload_asset_complete`.
@@ -115,7 +116,8 @@ size and position". Anything unnamed is open to change.
    prose instead.
 5. `model_run` with the schema's own field names: the prompt, the reference (wrapped in an array
    only where the schema says `array: true`), plus the mask and sizing fields it named. Use
-   `dry_run=true` first when cost matters.
+   `dry_run=true` first. Unattended, bill only inside a budget or count the task states; otherwise
+   report the price and stop.
 6. `jobs_wait`; its ~180s timeout is not an error, so re-call it with the returned `pending_job_ids`
    as `job_ids`. Then `asset_display` to review and `asset_download` to save.
 

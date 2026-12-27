@@ -187,6 +187,7 @@ Use what the job returns, then one local look at the file:
 1. `search` with `target="models"`, `query="grok imagine video"`, `public=true`. Match the member by
    name: references want e.g. `model_xai-grok-imagine-video-1-5-reference-to-video`, text or a start
    frame `model_xai-grok-imagine-video-1-5` (live hits at authoring time: re-discover each session).
+   No hit: stop and report.
 2. `model_schema_get` with that id: fields, caps, defaults, and the allowed `voices` values.
 3. `upload_asset` the character sheet, the product still, and the location still (see the `scenario`
    skill) to get asset ids, in the order the tags will use.
@@ -195,8 +196,7 @@ Use what the job returns, then one local look at the file:
    for the cost estimate; re-estimate after any change to duration, resolution, or `numOutputs`.
    Unattended, run only inside the task's budget or count; otherwise report the price and stop.
 5. Repeat `model_run` without `dry_run` and with `wait=false`, then `jobs_wait` with the returned
-   job id, re-called with `pending_job_ids` on timeout, never a second `model_run`. On `no_match`,
-   stop and report.
+   job id, re-called with `pending_job_ids` on timeout, never a second `model_run`.
 6. `asset_display` the output and watch it with sound: identity, the line, and the voice are judged
    by eye and ear. Once approved, re-run at 720p. The takes differ, since no seed exists.
 

@@ -597,7 +597,7 @@
     },
     {
       "name": "scenario-gpt-image",
-      "description": "Use when generating or editing images with OpenAI's GPT Image models on Scenario via MCP: text-to-image, instruction edits from reference images, alpha-mask inpainting, markup edits, combining or restyling references, character and product sheets, exact in-image text, transparent cutouts, animated GIF or SVG, pixel sizing to 4K, quality tiers, input fidelity, or Flare versus Sunburst. Keywords: GPT Image 2.6, 2.5, 2, 1.5, OpenAI, DALL-E, gpt-image, ChatGPT image, txt2img, img2img.",
+      "description": "Use when generating or editing images with OpenAI's GPT Image models on Scenario via MCP: text-to-image, instruction edits from reference images, multi-turn or iterative edit chains, mask inpainting, markup edits, restyling references, character and product sheets, exact in-image text, transparent cutouts, animated GIF or SVG, pixel sizing to 4K, quality tiers, or Flare versus Sunburst. Keywords: GPT Image 2.6, 2.5, 2, 1.5, OpenAI, DALL-E, gpt-image, ChatGPT image, txt2img, img2img.",
       "group": "Image model families",
       "path": "skills/scenario-gpt-image",
       "expert": false,
@@ -701,7 +701,7 @@
     },
     {
       "name": "scenario-kling",
-      "description": "Use when generating or editing video with Kling models on Scenario via MCP: text-to-video, image-to-video with start and end frames, multi-shot scenes, reference-to-video with elements, images, and clips, editing footage by prompt (replace, restyle, relight, remove), motion control, extending a clip, re-rendering a draft, lipsync, avatars, native audio and dialogue, 4K, or a deprecated Kling member. Keywords: Kling V4.5, V4, Flash, V3, Omni, O1, 2.6, 2.5, Kuaishou, T2V, I2V, R2V, V2V.",
+      "description": "Use when generating or editing video with Kling models on Scenario via MCP: text-to-video, image-to-video with start and end frames, takes up to 45 s, multi-shot scenes, reference-to-video with elements, images, and clips, editing footage by prompt, motion control, extending a clip, 480p drafts completed at 1080p, lipsync, avatars, native audio, 4K, or a deprecated Kling member. Keywords: Kling V4.5 Preview, Draft Complete, V4, Flash, V3, Omni, O1, 2.6, 2.5, Kuaishou, T2V, I2V, R2V, V2V.",
       "group": "Video model families",
       "path": "skills/scenario-kling",
       "expert": false,

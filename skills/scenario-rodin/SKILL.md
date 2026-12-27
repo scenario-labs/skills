@@ -41,22 +41,22 @@ Pick the member by job:
 
 Member limits at authoring time (read the live values off `model_schema_get`):
 
-| Member          | Tiers                       | Mesh                                          | Not available                 |
-| --------------- | --------------------------- | --------------------------------------------- | ----------------------------- |
-| Image generator | Extreme-Low to Extreme-High | 4K to 50K Quad, 2K to 500K Triangle           | prompt-only run               |
-| Text generator  | same                        | same presets, quad default                    | image input                   |
-| Fast (both)     | Extreme-Low (default), Low  | `Auto` (20K Triangle) or 1K to 20K presets    | symmetry control              |
-| PolyGen         | none                        | `faceCount` 200 to 10,000, Quad, Raw, or NGon | rig, pose                     |
-| Bang!           | none                        | `meshMode` Raw or Quad, `qualityOverride`     | choosing parts by click       |
-| Rigging         | none                        | mesh kept                                     | motion from text, retargeting |
+| Member          | Tiers                      | Mesh                                          | Not available                 |
+| --------------- | -------------------------- | --------------------------------------------- | ----------------------------- |
+| Image generator | Extreme-Low to Max         | 4K to 50K Quad, 2K to 5M Triangle             | prompt-only run               |
+| Text generator  | same                       | same presets, quad default                    | image input                   |
+| Fast (both)     | Extreme-Low (default), Low | `Auto` (20K Triangle) or 1K to 20K presets    | symmetry control              |
+| PolyGen         | none                       | `faceCount` 200 to 10,000, Quad, Raw, or NGon | rig, pose                     |
+| Bang!           | none                       | `meshMode` Raw or Quad, `qualityOverride`     | choosing parts by click       |
+| Rigging         | none                       | mesh kept                                     | motion from text, retargeting |
 
 Shared generator inputs: `tier`, `qualityMeshOption` (topology and budget in one enum string, "18K
-Quad"), `material` (PBR, Shaded, All by default, None), `textureDelight`, `TAPose`, `textureMode`,
-`hdTexture`, `previewRender`, `seed` (0 to 65535). Full members add `isSymmetric`,
-`geometryInstructMode` (faithful or creative), and HighPack as `addons: "HighPack"`. Fast members
-write HighPack as boolean `highPack` and creative mode as `enableCreativeMode`. HighPack lifts
-textures from 2K to 4K and leaves geometry alone. `useOriginalAlpha` exists on the image members
-only.
+Quad"), `material` (PBR, Shaded, Hybrid, All by default, None), `textureDelight`, `TAPose`,
+`textureMode`, `hdTexture`, `previewRender`, `seed` (0 to 65535). Full members add `isSymmetric`
+(`symmetric`, `balanced`, `asymmetric`, `unknown`), `geometryInstructMode` (faithful or creative),
+and HighPack as `addons: "HighPack"`. Fast members write HighPack as boolean `highPack` and creative
+mode as `enableCreativeMode`. HighPack lifts textures from 2K to 4K and leaves geometry alone.
+`useOriginalAlpha` exists on the image members only.
 
 ## References and prompts
 
@@ -94,15 +94,17 @@ again.
 2. **Rerun, do not repair.** A wrong shape is fixed by a new `seed`, a better still, or an added
    view. No member takes a batch count, so candidates are separate runs.
 3. **Final on a full member.** Medium is the default tier. Go higher for complex or hard-surface
-   assets. Extreme-High bills at double the base rate and can add detail the reference never had on
-   a simple subject. `isMicro` only acts at Extreme-High. Leave it off when the detail belongs in
-   the texture, since it can turn a surface pattern into geometric noise.
+   assets. Extreme-High and Max bill at double the base rate, and Extreme-High can add detail the
+   reference never had on a simple subject. `isMicro` only acts at Extreme-High. Leave it off when
+   the detail belongs in the texture: it can turn a surface pattern into geometric noise.
 4. **Pick the mesh for its destination.** Quad presets for a mesh that will be rigged, animated, or
-   subdivided. Triangle presets for maximum detail or a mesh processed elsewhere. The image member
-   defaults to 500K Triangle: set a preset on every run meant for a game engine.
+   subdivided. Triangle presets for maximum detail or a mesh processed elsewhere: 1.5M needs the
+   High tier or above, 3M and 5M need Extreme-High or Max. The image member defaults to 500K
+   Triangle: set a preset on every run meant for a game engine.
 5. **Pick the material.** `PBR` returns base color, metallic-roughness, and normal maps. `Shaded`
-   bakes lighting into one color texture. `All` returns both. Set `textureDelight: true` when the
-   reference is a photo or carries lighting.
+   bakes lighting into one color texture. `Hybrid` returns PBR maps with lighting baked into the
+   base color. `All` returns PBR and Shaded. Set `textureDelight: true` when the reference is a
+   photo or carries lighting.
 
 ## Mesh tools
 
@@ -145,21 +147,20 @@ against the source. Check the transform before import.
 
 ## When to pick this family, when to look elsewhere
 
-Hard limits decide first. The generators take at most 5 images and stop at 500K triangles. Fast
-stops at 20K faces, PolyGen at 10,000. One run builds one object, never a laid-out scene. No member
-edits a region of an existing mesh, writes a motion from text, retargets a clip, or unwraps UVs as a
-job of its own. For a written motion, a machine, or new clips on a file that is already rigged,
+Hard limits decide first. The generators take at most 5 images and stop at 5M triangles. Fast stops
+at 20K faces, PolyGen at 10,000. One run builds one object, never a laid-out scene. No member edits
+a region of an existing mesh, writes a motion from text, retargets a clip, or unwraps UVs as a job
+of its own. For a written motion, a machine, or new clips on a file that is already rigged,
 Scenario's Opus Rigging and Astra Rigging members take the file and an instruction. They rig
 characters and creatures as well as props and machines. In authoring-time runs Astra Rigging rigged
 a character from a prompt, and both added new clips to a rigged file.
 
 Inside those limits two lanes exist for most jobs. The purpose-built lane is a member with fixed
-inputs and a predictable output, suited to volume and pipeline steps. The general-purpose lane is a
-frontier 3D model that takes a file and an instruction. Order them at request time: call `recommend`
-with the capability (`img23d`, `txt23d`, or `3d23d`) and the user's own words, then `dry_run` the
-exact payload to price it. When two candidates are close and the asset matters, run both on the same
-input and compare the meshes. Unattended, only inside the task's budget or count; otherwise report
-both prices.
+inputs and a predictable output. The general-purpose lane is a frontier 3D model that takes a file
+and an instruction. Call `recommend` with the capability (`img23d`, `txt23d`, or `3d23d`) and the
+user's own words, then `dry_run` the exact payload to price it. When two candidates are close and
+the asset matters, run both on the same input and compare the meshes. Unattended, only inside the
+task's budget or count; otherwise report both prices.
 
 ## Worked example: a rigged character from turnaround stills
 
@@ -188,9 +189,6 @@ both prices.
 
 ## Check the result
 
-Keep checks light: use what the job already returns, then one local look at the file. Run a heavier
-check only when the brief depends on that property.
-
 - One load of the GLB with `trimesh` or a glTF parser: for a rig, one skin (52 joints on `human` at
   authoring time), one animation per stock id, weights on every vertex, the input's face count.
 - Bare result: `len(gltf.images)` is 0 only when the input mesh had no texture.
@@ -198,8 +196,8 @@ check only when the brief depends on that property.
 
 ## What you can control and keep consistent
 
-- **Views in order** (`images`, up to 5, the first sets the materials): each side follows your
-  design; reuse the same stills from draft to final (see "References and prompts").
+- **Views in order** (`images`): each side follows your design; reuse the same stills from draft to
+  final.
 - **Rig-ready pose** (`TAPose`, generators): a character comes back in T or A pose.
 - **Faithful or creative, symmetry** (`geometryInstructMode`, `isSymmetric`, full members): hold the
   shape close to the input or let it vary.
@@ -216,7 +214,6 @@ check only when the brief depends on that property.
 - Carrying a payload across members: `addons: "HighPack"` versus boolean `highPack`,
   `geometryInstructMode` versus `enableCreativeMode`, disjoint `tier` and mesh enums.
 - Asking a Fast member for Medium or High tiers, a 500K mesh, or `isSymmetric`: none exist there.
-- Setting `isMicro` below Extreme-High: it changes nothing.
 - Freeform enum strings: values are exact, "Gen-2.5-Medium", "18K Quad", not "medium" or "18k quad".
 - Leaving the image member on its 500K Triangle default for a game asset.
 - Expecting parts, a skeleton, or clips from a generator: it returns one fused mesh. Use Bang! and

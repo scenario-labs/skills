@@ -111,9 +111,8 @@ it decoded too. Check by decoding the output, one line:
 before calling a miss, retry at other scales (0.25 to 3x) with a white border added. Stability
 across takes was not measured.
 
-**A film poster from reference sheets** (one run, Nano Banana 3, `2:3`): four sheets (two
-characters, a location, a prop) cited as image 1 to 4, a quoted title and tagline. All four matched
-by eye, each text appeared once, and the look came out warmer than the flat sheets.
+**A film poster from reference sheets** (one run, Nano Banana 3, `2:3`): four sheets cited as image
+1 to 4, a quoted title and tagline. All four matched by eye, and each text appeared once.
 
 Held on Nano Banana 3 in single runs on Scenario at authoring time: a storyboard grid from one
 image, one numbered panel re-rendered at full size, a pasted style block reused across subjects, a
@@ -128,8 +127,8 @@ chain. On Scenario, on a member since replaced, a face had moved after nine stac
 - When a chain stalls, restart from the last approved image with only the failed edit.
 - Run chains at `2K`; raise `resolution` on the final only.
 - When the rest must hold, use `mask` on Nano Banana 3: one reference, white over the region, and a
-  prompt describing only what goes there. `aspectRatio` is ignored, and a larger source comes back
-  with its long side at 2048 px: to keep its size, paste the edited area back onto the original.
+  prompt describing only what goes there. `aspectRatio` is ignored. The edit runs at up to 2048 px
+  and bills 4K or 8K at 2K: confirm the returned size with `asset_get`.
 - Marks drawn on a copy of the image (a circle, an arrow) can place an edit when the prompt refers
   to them and asks for their removal. No field declares the marks, so check that none remain.
 
@@ -174,8 +173,9 @@ otherwise report both prices. For motion or repeatable seeds, run `recommend` wi
    `pending_job_ids` on timeout, never a second `model_run`.
 5. `asset_display` the three takes. If the label drifted, fix the sentence that governs it and rerun
    the draft; do not stack a correction on the output.
-6. `model_run` on the finishing member with the locked prompt and references, `"resolution": "2K"`,
-   `"numOutputs": 1`, and no `thinkingLevel`: `dry_run=true` first, then the run and `jobs_wait`.
+6. `model_run` on the finishing member with the locked prompt, references and `aspectRatio`,
+   `"resolution": "2K"`, `"numOutputs": 1`, and no `thinkingLevel`: `dry_run=true` first, then the
+   run and `jobs_wait`.
 7. `asset_display` the final, compare label and shape with the source photo, then `asset_download`.
 
 ## Check the result
@@ -188,8 +188,7 @@ it.
   image only the palette and mood carried over, not an object.
 - Drawn-mark edit: the new object sits inside the marked spot and every mark is gone (the circle and
   a second red line both went); the rest matches by eye.
-- Printed text: crop and read it back at full size, only when the brief depends on the text; a label
-  cannot be judged without one in the source.
+- Printed text: crop and read it back at full size when the brief depends on it.
 
 ## What you can control and keep consistent
 
@@ -198,8 +197,6 @@ it.
   "Write instructions, not tags".
 - **Standing style rule** (`systemInstruction`, Nano Banana 3): one style held across every image of
   a set.
-- **Mask** (`mask`, Nano Banana 3): only the white area changes, the rest of a reference stays put;
-  see "Edits redraw the whole image".
 - **Exact size** (`width` and `height`, Nano Banana 3; `aspectRatio` elsewhere): every asset of a
   placement at one pixel size or ratio.
 - **Tool outputs** (Segment `objects` or `markedImage` and `placement`; Layer Decomposition
