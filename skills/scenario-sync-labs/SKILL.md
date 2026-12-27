@@ -186,8 +186,9 @@ check only when the brief depends on that property.
   the source.
 - Same frames, source against output (one stacked contact sheet): head position and framing
   identical, mouth moving; expression is read by eye.
-- Words: transcribe the output audio locally and compare with the audio file, only when the brief
-  depends on the words; lip timing needs a listener.
+- Words: transcribe the output audio and compare with the audio file, only when the brief depends on
+  the words, with a local tool if one is installed, else a `recommend` (`audio2txt`) member as a
+  billed call; lip timing needs a listener.
 
 ## What you can control and keep consistent
 

@@ -187,9 +187,10 @@ check only when the brief depends on that property.
   audio track at authoring time. Seconds asked are a request; read them on the file.
 - One contact sheet (`ffmpeg` tile, 1600 px wide): subject, scene, mouth moving, and for a cutaway a
   framing that is not a copy of either photo.
-- A spoken line: extract the audio (`ffmpeg -i clip.mp4 -vn -ac 1 -ar 16000 a.wav`) and run a local
-  speech-to-text check once against the quoted line, only when a line is quoted. Lip sync and voice
-  quality need a person.
+- A spoken line, only when a line is quoted: extract the audio
+  (`ffmpeg -i clip.mp4 -vn -ac 1 -ar 16000 a.wav`) and transcribe it once with a local tool if one
+  is installed, else a `recommend` (`audio2txt`) member as a billed call. Lip sync and voice quality
+  need a person.
 
 ## What you can control and keep consistent
 

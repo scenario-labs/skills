@@ -173,7 +173,8 @@ check only when the brief depends on that property.
 
 - On a failed job, read `hint` (minimum length, no face), not the error text.
 - `ffprobe`: duration within one second of the source, audio stream present.
-- Dub: extract the audio, transcribe it with the target language set, and compare with the expected
+- Dub: extract the audio, transcribe it with the target language set (with a local tool if one is
+  installed, else a `recommend` `audio2txt` member as a billed call), and compare with the expected
   translation; every `keyterms` entry must appear as written. Only when the brief depends on the
   translation.
 

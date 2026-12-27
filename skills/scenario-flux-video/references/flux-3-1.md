@@ -57,7 +57,8 @@ The girl from image 1 walks forward along the pink path in image 3, carrying the
 - Repeat each key prop in every shot. Props and poses did not always carry over a cut.
 - Short on-screen text in quotes comes out right. Long or engraved text slips.
 - Put spoken lines in quotes and name the speaker. Text to Video lines were mostly word for word. On
-  Image to Video some came out wrong or twice: write "said exactly once", and transcribe the result.
+  Image to Video some came out wrong or twice: write "said exactly once", and transcribe the result
+  (`recommend` with `audio2txt`, a billed call).
 
 ## Image to Video
 

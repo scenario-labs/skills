@@ -182,8 +182,8 @@ Use what the job returns, then one local look at the file.
 - Multi-shot, only when the brief asks for several shots:
   `ffmpeg -i clip.mp4 -vf "select='gt(scene,0.1)',metadata=print" -f null -` prints one line per cut
   with its time. No line means the cut did not happen.
-- Spoken line, only when a line is quoted: extract the audio and transcribe it locally. The text
-  must equal the quoted line.
+- Spoken line, only when a line is quoted: transcribe it locally, or with `recommend` (`audio2txt`,
+  billed). The text must equal the quoted line.
 - Ambience came out rough in two authoring-time runs: for clean ambience, add sound in a separate
   step (`recommend` a sound model). Music absence is not decidable from the file.
 
