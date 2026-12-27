@@ -109,8 +109,9 @@ authoring time the labels were `texture-albedo`, `texture-normal`, `texture-smoo
 - The roughness request comes back labeled smoothness, and whether the values are inverted is not
   stated. One authoring-time run (Image to Maps, `maps: ["normal", "roughness"]` on a brick texture)
   returned exactly `texture-normal` and `texture-smoothness`, with dark mortar and light brick
-  faces: smoothness values. `asset_display` the map for a finish you know (polished against matte)
-  before inverting it, then calibrate roughness in the engine.
+  faces: smoothness values. Two public Material examples read the same way, rust and corrosion dark,
+  bare metal bright. `asset_display` the map for a finish you know (polished against matte) before
+  inverting it, then calibrate roughness in the engine.
 - The schema says clearing every map skips the PBR step and returns the texture alone. An
   authoring-time run disagreed: an empty `maps` list on Material Extract returned six assets, the
   five maps and the base texture. Count what comes back.
@@ -125,7 +126,7 @@ authoring time the labels were `texture-albedo`, `texture-normal`, `texture-smoo
 ## Worked example: a cobblestone set for a street scene
 
 1. `search` with `target="models"`, `query="patina"`, `public=true`. Take the Material member, e.g.
-   `model_patina-material` (a live hit at authoring time: re-discover each session). On `no_match`,
+   `model_patina-material` (a live hit at authoring time: re-discover each session). With no hit,
    stop and report.
 2. `model_schema_get` on the Material member. Read the size bounds, the `maps` values and the
    `tileSize` note.

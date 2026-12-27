@@ -162,7 +162,7 @@ same-input test. Unattended, only inside the task's budget or count; otherwise r
 
 ## Worked example: a new scene on a kept room layout
 
-1. `search` with `target="models"`, `query="z-image"`, `public=true`; stop and report on `no_match`,
+1. `search` with `target="models"`, `query="z-image"`, `public=true`. No hit: stop and report,
    before any paid step. `upload_asset` the room photo for its asset id. It is 4:3 here: for another
    shape, set `width` and `height` in step 4 to the photo's ratio.
 2. `recommend` with `capability="img2img"`, `features=["modality"]`, and

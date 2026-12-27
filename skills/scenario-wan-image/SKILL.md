@@ -51,7 +51,8 @@ What separates the members:
 - The exact sizes cover five shapes: 1:1, 16:9, 9:16, 4:3, and 3:4. Read the list on each member.
 - `images` takes 0 to 9 entries and must be an array, even for one image.
 - `seed` exists on both members. `numOutputs` is a cost input. `size` is not: `dry_run` priced `1K`
-  and `4K` the same on Pro at authoring time.
+  and `4K` the same on Pro at authoring time, and also priced `4K` with an input image, which the
+  schema excludes.
 - `thinkingMode` is on by default. It applies to text to image only, outside image set mode, and it
   is slower.
 - No member takes a mask, a negative prompt, a strength value, or a LoRA.
@@ -76,7 +77,7 @@ below was untested on Scenario at authoring time: check the first output before 
 `imageSetMode: true` returns a consistent series of related images from one prompt.
 
 - Describe each image in turn, starting each part with its position: "First image: ...", "Second
-  image: ...". The schema gives this wording.
+  image: ...".
 - Use it for ordered beats of one story, views of one subject, or a matching set of illustrations.
 - `numOutputs` is the size of the set when `imageSetMode` is true. At authoring time, a two-beat
   prompt with `numOutputs: 1` returned one image, the second beat. The same kind of prompt with

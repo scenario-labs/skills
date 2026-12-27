@@ -171,8 +171,9 @@ The catalog tags these as deprecated:
 | Kontext, FLUX 2 Flex, FLUX 2 Turbo Edit       | 3.1 Image Edit                                |
 | FLUX.1 Pro Fill                               | 3.1 Image Edit, which has no mask: see limits |
 
-One exception: a FLUX.1 LoRA still runs on FLUX.1 Dev. `model_schema_get` on the LoRA returns
-`run_with`, the base member and the wiring to send. Its own id cannot be passed to `model_run`.
+One exception: a LoRA trained on an old base still runs on that base, such as a FLUX.1 LoRA on
+FLUX.1 Dev or a Kontext LoRA on Kontext. `model_schema_get` on the LoRA returns `run_with`, the base
+member and the wiring to send. Its own id cannot be passed to `model_run`.
 
 ## Check the result
 

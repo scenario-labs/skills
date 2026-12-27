@@ -52,7 +52,8 @@ Member contracts:
 - `aspectRatio` is `auto` (default), 21:9, 16:9, 3:2, 4:3, 1:1, 3:4, 2:3, or 9:16.
 - Image to Image cannot run from text alone: `referenceImages` needs at least one entry, even when
   an element carries the subject. Images and elements together cannot exceed 10.
-- Input images need 300 px per side, a ratio between 0.4 and 2.5, and 30 MB or less.
+- Input images are 30 MB or less. On Image to Image they also need 300 px per side and a ratio
+  between 0.4 and 2.5.
 - `numOutputs` applies to `resultType: "single"` and returns independent takes. `seriesAmount`
   applies to `"series"` and is a string, `"4"` by default. `"auto"` is billed as 10 images: set the
   number.

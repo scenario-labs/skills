@@ -19,10 +19,11 @@ into two parameter shapes that do not mix.
 
 Connection and the core loop: see the `scenario` skill in this repo; model-agnostic image work: the
 `scenario-image` skill; upscaling, background removal, and other edits of an existing image,
-including this family's own upscalers: the `scenario-image-editing` skill. If a sibling skill named
-here is missing from your available skills, load it with `skill_get` (Scenario MCP) or ask the user
-to install it (https://github.com/scenario-labs/skills#install); unattended, proceed from tool
-schemas and flag the gap.
+including this family's own upscalers (Recraft Crisp and Creative Upscale): the
+`scenario-image-editing` skill. If a sibling skill named here is missing from your available skills,
+load it with `skill_get` (Scenario MCP) or ask the user to install it
+(https://github.com/scenario-labs/skills#install); unattended, proceed from tool schemas and flag
+the gap.
 
 Unattended, every billed call counts (drafts, comparisons, retries, `prompt_spark`): stay inside the
 task's budget or count, else report the price and stop.
@@ -147,7 +148,7 @@ with a generic stand-in object, then place the real product with an edit-capable
 
 1. `search` with `target="models"`, `query="recraft"`, `public=true`. Read the names and take the
    Flash member, e.g. `model_recraft-v4-1-flash-v2` (a live hit at authoring time: re-discover each
-   session), and the standard SVG member. Stop and report on `no_match`.
+   session), and the standard SVG member. No hit: stop and report.
 2. `model_schema_get` on both. Confirm which contract each one uses.
 3. Draft on Flash. `model_run` with `dry_run=true` and
    `parameters={"prompt": "Flat vector emblem of a bluefin tuna leaping in a circle, bold graphic shapes, two colors, thick even outlines, centered, generous margin, no text.", "aspectRatio": "1:1", "numOutputs": 4, "seed": 11, "backgroundColor": [{"r": 250, "g": 246, "b": 238}], "colors": [{"r": 11, "g": 42, "b": 74, "weight": 0.6}, {"r": 232, "g": 93, "b": 47, "weight": 0.3}]}`.

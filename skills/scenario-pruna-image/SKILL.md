@@ -1,6 +1,6 @@
 ---
 name: scenario-pruna-image
-description: "Use when generating or editing images with Pruna's P-Image models on Scenario via MCP: text-to-image up to 8 MP, edits by instruction or mask, composites from up to 10 images, transparent cut-outs, a style reference, posters with exact in-image text, virtual try-on of garments on a person, or upscaling a still. Keywords: Pruna, P-Image 2, P-Image Edit, P-Image Ideogram, P-Image Try-On, P-Image Upscale, txt2img, img2img, inpaint, thinking, turbo."
+description: "Use when generating or editing images with Pruna's P-Image models on Scenario via MCP: text-to-image up to 8 MP, edits by instruction or mask, composites from up to 10 images, transparent cut-outs, a style reference, posters or packaging with exact in-image text, virtual try-on of garments on a person, or upscaling a still. Keywords: Pruna, P-Image 2, P-Image Edit, P-Image Ideogram, P-Image Try-On, P-Image Upscale, txt2img, img2img, inpaint, thinking, turbo."
 license: MIT
 ---
 
@@ -23,10 +23,10 @@ Treat `model_schema_get` as the contract. Rules below marked "to test" come from
 guidance or from practitioner reports on related open-weight models, untested on Scenario at
 authoring time: check the first output.
 
-Connection and the core loop: see the `scenario` skill in this repo. If a sibling skill named here
-is missing from your available skills, load it with `skill_get` (Scenario MCP) or ask the user to
-install it (https://github.com/scenario-labs/skills#install); unattended, proceed from tool schemas
-and flag the gap.
+Connection and the core loop: see the `scenario` skill. If a sibling skill named here is missing
+from your available skills, load it with `skill_get` (Scenario MCP) or ask the user to install it
+(https://github.com/scenario-labs/skills#install); unattended, proceed from tool schemas and flag
+the gap.
 
 Unattended, every billed call counts (drafts, comparisons, retries, `prompt_spark`): stay inside the
 task's budget or count, else report the price and stop.
@@ -95,15 +95,16 @@ Facts an agent guesses wrong:
   prompt, `high` can add detail nobody asked for. Raise one step only when a named requirement
   failed.
 - **P-Image 2.** Draft with `mode: "speed"` or `"cost"` (cheapest, may wait longer) at a low
-  `megapixels`, then finish in `quality`. `max` takes 20 to 40 seconds longer. 8 MP is generated at
-  4 MP and upscaled. A size or mode change may give a different image on the same seed (to test).
+  `megapixels`, then finish in `quality`. A run with references is billed at 1 MP or more, so going
+  lower saves nothing. `max` takes 20 to 40 seconds longer. 8 MP is generated at 4 MP and upscaled.
+  A size or mode change may give a different image on the same seed (to test).
 - **P-Image Edit.** Keep `turbo: true` for a simple single change. Set `turbo: false` for
   composites, text edits, and restyles: the schema recommends it for complicated tasks. At authoring
-  time, a first composite run with `turbo: false` kept image 1's ratio and scene and added a contact
-  shadow. But "about one quarter of the frame height" gave a bottle at 44 percent. And "keep the
-  label from image 2" made it draw a label the source bottle did not have. The rerun that passed
-  (about 28 percent of the height, no label) stated the size as a scene fact and the label as an
-  exclusion, as in the worked example below. Name only what image 2 really has.
+  time, a first composite with `turbo: false` kept image 1's ratio and scene. But "about one quarter
+  of the frame height" gave a bottle at 44 percent, and "keep the label from image 2" drew a label
+  the source bottle did not have. The rerun that passed (about 28 percent, no label) stated the size
+  as a scene fact and the label as an exclusion, as in the worked example below. Name only what
+  image 2 really has.
 - **P-Image Try-On.** Each garment image adds cost. The schema advises against `turbo` with four or
   more garments, and recommends up to 6 garments although 11 are accepted.
 - **P-Image Upscale.** Use it as a finisher on an approved image. Outputs of 5 MP or more cost more.
@@ -166,6 +167,7 @@ Hard limits decide first:
 - No size control on P-Image Edit beyond the ratio. Read the delivered size with `asset_get`.
 - No reference image on P-Image Ideogram.
 - No edge, depth, or pose map on any member, except the pose image of P-Image Try-On.
+- Crops, exact composites, and other tool-model edits: `scenario-image-editing`.
 
 Each job then has two lanes. Purpose-built: a member with fixed inputs for the job (try-on, upscale,
 text rendering). General-purpose: a frontier image model that generates and edits from many
@@ -177,8 +179,8 @@ only inside the task's budget or count; otherwise report both prices.
 ## Worked example: a product placed into a scene
 
 1. `search` with `target="models"`, `query="p-image"`, `public=true`. Take the edit member, e.g.
-   `model_p-image-editing` (a live hit at authoring time: re-discover each session). Stop and report
-   on `no_match`.
+   `model_p-image-editing` (a live hit at authoring time: re-discover each session). No hit: stop
+   and report.
 2. `model_schema_get` with that id: field names, the `turbo` default, and the ratio list.
 3. `upload_asset` the scene photo and the product photo (see the `scenario` skill) for two asset
    ids.
@@ -220,15 +222,10 @@ check only when the brief depends on that property.
 - **Upscale fidelity** (`upscaleMode`, `enhanceRealism` off, Upscale): a megapixel target or factor,
   with the least deviation.
 
-## Related skills
-
-- `scenario-image-editing`: for crops, composites, and other tool-model edits.
-
 ## Common mistakes
 
 - Picking the Deprecated first P-Image from `search`: use P-Image 2.
 - Sending two references with a `mask`, or a mask outside `mode: "quality"`.
-- Setting `imageSize: "2K"` together with `aspectRatio: "custom"`: the size is ignored.
 - Upscaling a rejected image to rescue it: the upscaler does not fix a weak source.
 - Writing a prompt for flat-lay garments on P-Image Try-On, or sending eyewear, gloves, or handheld
   items.

@@ -21,7 +21,7 @@ No member takes a mask. A local edit is steered by the wording of the prompt or 
 the image before upload. Treat `model_schema_get` as the contract: field names differ between the
 lines.
 
-Connection and the core loop: see the `scenario` skill in this repo. Model-agnostic image work: the
+Connection and the core loop: see the `scenario` skill. Model-agnostic image work: the
 `scenario-image` skill. Views that must agree in shape: the `scenario-orbit-views` skill. If a
 sibling skill named here is missing from your available skills, load it with `skill_get` (Scenario
 MCP) or ask the user to install it (https://github.com/scenario-labs/skills#install); unattended,
@@ -154,7 +154,8 @@ Hard limits that send the job elsewhere, through `recommend` unless a skill abov
 
 - a region that must stay pixel-identical, or a mask-driven inpaint;
 - a size outside the presets on Qwen Image, or above 2048 pixels a side on Qwen Edit;
-- upscaling, background removal with real alpha, or vector output;
+- upscaling without redrawing (`scenario-image-editing`), background removal with real alpha, or
+  vector output;
 - views that must agree in shape for 3D work;
 - dense or long copy, real logos, and non-English lettering.
 
@@ -209,11 +210,6 @@ check only when the brief depends on that property.
 - **Exclusions and literal wording** (Qwen Image `negativePrompt`, `promptExtend` off): keep things
   out and the prompt used as written.
 - **Layer split** (Layered `numLayers`, `description`): 2 to 8 layers, split steered by a caption.
-
-## Related skills
-
-- `scenario-image-editing`: when an image must be upscaled without redrawing.
-- `scenario-image`: for what image families share.
 
 ## Common mistakes
 

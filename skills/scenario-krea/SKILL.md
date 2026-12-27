@@ -188,7 +188,7 @@ Use what the job already returns, then one local look at the file.
 - **Tagged references** (`referenceImages`, 1 to 8 on Krea 3 Edit, cited `<image-1>` to
   `<image-8>`): each image gets a role, so a person, product or scene carries into the result.
 - **Thinking level** (`thinkingLevel` on the Krea 3 members): plans a complex prompt first; `high`
-  on the edit member keeps unedited areas and fixes required text.
+  on the edit member keeps unedited areas of a single input image and fixes required text.
 - **Negative prompt and seed** (`negativePrompt` with `model: "berry"`; `seed` on every member):
   keep named things out; one fixed seed compares settings.
 

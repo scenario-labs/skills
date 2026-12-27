@@ -10,9 +10,10 @@ license: MIT
 
 Retro Diffusion is a pixel-art family on Scenario with three members: a still generator, an
 animation generator, and a tile generator. All three draw on the final pixel grid, so `width` and
-`height` are the real size of the asset in pixels (16 to 384 at authoring time), never a resolution
-to scale down from. Each member also takes an image in, so the family restyles a picture into pixel
-art, animates an existing sprite, and varies an existing tile, on top of generating from text.
+`height` are the real size of the asset in pixels (at authoring time 16 to 384 on the still and tile
+members, 24 to 96 on animation), never a resolution to scale down from. Each member also takes an
+image in, so the family restyles a picture into pixel art, animates an existing sprite, and varies
+an existing tile, on top of generating from text.
 
 The family is the wrong instrument for anything that is not pixel art, for canvases past its pixel
 ceiling, and for motion outside its fixed animation types.
@@ -50,13 +51,13 @@ Jobs and the input that triggers each (names and caps from the live schema, at a
 
 Member differences:
 
-| Contract | Plus                            | Animation                    | Tile                            |
-| -------- | ------------------------------- | ---------------------------- | ------------------------------- |
-| Size     | 16 to 384 px per side           | locked by `style`, see below | 16 to 384 px, per tile          |
-| `style`  | a default plus 18 asset presets | 4 animation types            | 6 tile modes                    |
-| Image in | `image`, `inputPalette`         | `image`                      | `image`, `extraImage`           |
-| Outputs  | `numOutputs` 1 to 10            | one per run                  | `numOutputs` 1 to 10            |
-| Output   | still, optional transparency    | animated GIF or PNG sheet    | sheet larger than the tile size |
+| Contract | Plus                         | Animation                    | Tile                            |
+| -------- | ---------------------------- | ---------------------------- | ------------------------------- |
+| Size     | 16 to 384 px per side        | locked by `style`, see below | 16 to 384 px, per tile          |
+| `style`  | a default plus 18 presets    | 4 animation types            | 6 tile modes                    |
+| Image in | `image`, `inputPalette`      | `image`                      | `image`, `extraImage`           |
+| Outputs  | `numOutputs` 1 to 10         | one per run                  | `numOutputs` 1 to 10            |
+| Output   | still, optional transparency | animated GIF or PNG sheet    | sheet larger than the tile size |
 
 All three share `prompt` (required, 2,048 characters), `seed`, and `bypassPromptExpansion`. All
 three also take an image input, although the catalog lists them under `txt2img` only. With a source
@@ -77,10 +78,11 @@ On the animation member the `style` decides the canvas:
 | `small_sprites`                          | 32 by 32 only |
 | `vfx`                                    | 24 to 96 px   |
 
-A 64 px walk cycle is a schema limit, never a prompt problem. Frame count, frame rate and loop
-closure are not inputs: read them from the returned file. The four animation types are the whole
-motion vocabulary. Walk styles draw the four cardinal directions; a scripted action, an exact frame
-count or a diagonal walk belong to another lane (see `scenario-sprite-animation`).
+A 64 px walk cycle is a schema limit, never a prompt problem. `dry_run` prices a size the style
+excludes without an error, so check the table yourself. Frame count, frame rate and loop closure are
+not inputs: read them from the returned file. The four animation types are the whole motion
+vocabulary. Walk styles draw the four cardinal directions; a scripted action, an exact frame count
+or a diagonal walk belong to another lane (see `scenario-sprite-animation`).
 
 On the tile member `width` and `height` are the size of one tile. The returned tileset sheet is
 larger: with `style: "tileset"` and 16 by 16 it came back as 64 by 80 px, 4 by 5 tiles, mixing grass
@@ -124,7 +126,7 @@ every frame of a character that carries something.
 
 1. `search` with `target="models"`, `query="retro diffusion"`, `public=true`. Take the still member,
    e.g. `model_retrodiffusion-plus` (a live hit at authoring time: re-discover each session), and
-   the animation member. Stop and report on `no_match`.
+   the animation member. No hit: stop and report.
 2. `model_schema_get` on the still member and on the animation member. Read the `style` values and
    the size bounds.
 3. `model_run` on the still member with `dry_run=true` and
@@ -171,7 +173,7 @@ Keep checks light: use what the job already returns, then one local look at the 
 check only when the brief depends on that property.
 
 - Read the size with PIL: `width` and `height` are the real pixels (a 16 px tileset came back 64x80,
-  4x5 tiles; a restyle at 64 came back 64x64), and a sheet's sides are multiples of 16.
+  4x5 tiles; a restyle at 64 came back 64x64).
 - Transparent sprite: PIL mode `RGBA` and a corner alpha of 0.
 - Slice a tile or animation sheet along its grid and count the tiles or frames against what was
   asked; read the grid from the file.

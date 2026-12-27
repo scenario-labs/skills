@@ -60,7 +60,8 @@ FIBO runs in one of three modes, and the schema states they cannot be combined:
 
 One of `prompt`, `referenceImages` or `structuredPrompt` must be set.
 
-Sizing is `aspectRatio` (21 values, default `1:1`) and `resolution`, which is a cost input:
+Sizing is `aspectRatio` (21 values, default `1:1`) and `resolution`, a cost input that `dry_run`
+priced the same at both values at authoring time:
 
 - `1MP` (default) gives about one megapixel at every ratio: 1024 by 1024, or 1408 by 792 at 16:9.
 - `4MP` sets the longer side to 2048 px. Only `1:1` reaches four megapixels; 16:9 gives 2048

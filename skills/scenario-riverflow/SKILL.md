@@ -132,7 +132,7 @@ Unattended, only inside the task's budget or count; otherwise report both prices
 
 1. `search` with `target="models"`, `query="riverflow"`, `public=true`. Keep the two current hits,
    Fast and Pro, e.g. `model_sourceful-riverflow-2-5-fast` (a live hit at authoring time:
-   re-discover each session, and skip any hit tagged Deprecated). Stop and report on `no_match`.
+   re-discover each session, and skip any hit tagged Deprecated). No hit: stop and report.
 2. `model_schema_get` on both: confirm the caps in the table above.
 3. `upload_asset` the product photo (see the `scenario` skill). Host the font file at a link.
 4. Draft on the Fast member: `model_run` with `dry_run=true` and
