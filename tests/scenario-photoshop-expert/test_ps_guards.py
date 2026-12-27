@@ -27,6 +27,7 @@ import ps_gameart  # noqa: E402
 import ps_generative  # noqa: E402
 import ps_keyart  # noqa: E402
 import ps_mockup  # noqa: E402
+import ps_retouch  # noqa: E402
 import ps_run  # noqa: E402
 import ps_upscale  # noqa: E402
 
@@ -261,6 +262,12 @@ class GateTest(unittest.TestCase):
             with mock.patch.object(ps_keyart, "_run", lambda *a, **k: {"fits": fits, "srgb": srgb}), \
                     tempfile.TemporaryDirectory() as tmp:
                 self.assertEqual(quiet(ps_keyart.main, ["export", os.path.join(tmp, "a.jpg"), "1000"]), code)
+
+    def test_frequency_separation_verify_fails_the_shell(self):
+        for worst, passed, code in ((2, True, 0), (3, False, 1)):
+            with mock.patch.object(ps_retouch.ps_gates, "diff", lambda *a, **k: {"worst": {"mean": 0.1, "max": worst}}):
+                self.assertIs(ps_retouch.verify_fs()["passed"], passed)
+                self.assertEqual(quiet(ps_retouch.main, ["verify"]), code)
 
     def test_flat_when_the_blacks_are_crushed(self):
         base = [(v, v, v) for v in range(100, 200)]

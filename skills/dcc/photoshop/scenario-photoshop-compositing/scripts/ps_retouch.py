@@ -10,7 +10,8 @@ Library:
                                    # empty clipped "Retouch (tone)", High Frequency (Texture) in
                                    # Linear Light; Apply Image branch picked from the bit depth
   RT.verify_fs(group="Frequency Separation", reference=None)
-                                   # |FS group - source| (max <= 2 at 8-bit, 0 to 1 at 16-bit)
+                                   # |FS group - source| (max <= 2 at 8-bit, 0 to 1 at 16-bit);
+                                   # passed: max <= 2
   RT.highpass_smoother(r1=None, r2=None)
                                    # inverted High Pass stack: Smart Object, Vivid Light, High Pass
                                    # then Gaussian as Smart Filters, hide-all mask to paint in
@@ -19,7 +20,7 @@ Library:
 Shell:
   python3 ps_retouch.py radius [--region l,t,r,b|selection]
   python3 ps_retouch.py fs [--radius R] [--source visible|layer]
-  python3 ps_retouch.py verify [--group NAME] [--reference NAME]
+  python3 ps_retouch.py verify [--group NAME] [--reference NAME]    # exits 1 when it fails
   python3 ps_retouch.py smoother [--r1 R] [--r2 R]
   python3 ps_retouch.py dodgeburn
   python3 ps_retouch.py skin [--region selection|l,t,r,b]
@@ -259,7 +260,9 @@ def verify_fs(group="Frequency Separation", reference=None):
     """reference: the layer the FS was built from (default: the stamp FS made)."""
     if reference is None:
         reference = "FS source (stamp visible)"
-    return ps_gates.diff(group, reference)
+    d = ps_gates.diff(group, reference)
+    d["passed"] = d["worst"]["max"] <= 2
+    return d
 
 
 def highpass_smoother(r1=None, r2=None, undo="Scenario: High Pass smoother"):
@@ -315,7 +318,7 @@ def main(argv):
         print(json.dumps({"ok": False, "error": str(e)}))
         return 1
     print(json.dumps({"ok": True, "result": out}, indent=1))
-    return 0
+    return 1 if cmd == "verify" and not out["passed"] else 0
 
 
 if __name__ == "__main__":
