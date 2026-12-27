@@ -46,3 +46,23 @@ How skills.sh, the installer picker, and the install commands work. [AGENTS.md](
   - A skills.sh pack URL (`npx skills add https://skills.sh/p/<id>`) is the only install that
     preselects a set. Packs are created manually on skills.sh behind a Vercel sign-in (no CLI or
     API); pack links belong in README.md's Install section.
+
+## Plugin uploads for claude.ai and Claude Desktop
+
+Try adding `scenario-labs/skills` as a marketplace first. Support in these clients is unverified. If
+the marketplace fails to load, use **Customize > Plugins > Add > Upload plugin** with a grouping ZIP
+from the [latest release](https://github.com/scenario-labs/skills/releases/latest). Choose only the
+groupings you need because every enabled skill description loads at startup.
+
+`pnpm plugins:build` creates `dist/plugins/scenario-<group-slug>.zip` for each core grouping in
+`skills.sh.json`. The plugin folder uses the same slug as the marketplace without its position
+prefix. It contains `.claude-plugin/plugin.json` with the version from `version.txt`, `.mcp.json`
+for the Scenario HTTP connector and `skills/` with the grouping plus `scenario`. Each skill's
+top-level `README.md` stays out of the archive. Expert tools require local software beyond the
+sandbox. The build skips expert groupings and rejects mixed groupings, unknown skills and a missing
+`scenario`.
+
+A single skill ZIP can break sibling links. For example, `scenario-chatgpt-pet-update` uses scripts
+from `scenario-chatgpt-pet-create` in the Socials grouping. Before writing any ZIP, the build checks
+local Markdown links and images against the files in that plugin. `pnpm plugins:check` runs the same
+checks without writing files.

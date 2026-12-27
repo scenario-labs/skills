@@ -28,7 +28,11 @@ const env = Object.fromEntries(
 function repo(t) {
   const root = mkdtempSync(join(tmpdir(), "skills-manifest-"));
   t.after(() => rmSync(root, { recursive: true, force: true }));
-  for (const file of ["generate-plugin-manifest.mjs", "lib/skills.mjs"]) {
+  for (const file of [
+    "generate-plugin-manifest.mjs",
+    "lib/plugin-name.mjs",
+    "lib/skills.mjs",
+  ]) {
     mkdirSync(dirname(join(root, "scripts", file)), { recursive: true });
     copyFileSync(join(scripts, file), join(root, "scripts", file));
   }

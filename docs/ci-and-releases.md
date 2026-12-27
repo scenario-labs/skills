@@ -23,6 +23,11 @@ and releases" states which commit types release and which files release-please o
   [scenario.com/changelog](https://www.scenario.com/changelog). It hangs off the
   `release: published` event, not the release-please run, because release-please reports a created
   release exactly once. Re-run a failed post from the Actions tab, or dispatch it by tag.
+- `.github/workflows/publish-plugins.yml` also runs on `release: published`. It checks out the tag,
+  installs with the frozen lockfile and runs `pnpm plugins:build` with system `zip`. Each core
+  grouping gets a ZIP in `dist/plugins/`. The job uses its GitHub token to upload the ZIPs. To
+  retry, dispatch the workflow with the release tag. Runs for the same tag are serialized and
+  replace matching assets.
 - Because release-please owns `CHANGELOG.md`, it sits in `.prettierignore`, where it also keeps
   prettier from rewriting release-please's `*` bullets. It also sits in cspell's ignorePaths, as a
   guard should the spell-check globs widen; `scripts/check-spelling.sh` does not reach it today.
@@ -76,6 +81,9 @@ of its checks as a separate step:
     per-folder one, so a new file is checked. `ruff.toml` says how to review and recount them.
 - **`pnpm groupings`**: every skill sits in a `skills.sh.json` grouping, every listed skill exists,
   and the file satisfies the published skills.sh schema.
+- **`pnpm plugins:check`** validates each core grouping with `scenario` included. Absolute local
+  links, paths outside the plugin and missing files in Markdown links or images fail validation and
+  CI before release.
 - **`pnpm manifest:check`**: the plugin marketplace manifest matches `skills.sh.json`.
 - **`pnpm skills-manifest:check`**: `skills-manifest.json` matches the skill frontmatter,
   `skills.sh.json`, and `scenario-agent.json` ([skills-manifest.md](skills-manifest.md)).

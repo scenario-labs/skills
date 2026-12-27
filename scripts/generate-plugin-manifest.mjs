@@ -23,6 +23,7 @@ import { execFileSync } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { pluginNameOf } from "./lib/plugin-name.mjs";
 import { listSkills, listSkillsFromPaths } from "./lib/skills.mjs";
 
 process.chdir(path.join(path.dirname(fileURLToPath(import.meta.url)), ".."));
@@ -33,12 +34,6 @@ const bail = (message) => {
   console.error(message);
   process.exit(1);
 };
-
-const pluginNameOf = (title) =>
-  title
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-+|-+$/g, "");
 
 // `source` names the skills.sh.json being read in error messages.
 function render(source, read, skills) {
