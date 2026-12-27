@@ -18,7 +18,8 @@ FAULTS names the broken behaviors to play, so a test can prove the matching chec
   lang_no_endcard (a language run never reaches its end card), clipped_counter (a number cut by the right edge
   whose digits change every sample).
 Not faults but page options: applovin_analytics (the applovin file loads ALPlayableAnalytics, as with
-build.py --applovin-analytics), payoff_rect (qa() gives one global payoffRect and no payoffRects).
+build.py --applovin-analytics), payoff_rect (qa() gives one global payoffRect and no payoffRects),
+holding_scores (a finger kept down scores again every 0.2 s, as a squad that auto-fires up its lane).
 """
 
 import json
@@ -58,7 +59,7 @@ def near(x, y, rect):
 
 class Mouse:
     def __init__(self, page):
-        self.page, self.x, self.y = page, 0.0, 0.0
+        self.page, self.x, self.y, self.pressed = page, 0.0, 0.0, False
 
     def move(self, x, y, steps=1):
         self.x, self.y = x, y
@@ -66,10 +67,12 @@ class Mouse:
 
     def down(self):
         self.page.mouse_log.append(("down", round(self.x, 2), round(self.y, 2)))
+        self.pressed = True
         self.page.tap(self.x, self.y)
 
     def up(self):
         self.page.mouse_log.append(("up",))
+        self.pressed = False
 
     def click(self, x, y):
         self.x, self.y = x, y
@@ -179,6 +182,8 @@ class Page:
     def update(self):
         if self.endcard or (self.touched and "hangs_after_first_touch" in FAULTS):
             return
+        if "holding_scores" in FAULTS and self.mouse.pressed and self.result is None and self.t - self.last_tap >= 0.2:
+            self.tap(self.mouse.x, self.mouse.y)
         if self.result is None and self.touched:
             if self.score >= GOAL and "cant_win" not in FAULTS:
                 self.finish("win")
