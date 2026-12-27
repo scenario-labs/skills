@@ -203,13 +203,12 @@ cells from one side to the other; a re-render (P4) or a flatter source fixes it 
 
 ## P6. Maps from the approved albedo
 
-Status: `IO.place` and `tile_check(layer=...)` paths verified live; map extraction and the invert
-job are not tested.
+Status: verified live, paid extraction and the 2x2 repair included; the invert job is not tested.
 
 ```python
 # Scenario MCP (scenario-textures): extract maps from the exported albedo (P7 first export).
-# Ask for normal, roughness or smoothness, metallic, height. Confirm which one the extractor
-# returned: a roughness request can come back labeled smoothness. A visibly wet or polished area
+# Ask for normal, roughness or smoothness, metallic, height, and AO where the member returns it.
+# Confirm which one the extractor returned: a roughness request can come back labeled smoothness. A visibly wet or polished area
 # reads dark in roughness, bright in smoothness.
 maps = {"Normal": OUT + "/maps/normal.png", "Roughness": OUT + "/maps/roughness.png",
         "Metallic": OUT + "/maps/metallic.png", "Height": OUT + "/maps/height.png"}
@@ -257,8 +256,24 @@ res = ps_run.run(INV.replace("%ARGS%", args), undo="Scenario: Invert map")
 assert res["ok"], res
 ```
 
-GATE: every map has the albedo's size and passes the seam ratio; a map that fails was not extracted
-from the tile as it wraps, so re-extract rather than repair it.
+GATE: every map has the albedo's size, passes the seam ratio, and shows no line around each tile in
+its 3x3 repeat. `tile_check` compares only the step across the wrap, so it passes a map whose edges
+are equally dark on both sides: one paid occlusion map did.
+
+A map that fails was not extracted from the tile as it wraps, and the same run again returned the
+same map. Extract from a 2x2 repeat of the albedo instead (a new paid job, so quote it), then keep
+one middle period, put back in phase with the albedo:
+
+```python
+from PIL import Image, ImageChops
+big = Image.new("RGB", (2 * W, 2 * H))       # upload this repeat, not the single tile
+for x in (0, W):
+    for y in (0, H):
+        big.paste(albedo, (x, y))            # albedo: the exported tile, opened with Pillow
+# m = the map returned for `big`, at 2W x 2H
+one = m.crop((W // 2, H // 2, W // 2 + W, H // 2 + H))
+ImageChops.offset(one, W // 2, H // 2).save(OUT + "/maps/ao.png")
+```
 
 ## P7. Export and pack
 
@@ -274,7 +289,7 @@ n = GA.export_texture(OUT + "/out/cobble_normal_1024.png", size=1024, data=True,
 r = GA.export_texture(OUT + "/out/cobble_rough_1024.png", size=1024, data=True, gray=True,
                       layer="Roughness")
 # Unity HDRP mask map: R metallic, G ambient occlusion, B detail mask, A smoothness (HDRP manual).
-# No AO bake here: 255 is no occlusion. No detail map: 0.
+# 255 is no occlusion: pass the AO layer's name instead when there is one. No detail map: 0.
 m = GA.pack_channels(OUT + "/out/cobble_mask_1024.tga", "Metallic", 255, 0, a="Smoothness",
                      size=1024)
 assert all(x["pow2"] for x in (d, n, r, m)), (d, n, r, m)
