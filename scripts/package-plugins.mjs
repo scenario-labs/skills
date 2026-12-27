@@ -40,6 +40,29 @@ function addSkill(files, skill) {
   }
 }
 
+// An indented code block starts after a blank line and holds no links. Indented
+// text under a list item is list content, so its links are still checked.
+function withoutIndentedCode(markdown) {
+  let blank = true;
+  let code = false;
+  let list = false;
+  return markdown
+    .split("\n")
+    .map((line) => {
+      if (/^[ \t]*\r?$/.test(line)) {
+        blank = true;
+        return line;
+      }
+      const indented = /^(?: {4}| {0,3}\t)/.test(line);
+      if (/^ {0,3}(?:[-*+]|\d{1,9}[.)])[ \t]/.test(line)) list = true;
+      else if (blank && !/^[ \t]/.test(line)) list = false;
+      code = indented && !list && (blank || code);
+      blank = false;
+      return code ? "" : line;
+    })
+    .join("\n");
+}
+
 // Inline links and images share a destination syntax. Reference links store
 // their destination in a separate [label]: definition. Escape pairs (\\ and
 // \`) are consumed before a backtick can open a code span, so an escaped
@@ -50,15 +73,14 @@ function addSkill(files, skill) {
 // character at least as long; an unclosed block runs to the end of input.
 // A line with more backticks after a backtick run is inline code, not a fence.
 function* destinations(markdown) {
-  const prose = markdown
-    .replace(
-      /^ {0,3}((`|~)\2{2,})(?!\2|(?<=`)[^\n]*`).*?(?:^ {0,3}\1\2*[ \t]*\r?$|(?![\s\S]))/gms,
-      "",
-    )
-    .replace(
-      /\\[\\`]|(`+)(?:(?:(?!\r?\n[ \t]*\r?\n)[\s\S])*?(?<!`)\1(?!`))?/g,
-      (match, ticks) => (ticks && match.length > ticks.length ? "" : match),
-    );
+  const unfenced = markdown.replace(
+    /^ {0,3}((`|~)\2{2,})(?!\2|(?<=`)[^\n]*`).*?(?:^ {0,3}\1\2*[ \t]*\r?$|(?![\s\S]))/gms,
+    "",
+  );
+  const prose = withoutIndentedCode(unfenced).replace(
+    /\\[\\`]|(`+)(?:(?:(?!\r?\n[ \t]*\r?\n)[\s\S])*?(?<!`)\1(?!`))?/g,
+    (match, ticks) => (ticks && match.length > ticks.length ? "" : match),
+  );
   const links =
     /(?:\]\(|^ {0,3}\[[^\]\n]+\]:)\s*(?:<([^>\n]+)>|((?:\\.|[^\s()\\]|\([^()\s]*\))+))/gm;
   for (const match of prose.matchAll(links)) {

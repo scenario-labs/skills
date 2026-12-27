@@ -147,6 +147,32 @@ test("skips links in a fenced block closed by a longer run", (t) => {
   }
 });
 
+test("skips links in an indented code block", (t) => {
+  const { write, run } = fixture(t);
+  for (const block of [
+    "    [x](missing.md)",
+    "Example:\n\n    [x](missing.md)\n\n    [y](missing.md)\n\nDone.",
+    "Example:\n\n\t[x](missing.md)",
+    "Example:\r\n\r\n    [x](missing.md)\r\n",
+  ]) {
+    write("skills/update/references/example.md", block);
+    run("--check");
+  }
+});
+
+test("checks indented links that are not code", (t) => {
+  const { write, run } = fixture(t);
+  for (const text of [
+    "A paragraph\n    [x](missing.md)",
+    "- item\n\n    [x](missing.md)",
+    "    code\n\n[x](missing.md)",
+    "    code\n[x](missing.md)",
+  ]) {
+    write("skills/update/references/example.md", text);
+    assert.throws(() => run("--check"), /invalid plugin link/);
+  }
+});
+
 test("rejects unknown skills, mixed groups and missing scenario", (t) => {
   const { cwd, write, run } = fixture(t);
   function configure(skills) {
