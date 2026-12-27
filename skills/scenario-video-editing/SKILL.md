@@ -31,7 +31,8 @@ crossfading two clips is a concat transition.
 
 | Need                  | Model or query                                                           |
 | --------------------- | ------------------------------------------------------------------------ |
-| Grade or stylize      | `filters={"tags": ["Post Processing"]}`, plus the effect name as `query` |
+| Grade                 | `filters={"tags": ["color-grade"]}`, plus the effect name as `query`     |
+| Stylize               | `filters={"tags": ["effects", "tool"]}`, plus the effect name as `query` |
 | Trim to a range       | `model_scenario-video-cut` (`startTime`, `endTime`)                      |
 | Cut into segments     | `model_scenario-video-split` (`cutPoints`; N points give N+1 clips)      |
 | Rescale or re-encode  | `model_scenario-resize-video`                                            |

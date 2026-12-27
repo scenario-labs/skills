@@ -25,13 +25,13 @@ in the user's own words, which names the purpose-built tool and prices it agains
 editors; when it answers a utility job with general editors only, find the tool by name with
 `search` and `filters={"tags": ["tool"]}`, as the watermark row does:
 
-| Need                             | Route                                                                                                                                                                                                         |
-| -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| The effects family               | `search`, `filters={"tags": ["Post Processing"]}` (40 hits, image and video)                                                                                                                                  |
-| Upscale or enhance               | `search`, `filters={"tags": ["image-upscale"]}`                                                                                                                                                               |
-| Cutouts, relight, layers, vector | `recommend`: at authoring time each lane returned its purpose-built tool ranked by measured cost and latency against the general editors, where `search` returned the same tools with nothing to rank them by |
-| Watermarks, burned-in text       | `search`, `query="text remover"`, a name lookup: at authoring time `recommend` sent watermark removal to general instruction editors and missed the purpose-built Photoroom Text Remover                      |
-| Tiles, sheets                    | none: `model_scenario-image-slicer`, `model_scenario-grid-maker` (fixed first-party ids, each Scenario's single deterministic tool for its job)                                                               |
+| Need                             | Route                                                                                                                                                                                                             |
+| -------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| The effects family               | `search` twice, image and video in both: `filters={"tags": ["effects", "tool"]}` (26 hits) and `filters={"tags": ["color-grade"]}` (12 hits: color correction, LUT, tint, desaturate, dodge and burn, parabolize) |
+| Upscale or enhance               | `search`, `filters={"tags": ["image-upscale"]}`                                                                                                                                                                   |
+| Cutouts, relight, layers, vector | `recommend`: at authoring time each lane returned its purpose-built tool ranked by measured cost and latency against the general editors, where `search` returned the same tools with nothing to rank them by     |
+| Watermarks, burned-in text       | `search`, `query="text remover"`, a name lookup: at authoring time `recommend` sent watermark removal to general instruction editors and missed the purpose-built Photoroom Text Remover                          |
+| Tiles, sheets                    | none: `model_scenario-image-slicer`, `model_scenario-grid-maker` (fixed first-party ids, each Scenario's single deterministic tool for its job)                                                                   |
 
 Reframe ids below are authoring-time hits: re-discover them.
 
