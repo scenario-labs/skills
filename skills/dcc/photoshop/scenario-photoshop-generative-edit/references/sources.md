@@ -50,7 +50,7 @@ All pages accessed 2026-10-18; dates are the page's own.
 | [Non-Adobe models in Adobe products](https://helpx.adobe.com/creative-cloud/apps/generative-ai/non-adobe-models-in-adobe-products.html)                                                     | 2026-09-10   | the partner lineup changes between releases             |
 | [Generative credits FAQ](https://helpx.adobe.com/creative-cloud/apps/generative-ai/generative-credits-faq.html)                                                                             | not recorded | which Photoshop features spend credits                  |
 | [Photoshop 27.10 announcement](https://community.adobe.com/announcements-710/photoshop-27-10-new-ai-editing-tools-light-adjustment-layer-and-more-1639062)                                  | 2026-08-28   | masks for generative edits, Markup, Prompt to edit      |
-| [UXP Document class](https://developer.adobe.com/photoshop/uxp/2022/ps-reference/classes/document/)                                                                                         | not recorded | `generativeUpscale` is the one generative call          |
+| [UXP Document class](https://developer.adobe.com/photoshop/uxp/2022/ps-reference/classes/document)                                                                                          | not recorded | `generativeUpscale` is the one generative call          |
 | Adobe Learn, Photoshop on the web tutorial by Jesús Ramirez (URL and title name a model)                                                                                                    | 2026-08-07   | no memory between generations, the red-annotation trick |
 
 ## Measured

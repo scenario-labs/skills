@@ -59,8 +59,9 @@ Photoshop's Generative Upscale and Neural Filters, Windows.
   padding, then judge with the tone-blind `G.structure` and the red/cyan overlay.
 - **Auto-Align only on a measured gain.** Dinda runs Auto-Align Layers on a rasterized copy (Dinda
   [mSgSaisb6Kg 08:12]). Measured: on an already aligned restore it moved the layer 2.5 to 17 px and
-  made alignment worse 3 runs out of 3; on a copy drifted 3% and 8 px it fixed most of the drift.
-  `U.align` keeps it only when the structure score drops 10%.
+  made alignment worse 3 runs out of 3; on a copy drifted 3% and 8 px it lowered the structure score
+  every time (22.7 to between 11.1 and 20.0). `U.align` keeps it only when the structure score drops
+  10%.
 - **Lock what must not change with a blend mode.** Color mode keeps the original's tones and takes
   the restore's color: "This remains the exact same image" (Dinda [G5yuLhm0SdM 08:08]). The face
   must match; clothes may move a little (Dinda [knYusnpB9zI 01:06]). Luminosity mode does the
@@ -84,12 +85,13 @@ Photoshop's Generative Upscale and Neural Filters, Windows.
 
 `sys.path.insert(0, "<this skill>/scripts")`, then `import ps_upscale as U` (it puts the lead's
 `scripts/` on the path) and `import ps_io as IO, ps_gates as G, ps_review as R, ps_audit as A`. Each
-call is one `ps_run` job; after one raises or times out, recover as the lead's Quality gates say.
-Code: [procedures](references/procedures.md).
+editing call leaves one named History state, and `align` steps back its own; after one raises or
+times out, recover as the lead's Quality gates say. Code: [procedures](references/procedures.md).
 
 1. **Intake.** `A.doc_state()`: name, size, mode, bits, profile, layers. Note faces, text, gradients
    and damage. For a colorize on a Grayscale master, ask before switching it to RGB (Dinda
-   [G5yuLhm0SdM 12:32]). GATE: document read by name; job, fidelity and factor written.
+   [G5yuLhm0SdM 12:32]); unattended, work on a duplicate document. GATE: document read by name; job,
+   fidelity and factor written.
 2. **Prepare the input.** `prep = U.prepare_input(OUT + "/input.png", ratios=[...], max_px=n)`:
    merged pixels (or one layer) as sRGB 8-bit, padded with black to the nearest ratio, the source
    placed exactly, capped with Bicubic Sharper. Keep `prep`. For an upscale, also export the
@@ -100,15 +102,16 @@ Code: [procedures](references/procedures.md).
    `U.crops(OUT + "/base", boxes=[face, text, sky])`. GATE: the baseline read at 100%; if it holds,
    deliver it and quote nothing.
 4. **Candidates on the riskiest crop (paid).** `scenario` for the connection, `recommend`, the quote
-   and the user's yes; `scenario-image-editing` for upscale tool models, run on `risk.png`. Two
-   candidates, one quote: an upscale is judged by comparison. Price the crop and the full frame
-   first; when they quote the same, run the candidates on the full frame (P2b). GATE: one beats the
-   baseline's crop at 100% (`R.sheet` of both), else stop at the baseline.
+   and the user's yes; `scenario-image-editing` for upscale tool models, run on `risk.png`.
+   Unattended, run paid jobs only inside a budget or count the task states; otherwise report the
+   price and stop. Two candidates, one quote: an upscale is judged by comparison. Price the crop and
+   the full frame first; when they quote the same, run the candidates on the full frame (P2b). GATE:
+   one beats the baseline's crop at 100% (`R.sheet` of both), else stop at the baseline.
 5. **Winner on the full frame (paid).** Quote the winner on `prep["path"]`. In the stack,
    `L = U.place_result(p, "<label>, 2x scale", prep=prep, base=st["base"])`, then `U.crops` again.
-   GATE: `L["match"]["matches"]` (mean under 6 at 256 px); its `G.texture` near the baseline's or
-   above; every grid row read against [critique](references/critique.md). Stages 3 to 5 in this
-   order are not tested; P2 tests a stack built with two candidates.
+   GATE: `L["aspect_ok"]`; `L["match"]["matches"]` (mean under 6 at 256 px); its `G.texture` near
+   the baseline's or above; every grid row read against [critique](references/critique.md). Stages 3
+   to 5 in this order are not tested; P2 tests a stack built with two candidates.
 6. **Restore: land and align.** `scenario-image` runs the instruction restore or colorize, quoted,
    with a keep-clause such as "without changing anything about the image" (Dinda [knYusnpB9zI
    00:33]). `L = U.place_result(path, "Restore, take 1", prep=prep, base="Background")`: the source
@@ -116,7 +119,7 @@ Code: [procedures](references/procedures.md).
    Then `G.structure(layer, "Background")` per take (lower is better, relative only) and
    `R.overlay(out, "Background", layer)`: gray where aligned, red and cyan fringes where not. On
    visible drift, `r = U.align(layer, "Background")`. GATE: no fringe on the eyes; `r["kept"]` read;
-   `r["uncovered"]` all zero or cropped back.
+   `r["uncovered"]` and `r["bare_pct"]` zero, or cropped back.
 7. **Lock and blend.** `U.lock(layer, "color", base="Background")` keeps the original's tones under
    a colorize; `"luminosity"` keeps the original's color under an upscale. For a region mix, select
    it (Select Subject, a marquee, or the user), then `U.region_blend(layer, feather=8)`. GATE:

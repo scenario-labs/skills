@@ -15,9 +15,10 @@ Library:
       # place a model result as a smart object whose unpadded area covers the canvas exactly
       # (the padding falls outside the canvas). With base (a layer): "match", the difference
       # to it at a 256 px long side inside box, "matches" when its mean is under 6.
+      # "aspect_ok" False: the result's proportions are not the prepared ones, so it was stretched.
   U.build_stack(candidates, factor, name=None)
       # candidates = [{"path", "label"}]. A new document at source x factor: the original
-      # resized with Preserve Details 2.0 as the baseline, then one layer per candidate named
+      # resized with what is likely Preserve Details 2.0 as the baseline, then one layer per candidate named
       # "<label>, <N>x scale" with a white mask. Per candidate:
       #   size_ok, aspect_ok: the model's own output size against source x factor
       #   match: difference to the baseline at a 256 px long side; "matches" under 6. Catches
@@ -39,7 +40,8 @@ Library:
       # 12.8). Runs in a temporary document, so the user's Background stays a Background.
       # The aligned copy lands as "<layer>, aligned" above the result, which is hidden.
       # Returns structure_before/after, kept, moved [dx, dy] (center, px), scale [sx, sy],
-      # uncovered [l, t, r, b] (canvas px the aligned layer leaves bare).
+      # uncovered [l, t, r, b] (canvas px the aligned layer's box leaves bare) and bare_pct (the
+      # share of the canvas it leaves transparent: a rotation bares the corners inside the box).
   U.region_blend(layer, feather=8)
       # the current selection, feathered, becomes the layer's mask (replacing any old mask): one
       # candidate for the face, another for the rest. Returns the selection bounds and their
@@ -183,8 +185,11 @@ return {path: out, size: [w, h], padded: [W, H], pad: [l, t, W - w - l, H - h - 
 """
 
 PLACE_JS = r"""
+var held = psr_hold_selection(d);      // a transform with a live selection acts on it
 var L = pu_place_exact(ARGS.path, ARGS.bounds);
 L.name = ARGS.name;
+psr_return_selection(d, held);
+d.activeLayer = L;
 return {id: L.id, name: L.name, content_size: pu_so_size(L), bounds: ARGS.bounds};
 """
 
@@ -206,7 +211,7 @@ for (var i = ARGS.candidates.length - 1; i >= 0; i--) {
   pu_white_mask();
   made.unshift({id: L.id, name: L.name, content_size: pu_so_size(L)});
 }
-return {doc: s.name, size: [W, H], base: base.name, layers: made};
+return {doc: s.name, doc_id: s.id, size: [W, H], base: base.name, layers: made};
 """
 
 CROPS_JS = r"""
@@ -234,6 +239,7 @@ try {
     }
   }
 } finally {
+  app.activeDocument = d;               // a failed crop leaves its copy in front
   for (var v = 0; v < d.layers.length; v++) d.layers[v].visible = vis[v];
 }
 var cw = 0, ch = 0;
@@ -313,6 +319,17 @@ var after = pu_box(tl), out = {before: before, after: after, error: err};
 if (!err) {
   // Both layers are still targeted after the align, and setting activeLayer keeps both:
   // duplicate would copy the pair.
+  pu_select("pu_cand", false);
+  var sd = new ActionDescriptor(), sr = new ActionReference(), tr = new ActionReference();
+  sr.putProperty(pu_c("Chnl"), pu_c("fsel")); sd.putReference(pu_c("null"), sr);
+  tr.putEnumerated(pu_c("Chnl"), pu_c("Chnl"), pu_c("Trsp")); sd.putReference(pu_c("T   "), tr);
+  executeAction(pu_c("setd"), sd, DialogModes.NO);
+  var ac = t.channels.add(); t.selection.store(ac); t.selection.deselect();
+  t.activeChannels = [ac];
+  var ah = ac.histogram, cover = 0;
+  for (var q = 0; q < 256; q++) cover += q * ah[q];
+  out.bare_pct = Math.round(10000 * (1 - cover / 255 / (W * H))) / 100;
+  t.activeChannels = t.componentChannels; ac.remove();
   pu_select("pu_cand", false);
   var back = tl.duplicate(L, ElementPlacement.PLACEBEFORE);
   app.activeDocument = d;
@@ -394,8 +411,11 @@ def place_result(path, name, prep=None, base=None, box=None, undo="Scenario: Pla
         kx, ky = W / float(w), H / float(h)
         bounds = [-l * kx, -t * ky, (w + r) * kx, (h + b) * ky]
     out = _run(PLACE_JS, {"path": os.path.abspath(path), "name": name, "bounds": bounds}, undo=undo)
+    nw, nh = out["content_size"]
+    want = (bounds[2] - bounds[0]) / float(bounds[3] - bounds[1])
+    out["aspect_ok"] = abs(nw / float(nh) / want - 1) <= 0.01
     if base is not None:
-        out["match"] = _match(name, base, W, H, box)
+        out["match"] = _match(out["id"], base, W, H, box)      # by id: names repeat across takes
     return out
 
 
@@ -410,6 +430,7 @@ def build_stack(candidates, factor, name=None, base_name=None):
             "name": name or "%s, %sx candidates" % (os.path.splitext(doc)[0], label),
             "base_name": base_name or "Original, Preserve Details 2.0, %sx scale" % label}
     out = _run(STACK_JS, args)
+    ps_run.follow(out["doc_id"])
     W, H = out["size"]
     src = [int(round(W / float(factor))), int(round(H / float(factor)))]
     base_tex = G.texture(layer=out["base"])["energy"]
@@ -418,9 +439,9 @@ def build_stack(candidates, factor, name=None, base_name=None):
         nw, nh = L["content_size"]
         L["size_ok"] = abs(nw - W) <= 1 and abs(nh - H) <= 1
         L["aspect_ok"] = abs(nw / float(nh) - W / float(H)) <= 1.0 / min(W, H) * 2
-        L["match"] = _match(L["name"], out["base"], W, H)
-        L["texture_change"] = G.diff(L["name"], out["base"], size=src)["worst"]["mean"]
-        L["detail"] = G.texture(layer=L["name"])["energy"]
+        L["match"] = _match(L["id"], out["base"], W, H)
+        L["texture_change"] = G.diff(L["id"], out["base"], size=src)["worst"]["mean"]
+        L["detail"] = G.texture(layer=L["id"])["energy"]
         L["detail_vs_base"] = round(L["detail"] / base_tex, 2) if base_tex else None
     return out
 
@@ -462,9 +483,14 @@ def align(layer, base, name=None, gain=0.9, undo="Scenario: Align result"):
     out = _run(ALIGN_JS, {"layer": _key(layer), "base": _key(base), "name": name}, undo=undo)
     if out.get("error"):
         raise RuntimeError("Auto-Align failed: " + out["error"])
-    after = G.structure(out["id"], _key(base))["score"]
-    out["structure_before"], out["structure_after"] = before, after
-    out["kept"] = after <= before * gain
+    try:
+        after = G.structure(out["id"], _key(base))["score"]
+        out["structure_before"], out["structure_after"] = before, after
+        out["kept"] = after <= before * gain
+    except Exception:
+        # The result is hidden by now: a failed reading must not leave it that way.
+        _run(STEP_BACK_JS, {"undo": undo, "layer": _key(layer), "visible": bool(vis)})
+        raise
     if not out["kept"]:
         _run(STEP_BACK_JS, {"undo": undo, "layer": _key(layer), "visible": bool(vis)})
     b0, b1 = out["before"], out["after"]

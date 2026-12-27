@@ -9,6 +9,7 @@ API, executeAsModal, secure storage) are out of its reach.
 
 Shell:
   python3 ps_run.py job.jsx [--undo "Scenario: name"] [--timeout 120] [--json out.json]
+                    [--doc NAME]   # refuse the job unless this document is the active one
   python3 ps_run.py -e "return app.documents.length"
   python3 ps_run.py --find       # Photoshop app path, AppleScript name and version (exit 5 if none)
   python3 ps_run.py --launch     # start Photoshop without stealing focus, wait until it answers
@@ -25,18 +26,37 @@ Job protocol:
                                          "cmyk"|"lab", bits: 8|16|32, fill: "white"|"transparent",
                                          ppi: 72}
     psr_dup(doc, name, merged)           duplicate the job owns (merged=true flattens the copy)
+    psr_open(path)                       open a file as a document the job owns; refuses a file
+                                         that is already open (app.open would return the user's
+                                         own document, and the job would then close it)
     psr_close(doc)                       close WITHOUT saving, only a document this job created
-    psr_export(doc, path, fmt, opts)     save a COPY as png|jpg|tif|psd|tga (never the doc's own file),
-                                         creating the folder; tga with opts.alpha writes 32-bit
-                                         with the alpha channel
-    psr_owned(doc)                       true when this job created the document
+    psr_export(doc, path, fmt, opts)     save a COPY as png|jpg|tif|psd|tga, creating the folder.
+                                         Refuses the file of any open document, and an existing
+                                         file these scripts did not write (opts.overwrite: true
+                                         lifts the second, when the user asked for it). tga with
+                                         opts.alpha writes 32-bit with the alpha channel
+    psr_owned(doc)                       true when this job created or opened the document
+    psr_hold_selection(doc)              store the active selection and drop it, so filters and new
+                                         adjustment layers act on the whole layer; returns a token
+    psr_return_selection(doc, token)     bring it back
     __json(value)                        JSON text of a value (UnitValue becomes a number of px)
   The result dict: {"ok", "result", "error", "line", "log", "ms", "exit"}.
+  A job that opened or created documents gives the front back to the document it started on,
+  unless it leaves one of its own in front.
 
-Guards (a lint over the job body, not a sandbox): the body may not call .save(, .saveAs(, .close(
-or app.quit, nor send the "save" or "close" Action Manager events. Use psr_export and psr_close,
-which refuse documents the job did not create. allow_unsafe=True lifts the lint for a test you
-wrote yourself; never use it on the user's documents.
+From Python: run(body, undo=...) returns the dict and never raises on a Photoshop error, so read
+"ok". job(body, undo=...) returns the value and raises instead.
+
+The document: every job edits app.activeDocument, and the user can click another tab between two
+jobs. pin("poster.psd") makes every later run() in this process, toolkit calls included, refuse
+unless that document is active; pin(None) lifts it. new_canvas and build_stack, which leave a new
+document in front, move the pin to it. run(..., doc=) checks one job.
+
+Guards (a lint over the job body, not a sandbox: it catches the common forms only). Refused: .save(,
+.saveAs(, .close(, exportDocument(, app.quit, app.purge, runMenuItem, $.evalFile, a literal "save",
+"close" or "quit" event, and flatten or mergeVisibleLayers on app.activeDocument itself. Use
+psr_export, psr_open and psr_close. allow_unsafe=True lifts the lint for a test you wrote yourself;
+never use it on the user's documents.
 
 Exit codes: 0 ok, 1 job raised, 2 usage or lint refusal, 3 Photoshop not running or not answering,
 4 timeout (a modal dialog is often open in Photoshop), 5 Photoshop not found, 6 macOS refused
@@ -44,6 +64,7 @@ automation (System Settings > Privacy & Security > Automation: allow your termin
 Adobe Photoshop).
 """
 
+import contextlib
 import glob
 import json
 import os
@@ -59,6 +80,7 @@ RESULT_TAG = "PS_RESULT "
 PRELUDE = r"""
 var __psr_log = [];
 var __psr_created = [];
+var __psr_wrote = [];
 function psr_log(m) { __psr_log.push(String(m)); }
 function __json(v) {
   // ExtendScript's regex engine rejects \u escapes in character classes: escape by code point.
@@ -128,6 +150,41 @@ function psr_dup(doc, name, merged) {
   __psr_created.push(d.id);
   return d;
 }
+function psr_path(f) { return String(f.fsName).toLowerCase(); }
+// The open document backed by file f, or null. An unsaved document has no fullName and throws.
+function psr_doc_of(f) {
+  for (var i = 0; i < app.documents.length; i++) {
+    var p = null;
+    try { p = psr_path(app.documents[i].fullName); } catch (e) {}
+    if (p !== null && p === psr_path(f)) return app.documents[i];
+  }
+  return null;
+}
+function psr_open(path) {
+  var f = new File(path), ids = {};
+  if (!f.exists) throw new Error("file not found: " + path);
+  if (psr_doc_of(f)) throw new Error("psr_open refused: already open in Photoshop: " + f.fsName);
+  for (var i = 0; i < app.documents.length; i++) ids[app.documents[i].id] = true;
+  var d = app.open(f);
+  if (ids[d.id]) throw new Error("psr_open refused: Photoshop returned a document that was already open: " + d.name);
+  __psr_created.push(d.id);
+  return d;
+}
+function psr_hold_selection(doc) {
+  try { doc.selection.bounds; } catch (e) { return null; }
+  var ch = doc.channels.add(); ch.name = "psr_held_selection";
+  doc.selection.store(ch);
+  doc.activeChannels = doc.componentChannels;
+  doc.selection.deselect();
+  return ch;
+}
+function psr_return_selection(doc, ch) {
+  if (!ch) return;
+  // A selection with no pixel above 50% cannot be loaded back.
+  try { doc.selection.load(ch, SelectionType.REPLACE); } catch (e) { psr_log("selection not restored: " + e); }
+  ch.remove();
+  try { doc.activeChannels = doc.componentChannels; } catch (e2) {}
+}
 function psr_close(doc) {
   if (!psr_owned(doc)) throw new Error("psr_close refused: document '" + doc.name +
                                        "' was not created by this job");
@@ -135,12 +192,16 @@ function psr_close(doc) {
 }
 function psr_export(doc, path, fmt, opts) {
   opts = opts || {};
-  var f = new File(path);
-  try {
-    if (doc.fullName && f.fsName === doc.fullName.fsName) {
-      throw new Error("psr_export refused: target is the document's own file");
-    }
-  } catch (e) { if (String(e).indexOf("refused") >= 0) throw e; }
+  var f = new File(path), key = psr_path(f), ours = false;
+  // doc is usually an unsaved duplicate, so its own path says nothing: check every open document.
+  var holder = psr_doc_of(f);
+  if (holder) throw new Error("psr_export refused: target is the file of the open document '" + holder.name + "'");
+  if (f.exists && opts.overwrite !== true) {
+    for (var i = 0; i < __psr_wrote.length; i++) if (psr_path(new File(__psr_wrote[i])) === key) ours = true;
+    for (var j = 0; j < __psr_ours.length; j++) if (psr_path(new File(__psr_ours[j])) === key) ours = true;
+    if (!ours) throw new Error("psr_export refused: the file exists and these scripts did not write it, " +
+                               "choose another path: " + f.fsName);
+  }
   // A missing folder fails as "General Photoshop error ... not available in this version".
   if (!f.parent.exists && !f.parent.create()) throw new Error("psr_export: cannot create folder " + f.parent.fsName);
   var so;
@@ -157,11 +218,13 @@ function psr_export(doc, path, fmt, opts) {
   }
   else throw new Error("psr_export: unknown format " + fmt);
   doc.saveAs(f, so, true, Extension.LOWERCASE);
+  __psr_wrote.push(f.fsName);
   return f.fsName;
 }
 """
 
 WRAPPER = r"""
+var __psr_ours = %OURS%;
 var __psr_res = null, __psr_err = null, __psr_line = null;
 function __psr_main() {
   try { __psr_res = (function () {
@@ -170,12 +233,15 @@ function __psr_main() {
 }
 (function () {
   var t0 = new Date().getTime();
+  var src = app.documents.length > 0 ? app.activeDocument : null, want = %DOC%;
   var ru = app.preferences.rulerUnits, tu = app.preferences.typeUnits, dm = app.displayDialogs;
   app.preferences.rulerUnits = Units.PIXELS;
   app.preferences.typeUnits = TypeUnits.POINTS;
   app.displayDialogs = DialogModes.NO;
   try {
     var undo = %UNDO%;
+    if (want !== null && (src === null || (typeof want === "number" ? src.id : src.name) !== want))
+      throw new Error("wrong document: the active one is " + (src ? "'" + src.name + "'" : "none") + ", expected " + want);
     if (undo && app.documents.length > 0) app.activeDocument.suspendHistory(undo, "__psr_main()");
     else __psr_main();
   } catch (e) { if (!__psr_err) { __psr_err = String(e); __psr_line = e.line || null; } }
@@ -188,11 +254,15 @@ function __psr_main() {
       catch (e2) {}
     }
   }
+  // Closing a temp document leaves the front to whichever tab Photoshop picks.
+  if (src !== null && __psr_created.length > 0) {
+    try { if (__psr_err !== null || !psr_owned(app.activeDocument)) app.activeDocument = src; } catch (e3) {}
+  }
   app.preferences.rulerUnits = ru;
   app.preferences.typeUnits = tu;
   app.displayDialogs = dm;
   return "%TAG%" + __json({ok: __psr_err === null, result: __psr_res, error: __psr_err,
-                           line: __psr_line, log: __psr_log, ms: new Date().getTime() - t0});
+                           line: __psr_line, log: __psr_log, wrote: __psr_wrote, ms: new Date().getTime() - t0});
 })();
 """
 
@@ -201,8 +271,16 @@ UNSAFE = [
     (r"\.\s*saveAs\s*\(", "calls .saveAs() (use psr_export)"),
     (r"\.\s*close\s*\(", "calls .close() (use psr_close on a document the job created)"),
     (r"app\s*\.\s*quit", "quits Photoshop"),
-    (r"(charIDToTypeID|stringIDToTypeID)\s*\(\s*['\"](save|Sv  |close|Cls )['\"]",
-     "sends a save or close Action Manager event"),
+    # The event name as the only argument of any call, since jobs alias charIDToTypeID.
+    (r"(?<!getByName)\(\s*['\"](save|Sv  |close|Cls |quit)['\"]\s*\)",
+     "sends a save, close or quit Action Manager event"),
+    (r"\.\s*exportDocument\s*\(", "calls .exportDocument() (use psr_export)"),
+    (r"app\s*\.\s*activeDocument\s*\.\s*(flatten|mergeVisibleLayers)\s*\(",
+     "flattens the user's document (work on psr_dup)"),
+    (r"app\s*\.\s*purge\s*\(", "purges History or the clipboard"),
+    (r"runMenuItem", "runs a menu command"),
+    (r"\$\s*\.\s*evalFile", "runs a file the lint cannot see"),
+    (r"new\s+(File|Folder)\s*\([^)]*\)\s*\.\s*(remove|rename)\s*\(", "deletes or renames a file"),
 ]
 
 
@@ -212,7 +290,7 @@ def lint(body):
 
 
 def find_photoshop():
-    """Newest installed Photoshop: {"path", "name", "version"} or None."""
+    """The running Photoshop, else the newest installed one: {"path", "name", "version"} or None."""
     found = []
     for app in glob.glob("/Applications/Adobe Photoshop*/Adobe Photoshop*.app"):
         try:
@@ -223,14 +301,17 @@ def find_photoshop():
         ver = info.get("CFBundleShortVersionString", "0")
         key = tuple(int(x) for x in re.findall(r"\d+", ver)[:3])
         found.append((key, {"path": app, "name": os.path.basename(app)[:-4], "version": ver}))
-    return max(found)[1] if found else None
+    if len(found) > 1:
+        found = [f for f in found if is_running(f[1])] or found
+    return max(found, key=lambda f: f[0])[1] if found else None
 
 
 def is_running(ps=None):
     ps = ps or find_photoshop()
     if not ps:
         return False
-    exe = os.path.join(ps["path"], "Contents", "MacOS")
+    # pgrep takes a pattern: "Adobe Photoshop (Beta)" unescaped never matches itself.
+    exe = re.sub(r"([][().*+?{}|^$\\])", r"\\\1", os.path.join(ps["path"], "Contents", "MacOS"))
     out = subprocess.run(["pgrep", "-f", exe], capture_output=True, text=True)
     return out.returncode == 0
 
@@ -253,17 +334,77 @@ def _osascript(script, timeout):
     return p.stdout.rstrip("\n"), err, 0
 
 
-def build(body, undo=None):
-    """The full JSX text for a job body (prelude + wrapper)."""
-    undo_js = json.dumps(undo) if undo else "null"
-    return (PRELUDE + WRAPPER.replace("%UNDO%", undo_js).replace("%TAG%", RESULT_TAG)
+def build(body, undo=None, doc=None, ours=()):
+    """The full JSX text for a job body (prelude + wrapper). `doc`: the name or id the active
+    document must have. `ours`: files psr_export may write over."""
+    return (PRELUDE + WRAPPER.replace("%UNDO%", json.dumps(undo or None)).replace("%TAG%", RESULT_TAG)
+            .replace("%DOC%", json.dumps(doc)).replace("%OURS%", json.dumps(list(ours)))
             .replace("%BODY%", body))
+
+
+ANY_DOC = object()     # run(..., doc=ANY_DOC) ignores the pin
+_pinned = [None]
+
+
+@contextlib.contextmanager
+def pinned(doc):
+    """pin(doc) for the length of a with block."""
+    before = _pinned[0]
+    _pinned[0] = doc
+    try:
+        yield
+    finally:
+        _pinned[0] = before
+
+
+def pin(doc):
+    """Every later run() in this process refuses unless `doc` (name or id) is the active document."""
+    _pinned[0] = doc
+
+
+def follow(doc):
+    """A toolkit call left a new document in front: move an active pin to it (no pin: nothing)."""
+    if _pinned[0] is not None:
+        _pinned[0] = doc
+
+
+# Files psr_export wrote, with their size and time: a file changed since then is no longer ours.
+def _ledger_path():
+    return os.path.join(tempfile.gettempdir(), "scenario-ps-run", "written.json")
+
+
+def _stamp(path):
+    try:
+        st = os.stat(path)
+    except OSError:
+        return None
+    return [st.st_size, st.st_mtime_ns]
+
+
+def _ours():
+    """{path: stamp} of the files these scripts wrote that nobody changed since."""
+    try:
+        with open(_ledger_path(), encoding="utf-8") as f:
+            known = json.load(f)
+        return {p: st for p, st in known.items() if _stamp(p) == st}
+    except (OSError, ValueError, AttributeError):
+        return {}
+
+
+def _record(paths):
+    known = _ours()
+    known.update({p: _stamp(p) for p in paths if _stamp(p)})
+    os.makedirs(os.path.dirname(_ledger_path()), exist_ok=True)
+    tmp = "%s.%d" % (_ledger_path(), os.getpid())
+    with open(tmp, "w", encoding="utf-8") as f:
+        json.dump(known, f)
+    os.replace(tmp, _ledger_path())
 
 
 _counter = [0]
 
 
-def run(body, undo=None, timeout=120, allow_unsafe=False, ps=None, launch=False):
+def run(body, undo=None, timeout=120, allow_unsafe=False, ps=None, launch=False, doc=None):
     """Run a job body in the live Photoshop. Returns the result dict (see module docstring)."""
     t0 = time.time()
     ps = ps or find_photoshop()
@@ -285,7 +426,8 @@ def run(body, undo=None, timeout=120, allow_unsafe=False, ps=None, launch=False)
     _counter[0] += 1
     path = os.path.join(tmpdir, "job_%d_%d.jsx" % (os.getpid(), _counter[0]))
     with open(path, "w", encoding="utf-8") as f:
-        f.write(build(body, undo))
+        want = _pinned[0] if doc is None else None if doc is ANY_DOC else doc
+        f.write(build(body, undo, want, _ours()))
     # Photoshop 2026 (27.11, measured) fails with error 8800 when `do javascript` is given a file
     # alias, while the same file runs through $.evalFile from an inline call. Inline it is.
     js = "$.evalFile(new File(%s))" % json.dumps(path)
@@ -305,6 +447,8 @@ def run(body, undo=None, timeout=120, allow_unsafe=False, ps=None, launch=False)
                 "ms": ms, "jsx": path}
     res = json.loads(tagged[len(RESULT_TAG):])
     res["exit"] = 0 if res.get("ok") else 1
+    if res.get("wrote"):
+        _record(res["wrote"])
     offset = (PRELUDE + WRAPPER.split("%BODY%")[0]).count("\n")
     if isinstance(res.get("line"), int) and res["line"] > offset:
         res["body_line"] = res["line"] - offset
@@ -312,6 +456,14 @@ def run(body, undo=None, timeout=120, allow_unsafe=False, ps=None, launch=False)
     if not res.get("ok"):
         res["jsx"] = path
     return res
+
+
+def job(body, undo=None, **kw):
+    """run(), returning the job's value and raising RuntimeError when it fails."""
+    res = run(body, undo=undo, **kw)
+    if not res.get("ok"):
+        raise RuntimeError("%s (line %s)" % (res.get("error"), res.get("body_line", res.get("line"))))
+    return res["result"]
 
 
 def run_file(path, **kw):
@@ -332,7 +484,7 @@ def launch_photoshop(ps=None, wait=240):
         time.sleep(3)
         if not is_running(ps):
             continue
-        last = run("return {version: app.version};", ps=ps, timeout=20)
+        last = run("return {version: app.version};", ps=ps, timeout=20, doc=ANY_DOC)
         if last.get("ok"):
             return {"ok": True, "result": last["result"], "exit": 0}
         if last.get("exit") == 6:
@@ -353,6 +505,7 @@ def main(argv):
     ap.add_argument("job", nargs="?", help="file with a job body")
     ap.add_argument("-e", dest="code", help="job body given inline")
     ap.add_argument("--undo", help="history state name (one undo step)")
+    ap.add_argument("--doc", help="refuse unless this document is the active one")
     ap.add_argument("--timeout", type=int, default=120)
     ap.add_argument("--json", dest="json_out", help="also write the result JSON here")
     ap.add_argument("--allow-unsafe", action="store_true", help="lift the save/close lint")
@@ -367,9 +520,9 @@ def main(argv):
     if a.launch:
         res = launch_photoshop()
     elif a.ping:
-        res = run(PING, timeout=a.timeout)
+        res = run(PING, timeout=a.timeout, doc=ANY_DOC)
     elif a.code or a.job:
-        opts = {"undo": a.undo, "timeout": a.timeout, "allow_unsafe": a.allow_unsafe}
+        opts = {"undo": a.undo, "doc": a.doc, "timeout": a.timeout, "allow_unsafe": a.allow_unsafe}
         res = run(a.code, **opts) if a.code else run_file(a.job, **opts)
     else:
         ap.print_usage()

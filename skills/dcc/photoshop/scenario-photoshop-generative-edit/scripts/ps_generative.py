@@ -18,17 +18,20 @@ Library:
       # change in and away from the mask; "seam" compares both images blurred by `blur` px in a
       # ring just outside the mask, split into "bias" (worst channel's mean tone shift) and
       # "residual" (mean difference once that shift is removed: misalignment, wrong scale).
-      # Flags: aspect_ok, edited (inside mean >= 3), seam_ok (bias < 12 and residual < 6),
-      # polarity_suspect (outside changed more than inside).
+      # Flags: aspect_ok, edited (inside mean >= 3), seam_ok (bias < 12 and residual < 6; False
+      # when the ring holds no pixel, None with ring=0), polarity_suspect (outside changed more
+      # than inside), and "passed" over all four.
   GE.place_edit(cap, result_path, name, feather=2, xmp=None)
       # the result as an embedded smart object on the capture box, with a layer mask built from
       # mask_edit.png (so a selection lost meanwhile does not matter), feathered, one History
       # state. A layer that lands inside a hidden group moves above it ("moved_out_of": its
-      # name). Returns {"id", "name", "bounds", "moved_out_of"}.
+      # name). Returns {"id", "name", "bounds", "moved_out_of"}. place_edit and verify refuse
+      # when the active document is not the captured one.
   GE.verify(cap, feather=2)
       # exports the composite at the capture box again and compares it with context.png:
-      # "untouched" is true when the max difference outside the mask (past the feather) is <= 2;
-      # "edited" is true when the composite inside the mask changed (mean >= 3).
+      # "untouched" is true when the max difference inside that box, outside the mask and past the
+      # feather, is <= 2, and None when the mask fills the box and nothing was measured; "edited"
+      # is true when the composite inside the mask changed (mean >= 3); "passed" needs both.
   GE.expand(out_dir, left=0, top=0, right=0, bottom=0, overlap=32, max_px=None)
       # Canvas Size by those pixels (one History state), then a capture of the whole canvas with
       # the new area plus an overlap band as the edit area; original.png holds the old canvas
@@ -66,12 +69,6 @@ HELPERS_JS = r"""
 var ARGS = %ARGS%;
 function pg_c(s) { return charIDToTypeID(s); }
 function pg_s(s) { return stringIDToTypeID(s); }
-function pg_open(path) {
-  var f = new File(path);
-  if (!f.exists) throw new Error("file not found: " + path);
-  var d = app.open(f); __psr_created.push(d.id);
-  return d;
-}
 function pg_rgb8(d) {
   app.activeDocument = d;
   try { d.flatten(); } catch (e) {}
@@ -86,7 +83,7 @@ function pg_fit(d, w, h) {
 // The mask file (white = edit), sized to box b, as an alpha channel of target. Grayscale canvas
 // growth fills with the background color, so it is set to black for the time of the job.
 function pg_mask_channel(target, path, b) {
-  var m = pg_open(path);
+  var m = psr_open(path);
   app.activeDocument = m;
   try { m.flatten(); } catch (e) {}
   if (String(m.mode) !== "DocumentMode.GRAYSCALE") m.changeMode(ChangeMode.GRAYSCALE);
@@ -149,10 +146,10 @@ return out;
 
 # |A - B| inside the mask and outside it (past gap).
 DIFF_FILES_JS = r"""
-var A = pg_open(ARGS.a), res = {};
+var A = psr_open(ARGS.a), res = {};
 pg_rgb8(A);
 var W = A.width.as("px"), H = A.height.as("px");
-var B = pg_open(ARGS.b);
+var B = psr_open(ARGS.b);
 res.b_size = [B.width.as("px"), B.height.as("px")];
 pg_rgb8(B);
 pg_fit(B, W, H);
@@ -176,10 +173,10 @@ return res;
 # blur into the ring), both are blurred, then B's mean tone shift is measured, removed, and what
 # differs after that is the residual.
 SEAM_JS = r"""
-var A = pg_open(ARGS.a);
+var A = psr_open(ARGS.a);
 pg_rgb8(A);
 var W = A.width.as("px"), H = A.height.as("px");
-var B = pg_open(ARGS.b);
+var B = psr_open(ARGS.b);
 pg_rgb8(B);
 pg_fit(B, W, H);
 B.activeLayer.duplicate(A, ElementPlacement.PLACEATBEGINNING);
@@ -296,16 +293,35 @@ def _run(js, args, undo=None, timeout=300):
 
 def _load(cap):
     if isinstance(cap, str):
-        with open(cap) as f:
+        with open(cap, encoding="utf-8") as f:
             return json.load(f)
     return cap
 
 
-def _canvas():
-    r = ps_run.run("var d = app.activeDocument; return [d.width.as('px'), d.height.as('px')];")
+DOC_JS = r"""
+if (app.documents.length === 0) throw new Error("no document open");
+var d = app.activeDocument, open = [];
+for (var i = 0; i < app.documents.length; i++) open.push([app.documents[i].id, app.documents[i].name]);
+return {id: d.id, name: d.name, size: [d.width.as("px"), d.height.as("px")], open: open};
+"""
+
+
+def _doc():
+    r = ps_run.run(DOC_JS)
     if not r.get("ok"):
         raise RuntimeError(r.get("error"))
     return r["result"]
+
+
+def _captured_doc(cap):
+    """The active document's id, once it is the one captured: the user may have changed tabs during
+    a paid run. Same id, or same name when the captured one is no longer open (a restart)."""
+    doc, was = _doc(), cap.get("doc")
+    if was and doc["id"] != was["id"]:
+        if doc["name"] != was["name"] or [was["id"], was["name"]] in doc["open"]:
+            raise RuntimeError("the capture came from document %r, the active one is %r: bring the "
+                               "captured document to the front" % (was["name"], doc["name"]))
+    return doc["id"]
 
 
 def default_margin(sel_bounds):
@@ -318,31 +334,33 @@ def capture(out_dir, margin=None, polarity="white", max_px=None):
         raise ValueError("polarity must be white, black, alpha or punch")
     out_dir = os.path.abspath(out_dir)
     os.makedirs(out_dir, exist_ok=True)
-    sel = IO.selection()["bounds"]
-    if not sel:
-        raise RuntimeError("capture needs an active selection around the area to edit")
-    pad = default_margin(sel) if margin is None else int(margin)
-    ctx = IO.export_region(os.path.join(out_dir, "context.png"), pad=pad, max_px=max_px)
-    b = ctx["bounds"]
-    edit = IO.export_mask(os.path.join(out_dir, "mask_edit.png"), bounds=b, max_px=max_px)
-    cap = {"bounds": b, "selection": sel, "margin": pad, "scale": ctx["scale"],
-           "size": [ctx["width"], ctx["height"]], "canvas": _canvas(), "polarity": polarity,
-           "max_px": max_px, "context": ctx["path"], "mask_edit": edit["path"], "dir": out_dir}
-    if polarity == "punch":
-        cap["input"] = IO.export_region(os.path.join(out_dir, "input.png"), bounds=b, max_px=max_px,
-                                        punch_selection=True)["path"]
-        cap["mask_model"] = None
-    elif polarity == "alpha":
-        cap["input"] = cap["context"]
-        cap["mask_model"] = _run(ALPHA_MASK_JS, {"mask": edit["path"], "size": cap["size"],
-                                                 "out": os.path.join(out_dir, "mask_model.png")})
-    else:
-        cap["input"] = cap["context"]
-        cap["mask_model"] = edit["path"] if polarity == "white" else IO.export_mask(
-            os.path.join(out_dir, "mask_model.png"), bounds=b, invert=True, max_px=max_px)["path"]
-    with open(os.path.join(out_dir, "capture.json"), "w") as f:
-        json.dump(cap, f, indent=1)
-    return cap
+    doc = _doc()
+    with ps_run.pinned(doc["id"]):
+        sel = IO.selection()["bounds"]
+        if not sel:
+            raise RuntimeError("capture needs an active selection around the area to edit")
+        pad = default_margin(sel) if margin is None else int(margin)
+        ctx = IO.export_region(os.path.join(out_dir, "context.png"), pad=pad, max_px=max_px)
+        b = ctx["bounds"]
+        edit = IO.export_mask(os.path.join(out_dir, "mask_edit.png"), bounds=b, max_px=max_px)
+        cap = {"bounds": b, "selection": sel, "margin": pad, "scale": ctx["scale"],
+               "size": [ctx["width"], ctx["height"]], "canvas": doc["size"], "doc": {"id": doc["id"], "name": doc["name"]}, "polarity": polarity,
+               "max_px": max_px, "context": ctx["path"], "mask_edit": edit["path"], "dir": out_dir}
+        if polarity == "punch":
+            cap["input"] = IO.export_region(os.path.join(out_dir, "input.png"), bounds=b, max_px=max_px,
+                                            punch_selection=True)["path"]
+            cap["mask_model"] = None
+        elif polarity == "alpha":
+            cap["input"] = cap["context"]
+            cap["mask_model"] = _run(ALPHA_MASK_JS, {"mask": edit["path"], "size": cap["size"],
+                                                     "out": os.path.join(out_dir, "mask_model.png")})
+        else:
+            cap["input"] = cap["context"]
+            cap["mask_model"] = edit["path"] if polarity == "white" else IO.export_mask(
+                os.path.join(out_dir, "mask_model.png"), bounds=b, invert=True, max_px=max_px)["path"]
+        with open(os.path.join(out_dir, "capture.json"), "w", encoding="utf-8") as f:
+            json.dump(cap, f, indent=1)
+        return cap
 
 
 def _diff_files(a, b, mask, gap):
@@ -366,8 +384,11 @@ def check(cap, result_path, ring=12, gap=2, blur=SEAM_BLUR):
                               "mask": os.path.abspath(cap["mask_edit"]), "gap": int(gap),
                               "ring": int(ring), "blur": float(blur)})
     r["seam"] = seam
-    r["seam_ok"] = bool(seam is None or seam["residual"] is None or
-                        (seam["bias"] < SEAM_BIAS and seam["residual"] < SEAM_RESIDUAL))
+    # ring=0 skips the seam check (None); a ring that holds no pixel is a failure, not a pass.
+    r["seam_ok"] = None if seam is None else bool(
+        seam["residual"] is not None and seam["bias"] < SEAM_BIAS and seam["residual"] < SEAM_RESIDUAL)
+    r["passed"] = bool(r["aspect_ok"] and r["edited"] and not r["polarity_suspect"] and
+                       r["seam_ok"] is not False)
     return r
 
 
@@ -375,22 +396,27 @@ def place_edit(cap, result_path, name, feather=2, xmp=None, undo="Scenario: Gene
     cap = _load(cap)
     if isinstance(xmp, dict):
         xmp = IO.provenance_xmp(xmp)
-    return _run(PLACE_JS, {"path": os.path.abspath(result_path), "name": name, "bounds": cap["bounds"],
-                           "canvas": cap["canvas"], "mask": cap["mask_edit"], "feather": float(feather),
-                           "xmp": xmp}, undo=undo)
+    with ps_run.pinned(_captured_doc(cap)):
+        return _run(PLACE_JS, {"path": os.path.abspath(result_path), "name": name,
+                               "bounds": cap["bounds"], "canvas": cap["canvas"],
+                               "mask": cap["mask_edit"], "feather": float(feather), "xmp": xmp},
+                    undo=undo)
 
 
 def verify(cap, feather=2):
     cap = _load(cap)
-    after = IO.export_region(os.path.join(cap["dir"], "after.png"), bounds=cap["bounds"],
-                             max_px=cap.get("max_px"))
+    with ps_run.pinned(_captured_doc(cap)):
+        after = IO.export_region(os.path.join(cap["dir"], "after.png"), bounds=cap["bounds"],
+                                 max_px=cap.get("max_px"))
     gap = int(round(feather * 2)) + 2
     r = _diff_files(cap["context"], after["path"], cap["mask_edit"], gap)
     out, inside = r.get("outside"), r.get("inside")
-    r["untouched"] = bool(out is None or out["max"] <= 2)
+    # None: the mask fills the capture box, so nothing outside it was measured.
+    r["untouched"] = None if out is None else out["max"] <= 2
     # A take that landed hidden (or under an opaque layer) leaves the composite as it was.
     r["edited"] = bool(inside and inside["mean"] >= EDITED_MEAN)
     r["after"] = after["path"]
+    r["passed"] = bool(r["untouched"] and r["edited"])
     return r
 
 
@@ -400,24 +426,26 @@ def expand(out_dir, left=0, top=0, right=0, bottom=0, overlap=32, max_px=None,
         raise ValueError("give at least one side to expand, in positive pixels")
     out_dir = os.path.abspath(out_dir)
     os.makedirs(out_dir, exist_ok=True)
-    pre = _canvas()
-    original = IO.export_region(os.path.join(out_dir, "original.png"), bounds=[0, 0, pre[0], pre[1]],
-                                max_px=max_px)
-    e = _run(EXPAND_JS, {"left": int(left), "top": int(top), "right": int(right),
-                         "bottom": int(bottom), "overlap": int(overlap)}, undo=undo)
-    full = [0, 0, e["canvas"][0], e["canvas"][1]]
-    ctx = IO.export_region(os.path.join(out_dir, "context.png"), bounds=full, max_px=max_px)
-    inp = IO.export_region(os.path.join(out_dir, "input.png"), bounds=full, max_px=max_px,
-                           punch_selection=True)
-    edit = IO.export_mask(os.path.join(out_dir, "mask_edit.png"), bounds=full, max_px=max_px)
-    cap = {"bounds": full, "selection": None, "margin": 0, "scale": ctx["scale"],
-           "size": [ctx["width"], ctx["height"]], "canvas": e["canvas"], "polarity": "punch",
-           "max_px": max_px, "context": ctx["path"], "mask_edit": edit["path"], "input": inp["path"],
-           "mask_model": edit["path"], "original": original["path"], "old": e["old"], "keep": e["keep"],
-           "dir": out_dir}
-    with open(os.path.join(out_dir, "capture.json"), "w") as f:
-        json.dump(cap, f, indent=1)
-    return cap
+    doc = _doc()
+    pre = doc["size"]
+    with ps_run.pinned(doc["id"]):
+        original = IO.export_region(os.path.join(out_dir, "original.png"), bounds=[0, 0, pre[0], pre[1]],
+                                    max_px=max_px)
+        e = _run(EXPAND_JS, {"left": int(left), "top": int(top), "right": int(right),
+                             "bottom": int(bottom), "overlap": int(overlap)}, undo=undo)
+        full = [0, 0, e["canvas"][0], e["canvas"][1]]
+        ctx = IO.export_region(os.path.join(out_dir, "context.png"), bounds=full, max_px=max_px)
+        inp = IO.export_region(os.path.join(out_dir, "input.png"), bounds=full, max_px=max_px,
+                               punch_selection=True)
+        edit = IO.export_mask(os.path.join(out_dir, "mask_edit.png"), bounds=full, max_px=max_px)
+        cap = {"bounds": full, "selection": None, "margin": 0, "scale": ctx["scale"],
+               "size": [ctx["width"], ctx["height"]], "canvas": e["canvas"], "doc": {"id": doc["id"], "name": doc["name"]}, "polarity": "punch",
+               "max_px": max_px, "context": ctx["path"], "mask_edit": edit["path"], "input": inp["path"],
+               "mask_model": edit["path"], "original": original["path"], "old": e["old"], "keep": e["keep"],
+               "dir": out_dir}
+        with open(os.path.join(out_dir, "capture.json"), "w", encoding="utf-8") as f:
+            json.dump(cap, f, indent=1)
+        return cap
 
 
 def tile_plan(bounds, tile, overlap=64):
@@ -470,8 +498,9 @@ def main(argv):
     except (RuntimeError, ValueError) as e:
         print(json.dumps({"ok": False, "error": str(e)}))
         return 1
-    print(json.dumps({"ok": True, "result": out}, indent=1))
-    return 0
+    ok = not isinstance(out, dict) or out.get("passed", True)
+    print(json.dumps({"ok": ok, "result": out}, indent=1))
+    return 0 if ok else 1
 
 
 if __name__ == "__main__":

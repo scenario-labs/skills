@@ -38,16 +38,22 @@ var dup = psr_dup(src, "psr_preview", false);
 app.activeDocument = dup;
 try {
   if (only) {
-    var keep = {};
-    for (var i = 0; i < only.length; i++) keep[only[i]] = true;
-    var hideAll = function (c) {
+    var keep = {}, seen = {};
+    for (var i = 0; i < only.length; i++) keep["n:" + only[i]] = true;
+    // The named layers and every group above them, hidden ones included.
+    var solo = function (c) {
+      var hit = false;
       for (var j = 0; j < c.layers.length; j++) {
-        var l = c.layers[j];
-        if (l.typename === "LayerSet") { if (!keep[l.name]) hideAll(l); }
-        else if (!keep[l.name]) l.visible = false;
+        var l = c.layers[j], k = "n:" + l.name;
+        if (keep[k] === true) { l.visible = true; seen[k] = true; hit = true; continue; }
+        l.visible = l.typename === "LayerSet" && solo(l);
+        if (l.visible) hit = true;
       }
+      return hit;
     };
-    hideAll(dup);
+    solo(dup);
+    for (var m = 0; m < only.length; m++)
+      if (seen["n:" + only[m]] !== true) throw new Error("layer not found: " + only[m]);
   }
   try { dup.mergeVisibleLayers(); } catch (e) { psr_log("merge skipped: " + e); }
   if (crop) dup.crop([UnitValue(crop[0], "px"), UnitValue(crop[1], "px"),

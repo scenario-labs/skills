@@ -142,7 +142,10 @@ var shortSide = Math.min(src.width.as("px"), src.height.as("px"));
 return {pick: pick, curve: curve, short_side: shortSide, stop_ratio: ARGS.stop};
 """
 
+# The edits below hold the active selection: filters, Apply Image and new masks act inside it, and
+# Dodge and Burn would come out live everywhere outside it.
 FS_JS = r"""
+var held = psr_hold_selection(d);
 var bits = pr_bits(d);
 if (bits === 32) throw new Error("32-bit documents: convert to 16-bit first (Apply Image recipe)");
 var srcLayer;
@@ -187,6 +190,7 @@ if (ARGS.retouch_layer) {
 }
 if (ARGS.source !== "layer") srcLayer.visible = false;
 d.activeLayer = rt || low;
+psr_return_selection(d, held);
 return {group: g.name, group_id: g.id, low: low.name, high: high.name,
         retouch: rt ? rt.name : null, source: srcLayer.name, source_id: srcLayer.id,
         radius: radius, bits: bits,
@@ -195,6 +199,7 @@ return {group: g.name, group_id: g.id, low: low.name, high: high.name,
 """
 
 SMOOTHER_JS = r"""
+var held = psr_hold_selection(d);
 var base = pr_stamp(d, "Smoother (inverted High Pass)");
 var ss = Math.min(d.width.as("px"), d.height.as("px"));
 var r1 = ARGS.r1 || Math.max(8, Math.round(ss / 100));
@@ -207,14 +212,16 @@ so.blendMode = BlendMode.VIVIDLIGHT;
 so.applyHighPass(r1);
 so.applyGaussianBlur(r2);
 pr_mask(true);
+psr_return_selection(d, held);
 return {layer: so.name, id: so.id, r1: r1, r2: r2,
         next: "fill the mask white at 20 to 50% through a skin selection (minus eyes, brows, lips, hair)"};
 """
 
 DODGE_BURN_JS = r"""
-var top = d.activeLayer;
+var held = psr_hold_selection(d);
 var burn = pr_curves("Burn", ARGS.burn_mid); pr_black_existing_mask();
 var dodge = pr_curves("Dodge", ARGS.dodge_mid); pr_black_existing_mask();
+psr_return_selection(d, held);
 return {dodge: dodge.name, dodge_id: dodge.id, burn: burn.name, burn_id: burn.id,
         next: "paint or fill the black masks at low flow; Dodge lifts, Burn lowers"};
 """

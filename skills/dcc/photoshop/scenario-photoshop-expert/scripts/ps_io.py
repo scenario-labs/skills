@@ -90,24 +90,27 @@ var b = psr_bounds(src, given, pad);
 var hs0 = src.activeHistoryState, ch = null;
 if (punch) {
   try { src.selection.bounds; } catch (e) { throw new Error("punch_selection needs an active selection"); }
-  ch = src.channels.add(); ch.name = "psr_sel"; src.selection.store(ch);
 }
-var dup = psr_dup(src, "psr_export", false), res = null;
+var dup = null, res = null;
 try {
+  if (punch) { ch = src.channels.add(); ch.name = "psr_sel"; src.selection.store(ch); }
+  dup = psr_dup(src, "psr_export", false);
   // History calls need the source frontmost; psr_dup made the copy frontmost.
-  if (ch) { app.activeDocument = src; ch.remove(); src.activeHistoryState = hs0; }
+  if (ch) { app.activeDocument = src; ch.remove(); ch = null; src.activeHistoryState = hs0; }
   app.activeDocument = dup;
   if (only) {
-    var found = false;
+    // The layer and every group above it: a layer in a hidden group exports blank otherwise.
     var walk = function (c) {
+      var hit = false;
       for (var i = 0; i < c.layers.length; i++) {
         var l = c.layers[i];
-        if (l.name === only) { found = true; l.visible = true; continue; }
-        if (l.typename === "LayerSet") walk(l); else l.visible = false;
+        if (l.name === only) { hit = true; l.visible = true; continue; }
+        l.visible = l.typename === "LayerSet" && walk(l);
+        if (l.visible) hit = true;
       }
+      return hit;
     };
-    walk(dup);
-    if (!found) throw new Error("layer not found: " + only);
+    if (!walk(dup)) throw new Error("layer not found: " + only);
   }
   try { dup.mergeVisibleLayers(); } catch (e) { psr_log("merge skipped: " + e); }
   if (punch) {
@@ -123,7 +126,11 @@ try {
   var s = psr_fit_max(dup, maxpx);
   psr_export(dup, out, "png");
   res = {path: out, bounds: b, scale: s, width: dup.width.as("px"), height: dup.height.as("px")};
-} finally { psr_close(dup); app.activeDocument = src; }
+} finally {
+  if (dup) psr_close(dup);
+  app.activeDocument = src;
+  if (ch) { ch.remove(); src.activeHistoryState = hs0; }
+}
 return res;
 """
 
@@ -134,11 +141,12 @@ var src = app.activeDocument, out = %OUT%, given = %BOUNDS%, pad = %PAD%, invert
 try { src.selection.bounds; } catch (e) { throw new Error("no active selection to export as a mask"); }
 var b = psr_bounds(src, given, pad);
 var hs0 = src.activeHistoryState;
-var ch = src.channels.add(); ch.name = "psr_sel"; src.selection.store(ch);
-var dup = psr_dup(src, "psr_mask", true), res = null;
+var ch = null, dup = null, res = null;
 try {
+  ch = src.channels.add(); ch.name = "psr_sel"; src.selection.store(ch);
+  dup = psr_dup(src, "psr_mask", true);
   // History calls need the source frontmost; psr_dup made the copy frontmost.
-  app.activeDocument = src; ch.remove(); src.activeHistoryState = hs0;
+  app.activeDocument = src; ch.remove(); ch = null; src.activeHistoryState = hs0;
   app.activeDocument = dup;
   var black = new SolidColor(); black.rgb.red = black.rgb.green = black.rgb.blue = 0;
   var white = new SolidColor(); white.rgb.red = white.rgb.green = white.rgb.blue = 255;
@@ -155,7 +163,11 @@ try {
   psr_export(dup, out, "png");
   res = {path: out, bounds: b, scale: s, width: dup.width.as("px"), height: dup.height.as("px"),
          polarity: invert ? "black = selected" : "white = selected"};
-} finally { psr_close(dup); app.activeDocument = src; }
+} finally {
+  if (dup) psr_close(dup);
+  app.activeDocument = src;
+  if (ch) { ch.remove(); src.activeHistoryState = hs0; }
+}
 return res;
 """
 

@@ -7,8 +7,9 @@ tested" means the block was written from the toolkit's code and Adobe's document
 as shown. Every call is one `ps_run` job: read the error after each one.
 
 Scenario steps appear as comments. They go through the Scenario MCP with the `scenario` skill
-(connection, `recommend`, the price quote and the user's yes before every paid run, job waiting) and
-`scenario-image` (the member and its fields).
+(connection, `recommend`, job waiting, the price quote and the user's yes before every paid run;
+unattended, only inside a budget or count the task states) and `scenario-image` (the member and its
+fields).
 
 Setup for every block:
 
@@ -295,7 +296,7 @@ the PSD copy not tested here (the lead's P9 job).
 ```python
 probs = A.deliverable("social")         # canvases for social feeds; "web" for store capsules
 handoff = A.deliverable("psd-handoff")
-ps_run.run('return psr_export(app.activeDocument, %s, "psd");' % json.dumps(OUT + "/owl_youtube.psd"))
+ps_run.job('return psr_export(app.activeDocument, %s, "psd");' % json.dumps(OUT + "/owl_youtube.psd"))
 ```
 
 - Expected findings: "layers extend past the canvas" for a cover plate; "long edge 462 px below 600"
@@ -369,7 +370,7 @@ for v, copy in VARIANTS.items():
         t = K.type_layers(copy)
         assert all(x["fits"] and x["font_used"] == x["font_asked"] for x in t), (v, t)
     assert not K.check("youtube-thumbnail")["problems"], v
-    e = K.export_under("%s/owl_youtube_%s.jpg" % (OUT, v), 2000000)
+    e = K.export_under("%s/owl_youtube_%s.jpg" % (OUT, v), K.PRESETS["youtube-thumbnail"]["max_bytes"])
     assert e["fits"], (v, e)
 ```
 

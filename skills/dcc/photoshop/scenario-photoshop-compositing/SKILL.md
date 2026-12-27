@@ -98,8 +98,9 @@ after one raises or times out, recover as the lead's Quality gates say. Code:
 2. **Plates and elements (paid).** Scenario MCP steps: `scenario` for the connection, the price
    quote and the user's yes; `scenario-image` for a plate or subject, with the plate's light in the
    prompt; `scenario-product-shots` for packshots; `scenario-consistency` for a recurring character.
-   Land each with `IO.place(path, name, bounds, fit="contain", xmp={...})`. GATE: quote approved;
-   scale and horizon read right in `R.preview`.
+   Land each with `IO.place(path, name, bounds, fit="contain", xmp={...})`. Unattended, run paid
+   jobs only inside a budget or count the task states; otherwise report the price and stop. The same
+   rule covers stages 3, 4 and 9. GATE: quote approved; scale and horizon read right in `R.preview`.
 3. **Cutout.** People and products: `C.subject_mask(layer)`. Trees, sky, smoke:
    `C.channel_pick(keep, drop)`, then `C.blend_if(layer, best, this=...)`, then a smart object. Hard
    cases: a segmentation model named in words (`scenario-image`, step 4; procedures P2), a

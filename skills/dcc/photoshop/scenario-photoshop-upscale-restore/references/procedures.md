@@ -176,7 +176,7 @@ chosen layer, outside the layer below, each under 1). On a stack document not te
 select_box([1100, 420, 1520, 860])               # or Select Subject (P9), or the user's own
 r = U.region_blend("<member A>, 2x scale", feather=8)
 print(r["selection"], r["box_share"])
-ps_run.run("app.activeDocument.selection.deselect(); return 1;")
+ps_run.job("app.activeDocument.selection.deselect(); return 1;")
 R.preview(OUT + "/mix_face.png", crop=[1040, 360, 1580, 920], max_px=0)
 ```
 
@@ -268,8 +268,8 @@ the layers were unchanged.
 r = U.align("Restore, take 1", "Background")      # gain=0.9: keep on a 10% drop or more
 print(r["kept"], r["structure_before"], "->", r["structure_after"], r["moved"], r["scale"],
       r["uncovered"])
-if r["kept"] and any(r["uncovered"]):
-    print("crop back or mask the bare edge:", r["uncovered"])
+if r["kept"] and (any(r["uncovered"]) or r["bare_pct"]):
+    print("crop back or mask the bare edge:", r["uncovered"], r["bare_pct"], "% bare")
 ```
 
 - Run it only when P7 shows drift. On an already aligned restore it moved the layer 2.5 to 17 px
@@ -303,9 +303,9 @@ executeAction(stringIDToTypeID("autoCutout"), desc, DialogModes.NO);
 try { return app.activeDocument.selection.bounds.toString(); } catch (e) { return null; }
 """
 # the people from take 2 over take 1: select them on the original, then mask take 2 to it
-ps_run.run(SUBJECT, undo="Scenario: Select subject")   # or select_box(face) for one face
+ps_run.job(SUBJECT, undo="Scenario: Select subject")   # or select_box(face) for one face
 U.region_blend("Restore, take 2", feather=8)
-ps_run.run("app.activeDocument.selection.deselect(); return 1;")
+ps_run.job("app.activeDocument.selection.deselect(); return 1;")
 ```
 
 - Color mode keeps the original's lightness, so every pore, crease and catchlight stays the

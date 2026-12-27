@@ -301,6 +301,9 @@ def deliverable(profile, state=None):
         if w & (w - 1) or h & (h - 1):
             probs.append("size %dx%d is not a power of two" % (w, h))
     if profile == "psd-handoff":
+        if s.get("truncated"):
+            probs.append("only the first %s layers were read: pass state=doc_state(max_layers=...)"
+                         % s.get("layer_count_walked"))
         unnamed = [ly["name"] for ly in layers if ly["name"].startswith(("Layer ", "Group "))]
         if unnamed:
             probs.append("%d default layer names (e.g. %r)" % (len(unnamed), unnamed[0]))

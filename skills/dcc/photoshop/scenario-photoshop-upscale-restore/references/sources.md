@@ -44,7 +44,7 @@ above), and a sponsored tour of a standalone upscaler.
 | Colorize images with Neural Filters           | https://helpx.adobe.com/photoshop/desktop/effects-filters/neural-filters/colorize-images-with-neural-filters.html                | the Colorize filter                                        |
 | List of Technology Preview features           | https://helpx.adobe.com/photoshop/desktop/whats-new/list-of-technology-preview-features.html                                     | the Preserve Details 2.0 Upscale setting                   |
 | Generative credits FAQ                        | https://helpx.adobe.com/creative-cloud/apps/generative-ai/generative-credits-faq.html                                            | which features spend credits, premium partner models       |
-| UXP Document class                            | https://developer.adobe.com/photoshop/uxp/2022/ps-reference/classes/document/                                                    | `Document.generativeUpscale`, Adobe's model only, 2x or 4x |
+| UXP Document class                            | https://developer.adobe.com/photoshop/uxp/2022/ps-reference/classes/document                                                     | `Document.generativeUpscale`, Adobe's model only, 2x or 4x |
 | UXP changelog                                 | https://developer.adobe.com/photoshop/uxp/2022/ps-reference/changelog/                                                           | `generativeUpscale` added in 27.2                          |
 
 Documentation pages were read on 2026-10-18.

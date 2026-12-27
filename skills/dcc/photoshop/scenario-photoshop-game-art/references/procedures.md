@@ -62,7 +62,8 @@ GA.tile_preview(OUT + "/tile_3x3.png", n=3)   # open it with the image reader, e
 
 - `ratio_x` and `ratio_y`: the step across the seam over the mean step between other neighbors,
   after a half offset. About 1 is invisible; the limit is 1.5. Readings: a tiling model's output
-  1.07 and 0.89, a plain texture 2.03 and 3.09, its repair 0.99 and 0.83.
+  1.07 and 0.89, a plain texture 2.03 and 3.09. Give it the tile with its edges at the canvas edges:
+  on an offset copy it reads the interior and always passes.
 - `patch_range`: the spread of 16 cell means on a wrap-blurred copy (blur a 16th of the long side).
   The limit is 12. A tiling model's output read 9.75; the same texture under a 40-level light
   falloff read 26.78 while its seams still passed.
@@ -90,8 +91,9 @@ checked like any other tile.
 
 Status: `offset` and `seam_band` verified live; `capture`, `check`, `place_edit` and `verify`
 verified live in generative-edit's suite. This chain ran once on a real plain texture (1024 px, 48
-px band): take 1 passed every gate and is the suite's repaired fixture; take 2 failed `check`
-(residual 17.2, stones re-laid). Not re-run as written.
+px band): take 1 passed `check` and `verify` and is the suite's repaired fixture; its tile ratios
+were read on the offset copy, so they prove nothing; take 2 failed `check` (residual 17.2, stones
+re-laid). Not re-run as written.
 
 ```python
 t = GA.tile_check()
@@ -136,19 +138,20 @@ L = GE.place_edit(cap, best, "Seam repair, take 1", feather=2,
                   xmp={"modelId": "<member id>", "assetId": "<asset id>", "prompt": "<prompt>"})
 v = GE.verify(cap)
 assert v["untouched"], v["outside"]          # past the band and its feather, the source is exact
+c = [W // 2 - 128, H // 2 - 128, W // 2 + 128, H // 2 + 128]
+R.preview(OUT + "/seam/cross_100.png", crop=c, max_px=0)
+GA.offset(dx=-o["dx"], dy=-o["dy"])          # the edges go back to the canvas edges first
 t2 = GA.tile_check()
 assert t2["seam_ok"] and t2["patch_ok"], t2
 GA.tile_preview(OUT + "/seam/repaired_3x3.png", n=3)
-c = [W // 2 - 128, H // 2 - 128, W // 2 + 128, H // 2 + 128]
-R.preview(OUT + "/seam/cross_100.png", crop=c, max_px=0)
 ```
 
 GATE: the cross at 100% shows whole stones, no half objects, no soft band; the 3x3 preview at fit
 shows no grid. The seam numbers passed a take the eye rejected for style drift, so the look is the
 last word.
 
-- The repaired tile stays offset by half. A wrapped tile repeats the same either way; run
-  `GA.offset()` again only when a UV layout or decal expects the original placement.
+- The top layer is the repaired tile with its edges back at the canvas edges. Never check the offset
+  copy: its edges are the source's interior.
 - A wider band gives the member more to invent. On the same texture a 96 px band through a tiling
   material model's inpaint drifted in style; the model also changed, so the width alone is not
   proven.
@@ -253,7 +256,7 @@ m = GA.pack_channels(OUT + "/out/cobble_mask_1024.tga", "Metallic", 255, 0, a="S
 assert all(x["pow2"] for x in (d, n, r, m)), (d, n, r, m)
 ```
 
-- Sources for `pack_channels` are layer names (their luminance), numbers 0-255, or None (black). The
+- Sources for `pack_channels` are layer names (desaturated), numbers 0-255, or None (black). The
   pack flattens the visible document first, then fills it black: what is visible does not leak in.
 - Color maps convert to sRGB; `data=True` writes values with no profile; `gray=True` writes one
   channel through Split Channels, which copies values as they are.
@@ -296,7 +299,7 @@ function has(list, x) { for (var k = 0; k < list.length; k++) if (list[k] === x)
 for (var i = 0; i < d.layers.length; i++) if (has(a.hide, d.layers[i].name)) d.layers[i].visible = false;
 return true;
 """
-ps_run.run(HIDE.replace("%ARGS%", json.dumps({"hide": ["ID", "Clay"]})))
+ps_run.job(HIDE.replace("%ARGS%", json.dumps({"hide": ["ID", "Clay"]})))
 cap = IO.export_region(OUT + "/style/render.png", layer="Render", bounds=[0, 0, W, H])
 ```
 
@@ -434,7 +437,7 @@ json.dump({"left": 28, "top": 28, "right": 28, "bottom": 28},
 
 - A part in `over` holds detail that smears when stretched (rivets read 4.9, stone 13.2 and 34.7
   against a limit of 1.0; a smooth gradient 0.97). Move that inset past the detail, or make the part
-  flat.
+  flat. `peaks` catches a small detail the mean misses (24 levels or more).
 - The insets need a straight run on every edge: Raskin backs the corner radius off until "a straight
   line appears" [vo7vwzzgDPk 00:31].
 - A Tiled draw mode repeats the edge and center instead of stretching them (Unity 9-slicing manual):

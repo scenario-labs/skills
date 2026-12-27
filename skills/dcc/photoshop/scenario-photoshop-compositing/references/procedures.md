@@ -105,7 +105,7 @@ if dr > k:     # background brighter than the subject: the white slider hides it
     C.blend_if(EL, p["best"], this=(0, 0, lo, hi))
 else:          # background darker: the black slider hides it
     C.blend_if(EL, p["best"], this=(lo, hi, 255, 255))
-ps_run.run('app.activeDocument.activeLayer = app.activeDocument.layers.getByName("%s");'
+ps_run.job('app.activeDocument.activeLayer = app.activeDocument.layers.getByName("%s");'
            ' executeAction(stringIDToTypeID("newPlacedLayer"), new ActionDescriptor(),'
            ' DialogModes.NO); return app.activeDocument.activeLayer.name;' % EL,
            undo="Scenario: Freeze Blend If")
@@ -139,7 +139,7 @@ d.selection.selectAll(); d.selection.fill(c); d.selection.deselect(); return tru
 box = [800, 540, 1200, 1320]                     # element bounds plus a margin
 for tag, v in (("black", 0), ("white", 255), ("gray", 128)):
     mark = A.history()
-    ps_run.run(BACKDROP.replace("%NAME%", json.dumps(EL)).replace("%V%", str(v)), undo="Scenario: Edge check")
+    ps_run.job(BACKDROP.replace("%NAME%", json.dumps(EL)).replace("%V%", str(v)), undo="Scenario: Edge check")
     assert A.history_gate(mark, "Scenario: Edge check") == []
     R.preview(OUT + "/p4_%s.png" % tag, crop=box, max_px=0, layers_only=[EL, "Edge check"])
     A.step_back(mark, "Scenario: Edge check")   # raises unless the marked state is active again
@@ -170,7 +170,7 @@ var y = h.duplicate(); y.name = h.name + " (luminosity)"; y.blendMode = BlendMod
 h.opacity = 50;                      // color from the result, partway (Smith brings it back by eye)
 return {luma: y.name, color: h.name};
 """
-ps_run.run(LUMA.replace("%LIT%", json.dumps(LIT)), undo="Scenario: Light split")
+ps_run.job(LUMA.replace("%LIT%", json.dumps(LIT)), undo="Scenario: Light split")
 ```
 
 Then mask the original back over the `keep` list (P9 `RESTORE`). Moving the element afterward means
@@ -274,7 +274,7 @@ executeAction(charIDToTypeID("Mk  "), m, DialogModes.NO);
 d.selection.deselect(); return c.name;
 """
 eyes = [[560, 640, 660, 700], [720, 640, 820, 700]]
-ps_run.run(RESTORE.replace("%ORIG%", json.dumps(ORIG)).replace("%NEW%", json.dumps(NEW))
+ps_run.job(RESTORE.replace("%ORIG%", json.dumps(ORIG)).replace("%NEW%", json.dumps(NEW))
            .replace("%NAME%", json.dumps("Original eyes")).replace("%BOXES%", json.dumps(eyes))
            .replace("%FEATHER%", "6"), undo="Scenario: Restore eyes")
 ```
@@ -303,7 +303,7 @@ m.putEnumerated(charIDToTypeID("Usng"), charIDToTypeID("UsrM"), charIDToTypeID("
 executeAction(charIDToTypeID("Mk  "), m, DialogModes.NO);
 return t.name;
 """
-ps_run.run(TEXTURE.replace("%ORIG%", json.dumps(ORIG)).replace("%NEW%", json.dumps(NEW))
+ps_run.job(TEXTURE.replace("%ORIG%", json.dumps(ORIG)).replace("%NEW%", json.dumps(NEW))
            .replace("%R%", str(r0)), undo="Scenario: Original texture")
 # The user paints the black mask white on skin only (gui-paths.md); then the ratio again.
 ```
@@ -344,7 +344,7 @@ var names = %NAMES%;
 for (var i = 0; i < names.length; i++) d.layers.getByName(names[i]).move(g, ElementPlacement.INSIDE);
 return g.name;
 """
-ps_run.run(GROUP.replace("%NAMES%", json.dumps([n for n, _ in pieces])), undo="Scenario: Group split")
+ps_run.job(GROUP.replace("%NAMES%", json.dumps([n for n, _ in pieces])), undo="Scenario: Group split")
 print(G.diff("Split layers", "Background"))     # small mean: the pieces rebuild the source
 # Check the stacking order inside the group after the moves: the first piece belongs at the bottom.
 ```

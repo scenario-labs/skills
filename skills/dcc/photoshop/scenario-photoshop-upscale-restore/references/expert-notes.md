@@ -53,12 +53,12 @@ Scenario instruction-edit job (1024 px, low quality) asked to restore and colori
 | Restore shifted 3 px              | 14.0         |
 | Restore after a bad Auto-Align    | 15.1 to 29.6 |
 | Copy drifted 3% and 8 px          | 22.7         |
-| Drifted copy after Auto-Align     | 11.1 to 16.7 |
+| Drifted copy after Auto-Align     | 11.1 to 20.0 |
 
 - **Auto-Align misreads a damaged original.** On the aligned restore it moved the layer 2.5 to 17 px
   over three runs, three different answers, and worsened the score every time. On the drifted copy
-  it fixed most of the drift, leaving 2 to 3 px. Hence `U.align` keeps a result only on a drop of
-  10% or more.
+  it lowered the score every time, unevenly: 11.1 at best, 20.0 at worst. Hence `U.align` keeps a
+  result only on a drop of 10% or more.
 - **Auto-Align by script has traps:** the projection must be the charID `Auto` (the string ID `auto`
   aligns nothing); on a smart object it does nothing without an error; a Background it touches
   becomes "Layer 0"; afterwards both layers stay targeted, so a DOM duplicate copies both.

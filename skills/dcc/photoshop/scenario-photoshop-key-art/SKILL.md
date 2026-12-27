@@ -1,6 +1,6 @@
 ---
 name: scenario-photoshop-key-art
-description: "Use when building key art, ads, YouTube thumbnails, Steam store capsules, social posts, digital posters or campaign files in Adobe Photoshop around a Scenario image: a canvas per channel at the channel's size, a generated plate or subject that has to fill it, live headline and copy text from a copy sheet, a size set (16:9, 4:5, 9:16, store capsules) or campaign variants from one master, Variables and Data Sets, or an export under a file-size cap such as YouTube's 2 MB. Also when a headline is unreadable at phone size, copy hides under a duration badge or a story bar, Photoshop silently swaps a missing font, paragraph text is cut off without warning, a plate looks soft or cropped wrong in one format, or an export is over the size limit. Not for print: a printed poster goes to scenario-photoshop-upscale-restore's print path."
+description: "Use when building key art, ads, YouTube thumbnails, Steam store capsules, social posts, digital posters or campaign files in Adobe Photoshop around a Scenario image: a canvas per channel at the channel's size, a generated plate or subject that has to fill it, live headline and copy text from a copy sheet, a size set (16:9, 4:5, 9:16, store capsules) or campaign variants from one master, Variables and Data Sets, or an export under a file-size cap such as an ad network's 150 KB. Also when a headline is unreadable at phone size, copy hides under a duration badge or a story bar, Photoshop silently swaps a missing font, paragraph text is cut off without warning, a plate looks soft or cropped wrong in one format, or an export is over the size limit. Not for print: a printed poster goes to scenario-photoshop-upscale-restore's print path."
 license: MIT
 ---
 
@@ -46,10 +46,10 @@ Variables and Data Sets, the `social` profile, a paid plate, Windows.
   layer keeps Myriad Pro. Point text bounds are what renders (260 pt asked, 132 pt fits a 472 x 430
   box); a paragraph box hides overflow without an error. `type_layers` sets point text and reports
   `fits` and `font_used`.
-- **Export at the highest quality under the cap.** storezar: "YouTube does not accept files larger
-  than 2 megabytes", then he exports at about 1.6 MB [BtzVLw67Ggs 29:48, 30:19]. Measured: a 1280 x
-  720 thumbnail weighs 477 KB at JPEG quality 12, so the cap bites on large canvases and tight ad
-  caps. `export_under` steps down from 12.
+- **Export at the highest quality under the cap.** storezar exports just under YouTube's limit
+  [BtzVLw67Ggs 29:48, 30:19]; his 2 MB is outdated, YouTube Help now lists 50 MB. Measured: a 1280 x
+  720 thumbnail weighs 477 KB at JPEG quality 12, so the cap bites on tight ad caps. `export_under`
+  steps down from 12.
 - **Variants come from one master and change one thing each.** Badis Designs makes "two versions of
   the thumbnail, one with text and one without" to test [TuF4RMJtq-4 06:30]. Julieanne Kost turns
   one prompt into four seasons, 16 images, with a variable list [SXVB8X4P2LI 04:55]. Mike Hughes
@@ -90,9 +90,10 @@ Quality gates say. Code: [procedures](references/procedures.md).
    channel has a preset; the copy sheet matches the user's words letter for letter.
 2. **Plate.** A Scenario MCP step: the price quote and the user's yes before every run (`scenario`),
    then the run (`scenario-image`; Handoffs names the other siblings). Prompt: no text or letters,
-   the subject where the layout puts it, a quiet area for the copy, one light direction. GATE: quote
-   approved; no lettering in the plate; on every canvas, the `cover_bounds` width over the plate
-   width is 1 or less.
+   the subject where the layout puts it, a quiet area for the copy, one light direction. Unattended,
+   run paid jobs only inside a budget or count the task states; otherwise report the price and stop.
+   GATE: quote approved; no lettering in the plate; on every canvas, the `cover_bounds` width over
+   the plate width is 1 or less.
 3. **Canvas.** `c = K.new_canvas("youtube-thumbnail", name="Owl campaign, YouTube")`: RGB 8-bit sRGB
    at 72 ppi, unsafe zones as guides; it becomes the active document. GATE: `c["size"]` equals the
    preset.
@@ -126,18 +127,18 @@ Quality gates say. Code: [procedures](references/procedures.md).
 
 ## Numbers
 
-| Value                                                 | Relative to                      | Source                    |
-| ----------------------------------------------------- | -------------------------------- | ------------------------- |
-| YouTube 1280 x 720, cap 2 MB, badge zone 200 x 100 px | canvas, bottom right             | preset, secondary sources |
-| Story 1080 x 1920, unsafe top 250 px, bottom 340 px   | canvas                           | preset, authoring-time    |
-| Steam: 920x430, 462x174, 1232x706, 748x896, 600x900   | store and library capsules       | Steamworks (August 2024)  |
-| Steam library hero 3840 x 1240, no text               | canvas                           | Steamworks                |
-| Display width 360 (thumbnail), 390 (phone feed)       | canvas width as seen             | preset, authoring-time    |
-| Text under 12 px is flagged                           | font size at display width       | authoring-time            |
-| 39 pt on one line = 11 px; 60 pt on two lines = 17 px | 1280 px canvas shown 360 px wide | measured                  |
-| JPEG q12 477 KB, q10 285, q8 194, q5 134, q0 65       | one 1280 x 720 thumbnail         | measured                  |
-| Plate scale 1 or less                                 | plate px per canvas px           | [added] after Ostrovska   |
-| Contrast 4.5:1 small text, 3:1 large text             | text color vs mean color behind  | WCAG 2, as an estimate    |
+| Value                                                                                | Relative to                      | Source                                       |
+| ------------------------------------------------------------------------------------ | -------------------------------- | -------------------------------------------- |
+| YouTube 1280 x 720 (Help recommends 3840 x 2160), cap 50 MB; badge zone 200 x 100 px | canvas, bottom right             | YouTube Help (2026-12); badge authoring-time |
+| Story 1080 x 1920, unsafe top 250 px, bottom 340 px                                  | canvas                           | preset, authoring-time                       |
+| Steam: 920x430, 462x174, 1232x706, 748x896, 600x900                                  | store and library capsules       | Steamworks (August 2024)                     |
+| Steam library hero 3840 x 1240, no text                                              | canvas                           | Steamworks                                   |
+| Display width 360 (thumbnail), 390 (phone feed)                                      | canvas width as seen             | preset, authoring-time                       |
+| Text under 12 px is flagged                                                          | font size at display width       | authoring-time                               |
+| 39 pt on one line = 11 px; 60 pt on two lines = 17 px                                | 1280 px canvas shown 360 px wide | measured                                     |
+| JPEG q12 477 KB, q10 285, q8 194, q5 134, q0 65                                      | one 1280 x 720 thumbnail         | measured                                     |
+| Plate scale 1 or less                                                                | plate px per canvas px           | [added] after Ostrovska                      |
+| Contrast 4.5:1 small text, 3:1 large text                                            | text color vs mean color behind  | WCAG 2, as an estimate                       |
 
 Authoring-time numbers: check them on your own channels and images.
 

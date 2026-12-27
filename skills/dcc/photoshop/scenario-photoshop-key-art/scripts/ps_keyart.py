@@ -23,13 +23,15 @@ Library:
       #   "valign": "top"|"middle"|"bottom"}]; "\n" breaks lines. Live point text, shrunk until
       #   it fits its box, then aligned in it. One History state. Per layer: size, bounds,
       #   fits, font_used (Photoshop keeps its default when a font is missing).
-  K.check(preset=None, unsafe=None, display=None, min_px=12)
+  K.check(preset=None, unsafe=None, display=None, min_px=12, expect_text=True)
       # every visible text layer: inside the canvas, clear of unsafe zones, and its font size
-      # in px once the canvas shows at `display` px wide ("small": under min_px).
+      # in px once the canvas shows at `display` px wide ("small": under min_px; "size_checked"
+      # False without a display). No live text found is a problem (hidden, rasterized, inside a
+      # smart object) unless the preset takes none or expect_text=False.
   K.export_under(out, max_bytes, fmt="jpg", size=None, min_quality=0)
       # a flattened sRGB 8-bit copy, resized to size [w, h] when given, saved at the highest
       # JPEG quality (12 down to min_quality) under max_bytes. Returns {"path", "bytes",
-      # "quality", "fits"}.
+      # "quality", "fits", "srgb"}.
 Shell:
   python3 ps_keyart.py presets | canvas PRESET | check [PRESET] | export OUT MAX_BYTES [--size W,H]
       | type COPY.json
@@ -47,7 +49,9 @@ import ps_run  # noqa: E402
 # interface covers the image: the duration badge on a YouTube thumbnail, the profile and reply
 # bars on a story. "display" is a common on-screen width, for the legibility check.
 PRESETS = {
-    "youtube-thumbnail": {"size": [1280, 720], "max_bytes": 2000000,
+    # YouTube Help (2026-12) recommends 3840 x 2160 and allows 50 MB. This is the smaller 16:9
+    # canvas most plates fill without enlarging; scale the zone by 3 for the full size.
+    "youtube-thumbnail": {"size": [1280, 720], "max_bytes": 50000000,
                           "unsafe": [[1080, 620, 1280, 720]], "display": 360},
     "instagram-portrait": {"size": [1080, 1350], "unsafe": [], "display": 390},
     "instagram-story": {"size": [1080, 1920], "unsafe": [[0, 0, 1080, 250], [0, 1580, 1080, 1920]],
@@ -67,6 +71,7 @@ var ARGS = %ARGS%;
 if (app.documents.length === 0 && !ARGS.allow_no_doc) throw new Error("no document open");
 function pk_box(L) { var b = L.bounds; return [b[0].as("px"), b[1].as("px"), b[2].as("px"), b[3].as("px")]; }
 function pk_hits(a, b) { return a[0] < b[2] && b[0] < a[2] && a[1] < b[3] && b[1] < a[3]; }
+var pk_unread = [];
 // Action Manager layerKind (3 = text): the DOM's layer.kind throws "Internal error" on a
 // Clarity adjustment layer (27.11).
 function pk_is_text(l) {
@@ -74,7 +79,7 @@ function pk_is_text(l) {
   try {
     var r = new ActionReference(); r.putIdentifier(charIDToTypeID("Lyr "), l.id);
     return executeActionGet(r).getInteger(stringIDToTypeID("layerKind")) === 3;
-  } catch (e) { return false; }
+  } catch (e) { pk_unread.push(l.name); return false; }
 }
 function pk_texts(c, out) {
   for (var i = 0; i < c.layers.length; i++) {
@@ -162,7 +167,7 @@ for (var i = 0; i < layers.length; i++) {
   }
   out.push(r);
 }
-return {canvas: [W, H], texts: out};
+return {canvas: [W, H], texts: out, unreadable: pk_unread};
 """
 
 EXPORT_JS = r"""
@@ -174,7 +179,8 @@ try {
   if (String(c.bitsPerChannel) !== "BitsPerChannelType.EIGHT") c.bitsPerChannel = BitsPerChannelType.EIGHT;
   try { c.convertProfile("sRGB IEC61966-2.1", Intent.RELATIVECOLORIMETRIC, true, false); } catch (e) {}
   if (ARGS.size) c.resizeImage(UnitValue(ARGS.size[0], "px"), UnitValue(ARGS.size[1], "px"), null, ResampleMethod.BICUBIC);
-  var tried = [];
+  var tried = [], srgb = false;
+  try { srgb = String(c.colorProfileName).indexOf("sRGB") >= 0; } catch (e) {}
   for (var q = 12; q >= ARGS.min_quality; q--) {
     var p = psr_export(c, ARGS.out, ARGS.fmt, {quality: q});
     var n = new File(p).length;
@@ -182,7 +188,7 @@ try {
     out = {path: p, bytes: n, quality: q, fits: n <= ARGS.max_bytes, size: [c.width.as("px"), c.height.as("px")]};
     if (out.fits || ARGS.fmt === "png") break;
   }
-  out.tried = tried;
+  out.tried = tried; out.srgb = srgb;
 } finally {
   psr_close(c);
   app.activeDocument = src;
@@ -191,9 +197,9 @@ return out;
 """
 
 
-def _run(js, args, undo=None, timeout=300):
+def _run(js, args, undo=None, timeout=300, doc=None):
     body = HELPERS_JS.replace("%ARGS%", json.dumps(args)) + js
-    res = ps_run.run(body, undo=undo, timeout=timeout)
+    res = ps_run.run(body, undo=undo, timeout=timeout, doc=doc)
     if not res.get("ok"):
         raise RuntimeError("%s (line %s)" % (res.get("error"), res.get("line")))
     return res["result"]
@@ -211,9 +217,11 @@ def _preset(preset):
 
 def new_canvas(preset, name=None):
     p = _preset(preset)
-    return _run(CANVAS_JS, {"size": p["size"], "unsafe": p.get("unsafe", []),
-                            "name": name or (preset if isinstance(preset, str) else "key art"),
-                            "allow_no_doc": True})
+    out = _run(CANVAS_JS, {"size": p["size"], "unsafe": p.get("unsafe", []),
+                           "name": name or (preset if isinstance(preset, str) else "key art"),
+                           "allow_no_doc": True}, doc=ps_run.ANY_DOC)
+    ps_run.follow(out["id"])
+    return out
 
 
 def cover_bounds(src_w, src_h, w, h, focus=(0.5, 0.5)):
@@ -233,12 +241,15 @@ def type_layers(copy, fit=True, undo="Scenario: Type layers"):
     return _run(TYPE_JS, {"copy": copy, "fit": bool(fit)}, undo=undo)
 
 
-def check(preset=None, unsafe=None, display=None, min_px=12):
+def check(preset=None, unsafe=None, display=None, min_px=12, expect_text=True):
     p = _preset(preset) or {}
     unsafe = unsafe if unsafe is not None else p.get("unsafe", [])
     display = display if display is not None else p.get("display")
     out = _run(CHECK_JS, {"unsafe": unsafe, "display": display, "min_px": float(min_px)})
-    problems = []
+    problems = ["%s: could not be read, check it by eye" % n for n in out.get("unreadable", [])]
+    if expect_text and not p.get("no_text") and not out["texts"]:
+        problems.append("no visible live text layer found, so nothing was checked")
+    out["size_checked"] = bool(display)
     for t in out["texts"]:
         if not t["inside"]:
             problems.append("%s: leaves the canvas" % t["name"])
@@ -285,7 +296,7 @@ def main(argv):
             size = _opt(argv, "--size")
             out = export_under(argv[1], int(argv[2]), size=[int(v) for v in size.split(",")] if size else None)
         elif cmd == "type":
-            with open(argv[1]) as f:
+            with open(argv[1], encoding="utf-8") as f:
                 out = type_layers(json.load(f))
         else:
             print("unknown command: " + cmd, file=sys.stderr)
@@ -293,8 +304,10 @@ def main(argv):
     except (RuntimeError, ValueError, OSError) as e:
         print(json.dumps({"ok": False, "error": str(e)}))
         return 1
-    print(json.dumps({"ok": True, "result": out}, indent=1))
-    return 0
+    ok = not (cmd == "check" and out["problems"]) and not (
+        cmd == "export" and not (out["fits"] and out["srgb"]))
+    print(json.dumps({"ok": ok, "result": out}, indent=1))
+    return 0 if ok else 1
 
 
 if __name__ == "__main__":

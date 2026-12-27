@@ -170,7 +170,8 @@ return {layer: l.name, channel: ARGS.channel, this_: t, under: u};
 """
 
 HALO_FIX_JS = r"""
-var l = pc_layer(ARGS.layer), made = false;
+// Held: Minimum would shrink the mask inside an active selection only.
+var held = psr_hold_selection(d), l = pc_layer(ARGS.layer), made = false;
 if (!pc_has_mask()) {
   pc_select_transparency(l.id);
   pc_mask_from_selection();
@@ -182,6 +183,7 @@ var m = new ActionDescriptor(); m.putUnitDouble(pc_c("Rds "), pc_c("#Pxl"), ARGS
 m.putEnumerated(pc_s("preserveShape"), pc_s("preserveShape"), pc_s("roundness"));
 executeAction(pc_c("Mnm "), m, DialogModes.NO);
 pc_target("RGB ");
+psr_return_selection(d, held);
 return {layer: l.name, mask_made_from_transparency: made, minimum_px: ARGS.px};
 """
 
@@ -230,7 +232,8 @@ return out;
 """
 
 CURVES_JS = r"""
-var l = pc_layer(ARGS.layer);
+// Held: a new adjustment layer takes an active selection as its mask.
+var held = psr_hold_selection(d), l = pc_layer(ARGS.layer);
 pc_target("RGB ");
 d.activeLayer = pc_chain_top(l);
 var desc = new ActionDescriptor(), ref = new ActionReference();
@@ -262,6 +265,8 @@ c2.putList(pc_c("Adjs"), adjs);
 sd.putObject(pc_c("T   "), pc_c("Crvs"), c2);
 executeAction(pc_c("setd"), sd, DialogModes.NO);
 var clipped = false; try { clipped = a.grouped; } catch (e) {}
+if (!clipped) throw new Error("could not clip " + ARGS.name + " to " + l.name + ": it would grade the whole image");
+psr_return_selection(d, held);
 return {layer: a.name, id: a.id, clipped_to: l.name, clipped: clipped};
 """
 
@@ -360,7 +365,9 @@ def shadows(layer, angle=135, contact=True, cast=True, color=(20, 18, 16), cast_
 
 
 def _measure(layer, ring, gap):
-    el = G.stats(layer, {"alpha": _key(layer), "contract": 2})
+    # The composite, clipped corrections included: what the "after" reading measures too. The layer
+    # alone would hide an earlier Curves, and a second run would correct the same cast again.
+    el = G.stats(None, {"alpha": _key(layer), "contract": 2})
     sc = G.stats(None, {"alpha": _key(layer), "ring": ring, "gap": gap})
     return el, sc
 

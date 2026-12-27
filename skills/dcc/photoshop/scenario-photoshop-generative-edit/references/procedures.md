@@ -6,8 +6,9 @@ Each procedure names the calls it runs and its status. "Verified live" means
 run as shown. Every call is one `ps_run` job: read the error after each one.
 
 Scenario steps appear as comments. They go through the Scenario MCP with the `scenario` skill
-(connection, `recommend`, the price quote and the user's yes before every paid run, job waiting) and
-`scenario-image` (the member, its mask field, its reference fields).
+(connection, `recommend`, job waiting, the price quote and the user's yes before every paid run;
+unattended, only inside a budget or count the task states) and `scenario-image` (the member, its
+mask field, its reference fields).
 
 Setup for every block:
 
@@ -79,8 +80,8 @@ r = ps_run.run(SEL.replace("%ARGS%", json.dumps(args)), undo="Scenario: Select c
 - `subject` plus `box` keeps one subject among several.
 - Hand-drawn selections (Selection Brush, Object Selection, Quick Mask) are the user's job:
   [gui-paths.md](gui-paths.md).
-- A gray (partial) selection exports its density into `mask_edit.png`. Not tested with a Scenario
-  member.
+- A gray (partial) selection is not tested, and Photoshop refuses to load one with no pixel above
+  50% (the lead's traps). Use a hard selection.
 
 ## P2. Inpaint or instruction edit: the round trip
 
@@ -103,7 +104,7 @@ white and nothing else does.
 
 ```python
 # Scenario MCP:
-#   recommend with the capability ("inpaint" or "instruction edit") and the user's own words
+#   recommend with img2img and the need in the user's own words (a masked inpaint, an edit)
 #   upload cap["input"] and, unless polarity is "punch", cap["mask_model"]; references (P4)
 #   prompt: the change, then the keep: "Remove the parked car and its shadow. Keep the cyclist,
 #   the curb and the light unchanged."
@@ -193,7 +194,7 @@ d.selection.fill(black);
 d.selection.deselect();
 return a.layer;
 """
-ps_run.run(EDGE.replace("%ARGS%", json.dumps({"base": "Background", "layer": L["name"]})),
+ps_run.job(EDGE.replace("%ARGS%", json.dumps({"base": "Background", "layer": L["name"]})),
            undo="Scenario: Keep subject edge")
 ```
 
@@ -211,7 +212,7 @@ live test.
 ```python
 ref = A.layer_find("Jacket ref")[0]              # a layer pre-cut to the one object
 r = IO.export_region(OUT + "/refs/jacket.png", bounds=ref["bounds"], layer="Jacket ref")
-ps_run.run('app.activeDocument.layers.getByName("Jacket ref").visible = false; return 1;')
+ps_run.job('app.activeDocument.layers.getByName("Jacket ref").visible = false; return 1;')
 cap = GE.capture(OUT + "/jacket", polarity="white")   # the reference is out of the context now
 # Scenario MCP: upload cap["input"], cap["mask_model"] and refs/jacket.png; the member's
 # reference fields come from scenario-image, several references and identities from
@@ -277,7 +278,7 @@ d.selection.load(d.channels.getByName("Scenario edit area"), SelectionType.REPLA
 d.selection.select([[b[0], b[1]], [b[2], b[1]], [b[2], b[3]], [b[0], b[3]]], SelectionType.INTERSECT);
 try { d.selection.bounds; return true; } catch (e) { return false; }
 """
-ps_run.run(STORE, undo="Scenario: Store edit area")
+ps_run.job(STORE, undo="Scenario: Store edit area")
 
 def gap_to(t, keep):                              # 0 when the tile touches the real pixels
     return max(keep[0] - t[2], t[0] - keep[2], 0) + max(keep[1] - t[3], t[1] - keep[3], 0)
@@ -292,16 +293,18 @@ with Image.open(OUT + "/area.png") as m:
     tiles = [t for t in tiles if m.convert("L").crop(tuple(t)).getbbox()]
 takes = 1
 print(len(tiles), "tiles x", takes, "take(s): quote this once, get the user's yes")
-for i, t in enumerate(tiles):
-    ps_run.run(TILE.replace("%BOX%", json.dumps(t)), undo="Scenario: Tile selection")
-    c = GE.capture(OUT + "/tiles/%02d" % i, margin=TILE_MARGIN, polarity="white")
-    # Scenario MCP: the same member and settings for every tile; prompt empty or texture only
-    # check (P2 gates), then:
-    # GE.place_edit(c, take, "Sky fill, tile %02d" % i); assert GE.verify(c)["untouched"]
-    # Tile 1 (i == 0) is the proof: it passes P2's gates and a 100% look before tile 2 runs.
-    # If it fails, stop and re-plan (member, prompt, tile size) before spending on the rest.
-ps_run.run('app.activeDocument.channels.getByName("Scenario edit area").remove(); return 1;',
-           undo="Scenario: Remove edit area")
+try:
+    for i, t in enumerate(tiles):
+        ps_run.job(TILE.replace("%BOX%", json.dumps(t)), undo="Scenario: Tile selection")
+        c = GE.capture(OUT + "/tiles/%02d" % i, margin=TILE_MARGIN, polarity="white")
+        # Scenario MCP: the same member and settings for every tile; prompt empty or texture only
+        # check (P2 gates), then:
+        # GE.place_edit(c, take, "Sky fill, tile %02d" % i); assert GE.verify(c)["untouched"]
+        # Tile 1 (i == 0) is the proof: it passes P2's gates and a 100% look before tile 2 runs.
+        # If it fails, stop and re-plan (member, prompt, tile size) before spending on the rest.
+finally:                                          # a stopped run must not leave the channel behind
+    ps_run.job('app.activeDocument.channels.getByName("Scenario edit area").remove(); return 1;',
+               undo="Scenario: Remove edit area")
 ```
 
 - Pass `margin` explicitly. The default (half the selection's long side) would double the box.
@@ -353,10 +356,10 @@ d.activeLayer = was;              // the next placement lands beside it, not in 
 return g.name;
 """
 notes = [{"text": "leather jacket", "pt": 36, "x": 820, "y": 410}]
-ps_run.run(MARKUP.replace("%ARGS%", json.dumps({"notes": notes})), undo="Scenario: Markup")
-ps_run.run('app.activeDocument.layerSets.getByName("Scenario markup").visible = true; return 1;')
+ps_run.job(MARKUP.replace("%ARGS%", json.dumps({"notes": notes})), undo="Scenario: Markup")
+ps_run.job('app.activeDocument.layerSets.getByName("Scenario markup").visible = true; return 1;')
 IO.export_region(OUT + "/markup/annotated.png", bounds=cap["bounds"])   # same box, notes visible
-ps_run.run('app.activeDocument.layerSets.getByName("Scenario markup").visible = false; return 1;')
+ps_run.job('app.activeDocument.layerSets.getByName("Scenario markup").visible = false; return 1;')
 # Scenario MCP: an instruction-edit member with cap["input"], the mask, and annotated.png as a
 # reference. Prompt: "Apply the red notes in the reference image to the input image. Do not draw
 # any red marks or text."
@@ -406,7 +409,7 @@ return a.keep;
 """
 crops = []
 for n in names:
-    ps_run.run(SHOW.replace("%ARGS%", json.dumps({"names": names, "keep": n})))
+    ps_run.job(SHOW.replace("%ARGS%", json.dumps({"names": names, "keep": n})))
     assert GE.verify(cap)["untouched"]
     crops.append(R.preview(OUT + "/car/%s.png" % n, crop=around(box, 32, canvas), max_px=0)["path"])
 R.sheet(crops, OUT + "/car/takes_in_place.jpg", labels=names)
@@ -425,7 +428,7 @@ for (var i = 0; i < a.names.length; i++)
   if (a.names[i] !== a.keep) d.artLayers.getByName(a.names[i]).move(g, ElementPlacement.INSIDE);
 return g.name;
 """
-ps_run.run(GROUP.replace("%ARGS%", json.dumps({"names": names, "keep": names[0]})),
+ps_run.job(GROUP.replace("%ARGS%", json.dumps({"names": names, "keep": names[0]})),
            undo="Scenario: Group takes")
 ```
 

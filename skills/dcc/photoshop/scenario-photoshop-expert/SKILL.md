@@ -18,14 +18,15 @@ the gap.
 by the io, gates, audit, history and restore suites and the specialists' suites. `test_io_live.py`
 runs stage 5 as written (a masked placement with provenance, then the outside gate);
 `test_history_live.py` runs the History gate and `step_back` at the History limit. Not tested: the
-`social` profile, `app.doAction`, the batch loop, and Windows.
+`social` profile, `app.doAction`, the batch loop, and Windows. The toolkits changed on 2026-12-27;
+those changes are tested offline only.
 
 ## Stance (the expert delta)
 
 - **Never save, close or flatten the user's file; every output is a copy.** Glyn Dewis told his
   agent "don't save it" [ZGsgdObKOZA 02:05]; on a later task it tried to save and he stopped it
-  [ZGsgdObKOZA 06:20]. So the rule lives in code: `ps_run` refuses save, close and quit in a job
-  body.
+  [ZGsgdObKOZA 06:20]. So `ps_run` refuses the common save, close and quit calls in a job body. It
+  is a lint, not a sandbox: never write one another way.
 - **Every result lands as a new named smart object over the untouched original.** Dewis's agent made
   the sky a smart object so its blur stayed editable [ZGsgdObKOZA 06:51]; Unmesh Dinda's complaint
   about built-in actions is effects "burned into the pixels" [6vsnsS92gKc 11:57].
@@ -48,6 +49,8 @@ runs stage 5 as written (a masked placement with provenance, then the outside ga
   [ojOTkInaZIk 11:08].
 - **Quote before every paid run; one quote for a batch.** A bad take still "counts against your
   limits": Dinda [mSgSaisb6Kg 08:44]. [added] The user owns the spend, so the agent asks first.
+  Unattended, run paid jobs only inside a budget or count the task states; otherwise report the
+  price and stop.
 
 ## Establish first
 
@@ -61,6 +64,9 @@ runs stage 5 as written (a masked placement with provenance, then the outside ga
 | One file or many     | one round trip, or the batch procedure  | one file                                       |
 | Work folder          | where captures, results and copies go   | a new folder, never the PSD's own folder       |
 
+Unattended, take the task's answer to any question here, else the default above; with neither, stop
+and report.
+
 ## Workflow
 
 Import once: `sys.path.insert(0, "<this skill>/scripts")`, then
@@ -72,16 +78,17 @@ screen, or open a modal dialog.
 
 1. **Connect and read.** `ps_run.find_photoshop()`, `ps_run.run("return app.version;")` (exit 3:
    `ps_run.py --launch`; exit 6: the user allows automation), then `A.doc_state()`. GATE: exit 0;
-   the document name matches the brief; `saved`, bits and profile recorded.
+   the document name matches the brief, then `ps_run.pin(name)`, so a later job refuses any other
+   document; `saved`, bits and profile recorded.
 2. **Route.** Pick the owner in Handoffs and write down any chain. GATE: one owner per brief before
    the first edit.
 3. **Capture.** `sel = IO.selection()["bounds"]`, `cap = IO.export_region(out, pad=32)`,
    `IO.export_mask(out_mask, bounds=cap["bounds"])`. Whole-image edits capture the canvas with no
    mask. GATE: both files share `cap["bounds"]`; the selection covers only what should change.
 4. **Quote and generate** through the Scenario MCP with the `scenario` skill: `recommend` for the
-   capability, upload, price the exact payload, get the user's yes, run, wait, download. A saved
-   Scenario workflow runs through `scenario-workflows`. GATE: the user approved this payload's
-   price; the result has the capture's aspect.
+   capability, upload, price the exact payload, get the user's yes (unattended: the Stance rule),
+   run, wait, download. A saved Scenario workflow runs through `scenario-workflows`. GATE: the user
+   approved this payload's price; the result has the capture's aspect.
 5. **Land.** `h0 = A.history()` right before, then
    `IO.place(result, name, bounds=cap["bounds"], mask_selection=True, xmp={...}, undo="Scenario: <action>")`:
    an embedded smart object, fitted, masked, with provenance; the selection stays active for
@@ -93,13 +100,14 @@ screen, or open a modal dialog.
    seam, face, edge and line of text, `R.sheet` for takes, `R.overlay` after a tone change. Judge
    with [critique.md](references/critique.md). GATE: every crop opened; verdict pass, fix or reject.
 8. **Deliver.** `A.deliverable(profile)`, `A.histogram_clip()`, then `R.preview(out, max_px=0)` or
-   `psr_export` for copies (png, jpg, tif, psd, tga). GATE: `deliverable` returns `[]`; `saved` is
-   unchanged by the agent.
+   `psr_export` for copies (png, jpg, tif, psd, tga). GATE: `deliverable` returns `[]` (for an
+   exported copy, mode, depth and profile findings on the master are expected); `saved` is unchanged
+   by the agent.
 
 **Many files.** Prove stages 1 to 8 on one file, quote the whole batch once, then run one job per
-file that opens it, registers it as the job's own, applies the recipe, exports and closes it. Skip
-files the user has open; stop at the first failure ([procedures](references/procedures.md) P10).
-**The user's Actions:** read the steps first, then `app.doAction` (P11).
+file that opens it with `psr_open`, applies the recipe, exports and closes it. Skip files the user
+has open; stop at the first failure ([procedures](references/procedures.md) P10). **The user's
+Actions:** read the steps first, then `app.doAction` (P11).
 
 ## Numbers
 
@@ -162,7 +170,7 @@ Visual gates:
 | Loose selection                     | subject grows, extra objects at the mask edge    | select only what should change                      |
 | Trusting a silent success           | a transform or resample that did nothing         | a gate or a preview after each new descriptor       |
 | Judging the downscaled preview      | seams and halos found by the client              | 100% crops of every seam and edge                   |
-| Editing whatever document is active | the edit lands in another file                   | check `app.activeDocument.name` in every job        |
+| Editing whatever document is active | the edit lands in another file                   | `ps_run.pin(name)`; `doc=` on one job               |
 | Playing a user's Action blind       | it saves, flattens, or merges a smart object     | read its steps; play it on a duplicate              |
 | Reading layer kinds from the DOM    | a shape reads `SOLIDFILL`; Clarity throws        | `ps_audit` (Action Manager `layerKind`)             |
 | Skipping the audit                  | a 16-bit or wide-gamut master shipped to the web | `A.deliverable("web")` on the exported copy's specs |
@@ -225,7 +233,8 @@ state names, the gate numbers, the crops looked at, and the list of what was not
 Scripts (each docstring lists every call and its return):
 
 - [scripts/ps_run.py](scripts/ps_run.py): runs one job; the guard, exit codes, prelude helpers
-  (`psr_new_doc`, `psr_dup`, `psr_export`, `psr_close`, `psr_owned`, `psr_log`).
+  (`psr_new_doc`, `psr_dup`, `psr_open`, `psr_export`, `psr_close`, `psr_hold_selection`), `job`,
+  `pin`.
 - [scripts/ps_io.py](scripts/ps_io.py): `selection`, `export_region`, `export_mask`, `place`,
   `replace`, `layer_xmp`.
 - [scripts/ps_gates.py](scripts/ps_gates.py): `diff`, `stats`, `texture`, `halo`, `structure`.

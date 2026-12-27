@@ -467,7 +467,7 @@ Status: not tested (no Scenario job runs in the suite).
 #   a new design: scenario-image at the print size's ratio; a seamless repeat: scenario-textures
 #   a raster logo: scenario-image-editing (vectorize, recommend with the user's words)
 #     or scenario-brand-kit: trace an existing mark to editable SVG, do not regenerate it
-#   asset_get the result; save its url with curl -L (asset_download returns a raster)
+#   asset_get the result; save its url with curl -L (or asset_download without format)
 import subprocess
 size = M.corners("Place Design Here")["size"]
 subprocess.run(["rsvg-convert", "-w", str(size[0] * 2), "-o", OUT + "/logo.png",

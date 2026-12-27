@@ -66,17 +66,17 @@ trained-model alignment, annotation edits, gray (partial) selections, Windows.
 
 ## Establish first
 
-| Input                 | Changes                                                       | Default when silent                                                  |
-| --------------------- | ------------------------------------------------------------- | -------------------------------------------------------------------- |
-| Edit type             | capability for `recommend`: inpaint, instruction edit, expand | read from the brief                                                  |
-| What must not change  | keep-clauses in the prompt; hair and edges subtracted         | everything outside the selection                                     |
-| Selection             | footprint of the result                                       | the active one; none: ask, or Select Subject when the brief names it |
-| Engine                | Scenario model, or Photoshop's own tool run by the user       | Scenario; suggest the Remove tool for small cleanups                 |
-| References            | layers or files sent beside the capture                       | none; each pre-cut to one object                                     |
-| Takes per run         | how many results to compare                                   | 1; 3 when the user wants a choice, quoted as such                    |
-| Mask polarity         | `capture(polarity=...)`                                       | from the model's `mask` field (`scenario-image`)                     |
-| Model sizes           | `max_px`, tiles                                               | from the schema; capture box no larger than the output               |
-| Master depth, profile | nothing in the master                                         | capture writes sRGB 8-bit; the master keeps its own                  |
+| Input                 | Changes                                                 | Default when silent                                                  |
+| --------------------- | ------------------------------------------------------- | -------------------------------------------------------------------- |
+| Edit type             | the model: inpaint, instruction edit, expand            | read from the brief                                                  |
+| What must not change  | keep-clauses in the prompt; hair and edges subtracted   | everything outside the selection                                     |
+| Selection             | footprint of the result                                 | the active one; none: ask, or Select Subject when the brief names it |
+| Engine                | Scenario model, or Photoshop's own tool run by the user | Scenario; suggest the Remove tool for small cleanups                 |
+| References            | layers or files sent beside the capture                 | none; each pre-cut to one object                                     |
+| Takes per run         | how many results to compare                             | 1; 3 when the user wants a choice, quoted as such                    |
+| Mask polarity         | `capture(polarity=...)`                                 | from the model's `mask` field (`scenario-image`)                     |
+| Model sizes           | `max_px`, tiles                                         | from the schema; capture box no larger than the output               |
+| Master depth, profile | nothing in the master                                   | capture writes sRGB 8-bit; the master keeps its own                  |
 
 ## Workflow
 
@@ -98,10 +98,11 @@ Code: [procedures](references/procedures.md).
    GATE: open `context.png` and `mask_edit.png`: the change sits inside the white, nothing else
    does; box long side no larger than the model's output, else stage 8.
 4. **Generate.** Scenario MCP steps: `scenario` for the connection, the price quote and the user's
-   yes before the run; `scenario-image` for the member (`recommend` with the capability and the
-   user's words), its mask field and references. Upload `cap["input"]`, `cap["mask_model"]` and
-   references, ask for the agreed number of outputs, download them. GATE: quote approved; every
-   output on disk.
+   yes before the run; `scenario-image` for the member (`recommend` with `img2img` and the need in
+   the user's words: a masked inpaint, an instruction edit), its mask field and references. Upload
+   `cap["input"]`, `cap["mask_model"]` and references, ask for the agreed number of outputs,
+   download them. Unattended, run paid jobs only inside a budget or count the task states; otherwise
+   report the price and stop. GATE: quote approved; every output on disk.
 5. **Check each take.** `r = GE.check(cap, path)`. GATE: `aspect_ok`, `edited`, not
    `polarity_suspect`, `seam_ok` (bias under 12, residual under 6), and result width at least the
    box width. Then open each passing take and judge it inside the mask at 100% with
@@ -114,8 +115,9 @@ Code: [procedures](references/procedures.md).
    `A.history_gate(h0, "Scenario: Generative edit") == []` (one new named state).
 7. **Verify and look.** `v = GE.verify(cap)`; `R.preview(path)` of the canvas and
    `R.preview(path, crop=box_plus_32, max_px=0)` of the seam. On a borderline residual,
-   `R.overlay(out, layer, base, crop=box)`. GATE: `v["untouched"]` (outside max 2 or less) and
-   `v["edited"]`; no seam at 100% and 200%; grain and sharpness continuous across the edge.
+   `R.overlay(out, layer, base, crop=box)`. GATE: `v["passed"]`: `untouched` (in the capture box,
+   outside max 2 or less; None is unmeasured, not a pass) and `edited`; no seam at 100% and 200%;
+   grain and sharpness continuous across the edge.
 8. **Large areas (not tested end to end).** `GE.tile_plan(box, tile, overlap=64)` with `tile` the
    model's output side minus twice the margin. Count the tiles that touch the edit area and quote
    tiles times takes once. Per tile, nearest the real pixels first: the stored edit selection
@@ -197,7 +199,8 @@ Toolkit thresholds are authoring-time: check them on your own images.
   between releases: never route by a Photoshop model name.
 - `place_edit` refuses when the canvas size changed since the capture.
 - A gray selection shows no marching ants, and Photoshop warns that no pixels are more than 50%
-  selected (Williams [0h8lwK-shOY 01:34]); `capture` still exports its density.
+  selected (Williams [0h8lwK-shOY 01:34]). Not tested with `capture`, and loading one back can fail
+  (the lead's traps): use a hard selection.
 - Experts move to 8-bit before partner edits because 16-bit shifted colors (Smith [qeeAa8pnICc
   04:47]); `capture` sends sRGB 8-bit.
 

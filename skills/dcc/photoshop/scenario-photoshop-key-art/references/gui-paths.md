@@ -78,7 +78,7 @@ Text boxes do not refit per record. Long copy overflows or runs past its area. T
 
 - **Export As:** File > Export > Export As. JPG quality in percent, Image Size, Convert to sRGB; the
   file size shows in the dialog. storezar raises quality until the file is about 1.6 MB, under
-  YouTube's 2 MB [BtzVLw67Ggs 29:48, 30:19].
+  YouTube's limit at the time, 2 MB [BtzVLw67Ggs 29:48, 30:19].
 - **Quick Export as PNG or JPG:** File > Export > Quick Export as, with stored preferences.
 - **Save for Web (Legacy):** File > Export > Save for Web. Its dialog was modernized in 27.7.
 - `export_under` replaces all three for a byte cap: it searches JPEG quality 12 down to 0 on a

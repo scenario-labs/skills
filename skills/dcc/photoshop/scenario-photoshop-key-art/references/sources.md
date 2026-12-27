@@ -47,12 +47,13 @@ All pages accessed 2026-10-18 through the research survey, except where noted.
 | [Quick Export As](https://helpx.adobe.com/photoshop/desktop/save-and-export/export-files-to-different-formats/export-your-work-using-the-quick-export-as-option.html)            | Quick Export preferences                                  |
 | [Save for Web](https://helpx.adobe.com/photoshop/desktop/save-and-export/save-files/save-for-web.html)                                                                           | the legacy export dialog                                  |
 | [Photoshop release notes](https://helpx.adobe.com/photoshop/desktop/whats-new/photoshop-on-desktop-release-notes.html)                                                           | Dynamic Text in 27.6 and 27.10, Save for Web in 27.7      |
-| [UXP Document class](https://developer.adobe.com/photoshop/uxp/2022/ps-reference/classes/document/)                                                                              | artboards are read-only                                   |
+| [UXP Document class](https://developer.adobe.com/photoshop/uxp/2022/ps-reference/classes/document)                                                                               | artboards are read-only                                   |
 | [Steamworks graphical assets](https://partner.steamgames.com/doc/store/assets)                                                                                                   | capsule and hero sizes (resized August 2024); not re-read |
 | [WCAG 2.1, contrast (minimum)](https://www.w3.org/TR/WCAG21/#contrast-minimum)                                                                                                   | 4.5:1 and 3:1, relative luminance                         |
 
-YouTube's 1280 x 720 size and 2 MB cap come from storezar [BtzVLw67Ggs 29:48] and secondary sources.
-YouTube's own help page was not read. Instagram, X and LinkedIn sizes, every unsafe zone and every
+YouTube's 50 MB cap and 3840 x 2160 recommendation come from
+[YouTube Help](https://support.google.com/youtube/answer/72431), read 2026-12-27. storezar's 2 MB
+[BtzVLw67Ggs 29:48] is the older limit. Instagram, X and LinkedIn sizes, every unsafe zone and every
 display width are authoring-time values, not checked against those platforms' documentation.
 
 ## Measured

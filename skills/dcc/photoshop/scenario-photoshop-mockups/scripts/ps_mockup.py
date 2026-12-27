@@ -18,7 +18,7 @@ Library:
       # a label around a can, bottle or mug: corners as in fit_quad, the bottom edge's middle
       # `bulge` px below the line between its corners (top edge: `top_bulge`, default the same),
       # `angle` = the label's visible arc in degrees (columns narrow toward the sides)
-  M.corners(layer)               # where the corners are now: [[x,y] TL, TR, BR, BL]
+  M.corners(layer)               # {"corners": [[x,y] TL, TR, BR, BL], "print_size", "fill", ...}
   M.replace_design(layer, path, fit="cover")
       # the file cropped ("cover"), padded ("contain") or stretched ("exact") to the print
       # proportions, then swapped in at the content size: the warp is kept, Fill goes back to 100
@@ -68,6 +68,8 @@ the product's own pixels, group mask for the printable area, Displace as a Smart
 import json
 import math
 import os
+import re
+import shutil
 import struct
 import sys
 import tempfile
@@ -398,8 +400,7 @@ return {id: L.id, corners: pm_round(c.corners), consistent: c.consistent, size: 
 REPLACE_JS = r"""
 var L = pm_so(ARGS.layer);
 var sz = pm_size(L), raw = pm_xmp(L), ps = pm_print_get(raw) || sz, before = pm_corners(L).corners;
-var src = app.open(new File(ARGS.path));
-__psr_created.push(src.id);
+var src = psr_open(ARGS.path);
 if (src.layers.length > 1) src.mergeVisibleLayers();
 if (src.activeLayer.isBackgroundLayer) src.activeLayer.isBackgroundLayer = false;
 // Cropped or padded to the print proportions, then stretched to the content size: the fit maps
@@ -429,7 +430,10 @@ return {id: L.id, content_size: sz, print_size: ps, source_size: [W, H], scale: 
         corners: pm_round(after), drift: pm_err(after, before), fill: L.fillOpacity};
 """
 
+# Lighting and displace hold the active selection: Desaturate, Levels and the Smart Filter's mask
+# would follow it, and fit_quad leaves the user's selection live.
 LIGHT_JS = r"""
+var held = psr_hold_selection(d);
 var L = pm_so(ARGS.layer), P = pm_layer(ARGS.product), top = pm_chain_top(L), made = [];
 function copy(name, mode, lo, hi, opacity) {
   d.activeLayer = P;
@@ -448,10 +452,12 @@ function copy(name, mode, lo, hi, opacity) {
 var m = Math.max(2, Math.min(253, Math.round(ARGS.neutral)));
 if (ARGS.shade > 0) copy(ARGS.prefix + "Shading (product)", BlendMode.MULTIPLY, 0, m, ARGS.shade);
 if (ARGS.light > 0) copy(ARGS.prefix + "Highlights (product)", BlendMode.SCREEN, m, 255, ARGS.light);
+psr_return_selection(d, held);
 return {neutral: m, layers: made};
 """
 
 DISPLACE_JS = r"""
+var held = psr_hold_selection(d);
 var L = pm_so(ARGS.layer), P = pm_layer(ARGS.product);
 // The Smart Filter keeps only the map's path and re-reads it on every re-render (a later content
 // replace fails with "file was not found" once it is gone), so the map is kept on disk.
@@ -496,6 +502,7 @@ dd.putEnumerated(pm_c("DspM"), pm_c("DspM"), pm_c("StrF"));
 dd.putEnumerated(pm_c("UndA"), pm_c("UndA"), pm_c("RptE"));
 dd.putPath(pm_c("DspF"), map);
 executeAction(pm_c("Dspl"), dd, DialogModes.NO);
+psr_return_selection(d, held);
 return {id: L.id, map: map.fsName, map_box: b, blur: r, scale: ARGS.scale};
 """
 
@@ -505,7 +512,9 @@ if (sel) {
   tmp = d.channels.add(); tmp.name = "pm_colorway_sel"; d.selection.store(tmp);
   d.activeChannels = d.componentChannels;
 }
-d.activeLayer = P;
+// With a selection the new layers are not clipped, and one placed between the product and its
+// clipped layers would release that chain: go above it.
+d.activeLayer = sel ? pm_chain_top(P) : P;
 if (ARGS.curve) {
   // Curves under the color: Color mode keeps the base's luminance, so the base is first mapped
   // to the swatch's (a gain when darkening, an offset when lightening); the folds keep their pattern.
@@ -645,10 +654,28 @@ def quad_size(quad):
             max(1, round((dist(q[0], q[3]) + dist(q[1], q[2])) / 2)))
 
 
+def _content_size(size):
+    """Pixels with the proportions of `size`, which can be inches (8.5 x 11): the long side at
+    least 1000, so rounding does not change the ratio."""
+    w, h = (float(v) for v in size)
+    if w <= 0 or h <= 0:
+        raise ValueError("size needs a positive width and height, got %r" % (size,))
+    k = max(1.0, 1000.0 / max(w, h))
+    return max(1, round(w * k)), max(1, round(h * k))
+
+
+def _new_paths(out_dir, names):
+    """One output path per name. Two that differ only by case are one file on macOS."""
+    paths = [os.path.abspath(os.path.join(out_dir, re.sub(r'[\\/:*?"<>|]', "_", n))) for n in names]
+    if len({p.lower() for p in paths}) < len(paths):
+        raise ValueError("two outputs would get the same file name: %s" % ", ".join(names))
+    return paths
+
+
 def placeholder(quad, name="Place Design Here", size=None, fill=60, color=(214, 72, 72),
                 mask_selection=True, undo="Scenario: Mockup placeholder"):
     q = _check_quad(quad)
-    w, h = size or quad_size(q)
+    w, h = _content_size(size) if size else quad_size(q)
     png = _solid_png(_tmp(".png"), int(w), int(h), color)
     try:
         return _run(PLACEHOLDER_JS, {"quad": q, "name": name, "path": png, "fill": fill,
@@ -676,12 +703,13 @@ def corners(layer):
 def replace_design(layer, path, fit="cover", reset_fill=True, undo="Scenario: Replace design"):
     if fit not in ("cover", "contain", "exact"):
         raise ValueError("fit must be cover, contain or exact")
-    tmp = _tmp(".png")
+    work = tempfile.mkdtemp(prefix="scenario_mockup_")
+    tmp = os.path.join(work, "design.png")
     try:
         return _run(REPLACE_JS, {"layer": _key(layer), "path": os.path.abspath(path), "fit": fit,
                                  "tmp": tmp, "reset_fill": bool(reset_fill)}, undo=undo)
     finally:
-        os.remove(tmp)
+        shutil.rmtree(work, ignore_errors=True)
 
 
 def lighting(layer, product, shade=85, light=50, prefix="", undo="Scenario: Product lighting"):
@@ -699,13 +727,12 @@ def displace(layer, product, scale=8, blur=None, map_dir=None, undo="Scenario: D
 
 
 def batch(layer, designs, out_dir, fit="cover"):
+    outs = _new_paths(out_dir, [os.path.splitext(os.path.basename(p))[0] + " mockup.png" for p in designs])
     os.makedirs(out_dir, exist_ok=True)
     state = "Scenario: Batch design"
     results = []
-    for path in designs:
+    for path, out in zip(designs, outs):
         r = replace_design(layer, path, fit=fit, undo=state)
-        base = os.path.splitext(os.path.basename(path))[0]
-        out = os.path.abspath(os.path.join(out_dir, base + " mockup.png"))
         r["out"] = _run(EXPORT_JS, {"out": out, "state": state})
         r["design"] = path
         results.append(r)
@@ -860,7 +887,11 @@ def swatch_check(base, result, rgb, lab=None):
     after = _pct(v, 90) - _pct(v, 10)
     target = _lab(rgb) if lab is None else [float(x) for x in lab]
     c0, c1 = _rel_contrast(vb), _rel_contrast(v)
-    flat = c0 is not None and c1 is not None and c1 < min(FLAT_FLOOR, FLAT_SHARE * c0)
+    # A median of 0 (crushed blacks) gives no ratio: judge the other side alone.
+    if c1 is None:
+        flat = True
+    else:
+        flat = c1 < (FLAT_FLOOR if c0 is None else min(FLAT_FLOOR, FLAT_SHARE * c0))
     return {"mean": mean, "swatch": list(rgb), "delta_e": round(math.dist(_lab(mean), target), 2),
             "folds": round(folds, 3), "spread": round(after / before, 2) if before else None,
             "contrast": [c0, c1], "flat": flat, "blank": is_blank(garment_tones(lb), rgb),
@@ -879,7 +910,19 @@ def _area_pixels(path, mask, size=400):
     return [tuple(px[i * 3:i * 3 + 3]) for i in range(len(mk)) if mk[i] >= 128]
 
 
+def _need_srgb():
+    """Swatches are sRGB numbers, written and read back as document numbers: on another profile the
+    color is wrong and delta_e, wrong by the same amount, still passes."""
+    r = ps_run.run('var p = "untagged"; try { p = app.activeDocument.colorProfileName; } catch (e) {} return p;')
+    if not r.get("ok"):
+        raise RuntimeError(r.get("error"))
+    if "srgb" not in str(r["result"]).lower():
+        raise RuntimeError("colorways need an sRGB document, this one is %s: convert a copy first" % r["result"])
+
+
 def colorways(product, colors, out_dir, match=True, check=True):
+    outs = dict(zip(colors, _new_paths(out_dir, ["%s colorway.png" % n for n in colors])))
+    _need_srgb()
     os.makedirs(out_dir, exist_ok=True)
     state = "Scenario: Colorway"
     work = tempfile.mkdtemp(prefix="scenario_colorways_")
@@ -904,11 +947,11 @@ def colorways(product, colors, out_dir, match=True, check=True):
         curve = tone_curve(tones, rgb) if match else None
         r = _run(COLORWAY_JS, {"product": _key(product), "name": name, "rgb": rgb, "curve": curve},
                  undo=state)
-        out = os.path.abspath(os.path.join(out_dir, "%s colorway.png" % name))
+        out = outs[name]
         if check:
             keep = ["Colorway: " + name, "Colorway tone: " + name]
             cp = _run(SOLO_EXPORT_JS, {"product": _key(product), "keep": keep,
-                                       "path": os.path.join(work, name + ".png")})
+                                       "path": os.path.join(work, "check %d.png" % len(results))})
             r["check"] = swatch_check(base, _area_pixels(cp, mask), rgb, lab=lab)
         r["out"] = _run(EXPORT_JS, {"out": out, "state": state})
         r.update({"colorway": name, "curve": curve, "tones": tones})
@@ -931,7 +974,7 @@ def _quad(s):
 
 
 def _pair(s):
-    return tuple(int(x) for x in s.split(",")) if s else None
+    return tuple(float(x) for x in s.split(",")) if s else None
 
 
 def main(argv):

@@ -166,9 +166,9 @@ function psg_region(d) {
   if (r === "selection" || r === "outside" || r.alpha !== undefined) {
     d.selection.load(d.channels.getByName("psg_sel"), SelectionType.REPLACE);
     if (r === "outside") d.selection.invert();
-    return;
-  }
-  d.selection.select([[r[0], r[1]], [r[2], r[1]], [r[2], r[3]], [r[0], r[3]]]);
+  } else d.selection.select([[r[0], r[1]], [r[2], r[1]], [r[2], r[3]], [r[0], r[3]]]);
+  // With nothing selected a histogram covers the whole image, so an empty region would report it.
+  try { d.selection.bounds; } catch (e) { throw new Error("empty region: it selects no pixel"); }
 }
 function psg_hstats(h) {
   var n = 0, s = 0, s2 = 0, mn = -1, mx = -1;
@@ -227,7 +227,7 @@ try {
   for (var c = 0; c < 3; c++) {
     var s = psg_hstats(dA.channels[c].histogram);
     out[names[c]] = {mean: s.mean, p99: s.p99, max: s.max};
-    if (s.n === 0) { out.empty_region = true; continue; }
+    if (s.n === 0) throw new Error("empty region: it holds no pixel");
     if (s.mean > out.worst.mean) out.worst.mean = s.mean;
     if (s.p99 > out.worst.p99) out.worst.p99 = s.p99;
     if (s.max > out.worst.max) out.worst.max = s.max;

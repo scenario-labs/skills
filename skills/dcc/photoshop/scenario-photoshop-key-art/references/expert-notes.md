@@ -132,9 +132,9 @@ placed in a fixed box, a two-line headline and a two-line subline from a copy sh
   edits [TuF4RMJtq-4 01:37]. Decider: the plate's light and anatomy at 100% (critique, part 1). A
   piece that breaks the light goes to compositing or gets regenerated.
 - **Canvas size for YouTube.** Badis Designs works at 1280 x 720 [TuF4RMJtq-4 00:32]; storezar
-  [BtzVLw67Ggs 00:31] and Vince Opra [uM8jVa_wJU4 00:34] at 1920 x 1080. Decider: the 2 MB cap and
-  the plate. The preset is 1280 x 720; a 1920 x 1080 build is a dict preset with the same zones
-  scaled by 1.5, and needs a larger plate.
+  [BtzVLw67Ggs 00:31] and Vince Opra [uM8jVa_wJU4 00:34] at 1920 x 1080. Decider: the plate; YouTube
+  Help recommends 3840 x 2160. The preset is 1280 x 720; a 1920 x 1080 build is a dict preset with
+  the same zones scaled by 1.5, and needs a larger plate.
 - **Resolution value.** storezar 72 ppi, Vince Opra 300 ppi, same pixels. Pixels decide; `check`
   converts points at any resolution.
 - **Effects on the group or on the text.** DGH and Dharnyelpeter style the group; Vince Opra styles

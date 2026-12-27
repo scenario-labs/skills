@@ -65,7 +65,7 @@ var l = d.activeLayer.duplicate();
 l.name = "Sky, grade base";
 return {id: l.id, name: l.name};
 """
-assert ps_run.lint(body) == []          # refuses .save( .saveAs( .close( app.quit and save/close events
+assert ps_run.lint(body) == []          # the refused forms are in ps_run.py's docstring
 r = ps_run.run(body, undo="Scenario: Duplicate sky")
 if not r["ok"]:
     print(r["error"], r.get("body_line"), r.get("jsx"))   # body_line counts from the body's first line
@@ -225,15 +225,16 @@ Status: `deliverable` profiles web, game-texture, print and psd-handoff verified
 probs = A.deliverable("psd-handoff")    # [] = pass
 clip = A.histogram_clip()               # % of pixels at 0 and 255 per channel, on a merged copy
 R.preview(OUT + "/final.png", max_px=0) # full-size sRGB 8-bit copy of the whole canvas (.jpg: quality 10 of 12)
-ps_run.run('return psr_export(app.activeDocument, %s, "psd");' % json.dumps(OUT + "/poster_v2.psd"))
+ps_run.job('return psr_export(app.activeDocument, %s, "psd");' % json.dumps(OUT + "/poster_v2.psd"))
 ```
 
 - The document itself is the deliverable (a PSD handoff, a print master): `deliverable(profile)`
   must return `[]`.
 - An exported copy is the deliverable (web, social): the export converts to sRGB 8-bit, so mode,
   depth and profile findings on a 16-bit or wide-gamut master are expected. Size findings are not.
-- `psr_export(doc, path, fmt, opts)` writes a copy as png, jpg, tif, psd or tga and refuses the
-  document's own file. The user saves their own PSD.
+- `psr_export(doc, path, fmt, opts)` writes a copy as png, jpg, tif, psd or tga and refuses the file
+  of any open document and an existing file these scripts did not write (`{overwrite: true}` when
+  the user asked for it). The user saves their own PSD.
 - An alpha channel survives only in TGA: `{alpha: true}` writes 32-bit, otherwise 24-bit (verified
   live in the game-art packing test). PNG keeps layer transparency, not alpha channels.
 - Profiles: `web` RGB 8-bit sRGB, long edge 600 to 4096 px; `social` the same, from 1080; `print`
@@ -243,40 +244,37 @@ ps_run.run('return psr_export(app.activeDocument, %s, "psd");' % json.dumps(OUT 
 
 ## P10. The same edit over many files
 
-Status: not tested as a loop. The open-and-own pattern (`__psr_created.push`) is the one the mockups
-and generative-edit toolkits use.
+Status: not tested as a loop. The mockups and generative-edit toolkits open files with `psr_open`
+too.
 
 1. Prove the recipe on one file through P1 to P9. Keep the job bodies as files: they are the recipe,
    replayable and reviewable.
 2. Quote the whole batch once through the Scenario MCP (every paid run, same payload shape), and get
-   the user's yes for the total.
-3. Run one job per file, and stop at the first failure:
+   the user's yes for the total. Unattended, run paid jobs only inside a budget or count the task
+   states; otherwise report the price and stop.
+3. Run one job per file. Skip a file the user has open and report it; stop at any other failure:
 
 ```python
 RECIPE = open("recipe.jsx").read()      # a body proven on one file; it edits the document `d`
+skipped = []
 for src, dst in pairs:
     body = r"""
-var f = new File(%s), name = f.name;
-for (var i = 0; i < app.documents.length; i++) {
-  var p = null; try { p = app.documents[i].fullName.fsName; } catch (e) {}
-  if (p === f.fsName) throw new Error("open in Photoshop, skipped: " + p);
-}
-var d = app.open(f);
-__psr_created.push(d.id);
+var d = psr_open(%s), name = d.name;
 try {
 %s
   psr_export(d, %s, "png");
 } finally { psr_close(d); }
 return name;
 """ % (json.dumps(src), RECIPE, json.dumps(dst))
-    r = ps_run.run(body, timeout=300)
-    if not r["ok"]:
-        break                            # report the file and the error; never skip silently
+    r = ps_run.run(body, timeout=300, doc=ps_run.ANY_DOC)   # not the pinned document
+    if not r["ok"] and "psr_open refused" in (r["error"] or ""):
+        skipped.append(src)              # open in Photoshop: name it in the report
+    elif not r["ok"]:
+        raise RuntimeError("%s: %s" % (src, r["error"]))
 ```
 
-- A file the user has open is refused, so the job never closes their unsaved work.
-- Registering the opened file makes `psr_close` close it without saving; the source on disk is never
-  written.
+- `psr_open` refuses a file the user has open, so the job never closes their unsaved work.
+- `psr_close` closes the job's own document without saving; the source on disk is never written.
 - Scenario generations in a batch: capture every file first, run the jobs, then land and gate each
   one. A saved Scenario workflow as the recipe goes through `scenario-workflows`.
 - Template variants from one PSD (Variables and Data Sets) belong to the key-art specialist.
@@ -289,7 +287,7 @@ Skip an Action that holds one of Photoshop's generative steps (Generative Fill, 
 edit): Adobe's generative AI guidelines may cover automated use, so the user plays it by hand.
 
 ```python
-ps_run.run('app.doAction("Sharpen for web", "Studio"); return true;', undo="Scenario: Action Sharpen for web")
+ps_run.job('app.doAction("Sharpen for web", "Studio"); return true;', undo="Scenario: Action Sharpen for web")
 ```
 
 - The lint cannot see inside an Action: a recorded Save As or Close runs anyway. Read the steps in

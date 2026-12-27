@@ -27,7 +27,7 @@ lead skill, `scenario-photoshop-expert`.
   fills History to its limit. All passed on 2026-10-19. Last run of each suite, Paris time: mockup
   13:41, History 13:42, upscale 13:44 and restore 13:45, after the last toolkit change; composite
   12:17, generative-edit 12:21, io 10:49, audit 10:42, retouch and game-art tiling 09:25, gates
-  06:39, key-art 06:36 and game-art export 06:35, each after the last change to the code it runs
+  06:39, key-art 06:36 and game-art export 06:35, each after the last change to the code it ran then
   (since then, the io and gates toolkits changed in docstrings only, and the composite, mockup and
   upscale changes add no DOM constant to the io suite's enum sweep). Steps no script reaches are
   listed as GUI paths and marked not tested.
@@ -37,6 +37,11 @@ lead skill, `scenario-photoshop-expert`.
   is mostly Photoshop traps and runnable code, with no wrong claim against one. A first run on the
   draft gave 102 against 91 from the same memory-only answers, so a few points are grader variance.
   Seven briefs and one grader are a small sample.
+
+- On 2026-12-27 a review changed every toolkit: a document pin and file guards in the runner, edits
+  that hold the user's selection, gates that fail on an unmeasured or empty reading, and
+  command-line exit codes that follow the gates. These changes are tested offline, not yet in a live
+  Photoshop, and nothing here has run on Photoshop 2027 (28.x).
 
 ## Requirements
 

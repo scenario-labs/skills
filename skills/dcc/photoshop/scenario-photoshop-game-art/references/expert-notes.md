@@ -27,7 +27,7 @@ texture model with no tiling control. `test_gameart_live.py` runs every reading 
 | Tiling material model output                   | 1.07 / 0.89      | 9.75        |
 | Texture model with no tiling control ("plain") | 2.03 / 3.09      | 4.28        |
 | Plain, mirrored into a 2x2 block               | 0.04 / passes    | not read    |
-| Plain, seam repaired (below)                   | 0.99 / 0.83      | passes      |
+| Plain, seam repaired (below)                   | not measured     | passes      |
 | Tiling output under a 40-level light falloff   | seams pass       | 26.78       |
 
 Limits: seam ratio 1.5, patch range 12 (authoring-time; check them on your own images).
@@ -49,7 +49,7 @@ Limits: seam ratio 1.5, patch range 12 (authoring-time; check them on your own i
 | ---------------------------------------------------- | ----------------------------------------------------------------------- | ------------------------------ |
 | Mask-edit model, white = edit, 96 px cross           | both outputs pixel-identical to the input; `GE.check` read `edited` off | a no-op, still charged         |
 | Tiling material model, inpaint, 96 px cross          | style drift across the band, half stones on the seam                    | rejected by eye                |
-| Image-edit model with reference and RGBA mask, 48 px | take 1: bias 2.5, residual 3.4, tile 0.99 / 0.83; take 2: residual 17.2 | take 1 kept                    |
+| Image-edit model with reference and RGBA mask, 48 px | take 1: bias 2.5, residual 3.4; take 2: residual 17.2                   | take 1 kept                    |
 | Tiling material model, img2img at strength 0.35      | tiles (0.97 / 0.93) but every pixel changes (mean 16), stones soften    | valid when the look may change |
 
 - Outside the 48 px band and its 2 px feather, the repaired texture equals the source exactly (max 0

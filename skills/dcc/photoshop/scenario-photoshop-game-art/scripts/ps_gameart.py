@@ -10,15 +10,17 @@ Library:
   GA.tile_check(layer=None, blur=0, grid=4)
       # read only. Seams: the mean step across the tile's left/right edge (seam_x) and top/bottom
       # edge (seam_y), measured after a half offset with wrap-around, each divided by the mean
-      # step between any other neighbors (ratio_x, ratio_y; about 1 = invisible). blur (px)
+      # step between any other neighbors (ratio_x, ratio_y; about 1 = invisible), in the worst
+      # color channel. It offsets the tile itself: pass a tile whose edges are at the canvas
+      # edges, never the offset copy, whose edges always match. Raises on a flat image. blur (px)
       # quiets grain first. Patches: the range of cell means (patch_range, 0-255) on a grid x
       # grid split of a wrap-blurred copy (a 16th of the long side), the low-frequency blotches
       # that read as a pattern once the tile repeats. seam_ok and patch_ok against SEAM_RATIO
       # and PATCH_RANGE; also size and pow2.
   GA.offset(layer=None, dx=None, dy=None)
       # a copy of the layer (or of the visible image) shifted with wrap-around, half the canvas
-      # by default, so the tile's edges cross in the middle. One History state. Offset the
-      # repaired copy again by the same amount to put the edges back.
+      # by default, so the tile's edges cross in the middle. One History state. A second call
+      # with -dx, -dy puts the edges back (the default does on an even size only).
   GA.seam_band(width=64, dx=None, dy=None)
       # selects the cross where the edges meet after offset, `width` px wide on each seam, for
       # ps_generative.capture. One History state.
@@ -29,18 +31,19 @@ Library:
       # a flattened copy at `size` ([w, h], or one int for a square). Color maps convert to
       # sRGB. Data maps (data=True: normal, roughness, masks) keep their values: no profile
       # conversion. gray=True writes one channel. fmt png, tga, tif. Returns {"path", "size",
-      # "pow2"}.
+      # "pow2", "srgb"}; "srgb" False on a color map means the conversion failed.
   GA.pack_channels(out, r, g, b, a=None, size=None, fmt=None, resample="bicubic-auto")
-      # one texture whose channels hold gray maps. Each source is a layer name (its luminance),
-      # a number 0-255 (a constant), or None (black). With an alpha source the 4th channel is
+      # one texture whose channels hold gray maps. Each source is a layer name (desaturated: a
+      # gray map keeps its values, a color one gives its HSL lightness), a number 0-255 (a constant), or None (black). With an alpha source the 4th channel is
       # written and fmt defaults to tga. Values are kept, never color-converted. Returns
       # {"path", "size", "pow2"}.
   GA.nine_slice(left, top, right, bottom)
       # guides on the four slice lines (insets in px from each edge). One History state.
-  GA.nine_slice_check(left, top, right, bottom, layer=None, tol=1.0)
+  GA.nine_slice_check(left, top, right, bottom, layer=None, tol=1.0, peak=24)
       # read only. Detail in a part that stretches smears: the mean step between neighbors
       # along x in the top and bottom edges, along y in the left and right edges, both in the
-      # center (worst channel). ok when every part is under tol. A smooth gradient passes, since
+      # center (worst channel). ok when every part's mean is under tol and its largest single step
+      # ("peaks") is under `peak`: a rivet in a long edge barely moves the mean. A smooth gradient passes, since
       # it scales cleanly; a tiled draw mode repeats the part instead, so judge that with
       # tile_check on the part.
   GA.id_select(layer, rgb, fuzz=20)
@@ -66,6 +69,7 @@ import ps_run  # noqa: E402
 # Authoring-time thresholds; see the live suite for the images they were measured on.
 SEAM_RATIO = 1.5
 PATCH_RANGE = 12.0
+SLICE_PEAK = 24         # levels; from synthetic rivets, not measured on real frames
 
 RESAMPLE = {"nearest": "NEARESTNEIGHBOR", "bilinear": "BILINEAR", "bicubic": "BICUBIC",
             "bicubic-auto": "BICUBICAUTOMATIC", "bicubic-sharper": "BICUBICSHARPER",
@@ -113,6 +117,9 @@ function ga_flat(src, key, name, bits) {
   }
   app.activeDocument = d;
   d.flatten();
+  // The copy brings the user's saved selections along, and a TGA holds one alpha channel only.
+  var nc = d.componentChannels.length;
+  for (var i = d.channels.length - 1; i >= nc; i--) d.channels[i].remove();
   if (bits === 16) d.bitsPerChannel = BitsPerChannelType.SIXTEEN;
   else if (d.bitsPerChannel !== BitsPerChannelType.EIGHT) d.bitsPerChannel = BitsPerChannelType.EIGHT;
   return d;
@@ -140,6 +147,19 @@ function ga_means(d, r) {
   d.selection.deselect();
   return out;
 }
+// The highest level any pixel holds in r, over the component channels.
+function ga_peak(d, r) {
+  app.activeDocument = d;
+  d.activeChannels = d.componentChannels;
+  ga_rect(d, r);
+  var chs = d.componentChannels, top = 0;
+  for (var k = 0; k < chs.length; k++) {
+    var h = chs[k].histogram;
+    for (var j = 255; j > top; j--) if (h[j] > 0) { top = j; break; }
+  }
+  d.selection.deselect();
+  return top;
+}
 function ga_max(a) { var m = a[0]; for (var i = 1; i < a.length; i++) if (a[i] > m) m = a[i]; return m; }
 // A copy of d whose pixels are |p(x) - p(x - 1)| (axis "x") or |p(y) - p(y - 1)| (axis "y"),
 // wrapping at the edges, so column 0 (or row 0) holds the step across the tile's seam.
@@ -160,11 +180,11 @@ CHECK_JS = r"""
 var src = app.activeDocument;
 var g = ga_flat(src, ARGS.layer, "ga_tile");
 var W = g.width.as("px"), H = g.height.as("px");
-g.changeMode(ChangeMode.GRAYSCALE);
 var out = {size: [W, H]};
 // Patches: blur a 3 x 3 repeat and keep the middle, so the blur wraps like the tiled texture.
 var p = psr_dup(g, "ga_patch", true);
 app.activeDocument = p;
+if (p.mode !== DocumentMode.GRAYSCALE) p.changeMode(ChangeMode.GRAYSCALE);
 var base = p.activeLayer;
 base.isBackgroundLayer = false;
 p.resizeCanvas(UnitValue(3 * W, "px"), UnitValue(3 * H, "px"), AnchorPosition.MIDDLECENTER);
@@ -192,13 +212,15 @@ var cx = Math.round(W / 2), cy = Math.round(H / 2);
 app.activeDocument = g;
 ga_offset(cx, cy);
 if (ARGS.blur > 0) g.activeLayer.applyGaussianBlur(ARGS.blur);
+// Per channel: a hue-only seam has no step in a gray copy.
+function rest(all, seam, n) { var o = []; for (var i = 0; i < all.length; i++) o.push((all[i] * n - seam[i]) / (n - 1)); return o; }
 var sx = ga_steps(g, "x", "ga_step_x");
-var seam = ga_means(sx, [cx, 0, cx + 1, H])[0], all = ga_means(sx, null)[0];
-out.seam_x = ga_r(seam); out.base_x = ga_r((all * W - seam) / (W - 1));
+out.seam_x = ga_means(sx, [cx, 0, cx + 1, H]);
+out.base_x = rest(ga_means(sx, null), out.seam_x, W);
 psr_close(sx);
 var sy = ga_steps(g, "y", "ga_step_y");
-seam = ga_means(sy, [0, cy, W, cy + 1])[0]; all = ga_means(sy, null)[0];
-out.seam_y = ga_r(seam); out.base_y = ga_r((all * H - seam) / (H - 1));
+out.seam_y = ga_means(sy, [0, cy, W, cy + 1]);
+out.base_y = rest(ga_means(sy, null), out.seam_y, H);
 psr_close(sy);
 psr_close(g);
 return out;
@@ -206,6 +228,8 @@ return out;
 
 OFFSET_JS = r"""
 var d = app.activeDocument;
+// Held: Offset would shift only what an active selection covers (the last seam band, often).
+var held = psr_hold_selection(d);
 var W = d.width.as("px"), H = d.height.as("px");
 var dx = ARGS.dx, dy = ARGS.dy;
 if (dx === null) dx = Math.round(W / 2);
@@ -229,6 +253,7 @@ if (ARGS.layer === null) {
 d.activeLayer = L;
 L.name = name + ", offset";
 ga_offset(dx, dy);
+psr_return_selection(d, held);
 return {layer: L.name, id: L.id, dx: dx, dy: dy};
 """
 
@@ -284,7 +309,8 @@ else {
 }
 if (ARGS.size) t.resizeImage(UnitValue(ARGS.size[0], "px"), UnitValue(ARGS.size[1], "px"), null,
                              ResampleMethod[ARGS.resample]);
-var size = [t.width.as("px"), t.height.as("px")];
+var size = [t.width.as("px"), t.height.as("px")], srgb = null;
+if (!ARGS.data) { srgb = false; try { srgb = String(t.colorProfileName).indexOf("sRGB") >= 0; } catch (e) {} }
 var out = t;
 if (ARGS.gray) {
   // Split Channels copies the red channel's values as they are; a mode change to Grayscale
@@ -304,7 +330,7 @@ if (ARGS.gray) {
 }
 var p = psr_export(out, ARGS.out, ARGS.fmt);
 psr_close(out);
-return {path: p, size: size};
+return {path: p, size: size, srgb: srgb};
 """
 
 PACK_JS = r"""
@@ -399,6 +425,12 @@ var out = {
   center_x: part(sx, [l + 1, tp, x2, y2]),
   center_y: part(sy, [l, tp + 1, x2, y2]),
   size: [W, H]
+};
+function peak(s, r) { if (r[0] >= r[2] || r[1] >= r[3]) return null; return ga_peak(s, r); }
+out.peaks = {
+  top: peak(sx, [l + 1, 0, x2, tp]), bottom: peak(sx, [l + 1, y2, x2, H]),
+  left: peak(sy, [0, tp + 1, l, y2]), right: peak(sy, [x2, tp + 1, W, y2]),
+  center_x: peak(sx, [l + 1, tp, x2, y2]), center_y: peak(sy, [l, tp + 1, x2, y2])
 };
 psr_close(sx); psr_close(sy); psr_close(t);
 return out;
@@ -498,8 +530,13 @@ def _out(path):
 
 def tile_check(layer=None, blur=0, grid=4):
     r = _run(CHECK_JS, {"layer": layer, "blur": blur, "grid": int(grid)})
-    r["ratio_x"] = round(r["seam_x"] / max(r["base_x"], 0.5), 2)
-    r["ratio_y"] = round(r["seam_y"] / max(r["base_y"], 0.5), 2)
+    if max(r["seam_x"] + r["base_x"] + r["seam_y"] + r["base_y"]) == 0:
+        raise RuntimeError("the tile is one flat color: an empty or adjustment layer, or nothing to check")
+    for ax in "xy":
+        pairs = list(zip(r["seam_" + ax], r["base_" + ax]))
+        seam, base = max(pairs, key=lambda p: p[0] / max(p[1], 0.5))
+        r["seam_" + ax], r["base_" + ax] = round(seam, 2), round(base, 2)
+        r["ratio_" + ax] = round(seam / max(base, 0.5), 2)
     r["patch_range"] = round(max(r["cells"]) - min(r["cells"]), 2)
     r["seam_ok"] = r["ratio_x"] < SEAM_RATIO and r["ratio_y"] < SEAM_RATIO
     r["patch_ok"] = r["patch_range"] < PATCH_RANGE
@@ -570,13 +607,13 @@ def nine_slice(left, top, right, bottom, undo="Scenario: 9-slice guides"):
     return _run(SLICE_JS, {"left": left, "top": top, "right": right, "bottom": bottom}, undo=undo)
 
 
-def nine_slice_check(left, top, right, bottom, layer=None, tol=1.0):
+def nine_slice_check(left, top, right, bottom, layer=None, tol=1.0, peak=SLICE_PEAK):
     left, top, right, bottom = _insets(left, top, right, bottom)
     r = _run(SLICE_CHECK_JS, {"left": left, "top": top, "right": right, "bottom": bottom,
                               "layer": layer})
     parts = ("top", "bottom", "left", "right", "center_x", "center_y")
-    r["over"] = [p for p in parts if r[p] is not None and r[p] >= tol]
-    r["ok"] = not r["over"]
+    r["over"] = [p for p in parts if r[p] is not None and (r[p] >= tol or r["peaks"][p] >= peak)]
+    r["ok"] = not r["over"] and any(r[p] is not None for p in parts)
     return r
 
 
@@ -645,7 +682,8 @@ def main(argv):
         print(__doc__)
         return 2
     print(json.dumps(r, indent=2))
-    return 0
+    failed = [k for k in ("seam_ok", "patch_ok", "ok", "srgb") if r.get(k) is False]
+    return 1 if failed else 0
 
 
 if __name__ == "__main__":

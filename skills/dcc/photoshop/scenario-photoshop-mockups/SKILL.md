@@ -80,8 +80,9 @@ Scenario jobs and the GUI paths.
 
 `sys.path.insert(0, "<this skill>/scripts")`, then `import ps_mockup as M` (it puts the lead's
 `scripts/` on the path) and `import ps_io as IO, ps_gates as G, ps_review as R, ps_audit as A`. Each
-call is one ExtendScript job through `ps_run`, with one named History state; after one raises or
-times out, recover as the lead's Quality gates say. Code: [procedures](references/procedures.md).
+editing call leaves one named History state; `lighting`, `batch` and `colorways` run several
+`ps_run` jobs; after one raises or times out, recover as the lead's Quality gates say. Code:
+[procedures](references/procedures.md).
 
 1. **Intake.** `A.doc_state()`: name, size, mode, profile, layers. Name the product layer, each
    printable face, the designs and the colorways. A soft or small plate goes to
@@ -89,6 +90,8 @@ times out, recover as the lead's Quality gates say. Code: [procedures](reference
    now (the user's, or a quoted `scenario-product-shots` edit): fit, light and Displace are built
    from the plate. GATE: document named; product layer, surfaces, designs and colorways written.
 2. **Scenario inputs.** Each Scenario job is quoted first, with the user's yes (`scenario`).
+   Unattended, run paid jobs only inside a budget or count the task states; otherwise report the
+   price and stop.
    - No product photo: a plate or scene from `scenario-image`; a product to restage or relight:
      `scenario-product-shots`; a fix on the photo: scenario-photoshop-generative-edit.
    - A logo: vectorize with `scenario-image-editing` or `scenario-brand-kit`; save and render the
@@ -118,12 +121,13 @@ times out, recover as the lead's Quality gates say. Code: [procedures](reference
    `M.batch(layer, designs, OUT + "/mockups")`. GATE: `drift` under 0.5 and `content_size` unchanged
    per design; one PNG per design; after a batch, `A.history_gate(h0) == []` with `h0 = A.history()`
    taken before it.
-7. **Colorways** (Pillow needed). On the light blank, select the garment, `h0 = A.history()`, then
-   `M.colorways(product, {"navy": "#1e3278"}, OUT + "/cw")`: per color, Curves and a Color-mode fill
-   above the product, masked by the selection (else clipped), one PNG, one step back. A raise
-   midway: the lead's recovery, `undo` "Scenario: Colorway". GATE: per colorway `check["delta_e"]` 5
-   or less and `check["folds"]` 0.9 or more, except `check["blank"]` (judge the blank at 100%);
-   `check["flat"]` false; print and background unchanged; `A.history_gate(h0) == []`.
+7. **Colorways** (Pillow and an sRGB document needed). On the light blank, select the garment,
+   `h0 = A.history()`, then `M.colorways(product, {"navy": "#1e3278"}, OUT + "/cw")`: per color,
+   Curves and a Color-mode fill above the product, masked by the selection (else clipped), one PNG,
+   one step back. A raise midway: the lead's recovery, `undo` "Scenario: Colorway". GATE: per
+   colorway `check["delta_e"]` 5 or less and `check["folds"]` 0.9 or more, except `check["blank"]`
+   (judge the blank at 100%); `check["flat"]` false; print and background unchanged;
+   `A.history_gate(h0) == []`.
 8. **Hand finish (not tested).** Ink blur 0.6 to 1 px as a Smart Filter on the design, shadows
    desaturated where color seeps, 90% on a dark garment, a contrast Curves on top
    ([gui-paths](references/gui-paths.md)). GATE: at 100%, folds cross the design, highlights sit on
