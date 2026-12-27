@@ -69,17 +69,17 @@ changed-layer rejoin, Photoshop's Generative Upscale and Neural Filters, Windows
 
 ## Establish first
 
-| Input                      | Changes                                         | Default when silent                               |
-| -------------------------- | ----------------------------------------------- | ------------------------------------------------- |
-| Job                        | upscale, restore, colorize, or a mix            | read from the brief                               |
-| Fidelity                   | faithful or creative capability for `recommend` | faithful; creative only when asked                |
-| Risky content              | faces, product text, ornament, sky, gradients   | look for them; crop boxes go there                |
-| Factor or target size      | `build_stack(factor)`; the member's own factor  | print inches x 300 over source pixels; else 2x    |
-| Scope                      | whole image, one layer, one region              | whole image                                       |
-| Candidates                 | layers to compare                               | baseline first; two takes on a crop; the winner   |
-| Source mode and depth      | a Grayscale master shows no color               | ask before Image > Mode > RGB Color on the master |
-| Output document            | where results live                              | the stack document; the master is never resized   |
-| Model ratios and input cap | `prepare_input(ratios=..., max_px=...)`         | from the member's schema (`scenario`)             |
+| Input                      | Changes                                         | Default when silent                             |
+| -------------------------- | ----------------------------------------------- | ----------------------------------------------- |
+| Job                        | upscale, restore, colorize, or a mix            | read from the brief                             |
+| Fidelity                   | faithful or creative capability for `recommend` | faithful; creative only when asked              |
+| Risky content              | faces, product text, ornament, sky, gradients   | look for them; crop boxes go there              |
+| Factor or target size      | `build_stack(factor)`; the member's own factor  | print inches x 300 over source pixels; else 2x  |
+| Scope                      | whole image, one layer, one region              | whole image                                     |
+| Candidates                 | layers to compare                               | baseline first; two takes on a crop; the winner |
+| Source mode and depth      | a Grayscale master shows no color               | P6 converts its copy, never the master          |
+| Output document            | where results live                              | the stack document; the master is never resized |
+| Model ratios and input cap | `prepare_input(ratios=..., max_px=...)`         | from the member's schema (`scenario`)           |
 
 ## Workflow
 
@@ -89,9 +89,8 @@ editing call leaves one named History state, and `align` steps back its own; aft
 times out, recover as the lead's Quality gates say. Code: [procedures](references/procedures.md).
 
 1. **Intake.** `A.doc_state()`: name, size, mode, bits, profile, layers. Note faces, text, gradients
-   and damage. For a colorize on a Grayscale master, ask before switching it to RGB (Dinda
-   [G5yuLhm0SdM 12:32]); unattended, work on a duplicate document. GATE: document read by name; job,
-   fidelity and factor written.
+   and damage. A restore runs on a merged copy (P6), in RGB for a colorize (Dinda [G5yuLhm0SdM
+   12:32]). GATE: document read by name; job, fidelity and factor written.
 2. **Prepare the input.** `prep = U.prepare_input(OUT + "/input.png", ratios=[...], max_px=n)`:
    merged pixels (or one layer) as sRGB 8-bit, padded with black to the nearest ratio, the source
    placed exactly, capped with Bicubic Sharper. Keep `prep`. For an upscale, also export the
@@ -175,7 +174,7 @@ Toolkit thresholds are authoring-time, from one 512 px photo: check them on your
 | Result placed without `prep`                 | padding shows; the image lands offset     | `place_result(prep=prep)`                          |
 | Creative upscale on faces                    | another person looks back                 | the faithful take on the face, by mask             |
 | Generative upscale on lettering or gradients | wrong letters, invented emboss, banding   | keep the baseline there                            |
-| Colorize placed into a Grayscale document    | the color disappears                      | RGB mode first, with the user's yes                |
+| Colorize placed into a Grayscale document    | the color disappears                      | work on P6's RGB copy                              |
 | Restore left in Normal mode                  | small changes to eyes and mouth           | Color mode over the original (`lock`)              |
 | Curves above the Color layers                | the contrast fix shifts the colors        | Curves below them (Dinda [knYusnpB9zI 07:58])      |
 

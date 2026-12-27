@@ -47,9 +47,8 @@ Route by the job:
   upscale route on a flattened copy the user approves.
 
 Write the brief as two lines: what may change (resolution, damage, color) and what must not (faces,
-lettering, the frame). For a colorize on a Grayscale or Bitmap master, ask before converting it:
-Image > Mode > RGB Color is one History state on the user's document, and a color layer placed into
-Grayscale shows no color (Dinda [G5yuLhm0SdM 12:32]).
+lettering, the frame). A color layer placed into Grayscale shows no color, so P6 converts its copy
+to RGB, never the master (Dinda [G5yuLhm0SdM 12:32]).
 
 ## P1. Prepare the input
 
@@ -230,14 +229,15 @@ print(r["blend"], r["before"]["worst"]["mean"], "->", r["after"]["worst"]["mean"
 
 ## P6. Restore or colorize: generate and land through the padding
 
-P1 exports the merged picture. When several layers are visible, no single one of them is that
-picture, so work on a merged copy from here to P10:
+Work on a merged copy from here to P10. It is the picture P1 exported, and the user's document stays
+as it was. Run on 28.1.0 as written, on flat, layered and Grayscale sources:
 
 ```python
-if sum(1 for x in s["layers"] if x["visible"]) > 1:
-    COPY = """var c = psr_dup(app.activeDocument, %s, true); app.activeDocument = c; return c.id;"""
-    ps_run.follow(ps_run.job(COPY % json.dumps(s["name"] + ", restore")))
-    s = A.doc_state()             # one layer now: the merged source
+COPY = """var c = psr_dup(app.activeDocument, %s, true); app.activeDocument = c;
+if (c.mode === DocumentMode.GRAYSCALE) c.changeMode(ChangeMode.RGB);
+return c.id;"""
+ps_run.follow(ps_run.job(COPY % json.dumps(s["name"] + ", restore")))
+s = A.doc_state()                 # one layer: the merged source
 ```
 
 Status: `place_result` with `prep` verified live (upscale test 5): placed through the padding it
@@ -253,8 +253,7 @@ not tested.
 #   Dinda's keep-clause: "without changing anything about the image. Just repair it, clean it
 #   and sharpen it" (Dinda [knYusnpB9zI 00:33])
 #   two outputs, one quote, the user's yes; download take_1.png and take_2.png
-BASE = s["layers"][-1]["name"]    # P0's doc_state: the bottom layer, "Background" on a flat scan. Set it
-                                  # by hand when the original sits higher.
+BASE = s["layers"][-1]["name"]    # the copy's only layer: the merged original
 takes = []
 for i in (1, 2):
     L = U.place_result(OUT + "/take_%d.png" % i, "Restore, take %d" % i, prep=prep,
@@ -301,11 +300,13 @@ still a Background and no temporary layers left; on the aligned restore the alig
 the layers were unchanged.
 
 ```python
-r = U.align("Restore, take 1", BASE)      # gain=0.9: keep on a 10% drop or more
+r = U.align(takes[0], BASE)       # gain=0.9: keep on a 10% drop or more
 print(r["kept"], r["structure_before"], "->", r["structure_after"], r["moved"], r["scale"],
       r["uncovered"])
 if r["kept"] and (any(r["uncovered"]) or r["bare_pct"]):
     print("crop back or mask the bare edge:", r["uncovered"], r["bare_pct"], "% bare")
+if r["kept"]:
+    takes[0] = r["name"]          # the original take is hidden now: P9 locks the aligned one
 ```
 
 - Run it only when P7 shows drift. On an already aligned restore it moved the layer 2.5 to 17 px
@@ -327,7 +328,7 @@ levels, hue from the candidate within 5 degrees). Select Subject (`autoCutout`) 
 compositing suite. `region_blend` verified live (restore test 4).
 
 ```python
-take, other = takes           # the ", aligned" name where P8 ran and kept it
+take, other = takes
 SHOW = "app.activeDocument.layers.getByName(%s).visible = %s; return 1;"
 ps_run.job(SHOW % (json.dumps(other), "false"), undo="Scenario: Hide take")   # it sits above
 r = U.lock(take, "color", base=BASE)
@@ -372,9 +373,7 @@ hand ([gui-paths.md](gui-paths.md)); not tested by script.
 # Print, on the delivered document (never the master): 300 ppi without resampling first. The pixels
 # stay; the print size becomes pixels / 300 (2400 px prints 8 in). A target print size in inches x
 # 300 gives the pixels the upscale must reach.
-if A.doc_state()["id"] == SRC:    # the restore landed in the user's document: print from a copy
-    ps_run.follow(ps_run.job("var c = psr_dup(app.activeDocument, %s, false); app.activeDocument = c;"
-                             " return c.id;" % json.dumps("Print copy")))
+assert A.doc_state()["id"] != SRC, "this is the user's document: print from P6's copy or the stack"
 h0 = A.history()
 r = ps_run.run("var d = app.activeDocument; d.resizeImage(undefined, undefined, 300, ResampleMethod.NONE);"
                " return [d.width.as('px'), d.height.as('px'), d.resolution];",
