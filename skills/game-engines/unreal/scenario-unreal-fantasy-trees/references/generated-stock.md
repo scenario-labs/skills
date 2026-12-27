@@ -34,18 +34,18 @@ from the maker and never its surface.
 1. Grow the grain from flow. Solve a Poisson problem on the skin with an even source everywhere and
    a sink at the foot. The gradient follows trunk, limbs and roots, and bends around holes as grain
    bends around a knot.
-2. Lay the bark in two overlapping sets of patches about 1 m wide. Unroll each patch along the
-   grain at true size. Hide each set where its own patches meet. This removes the seams and the
-   repeat of the tile. On trunk and roots a square meter covered 0.77 to 1.09 on the chart (5th to
-   95th percentile) with 0.16 % folded. Thin twigs stretch more. A small notch can show where seams
-   of both sets cross.
+2. Lay the bark in two overlapping sets of patches about 1 m wide. Unroll each patch along the grain
+   at true size. Hide each set where its own patches meet. This removes the seams and the repeat of
+   the tile. On trunk and roots a square meter covered 0.77 to 1.09 on the chart (5th to 95th
+   percentile) with 0.16 % folded. Thin twigs stretch more. A small notch can show where seams of
+   both sets cross.
 3. Build the relief in scales: flutes, then ridges, strands and fibers. A noise drawn out along the
    grain, whose sign changes make the furrows, reads as fibrous bark. Rounded cells alone look like
    dripping wax.
 4. Reduce the relief in narrow folds and on limbs. Bare wood let in by 6 cm crumpled thin limbs.
-5. Refine by splitting long edges from both sides at once, so that density falls away from the
-   reach of the viewer without a T-junction. Average the displacement once over the neighbors, or
-   the furrows get saw teeth. About 2 cm between points under 3 m held at a viewing distance of 2 m.
+5. Refine by splitting long edges from both sides at once, so that density falls away from the reach
+   of the viewer without a T-junction. Average the displacement once over the neighbors, or the
+   furrows get saw teeth. About 2 cm between points under 3 m held at a viewing distance of 2 m.
 
 ## Keep the materials of a tree distinct
 
