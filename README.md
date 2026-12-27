@@ -74,9 +74,9 @@ and by outcome, from game art to ChatGPT pets, with one command each.
 4. To get updates, open **Add > Manage marketplaces** and turn on **Sync automatically** in the
    marketplace's menu.
 
-Each group brings the `scenario` skill and the Scenario connector. On a Team or Enterprise plan, an
-Owner adds the connector for the organization. Skip the expert tools there: they drive software on
-your computer.
+Each group but the expert tools brings the `scenario` skill and the Scenario connector. On a Team or
+Enterprise plan, an Owner adds the connector for the organization. Skip the expert tools there: they
+drive software on your computer.
 
 **Expert tools.** A family installs as one set, since its specialists import the lead skill's
 scripts: select its "Expert tools" group in the installer menu, or run the command in its family

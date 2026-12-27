@@ -60,10 +60,12 @@ the README's Install section. What it needs, checked on claude.ai on 2026-12-27:
   link its shared references and name it for setup. The `npx skills add` picker then shows
   `scenario` in every core group.
 - **Connector**: each core plugin declares the Scenario MCP server. Claude Code and claude.ai reuse
-  a connection to the same URL instead of adding a second one.
+  a connection to the same URL instead of adding a second one. A URL with a query, such as
+  `?toolsets=full`, counts as another server.
 - **Descriptions**: no `<` or `>`. claude.ai strips them and shows a sync warning. `pnpm style`
   fails on one.
 - **Expert tools**: listed, without the connector. They drive software the claude.ai sandbox cannot
   reach.
 
-Releases attach no plugin ZIPs: an uploaded ZIP never updates, while a marketplace can sync.
+Releases attach no plugin ZIPs: an uploaded ZIP changes only when someone uploads a new one, while a
+marketplace can sync.
