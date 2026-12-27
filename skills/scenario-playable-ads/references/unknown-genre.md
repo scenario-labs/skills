@@ -71,8 +71,8 @@ When there is no guide, build from the skeleton every playable shares:
 
 | Time    | Beat                                                                                             |
 | ------- | ------------------------------------------------------------------------------------------------ |
-| 0–2 s   | The waiting screen: the target to touch glows, and the hand shows the gesture (never autoplay)   |
-| 2–10 s  | The verb loop: every touch gives instant feedback (sound, burst, number)                         |
+| wait    | The waiting screen: the target to touch glows, and the hand shows the gesture (never autoplay)   |
+| 0–10 s  | The verb loop: every touch gives instant feedback (sound, burst, number)                         |
 | 10–25 s | Escalation to the signature payoff, the biggest and loudest moment                               |
 | 25–40 s | The ending: a win for good play, an honest near-fail otherwise, or the time cap                  |
 | end     | The end card, with a tease of what comes next (see [make-them-install.md](make-them-install.md)) |

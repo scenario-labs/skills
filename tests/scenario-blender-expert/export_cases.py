@@ -302,6 +302,86 @@ cases["fbx_pixels"]["embedded"] = {
     for m in bpy.data.materials if m.node_tree for n in m.node_tree.nodes if n.type == "TEX_IMAGE" and n.image}
 
 
+# Edited images whose names clean to one file name (or to its numbered form), and an edited image linked from a library.
+def fbx_colors(path):
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    bpy.ops.import_scene.fbx(filepath=path)
+    return {m.name: [round(v, 2) for v in ln.from_node.image.pixels[:4]]
+            for m in bpy.data.materials if m.node_tree for ln in m.node_tree.links
+            if ln.to_socket.name == "Base Color" and ln.from_node.type == "TEX_IMAGE"}
+
+
+bpy.ops.wm.read_factory_settings(use_empty=True)
+GREEN = [0.0, 1.0, 0.0, 1.0]
+textured([solid("wood.a", RED, BLUE), solid("wood a", BLUE, RED), solid("wood_a_2", RED, GREEN)])
+bxe.export(os.path.join(TMP, "twins.fbx"), "unity", ["Crate"])
+cases["fbx_twin_names"] = fbx_colors(os.path.join(TMP, "twins.fbx"))
+
+bpy.ops.wm.read_factory_settings(use_empty=True)
+library = os.path.join(TMP, "library.blend")
+bpy.data.libraries.write(library, {solid("shared", RED)})
+bpy.ops.wm.read_factory_settings(use_empty=True)
+with bpy.data.libraries.load(library, link=True) as (_, to):
+    to.images = ["shared"]
+to.images[0].pixels.foreach_set(BLUE * 64)
+ob, texs = textured([to.images[0]])
+state = image_state(texs)
+bxe.export(os.path.join(TMP, "linked.fbx"), "unity", ["Crate"])
+cases["fbx_linked_image"] = {"before": state, "after": image_state(texs)}
+cases["fbx_linked_image"]["embedded"] = fbx_colors(os.path.join(TMP, "linked.fbx"))
+
+# A clean image travels as it is: an edited one must not take its file name, numbered or not.
+bpy.ops.wm.read_factory_settings(use_empty=True)
+textured([solid("wood.a", RED, BLUE), solid("wood a", BLUE, RED), solid("wood_a", GREEN),
+          solid("wood_a_2", [1.0, 1.0, 1.0, 1.0])])
+bxe.export(os.path.join(TMP, "clean_twin.fbx"), "unity", ["Crate"])
+cases["fbx_clean_twin"] = fbx_colors(os.path.join(TMP, "clean_twin.fbx"))
+
+# A linked material keeps its linked image, so export() cannot swap the copy in.
+bpy.ops.wm.read_factory_settings(use_empty=True)
+textured([solid("shared", RED)])
+asset = os.path.join(TMP, "asset.blend")
+bpy.data.libraries.write(asset, {bpy.data.objects["Crate"]})
+bpy.ops.wm.read_factory_settings(use_empty=True)
+with bpy.data.libraries.load(asset, link=True) as (_, to):
+    to.objects = ["Crate"]
+bpy.context.scene.collection.objects.link(to.objects[0])
+im = bpy.data.images[0]
+im.pixels.foreach_set(BLUE * 64)
+texs = [n for n in to.objects[0].material_slots[0].material.node_tree.nodes if n.type == "TEX_IMAGE"]
+state = image_state(texs)
+try:
+    bxe.export(os.path.join(TMP, "asset.fbx"), "unity", [to.objects[0]])
+    raised = ""
+except RuntimeError as exc:
+    raised = str(exc)
+cases["fbx_linked_material"] = {"raised": raised, "before": state, "after": image_state(texs)}
+im.pack()  # what the message asks for
+bxe.export(os.path.join(TMP, "asset.fbx"), "unity", [to.objects[0]])
+cases["fbx_linked_material"]["embedded"] = fbx_colors(os.path.join(TMP, "asset.fbx"))
+
+# The same with an image never painted, which pack() alone leaves unpacked.
+bpy.ops.wm.read_factory_settings(use_empty=True)
+blank = bpy.data.images.new("blank", 8, 8)
+blank.generated_color = GREEN
+textured([blank])
+bpy.data.libraries.write(asset, {bpy.data.objects["Crate"]})
+bpy.ops.wm.read_factory_settings(use_empty=True)
+with bpy.data.libraries.load(asset, link=True) as (_, to):
+    to.objects = ["Crate"]
+bpy.context.scene.collection.objects.link(to.objects[0])
+img = bpy.data.images[0]
+try:
+    bxe.export(os.path.join(TMP, "blank.fbx"), "unity", [to.objects[0]])
+    raised = ""
+except RuntimeError as exc:
+    raised = str(exc)
+img.pixels[0] = img.pixels[0]  # what the message asks for
+img.pack()
+bxe.export(os.path.join(TMP, "blank.fbx"), "unity", [to.objects[0]])
+cases["fbx_linked_blank"] = {"raised": raised, "embedded": fbx_colors(os.path.join(TMP, "blank.fbx"))}
+
+
 # A copy that cannot be written (a full disk; here a folder sits on the second image's path):
 # export() raises, and the scene is as it was.
 class BlockedFolder(tempfile.TemporaryDirectory):

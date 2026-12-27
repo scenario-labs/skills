@@ -39,7 +39,7 @@ the gap.
 | Price          | `model_run` with `dry_run=true`                                  | One 1024x1024 five-map set was 17 CU at authoring time; `width`, `height`, `maps`, `upscaleFactor`, and `numOutputs` move it |
 | Generate       | `model_run` with `wait=false`, one per family                    | Fixed `seed` per family; one `jobs_wait` over every `job_id`                                                                 |
 | Identify maps  | `asset_get` on each output                                       | `metadata.type` names the role; never rely on position                                                                       |
-| Download       | `asset_download`, then `curl -fL`                                | `textures/<family>/<role>.png`                                                                                               |
+| Download       | `asset_download` with `format="png"`, then `curl -fL`            | `textures/<family>/<role>.png`                                                                                               |
 | Apply          | [apply_materials.py](scripts/apply_materials.py) in Blender      | Manifest in [materials-manifest.md](references/materials-manifest.md); geometry hash asserted                                |
 | Film           | [film.py](scripts/film.py) `pilot`, `run`, `status`              | Config in [film-config.md](references/film-config.md); resumable                                                             |
 
@@ -144,8 +144,8 @@ defect that fades in mid-shot. A clean encoder log is not visual approval.
    fine mineral grain, flat, evenly lit, seamless", `seed` fixed per family; one `jobs_wait` with
    all fourteen ids until every row is complete.
 6. `asset_get` on each output to read `metadata.type`; `asset_display` the smoothness-labeled
-   plaster map to settle polarity; `asset_download` and `curl -fL` every map into
-   `textures/<family>/`.
+   plaster map to settle polarity; `asset_download` with `format="png"` and `curl -fL` every map
+   into `textures/<family>/`.
 7. Write `materials.json` (roughness ranges per family, `roughness_is_smoothness` as settled,
    `provenance` with job ids and cost) and run `apply_materials.py`; open `PATINA.blend` once.
 8. Copy [example-config.json](references/example-config.json), replace the shots with ones framed

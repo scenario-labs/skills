@@ -31,7 +31,8 @@ crossfading two clips is a concat transition.
 
 | Need                  | Model or query                                                           |
 | --------------------- | ------------------------------------------------------------------------ |
-| Grade or stylize      | `filters={"tags": ["Post Processing"]}`, plus the effect name as `query` |
+| Grade                 | `filters={"tags": ["color-grade"]}`, plus the effect name as `query`     |
+| Stylize               | `filters={"tags": ["effects", "tool"]}`, plus the effect name as `query` |
 | Trim to a range       | `model_scenario-video-cut` (`startTime`, `endTime`)                      |
 | Cut into segments     | `model_scenario-video-split` (`cutPoints`; N points give N+1 clips)      |
 | Rescale or re-encode  | `model_scenario-resize-video`                                            |
@@ -64,10 +65,12 @@ A cutout with transparency never ships as mp4: at authoring time the removal mod
 only as WebM or ProRes 4444 MOV, so read the output-format enum off `model_schema_get` and agree the
 container with the user before pricing the run.
 
-Effect lookups go through `search`, `target="models"`, `public=true`. The `model_scenario-` ids are
-constants: each is Scenario's single deterministic tool for its operation, so discovery would only
-re-derive it. `model_reverse-video` sits outside that set and is an authoring-time hit: re-discover
-it by name (`search` `query="video reverse"`).
+Effect lookups go through `search`, `target="models"`, `public=true`. Grade covers color correction,
+LUT, tint, desaturate, dodge and burn, and parabolize; every other effect is under Stylize. Under
+the wrong tag a name returns nothing, or another effect. The `model_scenario-` ids are constants:
+each is Scenario's single deterministic tool for its operation, so discovery would only re-derive
+it. `model_reverse-video` sits outside that set and is an authoring-time hit: re-discover it by name
+(`search` `query="video reverse"`).
 
 ## Keying a green or blue screen
 
