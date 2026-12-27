@@ -836,9 +836,9 @@ Thin Film Thickness, Thin Film IOR (4.2). `distribution` default `MULTI_GGX`; `s
 - **NLA strips and Action constraints** pick a slot themselves only when one fits or one carries the
   object's name. In any other shared action `action_slot` stays `None` and nothing moves, with no
   error: set it from `obj` too. A strip made without a slot also reads action frames 0 to 1, so then
-  set `strip.action_frame_end = act.frame_range[1]`, and only after it
-  `strip.action_frame_start = act.frame_range[0]`: Blender caps the start at the current end.
-  [verified in 5.2.1]
+  set `strip.action_frame_start, strip.action_frame_end = act.frame_range`, then
+  `strip.action_frame_start = act.frame_range[0]` again: Blender limits each to the other's current
+  value. [verified in 5.2.1]
 - **Layered animation / animation layers: not available yet in 5.2.1.** The data model has
   `action.layers` and strips, but `act.layers.new("Layer2")` fails with "An Action may not have more
   than one layer". Use the NLA for layering. [verified in 5.2.1]
