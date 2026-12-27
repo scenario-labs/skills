@@ -123,8 +123,9 @@ Krea 3 Edit has no mask. The instruction is the only selector.
 - `thinkingLevel: "high"` plans the edit with segmentation, web search, and reference photos, keeps
   unedited areas of a single input image, and fixes required text. It is slower and costs more. Use
   it when a single-image edit must leave the rest untouched.
-- `imageSize` is independent of the source shape. A preset of another shape asks for a reframe, a
-  behavior not verified at authoring time: compare the result with the source.
+- `imageSize` is independent of the source shape. A preset of another shape reframes: at authoring
+  time `landscape_16_9` returned 1024 by 576 and cropped a 3:2 scene at top and bottom. There is no
+  3:2 preset. Compare the result with the source.
 - Chain edits one instruction per run, each output fed back as `<image-1>`, with a new `seed`.
   Proportions drift a little each pass, so restart from the original after a few rounds.
 

@@ -107,6 +107,14 @@ routes work with what the schema offers:
 Passing the approved draft back as a reference is an edit, so its prompt is rewritten and the image
 may move. Use it for a targeted change, not as an upscale.
 
+## Placing a small object at its true size
+
+Added objects come back too large. At authoring time a dropper bottle on a coffee table came back at
+1.1 to 1.5 times the table's height when asked for in centimeters, and at 0.9 to 1.0 times when
+asked for as 4 percent of the image height with landmarks in the room. No wording reached true
+scale. State the size against a landmark in image 1, then measure. When the scale is a requirement,
+composite the object locally instead of paying for more runs.
+
 ## Worked example: a product placed in a room
 
 1. `search` with `target="models"`, `query="minimax image"`, `public=true`. Keep the standard
