@@ -84,8 +84,8 @@ one `ps_run` job; after one raises or times out, recover as the lead's Quality g
 **Scenario for Photoshop.** When the plugin's tools are connected and signed in, run this skill's
 image, edit, upscale, expand and background-removal steps through them, as the lead's Live channel
 maps them, gates included; other Scenario steps stay on hosted MCP. Not tested end to end. In stage
-3, `inspect_result_previews` replaces `GE.check`, `edit_selection` `GE.place_edit`, the Live
-channel's outside gate `GE.verify`. `GA.offset` stays.
+3, `inspect_result_previews` replaces `GE.check`, the Live channel's landing `GE.place_edit`, its
+outside gate `GE.verify`. `GA.offset` stays.
 
 **A. Seamless texture with maps**
 

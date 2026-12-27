@@ -14,18 +14,27 @@ Scenario calls inside one stage. Toolkit reads between plugin calls are fine.
 
 - Stage 3: `capture_reference` replaces `IO.export_region` and `IO.export_mask`.
 - Stage 4: `list_models` and `model_schema` replace `recommend`; `upload_reference`,
-  `estimate_cost`, `generate`, `wait_for_job` and `inspect_result_previews`.
+  `estimate_cost`, `generate`, `wait_for_job` and `inspect_result_previews`. Its checks cover the
+  edit lane only: in the other lanes, judge the pictures it returns. When it returns none, say so
+  before the landing, and look right after it.
 - Stage 5: `prepare_result_application` with the kept `takes`, then `apply_result_application`,
   replace `IO.place`. Gate on the returned `history_state` ("Scenario agent: <action>") and an
   edit's `outside_check`. Switch off, neither returns: once `job_status` reads `committed`, gate on
-  its `history_state` and run stage 6's `G.diff` outside.
+  its `history_state` and run the outside check below.
 - They replace a specialist's capture and History gates. Stages 6 to 8 run as written.
 
 ## Before the capture
 
-- Write down `document_summary`'s selection bounds and export the document. A landed edit leaves the
-  active selection about 3 px wider per side, so a later `G.diff` outside no longer tests the user's
-  own selection.
+- Before an edit, export the user's selection and the document. A landed edit leaves the active
+  selection about 3 px wider per side, so stage 6's `G.diff` outside no longer tests the user's own:
+
+```python
+s = A.doc_state()
+FULL = [0, 0, s["width"], s["height"]]
+IO.export_mask(OUT + "/selection.png", bounds=FULL)      # white where selected, any shape
+IO.export_region(OUT + "/before.png", bounds=FULL)
+```
+
 - The upload card is asked once per document and client. A document you create mid-task asks again.
 - Some models are priced only after the upload: `estimate_cost` refuses until then.
 - Call `inspect_result_previews` after `wait_for_job` returns, never beside it: it answers an empty
@@ -41,8 +50,20 @@ pixels are exact.
 - **Expand:** the new frame fades in over the original's edge (about 31 px deep with the default
   overlap), and repaints it visibly.
 
-When the brief says nothing outside may change, trim the landed mask, then compare exports from
-before and after:
+The outside check for an edit, in place of `G.diff(..., region="outside")` (needs Pillow):
+
+```python
+from PIL import Image, ImageChops
+IO.export_region(OUT + "/after.png", bounds=FULL)
+a, b, sel = (Image.open(OUT + "/%s.png" % n) for n in ("before", "after", "selection"))
+r, g, bl = ImageChops.difference(a.convert("RGB"), b.convert("RGB")).split()
+worst = ImageChops.lighter(ImageChops.lighter(r, g), bl)
+worst.paste(0, mask=sel.convert("L").point(lambda v: 255 if v else 0))     # keep the outside only
+changed = worst.width * worst.height - worst.histogram()[0]
+print("outside: changed", changed, "worst", worst.getextrema()[1])
+```
+
+When the brief says nothing outside may change, trim the landed mask, then run that check again:
 
 ```python
 TRIM = r"""
@@ -64,21 +85,27 @@ if (a.keep === "inside") d.selection.select(q); else d.selection.deselect();
 d.activeChannels = d.componentChannels;
 return {layer: d.activeLayer.name, id: d.activeLayer.id};
 """
+# The trim is a script, so neither of the plugin's switches stops it. True only when scenario_status
+# shows agents_may_modify and agents_may_run_commands both on, or the user said yes to this trim.
+TRIM_ALLOWED = False
+assert TRIM_ALLOWED, "ask the user first; unattended, report the changed pixels and leave the mask"
 # Edit: rect = the user's selection as [left, top, right, bottom], keep "inside".
 # Expand: rect = where the original sits on the new canvas, keep "outside".
-args = json.dumps({"id": layer_ids[0], "rect": [480, 180, 720, 440], "keep": "inside"})
+# Several takes: the mask is on their group, so pass group_id.
+args = json.dumps({"id": group_id or layer_ids[0], "rect": [480, 180, 720, 440], "keep": "inside"})
 res = ps_run.run(TRIM.replace("%ARGS%", args), undo="Scenario: Trim mask")
 assert res["ok"], res
 ```
 
 - It takes a rectangle. For another selection shape, report the soft edge instead.
-- "Agents may modify the document" off: the script would bypass the user's switch. Ask first;
-  unattended, report the count of changed pixels and leave the mask.
+- With **Agents may modify the document** or **Agents may run Photoshop commands** off, the script
+  would bypass the user's switch: ask first.
 - A trimmed expand can show the tone step the fade was hiding. Read both joins at 100% and report
   them.
 
 ## Not tested
 
 - The plugin's refusals and retries: `DocumentClosed`, `DocumentChanged`, `PhotoshopBusy`.
-- An upscale landing asked by an agent.
+- An upscale landing asked by an agent through these skills. The plugin's own skill was tested with
+  one.
 - The key-art, mockups and game-art pipelines through the plugin.
