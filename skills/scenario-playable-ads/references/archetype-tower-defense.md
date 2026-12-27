@@ -67,7 +67,8 @@ Times after the first touch, from the active QA run.
   from the gate) and then taps empty ground. Boss HP 30 (9 × 1.4, floor 30). The hearts run out
   first: "SO CLOSE!" with the boss at 73%, end card 44.3 s. That is 27% of the damage, and
   `fail_path_ends_close` needs 75% when the game reports `score` and `goal`: tune your careless run
-  to leave the boss at 25% or less.
+  to leave the boss at 25% or less. The 1.4 above cannot: the towers standing at spawn deal at most
+  71% of that health. Use 1.3, and let the boss end the run before the hearts do.
 - **Cannon up-angle.** A second view, `cannonUp1` / `cannonUp2` (three-quarter back, muzzle
   up-right), shows when the target is more than 30 px above the cannon; the front view comes back
   under 10 px (hysteresis, no flicker). Both views face right and flip to the target's side.

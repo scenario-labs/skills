@@ -126,6 +126,8 @@ QA only; a shipped file never wraps the canvas.
 - QA's times count from page load. Beat sheets and play caps count from the first touch: add the
   bot's wait before its first move (0.4 s in the template) to compare them. A play cap ends at the
   `result` event. The end card comes later, after the result's hold (3 s in the template).
+- Count the cap with the second argument of `update(gd, rd)`, real seconds. The first slows down in
+  slow motion, so a cap counted with it ends late.
 - `qa.py --only ...` writes `qa/report_<only>.json` and leaves `report.json` alone. A 3D game's full
   run takes about 2.5 minutes (WebGL in software).
 
