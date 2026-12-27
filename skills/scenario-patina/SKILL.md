@@ -106,21 +106,21 @@ Identify each returned asset with `asset_get` and its `metadata.type`, never by 
 authoring time the labels were `texture-albedo`, `texture-normal`, `texture-smoothness`,
 `texture-metallic` and `texture-height`, plus the base texture on the generating members.
 
-- The roughness request comes back labeled smoothness, and whether the values are inverted is not
-  stated. One authoring-time run (Image to Maps, `maps: ["normal", "roughness"]` on a brick texture)
-  returned exactly `texture-normal` and `texture-smoothness`, with dark mortar and light brick
-  faces: smoothness values. Two public Material examples read the same way, rust and corrosion dark,
-  bare metal bright. `asset_display` the map for a finish you know (polished against matte) before
-  inverting it, then calibrate roughness in the engine.
+- The roughness request comes back labeled smoothness, and the label does not settle which way the
+  values run. At authoring time two Material runs of steel with rust held roughness: rust crust
+  bright, clean steel dark, so no inversion. An Image to Maps run on brick (dark mortar, light
+  faces) looked like smoothness. On each set, measure the map at two finishes you know (polished
+  against matte), invert only if the polished one is brighter, then calibrate in the engine.
 - The schema says clearing every map skips the PBR step and returns the texture alone. An
   authoring-time run disagreed: an empty `maps` list on Material Extract returned six assets, the
   five maps and the base texture. Count what comes back.
 - A one-entry list is honored: `maps: ["basecolor"]` returned the base texture
   (`inference-txt2img-texture`) and `texture-albedo`. To keep the texture alone, send one map and
   ignore it. `dry_run` prices fewer maps lower.
-- Metalness can be wrong on non-metals: on Image to Maps a pearl surface can read as metal. Drop
-  `metalness` from `maps` for surfaces that are plainly dielectric, or rebuild the metal mask from
-  color.
+- Metalness can be wrong both ways. On Image to Maps a pearl surface can read as metal, and both
+  steel-with-rust Material runs returned a metallic map black at every pixel. Check it, and when it
+  is wrong rebuild the metal mask from color. Drop `metalness` from `maps` for surfaces that are
+  plainly dielectric.
 - Image to Maps derives usable normal maps from existing color textures.
 
 ## Worked example: a cobblestone set for a street scene
@@ -138,8 +138,8 @@ authoring time the labels were `texture-albedo`, `texture-normal`, `texture-smoo
    re-called with `pending_job_ids` on timeout, never a second `model_run`.
 5. `asset_get` each returned asset and map `metadata.type` to its role. `asset_display` the
    basecolor: check that it is a flat surface and that the stones are the size intended.
-6. `asset_display` the smoothness-labeled map. Wet stone tops should read as the smooth value:
-   settle the polarity from that before wiring.
+6. `asset_display` the smoothness-labeled map. Wet stone tops are the smooth finish: dark there
+   means roughness values, bright means smoothness. Settle it before wiring.
 7. For 4K maps, repeat the same payload and `seed` with `"upscaleFactor": 4` after a new `dry_run`,
    under the same unattended rule, and wait as in step 4. For a wall course that repeats sideways
    only, set `"tilingMode": "horizontal"`.
@@ -205,7 +205,7 @@ check only when the brief depends on that property.
 - Sending a `mask` without an `image`, or painting the kept area white. White is regenerated.
 - Naming an object or a scene in a material prompt. The result stops being a flat surface.
 - Wiring the smoothness-labeled map as roughness, or inverting it, without looking at it first.
-- Trusting metalness on pearl, glazed or wet non-metal surfaces. Check it or leave it out.
+- Trusting metalness, on pearl, glazed or wet non-metals and on bare metal alike. Check it.
 - Sending a scene photo to Image to Maps. Flatten the surface with Material Extract first.
 - Mapping outputs by order. Read `metadata.type`.
 - Re-running because `jobs_wait` timed out. Re-call it with `pending_job_ids`.

@@ -29,7 +29,7 @@ task's budget or count, else report the price and stop.
 
 ## Quick reference
 
-Jobs by the input that triggers them, on both members:
+Jobs by the input that triggers them. Both schemas list them all, but map runs belong on Turbo:
 
 | Job                                 | Input that triggers it                  |
 | ----------------------------------- | --------------------------------------- |
@@ -71,9 +71,9 @@ output.
   worse images above that.
 - Turbo has no `guidance` field. Whether `negativePrompt` acts on it is untested, so state what the
   picture shows in the prompt and keep exclusions for the base member.
-- Move the kept prompt to the slower base member when likeness or an art style matters. Its
-  `guidance` and `negativePrompt` both act. Practitioners run it near guidance 4 with 20 to 30 steps
-  and report artifacts at higher step counts.
+- Move a kept text prompt (no control map) to the slower base member when likeness or an art style
+  matters. Its `guidance` and `negativePrompt` both act. Practitioners run it near guidance 4 with
+  20 to 30 steps and report artifacts at higher step counts.
 - Draft near 1024 px on the long edge. Practitioners report that large single-pass output turns soft
   and desaturated, with broken framing.
 - For a larger final, enlarge the keeper with an upscaler (`recommend` with capability `img2img`),
@@ -133,6 +133,11 @@ Control maps carry structure only, and they are made beforehand.
 - Keep the `features` filter. Without it, at authoring time, a depth request ranked first a model
   that returns a color-coded map, not a grayscale one.
 - Pass the map in `controlImage`, never the photo.
+- Send maps to Turbo only. At authoring time the base member returned pure noise in both runs with a
+  canny map (scale 0.7 with guidance 4, and all defaults), while the same prompt without the map
+  came out clean. The job still reports success, so look at the output.
+- Check the map before using it. On a bright photo the default canny thresholds lost the window, and
+  lower ones (20 and 60) kept it.
 - Hold `controlnetConditioningScale` between 0.6 and 0.8. Near 1 the map overrides the prompt. At
   authoring time, a canny map of a living room at 0.7 kept the sofa, lamp, window, plant, table and
   camera angle in a new night scene on Turbo.
@@ -180,9 +185,9 @@ same-input test. Unattended, only inside the task's budget or count; otherwise r
    id. On a timeout call `jobs_wait` again with `pending_job_ids`, never a second `model_run`.
 5. `asset_display` the result next to the photo. Walls or furniture moved: raise the scale to 0.8.
    Prompt ignored: lower it to 0.6.
-6. For the final, `model_schema_get` on the base member, then send it the same payload with
-   `guidance` set. `dry_run` first: the step count changes the price. Same unattended rule, then run
-   it and `jobs_wait` as in step 4.
+6. For a larger final, enlarge the approved Turbo output with an upscaler (`recommend` with
+   `capability="img2img"`), `dry_run` first, same unattended rule. Do not send the map to the base
+   member: it returned noise at authoring time.
 
 ## Check the result
 
@@ -207,16 +212,13 @@ check only when the brief depends on that property.
 - **Size and seed** (`width`, `height`, `seed`): repeat a result on the same member at the same size
   and settings.
 
-## Related skills
-
-- `scenario-image`: for what all image families share.
-
 ## Common mistakes
 
 - Passing the photo as `controlImage`: the field expects an edge, depth, or pose map.
 - Passing `controlImage` or `loras` as a bare value: it is ignored without an error.
 - Sending `image` and `controlImage` together on Turbo: the schema excludes it and `dry_run` does
   not catch it.
+- Finishing a map run on the base member: noise came back at authoring time. Finish on Turbo.
 - Running a light pass at the default `strength`: the picture is redrawn. Set 0.2 to 0.3.
 - Expecting a low-`strength` pass to add skin or fabric detail: it keeps the layout and can shift
   small details.

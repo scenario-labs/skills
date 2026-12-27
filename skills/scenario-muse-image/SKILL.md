@@ -53,8 +53,9 @@ Member differences:
 
 - The ratios are 4:1, 21:9, 16:9, 3:2, 4:3, 5:4, 1:1, 4:5, 3:4, 2:3, 9:16, 9:21 and 1:4.
 - An empty string lets the model pick the size. There is no `auto` value.
-- The schema gives about 2.4 megapixels at every ratio, but a 1:4 run came back at 1024 by 4096:
-  read the size with `asset_get`. For a larger file, run `recommend` for an upscaler.
+- The schema gives about 2.4 megapixels at every ratio (4:3 came back at 1792 by 1344, 2:3 at 1264
+  by 1904), but a 1:4 run came back at 1024 by 4096: read the size with `asset_get`. For a larger
+  file, run `recommend` for an upscaler.
 - Only `numOutputs` carries `cost_impact`.
 
 The catalog tags the first generation as deprecated. Move a request for Muse Image to Muse Image 2,

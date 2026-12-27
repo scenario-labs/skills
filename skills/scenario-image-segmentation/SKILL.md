@@ -45,8 +45,9 @@ task's budget or count, else report the price and stop.
   characters, never a sentence. Nano Banana 3 Segment takes `objects`, up to 16 names, and returns
   one transparent PNG per name, in order.
 - **A box**: `imagePromptingBoxes`, up to 10 rows of `xMin`, `yMin`, `xMax`, `yMax`, `label`. Set
-  all four bounds. The schema names no unit: source pixels worked at authoring time. Label 1 means
-  "find things like this box", so it can return lookalikes. Label 0 is a negative example.
+  all four bounds, in source pixels. Label 1 means "find things like this box", so it can return
+  lookalikes: a box on one armchair returned three masks, that armchair second, beside another chair
+  and the sofa. Pick the mask that overlaps the box, never the first. Label 0 is a negative example.
 - **A click**: `imageTrackingPoints`, up to 10 rows of `x`, `y`, `label`. Points take the exact
   region under them and never search for lookalikes. Label 0 excludes a spot. Omit text and boxes
   when you send points.
