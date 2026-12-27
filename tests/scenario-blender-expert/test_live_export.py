@@ -154,6 +154,17 @@ class Presets(unittest.TestCase):
         self.assertEqual(r["embedded"], {"M_shared": [0.0, 0.0, 1.0, 1.0]})
         self.assertEqual(r["after"], r["before"])
 
+    def test_an_edited_image_never_takes_a_clean_images_file_name(self):
+        self.assertEqual(self.c["fbx_clean_twin"], {
+            "M_wood.a": [0.0, 0.0, 1.0, 1.0], "M_wood a": [1.0, 0.0, 0.0, 1.0],
+            "M_wood_a": [0.0, 1.0, 0.0, 1.0], "M_wood_a_2": [1.0, 1.0, 1.0, 1.0]})
+
+    def test_an_edited_image_in_a_linked_material_raises_until_packed(self):
+        r = self.c["fbx_linked_material"]
+        self.assertIn("edits to its image 'shared'", r["raised"])
+        self.assertEqual(r["after"], r["before"])
+        self.assertEqual(r["embedded"], {"M_shared": [0.0, 0.0, 1.0, 1.0]})
+
     def test_a_failed_image_copy_leaves_the_scene_as_it_was(self):
         r = self.c["fbx_copy_fails"]
         self.assertIn("second", r["raised"])

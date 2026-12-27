@@ -313,7 +313,7 @@ def fbx_colors(path):
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
 GREEN = [0.0, 1.0, 0.0, 1.0]
-ob, texs = textured([solid("wood.a", RED, BLUE), solid("wood a", BLUE, RED), solid("wood_a_2", RED, GREEN)])
+textured([solid("wood.a", RED, BLUE), solid("wood a", BLUE, RED), solid("wood_a_2", RED, GREEN)])
 bxe.export(os.path.join(TMP, "twins.fbx"), "unity", ["Crate"])
 cases["fbx_twin_names"] = fbx_colors(os.path.join(TMP, "twins.fbx"))
 
@@ -329,6 +329,36 @@ state = image_state(texs)
 bxe.export(os.path.join(TMP, "linked.fbx"), "unity", ["Crate"])
 cases["fbx_linked_image"] = {"before": state, "after": image_state(texs)}
 cases["fbx_linked_image"]["embedded"] = fbx_colors(os.path.join(TMP, "linked.fbx"))
+
+# A clean image travels as it is: an edited one must not take its file name, numbered or not.
+bpy.ops.wm.read_factory_settings(use_empty=True)
+textured([solid("wood.a", RED, BLUE), solid("wood a", BLUE, RED), solid("wood_a", GREEN),
+          solid("wood_a_2", [1.0, 1.0, 1.0, 1.0])])
+bxe.export(os.path.join(TMP, "clean_twin.fbx"), "unity", ["Crate"])
+cases["fbx_clean_twin"] = fbx_colors(os.path.join(TMP, "clean_twin.fbx"))
+
+# A linked material keeps its linked image, so export() cannot swap the copy in.
+bpy.ops.wm.read_factory_settings(use_empty=True)
+textured([solid("shared", RED)])
+asset = os.path.join(TMP, "asset.blend")
+bpy.data.libraries.write(asset, {bpy.data.objects["Crate"]})
+bpy.ops.wm.read_factory_settings(use_empty=True)
+with bpy.data.libraries.load(asset, link=True) as (_, to):
+    to.objects = ["Crate"]
+bpy.context.scene.collection.objects.link(to.objects[0])
+im = bpy.data.images[0]
+im.pixels.foreach_set(BLUE * 64)
+texs = [n for n in to.objects[0].material_slots[0].material.node_tree.nodes if n.type == "TEX_IMAGE"]
+state = image_state(texs)
+try:
+    bxe.export(os.path.join(TMP, "asset.fbx"), "unity", [to.objects[0]])
+    raised = ""
+except RuntimeError as exc:
+    raised = str(exc)
+cases["fbx_linked_material"] = {"raised": raised, "before": state, "after": image_state(texs)}
+im.pack()  # what the message asks for
+bxe.export(os.path.join(TMP, "asset.fbx"), "unity", [to.objects[0]])
+cases["fbx_linked_material"]["embedded"] = fbx_colors(os.path.join(TMP, "asset.fbx"))
 
 
 # A copy that cannot be written (a full disk; here a folder sits on the second image's path):
