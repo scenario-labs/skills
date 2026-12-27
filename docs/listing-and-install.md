@@ -21,9 +21,10 @@ How skills.sh, the installer picker, and the install commands work. [AGENTS.md](
   - Plugin names carry a two-digit position prefix (`01-getting-started`, shown as "01 Getting
     Started"), because the picker sorts group names alphabetically. The prefix makes it follow the
     `skills.sh.json` order, so inserting or merging a grouping renumbers the plugin ids on
-    regeneration. Before that, append the current names to `FORMER_NAMES` in the generator: they
-    become the manifest's `renames`, which moves Claude Code users to the new ids. claude.ai accepts
-    the list.
+    regeneration. Before that, add the current names to `FORMER_NAMES` in the generator: they become
+    the manifest's `renames`, which moves Claude Code users to the new ids. claude.ai accepts the
+    list. When a grouping is retitled or merged, point its former names at the new slug.
+    `pnpm manifest:check` fails on a former name that matches no grouping.
   - The manifest also makes the repo a plugin marketplace for Claude Code and claude.ai, one plugin
     per grouping. See [Plugin marketplace](#plugin-marketplace).
 - Install commands:

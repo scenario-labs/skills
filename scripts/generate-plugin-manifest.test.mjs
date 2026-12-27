@@ -60,8 +60,11 @@ function repo(t) {
       "user.email=test@example.com",
       ...args,
     ]);
-  const manifest = () =>
-    run(process.execPath, [join(root, "scripts/generate-plugin-manifest.mjs")]);
+  const manifest = (...args) =>
+    run(process.execPath, [
+      join(root, "scripts/generate-plugin-manifest.mjs"),
+      ...args,
+    ]);
   const staged = () =>
     git("diff", "--cached", "--name-only").trim().split("\n");
   const stagedManifest = () => JSON.parse(git("show", `:${MANIFEST}`));
@@ -144,4 +147,11 @@ test("a former plugin name points to the current one, whatever its number", (t) 
     "01.-getting-started": "02-getting-started",
     "03.-images": "01-images",
   });
+});
+
+test("--check fails on a former name whose grouping is gone", (t) => {
+  const { manifest, write } = repo(t);
+  write([{ title: "Pictures", skills: [CORE] }]);
+  manifest();
+  assert.throws(() => manifest("--check"), /no grouping matches .*03\.-images/);
 });
