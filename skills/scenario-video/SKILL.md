@@ -72,16 +72,16 @@ skill gives. Named moves and concrete light survive generation; mood words do no
 
 Many generators return sound with the picture (dialogue, effects, ambience, sometimes a score),
 switched by `generateAudio` or `audio` where the schema has one, each with its own default; with
-none, the search hit says whether sound comes back, and the prompt is the only lever over what does.
-Effects and ambience go in plain words and dialogue in quotes, naming only what should sound: "no
-music" can trip the soundtrack's own moderation just as a named genre or instrument does (the score
-is laid once in assembly; switch the audio off when assembly supplies the whole soundtrack). When
-music leaks in anyway, re-run with the audio off and add the sound from a sound-effects or
-video-to-audio model; a member with no audio switch cannot take that re-run, so move to one that has
-one. The picture still takes exclusions, "no subtitles, no on-screen text", since a caption tool
-adds captions and removes none. Exclusions ride the prompt unless the schema has `negativePrompt`.
-Type the viewer must read is composited in assembly (`scenario-video-assembly`): generated type
-drifts.
+none, the search hit says whether sound comes back, and the prompt is the only lever over what does:
+when music would spoil the clip, pick a member with a switch. Effects and ambience go in plain words
+and dialogue in quotes, naming only what should sound: "no music" can trip the soundtrack's own
+moderation just as a named genre or instrument does (the score is laid once in assembly; switch the
+audio off when assembly supplies the whole soundtrack). When music leaks in anyway, re-run with the
+audio off and add the sound from a sound-effects or video-to-audio model; a member with no audio
+switch cannot take that re-run, so move to one that has one. The picture still takes exclusions, "no
+subtitles, no on-screen text", since a caption tool adds captions and removes none. Exclusions ride
+the prompt unless the schema has `negativePrompt`. Type the viewer must read is composited in
+assembly (`scenario-video-assembly`): generated type drifts.
 
 ## Editing existing footage
 
@@ -183,8 +183,7 @@ A completed job proves the model ran, not that the mouth moved. Before shipping,
 and the source and compare frames at the same timestamps (sweep both into contact sheets locally,
 `ffmpeg -vf "fps=2"`, and read the mouth region): unchanged mouth pixels across the sweep mean the
 face was not found, and the same payload reproduces it, so change the framing or the lane rather
-than the seed. Listen as well: whether the input's own track survives is undocumented (Dubbing
-above).
+than the seed. Listen as well: the input's own track may not survive (Dubbing above).
 
 ## A whole song in one run
 
@@ -207,8 +206,8 @@ the song.
 
 ## Common mistakes
 
-- Shipping a lipsync run on the strength of its completed status: the failure mode is a still mouth
-  under the new track, so compare frames against the source first.
+- Shipping a lipsync run on its completed status: the mouth can stay still, so compare frames
+  against the source first.
 - Treating search hits as stable: catalogs evolve, so re-run `search` and prefer non-deprecated hits
   (a `deprecated:<replacement_id>` tag names the successor). Families retire whole generations on
   notice, and a retired member's per-member controls (a keyframe strength, an fps enum) do not carry

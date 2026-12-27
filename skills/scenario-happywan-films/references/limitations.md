@@ -1,7 +1,8 @@
 # HappyWan limits, evidence, and a review checklist
 
-All figures and behaviors are from authoring time, the family's first days on Scenario. Read caps
-off `model_schema_get` and prices off `dry_run` before relying on any number here.
+All figures and behaviors are from authoring time, the family's first days on Scenario; prices and
+limits were refreshed later. Read caps off `model_schema_get` and prices off `dry_run` before
+relying on any number here.
 
 ## Contents
 
@@ -100,8 +101,8 @@ Two more Prime films, reviewed the same way, supplied the facing, setup, and add
 
 ## 3. Limits to plan around
 
-- **Object permanence past 30 seconds.** No missing or doubled characters in eight clips of 20
-  seconds or the one of 30; both problems in both clips of 45.
+- **Object permanence past 30 seconds.** No missing or doubled characters in the clips of 20 and 30
+  seconds; both problems in both clips of 45.
 - **Short clips run fast.** At 10 seconds, beats came early and left a hold at the end.
 - **Actions win over the design lock.** A part the action needs is added, however the prompt forbids
   it.
@@ -154,7 +155,8 @@ ffmpeg -i ref.png -i out.mp4 -filter_complex "[1:v]trim=start=9,scale=-2:480[f];
 ## 5. Not tested
 
 - `auto`, text-only generation, first and last frame, `extend`, Smart duration.
-- 480P beyond flat shapes, 3:4, more than ten images, more than one reference video.
+- 480P beyond flat shapes, 4K and HDR on Prime, 3:4, more than ten images, more than one reference
+  video.
 - Voice references with one speaker, on either member. A song on Prime.
 - Rule 3 of [prompting.md](prompting.md); rules 1 and 2 ran once, in the paper-cut test.
 - The same prompt on both members, or against another video family.

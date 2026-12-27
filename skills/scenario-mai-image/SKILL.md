@@ -9,7 +9,7 @@ license: MIT
 ## Overview
 
 MAI Image, Microsoft's image family on Scenario, splits into text-to-image members and edit members.
-The generators take a prompt and nothing else. The edit members take one to five images plus an
+The generators take a prompt and no image. The edit members take one to five images plus an
 instruction, and that one input covers editing a picture, composing several pictures into one, and
 generating a new image from references. The family trait is in-image text: headlines, labels and
 taglines written from the prompt. Discover members with `search` and treat `model_schema_get` as the

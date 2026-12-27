@@ -60,17 +60,19 @@ set. Anything with a per-item difference needs one `model_run` per item.
 In-game placements need exact pixels (a 210x600 banner, a 256x256 icon), which a generative model
 may not support directly. Numeric sizing fields snap to a grid (a `step` of 16 is common, with `min`
 and `max` bounding the range), enum fields offer fixed tiers, and some members silently replace a
-request below their floor: 512x128 came back as 1408x480 on one member, with no error. When the
-target is unsupported, generate at the nearest reachable size at or above it, matching the ratio
-where possible and respecting every schema limit (1024x1024 for a 256x256 icon on a member with a 1K
-floor; 224x640 for a 210x600 banner only if both dimensions meet that member's limits), then finish
-with `model_scenario-resize-image`, a fixed id since it is Scenario's single deterministic
-exact-dimension resize tool and discovery would only re-derive it: `images` as an array even for one
-asset, `width` and `height`, and `fit` `cover` to fill the box and center-crop the overflow or
-`stretch` for exact dimensions at the cost of distortion (`contain`, the default, can return a
-smaller image than the box). Choose a larger source only for an explicit quality requirement or
-documented model guidance, not an assumed family sweet spot. Confirm with `asset_get`. Downscaling
-can make softness less visible; resizing upward cannot recover missing detail.
+request below their floor: 512x128 came back as 1408x480 on one member, with no error. First look
+for a member that reaches the target directly: one run can cost less than the top pick plus a
+resize, so compare the `dry_run` totals. When the target is unsupported, generate at the nearest
+reachable size at or above it, matching the ratio where possible and respecting every schema limit
+(1024x1024 for a 256x256 icon on a member with a 1K floor; 224x640 for a 210x600 banner only if both
+dimensions meet that member's limits), then finish with `model_scenario-resize-image`, a fixed id
+since it is Scenario's single deterministic exact-dimension resize tool and discovery would only
+re-derive it: `images` as an array even for one asset, `width` and `height`, and `fit` `cover` to
+fill the box and center-crop the overflow or `stretch` for exact dimensions at the cost of
+distortion (`contain`, the default, can return a smaller image than the box). Choose a larger source
+only for an explicit quality requirement or documented model guidance, not an assumed family sweet
+spot. Confirm with `asset_get`. Downscaling can make softness less visible; resizing upward cannot
+recover missing detail.
 
 Blur has the same discipline: several members default to a 1K tier with a higher one in the schema,
 so set the resolution or `quality` tier explicitly for a new generation. To preserve an approved

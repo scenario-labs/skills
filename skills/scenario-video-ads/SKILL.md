@@ -27,9 +27,8 @@ text-free plates.
 Ask the brief once, then run without stopping. The one approval that matters sits between the priced
 storyboard and generation: video is the expensive stage, so the user signs off on the budget table
 first. The concept page and the stills are cheaper checkpoints: show them when someone can answer.
-In a run where nobody can, continue: the brief's spend ceiling stands in for the sign-off, so
-generate video only while the priced board fits it, and the fidelity gate stands in for still
-approval.
+In a run where nobody can, continue: the brief's spend ceiling stands in for the sign-off, so bill
+only while the priced board fits it, and the fidelity gate stands in for still approval.
 
 ## Quick reference
 
