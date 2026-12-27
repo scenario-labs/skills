@@ -70,15 +70,16 @@ generating; a cropped 16:9 master frames like television.
    and cut any beat that would need a new claim.
 4. Voice: `upload_asset` the founder's recorded narration, or generate TTS per `scenario-elevenlabs`
    when they want a stand-in voice they approved.
-5. `recommend` with `capability="img2video"` and the brief in the user's words; pick from its ranked
-   list by input contract (a script-taking member when the speech exists only as text, an
-   audio-taking one when a recording exists), then by whether the member can be told not to burn in
-   captions: some hallucinate gibberish subtitles that no negative prompt suppresses, and the ones
-   with a switch cost several times more, which `recommend` prices for you.
+5. `recommend` with `capability="img2video"` and the brief in the user's words; on `no_match`, stop
+   and report. Pick from its ranked list by input contract (a script-taking member when the speech
+   exists only as text, an audio-taking one when a recording exists), then by whether the member can
+   be told not to burn in captions: some hallucinate gibberish subtitles that no negative prompt
+   suppresses, and the ones with a switch cost several times more, which `recommend` prices for you.
 6. `upload_asset` the portrait. Prompt the speaker's hands empty and the set free of products:
-   avatar members invent props and label type. `model_run` with `dry_run=true` first: avatar members
-   sit far apart on price, so quote before spending. For every paid step: unattended, bill only
-   inside a budget or count the task states; otherwise report the prices and stop.
+   avatar members invent props and label type. Read `model_schema_get` for the pick, then
+   `model_run` with `dry_run=true` first: avatar members sit far apart on price, so quote before
+   spending. For every paid step: unattended, bill only inside a budget or count the task states;
+   otherwise report the prices and stop.
 7. Run for real with `wait=false`, then `jobs_wait` with the returned job id, re-called with
    `pending_job_ids` on timeout, never a second `model_run`.
 8. Demo insert: animate the uploaded product photo with an image-to-video member (`scenario-video`),

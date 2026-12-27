@@ -1,6 +1,6 @@
 ---
 name: scenario-kling
-description: "Use when generating or editing video with Kling models on Scenario via MCP: text-to-video, image-to-video with start and end frames, multi-shot scenes, reference-to-video with elements, images, and clips, editing footage by prompt (replace, restyle, relight, remove), motion control, extending a clip, re-rendering a draft, lipsync, avatars, native audio and dialogue, 4K, or a deprecated Kling member. Keywords: Kling V4.5, V4, Flash, V3, Omni, O1, 2.6, 2.5, Kuaishou, T2V, I2V, R2V, V2V."
+description: "Use when generating or editing video with Kling models on Scenario via MCP: text-to-video, image-to-video with start and end frames, takes up to 45 s, multi-shot scenes, reference-to-video with elements, images, and clips, editing footage by prompt, motion control, extending a clip, 480p drafts completed at 1080p, lipsync, avatars, native audio, 4K, or a deprecated Kling member. Keywords: Kling V4.5 Preview, Draft Complete, V4, Flash, V3, Omni, O1, 2.6, 2.5, Kuaishou, T2V, I2V, R2V, V2V."
 license: MIT
 ---
 
@@ -9,10 +9,10 @@ license: MIT
 ## Overview
 
 Kling, Kuaishou's video family on Scenario, ships as specialists. At authoring time V4.5 Preview is
-the newest generator, beside the V4 line (T2V, I2V, R2V, Video Edit, Flash). Older members still in
-use: V3 Omni, the V3 4K lines, V3 Motion Control, O1 Reference Video, Lipsync, and AI Avatar. Treat
-`model_schema_get` as the contract: fields change shape, default, and legality between members.
-Kling Video to Audio belongs to `scenario-audio`, Kling image members to `scenario-image`.
+the newest generator, beside the V4 line (T2V, I2V, R2V, Video Edit, Flash). Still in use: V3 Omni,
+the V3 4K lines, V3 Motion Control, O1 Reference Video, Lipsync, and AI Avatar. Treat
+`model_schema_get` as the contract: fields change shape and default between members. Kling Video to
+Audio belongs to `scenario-audio`, Kling image members to `scenario-image`.
 
 Connection and the core loop: see the `scenario` skill; model-agnostic video work: the
 `scenario-video` skill. If a sibling skill named here is missing from your available skills, load it
@@ -33,7 +33,7 @@ Pick by job; discover ids with `search` (`target="models"`, `query="kling"`, `pu
 | Text to video                             | `prompt` or `multiPrompt`           | V4.5, T2V, Flash, T2V 4K, Omni                         |
 | Animate a still, optional last frame      | `startImage`, `endImage`            | V4.5, I2V, I2V 4K, Omni; R2V and Flash (start only)    |
 | Multi-shot clip with cuts                 | `multiPrompt`                       | T2V, I2V, R2V, 4K lines, Omni; V4.5 by prompt          |
-| New shot from characters, props, places   | tagged images, elements             | R2V, Flash, Omni                                       |
+| New shot from characters, props, places   | tagged images, elements             | V4.5 and Flash (images), R2V, Omni                     |
 | Edit, replace, restyle, relight, remove   | `video` plus an instruction         | Video Edit, Flash, Omni (`videoReferenceType: "base"`) |
 | New clip following a clip's motion/camera | reference video plus prompt         | R2V, Flash, Omni (`"feature"`), O1 Reference Video     |
 | A filmed performance onto a character     | `image` plus `video`                | Motion Control (Pro, Std)                              |
@@ -43,7 +43,7 @@ Limits per member (live schemas, caps at authoring time: reread them):
 
 | Member             | Seconds           | Output                          | References                                                      | Tags                            |
 | ------------------ | ----------------- | ------------------------------- | --------------------------------------------------------------- | ------------------------------- |
-| V4.5               | 3 to 45           | 480p draft, 1080p; 21:9 allowed | start and end frame only                                        | none                            |
+| V4.5               | 3 to 45           | 480p draft, 1080p; 21:9 allowed | start and end frame, or 9 images                                | `@Image1`                       |
 | T2V                | 3 to 30           | 720p, 1080p; 21:9 allowed       | none                                                            | none                            |
 | I2V                | 3 to 30           | 720p, 1080p; start image ratio  | start and end frame only                                        | none                            |
 | R2V                | 3 to 30           | 720p, 1080p; `auto` ratio       | 10 images, 7 elements, 5 videos of 3 to 30 s                    | `@Image1` `@Element1` `@Video1` |
@@ -54,12 +54,22 @@ Limits per member (live schemas, caps at authoring time: reread them):
 | O1 Reference Video | 3 to 10           | `auto` ratio                    | 1 video of 3 to 10 s; 4 images and elements, 2 elements at most | `@Image1` `@Element1`           |
 | Motion Control     | the driving video | follows the inputs              | 1 element                                                       | `@Element1`                     |
 
-V4.5 contract:
+V4.5 contract. Read [references/v4-5-prompts.md](references/v4-5-prompts.md) before a two-frame run
+or a scripted prompt: what holds, what slips, and two prompts that ran.
 
 - `prompt` (10,000 characters) carries the shots as timed beats: no `multiPrompt`, elements, or
-  references. `duration` defaults to 10. Sound is always generated.
-- `resolution: "480p"` is a draft. `model_kling-v4-5-draft-complete` takes it as `draftVideo` and
-  returns the same take at 1080p, within 14 days.
+  reference videos. `duration` defaults to 10. Sound is always generated.
+- `referenceImages` takes up to 9 images. They need a `prompt` and exclude `startImage` and
+  `endImage`. The clip can come back up to about 2 s short.
+- `endImage` needs a `startImage`: alone it gets a `dry_run` price, then the job fails. Images need
+  300 px per side and a ratio from 2:5 to 5:2. `startImage` sets the clip's ratio, else
+  `aspectRatio` does.
+- `resolution: "480p"` is a draft. Unset, the run is a full-price 1080p take.
+- `model_kling-v4-5-draft-complete` returns the draft at 1080p, same take and sound, within 14 days.
+  `draftVideo` is the draft job's own asset, never a trimmed or re-uploaded copy. If refused, render
+  a new draft.
+- A completion has a price only once its draft exists: hold budget back. Unattended, complete only a
+  take the task's criteria select; otherwise report the draft ids and the deadline.
 
 V4 contract:
 
@@ -93,21 +103,19 @@ Older members:
 
 ## Prompts: one job per reference, one beat per shot
 
-- Write in director order: shot size and camera, subject, action, setting, then style, light, and a
-  closing audio line. Natural sentences beat tag lists. One camera move and one action per shot;
-  compound moves ("dolly in while orbiting") split across `multiPrompt` shots.
-- Complex scenes hold together near 5 seconds, not 30.
+- Write sentences in director order: shot size and camera, subject, action, setting, then style,
+  light, and a closing audio line. One camera move and one action per shot.
 - With a start frame, prompt only motion and camera. With both frames, prompt only what happens
   between them, from pairs a real camera could link; the same still at both ends loops.
-- `multiPrompt`: one action beat per shot, each naming its shot size and restating what it needs,
-  since only shot one sees the start frame. Size a shot to its action: a line too long for its
-  seconds gets clipped, and spare seconds get filled with invention.
+- `multiPrompt`: each shot restates what it needs, since only shot one sees the start frame. Size a
+  shot to its action: a line too long for its seconds gets clipped, and spare seconds get filled
+  with invention.
 - Fix the upload order before writing, since tags bind by order. Give each reference one job and say
   it ("@Video1 gives the camera path and blocking only; @Image1 is the woman; @Image3 is the cafe"),
   and repeat the tag in every shot that uses it.
-- An element holds the face more than the outfit: restate the clothing in each shot.
-- On Flash, or in one `prompt`, write shots as numbered blocks or time ranges ("0 to 4 s ...") that
-  end inside `duration`.
+- An element holds the face more than the outfit: restate the clothing per shot.
+- On V4.5 and Flash, or in one `prompt`, write shots as time ranges ("0 to 4 s ...") that end inside
+  `duration`.
 
 ## Edit, or regenerate from the clip
 
@@ -118,8 +126,8 @@ Older members:
   - Close with a keep clause ("keep everything else, camera motion and timing included").
   - One change per pass; feed the output back for the next.
 - R2V with the clip in `referenceVideos` returns a new clip that follows it. Say what the video
-  governs and freeze the rest in words. At authoring time this changed a jacket or a street while
-  holding the walk, and turned a gray capsule blockout plus reference images into a finished shot.
+  governs and freeze the rest in words. At authoring time this turned a gray capsule blockout plus
+  reference images into a finished shot.
 - No Kling schema carries a seed, so a re-run at `1080p` is a new take. To keep one, complete a V4.5
   draft, upscale it, or pass it to R2V as `@Video1`.
 - No member has an extend input, and Omni `"base"` edits in place. Continue from the clip's
@@ -128,15 +136,16 @@ Older members:
 
 ## Audio differs per generation
 
-- V4.5 and V4 have no audio switch: their descriptions promise sound with the clip. None states its
-  spoken languages at authoring time: test non-English speech, or fall back to Lipsync with a
-  recorded track.
+- V4.5 and V4 have no audio switch: the clip comes with sound. On V4.5, short quoted lines in
+  English, Spanish, Portuguese, and Japanese matched the script at authoring time. Test other speech
+  on a draft, or fall back to Lipsync with a recorded track.
+- Budget 2.5 to 3.5 English words per second, and keep the speaker's face in shot.
 - Speech: the exact line in quotes after a speech verb, the speaker named by a visible trait, the
   delivery beside it ("says in an anxious tone").
-- Two speakers in one shot: give each a visible trait and their own quoted line ("each speaks only
-  their own line, lips in sync"). Words can come back slightly off: check each line by transcript.
-- Name the sounds you want. "No music" and "no dialogue" are unreliable: when they leak, strip the
-  track and add sound afterwards (`scenario-audio`).
+- Two speakers in one shot: give each a visible trait and their own quoted line. Words can come back
+  slightly off: check each line by transcript.
+- Name the sounds you want. "No music" and "no dialogue" are unreliable: on a leak, strip the track
+  and add sound afterwards (`scenario-audio`).
 - No generation member takes an audio input, and voices change between runs. For a recorded voice:
   - Lipsync: a video plus an audio file, or `text` with a `voiceId`, never both;
   - AI Avatar: an image plus audio.
@@ -161,12 +170,9 @@ survives.
 - When a character deforms, add one element with its views; the output then follows the driving
   video's orientation. Pro elements take a `frontalImage` plus up to 3 `referenceImages`; Std
   elements take `referenceImages` only.
-- Seated or lying characters fail often: use I2V.
+- Seated or lying characters often fail: use I2V.
 
 ## When to pick this family, when to look elsewhere
-
-Several jobs have two lanes here: a purpose-built member, and a general member reaching it by
-prompt.
 
 - Motion transfer: Motion Control copies a whole performance; R2V borrows motion or camera.
 - Clip edits: Video Edit keeps the source frames; R2V regenerates.
@@ -175,19 +181,18 @@ prompt.
 - 4K: the 4K lines and Omni render it natively; V4.5 and V4 stop at `1080p`, then an upscaler
   (`recommend`, capability `video2video`), which keeps the take.
 
-Look outside the family when the request needs what no schema here carries: a seed, a mask, an audio
-reference for generation, a keyframe timeline, or several outputs per run. Call `recommend` with the
-capability (`txt2video`, `img2video`, `video2video`) and the user's own words. On `no_match`, stop
-and report. When two picks are close, run the same input once on each at the lowest tier before a
-batch. Unattended, only inside the task's budget or count; otherwise report both prices.
+Look outside the family for what no schema here carries: a seed, a mask, an audio reference for
+generation, a keyframe timeline, or several outputs per run. Call `recommend` with the capability
+(`txt2video`, `img2video`, `video2video`) and the user's own words. On `no_match`, stop and report.
+When two picks are close, test one input on both, lowest tier. Unattended, only inside the task's
+budget or count; otherwise report both prices.
 
 ## Replaced members
 
-A replaced member carries the tag `Deprecated` plus `deprecated:<successor id>`. `search` orders by
-keyword score, and replaced members can come first: keep the raw `filter` above (structured
-`filters` only include), and never take the first hit unread. When a request or saved payload names
-one, propose the successor with the payload rebuilt from its schema and name any field it drops. Run
-it once the user agrees; unattended, stop and report the proposal.
+A replaced member carries the tag `Deprecated` plus `deprecated:<successor id>`, and `search` can
+list it first: keep the raw `filter` above (structured `filters` only include). When a request or
+saved payload names one, propose the successor with the payload rebuilt from its schema and name any
+field it drops. Run it once the user agrees; unattended, stop and report the proposal.
 
 | Replaced                             | Run instead                                                            |
 | ------------------------------------ | ---------------------------------------------------------------------- |
@@ -200,7 +205,7 @@ it once the user agrees; unattended, stop and report the proposal.
 
 - `ffprobe`: size, duration, audio stream; requested seconds are not a promise.
 - One contact sheet: the same character across shots; an edit differs only in the one change.
-- Several shots: an `ffmpeg` scene score (`select='gt(scene,0.1)'`) lists the hard cuts.
+- Hard cuts: an `ffmpeg` scene score (`select='gt(scene,0.1)'`).
 
 ## Worked example: two-shot character clip from a still
 
@@ -217,17 +222,6 @@ it once the user agrees; unattended, stop and report the proposal.
    with `pending_job_ids` on timeout, never a second `model_run`.
 6. `asset_display` the output and review both shots with sound.
 
-## What you can control and keep consistent
-
-- **Start and end frame** (`startImage`, `endImage` on V4.5, I2V, I2V 4K, Omni; start only on R2V
-  and Flash): fix how a clip opens and lands.
-- **Shots with lengths** (`multiPrompt`; not on V4.5 or Flash): one prompt and length per cut.
-- **Elements and tagged references** (`elements`, `images`, `referenceVideos`): hold a character,
-  product or place across shots and runs.
-- **Video to edit** (`video` on Video Edit and Flash, Omni `"base"`): one change while length,
-  motion and camera stay.
-- **Driving video and orientation** (`video`, `characterOrientation`): a performance onto one image.
-
 ## Common mistakes
 
 - Porting an older payload: `cfgScale` and `negativePrompt` exist on no current member, and
@@ -236,5 +230,4 @@ it once the user agrees; unattended, stop and report the proposal.
   several views.
 - Dense on-screen text: only a short title holds.
 - Skipping `dry_run`: resolution, reference videos, and avatar audio length move the price. For 4 s
-  at authoring time, a V4.5 draft quoted 40 CU, Flash 61, R2V at `720p` 101, T2V 4K 202. Avatar cost
-  spanned a 100x range. Flag a small budget before uploading inputs.
+  at authoring time, a V4.5 draft quoted 40 CU, Flash 61, R2V at `720p` 101, T2V 4K 202.

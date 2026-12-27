@@ -54,9 +54,9 @@ What separates the members (Gen4.5, Aleph 2, and Gen 4 image each cap `prompt` a
 
 An Aleph edit costs more than a generation, about three times for 10 seconds at authoring time, and
 its price follows the source video: `dry_run` the exact payload. It runs for minutes: `jobs_wait`
-can time out mid-job, so re-call it with `pending_job_ids`. ProRes and frame-sequence outputs play
-as an SDR preview; the `.mov` or `.zip` is the download. Set `outputFormat` when the user names a
-post format: the default is MP4.
+can time out mid-job, so re-call it with `pending_job_ids`. SDR ProRes and frame sequences preview
+in SDR; the `.mov` or `.zip` is the download. Set `outputFormat` when the user names a post format:
+the default is MP4.
 
 ## Gen4.5 prompts follow the mode
 

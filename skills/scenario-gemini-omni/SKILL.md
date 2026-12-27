@@ -62,8 +62,8 @@ Limits at authoring time; re-read them with `model_schema_get`.
 
 1. Draft at `360p` with the shortest `duration` that shows the idea, and fix the prompt there.
 2. Finish the approved take with Upscale. A rerun at a higher `resolution` rolls a new take.
-3. `dry_run` the exact payload before each paid run. The schema flags `duration`, `resolution`,
-   `referenceImages`, and the source `video` as cost inputs. Price scales with seconds times tier.
+3. `dry_run` the exact payload before each paid run. Cost inputs: `duration`, `resolution`,
+   `referenceImages`, `referenceVideo`, `video`. Price scales with seconds times tier.
 
 `dry_run` quotes at authoring time:
 
@@ -213,8 +213,6 @@ The user has a 10 s 16:9 clip of a hand placing a bottle, and a photo of the new
   the exact line.
 - **Source clip** (`video` on Edit and Extend): motion, camera and timing stay; Extend adds 3 to 10
   s after it.
-- **Duration and tier** (`duration` 3 to 15 s, `resolution`, then Upscale): length per clip; a 360p
-  draft finished at delivery size, same take.
 
 ## Common mistakes
 

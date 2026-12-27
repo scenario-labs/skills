@@ -69,11 +69,11 @@ each font adds to the cost.
 - At authoring time (Fast, `1K`, 4:5, one script font link), two runs of that prompt returned "North
   Field" once, spelled right, centered. A prompt that only said "the brand name sits centered in
   large cream lettering" printed the font file's name, and the `fontTexts` string was absent.
-- Limit: on both of those runs the letterforms were a heavy serif, not the script font. The font
-  file did not visibly set the typeface. Treat the typeface as unconfirmed: compare the output with
-  a sample of your font once, and when the exact typeface matters, render the lettering in a
-  compositing step (see the `scenario-text-overlay` skill) and use this member for the surrounding
-  scene.
+- The typeface is not guaranteed. Both of those runs came back in a heavy serif, not the script
+  font. A later run (Fast, `1K`, 1:1, a direct link to a TTF, a one-word label) matched the script
+  font letter for letter. Compare the output with a sample of your font each time, and when the
+  exact typeface matters, render the lettering in a compositing step (see the
+  `scenario-text-overlay` skill) and use this member for the surrounding scene.
 - Keep `enhancePrompt` off when the wording of the instruction matters.
 - Proofread the rendered strings before a batch.
 
@@ -132,7 +132,7 @@ Unattended, only inside the task's budget or count; otherwise report both prices
 
 1. `search` with `target="models"`, `query="riverflow"`, `public=true`. Keep the two current hits,
    Fast and Pro, e.g. `model_sourceful-riverflow-2-5-fast` (a live hit at authoring time:
-   re-discover each session, and skip any hit tagged Deprecated). Stop and report on `no_match`.
+   re-discover each session, and skip any hit tagged Deprecated). No hit: stop and report.
 2. `model_schema_get` on both: confirm the caps in the table above.
 3. `upload_asset` the product photo (see the `scenario` skill). Host the font file at a link.
 4. Draft on the Fast member: `model_run` with `dry_run=true` and
@@ -176,7 +176,7 @@ check only when the brief depends on that property.
 - **Reference images by order** (`referenceImages`, up to 4 on Fast, 10 on Pro): the product to keep
   and the parts to combine, each role named in the prompt.
 - **Font links and text** (`fontUrls`, `fontTexts`, up to 2 fonts): the exact copy on every image of
-  a series; the typeface itself is unconfirmed (see "Exact text with your own fonts").
+  a series; the typeface itself can miss (see "Exact text with your own fonts").
 - **Background** (`background`, `backgroundColor`): transparent, one solid color, or the original,
   held across a product set.
 - **Scoring** (`scoringPrompt`, `scoringRubric`): your acceptance criteria steer which candidate is

@@ -136,8 +136,8 @@ count; otherwise report both prices. A model the team already approved breaks a 
    `parameters={"prompt": "indie folk, warm, fingerpicked guitar, soft female vocals", "lyrics": "[Verse]\n...\n[Chorus]\n...", "duration": 90, "vocalLanguage": "en"}`;
    re-estimate after changing `duration` or `numOutputs`. Unattended, run only inside the budget or
    count the task states; otherwise report the price and stop.
-4. Repeat with `wait=false`, then `jobs_wait` with the job id, re-called with `pending_job_ids` on
-   timeout, never a second `model_run`.
+4. Rerun without `dry_run`, with `wait=false`, then `jobs_wait` with the job id, re-called with
+   `pending_job_ids` on timeout, never a second `model_run`.
 5. `asset_display` to listen; note the chorus window, say 24 to 52 seconds.
 6. Decide what the fix must preserve. A new take of the chorus, voice included, is the Repaint
    member: `model_run` with

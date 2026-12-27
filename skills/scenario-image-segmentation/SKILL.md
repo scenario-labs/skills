@@ -37,7 +37,7 @@ task's budget or count, else report the price and stop.
 | Transparent layers                    | a layerize member                |
 | Alpha or brightness to a mask         | Scenario Image to Mask           |
 | Color map of every object             | Nano Banana 3 Dense Perception   |
-| Boxes from a name                     | Florence-2 Grounding             |
+| Boxes from a name, as JSON            | Florence-2 Grounding             |
 
 ## Choose by what the user gives
 
@@ -46,7 +46,8 @@ task's budget or count, else report the price and stop.
   one transparent PNG per name, in order.
 - **A box**: `imagePromptingBoxes`, up to 10 rows of `xMin`, `yMin`, `xMax`, `yMax`, `label`. Set
   all four bounds, in source pixels. Label 1 means "find things like this box", so it can return
-  lookalikes. Label 0 is a negative example.
+  lookalikes: a box on one armchair returned three masks, that armchair second, beside another chair
+  and the sofa. Pick the mask that overlaps the box, never the first. Label 0 is a negative example.
 - **A click**: `imageTrackingPoints`, up to 10 rows of `x`, `y`, `label`. Points take the exact
   region under them and never search for lookalikes. Label 0 excludes a spot. Omit text and boxes
   when you send points.
@@ -79,20 +80,23 @@ They differ by a few settings:
 
 ## Layers
 
-Each member returns transparent PNGs. The number you can ask for differs, and so does the price:
+Each member returns transparent PNGs, some with an opaque base or background beside them. The number
+you can ask for differs, and so does the price:
 
 | Member                            | Count                                    | Steering                              |
 | --------------------------------- | ---------------------------------------- | ------------------------------------- |
 | Seedream 5.5 Layerize             | `maxImages` 3 to 100, base included      | `prompt`, `textRecognition`           |
-| Luma Uni-1 Layerize               | none, flat price                         | `prompt`, 500 characters              |
+| Luma Uni-1 Layerize               | none, one price per resolution           | `prompt`, 500 characters              |
 | Qwen Image Layered                | `numLayers` 2 to 8                       | `description` is a caption only       |
 | Nano Banana 3 Layer Decomposition | `numLayers` 3 to 6, or `layers`          | `layers` described from back to front |
 | Image to Layers                   | `maxLayers` 1 to 10, plus the background | `separationInstruction`, required     |
+| Ideogram 4.6 Layerize             | none, flat price                         | `prompt`, `editableText` for SVG text |
 | Ideogram V3 Layerize Text         | none                                     | only text becomes layers              |
 
 - Seedream bills the full `maxImages`, even when fewer come back.
 - `textRecognition` works best with no prompt and a high `maxImages`.
-- No schema says layers keep their position. Check before promising a stack that realigns.
+- For a stack that realigns on the source, use Ideogram 4.6 Layerize with `resolution: "source"`,
+  which keeps the exact size. The other schemas do not promise position: check before promising it.
 - At authoring time Seedream 5.5 Layerize failed on a flat poster that Nano Banana 3 Segment split,
   one element per run. Try one image before a batch.
 

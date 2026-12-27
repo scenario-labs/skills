@@ -21,7 +21,7 @@ No member takes a mask. A local edit is steered by the wording of the prompt or 
 the image before upload. Treat `model_schema_get` as the contract: field names differ between the
 lines.
 
-Connection and the core loop: see the `scenario` skill in this repo. Model-agnostic image work: the
+Connection and the core loop: see the `scenario` skill. Model-agnostic image work: the
 `scenario-image` skill. Views that must agree in shape: the `scenario-orbit-views` skill. If a
 sibling skill named here is missing from your available skills, load it with `skill_get` (Scenario
 MCP) or ask the user to install it (https://github.com/scenario-labs/skills#install); unattended,
@@ -77,6 +77,7 @@ Qwen Image has no quality field. The dials are the tier, `size`, and `numOutputs
   1K, then choose among 2K takes.
 - `size` accepts presets only. 1K: `1024*1024`, `1344*768`, `1152*864`, `1216*832`, and their
   portrait twins. 2K: `2048*2048`, `2688*1536`, `2368*1728`, and twins. The 3:2 pair has no 2K twin.
+  `2368*1728` is 1.37 to 1: crop it to 2304 by 1728 for a true 4:3.
 - On Pro, `size` carries `cost_impact`: up to about 1.5 MP bills as 1K, larger as 2K. On standard it
   does not. `images` and `numOutputs` carry it on both tiers. `dry_run=true` after touching any of
   them.
@@ -112,7 +113,7 @@ Edits:
   wristwatch from the left wrist in image 1. Rebuild the skin and sleeve naturally."
 - Text: state the words and their carrier, "HAPPY BIRTHDAY is written on the banner". Short words
   hold. Long copy, logos, and non-English words garble.
-- State the scale between references. It is not inferred.
+- State the scale between references, then check it. It is not inferred, and can still run large.
 
 Marks stand in for a mask (earlier version). Draw a red circle or box on the source, then write:
 "Change the seat inside the red circle to bright blue leather. Remove the red circle. Keep
@@ -154,15 +155,15 @@ Hard limits that send the job elsewhere, through `recommend` unless a skill abov
 
 - a region that must stay pixel-identical, or a mask-driven inpaint;
 - a size outside the presets on Qwen Image, or above 2048 pixels a side on Qwen Edit;
-- upscaling, background removal with real alpha, or vector output;
+- upscaling without redrawing (`scenario-image-editing`), background removal with real alpha, or
+  vector output;
 - views that must agree in shape for 3D work;
 - dense or long copy, real logos, and non-English lettering.
 
 Decide live: call `recommend` with `capability` (`txt2img` or `img2img`) and the user's own words.
-It orders the purpose-built tools and the general-purpose models on measured data. A member too new
-to be measured is not a weak one. When two candidates are close and the output matters, run one
-same-input test at the cheapest settings. Unattended, only inside the task's budget or count;
-otherwise report both prices.
+It orders the purpose-built tools and the general-purpose models on measured data. When two
+candidates are close and the output matters, run one same-input test at the cheapest settings.
+Unattended, only inside the task's budget or count; otherwise report both prices.
 
 ## Worked example: swap a product from a second image
 
@@ -193,8 +194,8 @@ Keep checks light: use what the job already returns, then one local look at the 
 check only when the brief depends on that property.
 
 - Read width and height with `asset_get` against the `size` asked and against the source.
-- Edit: put the result next to the source. The new object sits where the old one was (a teapot for a
-  kettle, a little larger) and the rest is unchanged; for a drawn-mark edit the mark is gone too.
+- Edit: put the result next to the source. The new object sits where the old one was and the rest is
+  unchanged; for a drawn-mark edit the mark is gone too.
 - Read printed text back at full size, only when text was asked.
 
 ## What you can control and keep consistent
@@ -209,11 +210,6 @@ check only when the brief depends on that property.
 - **Exclusions and literal wording** (Qwen Image `negativePrompt`, `promptExtend` off): keep things
   out and the prompt used as written.
 - **Layer split** (Layered `numLayers`, `description`): 2 to 8 layers, split steered by a caption.
-
-## Related skills
-
-- `scenario-image-editing`: when an image must be upscaled without redrawing.
-- `scenario-image`: for what image families share.
 
 ## Common mistakes
 
