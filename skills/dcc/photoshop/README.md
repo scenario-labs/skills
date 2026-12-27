@@ -40,7 +40,7 @@ lead skill, `scenario-photoshop-expert`.
 
 - On 2026-12-27 a review changed every toolkit: a document pin and file guards in the runner, edits
   that hold the user's selection, gates that fail on an unmeasured or empty reading, and
-  command-line exit codes that follow the gates. The same day a new live suite of 28 cases, covering
+  command-line exit codes that follow the gates. The same day a new live suite of 30 cases, covering
   every toolkit on throwaway documents, passed on Photoshop 2027 (28.1.0) on macOS. It is kept
   outside this repository, like the others. Its first run found that `shadows`, `match_grain` and
   `subject_mask` dropped the user's selection; they now hold it. The 98 tests above have not been

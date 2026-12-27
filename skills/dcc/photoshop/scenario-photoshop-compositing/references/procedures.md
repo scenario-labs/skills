@@ -232,6 +232,10 @@ PATCH = "Generative edit, sand"                  # a generated patch inside the 
 g2 = C.match_grain(PATCH)                        # its own layer, "Grain match: Generative edit, sand"
 ```
 
+`action` "none" on a textured element (feathers, leather) proves nothing: its texture reads as
+grain. Compare a flat area of the element with the plate at 200%. If the grain is missing, add
+clipped Overlay noise by hand.
+
 Each element or patch gets its own grain layer, named `"Grain match: " + layer` unless `name=` says
 otherwise. A rerun on the same element reuses its layer. A layer of that name clipped to another
 element raises: pass another `name=`. Never add grain to the whole frame to hide one smooth patch.

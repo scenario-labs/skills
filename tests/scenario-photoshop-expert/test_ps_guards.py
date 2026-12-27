@@ -13,9 +13,9 @@ import shutil
 import subprocess
 import sys
 import tempfile
-import unittest
-from unittest import mock
+import unittest.mock
 
+mock = unittest.mock
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 FAMILY = os.path.join(ROOT, "skills", "dcc", "photoshop")
 for skill in ("expert", "compositing", "game-art", "generative-edit", "key-art", "mockups", "upscale-restore"):
@@ -322,6 +322,16 @@ class GateTest(unittest.TestCase):
         hold, back = js.index("psr_hold_selection(d)"), js.rindex("psr_return_selection(d, held)")
         self.assertLess(js.index("pg_mask_channel(d, ARGS.mask, b)"), hold)
         self.assertTrue(hold < js.index("d.selection.load(ch)") < back)
+
+    def test_verify_leaves_no_margin_beside_a_hard_edge(self):
+        for feather, scale, gap in ((0, 1, 0), (0, 0.5, 2), (2, 1, 6)):
+            with mock.patch.object(ps_generative, "_load", lambda c: c), \
+                    mock.patch.object(ps_generative, "_captured_doc", lambda c: 1), \
+                    mock.patch.object(ps_generative.IO, "export_region", return_value={"path": "/a.png"}), \
+                    mock.patch.object(ps_generative, "_diff_files", return_value={}) as diff:
+                ps_generative.verify({"dir": "/d", "bounds": [], "context": "/c", "mask_edit": "/m",
+                                      "scale": scale}, feather=feather)
+            self.assertEqual(diff.call_args[0][3], gap)
 
     def test_a_masked_placeholder_gives_the_selection_back(self):
         js = ps_mockup.PLACEHOLDER_JS

@@ -280,6 +280,9 @@ R.preview(OUT + "/ramp_lit.png")
 - Scale is in pixels of displacement. Start at the toolkit's 8 and look; experts used 4 on a 4000
   px-wide fabric scene, 15 on a crushed can, 10 to 20 on a t-shirt (Dinda [_VNqOhHJIm8 06:11];
   Geller [0l2Ma_2B-A8 05:24]; Dinda [sy1w5mTif-E 06:27]).
+- The filter moves a pixel by up to the scale. `corner_error` and `drift` read the warp, so they
+  stay near 0 when the printed edge moves: measure the corners on a preview, and lower the scale
+  where they must hold.
 - Re-running `displace` adds a second filter. Step back History first to change the scale.
 - Look at the ramp: the grid lines bend along the folds, the dark end still shows the highlights,
   the bright end still shows the shadows. If one end goes flat, adjust that copy's opacity.

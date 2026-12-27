@@ -85,8 +85,9 @@ for name in CHANNELS:
 
 - Over 1 on any channel: upscale the plate first (scenario-photoshop-upscale-restore), or ask for a
   larger plate. A 9:16 story from a 16:9 plate needs a plate at least 1920 px tall.
-- Unattended with no budget for either: enlarge with Photoshop's Preserve Details, report the scale,
-  and flag the canvas as not final past 2x. Grain in the plate turns into streaks at 3x.
+- Unattended with no budget for either: let `IO.place` enlarge the plate to `b`, report the scale,
+  and flag the canvas as not final past 2x. Never Preserve Details on a grainy plate: at 3x it turns
+  the grain into streaks.
 - One plate across 16:9, 4:5 and 9:16 only works when the subject sits near the focus point with
   room on every side. Otherwise brief one plate per aspect, or expand it (P4).
 

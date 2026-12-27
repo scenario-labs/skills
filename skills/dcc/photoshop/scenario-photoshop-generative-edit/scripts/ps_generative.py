@@ -409,7 +409,9 @@ def verify(cap, feather=2):
     with ps_run.pinned(_captured_doc(cap)):
         after = IO.export_region(os.path.join(cap["dir"], "after.png"), bounds=cap["bounds"],
                                  max_px=cap.get("max_px"))
-    gap = int(round(feather * 2)) + 2
+    # The 2 px margin absorbs a feather's or a resample's spread. A hard edge at full scale has none.
+    exact = feather == 0 and cap.get("scale", 1) == 1
+    gap = 0 if exact else int(round(feather * 2)) + 2
     r = _diff_files(cap["context"], after["path"], cap["mask_edit"], gap)
     out, inside = r.get("outside"), r.get("inside")
     # None: the mask fills the capture box, so nothing outside it was measured.

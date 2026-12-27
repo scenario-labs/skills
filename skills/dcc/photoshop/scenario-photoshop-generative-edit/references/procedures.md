@@ -162,8 +162,9 @@ seam = R.preview(OUT + "/car/seam_100.png", crop=around(box, 32, canvas), max_px
   `verify` skips that band. For a strict "inside my selection only", pass `feather=0` to both calls.
 - `check` measures outside the mask only. A take that redrew the background inside the mask passes
   it and shows as a soft patch: compare the grain inside the mask at 100%.
-- To cut such a take down to its object, paint a tighter mask (white = keep the take) at the size of
-  `mask_edit.png` and place with it: `GE.place_edit(dict(cap, mask_edit=tight), ...)`.
+- To cut such a take down to its object, make a tighter mask (white = keep the take) at the size of
+  `mask_edit.png`, by a Pillow threshold on the object's color inside the old mask, and place with
+  it: `GE.place_edit(dict(cap, mask_edit=tight), ...)`. Then `GE.verify` with the original `cap`.
 - For a 200% look, enlarge the 100% crop with nearest-neighbor resampling (Pillow, `Image.NEAREST`)
   and open it.
 - A residual between 4 and 6 is borderline:

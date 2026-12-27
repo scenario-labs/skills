@@ -100,6 +100,7 @@ t = GA.tile_check()
 W, H = t["size"]
 o = GA.offset()                              # a stamped copy, shifted by half with wrap-around
 band = max(16, max(W, H) * 48 // 1024)       # about 5% of the side: 48 px on 1024
+# Damage along an edge (a strip, a frame): make the band at least 3 times the strip's width.
 GA.seam_band(band)                           # the cross where the edges now meet, selected
 cap = GE.capture(OUT + "/seam", polarity="alpha")
 # polarity from the member's mask field (scenario-image): "alpha" was the measured RGBA mask.
