@@ -362,6 +362,7 @@ for name, ch in PLAN.items():
 
 - Copy boxes are laid out per canvas: a 9:16 story stacks the copy above the reply bar, a 920 x 430
   header puts it beside the subject. Never scale one channel's boxes to another.
+- P5's styles and bands go on after `type_layers` and before `check`.
 - A failed subject check: move that channel's `focus`, expand the plate for its aspect, or brief it
   its own plate (P2, P4).
 - Every canvas stays open. Write its PSD copy before the user closes them: P8 with that canvas
@@ -374,8 +375,8 @@ for name, ch in PLAN.items():
 ## P10. Variants from one master
 
 Status: `REMOVE` beside a Clarity layer verified live (`test_keyart_live.py`); `IO.replace` keeping
-the box at the same pixel size verified live (the lead's `test_io_live.py`); the whole loop not
-tested.
+the box at the same pixel size verified live (the lead's `test_io_live.py`); the whole loop run as
+written on 28.1.0, with a style and a band.
 
 ```python
 REMOVE = r"""
@@ -398,11 +399,18 @@ return n;
 """
 TEXT = ["Headline", "Subline"]       # every live text layer the variants change, a price or badge too
 VARIANTS = {"A": COPY_YT, "B": COPY_YT_B, "no-text": []}   # B: another headline, same boxes
+STYLES = [args]                      # P5's FX arguments, one per styled layer; [] without styles
+BANDS = ["Band, subline"]            # P5's bands; [] without one
+SHOW = """var d = app.activeDocument, n = %s;
+for (var i = 0; i < n.length; i++) d.layers.getByName(n[i]).visible = %s; return n.length;"""
 for v, copy in VARIANTS.items():
     job(REMOVE.replace("%NAMES%", json.dumps(TEXT)), undo="Scenario: Remove copy")
     if copy:
         t = K.type_layers(copy)
         assert all(x["fits"] and x["font_used"] == x["font_asked"] for x in t), (v, t)
+        for a in STYLES:             # new layers carry no effects
+            job(FX.replace("%ARGS%", json.dumps(a)), undo="Scenario: Type styles")
+    job(SHOW % (json.dumps(BANDS), json.dumps(bool(copy))), undo="Scenario: Band visibility")
     r = K.check("youtube-thumbnail", expect_text=bool(copy))
     assert not r["problems"], (v, r["problems"])
     assert copy or not r["texts"], (v, "text still visible", r["texts"])   # check does not fail on it
@@ -414,9 +422,10 @@ for v, copy in VARIANTS.items():
   version with text and one without [TuF4RMJtq-4 06:30].
 - `REMOVE` reads visible groups too, and leaves hidden layers alone. `type_layers` does not write
   into one: move the new copy back into its group when the group carries an effect.
-- `type_layers` makes new layers, so P5's styles (`FX`) are gone: re-run `FX` on them before
-  `check`. A variant with no copy also hides P5's band (`Band, subline`), or it shows as an empty
-  stripe.
+- `type_layers` makes new layers without P5's styles, so the loop runs `FX` again before `check`. P5
+  reuses the name `args`: set `STYLES` to the `FX` arguments, not the band's.
+- A variant with no copy hides P5's band, or it shows as an empty stripe. The next variant with copy
+  shows it again.
 - A new plate of the same pixel size: `IO.replace("Plate, owl", path)` keeps the placed box, since
   Replace Contents keeps the layer's transform. Any other size: a new canvas (P3, P4) for that
   variant, so no hidden plate stays in the delivered PSD.

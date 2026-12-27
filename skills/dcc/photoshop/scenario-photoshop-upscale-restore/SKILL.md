@@ -106,7 +106,7 @@ times out, recover as the lead's Quality gates say. Code: [procedures](reference
    Unattended, run paid jobs only inside a budget or count the task states; otherwise report the
    price and stop. Two candidates, one quote: an upscale is judged by comparison. Price the crop and
    the full frame first; when they quote the same, run the candidates on the full frame (P2b). GATE:
-   one beats the baseline's crop at 100% (`R.sheet` of both), else stop at the baseline.
+   one beats the baseline's crop at 100% (P2b's sheet), else stop at the baseline.
 5. **Winner on the full frame (paid).** Quote the winner on `prep["path"]`. In the stack,
    `L = U.place_result(p, "<label>, 2x scale", prep=prep, base=st["base"])`, then `U.crops` again.
    GATE: `L["aspect_ok"]`; `L["match"]["matches"]` (mean under 6 at 256 px); its `G.texture` near

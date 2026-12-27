@@ -32,6 +32,7 @@ Status: `doc_state` verified live (`test_audit_live.py`).
 ```python
 s = A.doc_state()
 assert s["name"] == "family_1952.psd", s["name"]   # the document the brief names
+SRC = s["id"]                     # the user's document, whatever is active later
 canvas = [s["width"], s["height"]]
 print(s["mode"], s["bits"], s["profile"], canvas)
 h0 = A.history()                  # the active History state; gates read it, never the list length
@@ -60,7 +61,10 @@ History state, pixels and layers as before. `layer=` and `pad_color` are not tes
 # Scenario MCP: read the member's schema for its accepted ratios and largest input side
 prep = U.prepare_input(OUT + "/input.png", ratios=["1:1", "4:3", "3:4", "16:9", "9:16"],
                        max_px=2048)
-json.dump(prep, open(OUT + "/prep.json", "w"))
+p = ps_run.claim(OUT + "/prep.json")      # refuses a file these scripts did not write
+with open(p, "w", encoding="utf-8") as f:
+    json.dump(prep, f)
+ps_run._record([p])
 print(prep["ratio"], prep["padded"], prep["pad"], prep["scale"], prep["output"])
 assert A.history_gate(h0) == []   # h0's state is still the active one (temporary states may
                                   # follow it; at the History limit they drop the oldest steps)
@@ -122,8 +126,8 @@ Reading the numbers:
 
 ## P2b. Cheapest proof first: baseline, then a crop, then the winner
 
-Status: not tested in this order. P2 (two candidates in one stack) and P3 are verified live;
-`build_stack` with no candidates and `place_result` into a stack document are not.
+Status: the calls ran as written on 28.1.0 with stand-in files; not tested in this order with paid
+results. P2 (two candidates in one stack) and P3 are verified live.
 
 ```python
 box = [600, 260, 856, 516]                       # the face, text or texture most likely to fail
@@ -134,11 +138,14 @@ base = U.crops(OUT + "/base", boxes=[[2 * v for v in box]])   # stack pixels: th
 # Scenario MCP: dry-run each candidate on risk.png and on prep["path"].
 # Same price: go back to the source (below), run both on the full frame, stack them (P2), crop the
 # same box, and stop here. Cheaper crop: both on risk.png, one quote, a yes.
-R.sheet(base["files"] + [OUT + "/risk_a.png", OUT + "/risk_b.png"], OUT + "/risk sheet.jpg",
-        labels=["baseline", "<member A>", "<member B>"])
+R.sheet(base["files"] + [OUT + "/risk_a.png", OUT + "/risk_b.png"], OUT + "/risk sheet.png",
+        labels=["baseline", "<member A>", "<member B>"],
+        tile=2 * (box[2] - box[0]))              # the crops' own width: the default 800 enlarges them
 # The winner only, on the full frame (quoted): prep["path"] as in P1.
 L = U.place_result(OUT + "/up_win.png", "<member A>, 2x scale", prep=prep, base=st["base"])
 assert L["aspect_ok"], L                         # reframed or cropped, and stretched to fit: reject
+real = L["content_size"][0] / float(prep["size"][0] + prep["pad"][0] + prep["pad"][2])
+assert real >= 1.98, real                        # below 2, part of the "2x" is interpolation
 print(L["match"])                                # mean under 6 at 256 px
 ```
 
@@ -149,9 +156,13 @@ would build a 4x stack from it):
 BACK = """for (var i = 0; i < app.documents.length; i++) if (app.documents[i].id === %d) {
   app.activeDocument = app.documents[i]; return app.activeDocument.name; }
 throw new Error("the source is closed");"""
-ps_run.job(BACK % s["id"], doc=ps_run.ANY_DOC)    # s: P0's doc_state
-ps_run.follow(s["id"])                            # moves a pin, if one is set
+ps_run.job(BACK % SRC, doc=ps_run.ANY_DOC)        # SRC: P0
+ps_run.follow(SRC)                                # moves a pin, if one is set
 ```
+
+- A capped input loses factor: a 4000 px source capped at 2048 comes back from a 2x member at about
+  4096, half of the 8000 px stack. Multiply the factor by `prep["scale"]` before the quote. Under
+  the target, pick a member with a larger input cap or factor, or agree a smaller delivery.
 
 - Dry-run each candidate on the crop and on the full frame before the quote. Some upscalers price by
   output size; others charge one flat price for any input up to a size. When the crop quotes the
@@ -218,6 +229,16 @@ print(r["blend"], r["before"]["worst"]["mean"], "->", r["after"]["worst"]["mean"
 - The composite is measured with whatever is visible: hide the layers above `L` first.
 
 ## P6. Restore or colorize: generate and land through the padding
+
+P1 exports the merged picture. When several layers are visible, no single one of them is that
+picture, so work on a merged copy from here to P10:
+
+```python
+if sum(1 for x in s["layers"] if x["visible"]) > 1:
+    COPY = """var c = psr_dup(app.activeDocument, %s, true); app.activeDocument = c; return c.id;"""
+    ps_run.follow(ps_run.job(COPY % json.dumps(s["name"] + ", restore")))
+    s = A.doc_state()             # one layer now: the merged source
+```
 
 Status: `place_result` with `prep` verified live (upscale test 5): placed through the padding it
 matches the source at 256 px; without `prep` it fails the match and the padding shows. The restore
@@ -306,9 +327,14 @@ levels, hue from the candidate within 5 degrees). Select Subject (`autoCutout`) 
 compositing suite. `region_blend` verified live (restore test 4).
 
 ```python
-take = "Restore, take 1"      # "Restore, take 1, aligned" when P8 ran and kept it
+take, other = takes           # the ", aligned" name where P8 ran and kept it
+SHOW = "app.activeDocument.layers.getByName(%s).visible = %s; return 1;"
+ps_run.job(SHOW % (json.dumps(other), "false"), undo="Scenario: Hide take")   # it sits above
 r = U.lock(take, "color", base=BASE)
 print(r["blend"], r["before"]["worst"]["mean"], "->", r["after"]["worst"]["mean"])
+ps_run.job(SHOW % (json.dumps(other), "true"), undo="Scenario: Show take")
+r = U.lock(other, "color", base=BASE)   # or its region brings its own tones back
+print(r["blend"], r["after"]["worst"]["mean"])
 
 SUBJECT = r"""
 var d = app.activeDocument;
@@ -321,7 +347,7 @@ try { return app.activeDocument.selection.bounds.toString(); } catch (e) { retur
 # the people from take 2 over take 1: select them on the original, then mask take 2 to it
 ps_run.job(SUBJECT.replace("%BASE%", json.dumps(BASE)), undo="Scenario: Select subject")
 # or select_box([l, t, r, b]) for one face
-U.region_blend("Restore, take 2", feather=8)
+U.region_blend(other, feather=8)
 ps_run.job("app.activeDocument.selection.deselect(); return 1;")
 ```
 
@@ -346,6 +372,9 @@ hand ([gui-paths.md](gui-paths.md)); not tested by script.
 # Print, on the delivered document (never the master): 300 ppi without resampling first. The pixels
 # stay; the print size becomes pixels / 300 (2400 px prints 8 in). A target print size in inches x
 # 300 gives the pixels the upscale must reach.
+if A.doc_state()["id"] == SRC:    # the restore landed in the user's document: print from a copy
+    ps_run.follow(ps_run.job("var c = psr_dup(app.activeDocument, %s, false); app.activeDocument = c;"
+                             " return c.id;" % json.dumps("Print copy")))
 h0 = A.history()
 r = ps_run.run("var d = app.activeDocument; d.resizeImage(undefined, undefined, 300, ResampleMethod.NONE);"
                " return [d.width.as('px'), d.height.as('px'), d.resolution];",

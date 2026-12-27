@@ -66,7 +66,9 @@ lead skill, `scenario-photoshop-expert`.
   - the swatch check read every layer sharing the product's name.
 - A second code review corrected the written procedures: the subject check now runs per channel, a
   no-text variant fails on any text left, exports must be sRGB, and the restore route finds the
-  original's layer instead of assuming `Background`. The live suite, now 40 cases, passed on 28.1.0.
+  original's layer instead of assuming `Background`. A third one keeps the print step and the merged
+  comparison off the user's document, locks both takes, and rejects an upscale whose input was
+  capped. The live suite has 45 cases; the changed ones passed on 28.1.0.
 
 ## Requirements
 
