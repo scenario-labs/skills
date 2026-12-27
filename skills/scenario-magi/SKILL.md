@@ -52,7 +52,7 @@ Shared fields, with caps as read at authoring time:
 - There is no resolution, negative-prompt, mask, or edit field. Every ratio comes out at about 1080p
   and 25 fps, slightly longer than asked (4.24 seconds for 4).
 - A draft is a shorter clip, not a smaller one: check the look, one cut, and the voice at 4 seconds,
-  then raise `duration` for the take to keep.
+  then raise `duration` for the take to keep. When the task allows one clip only, skip the draft.
 
 Reference to Video limits at authoring time:
 
@@ -151,7 +151,8 @@ ranking, which is not a low rank.
    session). If there is no hit, report it and stop.
 2. `model_schema_get` with that id: confirm the fields and caps.
 3. `upload_asset` the location and the two character stills (see the `scenario` skill).
-4. `model_run` with `dry_run=true` and these parameters, with the script below as `prompt`:
+4. `model_run` with `dry_run=true` and these parameters, with the script below as `prompt`. Open
+   your own stills first and describe what they show, not what this script says:
 
 ```json
 {
@@ -182,8 +183,9 @@ Two people only. Timecodes are instructions only and must not appear in the imag
 
 5. Report the price. Unattended, run only inside a budget the task states; otherwise stop here.
 6. The same call with `wait=false`, then `jobs_wait` until no `pending_job_ids` remain.
-7. `asset_download`, then check: cut times, each face against its still, each line, and stray text.
-   An agent cannot judge the sound from frames, so say it is unchecked.
+7. `asset_download`, then check: cut times, each face against its still, and stray text. Check each
+   line by transcription (`recommend` with `audio2txt`), a billed call under the same budget. No
+   tool here judges the mix, so say it is unchecked.
 
 ## Common mistakes
 

@@ -144,5 +144,6 @@ id with `search` (`model_pixverse-v7` at authoring time), and upload the files f
 ## Check the result
 
 - List the cuts and compare them with the written times.
-- Transcribe every spoken line, and check which shot it lands in.
-- Look at 2 frames per second for things that appear, double, or change.
+- Transcribe every spoken line, and check which shot it lands in. Find a transcription member with
+  `recommend` (`audio2txt`); it is a billed call under the same budget.
+- Look at 4 frames per second for things that appear, double, or change.
