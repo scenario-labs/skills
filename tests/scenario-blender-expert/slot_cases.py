@@ -137,5 +137,27 @@ result["name_match"] = driven(rig_b, act)
 one = R.key_action(rig("Solo"), "One", {"plate": {"rotation_euler": (math.radians(30), 0, 0)}})
 result["single_slot"] = driven(rig("Other"), one)
 
+# a rig and its shape keys in one action: only one slot fits a rig, but Blender picks none
+mesh = bpy.data.meshes.new("Face")
+mesh.from_pydata([(0, 0, 0)], [], [])
+face = new("Face", mesh)
+face.shape_key_add(name="Basis")
+smile = face.shape_key_add(name="smile")
+mesh.shape_keys.animation_data_create().action = one
+smile.keyframe_insert("value", frame=1)
+result["one_fits_beside_shape_keys"] = driven(rig("Third"), one)
+
+result["bad_slots"] = {}
+bad = {"other_action": (act, one.slots["OBSolo"]), "wrong_type": (one, one.slots["KEKey"]),
+       "string": (act, "OBRigB"), "empty_action": (bpy.data.actions.new("Empty"), None)}
+for name, (action, slot) in bad.items():
+    ob = rig("Bad")
+    try:
+        R.action_drive(ob, ["plate"], action, "ctrl", slot=slot)
+        error = None
+    except ValueError as err:
+        error = str(err)
+    result["bad_slots"][name] = [error, len(ob.pose.bones["plate"].constraints)]
+
 with open(OUT, "w") as f:
     json.dump(result, f, indent=1)

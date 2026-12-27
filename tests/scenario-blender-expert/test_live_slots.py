@@ -60,6 +60,16 @@ class SharedActionSlots(unittest.TestCase):
         self.assertEqual(self.r["name_match"], -40.0)
         self.assertEqual(self.r["single_slot"], 30.0)
 
+    def test_action_drive_takes_the_only_slot_that_fits_beside_shape_keys(self):
+        self.assertEqual(self.r["one_fits_beside_shape_keys"], 30.0)
+
+    def test_action_drive_leaves_no_constraint_after_a_slot_it_cannot_use(self):
+        self.assertEqual(len(self.r["bad_slots"]), 4)
+        for name, (error, left) in self.r["bad_slots"].items():
+            with self.subTest(slot=name):
+                self.assertIn("slot", error or "")
+                self.assertEqual(left, 0)
+
 
 if __name__ == "__main__":
     unittest.main()
