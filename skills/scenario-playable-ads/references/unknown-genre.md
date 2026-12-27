@@ -80,6 +80,11 @@ When there is no guide, build from the skeleton every playable shares:
 These times are the default for a genre with no guide. Where a genre guide times a beat differently,
 the guide wins.
 
+A payoff that also ends the round comes later, at about 30 s of play, with the escalation filling
+the time before it. The end card then lands at 35 s or later, inside `qa.py`'s default range, so
+`ACTIVE_LENGTH` stays unset. Built guides do the same: the crowd runner's clash ends at 31 s, the
+conveyor puzzle's picture comes alive at about 32.5 s.
+
 Plan one extra review round. After it passes QA:
 
 - write `references/archetype-<name>.md` with the same sections as the other guides;
