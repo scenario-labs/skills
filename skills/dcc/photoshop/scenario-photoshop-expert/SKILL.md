@@ -18,7 +18,7 @@ the gap.
 by the io, gates, audit, history and restore suites and the specialists' suites. `test_io_live.py`
 runs stage 5 as written (a masked placement with provenance, then the outside gate);
 `test_history_live.py` runs the History gate and `step_back` at the History limit. Not tested: the
-`social` profile, `app.doAction` and Windows. The toolkits changed on 2026-12-27; 28 live cases
+`social` profile, `app.doAction` and Windows. The toolkits changed on 2026-12-27; 30 live cases
 passed on 28.1.0 since.
 
 ## Stance (the expert delta)
