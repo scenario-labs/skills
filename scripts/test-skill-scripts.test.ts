@@ -12,8 +12,8 @@ import {
 } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
-import test from "node:test";
 import { fileURLToPath } from "node:url";
+import { test } from "vitest";
 
 const scripts = dirname(fileURLToPath(import.meta.url));
 const NAME = "scenario-demo";
@@ -85,7 +85,7 @@ function run(
   },
 ) {
   const root = mkdtempSync(join(tmpdir(), "skills-script-tests-"));
-  t.after(() => rmSync(root, { recursive: true, force: true }));
+  t.onTestFinished(() => rmSync(root, { recursive: true, force: true }));
   for (const file of [
     "test-skill-scripts.sh",
     "lib/skills.mjs",
@@ -110,8 +110,13 @@ function run(
   if (track) execFileSync("git", ["add", "-A"], { cwd: root, env });
   const bin = join(root, "bin");
   mkdirSync(bin);
+  // An agent's shell may put a guard named `rm` first on PATH, which calls the
+  // next `rm` on PATH. With PATH cut to `bin` that is this wrapper, in a loop,
+  // so `rm` alone gets the caller's PATH back.
+  const callerPath = `'${env.PATH.replaceAll("'", `'\\''`)}'`;
   for (const tool of TOOLS) {
-    executable(join(bin, tool), `exec "${which(tool)}" "$@"`);
+    const path = tool === "rm" ? `export PATH=${callerPath}\n` : "";
+    executable(join(bin, tool), `${path}exec "${which(tool)}" "$@"`);
   }
   const stub = (tool, code, extra = "") => {
     if (code === undefined) return;

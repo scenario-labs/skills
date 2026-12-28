@@ -1,8 +1,9 @@
 # Procedures (Editor Python and ue_materials, full code)
 
-**Status of every block: not yet run in Unreal** (UE 5.8 not installed on 2026-09-24). Each block
-starts with `# test: <id>`. `tests/code/unreal-materials/run_procedure_snippets.py` extracts these
-exact blocks and runs them in order in one namespace:
+**Status of every block: not yet run in Unreal, except where a section says otherwise** (UE 5.8 not
+installed on 2026-09-24). Each block starts with `# test: <id>`.
+`tests/code/unreal-materials/run_procedure_snippets.py` extracts these exact blocks and runs them in
+order in one namespace:
 
 - offline against `fake_unreal.py` (done 2026-09-24): proves the Python logic only, never UE
   behavior;
@@ -133,7 +134,7 @@ More texture rules the audit reports:
 - ID textures for value-clamped masks (P3 options): paint each region at `um.id_band_value(band)` (4
   bands per channel), sRGB off, and check painted texels with `um.id_band_from_texel` before import.
 
-## P3. The kit master (opaque surface: metal, paint, wear, dirt)
+## P3. The kit master (opaque surface: coated metal, plaster or timber, wear, dirt)
 
 Design. Textures BaseColor, Normal, ORM, Masks (R edge, G cavity, B paint ID), a tiling Grunge and a
 DetailNormal, all Shared: Wrap.
@@ -149,20 +150,40 @@ DetailNormal, all Shared: Wrap.
 - Switches: UseWear (gates Masks and Grunge, and picks the specular occlusion) and UseDetailNormal.
   Per-actor variation: Custom Primitive Data 0 WearOffset, 1 DirtOffset.
 - Substrate: the Metalness helper feeds the base slab (dirt lerps albedo, F0 toward 0.04 and
-  roughness before the slab); a bare-metal slab takes albedo 0 and a measured F0 (iron 0.56); a
-  Horizontal Blend with Use Parameter Blending takes Mix = wear. Parameter blending makes it one
-  slab everywhere (Morgan [SqPaL8HS_Lw 00:37:35]), so WearSharpness is an art control, not a cost
-  lever; `um.mask_cost` matters only for a blend without parameter blending on Adaptive [00:29:38].
-  Legacy: the same masks drive root lerps.
+  roughness before the slab); a second helper turns RevealColor and RevealMetallic into the revealed
+  slab; a Horizontal Blend with Use Parameter Blending takes Mix = wear. Parameter blending makes it
+  one slab everywhere (Morgan [SqPaL8HS_Lw 00:37:35]), so WearSharpness is an art control, not a
+  cost lever; `um.mask_cost` matters only for a blend without parameter blending on Adaptive
+  [00:29:38]. Legacy: the same masks drive root lerps.
+- **Wear reveals what the piece is made of**, set per instance with `um.wear_reveal(...)` (plain
+  parameters, no permutation):
+  - Painted metal: `"metal"`, metallic 1 and a measured F0 (iron 0.56). Only a metal piece shows
+    metal.
+  - Painted plaster: `"plaster"`, metallic 0, pale and rough.
+  - Varnished or painted timber: `"wood"`, metallic 0, raw wood color and rough.
+  - The plaster and wood values are starting points [added]. Sample the project's own bare texture,
+    then pass `color=` (linear).
+  - A flat color holds on thin edges only. Wide chips need the bare material's texture, behind a
+    texture-gating switch.
+  - An uncoated piece (bare concrete) has nothing to reveal: paint mask 0, and its worn edges come
+    from its own mesh and textures.
+  - Set it on every worn instance. The master's default is metal, and no lint reports a plaster
+    piece left on it.
+- A master built before these parameters has BareMetalF0 instead: build a new version at a new path.
+  Give its presets and children new paths too, because P3 and P5 reuse any asset that exists.
+- Checked in a headless UE 5.9 editor (2026-12-28): every node and link of both graphs, Substrate
+  and legacy, and the instance overrides. Nothing has been compiled or rendered yet.
 
 ```python
 # test: P3_kit_master
-# status: not yet run in Unreal; offline: fake + test_editor_layer_fake.py t_kit_substrate
+# status: graph links checked in headless UE 5.9, block not yet run; offline: fake + test_editor_layer_fake.py t_kit_substrate
 path = KIT + "/M_Kit_Surface"
 if unreal.EditorAssetLibrary.does_asset_exist(path):
     master = unreal.EditorAssetLibrary.load_asset(path)       # reuse; version before rebuilding
+    names = {str(n) for n in unreal.MaterialEditingLibrary.get_vector_parameter_names(master)}
+    assert "RevealColor" in names, "older master, wear shows metal on every piece: build a new version at a new path"
 else:
-    master, info = um.build_kit_surface(path)                 # substrate=None follows r.Substrate
+    master, info = um.build_kit_surface(path)                 # substrate=None follows r.Substrate; reveals="metal"
     assert not info["failed_links"], info["failed_links"]     # each entry lists the pins that exist
 graph = um.export_graph(master)
 with open(os.path.join(OUT, "M_Kit_Surface.graph.json"), "w") as f:
@@ -283,14 +304,20 @@ for name, sw in PRESETS.items():
     p = KIT + "/Presets/" + name
     presets[name] = (unreal.EditorAssetLibrary.load_asset(p) if unreal.EditorAssetLibrary.does_asset_exist(p)
                      else um.make_instance(master, p, switches=sw, allow_static=bool(sw)))
-children = {"MI_Panel_Blue": (presets["MI_Kit_Worn"], {"WearAmount": 0.35, "WearSharpness": 16.0},
-                              {"BareMetalF0": um.METAL_F0["aluminum"]}),
+for name, p in presets.items():
+    assert p.get_base_material() == master, "%s sits on another master: use new preset and child paths" % name
+metal_s, metal_v = um.wear_reveal("metal", color=um.METAL_F0["aluminum"])   # what is under the coating
+plaster_s, plaster_v = um.wear_reveal("plaster")
+wood_s, wood_v = um.wear_reveal("wood")
+children = {"MI_Panel_Blue": (presets["MI_Kit_Worn"], {"WearAmount": 0.35, "WearSharpness": 16.0, **metal_s}, metal_v),
+            "MI_Wall_Plaster": (presets["MI_Kit_Worn"], {"WearAmount": 0.3, **plaster_s}, plaster_v),
+            "MI_Beam_Timber": (presets["MI_Kit_Worn"], {"WearAmount": 0.3, **wood_s}, wood_v),
             "MI_Floor_Grey": (presets["MI_Kit_Clean"], {"RoughnessScale": 0.9}, {})}
 for name, (parent, sc, vec) in children.items():
     p = KIT + "/" + name
     if not unreal.EditorAssetLibrary.does_asset_exist(p):
         um.make_instance(parent, p, scalars=sc, vectors=vec)
-print(um.check_values({"base_color": um.METAL_F0["aluminum"], "metallic": 1.0}, "legacy", name="BareMetalF0"))
+print(um.check_values({"base_color": um.METAL_F0["aluminum"], "metallic": 1.0}, "legacy", name="RevealColor"))
 import random
 eas = unreal.get_editor_subsystem(unreal.EditorActorSubsystem)
 for a in eas.get_all_level_actors():                       # CPD 0 WearOffset, 1 DirtOffset

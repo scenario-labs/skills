@@ -19,6 +19,9 @@ Report these as Important:
   until no `pending_job_ids`, a stop on `no_match` (`AGENTS.md` "Models and discovery").
 - An ask, approval, or paid step that does not say what happens unattended, or billed work that
   starts unattended outside a budget or count the task states (`AGENTS.md` "Scope and surface").
+- A step that sends a real person's face, voice or body to a model without asking for that person's
+  consent, or without saying to stop unattended when the task does not state it (`AGENTS.md` "Scope
+  and surface").
 - Text that contradicts the code it describes: a flag, default, path, or behavior the shipped script
   does not have.
 - Two files of one skill, or a skill and the `scenario` skill, stating one fact differently.
@@ -49,6 +52,8 @@ Everything else is a Nit: wording, style, structure, refactoring.
 - A request to name a model where a skill runs `recommend`, or to replace a model the skill targets
   with discovery. Skills prefer `recommend` and may name a model they target (`AGENTS.md` "Models
   and discovery").
+- A local check of a file already downloaded (`ffprobe`, `ffmpeg` frames) as a step that bypasses
+  MCP. It generates and delivers nothing (`AGENTS.md` "Scope and surface").
 - A wrong-arguments finding on a call into a test suite's `helpers.py`. Each suite in
   `tests/<name>/` runs alone (`unittest discover -s`), so `import helpers` loads that suite's file,
   never another suite's file of the same name.
