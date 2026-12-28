@@ -704,3 +704,18 @@ test("SKILLS_TEST_SUITES=none still fails a shipped script without a suite", (t)
   assert.equal(result.status, 1, output);
   assert.match(output, /new\.py: shipped script has no test files/);
 });
+
+test("an unknown suite name fails before any test runs", (t) => {
+  for (const suites of [
+    "scenario-demoo",
+    `${NAME} scenario-demoo`,
+    `all ${NAME}`,
+    " ",
+    "../tests",
+  ]) {
+    const { result, output } = run(t, { suites });
+    assert.equal(result.status, 1, `${suites}: ${output}`);
+    assert.match(output, /SKILLS_TEST_SUITES/);
+    assert.doesNotMatch(output, /Ran 1 test/);
+  }
+});

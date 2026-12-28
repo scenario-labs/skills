@@ -38,6 +38,18 @@ if [ -n "$shard" ] &&
   echo "SKILLS_TEST_SHARD must be a shard and their count, such as 1/4" >&2
   exit 1
 fi
+suites=${SKILLS_TEST_SUITES:-all}
+if [[ ! "$suites" =~ ^[a-z0-9-]+( [a-z0-9-]+)*$ ]]; then
+  echo "SKILLS_TEST_SUITES must be all, none, or suite names one space apart" >&2
+  exit 1
+fi
+if [ "$suites" != all ] && [ "$suites" != none ]; then
+  for name in $suites; do
+    [ -d "tests/$name" ] && continue
+    echo "SKILLS_TEST_SUITES: no suite at tests/$name/" >&2
+    exit 1
+  done
+fi
 # 7.10 added patch = subprocess, which follows the scripts suites spawn.
 COVERAGE_PY="coverage>=7.10"
 # CI's Python. A suite's requirements can need more than the machine's python3
@@ -188,7 +200,7 @@ for dir in tests/*/; do
     done
     fail=1
   fi
-  case " ${SKILLS_TEST_SUITES:-all} " in
+  case " $suites " in
     " all " | *" $name "*) ;;
     *) continue ;;
   esac
