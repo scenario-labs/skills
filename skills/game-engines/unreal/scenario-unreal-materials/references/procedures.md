@@ -242,12 +242,11 @@ been compiled or rendered yet: compile on a scratch material first.
   (`MaterialExpressionSubstrateSingleLayerWaterBSDF`) into Front Material instead. Beside Normal,
   Roughness and Specular it takes WaterAlbedo and WaterExtinction (1/cm). Both default to 0, which
   is perfectly clear water.
-- **Substrate on a Blendable GBuffer may not compile.** Epic's open issue
-  [UE-384718](https://issues.unrealengine.com/issue/UE-384718) reports this node into Front Material
-  failing in `RayTracingMaterialHitShaders.usf` on UE 5.7. The 5.9 source still calls the legacy
-  water output there, so expect the same until a compile passes [added]. If the scratch compile
-  fails, stop and report the error and the GBuffer format. Offer another setup only once it has
-  compiled.
+- **Substrate on a Blendable GBuffer may not compile.** Epic's open issue UE-384718 reports this
+  node into Front Material failing in `RayTracingMaterialHitShaders.usf` on UE 5.7. The 5.9 source
+  still calls the legacy water output there, so expect the same until a compile passes [added]. If
+  the scratch compile fails, stop and report the error and the GBuffer format. Offer another setup
+  only once it has compiled.
 - **Ripples come from the Normal, not Roughness.** Lumen traces this water as a perfect mirror by
   default (Campbell [BKaAzhMHJZ0 00:20:24]). On a Blendable GBuffer it does so whatever the
   material's Roughness (5.9 shader source, `ApplySmoothBias` in `LumenReflectionCommon.ush`). Moving
