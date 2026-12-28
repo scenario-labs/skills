@@ -85,7 +85,8 @@ share a hash unless their entries are identical. The runtime adds `id` to every 
 `cfg.ctaPolicy` is optional, per cell:
 
 - `pill: false`: no in-play CTA pill. The end card keeps its button.
-- `storeOpenCap: n`: after `n` store opens, further CTA taps do nothing and emit `ctaCapped`.
+- `storeOpenCap: n`: after `n` store opens, further CTA taps do nothing and emit `ctaCapped`, and
+  the store buttons look disabled.
 
 The first-tap rule and the wait for a first move on the strict networks hold whatever the policy
 says ([networks.md](networks.md)). Redirect-after-N-moves is not offered: no network spec read for
