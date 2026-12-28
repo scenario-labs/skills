@@ -95,6 +95,9 @@ building held 95 to 104 frames per second on the test machine.
 
 - **A lantern beside a door lights the wall next to it too hard.** Hold it off the wall on its
   bracket and lower its lumens before widening its radius.
+- **A room under a blue-gray veil is the fog, not the lamps.** Height fog as bright as the sky
+  outside lies over a dim room too. With every light off the veil stays: start the fog past the room
+  (`start_distance`; 25 m cured one house) before tuning a light.
 - **A frame seen from below is dark at noon.** A room open to the roof needs a high window or a
   light hung in the frame.
 - **Changing a fire kind** needs the effects built before the place is laid, in a run of their own.
@@ -115,7 +118,10 @@ Each view carries its hour, and the capture run sets it before the view is taken
 - The hour is set on the game's own clock, held still. The project's day cycle then moves the sun,
   the sky and the exposure as it does for a player.
 - A view that changes the hour waits longer before its capture, 9 s here: the sky light's capture
-  and Lumen take frames to follow the sun.
+  and Lumen take frames to follow the sun. **It may not be enough**: in one small whitewashed room
+  (5.9.0, macOS) the day was still on the walls after 75 s, cause not found. Take the night views in
+  a session of their own, opened at night, and compare one with the lamps off. A game with a day
+  cycle must test that change of hour in play.
 - Dusk and night are hours of the project's own cycle. A project with no day cycle sets the sun and
   the exposure by scenario-unreal-lighting-rendering.
 

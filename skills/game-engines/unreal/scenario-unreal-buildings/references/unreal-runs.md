@@ -147,6 +147,13 @@ different in them:
 
 - **Make before the lock**: a laying of 4,331 s had been the making of 23 buildings inside the
   editor. No mesh was built in them.
+- **A laying needs no renderer, a material does.** Under `-nullrhi`, meshes, instances, collision
+  and the saved level came out whole (5.9.0, macOS), but `recompile_material` refuses. Save the
+  material without compiling it, then compile it in the first run that has a renderer, before any
+  picture. For a commandlet, the engine's error names `-AllowCommandletRendering`.
+- **Read the saved level back in a run of its own**: pieces, places, triangles, winding. There, a
+  line trace may miss a floor that stands: 24 points of a route were missed, then found when asked
+  again (cause not proved). Ask twice, then let the walk in the game decide.
 - Let a run name the buildings it lays. What is left to gain: the files of a lot are read one after
   the other.
 - Compare the two ways on one wing, mesh by mesh (triangles, bounds, material, settings, size on

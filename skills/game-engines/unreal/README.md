@@ -44,7 +44,8 @@ Start with the lead skill, `scenario-unreal-expert`.
 - Since then, a headless UE 5.9 editor (2026-12-28) checked the water nodes and every node and link
   of the kit master, Substrate and legacy. No material has been compiled or rendered.
 - `scenario-unreal-buildings` ships a method and one sample house as data, no script. Each page says
-  what ran in the engine (5.8.4 and 5.9, Windows), what ran offline only and what waits.
+  what ran in the engine (5.8.4 and 5.9, Windows; one small house in 5.9 on macOS), what ran offline
+  only and what waits.
 - `scenario-unreal-cartography` ships a method and one sample world as data, no script. Its maps,
   checks and layers ran offline in one project; the engine reading its layers is marked as not
   built.

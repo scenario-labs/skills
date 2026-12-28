@@ -108,10 +108,11 @@ twice.
 - **The driver is the game's own code.** A small part of the game reads the route from a file named
   on its command line, one point a line. On every tick it calls the pawn's `AddMovementInput` toward
   the next point, as a held key does, and the character's own movement does the rest. The jump is
-  the character's `Jump`. No editor script moves the body.
+  the character's `Jump`. No script sets the body's place along the way.
 - **The run is a game process**: the editor's binary started on the project and its map with
-  `-game`, or a packaged build ([`sources.md`](sources.md)). The draft never drove the walk in a
-  play-in-editor session: that way to the same pawn is `[not yet built]` here.
+  `-game`, or a packaged build ([`sources.md`](sources.md)). A play-in-editor session reaches the
+  same pawn too: an editor script starts it and calls `add_movement_input` on every tick. One house
+  was walked so in 5.9.0 on macOS, under `-nullrhi`.
 - **No ray is cast along the way.** One line trace down, on the `WorldStatic` channel, sets the body
   on the floor at the start.
 - **A point is taken within 1.8 m, at any height.** So the run writes the height of the feet at each

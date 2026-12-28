@@ -121,7 +121,8 @@ switch the check off. Constraints are a configuration, so an exception is data t
 - **More than a third of the entered rooms excepted is no exception**: the rule then judges nothing.
   Choose one and say it once, in the sheet: the arm `inside`, if the game really takes it; rooms
   seen from the door and not entered (`entered`: `named`); or the whole building drawn larger by one
-  factor, written beside the surveyed figure.
+  factor, written beside the surveyed figure. The one case apart is a building of two entered rooms:
+  its smaller room may be excepted, never the main one.
 
 ## When the request says nothing
 
