@@ -303,6 +303,10 @@ test("assembles the bundle, keeps the model and never overwrites", (t) => {
     "turntable.mp4",
     "views.png",
   ]);
+  assert.match(
+    readFileSync(join(space.out, "preview.md"), "utf8"),
+    /reduced from 12,000 to 1,500 triangles/,
+  );
   assert.match(probe(join(space.out, "views.png")), /^png,192,128,/);
   assert.equal(
     probe(join(space.out, "turntable.mp4")),
