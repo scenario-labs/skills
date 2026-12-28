@@ -1,0 +1,7 @@
+{
+	"doc": "The worlds of this folder; reference: the one a map belongs to when its index.json names no other.",
+	"reference": "sample",
+	"worlds": [
+		"sample"
+	]
+}
