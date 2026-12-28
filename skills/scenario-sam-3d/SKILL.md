@@ -77,8 +77,7 @@ Selection inputs on the objects member, used when no mask is given:
   RGB. At authoring time an 8-bit grayscale PNG upload and its RGB twin became one asset. So: resize
   the photo to about 1 megapixel, resize the mask to match (nearest neighbor, then threshold),
   convert it to RGB, upload both. For a combined scene, do this before the body run and use the
-  resized photo in all three steps. A failed run was billed in full at authoring time: do not retry
-  the full-size pair.
+  resized photo in all three steps. Do not retry the full-size pair: it fails the same way.
 
 The schema does not state whether object meshes come textured, their face count, or whether several
 objects keep their positions relative to each other. One run with the prompt "chair" on a cafe photo
