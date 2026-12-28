@@ -1,6 +1,6 @@
 // Builds the 3D preview a validation report needs (docs/validation-evidence.md):
 //   node scripts/preview-3d.mjs <model.glb|model.gltf> <new-output-dir>
-//     [--size 480] [--frames 72] [--samples 16] [--stl-triangles 6000]
+//     [--size 480] [--frames 72] [--samples 16] [--stl-triangles 1500]
 //   node scripts/preview-3d.mjs --report <bundle-dir>
 // The output directory gets views.png, turntable.mp4, preview.md, a report section with the
 // orbitable mesh, both previews and the counts, and turn.html, the textured model turned by hand,
@@ -269,7 +269,8 @@ function main() {
       size: { type: "string", default: "480" },
       frames: { type: "string", default: "72" },
       samples: { type: "string", default: "16" },
-      "stl-triangles": { type: "string", default: "6000" },
+      // GitHub loads every report of a PR at once: see docs/validation-evidence.md before raising it.
+      "stl-triangles": { type: "string", default: "1500" },
       report: { type: "string" },
     },
   });
