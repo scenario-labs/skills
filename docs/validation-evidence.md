@@ -33,7 +33,7 @@ Never upload the directory wholesale.
 | Image quality    | PNG or JPEG comparison, matched crop and scale                         |
 | Timing or motion | Short H.264 MP4, caption with the time to inspect                      |
 | Audio            | Playable MP4 with waveform, excerpt bounds and original format         |
-| 3D               | Turntable MP4 or matched views, mesh counts and import checks          |
+| 3D               | Orbitable mesh, matched views, turntable MP4, counts, import check     |
 | Benchmark        | Markdown table with baseline, candidate, units, sample count and delta |
 
 Label previews. Verify audio by listening and 3D by opening the model in the test environment.
@@ -61,6 +61,51 @@ The hinge stops at 90 degrees at 00:04.
 
 ![](./turntable.mp4)
 ```
+
+### 3D: show the object
+
+A 3D report without a visible object is not publishable. This covers every mesh the verdict rests
+on: generated, edited, or cited from an earlier run. Only a run that involves no mesh is exempt, and
+its report says so.
+
+Build the preview for each GLB. Download other formats with `asset_download` and `format="glb"`:
+
+```bash
+node scripts/preview-3d.mjs "$RUN/assets/well.glb" "$BUNDLE/well"
+```
+
+It needs Blender (set `BLENDER` when it is not on `PATH`) and ffmpeg. It never changes the model,
+and refuses an output folder that exists. The folder holds:
+
+- `preview.md`: the report section, about 900 KB. It carries the orbitable mesh, both previews, the
+  counts and the import check.
+- `views.png`: front, side, back, top and three-quarter at one scale, plus one without texture.
+- `turntable.mp4`: 360 degrees in three seconds. An imported animation plays while it turns.
+
+Look at both media files before publishing: the script proves the import, never the quality. Then
+put a line reading `3D-PREVIEW well` in `draft.md` and let `sed` replace it. Never print or paste
+`preview.md`: the mesh would fill the agent's context.
+
+```bash
+cd "$BUNDLE"
+sed -e '/^3D-PREVIEW well$/r well/preview.md' -e '/^3D-PREVIEW well$/d' draft.md >report.md
+```
+
+Publish from `$BUNDLE` with `--attach ./well/views.png --attach ./well/turntable.mp4`. Read a 3D
+report back with `--jq '.body | length'` and in the browser, not as text.
+
+The orbitable mesh is an ASCII STL in a fenced `stl` block, which GitHub renders as a 3D viewer. It
+shows geometry only, decimated to 6,000 triangles. `--stl-triangles` changes the limit.
+
+What GitHub renders, tested on 2026-12-28:
+
+- **`stl` block in a Markdown artifact**: an orbitable viewer inside the report, signed out too. A
+  2.4 MB block (17,650 triangles) loaded in about seven seconds.
+- **HTML artifact**: the source, until a signed-in reader selects Preview. `<script>` elements do
+  not run there and network access is blocked, so a three.js or model-viewer page stays blank.
+
+If the preview cannot be built (no Blender, a failed import), keep the report local and report the
+blocker. A failed import is itself a finding.
 
 ### When reviewers need a small original
 
@@ -200,7 +245,8 @@ gh api "repos/$REPO/issues/$ISSUE/artifacts/$NUMBER" --jq .artifact
 
 ## Verify before linking
 
-Read the saved artifact back. Check its target, name, revision, verdict and every attachment. Each
+Read the saved artifact back. Check its target, name, revision, verdict and every attachment. For a
+3D report, open the page and check that the `stl` viewer, the views and the turntable all show. Each
 local media reference must resolve to the intended GitHub upload. Check the exit status too. A
 partial upload can save a version and still fail. After a timeout or error, list and inspect before
 retrying. Keep working URLs and attach only missing files. For throttling, respect `Retry-After`. If

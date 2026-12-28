@@ -154,7 +154,7 @@ names for the version the skill targets, the correct flow is the lead's loop (ch
 gates, review renders or captures, audits), and the model-id and MCP bullets below do not apply.
 
 - **Objective met.** The artifacts exist and satisfy the criteria from step 2. Open them; do not
-  take the tester's word for it.
+  take the tester's word for it. For a mesh, build and look at the 3D preview from step 6.
 - **Real names only.** Every tool and parameter the tester used exists. One invented name is a fail.
 - **Correct flow.** The loop the skill under test teaches. For a generation task that is discovery
   (none for a model the skill names), `model_schema_get`, `model_run`, then `jobs_wait` re-called
@@ -191,6 +191,11 @@ and upload commands. Only the grader publishes. Never give GitHub credentials to
 - Use filenames and public identifiers. For local-only work, say so and omit the three id columns.
 - For `--plan-only`, label calls as planned, include the graded plan and leave the evidence table
   empty. Never present a planned result as an observation.
+- **3D gate.** When the verdict rests on a mesh, including one from an earlier run, the report shows
+  it: orbitable mesh, matched views, turntable, counts and import check. Without them the verdict is
+  not publishable. Build them with `node scripts/preview-3d.mjs <model.glb> "$BUNDLE/<name>"` from
+  the repository, then insert its `preview.md` with `sed`, never through your context
+  ([3D: show the object](../../../docs/validation-evidence.md#3d-show-the-object)).
 - For a rerun, state the earlier verdict, change and fresh result. Distinguish a fix from a retest.
 
 ## 7. Publish and verify
@@ -236,6 +241,7 @@ Objective met: yes/no. <one sentence on what the agent produced>
 | ----- | -------- | ------ | -------- | ---- |
 
 <Caption and Markdown reference for each selected file, or benchmark table>
+<3D: a "3D-PREVIEW <name>" line for each mesh, or "No mesh involved">
 
 ### Defects
 
