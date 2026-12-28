@@ -154,7 +154,8 @@ check only when the brief depends on that property.
 - Same load: one mesh with UVs and normals; `len(gltf.images)` and their sizes against `textureSize`
   (base color and metallic-roughness at 1,024 px, no normal map).
 - Retexture: triangles equal the input (389,890 in and out), the colors follow the reference, and
-  the UV atlas can come back fragmented.
+  the UV atlas can come back fragmented. The UVs are new, so textures do not swap between the two
+  files, and one run came back 0.2 percent smaller.
 
 ## What you can control and keep consistent
 

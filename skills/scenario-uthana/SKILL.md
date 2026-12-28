@@ -68,8 +68,8 @@ clip of the same length, and also a small skinned bone-marker mesh (about 1,900 
 named for joint markers) that is not a character, so the file is never mesh-free. Strip it in a post
 step: open the GLB with `pygltflib` and set `mesh` and `skin` to `None` on the node named
 `joint_markers`, then save. In that file, 163 nodes, 154 animation channels and the 5.2 s clip
-stayed, with no mesh, skin or material left. The default figure's skeleton has 152 joints (UE-style
-names), the uploaded-mesh run 52 (Mixamo-style).
+stayed, with no mesh, skin or material left. The default figure's skeleton has 152 to 160 joints
+(UE-style names), the uploaded-mesh run 52 (Mixamo-style).
 
 Replaced members:
 
@@ -98,7 +98,9 @@ syntax, is action, sequence, pace, body, style. Use only the parts that change w
 skip `prompt_spark`.
 
 Each result is one take: no seed, no output count, and a successful job can still miss the action.
-Review every clip, then rerun or reword.
+Review every clip, then rerun or reword. For a turn, compare where the hips face with where the root
+travels, on the file: one full-tier take came back to its start as asked, but never turned, so the
+character walked out backwards.
 
 ## Tier ladder: draft light, finish on the full tier
 
@@ -107,7 +109,9 @@ The three text tiers take the same fields, so a payload moves between them uncha
 take, and, on the provider's guidance (untested on Scenario), for compound actions, acrobatics, and
 finger motion. The full tier defaults to 8 s and `length` moves cost: set `length` in every payload.
 `characterFile` also moves cost, so draft on the default figure and add the mesh once the wording
-holds.
+holds. Keep the approved wording word for word: the take above was reworded after a Mini draft that
+did turn. The clip length is close to `length`, not equal: 6.6 s on Mini and 5.97 s on the full tier
+for 6. Trim it in the engine or the DCC.
 
 ## Footage and mesh hygiene
 

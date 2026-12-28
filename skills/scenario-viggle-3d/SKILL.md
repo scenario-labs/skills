@@ -143,9 +143,10 @@ The user has a rigged character in Blender at 24 fps and an 8-second clip of the
    price and stop.
 5. Repeat `model_run` with the same payload and `wait=false`, then `jobs_wait` with the returned job
    id, re-called with `pending_job_ids` on timeout. Never launch a second `model_run` on a timeout.
-6. `asset_download` the FBX and import it in the DCC. Check the frame count against the clip, the
-   facing, and foot contact. Drop any template figure, then retarget from the 50-joint skeleton to
-   the user's rig. Report the cleanup still needed: grounding and foot rotation are the usual ones.
+6. `asset_download` the FBX and import it in the DCC, with the traps under "Check the result". Check
+   the frame count against the clip, the facing, and foot contact. Drop any template figure, then
+   retarget from the Mixamo-named skeleton to the user's rig. Report the cleanup still needed:
+   grounding and foot rotation are the usual ones.
 
 ## Check the result
 
@@ -154,7 +155,12 @@ check only when the brief depends on that property.
 
 - Read the file with `pygltflib` (GLB) or import the FBX in Blender headless: skeleton and bone
   count (85 on `metahuman_body`, not 86), one action, its length against `duration`.
-- Whether any mesh came along (`rig: "mixamo"` GLB: yes, a template figure).
+- Whether any mesh came along (`rig: "mixamo"`, GLB and FBX: yes, a template figure).
+- One `mixamo` FBX at `targetFps` 24, read at authoring time:
+  - It was ASCII. Blender's `import_scene.fbx` refuses that; `bpy.ops.wm.fbx_import` opens it.
+  - The keys were 1/24 s apart but the header said 30 fps, so Blender placed them on fractional
+    frames. Set the scene to 24 fps and scale the keys by 24/30.
+  - It held 65 `mixamorig:` bones, end bones and fingers included. The schema says 50 joints.
 - Each requested action in the motion data (Hips translation Y rises and returns for a jump, one arm
   rotates far from frame 0 for a raised hand; a jump is the usual missing one), only when the brief
   names actions.

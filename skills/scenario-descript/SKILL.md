@@ -85,7 +85,7 @@ returns, never one from memory.
 - Keep one face in frame. The schema asks for one visible face: crop or cut a group shot first.
 - Pick the `syncMode` for the gap you measured, not the one the brief describes.
   - To keep the clip's length and speed: `silence` when the voice track is shorter, `cut_off` when
-    it is longer.
+    it is longer (the rest of the speech is lost).
   - A track a little shorter, when the clip may change: `cut_off` or `remap`.
   - A track much longer: `loop` or `bounce`, only when the footage tolerates repeating.
 - `remap` changes the speed of the whole clip, so the person moves faster or slower. Keep the

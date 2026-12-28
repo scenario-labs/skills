@@ -159,8 +159,9 @@ check only when the brief depends on that property.
   weights summing to 1.
 - Clips: names, frame counts and lengths in `gltf.animations` (they vary by subject: idle 2.54 s and
   1.63 s, walk 1.67 s and 0.96 s in two runs). First and last keyframes equal means the clip loops.
-- Look at frames of each clip: on the fox one hind leg stayed still in the walk and the tail tip
-  stretched. The draft cannot show this, since it has no rig.
+- Look at frames of each clip: on the fox the rig drove the tail as a leg, so one hind leg stayed
+  still in the walk and the tail tip tore. That needs a new rig or a fix in a DCC. The draft cannot
+  show this, since it has no rig.
 - With `enablePbr`, read the metallic map: it was 1.0 all over the fox's fur. Set metallic to 0 in
   the engine for fur, skin or cloth.
 - Gaussian PLY: the `vertex` element count equals the Gaussian count asked (32,768) and there is no

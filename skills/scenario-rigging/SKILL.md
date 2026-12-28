@@ -108,8 +108,7 @@ Limits that decide usability:
   the run. Rodin `animationFiles` bakes FBX clips that match its rig. Rodin `animations` bakes up to
   10 stock ids as separate clips in one file (the texture is regenerated from the reference image;
   `scenario-rodin` links a list of each id's motion). Meshy, Viggle, and Kimodo clips arrive
-  standalone: retarget them in the DCC. Viggle `mixamo` gives the generic 50-joint skeleton for
-  that.
+  standalone: retarget them in the DCC. Viggle `mixamo` gives a generic skeleton for that.
 - **In place or traveling.** Cartwheel has `moveInPlace` and `loop` as fields; no other member has
   one. With `moveInPlace` true the Hips stayed at 0.000 m; false, they moved 4.1 m. With `loop` true
   a clip ran 4 s for 3 asked. Frame 0 of a loop clip is a rest pose. A stock clip with root motion
@@ -143,8 +142,8 @@ Both often do the job: a schema filters candidates, `recommend` orders them.
   written by the model, and runs took 5 to 15 minutes at authoring time.
 - **Skinning quality is the risk on both.** Builders left a fused crawler unskinned and needed
   shoulder and jaw weights fixed. Dedicated riggers bent plate armor, and one found six of eight
-  spider legs. Test deformation first. SkinTokens redoes the weights on the same bones (from its
-  schema, not run at authoring time).
+  spider legs. Test deformation first. SkinTokens redoes the weights on the same bones: one run kept
+  all 41 joints but stretched more edges than the old weights, so compare both in motion.
 
 When two candidates are close, run the same mesh through both and compare in a DCC.
 
@@ -167,8 +166,8 @@ When two candidates are close, run the same mesh through both and compare in a D
   Tripo only the clip file returns unless `includeRiggedModel` is true, and Meshy quadruped rigs
   returned each clip as its own GLB.
 - One `pygltflib` read per GLB (`uv run --with pygltflib==1.16.5`):
-  - skin joints: 52 on Cartwheel and Rodin human, 66 on Meshy mixamo with fingers, 41 on Tripo
-    biped;
+  - skin joints: 52 on Cartwheel, Rodin human and Meshy `unity_humanoid` with fingers, 66 on Meshy
+    mixamo with fingers, 41 on Tripo biped;
   - animation names, count, and first keyframe time;
   - when clips were added: rest transforms, weights, joint order and old keyframes against the
     source's own GLB;
@@ -183,8 +182,8 @@ When two candidates are close, run the same mesh through both and compare in a D
    on `no_match`; on `ask_user`, ask, or unattended take the task's answer or stop. Expect a Meshy
    member and a builder among the results.
 2. `model_schema_get` on Meshy Animation, which rigs and applies one clip in one run. `actionId` is
-   required and comes from the animation library linked in the schema. Run Meshy Rigging alone for a
-   rig with no clip.
+   required and comes from the animation library linked in the schema (30 returned `Casual_Walk`).
+   Run Meshy Rigging alone for a rig with no clip.
 3. `upload_asset` the character GLB, T-pose, standing, hands apart.
 4. `model_run` with `dry_run=true` and
    `parameters={"model": "asset_char", "rigType": "biped", "skeletonTemplate": "unity_humanoid", "includeFingers": true, "heightMeters": 1.8, "actionId": <biped walk id>, "postProcessOperation": "change_fps", "postProcessFps": 30}`.
@@ -215,7 +214,6 @@ When two candidates are close, run the same mesh through both and compare in a D
   family.
 - Passing `animations` as a bare string on Rodin or Sperid (an array), combining it with
   `animationFiles`, or setting `skeletonDescription` with a named template.
-- Running Meshy Rigging before Meshy Animation, which rigs by itself.
 - Asking Viggle Character 3D for a mesh: it returns a skinned Gaussian splat.
 - Shipping automatic weights on armor or rigid plates. Keep the skeleton and bind the plates to
   single bones.

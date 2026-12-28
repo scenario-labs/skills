@@ -157,6 +157,10 @@ check only when the brief depends on that property.
 
 - One `pygltflib` read of the delivered GLB (`uv run --with pygltflib==1.16.5`): one animation, 52
   joints in the skin at authoring time, the uploaded mesh's face count and texture image unchanged.
+  For an FBX, `asset_download` with `format: "glb"` gives a copy to read.
+- One `fbx-unreal` run had 88 joints (52 carry weights) with `pelvis` in place of `Hips`. It kept
+  the base color and normal maps and dropped the metallic-roughness map: reconnect that one from the
+  source.
 - Clip length is the largest keyframe time of the animation samplers: equal to `duration` with
   `loop` false, longer with `loop` true.
 - With `moveInPlace` true, the Hips translation has no horizontal range (0.000 m seen).
