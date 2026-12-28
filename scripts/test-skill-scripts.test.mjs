@@ -110,8 +110,13 @@ function run(
   if (track) execFileSync("git", ["add", "-A"], { cwd: root, env });
   const bin = join(root, "bin");
   mkdirSync(bin);
+  // An agent's shell may put a guard named `rm` first on PATH, which calls the
+  // next `rm` on PATH. With PATH cut to `bin` that is this wrapper, in a loop,
+  // so `rm` alone gets the caller's PATH back.
+  const callerPath = `'${env.PATH.replaceAll("'", `'\\''`)}'`;
   for (const tool of TOOLS) {
-    executable(join(bin, tool), `exec "${which(tool)}" "$@"`);
+    const path = tool === "rm" ? `export PATH=${callerPath}\n` : "";
+    executable(join(bin, tool), `${path}exec "${which(tool)}" "$@"`);
   }
   const stub = (tool, code, extra = "") => {
     if (code === undefined) return;
