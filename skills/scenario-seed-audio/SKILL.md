@@ -104,6 +104,8 @@ member: keep ambience and music on Seed Audio.
 
 ## Voices: describe, sample, or portrait
 
+- A real person's voice clip or portrait needs that person's consent, before the upload. Unattended,
+  when the task does not state it, stop and report. A generated voice or face needs none.
 - A described voice changes from run to run. Lock it with a clip: approve one take, keep it as an
   asset, and pass it in `audioReferences` on every later run. The family stores no voice.
 - Cite clips by position and bind each to a character: `Captain (@Audio1, weary): "..."`.
@@ -154,7 +156,8 @@ stop.
    non-deprecated hit with `video2audio`, e.g. `model_byteplus-seed-audio-1-5` (a live hit at
    authoring time: re-discover each session). No hit: stop and report.
 2. `model_schema_get` with that id. Check the video floor against the clip.
-3. `upload_asset` the silent cut and the approved voice clip of the captain.
+3. `upload_asset` the silent cut and the approved voice clip of the captain, whose speaker agreed to
+   this use.
 4. `model_run` with `dry_run=true` and the exact parameters:
    `{"video": "asset_v", "audioReferences": ["asset_a"], "textPrompt": "For @Video1: a harbor at night. Rain on a tin roof, one distant foghorn near the end. Captain (@Audio1, weary, unhurried): 'We leave at first light.' Deckhand (young man, light quick voice, nervous): 'And if the tide turns?' Low strings enter after the last line. Dialogue stays clear above everything."}`.
    Unattended, run only inside a budget or count the task states; otherwise report the price and
