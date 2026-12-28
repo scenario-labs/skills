@@ -1,0 +1,32 @@
+{
+	"doc": "THE TERRACE COAST, the sample's first region: a draft drawn from its data alone.",
+	"model": "draft",
+	"region": {
+		"id": "terrace_coast",
+		"name": "Terrace Coast",
+		"levels": [
+			1,
+			6
+		]
+	},
+	"parts": {
+		"shape.json": "the ground: outline, relief, water, countries",
+		"places.json": "what stands on it: town, ways, woods, signs, key places, thread, harvest",
+		"names.json": "the names and the legend"
+	},
+	"frame": {
+		"doc": "box: what the picture shows, [west, south, east, north], in the world's metres.",
+		"box": [
+			-150,
+			-150,
+			1500,
+			1300
+		]
+	},
+	"holds": [
+		"arrival",
+		"town",
+		"last_fight",
+		"elite_camp"
+	]
+}
