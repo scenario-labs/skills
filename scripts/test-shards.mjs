@@ -37,17 +37,16 @@ export async function history(api) {
   return result;
 }
 
-export function balance(targets, times = {}, coverage = false) {
+// `reserve` holds one entry per shard: the seconds its other work takes.
+export function balance(targets, times = {}, reserve = [0, 60, 0]) {
   const known = targets
     .map((path) => times[path])
     .filter(Number.isFinite)
     .sort((a, b) => a - b);
   const estimate = known[Math.floor(known.length / 2)] ?? 1;
   const weight = (path) => times[path] ?? estimate;
-  // Shard 2 spends about 15s on all four cores running the meta tests.
-  // Shard 3 also runs the combined Vitest coverage suite in the background.
-  const loads = known.length ? [0, 60, coverage ? 40 : 0] : [0, 0, 0];
-  const queues = [[], [], []];
+  const loads = reserve.map((seconds) => (known.length ? seconds : 0));
+  const queues = reserve.map(() => []);
   // Normalize the shell's locale-dependent glob order before the stable sort.
   const ordered = [...targets].sort().sort((a, b) => weight(b) - weight(a));
   for (const path of ordered) {
@@ -77,8 +76,16 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   } else {
     const targets = readFileSync(0, "utf8").split("\0").filter(Boolean);
     const times = JSON.parse(process.env.SKILLS_TEST_TIMINGS || "{}") ?? {};
-    const queues = balance(targets, times, Boolean(process.env.COVERAGE));
-    const selected = queues[Number(process.argv[2]) - 1];
+    const [index, count] = process.argv[2].split("/").map(Number);
+    const reserve = Array(count).fill(0);
+    const all = (process.env.SKILLS_TEST_SUITES || "all") === "all";
+    if (all && !process.env.SKILLS_TEST_FFMPEG_ONLY && count > 1) {
+      // Shard 2 spends about 15s on all four cores running the meta tests. The
+      // last one also runs the combined Vitest coverage suite in the background.
+      reserve[1] = 60;
+      if (process.env.COVERAGE) reserve[count - 1] += 40;
+    }
+    const selected = balance(targets, times, reserve)[index - 1];
     console.error(
       `Test timings available for ${targets.filter((path) => path in times).length}/${targets.length} jobs`,
     );
