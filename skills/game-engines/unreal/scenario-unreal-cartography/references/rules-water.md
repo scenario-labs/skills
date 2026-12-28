@@ -142,8 +142,9 @@ the matching basin, then move the valley over the rim. Each case lists the requi
 **W12. Trace an ordinary river bank to contact.** A window sized from the center depth can stop
 inside the adjoining slope. On the final terrain grid project each cell to the nearest centerline
 segment. At its arc length read water h, varied half-width w, positive grade s and horizontal
-distance r. With reach R and finished ground z, the uncut excess above the straight bank is e = z -
-h - s (r - w). Inspect R - 1 <= r < R. Keep a passing cut unchanged.
+distance r. With reach R and z the ground before this river's cut, the uncut excess above the
+straight bank is e = z - h - s (r - w). Never read z after the cut: e is then 0 on every bank.
+Inspect R - 1 <= r < R. Keep a passing cut unchanged.
 
 1. Where e > 0.25, reject a shaped section, a mouth or a ford including its 5 m blend. For an
    ordinary bank sample center ground z0 at the projection. The closing grade c = s - (z - z0)/r
