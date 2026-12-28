@@ -442,9 +442,10 @@ never its copy `.cursor/BUGBOT.md`.
   folder; its suite tests that.
 - Scripts run on macOS, Linux, and Windows unless the skill names an OS: text opened as UTF-8, a
   fallback for every POSIX-only call, shell under Bash 3.2, the oldest Python documented for it.
-- `pnpm test` runs every suite and fails when a core skill's script has no suite; CI runs it on
-  every push and PR, on two ffmpeg versions ([docs/ci-and-releases.md](docs/ci-and-releases.md#ci)).
-  It is not in the pre-commit hook, since suites may need system tools such as ffmpeg.
+- `pnpm test` runs every suite and fails when a core skill's script has no suite. CI runs it on
+  `main`, and on a PR the suites its changes can affect, on two ffmpeg versions
+  ([docs/ci-and-releases.md](docs/ci-and-releases.md#ci)). It is not in the pre-commit hook, since
+  suites may need system tools such as ffmpeg.
 - A `tests/<name>/requirements.txt` declares extra Python dependencies.
   - Locally, `pnpm test` runs that suite under uv with them on Python 3.12, CI's version, and falls
     back to the bare `python3` only when uv is missing.

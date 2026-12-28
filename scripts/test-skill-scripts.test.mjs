@@ -23,6 +23,7 @@ const REQUIREMENTS = `${SUITE}requirements.txt`;
 const TOOLS = [
   "basename",
   "cat",
+  "chmod",
   "dirname",
   "find",
   "getconf",
@@ -43,7 +44,9 @@ const env = Object.fromEntries(
     ([key]) =>
       !key.startsWith("GIT_") &&
       key !== "COVERAGE" &&
+      key !== "SKILLS_TEST_FFMPEG_ONLY" &&
       key !== "SKILLS_TEST_SHARD" &&
+      key !== "SKILLS_TEST_SUITES" &&
       key !== "SKILLS_TEST_TIMINGS" &&
       key !== "SKILLS_TEST_USE_SYSTEM_PYTHON",
   ),
@@ -80,6 +83,8 @@ function run(
     pythonInstall = 0,
     jobs,
     shard,
+    ffmpegOnly,
+    suites,
     timings,
     files = {},
   },
@@ -162,6 +167,8 @@ function run(
       ...(systemPython ? { SKILLS_TEST_USE_SYSTEM_PYTHON: "1" } : {}),
       ...(jobs ? { SKILLS_TEST_JOBS: String(jobs) } : {}),
       ...(shard ? { SKILLS_TEST_SHARD: String(shard) } : {}),
+      ...(ffmpegOnly ? { SKILLS_TEST_FFMPEG_ONLY: "1" } : {}),
+      ...(suites ? { SKILLS_TEST_SUITES: suites } : {}),
       ...(timings ? { SKILLS_TEST_TIMINGS: JSON.stringify(timings) } : {}),
     },
     encoding: "utf8",
@@ -485,12 +492,13 @@ const PASSING =
 const FAILING =
   "import unittest\n\n\nclass Broken(unittest.TestCase):\n    def test_broken(self):\n        self.fail('boom')\n";
 
-test("an unknown shard fails before running any tests", (t) => {
-  const { result, output } = run(t, { shard: 4 });
-  assert.equal(result.status, 1, output);
-  assert.match(output, /SKILLS_TEST_SHARD/);
-  assert.doesNotMatch(output, /Ran 1 test/);
-});
+for (const shard of ["4", "4/3", "0/3", "a/b"])
+  test(`the unknown shard ${shard} fails before running any tests`, (t) => {
+    const { result, output } = run(t, { shard });
+    assert.equal(result.status, 1, output);
+    assert.match(output, /SKILLS_TEST_SHARD/);
+    assert.doesNotMatch(output, /Ran 1 test/);
+  });
 
 for (const coverage of [false, true]) {
   test(`CI runs each suite once across shards (coverage ${coverage})`, (t) => {
@@ -509,7 +517,7 @@ for (const coverage of [false, true]) {
       const { result, output, pnpmCalls, pythonCalls } = run(t, {
         files,
         jobs: 1,
-        shard: index + 1,
+        shard: `${index + 1}/3`,
         timings: {
           [`${SUITE}test_demo.py`]: 180,
           [`tests/${music}/test_music.py`]: 120,
@@ -602,4 +610,97 @@ test("a vitest suite runs as a job beside the Python modules", (t) => {
   assert.equal(result.status, 0, output);
   assert.deepEqual(pnpmCalls, [["exec", "vitest", "run", SUITE]]);
   assert.match(output, /Ran 1 test/);
+});
+
+const CALLS_FFMPEG = (reversed) =>
+  `import subprocess\nimport unittest\n\n\nclass Media(unittest.TestCase):\n    def test_media(self):\n        subprocess.run(["${reversed}"[::-1], "-version"])\n`;
+
+test("SKILLS_TEST_FFMPEG_ONLY runs the modules naming ffmpeg or ffprobe, and every vitest suite", (t) => {
+  const { result, pnpmCalls, output } = run(t, {
+    pnpm: 0,
+    jobs: 1,
+    ffmpegOnly: true,
+    files: {
+      [`${SUITE}test_encode.py`]: `# Encodes with FFmpeg.\n${PASSING}`,
+      [`${SUITE}test_probe.py`]: `# Reads ffprobe output.\n${PASSING}`,
+      [`${SUITE}demo.test.ts`]: "",
+    },
+  });
+  assert.equal(result.status, 0, output);
+  assert.match(output, new RegExp(`ok ${SUITE}test_encode\\.py`));
+  assert.match(output, new RegExp(`ok ${SUITE}test_probe\\.py`));
+  assert.doesNotMatch(output, /test_demo\.py/);
+  assert.deepEqual(pnpmCalls, [["exec", "vitest", "run", SUITE]]);
+});
+
+// The reversed names keep these modules from naming the tool they call. Each
+// ignores the exit code, so only the recorded call can fail the job.
+for (const tool of ["ffmpeg", "ffprobe"]) {
+  test(`a module that runs ${tool} without naming it fails with the fix`, (t) => {
+    const reversed = [...tool].reverse().join("");
+    const { result, output } = run(t, {
+      files: { [`${SUITE}test_media.py`]: CALLS_FFMPEG(reversed) },
+    });
+    assert.equal(result.status, 1, output);
+    assert.match(output, new RegExp(`FAIL ${SUITE}test_media\\.py`));
+    assert.match(output, new RegExp(`ok ${SUITE}test_demo\\.py`));
+    assert.match(output, new RegExp(`runs ${tool} but never names`));
+  });
+}
+
+test("a module that names ffmpeg gets the real one", (t) => {
+  const { result, output } = run(t, {
+    files: {
+      [`${SUITE}test_media.py`]: `# Runs ffmpeg.\nimport shutil\nimport unittest\n\n\nclass Media(unittest.TestCase):\n    def test_media(self):\n        self.assertIsNone(shutil.which("ffmpeg"))\n`,
+    },
+  });
+  assert.equal(result.status, 0, output);
+});
+
+test("the ffmpeg-only shards run each module naming ffmpeg once", (t) => {
+  const ran = [1, 2].flatMap((index) => {
+    const { result, output } = run(t, {
+      ffmpegOnly: true,
+      shard: `${index}/2`,
+      files: Object.fromEntries(
+        ["a", "b", "c"].map((name) => [
+          `${SUITE}test_${name}.py`,
+          `# Runs ffmpeg.\n${PASSING}`,
+        ]),
+      ),
+    });
+    assert.equal(result.status, 0, output);
+    return [...output.matchAll(/^ok \S+\/(\S+)/gm)].map((match) => match[1]);
+  });
+  assert.deepEqual(ran.sort(), ["test_a.py", "test_b.py", "test_c.py"]);
+});
+
+test("SKILLS_TEST_SUITES runs the named suites only", (t) => {
+  const other = "scenario-demo-two";
+  const { result, output } = run(t, {
+    suites: other,
+    files: {
+      [`skills/${other}/SKILL.md`]: "",
+      [`tests/${other}/test_two.py`]: PASSING,
+    },
+  });
+  assert.equal(result.status, 0, output);
+  assert.match(output, /test_two\.py/);
+  assert.doesNotMatch(output, /test_demo\.py/);
+});
+
+test("SKILLS_TEST_SUITES=none still fails a shipped script without a suite", (t) => {
+  const none = run(t, { suites: "none" });
+  assert.equal(none.result.status, 0, none.output);
+  assert.doesNotMatch(none.output, /test_demo\.py/);
+  const { result, output } = run(t, {
+    suites: "none",
+    track: true,
+    files: {
+      "skills/scenario-new/SKILL.md": "",
+      "skills/scenario-new/scripts/new.py": "",
+    },
+  });
+  assert.equal(result.status, 1, output);
+  assert.match(output, /new\.py: shipped script has no test files/);
 });

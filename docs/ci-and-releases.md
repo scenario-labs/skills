@@ -61,7 +61,8 @@ of its checks as a separate step:
   - It fails a skill file, core or expert, that names a plugin-repository skill (`plugin_skills` in
     the script) without linking that repository and saying `skill_get` cannot fetch it. It also
     fails when such a skill has a folder here.
-- **`pnpm format:check`**: prettier.
+- **`pnpm format:check`**: prettier. CI skips files unchanged since the last push to `main`, by
+  content, from a cache that a prettier, plugin or config change resets.
 - **`pnpm sync:agent-commands:check`**: the command links and metadata (see
   [agent-commands.md](agent-commands.md)).
 - **`pnpm skill-files`**: supporting files next to a SKILL.md are linked and runnable, a skill's own
@@ -145,27 +146,46 @@ pointing at this repository, and hook steps read the index through them.
     no job would pick it up.
   - Each job prints one status line with its duration as it ends, then its full log once all end,
     failures last.
-- `script-tests` splits the full suite across three parallel runners on each Ubuntu release.
-  `ubuntu-24.04` and `ubuntu-26.04` install ffmpeg 6.1 and 8.0 from apt.
-  - `test-timings` reads module and suite durations from the latest successful CI push to `main`.
-    All runners share that snapshot. Each Ubuntu release uses its own timings.
-  - `SKILLS_TEST_SHARD=1`, `2`, or `3` selects a queue. Without it, the script runs every suite.
-    Only tests discovered in the checkout enter the queues.
+- A newer push to a PR cancels its older run. Each push to `main` keeps its own.
+- `test-plan` picks the suites (`scripts/test-plan.mjs`). A push to `main` runs them all.
+  - A PR runs the suites of the skills it touches, and of any skill whose code or tests name one of
+    those skills. An expert family counts as one skill.
+  - Files no test reads (docs, release files, the other workflows) select nothing. Any other shared
+    or unknown file selects every suite, and so does adding or removing a skill.
+  - A test that reads a new shared file outside `skills/` and `tests/` must take that file off the
+    `UNTESTED` list there.
+  - A partial run takes fewer runners, down to none, and skips `pnpm test:meta` and coverage, so the
+    PR shows no coverage percentage.
+  - `validate` checks on every PR that each shipped script has a suite.
+- `script-tests` covers two ffmpeg versions, each from its Ubuntu release's apt.
+  - `ubuntu-26.04` (ffmpeg 8.0) splits the full suite across up to four parallel runners.
+  - `ubuntu-24.04` (ffmpeg 6.1) uses up to two, with `SKILLS_TEST_FFMPEG_ONLY=1`: the Python modules
+    that name ffmpeg or ffprobe, and every vitest suite.
+  - In a full run, a Python module naming neither gets failing `ffmpeg` and `ffprobe` stubs. If it
+    calls one, it fails with the fix: name the tool in a comment beside the helper that runs it.
+  - `test-plan` reads module and suite durations from the latest successful CI push to `main`. All
+    runners share that snapshot. Each Ubuntu release uses its own timings.
+  - `SKILLS_TEST_SHARD=2/4` selects the second of four queues. Without it, the script runs all. Only
+    tests discovered in the checkout enter the queues.
   - `scripts/test-shards.mjs` assigns the longest jobs first to the runner with the least estimated
-    work. It reserves time for `pnpm test:meta` on shard 2 and Vitest coverage on shard 3.
+    work. In the full suite, it reserves time for `pnpm test:meta` on shard 2 and Vitest coverage on
+    the last shard.
+  - A module runs whole on one runner, so the slowest one sets the shortest possible job. Split a
+    module past about 100 seconds on CI before adding a runner.
   - New jobs use the median known duration until a successful push to `main` records their time.
     Without timings, the planner distributes jobs evenly by path. The lookup times out after 15
     seconds.
-  - Each runner is the coverage for one ffmpeg version, so both stay named, never `ubuntu-latest`.
-  - When a newer LTS runner ships, add it as a new entry rather than renaming an existing one.
+  - Each release is the coverage for one ffmpeg version, so both stay named, never `ubuntu-latest`.
+  - When a newer LTS runner ships, give it the full suite and move the previous one to the
+    ffmpeg-only jobs, rather than renaming an entry.
   - The runner's apt mirror sometimes stalls for half an hour, so each leg caches its ffmpeg .debs.
     The key hashes the exact package list, so an Ubuntu update downloads only what changed.
   - Each job stops after 20 minutes to limit stalls.
   - Never hardcode a count derived from a probed duration in a test. ffmpeg 8 reports an MP3's
     gapless duration, while 6.1 and 7.1 include the encoder padding.
-  - The `ubuntu-24.04` jobs run with `COVERAGE=1`. Shard 3 runs all core vitest suites together for
-    one Cobertura report. The vitest table stays in its step log.
-  - The read-only `coverage` job combines all three Python data files before generating the
+  - In a full run, the `ubuntu-26.04` jobs set `COVERAGE=1`. The last shard runs all core vitest
+    suites together for one Cobertura report. The vitest table stays in its step log.
+  - The read-only `coverage` job combines every shard's Python data file before generating the
     Cobertura report and posting the Python table to its job summary.
   - Coverage spans core skills only (`.coveragerc`). Expert-tool scripts mostly run inside their
     host application, which coverage.py cannot follow.
@@ -173,7 +193,7 @@ pointing at this repository, and hook steps read the index through them.
     `include_namespace_packages`, since skill script folders hold no `__init__.py`. vitest takes the
     JavaScript and TypeScript of every core skill shipping some, suite or not.
   - It reports without a threshold, so a drop never fails CI.
-- Python CI installs `tests/requirements-ci.txt` with hash checks and wheels only.
+- Python CI installs `tests/requirements-ci.txt` through uv, with hash checks and wheels only.
   `SKILLS_TEST_USE_SYSTEM_PYTHON=1` keeps tests and coverage in that verified environment. Local
   runs still resolve each suite's `requirements.txt` through uv. After changing a suite's
   requirements, regenerate the lock:
