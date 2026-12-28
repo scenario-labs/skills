@@ -97,5 +97,6 @@ returns, never one from memory.
 - Looking for a `prompt` or `text` field. There is none: pass a finished voice track.
 - Leaving `syncMode` on `silence` and getting a long silent tail when the audio is shorter.
 - Sending a group shot or a face smaller than 64 px.
-- Sending a ten minute file for a ten second fix: both inputs are billed by length.
+- Sending a ten minute file for a ten second fix on `silence`: the longer input sets the length and
+  the price. Trim it, or use `cut_off`.
 - Using it on a mascot or an animal and expecting a clean sync.
