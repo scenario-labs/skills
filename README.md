@@ -93,6 +93,10 @@ installs from the [extension's repository](https://github.com/scenario-labs/blen
 **Scenario for Photoshop.** The `scenario-photoshop` skill, for the plugin's local MCP server,
 installs from the [plugin's repository](https://github.com/scenario-labs/photoshop-plugin).
 
+**Scenario for After Effects.** The `scenario-after-effects` skill, for the plugin's local MCP
+server, installs from the
+[plugin's repository](https://github.com/scenario-labs/after-effects-plugin).
+
 **Pick, or install one skill.**
 
 ```bash
