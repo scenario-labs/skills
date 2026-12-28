@@ -109,9 +109,10 @@ go on. The gate of step 9 stays open: report the pictures as awaiting a person's
   point); `signs` (the points of interest: an id, a kind, a point); fields (four corners each); the
   thread of the story as the order of its places; the zones with no enemy (`zones.no_enemy`: an id,
   the place it rings, a radius, a name).
-- **Check:** every place asked is there, on land, out of water (P3); the town's plot is level, of
-  the size asked, away from the last town (P1); what is off the story is off its thread (P4); each
-  zone with no enemy the brief asks stands round its place (P6).
+- **Check:** every place asked is there, on land, out of water, and each place and sign stands on
+  the level the sheet will name (P3); the town's plot is level, of the size asked, away from the
+  last town (P1); what is off the story is off its thread (P4); each zone with no enemy the brief
+  asks stands round its place (P6).
 - **Traps:** a plateau too near a plot lifts it (R12). A town written on a block too high over the
   crossing its road comes from: the road needs the run of its climb (P1). A place written without an
   id cannot be placed by the game: give the id here, not at the hand-over.

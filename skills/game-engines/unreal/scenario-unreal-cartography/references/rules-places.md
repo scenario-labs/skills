@@ -71,8 +71,11 @@ separately on the final ground.
 grounds. Where its story allows, its way out lies away from its way in: the region is crossed, not
 walked back.
 
-**P3. Every place a region must hold stands on its land, out of the water**, with its reason in the
-sheet: why there.
+**P3. Every place a region must hold stands on its land, out of the water, on the level its sheet
+names**, with its reason in the sheet: why there. The same holds for every sign, a viewpoint first:
+one map cell past a rim is still land, at the foot of the wall. The check prints the block and the
+height under each point of the generated ground, and the sheet copies them. _Born from:_ a viewpoint
+said to stand on a rim at 92 m that stood on a ledge at 37 m, with no fault reported.
 
 **P4. What is off the story stands off its thread** (a place for a prepared group: 150 m at least
 from the straight lines of the story's places, _project_).

@@ -69,10 +69,14 @@ How, in the order of the work:
 4. **The way through** is written once, in what the regions share: a short line from the frozen
    region's ground to the new one's. The frozen region's own ways are not edited to reach it: the
    way through starts where one of them already ends, or the new region's way does the walking.
-5. **The brief says the border on both sides.** The frozen region's entry in the brief gains the new
+5. **The bank of mist keeps its entry** in `closure.fog`, at the same point and spread: only
+   `toward` changes, as in the sample. The new region is drawn over it, and what it does not take
+   still waits. Remove the entry and the frozen region's edge can turn into a shore, which moves its
+   ground.
+6. **The brief says the border on both sides.** The frozen region's entry in the brief gains the new
    border (the brief is not a frozen file: it is what is asked of the world). Its data does not
    change.
-6. **The check** proves all of it: the frozen region the same, the junction, the way in.
+7. **The check** proves all of it: the frozen region the same, the junction, the way in.
 
 **Remaking a region** that is in use is done beside it, never in place: a second world that says
 only what is its own (the regions remade, as `proposal`) and takes every other region from the
