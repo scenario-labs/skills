@@ -222,9 +222,16 @@ def hsv_linear(h_deg, s, v):
 CONDITIONS = {
     "sunlit": {"ev100": 14.0, "lux": 100000.0, "src": "Gobey chart nlbJwMoj1Dg [00:12:02]; Epic sky doc 120,000 lux at zenith"},
     "cloudy": {"ev100": 10.0, "lux": 20000.0, "src": "Gobey chart [00:12:02]; 5,000 to 20,000 lux [00:20:48]"},
-    "low_sun": {"ev100": 7.0, "lux": 5000.0, "src": "Gobey chart [00:12:02]"},
+    # lux here is direct sun on LEVEL GROUND, never the light's Intensity: with a Sky Atmosphere, Intensity is the
+    # sunlight above the atmosphere (Epic Directional Lights doc) and stays 120,000. Computed for the engine's default
+    # atmosphere at the exterior_rig_plan elevation. ev_range: level ground to a wall facing the sun.
+    "late_afternoon": {"ev100": 13.0, "ev_range": (13.0, 14.5), "lux": 28000.0,
+                       "src": "[added] sun at 20 degrees through the default Sky Atmosphere; confirm with the HDR meter"},
+    "low_sun": {"ev100": 12.0, "ev_range": (11.0, 14.0), "lux": 7000.0,
+                "src": "[added] sun at 8 degrees through the default Sky Atmosphere; confirm with the HDR meter. "
+                       "Gobey chart [00:12:02] says 5,000 lux and EV100 7, but EV100 7 exposes for about 400 lux"},
     "blue_hour": {"ev100": 6.5, "ev_range": (6.0, 7.0), "lux": None,
-                  "src": "[added] between the chart's low sun (7) and interior (4); confirm with the HDR meter"},
+                  "src": "[added] look target above the chart's interior (4), sun below the horizon; confirm with the HDR meter"},
     "interior": {"ev100": 4.0, "lux": None, "src": "Gobey chart [00:12:02]"},
     "moonlit": {"ev100": 1.0, "lux": 0.5, "src": "Gobey chart [00:12:02]; Epic moon 0.26 lux at zenith"},
     "moonless": {"ev100": -2.0, "lux": 0.001, "src": "Gobey chart [00:12:02]"},
@@ -665,14 +672,15 @@ def exterior_rig_plan(condition="blue_hour", moon=False, sun_elevation=None, sun
                       volumetric_fog=True, clouds=False, atmosphere_drives_fog=True, art_moon_lux=None,
                       key_camera_forward=None, key_to_light=None):
     """Physically based exterior (Epic sky doc; Faucher night recipe translated to 5.8).
-    Sun intensity stays at its zenith value with Atmosphere Sun Light on; the atmosphere does the dusk
-    [verify with the HDR meter]. The moon is a second atmosphere light (index 1), 0.26 lux physical;
+    Sun intensity stays at its zenith value with Atmosphere Sun Light on, at every elevation: it is the
+    sunlight above the atmosphere, which dims and tints what reaches the ground (Epic Directional Lights
+    doc) [verify with the HDR meter]. CONDITIONS holds the matching ground lux and EV100. The moon is a second atmosphere light (index 1), 0.26 lux physical;
     film and gameplay readability push it brighter (Faucher 1LfiYtKDsac [00:01:37]; Argyriou; Oakley).
     key_camera_forward: the key camera's forward vector; the fog's Scattering Distribution then follows
     its angle to the light (scattering_distribution_for); key_to_light overrides the light direction
     (for example toward the brightest street lamp); default is the moon if present, else the sun."""
     if sun_elevation is None:
-        sun_elevation = {"blue_hour": -4.0, "low_sun": 8.0, "sunlit": 55.0, "cloudy": 40.0,
+        sun_elevation = {"blue_hour": -4.0, "low_sun": 8.0, "late_afternoon": 20.0, "sunlit": 55.0, "cloudy": 40.0,
                          "moonlit": -20.0, "moonless": -20.0}.get(condition, 30.0)
     lights = [{"class": "DirectionalLight", "label": "Sun", "rotation": sun_rotator(sun_elevation, sun_azimuth),
                "intensity": SKY["sun_zenith_lux"], "light_source_angle": SKY["sun_angle_deg"],

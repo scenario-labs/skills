@@ -107,6 +107,25 @@ the key camera's angle to the light: near 0.9 looking into it, near 0 for shafts
 street lamp, not the sun. Steady street lamps take Volumetric Scattering Intensity above 1 for halos
 in the haze (Faucher [00:13:23]; 0GYyHDuaPcg [00:12:51]); flickering ones stay at 0.
 
+**Late afternoon or low sun:** pass `"late_afternoon"` (sun at 20 degrees) or `"low_sun"` (8
+degrees) instead of `"blue_hour"`. Then replace P2's bracket:
+`L.apply_exposure(ppv, rig["exposure"])` for a fixed view, or
+`L.exposure_plan("gameplay", ("interior", "late_afternoon"))` when the player also walks indoors.
+
+- Keep the sun's Intensity at 120,000 lux. With a Sky Atmosphere it is the sunlight above the
+  atmosphere, which dims and tints what reaches the ground (Directional Lights doc, Atmosphere Sun
+  Light). Typing a ground value there dims the sun twice.
+- Starting points [added], computed for the engine's default atmosphere, sun only. Sky light and
+  clouds shift them, so confirm on the HDR view.
+
+| Condition        | Sun elevation | Lux, level ground | Lux, facing the sun | `ev100` | Ground to sunlit wall |
+| ---------------- | ------------- | ----------------- | ------------------- | ------- | --------------------- |
+| `late_afternoon` | 20 degrees    | about 28,000      | about 82,000        | 13      | 13 to 14.5            |
+| `low_sun`        | 8 degrees     | about 7,000       | about 52,000        | 12      | 11 to 14              |
+
+- Expose toward the top of the range when a sunlit wall is the subject, toward the bottom for the
+  ground.
+
 Far planes (B11) take their haze from height fog density and falloff. Volumetric fog ends at its
 View Distance: read `volumetric_fog_distance` (cm) on the scene's fog component before blaming
 either one [added].

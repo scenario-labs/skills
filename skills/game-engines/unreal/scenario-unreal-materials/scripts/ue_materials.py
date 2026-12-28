@@ -497,6 +497,26 @@ METAL_F0 = {
     "nickel": (0.660, 0.609, 0.526), "titanium": (0.542, 0.497, 0.449), "cobalt": (0.662, 0.655, 0.634),
     "platinum": (0.672, 0.637, 0.585),
 }
+# What a worn coating reveals, as instance values for the wear layer of build_kit_surface. Colors are linear: the
+# metal is the measured table above; plaster and raw wood are [added] starting points, to replace with a value
+# sampled from the project's own bare-plaster or bare-wood texture.
+WEAR_REVEALS = {
+    "metal": {"RevealColor": METAL_F0["iron"], "RevealMetallic": 1.0, "RevealRoughness": 0.3},
+    "plaster": {"RevealColor": (0.58, 0.55, 0.49), "RevealMetallic": 0.0, "RevealRoughness": 0.9},
+    "wood": {"RevealColor": (0.40, 0.23, 0.11), "RevealMetallic": 0.0, "RevealRoughness": 0.8},
+}
+
+
+def wear_reveal(made_of, color=None):
+    """(scalars, vectors) for make_instance: what shows where the coating is worn off. made_of is the piece
+    under the coating: 'metal', 'plaster' or 'wood'. color overrides RevealColor (linear)."""
+    if made_of not in WEAR_REVEALS:
+        raise ValueError("made_of must be one of %s" % (sorted(WEAR_REVEALS),))
+    r = WEAR_REVEALS[made_of]
+    return ({"RevealMetallic": r["RevealMetallic"], "RevealRoughness": r["RevealRoughness"]},
+            {"RevealColor": tuple(color or r["RevealColor"])})
+
+
 DIELECTRIC_F0 = {"water": 0.02, "plastic_low": 0.03, "glass_low": 0.03, "plastic_high": 0.05,
                  "glass_high": 0.08, "ruby": 0.08, "diamond": 0.17, "carbon_fiber": 0.18}
 # Material classes allowed above the 0.08 dielectric ceiling (Morgan [SqPaL8HS_Lw 00:09:30]).
@@ -608,6 +628,9 @@ PARAM_ROLES = {
     "Metallic": ("legacy", "metallic"), "Specular": ("legacy", "specular"), "BaseColor": ("legacy", "base_color"),
     "Roughness": ("legacy", "roughness"), "BareMetalF0": ("substrate", "metal_f0"), "F0": ("substrate", "f0"),
     "DiffuseAlbedo": ("substrate", "diffuse_albedo"), "PaintF0": ("substrate", "f0"),
+    # the wear layer is a second surface: checked on its own, never mixed with the base values
+    "RevealColor": ("reveal", "base_color"), "RevealMetallic": ("reveal", "metallic"),
+    "RevealRoughness": ("reveal", "roughness"),
 }
 
 
@@ -624,7 +647,7 @@ def audit_instance_values(records, roles=None):
     for path, rec in sorted(records.items()):
         vals = dict(rec.get("scalars") or {})
         vals.update(rec.get("vectors") or {})
-        by_kind = {"legacy": {}, "substrate": {}}
+        by_kind = {"legacy": {}, "substrate": {}, "reveal": {}}
         metal_f0 = []
         for name, v in vals.items():
             if name not in roles:
@@ -638,6 +661,8 @@ def audit_instance_values(records, roles=None):
             out += check_values(by_kind["legacy"], "legacy", rec.get("class"), name=path)
         if by_kind["substrate"]:
             out += check_values(by_kind["substrate"], "substrate", rec.get("class"), name=path)
+        if by_kind["reveal"]:  # metalness inputs on both paths
+            out += check_values(by_kind["reveal"], "legacy", rec.get("class"), name="%s:Reveal" % path)
         for name, v in metal_f0:
             out += check_values({"f0": v, "metal": True, "diffuse_albedo": (0.0, 0.0, 0.0)}, "substrate",
                                 name="%s:%s" % (path, name))
@@ -2325,14 +2350,17 @@ def project_uses_substrate():
         return None
 
 
-def build_kit_surface(path, substrate=None, overwrite=False, textures=None):
-    """Opaque master for a modular kit (metal panels and painted surfaces with edge wear and dirt).
+def build_kit_surface(path, substrate=None, overwrite=False, textures=None, reveals="metal"):
+    """Opaque master for a modular kit (coated metal, plaster and timber with edge wear and dirt).
+    reveals: what the worn coating shows by default ('metal', 'plaster', 'wood'). Pieces made of
+    something else override it per instance with wear_reveal(); RevealColor, RevealMetallic and
+    RevealRoughness are plain parameters, so that adds no permutation.
     Design (SKILL.md, stage 3): textures BaseColor, Normal, ORM (AO, Roughness, Metallic), Masks
     (R edge/curvature, G cavity, B paint ID) and a tiling Grunge, all on Shared: Wrap samplers.
     Static switches only where they gate textures (Lauf): UseWear (Masks + Grunge), UseDetailNormal.
     Paint mask source is an If on a scalar (vertex colour G vs Masks B), per-instance variation is
     Custom Primitive Data (0 WearOffset, 1 DirtOffset). Substrate: one slab from the Metalness helper
-    (textures authored in metalness) + a bare-metal slab, Horizontal Blend with Use Parameter
+    (textures authored in metalness) + a revealed slab from a second helper, Horizontal Blend with Use Parameter
     Blending on the wear mask (one closure everywhere, Morgan [SqPaL8HS_Lw 00:37:35], so the mask's
     sharpness is an artistic choice, not a cost lever); dirt lerps albedo/F0/roughness before the slab;
     Specular = 0.5 x (1 - cavity) under UseWear (specular occlusion). Legacy: the same masks drive
@@ -2421,7 +2449,7 @@ def build_kit_surface(path, substrate=None, overwrite=False, textures=None):
     sw_det = g.switch("UseDetailNormal", False, X + 800, 1800)
     g.link(blend_n if fn_asset else nrm, "" if fn_asset else "RGB", sw_det, "True")
     g.link(nrm, "RGB", sw_det, "False")
-    # dirt and metal targets
+    # dirt and wear targets
     dirt_col = g.vector("DirtColor", (0.12, 0.10, 0.08), X + 1600, 1700, "Dirt", 4)
     dirt_rough = g.scalar("DirtRoughness", 0.85, X + 1600, 1850, "Dirt", 5)
     rough_s = g.scalar("RoughnessScale", 1.0, X + 200, 100, "Surface", 1)
@@ -2430,8 +2458,10 @@ def build_kit_surface(path, substrate=None, overwrite=False, textures=None):
     g.link(rough, "", rough_d, "A")
     g.link(dirt_rough, "", rough_d, "B")
     g.link(sw_dirt, "", rough_d, "Alpha")
-    metal_f0 = g.vector("BareMetalF0", METAL_F0["iron"], X + 1800, -900, "Wear", 5)
-    metal_rough = g.scalar("BareMetalRoughness", 0.3, X + 1800, -750, "Wear", 6)
+    rev_s, rev_v = wear_reveal(reveals)
+    rev_col = g.vector("RevealColor", rev_v["RevealColor"], X + 1600, -1000, "Wear", 5)
+    rev_met = g.scalar("RevealMetallic", rev_s["RevealMetallic"], X + 1600, -850, "Wear", 6)
+    rev_rough = g.scalar("RevealRoughness", rev_s["RevealRoughness"], X + 1600, -700, "Wear", 7)
     # specular occlusion from cavity: Specular = 0.5 x (1 - cavity) where Masks.G is 1 in crevices
     # (Ben: specular map = crevice map x 0.5 [fePsD_8p9vM 00:14:25]; PBR doc Cavity Maps), which
     # dims F0 in crevices through the helper. Masks is only sampled under UseWear, so the same switch
@@ -2462,10 +2492,16 @@ def build_kit_surface(path, substrate=None, overwrite=False, textures=None):
         g.link(f0_d, "", base, "F0")
         g.link(rough_d, "", base, "Roughness")
         g.link(sw_det, "", base, "Normal")
+        # same helper as the base: metallic 1 gives albedo 0 and F0 = RevealColor, metallic 0 gives
+        # albedo = RevealColor and F0 0.04
+        rev_helper = g.node("metal2sub", X + 2000, -950)
+        g.link(rev_col, "", rev_helper, "Base Color")
+        g.link(rev_met, "", rev_helper, "Metallic")
+        g.link(sw_spec, "", rev_helper, "Specular")
         bare = g.node("slab", X + 2400, -900)
-        g.link(g.const(0.0, X + 2200, -1000), "", bare, "Diffuse Albedo")
-        g.link(metal_f0, "", bare, "F0")
-        g.link(metal_rough, "", bare, "Roughness")
+        g.link(rev_helper, "Diffuse Albedo", bare, "Diffuse Albedo")
+        g.link(rev_helper, "F0", bare, "F0")
+        g.link(rev_rough, "", bare, "Roughness")
         g.link(sw_det, "", bare, "Normal")
         mix = g.node("hblend", X + 2800, -500)
         _set(mix, ["use_parameter_blending"], True)
@@ -2480,15 +2516,15 @@ def build_kit_surface(path, substrate=None, overwrite=False, textures=None):
         g.link(sw_dirt, "", bc_d, "Alpha")
         bc_w = g.node("lerp", X + 2400, -600)
         g.link(bc_d, "", bc_w, "A")
-        g.link(metal_f0, "", bc_w, "B")
+        g.link(rev_col, "", bc_w, "B")
         g.link(sw_wear, "", bc_w, "Alpha")
         met_w = g.node("lerp", X + 2400, -300)
         g.link(orm, "B", met_w, "A")
-        g.link(g.const(1.0, X + 2200, -250), "", met_w, "B")
+        g.link(rev_met, "", met_w, "B")
         g.link(sw_wear, "", met_w, "Alpha")
         rough_w = g.node("lerp", X + 2400, 0)
         g.link(rough_d, "", rough_w, "A")
-        g.link(metal_rough, "", rough_w, "B")
+        g.link(rev_rough, "", rough_w, "B")
         g.link(sw_wear, "", rough_w, "Alpha")
         g.out(bc_w, "", "MP_BASE_COLOR")
         g.out(met_w, "", "MP_METALLIC")

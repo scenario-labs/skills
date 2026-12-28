@@ -21,31 +21,47 @@ the runtime's 2D canvas each frame. The runtime is unchanged: mute, hint hand, C
 end card and every QA hook work exactly as in the 2D games.
 
 ```js
-// build once (the game's init)
+const HFOV = 46;
 const cv = document.createElement("canvas");
-let renderer;
-try {
-  renderer = new THREE.WebGLRenderer({ canvas: cv, antialias: true });
-} catch (e) {
-  W3.failed = true;
-} // no WebGL: keep a 2D fallback (the sky plate) so the ad still plays
-renderer.setPixelRatio(1);
+let renderer = null, // stays null without WebGL
+  scene,
+  camera;
 
-// on resize: cap the buffer, keep a constant horizontal field of view
-const v = PA.view,
-  w = Math.round(Math.min(v.gw * v.dpr, 720)),
-  h = Math.round((w * v.gh) / v.gw);
-renderer.setSize(w, h, false);
-camera.aspect = v.gw / v.gh;
-camera.fov =
-  (2 * Math.atan(Math.tan(((HFOV / 2) * Math.PI) / 180) / camera.aspect) * 180) / Math.PI; // HFOV = 46
-camera.updateProjectionMatrix();
+// call once, from game.init
+function initWorld() {
+  try {
+    renderer = new THREE.WebGLRenderer({ canvas: cv, antialias: true });
+  } catch (e) {
+    return; // no WebGL: drawWorld draws the sky plate, so the ad still plays
+  }
+  renderer.setPixelRatio(1);
+  scene = new THREE.Scene();
+  camera = new THREE.PerspectiveCamera(HFOV, 1, 0.1, 1000);
+  fitWorld();
+}
 
-// in game.draw: render, then draw the WebGL canvas into the 2D canvas in the same frame
-renderer.render(scene, camera);
-c.drawImage(cv, 0, 0, PA.view.w, PA.view.h); // then the 2D HUD, hand, banners on top
+// call from game.resize too: cap the buffer, keep a constant horizontal field of view
+function fitWorld() {
+  if (!renderer) return; // no WebGL, or the runtime's first resize, which runs before game.init
+  const v = PA.view,
+    w = Math.round(Math.min(v.gw * v.dpr, 720)),
+    h = Math.round((w * v.gh) / v.gw);
+  renderer.setSize(w, h, false);
+  camera.aspect = v.gw / v.gh;
+  camera.fov =
+    (2 * Math.atan(Math.tan(((HFOV / 2) * Math.PI) / 180) / camera.aspect) * 180) / Math.PI;
+  camera.updateProjectionMatrix();
+}
+
+// call first in game.draw(c): render and copy in the same frame, then the 2D HUD, hand, banners on top
+function drawWorld(c) {
+  if (renderer) renderer.render(scene, camera);
+  c.drawImage(renderer ? cv : PA.img.sky, 0, 0, PA.view.w, PA.view.h); // sky: a plate in cfg.images
+}
 ```
 
+- **Without WebGL,** guard every other three.js call the same way (`if (renderer)`). Keep the game
+  state out of the 3D objects, so the 2D fallback still plays.
 - **Draw right after `render()`** in the same frame. Then `preserveDrawingBuffer` is not needed.
 - **Cap the WebGL buffer** at 720 px wide with pixel ratio 1. That is sharp enough under a 2D HUD,
   kind to low-end GPUs, and keeps QA runs inside `qa.py`'s wall-clock limit (headless Chromium
