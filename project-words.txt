@@ -205,6 +205,7 @@ Alexandrov
 Aleya
 Alin
 Allar
+Alwash
 Anar
 Andaluz
 Andarta
@@ -240,6 +241,7 @@ BPTC
 BRDF
 BRNG
 BSDF
+Badis
 Balatro
 Bammes
 Banerjee
@@ -247,6 +249,7 @@ Bardoux
 Bassel
 Baszucki
 Bergholz
+Bharathy
 Biava
 Bieg
 Binormals
@@ -279,6 +282,7 @@ CGMA
 CGNAT
 CGPROGRAM
 CIELAB
+CMYK
 COEP
 CPJKU
 CTEO
@@ -289,6 +293,7 @@ Cappiello
 Cardoso
 Carotenuto
 Chaikin
+Chandru
 Changsoo
 Chema
 Chervenka
@@ -298,6 +303,7 @@ Christo
 Cinzel
 Ciri
 Ciro
+Clickme
 Cloward
 Cloward's
 Colyseus
@@ -331,6 +337,8 @@ Damjanov
 Danieli
 Dawnosaur
 Decollider
+Defringe
+Dehaze
 Demeusy
 Demi
 Demucs
@@ -338,7 +346,10 @@ Denoiser
 Denoisers
 Deoccluder
 Develuper
+Dewis
+Dharnyelpeter
 Dikko
+Dinda
 Dombrova
 Dondelinger
 Dont
@@ -377,6 +388,7 @@ FABRIK
 FACS
 FBIK
 FBXUE
+FCOO
 FKIK
 FMOD
 FXAA
@@ -421,6 +433,7 @@ Geschwindigkeit
 Geschwindigkeitsbegrenzungen
 Giovannini
 Gleb
+Glyn
 Gobey
 Gobey's
 Godotneers
@@ -428,6 +441,7 @@ Goertzel
 Goralczyk
 Grassetti
 Greal
+Gress
 Grps
 Guignolle
 Guillaume
@@ -483,10 +497,13 @@ Infogrames
 Insta
 Instancer
 Interp
+Ioan
 JHILL
 JNLM
 JOUER
+Jafar
 Jarek
+Jesús
 Jezixa
 Jixie
 Jordy
@@ -520,6 +537,7 @@ Kiraly's
 Klich
 Klimer
 Klimer's
+Kloskowski
 Koliba
 Kolja
 Kombat
@@ -527,6 +545,7 @@ Konstantinos
 Kontext
 Korenman
 Korenman's
+Kost
 Kosta
 Krita
 Krivulya
@@ -593,6 +612,7 @@ Manesh
 Manny
 Marko
 Markowski
+Martelo
 Matsumoto
 Mauna
 Maxime
@@ -638,6 +658,7 @@ NFOR
 NGSP
 NPOT
 NURBS
+Nace
 Nachman
 Nadro
 Nakama
@@ -645,6 +666,7 @@ Nally
 Nanite
 Narkowicz
 Narukawa
+Naruto
 Nasolabial
 Naughtyy
 Nayar
@@ -675,6 +697,7 @@ Noobs
 Nostaria
 Nostdahl
 Noto
+Nour
 Novak
 Nowak
 Nsight
@@ -695,10 +718,12 @@ Occl
 Occludee
 Occluder
 Octodemy
+Octopunish
 Ogawa
 Olle
 Omogonix
 Oodle
+Opra
 Opti
 Orbi
 Oriz
@@ -710,8 +735,10 @@ Oztalay
 Oztalay's
 Ozzi
 PBAKE
+PHLEARN
 PRNG
 PROJEKT
+PSDT
 PSNR
 PSSM
 PVRTC
@@ -770,6 +797,7 @@ RTPC
 Raffaele
 Rajdhani
 Rakan
+Raskin
 Ratti
 Rawb
 Reanticipate
@@ -814,6 +842,7 @@ Roselle
 Roselle's
 Roug
 Rthro
+Rudis
 Ruud
 Ryse
 Ryuu
@@ -824,6 +853,7 @@ SARKAMARI
 SARKAMARI's
 SCAL
 SDFGI
+SKYL
 SMAA
 SMRT
 SPIR
@@ -832,6 +862,7 @@ SSAO
 SSGI
 SSIL
 SWRT
+SXVB
 Saby
 Sannino
 Santo
@@ -873,6 +904,7 @@ Speculars
 Sphynx
 Sponza
 Sprt
+Squircle
 Stahl
 Stalman
 Stampfli
@@ -913,6 +945,7 @@ Tierney
 Tindall
 Tokisan
 Tokisan's
+Toma
 Toney
 Tonko
 Toon
@@ -930,6 +963,8 @@ Trous
 Truchet
 Trümpler
 Trümpler's
+Tuffan
+Tunde
 Turntabler
 Tweener
 Txtr
@@ -955,6 +990,7 @@ Ungroup
 Unhide
 Unkeyed
 Unmatted
+Unmesh
 Unmult
 Unpulled
 Unquarantine
@@ -1004,6 +1040,7 @@ Widup
 Willem
 Willenskomer
 Wisconsi
+Woelfel
 Wojcie
 Worley
 Wuerttemberg
@@ -1036,6 +1073,7 @@ Zstd
 Zsub
 aabb
 abarichello
+adelay
 adge
 adtools
 aekit
@@ -1046,10 +1084,12 @@ aerendercore
 aerenders
 aescripts
 afade
+amix
 anguli
 animbp
 aniso
 anthropics
+anullsrc
 apad
 appleid
 applovin
@@ -1165,6 +1205,7 @@ fbaipublicfiles
 fcurve
 fcurves
 ffprobe
+fleurs
 floreo
 fourcc
 fract
@@ -1183,6 +1224,7 @@ gonial
 gons
 gozbruh
 gprims
+grapexels
 greeble
 greebles
 grilme
@@ -1190,10 +1232,12 @@ guillemets
 gular
 hailuo
 hasattr
+heavyhooved
 hergé
 hitem
 hlsl
 homography
+hooved
 hsgrey
 hstack
 htdemucs
@@ -1204,6 +1248,7 @@ ijacobs
 imager
 imagers
 imgui
+imread
 inbetween
 ingame
 inlines
@@ -1219,6 +1264,7 @@ interstitials
 ints
 iridesce
 isinstance
+itchily
 itertools
 itoo
 jansson
@@ -1247,6 +1293,7 @@ lacunarity
 laggy
 lanczos
 layerize
+leanhooved
 legalizer
 lerp
 lerped
@@ -1370,6 +1417,7 @@ previs
 procerus
 proresks
 proxified
+psjs
 pyflakes
 pymel
 pymxs
@@ -1456,6 +1504,7 @@ rileyb
 riso
 risograph
 roas
+rodentia
 rrect
 sbegrenzungen
 sbsar
@@ -1483,9 +1532,11 @@ specularly
 speculars
 sphn
 splotchiness
+squircle
 ssel
 steamcmd
 sternocleidomastoid
+storezar
 strobing
 strokey
 stylua
@@ -1544,6 +1595,7 @@ unbuilt
 unbuyable
 unchoked
 uncited
+unclips
 unconfigured
 unconverged
 uncreased
@@ -1608,6 +1660,7 @@ untick
 unticked
 untinted
 unvalidated
+unwarp
 unweld
 unwired
 upgrader

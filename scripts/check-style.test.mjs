@@ -731,6 +731,17 @@ test("ignores longer names and a skill's README", (t) => {
   assert.ok(!style().includes(PLUGIN));
 });
 
+test("holds the Photoshop plugin's skill to its own repository", (t) => {
+  const { write, style } = repo(t);
+  const repository = "https://github.com/scenario-labs/photoshop-plugin";
+  const note = (url) =>
+    `The \`scenario-photoshop\` tools. It installs from ${url}; \`skill_get\` cannot fetch it.\n`;
+  write(SKILL, skill(note(PLUGIN_REPO)));
+  failsPlugin(style, `${SKILL}: names scenario-photoshop`, repository);
+  write(SKILL, skill(note(repository)));
+  assert.ok(!style().includes(PLUGIN));
+});
+
 test("fails when a plugin-repository skill has a folder here", (t) => {
   const { write, style } = repo(t);
   write(

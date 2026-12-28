@@ -31,7 +31,8 @@ and flag the gap.
 | Trained model              | a house style, or a cast at scale | high   | references stop scaling (see below)   |
 
 Scenario's published pipeline guidance: generate one strong reference image, pass it as an image
-input to every scene generation, and prefer models with the most reference-image slots.
+input to every scene generation, and prefer models with the most reference-image slots. Unattended,
+bill only inside a budget or count the task states; otherwise report the prices and stop.
 
 ## The baseline-plus-delta prompt
 
@@ -99,14 +100,17 @@ its map from a target-pose image, or none.
 defaults true). Catalog-only and write lane, despite the docs page grouping it under Analysis: run
 it via `scenario_tool_execute_write`.
 
-The control block (`controlImage`, `controlModality`, `controlStrength`, `controlStart`,
-`controlEnd`) exists only on models listing `controlnet` in `capabilities`: check before planning
-around it; models without it take reference images. `controlModality` allows `canny`, `tile`,
-`depth`, `blur`, `pose`, `gray` and `low-quality`: only canny, depth and pose map across,
-`grayscale` becoming `gray`. `controlStrength` defaults to 0.7 with a recommended 0.3 to 0.8 band:
-near 0.7 for canny, depth and tile, 0.8 to 0.9 for pose, gray and blur, rigid above 0.9. Strength is
-how much, `controlStart` and `controlEnd` are when: `controlEnd` near 0.65 locks composition early,
-then releases so the prompt refines detail.
+A control map needs a model whose `model_schema_get` lists `controlImage`: check there before
+planning around it, not in the `capabilities` of `model_get` or `models_list`, which filter
+`controlnet` out. A model without the field may take reference images, only if its schema lists such
+an input. The fields beside it differ per model: some list `controlModality`, `controlStrength`,
+`controlStart` and `controlEnd`, described below; others take `controlImage` as an array with a
+single scale field and no modality. Use only the fields the schema lists. `controlModality` allows
+`canny`, `tile`, `depth`, `blur`, `pose`, `gray` and `low-quality`: only canny, depth and pose map
+across, `grayscale` becoming `gray`. `controlStrength` defaults to 0.7 with a recommended 0.3 to 0.8
+band: near 0.7 for canny, depth and tile, 0.8 to 0.9 for pose, gray and blur, rigid above 0.9.
+Strength is how much, `controlStart` and `controlEnd` are when: `controlEnd` near 0.65 locks
+composition early, then releases so the prompt refines detail.
 
 ## Carrying identity into video
 
@@ -153,15 +157,14 @@ share scenes, or when every run needs the same rendering style whatever the subj
 per recurring character and a separate one for the style: a single model carrying both drifts on
 whichever it saw less of. Multi-character scenes composite rather than co-generate, because
 reference slots split attention: generate each identity alone against its baseline, then place them
-together with the edit workflows in `scenario-image-editing`. Dataset size, base choice, and the
+together with an instruction edit (`img2img`). Dataset size, base choice, and the
 quote-before-launch rule: `scenario-model-training`. A trained model never runs by its own id
 (`runs_as` and `run_with`, see `scenario`), and it still takes the baseline-plus-delta prompt:
 training lightens the enumeration, not the delta discipline.
 
 Sprite sheets and animation frames are the hard case: adjacent frames from a general image model
-drift in proportion, scale, and silhouette, which an engine exposes at once. Frames of one character
-come from the video lanes in `scenario-sprite-animation`, where one render holds the identity
-instead of a generation per frame.
+drift in proportion, scale, and silhouette, which an engine exposes at once. Take frames of one
+character from one video render, which holds the identity, never from a generation per frame.
 
 ## Worked example: five poses of one mascot
 
@@ -171,12 +174,13 @@ instead of a generation per frame.
    models with reference-image slots, then `model_schema_get`: the reference field's name, cap,
    cardinality, requiredness. No reference field in the schema disqualifies the candidate: go back
    to the ranked list, and when that holds nothing reference-capable either (`recommend` ranks
-   community fine-tunes and can miss first-party models), take a family name from a sibling
-   model-family skill (`scenario-gemini-image`, `scenario-seedream`) and `search` for it.
-3. One `model_run` per pose, five in all, launched with `wait=false` under the 429 rule above: the
-   byte-identical baseline, the pose alone in the final clause, the hero in the reference field
-   shaped as the schema says: `["asset_hero"]` only under `array: true`. No seed. No control map: a
-   pose map from the hero locks the pose being changed.
+   community fine-tunes and can miss first-party models), take an image family name from any
+   image-family skill you have and `search` for it. No reference-capable image model at all: stop
+   and report.
+3. One `model_run` per pose, five in all, `dry_run=true` on the first payload, then launched with
+   `wait=false` under the 429 rule above: the byte-identical baseline, the pose alone in the final
+   clause, the hero in the reference field shaped as the schema says: `["asset_hero"]` only under
+   `array: true`. No seed. No control map: a pose map from the hero locks the pose being changed.
 4. `jobs_wait` on the launched ids, re-calling with `pending_job_ids`. After a
    `parallel-custom-jobs` 429, launch the next pose only as a job retires, until all five are done.
    `asset_display` each against the hero; fix drift by tightening the enumeration, not by chaining

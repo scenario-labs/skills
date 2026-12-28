@@ -57,15 +57,17 @@ publicly shareable language only.
 
 - Reference only public surfaces: scenario.com, app.scenario.com, help.scenario.com (the Scenario
   Knowledge Base), mcp.scenario.com and its `/docs`, docs.scenario.com, the public model catalog,
-  and the Scenario for Blender extension's public repository and releases
+  the Scenario for Blender extension's public repository and releases
   (github.com/scenario-labs/blender-plugin) with its `docs/MCP.md` tool reference and handbook at
-  blender.scenario.com.
+  blender.scenario.com, and the Scenario for Photoshop plugin's public repository
+  (github.com/scenario-labs/photoshop-plugin) with its `docs/MCP.md` and `docs/spec/MCP.md`.
 - Never reference internal repositories, source file paths, internal hostnames or environments,
   internal project or team names, customer names, real team/project/API identifiers, credentials,
   pricing internals, or unreleased features.
 - Every fact must be verifiable from public surfaces: the tool reference at
-  mcp.scenario.com/docs/tools, the Blender extension's `docs/MCP.md` for its local tools, live
-  public catalog searches. A fact knowable only from internal sources stays out.
+  mcp.scenario.com/docs/tools, the Blender extension's and the Photoshop plugin's `docs/MCP.md` (and
+  the plugin's `docs/spec/MCP.md`) for their local tools, live public catalog searches. A fact
+  knowable only from internal sources stays out.
 - In doubt, treat it as internal: ask, or drop it. Example: no internal repository naming.
 
 ## Authoring contract
@@ -193,7 +195,8 @@ uvx --python 3.12 --from "git+https://github.com/agentskills/agentskills.git#sub
     locally, so `skill_get` cannot fetch it (`pnpm style` checks).
 - A skill that depends entirely on a Scenario plugin for another application lives in that plugin's
   repository, never here ([why](docs/decisions.md#plugin-skills-live-in-the-plugin-repository)).
-  Today: `scenario-blender`, in the Scenario for Blender extension's repository.
+  Today: `scenario-blender` and `scenario-photoshop`, in the repositories of the Scenario for
+  Blender extension and the Scenario for Photoshop plugin.
   - A skill that uses the plugin as one channel among others stays here. Each of its files naming
     the plugin's skill links that repository and says `skill_get` cannot fetch it (`pnpm style`
     checks).
@@ -283,8 +286,8 @@ steps, procedure, or pipeline.
 
 ## Expert tools
 
-`skills/dcc/` (ZBrush, Blender, Maya, 3ds Max, After Effects) and `skills/game-engines/` (Unreal
-Engine, Unity, Godot, Roblox Studio) hold teams of skills, ported from Emmanuel de Maistre's
+`skills/dcc/` (ZBrush, Blender, Maya, 3ds Max, After Effects, Photoshop) and `skills/game-engines/`
+(Unreal Engine, Unity, Godot, Roblox Studio) hold teams of skills, ported from Emmanuel de Maistre's
 expert-skill build projects. They drive applications installed on the user's machine through their
 Python, bridges, MCP servers, and command lines.
 
@@ -297,6 +300,8 @@ Python, bridges, MCP servers, and command lines.
   [docs/expert-tools.md](docs/expert-tools.md). The authoring contract applies there with
   differences: no MCP rules, longer descriptions and bodies, family-level tests instead of a suite
   per skill, and the expert groupings last.
+- A family or skill that calls Scenario models (Photoshop, the Blender blockout skill) follows the
+  Scenario MCP rules for those steps.
 
 ## Authoring aids
 

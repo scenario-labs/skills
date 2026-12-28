@@ -1,5 +1,57 @@
 # Changelog
 
+## [0.65.0](https://github.com/scenario-labs/skills/compare/skills-v0.64.0...skills-v0.65.0) (2026-12-27)
+
+
+### Features
+
+* **scenario-photoshop-expert:** route the Photoshop skills through the plugin ([#318](https://github.com/scenario-labs/skills/issues/318)) ([ea5bb89](https://github.com/scenario-labs/skills/commit/ea5bb89c244a591652505a43f0c3f2366c4edbbe))
+* **scenario-video-to-motion:** teach text-to-motion members ([#563](https://github.com/scenario-labs/skills/issues/563)) ([700e075](https://github.com/scenario-labs/skills/commit/700e07502ab57a7992c7e7ca52f78135d51c2d32))
+* **skills:** add the Photoshop expert tools family ([#273](https://github.com/scenario-labs/skills/issues/273)) ([7a58155](https://github.com/scenario-labs/skills/commit/7a581557b4550537b1f13dca60e4efdd4cd0cf6e))
+* **skills:** install skills on claude.ai through the marketplace ([#623](https://github.com/scenario-labs/skills/issues/623)) ([bc9ed7a](https://github.com/scenario-labs/skills/commit/bc9ed7a71311681cbcf59a9ee1cef03bdf9adbc2))
+
+
+### Bug Fixes
+
+* **scenario-audio:** fill the SFX field the schema names ([#560](https://github.com/scenario-labs/skills/issues/560)) ([e71c3b1](https://github.com/scenario-labs/skills/commit/e71c3b1e3ad6fd6af75889277da9924487e24920))
+* **scenario-blender-animation:** explain slot identifier prefix in P9 ([#601](https://github.com/scenario-labs/skills/issues/601)) ([bb190b7](https://github.com/scenario-labs/skills/commit/bb190b7cca1246bba0bcf350c610f965b2f951f0))
+* **scenario-blender-animation:** keep the layer below on a second push ([#622](https://github.com/scenario-labs/skills/issues/622)) ([4bafd36](https://github.com/scenario-labs/skills/commit/4bafd36787fd79164a71c41e90c8e6923f4c4fdd))
+* **scenario-blender-expert:** keep the right slot in shared actions ([#619](https://github.com/scenario-labs/skills/issues/619)) ([1049ce9](https://github.com/scenario-labs/skills/commit/1049ce970d92d832f233ae349b7e5b23e639bcb8))
+* **scenario-blender-export:** embed an edited packed image's pixels ([#602](https://github.com/scenario-labs/skills/issues/602)) ([06762ae](https://github.com/scenario-labs/skills/commit/06762ae4c476598f59c71f64432627350ee29205))
+* **scenario-blender-export:** embed the current pixels of an unsaved image ([#603](https://github.com/scenario-labs/skills/issues/603)) ([f858170](https://github.com/scenario-labs/skills/commit/f858170e402983b3b2dff69444ef1c0103549b26))
+* **scenario-blender-export:** export edited linked and same-named images ([#617](https://github.com/scenario-labs/skills/issues/617)) ([9334a31](https://github.com/scenario-labs/skills/commit/9334a31af67a84c9a2d98cf8a20c08ad518b0a37))
+* **scenario-blender-hard-surface:** pass culling through review() ([#541](https://github.com/scenario-labs/skills/issues/541)) ([2e7b19e](https://github.com/scenario-labs/skills/commit/2e7b19edc8b08a2c2c8225fb5372732a055ffb1f))
+* **scenario-blender-uv-baking:** run the NORMAL pass first in any order ([#540](https://github.com/scenario-labs/skills/issues/540)) ([e779350](https://github.com/scenario-labs/skills/commit/e77935055e1cdbf26ee42378eb70a84102e58355))
+* **scenario-blender-uv-baking:** same ID color per material on every run ([#542](https://github.com/scenario-labs/skills/issues/542)) ([8a19d9f](https://github.com/scenario-labs/skills/commit/8a19d9f35b58965683f0049b7e30a3bc6baaca10))
+* **scenario-blender-uv-baking:** select enabled Mix sockets for AO previews ([#507](https://github.com/scenario-labs/skills/issues/507)) ([fee0c7c](https://github.com/scenario-labs/skills/commit/fee0c7c73ed29e7f5a802de6f82e939ba24aadde))
+* **scenario-game-assets:** quote later legs, never dry_run a placeholder ([#559](https://github.com/scenario-labs/skills/issues/559)) ([8a69a67](https://github.com/scenario-labs/skills/commit/8a69a6708753c391fce3b5279d733bc632b4f1e5))
+* **scenario-model-training:** bound unattended generation in step 7 ([#607](https://github.com/scenario-labs/skills/issues/607)) ([dd7fac3](https://github.com/scenario-labs/skills/commit/dd7fac3fa5d47e34d101534379fa074f3d8a80d7))
+* **scenario-model-training:** name the base that runs an H3 video LoRA ([#595](https://github.com/scenario-labs/skills/issues/595)) ([ee99764](https://github.com/scenario-labs/skills/commit/ee997641f423f4a30149f6df65b8c74432a6f11e))
+* **scenario-model-training:** run a trained LoRA through its base ([#561](https://github.com/scenario-labs/skills/issues/561)) ([e667f6c](https://github.com/scenario-labs/skills/commit/e667f6c41de835b373cd5728106035076e8bcfcb))
+* **scenario-playable-ads:** add optional hold-lane QA bot ([#567](https://github.com/scenario-labs/skills/issues/567)) ([af2d43a](https://github.com/scenario-labs/skills/commit/af2d43a88051c91837e63ce9b3dc6c02299b0d1b))
+* **scenario-playable-ads:** draw a callout's halo and text at one size ([#605](https://github.com/scenario-labs/skills/issues/605)) ([8feeb7f](https://github.com/scenario-labs/skills/commit/8feeb7ffce14a3c45421ebb281da6575d2048b43))
+* **scenario-playable-ads:** measure a shrunk label again ([#593](https://github.com/scenario-labs/skills/issues/593)) ([64dd615](https://github.com/scenario-labs/skills/commit/64dd615a4e7e6186c392ca3228e9644e4446cf60))
+* **scenario-playable-ads:** say when a game has no hold or fail bot ([#608](https://github.com/scenario-labs/skills/issues/608)) ([11e3411](https://github.com/scenario-labs/skills/commit/11e3411dfc4cdc6fbf33cc3d9d424d150fddf143))
+* **scenario-playable-ads:** shrink a label by whole pixels until it fits ([#598](https://github.com/scenario-labs/skills/issues/598)) ([8442d1c](https://github.com/scenario-labs/skills/commit/8442d1c3ed6d5e3704fdaf2edecbc04e216eda21))
+* **scenario-playable-ads:** shrink a long button label to fit the button ([#545](https://github.com/scenario-labs/skills/issues/545)) ([dfc9669](https://github.com/scenario-labs/skills/commit/dfc966938fd1b78914f751bfbc2bb383636e71f8))
+* **scenario-video-to-motion:** clarify Cartwheel character inputs ([700e075](https://github.com/scenario-labs/skills/commit/700e07502ab57a7992c7e7ca52f78135d51c2d32))
+* **scenario-video:** fill the first-frame field the schema names ([#562](https://github.com/scenario-labs/skills/issues/562)) ([9ba8466](https://github.com/scenario-labs/skills/commit/9ba846688d020a045f06125b821534ec4feea8da))
+* **skills:** bring the skills in step with the Scenario MCP server ([#575](https://github.com/scenario-labs/skills/issues/575)) ([8ba2f9b](https://github.com/scenario-labs/skills/commit/8ba2f9ba9acbb00ea75a71e4e60d6105e7ff9c8d))
+* **skills:** bring the skills in step with the Scenario MCP server ([#620](https://github.com/scenario-labs/skills/issues/620)) ([6b0ee5c](https://github.com/scenario-labs/skills/commit/6b0ee5c9041cea762328cbe6a650e04c4df126ea))
+* **skills:** say a download without format is the stored file ([#599](https://github.com/scenario-labs/skills/issues/599)) ([7c6e849](https://github.com/scenario-labs/skills/commit/7c6e849e16320c9f4f4999b78901181fa3de91cc))
+* **skills:** widen the control-map check and order loop rejects ([#624](https://github.com/scenario-labs/skills/issues/624)) ([6900ffd](https://github.com/scenario-labs/skills/commit/6900ffdbd58a9407e9fe669733c61bfdf1bc1bae))
+
+
+### Documentation
+
+* **scenario-blender-expert:** pick the right slot for a reused action ([#618](https://github.com/scenario-labs/skills/issues/618)) ([09fccd7](https://github.com/scenario-labs/skills/commit/09fccd7cce77cf9b3e358ea806e593d8a2ee302f))
+* **scenario-blender-rigging:** add a tested P16 skeleton move example ([#610](https://github.com/scenario-labs/skills/issues/610)) ([1955b99](https://github.com/scenario-labs/skills/commit/1955b9940597345b37eb84e56488df75d161b22d))
+* **scenario-playable-ads:** correct notes that contradict the scripts ([#612](https://github.com/scenario-labs/skills/issues/612)) ([beaa96d](https://github.com/scenario-labs/skills/commit/beaa96d55e90433fbd9e60c78255656b93da2762))
+* **scenario-playable-ads:** give near-fail and cap values QA accepts ([#613](https://github.com/scenario-labs/skills/issues/613)) ([031a05c](https://github.com/scenario-labs/skills/commit/031a05c42108c18db4d82269eda3e3a2d072a424))
+* **scenario-playable-ads:** let the genre guide set the payoff time ([#609](https://github.com/scenario-labs/skills/issues/609)) ([550c237](https://github.com/scenario-labs/skills/commit/550c237cf5d3173353da4969da77b83d689cc005))
+* **scenario-playable-ads:** time a payoff that ends the round at 30 s ([#611](https://github.com/scenario-labs/skills/issues/611)) ([8457c33](https://github.com/scenario-labs/skills/commit/8457c339792d61b7028bfa7f0db8940211bf56f0))
+* **skills:** fix the effects search and the last png default notes ([#615](https://github.com/scenario-labs/skills/issues/615)) ([59c7109](https://github.com/scenario-labs/skills/commit/59c7109ebf8c3e3b6949f5fb6a8578012f6935ec))
+
 ## [0.64.0](https://github.com/scenario-labs/skills/compare/skills-v0.63.2...skills-v0.64.0) (2026-12-14)
 
 

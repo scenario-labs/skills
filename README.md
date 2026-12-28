@@ -46,9 +46,10 @@ assets, and custom-trained models, for games, entertainment, and any creative ve
 
 The expert tools at the bottom of the list work differently: teams of skills that drive DCC (digital
 content creation) software and game engines installed on your machine (ZBrush, Blender, Maya, 3ds
-Max, Unreal Engine, Unity, Godot, Roblox Studio, After Effects), distilled from expert tutorials,
-conference talks, and official documentation. They need the application, not the Scenario MCP
-server, and each family folder's README records how it was built and how far it was verified.
+Max, Unreal Engine, Unity, Godot, Roblox Studio, After Effects, Photoshop), distilled from expert
+tutorials, conference talks, and official documentation. Most need only the application; the
+Photoshop family and the Blender blockout skill also use the Scenario MCP server for their
+generative steps. Each family folder's README records how it was built and how far it was verified.
 
 Skills follow the [Agent Skills](https://agentskills.io) format.
 
@@ -84,10 +85,13 @@ README ([ZBrush](skills/dcc/zbrush/README.md), [Blender](skills/dcc/blender/READ
 [Maya](skills/dcc/maya/README.md), [Unreal Engine](skills/game-engines/unreal/README.md),
 [Unity](skills/game-engines/unity/README.md), [Godot](skills/game-engines/godot/README.md),
 [Roblox Studio](skills/game-engines/roblox/README.md), [3ds Max](skills/dcc/3dsmax/README.md),
-[After Effects](skills/dcc/after-effects/README.md)).
+[After Effects](skills/dcc/after-effects/README.md), [Photoshop](skills/dcc/photoshop/README.md)).
 
 **Scenario for Blender.** The `scenario-blender` skill, for the extension's local MCP server,
 installs from the [extension's repository](https://github.com/scenario-labs/blender-plugin).
+
+**Scenario for Photoshop.** The `scenario-photoshop` skill, for the plugin's local MCP server,
+installs from the [plugin's repository](https://github.com/scenario-labs/photoshop-plugin).
 
 **Pick, or install one skill.**
 
@@ -302,10 +306,10 @@ differ per member.
 
 | Skill                                                                      | Use it for                                                                                                                                                                                                                                           |
 | -------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [scenario-gpt-image](skills/scenario-gpt-image/SKILL.md)                   | GPT Image 2.5 Flare and Sunburst, GPT Image 2 and 1.5: member routing, the quality tiers up to max and their price ladder, alpha masks, transparent cutouts, in-image text, pixel sizing                                                             |
+| [scenario-gpt-image](skills/scenario-gpt-image/SKILL.md)                   | GPT Image 2.6 and 2.5 Flare and Sunburst, plus 1.5: member routing, multi-turn edit chains, the quality tiers up to max and their price ladder, masks and markup, cutouts, GIF and SVG, pixel sizing                                                 |
 | [scenario-mai-image](skills/scenario-mai-image/SKILL.md)                   | MAI Image: in-image typography, quoted copy prompts, instruction editing (preserve first, one change), per-editor source input shapes, edit cost split                                                                                               |
 | [scenario-seedream](skills/scenario-seedream/SKILL.md)                     | Seedream images: member selection (5.5, Pro, Lite, Layerize), retired-member successors, per-member sizing contracts, in-image text, sequence sets, layer splits, cost                                                                               |
-| [scenario-gemini-image](skills/scenario-gemini-image/SKILL.md)             | Gemini image (Nano Banana): member choice (Flash, Pro, Lite), instruction editing, reference roles, video stills, Search grounding, cost                                                                                                             |
+| [scenario-gemini-image](skills/scenario-gemini-image/SKILL.md)             | Gemini image (Nano Banana): member choice (Nano Banana 3, Pro, Lite, tools), instruction and masked editing, reference roles, video stills, Search grounding, cost                                                                                   |
 | [scenario-reve](skills/scenario-reve/SKILL.md)                             | Reve image: v2.1 vs Remix selection, frame-tag reference wiring, maskless instruction edits, per-member caps and cost                                                                                                                                |
 | [scenario-ideogram](skills/scenario-ideogram/SKILL.md)                     | Ideogram images: member selection (4.5 typography and edits, Precise Edit, native transparency, layerize text, character, remove background), the 4.5 quality price ladder and sizes, edits that keep the exact canvas, expansion off for exact copy |
 | [scenario-grok-imagine-image](skills/scenario-grok-imagine-image/SKILL.md) | Grok Imagine images: text-to-image and instruction editing, exact in-image typography, quoted copy rules, aspect ratio traps, quality and cost tiers                                                                                                 |
@@ -323,7 +327,7 @@ per-member caps and costs.
 | [scenario-grok-imagine-video](skills/scenario-grok-imagine-video/SKILL.md) | Grok Imagine video: one member per mode (first frame, @image references, edit, extend), prompted audio and dialogue, resolution and preprocessing caps     |
 | [scenario-veo](skills/scenario-veo/SKILL.md)                               | Veo video: mode selection (first frame, transitions, references, extend), asset or style references, prompt-directed native audio, tier costs              |
 | [scenario-seedance](skills/scenario-seedance/SKILL.md)                     | Seedance video: mode selection (first frame, references, edit, extend), conditioning traps, native sound, cost                                             |
-| [scenario-kling](skills/scenario-kling/SKILL.md)                           | Kling video: picking a current V4 or V3 member over deprecated ones (multi-shot, references, editing, motion control, lipsync, avatar), audio, cost        |
+| [scenario-kling](skills/scenario-kling/SKILL.md)                           | Kling video: V4.5, V4, or V3 members over deprecated ones (480p drafts, multi-shot, references, editing, motion control, lipsync, avatar), audio, cost     |
 | [scenario-vidu](skills/scenario-vidu/SKILL.md)                             | Vidu video: tier and mode selection (text, image, start/end frames, references), per-tier caps, two prompt shapes, music toggle traps                      |
 | [scenario-wan](skills/scenario-wan/SKILL.md)                               | Wan video: routing to Wan 3.0 over deprecated members (text, first/last frames, references, documents), Video Edit and Animate specialists, audio settings |
 | [scenario-runway](skills/scenario-runway/SKILL.md)                         | Runway video: Gen4.5 generation (text, first frame), Aleph 2 footage edits (swap, remove, restyle), keyframe pinning, aspect ratio traps, cost             |
@@ -350,7 +354,7 @@ explorable worlds and splats.
 | Skill                                                    | Use it for                                                                                                                                                                              |
 | -------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | [scenario-meshy](skills/scenario-meshy/SKILL.md)         | Meshy 3D: generate from image, multi-view, or text, then retexture, remesh, UV unwrap, rig, or animate bipeds and quadrupeds; texture precedence, polycount traps                       |
-| [scenario-rodin](skills/scenario-rodin/SKILL.md)         | Rodin 3D: member selection (image-to-3D, text-to-3D, Fast lanes, Bang! mesh splitting), full versus Fast parameter dialects, topology and tier traps, cost                              |
+| [scenario-rodin](skills/scenario-rodin/SKILL.md)         | Rodin 3D: member selection (image-to-3D, text-to-3D, Fast lanes, Bang! mesh splitting, rigging, PolyGen retopology), full versus Fast parameter dialects, topology and tier traps, cost |
 | [scenario-sparc3d](skills/scenario-sparc3d/SKILL.md)     | Sparc3D image-to-3D: ordered multi-view input, mesh vs textured output, per-member resolution spellings, face budgets, long-job waits                                                   |
 | [scenario-3d-worlds](skills/scenario-3d-worlds/SKILL.md) | 3D worlds and splats: member choice by input (text, image, pano, multi-view, video, object), Marble draft-then-upgrade seed reuse, HY World skybox-to-splat pipeline, long-job patience |
 
@@ -555,6 +559,23 @@ variants.
 | [scenario-after-effects-tracking](skills/dcc/after-effects/scenario-after-effects-tracking/SKILL.md)                   | Tracking in After Effects: point and planar tracks, screen replacement, corner pins, Warp Stabilizer, 3D Camera Tracker                   |
 | [scenario-after-effects-typography](skills/dcc/after-effects/scenario-after-effects-typography/SKILL.md)               | Typography in After Effects: kinetic type, text animators and selectors, captions synced to audio, text that must fit                     |
 | [scenario-after-effects-vfx](skills/dcc/after-effects/scenario-after-effects-vfx/SKILL.md)                             | Effects in After Effects with built-in tools: glow, sparks, shockwaves, light rays, lightning, heat haze, smoke and flame                 |
+
+### Expert tools: Photoshop
+
+DCC software. A lead and six specialists that drive Adobe Photoshop 2026 on macOS through
+ExtendScript and Action Manager jobs, with Scenario models for the generative steps: selection edits
+and expand, upscale and restore, compositing and skin, key art and store capsules, product mockups,
+game textures and UI. Each toolkit has a live test suite run in Photoshop 27.11.
+
+| Skill                                                                                                  | Use it for                                                                                                                                    |
+| ------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| [scenario-photoshop-expert](skills/dcc/photoshop/scenario-photoshop-expert/SKILL.md)                   | Photoshop lead: ExtendScript and Action Manager jobs, one History state per edit, Scenario round trip as layers, pixel gates, PSD audits      |
+| [scenario-photoshop-compositing](skills/dcc/photoshop/scenario-photoshop-compositing/SKILL.md)         | Photoshop compositing: cutouts and halos, Blend If and channel masks, contact and cast shadows, tone and grain match, skin after AI edits     |
+| [scenario-photoshop-game-art](skills/dcc/photoshop/scenario-photoshop-game-art/SKILL.md)               | Photoshop game art: seamless textures with tile checks, seam repair, PBR maps, channel packing to TGA, power-of-two export, 9-slice UI        |
+| [scenario-photoshop-generative-edit](skills/dcc/photoshop/scenario-photoshop-generative-edit/SKILL.md) | Photoshop selection edits with Scenario: inpaint, replace, remove, expand, tiles, masked placement with nothing changed outside               |
+| [scenario-photoshop-key-art](skills/dcc/photoshop/scenario-photoshop-key-art/SKILL.md)                 | Photoshop key art: thumbnails, store capsules, ads and posters at channel sizes, live type that fits, unsafe zones, size-capped export        |
+| [scenario-photoshop-mockups](skills/dcc/photoshop/scenario-photoshop-mockups/SKILL.md)                 | Photoshop mockups: smart-object placeholders fitted to four corners, design swaps, lighting and Displace from the product photo, batch export |
+| [scenario-photoshop-upscale-restore](skills/dcc/photoshop/scenario-photoshop-upscale-restore/SKILL.md) | Photoshop upscale and restore: candidate stacks against Preserve Details, identity and detail gates, aligned restores and colorize            |
 
 ## Example prompts
 

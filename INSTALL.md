@@ -31,6 +31,8 @@ Concept art, sprites, and effects in one consistent style. 27 skills.
 npx skills add scenario-labs/skills --skill scenario scenario-moderation scenario-report scenario-inspiration scenario-image scenario-sprite-animation scenario-side-view-game-kit scenario-blender-2d-animation scenario-game-assets scenario-image-editing scenario-text-overlay scenario-3d scenario-video scenario-consistency scenario-model-training scenario-refine-loop scenario-gpt-image scenario-mai-image scenario-seedream scenario-gemini-image scenario-reve scenario-ideogram scenario-grok-imagine-image scenario-luma-image scenario-multi-reference scenario-chatgpt-pet-create scenario-chatgpt-pet-update
 ```
 
+Working in Photoshop? Add the expert tools for it: [Photoshop](skills/dcc/photoshop/README.md).
+
 ### 3D Artist
 
 Meshes from a picture, rigged and ready to animate. 14 skills.
@@ -50,9 +52,10 @@ Meshes from a picture, rigged and ready to animate. 14 skills.
 npx skills add scenario-labs/skills --skill scenario scenario-moderation scenario-report scenario-3d scenario-orbit-views scenario-meshy scenario-skyboxes scenario-patina-retexture scenario-video scenario-rodin scenario-sparc3d scenario-3d-worlds scenario-video-to-motion scenario-video-editing
 ```
 
-Working in ZBrush, Blender, Maya or 3ds Max? Add the expert tools for it:
+Working in ZBrush, Blender, Maya, 3ds Max or Photoshop? Add the expert tools for it:
 [ZBrush](skills/dcc/zbrush/README.md), [Blender](skills/dcc/blender/README.md),
-[Maya](skills/dcc/maya/README.md), [3ds Max](skills/dcc/3dsmax/README.md).
+[Maya](skills/dcc/maya/README.md), [3ds Max](skills/dcc/3dsmax/README.md),
+[Photoshop](skills/dcc/photoshop/README.md).
 
 ### Environment Artist
 
@@ -162,6 +165,8 @@ Store art and ads that stay on brand at every size. 31 skills.
 npx skills add scenario-labs/skills --skill scenario scenario-moderation scenario-report scenario-formats scenario-brand-kit scenario-text-overlay scenario-product-shots scenario-video-ads scenario-game-ua-ads scenario-ugc scenario-inspiration scenario-image scenario-image-editing scenario-video scenario-video-editing scenario-audio scenario-video-assembly scenario-consistency scenario-asset-analysis scenario-veo scenario-seedance scenario-kling scenario-elevenlabs scenario-ad-variants scenario-thumbnails scenario-fan-cam scenario-playable-ads scenario-game-assets scenario-3d scenario-kinetic-film scenario-kinetic-music-video
 ```
 
+Working in Photoshop? Add the expert tools for it: [Photoshop](skills/dcc/photoshop/README.md).
+
 ### Technical Director
 
 Repeatable pipelines the whole team can run. 5 skills.
@@ -259,8 +264,9 @@ npx skills add scenario-labs/skills --skill scenario scenario-chatgpt-pet-create
 ## Expert tools
 
 Teams of skills that drive DCC software and game engines installed on your machine. They need the
-application, not the Scenario MCP server. Each family installs as one set:
-[ZBrush](skills/dcc/zbrush/README.md), [Blender](skills/dcc/blender/README.md),
+application. The Photoshop family and the Blender blockout skill also call the Scenario MCP server;
+a few other skills take assets made through it by the Scenario skills. Each family installs as one
+set: [ZBrush](skills/dcc/zbrush/README.md), [Blender](skills/dcc/blender/README.md),
 [Maya](skills/dcc/maya/README.md), [Unreal Engine](skills/game-engines/unreal/README.md),
 [Unity](skills/game-engines/unity/README.md), [Godot](skills/game-engines/godot/README.md),
-[After Effects](skills/dcc/after-effects/README.md).
+[After Effects](skills/dcc/after-effects/README.md), [Photoshop](skills/dcc/photoshop/README.md).

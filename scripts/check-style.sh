@@ -142,7 +142,8 @@ fi
 # A skill that depends entirely on a Scenario plugin lives in that plugin's
 # repository, so neither this repository nor skill_get serves it. One line per
 # skill: its name, then the repository it installs from.
-plugin_skills='scenario-blender https://github.com/scenario-labs/blender-plugin'
+plugin_skills='scenario-blender https://github.com/scenario-labs/blender-plugin
+scenario-photoshop https://github.com/scenario-labs/photoshop-plugin'
 # Every markdown file a skill ships is read, not SKILL.md alone: an agent can
 # meet the name in a reference. A plugin's MCP server can share its skill's
 # name (scenario-blender does) and no pattern tells them apart, so a file
