@@ -14,7 +14,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
-import { readGltf, report } from "./preview-3d.mjs";
+import { readGltf, report, turnPage } from "./preview-3d.mjs";
 
 const SCRIPT = fileURLToPath(new URL("./preview-3d.mjs", import.meta.url));
 const MAC_BLENDER = "/Applications/Blender.app/Contents/MacOS/Blender";
@@ -188,20 +188,39 @@ test("the report embeds the mesh, both previews and escaped counts", () => {
   );
 });
 
+test("the turn page needs no script or network and escapes the name", () => {
+  const page = turnPage('<b>"&.glb', [Buffer.from("a"), Buffer.from("b")]);
+  assert.doesNotMatch(page, /<script|<b>|https?:|\son\w+=/);
+  assert.deepEqual(page.match(/aria-label="[^"]*"/g), [
+    'aria-label="0 degrees"',
+    'aria-label="180 degrees"',
+  ]);
+  // An angle shows before the pointer reaches the page.
+  assert.equal(page.match(/ checked>/g).length, 1);
+});
+
 test("assembles the bundle, keeps the model and never overwrites", (t) => {
   const space = workspace(t);
   const before = readFileSync(space.model);
   const blender = fakeBlender(space);
-  const args = [space.model, space.out, "--size", "63", "--frames", "4"];
+  const args = [space.model, space.out, "--size", "63", "--frames", "40"];
   const first = run(space, blender, ...args);
   assert.equal(first.status, 0, first.stderr);
   assert.deepEqual(readdirSync(space.out).sort(), [
     "preview.md",
+    "turn.html",
     "turntable.mp4",
     "views.png",
   ]);
   assert.match(probe(join(space.out, "views.png")), /^png,192,128,/);
-  assert.equal(probe(join(space.out, "turntable.mp4")), "h264,64,64,yuv420p,4");
+  assert.equal(
+    probe(join(space.out, "turntable.mp4")),
+    "h264,64,64,yuv420p,40",
+  );
+  // 40 frames thin out to every second one, so the page stays small.
+  const page = readFileSync(join(space.out, "turn.html"), "utf8");
+  const images = page.match(/data:image\/jpeg;base64,[^"]+/g);
+  assert.equal(new Set(images).size, 20);
   assert.deepEqual(readFileSync(space.model), before);
   assert.deepEqual(readdirSync(space.temp), []);
 

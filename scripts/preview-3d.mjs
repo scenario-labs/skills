@@ -1,7 +1,8 @@
 // Builds the 3D preview a validation report needs (docs/validation-evidence.md):
 //   node scripts/preview-3d.mjs <model.glb|model.gltf> <new-output-dir>
-// The output directory gets views.png, turntable.mp4 and preview.md, a report section with the
-// orbitable mesh, both previews and the counts. It must not exist yet, and the report that includes
+// The output directory gets views.png, turntable.mp4, preview.md, a report section with the
+// orbitable mesh, both previews and the counts, and turn.html, the textured model turned by hand,
+// for an HTML artifact of its own. The directory must not exist yet, and the report that includes
 // preview.md must sit beside it. The model is only read.
 // Needs Blender (BLENDER, then PATH, then the macOS application) and ffmpeg.
 import { spawnSync } from "node:child_process";
@@ -11,6 +12,7 @@ import {
   mkdirSync,
   mkdtempSync,
   openSync,
+  readdirSync,
   readFileSync,
   readSync,
   rmSync,
@@ -25,6 +27,7 @@ const BLENDER_SCRIPT = fileURLToPath(
   new URL("./lib/preview_3d.py", import.meta.url),
 );
 const FPS = 24;
+const ANGLES = 36;
 
 /** The glTF JSON of a .glb or .gltf file: what the file declares, before any import. */
 export function readGltf(path) {
@@ -89,6 +92,37 @@ Turntable, 360 degrees:
 `;
 }
 
+const html = (text) =>
+  String(text).replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
+
+/** One strip per angle; CSS alone shows the one under the pointer, so the page needs no script. */
+export function turnPage(name, jpegs) {
+  const title = html(name);
+  const strips = jpegs.map((jpeg, i) => {
+    const angle = Math.round((360 * i) / jpegs.length);
+    return `<label><input type="radio" name="angle" aria-label="${angle} degrees"${i ? "" : " checked"}><img alt="${title}, ${angle} degrees" src="data:image/jpeg;base64,${jpeg.toString("base64")}"></label>`;
+  });
+  return `<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${title}</title>
+<style>
+body { margin: 16px; font: 15px/1.5 system-ui, sans-serif; text-align: center; background: #fff; color: #1f2328 }
+div { position: relative; display: flex; width: min(100%, 640px); aspect-ratio: 1; margin: auto; cursor: ew-resize }
+div:focus-within { outline: 3px solid #0969da }
+label { flex: 1; cursor: inherit }
+input { position: absolute; opacity: 0; pointer-events: none }
+img { position: absolute; inset: 0; width: 100%; height: 100%; visibility: hidden; pointer-events: none }
+input:checked + img { visibility: visible; z-index: 1 }
+label:hover img { visibility: visible; z-index: 2 }
+</style>
+<p>${title}: move the pointer left and right to turn it. Click to hold an angle, or use the arrow keys.</p>
+<div>
+${strips.join("\n")}
+</div>
+</html>
+`;
+}
+
 function findBlender() {
   if (process.env.BLENDER) return process.env.BLENDER;
   const mac = "/Applications/Blender.app/Contents/MacOS/Blender";
@@ -146,13 +180,24 @@ export function preview(model, out, options) {
       ...["-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "20"],
       ...["-movflags", "+faststart", join(done, "turntable.mp4")],
     );
+    const step = Math.ceil(options.frames / ANGLES);
+    ffmpeg(
+      ...["-i", join(work, "turn-%04d.png")],
+      ...["-vf", `select=not(mod(n\\,${step}))`, "-fps_mode", "passthrough"],
+      ...["-q:v", "4", join(work, "angle-%04d.jpg")],
+    );
+    const jpegs = readdirSync(work)
+      .filter((file) => file.startsWith("angle-"))
+      .sort()
+      .map((file) => readFileSync(join(work, file)));
+    writeFileSync(join(done, "turn.html"), turnPage(basename(model), jpegs));
     const stl = readFileSync(join(work, "mesh.stl"), "utf8");
     writeFileSync(
       join(done, "preview.md"),
       report(basename(model), basename(resolve(out)), gltf, counts, stl),
     );
     mkdirSync(out, { recursive: true });
-    for (const name of ["views.png", "turntable.mp4", "preview.md"])
+    for (const name of readdirSync(done))
       writeFileSync(join(out, name), readFileSync(join(done, name)), {
         flag: "wx",
       });
@@ -189,7 +234,7 @@ function main() {
     samples: count("samples"),
     stlTriangles: count("stl-triangles"),
   });
-  console.log(`${out}: preview.md, views.png, turntable.mp4`);
+  console.log(`${out}: preview.md, views.png, turntable.mp4, turn.html`);
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {

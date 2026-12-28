@@ -81,6 +81,8 @@ and refuses an output folder that exists. The folder holds:
   counts and the import check.
 - `views.png`: front, side, back, top and three-quarter at one scale, plus one without texture.
 - `turntable.mp4`: 360 degrees in three seconds. An imported animation plays while it turns.
+- `turn.html`: the textured model at 36 angles, turned with the pointer or the arrow keys. It is
+  static HTML with no script.
 
 Look at both media files before publishing: the script proves the import, never the quality. Then
 put a line reading `3D-PREVIEW well` in `draft.md` and let `sed` replace it. Never print or paste
@@ -91,8 +93,13 @@ cd "$BUNDLE"
 sed -e '/^3D-PREVIEW well$/r well/preview.md' -e '/^3D-PREVIEW well$/d' draft.md >report.md
 ```
 
-Publish from `$BUNDLE` with `--attach ./well/views.png --attach ./well/turntable.mp4`. Read a 3D
-report back with `--jq '.body | length'` and in the browser, not as text.
+A viewer never replaces the pictures: every 3D report carries the views and the turntable.
+
+`turn.html` is optional. Publish it first as its own `embedded_html` artifact named `${NAME}-turn`,
+then link it from `draft.md` and tell the reader to select Preview.
+
+Publish the report from `$BUNDLE` with `--attach ./well/views.png --attach ./well/turntable.mp4`.
+Read a 3D report back with `--jq '.body | length'` and in the browser, not as text.
 
 The orbitable mesh is an ASCII STL in a fenced `stl` block, which GitHub renders as a 3D viewer. It
 shows geometry only, decimated to 6,000 triangles. `--stl-triangles` changes the limit.
