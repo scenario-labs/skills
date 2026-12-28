@@ -1,8 +1,9 @@
 # Procedures (Editor Python and ue_materials, full code)
 
-**Status of every block: not yet run in Unreal** (UE 5.8 not installed on 2026-09-24). Each block
-starts with `# test: <id>`. `tests/code/unreal-materials/run_procedure_snippets.py` extracts these
-exact blocks and runs them in order in one namespace:
+**Status of every block: not yet run in Unreal, except where a section says otherwise** (UE 5.8 not
+installed on 2026-09-24). Each block starts with `# test: <id>`.
+`tests/code/unreal-materials/run_procedure_snippets.py` extracts these exact blocks and runs them in
+order in one namespace:
 
 - offline against `fake_unreal.py` (done 2026-09-24): proves the Python logic only, never UE
   behavior;
@@ -164,17 +165,23 @@ DetailNormal, all Shared: Wrap.
     then pass `color=` (linear).
   - A flat color holds on thin edges only. Wide chips need the bare material's texture, behind a
     texture-gating switch.
-  - An uncoated piece has nothing to reveal: paint mask 0.
-- A master built before these parameters has BareMetalF0 instead: build a new version.
+  - An uncoated piece (bare concrete) has nothing to reveal: paint mask 0, and its worn edges come
+    from its own mesh and textures.
+  - Set it on every worn instance. The master's default is metal, and no lint reports a plaster
+    piece left on it.
+- A master built before these parameters has BareMetalF0 instead: build a new version at a new path.
+  Give its presets and children new paths too, because P3 and P5 reuse any asset that exists.
 - Checked in a headless UE 5.9 editor (2026-12-28): every node and link of both graphs, Substrate
   and legacy, and the instance overrides. Nothing has been compiled or rendered yet.
 
 ```python
 # test: P3_kit_master
-# status: not yet run in Unreal; offline: fake + test_editor_layer_fake.py t_kit_substrate
+# status: graph links checked in headless UE 5.9, block not yet run; offline: fake + test_editor_layer_fake.py t_kit_substrate
 path = KIT + "/M_Kit_Surface"
 if unreal.EditorAssetLibrary.does_asset_exist(path):
     master = unreal.EditorAssetLibrary.load_asset(path)       # reuse; version before rebuilding
+    names = {str(n) for n in unreal.MaterialEditingLibrary.get_vector_parameter_names(master)}
+    assert "RevealColor" in names, "older master, wear shows metal on every piece: build a new version at a new path"
 else:
     master, info = um.build_kit_surface(path)                 # substrate=None follows r.Substrate; reveals="metal"
     assert not info["failed_links"], info["failed_links"]     # each entry lists the pins that exist
@@ -297,6 +304,8 @@ for name, sw in PRESETS.items():
     p = KIT + "/Presets/" + name
     presets[name] = (unreal.EditorAssetLibrary.load_asset(p) if unreal.EditorAssetLibrary.does_asset_exist(p)
                      else um.make_instance(master, p, switches=sw, allow_static=bool(sw)))
+for name, p in presets.items():
+    assert p.get_base_material() == master, "%s sits on another master: use new preset and child paths" % name
 metal_s, metal_v = um.wear_reveal("metal", color=um.METAL_F0["aluminum"])   # what is under the coating
 plaster_s, plaster_v = um.wear_reveal("plaster")
 wood_s, wood_v = um.wear_reveal("wood")

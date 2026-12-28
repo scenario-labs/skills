@@ -45,6 +45,28 @@ class SunConditions(unittest.TestCase):
                 self.assertEqual(rig["exposure"]["max_ev100"], ue_light.CONDITIONS[name]["ev100"])
 
 
+class ConditionFinding(unittest.TestCase):
+    def finding(self, lux, condition):
+        return ue_light.condition_finding("wall", ue_light.ev100_for_illuminance(lux), condition)
+
+    def test_sunlit_ground_and_wall_both_pass(self):
+        for condition, ground, wall in (("late_afternoon", 28000, 82000), ("low_sun", 7000, 52000)):
+            for lux in (ground, wall):
+                with self.subTest(condition=condition, lux=lux):
+                    self.assertEqual(self.finding(lux, condition)["status"], "pass")
+
+    def test_sun_advice_keeps_the_intensity(self):
+        f = self.finding(400, "low_sun")
+        self.assertEqual(f["status"], "warn")
+        self.assertIn("keep the sun at 120,000 lux", f["fix"])
+
+    def test_other_conditions_stay_within_one_stop(self):
+        for reads, status in ((7.4, "pass"), (7.6, "warn"), (5.4, "warn")):
+            self.assertEqual(ue_light.condition_finding("street", reads, "blue_hour")["status"], status)
+        self.assertIsNone(ue_light.condition_finding("street", 5.0))
+        self.assertEqual(ue_light.condition_finding("street", 5.0, target_ev100=5.5)["status"], "pass")
+
+
 class RecordingGraph:
     """Stands in for ue_materials.Graph: nodes are dicts, links go into each target's `pins`."""
 
@@ -122,9 +144,19 @@ class WearReveal(unittest.TestCase):
         for prop, name in (("MP_BASE_COLOR", "RevealColor"), ("MP_METALLIC", "RevealMetallic"), ("MP_ROUGHNESS", "RevealRoughness")):
             self.assertEqual(g.outputs[prop]["pins"]["B"][0]["name"], name)
 
-    def test_unknown_material_is_refused(self):
+    def test_unknown_material_is_refused_before_an_asset_exists(self):
         with self.assertRaises(ValueError):
             um.wear_reveal("glass")
+        with mock.patch.object(um, "new_material") as new_material, self.assertRaises(ValueError):
+            um.build_kit_surface("/Game/M", substrate=True, reveals="glass")
+        new_material.assert_not_called()
+
+    def test_reveal_findings_name_the_instance(self):
+        records = {"/Game/MI": {"scalars": {"RevealMetallic": 1.0}, "vectors": {"RevealColor": (0.1, 0.1, 0.1)}},
+                   "/Game/MI_Old": {"vectors": {"BareMetalF0": (0.2, 0.2, 0.2)}}}
+        found = um.audit_instance_values(records)
+        self.assertEqual({f["asset"] for f in found}, set(records))
+        self.assertTrue(any("/Game/MI:Reveal" in f["message"] for f in found))
 
     def test_audit_checks_the_reveal_apart_from_the_base(self):
         def rules(scalars, vectors):
@@ -137,7 +169,9 @@ class WearReveal(unittest.TestCase):
         plaster_s, plaster_v = um.wear_reveal("plaster")
         self.assertEqual(rules({**plaster_s, "RevealMetallic": 0.5}, plaster_v), {"metallic_not_binary"})
         wood_s, wood_v = um.wear_reveal("wood")
-        self.assertEqual(rules({**wood_s, "RevealMetallic": 1.0}, wood_v), {"metal_too_dark"})
+        self.assertEqual(rules({**wood_s, "RevealMetallic": 1.0}, wood_v), {"metal_too_dark", "metal_f0_low"})
+        # bright in one channel, too dark on average for a metal's F0
+        self.assertEqual(rules({"RevealMetallic": 1.0}, {"RevealColor": (0.9, 0.2, 0.1)}), {"metal_f0_low"})
         # masters built before the reveal parameters keep their metal check
         self.assertEqual(rules({}, {"BareMetalF0": (0.2, 0.2, 0.2)}), {"metal_f0_low"})
 

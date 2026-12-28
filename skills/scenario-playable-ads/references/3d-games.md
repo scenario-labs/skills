@@ -32,7 +32,7 @@ function initWorld() {
   try {
     renderer = new THREE.WebGLRenderer({ canvas: cv, antialias: true });
   } catch (e) {
-    return; // no WebGL: drawWorld draws the sky plate, so the ad still plays
+    return; // no WebGL: the game draws its objects in 2D instead
   }
   renderer.setPixelRatio(1);
   scene = new THREE.Scene();
@@ -60,8 +60,11 @@ function drawWorld(c) {
 }
 ```
 
-- **Without WebGL,** guard every other three.js call the same way (`if (renderer)`). Keep the game
-  state out of the 3D objects, so the 2D fallback still plays.
+- **Without WebGL,** `drawWorld` gives only the sky plate. Draw the player, obstacles and pickups
+  over it in 2D, projected from the game state, or the player sees nothing to play.
+  - So keep that state out of the 3D objects, and guard every other three.js call (`if (renderer)`).
+  - Test it in Chromium with `--disable-3d-apis`. three.js logs its own console errors there; a page
+    error is a bug.
 - **Draw right after `render()`** in the same frame. Then `preserveDrawingBuffer` is not needed.
 - **Cap the WebGL buffer** at 720 px wide with pixel ratio 1. That is sharp enough under a 2D HUD,
   kind to low-end GPUs, and keeps QA runs inside `qa.py`'s wall-clock limit (headless Chromium

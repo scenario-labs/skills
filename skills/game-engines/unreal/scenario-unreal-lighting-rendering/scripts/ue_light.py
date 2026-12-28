@@ -222,9 +222,10 @@ def hsv_linear(h_deg, s, v):
 CONDITIONS = {
     "sunlit": {"ev100": 14.0, "lux": 100000.0, "src": "Gobey chart nlbJwMoj1Dg [00:12:02]; Epic sky doc 120,000 lux at zenith"},
     "cloudy": {"ev100": 10.0, "lux": 20000.0, "src": "Gobey chart [00:12:02]; 5,000 to 20,000 lux [00:20:48]"},
-    # lux here is direct sun on LEVEL GROUND, never the light's Intensity: with a Sky Atmosphere, Intensity is the
-    # sunlight above the atmosphere (Epic Directional Lights doc) and stays 120,000. Computed for the engine's default
-    # atmosphere at the exterior_rig_plan elevation. ev_range: level ground to a wall facing the sun.
+    # late_afternoon and low_sun: lux is direct sun on LEVEL GROUND, never the light's Intensity, which is the sunlight
+    # above the Sky Atmosphere (Epic Directional Lights doc) and stays 120,000. Computed for the engine's default
+    # atmosphere at the exterior_rig_plan elevation. ev_range: level ground to a wall facing the sun; ev100: a look
+    # target inside it.
     "late_afternoon": {"ev100": 13.0, "ev_range": (13.0, 14.5), "lux": 28000.0,
                        "src": "[added] sun at 20 degrees through the default Sky Atmosphere; confirm with the HDR meter"},
     "low_sun": {"ev100": 12.0, "ev_range": (11.0, 14.0), "lux": 7000.0,
@@ -236,6 +237,8 @@ CONDITIONS = {
     "moonlit": {"ev100": 1.0, "lux": 0.5, "src": "Gobey chart [00:12:02]; Epic moon 0.26 lux at zenith"},
     "moonless": {"ev100": -2.0, "lux": 0.001, "src": "Gobey chart [00:12:02]"},
 }
+
+SUN_CONDITIONS = ("sunlit", "late_afternoon", "low_sun")  # lit by the direct sun, whose Intensity stays 120,000 lux
 
 FIXTURES = {  # lumens, kelvin; ranges as (low, high)
     "candle": {"lumens": 12.0, "kelvin": 1900.0, "src": "Gobey chart [00:12:02]"},
@@ -672,9 +675,10 @@ def exterior_rig_plan(condition="blue_hour", moon=False, sun_elevation=None, sun
                       volumetric_fog=True, clouds=False, atmosphere_drives_fog=True, art_moon_lux=None,
                       key_camera_forward=None, key_to_light=None):
     """Physically based exterior (Epic sky doc; Faucher night recipe translated to 5.8).
-    Sun intensity stays at its zenith value with Atmosphere Sun Light on, at every elevation: it is the
+    Sun intensity stays at 120,000 lux with Atmosphere Sun Light on, at every elevation: it is the
     sunlight above the atmosphere, which dims and tints what reaches the ground (Epic Directional Lights
-    doc) [verify with the HDR meter]. CONDITIONS holds the matching ground lux and EV100. The moon is a second atmosphere light (index 1), 0.26 lux physical;
+    doc) [verify with the HDR meter]. For late_afternoon and low_sun, CONDITIONS holds the ground lux and
+    the EV100 range at the default elevation. The moon is a second atmosphere light (index 1), 0.26 lux physical;
     film and gameplay readability push it brighter (Faucher 1LfiYtKDsac [00:01:37]; Argyriou; Oakley).
     key_camera_forward: the key camera's forward vector; the fog's Scattering Distribution then follows
     its angle to the light (scattering_distribution_for); key_to_light overrides the light direction
@@ -1012,7 +1016,7 @@ def light_lint(lights, context=None):
             lux = L.get("intensity")
             idx = L.get("atmosphere_sun_light_index", 0)
             if lux is not None and idx == 0 and lux > SKY["sun_zenith_lux"] * 1.05:
-                out.append(_f("sun_lux", "warn", "sun %.0f lux above 120,000 at zenith" % lux, "120,000 lux", SKY["src"], name, lux))
+                out.append(_f("sun_lux", "warn", "sun %.0f lux above the physical 120,000" % lux, "120,000 lux", SKY["src"], name, lux))
             if lux is not None and idx == 1:
                 out.append(_f("moon_lux", "info", "moon %.3g lux = %.1fx the physical 0.26 lux" % (lux, lux / SKY["moon_zenith_lux"]),
                               "record it as art-directed if above physical", SKY["src"], name, lux))
@@ -1688,6 +1692,25 @@ def _hue_dist(a, b):
     return min(x, 360.0 - x)
 
 
+def condition_finding(name, reads_ev100, condition=None, target_ev100=None, tolerance=None):
+    """condition_ev finding for one region, or None without a target. A sun condition passes anywhere in its
+    ev_range (level ground to a wall facing the sun) plus the tolerance; the others around their ev100."""
+    tol = THRESHOLDS["exposure_tolerance_stops"] if tolerance is None else tolerance
+    c = CONDITIONS.get(condition)
+    target = c["ev100"] if c else target_ev100
+    if target is None:
+        return None
+    sun = condition in SUN_CONDITIONS
+    low, high = c.get("ev_range", (target, target)) if sun else (target, target)
+    d = reads_ev100 - target
+    ok = low - tol <= reads_ev100 <= high + tol
+    fix = ("check the sun's elevation, the clouds and the exposure; keep the sun at 120,000 lux" if sun
+           else "fix light values (lux, lumens) toward the condition, not the exposure")
+    return _f("condition_ev", "pass" if ok else "warn",
+              "%s reads EV100 %.2f vs %s target %.2f (%+.2f)" % (name, reads_ev100, condition, target, d),
+              None if ok else fix, "%s; [added] tolerance" % (c["src"] if c else "brief"), name, d)
+
+
 def frame_report(path, brief=None, reference=None, log_text=None):
     """Lighting checks on one frame. brief: {"use": "gameplay"|"still", "ev100": float (the exposure the
     frame was rendered at, needed for EXR readings), "comp": 0, "regions": {name: {"box" or "mask",
@@ -1753,13 +1776,10 @@ def frame_report(path, brief=None, reference=None, log_text=None):
                                    None if ok else "adjust EV100 (not the lights) until the card sits at the intent", "exposure doc (B = Exposure x L); [added] tolerance",
                                    name, d))
         if role == "condition" and "reads_ev100" in st:
-            target = CONDITIONS[spec["condition"]]["ev100"] if spec.get("condition") in CONDITIONS else spec.get("target_ev100")
-            if target is not None:
-                d = st["reads_ev100"] - target
-                ok = abs(d) <= T["exposure_tolerance_stops"]
-                findings.append(_f("condition_ev", "pass" if ok else "warn",
-                                   "%s reads EV100 %.2f vs %s target %.2f (%+.2f)" % (name, st["reads_ev100"], spec.get("condition"), target, d),
-                                   None if ok else "fix light values (lux, lumens) toward the condition, not the exposure", "Gobey chart; [added] tolerance", name, d))
+            finding = condition_finding(name, st["reads_ev100"], spec.get("condition"), spec.get("target_ev100"),
+                                        T["exposure_tolerance_stops"])
+            if finding:
+                findings.append(finding)
         if role in ("subject", "focal") and st["clipped_frac"] > T["clipped_frac_subject"]:
             findings.append(_f("subject_clipped", "warn", "%s: %.1f%% clipped" % (name, 100 * st["clipped_frac"]), "lower the key or darken the surround", "[added]", name))
         if role in ("playable", "shadow") and st["crushed_frac"] > T["crushed_frac_playable"]:

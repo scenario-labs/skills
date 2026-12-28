@@ -2,7 +2,7 @@
 ue_materials: master materials, instances, Substrate, textures and shader-permutation audits
 for the scenario-unreal-materials skill (UE 5.8 on macOS, Apple Silicon).
 
-STATUS: NOT YET RUN IN UNREAL (UE 5.8 not installed on 2026-09-24).
+STATUS: NOT YET RUN IN UNREAL (UE 5.8 not installed on 2026-09-24), except where a docstring says otherwise.
 - Sections 1 to 8 are pure Python (stdlib only, Python 3.11 compatible, so they also run inside
   the editor). They ran offline with system python3:
   tests/code/unreal-materials/test_ue_materials_offline.py.
@@ -644,6 +644,11 @@ def audit_instance_values(records, roles=None):
     shape. Returns findings with the MI path as asset."""
     roles = roles or PARAM_ROLES
     out = []
+
+    def labelled(path, label, params, kind, material_class=None):  # label in the message, MI path as asset
+        found = check_values(params, kind, material_class, name="%s:%s" % (path, label))
+        out.extend(dict(f, asset=path) for f in found)
+
     for path, rec in sorted(records.items()):
         vals = dict(rec.get("scalars") or {})
         vals.update(rec.get("vectors") or {})
@@ -662,10 +667,12 @@ def audit_instance_values(records, roles=None):
         if by_kind["substrate"]:
             out += check_values(by_kind["substrate"], "substrate", rec.get("class"), name=path)
         if by_kind["reveal"]:  # metalness inputs on both paths
-            out += check_values(by_kind["reveal"], "legacy", rec.get("class"), name="%s:Reveal" % path)
+            reveal = by_kind["reveal"]
+            labelled(path, "Reveal", reveal, "legacy", rec.get("class"))
+            if float(reveal.get("metallic", 0.0)) >= 0.5 and "base_color" in reveal:  # the color is the metal's F0
+                metal_f0.append(("Reveal", reveal["base_color"]))
         for name, v in metal_f0:
-            out += check_values({"f0": v, "metal": True, "diffuse_albedo": (0.0, 0.0, 0.0)}, "substrate",
-                                name="%s:%s" % (path, name))
+            labelled(path, name, {"f0": v, "metal": True, "diffuse_albedo": (0.0, 0.0, 0.0)}, "substrate")
     return out
 
 
@@ -2364,9 +2371,11 @@ def build_kit_surface(path, substrate=None, overwrite=False, textures=None, reve
     Blending on the wear mask (one closure everywhere, Morgan [SqPaL8HS_Lw 00:37:35], so the mask's
     sharpness is an artistic choice, not a cost lever); dirt lerps albedo/F0/roughness before the slab;
     Specular = 0.5 x (1 - cavity) under UseWear (specular occlusion). Legacy: the same masks drive
-    lerps into the root pins. NOT YET RUN IN UNREAL."""
+    lerps into the root pins. Nodes and links checked in headless UE 5.9 (2026-12-28), both paths;
+    never compiled or rendered."""
     if substrate is None:
         substrate = bool(project_uses_substrate())
+    rev_s, rev_v = wear_reveal(reveals)  # refuses an unknown material before any asset exists
     m = new_material(path, overwrite=overwrite)
     textures = textures or {}
     g = Graph(m)
@@ -2458,7 +2467,6 @@ def build_kit_surface(path, substrate=None, overwrite=False, textures=None, reve
     g.link(rough, "", rough_d, "A")
     g.link(dirt_rough, "", rough_d, "B")
     g.link(sw_dirt, "", rough_d, "Alpha")
-    rev_s, rev_v = wear_reveal(reveals)
     rev_col = g.vector("RevealColor", rev_v["RevealColor"], X + 1600, -1000, "Wear", 5)
     rev_met = g.scalar("RevealMetallic", rev_s["RevealMetallic"], X + 1600, -850, "Wear", 6)
     rev_rough = g.scalar("RevealRoughness", rev_s["RevealRoughness"], X + 1600, -700, "Wear", 7)
@@ -2493,7 +2501,7 @@ def build_kit_surface(path, substrate=None, overwrite=False, textures=None, reve
         g.link(rough_d, "", base, "Roughness")
         g.link(sw_det, "", base, "Normal")
         # same helper as the base: metallic 1 gives albedo 0 and F0 = RevealColor, metallic 0 gives
-        # albedo = RevealColor and F0 0.04
+        # albedo = RevealColor and F0 0.04, dimmed by cavity
         rev_helper = g.node("metal2sub", X + 2000, -950)
         g.link(rev_col, "", rev_helper, "Base Color")
         g.link(rev_met, "", rev_helper, "Metallic")

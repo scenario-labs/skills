@@ -38,6 +38,9 @@ look at the frame at full size and as a thumbnail.
 | B10 | Parity: gameplay at the still camera reads as the same place; bright spots bright on every scalability level? | `compare_ground_truth` between setups                                                                 | same verdict on B2 to B5                                                                                    | side-by-side sheet (ue_review `contact_sheet`)   | per-platform overrides as data, not relighting                                             | Argyriou [00:30:14]; Oakley [00:26:05]                                          |
 | B11 | Far view in frame: do distant planes lose contrast and saturation step by step?                               | none                                                                                                  | none                                                                                                        | the far view and the near one, same fog          | fog density and height falloff, then recheck the near view                                 | [added]                                                                         |
 
+B2, sun conditions (`sunlit`, `late_afternoon`, `low_sun`): the pass range runs from level ground to
+a wall facing the sun. Fix the elevation or the exposure and keep the sun at 120,000 lux.
+
 Notes read like a lead writes them: one line each, in the order above, triaged as lighting (move,
 retune a light), look (PPV, project-wide), content (world-building or materials) or budget
 (performance).

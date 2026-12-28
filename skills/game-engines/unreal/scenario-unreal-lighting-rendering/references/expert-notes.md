@@ -200,9 +200,9 @@ Blur Amount 1.0 [00:07:59].
   Complexity view and dump.
 - **VSM**: designed for Nanite; cost is invalidation; stats with `r.ShaderPrintEnable 1`; Source
   Radius or Angle before SMRT counts; Apple Silicon M2 or newer.
-- **Sky and fog**: sun 120,000 lux at zenith, moon 0.26 lux; Mie is already a height fog; shadowed
-  local lights cost about 3x in volumetric fog; fast lights trail; cinematic cvars for clouds and
-  atmosphere.
+- **Sky and fog**: sun 120,000 lux above the atmosphere, moon 0.26 lux; Mie is already a height fog;
+  shadowed local lights cost about 3x in volumetric fog; fast lights trail; cinematic cvars for
+  clouds and atmosphere.
 - **Exposure and color**: EV100 = log2(N^2 / t x 100 / ISO); Exposure = 1 / 2^(EV100 + comp); B =
   Exposure x L; Min = Max disables auto exposure; Local Exposure always with Lumen GI; Film
   project-wide; no Gain for exposure; LUTs only as a quick look; 5.8: ACES 2.0 SDR path, OCIO 2.5.1,
