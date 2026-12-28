@@ -64,7 +64,7 @@ district.
 
 Test both decks at **the same horizontal stations** on stacked routes. At a crossing probe the
 carried street and the passage beneath it in separate narrow vertical intervals. Run the full
-headroom box over the lower path. A projection of the two decks hides a blocked vault. A centreline
+headroom box over the lower path. A projection of the two decks hides a blocked vault. A centerline
 sweep can pass with a pier shoulder in an outside lane. Probe each lane at the turn and sample the
 actual stair noses against the walk plane.
 
