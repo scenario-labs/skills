@@ -1121,6 +1121,7 @@ bigonial
 biharmonic
 bilal
 bilibin
+bilinearly
 binet
 binormals
 birp
@@ -1257,6 +1258,7 @@ hsgrey
 hstack
 htdemucs
 humanik
+hypot
 icosphere
 icospheres
 ijacobs
@@ -1431,6 +1433,7 @@ pixol
 pixols
 pluggnsb
 pocacola
+pointerup
 polies
 polyop
 portra
