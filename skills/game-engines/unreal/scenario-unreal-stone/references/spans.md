@@ -68,7 +68,7 @@ asked.
 | Arch                    | Abutment over span |
 | ----------------------- | ------------------ |
 | Round                   | 0.25               |
-| Pointed, equilateral    | 0.24               |
+| Pointed, equilateral    | 0.23               |
 | Pointed, sharpness 1.25 | 0.23               |
 | Segmental, rise 1/5     | 0.32               |
 

@@ -2,9 +2,11 @@
 
 Who is shown, in what dress and by whose hand: the sheet's `ornament`; what is refused: its `never`.
 
-A sculpture may be generated. Its years never are: a generator gives a clean waxy body and paints
-the rest. Age is cut into the mesh by one script, and the stone is **the building's own matter**, so
-a figure and the wall behind it cannot differ.
+A sculpture may be generated (scenario-3d). **Each run is billed**: unattended, start one only
+inside a budget or a count the task states, trials included; otherwise report the price and stop.
+Its years are never generated: a generator gives a clean waxy body and paints the rest. Age is cut
+into the mesh by one script, and the stone is **the building's own matter**, so a figure and the
+wall behind it cannot differ.
 
 **Status.** Three kings of 3.2 to 3.4 m stand in the engine on a church's front, laid by the
 building's own road, and read from below. The others (to 8.6 m, and the pieces of a fallen twin) are
