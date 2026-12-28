@@ -95,8 +95,9 @@ where its preview goes. Then build `report.md`, and again after each edit of the
 node scripts/preview-3d.mjs --report "$BUNDLE"
 ```
 
-It fails, and leaves no `report.md`, when a preview folder has no line or a line has no preview.
-Never print or paste `preview.md` or the built report: the mesh would fill the agent's context.
+It fails, and leaves no built `report.md`, when a preview folder has no line or a line has no
+complete preview folder. It never replaces a `report.md` written by hand. Never print or paste
+`preview.md` or the built report: the mesh would fill the agent's context.
 
 A viewer never replaces the pictures: every 3D report carries the views and the turntable.
 

@@ -379,6 +379,8 @@ test("the report takes every preview once and never keeps a stale one", (t) => {
   for (const name of ["well", "barrel"]) {
     mkdirSync(join(dir, name));
     writeFileSync(join(dir, name, "preview.md"), mesh(name));
+    writeFileSync(join(dir, name, "views.png"), "png");
+    writeFileSync(join(dir, name, "turntable.mp4"), "mp4");
   }
   const out = join(dir, "report.md");
   const build = (draft) => {
@@ -386,7 +388,9 @@ test("the report takes every preview once and never keeps a stale one", (t) => {
     return buildReport(dir);
   };
   const good = "# T\n\n3D-PREVIEW well\n\n3D-PREVIEW barrel\r\n\nend\n";
-  const built = `# T\n\n${mesh("well")}\n${mesh("barrel")}\nend\n`;
+  const mark =
+    "<!-- Built from draft.md by scripts/preview-3d.mjs --report -->";
+  const built = `${mark}\n# T\n\n${mesh("well")}\n${mesh("barrel")}\nend\n`;
   build(good);
   assert.equal(readFileSync(out, "utf8"), built);
   const bad = {
@@ -394,16 +398,27 @@ test("the report takes every preview once and never keeps a stale one", (t) => {
     "forgotten mesh": ["3D-PREVIEW well\n", /line for barrel/],
     repeated: ["3D-PREVIEW well\n3D-PREVIEW well\n", /bad or repeated/],
     indented: [good.replace("3D-PREVIEW b", "- 3D-PREVIEW b"), /bad or rep/],
-    misspelled: [good.replace("barrel", "barel"), /ENOENT/],
+    misspelled: [good.replace("barrel", "barel"), /barel has no preview\.md/],
   };
   for (const [name, [draft, error]] of Object.entries(bad)) {
     build(good);
     assert.throws(() => build(draft), error, name);
     assert.equal(existsSync(out), false, `${name} kept the old report`);
   }
-  writeFileSync(out, "written by hand");
+  for (const file of ["preview.md", "views.png", "turntable.mp4"]) {
+    const path = join(dir, "well", file);
+    const bytes = readFileSync(path);
+    writeFileSync(path, "");
+    assert.throws(() => build(good), new RegExp(`well has no ${file}`));
+    rmSync(path);
+    assert.throws(() => build(good), new RegExp(`well has no ${file}`));
+    assert.throws(() => build("3D-PREVIEW barrel\n"), /line for well/);
+    writeFileSync(path, bytes);
+  }
+  const byHand = "By hand, with its own mesh:\n\nsolid model\n";
+  writeFileSync(out, byHand);
   assert.throws(() => build(good), /rename it draft\.md/);
-  assert.equal(readFileSync(out, "utf8"), "written by hand");
+  assert.equal(readFileSync(out, "utf8"), byHand);
   rmSync(out);
   const cli = spawnSync(process.execPath, [SCRIPT, "--report", dir]);
   assert.equal(cli.status, 0);

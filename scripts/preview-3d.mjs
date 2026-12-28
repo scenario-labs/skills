@@ -7,7 +7,7 @@
 // for an HTML artifact of its own. The directory must not exist yet, and the report that includes
 // preview.md must sit beside it. The model is only read.
 // --report writes <bundle-dir>/report.md: draft.md with each "3D-PREVIEW <folder>" line replaced by
-// that folder's preview.md. It fails unless every preview folder is used once.
+// that folder's preview.md. It fails unless every preview folder is complete and used once.
 // Needs Blender (BLENDER, then PATH, then the macOS application) and ffmpeg.
 import { spawnSync } from "node:child_process";
 import {
@@ -207,7 +207,13 @@ export function preview(model, out, options) {
       report(basename(model), basename(resolve(out)), gltf, counts, stl),
     );
     mkdirSync(out, { recursive: true });
-    for (const name of readdirSync(done))
+    // preview.md goes last: a copy that stops early must not look complete.
+    for (const name of [
+      "views.png",
+      "turntable.mp4",
+      "turn.html",
+      "preview.md",
+    ])
       writeFileSync(join(out, name), readFileSync(join(done, name)), {
         flag: "wx",
       });
@@ -216,10 +222,14 @@ export function preview(model, out, options) {
   }
 }
 
+const EVIDENCE = ["preview.md", "views.png", "turntable.mp4"];
+const BUILT =
+  "<!-- Built from draft.md by scripts/preview-3d.mjs --report -->\n";
+
 export function buildReport(dir) {
   const out = join(dir, "report.md");
   if (existsSync(out)) {
-    if (!/^solid model$/m.test(readFileSync(out, "utf8")))
+    if (!readFileSync(out, "utf8").startsWith(BUILT))
       throw new Error(`${out} was not built from a draft: rename it draft.md`);
     // A failure below must not leave the previous report ready to publish.
     rmSync(out);
@@ -232,15 +242,23 @@ export function buildReport(dir) {
     if (!folder || used.has(folder))
       throw new Error(`draft.md: bad or repeated marker: ${line}`);
     used.add(folder);
+    const missing = EVIDENCE.filter((name) => {
+      const file = join(dir, folder, name);
+      return !existsSync(file) || !readFileSync(file).length;
+    });
+    if (missing.length)
+      throw new Error(`${folder} has no ${missing.join(", ")}: build it again`);
     return readFileSync(join(dir, folder, "preview.md"), "utf8").trimEnd();
   });
   if (!used.size) throw new Error("draft.md has no 3D-PREVIEW line");
   const unused = readdirSync(dir).filter(
-    (name) => !used.has(name) && existsSync(join(dir, name, "preview.md")),
+    (name) =>
+      !used.has(name) &&
+      EVIDENCE.some((file) => existsSync(join(dir, name, file))),
   );
   if (unused.length)
     throw new Error(`draft.md has no 3D-PREVIEW line for ${unused.join(", ")}`);
-  writeFileSync(out, text.join("\n"), { flag: "wx" });
+  writeFileSync(out, BUILT + text.join("\n"), { flag: "wx" });
   return out;
 }
 
