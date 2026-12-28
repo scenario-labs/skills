@@ -1540,6 +1540,14 @@
       "scenarioAgent": false
     },
     {
+      "name": "scenario-unreal-sites",
+      "description": "Use when a place of several buildings must be composed for Unreal Engine before anything is built: a village, a town with its streets, plots and wall, a camp, a ruin, a harbor, a mine, a temple precinct, an underground complex, or the ranked list of places a region needs. Covers why a place stands there, its history, levels, ways, views, one discovery, room for the body, the camera and a fight (a configuration, off for a film or a visit), and the walk in gray volumes, offline then in the engine. Also when a site reads as boxes on a lawn, streets are dead straight, a landmark looks small, every ruin tells the same story, the camera hits every wall, a fight has no room, a player is trapped or leaves by the way he came, a wall can be jumped, or a plan must be judged before money goes into stone. Terrain and rivers: scenario-unreal-cartography. The buildings: scenario-unreal-buildings. Breaks, heaps, plants: scenario-unreal-ruins.",
+      "group": "Expert tools: Unreal Engine",
+      "path": "skills/game-engines/unreal/scenario-unreal-sites",
+      "expert": true,
+      "scenarioAgent": false
+    },
+    {
       "name": "scenario-unreal-timber",
       "description": "Use when anything of wood, or any roof, must be built for Unreal Engine as real pieces, in any style: a timber house from one sentence, a log or half-timbered house, stave or board walls, a barn, camp or palisade; floors, trusses, joints; a roof of slate, stone, shingle, thatch, tile, boards or turf with its eaves, ridge, valleys, gutters, snow; doors, windows, stairs; hearth, stove, smoke; a wooden ship, winding drum, trestle or log crib. Also when wood looks like wax or plastic, beams float, end in the air or poke through, a roof reads as a slab or a ruled drawing, dots of sun show under slates, a line of light runs under the eave, patches or stripes show from afar, broken boards look like cut paper, a room is dark behind its panes, or one more house costs as much as the first. For the plan, style sheet, checks and laying use scenario-unreal-buildings; walls, arches and stacks of stone scenario-unreal-stone; streets and plots scenario-unreal-sites; decay and ruins scenario-unreal-ruins.",
       "group": "Expert tools: Unreal Engine",
