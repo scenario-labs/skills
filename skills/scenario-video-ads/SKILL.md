@@ -27,9 +27,8 @@ text-free plates.
 Ask the brief once, then run without stopping. The one approval that matters sits between the priced
 storyboard and generation: video is the expensive stage, so the user signs off on the budget table
 first. The concept page and the stills are cheaper checkpoints: show them when someone can answer.
-In a run where nobody can, continue: the brief's spend ceiling stands in for the sign-off, so
-generate video only while the priced board fits it, and the fidelity gate stands in for still
-approval.
+In a run where nobody can, continue: the brief's spend ceiling stands in for the sign-off, so bill
+only while the priced board fits it, and the fidelity gate stands in for still approval.
 
 ## Quick reference
 
@@ -39,7 +38,7 @@ approval.
 | 2. Concept       | One page, anchored to a named famous-ad pattern, shown to the user                                               | [references/storyboard.md](references/storyboard.md)               |
 | 3. Storyboard    | Beats and panels per the objective's rulebook, priced shot by shot with `dry_run`, approved                      | storyboard.md, brief.md                                            |
 | 4. Stills        | Composed natively per delivery ratio, product composited from the real photo, approved before animating          | `scenario-image`, `scenario-consistency`                           |
-| 5. Animate       | Image-to-video per approved still, one camera move, `generateAudio: false` where the schema has it, `wait=false` | `scenario-video`, `scenario-seedance`                              |
+| 5. Animate       | Image-to-video per approved still, one camera move, `generateAudio: false` where the schema has it, `wait=false` | `scenario-video`                                                   |
 | 6. Fidelity gate | Extract frames from every product or character clip, spot-the-difference against the approved reference          | storyboard.md, `scenario-asset-analysis`                           |
 | 7. Audio         | Music generated on the cut's beat grid, voiceover to a word budget, sonic logo                                   | `scenario-audio`, [references/delivery.md](references/delivery.md) |
 | 8. Assemble      | Timeline, text cards from `scenario-text-overlay` as image layers, captions in safe zones                        | `scenario-video-assembly`, delivery.md                             |
@@ -55,15 +54,18 @@ approval.
    page to the user.
 3. Storyboard 7 panels at 2 to 4 seconds each, hero shot designed first, 3 hook variants, 2 inserts
    as cut cover. `dry_run` every planned run, multiply by retry floors, present the budget table.
+   Unattended, bill only while the total fits the brief's ceiling; with no ceiling, report the table
+   and stop.
 4. Stills at 9:16: composite the real bottle into styled plates with an image-edit model,
    baseline-plus-delta prompts. Each still is approved before animating, by the user or by the
    fidelity checklist when nobody can answer: image money is cheap, video money is not.
 5. Animate each approved still: `model_schema_get` first, prompt movement first ("slow push-in over
    4 seconds, the bottle rests fixed in place"), `generateAudio: false` when the schema lists it,
-   `wait=false`. Stop launching at the first 429. On `parallel-custom-jobs` the refused run created
-   no job: keep at most `actionLimit` jobs in flight, launching it and the rest only as `jobs_wait`
-   retires jobs (with none in flight at the refusal, report the items not launched and stop). Other
-   classes follow the `scenario` skill, never a re-submit inside `remainingSeconds`.
+   `wait=false`, then `jobs_wait` until no `pending_job_ids` remain. Stop launching at the
+   first 429. On `parallel-custom-jobs` the refused run created no job: keep at most `actionLimit`
+   jobs in flight, launching it and the rest only as `jobs_wait` retires jobs (with none in flight
+   at the refusal, report the items not launched and stop). Other classes follow the `scenario`
+   skill, never a re-submit inside `remainingSeconds`.
 6. Gate every clip: frame-extract, then one `asset_analyze` call against the checklist. Label drift
    fails the clip; regenerate from the same still, never from the drifted output.
 7. Music at a stated BPM so cuts land on bars; compose the timeline, `scenario-text-overlay` renders

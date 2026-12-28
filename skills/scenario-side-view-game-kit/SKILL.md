@@ -59,8 +59,9 @@ Payload names below (`startImage`, `endImage`, `referenceImages`, `background`, 
 `numOutputs`, `cfgScale`) are the build's schemas' examples: use the fields your pick's
 `model_schema_get` lists. The image pick needs strong layout adherence, a reference-image input, a
 transparent-background option and the template's 1536x1024; if its schema lacks one (a pixel-art
-specialty pick can cap far below that size), take the next ranked pick, even when `recommend` asks
-you to choose between such capped picks.
+specialty pick can cap far below that size), drop that pick for the next ranked one that fits. When
+`recommend` returns `ask_user`, offer the user only the options that fit (unattended: the task's
+choice, else the `scenario` skill's `proceed` rule, applied to those that fit).
 
 ## Worked example
 

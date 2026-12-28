@@ -33,14 +33,15 @@ Never upload the directory wholesale.
 | Image quality    | PNG or JPEG comparison, matched crop and scale                         |
 | Timing or motion | Short H.264 MP4, caption with the time to inspect                      |
 | Audio            | Playable MP4 with waveform, excerpt bounds and original format         |
-| 3D               | Turntable MP4 or matched views, mesh counts and import checks          |
+| 3D               | Orbitable mesh, matched views, turntable MP4, counts, import check     |
 | Benchmark        | Markdown table with baseline, candidate, units, sample count and delta |
 
-Label previews. Verify audio by listening and 3D by opening the model in the test environment.
-Record what passed separately from what the preview shows. For benchmarks, give the task, revisions,
-environment, repeat count, aggregation and failures. Compare like inputs. Keep quotes and measured
-consumption separate per [the protocol](application-test.md#rules-learned-from-past-runs). Include
-small sanitized CSV or JSON samples in fenced blocks.
+Label previews. Verify audio by listening and 3D by opening the model in the test environment. When
+nobody listened, say so in the report and name what was measured instead. Record what passed
+separately from what the preview shows. For benchmarks, give the task, revisions, environment,
+repeat count, aggregation and failures. Compare like inputs. Keep quotes and measured consumption
+separate per [the protocol](application-test.md#rules-learned-from-past-runs). Include small
+sanitized CSV or JSON samples in fenced blocks.
 
 For example, make a ten-second audio preview without overwriting the original:
 
@@ -61,6 +62,80 @@ The hinge stops at 90 degrees at 00:04.
 
 ![](./turntable.mp4)
 ```
+
+### 3D: show the object
+
+A 3D report without a visible object is not publishable. This covers every mesh the verdict rests
+on: generated, edited, or cited from an earlier run. Only a run that involves no mesh is exempt, and
+its report says so.
+
+Build the preview for each GLB. Download other formats with `asset_download` and `format="glb"`:
+
+```bash
+node scripts/preview-3d.mjs "$RUN/assets/well.glb" "$BUNDLE/well"
+```
+
+It needs Blender (set `BLENDER` when it is not on `PATH`) and ffmpeg. It never changes the model,
+and refuses an output folder that exists. It fails on an import error, a missing or unreadable
+texture, or an empty mesh. The folder holds:
+
+- `preview.md`: the report section, about 220 KB. It carries the orbitable mesh, both previews, the
+  counts and the import check.
+- `views.png`: front, side, back, top and three-quarter at one scale, plus one without texture.
+- `turntable.mp4`: 360 degrees in three seconds. An animated model plays the first three seconds of
+  one clip while it turns.
+- `turn.html`: the textured model at 36 angles, turned with the pointer or the arrow keys. It is
+  static HTML with no script.
+
+Look at both media files before publishing: the script proves the import, never the quality.
+
+Write the report text to `draft.md` in `$BUNDLE`. Give each mesh its own line, `3D-PREVIEW well`,
+where its preview goes. Then build `report.md`, and again after each edit of the draft:
+
+```bash
+node scripts/preview-3d.mjs --report "$BUNDLE"
+```
+
+It fails, and leaves no built `report.md`, when a preview folder has no line or a line has no
+complete preview folder. It never replaces a `report.md` written by hand. Never print or paste
+`preview.md` or the built report: the mesh would fill the agent's context.
+
+A viewer never replaces the pictures: every 3D report carries the views and the turntable.
+
+`turn.html` is optional. Publish it first as its own `embedded_html` artifact named `${NAME}-turn`,
+then link it from `draft.md` and tell the reader to select Preview.
+
+Publish the report from `$BUNDLE` with `--attach ./well/views.png --attach ./well/turntable.mp4`.
+Read a 3D report back with `--json name,commitOid,body,url` and
+`--jq '{name, commitOid, url, length: (.body | length)}'` (an issue artifact has no `commitOid`).
+Check the verdict in the browser.
+
+The orbitable mesh is an ASCII STL in a fenced `stl` block, which GitHub renders as a 3D viewer. It
+shows geometry only, reduced to about 1,500 triangles. `--stl-triangles` changes the target.
+
+GitHub loads every report of a PR at once, so their total size decides whether the page opens:
+
+- Twelve reports of 10.5 MB in total took 12 to 15 seconds, or showed "Unable to load artifacts". At
+  2.4 MB in total, the same reports loaded in 4 to 9 seconds.
+- Raise `--stl-triangles` only on a PR with one or two 3D reports.
+- A mesh of many separate parts can stay far above the target: one came out at 19,449 triangles, 2.8
+  MB. Check the size of each `report.md` before publishing.
+- When several meshes share one shape, such as a retexture, keep one `stl` block and point the
+  others to it.
+- After the last report, open one in the browser. A viewer stays blank until it scrolls into view.
+
+What GitHub renders, tested on 2026-12-28:
+
+- **`stl` block in a Markdown artifact**: an orbitable viewer inside the report, on PRs and issues.
+  A 2.4 MB block (17,650 triangles) loaded in about seven seconds.
+- **HTML artifact**: its source, until a signed-in reader selects Preview. On a PR, inline scripts
+  and WebGL then run, but every network request is blocked. On an issue, `<script>` elements do not
+  run.
+- **`.glb` attachment**: refused. `--attach` takes images and videos only.
+- **Signed out**: issue artifacts show, PR artifacts do not.
+
+If the preview cannot be built (no Blender, a failed import), keep the report local and report the
+blocker. A failed import is itself a finding.
 
 ### When reviewers need a small original
 
@@ -152,9 +227,10 @@ After either write, check the saved report:
 gh issue artifact view "$ISSUE_URL" "$NUMBER" --json name,body,url
 ```
 
-**REST for text reports.** With older clients, set `REPO=owner/repo` and use the numeric PR or
-issue. List before writing. Run only the matching write. Use its `number` for `NUMBER` and read back
-the result. PR links take the form `$PR_URL/artifacts/<number>`. Issue responses include `html_url`.
+**REST for text reports.** It uploads no attachments, so it cannot carry a 3D report. With older
+clients, set `REPO=owner/repo` and use the numeric PR or issue. List before writing. Run only the
+matching write. Use its `number` for `NUMBER` and read back the result. PR links take the form
+`$PR_URL/artifacts/<number>`. Issue responses include `html_url`.
 
 ```bash
 gh api --paginate "repos/$REPO/pulls/$PR/artifacts?commit_oid=all"
@@ -200,7 +276,8 @@ gh api "repos/$REPO/issues/$ISSUE/artifacts/$NUMBER" --jq .artifact
 
 ## Verify before linking
 
-Read the saved artifact back. Check its target, name, revision, verdict and every attachment. Each
+Read the saved artifact back. Check its target, name, revision, verdict and every attachment. For a
+3D report, open the page and check that the `stl` viewer, the views and the turntable all show. Each
 local media reference must resolve to the intended GitHub upload. Check the exit status too. A
 partial upload can save a version and still fail. After a timeout or error, list and inspect before
 retrying. Keep working URLs and attach only missing files. For throttling, respect `Retry-After`. If

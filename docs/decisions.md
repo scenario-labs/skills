@@ -86,6 +86,12 @@ extension's local MCP server and nothing else, and now lives in
 - A skill that uses the plugin as one channel among others stays here. `scenario-blender-blockout`
   also runs headless, `scenario-blender-expert` routes all bpy work, and `scenario-3d` works through
   the Scenario MCP server.
+- `scenario-photoshop` follows the same rule: it lives in the
+  [Scenario for Photoshop plugin's repository](https://github.com/scenario-labs/photoshop-plugin),
+  and the Photoshop expert skills here use the plugin as one channel.
+- `scenario-after-effects` does too, in the
+  [Scenario for After Effects plugin's repository](https://github.com/scenario-labs/after-effects-plugin).
+  The After Effects expert skills here drive the application by script, not through the plugin.
 - Those skills still name `scenario-blender`, and the sibling-install sentence beside the name sends
   an agent to `skill_get`, which does not serve it. Hence the note, as for an expert tool.
 - `pnpm style` wants the repository link as well as the `skill_get` phrase: a core skill can already
@@ -137,3 +143,24 @@ process added work:
 Median time from opening to merge was 16.5 hours for the 101 PRs with one report and 49.9 hours for
 the 90 with several. The latter also had more review threads (median three versus one). These
 intervals include review and waiting time. They cannot measure the cost of a validation run.
+
+## Lessons from 50 merged PRs
+
+A review of the 50 PRs merged December 26 to 28, 2026 (#540 to #638) added or widened the rules
+below. The last point is evidence for the application test.
+
+- **Wait for the bot review.** 44 of 49 review threads led to a change. PRs #627 to #630, about
+  13,800 added lines, each merged five seconds after leaving draft, so the bot reported them closed
+  and reviewed nothing. Its warning on #630, a voice cloned with no consent rule, stayed on `main`.
+  #637 waited three hours and got five valid findings.
+- **Search all of `skills/`.** The false claim that `asset_download` defaults to PNG sat in about
+  ten files. It took #575, #599 and #615 to remove.
+- **A budget covers only the step it names.** Unattended testers with a training budget alone spent
+  50 CU (#595) and 10.75 CU (#607) on generations nobody had budgeted.
+- **Draft to 2300 words.** The rule covered expert tools only. 57 of 255 bodies were past 2400, and
+  #609 had to reword #544, whose fix passed the cap once merged with `main`.
+- **Merge the base only when needed.** #573 merged `main` 15 times.
+- **A script fix brings its test.** #540, #541 and #542 fixed Blender scripts without one. #594 and
+  #614 added them later.
+- **Live tests find more than plans.** 53 of the 55 skills tested live in #627 to #630 and #637 had
+  their text changed after the test. 17 of the 26 plan-only tests in #627 needed no fix.

@@ -76,9 +76,9 @@ direction and the subject, not "moodboard 2".
 returned 403 Forbidden at authoring time. It is still a valid `search` seed and `asset_display`
 renders it, but to board it you need your own copy: `asset_download`, `curl -L` the returned URL,
 then `upload_asset` (multipart: `file_name`, `content_type`, `kind`, `file_size`) and
-`upload_asset_complete`. Two things about that copy. `asset_download` returns a png re-encode unless
-you ask for another `format`, so the file can land larger than the original and the upload is sized
-off the copy, not the source. And `upload_asset` answers with `part_size`, `total_parts`, per-part
+`upload_asset_complete`. Two things about that copy. `asset_download` without a `format` returns the
+stored file: take the `content_type` from the `mimeType` it returns, and the `file_size` from the
+file you saved. And `upload_asset` answers with `part_size`, `total_parts`, per-part
 `content_length`, and an `instructions` string: follow those rather than assuming one PUT, because
 anything past `part_size` comes back as several parts. Same path for anything arriving from outside
 Scenario.
