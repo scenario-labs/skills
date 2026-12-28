@@ -81,10 +81,11 @@ asked.
   of water. A pier of a third of the span passed it and fell under the safety its tester had set,
   once one arch was taken away, a crowd put on the other and a flood round its foot (offline, by
   hand statics).
-- **Prove the side wall of a vault at its foot**, on one meter of its length (offline, by hand
-  statics). Find the least push whose line stays inside the ring. Add the weights of vault, fill and
-  wall. The load must cross the foot inside the wall, by a margin written down beforehand, with a
-  crowd on top as well.
+- **Prove the side wall of a barrel vault at its foot**, on one meter of its length (offline, by
+  hand statics). Find the least push whose line stays inside the ring. Add the weights of vault,
+  fill and wall. The load must cross the foot inside the wall, by a margin written down beforehand,
+  with a crowd on top as well. A groin or a ribbed vault pushes at its corners: there, prove the
+  corner, wall and buttress together.
 - One barrel of 2.2 m, sprung 2.1 m up and filled level to 3.74 m: the rule asked 0.55 m, and the
   load crossed the foot 8 cm from the outer face. Kept in the middle half of the wall, it asked
   0.64.
@@ -278,8 +279,8 @@ An example of a style's window, for a sheet that asks for it: two to five times 
 On what was built, each with a broken case, beside the trunk's page `checks`:
 
 - every voussoir is a closed solid, the ring whole, no gap at the crown;
-- the abutment of every arch and vault is as wide as the rule asks, and the side wall of a vault is
-  proved at its foot (1);
+- the abutment of every arch and vault is as wide as the rule asks, and the side wall of a barrel
+  vault is proved at its foot (1);
 - every springing of a vault stands on a wall or a pier;
 - no ray from the room sees the sky through the vault, **and none through the roof above it**: rays
   stop at the vault, so cast twice, with the vault alone and with the roof alone.
