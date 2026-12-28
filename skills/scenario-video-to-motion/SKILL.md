@@ -151,6 +151,8 @@ the performance as video.
 
 ## Footage that captures well
 
+- A real person's photo or video needs that person's consent. Unattended, when the task does not
+  state it, stop and report.
 - One person, full body in frame for the whole clip, feet visible, a static camera, no one crossing
   in front (else see above). Loose clothing and props hide joints.
 - Trim to the move that ships: price follows the clip, and members cap the input. At authoring time
