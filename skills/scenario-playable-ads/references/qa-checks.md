@@ -41,6 +41,14 @@ Run for every network built into `dist/`, on top of the base 19:
 | `{net}_size_ok`                           | the deliverable is under that network's cap                                                     |
 | `package_ok_{net}`                        | ZIP targets hold `index.html` at the root; pangle also `config.json`                            |
 
+With `cfg.ctaPolicy.storeOpenCap: 1` and the pill on, the pill spends the page's only store open.
+`qa.py` then does two things:
+
+- `cta_{net}_store_cap_holds`: a tap on that page's end card button makes no second store call.
+- It opens a fresh page for `cta_{net}_endcard_calls_{api}`, where the button must open the store.
+  Console errors, network requests and analytics count on both pages. Every other check reads the
+  first one.
+
 ## Funnel, language, text and layout checks
 
 Run on every build, on top of the base and per-network checks. On the template with all eleven
