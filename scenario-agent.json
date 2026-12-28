@@ -4,7 +4,6 @@
   "excludedSkills": [
     "scenario",
     "scenario-admin-analytics",
-    "scenario-blender",
     "scenario-blender-2d-animation",
     "scenario-chatgpt-pet-create",
     "scenario-chatgpt-pet-update",

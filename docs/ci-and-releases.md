@@ -58,7 +58,11 @@ of its checks as a separate step:
     non-ASCII characters (a lone `→`), so an unpinned count drifted between machines.
   - It prints a notice, never a failure, once `AGENTS.md` passes 30 KiB, ahead of the 32 KiB cap.
   - It fails a core skill that names an expert tool without saying `skill_get` cannot fetch it.
-- **`pnpm format:check`**: prettier.
+  - It fails a skill file, core or expert, that names a plugin-repository skill (`plugin_skills` in
+    the script) without linking that repository and saying `skill_get` cannot fetch it. It also
+    fails when such a skill has a folder here.
+- **`pnpm format:check`**: prettier. CI skips files unchanged since the last push to `main`, by
+  content, from a cache that a prettier, plugin or config change resets.
 - **`pnpm sync:agent-commands:check`**: the command links and metadata (see
   [agent-commands.md](agent-commands.md)).
 - **`pnpm skill-files`**: supporting files next to a SKILL.md are linked and runnable, a skill's own
@@ -73,6 +77,9 @@ of its checks as a separate step:
     per-folder one, so a new file is checked. `ruff.toml` says how to review and recount them.
 - **`pnpm groupings`**: every skill sits in a `skills.sh.json` grouping, every listed skill exists,
   and the file satisfies the published skills.sh schema.
+- **`pnpm plugins:check`**: every local Markdown link or image in a skill resolves inside its own
+  plugin, a skill's own `README.md` excepted. Someone who picks one group gets only that group's
+  skills, so a link to any other skill breaks.
 - **`pnpm manifest:check`**: the plugin marketplace manifest matches `skills.sh.json`.
 - **`pnpm skills-manifest:check`**: `skills-manifest.json` matches the skill frontmatter,
   `skills.sh.json`, and `scenario-agent.json` ([skills-manifest.md](skills-manifest.md)).
@@ -127,9 +134,9 @@ pointing at this repository, and hook steps read the index through them.
     description the PR grew to within 10 characters of its cap.
   - A PR that changes no skill gets no comment. The job summary adds every skill's totals and the
     other skills near the word cap.
-  - Only `skill-size-comment` can write to the PR. It checks out the dependency-free renderer alone,
-    installs nothing, and validates the report before rendering it.
-  - Its runs for one PR are serialized, and a run whose head is no longer the PR's head writes
+  - Only `skill-size-comment` and `coverage-comment` can write to the PR. Each checks out its
+    dependency-free renderer alone, installs nothing, and validates the report before rendering it.
+  - Their runs for one PR are serialized, and a run whose head is no longer the PR's head writes
     nothing, so an older report never replaces a newer one.
 - `scripts/test-skill-scripts.sh` runs each Python test module, and each vitest suite, as a job of
   its own, one per CPU at a time (`SKILLS_TEST_JOBS` overrides the count).
@@ -139,27 +146,47 @@ pointing at this repository, and hook steps read the index through them.
     no job would pick it up.
   - Each job prints one status line with its duration as it ends, then its full log once all end,
     failures last.
-- `script-tests` splits the full suite across three parallel runners on each Ubuntu release.
-  `ubuntu-24.04` and `ubuntu-26.04` install ffmpeg 6.1 and 8.0 from apt.
-  - `test-timings` reads module and suite durations from the latest successful CI push to `main`.
-    All runners share that snapshot. Each Ubuntu release uses its own timings.
-  - `SKILLS_TEST_SHARD=1`, `2`, or `3` selects a queue. Without it, the script runs every suite.
-    Only tests discovered in the checkout enter the queues.
+- A newer push to a PR cancels its older run. Each push to `main` keeps its own.
+- `test-plan` picks the suites (`scripts/test-plan.mjs`). A push to `main` runs them all.
+  - A PR runs the suites of the skills it touches, and of any skill whose code or tests name one of
+    those skills. An expert family counts as one skill.
+  - Files no test reads (docs, release files, the other workflows) select nothing. Any other shared
+    or unknown file selects every suite, and so does adding or removing a skill.
+  - A test that reads a new shared file outside `skills/` and `tests/` must take that file off the
+    `UNTESTED` list there.
+  - A partial run takes fewer runners, down to none, and skips `pnpm test:meta`.
+  - `validate` checks on every PR that each shipped script has a suite.
+- `script-tests-result` passes when every planned `script-tests` job passed, or when the plan holds
+  none. Require this check in the `main` ruleset, never a `script-tests` job: their number varies.
+- `script-tests` covers two ffmpeg versions, each from its Ubuntu release's apt.
+  - `ubuntu-26.04` (ffmpeg 8.0) splits the full suite across up to four parallel runners.
+  - `ubuntu-24.04` (ffmpeg 6.1) uses up to two, with `SKILLS_TEST_FFMPEG_ONLY=1`: the Python modules
+    that name ffmpeg or ffprobe, and every vitest suite.
+  - In a full run, a Python module naming neither gets failing `ffmpeg` and `ffprobe` stubs. If it
+    calls one, it fails with the fix: name the tool in a comment beside the helper that runs it.
+  - `test-plan` reads module and suite durations from the latest successful CI push to `main`. All
+    runners share that snapshot. Each Ubuntu release uses its own timings.
+  - `SKILLS_TEST_SHARD=2/4` selects the second of four queues. Without it, the script runs all. Only
+    tests discovered in the checkout enter the queues.
   - `scripts/test-shards.mjs` assigns the longest jobs first to the runner with the least estimated
-    work. It reserves time for `pnpm test:meta` on shard 2 and Vitest coverage on shard 3.
+    work. In the full suite, it reserves time for `pnpm test:meta` on shard 2 and Vitest coverage on
+    the last shard.
+  - A module runs whole on one runner, so the slowest one sets the shortest possible job. Split a
+    module past about 100 seconds on CI before adding a runner.
   - New jobs use the median known duration until a successful push to `main` records their time.
     Without timings, the planner distributes jobs evenly by path. The lookup times out after 15
     seconds.
-  - Each runner is the coverage for one ffmpeg version, so both stay named, never `ubuntu-latest`.
-  - When a newer LTS runner ships, add it as a new entry rather than renaming an existing one.
+  - Each release is the coverage for one ffmpeg version, so both stay named, never `ubuntu-latest`.
+  - When a newer LTS runner ships, give it the full suite and move the previous one to the
+    ffmpeg-only jobs, rather than renaming an entry.
   - The runner's apt mirror sometimes stalls for half an hour, so each leg caches its ffmpeg .debs.
     The key hashes the exact package list, so an Ubuntu update downloads only what changed.
   - Each job stops after 20 minutes to limit stalls.
   - Never hardcode a count derived from a probed duration in a test. ffmpeg 8 reports an MP3's
     gapless duration, while 6.1 and 7.1 include the encoder padding.
-  - The `ubuntu-24.04` jobs run with `COVERAGE=1`. Shard 3 runs all core vitest suites together for
-    one Cobertura report. The vitest table stays in its step log.
-  - The read-only `coverage` job combines all three Python data files before generating the
+  - The `ubuntu-26.04` jobs set `COVERAGE=1`. The last shard runs all core vitest suites together
+    for one Cobertura report. The vitest table stays in its step log.
+  - The read-only `coverage` job combines every shard's Python data file before generating the
     Cobertura report and posting the Python table to its job summary.
   - Coverage spans core skills only (`.coveragerc`). Expert-tool scripts mostly run inside their
     host application, which coverage.py cannot follow.
@@ -167,7 +194,13 @@ pointing at this repository, and hook steps read the index through them.
     `include_namespace_packages`, since skill script folders hold no `__init__.py`. vitest takes the
     JavaScript and TypeScript of every core skill shipping some, suite or not.
   - It reports without a threshold, so a drop never fails CI.
-- Python CI installs `tests/requirements-ci.txt` with hash checks and wheels only.
+  - A partial run reports per skill instead (`scripts/skill-coverage.mjs`). GitHub's comment
+    compares the whole repository, so there the skipped suites would count as 0%.
+    - `coverage-comment` posts one comment, updated once a push's tests pass: each core skill whose
+      suite ran, next to its figure in the latest successful `main` run. When that report cannot be
+      downloaded, the comment says so and shows the PR's figures alone.
+    - A fork or Dependabot PR gets the table in the `coverage` job summary only.
+- Python CI installs `tests/requirements-ci.txt` through uv, with hash checks and wheels only.
   `SKILLS_TEST_USE_SYSTEM_PYTHON=1` keeps tests and coverage in that verified environment. Local
   runs still resolve each suite's `requirements.txt` through uv. After changing a suite's
   requirements, regenerate the lock:
@@ -221,12 +254,14 @@ pointing at this repository, and hook steps read the index through them.
   pipeline through the `bpy` module.
   - The `script-tests` suites reach those scripts through a stand-in `bpy`, and coverage.py cannot
     follow into Blender, so this job is the one check that they still run in Blender.
+  - It also runs `scripts/preview-3d.test.ts`, the 3D preview of validation reports. Its live tests
+    skip in `script-tests`, where its other tests still run.
   - It triggers only on changes to those scripts, their tests, or the Blender setup.
   - It installs Blender through `.github/actions/install-blender`, shared with `blender.yml`. Keep
     both workflows on the same `BLENDER_RELEASE`.
   - A skip fails the job, since a skipped suite means Blender or `bpy` never started.
-- `upload-coverage` sends both Cobertura reports to GitHub code coverage (part of Code Quality),
-  which shows each PR's percentage against `main`.
+- `upload-coverage` sends a full run's two Cobertura reports to GitHub code coverage (part of Code
+  Quality), which shows each PR's percentage against `main`.
   - It needs code coverage enabled in the repository's Code Quality settings.
   - Fork PRs skip it: their token cannot hold `code-quality: write`.
   - Separate labels (`code-coverage/python`, `code-coverage/vitest`) keep the two reports apart.

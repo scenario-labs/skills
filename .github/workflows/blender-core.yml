@@ -2,7 +2,8 @@ name: Blender core scripts
 
 # Runs the core skills' Blender-hosted scripts in a real Blender: blender-2d-animation's
 # build_scene.py and orbit-views' render_grounded.py through the binary, patina-retexture's
-# pipeline through the bpy module. The CI workflow's script-tests job has no Blender, so these
+# pipeline through the bpy module. It also runs the validation reports' 3D preview
+# (scripts/preview-3d.mjs). The CI workflow's script-tests job has no Blender, so these
 # suites skip there and its other suites reach the scripts through a stand-in bpy. Only changes to
 # those scripts, their tests, or the Blender setup trigger it: the download is about 380 MB.
 on:
@@ -14,6 +15,9 @@ on:
       - "tests/scenario-blender-2d-animation/**"
       - "tests/scenario-orbit-views/**"
       - "tests/scenario-patina-retexture/**"
+      - "scripts/preview-3d*"
+      - "vitest.meta.config.ts"
+      - "scripts/lib/preview_3d.py"
       - ".github/actions/install-blender/**"
       - ".github/workflows/blender-core.yml"
   push:
@@ -25,6 +29,9 @@ on:
       - "tests/scenario-blender-2d-animation/**"
       - "tests/scenario-orbit-views/**"
       - "tests/scenario-patina-retexture/**"
+      - "scripts/preview-3d*"
+      - "vitest.meta.config.ts"
+      - "scripts/lib/preview_3d.py"
       - ".github/actions/install-blender/**"
       - ".github/workflows/blender-core.yml"
   workflow_dispatch:
@@ -72,6 +79,44 @@ jobs:
           set -o pipefail
           python -B -m unittest discover -s tests/scenario-orbit-views -p test_render_grounded_blender.py -v 2>&1 | tee orbit.log
           if grep -q "skipped 'Blender not found" orbit.log; then exit 1; fi
+      # Last: its Node and ffmpeg setup must not hold back the checks above.
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+      # Reuses the ffmpeg .debs the CI workflow's ubuntu-24.04 leg caches; a miss downloads them.
+      - name: Resolve ffmpeg packages
+        id: apt
+        run: |
+          sudo apt-get update -o Acquire::Retries=3 -o Acquire::http::Timeout=30
+          echo "key=$(sudo apt-get install --print-uris -qq ffmpeg | sha256sum | cut -c1-16)" >> "$GITHUB_OUTPUT"
+      - name: Restore ffmpeg packages
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/apt-archives
+          key: apt-ffmpeg-ubuntu-24.04-${{ steps.apt.outputs.key }}
+          restore-keys: apt-ffmpeg-ubuntu-24.04-
+      - name: Install ffmpeg
+        # The archives directory belongs to the runner user, which apt's _apt sandbox cannot write.
+        run: |
+          mkdir -p ~/apt-archives/partial
+          sudo apt-get install -y \
+            -o Dir::Cache::archives="$HOME/apt-archives" \
+            -o APT::Sandbox::User=root \
+            -o Acquire::Retries=3 -o Acquire::http::Timeout=30 \
+            ffmpeg
+          ffmpeg -version | head -n 1
+      - name: 3D preview for validation reports
+        env:
+          BLENDER: ${{ steps.blender.outputs.path }}
+        run: |
+          set -o pipefail
+          pnpm test:meta scripts/preview-3d.test.ts 2>&1 | tee preview.log
+          # A skip here means Blender did not start: fail instead.
+          if grep -q "skipped" preview.log; then exit 1; fi
 
   module:
     name: bpy module on Linux

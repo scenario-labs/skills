@@ -10,10 +10,15 @@
     "ios": "https://apps.apple.com/app/game-name/id0000000000",
     "android": "https://play.google.com/store/apps/details?id=com.example.game"
   },
-  "genre": { "family": "puzzle", "id": "sort-puzzle" },
+  "genre": {
+    "family": "puzzle",
+    "id": "sort-puzzle"
+  },
   "product_model": "hybrid-casual",
   "game_description": "In the user's words: what the player does, what makes it fun, what the ad should show. Required when genre is \"other\".",
   "ad_networks": ["meta", "google"],
+  "orientation": "both",
+  "languages": ["en"],
   "hook": {
     "id": "power-spike",
     "label": "One line the ad promises",

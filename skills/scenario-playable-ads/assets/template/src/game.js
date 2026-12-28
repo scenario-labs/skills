@@ -89,12 +89,34 @@
     ufx.text(p.x, p.y - 40, "+1", { size: 44, color: "#ffd23a" });
     PA.audio.play("pop", 0.7, 0.9 + Math.random() * 0.25); // the runtime caps repeats at ~3 a second
     PA.emit("pop", { score: G.score });
-    if (!G.payoff && G.score >= PAYOFF_AT) payoff();
+    // the payoff needs something left to pop on screen: a "MEGA POP! +0" over an empty sky waits (see update)
+    if (!G.payoff && G.score >= PAYOFF_AT && onScreen() > 0) payoff(p);
   }
-  function payoff() {
+  function onScreen() {
+    const h = PA.view.h;
+    return G.pieces.filter(function (q) {
+      return q.y - q.r < h; // at least partly in view
+    }).length;
+  }
+  function payoff(last) {
     // the signature moment: everything on screen pops, music ducks under the big sound
     G.payoff = true;
     const n = G.pieces.length;
+    // where the payoff happens, so QA can check that no banner sits on it (qa().payoffRect). The piece that
+    // triggered it, if any, counts in the box.
+    const at = last ? G.pieces.concat([last]) : G.pieces,
+      xs = at.map(function (p) {
+        return p.x;
+      }),
+      ys = at.map(function (p) {
+        return p.y;
+      });
+    G.payoffBox = {
+      x0: Math.min.apply(0, xs) - 40,
+      y0: Math.min.apply(0, ys) - 40,
+      x1: Math.max.apply(0, xs) + 40,
+      y1: Math.max.apply(0, ys) + 40,
+    };
     G.pieces.slice().forEach(function (p, i) {
       PA.after(i * 0.06, function () {
         if (G.pieces.indexOf(p) >= 0) {
@@ -114,28 +136,29 @@
     PA.flash("#fff", 0.5, 0.35);
     PA.audio.duck(0.12, 1.4);
     PA.audio.play("payoff", 1);
-    G.banner = { text: "MEGA POP!", sub: "+" + n, t: 0 };
+    G.banner = { text: PA.t("mega"), sub: "+" + n, t: 0, mega: true };
     PA.after(
       1.4,
       function () {
-        if (G.banner && G.banner.text === "MEGA POP!") G.banner = null;
+        if (G.banner && G.banner.mega) G.banner = null;
       },
       true,
     );
     PA.emit("payoff", { popped: n, score: G.score });
   }
-  function resultText(why) {
-    // honest result text, read from the real state
+  function resultText() {
+    // honest result text, read from the real state. An idle ending says how far the player got, never "time
+    // out": the round clock still had seconds left.
     const left = GOAL - G.score;
-    if (left <= 0) return { text: "GOAL REACHED!", sub: G.score + " popped" };
-    const head =
-      why === "idle" ? "TIME OUT!" : left <= 10 ? "SO CLOSE!" : "NICE TRY!";
-    return { text: head, sub: left + " to go!", color: "#ff8ac8" };
+    if (left <= 0)
+      return { text: PA.t("win"), sub: PA.t("popped", { n: G.score }) };
+    const head = left <= 10 ? PA.t("close") : PA.t("tryAgain");
+    return { text: head, sub: PA.t("toGo", { n: left }), color: "#ff8ac8" };
   }
   function finish(why) {
     G.phase = "result";
     G.result = G.score >= GOAL ? "win" : "close";
-    G.banner = Object.assign(resultText(why), { t: 0 });
+    G.banner = Object.assign(resultText(), { t: 0 });
     PA.audio.duck(0.15, 2.5);
     PA.audio.play(G.result === "win" ? "win" : "fail", 1);
     if (G.result === "win")
@@ -206,6 +229,8 @@
       return;
     }
     if (!G.started) return; // the gameplay clock is held until the first touch
+    // a payoff earned on an empty screen fires as soon as a piece rises into view
+    if (!G.payoff && G.score >= PAYOFF_AT && onScreen() > 0) payoff(null);
     G.t += dt;
     G.spawnT -= dt;
     if (G.spawnT <= 0) {
@@ -230,6 +255,19 @@
   }
 
   // ---------- draw ----------
+  // A level laid out on the plate (pins, a board, a path) needs every part on screen: set WORLD to the plate's
+  // units and place things with worldFit(), which fits the world inside the screen on tall and tablet screens. The
+  // bands around it come from PA.draw.plate (the plate's edge, mirrored). A free layout like this template's keeps
+  // WORLD null (cover fit).
+  // Draw the level inside c.translate(f.x, f.y); c.scale(f.s, f.s). Draw the HUD, D.banner, D.ctaPill and the hint
+  // hand after c.restore(), in view coordinates: those helpers center on PA.view, not on the world.
+  const WORLD = null; // e.g. { w: 720, h: 1280 }
+  function worldFit() {
+    if (!WORLD) return { s: 1, x: 0, y: 0 }; // a free layout: no world to fit
+    const v = PA.view,
+      s = Math.min(v.w / WORLD.w, v.h / WORLD.h);
+    return { s: s, x: (v.w - WORLD.w * s) / 2, y: (v.h - WORLD.h * s) / 2 };
+  }
   function drawBg(c) {
     const v = PA.view,
       bg = PA.img.bg,
@@ -242,6 +280,17 @@
       bg.width * s,
       bg.height * s,
     );
+    if (WORLD) {
+      // v5: the bands a tall or wide screen leaves around the world are filled from the plate's own edge, mirrored
+      // and fading to dark: never a dimmed copy of the plate (it reads as a repeated strip with a hard seam)
+      const f = worldFit();
+      PA.draw.plate(c, bg, {
+        x: f.x + sh.x,
+        y: f.y + sh.y,
+        w: WORLD.w * f.s,
+        h: WORLD.h * f.s,
+      });
+    }
   }
   function drawPieces(c) {
     const waitGlow = !G.started;
@@ -303,7 +352,7 @@
     c.lineWidth = 6;
     c.strokeStyle = INK;
     c.stroke();
-    D.text(c, "POP " + GOAL + " IN " + ROUND_S + "S!", 0, 50, { size: 46 });
+    D.text(c, PA.t("hook", { goal: GOAL, secs: ROUND_S }), 0, 50, { size: 46 });
     c.restore();
   }
   function drawHint(c) {
@@ -339,12 +388,12 @@
         hero: "hero",
         logoMaxH: 220,
         heroH: 150,
-        title: r ? r.text : "CAN YOU POP " + GOAL + "?", // untouched viewers get the promise, not a result
+        title: r ? r.text : PA.t("promise", { goal: GOAL }), // untouched viewers get the promise, not a result
         titleColor: G.result === "win" ? "#ffd23a" : "#ff8ac8",
-        tagline: r ? r.sub : "Tap to pop them all",
+        tagline: r ? r.sub : PA.t("tagline"),
         stats: [
-          { label: "POPPED", value: String(G.score) },
-          { label: "GOAL", value: String(GOAL) },
+          { label: PA.t("statPopped"), value: String(G.score) },
+          { label: PA.t("statGoal"), value: String(GOAL) },
         ],
         replay: function () {
           PA.emit("replay");
@@ -368,6 +417,7 @@
     update: update,
     draw: draw,
     onDown: onDown,
+    onTap: onDown, // a second finger's tap pops too: the verb is a tap, not a drag
     // QA snapshot: phase, scale, progress (only grows with gameplay), and every tap target in client px
     qa: function () {
       const v = PA.view;
@@ -386,6 +436,17 @@
           .map(function (p) {
             return PA.toClient(p.x, p.y - (G.started ? p.vy * 0.03 : 0));
           }),
+        // v5: how big the payoff is on screen right now (0 when none). A storyboard "best" trigger keeps the frame
+        // where it peaks: give the area fraction of the payoff object (a cascade, a boss) or, as here, a proxy
+        payoff: G.banner && G.banner.mega ? Math.min(1, G.banner.t / 0.5) : 0,
+        // v6: the payoff's box in client pixels (the burst here; the payoff object in a real game)
+        payoffRect: G.payoffBox
+          ? (function (b) {
+              const a = PA.toClient(b.x0, b.y0),
+                z = PA.toClient(b.x1, b.y1);
+              return { x: a.x, y: a.y, w: z.x - a.x, h: z.y - a.y };
+            })(G.payoffBox)
+          : null,
         empty: PA.toClient(6, v.h * 0.45), // never near a piece or the mute button
         cta: PA.toClient(v.w / 2, v.h * 0.76 + 58),
       };

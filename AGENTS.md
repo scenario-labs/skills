@@ -57,15 +57,17 @@ publicly shareable language only.
 
 - Reference only public surfaces: scenario.com, app.scenario.com, help.scenario.com (the Scenario
   Knowledge Base), mcp.scenario.com and its `/docs`, docs.scenario.com, the public model catalog,
-  and the Scenario for Blender extension's public repository and releases
+  the Scenario for Blender extension's public repository and releases
   (github.com/scenario-labs/blender-plugin) with its `docs/MCP.md` tool reference and handbook at
-  blender.scenario.com.
+  blender.scenario.com, and the Scenario for Photoshop plugin's public repository
+  (github.com/scenario-labs/photoshop-plugin) with its `docs/MCP.md` and `docs/spec/MCP.md`.
 - Never reference internal repositories, source file paths, internal hostnames or environments,
   internal project or team names, customer names, real team/project/API identifiers, credentials,
   pricing internals, or unreleased features.
 - Every fact must be verifiable from public surfaces: the tool reference at
-  mcp.scenario.com/docs/tools, the Blender extension's `docs/MCP.md` for its local tools, live
-  public catalog searches. A fact knowable only from internal sources stays out.
+  mcp.scenario.com/docs/tools, the Blender extension's and the Photoshop plugin's `docs/MCP.md` (and
+  the plugin's `docs/spec/MCP.md`) for their local tools, live public catalog searches. A fact
+  knowable only from internal sources stays out.
 - In doubt, treat it as internal: ask, or drop it. Example: no internal repository naming.
 
 ## Authoring contract
@@ -98,6 +100,8 @@ uvx --python 3.12 --from "git+https://github.com/agentskills/agentskills.git#sub
 - Why these numbers: after compaction, Claude Code re-attaches each invoked skill's first 5000
   tokens from a shared 25,000-token pool. Derivation, and why no line cap:
   [docs/decisions.md](docs/decisions.md#word-budget).
+- Draft a body to about 2300 words, so review fixes fit under the cap. A body already past 2300
+  trims before it grows.
 - Over budget? Trim first, split last.
   - The body loads on every trigger. A linked file loads only when the agent follows the link.
   - Facts every run needs stay in the body. A linked file holds only situational content: deep
@@ -173,7 +177,8 @@ uvx --python 3.12 --from "git+https://github.com/agentskills/agentskills.git#sub
   - A capability the MCP server does not expose is a gap to report, not one to bridge with an API
     call.
   - Fetching a URL an MCP tool already returned (`asset_download` then `curl -L`) is not an API
-    call.
+    call. Neither is checking the saved file with a local tool (`ffprobe`, `ffmpeg` frames), unless
+    the skill wants a Scenario job as the audit trail.
 - Scripts are the exception.
   - A script under `skills/<name>/scripts/` may use the official public SDK where it is the better
     tool, whether a maintainer runs it or a skill has an agent run it.
@@ -191,11 +196,21 @@ uvx --python 3.12 --from "git+https://github.com/agentskills/agentskills.git#sub
   ([why](docs/decisions.md#no-install-commands-in-skills)).
   - `skill_get` serves core skills only. A core skill naming an expert tool says it installs
     locally, so `skill_get` cannot fetch it (`pnpm style` checks).
+- A skill that depends entirely on a Scenario plugin for another application lives in that plugin's
+  repository, never here ([why](docs/decisions.md#plugin-skills-live-in-the-plugin-repository)).
+  Today: `scenario-blender`, `scenario-photoshop` and `scenario-after-effects`, in the repositories
+  of the Scenario for Blender extension and the Scenario for Photoshop and After Effects plugins.
+  - A skill that uses the plugin as one channel among others stays here. Each of its files naming
+    the plugin's skill links that repository and says `skill_get` cannot fetch it (`pnpm style`
+    checks).
 - Every ask, approval, and paid step says what happens unattended: the task's answer, else a named
   default or stop and report.
   - Unattended, billed work starts only inside a budget or count the task states; otherwise report
-    the price and stop.
+    the price and stop. A budget covers only the step it names: one for training does not cover
+    generation.
   - Never claim a confirmation the host or server does not enforce: the agent then spends unasked.
+- A skill that sends a real person's face, voice or body to a model asks for that person's consent.
+  Unattended, when the task does not state it, stop and report.
 - No disclosure marks: a skill never tells an agent to burn AI-disclosure marks, badges, or
   compliance overlays into generated content, by default or as an option. The skills serve
   professionals who own their distribution compliance; the pipeline does not decide it for them.
@@ -218,8 +233,8 @@ These rules cover skill bodies and references, scripts, commit messages, PR text
   serves, and link to a rule in this file rather than restate it.
 - Before cutting a passage as a duplicate, compare the two item by item. Topic overlap is not
   content overlap, and nothing tests whether a fact that used to be present still is.
-- Changing a rule: search the skill's folder (and the `scenario` skill, for a shared rule) for the
-  topic, and update or delete every other statement of it in the same PR.
+- Changing a rule or a tool fact: search all of `skills/` for the topic, not only the skill's
+  folder, and update or delete every other statement of it in the same PR.
 - A comment records only what the code cannot say: a constraint, a trap that already bit someone, a
   why not visible in the lines below. Never narrate the next line. A stale comment costs more than a
   missing one.
@@ -239,7 +254,8 @@ These rules cover skill bodies and references, scripts, commit messages, PR text
 - a table cell past 200 characters, anywhere in a staged file, so old tables convert when next
   edited;
 - a sentence past 40 words, on added lines only;
-- "workflow" on added lines outside the workflow skills.
+- "workflow" on added lines outside the workflow skills;
+- a weasel word ("very", "probably", "simply") on added lines, outside quotes and code.
 
 Before, one 84-word sentence:
 
@@ -277,8 +293,8 @@ steps, procedure, or pipeline.
 
 ## Expert tools
 
-`skills/dcc/` (ZBrush, Blender, Maya, 3ds Max, After Effects) and `skills/game-engines/` (Unreal
-Engine, Unity, Godot, Roblox Studio) hold teams of skills, ported from Emmanuel de Maistre's
+`skills/dcc/` (ZBrush, Blender, Maya, 3ds Max, After Effects, Photoshop) and `skills/game-engines/`
+(Unreal Engine, Unity, Godot, Roblox Studio) hold teams of skills, ported from Emmanuel de Maistre's
 expert-skill build projects. They drive applications installed on the user's machine through their
 Python, bridges, MCP servers, and command lines.
 
@@ -291,6 +307,8 @@ Python, bridges, MCP servers, and command lines.
   [docs/expert-tools.md](docs/expert-tools.md). The authoring contract applies there with
   differences: no MCP rules, longer descriptions and bodies, family-level tests instead of a suite
   per skill, and the expert groupings last.
+- A family or skill that calls Scenario models (Photoshop, the Blender blockout skill) follows the
+  Scenario MCP rules for those steps.
 
 ## Authoring aids
 
@@ -378,9 +396,12 @@ Python, bridges, MCP servers, and command lines.
   - `/pr-handle-comments` answers review threads.
 - `/skills:pr-handle <PR>` (`.claude/commands/skills/`) handles a whole PR: it adds the fork
   quarantine, the discovery and script audits, and the validation decision to `/pr-handle-comments`.
-- A PR body follows the template, "What and why" in two sentences at most. It links the report
-  `/skills:validate` posts as a PR comment.
-- Update a pushed PR branch by merging its base into it. Never rebase or force-push a pushed branch.
+- A PR body follows the template, "What and why" in two sentences at most. Link each verified
+  [validation artifact](docs/validation-evidence.md) with its mode, tested SHA and verdict.
+- Update a pushed PR branch by merging its base into it, only for a conflict or code the PR needs.
+  Never rebase or force-push a pushed branch.
+- After a PR leaves draft, wait for the bot review. Answer its findings and pre-merge warnings
+  before merging ([why](docs/decisions.md#lessons-from-50-merged-prs)).
 - A branch built on an open PR's branch targets that branch, never `main`, and its body names the
   parent. After the parent lands, merge `main` into it.
 - release-please cuts releases (`.github/workflows/release-please.yml`, configured in
@@ -422,24 +443,23 @@ never its copy `.cursor/BUGBOT.md`.
   folder; its suite tests that.
 - Scripts run on macOS, Linux, and Windows unless the skill names an OS: text opened as UTF-8, a
   fallback for every POSIX-only call, shell under Bash 3.2, the oldest Python documented for it.
-- `pnpm test` runs every suite and fails when a core skill's script has no suite; CI runs it on
-  every push and PR, on two ffmpeg versions ([docs/ci-and-releases.md](docs/ci-and-releases.md#ci)).
-  It is not in the pre-commit hook, since suites may need system tools such as ffmpeg.
+- `pnpm test` runs every suite and fails when a core skill's script has no suite. CI runs it on
+  `main`, and on a PR the suites its changes can affect, on two ffmpeg versions
+  ([docs/ci-and-releases.md](docs/ci-and-releases.md#ci)). It is not in the pre-commit hook, since
+  suites may need system tools such as ffmpeg.
 - A `tests/<name>/requirements.txt` declares extra Python dependencies.
   - Locally, `pnpm test` runs that suite under uv with them on Python 3.12, CI's version, and falls
     back to the bare `python3` only when uv is missing.
   - CI installs only hashed locks: after changing a suite's requirements, regenerate the locks
     covering it ([docs/ci-and-releases.md](docs/ci-and-releases.md#ci)).
-- `pnpm test` also runs `pnpm test:meta`, the regression suites of the repo's scripts and hooks.
+- `pnpm test` also runs `pnpm test:meta`, the vitest suites of the repo's scripts and hooks.
 - `pnpm test:coverage` runs the shipped-script suites with line coverage of core skills, report only
   ([docs/ci-and-releases.md](docs/ci-and-releases.md#ci)).
 - Before merging a new or changed skill, run the application test. Mechanical validation checks the
   format; the application test checks whether the skill actually teaches. When it may be skipped:
   [docs/application-test.md](docs/application-test.md#when-to-run-it).
-- `/skills:validate <name>` (`.claude/commands/skills/`) drives that test: a clean-room agent runs
-  the working-tree copy against the real MCP server, in a team and project you choose. The graded
-  report goes to the branch's PR; with none, it asks what to do. `--plan-only` runs the zero-cost
-  planning variant.
+- `/skills:validate <name>` runs a clean-room test in the chosen scope. Publish the report and
+  evidence together as a PR artifact. `--plan-only` costs nothing. `--no-post` keeps files local.
 - Before running or grading an application test, read
   [docs/application-test.md](docs/application-test.md): the protocol, plus the rules learned from
   past runs (MCP argument traps, `usage` and CU attribution, video checks, paid-run discipline).

@@ -15,7 +15,8 @@ TEMPLATE = SKILL / "assets" / "template"
 RUNTIME = SKILL / "assets" / "runtime" / "runtime.js"
 FONT = SKILL / "assets" / "fonts" / "fredoka" / "Fredoka-Bold.woff2"
 HAS_FFMPEG = shutil.which("ffmpeg") is not None
-NETWORKS = ["meta", "google", "applovin", "unity", "mraid", "moloco", "mintegral", "liftoff", "pangle", "web"]
+NETWORKS = ["meta", "google", "applovin", "unity", "mraid", "moloco", "mintegral", "liftoff", "pangle",
+            "ironsource", "chartboost", "web"]
 ZIPPED = ["meta", "google", "liftoff", "pangle"]
 EXITAPI = "https://tpc.googlesyndication.com/pagead/gadgets/html5/api/exitapi.js"
 PANGLE_SDK = "https://sf16-muse-va.ibytedtos.com/obj/union-fe-nc-i18n/playable/sdk/playable-sdk.js"
@@ -44,6 +45,26 @@ def rgba(path):
 
     with Image.open(path) as im:
         return np.asarray(im.convert("RGBA"))
+
+
+def build(project, *args, check=True):
+    """build.py as a test build: the placeholder art names no source frame, which a delivery build refuses."""
+    return run(SCRIPTS / "build.py", project, "--draft", *args, check=check)
+
+
+PRESETS = SKILL / "assets" / "presets"
+
+
+def new_preset_project(parent, genre, name="demo", config=None):
+    """A preset's Start: copy the preset and the runtime, take a config, draw placeholders, prepare the assets."""
+    project = Path(parent) / name
+    shutil.copytree(PRESETS / genre, project)
+    shutil.copy(project / (config or "config.example.json"), project / "config.json")
+    (project / "runtime").mkdir()
+    shutil.copy(RUNTIME, project / "runtime" / "runtime.js")
+    run(SCRIPTS / "preset_placeholders.py", project, "--font", FONT)
+    run(SCRIPTS / "prep_assets.py", project)
+    return project
 
 
 def new_project(parent, name="demo"):

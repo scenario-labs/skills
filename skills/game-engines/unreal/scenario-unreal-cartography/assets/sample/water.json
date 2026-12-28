@@ -1,0 +1,55 @@
+{
+	"doc": "Water acceptance cases. Metres, east and north, grades in rise per run. Each case starts on a fresh grid. The terrain cases use a square centred at the origin with both edges sampled.",
+	"W11": {
+		"doc": "Sample map cell centres. All land except the elliptical lake. Height is max(0, -east - toe_m) times flank. A second flat case uses zero flank.",
+		"box": [-128, -128, 128, 128],
+		"cell_m": 4,
+		"toe_m": 16,
+		"flank": 0.55,
+		"ground": {"water": {"ford_m": 16, "by_width": {"ford": {"bank_slope": 0.30}}}},
+		"heights": {"slope_over_m": 40, "path_slope": 0.7},
+		"way": {"id": "trail", "kind": "path", "line": [[-50, -86], [-28, -46], [1, -34], [44, -16], [44, 42], [14, 92]]},
+		"water": {"rivers": {"outlet": {"line": [[0, -16], [0, -120]]}}, "lakes": [{"lobes": [[0, 0, 36, 24]]}]},
+		"expect": {"original_faults": 1, "mended_crossings": 0, "wet_samples": 0, "flat_faults": 0, "unchanged_endpoints": true}
+	},
+	"grid": {"size_m": 64, "cell_m": 0.5, "seed": 10},
+	"W12": {
+		"doc": "Height is base_m + max(0, east) times flank. Straight ordinary section. Keep exactly the same width variation on the short and reference traces. A steeper flank must still fail.",
+		"base_m": 2,
+		"line": [[0, -32], [0, 0], [0, 32]],
+		"water_m": 0,
+		"width_m": 2,
+		"depth_m": 0.6,
+		"grade": 1,
+		"initial_reach_m": 8,
+		"reference_reach_m": 24,
+		"flank": 0.7,
+		"unreachable_flank": 1.2,
+		"expect": {"changed_cells_beyond_initial": true, "different_heights_from_reference": 0, "unreachable": "reject"}
+	},
+	"W13": {
+		"doc": "A circular pool matched to its basin. The valley runs north across the tile. The open case moves its floor through the shore and must fail even with a matching basin.",
+		"base_m": 10.4,
+		"pool": {"id": "lake", "at": [0, 0], "size_m": [20, 20], "level_m": 10, "ragged": 0},
+		"dale_east_m": 17,
+		"open_east_m": 14,
+		"floor_level_m": 9.2,
+		"floor_half_m": 3,
+		"wall_grade": 2.2,
+		"ford": 0,
+		"freeboard_m": 0.05,
+		"mesh_margin_m": 1.5,
+		"expect": {"without_basin": "reject", "supported_min_m": 10.05, "lake_m": 10, "open": "reject"}
+	},
+	"W14": {
+		"doc": "Preflight. Reuse W12's left and right flanks and W13's two dale offsets. The early step ends the first reach before the low sample. Test its absence too.",
+		"arcs_m": [0, 8, 16, 24],
+		"water_m": [10, 10, 10, 10],
+		"bed_target_m": [10, 10, 7, 7],
+		"first_step_m": 16,
+		"deep_most": 2,
+		"drop_least_m": 0.3,
+		"pins_m": [10, 9.5],
+		"expect": {"two_drops": "reject", "one_drop": "admit for generation", "late_step": "warn", "open_floor": "warn"}
+	}
+}

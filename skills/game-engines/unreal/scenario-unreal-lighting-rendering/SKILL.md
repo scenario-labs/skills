@@ -7,10 +7,10 @@ license: MIT
 # Lighting and rendering in Unreal Engine 5.8
 
 Expert lighting in Unreal is a calibrated camera, physical light values, and a renderer that sees
-the same scene you do; everything else is art direction layered on top and listed as such. Each step
-is proved with a representation view and a number before the lit image is trusted; noise is fixed in
-the system that owns it. If a sibling skill named here is missing from your available skills, load
-it with `skill_get` (Scenario MCP) or ask the user to install it
+the same scene you do; everything else is art direction on top. Each step is proved with a
+representation view and a number before the lit image is trusted; noise is fixed in the system that
+owns it. If a sibling skill named here is missing from your available skills, load it with
+`skill_get` (Scenario MCP) or ask the user to install it
 (https://github.com/scenario-labs/skills#install); unattended, proceed from tool schemas and flag
 the gap.
 
@@ -70,7 +70,7 @@ run: `tests/code/unreal-lighting-rendering/job_00_probe_lighting.py`.
 | Platform, frame rate                             | Lumen scalability, MegaLights, HWRT                   | console 60 fps: Lumen High; budgets from scenario-unreal-performance; Mac numbers are proxies                          |
 | What this Mac runs (probe)                       | every plan                                            | M5 Max, macOS 26.5.1: Lumen HWRT and MegaLights Experimental, Nanite and VSM Beta, path tracer supported (deltas file) |
 | Deliverable                                      | exposure mode, still plan                             | gameplay plus one still; direct delivery (tone-mapped PNG plus EXR)                                                    |
-| Conditions the player walks between              | EV100 bracket                                         | `CONDITIONS`: interior 4, blue hour 6.5 [added], low sun 7, moonlit 1                                                  |
+| Conditions the player walks between              | EV100 bracket                                         | `CONDITIONS`: interior 4; [added] blue hour 6.5, low sun 12, late afternoon 13                                         |
 | Style                                            | physical vs art-directed moon and sun                 | physical base; film moon and a 15 degree sun floor only for readability (Faucher; Oakley rX0wZZxpB-U [00:19:16])       |
 | Key cameras; glass and emissive fixtures in shot | fog scattering, cheats, glass and double-count audits | bookmarks from the brief; front layer only in a PPV around hero glass                                                  |
 
@@ -86,11 +86,12 @@ call.
    `apply_exposure(ppv, exposure_plan("gameplay", ("interior", "blue_hour")))`, `apply_look` (Local
    Exposure mandatory with Lumen GI; Film only here). GATE: `ppv_lint` no fail; HDR view shows each
    target inside the clamps.
-3. **Exterior (P3).** `build_exterior_rig(exterior_rig_plan("blue_hour", key_camera_forward=...))`:
-   Sky Atmosphere, sun at 120,000 lux below the horizon, real-time Sky Light, volumetric fog with
-   black inscattering, Scattering Distribution from the key camera's angle to the light (0.9 into
-   it, 0 from the side: Faucher 1LfiYtKDsac [00:16:06]). Steady lamps scatter above 1 for halos,
-   flickering ones 0. GATE: `scene_lint` clean; sun out of MegaLights.
+3. **Exterior (P3; also `"late_afternoon"`, `"low_sun"`).**
+   `build_exterior_rig(exterior_rig_plan("blue_hour", key_camera_forward=...))`: Sky Atmosphere, sun
+   Intensity 120,000 lux at any elevation, real-time Sky Light, volumetric fog with black
+   inscattering, Scattering Distribution from the key camera's angle to the light (0.9 into it, 0
+   from the side: Faucher 1LfiYtKDsac [00:16:06]). Steady lamps scatter above 1 for halos,
+   flickering ones 0. GATE: `scene_lint` clean; sun out of MegaLights; far views pass B11.
 4. **Practicals, neon, openings (P4, P5).** `FIXTURES` lumens and kelvin, radius from
    `tight_attenuation_radius` capped by the room, source radius, length or size matching the
    fixture, one rect per shelf, `neon_sign_light` in front of each sign, `opening_rect_light` for
@@ -125,8 +126,8 @@ call.
 
 | Item                 | Value                                                                                                     | Relative to, source                                               |
 | -------------------- | --------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------- |
-| Sun, moon            | 120,000 lux at zenith (0.545 degrees); moon 0.26 lux                                                      | Epic sky doc                                                      |
-| Look targets (EV100) | sunlit 14, cloudy 10, low sun 7, interior 4, moonlit 1, moonless -2                                       | Gobey chart [00:12:02]; targets, not meter readings               |
+| Sun, moon            | 120,000 lux above the atmosphere (0.545 degrees); moon 0.26 lux                                           | Epic sky, directional light docs                                  |
+| Look targets (EV100) | sunlit 14, cloudy 10, interior 4, moonlit 1, moonless -2; [added] late afternoon 13, low sun 12           | Gobey chart [00:12:02]; targets, not meter readings               |
 | Fixtures             | candle 12 lm 1,900 K; decorative 300; interior 1,000; exterior 10,000; street 2,500 to 10,000 lm          | Gobey chart; Argyriou [00:13:36]                                  |
 | Units                | 1 cd = 625 unitless = 12.6 lm (point) = 3.14 lm (rect) = 1.76 lm (spot, 44 degrees)                       | exposure doc                                                      |
 | Exposure             | EV100 = log2(N^2 / t x 100 / ISO); B = L / 2^(EV100 + comp); f/2.8, 1/50, ISO 800 is EV100 5.6            | exposure doc                                                      |

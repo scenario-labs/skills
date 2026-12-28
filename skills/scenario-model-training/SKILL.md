@@ -39,11 +39,12 @@ Training tools are not in the default toolset: get schemas with `scenario_tools_
 | Create the model shell   | `model_create` (`data.type` from the recommendation)                |
 | Upload the dataset       | `upload_asset` + `upload_asset_complete`                            |
 | Attach training images   | `train` action `upload_images`, any number of asset ids             |
-| Estimate cost            | `train` action `configure` with `dry_run: true` (a quote, no job)   |
+| Quote your settings      | `train` action `configure`, `config` holding at least one field     |
+| Quote the defaults       | `train` action `configure` with only the preview fields in `config` |
 | Preview every epoch      | `config.sample_prompts`, at least one on any multi-epoch run        |
-| Launch                   | `train` action `start`, with the same `config` or bare for defaults |
+| Launch (charges)         | `train` action `start` with the quoted `config`                     |
 | Wait                     | `jobs_wait` with the returned job id                                |
-| Generate                 | `model_schema_get` on YOUR model id, then `model_run`               |
+| Generate                 | `model_schema_get` on YOUR model id, then `model_run` per step 7    |
 | Manage                   | `models_list`, `model_get`, `model_update`                          |
 
 ## Worked example: a style LoRA for game props
@@ -62,38 +63,43 @@ Training tools are not in the default toolset: get schemas with `scenario_tools_
    skill). For `image_pairs` datasets, then map pairs with `train` action `set_pairs`, all in one
    call: it replaces every pair.
 5. `train` with `action: "configure"`,
-   `config: {"epochs": 12, "sample_prompts": ["a rusty lantern icon, centered, plain field", "a blue mana potion icon, three-quarter view, plain field"]}`,
-   `dry_run: true` returns the quote and starts nothing. `epochs` is the main cost lever (scales
-   linearly); size the other levers by dataset size (dataset reference). `sample_prompts` is not
-   optional on a multi-epoch run: the trainer publishes a per-epoch checkpoint only for a run that
-   has them, so a run without them finishes with its final weights alone, one epoch to choose from
-   whatever `epochs` said, and a model that ends up overfit has nothing earlier to fall back to (a
-   12-epoch run that came back with a single selectable epoch was this). Caps are per family, 8 on
-   the Flux LoRA family and 4 on Flux.2, Qwen and ZImage LoRAs at authoring time, so read them off
-   the `train` schema. Write prompts that test the concept off-dataset, following the caption rules
-   of the training type (a style set names new subjects and never the style; a character set leads
-   with the trigger word and a new pose or setting): they are the previews you pick the epoch from,
-   and generic prompts return generic scenes at every epoch, which is how one run spent its whole
-   quote on twenty previews of four unrelated landscapes. Edit families and the video Reference type
-   take `sample_source_images`, one asset id per prompt in the same order; every other family
-   rejects the field. Show the user the quote and get a go-ahead, then launch with `action: "start"`
-   and the same `config` (unattended, launch only when the task already authorized training or a
-   budget covering it; otherwise stop and report the quote). `configure` always quotes and never
-   launches; `dry_run: false` there is rejected. Only `start` launches training; `start` with
-   `dry_run: true` quotes instead. Treat `start` as spending the whole quote: do not count on `stop`
+   `config: {"epochs": 12, "sample_prompts": ["a rusty lantern icon, centered, plain field", "a blue mana potion icon, three-quarter view, plain field"]}`
+   returns the quote and starts nothing. `epochs` is the main cost lever (scales linearly); size the
+   other levers by dataset size (dataset reference). `sample_prompts` is not optional on a
+   multi-epoch run: the trainer publishes a per-epoch checkpoint only for a run that has them, so a
+   run without them finishes with its final weights alone, one epoch to choose from whatever
+   `epochs` said, and a model that ends up overfit has nothing earlier to fall back to (a 12-epoch
+   run that came back with a single selectable epoch was this). Caps are per family, 8 on the Flux
+   LoRA family and 4 on Flux.2, Qwen and ZImage LoRAs at authoring time, so read them off the
+   `train` schema. Write prompts that test the concept off-dataset, following the caption rules of
+   the training type (a style set names new subjects and never the style; a character set leads with
+   the trigger word and a new pose or setting): they are the previews you pick the epoch from, and
+   generic prompts return generic scenes at every epoch, which is how one run spent its whole quote
+   on twenty previews of four unrelated landscapes. Edit families and the video Reference type take
+   `sample_source_images`, one asset id per prompt in the same order; every other family rejects the
+   field. Show the user the quote and get a go-ahead, then launch with `action: "start"` and the
+   same `config` (unattended, launch only when the task already authorized training or a budget
+   covering it; otherwise stop and report the quote). `configure` always quotes and never launches;
+   it rejects a missing or empty `config`. For default settings, quote and launch a `config` holding
+   only the preview fields above; a bare `start` runs defaults without previews. Never quote with
+   `start`: on an executor call, a `dry_run` outside `parameters` is dropped and the run launches,
+   billed at job creation. Treat `start` as spending the whole quote: do not count on `stop`
    returning any of it.
 6. The launch response includes a job: `jobs_wait` with its id in `job_ids`. No job id means nothing
    launched: report it instead of retrying. Training outlasts the server wait budget, so re-call
    with the returned `pending_job_ids` until completed; never poll `job_get`.
 7. Pick the epoch from the previews before generating: they sit on the model page in the web app,
-   and the strongest is rarely the last. The pick is the user's; unattended, generate with the model
-   as trained, say that the epoch choice was left open, and continue. Then `model_schema_get` on
-   your new model id and `model_run`; custom models carry their own parameter contract. A LoRA runs
-   on the base that the schema's `runs_as` and `run_with.required_arguments` name (see `scenario`)
-   and on no other variant of its family, with one documented exception, the Z-Image LoRAs that
-   carry across the Z-Image variants (base reference). A `size mismatch` or `weight dimension` error
-   at generation means another variant was sent as the base, not that the training failed: do not
-   retrain, re-read `run_with` and run the pair it names.
+   and the strongest is rarely the last. The pick is the user's; unattended, use the model as
+   trained and say that the epoch choice was left open. Unattended, generate only inside a count or
+   budget the task states: a training budget does not cover it. Otherwise report the `dry_run` quote
+   and stop. Then `model_schema_get` on your new model id and `model_run`; custom models carry their
+   own parameter contract. A LoRA runs on the base that the schema's `runs_as` and
+   `run_with.required_arguments` name (see `scenario`; an H3 video LoRA has no `run_with`: see
+   [references/video-lora.md](references/video-lora.md#generate)) and on no other variant of its
+   family, with one documented exception, the Z-Image LoRAs that carry across the Z-Image variants
+   (base reference). A `size mismatch` or `weight dimension` error at generation means another
+   variant was sent as the base, not that the training failed: do not retrain, re-read `run_with`
+   and run the pair it names.
 8. Manage: `models_list` with `filters: {"privacy": "private", "status": "trained"}` lists ready
    models. `model_get` with `include_description: true` fetches the full docs; `model_update` edits
    name, descriptions, privacy.
@@ -127,8 +133,11 @@ Nearly every `train` failure is dataset handling, not hyper-parameters.
   `recommend` or `search`.
 - Passing local paths or URLs to `train`: upload with `upload_asset` first and pass asset ids;
   anything else surfaces as a body-shape error naming `assetId`.
-- Reading 400 `Custom models only are supported for this endpoint` as a parameter problem: the route
-  accepts your own trained models only; re-read the id from `models_list`.
+- Re-sending the trained id after `model_run` returns 400
+  `Custom models only are supported for this endpoint`. A LoRA or composition never runs by its own
+  id, and no parameter or id lookup fixes it. Call `model_schema_get` on the trained id and run the
+  base its `run_with` names (step 7). If the schema has no `run_with` (H3 video LoRAs at authoring
+  time), see [references/video-lora.md](references/video-lora.md#generate).
 - Launching several epochs with no `sample_prompts`: the run completes, but with one epoch and no
   previews, so the quote bought no comparison.
 - Treating a quote as a launch. `configure` returns `training_started: false` and no job; launch
@@ -146,10 +155,13 @@ A video LoRA starts from the same `recommend_training` call with `modality: "vid
 `dataset_shape` `"video_clips"`, `"single_images"` (images only) or `"clips_with_references"`. It
 trains on images, clips, or clips paired with their references. The dataset rules, captions,
 pricing, and config fields differ from image training, and a license notice applies: follow
-[references/video-lora.md](references/video-lora.md) before starting one.
+[references/video-lora.md](references/video-lora.md) before training or running one.
 
 ## Voice cloning
 
 Voice cloning starts from the same `recommend_training` call with `modality: "voice"` and
 `dataset_shape: "short_audio"` or `"long_audio"`; the returned `type` feeds `model_create` the same
 way.
+
+A real person's voice needs that person's consent, before the upload. Unattended, when the task does
+not state it, stop and report.

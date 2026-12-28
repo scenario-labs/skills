@@ -180,6 +180,24 @@ Never invite the account or change membership yourself to clear this: a team adm
 Unattended: report the account (or that the tools could not show it) and the fixes that apply, then
 stop.
 
+## Payment method required
+
+A Free team spends its free Creative Units only once a card is on file. Until then, every call that
+spends CU is refused with 402 `payment_method_required`: `model_run`, `workflow_run`,
+`prompt_spark`, training, and billed asset analysis or other catalog tools, whatever the model. The
+reply reads "Add a payment method in the Scenario web app to use your free Creative Units." It adds:
+"It must not already be used by another Free team."
+
+Stop at the first refusal. Never retry, switch model, tool, or team, or add the card yourself. Tell
+the user, plainly:
+
+- The Free plan includes free Creative Units; Scenario asks for a card once to unlock them.
+- Adding it is not a payment: nothing is charged, and the team stays on Free.
+- The card must not already be used by another Free team.
+- They add it at https://app.scenario.com/settings/organization-plans, then ask you to try again.
+
+Resume only once the user says the card is added. Unattended: report this step, then stop.
+
 ## API keys (headless or CI)
 
 Where nobody is present to complete the OAuth prompt, the same endpoint also authenticates with a

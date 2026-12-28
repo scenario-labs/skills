@@ -74,9 +74,9 @@ drawn once into the mark, gated letter by letter, and reused as artwork from the
    check is a local parse of the SVG's fills. Fail means re-run with the prompt tightened
    (`jobs_wait` the new job before re-gating), never an edit of the drifted output.
 4. Variants: `asset_get` the winning mark and save its `url` with `curl -L`, which serves the stored
-   SVG verbatim (`asset_download` converts to raster, `format` defaulting to `png`). Recolor fills
-   to make mono, reversed, and paper-background variants; `upload_asset` each (`kind` `image`). One
-   mark, colorways as data.
+   SVG verbatim (`asset_download` with no `format` also returns the stored file; `png` rasterizes
+   it). Recolor fills to make mono, reversed, and paper-background variants; `upload_asset` each
+   (`kind` `image`). One mark, colorways as data.
 5. Applications: `recommend` with `capability="img2img"`, skipping a pick whose
    `when_general_better` or `caveats` name the placement at hand; wire the approved mark as
    reference exactly as the schema says (an array only under `array: true`; a pick whose schema has

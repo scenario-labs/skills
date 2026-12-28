@@ -8,10 +8,14 @@ Writes (only files that do not exist yet):
       the sheet has opaque white cell borders, as a generated sheet once did)
   assets/raw/pop.wav, payoff.wav, win.wav (deliberately quiet: boosted by "boost_db"), fail.wav, music.mp3
   assets/raw/hud-font.ttf (a copy of --font; a variable font is instanced at wght 700 by prep_assets)
+  assets/raw/.placeholders.json (the hash of each image and sound written here: build.py refuses a delivery
+      build while one is unchanged)
 Replace each one with the real file (a file the user supplied, a recording frame crop, or a Scenario edit of a frame);
 keep the names or update the manifest. Never ship a placeholder.
 """
 import argparse
+import hashlib
+import json
 import shutil
 import subprocess
 from pathlib import Path
@@ -28,8 +32,14 @@ raw = root / "assets" / "raw"
 raw.mkdir(parents=True, exist_ok=True)
 
 
+made = []  # files this run wrote, recorded in .placeholders.json at the end
+
+
 def new(path):
-    return not path.exists()
+    if path.exists():
+        return False
+    made.append(path)
+    return True
 
 
 def font(size):
@@ -113,4 +123,11 @@ if new(f):
     lic = Path(a.font).with_name("OFL.txt")   # the bundled fonts carry their license next to them
     if lic.exists():
         shutil.copy(lic, raw / "hud-font-OFL.txt")
+# the font is a real OFL font a project may keep, so only art and sound are marked
+marks_p = raw / ".placeholders.json"
+marks = json.loads(marks_p.read_text(encoding="utf-8")) if marks_p.exists() else {}
+for path in made:
+    if path.exists() and path.suffix != ".ttf":
+        marks[path.relative_to(root).as_posix()] = hashlib.sha1(path.read_bytes()).hexdigest()
+marks_p.write_text(json.dumps(marks, indent=1, sort_keys=True), encoding="utf-8")
 print("placeholders ready in", root)

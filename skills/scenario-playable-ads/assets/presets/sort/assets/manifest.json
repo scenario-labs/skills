@@ -1,0 +1,228 @@
+{
+  "_note": "Asset slots of the sort preset; prompts in slots.md. 'placeholder' is read only by scripts/preset_placeholders.py. No slot is a sheet: pieces, containers, the lid and the mascot are stills, every motion is a tween. nut and bolt are the nuts-on-bolts variant's slots; drop the slots a game does not use. Every image entry needs \"from\": the recording frame(s) or client file(s) it was made from, as paths in the project (e.g. \"analysis/frames/f_2.5.png\"); build.py refuses a network build without it, and refuses any placeholder not yet replaced (--draft for test builds only). An element no frame shows is not in the game: take it out of the level.",
+  "_preset": "sort",
+  "images": [
+    {
+      "name": "bg",
+      "src": "assets/raw/plate.png",
+      "size": [720, 1280],
+      "format": "webp",
+      "quality": 70,
+      "placeholder": {
+        "shape": "plate-sort",
+        "color": "#3fb0b8",
+        "table": "#c98a4b"
+      }
+    },
+    {
+      "name": "jr",
+      "src": "assets/raw/jr.png",
+      "max": 128,
+      "quality": 82,
+      "placeholder": {
+        "shape": "ball",
+        "color": "#ff3b3b"
+      }
+    },
+    {
+      "name": "jy",
+      "src": "assets/raw/jy.png",
+      "max": 128,
+      "quality": 82,
+      "placeholder": {
+        "shape": "ball",
+        "color": "#ffc21a"
+      }
+    },
+    {
+      "name": "jg",
+      "src": "assets/raw/jg.png",
+      "max": 128,
+      "quality": 82,
+      "placeholder": {
+        "shape": "ball",
+        "color": "#4fd61f"
+      }
+    },
+    {
+      "name": "jb",
+      "src": "assets/raw/jb.png",
+      "max": 128,
+      "quality": 82,
+      "placeholder": {
+        "shape": "ball",
+        "color": "#2a7bff"
+      }
+    },
+    {
+      "name": "jp",
+      "src": "assets/raw/jp.png",
+      "max": 128,
+      "quality": 82,
+      "placeholder": {
+        "shape": "ball",
+        "color": "#a43cf0"
+      }
+    },
+    {
+      "name": "nut",
+      "src": "assets/raw/nut.png",
+      "max": 160,
+      "quality": 82,
+      "placeholder": {
+        "shape": "nut",
+        "color": "#ececec"
+      }
+    },
+    {
+      "name": "bolt",
+      "src": "assets/raw/bolt.png",
+      "max": 360,
+      "quality": 82,
+      "placeholder": {
+        "shape": "bolt",
+        "color": "#c3cad4"
+      }
+    },
+    {
+      "name": "jar",
+      "src": "assets/raw/jar.png",
+      "max": 240,
+      "quality": 82,
+      "placeholder": {
+        "shape": "jar",
+        "color": "#bfe6ff"
+      }
+    },
+    {
+      "name": "lid",
+      "src": "assets/raw/lid.png",
+      "max": 200,
+      "quality": 82,
+      "placeholder": {
+        "shape": "lid",
+        "color": "#f5c242"
+      }
+    },
+    {
+      "name": "mascot",
+      "src": "assets/raw/mascot.png",
+      "max": 300,
+      "quality": 82,
+      "placeholder": {
+        "shape": "blob",
+        "color": "#f4f4f4",
+        "mood": "happy"
+      }
+    },
+    {
+      "name": "coin",
+      "src": "assets/raw/coin.png",
+      "max": 64,
+      "quality": 85,
+      "placeholder": {
+        "shape": "coin",
+        "color": "#ffd23a"
+      }
+    },
+    {
+      "name": "logo",
+      "src": "intake/logo.png",
+      "key": true,
+      "key_tol": 48,
+      "max": 560,
+      "quality": 82,
+      "placeholder": {
+        "shape": "logo",
+        "color": "#0b5261",
+        "text": "GAME NAME"
+      }
+    }
+  ],
+  "sheets": [],
+  "audio": [
+    {
+      "name": "pick",
+      "src": "assets/raw/pick.wav",
+      "trim": true,
+      "max_s": 0.4,
+      "fade_s": 0.08,
+      "bitrate": "48k",
+      "placeholder": {
+        "tone": "pop"
+      }
+    },
+    {
+      "name": "drop",
+      "src": "assets/raw/drop.wav",
+      "trim": true,
+      "max_s": 0.5,
+      "fade_s": 0.1,
+      "bitrate": "48k",
+      "placeholder": {
+        "tone": "thud"
+      }
+    },
+    {
+      "name": "complete",
+      "src": "assets/raw/complete.wav",
+      "trim": true,
+      "max_s": 1.6,
+      "fade_s": 0.3,
+      "bitrate": "48k",
+      "placeholder": {
+        "tone": "chime"
+      }
+    },
+    {
+      "name": "error",
+      "src": "assets/raw/error.wav",
+      "trim": true,
+      "max_s": 0.6,
+      "fade_s": 0.1,
+      "bitrate": "48k",
+      "placeholder": {
+        "tone": "bad"
+      }
+    },
+    {
+      "name": "win",
+      "src": "assets/raw/win.wav",
+      "trim": true,
+      "max_s": 2.5,
+      "fade_s": 0.3,
+      "bitrate": "48k",
+      "boost_db": 12,
+      "placeholder": {
+        "tone": "win"
+      }
+    },
+    {
+      "name": "fail",
+      "src": "assets/raw/fail.wav",
+      "trim": true,
+      "max_s": 1.5,
+      "fade_s": 0.3,
+      "bitrate": "48k",
+      "placeholder": {
+        "tone": "fail"
+      }
+    },
+    {
+      "name": "music",
+      "src": "assets/raw/music.mp3",
+      "bitrate": "40k",
+      "placeholder": {
+        "tone": "music"
+      }
+    }
+  ],
+  "fonts": [
+    {
+      "name": "font",
+      "src": "assets/raw/hud-font.ttf",
+      "wght": 700,
+      "text": " !%'+-./0123456789:?ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz"
+    }
+  ]
+}
