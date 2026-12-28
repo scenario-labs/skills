@@ -833,10 +833,10 @@ Thin Film Thickness, Thin Film IOR (4.2). `distribution` default `MULTI_GGX`; `s
   is safe only when the action has one slot of that ID type: in a shared action it is the slot
   created first, often another object's. [verified in 5.2.1]
   ([4.4/animation_rigging](https://developer.blender.org/docs/release_notes/4.4/animation_rigging/))
-- **NLA strips and Action constraints** pick a slot themselves only when one fits or one carries the
-  object's name. In any other shared action `action_slot` stays `None` and nothing moves, with no
-  error: set it from `obj` too. A strip made without a slot also reads action frames 0 to 1, so then
-  set `strip.action_frame_start, strip.action_frame_end = act.frame_range`, then
+- **NLA strips and Action constraints** pick a slot themselves only when the action has one or one
+  carries the object's name. In any other shared action `action_slot` stays `None` and nothing
+  moves, with no error: set it from `obj` too. A strip made without a slot also reads action frames
+  0 to 1, so then set `strip.action_frame_start, strip.action_frame_end = act.frame_range`, then
   `strip.action_frame_start = act.frame_range[0]` again: Blender limits each to the other's current
   value. Do this before adding the next strip to the track: Blender pushes a close neighbor later
   and leaves it there. [verified in 5.2.1]

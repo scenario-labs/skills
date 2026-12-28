@@ -535,6 +535,18 @@ test("fails an expert description of 1025 code points", (t) => {
   failsWith(style, `${EXPERT}: description is 1025 characters`);
 });
 
+test("fails a description with angle brackets", (t) => {
+  const { write, style } = repo(t);
+  write(
+    SKILL,
+    frontmatter("scenario-demo", [
+      'description: "Use when testing (character: <name>)."',
+      "license: MIT",
+    ]),
+  );
+  failsWith(style, `${SKILL}: description holds < or >`);
+});
+
 test("fails a frontmatter key beyond name, description, and license", (t) => {
   const { write, style } = repo(t);
   write(
@@ -716,6 +728,30 @@ test("ignores longer names and a skill's README", (t) => {
     ),
   );
   write("skills/scenario-demo/README.md", "Built beside scenario-blender.\n");
+  assert.ok(!style().includes(PLUGIN));
+});
+
+test("holds the Photoshop plugin's skill to its own repository", (t) => {
+  const { write, style } = repo(t);
+  const repository = "https://github.com/scenario-labs/photoshop-plugin";
+  const note = (url) =>
+    `The \`scenario-photoshop\` tools. It installs from ${url}; \`skill_get\` cannot fetch it.\n`;
+  write(SKILL, skill(note(PLUGIN_REPO)));
+  failsPlugin(style, `${SKILL}: names scenario-photoshop`, repository);
+  write(SKILL, skill(note(repository)));
+  assert.ok(!style().includes(PLUGIN));
+});
+
+test("holds the After Effects plugin's skill to its own repository", (t) => {
+  const { write, style } = repo(t);
+  const repository = "https://github.com/scenario-labs/after-effects-plugin";
+  const note = (url) =>
+    `The \`scenario-after-effects\` tools. It installs from ${url}; \`skill_get\` cannot fetch it.\n`;
+  write(SKILL, skill(note(PLUGIN_REPO)));
+  failsPlugin(style, `${SKILL}: names scenario-after-effects`, repository);
+  write(SKILL, skill(note(repository)));
+  assert.ok(!style().includes(PLUGIN));
+  write(SKILL, skill("See `scenario-after-effects-expert`."));
   assert.ok(!style().includes(PLUGIN));
 });
 

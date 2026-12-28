@@ -142,7 +142,9 @@ fi
 # A skill that depends entirely on a Scenario plugin lives in that plugin's
 # repository, so neither this repository nor skill_get serves it. One line per
 # skill: its name, then the repository it installs from.
-plugin_skills='scenario-blender https://github.com/scenario-labs/blender-plugin'
+plugin_skills='scenario-blender https://github.com/scenario-labs/blender-plugin
+scenario-photoshop https://github.com/scenario-labs/photoshop-plugin
+scenario-after-effects https://github.com/scenario-labs/after-effects-plugin'
 # Every markdown file a skill ships is read, not SKILL.md alone: an agent can
 # meet the name in a reference. A plugin's MCP server can share its skill's
 # name (scenario-blender does) and no pattern tells them apart, so a file
@@ -226,8 +228,9 @@ fi
 
 # The frontmatter contract, AGENTS.md "Frontmatter and budget": name,
 # description, and license: MIT, nothing else, and a description under 500
-# characters. Expert tools follow the spec's 1024 (docs/expert-tools.md). Both
-# caps come from scripts/lib/skill-size.mjs.
+# characters without angle brackets, which claude.ai strips as XML tags. Expert
+# tools follow the spec's 1024 (docs/expert-tools.md). Both caps come from
+# scripts/lib/skill-size.mjs.
 # skills-ref checks only 1024, for every skill. Lengths count code points, as
 # scripts/check-groupings.mjs does. It runs from the repository root so `yaml`
 # resolves from node_modules; when it cannot run or parse, it fails.
@@ -267,6 +270,9 @@ for (const skill of listSkills()) {
   if (typeof description !== "string") {
     problems.push(`${file}: frontmatter needs a description string`);
     continue;
+  }
+  if (/[<>]/.test(description)) {
+    problems.push(`${file}: description holds < or >, which claude.ai strips`);
   }
   const length = [...description].length;
   if (skill.expert && length > DESCRIPTION_CAP.expert) {
