@@ -78,7 +78,7 @@ It needs Blender (set `BLENDER` when it is not on `PATH`) and ffmpeg. It never c
 and refuses an output folder that exists. It fails on an import error, a missing or unreadable
 texture, or an empty mesh. The folder holds:
 
-- `preview.md`: the report section, about 900 KB. It carries the orbitable mesh, both previews, the
+- `preview.md`: the report section, about 220 KB. It carries the orbitable mesh, both previews, the
   counts and the import check.
 - `views.png`: front, side, back, top and three-quarter at one scale, plus one without texture.
 - `turntable.mp4`: 360 degrees in three seconds. An animated model plays the first three seconds of
@@ -110,8 +110,18 @@ Read a 3D report back with `--json name,commitOid,body,url` and
 Check the verdict in the browser.
 
 The orbitable mesh is an ASCII STL in a fenced `stl` block, which GitHub renders as a 3D viewer. It
-shows geometry only, reduced to about 6,000 triangles. A mesh of many separate parts can stay above
-that. `--stl-triangles` changes the target.
+shows geometry only, reduced to about 1,500 triangles. `--stl-triangles` changes the target.
+
+GitHub loads every report of a PR at once, so their total size decides whether the page opens:
+
+- Twelve reports of 10.5 MB in total took 12 to 15 seconds, or showed "Unable to load artifacts". At
+  2.4 MB in total, the same reports loaded in 4 to 9 seconds.
+- Raise `--stl-triangles` only on a PR with one or two 3D reports.
+- A mesh of many separate parts can stay far above the target: one came out at 19,449 triangles, 2.8
+  MB. Check the size of each `report.md` before publishing.
+- When several meshes share one shape, such as a retexture, keep one `stl` block and point the
+  others to it.
+- After the last report, open one in the browser. A viewer stays blank until it scrolls into view.
 
 What GitHub renders, tested on 2026-12-28:
 
