@@ -79,8 +79,8 @@ yet run in Unreal**: run P0 first.
 0. **Probe and decide.** P0 `um.probe()` lists what 5.8 really exposes; P1 reads the ini and runs
    `um.choose_gbuffer_format(targets, needs)`, whose reasons state the ceiling and the fallback.
    GATE: `CANDIDATES` corrected; the format decision written.
-1. **Plan the family.** One master per domain and blend mode (surface, glass, screen, decals, UI
-   Material, landscape), each with its switches and what they gate, approved presets, usage flags
+1. **Plan the family.** One master per domain and blend mode (surface, glass, water, screen, decals,
+   UI Material, landscape), each with its switches and what they gate, approved presets, usage flags
    per mesh type, sample and closure budgets, MPCs. GATE: every switch gates a texture and has a
    `switch_ranking` count; channel picks are Channel Mask Parameters; architecture written.
 2. **Textures** (P2): `pack_channels`, `import_textures`, `audit_textures(apply=True)`,

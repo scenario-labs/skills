@@ -229,17 +229,24 @@ Frosted panels also need Project Settings > Rendering > Substrate > "Substrate t
 rough refraction" (distortion pass costs more; ini key [verify]). Decal masters come out with Used
 with Static Mesh off (`build_decal(..., mesh_decal=False)`).
 
-Water surface (river, lake, sea): its own master too, and `ue_materials` has no builder for it.
-Shading Model Single Layer Water, Blend Mode Opaque or Masked, and a Single Layer Water Material
-output node for scattering and absorption
-([Epic doc](https://dev.epicgames.com/documentation/en-us/unreal-engine/single-layer-water-shading-model-in-unreal-engine))
-[verify]. With Substrate on, use the Substrate Single Layer Water BSDF node into Front Material
-instead
-([Epic API](https://dev.epicgames.com/documentation/en-us/unreal-engine/python-api/class/MaterialExpressionSubstrateSingleLayerWaterBSDF))
-[verify]: compile it on a scratch material first. It is a perfect mirror by default (Campbell
-[BKaAzhMHJZ0 00:20:24]), so moving water needs some Roughness and an animated ripple normal [added].
-Check a low capture across the surface: bank and sky reflected, broken by ripples. Not yet run in
-Unreal.
+Water surface (river, lake, sea): its own master too, and `ue_materials` has no builder for it. The
+classes, pins and links below exist in UE 5.9 (headless editor, 2026-12-28). No water material has
+been compiled or rendered yet: compile on a scratch material first.
+
+- **Legacy:** Shading Model
+  [Single Layer Water](https://dev.epicgames.com/documentation/en-us/unreal-engine/single-layer-water-shading-model-in-unreal-engine),
+  Blend Mode Opaque or Masked, and a Single Layer Water Material output node
+  (`MaterialExpressionSingleLayerWaterMaterialOutput`). Its pins include ScatteringCoefficients and
+  AbsorptionCoefficients, in 1/cm.
+- **Substrate on:** the Substrate Single Layer Water BSDF node
+  (`MaterialExpressionSubstrateSingleLayerWaterBSDF`) into Front Material instead. It takes
+  WaterAlbedo and WaterExtinction (1/cm). Both default to 0, which is perfectly clear water.
+- **Ripples come from the Normal, not Roughness.** Lumen traces this water as a perfect mirror by
+  default (Campbell [BKaAzhMHJZ0 00:20:24]). On a Blendable GBuffer it does so whatever the
+  material's Roughness (5.9 shader source, `ApplySmoothBias` in `LumenReflectionCommon.ush`). Moving
+  water needs an animated ripple normal; Roughness shapes the sun highlight, not that reflection
+  [added].
+- **Check** a low capture across the surface: bank and sky reflected, broken by ripples.
 
 Screens: keep emissive intensity calibrated against the lighter's exposure (handoff to
 scenario-unreal-lighting-rendering). Keep scanline, flicker and scroll math independent of the
