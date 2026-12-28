@@ -53,6 +53,12 @@ c.drawImage(cv, 0, 0, PA.view.w, PA.view.h); // then the 2D HUD, hand, banners o
 - **Constant horizontal FOV:** portrait screens vary in height, not in what the player must see left
   to right. Fix the horizontal view (46° for a chase cam), derive the vertical one from the play
   area, and add FOV only for effects (a warp: +14°).
+- **Distance haze:** `scene.fog = new THREE.Fog(color, near, far)` in the backdrop's horizon color
+  fades far geometry into it. `MeshBasicMaterial` and `SpriteMaterial` both take fog, so set
+  `fog: false` on a sky mesh and on glow sprites, or they turn the fog color too. Fade far glows by
+  `opacity` on the fog's own curve (1 minus a smoothstep of camera depth from `near` to `far`), or
+  they shine on after the track has gone. Keep the sky flat in that color behind the tallest shape
+  still drawn at `far`, and set `camera.far` past it, or fogged shapes show against the sky or pop.
 - **Physics in a plain JS file** (no three.js), shared by the game and a headless Node sim that runs
   the QA bot policies. Tune in the sim first; in one racer build the QA run matched the sim to 0.1
   s.

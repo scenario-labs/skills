@@ -37,6 +37,8 @@ jobs:
         run: pnpm groupings
       - name: Plugin marketplace manifest in sync
         run: pnpm manifest:check
+      - name: Links resolve inside each plugin
+        run: pnpm plugins:check
       - name: Skills manifest up to date
         run: pnpm skills-manifest:check
       - name: Bugbot rules match REVIEW.md

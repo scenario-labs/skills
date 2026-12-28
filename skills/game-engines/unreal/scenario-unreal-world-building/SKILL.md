@@ -186,8 +186,8 @@ Each stage is an `ue_run` job or a live call; code in procedures (P-numbers).
   pieces, DCC heightmaps with their height range; construction failures go back (and to
   scenario-maya-expert, scenario-blender-expert).
 - **Receives from scenario-unreal-materials:** the landscape instance and layer list (blend types,
-  steep layer, anti-tiling), RVTs with bounds, grass type names, the rock RVT blend, opaque foliage.
-  Specular is theirs; the world artist reports sheen from the sun capture.
+  steep layer, anti-tiling), RVTs with bounds, grass type names, the rock RVT blend, opaque foliage,
+  the water surface. Specular is theirs; the world artist reports sheen from the sun capture.
 - **Delivers to scenario-unreal-lighting-rendering:** the map, World Bookmarks or `tour_viewpoints`,
   `W.lighting_handoff` (template lights, GPU-only roles outside the Lumen scene, HLOD far-field and
   distance-field flags, Data Layer states).
@@ -195,7 +195,7 @@ Each stage is an `ue_run` job or a live call; code in procedures (P-numbers).
 - **Also:** scenario-unreal-gameplay (streaming and generation sources, Asset User Data, tick
   aggregation); scenario-unreal-pipeline-automation (world rules for its validators);
   scenario-unreal-cinematics (`pcg.FrameTime` pauses, icIFFlOyob4 [00:28:51]); scenario-unreal-vfx
-  (water shading).
+  (destructible placements).
 
 ## UE 5.8 notes
 

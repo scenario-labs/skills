@@ -196,7 +196,7 @@ spline.set_spline_points(pts, unreal.SplineCoordinateSpace.WORLD)               
 Width, depth and velocity per point live in the water spline metadata [verify]. Rivers carve the
 landscape only with edit layers, and water brushes force a global merge (5.6 notes), so edit the
 river before heavy painting. Without the Water plugin: a spline on the Splines edit layer carves the
-bed, the surface is a spline mesh (scenario-unreal-vfx owns water shading). 6. **Build.**
+bed, the surface is a spline mesh (water: scenario-unreal-materials P4). 6. **Build.**
 `ue_run.run_commandlet(UPROJECT, *W.landscape_builder_args("/Game/Maps/L_Valley"))`. Force a merge
 in a live editor with `W.console("landscape.ForceLayersFullUpdate")`. GATE: components, Scale Z and
 Location Z equal the plan; Layer Debug view screenshot (View > Landscape Visualizers); mannequin

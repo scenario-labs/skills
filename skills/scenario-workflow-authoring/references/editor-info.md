@@ -118,7 +118,8 @@ image), so never add a dummy input to satisfy it: publish through MCP instead.
 
 The full input `type` set observed on live workflows: `string`, `integer` (typed as `number` in some
 layers), `boolean`, `file`, `file_array`, `string_array`, `model_array`, `number_array`,
-`inputs_array`. Array-typed inputs silently drop bare scalars at run time, so declare arrays only
+`inputs_array`. The API silently drops a bare value sent to an array input at run time
+(`workflow_run` wraps one for every array type here except `inputs_array`), so declare arrays only
 when the input truly takes a list.
 
 ## Model nodes: handles come from the model schema
@@ -229,8 +230,9 @@ dedicated approval OUTPUT handle that producer nodes expose (`model`, `llm`, `tr
 the producer's regular output handles; the gate only pauses them. Routing data through an approval
 node is structurally wrong and will not compile. At run time the run reply and the job record carry
 `metadata.flow` with a per-node `status`; the gate shows as a pending `user-approval` entry there,
-and `workflow_approve` / `workflow_reject` (with `workflow_id`, `workflow_job_id`, `node_id`)
-resolve it; reject cancels the workflow or the containing loop iteration.
+and `workflow_approve` / `workflow_reject` (catalog tools, write executor; with `workflow_id`,
+`workflow_job_id`, `node_id`) resolve it. Reject cancels the whole run, even from inside a `forEach`
+loop: reject only on the user's decision (unattended, the task's).
 
 ## Create, update, publish
 

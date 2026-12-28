@@ -229,6 +229,31 @@ Frosted panels also need Project Settings > Rendering > Substrate > "Substrate t
 rough refraction" (distortion pass costs more; ini key [verify]). Decal masters come out with Used
 with Static Mesh off (`build_decal(..., mesh_decal=False)`).
 
+Water surface (river, lake, sea): its own master too, and `ue_materials` has no builder for it. The
+classes, pins and links below exist in UE 5.9 (headless editor, 2026-12-28). No water material has
+been compiled or rendered yet: compile on a scratch material first.
+
+- **Legacy:** Shading Model
+  [Single Layer Water](https://dev.epicgames.com/documentation/en-us/unreal-engine/single-layer-water-shading-model-in-unreal-engine),
+  Blend Mode Opaque or Masked, and a Single Layer Water Material output node
+  (`MaterialExpressionSingleLayerWaterMaterialOutput`). Its pins include ScatteringCoefficients and
+  AbsorptionCoefficients, in 1/cm.
+- **Substrate on:** the Substrate Single Layer Water BSDF node
+  (`MaterialExpressionSubstrateSingleLayerWaterBSDF`) into Front Material instead. Beside Normal,
+  Roughness and Specular it takes WaterAlbedo and WaterExtinction (1/cm). Both default to 0, which
+  is perfectly clear water.
+- **Substrate on a Blendable GBuffer may not compile.** Epic's open issue UE-384718 reports this
+  node into Front Material failing in `RayTracingMaterialHitShaders.usf` on UE 5.7. The 5.9 source
+  still calls the legacy water output there, so expect the same until a compile passes [added]. If
+  the scratch compile fails, stop and report the error and the GBuffer format. Offer another setup
+  only once it has compiled.
+- **Ripples come from the Normal, not Roughness.** Lumen traces this water as a perfect mirror by
+  default (Campbell [BKaAzhMHJZ0 00:20:24]). On a Blendable GBuffer it does so whatever the
+  material's Roughness (5.9 shader source, `ApplySmoothBias` in `LumenReflectionCommon.ush`). Moving
+  water needs an animated ripple normal; Roughness shapes the sun highlight, not that reflection
+  [added].
+- **Check** a low capture across the surface: bank and sky reflected, broken by ripples.
+
 Screens: keep emissive intensity calibrated against the lighter's exposure (handoff to
 scenario-unreal-lighting-rendering). Keep scanline, flicker and scroll math independent of the
 Content sample so it runs inside the fetch latency (Tech Art Aid [y0QASid1v8w 00:46:03]); HDR screen
