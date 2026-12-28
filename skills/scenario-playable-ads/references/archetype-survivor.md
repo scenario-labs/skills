@@ -35,9 +35,9 @@ card at 10.0 s with `progress` 0. Meta 905 KB.
 | ~25.5 s | Brute         | Warning, then the elite beetle drops in onto the floor and charges; dodge and focus fire  |
 | ~32.5 s | Result        | "WAVE CLEARED!" or "SO CLOSE!" with "Brute at N% HP" read from the brute                  |
 
-Endings: goal (brute down or hero down), a 50 s gameplay time cap ("SO CLOSE!"), or 10 s with no
-input straight to the end card. Untouched, the end-card title is "CAN YOU SURVIVE?" and the clock
-reads 0:00.
+Endings: goal (brute down or hero down), a gameplay time cap ("SO CLOSE!"; 50 s in this build, keep
+yours within 45 s), or 10 s with no input straight to the end card. Untouched, the end-card title is
+"CAN YOU SURVIVE?" and the clock reads 0:00.
 
 ## Tuning that made win and near-fail reliable
 

@@ -72,7 +72,8 @@ and the crowd slots; this file covers what shooting adds.
   ```
   A good player kills it with time to spare; a player who steers badly reaches it weak and loses.
   The result text reads the real HP. Measured: active 644–672 HP, killed at about 31 s; fail bot
-  down to 1 unit, boss 75% left, "THE BOSS WON!".
+  down to 1 unit, boss 75% left, "THE BOSS WON!". That misses `fail_path_ends_close` when the game
+  reports `score` and `goal`: leave the boss at 25% or less.
 - **Place items by arrival time**, then check every one is reachable by a player who starts late.
 - **Sound:** the music ducks to 0.12 on each good gate (0.8 s), each pickup (0.9 s), the boss's
   entrance (1.4 s) and the whole huge wave; each new duck replaces the last (`duckId`). Shots play
@@ -87,7 +88,8 @@ and the crowd slots; this file covers what shooting adds.
   - `count`, `peak`, `kills`, `weapons`, `boss` (hp, max, z), `result`, `cta`, `pill`;
   - `progress`: road distance since the first drag, 0 until the run starts.
 - `active`: steer to `goodX`. `fail`: steer to `badX` (worse gates, away from packs and crates,
-  beside the boss).
+  beside the boss). `hold`: lock `goodX` on the first touch and steer to that fixed lane without
+  moving again, so `hold_path_does_not_lose` flags a round lost to holding one lane.
 - Steering uses `{"move": ((target - X0) * pxPerX / 70, 0)}`; 70 is `qa.py`'s joystick radius in
   logical px. The bot holds the finger down, so it never trips the idle timeout.
 - `STORYBOARD`: hook, a gate shot up, the spread fan, gate 4, the huge wave, the boss, the result,

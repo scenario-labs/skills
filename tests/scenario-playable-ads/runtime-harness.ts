@@ -5,20 +5,27 @@ import { vi } from "vitest";
 
 const RUNTIME = "../../skills/scenario-playable-ads/assets/runtime/runtime.js";
 
-export type Call = { k: string; a: unknown[] };
+export type Call = { k: string; a: unknown[]; alpha?: number };
 
-// A 2D context that records every method call and property write.
+// A 2D context that records every method call and property write, and the alpha each call was made at.
+// save() and restore() keep properties like a real context, so a dimmed button does not dim what follows.
 export function recorder() {
   const calls: Call[] = [];
+  const stack: Record<string, unknown>[] = [];
   const gradient = {
     addColorStop: (...a: unknown[]) =>
       void calls.push({ k: "addColorStop", a }),
   };
-  const ctx: any = new Proxy({} as Record<string, unknown>, {
+  const ctx: any = new Proxy({ globalAlpha: 1 } as Record<string, unknown>, {
     get: (target, k: string) => {
       if (k in target) return target[k];
       return (...a: unknown[]) => {
-        calls.push({ k, a });
+        calls.push({ k, a, alpha: target.globalAlpha as number });
+        if (k === "save") stack.push({ ...target });
+        if (k === "restore" && stack.length) {
+          for (const p of Object.keys(target)) delete target[p];
+          Object.assign(target, stack.pop());
+        }
         // ten pixels a character: enough for the runtime's fit-to-width and text-rect code
         if (k === "measureText") return { width: String(a[0]).length * 10 };
         return k.startsWith("create") ? gradient : undefined;
@@ -153,6 +160,18 @@ function target() {
   };
 }
 
+// the store button's stand-in for assistive technology
+function fakeButton() {
+  const attrs: Record<string, string> = {};
+  return {
+    attrs,
+    hidden: false,
+    textContent: "",
+    ...target(),
+    setAttribute: (k: string, v: unknown) => void (attrs[k] = String(v)),
+  };
+}
+
 export type LoadOptions = {
   network?: string;
   width?: number;
@@ -174,8 +193,10 @@ export async function loadRuntime(o: LoadOptions = {}) {
     width: 0,
     height: 0,
     style: {},
+    children: [] as any[],
     ...target(),
     getContext: () => rec.ctx,
+    appendChild: (el: unknown) => void canvas.children.push(el),
   };
   const doc: any = {
     hidden: false,
@@ -183,7 +204,8 @@ export async function loadRuntime(o: LoadOptions = {}) {
     ...target(),
     fontsAdded: [] as unknown[],
     getElementById: (id: string) => (id === "c" ? canvas : null),
-    createElement: () => {
+    createElement: (tag: string) => {
+      if (tag === "button") return fakeButton();
       const r = recorder();
       const c = { width: 0, height: 0, getContext: () => r.ctx, rec: r };
       created.push(c);

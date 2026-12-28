@@ -23,6 +23,15 @@ rewritten to name no game.
 - **First-tap guard.** AppLovin and Unity document that the first tap must not open the store. The
   runtime holds `PA.net.cta()` until the second touch on `applovin`, `unity` and the generic `mraid`
   file, and `qa.py` checks it.
+- **Store on release.** A touch grants user activation on `pointerup`, not on `pointerdown`, and
+  Chromium's popup blocker refused the first tap's store tab. A `PA.net.cta()` called from a button,
+  `onDown` or `onTap` now waits for that pointer's release; one called from `update()` or a timer
+  still opens at once. Not `click`: a second finger's tap sends none while the first finger plays. A
+  mouse button held past 5 s loses its activation, and the next click works.
+- **The look matches the tap.** One check, `ctaOpens`, decides how every store button looks. The
+  pill used to read the rules between two taps, one tap short, so it stayed dimmed when it already
+  worked; nothing drawn read `storeOpenCap`. The `<button>` inside the canvas exists for assistive
+  technology alone, and its press goes through `PA.net.cta()` like a tap.
 - **Pangle SDK placement.** TikTok documents the playable SDK at the bottom of `<body>`, before the
   developer's own JS. `build.py` inserts it right before the first script in `<body>`.
 - **Optional hand image.** The hint pointer is drawn as a vector arrow unless a project supplies

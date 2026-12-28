@@ -1,0 +1,212 @@
+{
+	"doc": "WHAT STANDS ON THE GROUND OF THE BACK COUNTRY.",
+	"towns": {
+		"shelf_town": {
+			"name": "Shelf Town",
+			"ring": [
+				1945,
+				675,
+				2155,
+				825
+			],
+			"plot": [
+				1900,
+				600,
+				2200,
+				900
+			],
+			"gates": [
+				[
+					2050,
+					675
+				],
+				[
+					2155,
+					750
+				],
+				[
+					1945,
+					750
+				]
+			]
+		}
+	},
+	"ways": {
+		"list": [
+			{
+				"id": "pass_road",
+				"kind": "road",
+				"line": [
+					[
+						1290,
+						800
+					],
+					[
+						1400,
+						790
+					],
+					[
+						1520,
+						780
+					],
+					[
+						1640,
+						770
+					],
+					[
+						1760,
+						760
+					],
+					[
+						1860,
+						755
+					],
+					[
+						1945,
+						750
+					]
+				]
+			},
+			{
+				"id": "table_road",
+				"kind": "path",
+				"line": [
+					[
+						2155,
+						750
+					],
+					[
+						2220,
+						780
+					],
+					[
+						2265,
+						800
+					],
+					[
+						2330,
+						810
+					],
+					[
+						2360,
+						820
+					]
+				]
+			},
+			{
+				"id": "south_path",
+				"kind": "path",
+				"line": [
+					[
+						2050,
+						675
+					],
+					[
+						2060,
+						560
+					],
+					[
+						2080,
+						460
+					],
+					[
+						2100,
+						380
+					]
+				]
+			}
+		]
+	},
+	"woods": {
+		"blobs": [
+			[
+				1650,
+				900,
+				60
+			],
+			[
+				1750,
+				560,
+				50
+			]
+		],
+		"clearings": []
+	},
+	"signs": {
+		"list": [
+			{
+				"id": "pass_entry",
+				"kind": "entry",
+				"at": [
+					1400,
+					790
+				]
+			},
+			{
+				"id": "south_cairn",
+				"kind": "elite",
+				"at": [
+					2100,
+					380
+				]
+			},
+			{
+				"id": "far_camp",
+				"kind": "group",
+				"at": [
+					2360,
+					820
+				]
+			}
+		]
+	},
+	"key_places": {
+		"way_in": {
+			"at": [
+				1400,
+				790
+			],
+			"passage": "back_pass"
+		},
+		"town": {
+			"at": [
+				2050,
+				750
+			],
+			"name": "Shelf Town"
+		},
+		"last_fight": {
+			"at": [
+				2100,
+				380
+			],
+			"name": "the South Cairn"
+		},
+		"elite_camp": {
+			"at": [
+				2360,
+				820
+			],
+			"name": "the Far Table camp"
+		}
+	},
+	"thread": {
+		"line": [
+			[
+				1400,
+				790
+			],
+			[
+				2050,
+				750
+			],
+			[
+				2100,
+				380
+			]
+		]
+	},
+	"harvest": {
+		"corners": []
+	}
+}

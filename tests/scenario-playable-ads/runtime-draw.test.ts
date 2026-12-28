@@ -143,6 +143,78 @@ describe("text and shapes", () => {
     expect(r2.of("textAlign=")).toEqual([["left"]]);
   });
 
+  it("shrinks a button label wider than the button to fit inside it", async () => {
+    const { PA } = await booted();
+    // the recorder measures 10 px per character
+    const short = recorder();
+    PA.draw.button(short.ctx, 0, 0, 200, 80, "GO");
+    const px = (r: ReturnType<typeof recorder>) =>
+      Number(/ (\d+)px /.exec(String(r.of("font=").at(-1)?.[0]))?.[1]);
+    expect(px(short)).toBe(37);
+    const long = recorder();
+    PA.draw.button(long.ctx, 0, 0, 200, 80, "JOUER GRATUITEMENT");
+    const size = px(long);
+    expect(size).toBeLessThan(37);
+    // at that size the label and its outline fit the button less its rounded ends
+    expect(18 * 10 * (size / 37) + size * 0.18).toBeLessThanOrEqual(
+      200 - 80 * 0.36 + 1,
+    );
+  });
+
+  it("measures a shrunk label again when glyph widths do not scale evenly", async () => {
+    const { PA } = await booted();
+    const r = recorder();
+    const px = () =>
+      Number(/ (\d+)px /.exec(String(r.of("font=").at(-1)?.[0]))?.[1]);
+    // hinted text: each glyph is half the size plus a fixed 1.5 px
+    const width = (s: string) => s.length * (px() / 2 + 1.5);
+    r.ctx.measureText = (s: string) => ({ width: width(s) });
+    PA.draw.button(r.ctx, 0, 0, 420, 116, "JETZT KOSTENLOS HERUNTERLADEN");
+    // the label and its outline fit
+    const outline = px() * 0.18;
+    expect(
+      width("JETZT KOSTENLOS HERUNTERLADEN") + outline,
+    ).toBeLessThanOrEqual(420 - 116 * 0.36);
+  });
+
+  it("fits a shrunk label at every width, though the font size is a whole pixel", async () => {
+    const { PA } = await booted();
+    const r = recorder();
+    const px = () =>
+      Number(/ (\d+)px /.exec(String(r.of("font=").at(-1)?.[0]))?.[1]);
+    const width = (s: string) => s.length * px() * 0.6;
+    r.ctx.measureText = (s: string) => ({ width: width(s) });
+    const over: number[] = [];
+    for (let maxW = 200; maxW <= 700; maxW++) {
+      PA.draw.text(r.ctx, "JETZT KOSTENLOS HERUNTERLADEN", 0, 0, {
+        size: 52,
+        maxW,
+      });
+      // the outline is never painted thinner than 3 px
+      const outline = Math.max(3, px() * 0.18);
+      const drawn = width("JETZT KOSTENLOS HERUNTERLADEN") + outline;
+      if (drawn > maxW) over.push(maxW);
+    }
+    expect(over).toEqual([]);
+  });
+
+  it("returns the size it drew, so a second pass with a thinner outline matches the first", async () => {
+    const { PA } = await booted();
+    const r = recorder();
+    const px = () =>
+      Number(/ (\d+)px /.exec(String(r.of("font=").at(-1)?.[0]))?.[1]);
+    r.ctx.measureText = (s: string) => ({ width: s.length * px() * 0.6 });
+    const off: number[] = [];
+    for (let maxW = 200; maxW <= 400; maxW++) {
+      const o = { size: 64, sw: 12, maxW };
+      const size = PA.draw.text(r.ctx, "LOCKED IN!", 0, 0, o);
+      const halo = px();
+      PA.draw.text(r.ctx, "LOCKED IN!", 0, 0, { size, sw: 5, maxW });
+      if (px() !== halo || size !== halo) off.push(maxW);
+    }
+    expect(off).toEqual([]);
+  });
+
   it("registers a button hit area only when it has an action", async () => {
     const fn = vi.fn();
     const env = await loadRuntime();

@@ -9,6 +9,7 @@ from pathlib import Path
 
 import numpy as np
 
+# media.write_video runs ffmpeg.
 import media
 
 sys.path.insert(0, str(media.SCRIPTS))

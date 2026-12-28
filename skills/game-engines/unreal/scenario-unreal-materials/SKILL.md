@@ -19,7 +19,8 @@ the gap.
 
 **Status (2026-09-24):** Unreal is not installed; offline tests pass
 (`tests/code/unreal-materials/run_all.sh`, editor layer on a fake `unreal`). Every snippet is **not
-yet run in Unreal**: run P0 first.
+yet run in Unreal**: run P0 first. Headless UE 5.9 checked only the kit master's links and instance
+values, and the water nodes (2026-12-28).
 
 ## Stance (the expert delta)
 
@@ -79,8 +80,8 @@ yet run in Unreal**: run P0 first.
 0. **Probe and decide.** P0 `um.probe()` lists what 5.8 really exposes; P1 reads the ini and runs
    `um.choose_gbuffer_format(targets, needs)`, whose reasons state the ceiling and the fallback.
    GATE: `CANDIDATES` corrected; the format decision written.
-1. **Plan the family.** One master per domain and blend mode (surface, glass, screen, decals, UI
-   Material, landscape), each with its switches and what they gate, approved presets, usage flags
+1. **Plan the family.** One master per domain and blend mode (surface, glass, water, screen, decals,
+   UI Material, landscape), each with its switches and what they gate, approved presets, usage flags
    per mesh type, sample and closure budgets, MPCs. GATE: every switch gates a texture and has a
    `switch_ranking` count; channel picks are Channel Mask Parameters; architecture written.
 2. **Textures** (P2): `pack_channels`, `import_textures`, `audit_textures(apply=True)`,
@@ -89,12 +90,13 @@ yet run in Unreal**: run P0 first.
    240, metals at least 180.
 3. **Build masters** (P3, P4): `um.build_kit_surface` or a template: texture-gating switches, an If
    for the paint-mask source, Custom Primitive Data for per-actor wear and dirt, Specular = 0.5 x
-   (1 - cavity) as specular occlusion. Substrate: the Metalness helper feeds a base slab, a
-   bare-metal slab takes albedo 0 and a measured F0, a parameter-blended Horizontal Blend takes the
-   wear mask. Options: value-clamped ID masks, 4 bands per channel (Sumo [00:14:54]); world-aligned
-   texture and normal across modular seams, 3 samples per texture (Ben [pXOknekvmwE 00:12:57]);
-   world-space directional dust (Sumo [00:20:11]). GATE: no failed links; `lint_graph` free of fail
-   and warn; one closure; clean compile log.
+   (1 - cavity) as specular occlusion. Substrate: Metalness helpers feed a base slab and a revealed
+   slab; a parameter-blended Horizontal Blend takes the wear mask. Wear reveals what the piece is
+   made of, per instance (`um.wear_reveal`): plaster under paint, raw wood under a timber finish,
+   metal only on metal. Options: value-clamped ID masks, 4 bands per channel (Sumo [00:14:54]);
+   world-aligned texture and normal across modular seams, 3 samples per texture (Ben [pXOknekvmwE
+   00:12:57]); world-space directional dust (Sumo [00:20:11]). GATE: no failed links; `lint_graph`
+   free of fail and warn; one closure; clean compile log.
 4. **Instances** (P5, P6, P16): only `make_presets` sets static switches; children change values;
    Custom Primitive Data varies placed actors. GATE: unique sets at most the preset count, no
    override at default, HSPR only on presets; `audit_instance_values_project` clean (dielectric F0
@@ -171,12 +173,12 @@ yet run in Unreal**: run P0 first.
   scenario-unreal-pipeline-automation (Interchange); meshes with slots named by family; exposure
   targets from scenario-unreal-lighting-rendering.
 - **Delivers:** to scenario-unreal-world-building, masters, presets and instances (paths,
-  parameters, CPD indices), the landscape master, RVT writer rules, decals and receivers' Decal
-  Response. To scenario-unreal-lighting-rendering, emissive and glass materials, Substrate state and
-  GBuffer format, albedo in range. To scenario-unreal-vfx, Niagara materials (flag on the instance,
-  Used with Static Mesh off). To scenario-unreal-performance, census, lint, texture and
-  cooked-memory reports. To scenario-unreal-pipeline-automation, `audit_rules()` and the permutation
-  gate.
+  parameters, CPD indices), the landscape master, the water surface (P4), RVT writer rules, decals
+  and receivers' Decal Response. To scenario-unreal-lighting-rendering, emissive and glass
+  materials, Substrate state and GBuffer format, albedo in range. To scenario-unreal-vfx, Niagara
+  materials (flag on the instance, Used with Static Mesh off). To scenario-unreal-performance,
+  census, lint, texture and cooked-memory reports. To scenario-unreal-pipeline-automation,
+  `audit_rules()` and the permutation gate.
 
 ## UE 5.8 notes
 

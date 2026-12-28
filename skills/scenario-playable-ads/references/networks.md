@@ -244,9 +244,17 @@ rest:
 - **After gameplay.** On the same targets the pill, the side panel and any in-game CTA also wait for
   one real move: a tap that reached the game, not a store button (`PA.input.plays`). Unity's page
   above says the store opens only after gameplay interaction.
-  - The pill is drawn dimmed until `PA.net.ctaReady("pill")`.
   - The end card keeps the first-tap rule only, so a viewer who never played can still install.
   - `qa.py` checks it as `cta_<net>_pill_waits_for_first_move`.
+- **The look follows the rules.** `PA.net.ctaReady(source)` says whether the viewer's next tap on
+  that button would open the store, by the two rules above and `storeOpenCap`. While the runtime
+  handles a press (`onDown`, `onTap`, a button), it answers for that press.
+  - While it is false, the pill, the end card button and the side panel button are dimmed and still,
+    and assistive technology hears that button as disabled.
+  - On the strict targets above, an untouched viewer's end card button is dimmed until their first
+    tap.
+  - A store button the game draws itself does the same: dim it while `PA.net.ctaReady("ingame")` is
+    false.
 - Pause and resume: `viewableChange(false)`, `exposureChange(0)` or `gameClose()` hold the loop and
   suspend audio; the matching show event resumes. `visibilitychange` pauses too.
 - `PA.emit('endcard')` calls `PA.net.gameEnd()` once per round (Mintegral `gameEnd()`, Liftoff
@@ -281,4 +289,4 @@ Portrait first. Screens wider than 3:4 letterbox the play area to 9:16. The side
 blurred plate (`cfg.sideBg`, tinted by `cfg.sideTint`), the logo and a PLAY FREE button. `qa.py`
 saves `view_portrait.png`, `view_tall.png` (390 x 844), `view_tablet.png` (768 x 1024) and
 `view_landscape.png` (844 x 390); look at all four. Pangle's `config.json` declares portrait only;
-Google's head declares portrait.
+Google's head declares both orientations by default.
