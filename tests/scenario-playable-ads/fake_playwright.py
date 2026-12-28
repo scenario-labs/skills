@@ -11,7 +11,8 @@ FAULTS names the broken behaviors to play, so a test can prove the matching chec
   hangs_after_first_touch, long_idle_line;
 - game and replay: cant_win, no_lose, frozen_replay, replay_ends_at_once;
 - CTA: store_on_first_tap, pill_before_play, dead_pill, dead_endcard_cta, no_game_ready, late_game_end, no_retry,
-  no_complete, endcard_leak (an error and a request at an end card reached with no store open);
+  no_complete, endcard_leak (an error and a request at an end card reached with no store open),
+  silent_after_store (once the store opened, no gameEnd, complete or gameRetry reaches the container);
 - gate: ignores_gate, never_viewable, early_touch, runs_while_hidden, loud_when_hidden, silent_after_resume;
 - analytics and build stamp: untracked, no_game_load_log, unstamped, no_midway (no midway event);
 - text and layout: overlapping_text, clipped_text, hero_on_button, wrong_lang, leaked_default_text,
@@ -226,6 +227,8 @@ class Page:
         if "endcard_leak" in FAULTS and not self.opens:
             self.emit("request", Request("https://tracker.invalid/end.gif"))
             self.emit("pageerror", "boom")
+        if "silent_after_store" in FAULTS and self.opens:
+            return
         if self.net == "mintegral" and "late_game_end" not in FAULTS:
             self.cta.append("gameEnd")
         if self.net == "liftoff" and "no_complete" not in FAULTS:
@@ -254,7 +257,8 @@ class Page:
                 self.idle_from = self.t
                 if "replay_ends_at_once" in FAULTS:
                     self.events.append({"name": "endcard", "t": self.t})
-                if self.net == "mintegral" and "no_retry" not in FAULTS:
+                silent = "no_retry" in FAULTS or ("silent_after_store" in FAULTS and self.opens)
+                if self.net == "mintegral" and not silent:
                     self.cta.append("gameRetry")
             return
         first = not self.touched

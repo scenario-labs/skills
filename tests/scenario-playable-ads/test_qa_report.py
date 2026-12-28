@@ -378,6 +378,9 @@ class PartialRunTests(unittest.TestCase):
 
         cases = {"dead_pill": dead("pill"), "dead_endcard_cta": dead("endcard"),
                  "leaky_cap": {f"cta_{n}_store_cap_holds" for n in API},
+                 # signals sent after the pill opened the store: only the first page can miss them
+                 "silent_after_store": {"cta_mintegral_endcard_signals_gameEnd", "cta_liftoff_endcard_posts_complete",
+                                        "cta_mintegral_replay_signals_gameRetry"},
                  # only the fresh page reaches its end card with no store open
                  "endcard_leak": {"zero_network_requests", "no_console_errors"}}
         for fault, expected in cases.items():

@@ -480,17 +480,7 @@ def cta_check(browser, net):
         page.mouse.click(pill["x"], pill["y"])
         page.wait_for_timeout(200)
         pill_calls = page.evaluate("window.__cta.splice(0)")
-    cap = page.evaluate("(PA.cfg.ctaPolicy || {}).storeOpenCap || 0")
     end_calls, calls = tap_end_card(page)
-    capped_calls, capped_events = None, []
-    if pill and cap == 1:
-        # the pill spent the only open, so that tap must open nothing: the end card's own open needs a fresh page
-        capped_calls, capped_events = calls, events(page)
-        ctx.close()
-        ctx, page, log = open_cta_page(browser, net, log)
-        play_tap(page)  # a strict network holds an untouched viewer's first tap, on the end card too
-        page.evaluate("window.__cta.splice(0)")
-        end_calls, calls = tap_end_card(page)
     retry_calls = None
     if net == "mintegral":
         rr = page.evaluate("PA.replayRect || null")
@@ -499,12 +489,22 @@ def cta_check(browser, net):
             page.wait_for_timeout(300)
             retry_calls = page.evaluate("window.__cta.slice()")
     out = {"boot_calls": boot_calls, "first_calls": first_calls, "held_calls": held_calls, "pill_calls": pill_calls,
-           "capped_calls": capped_calls, "end_calls": end_calls, "calls": calls,
-           "retry_calls": retry_calls, "errors": log["errors"],
-           "events": capped_events + events(page), "store_open_cap": cap,
-           "log": page.evaluate("window.__log || []"), "stamp": page.evaluate("PA.build"), "pill": bool(pill),
-           "requests": [u for u in log["requests"] if u not in allowed_external(net)]}
+           "capped_calls": None, "end_calls": end_calls, "calls": calls, "retry_calls": retry_calls,
+           "events": events(page), "log": page.evaluate("window.__log || []"), "stamp": page.evaluate("PA.build"),
+           "pill": bool(pill), "store_open_cap": page.evaluate("(PA.cfg.ctaPolicy || {}).storeOpenCap || 0")}
     ctx.close()
+    if pill and out["store_open_cap"] == 1:
+        # the pill spent the only open, so the end card tap above must have opened nothing. What the end card's
+        # button does with an open left is read on a fresh page: errors, requests and analytics count on both
+        out["capped_calls"] = calls
+        ctx, page, log = open_cta_page(browser, net, log)
+        play_tap(page)  # a strict network holds an untouched viewer's first tap, on the end card too
+        page.evaluate("window.__cta.splice(0)")
+        out["calls"] = tap_end_card(page)[1]
+        out["events"] += events(page)
+        ctx.close()
+    out["errors"] = log["errors"]
+    out["requests"] = [u for u in log["requests"] if u not in allowed_external(net)]
     return out
 
 
@@ -782,7 +782,7 @@ for net, api in API.items():
         C[f"cta_{net}_pill_calls_{api}"] = (pc is None and not R[f"cta_{net}"].get("pill")) or (pc is not None and api in pc)
         capped = R[f"cta_{net}"]["capped_calls"]
         if capped is not None:
-            C[f"cta_{net}_store_cap_holds"] = (pc + capped).count(api) <= 1
+            C[f"cta_{net}_store_cap_holds"] = (pc + capped).count(api) <= 1  # one of the two taps at most
         if net in FIRST_TAP_NO_STORE:
             first = R[f"cta_{net}"]["first_calls"]
             C[f"cta_{net}_first_tap_never_opens_store"] = first is not None and api not in first

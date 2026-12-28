@@ -206,13 +206,14 @@ class StoreOpenCapQaTests(unittest.TestCase):
             project = playable.new_project(tmp)
             (project / "variants.json").write_text(json.dumps({"variants": [
                 {"name": "capped", "cfg": {"ctaPolicy": {"storeOpenCap": 1}}}]}), encoding="utf-8")
-            # one target of each kind: no gate, strict MRAID, Mintegral; FullQaTests covers all of them uncapped
-            playable.build(project, "--networks", "meta,unity,mintegral", "--variant", "capped")
+            # one target of each kind; FullQaTests covers all eleven uncapped
+            playable.build(project, "--networks", "meta,unity,mintegral,liftoff", "--variant", "capped")
             out = playable.run(playable.SCRIPTS / "qa.py", project, "--only", "cta", check=False)
             report = json.loads((project / "qa" / "report_cta.json").read_text())
         self.assertEqual([k for k, v in report["checks"].items() if not v], [], out.stdout)
         self.assertEqual(out.returncode, 0)
-        for net, call in (("meta", "FbPlayableAd.onCTAClick"), ("unity", "mraid.open"), ("mintegral", "install")):
+        for net, call in (("meta", "FbPlayableAd.onCTAClick"), ("unity", "mraid.open"), ("mintegral", "install"),
+                          ("liftoff", "postMessage:download")):
             run = report["runs"][f"cta_{net}"]
             self.assertEqual(run["store_open_cap"], 1)
             self.assertEqual((run["pill_calls"].count(call), run["calls"].count(call)), (1, 1), net)
