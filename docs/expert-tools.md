@@ -19,10 +19,10 @@ than the MCP server:
     <app>").
 - Descriptions follow the spec's 1024-character cap, not the 500-character target. Bodies may pass
   the 1000-word target. Both are the author's choice, kept until a live run shows what to trim.
-  - Draft a body to about 2300 words, so review fixes fit under the 2500 cap. A body already past
-    2300 trims before it grows.
 - Shipped scripts need no suite of their own under `tests/<name>/`: the behavior suites live in the
   author's build project and run against the application.
+  - A fix to a script's behavior adds a test to the family suite that fails without the fix: a live
+    one when the bug needs the application, where the family has live suites.
   - One suite per family, `tests/scenario-<app>-expert/` (the same file in each), imports every
     script with system Python and checks that each skill name a script uses to find the lead's
     `scripts/` exists. `pnpm skill-files` still parses every Python script.
