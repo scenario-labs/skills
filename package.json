@@ -53,7 +53,7 @@
     "jsdom": "31.3.0",
     "prettier": "^3.10.3",
     "prettier-plugin-sh": "^0.20.2",
-    "release-please": "17.6.0",
+    "release-please": "17.13.1",
     "vitest": "^5.1.2",
     "yaml": "^2.9.1"
   }
