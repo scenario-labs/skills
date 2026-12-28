@@ -523,6 +523,8 @@ function proseHits({ file, text, added }) {
   const lines = text.split("\n");
   let front = lines[0] === "---";
   let fence = false;
+  let inList = false;
+  let indented = false;
   for (const [index, raw] of lines.entries()) {
     const number = index + 1;
     if (front) {
@@ -535,9 +537,22 @@ function proseHits({ file, text, added }) {
       continue;
     }
     if (fence) continue;
+    const item = /^ *(?:[-*+]|[0-9]+[.)]) +/;
+    const afterBlank = !lines[index - 1]?.trim();
+    if (item.test(raw)) inList = true;
+    else if (afterBlank && /^\S/.test(raw)) inList = false;
+    // Four spaces after a blank line are code, except under a list item.
+    indented =
+      !inList && /^(?: {4}|\t)\s*\S/.test(raw) && (afterBlank || indented);
+    if (indented) {
+      finish();
+      continue;
+    }
     const isAdded = added.has(number);
     // A code span or a link target is never prose, and a span reads as one word.
-    let line = raw.replace(/`[^`]*`/g, "code").replace(/\]\([^)]*\)/g, "]");
+    let line = raw
+      .replace(/(?<!`)(`+)(?!`).*?(?<!`)\1(?!`)/g, "code")
+      .replace(/\]\([^)]*\)/g, "]");
     if (
       checkTerm &&
       isAdded &&
@@ -546,16 +561,16 @@ function proseHits({ file, text, added }) {
       terms.push(`  ${file}:${number}`);
     }
     const block = /^ *(?:$|#|\||<!--)/.test(raw);
-    const item = /^ *(?:[-*+]|[0-9]+[.)]) +/;
     // Quoted text is someone else's wording or a sample prompt. A quote can
     // wrap onto the next line, never past its paragraph or list item.
-    if (block || item.test(raw)) quoted = false;
+    const blockquote = /^ *>/.test(raw);
+    if (block || blockquote || item.test(raw)) quoted = false;
     let own = "";
     for (const [n, part] of line.split('"').entries()) {
       if (n > 0) quoted = !quoted;
       own += quoted ? '"' : part;
     }
-    if (isAdded) {
+    if (isAdded && !blockquote) {
       for (const [word] of own.matchAll(WEASEL_WORDS)) {
         weasels.push(`  ${file}:${number}: ${word}`);
       }

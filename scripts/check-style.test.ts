@@ -365,6 +365,35 @@ test("leaves a weasel word alone in quotes, code, and longer words", (t) => {
   assert.ok(!style().includes(WEASEL));
 });
 
+test("leaves a weasel word alone in blockquotes and every kind of code", (t) => {
+  const { write, git, style } = repo(t);
+  write(
+    REFERENCE,
+    [
+      "> A very busy street,",
+      "> simply lit.",
+      "",
+      "Use ``a very `small` value`` here.",
+      "",
+      "    very = 1",
+      "    quite = 2",
+      "",
+      "- An item.",
+      "",
+      "    It is probably prose.",
+      "",
+      "It is really prose.",
+      "",
+    ].join("\n"),
+  );
+  git("add", REFERENCE);
+  const out = style();
+  assert.ok(
+    out.includes(`:\n  ${REFERENCE}:11: probably\n  ${REFERENCE}:13: really\n`),
+    out,
+  );
+});
+
 test("an unclosed quote hides only its own paragraph", (t) => {
   const { write, git, style } = repo(t);
   write(REFERENCE, 'A 5" pipe, very long.\n\nIt is very long.\n');
