@@ -35,12 +35,12 @@ Working in Photoshop? Add the expert tools for it: [Photoshop](skills/dcc/photos
 
 ### 3D Artist
 
-Meshes from a picture, rigged and ready to animate. 15 skills.
+Meshes from a picture, rigged and ready to animate. 25 skills.
 
 - **Image to 3D** (`scenario-3d`, `scenario-orbit-views`). Try: "Turn this prop concept into a
   textured GLB, then show it from the back and from above."
-- **Rigging and Retargeting** (`scenario-meshy`). Try: "Rig this character mesh and give me a walk
-  and an idle."
+- **Rigging and Retargeting** (`scenario-rigging`, `scenario-meshy`). Try: "Rig this character mesh
+  and give me a walk and an idle."
 - **Motion From a Video** (`scenario-video-to-motion`). Try: "Put the dance in this phone clip on my
   character and export it for Unreal."
 - **Scenario for Blender** (`scenario-blender`). Try: "Turn what I see in the viewport into a 3D
@@ -49,7 +49,7 @@ Meshes from a picture, rigged and ready to animate. 15 skills.
   below.
 
 ```bash
-npx skills add scenario-labs/skills --skill scenario scenario-moderation scenario-report scenario-3d scenario-orbit-views scenario-meshy scenario-skyboxes scenario-patina-retexture scenario-video scenario-rodin scenario-sparc3d scenario-3d-worlds scenario-video-to-motion scenario-video-editing scenario-patina
+npx skills add scenario-labs/skills --skill scenario scenario-moderation scenario-report scenario-3d scenario-orbit-views scenario-meshy scenario-skyboxes scenario-patina-retexture scenario-video scenario-rodin scenario-sparc3d scenario-3d-worlds scenario-video-to-motion scenario-video-editing scenario-patina scenario-rigging scenario-3d-builder scenario-hunyuan-3d scenario-tripo scenario-trellis scenario-sam-3d scenario-sperid scenario-cartwheel scenario-uthana scenario-viggle-3d
 ```
 
 Working in ZBrush, Blender, Maya, 3ds Max or Photoshop? Add the expert tools for it:
@@ -109,7 +109,7 @@ npx skills add scenario-labs/skills --skill scenario scenario-moderation scenari
 
 ### Video Producer
 
-Trailers and clips, storyboarded, generated, cut, graded, and captioned. 52 skills.
+Trailers and clips, storyboarded, generated, cut, graded, and captioned. 54 skills.
 
 - **Cinematic Trailers** (`scenario-video`, `scenario-storyboards`, `scenario-video-assembly`). Try:
   "Storyboard a 30-second trailer from this script, generate the shots, and cut them to music."
@@ -132,7 +132,7 @@ Trailers and clips, storyboarded, generated, cut, graded, and captioned. 52 skil
   them."
 
 ```bash
-npx skills add scenario-labs/skills --skill scenario scenario-moderation scenario-report scenario-video scenario-storyboards scenario-video-assembly scenario-caption-studio scenario-formats scenario-image scenario-image-editing scenario-text-overlay scenario-video-editing scenario-video-segmentation scenario-video-color-grade scenario-audio scenario-seedance-music-video scenario-seedance-storyboard scenario-seedance-drafts scenario-happywan-films scenario-reel-recast scenario-video-ads scenario-consistency scenario-asset-analysis scenario-minimax-video scenario-gemini-omni scenario-grok-imagine-video scenario-veo scenario-seedance scenario-kling scenario-vidu scenario-wan scenario-runway scenario-luma-video scenario-mischief scenario-magi scenario-ad-variants scenario-thumbnails scenario-kinetic-music-video scenario-ace-step scenario-motion-loops scenario-kinetic-film scenario-flux-video scenario-ltx scenario-ltx-editing scenario-pixverse scenario-muse-video scenario-pruna-video scenario-heygen-video scenario-sync-labs scenario-veed scenario-viggle-video scenario-video-to-motion
+npx skills add scenario-labs/skills --skill scenario scenario-moderation scenario-report scenario-video scenario-storyboards scenario-video-assembly scenario-caption-studio scenario-formats scenario-image scenario-image-editing scenario-text-overlay scenario-video-editing scenario-video-segmentation scenario-video-color-grade scenario-audio scenario-seedance-music-video scenario-seedance-storyboard scenario-seedance-drafts scenario-happywan-films scenario-reel-recast scenario-video-ads scenario-consistency scenario-asset-analysis scenario-minimax-video scenario-gemini-omni scenario-grok-imagine-video scenario-veo scenario-seedance scenario-kling scenario-vidu scenario-wan scenario-runway scenario-luma-video scenario-mischief scenario-magi scenario-ad-variants scenario-thumbnails scenario-kinetic-music-video scenario-ace-step scenario-motion-loops scenario-kinetic-film scenario-flux-video scenario-ltx scenario-ltx-editing scenario-pixverse scenario-muse-video scenario-pruna-video scenario-heygen-video scenario-sync-labs scenario-veed scenario-viggle-video scenario-video-to-motion scenario-lipsync-avatars scenario-descript
 ```
 
 Working in After Effects? Add the expert tools for it:
@@ -140,7 +140,7 @@ Working in After Effects? Add the expert tools for it:
 
 ### Marketing Artist
 
-Store art and ads that stay on brand at every size. 35 skills.
+Store art and ads that stay on brand at every size. 37 skills.
 
 - **Store Art for Every Platform** (`scenario-formats`, `scenario-brand-kit`,
   `scenario-text-overlay`). Try: "Turn this key art into every storefront size, with our logo and
@@ -162,7 +162,7 @@ Store art and ads that stay on brand at every size. 35 skills.
   for Meta, Google and AppLovin."
 
 ```bash
-npx skills add scenario-labs/skills --skill scenario scenario-moderation scenario-report scenario-formats scenario-brand-kit scenario-text-overlay scenario-product-shots scenario-video-ads scenario-game-ua-ads scenario-ugc scenario-inspiration scenario-image scenario-image-editing scenario-video scenario-video-editing scenario-audio scenario-video-assembly scenario-consistency scenario-asset-analysis scenario-veo scenario-seedance scenario-kling scenario-elevenlabs scenario-ad-variants scenario-thumbnails scenario-fan-cam scenario-playable-ads scenario-game-assets scenario-3d scenario-kinetic-film scenario-kinetic-music-video scenario-bria scenario-phota scenario-riverflow scenario-recraft
+npx skills add scenario-labs/skills --skill scenario scenario-moderation scenario-report scenario-formats scenario-brand-kit scenario-text-overlay scenario-product-shots scenario-video-ads scenario-game-ua-ads scenario-ugc scenario-inspiration scenario-image scenario-image-editing scenario-video scenario-video-editing scenario-audio scenario-video-assembly scenario-consistency scenario-asset-analysis scenario-veo scenario-seedance scenario-kling scenario-elevenlabs scenario-ad-variants scenario-thumbnails scenario-fan-cam scenario-playable-ads scenario-game-assets scenario-3d scenario-kinetic-film scenario-kinetic-music-video scenario-bria scenario-phota scenario-riverflow scenario-recraft scenario-lipsync-avatars scenario-descript
 ```
 
 Working in Photoshop? Add the expert tools for it: [Photoshop](skills/dcc/photoshop/README.md).
@@ -210,11 +210,11 @@ expert tools: each family installs as one set, with its command in the family RE
 
 ### Game art and 3D
 
-Sprites, tilesets, textures, skyboxes, 3D props, and walkable spaces in one consistent style. 25
+Sprites, tilesets, textures, skyboxes, 3D props, and walkable spaces in one consistent style. 36
 skills.
 
 ```bash
-npx skills add scenario-labs/skills --skill scenario scenario-game-assets scenario-sprite-animation scenario-side-view-game-kit scenario-blender-2d-animation scenario-textures scenario-skyboxes scenario-3d scenario-image scenario-patina-retexture scenario-walkable-room scenario-playable-ads scenario-video scenario-consistency scenario-model-training scenario-refine-loop scenario-moderation scenario-meshy scenario-rodin scenario-sparc3d scenario-3d-worlds scenario-gemini-image scenario-audio scenario-sonilo scenario-patina
+npx skills add scenario-labs/skills --skill scenario scenario-game-assets scenario-sprite-animation scenario-side-view-game-kit scenario-blender-2d-animation scenario-textures scenario-skyboxes scenario-3d scenario-image scenario-patina-retexture scenario-walkable-room scenario-playable-ads scenario-video scenario-consistency scenario-model-training scenario-refine-loop scenario-moderation scenario-meshy scenario-rodin scenario-sparc3d scenario-3d-worlds scenario-gemini-image scenario-audio scenario-sonilo scenario-patina scenario-rigging scenario-3d-builder scenario-hunyuan-3d scenario-tripo scenario-trellis scenario-sam-3d scenario-sperid scenario-cartwheel scenario-uthana scenario-viggle-3d scenario-video-to-motion
 ```
 
 ### Marketing and brand visuals
@@ -229,10 +229,10 @@ npx skills add scenario-labs/skills --skill scenario scenario-product-shots scen
 ### Video, music video, and audio
 
 Video made, edited, and scored, from a single clip to a whole-song music video, with voice, music,
-and sound effects. 52 skills.
+and sound effects. 54 skills.
 
 ```bash
-npx skills add scenario-labs/skills --skill scenario scenario-video scenario-video-editing scenario-video-segmentation scenario-video-color-grade scenario-audio scenario-video-assembly scenario-image-editing scenario-text-overlay scenario-seedance-music-video scenario-seedance-drafts scenario-happywan-films scenario-consistency scenario-reel-recast scenario-image scenario-kinetic-music-video scenario-minimax-video scenario-gemini-omni scenario-grok-imagine-video scenario-veo scenario-seedance scenario-kling scenario-vidu scenario-wan scenario-runway scenario-luma-video scenario-mischief scenario-magi scenario-minimax-music scenario-elevenlabs scenario-ace-step scenario-sonilo scenario-motion-loops scenario-kinetic-film scenario-audio-studio scenario-gemini-tts scenario-heygen-voice scenario-lyria scenario-minimax-speech scenario-qwen-tts scenario-seed-audio scenario-flux-video scenario-ltx scenario-ltx-editing scenario-pixverse scenario-muse-video scenario-pruna-video scenario-heygen-video scenario-sync-labs scenario-veed scenario-viggle-video scenario-video-to-motion
+npx skills add scenario-labs/skills --skill scenario scenario-video scenario-video-editing scenario-video-segmentation scenario-video-color-grade scenario-audio scenario-video-assembly scenario-image-editing scenario-text-overlay scenario-seedance-music-video scenario-seedance-drafts scenario-happywan-films scenario-consistency scenario-reel-recast scenario-image scenario-kinetic-music-video scenario-minimax-video scenario-gemini-omni scenario-grok-imagine-video scenario-veo scenario-seedance scenario-kling scenario-vidu scenario-wan scenario-runway scenario-luma-video scenario-mischief scenario-magi scenario-minimax-music scenario-elevenlabs scenario-ace-step scenario-sonilo scenario-motion-loops scenario-kinetic-film scenario-audio-studio scenario-gemini-tts scenario-heygen-voice scenario-lyria scenario-minimax-speech scenario-qwen-tts scenario-seed-audio scenario-flux-video scenario-ltx scenario-ltx-editing scenario-pixverse scenario-muse-video scenario-pruna-video scenario-heygen-video scenario-sync-labs scenario-veed scenario-viggle-video scenario-video-to-motion scenario-lipsync-avatars scenario-descript
 ```
 
 ### Consistent characters and custom models
