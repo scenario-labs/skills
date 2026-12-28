@@ -11,10 +11,10 @@ levels in 5.9. Section 2 is from sources, never built. Section 3 comes from one 
 ## 1. A cover laid in units
 
 It holds for every covering laid in units. A roof takes an age: `new`, `weathered` or `old`. The
-seed draws it, as often as each age is met on a building of its standing: on a common one, new 0.15,
-weathered 0.6, old 0.25. A building someone lives in is kept, so most roofs are weathered. A brief
-may impose it (`roof_age`). Age is data in the covering's entry (`age`), read by the common layer of
-courses.
+state of the building sets it ([worn](worn.md), 1). With no state, the seed draws it, as often as
+each age is met on a building of its standing: on a common one, new 0.15, weathered 0.6, old 0.25. A
+building someone lives in is kept, so most roofs are weathered. A brief may impose it (`roof_age`).
+Age is data in the covering's entry (`age`), read by the common layer of courses.
 
 ### What is seen, and where
 
@@ -32,8 +32,9 @@ courses.
   there is the covering's own: shingles in three layers leave two; slates at double lap leave one,
   with a joint of that course in the gap, and two only in the head lap. A closed deck keeps the roof
   shut. On open battens daylight and rain come in by that joint.
-- **Replaced units** read as another tint: a new slate is matched to the weathered color and chosen
-  a little lighter rather than darker. A new shingle is brown among gray ones.
+- **Replaced units** (none fresh once nobody mends) read as another tint: a new slate is matched to
+  the weathered color and chosen a little lighter rather than darker. A new shingle is brown among
+  gray ones.
 - **How much.** A roof is laid again when 5 to 10 in a hundred of its units have slipped or gone
   (stone slate: about 5), or 20 in a hundred by another rule. A roof still in use carries less.
 - **Growth.** Moss wants shade and damp. It takes the north slopes, the roofs under trees and the
@@ -110,8 +111,8 @@ nothing at its edge. How it is made: page `roof-water` of scenario-unreal-timber
 - **Name the pitch that failed and mark the scar along the ridge.** Work out the lower edge of each
   board from the two real rafters of its bay **before** the slates are set, and hold each slate to
   the shortest board under it: one sample at the middle of a slate leaves a wide corner in the air.
-- When the rafter across the ridge tears, break a purlin back to its bearing. Ties and the floor in
-  use are independent of this loss.
+- When the rafter across the ridge tears, break a purlin a little past its bearing. Ties and the
+  floor in use are independent of this loss.
 - **A hole is ragged at every layer, and each layer stops elsewhere**: cover furthest back, then
   battens, then rafters. One line through all of them is a saw cut.
 - **The other slope is not whole.** Opposite every blow-out the first study had an eave straight as

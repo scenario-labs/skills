@@ -44,7 +44,8 @@ No profile or sheet: ask how worn and which climate, or assume and say it.
 
 ## The order of the work
 
-1. **The sound building**, whole, its checks at 0. Nobody ruins what never stood.
+1. **The sound building**, whole, its checks at 0. Nobody ruins what never stood. For laid stone the
+   lean and the wave go into its plan now ([age](references/age.md), 3).
 2. **The dial**: state, years, people today ([worn](references/worn.md), 1 and 2).
 3. **The event**: what failed first, which way it fell, what was carried off
    ([falls](references/falls.md), 1).
@@ -55,17 +56,19 @@ No profile or sheet: ask how worn and which climate, or assume and say it.
 6. **What fell**, under its hole ([falls](references/falls.md), 3). Ways, stairs and doors stay
    free.
 7. **Bearing and daylight** to 0 fault again (trunk page `checks`), on the pieces as made.
-8. **Years on what stands**: lines out of true, stains, tones ([age](references/age.md)).
-9. **Growth last**, once the pieces are final ([growth](references/growth.md)).
-10. **What people do there today**: swept, mended, stored, blocked ([worn](references/worn.md), 2).
+8. **Years on what stands**: stains and tones; lines out of true for wood and shells, then step 7
+   again ([age](references/age.md)).
+9. **What people do there today**: swept, mended, stored, blocked ([worn](references/worn.md), 2).
+10. **Growth last**, once the pieces are final ([growth](references/growth.md)).
 11. Look from 20, 40 and 80 m, then at 1.5; lay and walk (trunk page `unreal-runs`).
 
-A building that is lived in takes steps 1, 2, 8, 10 and a little of 9: no more.
+A building `lived_in` or `worn` takes steps 1, 2, 7 to 9, a little of 10, and 11. An `abandoned` one
+takes them all, one leak as its event.
 
 ## Pages
 
-**First ruin**: worn 1, falls 1 to 3, breaks, growth 1 to 3 and 5. Growth 4, growth 6 to 8 and age 3
-are for a second visit.
+**First ruin**: worn 1 and 3, falls 1 to 3, breaks, roofs 3, age 1, growth 1 to 3 and 5 (6 for
+rubble). Growth 4, 7 and 8 and age 3 are for a second visit.
 
 | To do                                                                                            | Read                             |
 | ------------------------------------------------------------------------------------------------ | -------------------------------- |
@@ -84,9 +87,25 @@ scenario-unreal-sites.
 
 ## What is proved
 
-| In the engine                                                                                                                                                                                                                                                                                                                                                        | Offline only                                                                                                                                                                                                                                                                                     | Written from sources or by reasoning, never built                                                                                                            |
-| -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Unreal Engine 5.9: level heads of squared stone, lost facings, core and lips, on a church and a stable yard; growth on that church, 30,668 plants; growth on a village of rubble. **Wood**: a mill abandoned for fifty years (a leaning story, a bay of roof down in one piece), a camp under snow (a hall's fallen end, lodges burned and crushed, trees in clumps) | Gables with no stairs, long heads, heaps with no cones: 68 gables and samples. Growth of a burial ground, 15,693 plants. Lines out of true, roof ages (drawn shells). **One gatehouse of a cold dry plateau, by a tester with these skills alone**: breaks and falls held, its torn core did not | The dial as one table; walls of earth; dry and coastal settings; what an inhabited building shows; growth outside a rainy temperate country and that plateau |
+**In Unreal Engine 5.9**:
+
+- Stone, on a church and a stable yard: level heads of squared stone, lost facings, core and lips.
+- Growth on that church, 30,668 plants, and on a village of rubble.
+- Wood: a mill abandoned for fifty years (a leaning story, a bay of roof down in one piece), a camp
+  under snow (a hall's fallen end, lodges burned and crushed, trees in clumps).
+
+**In Unreal Engine 5.8.4**, on drawn gray shells: lines out of true, roof ages.
+
+**Offline only**:
+
+- Gables with no stairs, long heads, heaps with no cones: 67 of 68 gables, and samples.
+- Growth of a burial ground, 15,693 plants.
+- One gatehouse of a cold dry plateau, by a tester with these skills alone: breaks and falls held,
+  its torn core did not.
+
+**Written from sources or by reasoning, never built**: the dial as one table; walls of earth; dry
+and coastal settings; what an inhabited building shows; growth outside a rainy temperate country,
+but for that camp's trees and that plateau.
 
 Nothing was laid in the engine in a style other than a medieval European one.
 

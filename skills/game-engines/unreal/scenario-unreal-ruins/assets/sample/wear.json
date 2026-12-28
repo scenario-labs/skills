@@ -2,10 +2,14 @@
   "about": "Four settings of wear, to show the form: one short block a building, read after the profile's `worn` and the style sheet's `ageing`. Never built; every figure is usual or a choice. No style to copy.",
   "form": {
     "worn": "the dial, as in profile.json: state new, lived_in, worn, abandoned, ruin; nature none, edges, taking_back",
-    "events": "in order; `from` is the side or member that failed, `to` where it lies, `left_with` who took what away",
-    "bays": "a state a bay, 0 nearly whole to 4 nearly down; no two neighbors alike",
-    "lines": "share of the matter's own figure (page age); null: true lines",
-    "free": "what stays clear of stone and plant; widths come from the profile's `way` and `body`"
+    "events": "in order: the one or two that broke it, then what people took or made; `years_ago`; `from` is the side or member that failed, `to` where it lies, `left_with` who took what away",
+    "bays": "a state a bay, 0 nearly whole to 4 nearly down, west to east or south to north; no two neighbors alike; null: no bay differs",
+    "lines": "share of the matter's own figure (page age); 0: true lines",
+    "free": "what stays clear of stone and plant; widths come from the profile's `way` and `body`",
+    "chain": "what the bearing test then took down, written after it ran, never chosen by eye",
+    "roof": "`age` as in page roofs, null when nothing of it is left; `lost` and `hangs`: the parts gone, the parts left hanging on; `replaced`: share of units",
+    "walls": "what each part of the walls shows, in words",
+    "growth": "`where` plants stand, `never` what they keep off"
   },
   "settings": [
     {
@@ -22,7 +26,7 @@
       "lines": 0.8,
       "roof": {
         "age": "weathered",
-        "lost": 0,
+        "lost": [],
         "replaced": 0.03,
         "moss": "foot of the shaded slope"
       },
@@ -48,16 +52,21 @@
       "events": [
         {
           "what": "a roof spout blocked, water stood on the roof",
+          "years_ago": 30,
           "from": "north_east_corner",
           "to": "room_2"
         },
         {
           "what": "poles and door taken for another house",
+          "years_ago": 25,
           "from": "room_2",
           "left_with": "neighbors"
         }
       ],
-      "bays": { "north": [1, 3, 2], "south": [0, 1] },
+      "bays": {
+        "north": [1, 3, 2],
+        "south": [0, 1]
+      },
       "lines": 1.0,
       "roof": {
         "age": "old",
@@ -66,7 +75,7 @@
       },
       "walls": {
         "heads": "rounded, never torn",
-        "foot": "hollowed on the windward side",
+        "foot": "hollowed under the blocked spout and where rain splashes",
         "coat_lost": "all but the lee of the porch",
         "bank": "a low smooth slope of the wall's own earth at each foot"
       },
@@ -88,21 +97,19 @@
       "events": [
         {
           "what": "ridge broke under old snow at its rotten bearing",
+          "years_ago": 45,
           "from": "ridge_2",
           "to": "hall_floor"
-        },
-        {
-          "what": "the slope it carried slid down into the hall",
-          "from": "south_slope_2",
-          "to": "hall_floor"
-        },
-        {
-          "what": "the wall it had tied leaned out",
-          "from": "south_wall",
-          "to": "stands, out by 1 in 40"
         }
       ],
-      "bays": { "south": [1, 4, 2], "north": [0, 2, 1] },
+      "chain": [
+        "the slope it carried slid down into the hall: hall_floor",
+        "the wall it had tied leaned out: stands, out by 1 in 40"
+      ],
+      "bays": {
+        "south": [1, 4, 2],
+        "north": [0, 2, 1]
+      },
       "lines": 1.0,
       "roof": {
         "age": "old",
@@ -135,16 +142,19 @@
       "events": [
         {
           "what": "the spire burned and fell north west",
+          "years_ago": 200,
           "from": "crossing",
           "to": "four bays of the nave and the ground north of it"
         },
         {
           "what": "lead and dressed stone carried off",
+          "years_ago": 180,
           "from": "low walls beside the road",
           "left_with": "a nearby village"
         },
         {
           "what": "a few people roofed one chapel",
+          "years_ago": 12,
           "from": "chapel_south",
           "to": "stands"
         }
@@ -153,11 +163,14 @@
         "nave_south": [4, 2, 0, 1, 2, 3],
         "nave_north": [2, 4, 3, 4, 1, 0]
       },
-      "lines": null,
-      "roof": { "age": null, "lost": "all but the chapel" },
+      "lines": 0,
+      "roof": {
+        "age": null,
+        "lost": ["all but the chapel"]
+      },
       "walls": {
         "heads": "few bites, each a shear and a slide",
-        "facing": "robbed at the foot beside the road, up to a man's reach"
+        "facing": "robbed at the foot beside the road, up to 3 m"
       },
       "growth": {
         "where": [

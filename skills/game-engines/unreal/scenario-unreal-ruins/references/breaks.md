@@ -6,10 +6,11 @@ member of wood: page `timber` of scenario-unreal-timber, 4.
 
 **Status.** Sections 2, 4 and 5 stand in the engine (Unreal Engine 5.9) on a church and a stable
 yard. Their gables there are older than section 3: stairs and boards were among the weakest
-pictures. That cure is made and checked offline, on 68 gables. **Awaited**: it in the engine. Not
-made: a sheet of facing lost round a corner. Earth, brick and frame in section 6: from sources and
-reasoning, never built. All figures are one project's, for courses of 22 cm (rubble) and 36 to 63 cm
-(squared): **keep the ratio to the course** where yours differ.
+pictures. That cure is made and checked offline, on 68 gables. **Awaited**: it in the engine. One
+tester's torn core read as sagging clay at 1.5 m: follow page `core` of scenario-unreal-stone, 3.
+Not made: a sheet of facing lost round a corner. Earth, brick and frame in section 6: from sources
+and reasoning, never built. All figures are one project's, for courses of 22 cm (rubble) and 36 to
+63 cm (squared): **keep the ratio to the course** where yours differ.
 
 ## 1. The plan says where, the trade says how
 
@@ -59,8 +60,9 @@ off, and on a steep line that sets each course back alike.
   stones lie under a new loss, never before a door.
 - A block on a slope is set by its lower bed, which goes farther out than the upper one.
 - **The check: the longest run of like steps.** Cut the outline into the beds of its stones; more
-  than two like steps side by side is a stair: draw the head again (40 times at most). Of 68 gables
-  43 had one, then 1, whose plan draws the line itself.
+  than two like steps side by side is a stair (like: rise and run each within a third of its
+  neighbor's, a start to judge by eye): draw the head again (40 times at most). Of 68 gables 43 had
+  one, then 1, whose plan draws the line itself.
 - **Weak**: a long low wall from 15 m, a row of level lengths, like battlements.
 
 **A head of rubble is made by what stands**: a stone stands when it lies within the surviving wall

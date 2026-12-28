@@ -3,12 +3,12 @@
 On a great ruin, a humble wall, a house one lives in. The ground round it: pages `plot-edges` and
 `traces` of scenario-unreal-sites.
 
-**Status.** Sections 2 to 5 were seen in Unreal Engine 5.9 on a whole church, 30,668 plants, 205
-ivies standing: feet hold, no moss in the air, no grass through sound paving but at the heaps. A
-burial ground of eleven buildings is chosen and checked offline, 15,693 plants. Growth from the
-measured hollows of rubble was laid on a village. The climates of section 1 but the first are
-readings, never built; the cold dry plateau was made once, offline, by one tester. **Awaited**: the
-frame it costs.
+**Status.** Sections 2 to 5 (of 3, `taking_back` alone) were seen in Unreal Engine 5.9 on a whole
+church, 30,668 plants, 205 ivies standing: feet hold, no moss in the air, no grass through sound
+paving but at the heaps. A burial ground of eleven buildings is chosen and checked offline, 15,693
+plants. Growth from the measured hollows of rubble was laid on a village. The climates of section 1
+but the first are readings, never built, save the trees of one snowy camp; the cold dry plateau was
+made once, offline, by one tester. **Awaited**: the frame it costs.
 
 ## 1. Three questions before a plant
 
@@ -31,7 +31,7 @@ another way round.
 | Rainy, mild                                                   | Birch, bramble, grass, heather; moss, small fern                                                         | Ivy, in shade alone                                                                               | Bramble, fern, rank grass, blackthorn                                                                                       |
 | Dry, hot                                                      | Bare; a tuft after rain in the lee                                                                       | Bare                                                                                              | One shrub where water stands; wind-blown sand or dust                                                                       |
 | **Cold and dry** (a high steppe: hot dry summer, hard winter) | A tuft in the lee, a dry stalk; no moss cushion, no sapling                                              | No ivy, no moss but at a seep. Lichen: gray, black, orange, in colonies on what the weather beats | Tussocks and low cushions with stony earth bare between them, a third covered; gray shrubs where silt gathers. Never a lawn |
-| Coast                                                         | Thrift, short grass, a stunted shrub leaning from the wind                                               | Orange and gray lichen                                                                            | Turf, no tall tree                                                                                                          |
+| Cool coast                                                    | Thrift, short grass, a stunted shrub leaning from the wind                                               | Orange and gray lichen                                                                            | Turf, no tall tree                                                                                                          |
 | Snowy forest                                                  | Spruce and birch saplings, cushion moss                                                                  | Moss at the foot; lichen on wood                                                                  | Moss over everything in shade, saplings in light                                                                            |
 | Warm, wet                                                     | A fig that sends roots down the face (one kind thrives "on concrete walls having little moisture", page) | Roots, creepers, dark film                                                                        | Big leaves in light, moss in shade                                                                                          |
 
@@ -52,15 +52,15 @@ Cut the site in cells of 20 cm. Each upper side learns its sky (26 ways), its su
 rain (the wet wind's side), whether the sky is open straight over it, its corners, its height, its
 distance to ways and glass. The buildings of a site are asked together, for they shade one another.
 
-| Family | Where                                           | What decides                               | Plants (rainy, mild)                                                                                 |
-| ------ | ----------------------------------------------- | ------------------------------------------ | ---------------------------------------------------------------------------------------------------- |
-| Heads  | Wall heads, torn edges                          | Sky, height, a rich place                  | Stunted birch, bramble, heather, gorse, grass                                                        |
-| Ledges | Strings, sills, set-offs                        | Damp and sky                               | Small fern, tufts, moss                                                                              |
-| Falls  | Between fallen blocks                           | Open sky over it, or none                  | Bramble, fern, rank grass, blackthorn, birch; in shade moss alone                                    |
-| Joints | Seams of flags                                  | Open sky: nothing under a vault that holds | Short grass, moss, a fern                                                                            |
-| Foot   | Foot of walls, low damp stone                   | Damp, twice in a corner                    | Fern, rank grass, bramble, moss                                                                      |
-| Ivy    | A root in the ground, a face with little sun    | The plane of the stone under each plant    | A mass grown plant by plant from its root, up and aside, to a goal of 45 to 260 m2; none under 18 m2 |
-| Mantle | Heads whole over the plant's length, 1.2 m deep | Shade, a rich place                        | Ivy crests                                                                                           |
+| Family | Where                                           | What decides                               | Plants (rainy, mild)                                                                                                                                             |
+| ------ | ----------------------------------------------- | ------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Heads  | Wall heads, torn edges                          | Sky, height, a rich place                  | Stunted birch, bramble, heather, gorse, grass                                                                                                                    |
+| Ledges | Strings, sills, set-offs                        | Damp and sky                               | Small fern, tufts, moss                                                                                                                                          |
+| Falls  | Between fallen blocks                           | Open sky over it, or none                  | Bramble, fern, rank grass, blackthorn, birch; in shade moss alone                                                                                                |
+| Joints | Seams of flags                                  | Open sky: nothing under a vault that holds | Short grass, moss, a fern                                                                                                                                        |
+| Foot   | Foot of walls, low damp stone                   | Damp, twice in a corner                    | Fern, rank grass, bramble, moss                                                                                                                                  |
+| Ivy    | A root in the ground, a face with little sun    | The plane of the stone under each plant    | A mass grown plant by plant from its root, up and aside, to a goal of 45 to 260 m2, none under 18 m2, on a great church; smaller on a small wall, never a fringe |
+| Mantle | Heads whole over the plant's length, 1.2 m deep | Shade, a rich place                        | Ivy crests                                                                                                                                                       |
 
 - **Draw each family round a heart**, most of them small, thinning outward; a slow noise of 13 m
   makes the few rich places. Evenly spaced tufts along a wall advertise the rule.

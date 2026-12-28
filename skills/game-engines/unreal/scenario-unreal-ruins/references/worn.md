@@ -6,7 +6,8 @@ out by place.
 **Status.** Section 3 comes from one church whose plan gives a state to each buttress and window;
 its drawings offline showed no two alike. The five steps of section 1 have not run as one setting,
 and section 2 and the settings of section 4 are readings from the pages of [sources](sources.md) and
-usual practice: **never built**, but for the cold dry plateau, once, offline.
+usual practice: **never built**, but for the cold dry plateau, once, offline, and one camp of logs
+under snow, in the engine.
 
 ## 1. The dial
 
@@ -21,11 +22,13 @@ start to be judged by eye.
 | Walls                        | Whole              | Whole; coat patched                          | Coat gone at the foot and under ledges | Joints open, single stones gone, a head begins to go | Heads torn, facings lost, a gable open              |
 | Roof ([roofs](roofs.md))     | `new`              | `weathered`, a few pale repairs              | `old`                                  | Old, one hole that grows round a leak                | Lost by bays, or gone                               |
 | Doors, shutters, glass       | All work           | All work; one repainted                      | One hangs, a pane patched              | Shut, forced or fallen; panes gone                   | Openings alone                                      |
-| Growth ([growth](growth.md)) | None               | On the shaded slope and at feet nobody walks | In joints and gutters                  | Heads, sills, courts; saplings                       | Ivy masses, mantles, trees, where the place is rich |
+| Growth ([growth](growth.md)) | None               | On the shaded slope and at feet nobody walks | In joints and gutters                  | Heads under the hole, sills, courts; saplings        | Ivy masses, mantles, trees, where the place is rich |
 | Ground                       | Chips of the works | Trodden ways, clean step                     | Ruts, puddles                          | Turf over all, one broken path                       | Heaps under the holes                               |
 
-- **`nature`** moves the growth line alone: `none` (a desert, a cellar, a gardened monument),
-  `edges`, `taking_back`. **`people_now`** true inside a ruin keeps a swept core in it (2).
+- **`nature`** moves the growth line alone, and wins over it: it names the families allowed
+  ([growth](growth.md), 3), the state's cell says the most they reach: `none` (a desert, a cellar, a
+  gardened monument), `edges`, `taking_back`. **`people_now`** true inside a ruin keeps a swept core
+  in it (2).
 - **The steps are not doses of one thing.** From `worn` to `abandoned` it is the mending that stops;
   from `abandoned` to `ruin` something bearing has failed. So a ruin needs an event
   ([falls](falls.md), 1), and a worn house must not have a torn gable.
@@ -75,9 +78,9 @@ hole was seen at once.
   pinnacle gone and the head torn; 2 the low one broken at half; 3 both broken and the foot open; 4
   nearly down. What fell lies at that foot. Write the five for your own member: a bay of posts, a
   roof slope, a court wall.
-- **No two neighbors of one state**, no state twice on one side of a short row. Over a long building
-  one nearly whole and one nearly down in five, the ruin gathered where the event struck, never
-  spread evenly. One side read 4 2 0 1 2 3.
+- **No two neighbors of one state**, no state twice on one side of a row of five or fewer. Over a
+  long building one nearly whole and one nearly down in five, the ruin gathered where the event
+  struck, never spread evenly. One side read 4 2 0 1 2 3.
 - **Across a street** the same law: two houses side by side differ in state or in what failed, and
   share climate, matters and years unless the plan says why not.
 - **Draw from the place**: seed = the site, the building and the bay, never an instance's number in
@@ -86,8 +89,8 @@ hole was seen at once.
 
 ## 4. Settings by climate and matter
 
-What to turn first. [`wear.json`](../assets/sample/wear.json) writes four of them out; the figures
-there are examples, not a style.
+What to turn first. [`wear.json`](../assets/sample/wear.json) writes out four settings, from three
+of these rows; the figures there are examples, not a style.
 
 | Place                                                  | Fails first                                                                                 | Shows                                                                                                                                        | Grows                                                     | Not there                                    |
 | ------------------------------------------------------ | ------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------- | -------------------------------------------- |

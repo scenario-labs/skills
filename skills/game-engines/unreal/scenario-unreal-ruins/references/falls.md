@@ -6,24 +6,25 @@ The event before the shape, then the chain, then the heap. The line left on the 
 **Status.** The chain of section 2 held on a church and a stable yard in the engine (Unreal Engine
 5.9), after pictures had shown a stub of vault alone, ribs ending in the air, an arch over its lost
 shaft. The heaps there are older than section 3, whose cure for cones is checked offline on samples.
-Section 1 is reasoning and usual knowledge; its rows of snow, quake and salt were never built.
+Section 1 is reasoning and usual knowledge; its rows of quake and sea were never built. Of snow, one
+camp stood in the engine: a hall's fallen end, lodges crushed.
 
 ## 1. Say what failed first
 
 One or two events a building, in order, each with a side, a date and what was carried off
 afterwards. They decide which walls stand.
 
-| Event                     | Fails first                                                                        | Then                                                                    | Left standing                                                   | On the ground                                          |
-| ------------------------- | ---------------------------------------------------------------------------------- | ----------------------------------------------------------------------- | --------------------------------------------------------------- | ------------------------------------------------------ |
-| **A leak nobody mends**   | One bearing under it: a rafter's foot, a beam's end                                | The hole grows by bays; the wall head below goes                        | Walls, gables, stacks                                           | Cover first, then timbers over it, head stones last    |
-| **Fire**                  | Roof and floors, all at once                                                       | Rafters push the heads out as they go; stone reddens and scales (usual) | A shell of walls, a stack alone                                 | A black bed under everything; charred stubs in sockets |
-| **The ground gives**      | A corner or a pier over the soft place                                             | Cracks climb from it in steps of the joints; what it bore leans to it   | The far half, whole                                             | A mass towards the hollow, large pieces                |
-| **Water at the foot**     | The facing's lowest courses, or the sill                                           | The wall above belly out or sits down                                   | Heads, for a time                                               | A low spread along the foot                            |
-| **Wind, sea**             | One side only                                                                      | The next frame loses its shelter                                        | The lee side                                                    | All to leeward                                         |
-| **Snow, too much weight** | The ridge or one principal, at its weakest end                                     | The slope slides; the wall it tied goes out                             | The other slope                                                 | In its own room                                        |
-| **A quake**               | Gables, stacks, parapets, corners; vault crowns                                    | Walls untied from their floors                                          | Low, thick and round things                                     | On both sides, great pieces                            |
-| **War**                   | Gate, one wall face, roofs by fire                                                 | As fire                                                                 | What did not matter                                             | At the breach, partly pulled aside                     |
-| **Robbing**               | Lead, iron, timber, then dressed stone, from the road side and up to a man's reach | Heads stripped of coping rot down                                       | Core, what was too heavy, an arch over the road the robbers use | Chips and lime, not blocks                             |
+| Event                     | Fails first                                                              | Then                                                                    | Left standing                                                   | On the ground                                          |
+| ------------------------- | ------------------------------------------------------------------------ | ----------------------------------------------------------------------- | --------------------------------------------------------------- | ------------------------------------------------------ |
+| **A leak nobody mends**   | One bearing under it: a rafter's foot, a beam's end                      | The hole grows by bays; the wall head below goes                        | Walls, gables, stacks                                           | Cover first, then timbers over it, head stones last    |
+| **Fire**                  | Roof and floors, all at once                                             | Rafters push the heads out as they go; stone reddens and scales (usual) | A shell of walls, a stack alone                                 | A black bed under everything; charred stubs in sockets |
+| **The ground gives**      | A corner or a pier over the soft place                                   | Cracks climb from it in steps of the joints; what it bore leans to it   | The far half, whole                                             | A mass towards the hollow, large pieces                |
+| **Water at the foot**     | The facing's lowest courses, or the sill                                 | The wall above belly out or sits down                                   | Heads, for a time                                               | A low spread along the foot                            |
+| **Wind, sea**             | One side only                                                            | The next frame loses its shelter                                        | The lee side                                                    | All to leeward                                         |
+| **Snow, too much weight** | The ridge or one principal, at its weakest end                           | The slope slides; the wall it tied goes out                             | The other slope                                                 | In its own room                                        |
+| **A quake**               | Gables, stacks, parapets, corners; vault crowns                          | Walls untied from their floors                                          | Low, thick and round things                                     | On both sides, great pieces                            |
+| **War**                   | Gate, one wall face, roofs by fire                                       | As fire                                                                 | What did not matter                                             | At the breach, partly pulled aside                     |
+| **Robbing**               | Lead, iron, timber, then dressed stone, from the road side and up to 3 m | Heads stripped of coping rot down                                       | Core, what was too heavy, an arch over the road the robbers use | Chips and lime, not blocks                             |
 
 - Two events are read by their overlap: a pale break in a dark old face is the later one. A plant
   older than the break stands on it or fell with it.
@@ -58,9 +59,9 @@ forgot a kind.
 
 ## 3. The heap
 
-- **It lies low**: a quarter of its reach high. Bodies of what stood above (lengths of arch, drums,
-  a block of vault, heads of tracery, half sunk, no two one way), then blocks, chips, earth. A cone
-  of cubes is the usual failure.
+- **It lies low**: a quarter of its reach high, the reach being from the wall to its toe. Bodies of
+  what stood above (lengths of arch, drums, a block of vault, heads of tracery, half sunk, no two
+  one way), then blocks, chips, earth. A cone of cubes is the usual failure.
 - **Fewer stones than were lost**: a third is enough, people carried off the rest.
 - **It has its hole in line above it, and its direction.** It lies on the floor where it stopped,
   never on the earth under that floor, and on the ground **as it will be** when earth is to be
@@ -80,7 +81,7 @@ forgot a kind.
 - **The order of falling is the order of lying**: cover under timbers under stone when the roof went
   first; the other way when a tower came down on it.
 - **It is dropped, not placed**: rigid bodies on the real ground and against what stands, the big
-  first, sunk 12 cm, then the small. Grass and moss come through it later.
+  first, then the small. Grass and moss come through it later.
 - **Its earth is a low wash, never a wave.** A wave of a third of the heap's own height every 110 cm
   made, on a fall of 3.8 m, cones a meter high: 210 points stood over 60 cm above what is round
   them, 10 after. 25 degrees at most, waves in centimeters; the earth fills the hollows between the

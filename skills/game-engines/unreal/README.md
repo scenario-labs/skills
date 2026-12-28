@@ -49,8 +49,9 @@ Start with the lead skill, `scenario-unreal-expert`.
   built.
 - `scenario-unreal-sites` ships a method and one sample site, no script. Its sites were walked in
   gray volumes in Unreal Engine 5.9 in one project.
-- `scenario-unreal-ruins` ships a method and four sample settings, no script. Breaks and growth
-  stood in Unreal Engine 5.9 on a church and a stable yard.
+- `scenario-unreal-ruins` ships a method and four sample settings, no script. In Unreal Engine 5.9
+  breaks stood on a church and a stable yard, growth on that church and a village, fallen wood on a
+  mill and a camp.
 
 ## Requirements
 
