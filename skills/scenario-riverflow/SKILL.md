@@ -59,9 +59,9 @@ Shared contract:
 ## Text in your own typeface
 
 Send a picture of the words, not a link to the font. `fontUrls` rarely sets the typeface: at
-authoring time, on Fast at `1K`, one of seven runs that relied on it matched the font file. The
-others came back in a serif or in another script. A direct link, a higher `thinkingLevel` and a
-`scoringPrompt` about the letterforms did not fix it.
+authoring time, on Fast at `1K`, one of eight runs that relied on it matched the font file. The
+others came back in a serif, a sans-serif or another script. A direct link, a higher `thinkingLevel`
+and a `scoringPrompt` about the letterforms did not fix it.
 
 1. Render the exact words from the font file yourself, for example with Pillow: dark letters on
    plain white, one line, the whole word inside the frame. Open the picture before using it. With no
@@ -73,7 +73,7 @@ others came back in a serif or in another script. A direct link, a higher `think
 4. Leave out `fontUrls` and `fontTexts`. With the picture and the font link together, one of two
    runs fell back to a serif, and a font adds to the cost (it about doubled a `1K` Fast run).
 
-With the picture alone, four of four runs returned the right typeface (two fonts, Fast, `1K`,
+With the picture alone, five of five runs returned the right typeface (two fonts, Fast, `1K`,
 `low`). One of them deformed a letter with hairline strokes, so check each result:
 
 - Crop the lettering, enlarge it, and compare it letter by letter with your picture. A wrong
@@ -83,6 +83,9 @@ With the picture alone, four of four runs returned the right typeface (two fonts
 - The member redraws the letters, so weight and width can differ slightly from the font. When they
   must be identical, generate the scene with a blank label and set the words in a compositing step
   (see the `scenario-text-overlay` skill).
+
+When the user insists on the font link, try it once inside the budget, then send the picture, and
+say which method made the delivered image.
 
 Without a typeface to match, quote the copy in `prompt` and give its place and size. A prompt that
 only said "the brand name sits centered in large cream lettering", with a font link, printed the
