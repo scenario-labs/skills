@@ -21,6 +21,9 @@ available skills, load it with `skill_get` (Scenario MCP) or ask the user to ins
 (https://github.com/scenario-labs/skills#install); unattended, proceed from tool schemas and flag
 the gap.
 
+Unattended, every billed call counts (drafts, comparisons, retries, `prompt_spark`): stay inside the
+task's budget or count, else report the price and stop.
+
 ## Does the shot fit?
 
 Pick Mischief when cost matters and the shot is one of these:
@@ -93,8 +96,7 @@ At authoring time; `model_schema_get` is the contract:
 - **Price with `dry_run`.** Cost rises with length on Mischief 2, so draft at 5 s. Compare the quote
   with a `recommend` pick before a batch.
 - **Stop after two failures of the same kind.** Morphing is a limit of the family, not of the
-  prompt: slow the shot down once, then switch models. Unattended, reruns stay inside the task's
-  budget or count.
+  prompt: slow the shot down once, then switch models.
 
 ## Worked example: a square character portrait, brought to life
 
