@@ -1087,6 +1087,7 @@ aerendercore
 aerenders
 aescripts
 afade
+aloop
 amix
 anguli
 animbp
@@ -1294,6 +1295,7 @@ ketsu
 keyer
 kling
 koma
+kore
 krea
 kuaishou
 lacunarity
@@ -1319,6 +1321,9 @@ ligne
 limboai
 lkfs
 lmbake
+longanfengyue
+longanhuan
+longanlingxin
 lookdev
 lookdev's
 loras
@@ -1326,6 +1331,7 @@ lufs
 luhrmann
 luma
 luts
+lyria
 magick
 maketx
 mamoworld
@@ -1428,6 +1434,7 @@ proxified
 pruna
 psjs
 pyflakes
+pyin
 pymel
 pymxs
 qtmax
@@ -1527,6 +1534,7 @@ sdfgi
 segs
 seinen
 sempé
+setcpm
 sfar
 shengshu
 shfmt
@@ -1547,8 +1555,10 @@ sphn
 splotchiness
 squircle
 ssel
+ssml
 steamcmd
 sternocleidomastoid
+stft
 storezar
 strobing
 strokey
@@ -1723,6 +1733,7 @@ xfade
 xgen
 xhigh
 xpcall
+xunanchuan
 xxxhdpi
 yonkoma
 yuva
