@@ -89,6 +89,9 @@ extension's local MCP server and nothing else, and now lives in
 - `scenario-photoshop` follows the same rule: it lives in the
   [Scenario for Photoshop plugin's repository](https://github.com/scenario-labs/photoshop-plugin),
   and the Photoshop expert skills here use the plugin as one channel.
+- `scenario-after-effects` does too, in the
+  [Scenario for After Effects plugin's repository](https://github.com/scenario-labs/after-effects-plugin).
+  The After Effects expert skills here drive the application by script, not through the plugin.
 - Those skills still name `scenario-blender`, and the sibling-install sentence beside the name sends
   an agent to `skill_get`, which does not serve it. Hence the note, as for an expert tool.
 - `pnpm style` wants the repository link as well as the `skill_get` phrase: a core skill can already

@@ -93,6 +93,10 @@ installs from the [extension's repository](https://github.com/scenario-labs/blen
 **Scenario for Photoshop.** The `scenario-photoshop` skill, for the plugin's local MCP server,
 installs from the [plugin's repository](https://github.com/scenario-labs/photoshop-plugin).
 
+**Scenario for After Effects.** The `scenario-after-effects` skill, for the plugin's local MCP
+server, installs from the
+[plugin's repository](https://github.com/scenario-labs/after-effects-plugin).
+
 **Pick, or install one skill.**
 
 ```bash
@@ -327,7 +331,7 @@ differ per member.
 | [scenario-qwen-image](skills/scenario-qwen-image/SKILL.md)                 | Qwen images: numbered reference edits, add, remove, recolor, relight, restyle, in-image text, camera angles set by numbers, layer splits                                                                                                             |
 | [scenario-recraft](skills/scenario-recraft/SKILL.md)                       | Recraft images and vectors: editable SVG logos and icons, exact in-image text, RGB palette steering, seeded drafts, raster tracing                                                                                                                   |
 | [scenario-retro-diffusion](skills/scenario-retro-diffusion/SKILL.md)       | Retro Diffusion pixel art: sprites, icons, tilesets and backgrounds at real pixel size, transparency, palettes, walk and VFX animations                                                                                                              |
-| [scenario-riverflow](skills/scenario-riverflow/SKILL.md)                   | Riverflow images: brand and packaging text set from your own fonts, up to ten references, transparent backgrounds, thinking levels                                                                                                                   |
+| [scenario-riverflow](skills/scenario-riverflow/SKILL.md)                   | Riverflow images: brand and packaging labels in your own typeface, up to ten references, transparent backgrounds, thinking levels                                                                                                                    |
 | [scenario-wan-image](skills/scenario-wan-image/SKILL.md)                   | Wan images: text-to-image, instruction edits, style transfer, up to 9 references, consistent sets, quoted in-image text, 4K on Pro                                                                                                                   |
 | [scenario-z-image](skills/scenario-z-image/SKILL.md)                       | Z-Image: fast drafts, photoreal stills, strength redraws, edge, depth and pose control maps, LoRAs, steps and guidance                                                                                                                               |
 | [scenario-patina](skills/scenario-patina/SKILL.md)                         | PATINA materials: seamless PBR materials from text, map sets, texture variations and masked inpaint, photo extraction, map upscale                                                                                                                   |

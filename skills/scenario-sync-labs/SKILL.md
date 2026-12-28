@@ -192,8 +192,9 @@ check only when the brief depends on that property.
   clear speech at no charge at authoring time. With none, use a `recommend` (`audio2txt`) member as
   a billed call.
 - Lip timing: crop the mouth in every frame and check that the lips close on b, m and p. Look at the
-  opening first: in two authoring-time runs a line starting at 0 s played its first 0.3 s over a
-  shut mouth. Without a listener, report it as checked by eye only.
+  opening first: with a line starting at 0 s, two authoring-time clips under 2 s played its first
+  0.3 s over a shut mouth, and a 7 s clip did not. Later lines ran up to 0.1 s ahead of the voice.
+  Without a listener, report it as checked by eye only.
 
 ## What you can control and keep consistent
 
