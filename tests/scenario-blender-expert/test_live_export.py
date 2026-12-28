@@ -6,29 +6,19 @@ it. Without Blender every test skips; .github/workflows/blender.yml installs Ble
 """
 
 import json
-import os
 import shutil
 import subprocess
 import tempfile
 import unittest
 from pathlib import Path
 
+from live_blender import BLENDER, SKIP
+
 HERE = Path(__file__).parent
 SCRIPTS = HERE.parents[1] / "skills" / "dcc" / "blender" / "scenario-blender-export" / "scripts"
 
 
-def find_blender():
-    for path in (os.environ.get("BLENDER"), shutil.which("blender"),
-                 "/Applications/Blender.app/Contents/MacOS/Blender"):
-        if path and Path(path).is_file():
-            return path
-    return None
-
-
-BLENDER = find_blender()
-
-
-@unittest.skipUnless(BLENDER, "Blender is not installed")
+@unittest.skipIf(SKIP, SKIP)
 class Presets(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -148,6 +138,43 @@ class Presets(unittest.TestCase):
         self.assertTrue(r["node_kept"])
         self.assertEqual(r["images_after"], ["baked_albedo"])
 
+    def test_fbx_embeds_the_current_pixels(self):
+        r = self.c["fbx_pixels"]
+        self.assertEqual(r["embedded"], {"M_edited": [0.0, 0.0, 1.0, 1.0], "M_clean": [1.0, 0.0, 0.0, 1.0],
+                                         "M_unsaved": [0.0, 0.0, 1.0, 1.0]})
+        self.assertEqual(r["copied"], ["edited", "unsaved"])  # a clean packed image travels as it is
+        self.assertEqual(r["after"], r["before"])
+
+    def test_edited_images_with_one_clean_name_stay_apart(self):
+        self.assertEqual(self.c["fbx_twin_names"], {
+            "M_wood.a": [0.0, 0.0, 1.0, 1.0], "M_wood a": [1.0, 0.0, 0.0, 1.0], "M_wood_a_2": [0.0, 1.0, 0.0, 1.0]})
+
+    def test_an_edited_linked_image_exports_its_current_pixels(self):
+        r = self.c["fbx_linked_image"]
+        self.assertEqual(r["embedded"], {"M_shared": [0.0, 0.0, 1.0, 1.0]})
+        self.assertEqual(r["after"], r["before"])
+
+    def test_an_edited_image_never_takes_a_clean_images_file_name(self):
+        self.assertEqual(self.c["fbx_clean_twin"], {
+            "M_wood.a": [0.0, 0.0, 1.0, 1.0], "M_wood a": [1.0, 0.0, 0.0, 1.0],
+            "M_wood_a": [0.0, 1.0, 0.0, 1.0], "M_wood_a_2": [1.0, 1.0, 1.0, 1.0]})
+
+    def test_an_edited_image_in_a_linked_material_raises_until_packed(self):
+        r = self.c["fbx_linked_material"]
+        self.assertIn("current pixels of its image 'shared'", r["raised"])
+        self.assertEqual(r["after"], r["before"])
+        self.assertEqual(r["embedded"], {"M_shared": [0.0, 0.0, 1.0, 1.0]})
+
+    def test_the_linked_material_advice_works_for_an_image_never_painted(self):
+        r = self.c["fbx_linked_blank"]
+        self.assertIn("run img.pixels[0] = img.pixels[0] and img.pack()", r["raised"])
+        self.assertEqual(r["embedded"], {"M_blank": [0.0, 1.0, 0.0, 1.0]})
+
+    def test_a_failed_image_copy_leaves_the_scene_as_it_was(self):
+        r = self.c["fbx_copy_fails"]
+        self.assertIn("second", r["raised"])
+        self.assertEqual(r["after"], r["before"])
+
     def test_roblox_leaves_control_bones_out(self):
         r = self.c["roblox_ctrl"]
         self.assertTrue(r["pass"], r["diffs"])
@@ -172,6 +199,20 @@ class Presets(unittest.TestCase):
         self.assertEqual(s["path_mode"], "COPY")
         self.assertTrue(s["embed_textures"])
         self.assertTrue(s["use_armature_deform_only"])
+
+    def test_web_keeps_meshopt_on_a_blender_that_has_it(self):
+        self.assertEqual(self.c["exports"]["web"]["skipped_settings"], [])
+        self.assertTrue(self.c["exports"]["web"]["settings"]["export_meshopt_compression_enable"])
+
+    def test_an_optional_setting_the_exporter_lacks_is_skipped_and_reported(self):
+        p = self.c["probe"]
+        self.assertEqual(p["skipped"], ["no_such_setting"])
+        self.assertNotIn("no_such_setting", p["settings"])
+        self.assertGreater(p["bytes"], 0)
+        self.assertIn("no_such_setting", self.c["probe_override"])
+
+    def test_a_missing_setting_outside_optional_still_raises(self):
+        self.assertIn("no_such_setting", self.c["probe_required"])
 
     def test_round_trip_reports_maps_an_fbx_drops(self):
         self.assertEqual(self.c["maps_gltf_import"], {"M_Crate": ["Base Color", "Metallic", "Roughness"]})

@@ -66,7 +66,7 @@ grep_status=0
 # CODE_OF_CONDUCT.md is excluded on purpose: it is the published Contributor
 # Covenant text kept byte-identical to its source, like the vendored dev skills.
 # tests/ is searched for the evidence READMEs that skills link as review records.
-em_dash_hits=$(grep -rn --include='*.md' -e '—' skills README.md INSTALL.md AGENTS.md CONTRIBUTING.md SECURITY.md SUPPORT.md docs tests .github .claude/commands .claude/agents) || grep_status=$?
+em_dash_hits=$(grep -rn --include='*.md' -e '—' skills README.md INSTALL.md AGENTS.md REVIEW.md CONTRIBUTING.md SECURITY.md SUPPORT.md docs tests .github .claude/commands .claude/agents) || grep_status=$?
 if [ "$grep_status" -eq 0 ]; then
   echo 'Em dashes are forbidden (house style). Each hit below is path:line:column (column counts from 1) with the offending em dash (U+2014) wrapped in >>> <<<; a leading "- " list bullet is an ASCII hyphen, never the match.'
   annotate_em_dashes "$em_dash_hits"
@@ -97,6 +97,109 @@ elif [ "$grep_status" -ge 2 ]; then
   fail=1
 fi
 
+# An installed skill must not tell an agent to install this repository: an
+# unversioned installer resolves a mutable package and revision, and scanners
+# read it as an untrusted source. Siblings load through skill_get instead.
+# Family READMEs sit outside every skill folder, so no install ships them.
+grep_status=0
+install_hits=$(grep -rnE -e 'skills(@[^ ]*)? add +scenario-labs/skills' skills) || grep_status=$?
+if [ "$grep_status" -ge 2 ]; then
+  echo "check-style: grep failed (exit $grep_status); a checked path is probably missing"
+  fail=1
+fi
+install_hits=$(printf '%s\n' "$install_hits" | grep -vE '^skills/(dcc|game-engines)/[^/]+/README\.md:' | grep . || true)
+if [ -n "$install_hits" ]; then
+  echo 'Skill files must not carry an install command for this repository; point to skill_get or ask the user, per AGENTS.md "Scope and surface". Found:'
+  printf '%s\n' "$install_hits" | sed 's/^/  /'
+  fail=1
+fi
+
+# skill_get serves core skills only, so the sibling-install sentence sends an
+# agent missing an expert tool to a "No skill named" dead end. A core skill
+# naming one must also say skill_get cannot fetch it. Prose rewraps, so the
+# phrase is matched with every run of whitespace folded to one space.
+expert_names=$(node scripts/lib/skills.mjs --expert | sed 's|/$||; s|.*/||')
+local_hits=""
+if [ -n "$expert_names" ]; then
+  expert_pattern="(^|[^a-z0-9-])($(printf '%s\n' "$expert_names" | paste -sd'|' -))([^a-z0-9-]|\$)"
+  for dir in $(node scripts/lib/skills.mjs --core); do
+    f="${dir}SKILL.md"
+    named=$(grep -oE "$expert_pattern" "$f" | grep -oE 'scenario(-[a-z0-9]+)+' | sort -u | paste -sd' ' - || true)
+    [ -n "$named" ] || continue
+    # Not grep -q: under pipefail, its early exit can SIGPIPE tr and fail a file
+    # that does carry the note.
+    tr -s '[:space:]' ' ' <"$f" | grep -F '`skill_get` cannot fetch' >/dev/null && continue
+    local_hits="${local_hits}  $f: names ${named}
+"
+  done
+fi
+if [ -n "$local_hits" ]; then
+  echo 'A core skill naming an expert tool must say it installs locally, so `skill_get` cannot fetch it, per AGENTS.md "Scope and surface". Found:'
+  printf '%s' "$local_hits"
+  fail=1
+fi
+
+# A skill that depends entirely on a Scenario plugin lives in that plugin's
+# repository, so neither this repository nor skill_get serves it. One line per
+# skill: its name, then the repository it installs from.
+plugin_skills='scenario-blender https://github.com/scenario-labs/blender-plugin
+scenario-photoshop https://github.com/scenario-labs/photoshop-plugin
+scenario-after-effects https://github.com/scenario-labs/after-effects-plugin'
+# Every markdown file a skill ships is read, not SKILL.md alone: an agent can
+# meet the name in a reference. A plugin's MCP server can share its skill's
+# name (scenario-blender does) and no pattern tells them apart, so a file
+# naming either carries the note. A skill's README.md is maintainer notes.
+all_skill_dirs=$(node scripts/lib/skills.mjs)
+plugin_hits=""
+while read -r plugin_name plugin_repo; do
+  [ -n "$plugin_name" ] || continue
+  for dir in $all_skill_dirs; do
+    if [ "$(basename "$dir")" = "$plugin_name" ]; then
+      plugin_hits="${plugin_hits}  ${dir%/}: ${plugin_name} lives in ${plugin_repo}; delete the folder, or drop the name from plugin_skills in scripts/check-style.sh
+"
+      continue
+    fi
+    # Skill paths never hold spaces, so the list word-splits safely.
+    for f in $(find "$dir" -type f -name '*.md' ! -name README.md | LC_ALL=C sort); do
+      grep -E "(^|[^a-z0-9-])${plugin_name}([^a-z0-9-]|\$)" "$f" >/dev/null || continue
+      # Prose rewraps, so the phrase is matched with whitespace folded.
+      folded=$(tr -s '[:space:]' ' ' <"$f")
+      case "$folded" in
+        *"$plugin_repo"*'`skill_get` cannot fetch'* | *'`skill_get` cannot fetch'*"$plugin_repo"*) continue ;;
+      esac
+      plugin_hits="${plugin_hits}  $f: names ${plugin_name}; link ${plugin_repo}
+"
+    done
+  done
+done <<EOF
+$plugin_skills
+EOF
+if [ -n "$plugin_hits" ]; then
+  echo 'A skill file naming a skill from a plugin repository must say where it installs from, so `skill_get` cannot fetch it, per AGENTS.md "Scope and surface". Found:'
+  printf '%s' "$plugin_hits"
+  fail=1
+fi
+
+# 1000-word target, 2500-word hard cap; AGENTS.md "Authoring contract" carries
+# the why. The notice exists because two PRs that each pass can break main
+# together: #320 and #321 took skills/scenario/SKILL.md to 2548 words.
+# The caps live in scripts/lib/skill-size.mjs, which the CI size report reads
+# too. It runs from the repository root. A missing module or a cap that is not
+# a positive integer fails the check: a bad cap would make every comparison pass.
+caps=$(node --input-type=module -e '
+import { WORD_CAP, WORD_NOTICE, DESCRIPTION_CAP } from "./scripts/lib/skill-size.mjs";
+const caps = [WORD_CAP, WORD_NOTICE, DESCRIPTION_CAP?.core, DESCRIPTION_CAP?.expert];
+if (!caps.every((cap) => Number.isSafeInteger(cap) && cap > 0) || WORD_NOTICE >= WORD_CAP) process.exit(1);
+console.log(`${WORD_CAP} ${WORD_NOTICE}`);
+') || {
+  echo "check-style: cannot read valid caps from scripts/lib/skill-size.mjs"
+  exit 1
+}
+read -r word_cap word_notice_at <<EOF
+$caps
+EOF
+near_cap_hits=""
+
 for f in $skill_files; do
   # Prettier single-quotes a description that itself holds double quotes.
   grep -Eq "^description: [\"']?Use when" "$f" || {
@@ -104,23 +207,103 @@ for f in $skill_files; do
     fail=1
   }
 
-  # 1000-word target, 2500-word hard cap; AGENTS.md "Authoring contract" carries
-  # the why. Body is everything after the closing frontmatter ---.
+  # Body is everything after the closing frontmatter ---.
+  # The locale is pinned so a local count equals CI's: under LC_ALL=C, GNU wc
+  # skips a word made only of non-ASCII bytes (a lone arrow), and BSD wc does not.
   body=$(awk 'BEGIN { fm = 0 } /^---$/ { fm++; next } fm >= 2 { print }' "$f")
-  words=$(printf '%s\n' "$body" | wc -w | tr -d ' ')
-  if [ "$words" -gt 2500 ]; then
-    echo "$f: body is $words words, over the 2500-word hard cap"
+  words=$(printf '%s\n' "$body" | LC_ALL=C.UTF-8 wc -w | tr -d ' ')
+  if [ "$words" -gt "$word_cap" ]; then
+    echo "$f: body is $words words, over the $word_cap-word hard cap"
     fail=1
+  elif [ "$words" -ge "$word_notice_at" ]; then
+    near_cap_hits="${near_cap_hits}  $f: $words words
+"
   fi
 done
 
+if [ -n "$near_cap_hits" ]; then
+  echo "Notice (not a failure): a skill body is within $((word_cap - word_notice_at)) words of the $word_cap-word cap. Two changes that each pass can still break main together, so trim before adding, per AGENTS.md \"Frontmatter and budget\". Bodies found:"
+  printf '%s' "$near_cap_hits"
+fi
+
+# The frontmatter contract, AGENTS.md "Frontmatter and budget": name,
+# description, and license: MIT, nothing else, and a description under 500
+# characters without angle brackets, which claude.ai strips as XML tags. Expert
+# tools follow the spec's 1024 (docs/expert-tools.md). Both caps come from
+# scripts/lib/skill-size.mjs.
+# skills-ref checks only 1024, for every skill. Lengths count code points, as
+# scripts/check-groupings.mjs does. It runs from the repository root so `yaml`
+# resolves from node_modules; when it cannot run or parse, it fails.
+frontmatter_check=$(
+  cat <<'EOF'
+import { readFileSync } from "node:fs";
+import { parse } from "yaml";
+import { DESCRIPTION_CAP } from "./scripts/lib/skill-size.mjs";
+import { listSkills } from "./scripts/lib/skills.mjs";
+
+const KEYS = ["name", "description", "license"];
+const problems = [];
+for (const skill of listSkills()) {
+  const file = `${skill.dir}/SKILL.md`;
+  const text = readFileSync(file, "utf8");
+  const block = text.match(/^---\n([\s\S]*?)\n---(?:\n|$)/);
+  let frontmatter;
+  try {
+    frontmatter = block ? parse(block[1]) : null;
+  } catch (error) {
+    problems.push(`${file}: frontmatter is not valid YAML (${error.message.split("\n")[0]})`);
+    continue;
+  }
+  if (frontmatter === null || typeof frontmatter !== "object" || Array.isArray(frontmatter)) {
+    problems.push(`${file}: no frontmatter mapping between --- lines`);
+    continue;
+  }
+  for (const key of Object.keys(frontmatter)) {
+    if (!KEYS.includes(key)) {
+      problems.push(`${file}: frontmatter key "${key}"; only ${KEYS.join(", ")} are allowed`);
+    }
+  }
+  if (frontmatter.license !== "MIT") {
+    problems.push(`${file}: frontmatter needs license: MIT`);
+  }
+  const { description } = frontmatter;
+  if (typeof description !== "string") {
+    problems.push(`${file}: frontmatter needs a description string`);
+    continue;
+  }
+  if (/[<>]/.test(description)) {
+    problems.push(`${file}: description holds < or >, which claude.ai strips`);
+  }
+  const length = [...description].length;
+  if (skill.expert && length > DESCRIPTION_CAP.expert) {
+    problems.push(`${file}: description is ${length} characters, over the spec's ${DESCRIPTION_CAP.expert}`);
+  } else if (!skill.expert && length > DESCRIPTION_CAP.core) {
+    problems.push(`${file}: description is ${length} characters; a core skill's stays under ${DESCRIPTION_CAP.core + 1}`);
+  }
+}
+for (const problem of problems) console.log(problem);
+process.exit(problems.length > 0 ? 1 : 0);
+EOF
+)
+frontmatter_status=0
+frontmatter_out=$(node --input-type=module -e "$frontmatter_check" 2>&1) || frontmatter_status=$?
+if [ "$frontmatter_status" -ne 0 ]; then
+  echo 'Frontmatter holds name, description, and license: MIT only, and a description under 500 characters (1024 for expert tools), per AGENTS.md "Frontmatter and budget". Found:'
+  printf '%s\n' "$frontmatter_out" | sed 's/^/  /'
+  fail=1
+fi
+
 # Codex reads 32 KiB of AGENTS.md by default and silently drops the rest; an
 # untrusted checkout ignores the .codex/config.toml that could raise it.
+# The notice gives warning while a change still fits, before the cap fails one.
 agents_limit=32768
+agents_notice_at=30720
 agents_bytes=$(wc -c <AGENTS.md | tr -d ' ')
 if [ "$agents_bytes" -gt "$agents_limit" ]; then
   echo "AGENTS.md is $agents_bytes bytes, over the $agents_limit Codex reads by default. Move content only some tasks need into docs/, behind a pointer, per AGENTS.md \"Conventions\"."
   fail=1
+elif [ "$agents_bytes" -gt "$agents_notice_at" ]; then
+  echo "Notice (not a failure): AGENTS.md is $agents_bytes bytes, past the $agents_notice_at-byte early warning; the check fails past $agents_limit. Move content only some tasks need into docs/, behind a pointer, per AGENTS.md \"Conventions\"."
 fi
 
 # Context fan-out: a skill plus the siblings it names in backticks, weighed

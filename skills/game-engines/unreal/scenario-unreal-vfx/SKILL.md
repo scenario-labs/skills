@@ -11,9 +11,9 @@ costs what its gameplay class allows across the whole world, and is proven by pe
 the target core count plus captures scored against a written rubric. On 5.8 the agent can author
 Niagara: Epic's toolsets build systems, emitters, modules, renderers, inputs and User parameters and
 read stack errors, over MCP or from Python (`ue_vfx.niagara_tool`). The craft stays the same:
-templates with a User parameter contract, Material Instances, Effect Types and Dataflow recipes.
-Checked live on Unreal 5.8.3. If a sibling skill named here is missing from your available skills,
-ask the user to install it (`npx skills add scenario-labs/skills --skill <name>`); unattended,
+templates with a User parameter contract, Material Instances, Effect Types and Dataflow recipes. If
+a sibling skill named here is missing from your available skills, load it with `skill_get` (Scenario
+MCP) or ask the user to install it (https://github.com/scenario-labs/skills#install); unattended,
 proceed from tool schemas and flag the gap.
 
 **REQUIRED BACKGROUND:** scenario-unreal-expert (channels, review loop, 5.8 traps).

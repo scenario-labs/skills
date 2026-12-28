@@ -11,9 +11,9 @@ permutation count, a compile proven in a rendering process, cost proven in milli
 camera, and physically plausible values before any artistic push. The graph is authored once
 (scripted build or template); everything else is instances, Custom Primitive Data and textures that
 follow a role policy. Instruction counts and a pretty preview are hints, not proof. If a sibling
-skill named here is missing from your available skills, ask the user to install it
-(`npx skills add scenario-labs/skills --skill <name>`); unattended, proceed from tool schemas and
-flag the gap.
+skill named here is missing from your available skills, load it with `skill_get` (Scenario MCP) or
+ask the user to install it (https://github.com/scenario-labs/skills#install); unattended, proceed
+from tool schemas and flag the gap.
 
 **REQUIRED BACKGROUND:** scenario-unreal-expert (channels, review loop, 5.8 traps). Read Epic's
 in-editor MaterialBasics skill first, through `ToolsetRegistry.AgentSkillToolset` (reuse existing
@@ -107,8 +107,8 @@ offscreen editor.
 0. **Probe and decide.** P0 `um.probe()` lists what 5.8 exposes; P1 reads `r.Substrate` and runs
    `um.choose_gbuffer_format(targets, needs)`, whose reasons state the ceiling and the fallback.
    GATE: the format decision written.
-1. **Plan the family.** One master per domain and blend mode (surface, glass, screen, decals, UI,
-   landscape) with its switches, presets, usage flags per mesh type, budgets, MPCs. GATE: every
+1. **Plan the family.** One master per domain and blend mode (surface, glass, water, screen, decals,
+   UI, landscape) with its switches, presets, usage flags per mesh type, budgets, MPCs. GATE: every
    switch gates a texture and has a `switch_ranking` count.
 2. **Textures** (P2): `pack_channels`, `import_textures`, `audit_textures(apply=True)`,
    `albedo_stats`. GATE: audit passes; resident size at most 2048; `lint_graph(g, textures=...)`
@@ -196,11 +196,12 @@ offscreen editor.
   scenario-unreal-pipeline-automation (Interchange); meshes with slots named by family; exposure
   targets from scenario-unreal-lighting-rendering.
 - **Delivers:** to scenario-unreal-world-building, masters, presets and instances (paths,
-  parameters, CPD indices), the landscape master, RVT writer rules, decals and receivers' Decal
-  Response. To scenario-unreal-lighting-rendering, emissive and glass materials, Substrate state and
-  GBuffer format, albedo in range. To scenario-unreal-vfx, Niagara materials (flag on the instance).
-  To scenario-unreal-performance, census, lint, texture and cooked-memory reports. To
-  scenario-unreal-pipeline-automation, `audit_rules()` and the permutation gate.
+  parameters, CPD indices), the landscape master, the water surface (P4), RVT writer rules, decals
+  and receivers' Decal Response. To scenario-unreal-lighting-rendering, emissive and glass
+  materials, Substrate state and GBuffer format, albedo in range. To scenario-unreal-vfx, Niagara
+  materials (flag on the instance). To scenario-unreal-performance, census, lint, texture and
+  cooked-memory reports. To scenario-unreal-pipeline-automation, `audit_rules()` and the permutation
+  gate.
 
 ## UE 5.8 notes
 

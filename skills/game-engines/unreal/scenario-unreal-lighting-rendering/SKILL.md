@@ -9,9 +9,10 @@ license: MIT
 Expert lighting in Unreal is a calibrated camera, physical light values, and a renderer that sees
 the same scene you do; everything else is art direction layered on top and listed as such. Each step
 is proved with a representation view and a number before the lit image is trusted; noise is fixed in
-the system that owns it. If a sibling skill named here is missing from your available skills, ask
-the user to install it (`npx skills add scenario-labs/skills --skill <name>`); unattended, proceed
-from tool schemas and flag the gap.
+the system that owns it. If a sibling skill named here is missing from your available skills, load
+it with `skill_get` (Scenario MCP) or ask the user to install it
+(https://github.com/scenario-labs/skills#install); unattended, proceed from tool schemas and flag
+the gap.
 
 **REQUIRED BACKGROUND:** scenario-unreal-expert (channels, review loop, 5.8 traps). Epic's in-editor
 DefaultOutdoorLighting skill, read through `ToolsetRegistry.AgentSkillToolset`, agrees on the
@@ -21,7 +22,7 @@ differs, the 5.8.3 runs below decide (see "Epic's outdoor skill, checked").
 **Status (2026-10-21):** what ran in Unreal and what did not:
 [`references/sources.md`](references/sources.md).
 
-## Stance (the expert delta)
+## Stance
 
 - **Camera before lights.** Default auto exposure "childproofs" the engine: a 10 lux and a 100,000
   lux sun look alike. Chrome ball at the subject, Exposure Compensation 0, Min/Max EV100 clamped to
@@ -110,7 +111,7 @@ call, and turn each view off before the next.
    Sky Atmosphere, sun at 120,000 lux below the horizon, real-time Sky Light, volumetric fog with
    black inscattering, Scattering Distribution from the key camera's angle to the light (0.9 into
    it, 0 from the side: Faucher 1LfiYtKDsac [00:16:06]). Steady lamps scatter above 1 for halos,
-   flickering ones 0. GATE: `scene_lint` clean; sun out of MegaLights.
+   flickering ones 0. GATE: `scene_lint` clean; sun out of MegaLights; far views pass B11.
 4. **Practicals, neon, openings (P4, P5).** `FIXTURES` lumens and kelvin, radius from
    `tight_attenuation_radius` capped by the room, source shaped like the fixture, one rect per
    shelf, `neon_sign_light`, `opening_rect_light`; emissive via `emissive_for_stops` and

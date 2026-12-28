@@ -11,9 +11,9 @@ license: MIT
 Scenario generates audio through the same loop as images. The live catalog covers three generation
 lanes (music, sound effects, voice/speech) plus video-to-audio soundtrack models and audio
 utilities. Connection and the core generation loop: see the `scenario` skill. If a sibling skill
-named here is missing from your available skills, ask the user to install it
-(`npx skills add scenario-labs/skills --skill <name>`); unattended, proceed from tool schemas and
-flag the gap.
+named here is missing from your available skills, load it with `skill_get` (Scenario MCP) or ask the
+user to install it (https://github.com/scenario-labs/skills#install); unattended, proceed from tool
+schemas and flag the gap.
 
 ## Quick reference
 
@@ -43,24 +43,31 @@ scope (`team_id`, `project_id`): see the `scenario` skill.
   single deterministic tool for its operation, so discovery would only re-derive them); the
   compositor lays a finished track (score, voiceover, re-voiced take) over a clip as an audio layer,
   per `scenario-video-assembly`; for speech-to-text transcription, `recommend` with the need in the
-  user's own words.
-- Stem separation: one named stem per run (discover with `recommend`), vocals included, with no
-  instrumental option. Voice isolation returns the clean speech and never the removed music and
-  effects as a second stem, so a two-stem split (voice against everything else) is a gap to report,
-  not a member to keep hunting for.
+  user's own words. Read `asset_get` first: on a generated line, `properties.transcription` already
+  held the words.
+- Stem separation (discover with `recommend`, `capability="audio2audio"`): one member returns
+  vocals, drums, bass, and other in one run, in any combination, one file each; another returns one
+  named stem per run. Neither has an instrumental option: for a song without its vocals, take the
+  other three and mix them locally. Voice isolation returns the clean speech and never the removed
+  music and effects as a second stem, so a two-stem split (voice against everything else) is a gap
+  to report, not a member to keep hunting for: deliver the speech file and name the missing half.
 
-Per-family contracts: `scenario-elevenlabs` (speech, dubbing, re-voicing, music, SFX),
-`scenario-ace-step` and `scenario-minimax-music` (songs), `scenario-sonilo` (SFX and video scoring).
+Per-family contracts live in one skill per model family, named after it (`scenario-ace-step` for
+ACE-Step). Once a member is picked, match its name against the skill descriptions you have and load
+that one family skill, never several to compare.
 
 ## Worked example: a game sound effect
 
 1. `recommend` with `capability="txt2audio"` and the user's own words as `prompt` ("a game sound
    effect: a heavy wooden chest creaking open"). The ranking returns txt2audio models such as
-   `model_elevenlabs-sound-effects-v2` (example only).
-2. `model_schema_get` with that `model_id`. Returns the exact fields: prompt plus controls such as
-   duration or looping.
-3. `model_run` with the same `model_id` and parameters={"prompt": "heavy wooden treasure chest
-   creaking open, single event, dry, no music"}.
+   `model_elevenlabs-sound-effects-v3` (example only). On `no_match`, stop and report.
+2. `model_schema_get` with that `model_id`. Note the name of the required description field: it
+   varies per family (`text` on the ElevenLabs SFX members, `prompt` on Sonilo's). Controls such as
+   duration or looping sit beside it.
+3. `model_run` with the same `model_id`, filling that field: parameters={"text": "heavy wooden
+   treasure chest creaking open, single event, dry, no music"} on this member, and `dry_run=true`.
+   Unattended, run only inside the task's budget or count; otherwise report the price and stop. Then
+   repeat it without `dry_run`.
 4. `jobs_wait` job_ids=["job_xxx"] on any `job_id` returned without assets (`in_progress` after a
    timed-out wait, the backend's `queued` or `in-progress` after `wait=false`), re-calling with the
    returned pending_job_ids on timeout.
@@ -73,7 +80,9 @@ Prompting tips:
 - SFX: name the source, material, action, and acoustic space, and say what to exclude ("no music",
   "no reverb"). One event per clip; generate variations as separate runs.
 - Music: give genre, mood, tempo, and instrumentation. Short beds usually take a single prompt, with
-  duration or looping in the schema.
+  duration or looping in the schema. Words do not make a loop: without a loop field, a 10 second
+  "loop" opened on 0.3 s of near silence and stopped at full level. Play the end into the start
+  before calling it seamless; else trim with `model_scenario-audio-cut` and report the seam.
 - Speech: keep the text field to the words to speak; voice, language, emotion, and pacing live in
   separate schema fields or inline tags.
 
@@ -141,24 +150,24 @@ the original (`sourceStartSeconds` and `sourceEndSeconds`) or generates a new on
 `[Verse]`-style tags, `durationSeconds`, `positiveStyles` as an array), with `contextAdherence`
 deciding how closely new sections follow their neighbors. Kept slices bill like generated audio of
 the same length, so `dry_run` the whole plan first. The repaint, edit and add-layer members
-regenerate inside the original's duration and never lengthen it, and `recommend` ranked an older
-text-to-music member for "extend a song" at authoring time: an extension is not a `txt2audio` need,
-so do not take that pick.
+regenerate inside the original's duration and never lengthen it, and an extension is never a
+`txt2audio` need: refuse a text-to-music pick.
 
 ## Common mistakes
 
 - Hardcoding generative model IDs: availability differs per team and evolves. Re-discover each
   session, `recommend` for the need or `search` for a name; only the fixed first-party tool ids
   above stay constant.
-- Skipping `model_schema_get`: one audio model's parameters will not fit another (voices, durations,
-  and lyric fields all differ).
+- Skipping `model_schema_get`: one audio model's parameters will not fit another (description field
+  name, voices, durations, and lyric fields all differ). A `prompt` sent where the schema names
+  `text` returns 400 `Input text is required`.
 - Polling `job_get` in a loop: music jobs can run minutes. Use `jobs_wait`; on timeout re-call with
   pending_job_ids.
 - Pasting raw asset URLs into chat: use `asset_display` to play audio.
 - Passing `format` to `asset_download` for audio: it converts image formats only, so omit it. WAV is
   requested at generation, through the output-format field where the member's schema has one.
 - Putting voice direction inside TTS text ("say this angrily"): direction can end up spoken. Use the
-  schema's emotion or voice fields.
+  schema's emotion or voice fields, or its inline tags.
 - Writing a dialogue as one voice reading both parts: on a multi-speaker member, fill the speaker
   rows and prefix every turn with its label, since with the rows empty the member reads everything
   in its single voice.

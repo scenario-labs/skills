@@ -11,8 +11,9 @@ snaps placed by hand, spacing designed, arcs checked. The Blender Studio stance 
 spline late and in parts, and judge from the shot camera at real speed. An agent cannot scrub, so it
 measures instead: per-frame positions, spacing charts, arc checks, framing, an onion-skin image, a
 curve plot, and a playblast it actually looks at. If a sibling skill named here is missing from your
-available skills, ask the user to install it (`npx skills add scenario-labs/skills --skill <name>`);
-unattended, proceed from tool schemas and flag the gap.
+available skills, load it with `skill_get` (Scenario MCP) or ask the user to install it
+(https://github.com/scenario-labs/skills#install); unattended, proceed from tool schemas and flag
+the gap.
 
 **REQUIRED BACKGROUND:** scenario-blender-expert (execution channel, review loop, 5.2 API changes).
 Shot planning, cameras and animatics belong to scenario-blender-previs-storyboard; building the rig
@@ -109,10 +110,10 @@ images, one-object `bouncing_ball`; API in procedures.md, tested on 5.2.1) and
    Keys an engine or capture app reads by name (ARKit, visemes): scenario-blender-rigging's
    `shape_report` before keying. GATE: `transitions` meets those counts; accents clearly fewer than
    syllables.
-8. **Polish.** `foot_slip` under 1 mm, `lowest_point` for penetration, `rotation_flips` empty
-   (`fix_rotation_flips`), `limb_extension` under 0.99 wherever the leg should stay bent, smears 1
-   frame (Pablo), burst spacing only now (Raymond), subdivision on. GATE: critique.md rubric passes
-   on the final playblast, onion skin and graph image.
+8. **Polish.** `foot_slip` under 1 mm (dense keys: `foot_contacts`, P19), `lowest_point` for
+   penetration, `rotation_flips` empty (`fix_rotation_flips`), `limb_extension` under 0.99 wherever
+   the leg should stay bent, smears 1 frame (Pablo), burst spacing only now (Raymond), subdivision
+   on. GATE: critique.md rubric passes on the final playblast, onion skin and graph image.
 
 **Variants.** Bouncing ball (P16, P18):
 `bouncing_ball(obj=ANIM_ball, first_apex=-3, fit=False, ...)` keys ONE object: exact parabolas under

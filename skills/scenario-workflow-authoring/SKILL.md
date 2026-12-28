@@ -21,9 +21,10 @@ direction rule, per-node data contracts, and a validated minimal example. Create
 copy and delete live in the tool catalog (`scenario_tools_search` plus the matching executor, see
 the `scenario` skill). `workflows_list`, `workflow_get` and `workflow_run` are direct tools: scope
 and `dry_run` go in their top-level arguments, never an executor wrapper. Running and pricing: the
-`scenario-workflows` skill. If a sibling skill named here is missing from your available skills, ask
-the user to install it (`npx skills add scenario-labs/skills --skill <name>`); unattended, proceed
-from tool schemas and flag the gap.
+`scenario-workflows` skill. If a sibling skill named here is missing from your available skills,
+load it with `skill_get` (Scenario MCP) or ask the user to install it
+(https://github.com/scenario-labs/skills#install); unattended, proceed from tool schemas and flag
+the gap.
 
 ## Quick reference
 
@@ -34,7 +35,7 @@ from tool schemas and flag the gap.
 | 3. Author         | `editor_info` + `inputs_definition`  | Per the reference file                   |
 | 4. Create         | `workflow_create`                    | Non-atomic, see below                    |
 | 5. Publish        | `workflow_publish`                   | Compiles `flow`; one output pin required |
-| 6. Validate       | `workflow_run` with `dry_run=true`   | Prices and runs the real validator       |
+| 6. Validate       | `workflow_run` with `dry_run=true`   | Prices and validates; misses CEL errors  |
 
 `workflow_create` is two calls under the hood: a failed create may still have created a draft whose
 id is in the error. Recover with `workflow_update` on that id; re-creating duplicates. Seed step 1
@@ -103,6 +104,12 @@ into the conversation.
   handle, so the consumer stays pending and the job never completes. Gate the node that does the
   work, or use a CEL ternary for conditional prompt text, per the reference's `ifElse` section.
 - Double-quoted CEL literals: they evaluate but corrupt the canvas editor, single quotes only.
+- Trusting the editor with a prompt a `transformText` node builds: its length counter checks only
+  text wired straight into a model. Keep the expression's longest possible output (worst ternary
+  branch, longest inputs) under the model's `prompt` `max_length` from `model_schema_get`, 2,000 to
+  250,000 characters across members at authoring time. Dry-run that worst case: the dry run rejects
+  an overrun with a 400 quoting the cap. Report an unbounded run input as a risk. Long text nodes
+  are fine; only the model input is capped.
 - Sending `workflow_id` to `workflow_copy`: get, update, publish, run and delete take `workflow_id`,
   but copy takes `source_workflow_id`; the copy inherits everything verbatim and needs its own
   publish.

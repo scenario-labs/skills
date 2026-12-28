@@ -12,9 +12,9 @@ One supplied source becomes an ordered set of independently specified edits. Pre
 does not change, and keep every output traceable to the same source. A new storyboard from a product
 still belongs to `scenario-video-ads`; single-clip utilities to `scenario-video-editing`.
 Connection, discovery, submission and recovery follow `scenario`. If a sibling skill named here is
-missing from your available skills, ask the user to install it
-(`npx skills add scenario-labs/skills --skill <name>`); unattended, proceed from tool schemas and
-flag the gap.
+missing from your available skills, load it with `skill_get` (Scenario MCP) or ask the user to
+install it (https://github.com/scenario-labs/skills#install); unattended, proceed from tool schemas
+and flag the gap.
 
 Resolve only missing decisions: source, requested variants, exact copy, destination, runtime, audio
 policy and spend ceiling. Reuse answers already supplied. Distinguish a controlled comparison, where
@@ -87,7 +87,11 @@ area.
    timing beyond that contract.
 4. Price each exact payload with `model_run` and `dry_run: true`. Fit submissions and any planned
    repairs inside the authorized ceiling. A quote is not payload or visual validation. Submit with
-   `wait: false`, save each job id and use `jobs_wait`; pending jobs keep their ids.
+   `wait: false`, save each job id and use `jobs_wait`; pending jobs keep their ids. Stop launching
+   at the first 429. On `parallel-custom-jobs` the refused run created no job: keep at most
+   `actionLimit` jobs in flight, launching it and the rest only as `jobs_wait` retires jobs (with
+   none in flight at the refusal, report the items not launched and stop). Other classes follow the
+   `scenario` skill, never a re-submit inside `remainingSeconds`.
 5. Inspect every exported variant at the hook boundaries, throughout the gameplay and on the end
    card. Check the frames immediately before, at and after the requested endpoint: a timeline field
    does not establish whether the rendered endpoint is inclusive. Compare measured runtime and shape

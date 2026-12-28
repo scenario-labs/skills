@@ -10,8 +10,9 @@ Expert level means every piece of data lives in the class whose lifetime and net
 it, logic is text (C++, or Blueprint DSL read back after writing) under data-only Blueprints that
 scripts configure, and every mechanic is proven in isolation (injected input, debug commands,
 traces) before it is judged in play. If a sibling skill named here is missing from your available
-skills, ask the user to install it (`npx skills add scenario-labs/skills --skill <name>`);
-unattended, proceed from tool schemas and flag the gap.
+skills, load it with `skill_get` (Scenario MCP) or ask the user to install it
+(https://github.com/scenario-labs/skills#install); unattended, proceed from tool schemas and flag
+the gap.
 
 **REQUIRED BACKGROUND:** scenario-unreal-expert (channels, review loop, 5.8 traps). Read Epic's
 in-editor BlueprintBasics skill (through `ToolsetRegistry.AgentSkillToolset`) before writing graphs.

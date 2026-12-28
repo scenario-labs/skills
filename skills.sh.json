@@ -21,8 +21,11 @@
         "scenario-product-shots",
         "scenario-brand-kit",
         "scenario-image-editing",
+        "scenario-image-segmentation",
         "scenario-text-overlay",
         "scenario-storyboards",
+        "scenario-comic-creator",
+        "scenario-mangaka",
         "scenario-thumbnails"
       ]
     },
@@ -38,28 +41,35 @@
         "scenario-skyboxes",
         "scenario-3d",
         "scenario-video-to-motion",
-        "scenario-blender",
         "scenario-patina-retexture",
         "scenario-orbit-views",
-        "scenario-walkable-room"
+        "scenario-walkable-room",
+        "scenario-playable-ads",
+        "scenario-rigging"
       ]
     },
     {
       "title": "Video and audio",
-      "description": "Video generation, editing, and color grading, seamless motion loops, music, sound effects, voice, and speech.",
+      "description": "Video generation, editing, and color grading, kinetic-type launch films, seamless motion loops, music, sound effects, voice, and speech.",
       "skills": [
         "scenario-video",
         "scenario-video-editing",
+        "scenario-video-segmentation",
         "scenario-video-color-grade",
         "scenario-seedance-music-video",
         "scenario-seedance-storyboard",
         "scenario-seedance-drafts",
+        "scenario-happywan-films",
         "scenario-video-ads",
+        "scenario-game-ua-ads",
         "scenario-ad-variants",
         "scenario-audio",
         "scenario-video-assembly",
         "scenario-motion-loops",
-        "scenario-caption-studio"
+        "scenario-kinetic-film",
+        "scenario-caption-studio",
+        "scenario-lipsync-avatars",
+        "scenario-descript"
       ]
     },
     {
@@ -85,12 +95,13 @@
     },
     {
       "title": "Reviewing and organizing output",
-      "description": "Read finished assets back: caption them, extract a style or a control map, check a batch against a brief or the Quality Gate, compare candidate models on one brief, and file the keepers.",
+      "description": "Read finished assets back: caption them, extract a style or a control map, check a batch against a brief or the Quality Gate, compare candidate models on one brief, file the keepers, and delete or restore what goes.",
       "skills": [
         "scenario-asset-analysis",
         "scenario-quality-gate",
         "scenario-refine-loop",
-        "scenario-model-comparison"
+        "scenario-model-comparison",
+        "scenario-delete-restore"
       ]
     },
     {
@@ -111,7 +122,11 @@
     {
       "title": "Team administration",
       "description": "Govern a team from the agent: which models it can run, who is on it and in which projects, per-member spend caps, API key roles, and who spent what.",
-      "skills": ["scenario-team-admin", "scenario-admin-analytics"]
+      "skills": [
+        "scenario-team-admin",
+        "scenario-admin-analytics",
+        "scenario-task-tracking"
+      ]
     },
     {
       "title": "Image model families",
@@ -124,7 +139,22 @@
         "scenario-reve",
         "scenario-ideogram",
         "scenario-grok-imagine-image",
-        "scenario-luma-image"
+        "scenario-luma-image",
+        "scenario-flux-image",
+        "scenario-bria",
+        "scenario-kling-image",
+        "scenario-krea",
+        "scenario-minimax-image",
+        "scenario-muse-image",
+        "scenario-phota",
+        "scenario-pruna-image",
+        "scenario-qwen-image",
+        "scenario-recraft",
+        "scenario-retro-diffusion",
+        "scenario-riverflow",
+        "scenario-wan-image",
+        "scenario-z-image",
+        "scenario-patina"
       ]
     },
     {
@@ -140,7 +170,19 @@
         "scenario-vidu",
         "scenario-wan",
         "scenario-runway",
-        "scenario-luma-video"
+        "scenario-luma-video",
+        "scenario-mischief",
+        "scenario-magi",
+        "scenario-flux-video",
+        "scenario-ltx",
+        "scenario-ltx-editing",
+        "scenario-pixverse",
+        "scenario-muse-video",
+        "scenario-pruna-video",
+        "scenario-heygen-video",
+        "scenario-sync-labs",
+        "scenario-veed",
+        "scenario-viggle-video"
       ]
     },
     {
@@ -150,7 +192,14 @@
         "scenario-minimax-music",
         "scenario-elevenlabs",
         "scenario-ace-step",
-        "scenario-sonilo"
+        "scenario-sonilo",
+        "scenario-audio-studio",
+        "scenario-gemini-tts",
+        "scenario-heygen-voice",
+        "scenario-lyria",
+        "scenario-minimax-speech",
+        "scenario-qwen-tts",
+        "scenario-seed-audio"
       ]
     },
     {
@@ -160,7 +209,16 @@
         "scenario-meshy",
         "scenario-rodin",
         "scenario-sparc3d",
-        "scenario-3d-worlds"
+        "scenario-3d-worlds",
+        "scenario-3d-builder",
+        "scenario-hunyuan-3d",
+        "scenario-tripo",
+        "scenario-trellis",
+        "scenario-sam-3d",
+        "scenario-sperid",
+        "scenario-cartwheel",
+        "scenario-uthana",
+        "scenario-viggle-3d"
       ]
     },
     {
@@ -290,6 +348,57 @@
         "scenario-roblox-tooling",
         "scenario-roblox-ui",
         "scenario-roblox-vfx-audio"
+      ]
+    },
+    {
+      "title": "Expert tools: 3ds Max",
+      "description": "DCC software. A lead and eleven specialists that drive Autodesk 3ds Max 2027 on Windows through pymxs and MAXScript, Autodesk's 3ds Max MCP server, community bridges, or 3dsmaxbatch: scenes, modeling, game assets, UVs and baking, materials, lighting and rendering with Arnold, V-Ray, and Corona, archviz, animation and rigging, FX, scripting, generated assets from Scenario.",
+      "skills": [
+        "scenario-3dsmax-expert",
+        "scenario-3dsmax-animation-rigging",
+        "scenario-3dsmax-archviz",
+        "scenario-3dsmax-fx",
+        "scenario-3dsmax-game-assets",
+        "scenario-3dsmax-generation",
+        "scenario-3dsmax-lighting-rendering",
+        "scenario-3dsmax-materials",
+        "scenario-3dsmax-modeling",
+        "scenario-3dsmax-scene",
+        "scenario-3dsmax-scripting",
+        "scenario-3dsmax-uv-baking"
+      ]
+    },
+    {
+      "title": "Expert tools: After Effects",
+      "description": "Motion design software. A lead and thirteen specialists that drive Adobe After Effects 27.0 and 2026 through ExtendScript, a mailbox bridge in the open session, osascript, AfterFX.exe, or aerender: project hygiene, keyframe animation, shape layers, typography, expressions, scripting and batch versions, character rigging, compositing, tracking, 3D, effects, color and delivery, ads and variants.",
+      "skills": [
+        "scenario-after-effects-expert",
+        "scenario-after-effects-3d",
+        "scenario-after-effects-animation",
+        "scenario-after-effects-character-rigging",
+        "scenario-after-effects-color-delivery",
+        "scenario-after-effects-compositing",
+        "scenario-after-effects-expressions",
+        "scenario-after-effects-motion-production",
+        "scenario-after-effects-project",
+        "scenario-after-effects-scripting",
+        "scenario-after-effects-shape-layers",
+        "scenario-after-effects-tracking",
+        "scenario-after-effects-typography",
+        "scenario-after-effects-vfx"
+      ]
+    },
+    {
+      "title": "Expert tools: Photoshop",
+      "description": "DCC software. A lead and six specialists that drive Adobe Photoshop 2026 on macOS through ExtendScript and Action Manager jobs, with Scenario models for the generative steps: selection edits and expand, upscale and restore, compositing and skin, key art and store capsules, product mockups, game textures and UI. Each toolkit has a live test suite run in Photoshop 27.11.",
+      "skills": [
+        "scenario-photoshop-expert",
+        "scenario-photoshop-compositing",
+        "scenario-photoshop-game-art",
+        "scenario-photoshop-generative-edit",
+        "scenario-photoshop-key-art",
+        "scenario-photoshop-mockups",
+        "scenario-photoshop-upscale-restore"
       ]
     }
   ]

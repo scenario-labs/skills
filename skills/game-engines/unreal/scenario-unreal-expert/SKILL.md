@@ -11,9 +11,9 @@ at it, fix it, then advance. An agent without a mouse gets there by choosing the
 each action, working like the Details panel (one transaction, explicit saves), paying for as little
 tool schema as the task needs, and never trusting its own eyes alone. This skill is the protocol,
 the shared toolkit in `scripts/`, and the map to the team. Target: UE 5.8 on macOS Apple Silicon. If
-a sibling skill named here is missing from your available skills, ask the user to install it
-(`npx skills add scenario-labs/skills --skill <name>`); unattended, proceed from tool schemas and
-flag the gap.
+a sibling skill named here is missing from your available skills, load it with `skill_get` (Scenario
+MCP) or ask the user to install it (https://github.com/scenario-labs/skills#install); unattended,
+proceed from tool schemas and flag the gap.
 
 **Status (2026-10-21):** run live on UE 5.8.3 (macOS 26.5, Apple silicon): the MCP catalog (52
 toolsets, 830 tools), Python Remote Execution, the project-local Python toolset, headless and

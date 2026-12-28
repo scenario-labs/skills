@@ -1,7 +1,9 @@
 # Plugin channel: tools and limits
 
 The live channel for this skill is the plugin's local Scenario MCP server, `scenario-blender`; its
-full tool reference is the plugin repository's `docs/MCP.md`.
+full tool reference is the plugin repository's `docs/MCP.md`. The `scenario-blender` skill (setup,
+quotes, generation) installs from that
+[repository](https://github.com/scenario-labs/blender-plugin), so `skill_get` cannot fetch it.
 
 | Need                          | Tool and arguments                                                                                                                  |
 | ----------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |

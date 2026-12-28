@@ -106,25 +106,41 @@ defaults are the right place to start.
   most, at 1080p, with a camera motion option.
 - The alternative is reference-audio video with the vocal stem, then a **lip-sync correction** model
   (cut-off sync mode), replacing frames in place under the same clip name.
-- Measure it: `lipsync_check.py` correlates mouth openness (MediaPipe FaceMesh) with vocal RMS.
-  About 0.5 is good, and 0.1-0.2 is weak. Tracking fails on wide shots or when a hand crosses the
-  face. Held vowels read as "closed", so judge by eye too. Never shift a slot clip to chase a
+- Measure it: `lipsync_check.py` correlates mouth openness (MediaPipe face landmarks) with vocal
+  RMS. About 0.5 is good, and 0.1-0.2 is weak. Tracking fails on wide shots or when a hand crosses
+  the face. Held vowels read as "closed", so judge by eye too. Never shift a slot clip to chase a
   measured lag. Under 0.2, retake it in another look if the budget allows, or run a lip-sync
   correction pass on it (the `video2video` route in `pipeline.md` §4, about thirteen style frames);
   otherwise keep the shot wider or shorter so the mouth is not the focal point.
 - The audio-to-video member capped audio at 10 s at authoring time (an 11 s slice failed with a 400,
   and so did a slice of exactly 10.0 s), so cut slices of 9.9 s at most; clips come back a few
   frames shorter than the slice.
-- Cut vocal slices as WAV, not mp3 (priming delay). MediaPipe must be pinned to `0.10.14` (newer
-  versions dropped `mp.solutions`).
+- Cut vocal slices as WAV, not mp3 (priming delay).
+- MediaPipe 1.x has no `mp.solutions` and its wheel ships no model. The tools call its Tasks API
+  through `tools/mp_tasks.py`, on the models `scaffold.sh` fetches into `models/`. A project
+  scaffolded before that keeps running on its own `.venv` and `tools/`. Its
+  `tools/matte_fallback.py` is gone from the skill and stops working after a re-scaffold. Moving it
+  to the new tools means running `scaffold.sh` again, which recopies `engine/` and `tools/`: reapply
+  the project's fixes after, as `pipeline.md` §7 says for an older project. The
+  `Failed to register engine` line it printed on stderr at authoring time is noise. On Linux its
+  wheel links the system libEGL and libGLESv2, which a server or container image often lacks (Debian
+  or Ubuntu: `apt-get install libegl1 libgles2`).
 
 ## Mattes, tracking and compositing
 
+- **Step through every thrown prop.** On a black bag tossed against a black backdrop, neither Apple
+  Vision nor a whole-clip Scenario background removal held the bag on every frame. Scenario kept it
+  through the opening toss, where Apple Vision lost 13 frames. Both lost it leaving the frame and
+  falling back in. A frame-by-frame member flashed it for single frames, which shows in type behind
+  the subject. On a sung close-up the first two matched, and a matte generator dropped the
+  microphone.
+- **A dark prop on a dark set hides its own dropouts.** The first count of that bag missed 14 lost
+  frames, because the bag was invisible in the frames too. Brighten the source next to the matte.
 - **Apple Vision foreground masks** (`tools/matte`) are free, fast and good on people, but they miss
-  hair against white and fine detail such as fingers on keys. Inspect mattes over a bright color
-  before designing around them.
-- On flat color cycs, union a chroma key with the Vision matte (`fixmatte.py`); use `--white` on
-  white sets.
+  hair against white, fine detail such as fingers on keys, and a prop that leaves the body. Inspect
+  mattes over a bright color before designing around them.
+- On flat color cycs, union a chroma key with the matte (`fixmatte.py`); use `--white` on white
+  sets.
 - On pixel art, soft mattes look dirty. Use a hard binary mask on the pixel grid plus a 1-cell ink
   outline.
 - Where a cut-out is poor, don't ship it: show the full plate inside a window or shape, or

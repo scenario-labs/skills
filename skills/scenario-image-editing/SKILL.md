@@ -12,25 +12,27 @@ Editing an existing image is a `model_run` on a tool model: one file in, a few n
 more assets out, nothing to prompt on most of them. Generating a new image, prompt-driven edits and
 masked inpainting are `scenario-image`; the same effects on footage are `scenario-video-editing`;
 stacking layers is `scenario-video-assembly` (Image Studio). Connection and the core loop:
-`scenario`. If a sibling skill named here is missing from your available skills, ask the user to
-install it (`npx skills add scenario-labs/skills --skill <name>`); unattended, proceed from tool
-schemas and flag the gap.
+`scenario`. If a sibling skill named here is missing from your available skills, load it with
+`skill_get` (Scenario MCP) or ask the user to install it
+(https://github.com/scenario-labs/skills#install); unattended, proceed from tool schemas and flag
+the gap.
 
 ## Quick reference
 
-Two discovery lanes. A family is browsed with `search` (`target="models"`, `public=true`) by tag. A
-single utility is a capability, so it goes to `recommend` with `capability="img2img"` and the need
-in the user's own words, which names the purpose-built tool and prices it against the general
-editors; when it answers a utility job with general editors only, find the tool by name with
-`search` and `filters={"tags": ["tool"]}`, as the watermark row does:
+Two discovery lanes. A family is browsed with `search` (`target="models"`, `public=true`,
+`limit=100`, since the default page of 20 cuts the effects list) by tag. A single utility is a
+capability, so it goes to `recommend` with `capability="img2img"` and the need in the user's own
+words, which names the purpose-built tool and prices it against the general editors; when it answers
+a utility job with general editors only, find the tool by name with `search` and
+`filters={"tags": ["tool"]}`, as the watermark row does:
 
-| Need                             | Route                                                                                                                                                                                                         |
-| -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| The effects family               | `search`, `filters={"tags": ["Post Processing"]}` (40 hits, image and video)                                                                                                                                  |
-| Upscale or enhance               | `search`, `filters={"tags": ["image-upscale"]}`                                                                                                                                                               |
-| Cutouts, relight, layers, vector | `recommend`: at authoring time each lane returned its purpose-built tool ranked by measured cost and latency against the general editors, where `search` returned the same tools with nothing to rank them by |
-| Watermarks, burned-in text       | `search`, `query="text remover"`, a name lookup: at authoring time `recommend` sent watermark removal to general instruction editors and missed the purpose-built Photoroom Text Remover                      |
-| Tiles, sheets                    | none: `model_scenario-image-slicer`, `model_scenario-grid-maker` (fixed first-party ids, each Scenario's single deterministic tool for its job)                                                               |
+| Need                             | Route                                                                                                                                                                                                             |
+| -------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| The effects family               | `search` twice, image and video in both: `filters={"tags": ["effects", "tool"]}` (26 hits) and `filters={"tags": ["color-grade"]}` (12 hits: color correction, LUT, tint, desaturate, dodge and burn, parabolize) |
+| Upscale or enhance               | `search`, `filters={"tags": ["image-upscale"]}`                                                                                                                                                                   |
+| Cutouts, relight, layers, vector | `recommend`: at authoring time each lane returned its purpose-built tool ranked by measured cost and latency against the general editors, where `search` returned the same tools with nothing to rank them by     |
+| Watermarks, burned-in text       | `search`, `query="text remover"`, a name lookup: at authoring time `recommend` sent watermark removal to general instruction editors and missed the purpose-built Photoroom Text Remover                          |
+| Tiles, sheets                    | none: `model_scenario-image-slicer`, `model_scenario-grid-maker` (fixed first-party ids, each Scenario's single deterministic tool for its job)                                                                   |
 
 Reframe ids below are authoring-time hits: re-discover them.
 
@@ -114,7 +116,8 @@ are `array: true`, where a bare id is silently dropped and the run succeeds havi
 
 ## Worked example: grade a key art, then export at size
 
-1. `upload_asset` the file, then `upload_asset_complete` unless it went inline under ~100KB.
+1. `upload_asset` the file, then `upload_asset_complete` unless an inline upload under ~100KB
+   returned the asset.
 2. Reshape first: Resize Image to the delivery size, with `images` as an array even for the one
    file.
 3. `model_schema_get` on `model_scenario-postprocessing-lut` (a fixed first-party id: Scenario's
@@ -132,5 +135,5 @@ are `array: true`, where a bare id is silently dropped and the run succeeds havi
   take text.
 - Slicing or extracting layers before grading: both return one asset per piece, so every piece then
   needs its own run.
-- Saving a traced SVG with `asset_download`: it comes back rasterized, so take the stored file from
-  `asset_get`'s `url` with `curl -L`.
+- Saving a traced SVG with `asset_download` and `format="png"`: it comes back rasterized. Omit
+  `format` to get the stored SVG.

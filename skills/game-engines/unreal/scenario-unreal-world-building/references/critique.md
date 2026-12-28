@@ -27,6 +27,7 @@ retake it.
 | Specular (capture: grass in direct sun)              | no plastic sheen; sky still reflects                                                                            | sheen: lower toward 0.02 (Sensei [00:11:12]); black, dull ground: specular near 0 (Cloward [00:01:53]); materials owner changes it                                       |
 | Displacement (character walking on ground and rocks) | feet neither sink nor float; no cracks on hard edges; rock layers larger than grass                             | center 0.5 on ground, 1 on vertical rock, per-layer magnitude; `displacement_feet_error_cm` against the project tolerance (6igUsOp8FdA [00:21:19] [00:22:58] [00:24:37]) |
 | River                                                | bed carved on the Splines layer or by the water body, banks thin the forest                                     | trees in the water: Difference or Distance on river points                                                                                                               |
+| Water surface (capture: low, across it)              | mirrors bank and sky, broken by ripples                                                                         | flat color, or a perfect mirror on moving water: materials owner, before judging the scene [added]                                                                       |
 
 ## 3. World Partition and streaming
 

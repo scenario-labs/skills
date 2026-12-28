@@ -31,9 +31,9 @@ and quote the rest from `recommend`, since a `dry_run` naming an asset that does
 returns 404. Then `dry_run` each later payload once its input exists, before running it.
 
 Connection, uploads and the core loop: the `scenario` skill. If a sibling skill named here is
-missing from your available skills, ask the user to install it
-(`npx skills add scenario-labs/skills --skill <name>`); unattended, proceed from tool schemas and
-flag the gap.
+missing from your available skills, load it with `skill_get` (Scenario MCP) or ask the user to
+install it (https://github.com/scenario-labs/skills#install); unattended, proceed from tool schemas
+and flag the gap.
 
 The scripts run locally and never call Scenario. Blender 5.x runs the scene script, headless or in
 an open session (through a Blender MCP connection, for example); in a session, start from File >
@@ -75,9 +75,11 @@ Pass `team_id` and `project_id` on every call (the `scenario` skill covers picki
    x 1440, opaque), the far layer and the mid layer (3072 x 1152, transparent), the ground strip
    (2048 x 768, transparent, a flat walkable top at about 30 percent from the top, no end caps) and
    a foreground sheet of five plant clusters (3072 x 1024, transparent). Price them, then run them
-   with `wait: false` in waves within the team's concurrency ceiling (the `parallel-custom-jobs` row
-   in the `scenario` skill: a launch refused with that 429 created no job, so relaunch it in the
-   next wave), retiring each wave with `jobs_wait`.
+   with `wait: false`, retiring them with `jobs_wait`. Stop launching at the first 429. On
+   `parallel-custom-jobs` the refused run created no job: keep at most `actionLimit` jobs in flight,
+   launching it and the rest only as `jobs_wait` retires jobs (with none in flight at the refusal,
+   report the items not launched and stop). Other classes follow the `scenario` skill, never a
+   re-submit inside `remainingSeconds`.
 3. **Props and tree.** A props sheet (2048 x 1536, transparent): numbered props in a loose grid with
    wide gaps (a pot, a tall vessel, a lidded jar, a heavy statue, the fruit that will fall, a coin,
    a floating island, a flat pedestal), and the tree alone (1024 x 1536) with no fruit in its crown.

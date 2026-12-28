@@ -1,0 +1,105 @@
+{
+  "_about": "Sort puzzle preset level: two boards: a 4-move warm-up, then LEVEL 24, 7 jars in a 4 + 3 layout, optimum 11 moves, MOVES = optimum + difficulty.spare (20). Every key is described in PRESET.md; anything left out takes the DEFAULTS at the top of src/game.js.",
+  "seed": 4,
+  "world": { "plate": "bg", "top": 260, "bottom": 1090 },
+  "rules": {
+    "roundCap": 60,
+    "onto": "same",
+    "coins": 1250,
+    "coinsPerContainer": 80
+  },
+  "difficulty": { "spare": 9 },
+  "parts": {
+    "input": "tapTap",
+    "rule": "run",
+    "level": "standard",
+    "payoff": "lidPop",
+    "win": "level"
+  },
+  "container": { "kind": "jar", "capacity": 4, "image": "jar", "lid": "lid" },
+  "piece": { "kind": "ball" },
+  "colors": {
+    "R": { "hue": "#ff3b3b", "image": "jr" },
+    "Y": { "hue": "#ffc21a", "image": "jy" },
+    "G": { "hue": "#4fd61f", "image": "jg" },
+    "B": { "hue": "#2a7bff", "image": "jb" },
+    "P": { "hue": "#a43cf0", "image": "jp" }
+  },
+  "levels": [
+    {
+      "label": "WARM-UP",
+      "board": ["RRYY", "BBRR", "YYBB", ""],
+      "layout": [4],
+      "ending": "sorted"
+    },
+    {
+      "label": "LEVEL 24",
+      "intro": { "text": "TOO EASY?", "sub": "TRY LEVEL 24" },
+      "board": ["GGYY", "GPPY", "GPPR", "RBBY", "BBRR", "", ""],
+      "layout": [4, 3],
+      "rowShift": [0, 40],
+      "ending": "moves"
+    }
+  ],
+  "boosters": [
+    { "kind": "undo", "charges": 3 },
+    { "kind": "extra" },
+    { "kind": "restart" }
+  ],
+  "mascot": { "image": "mascot", "x": 84, "y": -150, "h": 240 },
+  "text": {
+    "hook": ["CAN YOU SORT THEM", "ALL IN ONE GO?"],
+    "promise": "CAN YOU SORT THEM?",
+    "lastMove": "ONE SLOT LEFT!",
+    "lastMoveSub": "Drop the last {piece} in!",
+    "piece": "jelly",
+    "pieces": "jellies",
+    "container": "jar",
+    "containers": "jars",
+    "callouts": ["SWEET!", "JUICY!", "YUMMY!", "JAM-TASTIC!"],
+    "statContainers": "JARS",
+    "extra": "+JAR"
+  },
+  "theme": {
+    "ink": "#4a2a12",
+    "plank": "#c9773a",
+    "panel": "#8a4b1f",
+    "button": "#e8913c"
+  },
+  "hud": { "coin": "coin" },
+  "endcard": { "logo": "logo", "logoMaxH": 300 },
+  "tune": {
+    "speed": 8,
+    "knobs": [
+      {
+        "path": "difficulty.spare",
+        "bot": "active",
+        "lo": 24,
+        "hi": 4,
+        "target": [0.4, 0.7]
+      }
+    ]
+  },
+  "images": {
+    "jar": "{{jar.webp}}",
+    "bg": "{{bg.webp}}",
+    "logo": "{{logo.webp}}",
+    "coin": "{{coin.webp}}",
+    "lid": "{{lid.webp}}",
+    "mascot": "{{mascot.webp}}",
+    "jr": "{{jr.webp}}",
+    "jy": "{{jy.webp}}",
+    "jg": "{{jg.webp}}",
+    "jb": "{{jb.webp}}",
+    "jp": "{{jp.webp}}"
+  },
+  "sounds": {
+    "pick": "{{pick.mp3}}",
+    "drop": "{{drop.mp3}}",
+    "complete": "{{complete.mp3}}",
+    "error": "{{error.mp3}}",
+    "win": "{{win.mp3}}",
+    "fail": "{{fail.mp3}}",
+    "music": "{{music.mp3}}"
+  }
+}

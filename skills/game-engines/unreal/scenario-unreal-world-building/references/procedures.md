@@ -199,7 +199,7 @@ spline.set_spline_points(pts, unreal.SplineCoordinateSpace.WORLD)               
 Width, depth and velocity per point live in the water spline metadata [not yet run]. Rivers carve
 the landscape only with edit layers, and water brushes force a global merge (5.6 notes), so edit the
 river before heavy painting. Without the Water plugin: a spline on the Splines edit layer carves the
-bed, the surface is a spline mesh (scenario-unreal-vfx owns water shading). 6. **Build.**
+bed, the surface is a spline mesh (water: scenario-unreal-materials P4). 6. **Build.**
 `ue_run.run_commandlet(UPROJECT, *W.landscape_builder_args("/Game/Maps/L_Valley"))`. Force a merge
 in a live editor with `W.console("landscape.ForceLayersFullUpdate")`. GATE: components, Scale Z and
 Location Z equal the plan; Layer Debug view screenshot (View > Landscape Visualizers); mannequin
@@ -605,8 +605,8 @@ scenario-unreal-gameplay (tick aggregation, Asset User Data classes in C++). Tes
   pieces, DCC heightmaps with their height range; construction failures go back (and to
   scenario-maya-expert, scenario-blender-expert).
 - **Receives from scenario-unreal-materials:** the landscape instance and layer list (blend types,
-  steep layer, anti-tiling), RVTs with bounds, grass type names, the rock RVT blend, opaque foliage.
-  Specular is theirs; the world artist reports sheen from the sun capture.
+  steep layer, anti-tiling), RVTs with bounds, grass type names, the rock RVT blend, opaque foliage,
+  the water surface. Specular is theirs; the world artist reports sheen from the sun capture.
 - **Delivers to scenario-unreal-lighting-rendering:** the map, World Bookmarks or `tour_viewpoints`,
   `W.lighting_handoff` (template lights, GPU-only roles outside the Lumen scene, HLOD far-field and
   distance-field flags, Data Layer states).
@@ -614,4 +614,4 @@ scenario-unreal-gameplay (tick aggregation, Asset User Data classes in C++). Tes
 - **Also:** scenario-unreal-gameplay (streaming and generation sources, Asset User Data, tick
   aggregation); scenario-unreal-pipeline-automation (world rules for its validators);
   scenario-unreal-cinematics (`pcg.FrameTime` pauses, icIFFlOyob4 [00:28:51]); scenario-unreal-vfx
-  (water shading).
+  (destructible placements).

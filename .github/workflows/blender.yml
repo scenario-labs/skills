@@ -2,18 +2,22 @@ name: Blender toolkit
 
 # Runs tests/scenario-blender-expert against a real Blender on Linux. Without
 # Blender its live suites skip, so the CI workflow's script-tests job never runs
-# them. Only Blender script or test changes trigger it: the download is about
-# 380 MB, and docs changes cannot break the toolkit.
+# them. Keep the path filters narrow because the download is about 380 MB.
+# Include procedures.md because the live skeleton test runs its P16 example.
 on:
   pull_request:
     paths:
       - "skills/dcc/blender/*/scripts/**"
+      - "skills/dcc/blender/scenario-blender-rigging/references/procedures.md"
+      - ".github/actions/install-blender/**"
       - "tests/scenario-blender-expert/**"
       - ".github/workflows/blender.yml"
   push:
     branches: [main]
     paths:
       - "skills/dcc/blender/*/scripts/**"
+      - "skills/dcc/blender/scenario-blender-rigging/references/procedures.md"
+      - ".github/actions/install-blender/**"
       - "tests/scenario-blender-expert/**"
       - ".github/workflows/blender.yml"
   workflow_dispatch:
@@ -32,29 +36,21 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.12"
       - name: Install Blender
-        run: |
-          asset="blender-${BLENDER_RELEASE}-linux-x64.tar.xz"
-          base="https://download.blender.org/release/Blender${BLENDER_RELEASE%.*}"
-          curl -fsSL -o "$asset" "$base/$asset"
-          curl -fsSL -o sums.txt "$base/blender-${BLENDER_RELEASE}.sha256"
-          grep " ${asset}\$" sums.txt > want.txt
-          sha256sum -c want.txt
-          dir="$RUNNER_TEMP/blender"
-          mkdir -p "$dir"
-          tar -xJf "$asset" -C "$dir" --strip-components=1
-          # Background mode still loads the X11 and GL libraries.
-          sudo apt-get update -qq
-          sudo apt-get install -y -qq libxi6 libxxf86vm1 libxfixes3 libxrender1 libxkbcommon0 libsm6 libgl1 libegl1 > /dev/null
-          "$dir/blender" -b --factory-startup --version | head -n 1
-          echo "BLENDER=$dir/blender" >> "$GITHUB_ENV"
+        id: blender
+        uses: ./.github/actions/install-blender
+        with:
+          release: ${{ env.BLENDER_RELEASE }}
       - name: Toolkit tests
+        env:
+          BLENDER: ${{ steps.blender.outputs.path }}
         run: |
           set -o pipefail
           pip install --require-hashes --only-binary=:all: -r tests/scenario-blender-expert/requirements-ci.txt
           python -B -m unittest discover -s tests/scenario-blender-expert -v 2>&1 | tee tests.log
-          # A live suite that skips here means Blender did not start: fail instead.
-          if grep -q "skipped 'Blender is not installed'" tests.log; then exit 1; fi
+          # A live suite that skips here means Blender did not start, or the release
+          # fell below the family's floor (tests/scenario-blender-expert/live_blender.py).
+          if grep -qE "skipped .Blender (is not installed|.* is below the family floor)" tests.log; then exit 1; fi

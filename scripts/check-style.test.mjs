@@ -4,7 +4,9 @@ import {
   copyFileSync,
   mkdirSync,
   mkdtempSync,
+  readFileSync,
   rmSync,
+  symlinkSync,
   writeFileSync,
 } from "node:fs";
 import { tmpdir } from "node:os";
@@ -21,10 +23,18 @@ const env = Object.fromEntries(
   Object.entries(process.env).filter(([key]) => !key.startsWith("GIT_")),
 );
 
-function repo(t) {
+function repo(t, { modules = true } = {}) {
   const root = mkdtempSync(join(tmpdir(), "skills-style-"));
   t.after(() => rmSync(root, { recursive: true, force: true }));
-  for (const file of ["check-style.sh", "lib/skills.mjs"]) {
+  // The frontmatter check imports `yaml` from the repository root.
+  if (modules) {
+    symlinkSync(join(scripts, "../node_modules"), join(root, "node_modules"));
+  }
+  for (const file of [
+    "check-style.sh",
+    "lib/skill-size.mjs",
+    "lib/skills.mjs",
+  ]) {
     mkdirSync(dirname(join(root, "scripts", file)), { recursive: true });
     copyFileSync(join(scripts, file), join(root, "scripts", file));
   }
@@ -42,6 +52,7 @@ function repo(t) {
     "README.md",
     "INSTALL.md",
     "AGENTS.md",
+    "REVIEW.md",
     "CONTRIBUTING.md",
     "SECURITY.md",
     "SUPPORT.md",
@@ -71,14 +82,14 @@ function repo(t) {
   git("commit", "-q", "-m", "base");
   // Throws on a non-zero exit, so every passing test also proves the notice
   // never fails the check.
-  const style = () =>
+  const style = (extra = {}) =>
     execFileSync(join(root, "scripts/check-style.sh"), {
       cwd: root,
-      env,
+      env: { ...env, ...extra },
       encoding: "utf8",
       stdio: "pipe",
     });
-  return { write, git, style };
+  return { root, write, git, style };
 }
 
 const table = (...rows) =>
@@ -306,11 +317,460 @@ test("accepts AGENTS.md of exactly 32 KiB", (t) => {
   assert.ok(!style().includes(AGENTS_CAP));
 });
 
+const AGENTS_NOTICE = "Notice (not a failure): AGENTS.md is";
+
+test("notices AGENTS.md past 30 KiB without failing", (t) => {
+  const { write, style } = repo(t);
+  write("AGENTS.md", "x".repeat(30721));
+  const out = style();
+  assert.ok(out.includes(`${AGENTS_NOTICE} 30721 bytes`), out);
+  assert.ok(!out.includes(AGENTS_CAP), out);
+});
+
+test("stays quiet for AGENTS.md of exactly 30 KiB", (t) => {
+  const { write, style } = repo(t);
+  write("AGENTS.md", "x".repeat(30720));
+  assert.ok(!style().includes(AGENTS_NOTICE));
+});
+
+test("fails past 32 KiB without the early notice", (t) => {
+  const { write, style } = repo(t);
+  write("AGENTS.md", "x".repeat(32769));
+  assert.throws(style, (error) => {
+    assert.ok(!error.stdout.includes(AGENTS_NOTICE), error.stdout);
+    return true;
+  });
+});
+
+const SKILL = "skills/scenario-demo/SKILL.md";
+const skill = (body) =>
+  `---\nname: scenario-demo\ndescription: Use when testing.\nlicense: MIT\n---\n\n${body}\n`;
+const WORD_CAP = "over the 2500-word hard cap";
+
+test("accepts a body of exactly 2500 words", (t) => {
+  const { write, style } = repo(t);
+  write(SKILL, skill(words(2500)));
+  assert.ok(!style().includes(WORD_CAP));
+});
+
+// The caps come from scripts/lib/skill-size.mjs; without it the check must fail,
+// never run with empty caps.
+test("fails when it cannot read the caps", (t) => {
+  const { root, style } = repo(t);
+  rmSync(join(root, "scripts/lib/skill-size.mjs"));
+  assert.throws(style, (error) => {
+    assert.ok(error.stdout.includes("cannot read valid caps"), error.stdout);
+    return true;
+  });
+});
+
+for (const [name, from, to] of [
+  ["a word cap", "WORD_CAP = 2500", 'WORD_CAP = "2500x"'],
+  ["a description cap", "core: 499", "kore: 499"],
+]) {
+  test(`fails when ${name} is not a positive integer`, (t) => {
+    const { root, style } = repo(t);
+    const module = join(root, "scripts/lib/skill-size.mjs");
+    const text = readFileSync(module, "utf8");
+    assert.ok(text.includes(from));
+    writeFileSync(module, text.replace(from, to));
+    assert.throws(style, (error) => {
+      assert.ok(error.stdout.includes("cannot read valid caps"), error.stdout);
+      return true;
+    });
+  });
+}
+
+test("fails a body of 2501 words", (t) => {
+  const { write, style } = repo(t);
+  write(SKILL, skill(words(2501)));
+  assert.throws(style, (error) => {
+    assert.ok(
+      error.stdout.includes(`${SKILL}: body is 2501 words`),
+      error.stdout,
+    );
+    return true;
+  });
+});
+
+// GNU wc under LC_ALL=C skips a word made only of non-ASCII bytes, so this
+// body read 2500 words there and 2501 on macOS before the count pinned a locale.
+test("counts a non-ASCII word whatever the caller's locale", (t) => {
+  const { write, style } = repo(t);
+  write(SKILL, skill(`${words(2500)} \u2192`));
+  for (const LC_ALL of ["C", "C.UTF-8"]) {
+    assert.throws(
+      () => style({ LC_ALL }),
+      (error) => {
+        assert.ok(
+          error.stdout.includes(`${SKILL}: body is 2501 words`),
+          error.stdout,
+        );
+        return true;
+      },
+    );
+  }
+});
+
 test("fails on an em dash in SUPPORT.md", (t) => {
   const { write, style } = repo(t);
   write("SUPPORT.md", `Ask here ${String.fromCodePoint(0x2014)} or there.\n`);
   assert.throws(style, (error) => {
     assert.ok(error.stdout.includes("SUPPORT.md:1:10:"), error.stdout);
+    return true;
+  });
+});
+
+test("fails on an em dash in REVIEW.md", (t) => {
+  const { write, style } = repo(t);
+  write("REVIEW.md", `Report it ${String.fromCodePoint(0x2014)} or not.\n`);
+  assert.throws(style, (error) => {
+    assert.ok(error.stdout.includes("REVIEW.md:1:11:"), error.stdout);
+    return true;
+  });
+});
+
+const INSTALL = "must not carry an install command";
+
+test("fails on an install command in a skill file", (t) => {
+  for (const command of [
+    "npx skills add scenario-labs/skills --skill <name>",
+    "npx skills@1.7.4 add scenario-labs/skills#abc --skill <name>",
+  ]) {
+    const { write, style } = repo(t);
+    write(REFERENCE, `Install it:\n\n${command}\n`);
+    assert.throws(style, (error) => {
+      assert.ok(error.stdout.includes(INSTALL), error.stdout);
+      assert.ok(error.stdout.includes(`${REFERENCE}:3:`), error.stdout);
+      return true;
+    });
+  }
+});
+
+test("allows install commands in a family README outside every skill", (t) => {
+  const { write, style } = repo(t);
+  write(
+    "skills/dcc/demo/README.md",
+    "npx skills add scenario-labs/skills --skill scenario-demo\n",
+  );
+  assert.ok(!style().includes(INSTALL));
+});
+
+const NEAR_CAP = "Notice (not a failure): a skill body is within 100 words";
+
+test("notices a body within 100 words of the cap without failing", (t) => {
+  const { write, style } = repo(t);
+  write(SKILL, skill(words(2400)));
+  const out = style();
+  assert.ok(out.includes(NEAR_CAP), out);
+  assert.ok(out.includes(`  ${SKILL}: 2400 words\n`), out);
+});
+
+test("stays quiet for a body of 2399 words", (t) => {
+  const { write, style } = repo(t);
+  write(SKILL, skill(words(2399)));
+  assert.ok(!style().includes(NEAR_CAP));
+});
+
+test("fails past the cap without the near-cap notice", (t) => {
+  const { write, style } = repo(t);
+  write(SKILL, skill(words(2501)));
+  assert.throws(style, (error) => {
+    assert.ok(!error.stdout.includes(NEAR_CAP), error.stdout);
+    return true;
+  });
+});
+
+const FRONTMATTER =
+  "Frontmatter holds name, description, and license: MIT only";
+const EXPERT = "skills/dcc/demo/scenario-demo-expert/SKILL.md";
+const frontmatter = (name, lines) =>
+  ["---", `name: ${name}`, ...lines, "---", "", "Body.", ""].join("\n");
+// "Use when " is 9 characters. The astral character is one code point but two
+// UTF-16 units, and four UTF-8 bytes, so only a code-point count reads n.
+const description = (n) =>
+  `description: "Use when ${"x".repeat(n - 10)}\u{1F3A8}"`;
+const failsWith = (style, ...expected) =>
+  assert.throws(style, (error) => {
+    assert.ok(error.stdout.includes(FRONTMATTER), error.stdout);
+    for (const text of expected) {
+      assert.ok(error.stdout.includes(text), error.stdout);
+    }
+    return true;
+  });
+
+test("accepts a core description of 499 code points", (t) => {
+  const { write, style } = repo(t);
+  write(
+    SKILL,
+    frontmatter("scenario-demo", [description(499), "license: MIT"]),
+  );
+  assert.ok(!style().includes(FRONTMATTER));
+});
+
+test("fails a core description of 500 code points", (t) => {
+  const { write, style } = repo(t);
+  write(
+    SKILL,
+    frontmatter("scenario-demo", [description(500), "license: MIT"]),
+  );
+  failsWith(style, `${SKILL}: description is 500 characters`);
+});
+
+test("allows an expert description up to the spec's 1024", (t) => {
+  const { write, style } = repo(t);
+  write(
+    EXPERT,
+    frontmatter("scenario-demo-expert", [description(1024), "license: MIT"]),
+  );
+  assert.ok(!style().includes(FRONTMATTER));
+});
+
+test("fails an expert description of 1025 code points", (t) => {
+  const { write, style } = repo(t);
+  write(
+    EXPERT,
+    frontmatter("scenario-demo-expert", [description(1025), "license: MIT"]),
+  );
+  failsWith(style, `${EXPERT}: description is 1025 characters`);
+});
+
+test("fails a description with angle brackets", (t) => {
+  const { write, style } = repo(t);
+  write(
+    SKILL,
+    frontmatter("scenario-demo", [
+      'description: "Use when testing (character: <name>)."',
+      "license: MIT",
+    ]),
+  );
+  failsWith(style, `${SKILL}: description holds < or >`);
+});
+
+test("fails a frontmatter key beyond name, description, and license", (t) => {
+  const { write, style } = repo(t);
+  write(
+    SKILL,
+    frontmatter("scenario-demo", [
+      "description: Use when testing.",
+      "license: MIT",
+      "compatibility: any",
+    ]),
+  );
+  failsWith(style, `${SKILL}: frontmatter key "compatibility"`);
+});
+
+test("fails a license other than MIT", (t) => {
+  const { write, style } = repo(t);
+  write(
+    SKILL,
+    frontmatter("scenario-demo", [
+      "description: Use when testing.",
+      "license: Apache-2.0",
+    ]),
+  );
+  failsWith(style, `${SKILL}: frontmatter needs license: MIT`);
+});
+
+test("fails a frontmatter it cannot parse", (t) => {
+  const { write, style } = repo(t);
+  write(
+    SKILL,
+    frontmatter("scenario-demo", [
+      'description: "Use when testing.',
+      "license: MIT",
+    ]),
+  );
+  failsWith(style, `${SKILL}: frontmatter is not valid YAML`);
+});
+
+test("fails a SKILL.md with no frontmatter", (t) => {
+  const { write, style } = repo(t);
+  write(SKILL, "Use when testing.\n");
+  failsWith(style, `${SKILL}: no frontmatter mapping`);
+});
+
+test("fails when the YAML parser cannot load", (t) => {
+  const { style } = repo(t, { modules: false });
+  failsWith(style, "Cannot find package 'yaml'");
+});
+
+test("leaves the repository's own dev skills alone", (t) => {
+  const { write, style } = repo(t);
+  write(
+    ".agents/skills/demo/SKILL.md",
+    frontmatter("demo", [
+      "description: Use when testing.",
+      "argument-hint: <name>",
+    ]),
+  );
+  assert.ok(!style().includes(FRONTMATTER));
+});
+
+const LOCAL = "A core skill naming an expert tool";
+const expertSkill = `---\nname: scenario-demo-expert\ndescription: Use when testing.\nlicense: MIT\n---\n\nBody.\n`;
+
+test("fails a core skill naming an expert tool without the skill_get note", (t) => {
+  const { write, style } = repo(t);
+  write(EXPERT, expertSkill);
+  write(SKILL, skill("Sculpting is the `scenario-demo-expert` skill's work."));
+  assert.throws(style, (error) => {
+    assert.ok(error.stdout.includes(LOCAL), error.stdout);
+    assert.ok(
+      error.stdout.includes(`${SKILL}: names scenario-demo-expert`),
+      error.stdout,
+    );
+    return true;
+  });
+});
+
+test("accepts the skill_get note wrapped across lines", (t) => {
+  const { write, style } = repo(t);
+  write(EXPERT, expertSkill);
+  write(
+    SKILL,
+    skill(
+      "scenario-demo-expert sculpts. It installs locally, so `skill_get`\ncannot fetch it: ask the user to install it; unattended, proceed\nwithout it and flag the gap.",
+    ),
+  );
+  assert.ok(!style().includes(LOCAL));
+});
+
+test("ignores a longer name that only starts with an expert tool's", (t) => {
+  const { write, style } = repo(t);
+  write(EXPERT, expertSkill);
+  write(SKILL, skill("See `scenario-demo-expert-notes`."));
+  assert.ok(!style().includes(LOCAL));
+});
+
+test("leaves expert tools naming each other alone", (t) => {
+  const { write, style } = repo(t);
+  write(EXPERT, expertSkill);
+  write(
+    "skills/dcc/demo/scenario-demo-rigging/SKILL.md",
+    `---\nname: scenario-demo-rigging\ndescription: Use when testing.\nlicense: MIT\n---\n\nImports \`scenario-demo-expert\`.\n`,
+  );
+  assert.ok(!style().includes(LOCAL));
+});
+
+const PLUGIN = "A skill file naming a skill from a plugin repository";
+const PLUGIN_REPO = "https://github.com/scenario-labs/blender-plugin";
+const PLUGIN_NOTE = `It installs from the plugin's [repository](${PLUGIN_REPO}), so \`skill_get\`\ncannot fetch it.`;
+const failsPlugin = (style, ...expected) =>
+  assert.throws(style, (error) => {
+    assert.ok(error.stdout.includes(PLUGIN), error.stdout);
+    for (const text of expected) {
+      assert.ok(error.stdout.includes(text), error.stdout);
+    }
+    return true;
+  });
+
+test("fails a core skill naming a plugin-repository skill without the note", (t) => {
+  const { write, style } = repo(t);
+  write(SKILL, skill("Inside Blender: `scenario-blender`."));
+  failsPlugin(style, `${SKILL}: names scenario-blender`, PLUGIN_REPO);
+});
+
+test("fails an expert tool naming a plugin-repository skill without the note", (t) => {
+  const { write, style } = repo(t);
+  write(
+    EXPERT,
+    frontmatter("scenario-demo-expert", [
+      "description: Use when testing.",
+      "license: MIT",
+    ]).replace("Body.", "Generation is the scenario-blender skill's work."),
+  );
+  failsPlugin(style, `${EXPERT}: names scenario-blender`);
+});
+
+// A core skill can already carry the phrase for an expert tool, so the phrase
+// alone does not say where the plugin-repository skill installs from.
+test("fails a note that leaves out the plugin repository", (t) => {
+  const { write, style } = repo(t);
+  write(
+    SKILL,
+    skill(
+      "Inside Blender: `scenario-blender`. It installs elsewhere, so `skill_get` cannot fetch it.",
+    ),
+  );
+  failsPlugin(style, `${SKILL}: names scenario-blender`);
+});
+
+test("fails a note that names the repository without skill_get", (t) => {
+  const { write, style } = repo(t);
+  write(
+    SKILL,
+    skill(`Inside Blender: \`scenario-blender\`, from ${PLUGIN_REPO}.`),
+  );
+  failsPlugin(style, `${SKILL}: names scenario-blender`);
+});
+
+test("fails a reference naming a plugin-repository skill without the note", (t) => {
+  const { write, style } = repo(t);
+  write(SKILL, skill(`Inside Blender: \`scenario-blender\`. ${PLUGIN_NOTE}`));
+  write(REFERENCE, "Generate it through `scenario-blender`'s 3D lane.\n");
+  failsPlugin(style, `${REFERENCE}: names scenario-blender`);
+});
+
+test("accepts the plugin-repository note wrapped across lines", (t) => {
+  const { write, style } = repo(t);
+  write(SKILL, skill(`Inside Blender: \`scenario-blender\`. ${PLUGIN_NOTE}`));
+  write(REFERENCE, `The server is \`scenario-blender\`. ${PLUGIN_NOTE}\n`);
+  assert.ok(!style().includes(PLUGIN));
+});
+
+test("ignores longer names and a skill's README", (t) => {
+  const { write, style } = repo(t);
+  write(
+    SKILL,
+    skill(
+      "See scenario-blender-expert, `scenario-blender-2d-animation` and scenario_blender.",
+    ),
+  );
+  write("skills/scenario-demo/README.md", "Built beside scenario-blender.\n");
+  assert.ok(!style().includes(PLUGIN));
+});
+
+test("holds the Photoshop plugin's skill to its own repository", (t) => {
+  const { write, style } = repo(t);
+  const repository = "https://github.com/scenario-labs/photoshop-plugin";
+  const note = (url) =>
+    `The \`scenario-photoshop\` tools. It installs from ${url}; \`skill_get\` cannot fetch it.\n`;
+  write(SKILL, skill(note(PLUGIN_REPO)));
+  failsPlugin(style, `${SKILL}: names scenario-photoshop`, repository);
+  write(SKILL, skill(note(repository)));
+  assert.ok(!style().includes(PLUGIN));
+});
+
+test("holds the After Effects plugin's skill to its own repository", (t) => {
+  const { write, style } = repo(t);
+  const repository = "https://github.com/scenario-labs/after-effects-plugin";
+  const note = (url) =>
+    `The \`scenario-after-effects\` tools. It installs from ${url}; \`skill_get\` cannot fetch it.\n`;
+  write(SKILL, skill(note(PLUGIN_REPO)));
+  failsPlugin(style, `${SKILL}: names scenario-after-effects`, repository);
+  write(SKILL, skill(note(repository)));
+  assert.ok(!style().includes(PLUGIN));
+  write(SKILL, skill("See `scenario-after-effects-expert`."));
+  assert.ok(!style().includes(PLUGIN));
+});
+
+test("fails when a plugin-repository skill has a folder here", (t) => {
+  const { write, style } = repo(t);
+  write(
+    "skills/scenario-blender/SKILL.md",
+    frontmatter("scenario-blender", [
+      "description: Use when testing.",
+      "license: MIT",
+    ]),
+  );
+  assert.throws(style, (error) => {
+    assert.ok(
+      error.stdout.includes(
+        `skills/scenario-blender: scenario-blender lives in ${PLUGIN_REPO}`,
+      ),
+      error.stdout,
+    );
     return true;
   });
 });

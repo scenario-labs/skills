@@ -19,9 +19,10 @@ through the executor matching the returned `permission`: `read` uses `scenario_t
 `write` uses `scenario_tool_execute_write`. Use that live result for both estimates and runs; do not
 infer the lane from an unchanged input asset. Put the tool name in `name` and its inputs under
 `parameters`. Or reconnect with `?toolsets=full`. Connection and scope: see the `scenario` skill in
-this repo. If a sibling skill named here is missing from your available skills, ask the user to
-install it (`npx skills add scenario-labs/skills --skill <name>`); unattended, proceed from tool
-schemas and flag the gap.
+this repo. If a sibling skill named here is missing from your available skills, load it with
+`skill_get` (Scenario MCP) or ask the user to install it
+(https://github.com/scenario-labs/skills#install); unattended, proceed from tool schemas and flag
+the gap.
 
 ## Quick reference
 
@@ -68,13 +69,24 @@ Retrieval is `search` with `target="assets"`, and at least one of `query`, `filt
   meaning (0.5 to 0.8 suits mood queries like "dark medieval atmosphere", 1 is pure semantic).
   `sort_by` (say `["createdAt:desc"]`) is ignored while that ratio is above 0, so a newest-first
   list needs keyword mode.
-- **By similarity.** `image` takes one asset id or image URL and returns lookalikes; `images` takes
+- **By similarity.** `image` takes one asset id, data URL, or base64 image and returns lookalikes;
+  HTTP(S) URLs are unsupported, and inline bytes are saved in the selected project. `images` takes
   `{"like": [...], "unlike": [...]}` to steer with positive and negative examples (the two fields
   are mutually exclusive). `image_semantic_ratio` decides what similar means: 1, the default,
   matches subject and mood; 0 matches image features, the setting for hunting near-duplicates and
   crops. Add a `query` beside it for "like these, but more stylized".
 - **By structure.** `filters` narrows on `kind`, `tags`, `model_id`, `collection_ids`, and
-  `created_after`/`created_before`, ANDed with everything above.
+  `created_after`/`created_before`, ANDed with everything above. A tag lookup in the team's own
+  assets is `filters={"tags": [...]}` with `team_id` and `project_id`, never `assets_list` with
+  `tags`. The index can trail a tag write (over ten minutes at authoring time), so a nonempty result
+  can still be partial: some assets indexed, recent tag writes not yet. When the lookup must be
+  complete (say every asset tagged in the last few minutes) or returns nothing, also page
+  `assets_list` without `tags` and match each asset's `tags` locally, along with any other
+  structural filter in the search (`kind`, `model_id`, `collection_ids`, the `created_*` dates) that
+  the listed assets expose. The listing is current, so its matches replace the search hits: the
+  index trails a tag removal too, and a hit can carry a tag the asset has lost. A `query`, `image`,
+  or `images` criterion cannot be checked outside the index: say the fallback matched on tags and
+  structure only, not on text or similarity.
 
 ## Worked example: reviewing a batch against a brief
 
@@ -102,5 +114,8 @@ Retrieval is `search` with `target="assets"`, and at least one of `query`, `filt
 - Reusing a remembered executor lane: use the `permission` from fresh `scenario_tools_search`
   results, including for `dry_run`. A lane rejection means refresh discovery and use its executor,
   not retry the same call.
+- Passing `tags` to `assets_list` in a team scope. The API refuses it
+  (`Parameter "tags" can only be used when "privacy" is "public"...`): switch to `search` with
+  `filters.tags`, never retry.
 - Asking `asset_analyze` to produce an image. It returns text; control maps come from `asset_detect`
   and final renders from `model_run`.

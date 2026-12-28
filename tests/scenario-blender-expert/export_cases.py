@@ -9,6 +9,8 @@ import math
 import os
 import shutil
 import sys
+import tempfile
+import types
 import zipfile
 
 import bmesh
@@ -242,6 +244,166 @@ cases["generated_fbx"] = {
     "images_after": sorted(i.name for i in bpy.data.images),
 }
 
+
+# The pixels the FBX embeds, read back by re-importing it: a packed image edited or rebaked
+# since it was packed, a clean packed one, and one never saved.
+RED, BLUE = [1.0, 0.0, 0.0, 1.0], [0.0, 0.0, 1.0, 1.0]
+
+
+def solid(name, before, after=None, pack=True):
+    im = bpy.data.images.new(name, 8, 8)
+    im.pixels.foreach_set(before * 64)
+    if pack:
+        im.filepath_raw, im.file_format = os.path.join(TMP, name + ".png"), "PNG"
+        im.save()
+        im.pack()
+    if after:
+        im.pixels.foreach_set(after * 64)
+    im.update()
+    return im
+
+
+def textured(images):
+    """A crate with one image per material, one material per face."""
+    ob = crate()
+    ob.data.materials.clear()
+    texs = []
+    for i, im in enumerate(images):
+        m = bpy.data.materials.new("M_" + im.name)
+        if m.node_tree is None:
+            m.use_nodes = True
+        t = m.node_tree.nodes.new("ShaderNodeTexImage")
+        t.image = im
+        b = next(n for n in m.node_tree.nodes if n.type == "BSDF_PRINCIPLED")
+        m.node_tree.links.new(t.outputs["Color"], b.inputs["Base Color"])
+        ob.data.materials.append(m)
+        ob.data.polygons[i].material_index = i
+        texs.append(t)
+    return ob, texs
+
+
+def image_state(texs):
+    return {"nodes": [t.image.name for t in texs], "linked": [t.outputs["Color"].is_linked for t in texs],
+            "images": {i.name: [i.is_dirty, i.packed_file is not None, i.filepath_raw, list(i.pixels[:4])]
+                       for i in bpy.data.images},
+            "selected": sorted(o.name for o in bpy.context.view_layer.objects if o.select_get())}
+
+
+bpy.ops.wm.read_factory_settings(use_empty=True)
+ob, texs = textured([solid("edited", RED, BLUE), solid("clean", RED), solid("unsaved", BLUE, pack=False)])
+state = image_state(texs)
+pixels_fbx = os.path.join(TMP, "pixels.fbx")
+r = bxe.export(pixels_fbx, "unity", ["Crate"])
+cases["fbx_pixels"] = {"copied": r["packed_unsaved_images"], "before": state, "after": image_state(texs)}
+bpy.ops.wm.read_factory_settings(use_empty=True)
+bpy.ops.import_scene.fbx(filepath=pixels_fbx)
+cases["fbx_pixels"]["embedded"] = {
+    m.name: [round(v, 2) for v in n.image.pixels[:4]]
+    for m in bpy.data.materials if m.node_tree for n in m.node_tree.nodes if n.type == "TEX_IMAGE" and n.image}
+
+
+# Edited images whose names clean to one file name (or to its numbered form), and an edited image linked from a library.
+def fbx_colors(path):
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    bpy.ops.import_scene.fbx(filepath=path)
+    return {m.name: [round(v, 2) for v in ln.from_node.image.pixels[:4]]
+            for m in bpy.data.materials if m.node_tree for ln in m.node_tree.links
+            if ln.to_socket.name == "Base Color" and ln.from_node.type == "TEX_IMAGE"}
+
+
+bpy.ops.wm.read_factory_settings(use_empty=True)
+GREEN = [0.0, 1.0, 0.0, 1.0]
+textured([solid("wood.a", RED, BLUE), solid("wood a", BLUE, RED), solid("wood_a_2", RED, GREEN)])
+bxe.export(os.path.join(TMP, "twins.fbx"), "unity", ["Crate"])
+cases["fbx_twin_names"] = fbx_colors(os.path.join(TMP, "twins.fbx"))
+
+bpy.ops.wm.read_factory_settings(use_empty=True)
+library = os.path.join(TMP, "library.blend")
+bpy.data.libraries.write(library, {solid("shared", RED)})
+bpy.ops.wm.read_factory_settings(use_empty=True)
+with bpy.data.libraries.load(library, link=True) as (_, to):
+    to.images = ["shared"]
+to.images[0].pixels.foreach_set(BLUE * 64)
+ob, texs = textured([to.images[0]])
+state = image_state(texs)
+bxe.export(os.path.join(TMP, "linked.fbx"), "unity", ["Crate"])
+cases["fbx_linked_image"] = {"before": state, "after": image_state(texs)}
+cases["fbx_linked_image"]["embedded"] = fbx_colors(os.path.join(TMP, "linked.fbx"))
+
+# A clean image travels as it is: an edited one must not take its file name, numbered or not.
+bpy.ops.wm.read_factory_settings(use_empty=True)
+textured([solid("wood.a", RED, BLUE), solid("wood a", BLUE, RED), solid("wood_a", GREEN),
+          solid("wood_a_2", [1.0, 1.0, 1.0, 1.0])])
+bxe.export(os.path.join(TMP, "clean_twin.fbx"), "unity", ["Crate"])
+cases["fbx_clean_twin"] = fbx_colors(os.path.join(TMP, "clean_twin.fbx"))
+
+# A linked material keeps its linked image, so export() cannot swap the copy in.
+bpy.ops.wm.read_factory_settings(use_empty=True)
+textured([solid("shared", RED)])
+asset = os.path.join(TMP, "asset.blend")
+bpy.data.libraries.write(asset, {bpy.data.objects["Crate"]})
+bpy.ops.wm.read_factory_settings(use_empty=True)
+with bpy.data.libraries.load(asset, link=True) as (_, to):
+    to.objects = ["Crate"]
+bpy.context.scene.collection.objects.link(to.objects[0])
+im = bpy.data.images[0]
+im.pixels.foreach_set(BLUE * 64)
+texs = [n for n in to.objects[0].material_slots[0].material.node_tree.nodes if n.type == "TEX_IMAGE"]
+state = image_state(texs)
+try:
+    bxe.export(os.path.join(TMP, "asset.fbx"), "unity", [to.objects[0]])
+    raised = ""
+except RuntimeError as exc:
+    raised = str(exc)
+cases["fbx_linked_material"] = {"raised": raised, "before": state, "after": image_state(texs)}
+im.pack()  # what the message asks for
+bxe.export(os.path.join(TMP, "asset.fbx"), "unity", [to.objects[0]])
+cases["fbx_linked_material"]["embedded"] = fbx_colors(os.path.join(TMP, "asset.fbx"))
+
+# The same with an image never painted, which pack() alone leaves unpacked.
+bpy.ops.wm.read_factory_settings(use_empty=True)
+blank = bpy.data.images.new("blank", 8, 8)
+blank.generated_color = GREEN
+textured([blank])
+bpy.data.libraries.write(asset, {bpy.data.objects["Crate"]})
+bpy.ops.wm.read_factory_settings(use_empty=True)
+with bpy.data.libraries.load(asset, link=True) as (_, to):
+    to.objects = ["Crate"]
+bpy.context.scene.collection.objects.link(to.objects[0])
+img = bpy.data.images[0]
+try:
+    bxe.export(os.path.join(TMP, "blank.fbx"), "unity", [to.objects[0]])
+    raised = ""
+except RuntimeError as exc:
+    raised = str(exc)
+img.pixels[0] = img.pixels[0]  # what the message asks for
+img.pack()
+bxe.export(os.path.join(TMP, "blank.fbx"), "unity", [to.objects[0]])
+cases["fbx_linked_blank"] = {"raised": raised, "embedded": fbx_colors(os.path.join(TMP, "blank.fbx"))}
+
+
+# A copy that cannot be written (a full disk; here a folder sits on the second image's path):
+# export() raises, and the scene is as it was.
+class BlockedFolder(tempfile.TemporaryDirectory):
+    def __init__(self):
+        super().__init__(dir=TMP)
+        os.makedirs(os.path.join(self.name, "second.png", "full"))
+
+
+bpy.ops.wm.read_factory_settings(use_empty=True)
+ob, texs = textured([solid("first", RED, BLUE), solid("second", RED, BLUE)])
+ob.select_set(False)
+state = image_state(texs)
+bxe.tempfile = types.SimpleNamespace(TemporaryDirectory=BlockedFolder)
+try:
+    bxe.export(os.path.join(TMP, "blocked.fbx"), "unity", ["Crate"])
+    raised = ""
+except RuntimeError as exc:
+    raised = str(exc)
+finally:
+    bxe.tempfile = tempfile
+cases["fbx_copy_fails"] = {"raised": raised, "before": state, "after": image_state(texs)}
+
 # A control bone outside the deform hierarchy and a second, stored action.
 scene()
 rig = bpy.data.objects["Rig"]
@@ -424,6 +586,29 @@ mesh("Card", card)
 r = bxe.lods("Card", ratios=(0.5,))
 cases["card_sides"] = {n: [sum(1 for p in bpy.data.objects[n].data.polygons if (p.normal.z > 0) == up)
                            for up in (True, False)] for n in r["tris"]}
+
+# An optional preset setting the running exporter lacks (meshopt before Blender 5.2) is
+# skipped and reported. The same name as an override still raises, and so does a missing
+# setting outside bxe.OPTIONAL.
+bpy.ops.wm.read_factory_settings(use_empty=True)
+crate()
+bxe.PRESETS["probe"] = (".glb", "export_scene.gltf", dict(bxe._GLB, no_such_setting=True))
+try:
+    bxe.export(os.path.join(TMP, "probe0.glb"), "probe", ["Crate"])
+    cases["probe_required"] = "exported"
+except TypeError as exc:
+    cases["probe_required"] = str(exc)
+bxe.OPTIONAL.add("no_such_setting")
+probe = bxe.export(os.path.join(TMP, "probe.glb"), "probe", ["Crate"])
+cases["probe"] = {"skipped": probe["skipped_settings"], "bytes": probe["bytes"],
+                  "settings": sorted(probe["settings"])}
+try:
+    bxe.export(os.path.join(TMP, "probe2.glb"), "gltf", ["Crate"], no_such_setting=True)
+    cases["probe_override"] = "exported"
+except TypeError as exc:
+    cases["probe_override"] = str(exc)
+bxe.OPTIONAL.discard("no_such_setting")
+del bxe.PRESETS["probe"]
 
 with open(OUT, "w") as f:
     json.dump(cases, f, indent=1)
