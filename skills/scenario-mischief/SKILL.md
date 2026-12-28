@@ -132,10 +132,14 @@ fits Mischief 1.
    `wait=false` and `image` set to the asset id the edit returned, passed as is with no second
    upload. Then `jobs_wait` with the job id, re-called with `pending_job_ids` until none remain,
    never a second `model_run`.
-6. `asset_display` the clip. Watch the eyes, teeth, hands and object outlines from first frame to
-   last. If the face changes shape, ask for less movement once, then switch models. Time each beat
-   too: in three `original` takes of this prompt, the blink ran from under half a second to over a
-   second.
+6. Check the clip on its frames. `asset_display` can return only a link for a video, so
+   `asset_download` it and pull frames locally (`ffmpeg`, 8 a second). Without local tools, use
+   `model_scenario-video-to-image-seq` (a fixed id: Scenario's one frame extractor). It is billed,
+   so price it and count it in the budget.
+   - Compare the eyes, teeth, hands and object outlines from first frame to last. If the face
+     changes shape, ask for less movement once, then switch models.
+   - Time each beat: in three `original` takes of this prompt, the blink ran from under half a
+     second to over a second.
 
 ## Common mistakes
 
