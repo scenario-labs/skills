@@ -16,6 +16,7 @@ from pathlib import Path
 import media
 import numpy as np
 
+# The script decodes its audio with ffmpeg.
 SCRIPT = media.SCRIPTS / "beat_grid.py"
 SR = 22050
 

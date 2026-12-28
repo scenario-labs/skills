@@ -7,6 +7,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
+# These helpers run ffmpeg and ffprobe.
 from helpers import make_clip, make_master, probe_json, write_edit
 
 import build

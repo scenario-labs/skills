@@ -1,8 +1,8 @@
 """Runs the integration, environment and GLB tint tools on synthetic inputs, with no After Effects installed.
 
-- integration_check.py: the script's own planted scene (a sphere on a textured ground, sun low on the left) passes every
-  gate; each planted defect fails the gate it is named for and no other; a few physical back-light renders pass the light
-  gate and the same renders mirrored or flipped fail it; the command line writes the JSON and returns 0, 1 or 2.
+- integration_check.py: a few physical back-light renders pass the light gate and the same renders mirrored or flipped
+  fail it; the command line writes the JSON and returns 0, 1 or 2. test_integration_gates.py and
+  test_integration_gates_surface.py run its gates on the planted scene.
   The script's --selftest (85 s, the full reference grid) is not run here.
 - env_from_plate.py: size and format of the map, the peak it prints, the floor light hue against --sky-target, the sun clamp.
 - glb_material.py tint and linear-store (and normal-flatten) on a minimal GLB with embedded PNG textures.
@@ -11,7 +11,6 @@ numpy and Pillow only. Each case builds its frames in a temporary folder.
 """
 
 import argparse
-import contextlib
 import io
 import json
 import struct
@@ -24,15 +23,11 @@ from pathlib import Path
 import numpy as np
 from PIL import Image
 
-HERE = Path(__file__).parent
-FAMILY = HERE.parents[1] / "skills" / "dcc" / "after-effects"
-COMPOSITING = FAMILY / "scenario-after-effects-compositing" / "scripts"
+from integration_planted import _SHARED, COMPOSITING, FAMILY, GATES, ic, planted_paths, run_inproc, save_png
+
 INTEGRATION = COMPOSITING / "integration_check.py"
 ENV = FAMILY / "scenario-after-effects-3d" / "scripts" / "env_from_plate.py"
 GLB = FAMILY / "scenario-after-effects-3d" / "scripts" / "glb_material.py"
-sys.path.insert(0, str(COMPOSITING))
-
-import integration_check as ic  # noqa: E402
 
 
 def run(script, *args):
@@ -50,181 +45,6 @@ class Temp(unittest.TestCase):
 
 
 # ---------------------------------------------------------------- integration_check
-
-_SHARED = tempfile.TemporaryDirectory()
-_CACHE = {}
-
-
-def tearDownModule():
-    # a cleanup registered at import time runs after the first module of a whole-folder run, not after this one
-    _SHARED.cleanup()
-
-
-def save_png(path, a):
-    ic._save(str(path), a)
-
-
-def planted_paths(variant, folder):
-    """Writes the planted scene's frames for a variant and returns (scene, {name: path})."""
-    sc = ic._scene(variant)
-    paths = {}
-    for k in ("comp", "plate", "elem", "neutral", "matte", "shadow"):
-        paths[k] = str(Path(folder) / ("%s_%s.png" % (variant, k)))
-        save_png(paths[k], sc[k])
-    return sc, paths
-
-
-def run_inproc(ns):
-    """ic.run with its JSON line swallowed; returns (exit code, result read back from --out)."""
-    with contextlib.redirect_stdout(io.StringIO()):
-        rc = ic.run(ns)
-    with open(ns.out) as f:
-        return rc, json.load(f)
-
-
-def planted(variant, rendered=False, comp_rim=False):
-    """Every gate of the script on one planted variant, cached: the frames and the run take about a second."""
-    key = (variant, rendered, comp_rim)
-    if key not in _CACHE:
-        sc, p = planted_paths(variant, _SHARED.name)
-        tag = "%s_%s_%s" % key
-        ns = argparse.Namespace(
-            comp=p["comp"],
-            plate=p["plate"],
-            elem=p["elem"],
-            matte=p["matte"],
-            neutral=p["neutral"],
-            shadow=p["shadow"],
-            sun=sc["sun"],
-            plate_shadow=sc["plate_shadow"],
-            plate_lit=sc["plate_lit"],
-            plate_length=sc["plate_length"],
-            object_height=sc["object_height"],
-            only=None,
-            no_shadow=None,
-            light="back",
-            out=str(Path(_SHARED.name) / (tag + ".json")),
-            selftest=None,
-            rendered=rendered,
-            comp_rim=comp_rim,
-            ground_shadow=None,
-            ground_albedo=0.35,
-        )
-        _CACHE[key] = run_inproc(ns)
-    return _CACHE[key]
-
-
-GATES = ("light", "shade", "rim", "density", "hue", "length", "softness", "contact", "finish", "material")
-
-
-class IntegrationGates(unittest.TestCase):
-    def test_good_scene_passes_every_gate(self):
-        rc, r = planted("good")
-        self.assertEqual(rc, 0, r["failed"])
-        self.assertEqual(r["failed"], [])
-        self.assertEqual(r.get("skipped", []), [])
-        self.assertEqual(sorted(r["gates"]), sorted(GATES))
-        for name, g in r["gates"].items():
-            self.assertTrue(g["pass"], (name, g))
-
-    def test_good_scene_values_sit_inside_the_documented_limits(self):
-        _, r = planted("good")
-        g = r["gates"]
-        self.assertLessEqual(g["shade"]["value"], ic.LIMITS["shade"])
-        self.assertLessEqual(g["density"]["value"], ic.LIMITS["density"])
-        self.assertGreaterEqual(g["softness"]["value"], ic.LIMITS["softness"])
-        self.assertLessEqual(g["material"]["value"], ic.LIMITS["material"])
-        self.assertGreaterEqual(g["rim"]["value"], ic.LIMITS["rim"])
-
-    def test_front_lit_element_fails_light_shade_and_rim(self):
-        rc, r = planted("frontlit")
-        self.assertEqual(rc, 1)
-        self.assertEqual(sorted(r["failed"]), ["light", "rim", "shade"])
-        self.assertGreater(r["gates"]["shade"]["value"], ic.LIMITS["shade"])
-
-    def test_pale_shadow_fails_density_only(self):
-        rc, r = planted("pale")
-        self.assertEqual(rc, 1)
-        self.assertEqual(r["failed"], ["density"])
-        # the shadow is lighter than the plate's own (gap beyond the limit)
-        self.assertGreater(r["gates"]["density"]["value"], ic.LIMITS["density"])
-
-    def test_crushed_blacks_fail_finish_only(self):
-        rc, r = planted("crushed")
-        self.assertEqual(rc, 1)
-        self.assertEqual(r["failed"], ["finish"])
-
-    def test_neutral_shadow_hue_fails_hue_only(self):
-        rc, r = planted("neutralhue")
-        self.assertEqual(rc, 1)
-        self.assertEqual(r["failed"], ["hue"])
-
-    def test_short_shadow_fails_length_only(self):
-        rc, r = planted("short")
-        self.assertEqual(rc, 1)
-        self.assertEqual(r["failed"], ["length"])
-
-    def test_uniform_penumbra_fails_softness_only(self):
-        rc, r = planted("uniform")
-        self.assertEqual(rc, 1)
-        self.assertEqual(r["failed"], ["softness"])
-        self.assertLess(r["gates"]["softness"]["value"], ic.LIMITS["softness"])
-
-    def test_wide_contact_shadow_fails_contact_only(self):
-        rc, r = planted("wide")
-        self.assertEqual(rc, 1)
-        self.assertEqual(r["failed"], ["contact"])
-
-    def test_off_color_material_fails_material_only(self):
-        rc, r = planted("offcolor")
-        self.assertEqual(rc, 1)
-        self.assertEqual(r["failed"], ["material"])
-        self.assertGreater(r["gates"]["material"]["value"], ic.LIMITS["material"])
-
-    def test_hard_outline_fails_rim_on_a_keyed_relight_and_is_read_when_rendered(self):
-        rc, r = planted("stroke")
-        self.assertEqual(r["failed"], ["rim"])
-        self.assertEqual(rc, 1)
-        # a 3D render is read, not gated, on the rim (the selftest's own expectation)
-        rc, r = planted("stroke", rendered=True)
-        self.assertEqual(r["failed"], [])
-        self.assertEqual(rc, 0)
-        # the comp-rim flag says a rim layer was added over the render: its hardness is gated again
-        rc, r = planted("stroke", rendered=True, comp_rim=True)
-        self.assertEqual(r["failed"], ["rim"])
-        self.assertEqual(rc, 1)
-
-    def test_no_shadow_marks_the_shadow_gates_na_and_not_skipped(self):
-        sc, p = planted_paths("good", _SHARED.name)
-        ns = argparse.Namespace(
-            comp=p["comp"],
-            plate=p["plate"],
-            elem=p["elem"],
-            matte=p["matte"],
-            neutral=p["neutral"],
-            shadow=None,
-            sun=sc["sun"],
-            plate_shadow=None,
-            plate_lit=None,
-            plate_length=None,
-            object_height=None,
-            only=None,
-            no_shadow="held in the air",
-            light="back",
-            out=str(Path(_SHARED.name) / "noshadow.json"),
-            selftest=None,
-            rendered=False,
-            comp_rim=False,
-            ground_shadow=None,
-            ground_albedo=0.35,
-        )
-        rc, r = run_inproc(ns)
-        self.assertEqual(r["failed"], [])
-        self.assertEqual(r.get("skipped", []), [])
-        self.assertEqual(rc, 0)
-        for name in ("density", "hue", "length", "softness", "contact"):
-            self.assertEqual(r["gates"][name].get("na"), "held in the air", name)
-            self.assertIsNone(r["gates"][name].get("pass"), name)
 
 
 def physical_light(tag, el, ne, mt, sdir):
