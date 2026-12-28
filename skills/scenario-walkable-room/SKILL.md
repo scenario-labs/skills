@@ -26,12 +26,11 @@ pipeline, with every generation on Scenario through MCP:
    streaming splat renderer and a physics engine.
 
 Steps 1 and 7 are the agent's own work on downloaded files; every generation in between is an MCP
-call. Connection, uploads, and the core loop: see the `scenario` skill. Edits: `scenario-image` or
-`scenario-gemini-image`. Worlds: `scenario-3d-worlds`. 3D models: `scenario-3d`. Sound:
-`scenario-audio` or `scenario-sonilo`. If a sibling skill named here is missing from your available
-skills, load it with `skill_get` (Scenario MCP) or ask the user to install it
-(https://github.com/scenario-labs/skills#install); unattended, proceed from tool schemas and flag
-the gap.
+call. Connection, uploads, and the core loop: see the `scenario` skill. Edits: `scenario-image`.
+Worlds: `scenario-3d-worlds`. 3D models: `scenario-3d`. Sound: `scenario-audio`. If a sibling skill
+named here is missing from your available skills, load it with `skill_get` (Scenario MCP) or ask the
+user to install it (https://github.com/scenario-labs/skills#install); unattended, proceed from tool
+schemas and flag the gap.
 
 ## Quick reference
 
@@ -39,7 +38,8 @@ Discover each paid stage's member with `recommend`, passing the capability and t
 and read `next_step` before taking a pick, per the `scenario` skill. `recommend` has no capability
 for worlds, so find the single-image world member with `search` as `scenario-3d-worlds` teaches.
 Never assert a generative model's id as a constant. Read every pick's `model_schema_get` and price
-the exact payload with `model_run` `dry_run=true` before running it.
+the exact payload with `model_run` `dry_run=true` before running it. Unattended, bill only inside a
+budget or count the task states; otherwise report the prices and stop.
 
 | Step      | Discovery                     | What to send and check                                                                                                                                          |
 | --------- | ----------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |

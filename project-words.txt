@@ -612,6 +612,7 @@ Manesh
 Manny
 Marko
 Markowski
+Martelo
 Matsumoto
 Mauna
 Maxime
@@ -665,6 +666,7 @@ Nally
 Nanite
 Narkowicz
 Narukawa
+Naruto
 Nasolabial
 Naughtyy
 Nayar
@@ -1071,6 +1073,7 @@ Zstd
 Zsub
 aabb
 abarichello
+adelay
 adge
 adtools
 aekit
@@ -1081,10 +1084,12 @@ aerendercore
 aerenders
 aescripts
 afade
+amix
 anguli
 animbp
 aniso
 anthropics
+anullsrc
 apad
 appleid
 applovin
@@ -1200,6 +1205,7 @@ fbaipublicfiles
 fcurve
 fcurves
 ffprobe
+fleurs
 floreo
 fourcc
 fract
@@ -1226,10 +1232,12 @@ guillemets
 gular
 hailuo
 hasattr
+heavyhooved
 hergé
 hitem
 hlsl
 homography
+hooved
 hsgrey
 hstack
 htdemucs
@@ -1240,6 +1248,7 @@ ijacobs
 imager
 imagers
 imgui
+imread
 inbetween
 ingame
 inlines
@@ -1255,6 +1264,7 @@ interstitials
 ints
 iridesce
 isinstance
+itchily
 itertools
 itoo
 jansson
@@ -1283,6 +1293,7 @@ lacunarity
 laggy
 lanczos
 layerize
+leanhooved
 legalizer
 lerp
 lerped
@@ -1493,6 +1504,7 @@ rileyb
 riso
 risograph
 roas
+rodentia
 rrect
 sbegrenzungen
 sbsar
