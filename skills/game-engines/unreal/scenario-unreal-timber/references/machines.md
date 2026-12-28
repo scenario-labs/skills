@@ -15,7 +15,7 @@ its head frame and rope, a log bridge of 65 m on two cribs. Section 3 is written
   reverse approach.
 - **Anchor the silhouette to the mechanism.** In a lifting work, draw the axle and its two bearings,
   the sweep of the drum, the hanging load and the way past it in the same frame.
-- **Derive wheel axes, gauge, rails, sleepers, stops and receiving points from one centreline.** Fit
+- **Derive wheel axes, gauge, rails, sleepers, stops and receiving points from one centerline.** Fit
   the wheel's tread to the head of the rail. Test the flange, undercarriage and load through the
   route. For wagons using roads match paired ruts to the axle width and turn. For skids follow the
   runners. Check the bridge between two different transport systems. Where a load runs, show the
@@ -52,7 +52,7 @@ groove. Isolate the fixed work and sweep the full envelope of the suspended asse
 "A number of short spans supported by closely spaced frames"; each frame is a **bent** (page). For a
 bridge, a flume, a loading stage, a rail over a hollow.
 
-1. Long section of the ground under the centreline first. A bent every 3 to 6 m (usual), at the foot
+1. Long section of the ground under the centerline first. A bent every 3 to 6 m (usual), at the foot
    of no slope that slides, clear of the water's thread.
 2. **A bent**: a sill on stones or piles, two upright posts under the load and two raking outside at
    1 in 6 to 1 in 8, a cap across their heads, two crossed boards or poles on each face. Over 6 or 7

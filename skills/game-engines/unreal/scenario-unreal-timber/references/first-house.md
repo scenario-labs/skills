@@ -262,6 +262,9 @@ repeated, a ruled roof, a toy of thick parts, a floating or a sunken house.
 
 ## 9. Into the engine
 
+Without scenario-unreal-buildings: scenario-unreal-expert says how to run a script in the engine and
+take a picture there, scenario-unreal-pipeline-automation how to import meshes.
+
 - One mesh a form, closed, meters turned to the engine's centimeters, its base point where it is
   laid. Interchange: glTF or FBX; the frame's handedness and the order of triangles are the first
   trap (page `unreal-runs` of scenario-unreal-buildings, "What a mesh must be").

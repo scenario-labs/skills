@@ -7,10 +7,10 @@ roof frames: [shell.md](shell.md). Whole houses and what they cost: [houses.md](
 **Status.** In the engine (5.9), on trial levels: a hall with a fallen truss under slates, a log
 shelter with its palisade, two whole houses: grain, sawn ends, silver outside and brown inside,
 iron, holes in the cover, frames, brick, slates and thatch hold from 1.5 to 40 m. Offline, mended
-since and not seen there again: stains and moss read from three sides. Never looked at: charred
-wood, turf with its grass, ridges of tile, lead and boards, blunt breaks of a stake. **Awaited**:
-the frame's cost; a timber building on a true site. `[not yet built]`: curved principals; what other
-pages mark so.
+since and not seen there again: stains and moss read from three sides. Whole sites since, walked: a
+town, a mill, a camp ([houses.md](houses.md), [log-works.md](log-works.md)). Never looked at:
+charred wood, ridges of tile, lead and boards, blunt breaks of a stake. `[not yet built]`: curved
+principals; what other pages mark so.
 
 ## 1. The order, and the words of a plan
 

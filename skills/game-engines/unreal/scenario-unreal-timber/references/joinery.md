@@ -6,8 +6,9 @@ What a hand touches and an eye reads at 1.5 m. It works over the carpenter's sto
 **Status.** Doors, gates, half doors, stairs, rails, ladders, stalls, mangers, racks, benches and
 litter are made and checked offline. Doors, windows and shutters were seen in the engine on two
 whole houses, their panes too evenly dusty and opaque. Cloth and signs are written, never looked at.
-**Awaited**: stairs, stalls, cloth and signs in the engine. Panes that let light in (3, way 1):
-once, offline, by one tester. **Never built**: the stair to an attic (4).
+Stairs were walked in the engine since, in a town. **Awaited**: stalls, cloth and signs there. Panes
+that let light in (3, way 1): once, offline, by one tester. **Never built**: the stair to an attic
+(4).
 
 ## 1. Rules, each with its reason
 

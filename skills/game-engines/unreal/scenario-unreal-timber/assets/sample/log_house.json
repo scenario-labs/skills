@@ -1,7 +1,7 @@
 {
   "id": "log_house_example",
   "about": "The form of a house set out in numbers: one warm room and an entry, logs under bark and turf, in a snowy forest valley. An example of the arithmetic of references/first-house.md, 3. A tester built a larger one by the same arithmetic, offline; this one is computed alone, and is no style to copy.",
-  "units": "metres, degrees; x along the front, y into the house, z up from the lowest ground beside the wall; walls said by their axes",
+  "units": "meters, degrees; x along the front, y into the house, z up from the lowest ground beside the wall; walls said by their axes",
   "given": {
     "axes": [8.4, 5.6],
     "plinth": 0.45,

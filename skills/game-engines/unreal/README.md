@@ -47,7 +47,8 @@ Start with the lead skill, `scenario-unreal-expert`.
   checks and layers ran offline in one project; the engine reading its layers is marked as not
   built.
 - `scenario-unreal-timber` ships a method and one sample house as numbers, no script. A tester with
-  these skills alone made its log house offline; the engine proof covers trial levels only.
+  these skills alone made its log house offline; the engine proof is the author's own trial levels
+  and sites.
 
 ## Requirements
 
