@@ -38,14 +38,14 @@ task's budget or count, else report the price and stop.
 
 Member names state the mode; input names come from the live schemas:
 
-| Member               | Key inputs                                                          | Returns                                     |
-| -------------------- | ------------------------------------------------------------------- | ------------------------------------------- |
-| Text to SFX          | `prompt`, `duration`, `audioFormat`                                 | one sound effect clip                       |
-| Text to Music        | `prompt`, `duration`, `numSamples`                                  | instrumental track                          |
-| Video to SFX         | `video`, optional `prompt` or `segments`, `audioFormat`             | audio track matching the video length       |
-| Video to Music       | `video`, optional `prompt`, `numSamples`, `startOffset`, `duration` | music track                                 |
-| Video to Video SFX   | as Video to SFX                                                     | the video with SFX mixed in, plus the track |
-| Video to Video Music | as Video to Music, plus `keepSpeechVocal`                           | the video with music mixed in               |
+| Member               | Key inputs                                                          | Returns                               |
+| -------------------- | ------------------------------------------------------------------- | ------------------------------------- |
+| Text to SFX          | `prompt`, `duration`, `audioFormat`                                 | one sound effect clip                 |
+| Text to Music        | `prompt`, `duration`, `numSamples`                                  | instrumental track                    |
+| Video to SFX         | `video`, optional `prompt` or `segments`, `audioFormat`             | audio track matching the video length |
+| Video to Music       | `video`, optional `prompt`, `numSamples`, `startOffset`, `duration` | music track                           |
+| Video to Video SFX   | as Video to SFX                                                     | the video with SFX, plus the track    |
+| Video to Video Music | as Video to Music, plus `keepSpeechVocal`                           | the video with music                  |
 
 At authoring time: text SFX ran 1 to 180 seconds (default 8), text music 1 to 600 (default 90), and
 video inputs took up to 360 seconds. `segments` took up to 50 ranges, `numSamples` 1 to 3, and

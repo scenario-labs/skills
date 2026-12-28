@@ -11,7 +11,6 @@ check the 480p draft for the weak spots: Draft Complete keeps the draft's mistak
 - **Camera paths**: a route with a viewpoint per beat is followed.
 - **Looks from text alone**: photoreal, macro, manga ink, flat vector, pixel art, and watercolor
   each held for a whole clip.
-- **Speech**: short quoted lines in English, Spanish, Portuguese, and Japanese matched the script.
 - **Game interfaces**: icons and bars from a start frame stay fixed while the camera moves.
 
 ## Start plus end frame
@@ -43,13 +42,12 @@ Both frames are reproduced almost exactly, so the clip is only as good as the we
 
 ## Writing the prompt
 
-- One action and one camera move per timed beat: crowded prompts caused odd motion.
+- Crowded beats caused odd motion: hold to one action and one camera move in each.
 - Describe the action through to its end. A key action missing from a draft either never happened
   (trim earlier action to make time) or fell off camera (change the angle). Rewrite only that shot.
 - With a start image, begin from its pose and do not restate the clothing, style, and light it
   shows. A new subject enters from a named side.
-- Give each reference image its job: "@Image1 is the courier, @Image2 her scooter, @Image3 the
-  watercolor style."
+- A reference image can carry style alone: "@Image3 is the watercolor style."
 - To fix the opening shot and carry several references, `referenceImages` cannot help: use one
   composed `startImage` that shows them all.
 
@@ -86,8 +84,8 @@ Each line names its speaker, language, and tone, and the beats give every speake
 ### B. Hard cuts at set seconds
 
 `duration: 10`, `resolution: "480p"`, `aspectRatio: "16:9"`, text only. The cuts landed at 3.0 and
-6.0 seconds, with no extra ones. The baker and the loaf match across the shots. One addition nobody
-asked for: a hand comes in and touches the finished loaf.
+6.0 seconds, with no extra ones. The baker and the loaf match across the shots. The `extra hands`
+rule failed: a hand comes in and touches the finished loaf.
 
 ```text
 A baker makes one loaf of bread, from dough to finished loaf.

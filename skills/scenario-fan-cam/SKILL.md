@@ -91,7 +91,8 @@ prompting per the video family's contract keeps the turn inside one clip.
    delivering. Then cut 9:16 with `model_scenario-resize-video` (`width`, `height`, `fit: "cover"`),
    not a reframe, whose video members outpaint a wider frame instead of cutting one. `cover` crops
    from the center, so when the subject sits off-center put the master on a 9:16 compositor canvas
-   positioned to hold them instead. `asset_display` both.
+   positioned to hold them instead. A strip in a corner is cut off either way: crop the clean clip
+   from step 8 and lay the strip on the 9:16 cut again. `asset_display` both.
 
 ## Common mistakes
 

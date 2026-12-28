@@ -219,8 +219,8 @@ Decide live: call `recommend` with `capability` (`txt2img` or `img2img`) and the
 
 ## Common mistakes
 
-- Carrying one member's block to the next: `magicPrompt`, `background`, and `resolution` belong to
-  the unified member; Precise Edit takes `image`, not `referenceImages`, for the source.
+- Carrying one member's block to the next: `magicPrompt` and `background` belong to the unified
+  member; Precise Edit has no `resolution` and takes `image`, not `referenceImages`, for the source.
 - Asking for a transparent background in words: the image comes back opaque. Set the field, or use a
   transparent member.
 - Using a keep mask to outpaint around a kept center: on the previous generation the kept area was
