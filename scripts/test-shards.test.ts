@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import test from "node:test";
+import { test } from "vitest";
 import { balance, history } from "./test-shards.mjs";
 
 test("timings span shards, keep releases separate and ignore unrelated output", async () => {

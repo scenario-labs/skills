@@ -11,8 +11,8 @@ import {
 } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
-import test from "node:test";
 import { fileURLToPath } from "node:url";
+import { test } from "vitest";
 
 const scripts = dirname(fileURLToPath(import.meta.url));
 const MANIFEST = "skills-manifest.json";
@@ -28,7 +28,7 @@ const env = Object.fromEntries(
 
 function repo(t) {
   const root = mkdtempSync(join(tmpdir(), "skills-manifest-"));
-  t.after(() => rmSync(root, { recursive: true, force: true }));
+  t.onTestFinished(() => rmSync(root, { recursive: true, force: true }));
   // The generator imports `yaml` from the repository root.
   symlinkSync(join(scripts, "../node_modules"), join(root, "node_modules"));
   for (const file of ["generate-skills-manifest.mjs", "lib/skills.mjs"]) {

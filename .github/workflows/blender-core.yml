@@ -15,7 +15,8 @@ on:
       - "tests/scenario-blender-2d-animation/**"
       - "tests/scenario-orbit-views/**"
       - "tests/scenario-patina-retexture/**"
-      - "scripts/preview-3d*.mjs"
+      - "scripts/preview-3d*"
+      - "vitest.meta.config.ts"
       - "scripts/lib/preview_3d.py"
       - ".github/actions/install-blender/**"
       - ".github/workflows/blender-core.yml"
@@ -28,7 +29,8 @@ on:
       - "tests/scenario-blender-2d-animation/**"
       - "tests/scenario-orbit-views/**"
       - "tests/scenario-patina-retexture/**"
-      - "scripts/preview-3d*.mjs"
+      - "scripts/preview-3d*"
+      - "vitest.meta.config.ts"
       - "scripts/lib/preview_3d.py"
       - ".github/actions/install-blender/**"
       - ".github/workflows/blender-core.yml"
@@ -78,9 +80,13 @@ jobs:
           python -B -m unittest discover -s tests/scenario-orbit-views -p test_render_grounded_blender.py -v 2>&1 | tee orbit.log
           if grep -q "skipped 'Blender not found" orbit.log; then exit 1; fi
       # Last: its Node and ffmpeg setup must not hold back the checks above.
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: .nvmrc
+          cache: pnpm
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
       # Reuses the ffmpeg .debs the CI workflow's ubuntu-24.04 leg caches; a miss downloads them.
       - name: Resolve ffmpeg packages
         id: apt
@@ -108,8 +114,9 @@ jobs:
           BLENDER: ${{ steps.blender.outputs.path }}
         run: |
           set -o pipefail
-          node --test scripts/preview-3d.test.mjs 2>&1 | tee preview.log
-          if grep -q "Blender not found" preview.log; then exit 1; fi
+          pnpm test:meta scripts/preview-3d.test.ts 2>&1 | tee preview.log
+          # A skip here means Blender did not start: fail instead.
+          if grep -q "skipped" preview.log; then exit 1; fi
 
   module:
     name: bpy module on Linux
