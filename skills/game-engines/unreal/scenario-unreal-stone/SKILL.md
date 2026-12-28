@@ -17,7 +17,8 @@ load it with `skill_get` (Scenario MCP) or ask the user to install it
 the gap. A skill not published yet is a gap to say, not to hide.
 
 **To drive the engine** (import, headless jobs, pictures): scenario-unreal-expert, its execution
-channels and its toolkit.
+channels and its toolkit. The scenario-unreal skills install locally, so `skill_get` cannot fetch
+them.
 
 **This skill is the method, not its code**: the tools are written in the project, in plain Python,
 from the pages. Figures of cost are one machine's: orders of magnitude.
