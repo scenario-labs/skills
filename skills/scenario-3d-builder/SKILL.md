@@ -154,9 +154,9 @@ clip library.
   - An empty prompt rigs every moving part the member finds.
   - The GLB returns one clip per control, or the clips named. `standard` suits a few simple parts,
     `high` a full skeleton or linked motions.
-- Keyframed clips on an existing skeleton: the builder engines write them on a file that already
-  holds a rig, non-humanoid models included (a horse kept all 35 joints in one run). Send the file
-  as `sceneFile`, name each clip, and add "keep every existing bone and clip".
+- Keyframed clips on an existing skeleton: the builder engines write them on a rigged file,
+  non-humanoid included (a horse kept all 35 joints in one run). Send the file as `sceneFile`, name
+  each clip, and add "keep every existing bone and clip".
 - Clip prompts that worked at `standard`: "wheels spin, bed tips, 3 s loop" on a truck, and "eight
   clips turned in 45 degree steps" on a walk. Four walk manners asked on a rigged knight gave four
   rigged copies, one clip each.
@@ -181,14 +181,14 @@ Reasons to look elsewhere:
 - A standard skeleton template, library clips, or motion from a video.
 - Turnaround: builds run for minutes to tens of minutes, more with effort and part count.
 
-When both lanes fit and the output matters, run the same input once on each and compare.
+When both lanes fit and the output matters, run the same input on each and compare.
 
 ## Check the result
 
 - Read the format and face count from `asset_get`. Measure size on the file: `dimensions` did not
   match the rest pose of an animated model.
-- One local read of the GLB (`trimesh` and `pygltflib`): extents against the source and stated size,
-  faces against the count in the prompt.
+- One local read of the GLB (`uv run --with trimesh==5.2.6 --with pygltflib==1.16.5`): extents
+  against the source and stated size, faces against the count in the prompt.
 - In the same read, part names, skin joints and clip names in the glTF JSON against the build sheet.
 - After an edit, compare vertex data, weights, node transforms and old keyframes with the source
   file: one edit of a rigged file moved the old clips by one frame.
@@ -197,8 +197,8 @@ When both lanes fit and the output matters, run the same input once on each and 
 ## Worked example: build a machine, then add a clip
 
 1. `recommend` with `capability="txt23d"` and the brief. Take a builder engine from the result, e.g.
-   `model_scenario-gpt6-3-astra-3d` (a live hit at authoring time: re-discover each session). Stop
-   and report on `no_match`.
+   `model_scenario-gpt6-3-astra-3d` (a live hit at authoring time: re-discover it). Stop and report
+   on `no_match`.
 2. `model_schema_get` with that id: fields, caps and defaults.
 3. `model_run` with `dry_run=true` and
    `parameters={"prompt": "A desk fan, 0.40 m tall. Separate named parts: Base, Stem, Motor_Housing, Guard, Blades. Origin of Blades on the motor shaft axis, origin of Motor_Housing on top of Stem. No armature: rigid parts with keyframed transforms. Two looping clips named exactly Spin (Blades turn 360 degrees in 1 s) and Oscillate (Motor_Housing turns 45 degrees left then right in 4 s). Flat plastic materials.", "buildEffort": "standard", "faceBudget": 10000}`.
@@ -229,7 +229,6 @@ When both lanes fit and the output matters, run the same input once on each and 
 
 - `scenario-rigging`: to choose between these rigging members, auto-riggers with stock clips, and
   text or video to motion.
-
 - `scenario-3d`: for the viewer, captures and engine import of the finished file.
 
 ## Common mistakes
@@ -240,5 +239,4 @@ When both lanes fit and the output matters, run the same input once on each and 
 - `images` as a bare string: pass an array, even for one image.
 - Asking a rigging member to reshape or retexture: non-rigging text is ignored.
 - Trusting a rig unchecked: look for an unskinned mesh and repeated parts bound to the wrong bones.
-- Pricing with an asset the project cannot read: the dry run returned 403 at authoring time and
-  proved neither price nor access.
+- Pricing with an asset the project cannot read: the dry run returned 403.

@@ -153,9 +153,9 @@ check only when the brief depends on that property.
 
 - Two GLBs come back and the first is the plain mesh with no skeleton: pick the rigged one by its
   skins and animations.
-- One load of the rigged GLB (`trimesh`, `pygltflib` via `uv run --with trimesh --with pygltflib`):
-  the delivered face count to report (no field sets it), joints in `gltf.skins` (22) and skin
-  weights summing to 1.
+- One load of the rigged GLB (`trimesh`, `pygltflib` via
+  `uv run --with trimesh==5.2.6 --with pygltflib==1.16.5`): the delivered face count to report (no
+  field sets it), joints in `gltf.skins` (22) and skin weights summing to 1.
 - Clips: names, frame counts and lengths in `gltf.animations` (idle 77 frames, 2.54 s; walk 51
   frames, 1.67 s). First and last keyframes equal means the clip loops.
 - Gaussian PLY: the `vertex` element count equals the Gaussian count asked (32,768) and there is no

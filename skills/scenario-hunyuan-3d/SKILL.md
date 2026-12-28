@@ -185,9 +185,10 @@ check only when the brief depends on that property.
 
 - Count the assets of the job and pick the GLB by `mimeType` (the second asset was the OBJ); read
   `hasUVs` and `materialCount` on the GLB asset.
-- One load of the GLB with `trimesh` and `pygltflib` (`uv run --with trimesh --with pygltflib`):
-  triangles against `faceCount` (a request: 39,285 back at the 40,000 floor; about 430,000 for
-  500,000 asked) and `len(gltf.images)` (a geometry-only run returned no UVs and no material).
+- One load of the GLB with `trimesh` and `pygltflib`
+  (`uv run --with trimesh==5.2.6 --with pygltflib==1.16.5`): triangles against `faceCount` (a
+  request: 39,285 back at the 40,000 floor; about 430,000 for 500,000 asked) and `len(gltf.images)`
+  (a geometry-only run returned no UVs and no material).
 - After Polygen or UV unwrapping, in the same load, compare triangles and bounding box with the
   input (389,890 in, 21,349 out; extents the same within 2 percent, X and Z swapped).
 
@@ -215,7 +216,6 @@ current generation when `recommend` returns it.
 ## Related skills
 
 - `scenario-rigging`: when the mesh must be rigged or animated, which no Hunyuan member does.
-
 - `scenario-3d`: for the viewer, captures and engine import.
 
 ## Common mistakes

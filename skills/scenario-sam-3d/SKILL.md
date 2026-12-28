@@ -163,9 +163,10 @@ family and a generator on it and compare in the viewer before choosing.
 Keep checks light: use what the job already returns, then one local look at the file. Run a heavier
 check only when the brief depends on that property.
 
-- One open of the GLB with `trimesh` and `pygltflib` (`uv run --with trimesh --with pygltflib`) for
-  Objects: the number of meshes (one per `mask` or `objectId`; a noun phrase gave 14), their extents
-  against what the photo shows, materials and images present, no skin.
+- One open of the GLB with `trimesh` and `pygltflib`
+  (`uv run --with trimesh==5.2.6 --with pygltflib==1.16.5`) for Objects: the number of meshes (one
+  per `mask` or `objectId`; a noun phrase gave 14), their extents against what the photo shows,
+  materials and images present, no skin.
 - Human Body, same read: faces (36,874 seen), vertex colors and no UVs, skins 0, animations 0.
 
 ## What you can control and keep consistent

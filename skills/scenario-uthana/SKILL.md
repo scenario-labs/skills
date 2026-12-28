@@ -163,8 +163,8 @@ compare. Unattended, only inside the task's budget or count; otherwise report bo
 Keep checks light: use what the job already returns, then one local look at the file. Run a heavier
 check only when the brief depends on that property.
 
-- One `pygltflib` read (`uv run --with pygltflib`): one clip, and the largest keyframe time was 5.2
-  s for `length` 5 at 30 fps, so read the real length from the file.
+- One `pygltflib` read (`uv run --with pygltflib==1.16.5`): one clip, and the largest keyframe time
+  was 5.2 s for `length` 5 at 30 fps, so read the real length from the file.
 - `animationOnly`: mesh count 1 (the bone-marker mesh, about 1,900 faces), skin joints 152; strip it
   when only the clip is wanted. With `characterFile`: the uploaded mesh's faces, texture and UVs, a
   52-joint skin.

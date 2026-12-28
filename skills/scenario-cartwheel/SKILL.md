@@ -155,8 +155,8 @@ only inside the task's budget or count; otherwise report both prices.
 Keep checks light: use what the job already returns, then one local look at the file. Run a heavier
 check only when the brief depends on that property.
 
-- One `pygltflib` read of the delivered GLB (`uv run --with pygltflib`): one animation, 52 joints in
-  the skin at authoring time, the uploaded mesh's face count and texture image unchanged.
+- One `pygltflib` read of the delivered GLB (`uv run --with pygltflib==1.16.5`): one animation, 52
+  joints in the skin at authoring time, the uploaded mesh's face count and texture image unchanged.
 - Clip length is the largest keyframe time of the animation samplers: equal to `duration` with
   `loop` false, longer with `loop` true.
 - With `moveInPlace` true, the Hips translation has no horizontal range (0.000 m seen).

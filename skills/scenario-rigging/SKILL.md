@@ -21,8 +21,7 @@ Rigging is a separate step on a finished mesh. Four kinds of member do it, acros
 
 Discover members with `recommend` (`capability` `3d23d` to rig a mesh, `txt23d` for text to motion,
 `video23d` for video to motion, `img23d` for a rigged mesh from an image) and the user's own words.
-Run `model_schema_get` on the pick and `dry_run` the exact payload. Unattended, bill only inside the
-task's budget or count.
+Run `model_schema_get` on the pick and `dry_run` the exact payload.
 
 Connection and the core loop: see the `scenario` skill in this repo. If a sibling skill named here
 is missing from your available skills, load it with `skill_get` (Scenario MCP) or ask the user to
@@ -48,7 +47,6 @@ Names and caps are from live schemas at authoring time. Re-read them.
 | Hexapod, octopod, bird, serpent    | Tripo 2.5                                  | `rigType`: six body types                           |
 | Skeleton described in text         | Rodin Rigging                              | `boneTemplate: custom`, `skeletonDescription`       |
 | Hybrid body (centaur, harpy)       | Rodin Rigging                              | `custom`, both halves in `skeletonDescription`      |
-| Placed joint markers               | none                                       | no member has a marker or coordinate field          |
 | Moving parts of an object          | Opus Rigging, Astra Rigging                | `prompt` lists parts and motions                    |
 | Character or creature by prompt    | Opus Rigging, Astra Rigging                | `prompt` asks for the skeleton and names the clips  |
 | New clips on a rigged file         | Opus Rigging, Astra Rigging, 3D builders   | `prompt` with a keep list                           |
@@ -56,6 +54,7 @@ Names and caps are from live schemas at authoring time. Re-read them.
 | Rigged mesh from one image         | Sperid Idol Max, Cartwheel Rigging         | `rig: true`; `characterFile` image                  |
 | Stock clip in the rig run          | Meshy Animation, Tripo, Rodin, Sperid      | `actionId`, `animation`, `animations`, `animations` |
 | Several stock clips in one file    | Rodin Rigging                              | `animations`, up to 10, baked as separate clips     |
+| New skin weights, same skeleton    | SkinTokens Skinning                        | `model` with one armature; `maxInfluences`          |
 | Own FBX clips baked into the rig   | Rodin Rigging                              | `animationFiles`, up to 10                          |
 | Text to motion                     | Uthana, Cartwheel, Viggle, Meshy, Kimodo   | `prompt` (Kimodo: `prompts`)                        |
 | Video to motion                    | Uthana, Cartwheel, Viggle, Meshy           | `video`                                             |
@@ -107,10 +106,10 @@ Limits that decide usability:
   bend a rigid robot like rubber, so do not send rigid bodies to them.
 - **Retarget.** Uthana and Cartwheel motion members auto-rig the uploaded mesh and apply the clip in
   the run. Rodin `animationFiles` bakes FBX clips that match its rig. Rodin `animations` bakes up to
-  10 stock ids as separate clips in one file; ids carry no names, so play a few to learn which clip
-  is which. Rodin regenerates the texture from the reference image. Meshy, Viggle, and Kimodo clips
-  arrive standalone: retarget them in the DCC. Viggle `mixamo` gives the generic 50-joint skeleton
-  for that.
+  10 stock ids as separate clips in one file (the texture is regenerated from the reference image;
+  `scenario-rodin` links a list of each id's motion). Meshy, Viggle, and Kimodo clips arrive
+  standalone: retarget them in the DCC. Viggle `mixamo` gives the generic 50-joint skeleton for
+  that.
 - **In place or traveling.** Cartwheel has `moveInPlace` and `loop` as fields; no other member has
   one. With `moveInPlace` true the Hips stayed at 0.000 m; false, they moved 4.1 m. With `loop` true
   a clip ran 4 s for 3 asked. Frame 0 of a loop clip is a rest pose. A stock clip with root motion
@@ -126,7 +125,7 @@ Limits that decide usability:
   prompt. Rodin (up to 10) and Sperid (up to four) bake stock clips into one file. Other members
   return one clip per run, and Meshy re-rigs each run with slightly different bones, so its clips do
   not share a bind pose.
-- **Reproducible takes.** Only Kimodo and Sperid have `seed`.
+- **Reproducible takes.** Only Kimodo, Sperid and SkinTokens have `seed`.
 - **Export.** Rodin gives GLB, FBX, or USDZ, Viggle GLB or FBX, Cartwheel seven targets including
   Unreal, Maya, and Roblox, Kimodo BVH, builders seven formats plus a Blender file. Tripo, Meshy,
   and Uthana have no format field: `asset_get` the result and convert with `asset_download` `format`
@@ -137,18 +136,17 @@ Limits that decide usability:
 Both often do the job: a schema filters candidates, `recommend` orders them.
 
 - **Rigging and motion members** have fixed inputs and outputs, some with templates, clip libraries
-  and fingers, for a pipeline step or a batch. Their gaps: no joint input, one clip per run outside
-  Rodin and Sperid stock clips.
+  and fingers, for a pipeline step or a batch.
 - **3D builder members** need no field, because the instruction is the interface. They suit
   characters, creatures and machines, face shape keys, named clips of a stated length, several clips
   in one file, edits that must keep an existing rig, and files up to 200 MB. Their gaps: clips are
   written by the model, and runs took 5 to 15 minutes at authoring time.
 - **Skinning quality is the risk on both.** Builders left a fused crawler unskinned and needed
   shoulder and jaw weights fixed. Dedicated riggers bent plate armor, and one found six of eight
-  spider legs. Test deformation first.
+  spider legs. Test deformation first. SkinTokens redoes the weights on the same bones (from its
+  schema, not run at authoring time).
 
-When two candidates are close, run the same mesh through both and compare in a DCC. Unattended, only
-inside the task's budget or count; otherwise report both prices.
+When two candidates are close, run the same mesh through both and compare in a DCC.
 
 ## Prepare the input
 
@@ -168,7 +166,7 @@ inside the task's budget or count; otherwise report both prices.
   own GLB is at `url`: `asset_download` with `format: "glb"` re-exports it. With `animation` set on
   Tripo only the clip file returns unless `includeRiggedModel` is true, and Meshy quadruped rigs
   returned each clip as its own GLB.
-- One `pygltflib` read per GLB (`uv run --with pygltflib`):
+- One `pygltflib` read per GLB (`uv run --with pygltflib==1.16.5`):
   - skin joints: 52 on Cartwheel and Rodin human, 66 on Meshy mixamo with fingers, 41 on Tripo
     biped;
   - animation names, count, and first keyframe time;
@@ -202,9 +200,7 @@ inside the task's budget or count; otherwise report both prices.
 
 - **Skeleton** (Meshy `skeletonTemplate` and `includeFingers`, Tripo 2.5 `rigType`, Rodin
   `boneTemplate` or `skeletonDescription`): engine bone names, a body type or a described skeleton,
-  the same across a cast; see "Choose by the request".
-- **Moving parts** (Opus and Astra Rigging `prompt`): only the listed parts are rigged, the rest
-  stays still.
+  the same across a cast.
 - **Clips in the rig run** (Meshy `actionId`, Tripo `animation`, Rodin `animations` or
   `animationFiles`, Sperid `animations`): stock or own clips applied to the same rig.
 - **Frame rate and facing** (Meshy `postProcessFps`; Uthana `autoRigFrontFacing`): clips at the
@@ -212,15 +208,14 @@ inside the task's budget or count; otherwise report both prices.
 
 ## Common mistakes
 
-- Running the first result of `recommend` without checking that it takes the job's actual input. At
-  authoring time a humanoid motion member came first for a truck, for varied takes and for eight
-  directions of a clip, and none fit; read its schema, then try a 3D builder.
+- Running the first result of `recommend` without checking its input. At authoring time a humanoid
+  motion member came first for a truck, for varied takes and for eight directions of a clip, and
+  none fit; read its schema, then try a 3D builder.
 - Sending a biped to a `rigType` quadruped member, or a dog to the biped rigger. Each takes one body
   family.
-
 - Passing `animations` as a bare string on Rodin or Sperid (an array), combining it with
   `animationFiles`, or setting `skeletonDescription` with a named template.
-- Running Meshy Rigging before Meshy Animation: Animation rigs by itself.
+- Running Meshy Rigging before Meshy Animation, which rigs by itself.
 - Asking Viggle Character 3D for a mesh: it returns a skinned Gaussian splat.
 - Shipping automatic weights on armor or rigid plates. Keep the skeleton and bind the plates to
   single bones.

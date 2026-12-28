@@ -188,8 +188,8 @@ check only when the brief depends on that property.
 
 - Download with `asset_download` and `format: "glb"`: without it, one run returned an AccessDenied
   XML file instead of the mesh.
-- One load with `trimesh` and `pygltflib` (`uv run --with trimesh --with pygltflib`): triangle count
-  against `faceLimit` (and against the input for Texturing, which keeps it).
+- One load with `trimesh` and `pygltflib` (`uv run --with trimesh==5.2.6 --with pygltflib==1.16.5`):
+  triangle count against `faceLimit` (and against the input for Texturing, which keeps it).
 - Texture: `len(gltf.images)` and the average color of the base color image (the one
   `baseColorTexture` points to, not `images[0]`) against the reference; with `pbr` true on a metal
   subject, base color came out much darker in one run.
@@ -214,7 +214,6 @@ check only when the brief depends on that property.
 
 - `scenario-rigging`: when one file needs several named or custom clips, motion comes from text or
   video, or a named engine skeleton is needed.
-
 - `scenario-3d`: for what all 3D families share.
 
 ## Common mistakes
@@ -232,4 +231,3 @@ check only when the brief depends on that property.
 - Several objects in one image: they share the budget and fuse.
 - Text, logos and transparent glass in the reference: they fail as geometry. Remove them, or make
   glass opaque, and add them back downstream.
-- Trusting the face count, scale or front axis of a result: measure all three before import.

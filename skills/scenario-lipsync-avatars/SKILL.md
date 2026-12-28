@@ -218,7 +218,7 @@ line.
 
 ## Check the result
 
-Keep checks light: use what the job already returns, then one local look at the file.
+Use what the job returns, then one local look at the file.
 
 - Before the run, compare the inputs with the member's minimums: a dry run does not check them.
 - `ffprobe` the result: size, video length and audio length should match the speech.
@@ -246,7 +246,6 @@ Keep checks light: use what the job already returns, then one local look at the 
 - Passing both an audio file and a typed line: audio wins and the voice fields are ignored.
 - Leaving React-1 on its default `face` mode for a pure re-sync: set `modelMode` to `lips`.
 - Expecting a built-in voice in another language than the list offers: make the audio first.
-- Using an avatar member to fix a clip: it returns a new shot.
 - Using a translation member to change what is said: new words need new audio and a lip sync member.
 - Expecting two speakers from one avatar or lip sync run: cut the dialogue per speaker.
 - Judging by the completed status: a still or drifting mouth is the failure mode. Watch with sound.
