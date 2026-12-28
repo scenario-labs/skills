@@ -1,5 +1,5 @@
 {
-  "about": "The shape of a site's plan. A form filled in by hand to show the fields: it was never laid. Metres of the site: x east, y north, z up from its datum.",
+  "about": "The shape of a site's plan. A form filled in by hand to show the fields: it was never laid. Meters of the site: x east, y north, z up from its datum. turn_deg is counterclockwise seen from above. Unreal's +y is south when x is east: negate y and turn_deg before comparing with the engine or spawning.",
   "id": "ferry_hamlet",
   "profile": "profile.json",
   "style": "style.json",

@@ -18,10 +18,11 @@ a gate went from the offline walk to their laying, walked whole. No site was com
 for a first person or for a modern city: the forms allow it, nothing proves it. **This skill is the
 method, not its code**: the checks are written in the project, in plain Python.
 
-**REQUIRED BACKGROUND:** scenario-unreal-expert (channels, review loop), for the walk in the engine
-only. If a sibling skill named here is missing from your available skills, load it with `skill_get`
-(Scenario MCP) or ask the user to install it (https://github.com/scenario-labs/skills#install);
-unattended, proceed from tool schemas and flag the gap.
+**REQUIRED BACKGROUND:** scenario-unreal-expert (channels, review loop), for the survey and the walk
+in the engine only. If a sibling skill named here is missing from your available skills, load it
+with `skill_get` (Scenario MCP) or ask the user to install it
+(https://github.com/scenario-labs/skills#install); unattended, proceed from tool schemas and flag
+the gap.
 
 ## Three inputs, never mixed
 
@@ -39,7 +40,8 @@ with no fight never hears of fight circles, a view from above never hears of a c
 
 1. **Why it stands there**, who built it, what ended it, who came back:
    [purpose](references/purpose.md). For a region, first the ranked list of what it must hold.
-2. **Survey** the ground with a body, rock and trees included.
+2. **Survey** the ground with a body, in the engine when the map exists, before the first layout: a
+   height file holds no rock and no tree.
 3. **Compose**: silhouette, levels, journey, one discovery, loops, views:
    [compose](references/compose.md). For a village or a town, streets and plots first:
    [streets-plots](references/streets-plots.md).

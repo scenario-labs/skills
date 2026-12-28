@@ -16,6 +16,11 @@ under the ground were walked whole once laid.
 included; levels, rock (how many, how high), trees, water, ways, what is kept, in numbers. Notes had
 one site's middle and heights wrong. Harvested or kept things are read from the project's own data.
 
+**Say which way y runs.** Unreal is left-handed: with x east and z up, +y is south. A plan with y
+north, like the sample, is a mirror image of the map: negate y and every turn before comparing it
+with the engine or spawning from it. Put one known thing of the map (a rock, a bend) on the sheet to
+prove it.
+
 One script holds the measures and what fell, and writes the plan the tools read: buildings, ways,
 walks, views, lights, fights, what is asked of the ground, what stays shut and why. Change a number
 there, run it, and everything follows. Parts under 40 KB. A plan names no map until it may be laid.
@@ -25,7 +30,7 @@ For each building it says its job, its age, what ruined it, how many years it is
 ## 2. Offline: every fault at once, in seconds
 
 The volumes are upright boxes and stairs. The walker is the profile's ([room](room.md)): its radius,
-height, step, jump, and its camera arm if it has one.
+height, step, jump, steepest slope, and its camera arm if it has one.
 
 | Check                              | Holds when                                                                                                                                                                               |
 | ---------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -39,6 +44,8 @@ height, step, jump, and its camera arm if it has one.
 | Rock over a room under the ground  | The least thickness, against the lowest stones above too                                                                                                                                 |
 | Angles, corners, thicknesses       | What the mason's rule can lay                                                                                                                                                            |
 | Clear sight                        | Between fights, and from the road to the landmark, on bare ground: trees are not in it                                                                                                   |
+
+**Read the slopes on the real ground** for the traps: a height grid smooths a bank (section 3).
 
 **Ask the ground in data, before anything is laid.** The plan holds a list: each bed with its level,
 its edge and what holds its side, each bank, each yard kept clear, each way that moves, each view to
@@ -62,13 +69,33 @@ scale; no light, no plant, no rock. Put a red person of the body's height in eac
 ## 3. One walk in the engine
 
 Stand the volumes solid in an uncooked run with nothing saved, take the enemies off, 14 views at
-most, then the walk with the strict rule: a point taken within 65 cm, no jump, stop on a snag, feet
-and camera written at each point. **Near is not through**: a point behind a thin wall is taken from
-this side, and only the next one, out of reach, makes the snag. So a route never ends just behind
-its last door or wall: end it well over 65 cm past it. **Where the tool set the player down further
-on is a stop**, even when every point was taken: read the stops beside the count. **Fix the time
-step** (`-UseFixedTimeStep -FPS=25`): at 1.8 s a frame a walk stopped at its third point. Compare
-the points reached with those asked, and the feet's height with the plan's floors.
+most. Then walk with the strict rule: a point taken within 65 cm in plan and on its own floor, no
+jump, stop on a snag, feet and camera written at each point. 60 cm in height told one floor from
+another on one walk; rubble may need more. **Near is not through**: a point behind a thin wall is
+taken from this side, and only the next one, out of reach, makes the snag. So a route never ends
+just behind its last door or wall: end it well over 65 cm past it. **Where the tool set the player
+down further on is a stop**, even when every point was taken: read the stops beside the count. **Fix
+the time step** (`-UseFixedTimeStep -FPS=25`): at 1.8 s a frame a walk stopped at its third point.
+Compare the points reached with those asked, and the feet's height with the plan's floor **under the
+character**, not at the point asked: one stair read 59 cm off by the point, 13 by the floor.
+
+**How it runs**, one way that worked in 5.9 on a Mac, with the Python plugin on:
+
+1. Start the full editor on the map:
+   `UnrealEditor <project> <map> -ExecCmds="py <script>" -nullrhi -UseFixedTimeStep -FPS=25 -unattended`.
+   The script only registers a tick callback (`unreal.register_slate_post_tick_callback`). The
+   callback waits until the map is the editor's world, then does steps 2 to 5, a little each tick.
+   `-nullrhi` draws nothing, which is enough for the walk. Take the views in a separate run without
+   that flag.
+2. Spawn the volumes in the editor's world: `EditorActorSubsystem.spawn_actor_from_class` with
+   `StaticMeshActor`, the mesh `/Engine/BasicShapes/Cube`, scaled. Unsaved, they are copied into
+   play. In a `-game` run Python has no spawn call, only the console's `summon`.
+3. `LevelEditorSubsystem.editor_request_begin_play()`. Wait for
+   `UnrealEditorSubsystem.get_game_world()` and its pawn.
+4. Each tick, `pawn.add_movement_input(direction, 1.0)` toward the next point, and
+   `set_control_rotation` on its controller, so that the camera follows the way.
+5. `editor_request_end_play()`, then quit. No call that saves, anywhere in the script. Compare the
+   checksums of the project's content before and after.
 
 **Start on the road, never inside the place.** A port walked 1,479 points of 1,479 from its own
 square, and nobody could come to it: the road met a river with no bridge, four stops. **The bridge
@@ -81,6 +108,9 @@ What only the engine showed, site after site:
 - **Rocks and trees**: boulders before two doors in a cliff, trees that hide the church from the
   crest road, a tree before the lens. The height field knows none of them. Survey what stands before
   the plan is fitted.
+- **Slopes**: offline, on a grid of heights, a walker climbed the side of a ravine; in the engine
+  the character could not. With the slopes read in the engine, 417 m2 of the ravine's bed had no way
+  out. Steps were added.
 - **The shade at the hour**: a great front that looks north has the sun behind it; its relief must
   come from depth, not from light. A stable feared dark was lit at every pier.
 - **Plants through floors**: grass, heather and leaves come up in gray rooms; the laying must take
