@@ -1,0 +1,155 @@
+{
+	"doc": "THE BRIEF OF THE SAMPLE WORLD, GROWN TO TWO REGIONS: the first region is in use and frozen; a second region is added on the ground the mist covered, and takes its border from the first. The format: references/brief.md.",
+	"format": 1,
+	"world": {
+		"id": "sample",
+		"frame": {
+			"unit": "m",
+			"axes": [
+				"east",
+				"north"
+			],
+			"origin": "the south-west corner of the first square of the engine's grid",
+			"sea_level_m": 0
+		},
+		"closures": [
+			{
+				"id": "back_mist",
+				"kind": "mist",
+				"side": "east",
+				"toward": "by land: what is left of the bank the back country was laid on; more ground waits there"
+			}
+		]
+	},
+	"regions": [
+		{
+			"id": "terrace_coast",
+			"map": "terrace_coast",
+			"state": "in_use",
+			"biome": "slate coast",
+			"levels": [
+				1,
+				6
+			],
+			"size_km2": [
+				0.8,
+				1.6
+			],
+			"shape": "a coast in terraces: a strand and a low shore in the south, a sea terrace, a bench of hard rock with a table on it",
+			"borders": [
+				{
+					"side": "south",
+					"with": "sea",
+					"kind": "coast"
+				},
+				{
+					"side": "west",
+					"with": "sea",
+					"kind": "coast"
+				},
+				{
+					"side": "north",
+					"with": "sea",
+					"kind": "coast"
+				},
+				{
+					"side": "east",
+					"with": "back_country",
+					"kind": "land",
+					"passage": "back_pass"
+				}
+			],
+			"way_in": null,
+			"holds": [
+				"arrival",
+				"town",
+				"last_fight",
+				"elite_camp"
+			],
+			"town": {
+				"plot_m": [
+					300,
+					300
+				]
+			},
+			"constraints": [
+				{
+					"kind": "seen_from",
+					"what": "the table over the town",
+					"from": "the arrival strand"
+				},
+				{
+					"kind": "no_enemy_zone",
+					"around": "arrival",
+					"radius_m": 100
+				},
+				{
+					"kind": "level_ground",
+					"what": "the town's plot"
+				}
+			]
+		},
+		{
+			"id": "back_country",
+			"map": "back_country",
+			"state": "draft",
+			"biome": "upland heath",
+			"levels": [
+				6,
+				12
+			],
+			"size_km2": [
+				0.8,
+				1.6
+			],
+			"shape": "the country behind the coast: the coast's bench carried on, a basin under it, a shelf and a high table to the east",
+			"borders": [
+				{
+					"side": "west",
+					"with": "terrace_coast",
+					"kind": "land",
+					"passage": "back_pass"
+				},
+				{
+					"side": "north",
+					"with": "sea",
+					"kind": "coast"
+				},
+				{
+					"side": "east",
+					"with": "sea",
+					"kind": "coast"
+				},
+				{
+					"side": "south",
+					"with": "sea",
+					"kind": "coast"
+				}
+			],
+			"way_in": {
+				"from": "terrace_coast",
+				"passage": "back_pass"
+			},
+			"holds": [
+				"way_in",
+				"town",
+				"last_fight",
+				"elite_camp"
+			],
+			"town": {
+				"plot_m": [
+					300,
+					300
+				]
+			},
+			"constraints": [
+				{
+					"kind": "apart",
+					"what": "its town",
+					"from": "the town of the terrace coast",
+					"least_m": 1200
+				}
+			]
+		}
+	]
+}

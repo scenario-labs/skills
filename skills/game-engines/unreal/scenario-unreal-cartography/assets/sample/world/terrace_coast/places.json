@@ -1,0 +1,295 @@
+{
+	"doc": "WHAT STANDS ON THE GROUND OF THE TERRACE COAST. Every thing has an id: the game places by it.",
+	"towns": {
+		"steps_town": {
+			"name": "Steps Town",
+			"ring": [
+				525,
+				655,
+				735,
+				805
+			],
+			"plot": [
+				480,
+				580,
+				780,
+				880
+			],
+			"gates": [
+				[
+					630,
+					655
+				],
+				[
+					735,
+					730
+				],
+				[
+					525,
+					730
+				]
+			]
+		}
+	},
+	"ways": {
+		"list": [
+			{
+				"id": "shore_road",
+				"kind": "road",
+				"line": [
+					[
+						250,
+						255
+					],
+					[
+						320,
+						300
+					],
+					[
+						400,
+						360
+					],
+					[
+						470,
+						450
+					],
+					[
+						500,
+						540
+					],
+					[
+						560,
+						600
+					],
+					[
+						630,
+						655
+					]
+				]
+			},
+			{
+				"id": "table_path",
+				"kind": "path",
+				"line": [
+					[
+						735,
+						730
+					],
+					[
+						810,
+						725
+					],
+					[
+						885,
+						705
+					],
+					[
+						960,
+						715
+					],
+					[
+						1030,
+						730
+					]
+				]
+			},
+			{
+				"id": "back_road",
+				"kind": "road",
+				"line": [
+					[
+						735,
+						730
+					],
+					[
+						790,
+						830
+					],
+					[
+						880,
+						910
+					],
+					[
+						1000,
+						935
+					],
+					[
+						1150,
+						900
+					],
+					[
+						1250,
+						830
+					],
+					[
+						1290,
+						800
+					]
+				]
+			},
+			{
+				"id": "tower_path",
+				"kind": "path",
+				"line": [
+					[
+						400,
+						360
+					],
+					[
+						520,
+						320
+					],
+					[
+						620,
+						305
+					],
+					[
+						800,
+						290
+					],
+					[
+						950,
+						310
+					],
+					[
+						1100,
+						300
+					]
+				]
+			}
+		]
+	},
+	"woods": {
+		"blobs": [
+			[
+				280,
+				470,
+				60
+			],
+			[
+				900,
+				460,
+				70
+			],
+			[
+				1180,
+				480,
+				50
+			]
+		],
+		"clearings": []
+	},
+	"signs": {
+		"list": [
+			{
+				"id": "old_tower",
+				"kind": "elite",
+				"at": [
+					1100,
+					300
+				]
+			},
+			{
+				"id": "table_camp",
+				"kind": "group",
+				"at": [
+					1030,
+					730
+				]
+			},
+			{
+				"id": "beck_ford",
+				"kind": "ford",
+				"at": [
+					620,
+					305
+				]
+			},
+			{
+				"id": "table_view",
+				"kind": "view",
+				"at": [
+					1140,
+					760
+				]
+			}
+		]
+	},
+	"key_places": {
+		"arrival": {
+			"at": [
+				250,
+				255
+			],
+			"name": "the arrival strand"
+		},
+		"town": {
+			"at": [
+				630,
+				730
+			],
+			"name": "Steps Town"
+		},
+		"last_fight": {
+			"at": [
+				1100,
+				300
+			],
+			"name": "the Old Tower"
+		},
+		"elite_camp": {
+			"at": [
+				1030,
+				730
+			],
+			"name": "the Table camp"
+		}
+	},
+	"zones": {
+		"no_enemy": [
+			{
+				"id": "arrival_safe",
+				"around": "arrival",
+				"at": [
+					270,
+					270
+				],
+				"radius_m": 130
+			}
+		]
+	},
+	"thread": {
+		"line": [
+			[
+				250,
+				255
+			],
+			[
+				630,
+				700
+			],
+			[
+				1100,
+				300
+			]
+		]
+	},
+	"harvest": {
+		"corners": [
+			{
+				"id": "east_ore",
+				"resource": "ore",
+				"spots": [
+					[
+						1150,
+						330
+					],
+					[
+						1200,
+						390
+					]
+				]
+			}
+		]
+	}
+}
