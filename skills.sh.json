@@ -21,6 +21,7 @@
         "scenario-product-shots",
         "scenario-brand-kit",
         "scenario-image-editing",
+        "scenario-image-segmentation",
         "scenario-text-overlay",
         "scenario-storyboards",
         "scenario-comic-creator",
@@ -52,6 +53,7 @@
       "skills": [
         "scenario-video",
         "scenario-video-editing",
+        "scenario-video-segmentation",
         "scenario-video-color-grade",
         "scenario-seedance-music-video",
         "scenario-seedance-storyboard",
@@ -134,7 +136,22 @@
         "scenario-reve",
         "scenario-ideogram",
         "scenario-grok-imagine-image",
-        "scenario-luma-image"
+        "scenario-luma-image",
+        "scenario-flux-image",
+        "scenario-bria",
+        "scenario-kling-image",
+        "scenario-krea",
+        "scenario-minimax-image",
+        "scenario-muse-image",
+        "scenario-phota",
+        "scenario-pruna-image",
+        "scenario-qwen-image",
+        "scenario-recraft",
+        "scenario-retro-diffusion",
+        "scenario-riverflow",
+        "scenario-wan-image",
+        "scenario-z-image",
+        "scenario-patina"
       ]
     },
     {
@@ -150,7 +167,18 @@
         "scenario-vidu",
         "scenario-wan",
         "scenario-runway",
-        "scenario-luma-video"
+        "scenario-luma-video",
+        "scenario-magi",
+        "scenario-flux-video",
+        "scenario-ltx",
+        "scenario-ltx-editing",
+        "scenario-pixverse",
+        "scenario-muse-video",
+        "scenario-pruna-video",
+        "scenario-heygen-video",
+        "scenario-sync-labs",
+        "scenario-veed",
+        "scenario-viggle-video"
       ]
     },
     {
@@ -160,7 +188,14 @@
         "scenario-minimax-music",
         "scenario-elevenlabs",
         "scenario-ace-step",
-        "scenario-sonilo"
+        "scenario-sonilo",
+        "scenario-audio-studio",
+        "scenario-gemini-tts",
+        "scenario-heygen-voice",
+        "scenario-lyria",
+        "scenario-minimax-speech",
+        "scenario-qwen-tts",
+        "scenario-seed-audio"
       ]
     },
     {
