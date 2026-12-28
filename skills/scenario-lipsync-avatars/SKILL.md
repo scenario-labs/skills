@@ -221,10 +221,11 @@ line.
 Use what the job returns, then one local look at the file.
 
 - Before the run, compare the inputs with the member's minimums: a dry run does not check them.
-- `ffprobe` the result: size, video length and audio length should match the speech.
+- `ffprobe` the result: size, and length against the speech. OmniHuman 2 padded 7.1 s to 8.0 s: trim
+  when length matters.
 - One contact sheet: the mouth opens and closes across frames, with the source's person, framing and
   background. Lip sync accuracy and voice quality need a person.
-- Run a speech-to-text check against the line only when the brief depends on the words.
+- Run speech-to-text only when the brief depends on the words.
 
 ## What you can control and keep consistent
 

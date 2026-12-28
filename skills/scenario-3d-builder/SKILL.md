@@ -179,7 +179,7 @@ Reasons to look elsewhere:
 - A faithful surface from a photo: organic shapes, likeness, photographed texture. Some image builds
   here missed texture and proportions at authoring time.
 - A standard skeleton template, library clips, or motion from a video.
-- Turnaround: builds run for minutes to tens of minutes, more with effort and part count.
+- Turnaround: builds run for minutes to tens of minutes.
 
 When both lanes fit and the output matters, run the same input on each and compare.
 
@@ -187,8 +187,9 @@ When both lanes fit and the output matters, run the same input on each and compa
 
 - Read the format and face count from `asset_get`. Measure size on the file: `dimensions` did not
   match the rest pose of an animated model.
-- One local read of the GLB (`uv run --with trimesh==5.2.6 --with pygltflib==1.16.5`): extents
-  against the source and stated size, faces against the count in the prompt.
+- One local read of the GLB
+  (`uv run --managed-python --with trimesh==5.2.6 --with pygltflib==1.16.5`): extents against the
+  source and stated size, faces against the count in the prompt.
 - In the same read, part names, skin joints and clip names in the glTF JSON against the build sheet.
 - After an edit, compare vertex data, weights, node transforms and old keyframes with the source
   file: one edit of a rigged file moved the old clips by one frame.
@@ -211,7 +212,8 @@ When both lanes fit and the output matters, run the same input on each and compa
 6. Edit: `model_run` with
    `parameters={"sceneFile": "<GLB asset id from step 4>", "prompt": "Add one clip named exactly PowerDown: Blades slow from full speed to a stop over 3 s, plays once. Keep every existing part name, origin, material and clip unchanged.", "buildEffort": "standard"}`,
    `dry_run` first (same budget rule), then `wait=false` and `jobs_wait`.
-7. `asset_download` the edited file and confirm three clips and five parts in its glTF JSON.
+7. Save the edited GLB (`url` in `asset_get`) and confirm three clips and five parts in its glTF
+   JSON.
 
 ## What you can control and keep consistent
 

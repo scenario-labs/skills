@@ -69,8 +69,9 @@ With no prompt and no seed, the picture decides the mesh. Prepare it before any 
   `capability="img2img"`).
 - Characters headed for a rig: T-pose or A-pose, fingers apart, short hair on the body image.
   Generate long hair, beards, weapons and garments as their own meshes, each from its own image.
-- Thin open shapes (foliage, flags, wires) may close into a solid or vanish. Keep them out of the
-  hero mesh or build them separately.
+- Thin or see-through shapes (foliage, flags, wires, crossed braces, glass panes) may close into a
+  solid or vanish: one lantern lost every brace and pane. Keep them out of the hero mesh or build
+  them separately.
 - Start with one image. Add views when the back or a side carries something the front cannot show:
   two or three views are usually enough, and more views are not more quality.
 - Each view is its own file in its own slot, same subject, same pose. Cut a character sheet into
@@ -168,7 +169,8 @@ Hard limits that send a job elsewhere:
 4. Run it with `wait=false`, then `jobs_wait` with the job id. On timeout, re-call with
    `pending_job_ids`, never a second `model_run`.
 5. `asset_get` the GLB and `asset_display` it. Check silhouette, thin parts and the back. If the
-   form is wrong, change the image: there is no seed to reroll.
+   form is wrong, change the image: there is no seed to reroll. Do not texture a wrong mesh: that
+   run cost several times the mesh. Unattended with no run left, stop and report.
 6. Texture: `model_schema_get` on Hunyuan 3D Texture 3.6, then `model_run` with
    `parameters={"file3d": "<low-poly GLB id>", "image": "asset_concept", "textureResolution": "2k"}`,
    same loop and budget rule.
@@ -180,15 +182,14 @@ the first asset before a batch.
 
 ## Check the result
 
-Keep checks light: use what the job already returns, then one local look at the file. Run a heavier
-check only when the brief depends on that property.
+Use what the job returns, then one local look at the file.
 
 - Count the assets of the job and pick the GLB by `mimeType` (the second asset was the OBJ); read
   `hasUVs` and `materialCount` on the GLB asset.
 - One load of the GLB with `trimesh` and `pygltflib`
-  (`uv run --with trimesh==5.2.6 --with pygltflib==1.16.5`): triangles against `faceCount` (a
-  request: 39,285 back at the 40,000 floor; about 430,000 for 500,000 asked) and `len(gltf.images)`
-  (a geometry-only run returned no UVs and no material).
+  (`uv run --managed-python --with trimesh==5.2.6 --with pygltflib==1.16.5`): triangles against
+  `faceCount` (a request: 39,285 back at the 40,000 floor; about 430,000 for 500,000 asked) and
+  `len(gltf.images)` (a geometry-only run returned no UVs and no material).
 - After Polygen or UV unwrapping, in the same load, compare triangles and bounding box with the
   input (389,890 in, 21,349 out; extents the same within 2 percent, X and Z swapped).
 

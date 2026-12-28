@@ -160,8 +160,8 @@ Hard limits that send a job elsewhere:
 ## Worked example: turnaround to a walking game character
 
 1. `recommend` with `capability="img23d"` and the need (low-poly character, about 10,000 faces,
-   front and back views). Suppose it returns the low-poly Multi View member. Stop and report on
-   `no_match`.
+   front and back views). Take the low-poly Multi View member; if the list omits it, `search` its
+   name. Stop and report on `no_match`.
 2. `model_schema_get` with that id. `upload_asset` the front and back views: same A-pose, full body,
    plain background.
 3. `model_run` with `dry_run: true` and
@@ -183,13 +183,14 @@ Hard limits that send a job elsewhere:
 
 ## Check the result
 
-Keep checks light: use what the job already returns, then one local look at the file. Run a heavier
-check only when the brief depends on that property.
+Use what the job returns, then one local look at the file.
 
-- Download with `asset_download` and `format: "glb"`: without it, one run returned an AccessDenied
-  XML file instead of the mesh.
-- One load with `trimesh` and `pygltflib` (`uv run --with trimesh==5.2.6 --with pygltflib==1.16.5`):
-  triangle count against `faceLimit` (and against the input for Texturing, which keeps it).
+- Download a static mesh with `asset_download` and `format: "glb"`: without it, one run returned an
+  AccessDenied XML file. Omit `format` for an animated file: the conversion resampled a 30 fps walk
+  to 24 fps and broke its loop.
+- One load with `trimesh` and `pygltflib`
+  (`uv run --managed-python --with trimesh==5.2.6 --with pygltflib==1.16.5`): triangle count against
+  `faceLimit` (and against the input for Texturing, which keeps it).
 - Texture: `len(gltf.images)` and the average color of the base color image (the one
   `baseColorTexture` points to, not `images[0]`) against the reference; with `pbr` true on a metal
   subject, base color came out much darker in one run.

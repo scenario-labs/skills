@@ -67,7 +67,8 @@ returns, never one from memory.
    `model_descript-lipsync-v2-5`). No hit: stop and report.
 2. `model_schema_get` with that id.
 3. Check the source clip: one person, face visible and at least 64 px tall, speaking or at rest.
-4. Make the new voice track at the clip's length or close to it. Trim silence at both ends.
+4. Make the new voice track at the clip's length or close to it. Trim silence at both ends. Read
+   both durations with `asset_get`: they decide the `syncMode`.
 5. `upload_asset` the video and the audio (see the `scenario` skill) for their asset ids.
 6. `model_run` with `dry_run=true` and
    `{"video": "asset_v", "audio": "asset_a", "syncMode": "remap"}`. Unattended, run only inside a
@@ -82,9 +83,11 @@ returns, never one from memory.
 - A real person's face or voice needs that person's consent. Unattended, when the task does not
   state it, stop and report.
 - Keep one face in frame. The schema asks for one visible face: crop or cut a group shot first.
-- Pick the `syncMode` for the gap you expect. A voice track a little shorter than the clip:
-  `cut_off` or `remap`. A voice track much longer than the clip: `loop` or `bounce` only when the
-  footage tolerates repeating.
+- Pick the `syncMode` for the gap you measured, not the one the brief describes.
+  - To keep the clip's length and speed: `silence` when the voice track is shorter, `cut_off` when
+    it is longer.
+  - A track a little shorter, when the clip may change: `cut_off` or `remap`.
+  - A track much longer: `loop` or `bounce`, only when the footage tolerates repeating.
 - `remap` changes the speed of the whole clip, so the person moves faster or slower. Keep the
   difference small and check the body motion.
 - The new audio replaces the original track, music and effects included. Mix the bed back afterwards
@@ -95,7 +98,8 @@ returns, never one from memory.
 ## Common mistakes
 
 - Looking for a `prompt` or `text` field. There is none: pass a finished voice track.
-- Leaving `syncMode` on `silence` and getting a long silent tail when the audio is shorter.
+- Leaving `syncMode` on `silence` by accident and getting a long silent tail when the audio is
+  shorter.
 - Sending a group shot or a face smaller than 64 px.
 - Sending a ten minute file for a ten second fix on `silence`: the longer input sets the length and
   the price. Trim it, or use `cut_off`.

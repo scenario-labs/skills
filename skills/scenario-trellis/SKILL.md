@@ -149,8 +149,8 @@ Keep checks light: use what the job already returns, then one local look at the 
 check only when the brief depends on that property.
 
 - One load of the GLB with `trimesh` and `pygltflib`
-  (`uv run --with trimesh==5.2.6 --with pygltflib==1.16.5`): triangles against `decimationTarget`, a
-  request (98,168 back for 100,000, inside 80,000 to 120,000).
+  (`uv run --managed-python --with trimesh==5.2.6 --with pygltflib==1.16.5`): triangles against
+  `decimationTarget`, a request (98,168 back for 100,000, inside 80,000 to 120,000).
 - Same load: one mesh with UVs and normals; `len(gltf.images)` and their sizes against `textureSize`
   (base color and metallic-roughness at 1,024 px, no normal map).
 - Retexture: triangles equal the input (389,890 in and out), the colors follow the reference, and

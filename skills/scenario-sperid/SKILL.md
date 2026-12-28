@@ -154,10 +154,15 @@ check only when the brief depends on that property.
 - Two GLBs come back and the first is the plain mesh with no skeleton: pick the rigged one by its
   skins and animations.
 - One load of the rigged GLB (`trimesh`, `pygltflib` via
-  `uv run --with trimesh==5.2.6 --with pygltflib==1.16.5`): the delivered face count to report (no
-  field sets it), joints in `gltf.skins` (22) and skin weights summing to 1.
-- Clips: names, frame counts and lengths in `gltf.animations` (idle 77 frames, 2.54 s; walk 51
-  frames, 1.67 s). First and last keyframes equal means the clip loops.
+  `uv run --managed-python --with trimesh==5.2.6 --with pygltflib==1.16.5`): the delivered face
+  count to report (no field sets it), joints in `gltf.skins` (22 in one run, 35 on a fox) and skin
+  weights summing to 1.
+- Clips: names, frame counts and lengths in `gltf.animations` (they vary by subject: idle 2.54 s and
+  1.63 s, walk 1.67 s and 0.96 s in two runs). First and last keyframes equal means the clip loops.
+- Look at frames of each clip: on the fox one hind leg stayed still in the walk and the tail tip
+  stretched. The draft cannot show this, since it has no rig.
+- With `enablePbr`, read the metallic map: it was 1.0 all over the fox's fur. Set metallic to 0 in
+  the engine for fur, skin or cloth.
 - Gaussian PLY: the `vertex` element count equals the Gaussian count asked (32,768) and there is no
   `face` element.
 

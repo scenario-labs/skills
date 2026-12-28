@@ -100,8 +100,8 @@ a person and object scene.
   no material, no skeleton and no animation.
 - That mesh was a bare unclothed body with a uniform color, arms down and the torso turned as in the
   photo.
-- No focal length was in the asset or job metadata, and the result came as two assets of the same
-  size.
+- No focal length was in the asset or job metadata, and the result came as two identical assets: use
+  either.
 - No texture, skeleton, rig or motion output is stated. A posed mesh is a static shape: to animate
   it, `recommend` a rigging member with `capability="3d23d"`.
 - The pose cannot be asked for in words. It comes from the photo only.
@@ -157,6 +157,9 @@ family and a generator on it and compare in the viewer before choosing.
    `parameters={"image": "asset_photo", "bodyMesh": "asset_body", "objectMesh": "asset_chair"}`,
    `dry_run=true` first, then the same wait loop.
 8. `asset_display` the combined scene and check contact: hips on the seat, feet on the floor plane.
+   Measure it on the GLB, which holds body and object as two meshes: in one run the body came back
+   about 1.3 times too large for the chair, through the seat, feet below the chair legs. No field
+   corrects that: scale and move the body in a DCC, or report the gap.
 
 ## Check the result
 
@@ -164,9 +167,9 @@ Keep checks light: use what the job already returns, then one local look at the 
 check only when the brief depends on that property.
 
 - One open of the GLB with `trimesh` and `pygltflib`
-  (`uv run --with trimesh==5.2.6 --with pygltflib==1.16.5`) for Objects: the number of meshes (one
-  per `mask` or `objectId`; a noun phrase gave 14), their extents against what the photo shows,
-  materials and images present, no skin.
+  (`uv run --managed-python --with trimesh==5.2.6 --with pygltflib==1.16.5`) for Objects: the number
+  of meshes (one per `mask` or `objectId`; a noun phrase gave 14), their extents against what the
+  photo shows, materials and images present, no skin.
 - Human Body, same read: faces (36,874 seen), vertex colors and no UVs, skins 0, animations 0.
 
 ## What you can control and keep consistent
