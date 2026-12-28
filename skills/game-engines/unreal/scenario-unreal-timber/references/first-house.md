@@ -67,14 +67,16 @@ the axes of the walls, not their faces.
 
 - **If somebody enters, the profile wins over all of these**: least room, door, headroom, the free
   floor behind the door. Under a third-person camera a room is judged by its **share of cut views**
-  (page `profile` of scenario-unreal-buildings, "What is worked out from it"; without it: from each
-  place the body can stand, the arm swung with its ball at 24 yaws and 3 pitches, the view 35
-  degrees down, 10 down and 15 up if the game gives none, a ball of 0.12 m, and a view is cut under
-  about 0.7 of the arm, shut under about 0.4; **under a flat ceiling lower than about 2.9 m the arm
-  that rises is always cut, a third of the views, and a larger room does not cure it: a shorter arm
-  does**), and a small house fails it: the sample's warm room is cut at 48%, its entry at 80%, where
-  that project asks 30. Make it one room and larger, or write the exception, its share and its cure
-  in the plan, as the sample does.
+  (page `profile` of scenario-unreal-buildings, "What is worked out from it"). Without that page:
+  - From each place the body can stand, swing the arm with its ball at 24 yaws and 3 pitches: the
+    view 35 degrees down, 10 down and 15 up if the game gives none, a ball of 0.12 m.
+  - A view is cut under about 0.7 of the arm, shut under about 0.4.
+  - **Under a flat ceiling lower than pivot + ball + 0.7 arm x sin 35 the arm that rises is always
+    cut**, a third of the views. For an arm of 3.2 m that is 2.9 m with a pivot at 1.5, 2.35 with
+    one at 0.96. A larger room does not cure it: a shorter arm does.
+  - A small house fails it: the sample's warm room is cut at 48%, its entry at 80%, where that
+    project asks 30. Make it one room and larger, or write the exception, its share and its cure in
+    the plan, as the sample does.
 - Draw the rooms as boxes, then openings, hearth, stairs ([joinery.md](joinery.md), 4), then the
   roof's ridge along the long side. Every room is reached; nothing cuts a post, a truss, a purlin or
   the ridge.
