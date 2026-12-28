@@ -112,8 +112,8 @@ jobs:
           path: skill-size/report.json
           if-no-files-found: error
 
-  # The only job that writes to the PR, so it installs nothing and checks out the
-  # dependency-free renderer alone. The report is parsed as data, and only
+  # This job and coverage-comment alone write to the PR, so each installs nothing and checks out
+  # its dependency-free renderer alone. The report is parsed as data, and only
   # validated names and bounded numbers reach the comment. A fork's or
   # Dependabot's token cannot comment, so their PRs keep the job summary only.
   skill-size-comment:
@@ -133,7 +133,9 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-          sparse-checkout: scripts/lib/skill-size.mjs
+          sparse-checkout: |
+            scripts/lib/skill-size.mjs
+            scripts/lib/pr-comment.mjs
           sparse-checkout-cone-mode: false
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
@@ -146,6 +148,9 @@ jobs:
             const { MARKER, NO_CHANGE, readReport, renderComment } = await import(
               `${process.env.GITHUB_WORKSPACE}/scripts/lib/skill-size.mjs`
             );
+            const { keepComment } = await import(
+              `${process.env.GITHUB_WORKSPACE}/scripts/lib/pr-comment.mjs`
+            );
             const pr = context.payload.pull_request;
             const report = JSON.parse(fs.readFileSync('skill-size/report.json', 'utf8'));
             readReport(report, { expectedBase: pr.base.sha });
@@ -153,25 +158,7 @@ jobs:
               headSha: pr.head.sha,
               runUrl: `${context.serverUrl}/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}`,
             });
-            // A newer push runs its own report; this one must not overwrite it.
-            const latest = await github.rest.pulls.get({ ...context.repo, pull_number: pr.number });
-            if (latest.data.head.sha !== pr.head.sha || latest.data.state !== 'open') return;
-            const comments = await github.paginate(github.rest.issues.listComments, {
-              ...context.repo,
-              issue_number: pr.number,
-              per_page: 100,
-            });
-            const previous = comments.find(
-              (c) => c.user?.login === 'github-actions[bot]' && c.body?.startsWith(MARKER),
-            );
-            // A PR that changes no skill gets no comment; an earlier one is reset.
-            const body = rendered ?? (previous ? NO_CHANGE : null);
-            if (body === null || previous?.body === body) return;
-            if (previous) {
-              await github.rest.issues.updateComment({ ...context.repo, comment_id: previous.id, body });
-            } else {
-              await github.rest.issues.createComment({ ...context.repo, issue_number: pr.number, body });
-            }
+            await keepComment({ github, context }, { marker: MARKER, body: rendered, empty: NO_CHANGE });
 
   # Which suites run, and on how many runners: on a PR, those its changes can affect
   # (scripts/test-plan.mjs); on main, all. All shards need the same snapshot of the timings, even if
@@ -225,8 +212,7 @@ jobs:
     # Without a cap, a stalled apt mirror holds the job for up to GitHub's 6-hour default.
     timeout-minutes: 20
     env:
-      # Only a full run measures coverage: a partial one would report the other suites at 0%.
-      COVERAGE: ${{ needs.test-plan.outputs.suites == 'all' && matrix.os == 'ubuntu-26.04' && '1' || '' }}
+      COVERAGE: ${{ matrix.os == 'ubuntu-26.04' && '1' || '' }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -288,7 +274,7 @@ jobs:
         run: |
           uv pip install --system --require-hashes --only-binary :all: -r tests/requirements-ci.txt
       - name: Test repository scripts and hooks
-        if: env.COVERAGE && matrix.shard == 2
+        if: needs.test-plan.outputs.suites == 'all' && env.COVERAGE && matrix.shard == 2
         run: pnpm test:meta
       - name: Run skill-script test suites
         env:
@@ -300,22 +286,36 @@ jobs:
         run: ./scripts/test-skill-scripts.sh
       - name: Collect coverage data
         if: env.COVERAGE
+        env:
+          SUITES: ${{ needs.test-plan.outputs.suites }}
+        # A partial run may hold no core Python suite, or no core vitest one. The shard file tells
+        # the coverage job that this runner reported all the same.
         run: |
-          mv coverage/.coverage coverage/python-${{ matrix.shard }}
-          if [ "${{ matrix.shard }}" = "${{ matrix.shards }}" ]; then test -s coverage/vitest/cobertura-coverage.xml; fi
+          mkdir -p coverage
+          touch coverage/shard-${{ matrix.shard }}
+          if [ "$SUITES" = all ] || [ -e coverage/.coverage ]; then
+            mv coverage/.coverage coverage/python-${{ matrix.shard }}
+          fi
+          if [ "$SUITES" = all ] && [ "${{ matrix.shard }}" = "${{ matrix.shards }}" ]; then
+            test -s coverage/vitest/cobertura-coverage.xml
+          fi
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: env.COVERAGE
         with:
           name: coverage-shard-${{ matrix.shard }}
           path: |
+            coverage/shard-*
             coverage/python-*
             coverage/vitest/cobertura-coverage.xml
           if-no-files-found: error
 
+  # A full run reports the whole repository, a partial one each core skill whose suite ran.
   coverage:
     needs: [test-plan, script-tests]
-    if: needs.test-plan.outputs.suites == 'all'
     runs-on: ubuntu-24.04
+    permissions:
+      actions: read
+      contents: read
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -336,16 +336,42 @@ jobs:
       - name: Combine Python coverage and check both reports
         env:
           MATRIX: ${{ needs.test-plan.outputs.matrix }}
+          SUITES: ${{ needs.test-plan.outputs.suites }}
         run: |
           # A missing shard would lower the figures without an error.
           for shard in $(jq '.[] | select(.os == "ubuntu-26.04") | .shard' <<< "$MATRIX"); do
-            test -s "coverage/python-$shard"
+            test -e "coverage/shard-$shard"
+            if [ "$SUITES" = all ]; then test -s "coverage/python-$shard"; fi
           done
-          python -m coverage combine coverage/python-*
-          python -m coverage report --format=markdown >> "$GITHUB_STEP_SUMMARY"
-          python -m coverage xml -o coverage/python.xml
-          test -s coverage/vitest/cobertura-coverage.xml
+          if compgen -G 'coverage/python-*' > /dev/null; then
+            python -m coverage combine coverage/python-*
+            python -m coverage xml -o coverage/python.xml
+          fi
+          if [ "$SUITES" = all ]; then
+            python -m coverage report --format=markdown >> "$GITHUB_STEP_SUMMARY"
+            test -s coverage/vitest/cobertura-coverage.xml
+          fi
+      # GitHub's comment compares whole repositories, so a partial run gets a comment of its own.
+      - name: Compare the tested skills with main
+        if: needs.test-plan.outputs.suites != 'all'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SUITES: ${{ needs.test-plan.outputs.suites }}
+        run: |
+          run=$(gh run list --workflow ci.yml --branch main --event push --status success --limit 1 --json databaseId --jq '.[].databaseId') &&
+            gh run download "$run" --name coverage-cobertura --dir main-coverage ||
+            echo "::warning::main's coverage report is not available"
+          mkdir -p skill-coverage
+          node scripts/skill-coverage.mjs --suites "$SUITES" coverage main-coverage > skill-coverage/report.json
+          node scripts/skill-coverage.mjs --markdown skill-coverage/report.json >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: needs.test-plan.outputs.suites != 'all'
+        with:
+          name: skill-coverage
+          path: skill-coverage/report.json
+          if-no-files-found: error
       - name: Keep Cobertura reports for upload-coverage
+        if: needs.test-plan.outputs.suites == 'all'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: coverage-cobertura
@@ -354,11 +380,55 @@ jobs:
             coverage/vitest/cobertura-coverage.xml
           if-no-files-found: error
 
+  # The report is parsed as data, as in skill-size-comment. A run that measured no skill resets an
+  # earlier push's comment.
+  coverage-comment:
+    needs: [test-plan, coverage]
+    if: ${{ !cancelled() && (needs.coverage.result == 'success' || needs.test-plan.outputs.suites == 'none') && github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && github.actor != 'dependabot[bot]' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    concurrency:
+      group: coverage-comment-${{ github.event.pull_request.number }}
+      cancel-in-progress: false
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            scripts/skill-coverage.mjs
+            scripts/lib/pr-comment.mjs
+          sparse-checkout-cone-mode: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        if: needs.test-plan.outputs.suites != 'all' && needs.test-plan.outputs.suites != 'none'
+        with:
+          name: skill-coverage
+          path: skill-coverage
+      - uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+        env:
+          SUITES: ${{ needs.test-plan.outputs.suites }}
+        with:
+          script: |
+            const fs = require('node:fs');
+            const scripts = `${process.env.GITHUB_WORKSPACE}/scripts`;
+            const { MARKER, NOT_MEASURED, renderComment } = await import(`${scripts}/skill-coverage.mjs`);
+            const { keepComment } = await import(`${scripts}/lib/pr-comment.mjs`);
+            const measured = !['all', 'none'].includes(process.env.SUITES);
+            const body = measured
+              ? renderComment(JSON.parse(fs.readFileSync('skill-coverage/report.json', 'utf8')), {
+                  headSha: context.payload.pull_request.head.sha,
+                  runUrl: `${context.serverUrl}/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}`,
+                })
+              : null;
+            await keepComment({ github, context }, { marker: MARKER, body, empty: NOT_MEASURED });
+
   # A job of its own so code-quality: write never reaches the suites' code. GitHub compares a PR
   # against the main branch's last upload. A fork PR's token cannot write, so it skips.
   upload-coverage:
-    needs: coverage
-    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    needs: [test-plan, coverage]
+    if: needs.test-plan.outputs.suites == 'all' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
     runs-on: ubuntu-latest
     permissions:
       contents: read

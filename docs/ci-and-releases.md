@@ -134,9 +134,9 @@ pointing at this repository, and hook steps read the index through them.
     description the PR grew to within 10 characters of its cap.
   - A PR that changes no skill gets no comment. The job summary adds every skill's totals and the
     other skills near the word cap.
-  - Only `skill-size-comment` can write to the PR. It checks out the dependency-free renderer alone,
-    installs nothing, and validates the report before rendering it.
-  - Its runs for one PR are serialized, and a run whose head is no longer the PR's head writes
+  - Only `skill-size-comment` and `coverage-comment` can write to the PR. Each checks out its
+    dependency-free renderer alone, installs nothing, and validates the report before rendering it.
+  - Their runs for one PR are serialized, and a run whose head is no longer the PR's head writes
     nothing, so an older report never replaces a newer one.
 - `scripts/test-skill-scripts.sh` runs each Python test module, and each vitest suite, as a job of
   its own, one per CPU at a time (`SKILLS_TEST_JOBS` overrides the count).
@@ -154,8 +154,7 @@ pointing at this repository, and hook steps read the index through them.
     or unknown file selects every suite, and so does adding or removing a skill.
   - A test that reads a new shared file outside `skills/` and `tests/` must take that file off the
     `UNTESTED` list there.
-  - A partial run takes fewer runners, down to none, and skips `pnpm test:meta` and coverage, so the
-    PR shows no coverage percentage.
+  - A partial run takes fewer runners, down to none, and skips `pnpm test:meta`.
   - `validate` checks on every PR that each shipped script has a suite.
 - `script-tests` covers two ffmpeg versions, each from its Ubuntu release's apt.
   - `ubuntu-26.04` (ffmpeg 8.0) splits the full suite across up to four parallel runners.
@@ -183,8 +182,8 @@ pointing at this repository, and hook steps read the index through them.
   - Each job stops after 20 minutes to limit stalls.
   - Never hardcode a count derived from a probed duration in a test. ffmpeg 8 reports an MP3's
     gapless duration, while 6.1 and 7.1 include the encoder padding.
-  - In a full run, the `ubuntu-26.04` jobs set `COVERAGE=1`. The last shard runs all core vitest
-    suites together for one Cobertura report. The vitest table stays in its step log.
+  - The `ubuntu-26.04` jobs set `COVERAGE=1`. The last shard runs all core vitest suites together
+    for one Cobertura report. The vitest table stays in its step log.
   - The read-only `coverage` job combines every shard's Python data file before generating the
     Cobertura report and posting the Python table to its job summary.
   - Coverage spans core skills only (`.coveragerc`). Expert-tool scripts mostly run inside their
@@ -193,6 +192,11 @@ pointing at this repository, and hook steps read the index through them.
     `include_namespace_packages`, since skill script folders hold no `__init__.py`. vitest takes the
     JavaScript and TypeScript of every core skill shipping some, suite or not.
   - It reports without a threshold, so a drop never fails CI.
+  - A partial run reports per skill instead (`scripts/skill-coverage.mjs`). GitHub's comment
+    compares the whole repository, so there the skipped suites would count as 0%.
+    - `coverage-comment` posts one comment, updated on every push: each core skill whose suite ran,
+      next to its figure in the latest successful `main` run. Nothing else is comparable.
+    - A fork or Dependabot PR gets the table in the `coverage` job summary only.
 - Python CI installs `tests/requirements-ci.txt` through uv, with hash checks and wheels only.
   `SKILLS_TEST_USE_SYSTEM_PYTHON=1` keeps tests and coverage in that verified environment. Local
   runs still resolve each suite's `requirements.txt` through uv. After changing a suite's
@@ -253,8 +257,8 @@ pointing at this repository, and hook steps read the index through them.
   - It installs Blender through `.github/actions/install-blender`, shared with `blender.yml`. Keep
     both workflows on the same `BLENDER_RELEASE`.
   - A skip fails the job, since a skipped suite means Blender or `bpy` never started.
-- `upload-coverage` sends both Cobertura reports to GitHub code coverage (part of Code Quality),
-  which shows each PR's percentage against `main`.
+- `upload-coverage` sends a full run's two Cobertura reports to GitHub code coverage (part of Code
+  Quality), which shows each PR's percentage against `main`.
   - It needs code coverage enabled in the repository's Code Quality settings.
   - Fork PRs skip it: their token cannot hold `code-quality: write`.
   - Separate labels (`code-coverage/python`, `code-coverage/vitest`) keep the two reports apart.
