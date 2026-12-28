@@ -1,18 +1,13 @@
 """
 ue_materials: master materials, instances, Substrate, textures and shader-permutation audits
-for the scenario-unreal-materials skill (UE 5.8 on macOS, Apple Silicon).
+for the scenario-unreal-materials skill (UE 5.9, and 5.8, on macOS, Apple Silicon).
 
-STATUS (2026-10-21): run on UE 5.8.3 for the in-editor layer used by the MCP recipes, the
-builders (build_kit_surface legacy and Substrate, build_glass, build_screen, build_decal grime and
-normal) with compile_check in a rendering process, and procedures P0 to P8, P11 to P14, P16
-(tests/code/unreal-materials/live_*.py, run_procedure_snippets.py). [not yet run]: the landscape
-and RVT helpers (setup_landscape_rvt), GPU timing and the review board.
-- Sections 1 to 8 are pure Python (stdlib only, Python 3.11 compatible, so they also run inside
-  the editor). They run offline with system python3:
-  tests/code/unreal-materials/test_ue_materials_offline.py.
-- Section 9 (the in-editor layer, needs `import unreal`) also runs against a fake `unreal` module
-  (tests/code/unreal-materials/fake_unreal.py, test_editor_layer_fake.py) for the Python logic.
-  CANDIDATES keeps fallbacks for names that may move between versions; probe() dumps the real ones.
+Status: run on 5.9.0 (2026-12-28, offscreen editor, Substrate off and Blendable) and on 5.8.3. The cooked
+texture memory parser has not met a real log yet.
+
+- Sections 1 to 8 are pure Python (stdlib only, Python 3.9 or later): on the host or in the editor.
+- Section 9 is the in-editor layer (needs `import unreal`). CANDIDATES keeps fallbacks for names that
+  may move between versions; probe() dumps the real ones.
 
 Library use:
   import ue_materials as um
@@ -39,7 +34,7 @@ UE_RESULT line), ue_remote (live editor), ue_review (screenshot, render_still, i
 ue_audit (generic asset audit and verdict), ue_stat (stat, CSV and trace parsers, budget_check).
 """
 
-__version__ = "0.2.1"  # Unreal Engine Expert Skills v0.2.1 (2026-10-21; v0.1 was 2026-09-24; includes the refactor after blind grade U2)
+__version__ = "0.3.0"  # 2026-12-28, Unreal Engine 5.9
 
 import json
 import math
@@ -140,7 +135,7 @@ ROLES = {
     "base_color_alpha": dict(allowed=("TC_DEFAULT", "TC_BC7"), srgb=True, alpha=True,
                              group="TEXTUREGROUP_WORLD", note="BC3 or BC7 (same bytes, BC7 better)"),
     "color_rough": dict(allowed=("TC_BC7",), srgb=True, alpha=True, group="TEXTUREGROUP_WORLD",
-                        note="packed CR: RGB colour, A roughness, BC7 sRGB on (alpha stays linear)"),
+                        note="packed CR: RGB color, A roughness, BC7 sRGB on (alpha stays linear)"),
     "normal": dict(allowed=("TC_NORMALMAP",), srgb=False, alpha=False,
                    group="TEXTUREGROUP_WORLD_NORMAL_MAP", note="BC5, DirectX green (flip OpenGL)"),
     "normal_packed": dict(allowed=("TC_BC7",), srgb=False, alpha=True,
@@ -493,13 +488,33 @@ def metalness_to_substrate(base_color, metallic, specular=0.5):
     return albedo, f0
 
 
-# Measured values (linear). Metals: PBR doc base colour table; F0 table from the Substrate overview.
+# Measured values (linear). Metals: PBR doc base color table; F0 table from the Substrate overview.
 METAL_F0 = {
     "iron": (0.560, 0.570, 0.580), "silver": (0.972, 0.960, 0.915), "aluminum": (0.913, 0.921, 0.925),
     "gold": (1.000, 0.766, 0.336), "copper": (0.955, 0.637, 0.538), "chromium": (0.550, 0.556, 0.554),
     "nickel": (0.660, 0.609, 0.526), "titanium": (0.542, 0.497, 0.449), "cobalt": (0.662, 0.655, 0.634),
     "platinum": (0.672, 0.637, 0.585),
 }
+# What a worn coating reveals, as instance values for the wear layer of build_kit_surface. Colors are linear: the
+# metal is the measured table above; plaster and raw wood are [added] starting points, to replace with a value
+# sampled from the project's own bare-plaster or bare-wood texture.
+WEAR_REVEALS = {
+    "metal": {"RevealColor": METAL_F0["iron"], "RevealMetallic": 1.0, "RevealRoughness": 0.3},
+    "plaster": {"RevealColor": (0.58, 0.55, 0.49), "RevealMetallic": 0.0, "RevealRoughness": 0.9},
+    "wood": {"RevealColor": (0.40, 0.23, 0.11), "RevealMetallic": 0.0, "RevealRoughness": 0.8},
+}
+
+
+def wear_reveal(made_of, color=None):
+    """(scalars, vectors) for make_instance: what shows where the coating is worn off. made_of is the piece
+    under the coating: 'metal', 'plaster' or 'wood'. color overrides RevealColor (linear)."""
+    if made_of not in WEAR_REVEALS:
+        raise ValueError("made_of must be one of %s" % (sorted(WEAR_REVEALS),))
+    r = WEAR_REVEALS[made_of]
+    return ({"RevealMetallic": r["RevealMetallic"], "RevealRoughness": r["RevealRoughness"]},
+            {"RevealColor": tuple(color or r["RevealColor"])})
+
+
 DIELECTRIC_F0 = {"water": 0.02, "plastic_low": 0.03, "glass_low": 0.03, "plastic_high": 0.05,
                  "glass_high": 0.08, "ruby": 0.08, "diamond": 0.17, "carbon_fiber": 0.18}
 # Material classes allowed above the 0.08 dielectric ceiling (Morgan [SqPaL8HS_Lw 00:09:30]).
@@ -537,19 +552,19 @@ def check_values(params, kind="legacy", material_class=None, style="realistic", 
             metal = m is not None and float(m) >= 0.5
             if metal and mx < 180:
                 out.append(finding("metal_too_dark", "fail",
-                                   "%s: metal base colour max sRGB %.0f < 180" % (name, mx),
-                                   "measured metal colour (METAL_F0 table)", source="Ben fePsD_8p9vM 00:22:48",
+                                   "%s: metal base color max sRGB %.0f < 180" % (name, mx),
+                                   "measured metal color (METAL_F0 table)", source="Ben fePsD_8p9vM 00:22:48",
                                    asset=name))
             if not metal:
                 rough = params.get("roughness")
                 floor = 50 if (rough is not None and float(rough) >= 0.5) else 20
                 if mx < floor:
                     out.append(finding("albedo_too_dark", "warn",
-                                       "%s: base colour max sRGB %.0f < %d" % (name, mx, floor),
+                                       "%s: base color max sRGB %.0f < %d" % (name, mx, floor),
                                        source="Ben fePsD_8p9vM 00:05:28, 00:06:41", asset=name))
                 if mx > 240:
                     out.append(finding("albedo_too_bright", "warn",
-                                       "%s: base colour sRGB %.0f > 240" % (name, mx), asset=name))
+                                       "%s: base color sRGB %.0f > 240" % (name, mx), asset=name))
     elif kind == "substrate":
         da = params.get("diffuse_albedo")
         f0 = params.get("f0")
@@ -578,8 +593,8 @@ def check_values(params, kind="legacy", material_class=None, style="realistic", 
                                        source="Ben a94Lpu1_4dg 00:16:16; Morgan SqPaL8HS_Lw 00:09:30", asset=name))
                 if max(f0v) - min(f0v) > 0.01 and material_class not in ("thin_film", "iridescent"):
                     out.append(finding("dielectric_colored_f0", "warn",
-                                       "%s: coloured F0 on a dielectric" % name,
-                                       "grey F0; colour only for thin film (soap, nacre, feathers) or use Thin-Film",
+                                       "%s: colored F0 on a dielectric" % name,
+                                       "grey F0; color only for thin film (soap, nacre, feathers) or use Thin-Film",
                                        source="Ben VrY_SSvWdQ4 00:02:58", asset=name))
         if params.get("f90_connected"):
             out.append(finding("f90_connected", "info",
@@ -611,6 +626,9 @@ PARAM_ROLES = {
     "Metallic": ("legacy", "metallic"), "Specular": ("legacy", "specular"), "BaseColor": ("legacy", "base_color"),
     "Roughness": ("legacy", "roughness"), "BareMetalF0": ("substrate", "metal_f0"), "F0": ("substrate", "f0"),
     "DiffuseAlbedo": ("substrate", "diffuse_albedo"), "PaintF0": ("substrate", "f0"),
+    # the wear layer is a second surface: checked on its own, never mixed with the base values
+    "RevealColor": ("reveal", "base_color"), "RevealMetallic": ("reveal", "metallic"),
+    "RevealRoughness": ("reveal", "roughness"),
 }
 
 
@@ -624,10 +642,15 @@ def audit_instance_values(records, roles=None):
     shape. Returns findings with the MI path as asset."""
     roles = roles or PARAM_ROLES
     out = []
+
+    def labelled(path, label, params, kind, material_class=None):  # label in the message, MI path as asset
+        found = check_values(params, kind, material_class, name="%s:%s" % (path, label))
+        out.extend(dict(f, asset=path) for f in found)
+
     for path, rec in sorted(records.items()):
         vals = dict(rec.get("scalars") or {})
         vals.update(rec.get("vectors") or {})
-        by_kind = {"legacy": {}, "substrate": {}}
+        by_kind = {"legacy": {}, "substrate": {}, "reveal": {}}
         metal_f0 = []
         for name, v in vals.items():
             if name not in roles:
@@ -641,9 +664,13 @@ def audit_instance_values(records, roles=None):
             out += check_values(by_kind["legacy"], "legacy", rec.get("class"), name=path)
         if by_kind["substrate"]:
             out += check_values(by_kind["substrate"], "substrate", rec.get("class"), name=path)
+        if by_kind["reveal"]:  # metalness inputs on both paths
+            reveal = by_kind["reveal"]
+            labelled(path, "Reveal", reveal, "legacy", rec.get("class"))
+            if float(reveal.get("metallic", 0.0)) >= 0.5 and "base_color" in reveal:  # the color is the metal's F0
+                metal_f0.append(("Reveal", reveal["base_color"]))
         for name, v in metal_f0:
-            out += check_values({"f0": v, "metal": True, "diffuse_albedo": (0.0, 0.0, 0.0)}, "substrate",
-                                name="%s:%s" % (path, name))
+            labelled(path, name, {"f0": v, "metal": True, "diffuse_albedo": (0.0, 0.0, 0.0)}, "substrate")
     return out
 
 
@@ -772,7 +799,7 @@ def _percentile(sorted_vals, q):
 
 
 def albedo_stats(img, rough=True, metal_mask=None, tolerance=0.005, step=1):
-    """sRGB base colour audit: per-pixel value = max(R,G,B) (8-bit). Dielectric floor 20 (smooth) or
+    """sRGB base color audit: per-pixel value = max(R,G,B) (8-bit). Dielectric floor 20 (smooth) or
     50 (rough), ceiling 240; metal pixels (metal_mask channel list > 127) need >= 180
     (Ben Cloward [fePsD_8p9vM 00:05:28, 00:06:41, 00:22:48]). tolerance = allowed outlier share
     [added: a tool setting, not a source number]."""
@@ -1574,7 +1601,7 @@ def lint_graph(graph, profile="console60", target_layers=None, expected_usage=No
         for flag, on in sorted(usage.items()):
             if on and flag not in expected_usage and flag != "used_with_static_mesh":
                 add("usage_flag_unplanned", "warn", "usage flag %s on the parent: a row of shaders for every unique instance" % flag,
-                    "move it to the MI that needs it (5.8 Usage Flag Overrides [verify])", source="Lauf wobQ8ZKQpbc 00:24:25, 00:44:18")
+                    "move it to the MI that needs it (Usage Flag Overrides, 5.8 and later)", source="Lauf wobQ8ZKQpbc 00:24:25, 00:44:18")
 
     # --- landscape
     for nid, c in classes.items():
@@ -1608,7 +1635,7 @@ def lint_graph(graph, profile="console60", target_layers=None, expected_usage=No
 # Decal receivers (decal doc, Decal Response and Performance Implications): each DBuffer channel a
 # receiver accepts adds material code, so a receiver's Decal Response lists only the channels the
 # decals landing on it write. Overlapping DBuffer-expression decals do not blend: one wins by sort
-# order (Recreating Legacy Behavior). Enum member names are [verify] (EMaterialDecalResponse).
+# order (Recreating Legacy Behavior). Enum: unreal.MaterialDecalResponse, MDR_* (read on 5.9.0).
 _DECAL_OUTPUT_CHANNEL = {"MP_BASE_COLOR": "color", "MP_NORMAL": "normal", "MP_ROUGHNESS": "roughness",
                          "MP_METALLIC": "roughness", "MP_SPECULAR": "roughness"}
 _DECAL_SLAB_CHANNEL = {"Diffuse Albedo": "color", "DiffuseAlbedo": "color", "F0": "roughness", "Normal": "normal",
@@ -1645,8 +1672,9 @@ def decal_response_for(channels):
 # =========================================================================== 7. Substrate project settings (ini)
 RENDERER_SECTION = "/Script/Engine.RendererSettings"
 SUBSTRATE_KEYS = ("r.Substrate",)
-# Key name for the project GBuffer format is [verify]: read it from a fresh 5.8 project's ini.
-GBUFFER_FORMAT_KEYS = ("r.Substrate.ProjectGBufferFormat", "r.Substrate.GBufferFormat", "r.Substrate.BlendableGBuffer")
+# 0 Blendable, 1 Adaptive. The New Project dialog of 5.9 writes 0 (GameProjectUtils.cpp). The engine
+# default is 1, so an ini with r.Substrate=True and no format key is Adaptive.
+GBUFFER_FORMAT_KEYS = ("r.Substrate.ProjectGBufferFormat",)
 
 
 def read_ini_section(text, section):
@@ -1673,8 +1701,8 @@ def _truthy(v):
 
 
 def substrate_state(ini_text):
-    """{'substrate': True/False/None (None = key absent: new 5.8 projects default on, upgraded
-    projects stay legacy, so absent means read the project's history), 'gbuffer_format': raw value
+    """{'substrate': True/False/None (None = key absent, so legacy: the engine default is 0; the New
+    Project dialog writes the key, a hand-written or upgraded project has none), 'gbuffer_format': raw value
     or None, 'format_key': key found, 'keys': all r.Substrate* keys}."""
     sec = read_ini_section(ini_text, RENDERER_SECTION)
     st = {"substrate": None, "gbuffer_format": None, "format_key": None,
@@ -1838,8 +1866,8 @@ def check_rvt_writers(writers):
 
 
 # =========================================================================== 9. in-editor layer (needs `import unreal`)
-# Names with fallbacks. probe() prints what the installed engine has. Checked against 5.8.3 on
-# 2026-10-21: every first candidate below exists except the ones noted in the comments.
+# Names with fallbacks. probe() prints what the installed engine has. Checked against 5.9.0 and
+# 5.8.3: every first candidate below exists except the ones noted in the comments.
 CANDIDATES = {
     "expr": {
         "tex": ["MaterialExpressionTextureSampleParameter2D"],
@@ -1919,14 +1947,14 @@ CANDIDATES = {
         "get_material_expression_input_names", "get_material_used_textures", "get_used_textures",
         "set_base_material_usage", "set_material_usage", "has_material_usage",
         "get_static_switch_parameter_names", "get_scalar_parameter_names", "get_vector_parameter_names",
-        "get_material_default_static_switch_parameter_value", "get_material_function_used_textures",
+        "get_material_default_static_switch_parameter_value", "is_material_instance_parameter_overridden",
         "get_texture_parameter_names", "set_material_instance_static_switch_parameter_value",
         "get_material_instance_static_switch_parameter_value", "set_material_instance_scalar_parameter_value",
         "set_material_instance_vector_parameter_value", "set_material_instance_texture_parameter_value",
-        "update_material_instance", "set_material_instance_parent", "get_expressions", "get_material_expressions",
+        "update_material_instance", "set_material_instance_parent", "set_material_usage_override", "get_material_expressions",
         "rename_material_parameter_group",
     ],
-    # r.Substrate.MaxClosureCount does not exist in 5.8.3; ClosuresPerPixel and ProjectClosuresPerPixel do
+    # r.Substrate.MaxClosureCount does not exist (5.8.3, 5.9.0); ClosuresPerPixel and ProjectClosuresPerPixel do
     "cvars": ["r.Substrate", "r.Substrate.ProjectGBufferFormat", "r.Substrate.BytesPerPixel",
               "r.Substrate.ClosuresPerPixel", "r.Substrate.ProjectClosuresPerPixel",
               "r.Material.UseShaderCompilationParameters", "r.VirtualTextures",
@@ -2042,7 +2070,7 @@ def _path(obj):
 
 
 def probe(out_path=None):
-    """Run first in a 5.8 editor: which classes, functions, enum members, properties and cvars exist.
+    """Run first in the editor: which classes, functions, enum members, properties and cvars exist.
     Writes JSON if out_path. Use it to correct CANDIDATES before any build."""
     u = _u()
     MEL = u.MaterialEditingLibrary
@@ -2126,14 +2154,14 @@ def _asset_tag(asset_data, names):
 
 def texture_props(tex, asset_data=None):
     """Dict for check_texture() from a loaded Texture2D (sizes from the 'Dimensions' asset tag when
-    available [verify tag], else blueprint_get_size_x/y)."""
+    available, else blueprint_get_size_x/y)."""
     p = {"name": _name(tex), "path": _path(tex)}
     for k in ("compression_settings", "srgb", "lod_group", "compression_no_alpha", "lod_bias", "max_texture_size",
               "mip_gen_settings", "never_stream", "virtual_texture_streaming", "flip_green_channel"):
         v = _get(tex, k)
         if v is not None:
             p[k] = v if isinstance(v, (bool, int, float)) else str(v)
-    nrm = _get(tex, ["normalize_normals", "b_normalize_normals"])  # "Normalize after making Mips" [verify name]
+    nrm = _get(tex, ["normalize_normals", "b_normalize_normals"])  # "Normalize after making Mips"
     if nrm is not None:
         p["normalize_after_mips"] = bool(nrm)
     dims = _asset_tag(asset_data, ["Dimensions", "ImportedSize"]) if asset_data is not None else None
@@ -2157,8 +2185,8 @@ def apply_texture_fix(tex, fix, dry_run=True):
     enums = {"compression_settings": "TextureCompressionSettings", "lod_group": "TextureGroup",
              "mip_gen_settings": "TextureMipGenSettings"}
     changes = []
-    # compression first: an sRGB set while the texture is still TC_Normalmap was lost when the
-    # compression changed (run on 5.8.3 through ObjectTools.set_properties)
+    # compression first: the engine turns sRGB off on every edit of a TC_Masks, TC_Normalmap, TC_Alpha
+    # or HDR texture (Texture.cpp), so sRGB=True set before leaving them is lost (run on 5.9.0)
     for prop, val in sorted(fix.items(), key=lambda kv: kv[0] != "compression_settings"):
         old = _get(tex, prop)
         new = val
@@ -2226,16 +2254,16 @@ def import_textures(files, dest, role_overrides=None, apply_policy=True):
 
 
 # ---------------------------------------------------------------- graph building
-# Engine textures whose compression matches each sampler type (read on 5.8.3). A texture parameter
+# Engine textures whose compression matches each sampler type (read on 5.9.0 and 5.8.3). A texture parameter
 # whose default does not match its sampler type fails to compile in a rendering editor.
 # TC_GRAYSCALE is Grayscale with sRGB on and Linear Grayscale with it off (expected_sampler), so the
-# linear BaseFlattenGrayscaleMap serves Linear Grayscale only. No sRGB grayscale engine texture was
-# read, so the Grayscale entry is an unread candidate [verify]: default_texture_for drops any entry
-# whose flags disagree with its sampler type.
+# linear BaseFlattenGrayscaleMap serves Linear Grayscale only and DefaultCalibrationGrayscale (sRGB on)
+# Grayscale only: both compile, and swapping them fails (run on 5.9.0). default_texture_for drops any
+# entry whose flags disagree with its sampler type.
 SAMPLER_DEFAULT_TEXTURE = {
     "SAMPLERTYPE_NORMAL": "/Engine/EngineMaterials/FlatNormal",                 # TC_NORMALMAP
     "SAMPLERTYPE_MASKS": "/Engine/EngineMaterials/DefaultDiffuse_TC_Masks",     # TC_MASKS, sRGB off
-    "SAMPLERTYPE_GRAYSCALE": "/Engine/EngineMaterials/DefaultCalibrationGrayscale",  # [verify]
+    "SAMPLERTYPE_GRAYSCALE": "/Engine/EngineMaterials/DefaultCalibrationGrayscale",  # TC_GRAYSCALE, sRGB on
     "SAMPLERTYPE_LINEAR_GRAYSCALE": "/Engine/EngineMaterials/BaseFlattenGrayscaleMap",  # TC_GRAYSCALE, linear
     "SAMPLERTYPE_LINEAR_COLOR": "/Engine/EngineMaterials/BaseFlattenLinearColor",  # TC_DEFAULT, sRGB off
 }
@@ -2273,13 +2301,30 @@ def editor_log_path():
         return None
 
 
+def recompile(material):
+    """recompile_material that also runs where nothing renders. Returns its errors ([] = compiled), or None when
+    nothing was proven: 5.9 raises "this editor has no renderer" under -nullrhi and in a plain commandlet
+    (run on 5.9.0), 5.8 returns no list. The graph is saved all the same; compile_check it offscreen."""
+    try:
+        returned = _mel().recompile_material(material)
+    except RuntimeError as exc:
+        if "no renderer" not in str(exc):
+            raise
+        return None
+    if returned is None or isinstance(returned, (bool, str)):
+        return None
+    return [str(x).strip() for x in returned if str(x).strip()]
+
+
 def compile_check(material, log_path=None):
     """Recompile and report whether the material compiled for the editor's shader platform.
 
     Needs a RENDERING editor (offscreen or windowed): under -nullrhi or in a plain commandlet no shader
-    is compiled, so a broken graph passes silently and statistics read 0 (run on 5.8.3). A commandlet
+    is compiled, so a broken graph passes silently and statistics read 0 (run on 5.8.3), or both calls raise
+    (5.9.0), reported here as rendering False. A commandlet
     started with -AllowCommandletRendering (ue_run.run_python(..., render=True)) counts as rendering. Errors are
-    the list recompile_material returns (Array[str] in the 5.8 Python reference, empty on success).
+    the list recompile_material returns (Array[str], empty on success). It does not raise on a broken
+    graph, but get_statistics does on 5.9 (run on 5.9.0), so its message is caught here.
     A build that returns no list falls back to the log lines this recompile wrote ('Failed to compile
     Material <path>' and the reason under it; the recompile is synchronous). Statistics count the
     surface base pass only: a decal, post-process or UI material reads 0 instructions when it
@@ -2288,10 +2333,19 @@ def compile_check(material, log_path=None):
     MEL = u.MaterialEditingLibrary
     log_path = log_path or editor_log_path()
     start = os.path.getsize(log_path) if log_path and os.path.isfile(log_path) else None
-    returned = MEL.recompile_material(material)
-    st = MEL.get_statistics(material)
-    stats = {k: int(_get(st, k, 0) or 0) for k in ("num_pixel_shader_instructions", "num_vertex_shader_instructions",
-                                                   "num_samplers", "num_pixel_texture_samples")}
+    try:
+        returned = MEL.recompile_material(material)
+    except RuntimeError as exc:
+        if "no renderer" not in str(exc):
+            raise
+        return {"ok": False, "stats": {}, "errors": [str(exc).strip()], "rendering": False}
+    stats, stats_error = {}, None
+    try:
+        st = MEL.get_statistics(material)
+        stats = {k: int(_get(st, k, 0) or 0) for k in ("num_pixel_shader_instructions", "num_vertex_shader_instructions",
+                                                       "num_samplers", "num_pixel_texture_samples")}
+    except Exception as exc:  # 5.9: get_statistics raises when the material does not compile
+        stats_error = str(exc).strip()
     errors = None
     if returned is not None and not isinstance(returned, (bool, str)):
         try:
@@ -2313,6 +2367,8 @@ def compile_check(material, log_path=None):
                     errors.append(" | ".join(x.strip() for x in lines[i:i + 3] if x.strip()))
                 elif ": error:" in line or "error X" in line:
                     errors.append(line.strip())
+    if stats_error and not errors:
+        errors.append(stats_error)
     rendering = True
     try:
         cmd = str(u.SystemLibrary.get_command_line()).lower()
@@ -2367,7 +2423,7 @@ class Graph(object):
     def texture(self, name, x, y, sampler="SAMPLERTYPE_COLOR", group="", texture=None, priority=0):
         """Texture parameter. With no texture, the engine default for the sampler type is assigned:
         a Normal or Masks sampler left on /Engine/EngineResources/DefaultTexture (a Color texture)
-        fails to compile ("Sampler type is Normal, should be Color"), run on 5.8.3."""
+        fails to compile ("Sampler type is Normal, should be Color"), run on 5.9.0 and 5.8.3."""
         if texture is None:
             texture = default_texture_for(sampler)
         e = self.node("tex", x, y, parameter_name=name)
@@ -2431,16 +2487,18 @@ class Graph(object):
 
     def finish(self, save=True):
         self.MEL.layout_material_expressions(self.m)
-        self.MEL.recompile_material(self.m)
+        errors = recompile(self.m)  # None: nothing rendered here, so nothing was proven
         if save:
             _eal().save_loaded_asset(self.m)
-        return {"material": _path(self.m), "nodes": len(self.nodes), "failed_links": self.failed}
+        return {"material": _path(self.m), "nodes": len(self.nodes), "failed_links": self.failed,
+                "compile_errors": errors}
 
 
 def create_asset(path, cls, factory, overwrite=False):
-    """AssetTools.create_asset with 5.8's overwrite_existing. Without it, an existing asset makes an
+    """AssetTools.create_asset with overwrite_existing (5.8 and later). Without it, an existing asset makes an
     unattended editor refuse ("CanCreateAsset cannot ask the user") and return None; building a graph
-    on that None crashed a 5.8.3 editor. Raises instead of returning None (run on 5.8.3)."""
+    on that None crashed a 5.8.3 editor. Raises instead of returning None (run on 5.8.3). overwrite
+    also fails while a loaded level or asset uses the old one ("is in use", run on 5.9.0)."""
     u = _u()
     exists = u.EditorAssetLibrary.does_asset_exist(path)
     if exists and not overwrite:
@@ -2471,20 +2529,25 @@ def project_uses_substrate():
         return None
 
 
-def build_kit_surface(path, substrate=None, overwrite=False, textures=None):
-    """Opaque master for a modular kit (metal panels and painted surfaces with edge wear and dirt).
+def build_kit_surface(path, substrate=None, overwrite=False, textures=None, reveals="metal"):
+    """Opaque master for a modular kit (coated metal, plaster and timber with edge wear and dirt).
+    reveals: what the worn coating shows by default ('metal', 'plaster', 'wood'). Pieces made of
+    something else override it per instance with wear_reveal(); RevealColor, RevealMetallic and
+    RevealRoughness are plain parameters, so that adds no permutation.
     Design (SKILL.md, stage 3): textures BaseColor, Normal, ORM (AO, Roughness, Metallic), Masks
     (R edge/curvature, G cavity, B paint ID) and a tiling Grunge, all on Shared: Wrap samplers.
     Static switches only where they gate textures (Lauf): UseWear (Masks + Grunge), UseDetailNormal.
-    Paint mask source is an If on a scalar (vertex colour G vs Masks B), per-instance variation is
+    Paint mask source is an If on a scalar (vertex color G vs Masks B), per-instance variation is
     Custom Primitive Data (0 WearOffset, 1 DirtOffset). Substrate: one slab from the Metalness helper
-    (textures authored in metalness) + a bare-metal slab, Horizontal Blend with Use Parameter
+    (textures authored in metalness) + a revealed slab from a second helper, Horizontal Blend with Use Parameter
     Blending on the wear mask (one closure everywhere, Morgan [SqPaL8HS_Lw 00:37:35], so the mask's
     sharpness is an artistic choice, not a cost lever); dirt lerps albedo/F0/roughness before the slab;
     Specular = 0.5 x (1 - cavity) under UseWear (specular occlusion). Legacy: the same masks drive
-    lerps into the root pins. Run on 5.8.3 (compile_check in a rendering process)."""
+    lerps into the root pins. Run on 5.9.0, compile_check and frames, Substrate off and Blendable (5.8.3 ran
+    the version before the reveal parameters)."""
     if substrate is None:
         substrate = bool(project_uses_substrate())
+    rev_s, rev_v = wear_reveal(reveals)  # refuses an unknown material before any asset exists
     m = new_material(path, overwrite=overwrite)
     textures = textures or {}
     g = Graph(m)
@@ -2498,7 +2561,7 @@ def build_kit_surface(path, substrate=None, overwrite=False, textures=None):
     gt = g.scalar("GrungeTiling", 3.0, X - 400, 750, "Wear", 9)
     guv = g.op("mul", uv, gt, X - 200, 650)
     g.link(guv, "", grn, "UVs")
-    # paint mask: If(PaintFromVertexColor > 0.5 -> vertex colour G, else Masks B). Both inputs are
+    # paint mask: If(PaintFromVertexColor > 0.5 -> vertex color G, else Masks B). Both inputs are
     # cheap (an interpolant and an already fetched texel), so no switch (Lauf's rule).
     vc = g.node("vcolor", X - 200, 900)
     pfv = g.scalar("PaintFromVertexColor", 0.0, X - 200, 1050, "Wear", 8)
@@ -2556,7 +2619,7 @@ def build_kit_surface(path, substrate=None, overwrite=False, textures=None):
         fn_asset = _load(p)  # unreal.load_asset first: the commandlet registry misses /Engine functions
         if fn_asset:
             break
-    if fn_asset:  # path checked on 5.8.3; without it the detail normal replaces nothing
+    if fn_asset:  # path checked on 5.9.0 and 5.8.3; without it the detail normal replaces nothing
         blend_n = g.node("fn", X + 400, 1800)
         _set(blend_n, ["material_function", "function"], fn_asset)
         g.link(nrm, "RGB", blend_n, "BaseNormal")
@@ -2564,7 +2627,7 @@ def build_kit_surface(path, substrate=None, overwrite=False, textures=None):
     sw_det = g.switch("UseDetailNormal", False, X + 800, 1800)
     g.link(blend_n if fn_asset else nrm, "" if fn_asset else "RGB", sw_det, "True")
     g.link(nrm, "RGB", sw_det, "False")
-    # dirt and metal targets
+    # dirt and wear targets
     dirt_col = g.vector("DirtColor", (0.12, 0.10, 0.08), X + 1600, 1700, "Dirt", 4)
     dirt_rough = g.scalar("DirtRoughness", 0.85, X + 1600, 1850, "Dirt", 5)
     rough_s = g.scalar("RoughnessScale", 1.0, X + 200, 100, "Surface", 1)
@@ -2573,8 +2636,9 @@ def build_kit_surface(path, substrate=None, overwrite=False, textures=None):
     g.link(rough, "", rough_d, "A")
     g.link(dirt_rough, "", rough_d, "B")
     g.link(sw_dirt, "", rough_d, "Alpha")
-    metal_f0 = g.vector("BareMetalF0", METAL_F0["iron"], X + 1800, -900, "Wear", 5)
-    metal_rough = g.scalar("BareMetalRoughness", 0.3, X + 1800, -750, "Wear", 6)
+    rev_col = g.vector("RevealColor", rev_v["RevealColor"], X + 1600, -1000, "Wear", 5)
+    rev_met = g.scalar("RevealMetallic", rev_s["RevealMetallic"], X + 1600, -850, "Wear", 6)
+    rev_rough = g.scalar("RevealRoughness", rev_s["RevealRoughness"], X + 1600, -700, "Wear", 7)
     # specular occlusion from cavity: Specular = 0.5 x (1 - cavity) where Masks.G is 1 in crevices
     # (Ben: specular map = crevice map x 0.5 [fePsD_8p9vM 00:14:25]; PBR doc Cavity Maps), which
     # dims F0 in crevices through the helper. Masks is only sampled under UseWear, so the same switch
@@ -2605,10 +2669,16 @@ def build_kit_surface(path, substrate=None, overwrite=False, textures=None):
         g.link(f0_d, "", base, "F0")
         g.link(rough_d, "", base, "Roughness")
         g.link(sw_det, "", base, "Normal")
+        # same helper as the base: metallic 1 gives albedo 0 and F0 = RevealColor, metallic 0 gives
+        # albedo = RevealColor and F0 0.04, dimmed by cavity
+        rev_helper = g.node("metal2sub", X + 2000, -950)
+        g.link(rev_col, "", rev_helper, "Base Color")
+        g.link(rev_met, "", rev_helper, "Metallic")
+        g.link(sw_spec, "", rev_helper, "Specular")
         bare = g.node("slab", X + 2400, -900)
-        g.link(g.const(0.0, X + 2200, -1000), "", bare, "Diffuse Albedo")
-        g.link(metal_f0, "", bare, "F0")
-        g.link(metal_rough, "", bare, "Roughness")
+        g.link(rev_helper, "Diffuse Albedo", bare, "Diffuse Albedo")
+        g.link(rev_helper, "F0", bare, "F0")
+        g.link(rev_rough, "", bare, "Roughness")
         g.link(sw_det, "", bare, "Normal")
         mix = g.node("hblend", X + 2800, -500)
         _set(mix, ["use_parameter_blending"], True)
@@ -2623,15 +2693,15 @@ def build_kit_surface(path, substrate=None, overwrite=False, textures=None):
         g.link(sw_dirt, "", bc_d, "Alpha")
         bc_w = g.node("lerp", X + 2400, -600)
         g.link(bc_d, "", bc_w, "A")
-        g.link(metal_f0, "", bc_w, "B")
+        g.link(rev_col, "", bc_w, "B")
         g.link(sw_wear, "", bc_w, "Alpha")
         met_w = g.node("lerp", X + 2400, -300)
         g.link(orm, "B", met_w, "A")
-        g.link(g.const(1.0, X + 2200, -250), "", met_w, "B")
+        g.link(rev_met, "", met_w, "B")
         g.link(sw_wear, "", met_w, "Alpha")
         rough_w = g.node("lerp", X + 2400, 0)
         g.link(rough_d, "", rough_w, "A")
-        g.link(metal_rough, "", rough_w, "B")
+        g.link(rev_rough, "", rough_w, "B")
         g.link(sw_wear, "", rough_w, "Alpha")
         g.out(bc_w, "", "MP_BASE_COLOR")
         g.out(met_w, "", "MP_METALLIC")
@@ -2649,10 +2719,14 @@ def build_glass(path, flat=True, tinted=True, overwrite=False):
     """Kit glass (Ben Cloward's Substrate recipe [sf-K257zWh8]): Translucent Colored Transmittance
     (Grey when untinted, cheaper), Surface Translucency Volume, refraction by shape (Pixel Normal
     Offset for flat panes, IOR from F0 for enclosed shapes), slab Sub-Surface Type Simple Volume,
-    Transmittance-To-MFP (colour + thickness 0.02), F0 0.04 (IOR 1.5), roughness 0.05 with a smudge
+    Transmittance-To-MFP (color + thickness 0.02), F0 0.04 (IOR 1.5), roughness 0.05 with a smudge
     lift. Frosted needs the project setting 'Substrate translucent material rough refraction'.
-    Run on 5.8.3 (compile_check in a rendering process)."""
+    With Substrate off a slab renders as an opaque black ball (run on 5.9.0), so the master is then
+    plain legacy translucency: Tint, Opacity, the same roughness.
+    Run on 5.9.0 and 5.8.3 (compile_check in a rendering process)."""
     u = _u()
+    if project_uses_substrate() is False:
+        return _build_glass_legacy(path, overwrite)
     m = new_material(path, overwrite=overwrite)
     bm = _enum_value("BlendMode", "BLEND_TRANSLUCENT_COLORED_TRANSMITTANCE" if tinted else "BLEND_TRANSLUCENT_GREY_TRANSMITTANCE")
     if bm is not None:
@@ -2688,6 +2762,21 @@ def build_glass(path, flat=True, tinted=True, overwrite=False):
     return m, g.finish()
 
 
+def _build_glass_legacy(path, overwrite=False):
+    m = new_material(path, overwrite=overwrite)
+    _set(m, "blend_mode", _enum_value("BlendMode", ["BLEND_TRANSLUCENT", "BLEND_TRANSLUCENT_GREY_TRANSMITTANCE"]))
+    _set(m, "translucency_lighting_mode", _enum_value("TranslucencyLightingMode", "TLM_SURFACE_PER_PIXEL_LIGHTING"))
+    g = Graph(m)
+    rough = g.scalar("Roughness", 0.05, -900, 0, "Glass", 1)
+    smudge = g.texture("Smudge", -900, 150, "SAMPLERTYPE_MASKS", "Glass", None, 2)
+    sm = g.op("mul", smudge, g.scalar("SmudgeRoughness", 0.2, -900, 350, "Glass", 3), -600, 200, a_out="R")
+    g.out(g.vector("Tint", (0.85, 0.95, 0.93), -600, -200, "Glass", 4), "", "MP_BASE_COLOR")
+    g.out(g.op("add", rough, sm, -400, 50), "", "MP_ROUGHNESS")
+    g.out(g.scalar("Opacity", 0.2, -600, 450, "Glass", 5), "", "MP_OPACITY")
+    _set(m, "automatically_set_usage_in_editor", False)
+    return m, g.finish()
+
+
 def build_screen(path, overwrite=False):
     """Emissive screen: Substrate Unlit BSDF is enough for a bare screen; this master keeps a glossy
     cover (slab, roughness 0.15) with Emissive = Content x Intensity x On, per-screen values through
@@ -2696,7 +2785,7 @@ def build_screen(path, overwrite=False):
     text region, with r.Velocity.TemporalResponsiveness.Supported=1 and, on Nanite meshes, a small
     WPO (5.7, mat-upd); not built here (class name [verify] with probe()). The content math (scanlines,
     flicker) stays independent of the Content sample so it hides in the fetch latency (Tech Art Aid
-    [y0QASid1v8w 00:46:03]). Run on 5.8.3 (compile_check in a rendering process)."""
+    [y0QASid1v8w 00:46:03]). Run on 5.9.0 and 5.8.3 (compile_check in a rendering process)."""
     m = new_material(path, overwrite=overwrite)
     g = Graph(m)
     content = g.texture("Content", -900, 0, "SAMPLERTYPE_COLOR", "Screen", None, 0)
@@ -2727,12 +2816,12 @@ def build_screen(path, overwrite=False):
 
 
 def build_decal(path, kind="grime", overwrite=False, mesh_decal=False):
-    """Deferred decal master. kind: 'grime' (colour, roughness, opacity), 'markings' (atlas),
+    """Deferred decal master. kind: 'grime' (color, roughness, opacity), 'markings' (atlas),
     'normal' (panel seams, normal only). Substrate: graph ends in Convert To Decal, blend mode
     Translucent (Grey Transmittance) or Alpha Composite (Substrate overview, Extras); the outputs
     connected decide what the DBuffer writes (decal_channels() reads them back for the receivers'
     Decal Response). Used with Static Mesh off unless mesh_decal (Nadro [wobQ8ZKQpbc 00:18:38];
-    the mesh-decal exception is [added]). Run on 5.8.3 (compile_check in a rendering process)."""
+    the mesh-decal exception is [added]). Run on 5.9.0 and 5.8.3 (compile_check in a rendering process)."""
     m = new_material(path, overwrite=overwrite)
     _set(m, "automatically_set_usage_in_editor", False)
     if not mesh_decal:
@@ -2808,7 +2897,8 @@ def make_instance(parent, path, scalars=None, vectors=None, textures=None, switc
     if missed:
         log("make_instance %s: parameters not on the parent: %s" % (path, missed))
     MEL.update_material_instance(mi)
-    u.EditorAssetLibrary.save_loaded_asset(mi)
+    # set_material_instance_parent does not mark the package dirty: save whatever the dirty flag says
+    u.EditorAssetLibrary.save_loaded_asset(mi, only_if_is_dirty=False)
     return mi
 
 
@@ -2844,7 +2934,7 @@ def usage_flags(material):
     return flags
 
 
-_USAGE_ENUM = {  # usage property -> MaterialUsage member [verify]
+_USAGE_ENUM = {  # usage property -> MaterialUsage member (names read on 5.9.0)
     "used_with_skeletal_mesh": "MATUSAGE_SKELETAL_MESH", "used_with_nanite": "MATUSAGE_NANITE",
     "used_with_niagara_sprites": "MATUSAGE_NIAGARA_SPRITES", "used_with_niagara_ribbons": "MATUSAGE_NIAGARA_RIBBONS",
     "used_with_niagara_mesh_particles": "MATUSAGE_NIAGARA_MESH_PARTICLES", "used_with_clothing": "MATUSAGE_CLOTHING",
@@ -2854,12 +2944,17 @@ _USAGE_ENUM = {  # usage property -> MaterialUsage member [verify]
 
 
 def set_usage(obj, flag, value):
-    """Set one usage flag. 5.8: set_base_material_usage is said to work on MIs (Lauf
-    [wobQ8ZKQpbc 00:37:09], [verify signature]); fallback set_material_usage / set_editor_property
-    on a Material. Returns the path used, or None."""
+    """Set one usage flag. On an instance: set_material_usage_override (5.8 and later).
+    On a Material: set_base_material_usage, which refuses an instance (run on 5.9.0); fallback
+    set_material_usage / set_editor_property. Returns the path used, or None."""
     u = _u()
     MEL = u.MaterialEditingLibrary
     usage = _enum_value("MaterialUsage", [_USAGE_ENUM.get(flag, "")])
+    if "MaterialInstance" in obj.get_class().get_name():
+        if usage is None or not hasattr(MEL, "set_material_usage_override"):
+            return None
+        MEL.set_material_usage_override(obj, usage, True, bool(value))
+        return "set_material_usage_override"
     if hasattr(MEL, "set_base_material_usage") and usage is not None:
         try:
             MEL.set_base_material_usage(obj, usage, bool(value))
@@ -2993,7 +3088,7 @@ def shader_count(material_or_mi):
     00:18:57]). Returns (count, [(vertex_factory, shader_type)] sample) or (None, error)."""
     MEL = _mel()
     if not hasattr(MEL, "list_shaders"):
-        return None, "list_shaders not exposed to Python [verify]"
+        return None, "list_shaders not exposed to Python"
     try:
         shaders = list(MEL.list_shaders(material_or_mi))
     except Exception as e:

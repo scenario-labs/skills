@@ -2,8 +2,8 @@
 
 Distilled from `notes/materials/` and `notes/shading/` (all notes and the four digests). Timestamps
 are `[video_id hh:mm:ss]`; doc sections are named. `[added]` marks reasoning of this skill's author;
-`[verify]` marks what the installed 5.8 must confirm; items checked on 5.8.3 (2026-10-21) say "run
-on 5.8.3". Credentials and URLs: `sources.md`.
+`[verify]` marks what the installed engine must confirm; checked items say "run on 5.8.3"
+(2026-10-21) or "run on 5.9.0" (2026-12-28). Credentials and URLs: `sources.md`.
 
 ## Jon Lauf and Jason Nadro (Epic: Fortnite Technical Art Director, Cosmetics; UE Rendering Architecture Lead), "Systemic Shader Reduction", Unreal Fest 2026, UE 5.8 [wobQ8ZKQpbc]
 
@@ -30,16 +30,17 @@ on 5.8.3". Credentials and URLs: `sources.md`.
   float3 of 1s and 0s) then saturate for several [00:42:35]; it was the biggest recommendation in
   Fortnite's Experiments panel ("801, 25%") [screen 00:18:02].
 - **Parents carry the fewest usage flags; instances opt in** through 5.8 Usage Flag Overrides
-  [00:16:23, 00:44:18] (`MaterialEditingLibrary.set_material_usage_override` exists in 5.8.3, run on
-  5.8.3). Turn off Project Settings > Rendering > Materials "Automatically set Material usage flags
-  in editor default": it silently added flags when a material was dropped on a mesh [00:31:10].
-  Duplicated parents inherit every flag they ever had [00:30:05].
+  [00:16:23, 00:44:18] (`MaterialEditingLibrary.set_material_usage_override`, run on 5.9.0). Turn
+  off Project Settings > Rendering > Materials "Automatically set Material usage flags in editor
+  default": it silently added flags when a material was dropped on a mesh [00:31:10]. Duplicated
+  parents inherit every flag they ever had [00:30:05].
 - **Trim flags without regressions.** Derive each MI's flags from its referencers (Niagara System
   two levels up, Static Mesh with Nanite on, Skeletal Mesh with clothing assets), override them to
   true on the MIs (release branch), then clear the parent (main branch, QA runway); simply turning
   flags off renders shipped assets with the fallback material [00:32:46, 00:34:25, 00:37:09].
   Result: about 1,000 MI overrides, more than 200,000 permutations and 2 GB saved [00:37:41].
-  `set_base_material_usage` works on MIs although the docs said materials only [00:37:09] [verify].
+  `set_base_material_usage` works on MIs although the docs said materials only [00:37:09]; on 5.9.0
+  it refuses an instance (TypeError): use `set_material_usage_override`.
 - **Flag price list:** default material 10 shaders, +Skeletal 20, +Niagara mesh particles 27, every
   flag 186 [00:06:28, screen 00:07:05]. Used with Static Mesh can be off in 5.8: do it for UI,
   Niagara and sprite materials; create UI materials from Content Browser > Material > UI Material
@@ -265,7 +266,7 @@ on 5.8.3". Credentials and URLs: `sources.md`.
   sky; World Aligned Texture in post needs the WorldNormal scene texture [00:22:31, 00:23:06,
   00:24:16].
 
-## Epic documentation (UE 5.8 pages saved in `sources/docs/`)
+## Epic documentation (UE 5.8 pages)
 
 - **Substrate overview:** Blendable fixed memory and parity, Adaptive full features, SM6 only, +15%
   cook, forces DBuffer; parameter blending on the rightmost operator only (4 slabs 108 to 28 B/px);
@@ -302,32 +303,32 @@ on 5.8.3". Credentials and URLs: `sources.md`.
 
 ## Where they disagree, and what decides
 
-| Topic                            | Positions                                                                                          | Deciding condition                                                                                                                  |
-| -------------------------------- | -------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
-| Instruction count as a criterion | Swierad: meaningless across math types. Lauf: "high instruction count" justifies a switch          | Coarse filter within similar ALU only; ms on a fixed camera decides                                                                 |
-| Static switch vs If              | Lauf: switch only for textures or heavy math; Swierad explains why (If computes both sides)        | What the branch gates                                                                                                               |
-| Grow the master or duplicate     | Fortnite: curated top-10 parent, duplicates for bespoke; Sumo: MLS                                 | Reuse count; library size                                                                                                           |
-| Usage flags on parent or MI      | pre-5.8 parent; Lauf: MIs from day one                                                             | Mixed mesh types or many MIs: MIs                                                                                                   |
-| Packed normal + height           | Ben: BC7 NOH; Sumo: BC1 when noisy and rough                                                       | Mirror-flat surfaces (glass, polished panels) keep BC5 normals                                                                      |
-| Adaptive default                 | Morgan (pre-5.7): Adaptive for SM6; 5.7 shipped Blendable                                          | 5.8: Blendable unless high-end PC or stills need Adaptive features; Blendable caps every platform, Adaptive falls back per platform |
-| Mask sharpness as a cost lever   | Morgan: Horizontal Blend cost follows the non-unitary region; parameter blending makes it one slab | Lever only without parameter blending, on Adaptive; artistic otherwise                                                              |
-| Toon technique                   | VTA: global EV post process; Pitchfork: per-material Toon BSDF                                     | Whole-world look and outlines: post; per-asset banding under colored lights: Toon BSDF (experimental)                               |
-| Specular on toon assets          | VTA: 0 (camera highlights break bands); Pitchfork: 0.5                                             | Post-process toon: 0; Toon BSDF: 0.5 with the Specular Ramp                                                                         |
-| One RVT or several               | PrismaticaDev: pack per domain; separate small RVT for frequently updated data                     | Update frequency vs fixed sampling cost                                                                                             |
-| Vertex-stage RVT sampling        | PrismaticaDev: interpolate the height lookup; RVT doc: "extreme caution"                           | Only where the same pages are sampled per pixel anyway [added]                                                                      |
+| Topic                            | Positions                                                                                          | Deciding condition                                                                                                                          |
+| -------------------------------- | -------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| Instruction count as a criterion | Swierad: meaningless across math types. Lauf: "high instruction count" justifies a switch          | Coarse filter within similar ALU only; ms on a fixed camera decides                                                                         |
+| Static switch vs If              | Lauf: switch only for textures or heavy math; Swierad explains why (If computes both sides)        | What the branch gates                                                                                                                       |
+| Grow the master or duplicate     | Fortnite: curated top-10 parent, duplicates for bespoke; Sumo: MLS                                 | Reuse count; library size                                                                                                                   |
+| Usage flags on parent or MI      | pre-5.8 parent; Lauf: MIs from day one                                                             | Mixed mesh types or many MIs: MIs                                                                                                           |
+| Packed normal + height           | Ben: BC7 NOH; Sumo: BC1 when noisy and rough                                                       | Mirror-flat surfaces (glass, polished panels) keep BC5 normals                                                                              |
+| Adaptive default                 | Morgan (pre-5.7): Adaptive for SM6; 5.7 shipped Blendable                                          | 5.8 and 5.9: Blendable unless high-end PC or stills need Adaptive features; Blendable caps every platform, Adaptive falls back per platform |
+| Mask sharpness as a cost lever   | Morgan: Horizontal Blend cost follows the non-unitary region; parameter blending makes it one slab | Lever only without parameter blending, on Adaptive; artistic otherwise                                                                      |
+| Toon technique                   | VTA: global EV post process; Pitchfork: per-material Toon BSDF                                     | Whole-world look and outlines: post; per-asset banding under colored lights: Toon BSDF (experimental)                                       |
+| Specular on toon assets          | VTA: 0 (camera highlights break bands); Pitchfork: 0.5                                             | Post-process toon: 0; Toon BSDF: 0.5 with the Specular Ramp                                                                                 |
+| One RVT or several               | PrismaticaDev: pack per domain; separate small RVT for frequently updated data                     | Update frequency vs fixed sampling cost                                                                                                     |
+| Vertex-stage RVT sampling        | PrismaticaDev: interpolate the height lookup; RVT doc: "extreme caution"                           | Only where the same pages are sampled per pixel anyway [added]                                                                              |
 
 ## Moved from SKILL.md v0.1 (kept, not re-verified unless marked)
 
 Further mistakes:
 
-| Mistake                                                           | What it looks like                   | Fix                                                          |
-| ----------------------------------------------------------------- | ------------------------------------ | ------------------------------------------------------------ |
-| Sharpening masks "for cost" under parameter blending or Blendable | harsher look, no gain                | `mask_cost` applies only without them                        |
-| Blendable "for the weaker platform"                               | SM6 platforms lose Adaptive features | Adaptive falls back per platform                             |
-| Substrate Shading Model node added by hand                        | conversion path in a new graph       | Slab, or Metalness helper into a Slab                        |
-| Sampler type left after recompression                             | compile errors                       | Fixup Mismatched Samplers (5.7)                              |
-| Mips disabled to fix blur; normals not normalized after mips      | shimmer, flat distant panels         | keep mips; normalize, or composite roughness                 |
-| Temporal Responsiveness without its cvar                          | text still smears                    | cvar (0 by default, run on 5.8.3), mask, small WPO on Nanite |
+| Mistake                                                           | What it looks like                   | Fix                                            |
+| ----------------------------------------------------------------- | ------------------------------------ | ---------------------------------------------- |
+| Sharpening masks "for cost" under parameter blending or Blendable | harsher look, no gain                | `mask_cost` applies only without them          |
+| Blendable "for the weaker platform"                               | SM6 platforms lose Adaptive features | Adaptive falls back per platform               |
+| Substrate Shading Model node added by hand                        | conversion path in a new graph       | Slab, or Metalness helper into a Slab          |
+| Sampler type left after recompression                             | compile errors                       | Fixup Mismatched Samplers (5.7)                |
+| Mips disabled to fix blur; normals not normalized after mips      | shimmer, flat distant panels         | keep mips; normalize, or composite roughness   |
+| Temporal Responsiveness without its cvar                          | text still smears                    | cvar (0 by default), mask, small WPO on Nanite |
 
 Version notes:
 

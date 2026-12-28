@@ -1,452 +1,242 @@
-# Import and asset hygiene through Epic's Unreal MCP toolsets
+# Import and asset hygiene through Epic's Unreal MCP toolsets on 5.9
 
-The argument shapes for the toolsets this skill owns, so `describe_toolset` is not needed, and what
-each import tool really does on 5.8.3. Everything marked "run on 5.8.3" was executed through
-`ue_mcp.Mcp` against an editor started with `ue_run.launch_editor(..., mcp_port=N)`. The recipes are
-a runnable test: `python3 tests/code/unreal-pipeline-automation/live_mcp_recipes.py` (builds the
-synthetic fixtures, starts and stops its own headless editor on a copy of the base project, exit 0
-only if every recipe passes; FBX recipes need Blender on PATH to build their fixtures). Last run: 8
-of 8 recipes pass call by call (77 tool calls), and the seven script forms (P1, P4, P5, P6, P7a,
-P7b, P8) pass as written, one call each (2026-10-21).
+Exact calls, read-backs and traps for imports, texture flags, LODs, collision, renames and checks on
+5.9.0. The seven recipes below ran as written on 5.9.0 (2026-12-28, offscreen editor on Apple
+silicon) with small synthetic files. On 5.8 the toolsets are named differently, `.glb` is refused
+and scripts run in a sandbox: use [`mcp-pipeline-5.8.md`](mcp-pipeline-5.8.md) there.
 
-**The one limit to know first:** `StaticMeshTools.import_file` and `SkeletalMeshTools.import_file`
-go through the FBX factory and accept `.fbx` and `.obj` only; a `.glb` is refused
-(`FbxFactory does not support ".glb" files. Allowed: ['fbx', 'obj']`, run on 5.8.3). glTF, WAV, MP3
-and batch imports with a pipeline preset go through Python (`AssetImportTask` or
-`InterchangeManager`, procedures P3 and P3b), either as a commandlet job or through a project-local
-`run_python` tool. `ProgrammaticToolset.execute_tool_script` cannot help there: its sandbox refuses
-`import unreal`.
+How a call looks, references, errors and slow tasks: scenario-unreal-expert,
+`references/mcp-toolsets.md` and `references/channels.md`.
+
+## What changed from 5.8
+
+- **`.glb` imports.** `StaticMeshToolset.ImportFile` goes through Interchange and takes FBX, OBJ and
+  glTF. Presets still need Python (recipe 6).
+- **One script holds everything.** `execute_python` has the full `unreal` module, so toolset calls,
+  `ue_pipeline` and presets mix in one call. No project-local `run_python` tool is needed.
+- **MCP imports now match Python imports**: Nanite on, one generated convex hull, material
+  instances. On 5.8 the MCP path gave Nanite off and plain materials.
+- **`TextureToolset.ImportFile` does not detect normal maps.** Every PNG lands sRGB `TC_Default`,
+  normal maps included. The Python path still detects them.
+
+## Batch in one script
+
+Four or more calls in a row go in one
+`editor_toolset.toolsets.python_scripting.PythonScriptingTools.execute_python` call:
+`{"script": {"content": "<the block below>", "language": "Python"}}`, or `ue_mcp.Mcp.python(code)`.
+
+- `await call_tool("Toolset.Tool", argument=value)` returns the unwrapped value. A failed call
+  raises, and `try` catches it.
+- The last expression is the answer. `print` goes to the log. Each call starts with empty names.
+- Imported assets are unsaved unless `bSave` is true. Save with `AssetToolset.SaveAsset`, one path
+  per call; it returns nothing.
+- `bReplaceExisting` is off by default: keep it off for a new import and check
+  `AssetToolset.Exists`. Replace only when the user agreed; unattended, report the existing asset.
+- Paths like `/abs/in/...` are placeholders for your files.
 
 ## Intent map
 
-| Intent                               | Toolset and tool                                                                                                                            | Notes                                                                                                              |
-| ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
-| Import FBX or OBJ as a static mesh   | `StaticMeshTools.import_file`                                                                                                               | `combine_meshes`, `import_materials`, `import_textures`; Nanite off; materials come in as Materials, not instances |
-| Import a skinned FBX                 | `SkeletalMeshTools.import_file`                                                                                                             | creates `<name>_Skeleton`; `create_physics_asset` produced none on a 2-bone fixture                                |
-| Import an image (PNG, TGA, EXR, HDR) | `TextureTools.import_file`                                                                                                                  | `.hdr` becomes a TextureCube, `.exr` a Texture2D; flags need fixing after                                          |
-| Read or fix texture flags            | `ObjectTools.get_properties` / `set_properties`                                                                                             | `SRGB`, `compressionSettings`, `LODGroup`, `virtualTextureStreaming`, `mipGenSettings`                             |
-| Size, bounds, slots, triangles       | `StaticMeshTools.get_bounds`, `get_material_slots`, `get_triangle_count`, `get_lod_count`, `is_nanite_enabled`                              | read back after every import                                                                                       |
-| LODs, collision, Nanite              | `generate_lods`, `generate_convex_collisions`, `set_nanite_enabled`, `set_lod_thresholds`                                                   | one call each per mesh; `generate_lods` with n percents gives n + 1 LODs                                           |
-| Assign a material to a slot          | `StaticMeshTools.set_material`                                                                                                              | `slot_name` from `get_material_slots`                                                                              |
-| Bones, sockets                       | `SkeletalMeshTools.get_bone_names`, `get_bone_parent`, `add_socket`, `get_socket_names`                                                     |                                                                                                                    |
-| Find, move, rename, reference checks | `AssetTools.find_assets`, `move`, `exists`, `get_dependencies`, `get_referencers`, `get_asset_class`                                        | `move` is a rename too; dependency queries need a registry rescan for assets made this session (P7)                |
-| Metadata for provenance              | `AssetTools.update_metadata_tags`, `get_metadata_tags`                                                                                      | for example `Source=generated`                                                                                     |
-| Save                                 | `AssetTools.save_assets`                                                                                                                    | imports through MCP are saved only when asked                                                                      |
-| Is an importer enabled               | `PluginToolset.ListDiscoveredPlugins`, then `IsEnabled`                                                                                     | `IsEnabled` errors on a plugin that is not installed                                                               |
-| Project settings                     | `ConfigSettingsToolset.ListContainers`, `ListCategories`, `ListSections`, `GetSectionPropertyValues`, `SetSectionProperties`, `SaveSection` | discover names first; nothing is guessable                                                                         |
+Short names: SM `EditorToolset.StaticMeshToolset`, SK `EditorToolset.SkeletalMeshToolset`, TT
+`EditorToolset.TextureToolset`, SW `EditorToolset.SoundWaveToolset`, AT
+`EditorToolset.AssetToolset`, OT `EditorToolset.ObjectToolset`.
 
-## Signatures (catalog 5.8.3)
+- **Import a mesh**: SM
+  `ImportFile(assetName, folderPath, sourceFile, bCombineMeshes?, bImportCollision?, bImportMaterials?, bImportTextures?, bRecomputeNormals?, bReplaceExisting?, bSave?, importUniformScale?)`.
+  It returns every created object.
+- **Read a mesh back**: SM `GetBounds`, `GetMaterialSlots`, `GetTriangleCount(mesh, lodIndex?)`,
+  `GetLodCount`, `IsNaniteMesh`. Count hulls in Python, from `body_setup.agg_geom`.
+- **LODs, collision, Nanite**: SM `GenerateLods(mesh, trianglePercents)`,
+  `SetLodThresholds(mesh, thresholds)`, `GenerateConvexCollisions(mesh, hullCount?)`,
+  `SetNaniteEnabled(mesh, bEnabled)`.
+- **Assign a material**: SM `SetMaterial(mesh, material, slotName)`.
+- **Import a skinned FBX**: SK `ImportFile`, then `GetBoneNames`, `AddSocket`.
+- **Import an image or a WAV**: TT `ImportFile`, SW `ImportFile` (same first three arguments).
+- **Read or fix flags**: OT `GetProperties(instance, properties)` and
+  `SetProperties(instance, values)`. Both use JSON text.
+- **Find, move, check**: AT `FindAssets(filter)`, `Move(path, newPath)`, `Exists`, `GetAssetClass`,
+  `GetDependencies`, `GetReferencers`, `FixUpRedirectors(path, bDeleteRedirectors?)`.
+- **Validate**: AT `ValidateAssets(assetPaths)`: it runs the registered validators.
+- **Provenance**: AT `UpdateMetadataTags(assetPath, setTags)`, a list of `{"key", "value"}`.
+- **Is an importer on**: `PluginToolset.PluginToolset.ListDiscoveredPlugins`, then `IsEnabled`.
+- **Find a project setting**: `ConfigSettingsToolset.ConfigSettingsToolset.SearchSettings(query)`.
 
-Generated with
-`gen_toolset_map.py tests/arena/mcp-catalog-5.8.3 static_mesh skeletal_mesh texture asset.AssetTools ConfigSettings PluginToolset`.
+## Recipes
 
-```
-StaticMeshTools
-import_file(asset_name: str, combine_meshes?: bool, folder_path: str, import_materials?: bool, import_textures?: bool, source_file: str) -> [Ref<Object>]
-generate_convex_collisions(hull_count?: int, hull_precision?: int, max_hull_verts?: int, mesh: Ref<StaticMesh>) -> bool
-generate_lods(mesh: Ref<StaticMesh>, triangle_percents: [float]) -> int
-get_bounds(mesh) -> {Box}            get_lod_count(mesh) -> int          get_lod_thresholds(mesh) -> [float]
-get_material(mesh, slot_name: str) -> Ref<MaterialInterface>             get_material_slots(mesh) -> [str]
-get_triangle_count(lod_index?: int, mesh) -> int                         get_vertex_count(lod_index?: int, mesh) -> int
-is_nanite_enabled(mesh) -> bool      remove_collisions(mesh) -> bool     remove_lods(mesh) -> bool
-set_lod_thresholds(mesh, thresholds: [float]) -> bool
-set_material(material: Ref<MaterialInterface>, mesh, slot_name: str) -> bool
-set_nanite_enabled(enabled: bool, mesh) -> None
-
-SkeletalMeshTools (import side)
-import_file(asset_name: str, create_physics_asset?: bool, folder_path: str, import_animations?: bool, import_materials?: bool, import_textures?: bool, skeleton?: Ref<Skeleton>, source_file: str) -> [Ref<Object>]
-get_bone_names(mesh) -> [str]   get_bone_parent(bone_name: str, mesh) -> str   get_bone_children(bone_name: str, mesh) -> [str]
-get_bounds(mesh) -> {BoxSphereBounds}   get_skeleton(mesh) -> Ref<Skeleton>   get_physics_asset(mesh) -> Ref<PhysicsAsset>
-get_material_slots(mesh) -> [str]   get_morph_target_names(mesh) -> [str]   get_lod_count(mesh) -> int
-add_socket(bone_name: str, mesh, socket_name: str) -> Ref<SkeletalMeshSocket>   get_socket_names(mesh) -> [str]
-assign_physics_asset(mesh, physics_asset: Ref<PhysicsAsset>) -> bool
-
-TextureTools
-get_size(texture: Ref<Texture2D>) -> {IntPoint}
-import_file(asset_name: str, folder_path: str, source_file: str) -> [Ref<Object>]
-
-AssetTools
-find_assets(asset_type?: Ref<Class>, folder_path: str, name: str, recursive?: bool, tags?: {..}) -> [str]
-exists(path: str) -> bool   get_asset_class(asset_path: str) -> str   load_asset(asset_path: str) -> Ref<Object>
-move(new_path: str, path: str) -> bool   duplicate(new_path: str, path: str) -> bool   delete(path: str) -> bool
-create_folder(path: str) -> bool   list_folders(recursive?: bool, root_path: str) -> [str]
-get_dependencies(asset_path: str) -> [str]   get_referencers(asset_path: str) -> [str]
-get_asset_tags(asset_path: str) -> {..}   get_metadata_tags(asset_path: str) -> {..}
-update_metadata_tags(asset_path: str, remove_tags?: [str], set_tags?: {..}) -> None
-save_assets(asset_paths: [str]) -> bool   is_dirty(asset_path: str) -> bool
-
-PluginToolset
-IsEnabled(pluginName: str) -> bool   ListEnabledPlugins() -> [str]   GetPluginInfo(pluginName: str) -> {PluginToolsetInfo}
-SetPluginEnabled(bEnabled: bool, pluginName: str) -> None
-
-ConfigSettingsToolset
-ListContainers() -> [str]   ListCategories(containerName: str) -> [str]   ListSections(categoryName: str, containerName: str) -> [str]
-GetSectionSchema(categoryName, containerName, sectionName) -> str
-GetSectionPropertyValues(categoryName: str, containerName: str, propertyNames: [str], sectionName: str) -> str
-SetSectionProperties(categoryName: str, containerName: str, propertiesJson: str, sectionName: str) -> bool
-SaveSection(categoryName: str, containerName: str, sectionName: str) -> bool
-```
-
-## Batching: one `execute_tool_script` instead of many calls
-
-Four or more toolset calls in a row go through one
-`ProgrammaticToolset.execute_tool_script {"script": "<text>"}` call: the scripts below replace 6 to
-20 round trips each. The single-call JSON stays for one-off fixes and as the signature reference.
-Call `ProgrammaticToolset.get_execution_environment` once per session, before the first script. How
-the sandbox behaves (run on 5.8.3):
-
-- The script defines `run()` and returns a dict; the tool returns it as a JSON string in
-  `returnValue`. Imports are limited to `json`, `math`, `re`, `time`, `datetime`, `copy`;
-  `import unreal` is refused.
-- `execute_tool("<full toolset path>.<tool>", json.dumps(args))` returns `{"returnValue": ...}`; the
-  tool name is the full path, for example
-  `editor_toolset.toolsets.material.MaterialTools.create_material`.
-- A failing call ends the whole script with that tool's error text; `try`/`except` does not catch
-  it, and what earlier calls created stays. Keep a call that may fail (an existing asset name, P2's
-  refused `.glb`) outside the script, or check first (`AssetTools.exists`).
-- Paths like `/abs/...` are placeholders for your files.
-
-## Recipes (run on 5.8.3, `live_mcp_recipes.py`)
-
-Toolset prefixes: `editor_toolset.toolsets.static_mesh.StaticMeshTools`,
-`editor_toolset.toolsets.skeletal_mesh.SkeletalMeshTools`,
-`editor_toolset.toolsets.texture.TextureTools`, `editor_toolset.toolsets.asset.AssetTools`,
-`editor_toolset.toolsets.object.ObjectTools`, `PluginToolset.PluginToolset`,
-`ConfigSettingsToolset.ConfigSettingsToolset`.
-
-### P1. FBX static mesh from a meter, Y-up tool
-
-```json
-StaticMeshTools.import_file {"folder_path": "/Game/Props/Crate", "asset_name": "SM_Crate", "source_file": "/abs/crate.fbx",
-                             "combine_meshes": true, "import_materials": true, "import_textures": true}
-StaticMeshTools.get_bounds  {"mesh": {"refPath": "/Game/Props/Crate/SM_Crate.SM_Crate"}}
-   -> {"min": {"x": -20, "y": -25, "z": 0}, "max": {"x": 80, "y": 25, "z": 200}}
-StaticMeshTools.get_material_slots {"mesh": ...}  -> ["MI_Wood_Gen", "MI_Metal_Gen"]
-StaticMeshTools.is_nanite_enabled  {"mesh": ...}  -> false
-```
-
-Fixture: a 1 x 2 x 0.5 m box, 2 m tall in Y-up, pivot at its base and 0.3 m off-center, exported
-from Blender with Apply Unit Scale, forward -Z, up Y. It lands 100 x 50 x 200 cm, Z up, pivot kept,
-two slots named after the source materials, Nanite off, one LOD (run on 5.8.3). Materials come in as
-`Material` assets (not instances) named after the slots, textures as `Image_<n>`: plan on replacing
-them with instances of your master.
-
-As one script (run on 5.8.3, 1 call instead of 12):
+### 1. Import a mesh and read it back
 
 ```python
-# execute_tool_script: P1 FBX static mesh, import and read back
-import json
+import unreal
 
-SM = "editor_toolset.toolsets.static_mesh.StaticMeshTools."
-AT = "editor_toolset.toolsets.asset.AssetTools."
-SOURCE = "/abs/crate.fbx"               # the file to import
-FOLDER, NAME = "/Game/PipeScripts/Crate", "SM_Crate"
+SM = "EditorToolset.StaticMeshToolset."
+SOURCE, FOLDER, NAME = "/abs/in/crate2.glb", "/Game/Props/Crate", "SM_Crate"
 
-
-def call(tool, **args):
-    r = execute_tool(tool, json.dumps(args))
-    return r["returnValue"] if "returnValue" in r else None
-
-
-def run():
-    objs = call(SM + "import_file", folder_path=FOLDER, asset_name=NAME, source_file=SOURCE,
-                combine_meshes=True, import_materials=True, import_textures=True)
-    mesh = [o for o in objs if o["refPath"].endswith("/%s.%s" % (NAME, NAME))][0]
-    b = call(SM + "get_bounds", mesh=mesh)
-    assets = {p.rsplit("/", 1)[-1]: call(AT + "get_asset_class", asset_path=p)
-              for p in call(AT + "find_assets", folder_path=FOLDER, name="", recursive=True)}
-    return {"mesh": mesh, "extent_cm": [round(b["max"][k] - b["min"][k]) for k in "xyz"],
-            "min_z": round(b["min"]["z"], 3), "slots": call(SM + "get_material_slots", mesh=mesh),
-            "nanite": call(SM + "is_nanite_enabled", mesh=mesh), "assets": assets}
+made = await call_tool(SM + "ImportFile", folderPath=FOLDER, assetName=NAME, sourceFile=SOURCE,
+                       bCombineMeshes=True, bImportMaterials=True, bImportTextures=True)
+paths = [m["refPath"] for m in made]
+meshes = [p for p in paths if isinstance(unreal.load_object(None, p), unreal.StaticMesh)]
+report = []
+for p in meshes:
+    ref = {"refPath": p}
+    box = await call_tool(SM + "GetBounds", mesh=ref)
+    geom = unreal.load_object(None, p).get_editor_property("body_setup").get_editor_property("agg_geom")
+    report.append({
+        "mesh": p,
+        "size_cm": [round(box["max"][k] - box["min"][k], 1) for k in "xyz"],
+        "min_z": round(box["min"]["z"], 2),
+        "slots": await call_tool(SM + "GetMaterialSlots", mesh=ref),
+        "tris": await call_tool(SM + "GetTriangleCount", mesh=ref),
+        "nanite": await call_tool(SM + "IsNaniteMesh", mesh=ref),
+        "hulls": len(geom.get_editor_property("convex_elems")),
+    })
+{"created": paths, "meshes": report}
 ```
 
-### P2. The glTF limit
+Seen on 5.9.0 with a crate of 1 x 0.5 x 2 m, exported from Blender:
 
-```json
-StaticMeshTools.import_file {"folder_path": "/Game/Props/Glb", "asset_name": "SM_Crate", "source_file": "/abs/crate.glb"}
-   -> error: FbxFactory does not support ".glb" files. Allowed: ['fbx', 'obj'].
-```
+- FBX and GLB land in centimeters, Z up, pivot kept. OBJ lands unscaled, lying along -Y:
+  `importUniformScale=100` fixes the size, not the axis (recipe 6 fixes both).
+- FBX assets sit flat in the folder. GLB assets sit in
+  `<folder>/<file name>/StaticMeshes|Materials|Textures`: use the returned paths, never a guessed
+  one.
+- Without `bCombineMeshes`, a GLB with two nodes gives two meshes named after the nodes, and
+  `assetName` is ignored.
+- `bImportCollision=False` gives no hull at all and drops `UCX_` meshes too.
 
-Use Python for glTF (`references/generated-assets.md` lists what lands).
-
-### P3. OBJ: no unit or axis conversion
-
-```json
-StaticMeshTools.import_file {"folder_path": "/Game/Props/Obj", "asset_name": "SM_CrateObj", "source_file": "/abs/crate_plain.obj"}
-StaticMeshTools.get_bounds  -> {"min": {"x": -0.2, "y": -2, "z": -0.25}, "max": {"x": 0.8, "y": 0, "z": 0.25}}
-```
-
-The same 2 m box written as OBJ in meters lands 1 x 2 x 0.5 **units** (centimeters) and lying along
--Y (run on 5.8.3): no meter to centimeter scale and no Y-up to Z-up rotation on this path.
-`StaticMeshTools.import_file` has no scale or rotation argument: convert OBJ to FBX or glTF before
-import, or import through Python with a preset that sets the generic pipeline's top-level
-`import_offset_*` properties (uniform scale, rotation) [not yet run]; check `get_bounds` either way.
-
-### P4. LODs, convex collision, Nanite
-
-```json
-StaticMeshTools.generate_lods              {"mesh": <m>, "triangle_percents": [0.5, 0.25, 0.125]}
-StaticMeshTools.get_lod_count              {"mesh": <m>}                       -> 4
-StaticMeshTools.get_triangle_count         {"mesh": <m>, "lod_index": 2}
-StaticMeshTools.generate_convex_collisions {"mesh": <m>, "hull_count": 1}      -> true
-StaticMeshTools.set_nanite_enabled         {"mesh": <m>, "enabled": true}
-AssetTools.save_assets                     {"asset_paths": ["/Game/Props/Crate/SM_Crate"]}
-```
-
-Run on 5.8.3: `generate_lods` keeps LOD0 and adds one LOD per entry, so three percents give four
-LODs (passing `[1.0, 0.5, 0.25]` also gave four). The fixture box kept 24 triangles at every level:
-there is nothing to reduce on a box, so check `get_triangle_count` per LOD on real meshes.
-`get_lod_thresholds` read 0 for every LOD right after `generate_lods`; set screen sizes with
-`set_lod_thresholds` **[not yet run]**.
-
-As one script (run on 5.8.3, 1 call instead of 11):
+### 2. Textures: import, then set the flags yourself
 
 ```python
-# execute_tool_script: P4 LODs, convex collision, Nanite
 import json
 
-SM = "editor_toolset.toolsets.static_mesh.StaticMeshTools."
-MESH = {"refPath": "/Game/PipeScripts/Crate/SM_Crate.SM_Crate"}
-
-
-def call(tool, **args):
-    r = execute_tool(tool, json.dumps(args))
-    return r["returnValue"] if "returnValue" in r else None
-
-
-def run():
-    n = call(SM + "generate_lods", mesh=MESH, triangle_percents=[0.5, 0.25, 0.125])
-    lods = call(SM + "get_lod_count", mesh=MESH)
-    tris = [call(SM + "get_triangle_count", mesh=MESH, lod_index=i) for i in range(lods)]
-    hull = call(SM + "generate_convex_collisions", mesh=MESH, hull_count=1)
-    call(SM + "set_nanite_enabled", mesh=MESH, enabled=True)
-    call("editor_toolset.toolsets.asset.AssetTools.save_assets", asset_paths=[MESH["refPath"].split(".")[0]])
-    return {"generate_lods": n, "lods": lods, "tris": tris, "hull": hull,
-            "nanite": call(SM + "is_nanite_enabled", mesh=MESH)}
-```
-
-### P5. Texture intake: read, then fix
-
-```json
-TextureTools.import_file    {"folder_path": "/Game/Props/Tex", "asset_name": "T_Crate_ORM", "source_file": "/abs/T_Crate_ORM.png"}
-ObjectTools.get_properties  {"instance": <t>, "properties": ["SRGB", "compressionSettings", "LODGroup"]}
-   -> {"SRGB": true, "compressionSettings": "TC_Default", "LODGroup": "TEXTUREGROUP_World"}
-ObjectTools.set_properties  {"instance": <t>, "values": "{\"SRGB\": false, \"compressionSettings\": \"TC_Masks\"}"}
-TextureTools.import_file    {"folder_path": "/Game/Sky", "asset_name": "HDR_Sky", "source_file": "/abs/sky.hdr"}
-AssetTools.get_asset_class  {"asset_path": "/Game/Sky/HDR_Sky"}   -> "TextureCube"
-```
-
-Run on 5.8.3: a packed ORM lands sRGB color; a tangent-space normal map is detected from its pixels
-(`TC_Normalmap`, `TEXTUREGROUP_WorldNormalMap`); a sky-blue equirect PNG was detected as a normal
-map too, so fix it back to color; `.hdr` becomes a TextureCube with `TC_HDR_Compressed` (BC6H);
-`.exr` stays a Texture2D with `TC_HDR_Compressed`. `values` is a JSON string; enum spellings are the
-reflected ones (`TC_Masks`, not `TC_MASKS`).
-
-As one script (run on 5.8.3, 1 call instead of 20). Inside one `set_properties`, keys apply in order
-and leaving `TC_Normalmap` resets `SRGB`: put `compressionSettings` before `SRGB` (the sky fix above
-lost its sRGB that way).
-
-```python
-# execute_tool_script: P5 texture intake, read then fix
-import json
-
-OT = "editor_toolset.toolsets.object.ObjectTools."
-AT = "editor_toolset.toolsets.asset.AssetTools."
-FOLDER = "/Game/PipeScripts/Tex"
-FILES = {"T_Gen_ORM": "/abs/T_Gen_ORM.png", "T_Gen_Normal": "/abs/T_Gen_Normal.png",
-         "T_Gen_Sky_Equirect": "/abs/T_Gen_Sky_Equirect.png", "HDR_Gen_Sky": "/abs/HDR_Gen_Sky.hdr"}
-FIXES = {"T_Gen_ORM": {"SRGB": False, "compressionSettings": "TC_Masks"},            # packed masks: linear
-         "T_Gen_Sky_Equirect": {"compressionSettings": "TC_Default", "SRGB": True,   # taken for a normal map;
-                                "LODGroup": "TEXTUREGROUP_World"}}                     # compression before SRGB
+TT, OT = "EditorToolset.TextureToolset.", "EditorToolset.ObjectToolset."
+FOLDER = "/Game/Props/Tex"
+FILES = {
+    "T_Crate_D": ("/abs/in/T_Gen_BaseColor.png", None),
+    "T_Crate_N": ("/abs/in/T_Gen_Normal.png", {"compressionSettings": "TC_Normalmap", "SRGB": False,
+                                               "LODGroup": "TEXTUREGROUP_WorldNormalMap"}),
+    "T_Crate_ORM": ("/abs/in/T_Gen_ORM.png", {"compressionSettings": "TC_Masks", "SRGB": False}),
+    "HDR_Sky": ("/abs/in/HDR_Gen_Sky.hdr", None),
+}
 KEYS = ["SRGB", "compressionSettings", "LODGroup"]
-
-
-def call(tool, **args):
-    r = execute_tool(tool, json.dumps(args))
-    return r["returnValue"] if "returnValue" in r else None
-
-
-def flags(t):
-    return json.loads(call(OT + "get_properties", instance=t, properties=KEYS))
-
-
-def run():
-    tex, imported = {}, {}
-    for name, src in FILES.items():
-        tex[name] = call("editor_toolset.toolsets.texture.TextureTools.import_file",
-                         folder_path=FOLDER, asset_name=name, source_file=src)[0]
-        imported[name] = dict(flags(tex[name]), cls=call(AT + "get_asset_class", asset_path=FOLDER + "/" + name))
-    for name, values in FIXES.items():
-        call(OT + "set_properties", instance=tex[name], values=json.dumps(values))
-    call(AT + "save_assets", asset_paths=[FOLDER + "/" + n for n in FILES])
-    return {"imported": imported, "fixed": {n: flags(tex[n]) for n in FIXES}}
+out = {}
+for name, (source, fix) in FILES.items():
+    tex = (await call_tool(TT + "ImportFile", folderPath=FOLDER, assetName=name, sourceFile=source))[0]
+    before = json.loads(await call_tool(OT + "GetProperties", instance=tex, properties=KEYS))
+    if fix:
+        await call_tool(OT + "SetProperties", instance=tex, values=json.dumps(fix))
+    after = json.loads(await call_tool(OT + "GetProperties", instance=tex, properties=KEYS))
+    kind = await call_tool("EditorToolset.AssetToolset.GetAssetClass", assetPath=FOLDER + "/" + name)
+    await call_tool("EditorToolset.AssetToolset.SaveAsset", assetPath=FOLDER + "/" + name)
+    out[name] = {"class": kind, "before": before, "after": after}
+out
 ```
 
-### P6. Skinned FBX
+`.hdr` becomes a `TextureCube`, `.exr` a `Texture2D`, both `TC_HDR_Compressed`. Put
+`compressionSettings` before `SRGB`: on 5.8 leaving `TC_Normalmap` reset sRGB.
 
-```json
-SkeletalMeshTools.import_file  {"folder_path": "/Game/Chars/Tube", "asset_name": "SK_Tube", "source_file": "/abs/tube_skinned.fbx", "import_animations": false}
-SkeletalMeshTools.get_bone_names {"mesh": {"refPath": "/Game/Chars/Tube/SK_Tube.SK_Tube"}}  -> ["Rig", "root", "tip"]
-SkeletalMeshTools.add_socket   {"mesh": <sk>, "bone_name": "tip", "socket_name": "Muzzle"}
-```
-
-Run on 5.8.3: the skeleton lands as `SK_Tube_Skeleton` beside the mesh; the Blender armature object
-(named "Rig" here) became an extra root bone. Naming the armature object "Armature" is the usual
-workaround **[not yet run]**; check `get_bone_names` either way. `create_physics_asset: true`
-produced no physics asset for this 2-bone, 2 m tube (`get_physics_asset` errors "has no physics
-asset assigned").
-
-As one script (run on 5.8.3, 1 call instead of 8):
+### 3. LODs, collision, Nanite
 
 ```python
-# execute_tool_script: P6 skinned FBX, bones, socket
-import json
+import unreal
 
-SK = "editor_toolset.toolsets.skeletal_mesh.SkeletalMeshTools."
-SOURCE = "/abs/tube_skinned.fbx"        # the file to import
-FOLDER, NAME = "/Game/PipeScripts/Tube", "SK_Tube"
-
-
-def call(tool, **args):
-    r = execute_tool(tool, json.dumps(args))
-    return r["returnValue"] if "returnValue" in r else None
-
-
-def run():
-    objs = call(SK + "import_file", folder_path=FOLDER, asset_name=NAME, source_file=SOURCE, import_animations=False)
-    mesh = [o for o in objs if o["refPath"].endswith("/%s.%s" % (NAME, NAME))][0]
-    bones = call(SK + "get_bone_names", mesh=mesh)
-    call(SK + "add_socket", mesh=mesh, bone_name="tip", socket_name="Muzzle")
-    call("editor_toolset.toolsets.asset.AssetTools.save_assets", asset_paths=[FOLDER + "/" + NAME])
-    return {"bones": bones, "parents": {b: call(SK + "get_bone_parent", mesh=mesh, bone_name=b) for b in bones},
-            "skeleton": call(SK + "get_skeleton", mesh=mesh), "half_extent_cm": call(SK + "get_bounds", mesh=mesh)["boxExtent"],
-            "sockets": call(SK + "get_socket_names", mesh=mesh)}
+SM = "EditorToolset.StaticMeshToolset."
+made = await call_tool(SM + "ImportFile", folderPath="/Game/Props/Ball", assetName="SM_Ball",
+                       sourceFile="/abs/in/SM_Ball.fbx", bImportCollision=False)
+mesh = [m for m in made if m["refPath"].endswith(".SM_Ball")][0]
+await call_tool(SM + "GenerateLods", mesh=mesh, trianglePercents=[0.5, 0.25, 0.125])
+count = await call_tool(SM + "GetLodCount", mesh=mesh)
+tris = [await call_tool(SM + "GetTriangleCount", mesh=mesh, lodIndex=i) for i in range(count)]
+await call_tool(SM + "SetLodThresholds", mesh=mesh, thresholds=[1.0, 0.5, 0.25, 0.1])
+await call_tool(SM + "GenerateConvexCollisions", mesh=mesh, hullCount=1)
+await call_tool(SM + "SetNaniteEnabled", mesh=mesh, bEnabled=False)
+await call_tool("EditorToolset.AssetToolset.SaveAsset", assetPath="/Game/Props/Ball/SM_Ball")
+geom = unreal.load_object(None, mesh["refPath"]).get_editor_property("body_setup").get_editor_property("agg_geom")
+{"lods": count, "tris": tris, "screen": await call_tool(SM + "GetLodThresholds", mesh=mesh),
+ "hulls": len(geom.get_editor_property("convex_elems")), "nanite": await call_tool(SM + "IsNaniteMesh", mesh=mesh)}
 ```
 
-### P7. Rename into the convention, check references, tag provenance
+`GenerateLods` keeps LOD0 and adds one LOD per entry. Compare the triangle counts: a small mesh
+stops reducing (258, 128, 64, 64 here).
 
-```json
-AssetTools.create_folder       {"path": "/Game/Props/Final"}
-AssetTools.move                {"path": "/Game/Props/Crate/SM_Crate", "new_path": "/Game/Props/Final/SM_Prop_Crate"}
-AssetTools.exists              {"path": "/Game/Props/Final/SM_Prop_Crate"}   -> true
-AssetTools.save_assets         {"asset_paths": ["/Game/Props/Final/SM_Prop_Crate"]}
-AssetTools.get_dependencies    {"asset_path": "/Game/Props/Final/SM_Prop_Crate"}
-   -> error: 'NoneType' object is not iterable          (asset made in this session)
-run_python: unreal.AssetRegistryHelpers.get_asset_registry().scan_paths_synchronous(["/Game/Props"], True)
-AssetTools.get_dependencies    {"asset_path": "/Game/Props/Final/SM_Prop_Crate"}
-   -> ["/Script/NavigationSystem", "/Game/Props/Crate/MI_Wood_Gen", "/Game/Props/Crate/MI_Metal_Gen"]
-AssetTools.get_referencers     {"asset_path": "/Game/Props/Crate/MI_Wood_Gen"}   -> ["/Game/Props/Final/SM_Prop_Crate"]
-AssetTools.update_metadata_tags {"asset_path": "/Game/Props/Final/SM_Prop_Crate", "set_tags": {"Source": "generated", "Reviewed": "no"}}
-AssetTools.get_metadata_tags   {"asset_path": "/Game/Props/Final/SM_Prop_Crate"}
-```
-
-Run on 5.8.3, headless editor: `get_dependencies` and `get_referencers` fail with "'NoneType' object
-is not iterable" for assets imported, moved or saved in the same session, even after `save_assets`;
-the asset registry has no dependency data for them yet. No MCP tool rescans, so the recipe runs one
-`scan_paths_synchronous(paths, force_rescan=True)` through the project-local `run_python` tool, then
-both queries answer. `move` leaves no asset at the old path (`exists` is false).
-
-As two scripts around the rescan (run on 5.8.3, 3 calls instead of 13). In an offscreen editor the
-dependency queries answered without the rescan; in a `-nullrhi` editor they needed it.
+### 4. Skinned FBX
 
 ```python
-# execute_tool_script: P7a rename into the convention, tag provenance
-import json
-
-AT = "editor_toolset.toolsets.asset.AssetTools."
-SRC, DST = "/Game/PipeScripts/Crate/SM_Crate", "/Game/PipeScripts/Props/SM_Prop_Crate"
-
-
-def call(tool, **args):
-    r = execute_tool(tool, json.dumps(args))
-    return r["returnValue"] if "returnValue" in r else None
-
-
-def run():
-    call(AT + "create_folder", path=DST.rsplit("/", 1)[0])
-    moved = call(AT + "move", path=SRC, new_path=DST)
-    call(AT + "update_metadata_tags", asset_path=DST, set_tags={"Source": "generated", "Reviewed": "no"})
-    call(AT + "save_assets", asset_paths=[DST])
-    return {"moved": moved, "old_exists": call(AT + "exists", path=SRC), "new_exists": call(AT + "exists", path=DST),
-            "tags": call(AT + "get_metadata_tags", asset_path=DST)}
+SK = "EditorToolset.SkeletalMeshToolset."
+made = await call_tool(SK + "ImportFile", folderPath="/Game/Chars/Tube", assetName="SK_Tube",
+                       sourceFile="/abs/in/tube_armature.fbx")
+mesh = [m for m in made if m["refPath"].endswith(".SK_Tube")][0]
+try:
+    physics = await call_tool(SK + "GetPhysicsAsset", mesh=mesh)
+except Exception as error:
+    physics = str(error)[:120]
+{"created": [m["refPath"] for m in made], "bones": await call_tool(SK + "GetBoneNames", mesh=mesh), "physics": physics}
 ```
+
+- A Blender armature object named "Armature" adds no bone. Any other name becomes an extra root bone
+  ("Rig", then `root`, `tip`).
+- A physics asset is created beside the mesh but not assigned to it.
+
+### 5. Rename, tag, validate, clean redirectors
 
 ```python
-# execute_tool_script: P7b dependencies and referencers (after a registry rescan)
-import json
-
-AT = "editor_toolset.toolsets.asset.AssetTools."
-SM = "editor_toolset.toolsets.static_mesh.StaticMeshTools."
-MESH = "/Game/PipeScripts/Props/SM_Prop_Crate"
-
-
-def call(tool, **args):
-    r = execute_tool(tool, json.dumps(args))
-    return r["returnValue"] if "returnValue" in r else None
-
-
-def run():
-    ref = {"refPath": MESH + "." + MESH.rsplit("/", 1)[-1]}
-    out = {"dependencies": call(AT + "get_dependencies", asset_path=MESH), "referencers": {}}
-    for slot in call(SM + "get_material_slots", mesh=ref):
-        mat = call(SM + "get_material", mesh=ref, slot_name=slot)["refPath"].split(".")[0]
-        out["referencers"][mat] = call(AT + "get_referencers", asset_path=mat)
-    return out
+AT = "EditorToolset.AssetToolset."
+OLD, NEW = "/Game/Props/Ball/SM_Ball", "/Game/Props/Final/SM_Prop_Ball"
+await call_tool(AT + "CreateFolder", path=NEW.rsplit("/", 1)[0])
+await call_tool(AT + "Move", path=OLD, newPath=NEW)
+await call_tool(AT + "UpdateMetadataTags", assetPath=NEW,
+                setTags=[{"key": "Source", "value": "generated"}, {"key": "Reviewed", "value": "no"}])
+await call_tool(AT + "SaveAsset", assetPath=NEW)
+await call_tool(AT + "FixUpRedirectors", path="/Game/Props", bDeleteRedirectors=True)
+check = await call_tool(AT + "ValidateAssets", assetPaths=[NEW])
+{"old": await call_tool(AT + "Exists", path=OLD), "new": await call_tool(AT + "Exists", path=NEW),
+ "tags": await call_tool(AT + "GetMetadataTags", assetPath=NEW),
+ "invalid": check["numInvalid"], "errors": check["errors"]}
 ```
 
-### P8. Importers and settings
+- `FindAssets` listed only saved assets. For unsaved ones use the import's return value or
+  `unreal.EditorAssetLibrary.list_assets(folder)`.
+- `GetDependencies` and `GetReferencers` answered empty in the script that saved the asset and
+  correctly in the next call: ask in a second script.
 
-```json
-PluginToolset.ListDiscoveredPlugins {}
-PluginToolset.IsEnabled            {"pluginName": "Interchange"}         -> true
-ConfigSettingsToolset.ListContainers {}
-ConfigSettingsToolset.ListCategories {"containerName": "Project"}
-```
-
-Run on 5.8.3, base project: Interchange, InterchangeEditor, GLTFExporter, PythonScriptPlugin and
-DataValidation are enabled; the legacy `GLTFImporter` plugin is not installed (glTF import is
-Interchange's own translator). `IsEnabled` on a name that is not installed errors, so list first.
-Containers: `Editor`, `InputBinding`, `Project`; `Project` holds the categories `Editor`, `Engine`,
-`Game`, `Platforms`, `Plugins`, `Project`.
-
-As one script (run on 5.8.3, 1 call instead of 10):
+### 6. Presets and stacks (Python inside the same call)
 
 ```python
-# execute_tool_script: P8 importers and settings
-import json
+import sys
+sys.path.insert(0, "/abs/skills/scenario-unreal-pipeline-automation/scripts")
+import unreal
+import ue_pipeline as P
 
+GLB, OBJ = "/abs/in/crate2.glb", "/abs/in/crate_plain.obj"
+GLTF_SECOND = "/Interchange/Pipelines/DefaultGLTFPipeline"
+P.ensure_pipeline_preset("/Game/Pipelines/PL_Gltf", source=P.GLTF_PIPELINE)
+preset = unreal.load_asset("/Game/Pipelines/PL_Gltf")
+preset.material_pipeline.set_editor_property("import_materials", True)
+glb = P.import_source(GLB, "/Game/Props/Preset", ["/Game/Pipelines/PL_Gltf", GLTF_SECOND])
+
+P.ensure_pipeline_preset("/Game/Pipelines/PL_ObjMeters", source="/Interchange/Pipelines/DefaultFBXOBJAssetsPipeline")
+meters = unreal.load_asset("/Game/Pipelines/PL_ObjMeters")
+meters.set_editor_property("import_offset_uniform_scale", 100.0)
+meters.set_editor_property("import_offset_rotation", unreal.Rotator(roll=90, pitch=0, yaw=0))
+obj = P.import_source(OBJ, "/Game/Props/PresetObj", "/Game/Pipelines/PL_ObjMeters")
+box = [o for o in obj if isinstance(o, unreal.StaticMesh)][0].get_bounding_box()
+parents = {o.get_name(): o.get_editor_property("parent").get_name() for o in glb if isinstance(o, unreal.MaterialInstanceConstant)}
+{"glb": [o.get_path_name() for o in glb], "parents": parents, "obj_max": [round(v, 1) for v in box.max.to_tuple()],
+ "stack_glb": P.default_stack(GLB)}
+```
+
+`override_pipelines` replaces the whole stack. The glTF default stack has two pipelines: with the
+preset alone the parent became `PBRSurfaceMaterial_MR`; with `DefaultGLTFPipeline` passed after it,
+the stock parent `MI_Default_Opaque_DS` stayed.
+
+### 7. Importers and settings
+
+```python
 PT = "PluginToolset.PluginToolset."
-CS = "ConfigSettingsToolset.ConfigSettingsToolset."
-WANTED = ["Interchange", "InterchangeEditor", "GLTFImporter", "GLTFExporter", "PythonScriptPlugin", "DataValidation"]
-
-
-def call(tool, **args):
-    r = execute_tool(tool, json.dumps(args))
-    return r["returnValue"] if "returnValue" in r else None
-
-
-def run():
-    found = call(PT + "ListDiscoveredPlugins")
-    plugins = {n: (call(PT + "IsEnabled", pluginName=n) if n in found else "not installed") for n in WANTED}
-    containers = call(CS + "ListContainers")
-    return {"plugins": plugins, "containers": containers,
-            "categories": {k: call(CS + "ListCategories", containerName=k) for k in containers}}
+found = await call_tool(PT + "ListDiscoveredPlugins")
+wanted = ["Interchange", "GLTFImporter", "USDImporter", "DataValidation", "PythonAutomationTest"]
+plugins = {n: (await call_tool(PT + "IsEnabled", pluginName=n)) if n in found else "not installed" for n in wanted}
+hits = await call_tool("ConfigSettingsToolset.ConfigSettingsToolset.SearchSettings", query="interchange")
+{"plugins": plugins, "settings": [(h["containerName"], h["categoryName"], h["sectionName"], h["propertyName"]) for h in hits][:8]}
 ```
 
-## When to use Python or a commandlet instead
-
-- **glTF, audio, and anything with an import preset:** Python only (`AssetImportTask` with
-  `automated`, `replace_existing`, `save`; or `InterchangeManager.import_asset` with
-  `ImportAssetParameters`). In an editor session, a project-local `run_python` tool reaches the same
-  API.
-- **More than a handful of files:** the headless job (`ue_pipeline_job.py import`), chunks of 25,
-  one report; one MCP call per property per asset does not scale.
-- **Mesh edits in a commandlet:** `StaticMeshEditorSubsystem` is None there, and the deprecated
-  `EditorStaticMeshLibrary` refuses: `get_lod_count`, `set_lods` and `add_simple_collisions` return
-  -1 and `get_lod_screen_sizes` returns [] (run on 5.8.3). What works in a commandlet:
-  `StaticMesh.get_num_lods()`, setting the `lod_group` property (a `LargeProp` group rebuilt 1 LOD
-  into 4), reading `body_setup.agg_geom`. Build explicit LOD chains and add collision in an editor
-  (these MCP tools, or `ue_run` latent mode).
-- **Collision counts:** `get_simple_collision_count` read 0 (editor) and -1 (commandlet) on a mesh
-  that had one convex hull in `body_setup.agg_geom.convex_elems` (run on 5.8.3); count `agg_geom`
-  elements instead.
+`GLTFImporter` is not part of 5.9: glTF goes through Interchange. `USDImporter` is installed but
+off.

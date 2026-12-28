@@ -1,6 +1,6 @@
 ---
 name: scenario-unreal-world-building
-description: 'Use when building or fixing an Unreal Engine 5 level or open world: World Partition, OFPA, Data Layers, Level Instances, Packed Level Actors, HLOD, landscape size, heightmap import or clipping, edit layers, terrain material rules, foliage and grass, a PCG forest or rock scatter, runtime GPU grass, Nanite and tessellation choices, modular kits, a river or village, streaming pop-in, cells not loading, landscape black spots, "PCG shows nothing in the editor", a world too heavy to hand to lighting, or repeated geometry (pillars, posts, fences, walls with gates) that must come out with the right count and positions, built as instanced meshes and audited from the level, by Python or through Epic''s MCP scene, actor, primitive and PCG toolsets.'
+description: 'Use when building or fixing an Unreal Engine 5.9 or 5.8 level or open world: World Partition, OFPA, Data Layers, Level Instances, Packed Level Actors, HLOD, landscape size, heightmap import or clipping, edit layers, terrain material rules, foliage and grass, a PCG forest or rock scatter, runtime GPU grass, Nanite and tessellation choices, modular kits, a river or village, streaming pop-in, cells not loading, landscape black spots, "PCG shows nothing in the editor", a world too heavy to hand to lighting, or repeated geometry (pillars, posts, fences, walls with gates) that must come out with the right count and positions, built as instanced meshes and audited from the level, by Python or through Epic''s MCP scene, actor, primitive and PCG toolsets.'
 license: MIT
 ---
 
@@ -9,21 +9,20 @@ license: MIT
 Expert level here means a world sized by rule, placed by tier of importance, streamed and budgeted
 from the first map, and changed by script region by region, never by hand-selecting thousands of
 actors. The environment artist decides what stays manual, what is baked and what is generated at
-runtime, then proves every choice with a count, a trace or a screenshot. Target: UE 5.8 on macOS
-Apple Silicon. If a sibling skill named here is missing from your available skills, load it with
-`skill_get` (Scenario MCP) or ask the user to install it
+runtime, then proves every choice with a count, a trace or a screenshot. Target: UE 5.9 on macOS
+Apple silicon; 5.8 differences are marked. If a sibling skill named here is missing from your
+available skills, load it with `skill_get` (Scenario MCP) or ask the user to install it
 (https://github.com/scenario-labs/skills#install); unattended, proceed from tool schemas and flag
 the gap.
 
-**REQUIRED BACKGROUND:** scenario-unreal-expert (channels, review loop, 5.8 traps). Toolkit:
+**REQUIRED BACKGROUND:** scenario-unreal-expert (channels, review loop, version traps). Toolkit:
 [`scripts/ue_world.py`](scripts/ue_world.py)
 (`sys.path[:0] = ["<skills>/scenario-unreal-world-building/scripts", "<skills>/scenario-unreal-expert/scripts"]; import ue_world as W`)
 with `ue_run`, `ue_review`, `ue_audit`, `ue_stat`. A written plan names the engine call behind each
-`W.*` step (procedures P0 table). Epic's in-editor PCG skills and InstantLevelOperations skill, read
-through `ToolsetRegistry.AgentSkillToolset`, agree on scripted graph building; where they assume
-more, the 5.8.3 runs decide (see "Epic's PCG skills, checked").
-
-**Status (2026-10-21):** what ran in Unreal and what did not:
+`W.*` step (procedures P0 table). **Status (2026-12-28, UE 5.9.0, macOS 27.3, Apple silicon,
+offscreen):** a World Partition map, grid, landscape with a sculpted layer, instanced pieces, Data
+and HLOD layers, a level instance, a small PCG graph and the builders ran. Forest and runtime grass
+graphs, rivers, materials and packaged streaming did not. Details:
 [`references/sources.md`](references/sources.md).
 
 ## Stance (the expert delta)
@@ -70,25 +69,21 @@ more, the 5.8.3 runs decide (see "Epic's PCG skills, checked").
   [00:22:34]). Village paths join the nearest built path (Oztalay [00:20:01]); fences follow a
   spline grammar [00:18:51].
 
-## Repeated geometry and the audit (run on 5.8.3)
+## Repeated geometry and the audit (run on 5.9.0)
 
 Most build errors are arithmetic (11 pillars for 12, a wall half its length): plan the numbers,
 build, read the level back, compare.
 
-- **Numbers on the host:** `W.ring_layout(n, radius, centre)`, `W.line_layout(n, start, end)`,
+- **Numbers:** `W.ring_layout(n, radius, centre)`, `W.line_layout(n, start, end)`,
   `W.wall_with_gate(length, gate_width, gate_centre)` (segments plus gate equal the wall).
-- **One instanced component per repeated mesh,** never N actors. MCP: an `Actor`, `add_component`
-  `InstancedStaticMeshComponent`, `set_properties` `StaticMesh` and `PerInstanceSMData` as matrices,
-  `[{"transform": {"xPlane": {"x": sx, "y": 0, "z": 0, "w": 0}, "yPlane": {...sy...}, "zPlane": {...sz...}, "wPlane": {"x": tx, "y": ty, "z": tz, "w": 1}}}]`
-  (`W.ism_matrix`), local to the component. A `{"Transform": {"Translation"...}}` form changes
-  nothing. **A write that grows the array leaves its last new entry at the actor origin with the
-  count still right: write the same array twice** (W1). Python: `W.add_instanced_mesh` (no such
-  trap).
-- **Audit from the level:** read `PerInstanceSMData` (or `W.instance_positions`) and run
-  `W.position_audit(expected, actual, tol)` plus `W.count_audit(brief, W.level_counts(...))`; walls
-  from component location and scale (the engine cube is 100 cm). `get_actor_bounds` includes a
-  phantom 256 cm box at an empty root: never audit with it. `find_actors` `name` matches label
-  substrings.
+- **One instanced component per repeated mesh,** never N actors:
+  `W.add_instanced_mesh(actor, mesh, items)` inside `execute_python`. Through MCP `SetProperties`, a
+  first `PerInstanceSMData` write leaves every new entry at the actor origin with the count right:
+  write the same array twice.
+- **Audit from the level:** `W.instance_positions`, then `W.position_audit(expected, actual, tol)`
+  and `W.count_audit(brief, W.level_counts(...))`; walls from component location and scale (the
+  engine cube is 100 cm). Actor bounds include a phantom 256 cm box at an empty root: never audit
+  with them.
 
 ## Establish first
 
@@ -100,31 +95,27 @@ build, read the level back, compare.
 | Terrain features, Experimental tolerance | Landscape vs Mesh Terrain; Nanite Foliage, PVE, FastGeo | Landscape; no Experimental feature for shipping                         |
 | Manual vs procedural, source control     | graph scope, who commits generated PCG                  | hand: village layout, river, roads, hero areas; builders own generation |
 
-## Workflow
+## Steps
 
-**MCP first:** actors, instanced meshes, primitives, tags, folders, PCG graphs and every read-back
-go through the toolsets with the JSON in
-[`references/mcp-world-building.md`](references/mcp-world-building.md); four or more toolset calls
-in a row go through ONE `ProgrammaticToolset.execute_tool_script` script (define `run()`, call
-`execute_tool(name, json_string)`, return a dict; imports json, math, re, time, datetime, copy
-only), as its W1 to W4 scripts do (36 calls for all nine recipes). A failing tool aborts the script
-and cannot be caught inside it: keep expected failures as single calls, and read results that need
-editor ticks (PCG output, navmesh) in the next call. Level and map creation, World Partition, Data
-Layer, HLOD and nav helpers go through editor Python (`import ue_world as W`; code in
-[`references/procedures.md`](references/procedures.md), P-numbers).
+**Channel.** Editor open: Epic's MCP server. Put four or more calls, `ue_world` included, in one
+`execute_python` script (`await call_tool(...)`, full `unreal` module):
+[`references/mcp-world-building.md`](references/mcp-world-building.md) has the recipes (5.8:
+[`references/mcp-world-building-5.8.md`](references/mcp-world-building-5.8.md)). Read results that
+need editor ticks (PCG points, navmesh) in the next call. Editor closed: jobs and builders through
+`ue_run`. Code: [`references/procedures.md`](references/procedures.md), P-numbers.
 
 1. **Brief as a world spec** (P1), like `W.U1_EXAMPLE_SPEC`; `W.probe()` once per install. GATE:
    `W.check_world_spec(spec)["ok"]`, info findings answered.
-2. **Map** (P2). `W.new_open_world_map(path)` from `/Engine/Maps/Templates/OpenWorld` (run on
-   5.8.3); old levels through `W.convert_args(..., report_only=True)` first. GATE:
-   `W.wp_facts_check(W.world_facts())` clean; PIE screenshot with
-   `wp.Runtime.ToggleDrawRuntimeHash2D`.
+2. **Map** (P2). `W.new_open_world_map(path)` from `/Engine/Maps/Templates/OpenWorld`; old levels
+   through `W.convert_args(..., report_only=True)` first. GATE: `W.wp_facts_check(W.world_facts())`
+   clean; PIE screenshot with `wp.Runtime.ToggleDrawRuntimeHash2D`.
 3. **Terrain** (P3, P4). DCC heightmap or the blockout `W.valley_heightmap`; `W.export_heightmap`
-   fits Z and actor Z to the real range. Creation is one Landscape mode step (Location Z =
-   `actor_z_cm`, Scale Z = `z_scale`) (the 5.8.3 MCP catalog has no landscape tool). Edit layers
-   Base, Sculpt Details, Paint, Splines, Patches. River (Water Body River or a Splines-layer spline)
-   before heavy painting. Then the landscape builder. GATE: `W.heightmap_clip_gate` empty (0 clipped
-   pixels) before import; `W.landscape_facts()` matches plan, scale and location;
+   fits Z and actor Z to the real range. Create, import and sculpt by script on 5.9:
+   `W.create_landscape` (`unreal.LandscapeEditorSubsystem`, Experimental); on 5.8, one Landscape
+   mode step (Location Z = `actor_z_cm`, Scale Z = `z_scale`). Edit layers Base, Sculpt Details,
+   Paint, Splines, Patches. River (Water Body River or a Splines-layer spline) before heavy
+   painting. Then the landscape builder. GATE: `W.heightmap_clip_gate` empty (0 clipped pixels)
+   before import; `W.landscape_facts()`, summed over the proxies, matches plan, scale and location;
    `W.landscape_material_check` clean; Layer Debug, cliff close-up, grass in sun, mannequin at 2, 10
    and 100 m.
 4. **Organization** (P5, P6). Editor Data Layers per family; HLOD layers from `W.hlod_plan`;
@@ -151,38 +142,39 @@ Layer, HLOD and nav helpers go through editor Python (`import ue_world as W`; co
    `W.generation_lead_check` with latency measured on a Test build.
 9. **Builds** (P11).
    `for name, args in W.build_pipeline(map, graphs): ue_run.run_commandlet(uproject, name, args)`:
-   landscape, PCG, HLOD. GATE: exit 0 each; HLOD actors per layer counted; `W.changelist_check`,
-   then submit from the editor.
+   landscape, PCG, HLOD. GATE: exit 0 each; PCG log without "No components found to generate" (it
+   still exits 0); HLOD actors per layer counted; `W.changelist_check`, then submit from the editor.
 10. **Review and handoff** (P12 to P14). `W.tour(...)` with `W.REVIEW_CONSOLE` passes,
-    `ue_review.image_checks` on every shot, then look;
-    `W.world_rules_check(W.world_census(), vocab)`; `W.budget_sheet`, `W.lighting_handoff`. GATE:
-    critique rubric passes; nothing reported done without a capture.
+    `ue_review.image_checks` on every shot, then look (idle offscreen editor: `ue_review.redraw`
+    first); `W.world_rules_check(W.world_census(), vocab)`; `W.budget_sheet`, `W.lighting_handoff`.
+    GATE: critique rubric passes; nothing reported done without a capture.
 
 ## Numbers
 
-| Value                   | Setting                                                 | Relative to / source                                                                   |
-| ----------------------- | ------------------------------------------------------- | -------------------------------------------------------------------------------------- |
-| Landscape 2 km          | 2017 x 2017, 63 quads, 2x2, 256 of max 1024 components  | 1 m quads (Landscape doc)                                                              |
-| Z scale                 | span cm / 512 x 1.02; actor Z at the span midpoint      | 16-bit heights (doc); headroom [added]                                                 |
-| Template grid           | cell 25,200 cm, range 76,800 cm                         | MainGrid RuntimePartitionLHGrid, run on 5.8.3 (the 5.1 talk said 25,600)               |
-| PCG partition grid      | 25,600 cm                                               | PCG World Actor `partition_grid_size` (Oztalay frame 00:23:16; 5.8.3 default not read) |
-| Hierarchical grids      | unbounded, 128 m, 32 m                                  | runtime grass (icIFFlOyob4 [00:08:39])                                                 |
-| Grass rings             | dense to 128 m, sparse to 256 m                         | icIFFlOyob4 [00:15:30]                                                                 |
-| Instances per 32 m cell | 10k to 20k fine                                         | base PS5, 5.6 demo [00:30:26]                                                          |
-| `pcg.FrameTime`         | 5 ms default; 2 ms in the demo                          | 5.6 notes; base PS5 [00:26:24]                                                         |
-| Height upload           | about 0.5 ms game thread per 32 m cell                  | base PS5 [00:24:12]                                                                    |
-| Streamed instances      | 16 million hard limit                                   | Nanite doc                                                                             |
-| Nanite construction     | 250 MB vs 12 MB, same look                              | 6igUsOp8FdA [00:02:46]                                                                 |
-| Nanite Assemblies       | 5 to 10% of asset size; 200 to 1,000 wind bones         | aZr-mWAzoTg [00:07:13] [00:09:51]                                                      |
-| Dicing rate             | 2; slower below 2 and above about 5 or 6                | 6igUsOp8FdA [00:29:53]                                                                 |
-| Displacement center     | 0.5 ground, 1 vertical rock, per layer                  | collision surface [00:22:58]                                                           |
-| Terrain specular        | 0.02 (Sensei); 0.5 as a cavity-driven ceiling (Cloward) | 5ju7wyvZGBI [00:11:12]; 0L5Azq6ugyo [00:01:19]                                         |
-| Tick aggregation        | above 10 to 15 placed instances                         | Dark [00:23:04]                                                                        |
-| Mobile landscape        | 3 layers, 16 samplers                                   | ES3.1 (doc)                                                                            |
+| Value                   | Setting                                                 | Relative to / source                                                         |
+| ----------------------- | ------------------------------------------------------- | ---------------------------------------------------------------------------- |
+| Landscape 2 km          | 2017 x 2017, 63 quads, 2x2, 256 of max 1024 components  | 1 m quads (Landscape doc)                                                    |
+| Z scale                 | span cm / 512 x 1.02; actor Z at the span midpoint      | 16-bit heights (doc); headroom [added]                                       |
+| Template grid           | cell 25,200 cm, range 76,800 cm                         | Open World template, run on 5.9.0 (the 5.1 talk said 25,600)                 |
+| Blank WP map grid       | cell 12,800 cm, range 25,600 cm                         | `new_level` or MCP `CreateLevel`, run on 5.9.0                               |
+| PCG partition grid      | 25,600 cm                                               | PCG World Actor `partition_grid_size` (Oztalay frame 00:23:16; run on 5.9.0) |
+| Hierarchical grids      | unbounded, 128 m, 32 m                                  | runtime grass (icIFFlOyob4 [00:08:39])                                       |
+| Grass rings             | dense to 128 m, sparse to 256 m                         | icIFFlOyob4 [00:15:30]                                                       |
+| Instances per 32 m cell | 10k to 20k fine                                         | base PS5, 5.6 demo [00:30:26]                                                |
+| `pcg.FrameTime`         | 5 ms default; 2 ms in the demo                          | 5.6 notes; base PS5 [00:26:24]                                               |
+| Height upload           | about 0.5 ms game thread per 32 m cell                  | base PS5 [00:24:12]                                                          |
+| Streamed instances      | 16 million hard limit                                   | Nanite doc                                                                   |
+| Nanite construction     | 250 MB vs 12 MB, same look                              | 6igUsOp8FdA [00:02:46]                                                       |
+| Nanite Assemblies       | 5 to 10% of asset size; 200 to 1,000 wind bones         | aZr-mWAzoTg [00:07:13] [00:09:51]                                            |
+| Dicing rate             | 2; slower below 2 and above about 5 or 6                | 6igUsOp8FdA [00:29:53]                                                       |
+| Displacement center     | 0.5 ground, 1 vertical rock, per layer                  | collision surface [00:22:58]                                                 |
+| Terrain specular        | 0.02 (Sensei); 0.5 as a cavity-driven ceiling (Cloward) | 5ju7wyvZGBI [00:11:12]; 0L5Azq6ugyo [00:01:19]                               |
+| Tick aggregation        | above 10 to 15 placed instances                         | Dark [00:23:04]                                                              |
+| Mobile landscape        | 3 layers, 16 samplers                                   | ES3.1 (doc)                                                                  |
 
 ## Quality gates
 
-- **Measurable:** the workflow checks (all `W.*_check`, `heightmap_clip_gate`, `pcg_graph_lint`,
+- **Measurable:** the checks (all `W.*_check`, `heightmap_clip_gate`, `pcg_graph_lint`,
   `find_gpu_transfers`); `ue_audit` on imports; builders exit 0; `stat unit`, `stat gpu` per
   viewpoint; PCG time in Insights on a Test build; `-trace=WorldStreaming`; `wp.Runtime.HLOD 0/1`
   A/B.
@@ -191,8 +183,6 @@ Layer, HLOD and nav helpers go through editor Python (`import ue_world as W`; co
   [`references/critique.md`](references/critique.md).
 
 ## Common mistakes
-
-Full table: `references/critique.md`.
 
 | Mistake                                             | What it looks like                   | Fix                                             |
 | --------------------------------------------------- | ------------------------------------ | ----------------------------------------------- |
@@ -206,16 +196,14 @@ Full table: `references/critique.md`.
 | Cull or draw distance on Nanite                     | no thinning, rings do not hand over  | HLOD, generation radius per ring                |
 | Select-all edits on a big map                       | editor stalls                        | `W.region_batch` or a builder                   |
 
-## Epic's PCG skills, checked (run on 5.8.3)
+## PCG by script (run on 5.9.0)
 
-- Scripted graph building in one `execute_tool_script`: agreed (W4). Native node names carry spaces
-  ("Create Points Grid"); add a Static Mesh Spawner with `"{}"` and set its mesh on the selector
-  object `GetNodeInfo` names.
-- Primitive subgraphs and instant graphs need the PCGPrimitives plugin: off in a blank project,
-  `ListAvailableSubgraphs` returns `[]`. Enabled, it lists the subgraphs and 13 instant graphs; ask
-  before enabling it in someone's project.
-- `RunPCGInstantGraph` returned ok with Error messages and still spawned an actor: read its messages
-  and list the level.
+- Build the graph in one script (W6). Node types carry spaces ("Create Points Grid"); set a Static
+  Mesh Spawner's mesh on its selector object; `ExecuteGraphInstance` takes the component, not the
+  volume.
+- Epic's ready subgraphs and instant graphs need the PCGPrimitives plugin, off by default. Ask
+  before enabling it. Unattended, leave it off, use native nodes, report it.
+- `RunPCGInstantGraph` can return ok and still leave an actor: list the level.
 
 ## Handoffs
 
@@ -224,26 +212,26 @@ scenario-unreal-materials; delivers the map and `W.lighting_handoff` to
 scenario-unreal-lighting-rendering, `W.budget_sheet` to scenario-unreal-performance. Details:
 `references/procedures.md`, Handoffs.
 
-## UE 5.8 notes
+## Version notes
 
-- New WP maps use the runtime hash with partitions (5.4): Python cannot read them on 5.8.3;
-  `world_facts()` returns the RuntimeHashSet path, read `runtimePartitions`, then the `mainLayer`
-  object's `cellSize` and `loadingRange` with `ObjectTools.get_properties` (run on 5.8.3). No
-  `unreal.LevelInstanceSubsystem` in 5.8.3 Python.
+- 5.9: `W.runtime_partitions()` reads cells and ranges (`unreal.WorldPartitionSubsystem`);
+  `unreal.LevelInstanceSubsystem` is exposed. On 5.8 neither is: `world_facts()` returns the hash
+  path to read through MCP.
 - PCG on by default; PCG Python Data Processor, PCG Builder Volume; landscape cache opt-in since 5.6
   (runtime CPU reads fail without it).
-- Edit layers mandatory (5.7); `landscape.ForceLayersFullUpdate` replaces `ForceLayersUpdate`;
-  `WorldPartitionLandscapeBuilder` (5.7); water brushes force a global merge.
+- Edit layers mandatory (5.7); force a merge with `landscape.ForceLayersFullUpdate`
+  (`ForceLayersUpdate` is gone in 5.9); `WorldPartitionLandscapeBuilder` (5.7); water brushes force
+  a global merge.
 - HLOD: Build HLOD for Selection or Region, `bForceRayTracingFarField`, Custom HLOD actors (5.7);
-  `HLODLayerType.MESH_APPROXIMATE` exists on 5.8.3 though the saved doc lists three types.
+  `HLODLayerType.MESH_APPROXIMATE` exists though the doc lists three types.
 - Experimental: Mesh Terrain, Nanite Foliage, PVE, FastGeo, World Streaming Insights. Mac: Nanite
   and VSM Beta on M2 or newer; cook platform `Mac`.
 
 ## References
 
 - [`references/expert-notes.md`](references/expert-notes.md): judgment by expert, with timestamps.
-- `references/mcp-world-building.md`: intent table, signatures, W1 to W4 scripts run on 5.8.3,
-  traps, Epic PCG skills checked.
+- `references/mcp-world-building.md`: intent map, recipes W1 to W7 run on 5.9.0, traps. The `-5.8`
+  page: the same for 5.8.
 - `references/procedures.md`: P0 to P14, full code, engine calls behind the toolkit, tests, status,
   handoffs.
 - `references/critique.md`: the rubric for each gate, full common-mistakes table.

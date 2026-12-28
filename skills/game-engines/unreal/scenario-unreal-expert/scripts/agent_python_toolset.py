@@ -1,10 +1,11 @@
 """
-agent_python_toolset: a project-local MCP toolset that runs Python in the open editor.
+agent_python_toolset: a project-local MCP toolset that runs Python in the open editor, for 5.8.
+On 5.9 use Epic's own PythonScriptingTools.execute_python, unless variables must persist.
 
 STATUS: run in Unreal Engine 5.8.3 (macOS, headless editor) on 2026-10-21: registered as
 `agent.AgentPythonToolset`, listed by Epic's list_toolsets, `run_python` executed code with the
 unreal module, kept variables between calls, returned print output and `result`, and raised a
-traceback on error. Not tried: 5.6 and 5.7 (no Toolset Registry there), Windows, Linux.
+traceback on error. It still registers and runs on 5.9.0 (2026-12-28). Not tried: 5.6 and 5.7 (no Toolset Registry there), Windows, Linux.
 
 Why: Epic's 5.8 toolsets cover many edits but none executes editor Python (execute_tool_script is a
 sandbox without the unreal module), and Python Remote Execution needs a project setting, a matching
@@ -26,7 +27,7 @@ The `agent.` prefix comes from this file's name, not the class: keep the file na
 and ue_env.install_python_toolset must change with it.
 """
 
-__version__ = "0.2.1"
+__version__ = "0.3.0"  # 2026-12-28, Unreal Engine 5.9
 import contextlib
 import io
 import traceback

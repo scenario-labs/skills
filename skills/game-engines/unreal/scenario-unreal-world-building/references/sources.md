@@ -48,13 +48,13 @@ Nanite, macOS) and the release-note excerpts `sources/docs/versions__ue-5.4-rele
 ## Revision history
 
 - 2026-09-24, v0.2 refactor after the U1 blind grade (`tests/grading/U1_grade.md`) and the GREEN
-  heightmap bug (`tests/OPEN_ISSUES.md`): Z scale and actor Z now derived from the exported height
-  range with a 0-clipped-pixel gate (the v1 P3 settings clipped 123,356 pixels at Z 100); added from
-  the cited notes: Nanite construction audit, PCG Data Layer and HLOD Layer inheritance, terrain
-  specular, triplanar and anti-tiling, GPU grass mask from grass maps, Warn on Data Missing
-  Attribute, Distance bank thinning and understory Difference, PCG generation sources at teleports,
-  placeholder entries, recursive village paths and spline grammar fences, feet on displaced terrain
-  and per-layer displacement centers, HLOD coloration and proxy settings, Asset User Data and tick
+  heightmap bug: Z scale and actor Z now derived from the exported height range with a
+  0-clipped-pixel gate (the v1 P3 settings clipped 123,356 pixels at Z 100); added from the cited
+  notes: Nanite construction audit, PCG Data Layer and HLOD Layer inheritance, terrain specular,
+  triplanar and anti-tiling, GPU grass mask from grass maps, Warn on Data Missing Attribute,
+  Distance bank thinning and understory Difference, PCG generation sources at teleports, placeholder
+  entries, recursive village paths and spline grammar fences, feet on displaced terrain and
+  per-layer displacement centers, HLOD coloration and proxy settings, Asset User Data and tick
   aggregation, world-rule validators, generated PCG actors out of changelists, informed Nanite
   Foliage numbers, minimap virtual texture support, OFPA submits from the editor; corrected:
   displacement center per layer (1 on vertical rock), no distance culling or draw distance on Nanite
@@ -67,11 +67,33 @@ Nanite, macOS) and the release-note excerpts `sources/docs/versions__ue-5.4-rele
   against the engine (PCGPrimitives plugin needed). Every former [verify] is now a 5.8.3 fact or
   [not yet run].
 
+- 2026-12-28: moved to UE 5.9. `mcp-world-building.md` is new (W1 to W7), the 5.8 page is
+  `mcp-world-building-5.8.md`. Landscapes are created and sculpted by script; streaming cells are
+  read from Python. Fixed: PCG volume size (twice too large), PCG generation on 5.9, short wall
+  segments, instance counts of actors that share a label, region batches, the PCG builder's
+  component mode.
+
+## Verification status (2026-12-28, run on 5.9.0)
+
+macOS 27.3, Apple silicon, one offscreen editor session and one headless batch. Ran:
+
+- the seven MCP recipes, as written;
+- the Open World template and a blank World Partition map, with their grids;
+- landscape creation, heightmap import, a sculpt layer (seen in a frame);
+- Data Layer and HLOD layer helpers, `set_streaming`, a level instance, a navmesh, a merged actor;
+- a PCG grid of 16 points through MCP and through `spawn_pcg_volume` (seen in a frame);
+- `region_batch` with a read-only process, the census, the validator registration, the
+  `batch_nanite` dry run;
+- the landscape and HLOD builders. The PCG builder started but found nothing to generate.
+
+**[not yet run]**: the corrected PCG volume size and PCG builder switch, map conversion, river,
+landscape material and weightmaps, forest and grass graphs, a saving `batch_nanite` or
+`region_batch`, the tour loop, streaming in a packaged build.
+
 ## Verification status (2026-10-21, run on 5.8.3)
 
-Ran: the MCP recipes (`tests/code/unreal-world-building/live_mcp_recipes.py`, 10 of 10, scripts read
-from `references/mcp-world-building.md`): instanced ring, wall with gate, level audit, PCG grid, the
-Python instancing and nav helpers, the Open World template with its grid read, HLOD and Data Layer
-helpers, PCGPrimitives; offline checks pass on Python 3.9 and 3.14. **[not yet run]**: landscape
-import and edit layers, river, Level Instances, runtime grass, builder commandlets, region batches,
-validators (statuses per block in procedures).
+Ran: the MCP recipes (10 of 10, now in `mcp-world-building-5.8.md`): instanced ring, wall with gate,
+level audit, PCG grid, the Python instancing and nav helpers, the Open World template with its grid
+read, HLOD and Data Layer helpers, PCGPrimitives; offline checks pass on Python 3.9 and 3.14. **[not
+yet run]**: landscape import and edit layers, river, Level Instances, runtime grass, builder
+commandlets, region batches, validators (statuses per block in procedures).

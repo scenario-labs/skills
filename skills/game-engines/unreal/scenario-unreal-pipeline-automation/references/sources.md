@@ -86,11 +86,29 @@ notes; spoken names that captions garbled are marked.
   enum, no DO_NOT_IMPORT), commandlet-safe LOD and collision reads, OBJ and glTF scale facts. Every
   open name check resolved or marked [not yet run].
 
+- 2026-12-28: moved to UE 5.9. `references/mcp-pipeline.md` is new, the 5.8 page is
+  `mcp-pipeline-5.8.md`. Scripts: a new import refuses to replace assets (I04), skipped mesh edits
+  fail a headless job (E02), the material instance route imports materials, chunk saves no longer
+  skip re-parented instances.
+
+## Verification status (2026-12-28, run on 5.9.0)
+
+macOS 27.3, Apple silicon, Xcode 27.3, offscreen or headless. Ran:
+
+- the seven MCP recipes, as written;
+- master, preset, import, validation and contact sheet jobs (P2, P3, P5, P7), and P4 in an open
+  editor;
+- the default Interchange stacks for glTF, FBX, OBJ, PNG and WAV, and the collision fallback types;
+- Python validators through `init_unreal.py`, `DataValidation`, `ResavePackages`, a rename;
+- automation tests (P6): engine tests, a test runner file, a raise, a latent test;
+- a cook, and `BuildCookRun` for Mac Development. The app was not launched.
+
+**[not yet run]**: Gauntlet, P10 to P14, source control paths.
+
 ## Verification status (2026-10-21, run on 5.8.3)
 
-Ran: the MCP recipes (`tests/code/unreal-pipeline-automation/live_mcp_recipes.py`, 8 of 8), the
-end-to-end import job (`in_engine/run_in_unreal.py`: preset, import, textures, instances, class
+Ran: the MCP recipes (8 of 8), the end-to-end import job (preset, import, textures, instances, class
 rules, validators, report; every fixture expectation held), the generated-asset probes in a
-commandlet and a headless editor (`live_engine_checks.py`, `job_02_pipeline_overrides.py`). **[not
-yet run]**: the in-editor channel for the full job (P4), automation tests (P6), contact sheet (P7),
-resave, cook, package and boot (P8 commandlet, P9), P10 to P14.
+commandlet and a headless editor. **[not yet run]**: the in-editor channel for the full job (P4),
+automation tests (P6), contact sheet (P7), resave, cook, package and boot (P8 commandlet, P9), P10
+to P14.

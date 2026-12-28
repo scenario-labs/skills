@@ -3,12 +3,10 @@ ue_run: run one Python job inside Unreal Engine (headless commandlet, one-shot e
 ticking editor for latent work) and return one machine-readable result. The shared entry
 point for every scenario-unreal-* skill; also the commandlet and UAT runner.
 
-STATUS: not yet run in Unreal. Written 2026-09-24 before UE 5.8 was installed. The protocol,
-command builders, log scanning and JSON conversion ran offline against a fake UnrealEditor-Cmd
-(tests/code/unreal-expert/test_ue_run_offline.py); the v0.2 pass rule, strict mode, registry
-wait, -ScriptErrorsAreFatal and write-lock check in test_ue_run_protocol_offline.py. Flags
-marked [verify] are on the checklist in references/ue-5.8-traps.md. What each function wraps
-in engine terms: references/toolkit-map.md.
+STATUS: the three run_python modes, launch_editor (headless, offscreen) and stop_editor ran on UE
+5.9.0 on macOS (2026-12-28), a planted error included: it fails the job in commandlet and editor
+mode. run_commandlet and run_uat commands are not yet run on 5.9 from this module. What each
+function wraps in engine terms: references/toolkit-map.md.
 
 Modes (parent side, system python3):
   run_python(uproject, script, args=None, map=None, timeout=1800, mode="commandlet",
@@ -27,8 +25,8 @@ Modes (parent side, system python3):
                 the boot waits for warm-up ticks, then drives the job on a ticker; a job
                 whose main() is a generator gets one editor tick per `yield` (`yield 2.0`
                 waits about 2 s). Needed for screenshots and renders without a running
-                editor. The boot quits the editor when the job ends. [verify] -ExecCmds py
-                timing and quit_editor on 5.8; Epic discourages -ExecCmds py for work that
+                editor. The boot quits the editor when the job ends (26 s for two
+                screenshots of a small level on 5.9.0). Epic discourages -ExecCmds py for work that
                 must run at startup, which is why the boot defers everything to the ticker.
   run_commandlet(uproject, name, args=(), timeout=3600)   e.g. "DataValidation",
                 "ResavePackages", "WorldPartitionBuilderCommandlet", "cook"
@@ -40,7 +38,7 @@ Job protocol (inside Unreal):
   main(args) is called and its return value is the result; otherwise the value given to
   ue_run.result(obj), else the job's global `result`. ue_run.args() returns the args.
   Before the job, the boot waits for the Asset Registry scan
-  (AssetRegistryHelpers.get_asset_registry().wait_for_completion(), the pattern of the 5.8
+  (AssetRegistryHelpers.get_asset_registry().wait_for_completion(), the pattern of Epic's
   batch-processor example), then loads map= in commandlet mode (LevelEditorSubsystem.
   load_level). The boot writes the envelope to <job_dir>/result.json and prints it as the
   job's LAST line:  UE_RESULT {"ok": ..., "job_id": ..., "result": ..., "error": ..., ...}
@@ -71,7 +69,7 @@ log_path, log (scan_log summary: errors, warnings, python_errors, fatal, summary
 log_tail. ok is True only if this job's boot reported ok and the run did not time out.
 """
 
-__version__ = "0.2.1"  # Unreal Engine Expert Skills v0.2.1 (2026-10-21; v0.1 was 2026-09-24); refactor pass: job-bound UE_RESULT,
+__version__ = "0.3.0"  # 2026-12-28, Unreal Engine 5.9
 #                      registry wait recorded, -ScriptErrorsAreFatal, write-lock check, strict
 
 import inspect
@@ -188,7 +186,7 @@ _SUMMARY_RE = re.compile(r"\b(Success|Failure)\s*-\s*(\d+)\s+error\(s\),\s*(\d+)
 
 def scan_log(text, keep=50):
     """Summarize an Unreal log: error lines, warning count, LogPython errors, fatal flag and
-    the commandlet summary ('Success - 0 error(s), 3 warning(s)' [verify wording on 5.8]).
+    the commandlet summary ('Success - 0 error(s), 3 warning(s)' [verify wording]).
 
     Lines follow '[stamp][frame]LogCategory: Severity: message'; Display and plain lines
     have no severity word."""
@@ -260,9 +258,8 @@ def stage_job(script, args=None, map=None, mode="commandlet", wait_registry=True
     return d
 
 
-# -nosound: an agent run never makes noise. Modes that start the full editor (editor, latent, launch_editor)
-# add -RenderOffscreen unless window=True: live check on 5.8.3 macOS, no window and no focus steal, while a
-# plain launch opens a window over whatever the person is doing.
+# -nosound: an agent run never makes noise. Modes that start the full editor add -RenderOffscreen
+# unless window=True: a plain launch opens a window over whatever the person is doing.
 COMMON_FLAGS = ("-unattended", "-nosplash", "-nosound", "-stdout", "-FullStdOutLogOutput")
 
 
@@ -296,7 +293,7 @@ def build_python_command(engine, uproject, boot_path, map=None, mode="commandlet
     if mode in ("editor", "latent") and not window:
         cmd.append("-RenderOffscreen")
     if log_path:
-        cmd.append("-abslog=" + log_path)  # [verify] flag name on 5.8 Mac
+        cmd.append("-abslog=" + log_path)  # writes the log on 5.9.0 macOS
     cmd += list(extra)
     return cmd
 
@@ -439,11 +436,12 @@ def _spawn(cmd, log_file, timeout, env=None, echo=False, until_file=None, grace=
                                 env=env, start_new_session=True)
 
         def pump():
-            for raw in iter(proc.stdout.readline, b""):
-                line = raw.decode("utf-8", "replace")
-                fh.write(line)
-                if echo:
-                    sys.stdout.write(line)
+            with proc.stdout:
+                for raw in iter(proc.stdout.readline, b""):
+                    line = raw.decode("utf-8", "replace")
+                    fh.write(line)
+                    if echo:
+                        sys.stdout.write(line)
             fh.flush()
 
         th = threading.Thread(target=pump, daemon=True)
@@ -603,7 +601,7 @@ def run_commandlet(uproject, name, args=(), timeout=3600, engine=None, extra=(),
                    echo=False, job_dir=None, dry_run=False, lock_check="warn"):
     """Run `-run=<name>` headless. ok = exit code 0, no fatal line, summary not Failure.
 
-    Examples (flags from the batch sources, [verify] on 5.8 Mac):
+    Examples (flags from the batch sources, [verify] on Mac):
       run_commandlet(p, "DataValidation")                  C++ rules; Python validators
                                                            only if registered at startup
       run_commandlet(p, "ResavePackages", ["-fixupredirects", "-autocheckout",
@@ -659,13 +657,14 @@ def launch_editor(uproject, map=None, mcp_port=None, engine=None, extra=(), log_
     """Start an editor this process owns (for MCP, Remote Control or PythonRemote). For Remote
     Control use mode "offscreen": a -nullrhi editor may not start its server.
 
-    mode "headless" (default): UnrealEditor-Cmd with -nullrhi, no window, no rendering (checked on
-    5.8.3: the MCP server runs, about 30 s to listen); "offscreen": the full editor with -RenderOffscreen
-    (rendering, screenshots, no window, no focus steal); "window": a normal editor window, only when the
-    person asked to see it. mcp_port adds -ModelContextProtocolStartServer -ModelContextProtocolPort=N
-    (Unreal MCP doc), so no preference toggle is needed; the Unreal MCP and toolset plugins must be
-    enabled in the .uproject (ue_env.enable_plugins). Use a NEW port per launch: a port freed by a
-    killed editor can refuse to bind again. Returns a handle for stop_editor.
+    mode "headless" (default): UnrealEditor-Cmd with -nullrhi, no window, no rendering;
+    "offscreen": the full editor with -RenderOffscreen (rendering, screenshots, no window, no focus
+    steal); "window": a normal editor window, only when the person asked to see it. The MCP server
+    answers 16 to 26 s after launch on 5.9.0, about 30 s on 5.8.3. mcp_port adds -ModelContextProtocolStartServer -ModelContextProtocolPort=N
+    (Unreal MCP doc), so no preference toggle is needed. The Unreal MCP and toolset plugins are
+    on by default in 5.9; on 5.8 enable them in the .uproject (ue_env.enable_plugins)."offscreen" needs
+    Xcode's Metal Toolchain (ue_env.preflight), or the editor exits at startup. Use a NEW port per
+    launch: a port freed by a killed editor can refuse to bind again. Returns a handle for stop_editor.
     Do not launch a second editor on a project that is already open."""
     eng = _find_engine(engine)
     if mode not in ("headless", "offscreen", "window"):
@@ -689,7 +688,7 @@ def launch_editor(uproject, map=None, mcp_port=None, engine=None, extra=(), log_
 
 def stop_editor(handle, timeout=60.0):
     """Stop an editor started by launch_editor: SIGTERM to its group (UE requests a normal
-    exit on SIGTERM, run on 5.8.3), SIGKILL only after `timeout`; on Windows an immediate
+    exit on SIGTERM, exit code 0 on 5.9.0), SIGKILL only after `timeout`; on Windows an immediate
     terminate (_terminate_group). Prefer quitting from inside
     first (PythonRemote: unreal.SystemLibrary.quit_editor()). Unsaved work is the caller's
     responsibility: save before stopping."""
@@ -718,7 +717,7 @@ def args():
 
 
 def in_commandlet():
-    """True inside a -run= commandlet (no viewport, no rendering by default) [verify]."""
+    """True inside a -run= commandlet (no viewport, no rendering by default)."""
     try:
         import unreal
         cl = unreal.SystemLibrary.get_command_line()
@@ -775,7 +774,7 @@ def _envelope(spec):
 def wait_for_registry():
     """In Unreal: block until the Asset Registry has finished scanning, before any registry
     query. Headless commandlets start while the scan is still running, so queries can
-    silently miss assets; the 5.8 batch-processor example calls
+    silently miss assets; Epic's batch-processor example calls
     AssetRegistryHelpers.get_asset_registry().wait_for_completion() before get_assets.
     Falls back to search_all_assets(True) (synchronous scan) [added, verify]. The boot calls
     this before every job; call it yourself in code sent to a just-launched editor through
@@ -830,7 +829,7 @@ def _boot(spec):
 def _quit_editor():
     import unreal
     try:
-        unreal.SystemLibrary.quit_editor()  # [verify]
+        unreal.SystemLibrary.quit_editor()
     except Exception:
         unreal.SystemLibrary.execute_console_command(None, "QUIT_EDITOR")
 

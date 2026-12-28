@@ -1,11 +1,54 @@
-# UE 5.8 traps that break remembered code and old tutorials
+# UE 5.9 traps that break remembered code and old tutorials
 
-Load before writing Unreal code from memory, following a tutorial recorded before 5.8, or trusting a
-doc page that still shows UE4 paths. Every line is old habit, then the 5.8 fact, then the source.
-Source codes follow `sources/unreal-version-deltas.md` (rnXX = release notes of 5.X; py-ref, py-ed,
-rc, mcp, mrq-cli, sub, mac-req and the others are the saved 5.8 doc pages). `[added]` = not stated
-by a saved source; `[verify]` = check on the installed engine (the probe job
-`tests/code/unreal-expert/jobs/job_00_probe.py` answers most of them).
+Load before writing Unreal code from memory, running a script or tutorial made for 5.8 or older, or
+trusting a doc page that still shows UE4 paths. Every line is old habit, then the current fact, then
+the source. How far each fact was checked:
+
+- **[5.9]**: run on 5.9.0 (macOS 27.3, Apple silicon, 2026-12-28).
+- **[5.9 read]**: read in the 5.9.0 install (config, headers, console variables) or Epic's 5.9
+  release notes, not run.
+- **[5.8.3]**: run on 5.8.3 (2026-10-21), not yet run on 5.9.
+- No mark: from Epic's documentation or a talk, up to 5.8.
+- `[added]`: not stated by a saved source. `[verify]`: check on the installed engine.
+
+Source codes: rnXX = release notes of 5.X; py-ref, py-ed, rc, mcp, mrq-cli, sub, mac-req and the
+others are Epic doc pages listed in `sources.md`.
+
+## 0. What 5.9 changed for an agent
+
+- **Most MCP toolsets have new names, tools are PascalCase, arguments camelCase [5.9].** Toolsets
+  with a lowercase path (`state_tree_toolset.state_tree.StateTreeToolset`,
+  `animation_toolset.toolsets.controlrig.ControlRigTools`, `editor_toolset.toolsets.*`) keep
+  `snake_case`. A 5.8 name fails with "Toolset '...' not found" and the closest matches. Table:
+  `mcp-toolsets.md`, section "Renamed since 5.8.3".
+- **`describe_toolset` is gone [5.9]**: `describe_toolsets` (no schemas unless `include_schemas`)
+  and `describe_tools` (full schema of named tools).
+- **`ProgrammaticToolset` is gone [5.9]**: `PythonScriptingTools.execute_python` runs real editor
+  Python and replaces it, the project-local `run_python`, and most uses of Python Remote Execution.
+- **The MCP server starts with the editor [5.9 read]**, plugins on by default. It was opt-in on 5.8.
+  Two editors compete for port 8000: give yours `-ModelContextProtocolPort=N`.
+- **Early calls are refused [5.9]**: "running a slow task", or HTTP 400 `slowTaskInProgress`, until
+  the editor is loaded.
+- **A Mac without the Metal Toolchain cannot render [5.9]**: any editor that renders exits at launch
+  with "cannot execute tool 'metal' due to missing Metal Toolchain". Xcode 26 and later ship it
+  separately: ask the user to run `xcodebuild -downloadComponent MetalToolchain`. `-nullrhi` editors
+  and commandlets still run. `ue_env.preflight()` checks it.
+- **Embedded Python is 3.13, was 3.11 [5.9]**, at `Engine/Binaries/ThirdParty/Python3/3.13/`:
+  packages compiled for 3.11 need new builds.
+- **MCP imports do not save [5.9 read]**: `bSave` defaults to false on the import tools.
+- **Renderer [5.9 read]**: per-subsystem Lumen hardware ray tracing cvars are removed
+  (`r.Lumen.HardwareRayTracing` is the one switch); directional Virtual Shadow Maps use Stochastic
+  PCSS at Shadow Quality Low and Medium (`r.Shadow.Virtual.ProjectionMethodDirectional`); two
+  MegaLights culling cvars moved to `r.LightCulling.*`; ray traced AO, translucency and skylight
+  need `r.RayTracing.<name>.Supported=1`; new projects can pick the tone curve
+  (`r.DefaultFeature.TonemappingMethod`).
+- **Data cache [5.9 read]**: the file system DDC is deprecated for Zen; `DDC.MountPak` and
+  `DDC.UnmountPak` are removed.
+- **Renames in code [5.9 read]**: Mover `OnStart`/`OnEnd` are `OnActivated`/`OnDeactivated`;
+  Interchange joint and mesh bundle nodes are `InterchangeBoneNode` and
+  `InterchangeLODContainerNode`; Sequencer `SetMarkedFrameInSequence` is `SetMarkedFrameRange`;
+  Cascade calls moved from `GameplayStatics` to `CascadeFunctionLibrary`;
+  `RewindDebugger.DebugRender.*` is `UE.DebugDraw.*`.
 
 ## 1. Editor Python API
 
@@ -15,21 +58,24 @@ by a saved source; `[verify]` = check on the installed engine (the probe job
   `new_level(asset_path, is_partitioned_world=False)`, `save_current_level`,
   `save_all_dirty_levels`, `editor_play_simulate`, `editor_request_end_play`),
   `UnrealEditorSubsystem` for the editor world and primary viewport camera (py-ref; deltas, Python
-  section). The old class may still run with deprecation warnings [verify with hasattr]. Epic's own
-  5.8 samples still call it: the Python automation-test screenshot sample, the Control Rig samples,
-  the Remote Control doc (tests; cr; rc).
+  section). The old class still exists [5.9]. Epic's own samples still call it: the Python
+  automation-test screenshot sample, the Control Rig samples, the Remote Control doc (tests; cr;
+  rc).
 - **`unreal.EditorAssetLibrary.*`: prefer `EditorAssetSubsystem`**, same operations (`list_assets`,
   `does_asset_exist`, `rename_asset`, `duplicate_asset`, `save_asset`, `delete_asset`,
-  `find_package_referencers_for_asset`, `load_blueprint_class`). The 5.8 Python page still
-  recommends the library (py-ed § Working with Assets), so both exist; subsystems are the direction.
+  `find_package_referencers_for_asset`, `load_blueprint_class`). Both exist [5.9]; subsystems are
+  the direction.
 - `EditorStaticMeshLibrary` becomes `StaticMeshEditorSubsystem`; `EditorSkeletalMeshLibrary` becomes
-  `SkeletalMeshEditorSubsystem` [verify]; `EditorFilterLibrary.by_class` becomes `isinstance`
-  (deltas, deprecated list).
-- **Destructive calls with silent side effects** (5.8 API docstrings, py-ref): `load_level` closes
-  the current level WITHOUT saving; `delete_asset`, `delete_loaded_asset(s)`, `delete_directory` are
-  force deletes with no reference check, close asset editors and may clear the undo history;
-  `consolidate_assets` deletes and saves; spawning selects the new actor; `get_all_level_actors`
-  returns loaded actors only (World Partition cells not loaded are invisible).
+  `SkeletalMeshEditorSubsystem` (old and new names all exist [5.9]); `EditorFilterLibrary.by_class`
+  becomes `isinstance` (deltas, deprecated list).
+- **Destructive calls with silent side effects** (API docstrings, py-ref): `load_level` closes the
+  current level WITHOUT saving: a spawned actor was gone after the reload [5.9]. 5.9 adds a second
+  argument, `unreal.LevelEditorUnsavedChangesPolicy.FAIL`, `SAVE` or `DISCARD` (the default);
+  `delete_asset`, `delete_loaded_asset(s)`, `delete_directory` are force deletes with no reference
+  check, close asset editors and may clear the undo history; `consolidate_assets` deletes and saves;
+  spawning may select the new actor (it did not in an offscreen editor [5.9]);
+  `get_all_level_actors` returns loaded actors only (World Partition cells not loaded are
+  invisible).
 - `AssetImportTask.result` is deprecated: use `task.get_objects()`. `destination_name` is ignored
   when Interchange handles the file: the name comes from the pipeline, so import into a per-asset
   folder and rename, or configure the pipeline (py-ref).
@@ -54,15 +100,16 @@ by a saved source; `[verify]` = check on the installed engine (the probe job
 - Asset Registry filters take class paths (`TopLevelAssetPath`, `ARFilter.class_paths`), not class
   names (UE 5.1 change, py-ref § AssetRegistryHelpers; added).
 - Python 2 syntax in saved Epic samples (`print "x"`, `xrange` in the Datasmith and latent-test
-  pages) is a syntax error in the embedded Python 3.11.8 (py-ed; dsm; tests).
-- `unreal.Rotator` positional order is roll, pitch, yaw (run on 5.8.3: `Rotator(1, 2, 3)` has roll
-  1, pitch 2, yaw 3): pass keywords. `ue_review._rot` does.
-- **Found by running v0.1 in 5.8.3 (2026-10-21):** `unreal.ObjectRedirector` does not exist: detect
+  pages) is a syntax error in Python 3 (py-ed; dsm; tests).
+- `unreal.Rotator` positional order is roll, pitch, yaw (`Rotator(1, 2, 3)` has roll 1, pitch 2, yaw
+  3 [5.9]): pass keywords. `ue_review._rot` does.
+- **Found by running the toolkit [5.9]:** `unreal.ObjectRedirector` does not exist: detect
   redirectors by the asset registry class name `ObjectRedirector`.
   `LevelEditorSubsystem.set_level_viewport_fov(fov, viewport_config_key)` needs the key from
   `get_active_viewport_config_key()`. `Actor.add_component_by_class` is not exposed to Python:
   `SubobjectDataSubsystem.add_new_subobject` adds a component and it persists.
-  `PostProcessVolume.settings` returns a copy: assign it back after editing; `exposure_offset` is an
+  `PostProcessVolume.settings` must be assigned back after editing: a copy on 5.8.3, a live view
+  without change notification on 5.9 (`python-reliability.md` section 4); `exposure_offset` is an
   alias of `auto_exposure_bias`. A spawned DirectionalLight is already the atmosphere sun (index 0).
   `MoviePipelineQueueSubsystem`, `MoviePipelinePrimaryConfig` and `MovieGraphConfig` exist only when
   the `MovieRenderPipeline` plugin is enabled in the project. The commandlet can exit 1 after
@@ -97,9 +144,10 @@ by a saved source; `[verify]` = check on the installed engine (the probe job
   passed).
 - 5.6 lazy Python initialization: with `Engine.Python.IsEnabledByDefault` false, the commandlet and
   `-ExecutePythonScript` force-enable Python; otherwise pass `-EnablePython` (rn56 § Scripting).
-- Cooking inside the editor process is deprecated in 5.7 and removed in 5.9: cook with the
-  CookCommandlet or UAT. `-DDC=None` was removed in 5.8. Zen is the cooked output store by default
-  for new 5.8 projects; where cooked data lands is [verify] (the packaging page still shows
+- Cooking inside the editor process is deprecated since 5.7 and off by default
+  (`bDisableCookInEditor=true`), still present in 5.9 [5.9 read]: cook with the CookCommandlet or
+  UAT. `-DDC=None` was removed in 5.8. Zen is the cooked output store by default for new 5.8
+  projects; where cooked data lands is [verify] (the packaging page still shows
   `Saved/Sandboxes/Cooked-<Platform>`). Set `[Zen.AutoLaunch] LimitProcessLifetime=false` for CI
   (rn57; rn58 § Developer Iteration). Incremental cook for content iteration:
   `BuildCookRun -cookincremental` (Experimental 5.6, Beta 5.7 and 5.8, against Zen); the packaging
@@ -116,30 +164,31 @@ by a saved source; `[verify]` = check on the installed engine (the probe job
   Content a builder regenerates on CI, such as PCG partition actors, is not checked in (TbNZ4GKaTow
   [00:26:23]).
 - Profiling: the Session Frontend profiler and `stat startfile` are legacy; Unreal Insights plus
-  `-trace=` channels; 5.8 adds `TraceQuery` (utrace to JSONL) and `snapshothitches -start`
-  (Saved/Profiling/Hitches, needs `stat default`) (rn58 § Insights, Dev Tools). Set cvars at launch
-  with `-DPCVars=` (applies before init, can override read-only cvars), not `-ExecCmds` (C-AjCqjKRSs
-  [00:14:13]). 5.8 adds World Partition Insights (Spatial Profiler tab, trace channel
-  `WorldStreaming` [verify]) for per-cell streaming cost (Looman part 2). When instrumentation
-  cannot explain a hitch, add a sampling profiler: sampling is Beta inside Insights since 5.7; the
-  talk's standalone samplers (PIX, Superluminal) are Windows tools [added] (C-AjCqjKRSs [00:17:30]
-  to [00:18:58]).
+  `-trace=` channels, and over MCP `PerfToolset.*` (5.9). 5.8 introduced `TraceQuery` (utrace to
+  JSONL) as a program to build: it is not in the launcher installs of 5.8.3 or 5.9.0 [5.9].
+  `snapshothitches -start` writes Saved/Profiling/Hitches and needs `stat default` (rn58 § Insights,
+  Dev Tools). Set cvars at launch with `-DPCVars=` (applies before init, can override read-only
+  cvars), not `-ExecCmds` (C-AjCqjKRSs [00:14:13]). 5.8 adds World Partition Insights (Spatial
+  Profiler tab, trace channel `WorldStreaming` [verify]) for per-cell streaming cost (Looman part
+  2). When instrumentation cannot explain a hitch, add a sampling profiler: sampling is Beta inside
+  Insights since 5.7; the talk's standalone samplers (PIX, Superluminal) are Windows tools [added]
+  (C-AjCqjKRSs [00:17:30] to [00:18:58]).
 
 ## 3. Remote Control and MCP
 
-- **Remote Control server: probe before starting it.** Epic's quick start says it runs only once
-  started (`WebControl.StartServer` or `WebControl.EnableServerOnStartup`), but 5.8 also has the
-  setting 'Auto Start Web Server' (`bAutoStartWebServer`), so it may already listen. A `-nullrhi`
-  editor may not start it at all: use an offscreen editor. Off in packaged and `-game` builds unless
-  `-RCWebControlEnable -RCWebInterfaceEnable`. HTTP 30010 binds 127.0.0.1; the WebSocket server
-  (30020) has its own bind address setting (`RemoteControlWebsocketServerBindAddress`), so read it
-  before assuming loopback (rc; 5.8 C++ API reference, `URemoteControlSettings`).
-- **5.8: remote UFUNCTION execution is disabled by default**, re-allowable in Remote Control project
-  settings, with an allow list (rn58 § Motion Design, Virtual Production). Every 2022-era
-  `/remote/object/call` example fails on a fresh 5.8 project. The refusal reads "not allowed by
-  remote control settings (see 'Custom Allowed Remote Function Calls' or 'Allow Any Remote Function
-  Call')" (HTTP 400, run on 5.8.3). Property reads and transactional writes through
-  `/remote/object/property` worked.
+- **Remote Control server: probe before starting it [5.9].** With the plugin on, an offscreen editor
+  listens on 30010 (HTTP) and 30020 (WebSocket) by itself; with `-nullrhi` neither port opens.
+- **The WebSocket server is open to the local network by default [5.9].** 30020 binds every
+  interface. `RemoteControlWebsocketServerBindAddress=127.0.0.1` closes it only in
+  `Config/DefaultRemoteControl.ini`, section `[/Script/RemoteControlCommon.RemoteControlSettings]`
+  (`ue_env.set_ini_values`). In `DefaultEngine.ini` the same lines are ignored. Set it before the
+  first start with the plugin on.
+- **Every editor also listens on port 1985 (trace control), on every interface [5.9].** Not checked:
+  whether a setting closes it. On an untrusted network, block inbound 1985 in the firewall.
+- **Remote function calls are refused by default [5.9], since 5.8**: HTTP 400, "not allowed by
+  remote control settings". Allow them under 'Custom Allowed Remote Function Calls'. Console
+  commands need 'Allow Console Command Remote Execution' as well. Property reads and transactional
+  writes work without any setting.
 - Remote Control uses C++ names (`bSweep`, not `Sweep`), needs public EditAnywhere properties in the
   editor (BlueprintVisible in PIE and -game), calls static functions on the CDO
   (`/Script/Module.Default__Class`, Python classes at `/Engine/PythonTypes.Default__Class`), and PIE
@@ -147,23 +196,19 @@ by a saved source; `[verify]` = check on the installed engine (the probe job
   opt-in and added an option to block console commands over the web API (rn55); in 5.8
   `ExecuteConsoleCommand` needs 'Allow Console Command Remote Execution'
   (`bAllowConsoleCommandRemoteExecution`), separate from the remote-call permission.
-- **Epic Unreal MCP is Experimental** (plugin `ModelContextProtocol`); it has no tools alone: enable
-  `AllToolsets`, which pulls in `EditorToolset` (Epic's webinar called the Editor Toolset "missing
-  from the online documentation", k0tgmrBuIJc [00:06:00]; on 5.8.3 nothing extra is needed). Auto
-  Start Server is false by default; `127.0.0.1:8000/mcp`, HTTP and SSE only, no auth; Tool Search is
-  on and `tools/list` returns exactly three tools (`list_toolsets`, `describe_toolset`, `call_tool`,
-  1,377 bytes). Run on 5.8.3 with AllToolsets: 52 toolsets, 830 tools. Calls from separate sessions
-  run concurrently (four parallel 2 s scripts finished in 2.2 s; v0.1 said "serial on the game
-  thread", which was wrong): serialize calls that depend on each other. `describe_toolset` payloads
-  are large: Niagara system 112,601 tokens, Sequencer 42,010, Control Rig 27,990, Blueprint 25,646,
-  UMG 20,561, PCG 12,246 (estimates at 4 bytes per token). `ProgrammaticToolset.execute_tool_script`
-  is a sandbox (imports only json, math, re, time, datetime, copy; no `unreal` module): it batches
-  `execute_tool(fully_qualified_name, json_string)` calls inside a `run()` function and is not a way
-  to run editor Python.
+- **Epic Unreal MCP is Experimental** (plugin `ModelContextProtocol`); its tools come from
+  `AllToolsets`. 5.9: both on by default, server started with the editor. 5.8: enable both and start
+  the server. `127.0.0.1:8000/mcp`, HTTP and SSE only, no authentication. A client that accepts an
+  event stream and sends a progress token gets one instead of plain JSON (rn59). Calls from separate
+  sessions run concurrently [5.9]: serialize calls that depend on each other. Schemas are large on
+  5.9 (tokens, 4 bytes each): Control Rig in Sequencer 134k, Niagara system 121k, IK retarget ops
+  87k, Mutable 77k, Blueprint 46k, Sequencer 41k. On 5.8.3: Niagara system 113k, Sequencer 42k,
+  Control Rig 28k, Blueprint 26k. On 5.8 `ProgrammaticToolset.execute_tool_script` is a sandbox
+  (imports only json, math, re, time, datetime, copy): it batches `execute_tool(name, json_string)`
+  calls inside `run()` and does not run editor Python.
 - **A port freed by a hard-killed editor can refuse to bind again** ("HttpListener unable to bind"):
-  use a new `-ModelContextProtocolPort` for each launch. A headless
-  `UnrealEditor-Cmd -ModelContextProtocolStartServer ... -nullrhi -unattended -nosound` listens
-  about 30 s after the launch.
+  use a new `-ModelContextProtocolPort` for each launch. A headless editor on a blank project
+  listens about 20 s after the launch [5.9] (30 s on 5.8.3).
 - **Python Remote Execution on macOS and Linux needs bind address 0.0.0.0 in the editor and the
   client.** Epic's default `127.0.0.1` finds no editor there (a socket bound to one unicast address
   never receives datagrams sent to the multicast group; editor run on macOS, socket test on Linux).
@@ -191,7 +236,9 @@ by a saved source; `[verify]` = check on the installed engine (the probe job
   (restart). Read `r.Substrate` in `Config/DefaultEngine.ini` (`ue_env.read_ini_value`) before
   authoring. Substrate materials render black with Substrate off; "Convert to Substrate" is one-way;
   the Slab has no Metallic input (Diffuse Albedo, F0, F90); the default GBuffer is Blendable;
-  Adaptive needs SM6 on Mac; the Substrate page lists Mac among paths with known issues; the Path
+  Adaptive needs SM6 on Mac; with `r.Substrate` 0 a Substrate glass or Toon material compiles and
+  renders black [5.9]; the Substrate water node does not compile on 5.9.0 with ray tracing on (known
+  issue UE-384718) [5.9]; the Substrate page lists Mac among paths with known issues; the Path
   Tracer page still calls Substrate experimental (sub; rn57; deltas Conflicts 4).
 - Global illumination: Lumen; Lumen Lite at Medium scalability is Beta in 5.8; Ray Tracing GI
   removed (5.4); SSGI deprecated (5.8); Lumen mesh SDF detail tracing deprecated
@@ -244,14 +291,16 @@ by a saved source; `[verify]` = check on the installed engine (the probe job
 
 ## 6. Mac
 
-- 5.8 renders on Apple Silicon only (Intel rendering removed). Lumen SWRT and TSR on M1+; Nanite and
-  VSM Beta on M2+; Lumen HWRT and MegaLights Experimental on M2+; path tracing through Metal ray
-  shaders with macOS 26.4 or later advised (mac-req; rn58 § All Apple). Check the machine with
-  `ue_env.preflight()` before relying on any of these.
-- Xcode: Epic's macOS page says 26.0 minimum, 26.1.1 recommended, 26.4 not compatible; the 5.8 SDK
-  table disagrees (Xcode 15.x for macOS hosts); this Mac has Xcode 26.6, which neither lists. A C++
-  or code-plugin build is [verify] (mac-req; rn58; deltas Conflicts 1). Blueprint-only projects need
-  no Xcode.
+- 5.8 and later render on Apple Silicon only (Intel rendering removed). Lumen SWRT and TSR on M1+;
+  Nanite and VSM Beta on M2+; Lumen HWRT and MegaLights Experimental on M2+; path tracing through
+  Metal ray shaders with macOS 26.4 or later advised (mac-req; rn58 § All Apple). Check the machine
+  with `ue_env.preflight()` before relying on any of these.
+- Xcode: Epic's sources disagree for 5.9. Release notes: 16 or later, 26.1.1 recommended. macOS
+  page: 26.0 minimum, 26.4 not compatible. The build tool itself accepts 15.2.0 to 27.9.0
+  (`Engine/Config/Apple/Apple_SDK.json`, which `ue_env.preflight()` reads). 26.1.1 is the one
+  version every source accepts. A C++ or code-plugin build on another version is [verify].
+  Blueprint-only projects compile no C++, but any editor that renders needs the Metal Toolchain
+  (section 0).
 - Docs use `UnrealEditor-Cmd.exe`, `RunUAT.bat`, `C:\` paths and Ctrl shortcuts: on Mac use the
   binaries under `Engine/Binaries/Mac`, `RunUAT.sh`, POSIX paths, and usually Cmd [verify] (uat;
   added). DX11, DX12 and Vulkan cvars and tips do not apply: Metal only. RenderDoc does not support
@@ -264,27 +313,21 @@ by a saved source; `[verify]` = check on the installed engine (the probe job
   need rebinding (tranek GAS guide 6.2, cited in deltas § GAS). Sampling profiler on Mac:
   Instruments Time Profiler [added].
 
-## 7. First-run checklist for the toolkit (run 2026-10-21 on 5.8.3: items 1, 2, 4 and 5 answered, results in `tests/arena/V1_LIVE_FINDINGS.md`; item 3 partly)
+## 7. First-run checklist for the toolkit
 
-1. `python3 ue_env.py --find`: engine root, version 5.8.x, which `editor_cmd` exists.
-2. `tests/code/unreal-expert/run_all.sh --live` with `UE_TEST_PROJECT` set: probe (commandlet and
-   editor), protocol, planted error, audit, latent review. Read
-   `archive/tests/scenario-unreal-expert/<stamp>/results/test_ue_live.py314.json` and
-   `live/probe_*.json`.
-3. Confirm or correct: `-abslog=` and `-stdout` on Mac; UE's Mac launcher quoting of argv with
-   spaces; `-ExecCmds=py` plus ticker in mode `latent`; `SystemLibrary.quit_editor`;
-   `AutomationLibrary.take_high_res_screenshot` keywords and where the file lands;
-   `executor.execute(queue)` on a transient queue; graph variable override API; the Rotator order;
-   `get_console_variable_string_value`.
-4. `run_all.sh --remote` (PREPARE=1 once): MCP health and loopback, PythonRemote discovery (run live
-   2026-10-21 with bind 0.0.0.0, see toolkit-map), Remote Control 5.8 call refusal and its setting
-   names (confirmed live), the toolset plugin identifiers (confirmed: ModelContextProtocol,
-   AllToolsets, EditorToolset, RemoteControl).
-5. `ue_run` v0.2: a planted boot failure in mode `editor` exits non-zero with
-   `-ScriptErrorsAreFatal`; `AssetRegistry.wait_for_completion` exists (else the
-   `search_all_assets(True)` fallback); an editor opened from the Launcher and from the Finder shows
-   its `.uproject` in `ps -axo pid=,command=` (the write-lock check depends on it); the
-   exposure-range warning text, to grep it.
+Run once on a new engine version, on a scratch project:
+
+1. `python3 ue_env.py --find` and `--preflight`: engine root, version, `editor_cmd`, Xcode, Metal
+   Toolchain.
+2. `ue_run.run_python` with a job that returns a value and one that raises, in modes `commandlet`
+   and `editor`: the verdicts must be pass and fail.
+3. `ue_run.launch_editor(..., mode="offscreen")`, `ue_mcp.wait_ready`, `ue_mcp.snapshot`, then
+   `ue_mcp.diff` against the previous catalog.
+4. `ue_review.screenshot` of a lit level, then `image_checks`, then look at it.
+5. `ue_remote.loopback_only(port)` for the MCP port, and for 30010 and 30020 with Remote Control on.
+
+On 5.9.0 on macOS (2026-12-28) steps 2 to 5 behaved as described. Step 5 found port 30020 (Remote
+Control's WebSocket) open to the network by default: bind it to 127.0.0.1 before you continue.
 
 ## 8. Version changes in other domains that the blind test caught
 
@@ -304,19 +347,21 @@ Listed here because code written from memory hits them; the owner skill carries 
   5.8 adds `r.Shadow.Virtual.DeferredInvalidationBudget`; 5.7 adds experimental `r.Nanite.PrimeHZB`
   passes against the camera-cut GPU hitch (optimization digest; Looman part 2).
 
-## 9. Import and asset traps found by running the pipeline and materials skills (run on 5.8.3, 2026-10-21)
+## 9. Import and asset traps (run on 5.8.3 unless marked)
 
 The owner skills carry the procedures; these are the ones an agent hits before it opens a skill.
 
-- Interchange glTF and FBX arrive in centimeters, Z-up, with Nanite on, one convex hull and one mesh
-  per node; `destination_name` is ignored for meshes (they land in `<dest>/<name>/StaticMeshes/`).
-  OBJ arrives unconverted. `StaticMeshTools.import_file` takes only FBX and OBJ and refuses glTF;
-  the legacy GLTFImporter plugin is not in 5.8.
+- Interchange glTF and FBX arrive in centimeters, Z-up, with Nanite on and one convex hull [5.9],
+  one mesh per node; `destination_name` is ignored for meshes (they land in
+  `<dest>/<name>/StaticMeshes/`). OBJ arrives unconverted [5.9]. The MCP
+  `StaticMeshToolset.ImportFile` takes `.glb` too [5.9]; the 5.8 `StaticMeshTools.import_file`
+  refuses it; the legacy GLTFImporter plugin is in neither 5.8 nor 5.9.
 - A preset duplicated from `DefaultAssetsPipeline` turns glTF materials into plain Materials;
   duplicate `DefaultGLTFAssetsPipeline` to keep material instances. In a commandlet duplicate with
   `AssetTools.duplicate_asset` (`EditorAssetSubsystem.duplicate_asset` fails on plugin content).
-- Texture intake: an ORM map lands with sRGB on; an LDR equirectangular sky is detected as a normal
-  map; `.exr` becomes a cube only when the preset lists it.
+- Texture intake [5.9]: an ORM map lands with sRGB on; a Python import can take an LDR
+  equirectangular sky for a normal map, while MCP `TextureToolset.ImportFile` detects no normal map
+  at all; `.exr` becomes a cube only when the preset lists it.
 - A commandlet's asset registry does not know `/Engine` or `/Interchange` content: load those by
   path. `get_dependencies` and `get_referencers` fail for assets created in the same session until
   the registry rescans, and no toolset tool triggers a rescan; use the Python registry call or a
@@ -325,16 +370,15 @@ The owner skills carry the procedures; these are the ones an agent hits before i
   collision from `body_setup.agg_geom`; `get_simple_collision_count` reads 0 in the editor and -1 in
   a commandlet. Setting `lod_group` rebuilds LODs even in a commandlet. An OBJ without UVs logs an
   ensure.
-- `ProgrammaticToolset` scripts cannot `import unreal`: batch toolset calls there, run Python
-  through a channel that has `unreal`.
-- The arena base project logs a GameFeatureData error at startup, which makes `DataValidation` and
-  the exit code of any commandlet report failure while the script succeeded. Judge by the output
-  file, as in section 2.
+- A project can log an error at every startup (one test project: a GameFeatureData error). Any
+  commandlet then exits non-zero although the script succeeded. For a script, judge by its
+  `UE_RESULT` envelope, as in section 2. For `DataValidation`, never judge by an output file: read
+  its own summary line and every validator error, and set aside only the startup error you know.
 - `ue_run` makes the `.uproject` path absolute (a relative one resolves against
   `Engine/Binaries/Mac`); keep log and boot paths free of spaces, since quoting of `-abslog=` with
   spaces is still **[not yet run]**.
 
-## 10. Epic MCP tool traps found while writing the cinematics and VFX recipes (run on 5.8.3, 2026-10-21)
+## 10. Epic MCP tool traps (run on 5.8.3 unless marked)
 
 Signatures are in `mcp-toolsets.md` and each domain's `mcp-<domain>.md`; these are the surprises
 behind them.
@@ -346,7 +390,8 @@ behind them.
   after the extra track was removed). Read the evaluated transform at several frames, not the keys.
 - `SequencerTools.set_camera_cut_binding` builds `unreal.Guid(str)`, which 5.8.3 rejects. Set
   `CameraBindingID` through `ObjectTools.set_properties` instead.
-- Two `unreal.Guid` objects for the same id are not `==` in 5.8.3 Python: compare `to_string()`.
+- Two `unreal.Guid` objects for the same id are not `==` in 5.8.3 Python (they are [5.9]):
+  `to_string()` compares right on both. `unreal.Guid("...")` is refused on both.
 - `EditorAppToolset.CaptureViewport` wants its "optional" `captureTransform` and `annotations`
   passed. An offscreen editor's viewport is 424 x 40, so a capture without a camera follows that
   size; set the camera and resolution first.
@@ -355,46 +400,67 @@ behind them.
   override; check the name and type first.
 - In a commandlet, plugin content needs `scan_paths_synchronous` before it is found, and the 57
   Niagara templates need `scan_paths` first.
-- Duplicating `/Engine/Maps/Entry` with AssetTools gives a level that cannot be saved; create the
-  level with `new_level` in a commandlet.
+- **Never duplicate `/Engine/Maps/Entry` with AssetTools.** Loading a level afterwards crashed the
+  editor twice ("World Memory Leaks", because the copy still references the engine map) [5.9]; on
+  5.8.3 the copy could not be saved. Use
+  `LevelEditorSubsystem.new_level_from_template(path, "/Engine/Maps/Entry")` [5.9]. Duplicating a
+  project map, then loading levels, works [5.9].
 - The cvar is `r.HeterogeneousVolumes.Allowed`; the `fx.Niagara.Debug.*` names are console commands,
-  not cvars. Search cvars with `SearchCVars` rather than scanning the console log.
+  not cvars. Search cvars with `Engine.ConsoleSubsystem.SearchCVars` (5.8:
+  `EditorAppToolset.SearchCVars`) rather than scanning the console log.
 - Inside an `execute_tool_script` script, a failing `execute_tool` call stops the whole script with
   that error; `try` does not catch it. Keep a call that is expected to fail (a compile check, a
-  refused import) as its own `call_tool`. Keys of one `ObjectTools.set_properties` apply in order:
-  moving a texture off `TC_Normalmap` turns sRGB back off, so set compression first and sRGB after.
-- A cvar exists only if `ConsoleHelp` knows it exactly; `SearchCVars` matches part of the name and
-  returns near misses. Check the exact name before setting it.
+  refused import) as its own `call_tool`. Keys of one `set_properties` call apply in order, and a
+  property can be refused until another one is set [5.9]: moving a texture off `TC_Normalmap` turns
+  sRGB back off, so set compression first and sRGB after.
+- A cvar exists only if `Engine.ConsoleSubsystem.GetCVarValue` (5.8: `ConsoleHelp`) knows it
+  exactly; `SearchCVars` matches part of the name and returns near misses. Check the exact name
+  before setting it.
+- **An idle offscreen editor does not redraw the level [5.9]**, so Lumen keeps the light from before
+  your edit (an interior read luma 0.44, then 0.06 after 150 drawn frames). Call
+  `ue_review.redraw(150, done_file)`, wait for the file, then shoot in a later call.
+- **One call, one visual state [5.9].** Turning a debug view on, shooting and turning it off in the
+  same call captures the wrong view: the shot lands on a later frame. Use separate calls.
+- **Never judge light on the MCP `Capture` tool [5.9]**: its Lit image has no Lumen bounce and its
+  own exposure. Use `ue_review.screenshot`.
 - Scripted screenshots: the HDR capture is taken after tone mapping, so for linear data use
-  `r.BufferVisualizationDumpFrames`; `viewmode` commands do not change a scripted shot, use ShowFlag
-  overrides. `ProfileGPU` now prints a box-drawn table and may open a window: run it only in an
-  editor you started offscreen.
-- `set_properties` that grows `PerInstanceSMData` leaves the last new instance at the actor origin
-  while the count looks right; write the array a second time and read positions back, not just the
-  count. Actor bounds include a phantom 256 cm box around an empty root, so audit placement from
-  instance transforms. A duplicated map cannot be saved with `save_assets`.
+  `r.BufferVisualizationDumpFrames`; `viewmode` commands do not change a scripted shot
+  (`shadercomplexity` does nothing offscreen [5.9]), use ShowFlag overrides. `ProfileGPU` now prints
+  a box-drawn table and may open a window: run it only in an editor you started offscreen.
+- A property write that grows `PerInstanceSMData` leaves new instances at the actor origin while the
+  count looks right (all of them [5.9], the last one on 5.8.3); write the array a second time and
+  read positions back, not just the count. Actor bounds include a phantom 256 cm box around an empty
+  root, so audit placement from instance transforms. A duplicated map cannot be saved with
+  `save_assets`.
 - Niagara: a broken HLSL expression written right after a switch-enum change was seen once never to
   compile and to save as UpToDate. After an edit, confirm `bIsCompiling` went true before saving,
   then read the compile state. Editor Python sees no emitter handles or scripts of a Niagara system,
-  only names and renderer materials; no Niagara tool creates a level. `load_level` refuses while the
-  open level has unsaved changes. A refused toolset call inside `execute_tool_script` fails the
-  script even in try/except.
+  only names and renderer materials; no Niagara tool creates a level. On 5.8.3 the MCP
+  `SceneTools.load_level` refuses while the open level has unsaved changes. A refused toolset call
+  inside `execute_tool_script` fails the script even in try/except.
 
-## 11. Traps from the performance, gameplay and animation upgrades (run on 5.8.3, 2026-10-21)
+## 11. Performance, gameplay and animation traps (run on 5.8.3 unless marked)
 
-- Performance data: with the launcher editor binary and `-game`, CSV profiles and hitch snapshots
-  land in the engine's per-user Saved folder, not the project's; the log names the file.
-  `GPU/<pass>` CSV columns need `r.GPUCsvStatsEnabled=1`; draw-call counters read 0 on Metal.
-  `snapshothitches` needs `stat default` or `stat game`. `TraceQuery` is not in the launcher build:
-  read `.utrace` files through the UnrealInsights command line. Renamed or gone:
-  `r.ShaderPrintEnable` is now `r.ShaderPrint`; `r.Shadow.Virtual.ShowStats` is replaced by
-  `r.Shadow.Virtual.Stats.Visible` (typing the old name fires an ensure);
-  `r.Nanite.ShowMeshDrawEvents` is gone.
+- Performance data [5.9]: a `-game` run of the launcher editor writes CSV profiles and hitch
+  snapshots to the engine's per-user Saved folder; an open editor writes them to the project's. The
+  log names the file. `GPU/<pass>` CSV columns need `r.GPUCsvStatsEnabled=1`; draw-call counters
+  read 0 on Metal. Outside Play In Editor the CSV game thread time is one frozen value.
+- `ProfileGPU` [5.9] without a threshold writes about 26,000 log rows. Its window opens even with
+  `r.ProfileGPU.ShowUI 0` and pollutes the next profile. In `-ExecCmds` it fires on frame 1. In an
+  idle offscreen editor it has no `Scene` node, even just after a redraw: profile a `-game` run.
+- `TraceQuery` is not in the launcher builds: read `.utrace` files through the UnrealInsights
+  command line.
+- Not found on 5.9.0: `r.ShaderPrintEnable` (now `r.ShaderPrint`), `r.Nanite.ShowMeshDrawEvents`,
+  `s.UnifiedTimeBudgetForStreaming.Enabled`. `r.Shadow.Virtual.ShowStats` still answers there; on
+  5.8.3 it fires an ensure, use `r.Shadow.Virtual.Stats.Visible`.
+- An imported mesh can arrive with Nanite on: `GetTriangleCount` then reads the fallback mesh [5.9].
+- Niagara does not tick in an idle offscreen editor [5.9]: step the simulation, as
+  `scenario-unreal-vfx` does. `image_checks` flags a few sparks over black as blank: look at the
+  frame before you believe the flag.
 - `AutomationTestToolset.RunTests` blocks until done, and a test that creates a world crashed a
-  `-nullrhi` editor. `merge_actors`: pass the same value in `name` and at the end of `output_path`,
-  then read the mesh path back (which one names the asset is unsettled). `spawn_actor_from_object`
-  returns None in a commandlet. `GetLogEntries` needs `"category": ""`, although its schema marks it
-  optional.
+  `-nullrhi` editor. `MergeActors` names the asset from `outputPath`, not from `name` [5.9].
+  `spawn_actor_from_object` returns None in a commandlet. `GetLogEntries` on 5.8.3 needs
+  `"category": ""`, although its schema marks it optional; `logCategory` is truly optional on 5.9.
 - Blueprint DSL: members of a Blueprint made in the same session are not listed by
   `find_node_types`; write `Class|BPHero|GetCoins` (the Blueprint name without underscores). A
   function with the same name in a second Blueprint binds to the first one's; `read_graph_dsl` can
@@ -402,7 +468,23 @@ behind them.
   back as `Math|Integer|int+int` (not writable). A trigger's radius scales with its parent's
   smallest axis.
 - Sequencer Control Rig needs the sequence open and returns true for unknown control names, so check
-  the control exists first. A Control Rig bake through `export_anim_sequence` holds one pose at
-  every frame, headless and offscreen: key agent-made clips directly with a keyed sequence.
+  the control exists first. Await `WaitForEvaluationAsync` before keying, or no key is stored [5.9].
+  A Control Rig bake through `export_anim_sequence` returns true whatever it baked: some controls
+  never reached the clip [5.9], and 5.8.3 held one pose. Key agent-made clips directly.
+- A Python class stored in an asset keeps the path it was loaded from. Load it from the project's
+  `Content/Python`: a render graph that took its callback from the skill's folder skipped it
+  silently on the command line [5.9].
+- A render queue manifest must sit under the project's `Saved` and be passed relative to it. Not
+  found, the render does nothing and still exits 0 [5.9].
+- Gameplay through MCP [5.9]:
+  - `SetProperties` refuses native class defaults, and a bare `0` where the enum wants `"Channel0"`.
+  - StateTree parameters written with `SetProperties` return true, but the tree default still plays:
+    use `StateTreeEditingSubsystem` (`ue_gameplay.set_state_tree_parameters`).
+  - A tool that returns a struct needs its field (`["widget"]`).
+  - Navigation data registers a few ticks after its volume is placed: read it in a second script.
+  - A new Python test file needs an editor restart. An unknown test name gives total 0, not an
+    error.
+  - `load_level` refuses to open a level that has unsaved changes of its own, such as a fresh
+    duplicate: save it first.
 - PIE runs headless (a coin pickup test went from 0 to 3 in a headless PIE); Control Rig is not
   evaluated there for a bake.

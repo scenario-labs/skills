@@ -61,7 +61,7 @@ Speaker names marked [?] come from garbled auto-captions and are unverified.
 - Scenario U7 and the rubric: `tests/scenarios.md`. Baseline answer without the skill:
   `tests/baseline/answers.md` (section U7). Blind grade of the with-skill and no-skill answers:
   `tests/grading/U7_grade.md` (drove v0.2).
-- Code tests: `tests/code/unreal-vfx/` (offline test, capture scorer, in-editor jobs).
+- Code tests: `tests/scenario-unreal-expert/` in the repository.
 
 ## Revision history
 
@@ -76,14 +76,29 @@ Speaker names marked [?] come from garbled auto-captions and are unverified.
   `skills/_versions/scenario-unreal-vfx v1 2026-09-24/`.
 
 - 2026-10-21 v0.2 (skill version 0.2): first live runs on Unreal 5.8.3 (macOS). Added
-  `references/mcp-niagara.md` (signatures from the 5.8.3 MCP catalog, value JSON, 10 recipes run by
-  `tests/code/unreal-vfx/live_mcp_recipes.py`) and `references/engine-skills.md` (Epic's in-editor
-  Niagara and Dataflow skills, tested contradictions). Fixed from live runs: commandlet template
-  discovery (`scan_paths`), the template default, `set_user_params` typing and refusal,
-  `place_system` fallback, `gc_facts` levels, capture through a CameraActor. Removed the v0.1 claim
-  that Python cannot author Niagara. v0.1 files: `archive/`.
+  `references/mcp-niagara.md` (signatures from the 5.8.3 MCP catalog, value JSON, 10 recipes run
+  live) and `references/engine-skills.md` (Epic's in-editor Niagara and Dataflow skills, tested
+  contradictions). Fixed from live runs: commandlet template discovery (`scan_paths`), the template
+  default, `set_user_params` typing and refusal, `place_system` fallback, `gc_facts` levels, capture
+  through a CameraActor. Removed the v0.1 claim that Python cannot author Niagara. v0.1 files:
+  `archive/`.
 
-## Verification status (2026-10-21, Unreal 5.8.3, macOS)
+- 2026-12-28: 5.9.0 becomes the primary version (macOS, Apple silicon). New `mcp-niagara.md` for the
+  5.9 tool names and arguments, recipes rerun; the 5.8.3 file kept as `mcp-niagara-5.8.md`. Changed
+  from live runs: Effect Type caps and significance handler written by script, `capture_ages` steps
+  the component instead of seeking, two calls for fixed bounds, retry on the slow-task refusal,
+  preview and baking through `NiagaraBakerFunctionLibrary`.
+
+## Verification status on 5.9.0 (2026-12-28, macOS)
+
+Ran in an offscreen editor through MCP: recipes R1 to R8 and R10 of `mcp-niagara.md`, the in-editor
+helpers of `ue_vfx.py` (stress grids and pooled spawns excepted), capture series with clean plates,
+scoring on those frames, baking by script (atlas not looked at). In a commandlet: `niagara_facts`,
+`scan_paths`, compile state and stack issues (pending objects only). **Not yet run:** PIE (pooled
+spawns, Data Channels, break events), stress grids, budgets under load, Niagara Fluids, Blueprint
+parameter nodes, Windows.
+
+## Verification status on 5.8.3 (2026-10-21, macOS)
 
 The probe, review level, template pass and GC hardening jobs (commandlet), `live_capture_series`
 (latent offscreen, frames scored) and `live_mcp_recipes.py` (10 recipes, headless and offscreen) ran

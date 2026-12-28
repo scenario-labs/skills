@@ -1,40 +1,38 @@
 # Procedures (Editor Python and ue_light, full code)
 
-**Status (v0.2, 2026-10-21): run on 5.8.3.** Each block starts with `# test: <id>` and a `# status:`
-line saying what ran. `tests/code/unreal-lighting-rendering/job_procedures_snippets.py` extracts
-these exact blocks and runs them in order in one namespace, against a fake `unreal` module offline,
-and LIVE inside an offscreen 5.8.3 editor on a test level it builds (through the project-local
-`run_python` tool; exit code 1 on any hard failure in both modes). "Ran on 5.8.3" means the block
-executed without error in that editor; the visual result of a capture needs the per-call rule below.
-Frame analysis needs numpy, which the editor's Python does not have on 5.8.3: those blocks write the
-frame in the editor and print a host step; run `frame_report`, `red_fraction` and `albedo_check`
-with the host python3 on the written file. A block marked `# soft-block` holds calls whose names are
-unconfirmed: if it raises, the runner records a soft failure (a name to fix after the probe) instead
-of a hard one. Deeper tests: `test_ue_light_offline.py` (243 checks of the pure layer),
-`test_editor_layer_fake.py` (65 checks), and the probe `job_00_probe_lighting.py` (runs headless
-through scenario-unreal-expert's `ue_run.run_python`).
+Status (2026-12-28): the blocks ran in an offscreen 5.9.0 editor (macOS 27.3, Apple silicon) on a
+small street and bar scene, except where a block's status line says otherwise. The same code ran on
+5.8.3. Frame analysis (`frame_report`, `meter_pretonemap`, `albedo_check`, `red_fraction`) runs on
+the host: the editor's Python has no numpy. `# soft-block` marks a block whose result depends on
+something the test scene did not have.
 
-Context the blocks assume (the runner builds it): `OUT` an output folder; `CAMS` bookmark camera
-labels (`CAM_Street`, `CAM_BarWide`, `CAM_Counter`); `PENDANTS` list of `(label, location)` of
-pendant fixture meshes; `CANDLES`, `SHELF` (min, max of the back-bar shelf), `SIGN_FACE` (min, max
-of the neon sign face), `WINDOW` (min, max of the window opening, inward `+X`), `ROOM_DEPTH` cm;
+Context the blocks assume (define it first): `OUT` an output folder; `CAMS` bookmark camera labels
+(`CAM_Street`, `CAM_BarWide`, `CAM_Counter`); `PENDANTS` list of `(label, location)` of pendant
+fixture meshes; `CANDLES`, `SHELF` (min, max of the back-bar shelf), `SIGN_FACE` (min, max of the
+neon sign face), `WINDOW` (min, max of the window opening, inward `+X`), `ROOM_DEPTH` cm;
 `MEGALIGHTS` bool (project setting, read in P0); `NEW_PROJECT` bool; `SKY_LUMINANCE` cd/m2 measured
-in P11 (placeholder until then); `R` is scenario-unreal-expert's `ue_review` (a stub in the fake
-run). Screenshots are latent: in a live editor run each capture step in its own call so a frame
-renders between commands; the MCP server runs tool calls serially on the game thread. Run on 5.8.3:
-a loop of twelve toggles and screenshots in one call wrote one PNG, and the view mode left on at the
-end of the call (HDR meter) stayed on in every later frame. Turn every view off at the end of the
-block that turned it on.
+in P11 (placeholder until then); `R` is scenario-unreal-expert's `ue_review`. **Screenshots are
+latent.** The frame renders after the call returns, with the state the call left:
+
+- a call that turns a view or the buffer dumps on, shoots and turns them off captures the plain lit
+  frame and writes no dump (run on 5.9.0), and a loop of twelve shots in one call wrote one PNG;
+- so each capture is two calls below: view on and shoot, then, once the file exists, view off;
+- a view left on overlays every later frame.
+
+**An idle offscreen editor does not draw between calls**, so Lumen keeps the lighting from before
+the last change. Run on 5.9.0: one interior read mean luma 0.44 right after a sun change and 0.06
+after 150 drawn frames, stable from there. After any light, sun, camera or exposure change, call
+`L.redraw(150)`, wait about 5 s for `UE_LIGHT_REDRAWN` in the log, and shoot in the next call.
 
 ## P0. Probe the engine and the project before planning
 
-Why: most names in this skill are unconfirmed on 5.8; the Mac clears the M2+ bars (Nanite, VSM Beta;
-Lumen HWRT, MegaLights Experimental) and macOS 26.4 for the path tracer (deltas file, "This Mac").
-Converted projects keep old renderer settings (deltas file, Lighting).
+Why: names and defaults move between versions and projects; the Mac clears the M2+ bars (Nanite, VSM
+Beta; Lumen HWRT, MegaLights Experimental) and macOS 26.4 for the path tracer (deltas file, "This
+Mac"). Converted projects keep old renderer settings (deltas file, Lighting).
 
 ```python
 # test: P0_probe
-# status: ran on 5.8.3 (job_procedures_snippets.py LIVE, 2026-10-21)
+# status: run on 5.9.0 and 5.8.3
 import json, os
 import unreal
 import ue_light as L
@@ -43,12 +41,12 @@ facts = L.probe()                                   # classes, enums, property n
 with open(os.path.join(OUT, "probe_lighting.json"), "w") as f:
     json.dump(facts, f, indent=1, default=str)
 ini = os.path.join(unreal.Paths.project_config_dir(), "DefaultEngine.ini")
-settings = L.render_settings_report(open(ini).read(), wants=("lumen", "vsm", "megalights", "path_tracer", "extended_range"))
+settings = L.render_settings_report(open(ini, encoding="utf-8").read(), wants=("lumen", "vsm", "megalights", "path_tracer", "extended_range"))
 for x in settings["findings"]:
     print(x["status"], x["id"], x["message"])
 bad_pp = [k for k, ok in facts["pp_fields"].items() if not ok] if isinstance(facts["pp_fields"], dict) else facts["pp_fields"]
 print("engine", facts["engine"], "| PostProcessSettings names to fix:", bad_pp)
-ml = facts["cvars"].get("r.MegaLights.EnableForProject")     # a string means the cvar name is wrong: keep the runner's value
+ml = facts["cvars"].get("r.MegaLights.EnableForProject")     # a string means the cvar name is wrong: keep the value set above
 MEGALIGHTS = bool(ml) if isinstance(ml, (int, float, bool)) else MEGALIGHTS
 ```
 
@@ -61,7 +59,7 @@ Extended luminance range only at project start: switching later breaks every exp
 
 ```python
 # test: P1_project_settings
-# status: ran on 5.8.3 (job_procedures_snippets.py LIVE, 2026-10-21)
+# status: run on 5.9.0 and 5.8.3
 import shutil, time
 wanted = {"r.DynamicGlobalIlluminationMethod": "1", "r.ReflectionMethod": "1", "r.Shadow.Virtual.Enable": "1",
           "r.GenerateMeshDistanceFields": "True", "r.RayTracing": "True", "r.Lumen.HardwareRayTracing": "True",
@@ -70,9 +68,9 @@ if NEW_PROJECT:
     wanted["r.DefaultFeature.AutoExposure.ExtendDefaultLuminanceRange"] = "True"
 backup = ini + ".v" + time.strftime("%Y%m%d_%H%M%S")      # never overwrite without a copy
 shutil.copy2(ini, backup)
-with open(ini) as f:
+with open(ini, encoding="utf-8") as f:
     new_text = L.ini_patch(f.read(), wanted)
-with open(ini, "w") as f:
+with open(ini, "w", encoding="utf-8") as f:
     f.write(new_text)
 print("backup", backup, "; restart the editor, then re-run P0 and read the log for RHI, ray tracing and MegaLights status")
 ```
@@ -90,29 +88,54 @@ the doc's 70 to 80 and 80 to 95, Speed Up above Speed Down (3 and 1 on Gobey's f
 
 ```python
 # test: P2_exposure_first
-# status: ran on 5.8.3 (job_procedures_snippets.py LIVE, 2026-10-21)
+# status: run on 5.9.0 and 5.8.3
 probe_actor = L.spawn_calibrator(PENDANTS[0][1][:2] + (100.0,))   # chrome + grey balls at the subject, before any light
 ppv = L.get_or_spawn_ppv("PPV_Global", unbound=True, priority=0.0)
-gameplay = L.exposure_plan("gameplay", ("interior", "blue_hour"))       # EV100 4 to 6.5, comp 0
+gameplay = L.exposure_plan("gameplay", ("interior", "blue_hour"))       # EV100 4 to 6.5, comp 0; other sun heights: P3
 changes = L.apply_exposure(ppv, gameplay)
 changes += L.apply_look(ppv, L.look_values(dark_interior=False, lumen_gi=True))
 print([c[0] for c in changes])
 # HDR (Eye Adaptation) meter: L.VIEW_MODES["hdr"][0] on, one screenshot per bookmark, each in its own call,
-# then L.VIEW_MODES["hdr"][1] off. Left on, it overlays every later capture (run on 5.8.3).
+# then L.VIEW_MODES["hdr"][1] off.
 for cmd in L.VIEW_MODES["hdr"][1]:
     L.console(cmd)
 ```
 
 ## P3. Physically based dusk exterior
 
-Why: Sky Atmosphere with a real sun lets the atmosphere make the sky (Epic sky doc: 120,000 lux at
-zenith, 0.545 degrees); the strong directional stays on deferred plus VSM, out of MegaLights
-(MegaLights doc, Directional Lights); height fog inscattering black when the atmosphere drives the
-fog, volumetric fog on (sky doc; Faucher 1LfiYtKDsac [00:11:12]). Scattering Distribution follows
-the key camera's angle to the light: near 0.9 looking into it, near 0 for shafts seen from the side
-(Faucher [00:16:06]; sky doc, Common Questions); pass `key_to_light` when the brightest source is a
-street lamp, not the sun. Steady street lamps take Volumetric Scattering Intensity above 1 for halos
-in the haze (Faucher [00:13:23]; 0GYyHDuaPcg [00:12:51]); flickering ones stay at 0.
+Why: Sky Atmosphere with a real sun lets the atmosphere make the sky (Epic sky doc: 120,000 lux,
+0.545 degrees); the strong directional stays on deferred plus VSM, out of MegaLights (MegaLights
+doc, Directional Lights); height fog inscattering black when the atmosphere drives the fog,
+volumetric fog on (sky doc; Faucher 1LfiYtKDsac [00:11:12]). Scattering Distribution follows the key
+camera's angle to the light: near 0.9 looking into it, near 0 for shafts seen from the side (Faucher
+[00:16:06]; sky doc, Common Questions); pass `key_to_light` when the brightest source is a street
+lamp, not the sun. Steady street lamps take Volumetric Scattering Intensity above 1 for halos in the
+haze (Faucher [00:13:23]; 0GYyHDuaPcg [00:12:51]); flickering ones stay at 0.
+
+**Late afternoon or low sun:** pass `"late_afternoon"` (sun at 20 degrees) or `"low_sun"` (8
+degrees) instead of `"blue_hour"`. Then replace P2's bracket:
+`L.apply_exposure(ppv, rig["exposure"])` for a fixed view, or
+`L.exposure_plan("gameplay", ("interior", rig["condition"]))` when the player also walks indoors.
+
+- Keep the sun's Intensity at 120,000 lux. With a Sky Atmosphere it is the sunlight above the
+  atmosphere, which dims and tints what reaches the ground (Directional Lights doc, Atmosphere Sun
+  Light). Typing a ground value there dims the sun twice.
+- Starting points [added], metered on 5.9.0 in this rig: default atmosphere, no clouds, open ground
+  of 0.18 gray. Buildings and clouds shift them, so confirm on the HDR view.
+- Lux is sun plus sky. The sun alone gave 26,100 on the ground and 76,400 facing it at 20 degrees,
+  6,200 and 45,000 at 8 degrees.
+
+| Condition        | Sun elevation | Lux, level ground | Lux, facing the sun | `ev100` | Ground to sunlit wall |
+| ---------------- | ------------- | ----------------- | ------------------- | ------- | --------------------- |
+| `late_afternoon` | 20 degrees    | about 32,000      | about 84,000        | 13      | 13 to 14.7            |
+| `low_sun`        | 8 degrees     | about 11,700      | about 52,000        | 12      | 11 to 14              |
+
+- Expose toward the top of the range when a sunlit wall is the subject, toward the bottom for the
+  ground. The ground figures are for sunlit ground, and a low sun leaves most of a courtyard in
+  shade.
+- A still needs a daylight shutter and aperture, not P13's interior ones:
+  `L.camera_for_ev100(14.5, shutter_s=1/500, aperture=8.0)` gives about ISO 140.
+- `sun_elevation=` sets another angle. Then take the EV100 from the HDR view.
 
 Far planes (B11) take their haze from height fog density and falloff. Volumetric fog ends at its
 View Distance: read `volumetric_fog_distance` (cm) on the scene's fog component before blaming
@@ -120,7 +143,7 @@ either one [added].
 
 ```python
 # test: P3_exterior_rig
-# status: ran on 5.8.3 (job_procedures_snippets.py LIVE, 2026-10-21)
+# status: run on 5.9.0 ("blue_hour", "late_afternoon", "low_sun") and 5.8.3 ("blue_hour")
 street_cam = next(a for a in L.level_actors() if a.get_actor_label() == "CAM_Street")
 r = street_cam.get_actor_rotation()
 rig = L.exterior_rig_plan("blue_hour", moon=False, sun_azimuth=225.0, volumetric_fog=True, atmosphere_drives_fog=True,
@@ -132,23 +155,23 @@ print(sorted(made), rig["lights"][0]["rotation"], "scattering", rig["fog"]["volu
 
 ## P3b. Meter the sun: predicted EV100, one capture, measured luminance
 
-Why: in arena runs agents set a sunset sun and an exposure that did not match it (a 100,000 lux sun
-with a manual EV100 near 10 and a large compensation gave a white frame) and never looked at a
-frame. The loop: predict EV100 from the sun's lux and elevation with the transmittance measured on
-5.8.3 (`ev100_for_sun`), lint the exposure against it (`exposure_check`), render one frame at a
-known manual EV100 with the buffer dumps on, read the ground's luminance from
-`<shot>_PreTonemapHDRColor.exr` on the host (`meter_pretonemap`, gain 0.99 calibrated with an
-emissive card on 5.8.3), and correct by the difference. The meter PPV is separate and switched off
+Why: test agents set a sunset sun and an exposure that did not match it (a 100,000 lux sun with a
+manual EV100 near 10 and a large compensation gave a white frame) and never looked at a frame. The
+loop: predict EV100 from the sun's lux and elevation with the measured transmittance
+(`ev100_for_sun`), lint the exposure against it (`exposure_check`), render one frame at a known
+manual EV100 with the buffer dumps on, read the ground's luminance from
+`<shot>_PreTonemapHDRColor.exr` on the host (`meter_pretonemap`, calibrated with an emissive card),
+and correct by the difference. The prediction is sun only: with the sky, open ground metered 0.3
+stop above it at 20 degrees and 1.1 stops at 8 (5.9.0). The meter PPV is separate and switched off
 afterwards so the gameplay PPV keeps its own exposure. Sun color at sunset: a SkyAtmosphere already
-reddens a low sun (ground color at 5 degrees measured (0.24, 0.10, 0.026) on 5.8.3), so the light's
-own tint stays mild. When the brief asks for warm light, turn Use Temperature on at 4,500 to 5,500 K
-(never 6,500 or white, never deep orange). Read the color back after setting it
-(`set_light_physical` uses `set_light_color`, the only write that converts linear to the stored
-FColor).
+reddens a low sun (ground color at 5 degrees measured (0.24, 0.10, 0.026)), so leave Use Temperature
+off by default. Only when the brief asks for a warmer light than that frame shows, turn it on at
+5,500 K and stop at 4,500 K. Read the color back after setting it (`set_light_physical` uses
+`set_light_color`, the only write that converts linear to the stored FColor).
 
 ```python
 # test: P3b_meter_sun
-# status: ran on 5.8.3 (job_procedures_snippets.py LIVE, 2026-10-21); the meter itself is a host step (numpy)
+# status: run on 5.9.0 and 5.8.3 (the meter itself is a host step)
 sun = next(a for a in L.level_actors() if a.get_actor_label() == "Sun")
 sun_c = sun.get_component_by_class(unreal.DirectionalLightComponent)
 sun_lux = float(sun_c.get_editor_property("intensity"))
@@ -156,7 +179,8 @@ elevation = -float(sun.get_actor_rotation().pitch)                 # pitch -35 i
 if elevation > 0.5:
     ev_pred = L.ev100_for_sun(sun_lux, elevation)                    # 120,000 lux: 14.4 at 45 degrees, 9.7 at 5
     print("sun %.0f lux at %.1f deg: ground %.0f lux, EV100 %.2f" % (sun_lux, elevation, L.ground_lux_from_sun(sun_lux, elevation), ev_pred))
-    print("exposure lint:", L.exposure_check(sun_lux, elevation, {k: v for k, v in [("auto_exposure_method", "AEM_HISTOGRAM")]}))
+    as_set = next((p for p in L.collect_ppvs() if p["unbound"] and p["label"] != "PPV_Meter"), {"values": {}})   # the gameplay PPV as set
+    print("exposure lint:", L.exposure_check(sun_lux, elevation, as_set["values"]))
 else:
     ev_pred = gameplay["max_ev100"]                                  # sun under the horizon: start from P2's plan, the meter decides
     print("sun below the horizon (%.1f deg): metering from the plan's EV100 %.1f" % (elevation, ev_pred))
@@ -166,17 +190,18 @@ L.set_pp(meter_ppv, L.exposure_settings_for_ev100(ev_pred, "manual"))
 for c in L.VIEW_MODES["buffer_dump"][0]:
     L.console(c)
 meter_shot = os.path.join(OUT, "meter_sun.png")
-R.screenshot(meter_shot, 960, 540)                                   # latent: the next call reads the files
-# next call: dumps off, meter PPV off, then on the host
+R.screenshot(meter_shot, 960, 540)
+```
+
+```python
+# test: P3c_meter_off
+# status: run on 5.9.0 and 5.8.3 (the meter itself is a host step)
 for c in L.VIEW_MODES["buffer_dump"][1]:
     L.console(c)
 meter_ppv.set_editor_property("enabled", False)
 pre = L.buffer_dump_paths(meter_shot)["PreTonemapHDRColor"]
-if L.np is not None and os.path.exists(pre):
-    m = L.meter_pretonemap(pre, ev_pred, {"ground": {"box": [0.3, 0.8, 0.7, 0.95]}})["ground"]
-    print("ground %.3f cd/m2, grey-card EV100 %.2f vs predicted %.2f" % (m["cd_m2"], m["ev100_for_grey"], ev_pred))
-else:
-    print("host step: L.meter_pretonemap(%r, %.2f, {'ground': {'box': [0.3, 0.8, 0.7, 0.95]}})" % (pre, ev_pred))
+print("dump written:", os.path.exists(pre))
+print("host step (numpy): L.meter_pretonemap(%r, %.2f, {'ground': {'box': [0.3, 0.8, 0.7, 0.95]}})" % (pre, ev_pred))
 ```
 
 Then set the gameplay exposure from the measured value, not the predicted one, and capture again:
@@ -198,7 +223,7 @@ reflect: Lumen indirect gives them little specular (Faucher [00:10:28]); `frame_
 
 ```python
 # test: P4_practicals
-# status: ran on 5.8.3 (job_procedures_snippets.py LIVE, 2026-10-21)
+# status: run on 5.9.0 and 5.8.3
 EV_INTERIOR = 4.0
 spawned = []
 for label, loc in PENDANTS:
@@ -232,7 +257,7 @@ to it (Faucher 0GYyHDuaPcg [00:06:18]).
 
 ```python
 # test: P5_neon_and_opening
-# status: ran on 5.8.3 after the fix (v0.1 failed: light_color is an FColor; ue_light now writes it with set_light_color)
+# status: run on 5.9.0 and 5.8.3 (light_color is an FColor: ue_light writes it with set_light_color)
 tube_L = L.emissive_for_stops(EV_INTERIOR, stops=4.0)          # cd/m2, 4 stops over mid grey at EV100 4 [added default]
 sign = L.neon_sign_light(SIGN_FACE[0], SIGN_FACE[1], outward="+X", tube_length_cm=420, tube_diameter_cm=1.5,
                          tube_luminance=tube_L, color=(1.0, 0.1, 0.6), ev100=EV_INTERIOR)
@@ -259,8 +284,8 @@ the tube plus its rect light double count there (P13).
 
 ```python
 # test: P5b_neon_emissive
-# soft-block: the material instance and its parameter names come from scenario-unreal-materials; emissive_light_source is a mesh component flag, ran on 5.8.3
-# status: ran on 5.8.3 (job_procedures_snippets.py LIVE, 2026-10-21)
+# soft-block: the material instance and its parameter names come from scenario-unreal-materials; emissive_light_source is a mesh component flag
+# status: run on 5.9.0 and 5.8.3
 strategy = L.emissive_strategy("gameplay", small=True, lumen=True, path_traced_still=True)
 L.set_mi_scalar("/Game/Materials/MI_Neon_Pink", "EmissiveIntensity", tube_L)              # visible value, after exposure
 if strategy["emissive_light_source"]:
@@ -284,7 +309,7 @@ level. Only mechanical fixes are automatic; the rest goes in the report.
 
 ```python
 # test: P6_light_lint
-# status: ran on 5.8.3 (job_procedures_snippets.py LIVE, 2026-10-21)
+# status: run on 5.9.0 and 5.8.3
 lights = L.collect_lights()
 rooms = L.collect_rooms("room")
 ctx = {"profile": "gameplay", "lumen": True, "megalights": MEGALIGHTS, "megalights_directional": False,
@@ -318,25 +343,28 @@ Cards from 12 in the mesh Build Settings (Lumen doc, Surface Cache); `room_shell
 
 ```python
 # test: P7_lumen_views
-# soft-block: captures inside one call do not render (latent); names exist on 5.8.3
-# status: ran on 5.8.3 (job_procedures_snippets.py LIVE, 2026-10-21)
+# status: run on 5.9.0; frames of all the views looked at
 probe_actor = L.spawn_calibrator(PENDANTS[0][1][:2] + (100.0,))
 steps = L.capture_plan(CAMS, ("lit", "lumen_overview", "lumen_cards", "mesh_distance_fields"), OUT, "lumen")
-STEP = 0                                            # send this block once per step (STEP = 0, 1, 2, ...): one frame per call
+STEP = 0                                            # send this block, then the next one, once per step (0, 1, 2, ...)
 step = steps[STEP]
 L.view_from(step["camera"])
 for c in step["enable"]:
     L.console(c)
-R.screenshot(step["file"], 1920, 1080)              # latent: the file lands after this call returns
-# start of the next call: turn this view off before the next step's view goes on
+R.screenshot(step["file"], 1920, 1080)
+print("step %d/%d %s %s, view known to change the frame: %s" % (STEP + 1, len(steps), step["camera"], step["mode"], step["changed_frame"]))
+```
+
+```python
+# test: P7a_view_off
+# status: run on 5.9.0; frames of all the views looked at
 for c in step["disable"]:
-    L.console(c)
-print("step %d/%d %s %s, view confirmed on 5.8.3: %s" % (STEP + 1, len(steps), step["camera"], step["mode"], step["changed_frame_583"]))
+    L.console(c)                                    # once the file has landed
 ```
 
 ```python
 # test: P7b_room_shells
-# status: ran on 5.8.3 (job_procedures_snippets.py LIVE, 2026-10-21)
+# status: run on 5.9.0 and 5.8.3
 shells = L.room_shell_lint(L.collect_mesh_bounds(), L.collect_rooms("room"))
 for x in shells:
     print(x["status"], x["subject"], "->", x["fix"])      # a content fix: hand to scenario-unreal-world-building
@@ -347,44 +375,56 @@ for x in shells:
 Why: hidden lights take up to 20 percent of samples (50 after failed reprojection), a directional up
 to 50; quality is per-pixel light complexity (SIGGRAPH [00:10:37] [00:16:40] [00:48:40]). Light
 Complexity names the thieves; the mismatch view with screen traces off shows proxy shadows
-(MegaLights doc). Probe pixels are mouse-driven: freeze and dump instead.
+(MegaLights doc).
 
 ```python
 # test: P8_megalights
-# soft-block: the dump lands in the log after a frame; its line format is not yet run
-# status: ran on 5.8.3 (job_procedures_snippets.py LIVE, 2026-10-21)
+# status: run on 5.9.0
 L.view_from("CAM_BarWide")
-mark = L.log_mark("ml_dump_1")
-for c in L.VIEW_MODES["megalights_complexity_dump"][0]:
-    L.console(c)
-# next call, after a frame has rendered:
-dump = L.log_since("ml_dump_1")
-top = L.rank_lights_in_dump(dump, [x["label"] for x in L.collect_lights()])
-print("lights named in the dump, most frequent first:", top[:8])
-for c in L.VIEW_MODES["megalights"][0] + L.VIEW_MODES["megalights_raw_rt_shadows"][0]:
-    L.console(c)                                     # shadow caster mismatch, raw ray-traced shadows
-R.screenshot(os.path.join(OUT, "megalights_mismatch.png"), 1920, 1080)
-for c in L.VIEW_MODES["megalights"][1] + L.VIEW_MODES["megalights_raw_rt_shadows"][1] + L.VIEW_MODES["megalights_complexity_dump"][1]:
-    L.console(c)
+for c in L.VIEW_MODES["megalights_complexity"][0]:
+    L.console(c)                     # heatmap of the sampling cost
+R.screenshot(os.path.join(OUT, "megalights_complexity.png"), 1920, 1080)
 ```
 
-Fix order from what the dump and the lint say: move lights out of walls, or switch them off with
+The light list and `LightComplexity.Dump` describe the pixel under the mouse. An offscreen editor
+has no mouse, so both list 0 lights there (run on 5.9.0): find the thief with the heatmap and by
+switching lights off one at a time. In an editor with a window, hover the noisy pixel, run
+`VIEW_MODES["megalights_complexity_dump"][0]`, let it draw, and rank the table with
+`L.rank_lights_in_dump(log_text)`.
+
+```python
+# test: P8a_mismatch
+# status: run on 5.9.0
+for c in L.VIEW_MODES["megalights_complexity"][1] + L.VIEW_MODES["megalights"][0] + L.VIEW_MODES["megalights_raw_rt_shadows"][0]:
+    L.console(c)                     # shadow caster mismatch, raw ray-traced shadows
+R.screenshot(os.path.join(OUT, "megalights_mismatch.png"), 1920, 1080)   # latent: leave the views on in this call
+```
+
+```python
+# test: P8b_views_off
+# status: run on 5.9.0
+for c in L.VIEW_MODES["megalights"][1] + L.VIEW_MODES["megalights_raw_rt_shadows"][1]:
+    L.console(c)                     # once the file has landed
+```
+
+Fix order from what the heatmap and the lint say: move lights out of walls, or switch them off with
 Affects World (never delete); shrink radius, cone and barn doors; fit rect Source Width and Height
 to the opening; merge clusters; keep the sun out of MegaLights (`r.MegaLights.DirectionalLights 0`,
-default) or cap `r.MegaLights.Directional.LightSampleFraction` (default 0.5 on 5.8.3); lower Nanite
-Fallback Relative Error on mismatching meshes, or move a hero light to VSM (MegaLights doc).
-Re-capture under a scripted camera move: noise shows in motion.
+default) or cap `r.MegaLights.Directional.LightSampleFraction` (default 0.5); lower Nanite Fallback
+Relative Error on mismatching meshes, or move a hero light to VSM (MegaLights doc). Re-capture under
+a scripted camera move: noise shows in motion.
 
 Alpha-masked casters: MegaLights ray tracing ignores masks by default (only screen traces see them),
 so a grille, a plant or a bead curtain casts a solid shadow once it leaves the screen (MegaLights
 doc, Alpha Masking; SIGGRAPH [00:26:09]). Order of fixes: model the holes as geometry
 (scenario-unreal-world-building), `r.MegaLights.HardwareRayTracing.EvaluateMaterialMode 1` at a real
-cost, or VSM on the one light that must show the pattern.
+cost (0 is the default, 2 does it in a separate pass; both need ray tracing shaders), or VSM on the
+one light that must show the pattern.
 
 ```python
-# test: P8b_masked_casters
-# soft-block: blend mode names run on 5.8.3; a scene without masked materials returns an empty list
-# status: ran on 5.8.3 (job_procedures_snippets.py LIVE, 2026-10-21)
+# test: P8c_masked_casters
+# soft-block: a scene without masked materials returns an empty list
+# status: run on 5.9.0 and 5.8.3
 masked = L.collect_masked_casters()
 print([(x["id"], x["message"]) for x in L.scene_lint({"megalights": MEGALIGHTS, "masked_casters": masked}, "lumen")])
 ```
@@ -397,21 +437,21 @@ invalidate; reduce Source Radius or Angle before SMRT counts (VSM doc).
 
 ```python
 # test: P9_vsm
-# soft-block: frame analysis is a host step; view names exist on 5.8.3
-# status: editor part ran on 5.8.3; the frame analysis is a host step (no numpy in the editor)
+# status: run on 5.9.0
 L.view_from("CAM_Street")
 for c in L.VIEW_MODES["vsm_cache"][0]:
     L.console(c)
-cache_png = os.path.join(OUT, "vsm_cache_still.png")
-R.screenshot(cache_png, 1920, 1080)                  # camera still: red = invalidated pages
-for c in L.VIEW_MODES["vsm_cache"][1]:
-    L.console(c)
-if L.np is not None:                                  # host python3 has numpy; the 5.8.3 editor Python does not
-    red = L.red_fraction(cache_png)
-    print("VSM invalidated share with a still camera: %.3f (target near 0)" % red)
-else:
-    print("host step: python3 -c \"import ue_light as L; print(L.red_fraction(%r))\"" % cache_png)
+R.screenshot(os.path.join(OUT, "vsm_cache_still.png"), 1920, 1080)   # camera still: red = invalidated pages
 ```
+
+```python
+# test: P9a_vsm_view_off
+# status: run on 5.9.0
+for c in L.VIEW_MODES["vsm_cache"][1]:
+    L.console(c)                     # next call, once the file has landed
+```
+
+Then on the host: `L.red_fraction("vsm_cache_still.png")`, near 0 with a still camera.
 
 ## P10. Look: tone mapper, local exposure, grade last
 
@@ -427,7 +467,7 @@ by eye on the thumbnail.
 
 ```python
 # test: P10_look
-# status: ran on 5.8.3 (job_procedures_snippets.py LIVE, 2026-10-21)
+# status: run on 5.9.0 and 5.8.3
 for step, what, honesty in L.SHADOW_LIFT_LADDER:
     print(honesty, "|", step, "|", what)
 DARK_INTERIOR = True                                  # decided from P11's frame report (crushed_playable, shadow_shape)
@@ -440,20 +480,33 @@ L.apply_look(ppv, {"white_temp": 5000.0})              # candidate; keep only if
 
 Why: judge through the game's own camera and exposure, at fixed bookmarks, with numbers and eyes
 (Argyriou [00:08:36]; Oakley's rubric; MCP talk lesson in scenario-unreal-expert: an agent approved
-an all-white frame). `frame_report` runs offline on the captured files. The log since the capture
-goes in too: 5.8 prints a warning when exposure leaves the range Lumen's and the Sky Light's cached
-lighting support (`r.EyeAdaptation.CachedLightingPreExposure`, default 4), and that warning fails
-the frame (5.8 release notes; Lumen doc, Outdated). No 5.8.3 run printed it, so its text is not yet
-run and the grep stays loose; the console help gives the range: the default 4 covers about EV100 -8
-to 12, 8 covers about -4 to 16, so a physical noon sun near EV100 14 needs 8. Glossy regions (wet
-street, bar top) must hold a highlight (Faucher 0GYyHDuaPcg [00:10:28]). Walk the player path
-between the conditions (street to bar) with a scripted camera move to judge adaptation, and noise in
-motion (Gobey [00:19:12]; SIGGRAPH [00:48:40]).
+an all-white frame). `frame_report` runs offline on the captured files. Give it the frame's EV100:
+it fails an exposure outside the range Lumen's and the Sky Light's cached lighting support
+(`r.EyeAdaptation.CachedLightingPreExposure`: the default 4 covers EV100 -8 to 12, 8 covers -4 to
+16, so a physical noon sun near EV100 14 needs 8). The engine draws that warning on the viewport
+("Cached lighting in Lumen and real-time sky capture lighting is going to be clipped") and never
+logs it, so a clean log proves nothing (5.9 source). Glossy regions (wet street, bar top) must hold
+a highlight (Faucher 0GYyHDuaPcg [00:10:28]). Walk the player path between the conditions (street to
+bar) with a scripted camera move to judge adaptation, and noise in motion (Gobey [00:19:12];
+SIGGRAPH [00:48:40]).
 
 ```python
 # test: P11_review_loop
-# status: editor part ran on 5.8.3; the frame analysis is a host step (no numpy in the editor)
-brief = {"use": "gameplay", "regions": {
+# status: run on 5.9.0 and 5.8.3
+frame = os.path.join(OUT, "iter01_street_lit.png")
+L.view_from("CAM_Street")
+R.screenshot(frame, 1920, 1080)    # returns a request: the file lands once the editor ticks, after this call
+```
+
+Never wait for the file in that call: it blocks the thread that writes it. Then, on the host (numpy
+needed):
+
+```python
+# test: P11b_frame_report agent-side
+# status: run on frames from 5.9.0
+import json, os
+import ue_light as L, ue_review as R
+brief = {"use": "gameplay", "ev100": EV100, "regions": {   # the EV100 the frame was rendered at
     "window_from_street": {"box": [0.35, 0.30, 0.65, 0.70], "role": "focal"},
     "street_ground": {"box": [0.0, 0.75, 1.0, 1.0], "role": "playable"},
     "street_shadow": {"box": [0.0, 0.0, 0.25, 0.6], "role": "shadow"},
@@ -461,23 +514,14 @@ brief = {"use": "gameplay", "regions": {
     "bar_glow": {"box": [0.40, 0.35, 0.60, 0.65], "role": "practical"},
     "street_wet": {"box": [0.30, 0.85, 0.70, 1.0], "role": "glossy"},
     "sky": {"box": [0.0, 0.0, 1.0, 0.15], "role": "ambient"}}}
-L.view_from("CAM_Street")
 frame = os.path.join(OUT, "iter01_street_lit.png")
-L.log_mark("iter01")
-R.screenshot(frame, 1920, 1080)                       # returns a request; the file lands after the editor ticks
-R.wait_for_file(frame)                                 # agent side, in the next call (blocking here would stall the game thread)
-log_text = L.log_since("iter01")
-if L.np is not None:                                   # host side (numpy); in the editor, hand the paths over
-    report = L.frame_report(frame, brief, log_text=log_text)   # blank frame and exposure-range warning fail
-    L.write_report(report, os.path.join(OUT, "iter01_street"), frame)
-    with open(os.path.join(OUT, "iterations.jsonl"), "a") as f:
-        f.write(json.dumps({"iter": 1, "camera": "CAM_Street", "verdict": report["verdict"],
-                            "changed": "P2 to P6 baseline", "findings": [x["id"] for x in report["findings"] if x["status"] != "pass"]}) + "\n")
-    print(report["verdict"], [(x["id"], x["status"]) for x in report["findings"]])
-else:
-    with open(os.path.join(OUT, "iter01_brief.json"), "w") as f:
-        json.dump({"frame": frame, "brief": brief, "log_text": log_text}, f)
-    print("host step: frame_report on", frame, "with", os.path.join(OUT, "iter01_brief.json"))
+R.wait_for_file(frame)
+report = L.frame_report(frame, brief)                      # a blank frame or an exposure out of range fails
+L.write_report(report, os.path.join(OUT, "iter01_street"), frame)
+with open(os.path.join(OUT, "iterations.jsonl"), "a", encoding="utf-8") as f:
+    f.write(json.dumps({"iter": 1, "camera": "CAM_Street", "verdict": report["verdict"],
+                        "changed": "P2 to P6 baseline", "findings": [x["id"] for x in report["findings"] if x["status"] != "pass"]}) + "\n")
+print(report["verdict"], [(x["id"], x["status"]) for x in report["findings"]])
 ```
 
 ## P12. Gameplay budget capture (hand the numbers to scenario-unreal-performance)
@@ -489,21 +533,30 @@ MegaLights docs). Lumen GI plus reflections at or under 4 ms at 60 fps, 1080p in
 
 ```python
 # test: P12_budget
-# soft-block: ProfileGPU lands in the log after a frame (a LogRHI box table on 5.8.3, read by profilegpu_passes)
-# status: ran on 5.8.3 (job_procedures_snippets.py LIVE, 2026-10-21)
+# status: run on 5.9.0
 prev = L.apply_cvars(L.CVAR_PRESETS["measure"]["cvars"])
-results = {}
-for cam in CAMS:
-    L.view_from(cam)
-    tag = L.log_mark("gpu_" + cam)
-    L.console("ProfileGPU")
-    # next call, after a frame:
-    rows = L.profilegpu_passes(L.log_since(tag))
-    results[cam] = L.pass_budget(rows, fps=60)
-L.restore_cvars(prev)
-with open(os.path.join(OUT, "budget_by_camera.json"), "w") as f:
-    json.dump(results, f, indent=1, default=str)
-print({c: r["groups"] for c, r in results.items()})
+CAM = CAMS[0]                        # one camera per round: this block, then the next one
+L.view_from(CAM)
+L.redraw(150)
+```
+
+```python
+# test: P12a_profile
+# status: run on 5.9.0
+L.log_mark("gpu_" + CAM)             # a new call, once UE_LIGHT_REDRAWN is in the log
+L.console("ProfileGPU")              # the table reaches the log after a frame (LogRHI)
+L.redraw(10)                         # without a drawn frame the profile holds only the editor's UI, about 20 rows
+```
+
+```python
+# test: P12b_read
+# status: run on 5.9.0
+rows = L.profilegpu_passes(L.log_since("gpu_" + CAM))
+budget = L.pass_budget(rows, fps=60)
+with open(os.path.join(OUT, "budget_%s.json" % CAM), "w", encoding="utf-8") as f:
+    json.dump(budget, f, indent=1, default=str)
+print(len(rows), "passes", budget["groups"])   # several hundred passes; about 20 means no scene was drawn
+L.restore_cvars(prev)                # after the last camera
 ```
 
 ## P13. The cinematic still: path tracer (or deferred) through Movie Render Graph
@@ -515,18 +568,17 @@ only shows a Sky Light's specified cubemap); glass needs bounces (path tracer do
 X5zVhc5ahl0 [00:16:47] [00:23:06]). Script variable overrides, never node defaults (scripting doc).
 The still's exposure lives on the CineCamera as Manual metering with Apply Physical Camera Exposure,
 so ISO, shutter and aperture count and the gameplay PPV stays intact (exposure doc, Manual
-Algorithm) [added design]. Mac: path tracing needs macOS 26.4 or later (5.8 notes); this Mac runs
-26.5.1.
+Algorithm) [added design]. Mac: path tracing needs macOS 26.4 or later.
 
 First the scene audit (P13a), because the path tracer shows what the scene really is:
 
 - **Albedo** is lighting: base color above 0.8 lengthens paths and washes out, near-black makes
   shadows "incredibly dark" (path tracer doc; Faucher X5zVhc5ahl0 [00:22:24]; Gobey nlbJwMoj1Dg
   [00:07:30]). Capture with the buffer dumps on (`VIEW_MODES["buffer_dump"]`) and run `albedo_check`
-  on `<shot>_BaseColor.exr` (linear values on 5.8.3); corrections go to scenario-unreal-materials.
+  on `<shot>_BaseColor.exr` (linear values); corrections go to scenario-unreal-materials.
 - **Emissive plus light double counting**: a tube or bulb with its own real light is counted twice.
   List pairs with `emissive_fixture_pairs`, A/B with `r.PathTracing.EnableEmissive 0`, then decide
-  from the two frames: 5.8.3 has no Indirect Emissive lighting component (probe: the PPV holds
+  from the two frames: the engine has no Indirect Emissive lighting component (probe: the PPV holds
   `path_tracing_include_emissive` only), so the doc's "Indirect Emissive off" is not available as
   such; what Include Emissive hides is not yet run (path tracer doc, Emissive Materials row;
   `still_plan(..., emissive_fixtures=True)` writes the note).
@@ -536,33 +588,37 @@ First the scene audit (P13a), because the path tracer shows what the scene reall
 
 ```python
 # test: P13a_scene_audit
-# soft-block: material property names run on 5.8.3; Base Color comes from the buffer dump
-# status: editor part ran on 5.8.3; the frame analysis is a host step (no numpy in the editor)
+# status: run on 5.9.0 (albedo_check on the host: highest albedo 0.35 and 0.50 in two test scenes)
 L.view_from("CINE_BarHero")
-for c in L.VIEW_MODES["buffer_dump"][0]:              # G-buffer dumps beside the screenshot (run on 5.8.3)
+for c in L.VIEW_MODES["buffer_dump"][0]:              # G-buffer dumps beside the screenshot
     L.console(c)
 still_png = os.path.join(OUT, "still_lit.png")
-R.screenshot(still_png, 1920, 1080)                   # latent: next call reads the files
+R.screenshot(still_png, 1920, 1080)
+```
+
+```python
+# test: P13a2_scene_audit
+# status: run on 5.9.0 (albedo_check on the host: highest albedo 0.35 and 0.50 in two test scenes)
 for c in L.VIEW_MODES["buffer_dump"][1]:
     L.console(c)
 bc_png = L.buffer_dump_paths(still_png)["BaseColor"]  # still_lit_BaseColor.exr, linear base colour
 pairs = L.emissive_fixture_pairs(L.collect_lights(), L.collect_emissive_meshes())
-alb = (L.albedo_check(bc_png, renderer="path_traced") if L.np is not None and os.path.exists(bc_png)
-       else {"albedo_max": None, "findings": []})      # host step: numpy, and the dump lands after this call
+print("host step (numpy): L.albedo_check(%r, renderer='path_traced')" % bc_png, os.path.exists(bc_png))
+ALBEDO_MAX = None                                     # put the host step's albedo_max here; None fails as albedo_unchecked
 scene = {"hdri_backdrop": sum(1 for a in L.level_actors() if "HDRIBackdrop" in type(a).__name__),
          "sky_light": {"real_time_capture": True, "cubemap_resolution": 512}, "sky_atmosphere": True, "reference_atmosphere": True,
          "atmosphere_drives_fog": True, "support_sky_affects_height_fog": True,
          "height_fog": {"volumetric": True, "fog_inscattering_black": True, "directional_inscattering_black": True},
-         "albedo_max": alb.get("albedo_max"), "emissive_light_pairs": pairs,
+         "albedo_max": ALBEDO_MAX, "emissive_light_pairs": pairs,
          "glass": L.collect_glass_materials(["/Game/Materials/M_Glass_Window"])}   # glass masters from scenario-unreal-materials
 audit = L.scene_lint(scene, "path_traced")
-print([(x["status"], x["id"]) for x in audit + alb["findings"]])
+print([(x["status"], x["id"]) for x in audit])
 ```
 
 ```python
 # test: P13_still
 # soft-block: needs the template graph /Game/Cinematics/MRG_LightingStill and a one-frame sequence from scenario-unreal-cinematics
-# status: not yet run past the graph load (LIVE: soft failure, the template graph /Game/Cinematics/MRG_LightingStill does not exist in the test project); the plan and mrg_lint ran
+# status: not yet run past the graph load (the test project has no such graph); the plan and mrg_lint ran on 5.9.0
 plan = L.still_plan("path_traced", "final", delivery="direct", glass=True, sky_atmosphere_visible=True,
                     emissive_fixtures=bool(pairs))
 problems = [x for x in L.mrg_lint(plan) if x["status"] in ("warn", "fail")]
@@ -571,21 +627,19 @@ cam = next(a for a in L.level_actors(unreal.CineCameraActor) if a.get_actor_labe
 still_cam = L.camera_for_ev100(EV_INTERIOR, shutter_s=1 / 48, aperture=2.8)      # aperture from scenario-unreal-cinematics (DOF)
 ev = L.set_cine_camera_exposure(cam, still_cam["iso"], still_cam["shutter_s"], still_cam["aperture"])   # Manual + physical camera
 L.set_pp(cam.get_cine_camera_component(), {k: v for k, v in plan["ppv"].items() if v is not None})   # still-only settings on the camera
-L.log_mark("still_pt")
 job = L.queue_mrg_still("/Game/Cinematics/LS_BarHero.LS_BarHero", "/Game/Maps/L_Bar.L_Bar",
                         "/Game/Cinematics/MRG_LightingStill", L.mrg_variables(plan), job_name="BarHero_PT")
 print("EV100 %.2f" % ev, job)
 ```
 
 After the render (the log shows `UE_LIGHT_MRG_DONE`), offline:
-`frame_report(exr, {"ev100": ev, "regions": {... "grey_card": ...}}, log_text=L.log_since("still_pt"))`
-on the linear EXR (gray card within 1/3 stop of intent, no exposure-range warning), then a Lumen
-deferred layer of the same camera and `compare_ground_truth(lumen_exr, pt_exr, regions)`: regions
-more than a stop apart are setup problems (Faucher 0GYyHDuaPcg [00:07:43]), except where
-`cheat_inventory` lists a Lumen-only cheat (indirect boost, Diffuse Color Boost, Lumen-only emissive
-boost). Judge at 100 percent: denoiser mush on roughness breakup (Faucher X5zVhc5ahl0 [00:06:39]);
-toggle `r.PathTracing.Denoiser` after convergence to compare without re-accumulating (path tracer
-doc).
+`frame_report(exr, {"ev100": ev, "regions": {... "grey_card": ...}})` on the linear EXR (gray card
+within 1/3 stop of intent, no exposure-range warning), then a Lumen deferred layer of the same
+camera and `compare_ground_truth(lumen_exr, pt_exr, regions)`: regions more than a stop apart are
+setup problems (Faucher 0GYyHDuaPcg [00:07:43]), except where `cheat_inventory` lists a Lumen-only
+cheat (indirect boost, Diffuse Color Boost, Lumen-only emissive boost). Judge at 100 percent:
+denoiser mush on roughness breakup (Faucher X5zVhc5ahl0 [00:06:39]); toggle `r.PathTracing.Denoiser`
+after convergence to compare without re-accumulating (path tracer doc).
 
 If the rendered frame differs from the viewport, walk `L.RENDER_DIFF_TRIAGE` in order: Global Game
 Overrides first (it raises quality at render time and, in MRG, acts only while connected: disconnect
@@ -596,16 +650,15 @@ Game Overrides; Comly demystifying-mrq, CVARS; Faucher fVg5ihB8Wdc [00:03:33]).
 Still-only cheats (a rim on the hero, a small fill, a faked bounce) are fine for one shot and wrong
 for the game (Faucher 1LfiYtKDsac [00:25:40]). Isolate each with lighting channels: light on channel
 1 only, hero meshes on channels 0 and 1 (Faucher [00:24:02]). Direct light honors channels and
-MegaLights supports them in 5.8 (deltas file); Lumen GI bounce probably does not [not yet run],
-hence Indirect Lighting Intensity 0 [added]; whether the path tracer honors channels is not in the
-notes [not yet run: an A/B render with the light hidden]. The light belongs in the shot's Level
-Sequence as a spawnable (scenario-unreal-cinematics); if spawned in the level for a test, switch
-Affects World off after the render (`light_lint` flags `still_only_in_gameplay`).
+MegaLights supports them since 5.8; Lumen GI bounce probably does not [not yet run], hence Indirect
+Lighting Intensity 0 [added]; whether the path tracer honors channels is not in the notes [not yet
+run: an A/B render with the light hidden]. The light belongs in the shot's Level Sequence as a
+spawnable (scenario-unreal-cinematics); if spawned in the level for a test, switch Affects World off
+after the render (`light_lint` flags `still_only_in_gameplay`).
 
 ```python
 # test: P13b_still_only_rim
-# soft-block: lighting_channels and channel0..2 run on 5.8.3
-# status: ran on 5.8.3 (job_procedures_snippets.py LIVE, 2026-10-21)
+# status: run on 5.9.0 and 5.8.3
 hero_meshes = ["SM_BackBar_Shelf"]                    # the still's hero props, from the brief
 rim = L.still_only_light_plan(hero_meshes, kind="rect", intensity=2.0)
 src, dst = (300.0, 700.0, 330.0), (300.0, 790.0, 150.0)
@@ -625,7 +678,7 @@ Amount 0, 250 warm-up frames and PPV Lumen quality 4 with hit lighting for refle
 warm-up by rendering 125 and 250 and checking `temporal_flicker([a, b])` passes. The draft and
 preview warm-ups (64, 32) are this skill's shortcuts for layout, not finals [added].
 
-## Handoffs (moved from SKILL.md in v0.2)
+## Handoffs
 
 - **Receives** from scenario-unreal-world-building: the level, modular walls, floors and ceilings 10
   cm or thicker, correct mobility, room volumes tagged `room`, fixture meshes tagged
@@ -647,7 +700,7 @@ cheat list.
 
 ```python
 # test: P14_handoff
-# status: ran on 5.8.3 (job_procedures_snippets.py LIVE, 2026-10-21)
+# status: run on 5.9.0 and 5.8.3
 manifest = L.lighting_manifest(os.path.join(OUT, "lighting_manifest.json"),
                                {"profile": "gameplay", "lumen": True, "megalights": MEGALIGHTS, "ev100": EV_INTERIOR})
 print("manifest", manifest)
@@ -665,7 +718,7 @@ print("manifest", manifest)
   `DisableToneCurve`, `ReferenceMotionBlur` (Comly: promote pins to variables; one graph, many
   shots). Engine example to read first: `MovieGraphCreateConfigExample.py` in
   `/Engine/Plugins/MovieScene/MovieRenderPipeline/Content/Python/`.
-- **Light Complexity probe pixel** (mouse hover): substitute freeze plus dump (P8).
+- **Light Complexity probe pixel** (mouse hover): offscreen, use the heatmap (P8).
 - **Viewport exposure menu (Game Settings)**, the backslash calibration chart, the HDR meter
   numbers: judge through bookmark cameras and linear EXRs (P11, P13); spawn the calibrator mesh
   instead of the backslash chart.

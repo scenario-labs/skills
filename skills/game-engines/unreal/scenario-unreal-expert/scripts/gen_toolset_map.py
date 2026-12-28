@@ -1,8 +1,8 @@
 """
 gen_toolset_map: turn an Epic MCP catalog snapshot (ue_mcp.snapshot) into compact tool signatures,
-so an agent can call a toolset without paying for its describe_toolset payload.
+so an agent can call a toolset without paying for its full description.
 
-STATUS: run against the 5.8.3 snapshot (tests/arena/mcp-catalog-5.8.3 of the build project) on 2026-10-21.
+STATUS: run against a 5.9.0 snapshot (2026-12-28) and a 5.8.3 snapshot (2026-10-21).
 Signatures are API facts read from the engine; the purpose notes in the skills' references are ours.
 
   python3 gen_toolset_map.py <catalog dir> [toolset substring ...] > out.md
@@ -13,7 +13,7 @@ Types: str, int, float, bool, [T] arrays, Ref<Class> for object references (pass
 or an actor/component path), {..} for a struct (see the toolset's own describe for its fields), enum(a|b).
 """
 
-__version__ = "0.2.1"  # Unreal Engine Expert Skills v0.2.1
+__version__ = "0.3.0"  # 2026-12-28, Unreal Engine 5.9
 
 import json
 import os
@@ -74,7 +74,7 @@ def struct_legend(catalog_dir, top=30):
     found = {}
     for fn in os.listdir(catalog_dir):
         if fn.endswith(".json") and fn != "index.json":
-            with open(os.path.join(catalog_dir, fn)) as fh:
+            with open(os.path.join(catalog_dir, fn), encoding="utf-8") as fh:
                 d = json.load(fh)
             for t in d.get("tools", []):
                 _walk(t.get("inputSchema"), found)
@@ -88,14 +88,14 @@ def struct_legend(catalog_dir, top=30):
 
 
 def render(catalog_dir, names=None, heading_level=3):
-    with open(os.path.join(catalog_dir, "index.json")) as fh:
+    with open(os.path.join(catalog_dir, "index.json"), encoding="utf-8") as fh:
         index = json.load(fh)["toolsets"]
     lines = []
     for ts in sorted(index):
         if names and not any(n in ts for n in names):
             continue
         info = index[ts]
-        with open(os.path.join(catalog_dir, ts + ".json")) as fh:
+        with open(os.path.join(catalog_dir, ts + ".json"), encoding="utf-8") as fh:
             d = json.load(fh)
         lines.append("%s `%s` (%d tools, describe is about %d tokens)" % ("#" * heading_level, ts, info["tools"],
                                                                          info["payload_tokens"]))

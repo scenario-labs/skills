@@ -72,13 +72,24 @@ facts in `sources/unreal-version-deltas.md` and `sources/docs/versions__ue-5.4` 
   procedures P15. Offline tests: 39 passed; everything in-editor and all C++ still not yet run in
   Unreal.
 
+## Verification status (2026-12-28, UE 5.9.0, macOS)
+
+Run live through the built-in MCP server in a headless editor: the probe, the in-editor helpers that
+the U4 hero uses (Blueprint children and defaults, Enhanced Input, Gameplay Effects, widget trees,
+AI facts, audit, PIE settings, `pie_scenario`), StateTree creation and parameters, and the recipes
+of mcp-gameplay.md, with their results printed or measured in PIE. The full C++ scaffold compiled
+with Xcode 27.3 (0 errors), and the hero, dash, cooldown, damage twin and health bar ran in PIE.
+Live Coding was refused on macOS. Read in the 5.9 source, not run: the GE asset-tag cvar default,
+the `UPlayerMappableInputConfig` deprecation (5.3), the Iris and Mover plugin states, the GAS and
+Mover renames. Not yet run on 5.9: the enemy, melee and StateTree C++ tasks in play, multiplayer
+replication checks, the gameplay debugger, Gauntlet, World Partition persistence, the EQS,
+ViewModel, CommonUI, cue and cheat toolsets.
+
 ## Verification status (2026-10-21, UE 5.8.3, macOS)
 
 Run live: the probe job, every in-editor helper (Blueprint children and defaults, Enhanced Input,
 tags, Gameplay Effects, StateTree from a template and its parameters, widget trees, data tables, AI
 facts, audit, `pie_scenario`), eight Epic MCP recipes, five script forms (one a pickup played in
-PIE) and a reload check (`tests/code/unreal-gameplay/live_mcp_recipes.py`, 14 of 14), and the full
-C++ scaffold build with Xcode 26.6 (0 errors, `live_cpp_build.py`). Not yet run: `job_u4_pie.py` and
-the multiplayer replication checks (they need a built U4 level), the gameplay debugger, Gauntlet,
-Insights capture flags. Offline: `python3 tests/code/unreal-gameplay/run_all.py --offline`;
-everything: `--live`.
+PIE) and a reload check (14 of 14), and the full C++ scaffold build with Xcode 26.6 (0 errors). Not
+yet run: the multiplayer replication checks, the gameplay debugger, Gauntlet, Insights capture
+flags.

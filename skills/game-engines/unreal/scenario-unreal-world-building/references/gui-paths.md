@@ -1,16 +1,17 @@
 # GUI paths: scenario-unreal-world-building (for a computer-use agent or a human)
 
-The same procedures as `procedures.md`, through the editor. UE 5.8 names; macOS uses Cmd where the
-docs say Ctrl [not yet run]. 5.6 redesigned the viewport toolbars (`ToolMenusViewportToolbars 0`
-restores the old ones) and hid the level editor Settings menu (`LevelEditorToolbarSettings 1`).
-Items marked [not yet run] come from older screenshots.
+The same procedures as `procedures.md`, through the editor. Menu names come from the 5.8 docs and
+were not clicked through on 5.9 (the 5.9.0 runs had no window); macOS uses Cmd where the docs say
+Ctrl [not yet run]. 5.6 redesigned the viewport toolbars (`ToolMenusViewportToolbars 0` restores the
+old ones) and hid the level editor Settings menu (`LevelEditorToolbarSettings 1`). Items marked [not
+yet run] come from older screenshots.
 
 ## Map and World Partition (P2)
 
 - New map: File > New Level > Open World (or Empty Open World).
 - Convert: Tools > Convert Level.
 - Grid: Window > World Settings > World Partition Setup (Grid Name, Cell Size, Loading Range,
-  Preview Grids). New 5.8 maps use the runtime hash with partitions, so the fields may sit under a
+  Preview Grids). New maps use the runtime hash with partitions, so the fields may sit under a
   partition entry [not yet run].
 - Regions: Window > World Partition > World Partition Editor; drag a box, right-click > Load Region
   from Selection; Shift+drag snaps to the grid, double-click moves the camera, Shift+double-click

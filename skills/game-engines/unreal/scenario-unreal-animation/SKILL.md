@@ -1,6 +1,6 @@
 ---
 name: scenario-unreal-animation
-description: 'Use when a UE5 task involves characters in motion: "import FBX from Maya" with a skeleton, "retarget animations", IK Rig, IK Retargeter, batch retarget, feet sinking or floating after retarget, mocap cleanup, sockets, physics assets and ragdoll bodies, Control Rig assets or keying a Control Rig in Sequencer through Epic''s MCP toolsets, hand-keyed AnimSequences, montages and notifies from Python, Motion Matching, Pose Search, Choosers, GASP, state machine vs motion matching, root motion, offset root bone, foot IK, Animation Blueprint cost, "animation is expensive", budget allocator, URO, MetaHuman LODs, ML Deformer, cloth.'
+description: 'Use when an Unreal Engine 5.9 task (5.8 too) involves characters in motion: "import FBX from Maya" with a skeleton, "retarget animations", IK Rig, IK Retargeter, batch retarget, feet sinking or floating after retarget, mocap cleanup, sockets, physics assets and ragdoll bodies, Control Rig assets, keying a Control Rig in Sequencer or editing an AnimGraph through Epic''s Unreal MCP, hand-keyed AnimSequences, montages and notifies from Python, Motion Matching, Pose Search, Choosers, GASP, state machine vs motion matching, root motion, offset root bone, foot IK, Animation Blueprint cost, "animation is expensive", budget allocator, URO, MetaHuman LODs, ML Deformer, cloth.'
 license: MIT
 ---
 
@@ -9,16 +9,17 @@ license: MIT
 Expert level means contact that holds on every clip the game plays, locomotion authored against the
 movement model that changes category on the input frame, animation that costs a measured number of
 milliseconds on the target, and clean data at the source. The agent works through data and
-templates: it scripts assets, IK Rigs, retargeters, databases and settings, duplicates Epic's
+templates: it scripts assets, IK Rigs, retargeters, databases and settings, edits copies of Epic's
 AnimBPs instead of drawing graphs, measures contact numerically, then looks at frames. If a sibling
 skill named here is missing from your available skills, load it with `skill_get` (Scenario MCP) or
 ask the user to install it (https://github.com/scenario-labs/skills#install); unattended, proceed
 from tool schemas and flag the gap.
 
-**REQUIRED BACKGROUND:** scenario-unreal-expert (channels, review loop, 5.8 traps).
+**REQUIRED BACKGROUND:** scenario-unreal-expert (channels, review loop, 5.9 traps).
 
-**Status (2026-10-21):** what ran in Unreal and what did not:
-[`references/sources.md`](references/sources.md).
+**Status (2026-12-28, Unreal 5.9.0, macOS 27.3, Apple silicon):** the toolset recipes and most
+Python helpers were rerun on 5.9.0. Motion matching data, MetaHuman, cloth, ML Deformer and Insights
+were not. Details: [`references/sources.md`](references/sources.md).
 
 Import:
 `sys.path[:0] = ["<skills>/scenario-unreal-animation/scripts", "<skills>/scenario-unreal-expert/scripts"]; import ue_anim as A`.
@@ -32,7 +33,7 @@ Import:
   goals; Blend to Source on leg IK or feet sink; auto-exported retargeters have IK off (Richardson
   [00:08:13], [00:16:29], [00:21:26], [00:29:14]). Pin the IK helper bones gameplay reads
   (`ik_foot_l/r`, `ik_hand_gun`); one-off fixes go in an Additive Pose op, not the base pose
-  (Richardson [00:33:16]; 5.8 retargeting doc).
+  (Richardson [00:33:16]; retargeting doc).
 - **Movement model first, then animate against it.** Tune capsule speeds, acceleration and braking
   with rough animation until it plays well, export the capsule trajectory, animate the root
   frame-exact with the chest (not the hips) within tolerance and 5-frame stops where the body
@@ -51,10 +52,10 @@ Import:
   machine (DeVoe [00:28:19]-[00:31:40]).
 - **Keep the AnimBP off the game thread, and budget root motion.** Thread-safe update, Property
   Access, fast path on every node (Matthew Lake, N_suMyUuork [00:12:44]-[00:16:53]). Root Motion
-  from Everything AND from Montages Only both update the AnimGraph on the game thread (root motion
-  doc; Lake [00:13:18]). Montages Only is chosen because capsule-driven locomotion networks well,
-  not to save threads: budget its cost; a character with no root-motion montage can use No Root
-  Motion Extraction [inference from the doc wording, verify in Insights].
+  from Everything updates the AnimGraph on the game thread. The root motion doc and Lake [00:13:18]
+  say the same of Montages Only; the 5.9 source (`UAnimInstance::NeedsImmediateUpdate`) does not.
+  Montages Only is chosen because capsule-driven locomotion networks well. Measure it in Insights
+  before budgeting.
 - **Clean at the source, throttle what is unseen.** Stripping twist, face and deformation tracks and
   Maya helper curves cut storage 71% and memory 90% on one clip; import defaults set project-wide,
   not per asset (Lake [00:05:15]-[00:07:21]). Only Tick Pose When Rendered as the project default,
@@ -69,44 +70,44 @@ Import:
 
 ## Establish first
 
-| Input                                                       | Changes                                                                    | Default when silent                                                                                                                                                                                                                                                                     |
-| ----------------------------------------------------------- | -------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Platform, frame budget, characters on screen                | budgets, LODs, allocator, runtime vs offline retarget                      | console-class 60 fps; animation share from scenario-unreal-performance                                                                                                                                                                                                                  |
-| Multiplayer, hero fidelity                                  | capsule vs root-motion-driven                                              | multiplayer: capsule driven, root motion in montages; single-player hero needing planted refacing turns: evaluate root-motion-driven through the root motion attribute (Jose [00:33:25]-[00:34:29]); Mover 5.8 adds ChaosMover trajectory prediction, still heading out of Experimental |
-| Movement model: speeds per direction, acceleration, braking | timing of every clip                                                       | GASP speeds when reusing GASP data; tune before authoring                                                                                                                                                                                                                               |
-| Clip set: GASP, mocap, hand-keyed, count                    | motion matching vs state machine                                           | motion matching with procedural nodes; state machine plus warping (Lyra) only for explicit per-state control                                                                                                                                                                            |
-| Gameplay needs                                              | strafing and states multiply content (each state almost doubles it, DeVoe) | orient-to-movement, walk, run, jump                                                                                                                                                                                                                                                     |
-| Skeleton contract from the DCC                              | chains, IK bones, root                                                     | scenario-maya-rigging `game_skeleton_check` clean                                                                                                                                                                                                                                       |
+| Input                                                       | Changes                                                                    | Default when silent                                                                                                                                                                                                                                             |
+| ----------------------------------------------------------- | -------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Platform, frame budget, characters on screen                | budgets, LODs, allocator, runtime vs offline retarget                      | console-class 60 fps; animation share from scenario-unreal-performance                                                                                                                                                                                          |
+| Multiplayer, hero fidelity                                  | capsule vs root-motion-driven                                              | multiplayer: capsule driven, root motion in montages; single-player hero needing planted refacing turns: evaluate root-motion-driven through the root motion attribute (Jose [00:33:25]-[00:34:29]); Mover (Experimental) adds ChaosMover trajectory prediction |
+| Movement model: speeds per direction, acceleration, braking | timing of every clip                                                       | GASP speeds when reusing GASP data; tune before authoring                                                                                                                                                                                                       |
+| Clip set: GASP, mocap, hand-keyed, count                    | motion matching vs state machine                                           | motion matching with procedural nodes; state machine plus warping (Lyra) only for explicit per-state control                                                                                                                                                    |
+| Gameplay needs                                              | strafing and states multiply content (each state almost doubles it, DeVoe) | orient-to-movement, walk, run, jump                                                                                                                                                                                                                             |
+| Skeleton contract from the DCC                              | chains, IK bones, root                                                     | scenario-maya-rigging `game_skeleton_check` clean                                                                                                                                                                                                               |
 
-## Authoring surfaces (run on 5.8.3)
+## Authoring surfaces
 
-- **Epic MCP first** for skeletal mesh facts and sockets (`SkeletalMeshTools`), physics assets
-  (`PhysicsAssetToolset`), Control Rig hierarchy and graphs (`ControlRigTools`) and Control Rig keys
-  in a Level Sequence (`SequencerControlRigTools`, `SequencerKeyframingTools`). Four or more toolset
-  calls in a row go through one `ProgrammaticToolset.execute_tool_script`:
-  [`references/mcp-animation.md`](references/mcp-animation.md) has each recipe as a script (a
-  physics asset pass is 1 call instead of 12) plus the signatures; do not `describe_toolset`.
-- **Python** ([`ue_anim`](scripts/ue_anim.py), next to MCP or headless) for everything no toolset
-  writes: AnimSequence keys (`create_keyed_sequence`), montages and notifies (`create_montage`),
-  root motion, imports with explicit pipelines, IK Rigs, retargeters, batch retarget, AnimBP
-  settings, facts for the offline checks.
-- **Control Rig bakes:** `export_anim_sequence` gave one pose at every frame, headless and
-  offscreen; a GUI bake is not yet run. Key agent-made clips directly (`create_keyed_sequence`).
+- **Epic MCP first** for mesh facts, sockets and imports (`SkeletalMeshToolset`), physics assets
+  (`PhysicsAssetToolset`), IK Rigs, retargeters and batch retarget (the `IKRigEditor` toolsets),
+  Control Rig graphs (`ControlRigTools`), Control Rig keys in a Level Sequence
+  (`ControlRigSequencerEditorLibrary`), and AnimBP graphs as text (`AnimBlueprintDslToolset`: read,
+  edit, write). Read [`references/mcp-animation.md`](references/mcp-animation.md) (tool per intent,
+  recipes, traps) before describing a toolset, and put four or more calls in one `execute_python`
+  script. For 5.8: [`references/mcp-animation-5.8.md`](references/mcp-animation-5.8.md).
+- **Python** ([`ue_anim`](scripts/ue_anim.py), next to MCP or headless) for what no toolset writes:
+  AnimSequence keys (`create_keyed_sequence`), montages and notifies (`create_montage`), root
+  motion, AnimBP settings, facts for the offline checks.
+- **Control Rig bakes** are unreliable: `export_anim_sequence` returned true, but some keyed
+  controls did not move their bones, and a scripted rig baked no motion. Read the clip back, or key
+  agent-made clips directly (`create_keyed_sequence`). A GUI bake is not yet run.
 
-## Workflow
+## Steps
 
-1. **Probe once per engine.** `job_00_anim_probe.py` headless. GATE: `probe.json` lists IK Rig,
-   retargeter, Pose Search, AnimPose, Interchange, MetaHuman names and whether 5.8
-   `BlueprintGraphEditor` exists.
+1. **Probe once per engine.** `A.probe()` headless. GATE: it lists IK Rig, retargeter, Pose Search,
+   AnimPose, Interchange and MetaHuman names, and which plugins are off.
 2. **Receive and audit the character.** `A.import_character` / `A.import_animations` (explicit
    Interchange options; an empty result carries the log errors), then
-   `A.import_audit(A.skeletal_mesh_facts(mesh))`: one root, unused bones (5.8 Bone Count Reduction),
+   `A.import_audit(A.skeletal_mesh_facts(mesh))`: one root, unused bones (Bone Count Reduction),
    influences over 8, units. Set project-wide import defaults once:
    `A.apply_ini_plan(cfg, A.import_defaults_plan())` for the legacy importer, the project pipeline
    in the Interchange Import Content stack. GATE: no error; mesh looked at in a neutral lit preview.
 3. **Choose the transfer.** `A.transfer_method(source, target)`. GATE: method and reason written
    down.
-4. **IK Rigs.** `A.create_ik_rig` (5.8 template: 29 chains on the mannequin; on unknown names zero,
+4. **IK Rigs.** `A.create_ik_rig` (auto template: 29 chains on the mannequin; on unknown names zero,
    then `A.biped_chain_plan`). GATE: `A.chain_map_check` clean.
 5. **Retargeter, built once, then templated.** `A.create_retargeter`; op settings once in the GUI,
    saved as `RTG_Template`; Pin Bones from
@@ -145,16 +146,14 @@ Import:
     before and after on the same path.
 12. **Deliver** per Handoffs, with what was not verified.
 
-## Live traps (run on 5.8.3)
+## Live traps (run on 5.9.0)
 
-- `SequencerControlRigTools` setters key nothing until the sequence is open
-  (`SequencerTools.open_sequence`), return true for control names that do not exist, and
-  Euler-transform controls (117 of 148 on CR_Mannequin_Body) need `set_euler_transform`, not
-  `set_rotator`. Read `get_controls_info` first.
+- Control Rig key setters need the sequence open, and `WaitForEvaluationAsync` after opening it and
+  after creating the track: without the waits no key was stored. Read the keys back.
 - `PhysicsAssetToolset.CreateFromMesh` takes the package path, not `/Pkg.Asset`; on an existing
   `<Mesh>_PhysicsAsset` it returns it unchanged.
-- `SkeletalMeshTools.get_bone_names` and `ControlRigTools.import_bones_from_asset` give the
-  Skeleton's bones (161 on SK_Mannequin), not the mesh's (89 on SKM_Manny_Simple).
+- `SkeletalMeshToolset.GetBoneNames` gives the Skeleton's bones (161 on SK_Mannequin), not the
+  mesh's (89 on SKM_Manny_Simple).
 - The IK Rig auto template returns without error and makes zero chains on a skeleton it does not
   know: count chains (`create_ik_rig` falls back to `biped_chain_plan`).
 - Imports refused by Interchange return an empty list and no exception; the reason is in the log
@@ -184,27 +183,27 @@ scenario-unreal-performance.
 
 ## Quality gates
 
-- **Code:** the `A.*` checks of each Workflow gate, summarized by `verdict(issues)` with no error.
+- **Code:** the `A.*` checks of each gate, summarized by `verdict(issues)` with no error.
 - **Engine numbers:** `stat anim`, `stat unit`, Insights (animation channel, game-thread AnimGraph
-  update), stat group PoseSearch (5.8 names), `a.Budget.Debug.Enabled 1`, Retarget Profile Ops.
+  update), stat group PoseSearch, `a.Budget.Debug.Enabled 1`, Retarget Profile Ops.
 - **Visual (ue_review):** contact frames side and front, native in the middle, 0.25 timescale
   locomotion, stairs and slopes, LOD at distance. Score with
   [`references/critique.md`](references/critique.md).
 
 ## Common mistakes
 
-| Mistake                                             | What it looks like                                  | Fix                                                                               |
-| --------------------------------------------------- | --------------------------------------------------- | --------------------------------------------------------------------------------- |
-| Animation imported without the target skeleton      | clip does not play; stray `<Mesh>_Skeleton`         | always pass the skeleton                                                          |
-| No Blend to Source on leg IK                        | feet sink on shorter targets                        | Blend to Source; Scale Source at the top                                          |
-| IK helper bones not pinned                          | leg or weapon IK reads a reference-pose bone        | Pin Bones per `ik_bone_pin_plan`                                                  |
-| Batch with an auto-generated retargeter             | IK off, override sets ignored                       | hand-built retargeter                                                             |
-| Clips authored before the movement model is tuned   | every clip retimed; animation and system bugs mixed | model first, `capsule_match`                                                      |
-| Duplicated GASP schema on a custom skeleton         | channels read missing mannequin bones, poor picks   | `schema_bone_check`, schema skeleton, mirror table rebuilt                        |
-| One big database, weights tuned                     | starts improve, stops break                         | split by state, Chooser, interrupt on core state change                           |
-| Steering after Offset Root Bone, or none            | selection thrashes                                  | Steering first, only while moving or in air                                       |
-| Montages Only picked "to keep the graph on workers" | unbudgeted game-thread cost                         | both modes run the graph on the game thread; budget, or No Root Motion Extraction |
-| Blend Out Trigger Time -1 with root still moving    | walk-loop frames after traversal                    | trigger 0, or root motion ends earlier                                            |
+| Mistake                                           | What it looks like                                  | Fix                                                                    |
+| ------------------------------------------------- | --------------------------------------------------- | ---------------------------------------------------------------------- |
+| Animation imported without the target skeleton    | clip does not play; stray `<Mesh>_Skeleton`         | always pass the skeleton                                               |
+| No Blend to Source on leg IK                      | feet sink on shorter targets                        | Blend to Source; Scale Source at the top                               |
+| IK helper bones not pinned                        | leg or weapon IK reads a reference-pose bone        | Pin Bones per `ik_bone_pin_plan`                                       |
+| Batch with an auto-generated retargeter           | IK off, override sets ignored                       | hand-built retargeter                                                  |
+| Clips authored before the movement model is tuned | every clip retimed; animation and system bugs mixed | model first, `capsule_match`                                           |
+| Duplicated GASP schema on a custom skeleton       | channels read missing mannequin bones, poor picks   | `schema_bone_check`, schema skeleton, mirror table rebuilt             |
+| One big database, weights tuned                   | starts improve, stops break                         | split by state, Chooser, interrupt on core state change                |
+| Steering after Offset Root Bone, or none          | selection thrashes                                  | Steering first, only while moving or in air                            |
+| Root Motion from Everything on every character    | AnimGraph on the game thread                        | Montages Only for capsule-driven locomotion; Insights before and after |
+| Blend Out Trigger Time -1 with root still moving  | walk-loop frames after traversal                    | trigger 0, or root motion ends earlier                                 |
 
 ## Handoffs
 
@@ -222,29 +221,29 @@ scenario-unreal-performance.
   `CR_GroundAlignment` guidance, MetaHuman Cine tier only for pre-rendered shots.
 - **Asks scenario-unreal-performance** for the budget and captures.
 
-## UE 5.8 notes
+## UE 5.9 notes
 
 - Retargeter: op stack (5.6), Override Sets replace Retarget Profiles, foot definition and floor
   constraint, Blend to Source, Scale Goals, Offset Goals as separate Run IK Rig sub-ops; resave
   pre-5.8 retargeters.
 - Pose Search: `DatabaseAnimationAssets` (5.7), Chooser-column databases default to Brute Force,
   `...FromContext` channel getters, renamed stats, "Block Transition In".
-- `unreal.BlueprintGraphEditor` exists on 5.8.3; whether it reaches AnimGraph nodes is [verify] (not
-  tried): use a copy, else templates.
-- Interchange imports skeletal FBX from Python on 5.8.3 (`import_character`); pass options
+- AnimGraph edits no longer need the GUI: `AnimBlueprintDslToolset` on a copy (5.8 had none).
+- Interchange is the default FBX importer for assets and levels; `import_character` passes options
   explicitly.
-- Control Rig: Construction Event; Physics Beta; 5.0 to 5.6 anim APIs removed; `FSmartName`
-  deprecated, still in the 5.8 API.
+- Control Rig: Construction Event; Physics Beta; class-argument calls deprecated for
+  `ControlRigAssetReference`; 5.0 to 5.6 anim APIs removed; `FSmartName` deprecated since 5.8.
+- `RewindDebugger.DebugRender.*` cvars are now `UE.DebugDraw.*`.
 - MetaHuman: `ConvertLegacyDNAAssets -DryRun` first; face MetaHuman Animator on macOS, body Windows
   only.
 - Experimental (keep a fallback): Animation Mixer, Direct Mesh Controls, uFBX, MetaHuman Crowd,
-  MotionMatchMulti, Mover.
+  MotionMatchMulti, Mover, UAF.
 
 ## References
 
-- `references/mcp-animation.md`: Epic toolsets: intent table, scripts that ran, traps, signatures.
-- [`references/procedures.md`](references/procedures.md): full code per stage, test path, status;
-  before any scripted step.
+- `references/mcp-animation.md` (5.9), `references/mcp-animation-5.8.md`: Epic toolsets.
+- [`references/procedures.md`](references/procedures.md): full code per stage, status; before any
+  scripted step.
 - [`references/expert-notes.md`](references/expert-notes.md): judgment by expert, disagreements and
   deciding conditions.
 - `references/critique.md`: the self-review rubric; at every gate.

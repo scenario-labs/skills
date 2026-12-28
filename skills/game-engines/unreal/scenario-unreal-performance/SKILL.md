@@ -1,10 +1,10 @@
 ---
 name: scenario-unreal-performance
-description: 'Use when an Unreal Engine 5.8 project misses its frame rate or stutters: "optimize to 60 fps", "we run at 38 fps", CPU or GPU bound, game or render thread too long, hitches, traversal or shader stutter (PSO), GC spikes, camera-cut spikes, Lumen, Nanite, VSM, ray tracing, shadowed lights, foliage, crowds or Niagara too expensive, too many actors or draw calls, oversized or uncompressed textures, missing LODs, async compute, stat unit, CSV profiler, ProfileGPU, Unreal Insights traces read from the command line, snapshothitches, scalability and device profiles, dynamic resolution and TSR, streaming budgets, performance audits and fixes through Epic''s MCP toolsets, or proving a fix with before and after captures.'
+description: 'Use when an Unreal Engine 5.9 (or 5.8) project misses its frame rate or stutters: "optimize to 60 fps", "we run at 38 fps", CPU or GPU bound, game or render thread too long, hitches, traversal or shader stutter (PSO), GC spikes, camera-cut spikes, Lumen, Nanite, VSM, ray tracing, shadowed lights, foliage, crowds or Niagara too expensive, too many actors or draw calls, oversized or uncompressed textures, missing LODs, async compute, stat unit, CSV profiler, ProfileGPU, Unreal Insights traces read from the command line, snapshothitches, scalability and device profiles, dynamic resolution and TSR, streaming budgets, performance audits and fixes through Epic''s MCP toolsets, or proving a fix with before and after captures.'
 license: MIT
 ---
 
-# Performance engineering in Unreal Engine 5.8
+# Performance engineering in Unreal Engine 5.9
 
 Expert level here means milliseconds per stage, not frames per second: classify the bound with one
 honest capture, explain the worst frame by the thread that works rather than the one that waits, fix
@@ -15,15 +15,13 @@ missing from your available skills, load it with `skill_get` (Scenario MCP) or a
 install it (https://github.com/scenario-labs/skills#install); unattended, proceed from tool schemas
 and flag the gap.
 
-**REQUIRED BACKGROUND:** scenario-unreal-expert (channels, review loop, 5.8 traps). For Niagara
+**REQUIRED BACKGROUND:** scenario-unreal-expert (channels, review loop, 5.9 traps). For Niagara
 authoring levers read Epic's in-editor NiagaraOptimization skill through
 `ToolsetRegistry.AgentSkillToolset`; this skill keeps measurement, budgets and proof.
 
-**Status (2026-10-21, run on 5.8.3, Apple Silicon Mac):** ran: the probe (P0), CSV captures from the
-editor binary with `-game`, `ue_perf` on those CSVs and on traces read through the Insights command
-line, `snapshothitches`, the in-editor audits, and the nine MCP recipes plus a measured before and
-after (`tests/code/unreal-performance/live_mcp_recipes.py --measure`, all pass). **[not yet run]**:
-packaged builds (BuildCookRun, Test config), devkit captures, ProfileGPU log parsing, PIE routes,
+**Status (2026-12-28, Unreal 5.9.0, macOS 27.3, Apple silicon):** run: the MCP recipes, `-game` CSV
+captures before and after, ProfileGPU, Insights export, hitch snapshots. **[not yet run]**: packaged
+builds (BuildCookRun, Test config), devkit captures, PIE routes,
 `apply_change_requests(apply=True)`, Instruments. The machine was shared and loaded: read ratios and
 counters, not the third digit.
 
@@ -41,9 +39,8 @@ counters, not the third digit.
   `-handleensurepercent=0` remove fake Development hitches (NORSE [00:13:35] [00:16:23]).
 - **The longest bar is often a wait, and waits are budget.** Follow the dependency to the working
   thread; a slow render frame N shows as game-thread waiting in frame N+1 (KEN [00:09:54]
-  [00:16:30]). Run on 5.8.3: a 42 ms render thread was 26 ms of `EventWait/Shadows` while GPU
-  ShadowDepths took 32 ms; read the `Exclusive/RenderThread/*` and `GPU/*` columns before naming the
-  bound.
+  [00:16:30]). Run on 5.9.0: an 18.7 ms render thread was 12.6 ms of `EventWait/Visibility` with the
+  GPU at 18.6 ms; read the `Exclusive/RenderThread/*` and `GPU/*` columns before naming the bound.
 - **Epic scalability is the 30 fps mode.** High (2) is the 60 fps level, and nothing selects the 60
   fps device profile unless you build that (OZ26 [00:11:00] [00:16:50]; LVP). The resolution chain
   (dynres 800p to 1080p, TSR to 1440p, spatial upscale to 4K) is the biggest single rendering lever
@@ -56,8 +53,8 @@ counters, not the third digit.
 - **Defaults favor ease; the big wins are content settings.** Complex collision everywhere, overlaps
   on load, translucency After DOF, DF shadows next to VSM, PDO or WPO foliage paying three times,
   overlapping shadowed local lights, props left Movable (NORSE [00:38:53] [00:49:03] [00:53:48]
-  [00:49:35]; FFW [00:52:59]; ARG [00:11:54]). Run on 5.8.3: setting 1,660 movable props to Static
-  took a test level from 42 to 13 ms.
+  [00:49:35]; FFW [00:52:59]; ARG [00:11:54]). Run on 5.9.0: setting 1,660 movable props to Static
+  took a test level from 18.7 to 11.3 ms.
 - **Hitches are their own pass.** Hundreds of ms is almost certainly a blocking load; GC cost
   follows the UObject count; spawns are not incremental; camera cuts lose occlusion history;
   consoles have no runtime PSO hitches, PC and Mac are tested cold (HITCH [00:43:07] [00:38:31]
@@ -76,19 +73,17 @@ counters, not the third digit.
 | The route                              | repeatability                                                                                                          | busiest scene, crowd, combat, top traversal speed, camera cuts, as BugIt waypoints |
 | Quality bar, who signs trades          | parity gate                                                                                                            | the owner of the look (lighting, art)                                              |
 
-## Workflow
+## Steps
 
-**Channel.** Epic's toolsets first for reading and changing content and settings
-([`references/mcp-performance.md`](references/mcp-performance.md)). Four or more toolset calls in a
-row go through one `ProgrammaticToolset.execute_tool_script` (define `run()`, call
-`execute_tool(name, json_string)`, return a dict; imports `json`, `math`, `re`, `time`, `datetime`,
-`copy` only): the reference has the audit and each fix as one script (R3 read 1,700 properties in
-one call, R4 set 1,660). Measuring is not MCP: captures are separate `-game` or packaged runs
-(`P.capture_plan`), traces are read with `P.insights_export`, whole-project audits run as Python in
-a commandlet (`P.perf_audit_level`, `P.perf_audit_assets`). `import ue_perf as P` on the agent side.
+**Channel.** Epic's toolsets first for reading and changing content, settings and cvars
+([`references/mcp-performance.md`](references/mcp-performance.md)). Four or more calls in a row go
+in one `execute_python` script with `await call_tool(...)`: the reference has the audit and each fix
+as one script. `PerfToolset` ranks suspects in the open editor; it proves nothing. Measuring is not
+MCP: captures are separate `-game` or packaged runs (`P.capture_plan`), traces are read with
+`P.insights_export`, whole-project audits run as Python (`P.perf_audit_level`,
+`P.perf_audit_assets`). `import ue_perf as P` on the agent side.
 
-0. **Probe.** `job_probe_perf.py` or MCP R1 (`SearchCVars`) for every cvar a plan uses. GATE: every
-   name printed a value.
+0. **Probe.** MCP R1 (`GetCVarValue`) for every cvar a plan uses. GATE: every name returned a value.
 1. **Frame the gap, write budgets.** 38 fps is 26.3 ms, 9.6 ms over 16.67.
    `P.budget_table(platform, fps, pass_budgets)` (OZ26 [00:45:55]). GATE: sources on every row,
    passes sum under the stage.
@@ -131,14 +126,14 @@ source.
 | Stage budget             | 16.67 ms each (33.3 at 30)                                                                                        | game, render, GPU, W4R [00:05:17]               |
 | Lumen GI and reflections | about 4 ms at 60, 8 at 30                                                                                         | frame delta, console High, OZ24 [00:37:55]; LVP |
 | Roughness threshold      | 0.4 default; 0.4 vs none 3x faster; foliage has its own cvar: read it at the target scalability level             | OZ26 [00:41:56]; W4R [00:33:42]; LVP            |
-| HWRT scene               | under about 100,000 active instances; near field about 150 m (5.8.3 cull radius default 300 m, behind the camera) | consoles, LVP; W4R [00:29:30]                   |
+| HWRT scene               | under about 100,000 active instances; near field about 150 m (5.9.0 cull radius default 300 m, behind the camera) | consoles, LVP; W4R [00:29:30]                   |
 | Async compute            | about 1.5 ms saved overall                                                                                        | PS5, W4R [00:20:42]                             |
 | Resolution chain         | primary 800p to 1080p, secondary 1440p, dynres 55 to 75%                                                          | W4R [00:43:08]; OZ26 [00:15:48]                 |
-| Streaming                | 5 ms default (5.8.3: 5); 2.5 to 1.5 ms unified; 0.8 ms final                                                      | OZ26 [00:25:25]; W4S [00:23:55]                 |
+| Streaming                | 5 ms default (read on 5.9.0); 2.5 to 1.5 ms unified; 0.8 ms final                                                 | OZ26 [00:25:25]; W4S [00:23:55]                 |
 | Crowd                    | 300 to 200 NPCs: game thread 11.5 ms                                                                              | PS5, W4R [00:16:53]                             |
 | UObjects, GC             | under 500k good, over 1M wrong; GC 1 ms fine, 2 ms isolate                                                        | HITCH [00:39:06] [00:39:39]                     |
-| Hitch threshold          | 60 ms default `t.HitchFrameTimeThreshold`                                                                         | run on 5.8.3                                    |
-| Test level, run on 5.8.3 | frame 42.1 to 8.3 ms, GPU 40.7 to 5.4, instances 1,665 to 66, non-streaming textures 105.7 to 41.7 MB             | Mac proxy, five steps, `mcp-performance.md`     |
+| Hitch threshold          | 60 ms default `t.HitchFrameTimeThreshold`                                                                         | run on 5.9.0                                    |
+| Test level, run on 5.9.0 | frame 18.7 to 8.5 ms, GPU 18.6 to 6.4, instances 1,666 to 67, non-streaming textures 106.7 to 42.7 MB             | Mac proxy, five steps, `mcp-performance.md`     |
 
 ## Quality gates
 
@@ -150,21 +145,21 @@ snapshot screenshots. Rubric: [`references/critique.md`](references/critique.md)
 
 ## Common mistakes
 
-| Mistake                                          | What it looks like                                                | Fix                                                                       |
-| ------------------------------------------------ | ----------------------------------------------------------------- | ------------------------------------------------------------------------- |
-| Profiling PIE                                    | Blueprint and CPU costs inflated                                  | cooked build; editor `-game` for triage (FFW [00:04:29])                  |
-| GPU ms with dynres on                            | GPU stays near budget while resolution drops                      | lock 75% (NORSE [00:44:40])                                               |
-| Blaming the longest bar                          | GameThreadWaitForTask or render EventWait                         | follow to the working thread (KEN [00:16:30])                             |
-| Epic scalability on a 60 fps target              | `sg.*` print 3                                                    | level 2 in device profiles (OZ26 [00:12:01])                              |
-| `sg.ResolutionQuality=2`                         | 2% resolution                                                     | it is a percentage [added]                                                |
-| Nanite Overdraw view first                       | chasing white pixels                                              | budget, Evaluate WPO, Pixel Programmable, Overdraw last (OZ24 [00:32:13]) |
-| PSO tested warm                                  | stutter "fixed" on the second run                                 | cold runs off-console (HITCH [00:35:50])                                  |
-| Camera-cut spike                                 | overdraw after a cut                                              | `r.Nanite.PrimeHZB` 1 or 2 (W4R [00:44:44])                               |
-| Many changes, one measurement                    | gains cannot be attributed                                        | `ChangeLog`, one change per run                                           |
-| "Static" props left Movable                      | 1,000 meshes cost 20% (ARG [00:11:54]); 1,660 cost 29 ms on 5.8.3 | mobility audit; confirm nothing moves them                                |
-| 4K texture uncompressed, no mips, never streamed | 64 MB resident; generic audits pass it                            | `texture_facts` or R8; per-texture setting                                |
-| Merging everything                               | one mesh drawn whole when any part shows                          | merge what is seen together (R6)                                          |
-| LODs generated, screen sizes left                | thresholds 0 or nearly equal                                      | set them (R7)                                                             |
+| Mistake                                          | What it looks like                                                 | Fix                                                                       |
+| ------------------------------------------------ | ------------------------------------------------------------------ | ------------------------------------------------------------------------- |
+| Profiling PIE                                    | Blueprint and CPU costs inflated                                   | cooked build; editor `-game` for triage (FFW [00:04:29])                  |
+| GPU ms with dynres on                            | GPU stays near budget while resolution drops                       | lock 75% (NORSE [00:44:40])                                               |
+| Blaming the longest bar                          | GameThreadWaitForTask or render EventWait                          | follow to the working thread (KEN [00:16:30])                             |
+| Epic scalability on a 60 fps target              | `sg.*` print 3                                                     | level 2 in device profiles (OZ26 [00:12:01])                              |
+| `sg.ResolutionQuality=2`                         | 2% resolution                                                      | it is a percentage [added]                                                |
+| Nanite Overdraw view first                       | chasing white pixels                                               | budget, Evaluate WPO, Pixel Programmable, Overdraw last (OZ24 [00:32:13]) |
+| PSO tested warm                                  | stutter "fixed" on the second run                                  | cold runs off-console (HITCH [00:35:50])                                  |
+| Camera-cut spike                                 | overdraw after a cut                                               | `r.Nanite.PrimeHZB` 1 or 2 (W4R [00:44:44])                               |
+| Many changes, one measurement                    | gains cannot be attributed                                         | `ChangeLog`, one change per run                                           |
+| "Static" props left Movable                      | 1,000 meshes cost 20% (ARG [00:11:54]); 1,660 cost 7.4 ms on 5.9.0 | mobility audit; confirm nothing moves them                                |
+| 4K texture uncompressed, no mips, never streamed | 64 MB resident; generic audits pass it                             | `texture_facts` or R8; per-texture setting                                |
+| Merging everything                               | one mesh drawn whole when any part shows                           | merge what is seen together (R6)                                          |
+| LODs generated, screen sizes left                | thresholds 0 or nearly equal                                       | set them (R7)                                                             |
 
 ## Handoffs
 
@@ -177,33 +172,23 @@ scenario-unreal-animation (Budget Allocator, MetaHuman LODs), scenario-unreal-vf
 pooling), scenario-unreal-cinematics (cut hitches), scenario-unreal-pipeline-automation (texture
 settings, device profiles, validators, packaged builds, nightly perf test).
 
-## UE 5.8 notes (run on 5.8.3)
+## UE 5.9 notes
 
-- **Renamed or gone:** `r.ShaderPrintEnable` is `r.ShaderPrint`; `r.Shadow.Virtual.ShowStats` is
-  deprecated (typing it fires an ensure), use `r.Shadow.Virtual.Stats.Visible`;
-  `r.Nanite.ShowMeshDrawEvents` is gone. `r.RHISetGPUCaptureOptions` is a command: `-ExecCmds`,
-  never `-DPCVars`. `r.PSOPrecache.Validation` exists only in packaged builds; `a.Budget.*` only
-  with its plugin.
-- **CSV profiler:** `-csvCaptureFrames=N -ExitAfterCsvProfiling`; with the launcher editor binary
-  and `-game` on a Mac the file lands in the engine's per-user `Saved/Profiling/CSV`, named in the
-  log. `GPU/<pass>` columns need `r.GPUCsvStatsEnabled=1`; `RHI/DrawCalls` and `DrawCall/*` read 0
-  on Metal, count `GPUSceneInstanceCount`.
-- **Traces:** the launcher build ships no TraceQuery; Insights exports with no window
-  (`P.insights_export`, under a second for 219,000 events).
-- **snapshothitches:** needs a stat group (`stat default` or `stat game`; `stat unit` alone gave
-  none); writes `Frame-<N>.utrace` and `.png` per hitch.
-- **MCP:** no console tool; `SearchCVars` lists variables only; `GetLogEntries` needs
-  `"category": ""`; `merge_actors`: same value in `name` and at the end of `output_path`, read the
-  mesh path back; `RunTests` blocks, and a world test crashed a `-nullrhi` editor.
-- Mac: Nanite and VSM Beta, Lumen HWRT and MegaLights Experimental (M2+); Insights has no
-  ContextSwitch; GPU "why" in Xcode and Instruments (MOB).
+- PerfToolset (Experimental) triages the open editor; `UnrealInsightsMCP` reads traces over stdio
+  (`mcp-performance.md` sections 4 and 5). Neither replaces a capture.
+- An idle offscreen editor draws no level: call `ue_review.redraw` before a picture, and take
+  ProfileGPU from a `-game` run. Outside Play In Editor, CSV `GameThreadTime` is frozen and gives no
+  verdict.
+- ProfileGPU prints a table by default; `r.ProfileGPU.TableFormatting 0` gives text with pipe waits.
+- MegaLights cvars moved to `r.LightCulling.*`; hardware ray tracing has one Lumen switch,
+  `r.Lumen.HardwareRayTracing` (release notes).
+- Imported meshes can arrive with Nanite on: triangle counts then read the fallback.
 
 ## References
 
-- `references/mcp-performance.md`: intents, signatures, single calls, nine live recipes as scripts,
-  measured before and after, traps.
-- [`references/procedures.md`](references/procedures.md): P0 to P11 with full code, test path and
-  status.
+- `references/mcp-performance.md`: 5.9 calls, nine recipes, PerfToolset, measured before and after,
+  traps; [`references/mcp-performance-5.8.md`](references/mcp-performance-5.8.md) on 5.8.
+- [`references/procedures.md`](references/procedures.md): P0 to P11 with full code and status.
 - [`references/expert-notes.md`](references/expert-notes.md): principles by expert, disagreements,
   deciding conditions.
 - `references/critique.md`, [`references/gui-paths.md`](references/gui-paths.md),

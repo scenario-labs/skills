@@ -1,5 +1,5 @@
 """
-ue_anim.py: toolkit of the scenario-unreal-animation skill (UE 5.8, macOS Apple Silicon).
+ue_anim.py: toolkit of the scenario-unreal-animation skill (UE 5.9, 5.8 kept; macOS Apple Silicon).
 
 Two layers in one file:
 
@@ -11,23 +11,21 @@ Two layers in one file:
    matching coverage (foot pairs) and database plan, project ini plan and writer (with backup), LOD,
    budget allocator, ML Deformer, MetaHuman, cloth and mocap filter checks; v0.2 adds mannequin bone
    map, Pose Search schema bone check, Pin Bones plan for IK bones, retarget log check, capsule match
-   (clips authored against the movement model), root motion mode check (game-thread cost of BOTH
-   extraction modes), Offset Root Bone modes and procedural node order, import defaults plan.
-   Tested by tests/code/unreal-animation/test_anim_offline.py (passed offline, see SKILL.md).
+   (clips authored against the movement model), root motion mode check (which mode
+   updates the graph on the game thread), Offset Root Bone modes and procedural node order, import defaults plan.
 
-2. IN-EDITOR layer (Editor Python inside UnrealEditor 5.8, `import unreal`).
+2. IN-EDITOR layer (Editor Python inside UnrealEditor, `import unreal`).
    Probe, facts extraction (skeletal mesh, clips), character and animation import
    (Interchange first, legacy FbxImportUI fallback), root motion flags, curve stripping,
    IK Rig and IK Retargeter creation, batch retarget, Pose Search duplication and tagging,
    AnimBP flags and compile scan, montage blend-out, budget console, MetaHuman build,
    Sequencer bake, Control Rig creation, review sequence; v0.2 adds create_keyed_sequence (hand keys
    through the AnimationDataController) and create_montage.
-   STATUS (v0.2, 2026-10-21): run on UE 5.8.3 by tests/code/unreal-animation/live_mcp_recipes.py and the
-   job_*.py jobs: probe, facts, imports, IK Rig, retargeter, batch retarget, root motion, curve strip,
-   Pose Search tag, AnimBP settings and compile scan, Control Rig from mesh, review sequence, keyed
-   sequence, montage. Not run: metahuman_build (plugin absent), set_database, schema_facts (no Game
-   Animation Sample), bake_to_anim_sequence with a working rig evaluation (see its docstring).
-   Names that missed on 5.8.3 were fixed; probe() still lists the rest.
+   STATUS (2026-12-28): run on UE 5.9.0 and on 5.8.3: probe, facts, imports, IK Rig, retargeter with
+   the ground step, batch retarget, root motion, curve strip, Pose Search tags, AnimBP settings and compile
+   scan, Control Rig from mesh, review sequence, keyed sequence, montage. Not run on either:
+   metahuman_build (plugin absent), set_database, schema_facts (no Game Animation Sample).
+   bake_to_anim_sequence: see its docstring. probe() lists the names an engine lacks.
 
 Shared toolkit (<skills>/scenario-unreal-expert/scripts, written by the lead agent): ue_run.run_python and
 ue_run.result for headless jobs, ue_review.screenshot / render_still / image_checks for
@@ -50,7 +48,7 @@ import time
 from pathlib import Path
 from typing import List
 
-__version__ = "0.2.1"  # Unreal Engine Expert Skills v0.2.1 (2026-10-21; in-editor layer run on UE 5.8.3)
+__version__ = "0.3.0"  # 2026-12-28, UE 5.9.0
 
 # =============================================================================================
 # 1. OFFLINE LAYER: constants (each with its source)
@@ -70,11 +68,11 @@ TWIST_RE = re.compile(r"twist|roll(?!ing)|_corr|corrective|helper|_def$|bendy", 
 FACE_RE = re.compile(r"(^|[_:\.])(face|facial|jaw|eye|eyelid|lid|lip|brow|cheek|nose|tongue|teeth|"
                      r"mouth|chin|ear|forehead|nasolabial|FACIAL_)", re.IGNORECASE)
 
-# Default ops added by "Add Default Ops" in the 5.8 IK Retargeter (retargeting doc).
+# Default ops added by "Add Default Ops" in the IK Retargeter (retargeting doc; the same five on 5.9.0).
 RETARGET_DEFAULT_OPS = ("Pelvis Motion", "FK Chains", "Run IK Rig", "Root Motion", "Remap Curves")
 RETARGET_SINGLE_INSTANCE_OPS = ("Scale Source", "Retarget Pose")
 # Top-level ops whose per-op LOD threshold matters at runtime ([added] list). Blend to Source, Offset
-# Goals, Scale Goals, Floor Constraint, Speed Plant and Stride Warp are SUB-ops of Run IK Rig in 5.8
+# Goals, Scale Goals, Floor Constraint, Speed Plant and Stride Warp are SUB-ops of Run IK Rig
 # (retargeting doc, Sub-operations List): their cost is skipped through the Run IK Rig threshold.
 RETARGET_COSTLY_OPS = ("Run IK Rig", "Filter Bones", "Stretch Chains")
 RETARGET_IK_SUB_OPS = ("Blend to Source", "Offset Goals", "Scale Goals", "Floor Constraint", "Speed Plant",
@@ -105,7 +103,7 @@ OFFSET_ROOT_RADIUS_CM = 30.0
 STEERING_FACING_AHEAD_S = 0.5   # desired facing sampled 0.5 s ahead on the trajectory (tNw9lD2PW3U [00:29:50])
 CAPSULE_STOP_FRAMES = 5         # GASP capsule stop, body overshoots and settles after (mhVp_cC9MLc [00:27:38])
 
-# Retarget chains a 5.8 biped template produces (release notes: Leg ends at the ankle, Foot covers
+# Retarget chains a 5.8+ biped template produces (release notes: Leg ends at the ankle, Foot covers
 # ball and toe). Names follow the IK_Mannequin convention [verify against the shipped IK Rig].
 BIPED_REQUIRED_CHAINS = ("Spine", "Neck", "Head", "LeftClavicle", "RightClavicle", "LeftArm", "RightArm",
                          "LeftLeg", "RightLeg", "LeftFoot", "RightFoot")
@@ -336,7 +334,7 @@ def biped_chain_plan(bones, parents):
     """Heuristic IK Rig chain plan for a biped from bone names and parents.
 
     Uses the 5.8 template layout (release notes): LeftLeg thigh to ankle, LeftFoot ball to toe;
-    IK goals stay on the leg chains at the ankle. Chain names follow the 5.8.3 auto template (29 chains on
+    IK goals stay on the leg chains at the ankle. Chain names follow the auto template (5.8.3 and 5.9.0, 29 chains on
     SKM_Manny_Simple: Spine, Neck, Head, LeftClavicle, LeftArm, LeftLeg, LeftFoot, fingers, metacarpals).
     Returns {"pelvis", "chains": [{name, start, end, goal}], "unresolved": [...]}. It is a
     fallback for custom names (Maya L_hip_jnt, Mixamo LeftUpLeg) when the auto template fails;
@@ -526,7 +524,7 @@ def ik_bone_pin_plan(target_bones, bone_map=None, needed=MANNEQUIN_IK_BONES):
     Gameplay IK that reads ik_foot_l/r (GASP leg IK) or ik_hand_gun (weapon IK) breaks after a retarget if
     those bones stay at reference pose (IK Rig doc, Pin Bones; rigging digest 7). The retargeter can only pin
     bones that exist on the target: missing ones are added in the DCC (scenario-maya-rigging, scenario-blender-rigging) or the
-    5.8 Skeletal Editor first. bone_map: mannequin -> target names (mannequin_bone_map). Pairs are [added]
+    Skeletal Editor (5.8+) first. bone_map: mannequin -> target names (mannequin_bone_map). Pairs are [added]
     from the mannequin convention; check each in the viewport."""
     names = set(short_name(b) for b in target_bones)
     bmap = dict((bone_map or {}).get("map", bone_map or {}))
@@ -592,7 +590,7 @@ def op_stack_check(ops, proportions_differ=False, runtime=False, auto_generated=
             if not {"LeftLeg", "RightLeg"} <= chains:
                 iss.append(_issue("warn", "R07", "Blend to Source not on both leg chains", "Richardson [00:16:29]"))
         if not any(s.get("type") == "Floor Constraint" and s.get("enabled", True) for s in subs):
-            iss.append(_issue("info", "R08", "consider the 5.8 Floor Constraint sub-op (foot and toe definition) "
+            iss.append(_issue("info", "R08", "consider the Floor Constraint sub-op (5.8+) (foot and toe definition) "
                               "and the Pelvis Motion floor constraint for shorter characters", "5.8 retargeting doc"))
         for o in ops:
             if o.get("type") == "Stride Warp" or any(s.get("type") == "Stride Warp" for s in (o.get("sub_ops") or [])):
@@ -644,7 +642,8 @@ def op_stack_check(ops, proportions_differ=False, runtime=False, auto_generated=
 def retarget_log_check(lines):
     """Scan Retarget Output Log (or editor log) lines for retarget warnings and errors. The Output Log must be
     clean after swapping preview meshes; incompatibilities print there (retargeting doc, Asset Settings).
-    Category names in the saved log are [verify]; the panel is Window > Retarget Output Log."""
+    The categories in the saved log are LogIKRig and LogIKRigEditor (5.9 source); the panel is
+    Window > Retarget Output Log."""
     iss = []
     pat_topic = re.compile(r"IKRig|IK Rig|Retarget", re.I)
     pat_sev = re.compile(r"\b(Warning|Error)\b", re.I)
@@ -702,7 +701,7 @@ def import_audit(facts, bone_budget=None, expects_ik_bones=False, hero=False, ro
         info["unused_bones"] = unused
         if unused:
             iss.append(_issue("warn", "I07", "%d bones carry no skin weights and parent none that do (%s...): "
-                              "remove them (5.8 Bone Count Reduction keeps parents up to root) or create them "
+                              "remove them (Bone Count Reduction, 5.8+, keeps parents up to root) or create them "
                               "in the Control Rig Construction Event" % (len(unused), unused[:6]),
                               "Biava [00:04:38]-[00:05:09]"))
     mi = facts.get("max_influences")
@@ -1188,20 +1187,19 @@ def montage_blend_out_check(montage, root_frames, fps, speed_tol_cm_s=1.0):
 _RM_MODES = {"norootmotionextraction": "NO_ROOT_MOTION_EXTRACTION", "ignorerootmotion": "IGNORE_ROOT_MOTION",
              "rootmotionfromeverything": "ROOT_MOTION_FROM_EVERYTHING",
              "rootmotionfrommontagesonly": "ROOT_MOTION_FROM_MONTAGES_ONLY"}
-ROOT_MOTION_GAME_THREAD_MODES = ("ROOT_MOTION_FROM_EVERYTHING", "ROOT_MOTION_FROM_MONTAGES_ONLY")
+# 5.9 source, UAnimInstance::NeedsImmediateUpdate: only Everything forces the update onto the game thread.
+ROOT_MOTION_GAME_THREAD_MODES = ("ROOT_MOTION_FROM_EVERYTHING",)
 
 
 def root_motion_mode_check(current_mode=None, multiplayer=True, montage_root_motion=True, root_motion_driven=False):
     """AnimBP Root Motion Mode: which one, and what it costs.
 
-    Cost (root motion doc verbatim: "When either Root Motion from everything or Root Motion from Montages is
-    enabled, the Animation Graph is updated on the Game Thread"; Lake N_suMyUuork [00:13:18]; animation
-    digest 10): BOTH Everything and Montages Only put the AnimGraph update on the game thread. Montages Only
-    is chosen for capsule-driven locomotion (networking, server does not run animation, CMC handles root
-    motion poorly: GASP mhVp_cC9MLc [00:23:53]), NOT to keep the graph on worker threads; budget that
-    game-thread cost. Characters that never play root-motion montages can use No Root Motion Extraction,
-    which the doc wording leaves on worker threads [inference, verify with an Insights trace]. Whether the
-    engine limits the game-thread update to frames where a root-motion montage plays is [verify].
+    Cost: the root motion doc and Lake (N_suMyUuork [00:13:18]) say Everything and Montages Only both update
+    the AnimGraph on the game thread. The 5.9 source is narrower: UAnimInstance::NeedsImmediateUpdate forces
+    the game thread for Everything only, when the tick needs valid root motion (as Character Movement asks).
+    Montages Only is not in that condition. Not measured in Insights. Montages Only is still chosen for
+    capsule-driven locomotion (networking, server does not run animation, CMC handles root motion poorly:
+    GASP mhVp_cC9MLc [00:23:53]).
     Returns verdict plus "plan": {"mode", "graph_on_game_thread", "reason"}."""
     iss = []
     if root_motion_driven and not multiplayer:
@@ -1212,7 +1210,7 @@ def root_motion_mode_check(current_mode=None, multiplayer=True, montage_root_mot
         want, why = "ROOT_MOTION_FROM_MONTAGES_ONLY", ("capsule-driven locomotion with root motion in montages "
                                                        "(networking, CMC limits: GASP [00:23:53])")
     else:
-        want, why = "NO_ROOT_MOTION_EXTRACTION", "no root-motion montages: nothing to extract [inference, verify]"
+        want, why = "NO_ROOT_MOTION_EXTRACTION", "no root-motion montages: nothing to extract"
     plan = {"mode": want, "graph_on_game_thread": want in ROOT_MOTION_GAME_THREAD_MODES, "reason": why}
     cur = None
     if current_mode:
@@ -1222,11 +1220,12 @@ def root_motion_mode_check(current_mode=None, multiplayer=True, montage_root_mot
         iss.append(_issue("error", "Q01", "Root Motion from Everything on a multiplayer character: keep locomotion "
                           "capsule driven, root motion from montages only", "GASP mhVp_cC9MLc [00:23:53]; MM54 [00:33:57]"))
     if cur in ROOT_MOTION_GAME_THREAD_MODES:
-        iss.append(_issue("info", "Q02", "%s updates the AnimGraph on the game thread (Montages Only too): budget it and "
-                          "measure the game thread in Insights" % cur, "root motion doc; Lake [00:13:18]"))
-        if not montage_root_motion and not root_motion_driven:
-            iss.append(_issue("warn", "Q03", "%s without any root-motion montage: No Root Motion Extraction avoids the "
-                              "game-thread update [inference from the doc wording, verify]" % cur, "root motion doc"))
+        iss.append(_issue("info", "Q02", "%s updates the AnimGraph on the game thread: budget it and "
+                          "measure the game thread in Insights" % cur, "root motion doc; Lake [00:13:18]; 5.9 source"))
+    if cur in ("ROOT_MOTION_FROM_EVERYTHING", "ROOT_MOTION_FROM_MONTAGES_ONLY") and not montage_root_motion \
+            and not root_motion_driven:
+        iss.append(_issue("warn", "Q03", "%s without any root-motion montage: use No Root Motion Extraction" % cur,
+                          "root motion doc"))
     if cur and cur != want and not iss:
         iss.append(_issue("info", "Q04", "mode %s, plan says %s (%s)" % (cur, want, why), ""))
     out = verdict(iss)
@@ -1251,7 +1250,7 @@ def decide_locomotion(locomotion_clips, mocap=False, stylized_hand_keyed=False, 
     set alone is not a reason for a state machine ("a misnomer that you need all coverage", GASP [01:21:06]).
     Capsule vs root-motion-driven (decide early, DeVoe [00:07:33]): multiplayer stays capsule driven; a
     single-player hero may run on root motion through the root motion attribute (Jose [00:33:25]-[00:34:29]);
-    Mover 5.8 adds ChaosMover trajectory prediction for motion matching, still heading out of Experimental."""
+    Mover (Experimental on 5.9) has ChaosMover trajectory prediction for motion matching since 5.8."""
     reasons = []
     mm = 0
     if gasp_set_available:
@@ -1284,11 +1283,11 @@ def decide_locomotion(locomotion_clips, mocap=False, stylized_hand_keyed=False, 
                 "does not replicate input acceleration for trajectories: GASP [00:23:53], [01:36:57])")
     elif single_player_hero:
         root = ("evaluate root-motion-driven locomotion through the root motion attribute: perfectly planted refacing "
-                "turns (Jose [00:33:25]-[00:34:29]); on Mover, 5.8 ChaosMover adds trajectory prediction for motion "
-                "matching (still heading out of Experimental); keep a capsule-driven fallback [verify 5.8 maturity]")
+                "turns (Jose [00:33:25]-[00:34:29]); Mover's ChaosMover adds trajectory prediction for motion "
+                "matching since 5.8 (Mover is Experimental on 5.9); keep a capsule-driven fallback")
     else:
         root = ("capsule driven by default (GASP); switch to root-motion-driven only for a single-player hero that "
-                "needs planted turns [verify 5.8 maturity]")
+                "needs planted turns")
     notes = {"motion_matching": "migrate GASP ABP_SandboxCharacter and CHT_PoseSearchDatabases, split databases per "
                                 "state, Chooser on cached enums, interrupt only on core state change",
              "state_machine": "duplicate Lyra AnimBP_Mannequin_Base and item layers: distance matching for starts, "
@@ -1373,7 +1372,7 @@ def database_plan(clip_names, chooser_columns=False, prefix="PSD"):
     Groups: idles, stops (entry speed above 10 cm/s, under idle in the Chooser), starts and pivots
     (under moving with IsStarting / IsPivoting), loops and arcs, jumps and falls, lands, turn in place,
     per gait and stance. Stops get their own schema with trajectory weighted higher (GASP [00:30:50]).
-    Databases searched through Chooser columns default to Brute Force in 5.8 (KD tree fails with
+    Databases searched through Chooser columns default to Brute Force since 5.8 (KD tree fails with
     external filtering). Every database requires Enable Root Motion on its clips."""
     groups = {}
     for n in clip_names:
@@ -1524,10 +1523,10 @@ def anim_ini_plan(budget_ms_by_level=None, tick_when_rendered=True, multithreade
     """Config lines for the animation performance defaults.
 
     DefaultEngine.ini: [/Script/Engine.SkeletalMeshComponent] VisibilityBasedAnimTickOption=
-    OnlyTickPoseWhenRendered (Lake N_suMyUuork [00:21:13], section [verify]; applies to Skeletal
+    OnlyTickPoseWhenRendered (Lake N_suMyUuork [00:21:13]; applies to Skeletal
     Mesh Components, not placed Skeletal Mesh Actors), [/Script/Engine.Engine]
-    bAllowMultiThreadedAnimationUpdate and bOptimizeAnimBlueprintMemberVariableAccess (AnimBP doc,
-    keys [verify]). DefaultScalability.ini: a.Budget.BudgetMs per ViewDistanceQuality (AnimBP doc).
+    bAllowMultiThreadedAnimationUpdate and bOptimizeAnimBlueprintMemberVariableAccess (AnimBP doc).
+    All three are Config properties of those classes in the 5.9 headers. DefaultScalability.ini: a.Budget.BudgetMs per ViewDistanceQuality (AnimBP doc).
     Restart the editor after writing (config is read at startup)."""
     plan = {"DefaultEngine.ini": [], "DefaultScalability.ini": []}
     if tick_when_rendered:
@@ -1551,7 +1550,7 @@ def import_defaults_plan(sample_rate=None, delete_existing_curves=True):
     None keeps the source rate (custom rate 0, "find the best sample rate"), a number forces that rate.
 
     Legacy FBX importer: Lake edits the engine's BaseEditorPerProjectUserSettings.ini, FBX anim sequence
-    import data section; the project-level file and the section and key spellings below are [verify].
+    import data section. 5.9's own file has this section and these keys; the project-level file overrides it.
     Interchange: the same options live on the project's copy of the default assets pipeline, referenced by
     the Import Content stack in Project Settings > Engine > Interchange (procedures P1; GUI or Python [verify]).
     Returns a plan for apply_ini_plan (backup first, restart)."""
@@ -1869,7 +1868,7 @@ def fbik_foot_defaults(mannequin_like=True):
 
 
 # =============================================================================================
-# 15. IN-EDITOR LAYER (run on UE 5.8.3 unless a docstring says otherwise)
+# 15. IN-EDITOR LAYER (run on UE 5.9.0 and 5.8.3 unless a docstring says otherwise)
 # =============================================================================================
 
 MISSES: List[str] = []
@@ -1899,7 +1898,7 @@ def _call(obj, names, *a, **k):
     """Call the first method of `names` that exists on obj; raise AttributeError with all tried names."""
     n, f = _first_attr(obj, names)
     if f is None:
-        raise AttributeError("none of %s on %s [verify with job_00_anim_probe]" % (list(names), obj))
+        raise AttributeError("none of %s on %s (run ue_anim.probe())" % (list(names), obj))
     return f(*a, **k)
 
 
@@ -2031,7 +2030,7 @@ PROBE = {
     "MetaHumanCharacterEditorSubsystem": ["try_add_object_to_edit", "build_meta_human", "remove_object_to_edit"],
     "BlueprintEditorLibrary": ["compile_blueprint", "add_member_variable", "create_blueprint_asset_with_parent"],
     # 5.8: "For editing Blueprint graphs use the new BlueprintGraphEditor" (5.8 release notes, Blueprint). Whether
-    # it reaches AnimGraph nodes (Motion Matching, Offset Root Bone, Steering) is unknown: the probe lists it.
+    # it reaches AnimGraph nodes is unknown there. On 5.9 AnimBlueprintDslToolset reads and edits AnimGraphs.
     "BlueprintGraphEditor": [], "AnimationBlueprintLibrary": [],
     "TakeRecorderBlueprintLibrary": [], "MirrorDataTable": [],
     "PoseSearchFeatureChannel_Pose": [], "PoseSearchFeatureChannel_Position": [],
@@ -2065,8 +2064,8 @@ def probe():
 
 def _bone_names_and_parents(mesh):
     """Bone names and parents of a skeletal mesh by the first route that works: SkeletonModifier (run on
-    5.8.3; it reads the MESH's reference skeleton, 89 bones on SKM_Manny_Simple, where the Skeleton asset and
-    SkeletalMeshTools.get_bone_names give 161), else AnimPose reference pose names (parents unknown)."""
+    5.9.0; it reads the MESH's reference skeleton, 89 bones on SKM_Manny_Simple, where the Skeleton asset and
+    the MCP GetBoneNames tool give 161), else AnimPose reference pose names (parents unknown)."""
     u = _u()
     if _has(u, "SkeletonModifier"):
         try:
@@ -2088,7 +2087,7 @@ def _bone_names_and_parents(mesh):
 
 def skeletal_mesh_facts(mesh_or_path):
     """Facts for import_audit and transfer_method. Influences per vertex come from SkinWeightModifier
-    (run on 5.8.3: 8 on SKM_Manny_Simple, 2 on Epic's AnimatedCharacter.fbx); when absent, max_influences is None and the check falls back to the GUI (Skeletal Mesh
+    (run on 5.9.0: 8 on SKM_Manny_Simple; 2 on Epic's AnimatedCharacter.fbx on 5.8.3); when absent, max_influences is None and the check falls back to the GUI (Skeletal Mesh
     editor vertex inspection, Biava [00:02:30])."""
     u = _u()
     mesh = load(mesh_or_path)
@@ -2154,7 +2153,7 @@ def anim_clip_facts(seq_or_path, bones=("root", "pelvis", "foot_l", "foot_r", "b
     f = {"name": seq.get_name(), "path": seq.get_path_name()}
     skel = _get(seq, ["skeleton"])
     f["skeleton"] = skel.get_path_name() if skel else None
-    # Run on 5.8.3: get_num_frames counts frame intervals (a 1.1 s clip at 30 fps gives 33; it has 34 keys),
+    # Run on 5.9.0: get_num_frames counts frame intervals (a 1.1 s clip at 30 fps gives 33; it has 34 keys),
     # and the rate lives on the data model (AnimationLibrary has no get_frame_rate).
     f["frames"] = int(_call(lib, ["get_num_frames"], seq))
     f["keys"] = f["frames"] + 1
@@ -2232,7 +2231,7 @@ def _set_path(obj, dotted, value):
 
 def configure_character_pipeline(pipe, skeleton=None, only_animations=False, sample_rate=None,
                                  create_physics=True, morphs=True, zero_curves_off=True):
-    """Interchange generic assets pipeline options for characters. Python paths run on 5.8.3 (the 30 Hz
+    """Interchange generic assets pipeline options for characters. Python paths run on 5.9.0 (the 30 Hz
     flag is use30_hz_to_bake_bone_animation)."""
     rows = [
         ("common_skeletal_meshes_and_animations_properties.import_only_animations", bool(only_animations)),
@@ -2294,7 +2293,7 @@ def _log_size():
 
 def _import_errors(path, since=0):
     """Interchange errors about this source file written to the editor log after byte offset `since`.
-    Run on 5.8.3: a refused import returns an empty list to Python with no exception; the reason is only in
+    Run on 5.9.0: a refused import returns an empty list to Python with no exception; the reason is only in
     the log (LogInterchangeEngine: Error). In an offscreen editor the line reached the file late, so the log
     is flushed (console `FlushLog`) and read again for up to `wait_s`."""
     import time
@@ -2342,7 +2341,7 @@ def _import_one(path, dest, pipe=None, legacy_options=None, use_interchange=True
 def import_character(fbx, dest, skeleton=None, create_physics=True, morphs=True, use_interchange=True,
                      pipeline_path="/Game/_Agent/Pipelines/PL_Character"):
     """Import a skeletal mesh FBX with explicit options (never the dialog's remembered ones).
-    skeleton=None creates <Mesh>_Skeleton; pass the shared skeleton to reuse it. Run on 5.8.3 (Interchange
+    skeleton=None creates <Mesh>_Skeleton; pass the shared skeleton to reuse it. Run on 5.9.0 (Interchange
     route; it also imports the file's materials and its animation)."""
     pipe = None
     if use_interchange:
@@ -2365,10 +2364,10 @@ def import_character(fbx, dest, skeleton=None, create_physics=True, morphs=True,
 def import_animations(files, dest, skeleton, sample_rate=None, use_interchange=True,
                       pipeline_path="/Game/_Agent/Pipelines/PL_AnimOnly"):
     """Animation-only imports against an existing skeleton (mandatory: FBX animation pipeline). One clip per
-    file from Maya. Checks each result's skeleton. Run on 5.8.3: with sample_rate set, Interchange refuses a
+    file from Maya. Checks each result's skeleton. Run on 5.9.0: with sample_rate set, Interchange refuses a
     clip whose length is not a whole number of frames at that rate ("Animation length 4.958 is not
     compatible with import frame-rate 30 fps") and imports nothing; sample_rate=None keeps the source rate.
-    A file whose bones are not in the skeleton raises "Unable to retrieve bone index for track". An empty
+    On 5.8.3 a file whose bones are not in the skeleton raises "Unable to retrieve bone index for track". An empty
     result carries the log's errors."""
     skel = load(skeleton)
     pipe = None
@@ -2386,7 +2385,8 @@ def import_animations(files, dest, skeleton, sample_rate=None, use_interchange=T
         mark = _log_size()
         objs, route = _import_one(f, dest, pipe, legacy, use_interchange and pipe is not None)
         if not objs:
-            out.append({"file": f, "asset": None, "route": route, "errors": _import_errors(f, mark)})
+            out.append({"file": f, "asset": None, "route": route, "skeleton_ok": False,
+                        "errors": _import_errors(f, mark)})
         for o in objs:
             s = _get(o, ["skeleton"])
             out.append({"file": f, "asset": o.get_path_name(), "route": route,
@@ -2439,9 +2439,10 @@ def strip_curves(seq_or_path, patterns=(MAYA_HELPER_CURVE_RE.pattern,), remove_a
 
 def create_ik_rig(mesh, path, plan=None):
     """IK Rig for a skeletal mesh: auto template and auto FBIK first; plan (from biped_chain_plan) as the
-    manual fallback. Run on 5.8.3: on a skeleton the template does not recognise, both auto calls return
+    manual fallback. Run on 5.9.0: on a skeleton the template does not recognize, both auto calls return
     without error and leave zero chains, so the chain count decides, and the plan is built from the mesh
-    when none is given."""
+    when none is given. 5.9 refuses a chain whose goal does not exist, so the plan's goals are made first.
+    report["solvers"] is 0 after a plan: add a solver and connect the goals before relying on Run IK Rig."""
     u = _u()
     mesh = load(mesh)
     rig = _create_asset(path, "IKRigDefinition", ["IKRigDefinitionFactory"])
@@ -2462,8 +2463,15 @@ def create_ik_rig(mesh, path, plan=None):
             report["plan_from_mesh"] = True
         if plan.get("pelvis"):
             _call(c, ["set_retarget_root"], plan["pelvis"])
+        goals = {str(g.get_editor_property("goal_name")) for g in c.get_all_goals()}
         for ch in plan["chains"]:
-            _call(c, ["add_retarget_chain"], ch["name"], ch["start"], ch["end"], ch.get("goal") or "")
+            goal = ch.get("goal") or ""
+            if goal and goal not in goals:  # 5.9 raises on a chain whose goal does not exist
+                _call(c, ["add_new_goal"], goal, ch["end"])
+                goals.add(goal)
+            _call(c, ["add_retarget_chain"], ch["name"], ch["start"], ch["end"], goal)
+        report["goals"] = sorted(goals)
+        report["solvers"] = int(c.get_num_solvers())  # 0: the goals move nothing until a solver is added
         report["chains"] = [ch["name"] for ch in plan["chains"]]
         report["unresolved"] = plan.get("unresolved", [])
     save(rig)
@@ -2471,7 +2479,7 @@ def create_ik_rig(mesh, path, plan=None):
 
 
 def ik_rig_facts(rig):
-    """Chains (name, start, end, goal) and pelvis for chain_map_check. Run on 5.8.3: chains are BoneChain
+    """Chains (name, start, end, goal) and pelvis for chain_map_check. Run on 5.9.0: chains are BoneChain
     structs whose start_bone and end_bone are BoneReference structs (read .bone_name)."""
     u = _u()
     rig = load(rig)
@@ -2493,8 +2501,8 @@ def create_retargeter(path, source_rig, target_rig, source_mesh=None, target_mes
     """Retargeter from a template (duplicate, swap target rig and mesh: the retargeter adapts by name
     matching, retargeting doc) or from scratch (default ops, exact chain map, new named pose, auto
     align, snap to ground). Op settings the controller cannot reach are set once in the GUI on the template.
-    Run on 5.8.3 (IKRetargetFactory). The ground step is [not yet run]: 5.8's
-    snap_bone_to_ground(bone, TARGET) (Python reference) on ground_bone, else on the end bone (ankle) of the
+    Run on 5.9.0 (IKRetargetFactory). The ground step calls snap_bone_to_ground(bone, TARGET) (5.8+,
+    run on 5.9.0) on ground_bone, else on the end bone (ankle) of the
     target rig's LeftLeg chain; without that call or bone, gui_todo asks for Snap Character to Ground."""
     u = _u()
     if template:
@@ -2548,7 +2556,7 @@ def create_retargeter(path, source_rig, target_rig, source_mesh=None, target_mes
 
 
 def retargeter_facts(rtg):
-    """Op stack as op_stack_check input. Run on 5.8.3: get_num_retarget_ops, get_op_name(i) (the op's display
+    """Op stack as op_stack_check input. Run on 5.9.0: get_num_retarget_ops, get_op_name(i) (the op's display
     name, e.g. "Pelvis Motion"), get_op_controller(i), get_retarget_op_enabled(i)."""
     u = _u()
     rtg = load(rtg)
@@ -2567,7 +2575,7 @@ def retargeter_facts(rtg):
 
 def batch_retarget(anims, source_mesh, target_mesh, retargeter, suffix="_Retarget", prefix="", folder="",
                    retain_additive=True, override_set="", overwrite=False):
-    """Offline batch retarget. Run on 5.8.3: IKRetargetBatchOperation.run_batch_retarget(inputs) with
+    """Offline batch retarget. Run on 5.9.0: IKRetargetBatchOperation.run_batch_retarget(inputs) with
     IKRetargetBatchOperationInputs, whose fields are assets_to_retarget (a list of AssetData, not assets),
     source_mesh, target_mesh, ik_retarget_asset, prefix, suffix, target_path (or use_source_path),
     retain_additive_flags, override_set_names (a list), overwrite_existing_files. It returns a list of AssetData.
@@ -2577,16 +2585,17 @@ def batch_retarget(anims, source_mesh, target_mesh, retargeter, suffix="_Retarge
     op = u.IKRetargetBatchOperation
     if _has(op, "run_batch_retarget") and _has(u, "IKRetargetBatchOperationInputs"):
         inp = u.IKRetargetBatchOperationInputs()
-        reg = u.AssetRegistryHelpers.get_asset_registry()
-        data = [reg.get_asset_by_object_path(a.get_path_name()) for a in assets]
+        # not registry.get_asset_by_object_path: deprecated in 5.9
+        data = [u.AssetRegistryHelpers.create_asset_data(a) for a in assets]
         for names, val in ((["assets_to_retarget"], data), (["source_mesh"], load(source_mesh)),
                            (["target_mesh"], load(target_mesh)), (["ik_retarget_asset"], load(retargeter)),
                            (["suffix"], suffix), (["prefix"], prefix), (["target_path"], folder),
                            (["use_source_path"], not folder), (["retain_additive_flags"], bool(retain_additive)),
-                           (["override_set_names"], [override_set] if override_set else None),
+                           (["override_set_names", "in_override_set_names"],   # 5.9 name, then the 5.8 header's
+                            [override_set] if override_set else None),
                            (["overwrite_existing_files"], bool(overwrite))):
-            if val not in ("", None):
-                _set(inp, names, val)
+            if val not in ("", None) and _set(inp, names, val) is None and "override_set_names" in names:
+                raise RuntimeError("the override set was not applied: %s" % MISSES[-1])
         res = op.run_batch_retarget(inp)
         route = "run_batch_retarget"
         out = [str(d.package_name) + "." + str(d.asset_name) for d in (res or [])]
@@ -2704,9 +2713,9 @@ def schema_facts(schema):
 def add_pose_search_tag(seq_or_path, kind, start_s, duration_s, track="PoseSearch"):
     """Add a Pose Search notify state (Block Transition In, Exclude From Database, Override Continuing Pose
     Cost Bias, Override Base Cost Bias, Branch In) on a frame window: late tuning without schema changes
-    (Jose tNw9lD2PW3U [00:18:28]). Run on 5.8.3 with block_transition_in (PoseSearch plugin on). base_bias is
-    the class AnimNotifyState_PoseSearchModifyCost (5.8 C++ API reference: DisplayName "Pose Search: Override
-    Base Cost Bias", property CostAddend) [not yet run]."""
+    (Jose tNw9lD2PW3U [00:18:28]). Run on 5.9.0 with every kind (PoseSearch plugin on). base_bias is
+    the class AnimNotifyState_PoseSearchModifyCost (DisplayName "Pose Search: Override
+    Base Cost Bias", property CostAddend)."""
     u = _u()
     seq = load(seq_or_path)
     cls = None
@@ -2729,7 +2738,7 @@ def add_pose_search_tag(seq_or_path, kind, start_s, duration_s, track="PoseSearc
 # ----------------------------------------------------------------------------- AnimBP, montages, budget
 
 def animbp_settings(bp_or_path, multithreaded=True, warn_bp_usage=True, root_motion_mode="ROOT_MOTION_FROM_MONTAGES_ONLY"):
-    """AnimBP class settings and the anim instance CDO's Root Motion Mode. Run on 5.8.3: all three names
+    """AnimBP class settings and the anim instance CDO's Root Motion Mode. Run on 5.9.0: all three names
     (use_multi_threaded_animation_update, warn_about_blueprint_usage, root_motion_mode) set and read back."""
     u = _u()
     bp = load(bp_or_path)
@@ -2760,7 +2769,7 @@ def _log_file():
 
 def compile_and_scan(bp_or_path, log_tail_lines=4000):
     """Compile an AnimBP and scan this editor's log for Blueprint usage (fast path) warnings about it.
-    Run on 5.8.3 on a clean AnimBP (no hit); the warning text itself is still [verify]: no AnimBP with a
+    Run on 5.9.0 on a clean AnimBP (no hit); the warning text itself is still [verify]: no AnimBP with a
     fast-path break was compiled. The Compiler Results panel is the GUI truth."""
     u = _u()
     bp = load(bp_or_path)
@@ -2788,7 +2797,7 @@ def set_montage_blend_out(montage, trigger_time=0.0):
 
 def create_montage(anim, dest_path, notifies=()):
     """Montage from one AnimSequence (AnimMontageFactory.source_animation), plus notifies given as
-    (track, time_s, notify class name). Run on 5.8.3: one DefaultSlot track, blend in and out 0.25 s,
+    (track, time_s, notify class name). Run on 5.9.0: one DefaultSlot track, blend in and out 0.25 s,
     blend_out_trigger_time -1 (blend starts blend-out-time before the end)."""
     u = _u()
     a = load(anim)
@@ -2811,9 +2820,13 @@ def create_montage(anim, dest_path, notifies=()):
 def create_keyed_sequence(dest_path, skeleton, frames, fps, offsets):
     """Hand-keyed AnimSequence with no Sequencer and no viewport (works in a headless editor or a commandlet).
     offsets: {bone: [(pitch, yaw, roll), ...]} local rotation offsets from the reference pose, one per key,
-    frames + 1 keys. Bones not listed hold the reference pose. Run on 5.8.3 through the
+    frames + 1 keys. Bones not listed hold the reference pose. Run on 5.9.0 through the
     AnimationDataController (asset.controller): set_frame_rate, set_number_of_frames, add_bone_curve,
     set_bone_track_keys. Rotator is built with keywords: unreal.Rotator's positional order is (roll, pitch, yaw)."""
+    n = int(frames) + 1
+    for bone, rots in offsets.items():  # before the asset exists: a refusal leaves nothing behind
+        if len(rots) != n:
+            raise ValueError("%s: %d keys given, %d needed (frames + 1)" % (bone, len(rots), n))
     u = _u()
     skel = load(skeleton)
     f = u.AnimSequenceFactory()
@@ -2823,18 +2836,17 @@ def create_keyed_sequence(dest_path, skeleton, frames, fps, offsets):
     c = seq.get_editor_property("controller")
     E = u.AnimPoseExtensions
     ref = E.get_reference_pose(skel)
-    n = int(frames) + 1
     c.open_bracket(u.Text("create_keyed_sequence"))
-    c.set_frame_rate(u.FrameRate(int(fps), 1))
-    c.set_number_of_frames(u.FrameNumber(int(frames)))
-    for bone, rots in offsets.items():
-        if len(rots) != n:
-            raise ValueError("%s: %d keys given, %d needed (frames + 1)" % (bone, len(rots), n))
-        rt = E.get_ref_bone_pose(ref, bone, u.AnimPoseSpaces.LOCAL)
-        c.add_bone_curve(bone)
-        q = [rt.rotation * u.Rotator(pitch=p, yaw=y, roll=r).quaternion() for p, y, r in rots]
-        c.set_bone_track_keys(bone, [rt.translation] * n, q, [rt.scale3d] * n)
-    c.close_bracket()
+    try:
+        c.set_frame_rate(u.FrameRate(int(fps), 1))
+        c.set_number_of_frames(u.FrameNumber(int(frames)))
+        for bone, rots in offsets.items():
+            rt = E.get_ref_bone_pose(ref, bone, u.AnimPoseSpaces.LOCAL)
+            c.add_bone_curve(bone)
+            q = [rt.rotation * u.Rotator(pitch=p, yaw=y, roll=r).quaternion() for p, y, r in rots]
+            c.set_bone_track_keys(bone, [rt.translation] * n, q, [rt.scale3d] * n)
+    finally:
+        c.close_bracket()
     save(seq)
     return {"anim": seq.get_path_name(), "frames": int(u.AnimationLibrary.get_num_frames(seq)),
             "length_s": seq.get_play_length()}
@@ -2878,11 +2890,11 @@ def metahuman_build(character_path, quality="MEDIUM", pipeline="OPTIMIZED"):
 
 def bake_to_anim_sequence(level_sequence, binding, dest_path, skeleton, link=True):
     """Bake a Sequencer binding (live Control Rig, layers) to an AnimSequence; link=True makes a linked
-    sequence that re-bakes on edits (Control Rig doc, SequencerTools.export_anim_sequence). Run on 5.8.3:
-    the new AnimSequence needs its target skeleton set on the factory, or create_asset fails with "Unable to
-    retrieve target USkeleton". Through MCP export_anim_sequence a Control Rig track baked one pose at every
-    frame both headless (-nullrhi) and offscreen (-RenderOffscreen); a GUI bake is not yet run. Read the
-    result back (AnimPoseExtensions.get_anim_pose_at_frame); for agent-authored clips prefer
+    sequence that re-bakes on edits (Control Rig doc, SequencerTools.export_anim_sequence). The new
+    AnimSequence needs its target skeleton set on the factory, or create_asset fails with "Unable to retrieve
+    target USkeleton" (5.8.3). Run on 5.9.0 offscreen: ok is True even when a keyed control does not reach its
+    bone, and a rig built by script baked no motion. On 5.8.3 the clip held one pose at every frame. A GUI bake
+    is not yet run. Read the result back (AnimPoseExtensions.get_anim_pose_at_frame); for agent-authored clips prefer
     create_keyed_sequence."""
     u = _u()
     world = u.get_editor_subsystem(u.UnrealEditorSubsystem).get_editor_world()
@@ -2915,12 +2927,13 @@ def control_rig_from_mesh(mesh):
 
 def review_sequence(mesh, anim, dest_path, fps=30):
     """A Level Sequence with a spawnable skeletal mesh playing `anim`, for contact-frame stills with
-    ue_review.render_still(seq, out_dir, frame=f). Cameras are added by the caller. Run on 5.8.3."""
+    ue_review.render_still(seq, out_dir, frame=f). Cameras are added by the caller. Run on 5.9.0."""
     u = _u()
     folder, name = dest_path.rsplit("/", 1)
     seq = _asset_tools().create_asset(name, folder, u.LevelSequence, u.LevelSequenceFactoryNew())
-    # Run on 5.8.3: until the sequence is open in Sequencer, add_spawnable_from_class returns a binding with an
-    # empty id and add_track returns None. Opening works in a headless editor.
+    # Run on 5.9.0: until the sequence is open in Sequencer, add_spawnable_from_class returns a binding with an
+    # empty id, and add_track on it raises "Cannot find the requested movie scene binding". Opening works in a
+    # headless editor.
     u.LevelSequenceEditorBlueprintLibrary.open_level_sequence(seq)
     les = u.get_editor_subsystem(u.LevelSequenceEditorSubsystem)
     binding = les.add_spawnable_from_class(seq, u.SkeletalMeshActor)
@@ -2931,8 +2944,11 @@ def review_sequence(mesh, anim, dest_path, fps=30):
             comp.set_skeletal_mesh_asset(load(mesh))
         else:
             comp.set_editor_property("skeletal_mesh", load(mesh))
-    track = binding.add_track(u.MovieSceneSkeletalAnimationTrack)
-    sec = track.add_section()
+    # The editor may add an empty animation track with the actor: reuse it, never add a second one.
+    tracks = [t for t in binding.get_tracks() if isinstance(t, u.MovieSceneSkeletalAnimationTrack)]
+    track = tracks[0] if tracks else binding.add_track(u.MovieSceneSkeletalAnimationTrack)
+    sections = list(track.get_sections())
+    sec = sections[0] if sections else track.add_section()
     a = load(anim)
     params = sec.get_editor_property("params")
     params.set_editor_property("animation", a)

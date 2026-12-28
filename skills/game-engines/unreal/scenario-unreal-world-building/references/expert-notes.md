@@ -1,17 +1,15 @@
 # Expert notes: scenario-unreal-world-building
 
-Principles and judgment by source, with timestamps. Distilled from `notes/world-building/`,
-`notes/pcg/`, `notes/editor/` and the terrain notes in `notes/materials/`, plus
-`sources/unreal-version-deltas.md`. [added] marks this skill's own reasoning. Disagreements carry
-their deciding condition at the end.
+Principles and judgment by source, with timestamps. [added] marks this skill's own reasoning.
+Disagreements carry their deciding condition at the end.
 
 ## Sam Deiter, Epic, "Building Open Worlds in UE5" (EEf07ggFWRw, UE 5.1)
 
 - Use the Open World template; hand-built setups miss checkboxes with cascading bugs [00:20:40]; the
   tools are a set (WP, OFPA, HLOD, Level Instancing, Data Layers, VSM, VT, Nanite) [00:35:59].
 - Grid values are centimeters: 25,600 = 256 m cells, 76,800 = 768 m range in the 5.1 template
-  [00:14:57] [00:15:32]. The 5.8.3 Open World template reads cell 25,200 cm and range 76,800 cm (run
-  on 5.8.3).
+  [00:14:57] [00:15:32]. The Open World template reads cell 25,200 cm and range 76,800 cm (run on
+  5.9.0).
 - Streaming Source component where the player teleports, target grid named to match
   [00:16:39]-[00:19:31].
 - Level Instance for content that changes with gameplay, Packed Level Actor to render static sets
@@ -248,7 +246,7 @@ their deciding condition at the end.
   gameplay CPU load.
 - **Grass ring handover on Nanite:** the Witcher 4 demo ran Nanite grass with min/max draw distances
   between rings; the Nanite doc and Looman say distance culling and draw distances do not apply to
-  Nanite. Until the first run shows which holds in 5.8, plan ring edges by generation radius and
-  verify frame by frame.
+  Nanite. Until a run shows which holds, plan ring edges by generation radius and verify frame by
+  frame.
 - **Landscape specular:** 0.02 (Sensei) vs 0.5 with cavity occlusion (Cloward): the materials owner
   decides under final lighting.

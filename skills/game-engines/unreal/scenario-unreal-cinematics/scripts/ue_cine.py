@@ -1,14 +1,12 @@
 """
 ue_cine: Sequencer, camera, shot-plan and Movie Render Graph toolkit for scenario-unreal-cinematics.
 
-STATUS: run on 5.8.3 (2026-10-21, macOS) through ue_run: probe, build_from_plan with a
-synthetic cast (audit verdict pass), create_render_graph and the graph audit (commandlet),
-board_generator and render_generator for one shot (latent offscreen editor). The offline
-layer runs with system python3 + numpy (+ ffmpeg, PIL): test_ue_cine_offline.py; the
-in-editor layer also runs against a fake `unreal` module (test_ue_cine_fakeunreal.py) for
-logic and call order. Not yet run in Unreal: animation sections with a real cast, audio,
-render variables on a graph that exposes them, new_take, retime_shot, empty_level_test,
-mrq_command_line. Calls still marked [verify] in comments are not confirmed.
+STATUS: run on 5.9.0 (2026-12-28, macOS): probe, build_from_plan with an animated cast (audit
+verdict pass), boards, retime_shot, new_take, empty_level_test, create_render_graph and the graph
+audit, queue_render_jobs with exposed variables, an in-editor render and mrq_command_line. An
+earlier version ran on 5.8.3 (probe, build, graph, boards, one render); the 5.9 changes detect
+features, so 5.8 should still work [not rerun]. The offline layer needs python3 + numpy (+ ffmpeg,
+PIL). Not yet run in Unreal: audio tracks. Calls marked [verify] in comments are not confirmed.
 
 The plan is data (JSON): shots, sizes, lenses, planned camera and subject positions (cm,
 Z up, X forward, like Unreal), flags (cloth, particles, hair, dof_centric...). Everything is
@@ -48,11 +46,11 @@ Findings everywhere: {"check", "status" (fail|warn|info|pass), "shot", "message"
 Sources: SI = S4Iyzbl-oaE (Epic, CAT), SPI = moQTQzAOFVA, BLUR = AAAhD5tEUBs,
 GLITCH = uzTo5vQchkk, SW = Sir Wade (yOcgYMcxr3Q, ywtvn1uncZo, E7C1xbpEA_Q),
 JT = mAMp6qCt7kc (Toonen), WF = 2Q3CybANHKE / fVg5ihB8Wdc (Faucher), VP = 5SJA1FfRPWs
-(Mayeda, 5.8), docs: tips, shots, bind, seq-py, mrq-cli, mrg, dmrq (Comly), cam.
+(Mayeda, 5.8), docs (5.8 pages): tips, shots, bind, seq-py, mrq-cli, mrg, dmrq (Comly), cam.
 [added] marks values that no source states (conventions of this toolkit; calibrate).
 """
 
-__version__ = "0.2.1"  # Unreal Engine Expert Skills v0.2.1 (2026-10-21), run on 5.8.3
+__version__ = "0.3.0"  # 2026-12-28, UE 5.9.0
 
 import contextlib
 import glob
@@ -65,7 +63,7 @@ import subprocess
 
 # =========================================================================== constants
 DEFAULT_FILMBACK = {"name": "16:9 Digital Film", "sensor_width": 23.76, "sensor_height": 13.365}
-# UE's default Cine Camera filmback preset: DefaultFilmbackPreset in 5.8.3 BaseEngine.ini.
+# UE's default Cine Camera filmback preset: DefaultFilmbackPreset in BaseEngine.ini (5.8.3, 5.9.0).
 
 # Lens and aperture by shot size. Ranges are [added] general cinematography (digest table),
 # except the 24 mm establishing lens (JT [00:10:29]) and "a longer lens feels tighter"
@@ -674,7 +672,7 @@ def check_dof(plan):
         elif dof_shot and float(s["fstop"]) <= 2.8 and not s.get("accumulation_dof"):
             out.append(_f("info", "dof.accumulation", "DOF-centric shot (%s) at f/%g: real-time "
                           "DOF breaks on hair, fences and foreground occluders; consider "
-                          "Accumulation DOF (5.8, experimental)" % (
+                          "Accumulation DOF (experimental plugin)" % (
                               ",".join(f for f in s.get("flags", []) if f in DOF_FLAGS), s["fstop"]),
                           s["name"], "VP [00:36:19]; BLUR [00:30:04]"))
     return out
@@ -1090,7 +1088,7 @@ def audit_render_settings(s):
 def normalize_graph_snapshot(snapshot):
     """Map graph_snapshot() output (nodes with class names and editor properties) to the
     settings dict of audit_render_settings. Heuristic on property names; the names used here
-    were listed by job_00_probe_cine on 5.8.3 (override_* flags are skipped)."""
+    were listed from the nodes of a real graph. The override_* flags are skipped, except the OCIO one."""
     s = {"cvars": {}, "renderer": None}
     for node in snapshot.get("nodes", []):
         cls = node.get("class", "")
@@ -1106,9 +1104,12 @@ def normalize_graph_snapshot(snapshot):
             s["output_format"] = "exr"
         elif re.search(r"PNG|JPG|BMP", cls):
             s.setdefault("output_format", "png")
+        # The struct is not in the snapshot: its override flag plus its own switch say OCIO is applied.
+        if low.get("override_ocio_configuration") and low.get("ocio_enabled", True):
+            s["ocio"] = s.get("ocio") or "enabled"
         for k, v in low.items():
-            if k.startswith("override_"):
-                continue   # the override_ flags are bools beside each real property (5.8.3)
+            if k.startswith("override_") or k == "ocio_enabled":
+                continue   # the override_ flags are bools beside each real property
             if "temporal_sample" in k:
                 s["temporal_samples"] = int(v)
             elif "spatial_sample" in k:
@@ -1128,12 +1129,15 @@ def normalize_graph_snapshot(snapshot):
             elif "camera_cut" in k and "warm" in k:
                 s["camera_cut_warmup"] = bool(v)
             elif "ocio" in k and isinstance(v, bool) and not k.startswith("allow"):
-                # allow_ocio (Deferred node, default True on 5.8.3) only permits OCIO
+                # allow_ocio (Deferred node, default True) only permits OCIO
                 if v:
                     s["ocio"] = s.get("ocio") or "enabled"
             elif k.endswith("half") or "16_bit" in k or "half_float" in k:
                 s["bit_depth"] = 16 if v else 32
         if "CVar" in cls or "ConsoleVariable" in cls:
+            for cv in p.get("console_variables") or []:  # 5.9 list; 5.8 has one name per node
+                if cv.get("enabled", True):
+                    s["cvars"][cv["name"]] = p.get("reason", "")
             name = p.get("name") or p.get("console_variable") or p.get("cvar")
             if name:
                 s["cvars"][str(name)] = p.get("reason", "")
@@ -1155,8 +1159,10 @@ def _object_path(p):
 
 def mrq_command_line(editor_cmd, uproject, map_path, queue=None, level_sequence=None,
                      config=None, resx=1280, resy=720, extra=()):
-    """argv for a command-line render (mrq-cli). Either a saved queue asset (each job on its
-    own map and config), or one sequence plus a Primary Config preset. It runs the project in
+    """argv for a command-line render (mrq-cli). Either a queue (each job on its own map and
+    config): a saved queue asset, or "MovieRenderPipeline/QueueManifest.utxt", the manifest that
+    MoviePipelineEditorLibrary.save_queue_to_manifest_file(queue) writes under the project's Saved
+    folder (keep it there: 5.9.0 did not find a copy outside the project). Or one sequence plus config=, a Movie Render Graph or a Primary Config preset. It runs the project in
     -game mode on a real GPU: not -run=pythonscript, never -nullrhi [added]. -resx/-resy set
     the window, the config sets the output resolution [added interpretation].
     -notexturestreaming is always added: every doc example carries it, so first frames do
@@ -1164,12 +1170,13 @@ def mrq_command_line(editor_cmd, uproject, map_path, queue=None, level_sequence=
     if bool(queue) == bool(level_sequence):
         raise ValueError("give either queue= or level_sequence= (+ config=)")
     if level_sequence and not config:
-        raise ValueError("level_sequence= needs config= (a Primary Config preset)")
+        raise ValueError("level_sequence= needs config= (a graph or a Primary Config preset)")
     if any("nullrhi" in str(x).lower() for x in extra):
         raise ValueError("-nullrhi disables rendering")
     cmd = [editor_cmd, uproject, map_path, "-game"]  # map as a package path: /Game/Maps/L_X
     if queue:
-        cmd.append("-MoviePipelineConfig=%s" % _object_path(queue))
+        cmd.append("-MoviePipelineConfig=%s"
+                   % (queue if str(queue).endswith(".utxt") else _object_path(queue)))
     else:
         cmd += ["-LevelSequence=%s" % _object_path(level_sequence),
                 "-MoviePipelineConfig=%s" % _object_path(config)]
@@ -1181,7 +1188,7 @@ def mrq_command_line(editor_cmd, uproject, map_path, queue=None, level_sequence=
 def render_orchestration(specs, unattended=False, farm=None):
     """Findings on how a set of render jobs will run. Plain MRQ needs babysitting and a crash
     loses the shots (GLITCH); an unattended multi-shot render needs a farm manager (Deadline for
-    Unreal at Glitch, GLITCH [00:40:14] [verify 5.8 support]) or one command-line process
+    Unreal at Glitch, GLITCH [00:40:14] [verify engine support]) or one command-line process
     per shot plus shots_to_render() to resume. Farm submissions: one job per shot, and
     job.set_consumed(True) on submitted jobs so a second submission skips them (mrq-cli)."""
     out = []
@@ -1696,7 +1703,7 @@ def color_handoff(settings):
     colours (WF [00:07:24])."""
     mode = color_mode(settings)
     if mode == "ocio_other":
-        rt = {"input": "the destination colour space set on the EXR node's OCIO (read it from "
+        rt = {"input": "the destination color space set on the EXR node's OCIO (read it from "
                        "the graph)", "output": "sRGB"}
     else:
         rt = dict(RESOLVE_INTERPRETATION[mode])
@@ -1708,8 +1715,8 @@ def color_handoff(settings):
                    "brighten in Unreal"),
         "log_option": "set the ACES Transform output to a log space to use LUTs (WF [00:11:33])",
         "viewport": ("author the look with the viewport's Lit > OCIO Display: same config, "
-                     "source Linear sRGB, the ACES SDR video display view [verify 5.8 view "
-                     "name, OCIO 2.5.1 with ACES 2.0]"),
+                     "source Linear sRGB, the ACES SDR video display view [verify the view "
+                     "name: OCIO 2.5.1 with ACES 2.0 since 5.8]"),
         "source": "WF 2Q3CybANHKE [00:08:30] [00:09:05] [00:09:39] [00:10:28]"}
 
 
@@ -1721,7 +1728,7 @@ def delivery_note(plan, settings, sequences=None, record_start="01:00:00:00"):
     lines = ["%s delivery note" % plan["name"], "",
              "Frame rate: %s fps. Edit: %s.edl (CMX 3600, record start %s)." % (
                  plan["fps"], plan["name"], record_start),
-             "Colour: %s. Resolve, Color page: ACES Transform as the first node, input %s, "
+             "Color: %s. Resolve, Color page: ACES Transform as the first node, input %s, "
              "output %s." % (ch["mode"], rt["input"], rt["output"]),
              "Expect: %s." % ch["expect"], "", "Shots (local frames, last frame = end - 1):"]
     for row in layout(plan):
@@ -1754,10 +1761,11 @@ def _bound(binding):
 def add_spawnable(seq, cls=None, instance=None):
     """Spawnable binding from a class or a level actor. Uses the sequence's own
     add_spawnable_from_class / add_spawnable_from_instance (MovieSceneSequenceExtensions), which
-    work in a commandlet; the 5.8 Python reference marks them deprecated for
-    LevelSequenceEditorSubsystem's versions. Those act through the open Sequencer and returned an
-    empty proxy (sequence None, no tracks) in a commandlet (run on 5.8.3), so they are the
-    fallback here, and the only route once the sequence's own calls are removed."""
+    work in a commandlet and with no sequence open. They are deprecated since 5.5 for
+    LevelSequenceEditorSubsystem's versions, and still present in 5.9. Those act through the open
+    Sequencer and return an empty proxy (sequence None, no tracks) while no sequence is open (run
+    on 5.8.3 in a commandlet and on 5.9.0 in an editor), so they are the fallback here, and the
+    only route once the sequence's own calls are removed: then open the sequence first."""
     fn = getattr(seq, "add_spawnable_from_instance" if instance is not None else "add_spawnable_from_class", None)
     b = None
     if fn is not None:
@@ -1773,8 +1781,8 @@ def add_spawnable(seq, cls=None, instance=None):
 
 
 def _gid(guid):
-    """Comparable text for an unreal.Guid. On 5.8.3, str(guid) is the Python object address and
-    guid == same_guid returned False, so compare guid.to_string() (run on 5.8.3)."""
+    """Comparable text for an unreal.Guid: str(guid) is the Python object address (5.8.3, 5.9.0),
+    and guid == same_guid returned False on 5.8.3 (True on 5.9.0), so compare guid.to_string()."""
     try:
         return guid.to_string()
     except Exception:
@@ -1784,7 +1792,7 @@ def _gid(guid):
 def bind_component(seq, component, parent_binding):
     """Possessable binding for a component under its (spawnable) owner binding. Possessing a
     component also adds a possessable for its owner actor when that actor is not bound yet; for
-    a temporary template camera that orphan never resolves, so it is removed here (run on 5.8.3:
+    a temporary template camera that orphan never resolves, so it is removed here (seen on 5.8.3:
     without this, audit_sequence reported bind.unresolved on every shot)."""
     before = {_gid(b.get_id()) for b in seq.get_bindings()}
     comp_b = seq.add_possessable(component)
@@ -1873,7 +1881,7 @@ def new_sequence(name, package_path, fps, start=None, end=None):
 
 def _channels(section):
     """{name: channel} for a section, with index names as fallback."""
-    chans = list(section.get_all_channels())  # run on 5.8.3
+    chans = list(section.get_all_channels())
     out = {}
     for i, ch in enumerate(chans):
         try:
@@ -1881,7 +1889,7 @@ def _channels(section):
         except Exception:
             nm = str(i)
         out[nm] = ch
-        # 5.8.3 names carry an index suffix: "Location.X_0" (run on 5.8.3)
+        # names carry an index suffix from Python: "Location.X_0"
         base = nm.rsplit("_", 1)[0] if nm.rsplit("_", 1)[-1].isdigit() else nm
         out.setdefault(base, ch)
         out.setdefault(str(i), ch)
@@ -1898,7 +1906,7 @@ def key(channel, frame, value, interp="auto"):
     mode = {"auto": "AUTO", "constant": "CONSTANT", "linear": "LINEAR"}[interp]
     return channel.add_key(u.FrameNumber(int(frame)), value, 0.0,
                            u.MovieSceneTimeUnit.DISPLAY_RATE,
-                           getattr(u.MovieSceneKeyInterpolation, mode))  # run on 5.8.3
+                           getattr(u.MovieSceneKeyInterpolation, mode))
 
 
 def key_transform(binding, keys, section_range):
@@ -1924,7 +1932,7 @@ def key_property(binding, prop_name, prop_path, keys, section_range, interp="con
     FocusSettings.ManualFocusDistance): keys [(frame, value)]."""
     u = _u()
     tr = binding.add_track(u.MovieSceneFloatTrack)
-    tr.set_property_name_and_path(prop_name, prop_path)  # run on 5.8.3
+    tr.set_property_name_and_path(prop_name, prop_path)
     sec = tr.add_section()
     sec.set_range(int(section_range[0]), int(section_range[1]))
     ch = list(sec.get_all_channels())[0]
@@ -1959,7 +1967,7 @@ def _in_folder(folder, binding, report):
     if folder is None:
         return
     try:
-        folder.add_child_object_binding(binding)  # run on 5.8.3
+        folder.add_child_object_binding(binding)
     except Exception as e:
         report["soft"].append("folder: %s" % e)
 
@@ -1990,13 +1998,13 @@ def add_cine_camera(shot_seq, plan, shot, row, report):
     if g["focus_start"]:
         fs.set_editor_property("manual_focus_distance", float(g["focus_start"]))
     cc.set_editor_property("focus_settings", fs)
-    try:  # zoomed-in far cameras get correct LODs (cam doc, Camera Options); run on 5.8.3
+    try:  # zoomed-in far cameras get correct LODs (cam doc, Camera Options)
         cc.set_editor_property("use_field_of_view_for_lod", True)
     except Exception as e:
         report["soft"].append("fov lod: %s" % e)
     if fb.get("crop"):
         try:
-            crop = cc.get_editor_property("crop_settings")  # run on 5.8.3
+            crop = cc.get_editor_property("crop_settings")
             crop.set_editor_property("aspect_ratio", float(fb["crop"]))
             cc.set_editor_property("crop_settings", crop)
         except Exception as e:
@@ -2005,7 +2013,7 @@ def add_cine_camera(shot_seq, plan, shot, row, report):
     if iso is not None:
         try:
             pps = cc.get_editor_property("post_process_settings")
-            pps.set_editor_property("override_camera_iso", True)  # run on 5.8.3
+            pps.set_editor_property("override_camera_iso", True)
             pps.set_editor_property("camera_iso", float(iso))
             cc.set_editor_property("post_process_settings", pps)
         except Exception as e:
@@ -2033,7 +2041,7 @@ def add_cine_camera(shot_seq, plan, shot, row, report):
     cut_tr = shot_seq.add_track(u.MovieSceneCameraCutTrack)
     cut = cut_tr.add_section()
     cut.set_range(int(row["cut_start"]), int(row["local_end"]))
-    cut.set_camera_binding_id(shot_seq.get_binding_id(cam_b))  # run on 5.8.3
+    cut.set_camera_binding_id(shot_seq.get_binding_id(cam_b))
     return cam_b, comp_b, g
 
 
@@ -2058,13 +2066,14 @@ def add_performer(shot_seq, plan, shot, row, perf, report):
     start = row["local_start"] - pre
     key_transform(b, [(row["local_start"], pos, (0.0, yaw, 0.0))], (start, row["local_end"]))
     if perf.get("anim"):
-        tr = b.add_track(u.MovieSceneSkeletalAnimationTrack)
-        sec = tr.add_section()
+        # the open Sequencer may add an animation track with the actor: reuse it, never add a second
+        tr = track_of(b, u.MovieSceneSkeletalAnimationTrack)
+        secs = list(tr.get_sections())
+        sec = secs[0] if secs else tr.add_section()
         sec.set_range(int(start), int(row["local_end"]))
         params = sec.get_editor_property("params")
         params.set_editor_property("animation", u.load_asset(perf["anim"]))
-        # offset in TICK resolution, not display frames [added]; the property is a FrameNumber on
-        # 5.8.3, this path (a real animation) is not yet run
+        # offset in TICK resolution, not display frames [added]; a FrameNumber on 5.8.3 and 5.9.0
         tick = shot_seq.get_tick_resolution()
         disp = shot_seq.get_display_rate()
         ticks_per_frame = (tick.numerator / float(tick.denominator)) / (
@@ -2244,7 +2253,7 @@ def audit_sequence(master, plan=None, world=None, bias_policy="bottom_up"):
             for c in cuts:
                 try:
                     bid = c.get_camera_binding_id()
-                    bp = seq.resolve_binding_id(bid)  # run on 5.8.3
+                    bp = seq.resolve_binding_id(bid)
                     if _gid(bp.get_id()) not in spawn_ids:
                         out.append(_f("warn", "cam.spawnable", "camera is not a spawnable of this "
                                       "shot (possessable or cross-sequence)", short,
@@ -2362,7 +2371,7 @@ def board_frames(plan):
 def _playback_params(u, frame):
     p = u.MovieSceneSequencePlaybackParams()
     try:
-        p.set_editor_property("frame", u.FrameTime(u.FrameNumber(int(frame))))  # run on 5.8.3
+        p.set_editor_property("frame", u.FrameTime(u.FrameNumber(int(frame))))
     except Exception:
         p.frame = u.FrameTime(u.FrameNumber(int(frame)))
     return p
@@ -2466,6 +2475,13 @@ def _editor_property_names(obj):
     return list(dict.fromkeys(names))
 
 
+def _cvar_value(entry):
+    """Text of a 5.9 MoviePipelineConsoleVariableEntry: `value` holds floats only, the other types
+    have their own field, named by value_type."""
+    kind = getattr(entry.get_editor_property("value_type"), "name", "FLOAT").lower()
+    return str(entry.get_editor_property("value" if kind == "float" else kind + "_value"))
+
+
 def graph_snapshot(graph):
     """Read-only depth-first walk of a Movie Graph from its Output node (pin names from the
     scripting doc: Globals/Input, True/False, Default, ""), recording node classes and
@@ -2486,6 +2502,11 @@ def graph_snapshot(graph):
                 continue
             if isinstance(v, (bool, int, float, str)):
                 props[n] = v
+            elif n == "console_variables":  # 5.9: one node holds a list of cvars
+                props[n] = [{"name": str(e.get_editor_property("name")), "value": _cvar_value(e),
+                             "enabled": bool(e.get_editor_property("is_enabled"))} for e in v]
+            elif n == "ocio_configuration":
+                props["ocio_enabled"] = bool(v.get_editor_property("is_enabled"))
             elif hasattr(v, "name") and isinstance(getattr(v, "name"), str):
                 props[n] = v.name
         nodes.append({"name": key_, "class": type(node).__name__, "properties": props})
@@ -2527,7 +2548,7 @@ def create_render_graph(asset_path, width, height, output_dir=None, formats=("ex
     renderer. Same wiring as Epic's MovieGraphCreateConfigExample.py (Engine/Plugins/MovieScene/
     MovieRenderPipeline/Content/Python). formats: any of exr, multilayer_exr, png, jpg, bmp.
     A starting point for review renders and tests; the production template (P8) adds sampling,
-    warm-up, game overrides and exposed variables. Run on 5.8.3 (commandlet and latent editor).
+    warm-up, game overrides and exposed variables. Run on 5.8.3 (commandlet and latent editor) and on 5.9.0 (offscreen editor).
     Refuses to overwrite an existing asset."""
     u = _u()
     if u.EditorAssetLibrary.does_asset_exist(asset_path):
@@ -2655,7 +2676,9 @@ def render_generator(poll_seconds=2.0, timeout=6 * 3600):
 
 def retime_shot(master, shot_seq_name, new_frames):
     """Change one shot's length in the edit: the shot's playback end, its section, and every
-    later shot section shift by the difference, in one transaction. Master-level keys after
+    later shot section shift by the difference, in one transaction. Camera cuts inside the shot
+    that ended at the old out point follow it; other sections that ended there (animation,
+    audio) come back in "ends_at_old_out", to extend by hand. Master-level keys after
     the edit point are reported, not moved (the music drives the cut). Spanning subsequences
     must be chopped per shot (SPI [00:19:36]); this tool refuses when it finds one."""
     u = _u()
@@ -2678,7 +2701,16 @@ def retime_shot(master, shot_seq_name, new_frames):
                                "(SPI chop and split)")
         task.enter_progress_frame(1, "Shifting later shots")
         seq = sec.get_sequence()
-        seq.set_playback_end(seq.get_playback_start() + int(new_frames))
+        old_end, new_end = seq.get_playback_end(), seq.get_playback_start() + int(new_frames)
+        seq.set_playback_end(new_end)
+        for c in _sections(seq, u.MovieSceneCameraCutTrack):  # else the added frames have no camera
+            if c.get_end_frame() == old_end:
+                c.set_range(c.get_start_frame(), new_end)
+        stale = []
+        for b_ in seq.get_bindings():
+            for tr in b_.get_tracks():
+                if any(s.has_end_frame() and s.get_end_frame() == old_end for s in tr.get_sections()):
+                    stale.append("%s: %s" % (b_.get_display_name(), type(tr).__name__))
         later = [s for s in secs if s.get_start_frame() >= b]
         for s in sorted(later, key=lambda s: -s.get_start_frame() if delta > 0
                         else s.get_start_frame()):
@@ -2686,7 +2718,8 @@ def retime_shot(master, shot_seq_name, new_frames):
         sec.set_range(a, a + int(new_frames))
         master.set_playback_end(master.get_playback_end() + delta)
         task.enter_progress_frame(1, "Done")
-    return {"shot": shot_seq_name, "delta": delta, "shifted": len(later)}
+    return {"shot": shot_seq_name, "delta": delta, "shifted": len(later),
+            "ends_at_old_out": stale}
 
 
 def new_take(master, shot_seq_name, take_suffix):

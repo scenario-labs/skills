@@ -4,7 +4,7 @@ Use after every stage and before any delivery. Each row: what the expert looks a
 proxy (`ue_pipeline` as `P`, the lead's `ue_run`, `ue_audit`, `ue_review`), the pass line, the
 severity. **block** = fix before anything leaves; **fix** = fix before delivery; **note** = report,
 accept if the brief allows. A run can pass with notes; do not turn a note into a block, and do not
-hide a block in a note. All in-editor proxies are not yet run in Unreal.
+hide a block in a note. What ran in Unreal and what did not: `sources.md`.
 
 ## A. Intake and plan
 
@@ -39,6 +39,8 @@ hide a block in a note. All in-editor proxies are not yet run in Unreal.
 | One mesh per file                                  | I01                                                                   | none                                                                                                | block                            |
 | Planned names kept                                 | I02 count; `redirectors_found` (asset registry, not our rename count) | 0 after P8                                                                                          | fix                              |
 | No duplicates from re-runs                         | I03                                                                   | none (an I03 item should have been a reimport)                                                      | block                            |
+| No existing asset replaced by a new import         | I04                                                                   | none, or replacement agreed                                                                         | block                            |
+| Every planned mesh edit done                       | E02 (needs an editor, skipped headless)                               | none                                                                                                | block                            |
 | Nanite by eligibility (VSM doc; Oztalay)           | `decision["nanite"]` reasons; X01, X02                                | no X01; X02 only with a written project opt-out                                                     | block (X01), fix (X02)           |
 | Fallback on Nanite meshes (DxBKmQ-0kfw [00:37:15]) | `set_fallback` true for Nanite meshes; fallback settings recorded     | yes                                                                                                 | note                             |
 | Collision                                          | C01; `applied["simple_collision_count"]`                              | > 0 except exempt classes                                                                           | block                            |
@@ -52,16 +54,16 @@ hide a block in a note. All in-editor proxies are not yet run in Unreal.
 
 ## D. Validators
 
-| Look at                               | Proxy                                                                                      | Pass                                                      | Severity |
-| ------------------------------------- | ------------------------------------------------------------------------------------------ | --------------------------------------------------------- | -------- |
-| Registered this session               | `register_validators()` returns both names; `init_unreal.py` present                       | yes                                                       | block    |
-| Contract kept (data validation doc)   | fake and real: exactly one `asset_passes` or at least one `asset_fails` per call           | always                                                    | block    |
-| Cheap filter (Fray [00:31:47])        | `k2_can_validate_asset` does a class test only                                             | yes                                                       | fix      |
-| Proven on a fixture (Fray [01:46:04]) | each rule has a fixture that fails for the right id                                        | yes                                                       | fix      |
-| Red means new                         | `P.new_issues(records, allow)` against a committed allow list                              | 0 new                                                     | block    |
-| C++ rules too                         | `-run=DataValidation` summary                                                              | no errors                                                 | block    |
-| Cook-time validation                  | `-ValidationErrorsAreFatal` in the cook argv                                               | present                                                   | block    |
-| Validator cost                        | 5.8 cook stats (`DataValidation.ReportCookValidationStats`); `validate_paths(...)["cost"]` | ours not dominating; `k2_can_validate_asset` a class test | fix      |
+| Look at                               | Proxy                                                                                  | Pass                                                      | Severity |
+| ------------------------------------- | -------------------------------------------------------------------------------------- | --------------------------------------------------------- | -------- |
+| Registered this session               | `register_validators()` returns both names; `init_unreal.py` present                   | yes                                                       | block    |
+| Contract kept (data validation doc)   | fake and real: exactly one `asset_passes` or at least one `asset_fails` per call       | always                                                    | block    |
+| Cheap filter (Fray [00:31:47])        | `k2_can_validate_asset` does a class test only                                         | yes                                                       | fix      |
+| Proven on a fixture (Fray [01:46:04]) | each rule has a fixture that fails for the right id                                    | yes                                                       | fix      |
+| Red means new                         | `P.new_issues(records, allow)` against a committed allow list                          | 0 new                                                     | block    |
+| C++ rules too                         | `-run=DataValidation` summary                                                          | no errors                                                 | block    |
+| Cook-time validation                  | `-ValidationErrorsAreFatal` in the cook argv                                           | present                                                   | block    |
+| Validator cost                        | cook stats (`DataValidation.ReportCookValidationStats`); `validate_paths(...)["cost"]` | ours not dominating; `k2_can_validate_asset` a class test | fix      |
 
 ## E. Tests
 

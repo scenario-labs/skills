@@ -1,5 +1,5 @@
 """
-ue_gameplay.py: toolkit of the scenario-unreal-gameplay skill (UE 5.8, macOS Apple Silicon).
+ue_gameplay.py: toolkit of the scenario-unreal-gameplay skill (UE 5.9, macOS Apple Silicon; 5.8 where noted).
 
 Two layers in one file.
 
@@ -11,19 +11,20 @@ Two layers in one file.
    (jump apex, dash distance, cooldown, AI phases, state sequences, health bar), dumpticks
    parsing and tick verdicts, hard-reference verdicts, Blueprint snapshot scanning, Python
    automation-test generation, and the handoff contracts for scenario-unreal-vfx and scenario-unreal-performance.
-   Tested by tests/code/unreal-gameplay/test_gameplay_offline.py (passed offline).
+   Tested offline.
 
-2. IN-EDITOR layer (Editor Python in UnrealEditor 5.8, `import unreal`). Probe, Blueprint
+2. IN-EDITOR layer (Editor Python in UnrealEditor, `import unreal`). Probe, Blueprint
    children and CDO defaults, component defaults, Enhanced Input assets, gameplay tags and
    Gameplay Effects, ability children, StateTree assets, Widget Blueprint trees, data tables,
    a PIE scenario runner that injects input with Input.+key / Input.-key and samples the
    world every tick, and a gameplay asset audit.
-   STATUS: run on UE 5.8.3 (macOS) on 2026-10-21: the probe, Blueprint children and defaults,
-   Enhanced Input assets, tags, GE assets (tags and modifiers finish through Epic MCP
-   ObjectTools: the report lists the calls), StateTree from a template and its parameters,
-   widget trees, data tables from CSV, AI facts, the audit, and pie_scenario driven by
-   start_on_tick in a headless editor. The C++ scaffold compiled (live_cpp_build.py). Names
-   still marked [verify] were not checked; a failed attempt is reported, never skipped.
+   STATUS: run on UE 5.9.0 (macOS) on 2026-12-28: the probe, Blueprint children and defaults,
+   Enhanced Input assets, GE assets (tags and modifiers finish through Epic MCP
+   SetProperties: the report lists the calls), StateTree from a schema or a template and its
+   parameters, widget trees, AI facts, the audit, PIE player settings, and pie_scenario driven
+   by start_on_tick in a headless editor (double jump, dash and cooldown on the compiled C++
+   scaffold). Run on 5.8.3 (2026-10-21), not yet run on 5.9: data tables from CSV. Names still
+   marked [verify] were not checked; a failed attempt is reported, never skipped.
 
 Shared toolkit (<skills>/scenario-unreal-expert/scripts, lead agent): ue_run.run_python / result /
 args for headless and latent jobs, ue_review.screenshot / image_checks for captures,
@@ -47,7 +48,7 @@ if _HERE not in sys.path:
 
 import ue_gameplay_cpp as cpp_templates  # noqa: E402
 
-__version__ = "0.2.1"  # Unreal Engine Expert Skills v0.2.1 (2026-10-21), in-editor layer run on 5.8.3
+__version__ = "0.3.0"  # 2026-12-28, in-editor layer run on 5.9.0
 
 # =============================================================================================
 # 1. OFFLINE: where data lives
@@ -295,10 +296,10 @@ def decide(spec):
         "source": "Forsythe VMZftEVDuCE [00:19:25]; BP docs (Communication); Arnbjornsson "
                   "[00:28:01]"}
     d["movement"] = {"choice": "CharacterMovementComponent, tuned to the feel targets",
-                     "why": "Mover is still Experimental in 5.8; default CMC values feel "
+                     "why": "Mover is still Experimental in 5.9; default CMC values feel "
                             "like a tutorial project",
                      "condition": "physics-driven movement research -> Mover or ChaosMover",
-                     "source": "Forsythe IaU2Hue-ApI [00:23:39]; 5.8 release notes (Mover)"}
+                     "source": "Forsythe IaU2Hue-ApI [00:23:39]; 5.9 plugin file (Mover)"}
     d["save"] = {"choice": "AsyncSaveGameToSlot; SaveGame properties + own version header",
                  "why": "sync saves hitch and risk certification; versions are not in the "
                         "payload", "condition": "menu-time small saves may be synchronous",
@@ -487,7 +488,7 @@ def ini_set(path, section, key, value, array=False):
     return write_text(path, ini_set_text(text, section, key, value, array=array))
 
 
-TAG_SECTION = "/Script/GameplayTags.GameplayTagsSettings"  # run on 5.8.3 (GameplayTagsToolset.AddTag wrote it)
+TAG_SECTION = "/Script/GameplayTags.GameplayTagsSettings"  # the section GameplayTagsToolset.AddTag writes
 
 
 def gameplay_tag_line(tag, comment=""):
@@ -543,7 +544,7 @@ REQUIRED_PLUGINS = {
 
 def asset_tag_cvar(path_or_text):
     """(name, value) of the GE asset-tag cvar under [ConsoleVariables] (any key starting with
-    AbilitySystem.Fix.GameplayEffects.ReturnAssetTagsViaGetOwnedGameplayTags on 5.8.3), or None."""
+    AbilitySystem.Fix.GameplayEffects.ReturnAssetTagsViaGetOwnedGameplayTags on 5.8 and 5.9), or None."""
     text = path_or_text
     if os.path.isfile(str(path_or_text)):
         with open(path_or_text, "r", encoding="utf-8", errors="replace") as f:
@@ -593,7 +594,7 @@ def config_verdict(project_dir, needs=("gas", "statetree", "tests"), tags=()):
             out.append("warn: DefaultEngine.ini [ConsoleVariables] has no AbilitySystem.Fix... "
                        "cvar set to 0: GE tag queries then read granted (target) tags, not asset "
                        "tags; Epic and Fortnite set it to 0 (Shao 8bi0rnXnRj4 [00:21:43]). Take "
-                       "AbilitySystem.Fix.GameplayEffects.ReturnAssetTagsViaGetOwnedGameplayTags (5.8.3)")
+                       "AbilitySystem.Fix.GameplayEffects.ReturnAssetTagsViaGetOwnedGameplayTags (5.8, 5.9)")
         elif fix[1] != "0":
             out.append("warn: %s=%s: set it to 0 so tag queries read GE asset tags (Shao "
                        "[00:22:17])" % fix)
@@ -777,7 +778,7 @@ def _context_state_checks(plan):
 
 def cpp_scaffold(module, features=cpp_templates.FEATURES, api=None):
     """{relative path under Source/<module>/: text}. Templates: ue_gameplay_cpp.py.
-    Compiled on 5.8.3 with Xcode 26.6 (see that module's header)."""
+    Compiled on 5.9.0 with Xcode 27.3 (see that module's header)."""
     return cpp_templates.scaffold(module, features=features, api=api)
 
 
@@ -799,7 +800,7 @@ def write_scaffold(files, module_dir, overwrite=False):
 def patch_build_cs(text, modules, include_root=True):
     """Add modules to PublicDependencyModuleNames in a <Module>.Build.cs text and, with
     include_root, `PublicIncludePaths.Add(ModuleDirectory);` so the scaffold's
-    `#include "Gameplay/X.h"` lines resolve (without it UBT 5.8.3 fails every file with
+    `#include "Gameplay/X.h"` lines resolve (without it UBT fails every file with
     "'Gameplay/X.h' file not found", run on 5.8.3). Returns (new_text, added modules)."""
     text, added = _patch_modules(text, modules)
     if include_root and "ModuleDirectory" not in text:
@@ -836,7 +837,7 @@ def _patch_modules(text, modules):
 
 
 def build_command(engine_root, uproject, target=None, config="Development", platform="Mac"):
-    """UBT editor build command for a code project on macOS (run on 5.8.3 with Xcode 26.6).
+    """UBT editor build command for a code project on macOS (run on 5.9.0 with Xcode 27.3).
     Build with the editor CLOSED when classes or reflected members change."""
     name = os.path.splitext(os.path.basename(uproject))[0]
     script = os.path.join(engine_root, "Engine", "Build", "BatchFiles", platform, "Build.sh")
@@ -845,7 +846,7 @@ def build_command(engine_root, uproject, target=None, config="Development", plat
 
 
 def xcode_gate(version_text):
-    """Classify the Xcode version for C++ work (Epic 5.8 macOS page). Uses
+    """Classify the Xcode version for C++ work (Epic macOS page: 26.1.1 recommended for 5.9). Uses
     ue_env.xcode_status when importable."""
     try:
         sys.path.insert(0, os.path.join(_HERE, "..", "..", "scenario-unreal-expert", "scripts"))
@@ -1232,7 +1233,7 @@ def analyze_jump(samples, presses, jump_z=None, gravity_scale=1.0, tolerance=0.1
 
 
 # CharacterMovement defaults used when the PIE job could not read them from the CDO
-# [added from engine defaults, verify on 5.8 with the probe].
+# [added from engine defaults: the probe reads the real ones].
 CMC_DEFAULTS = {"braking_deceleration_walking": 2048.0, "ground_friction": 8.0,
                 "braking_friction_factor": 2.0, "b_use_separate_braking_friction": False,
                 "braking_friction": 0.0}
@@ -2227,7 +2228,7 @@ def rewrite_gate(totals, candidates, hot_share=0.8):
     return out
 
 # =============================================================================================
-# 9. IN-EDITOR layer (import unreal). Run on UE 5.8.3 (module STATUS); [verify] names were not checked.
+# 9. IN-EDITOR layer (import unreal). Run on UE 5.9.0 (module STATUS); [verify] names were not checked.
 # =============================================================================================
 
 
@@ -2260,11 +2261,12 @@ PROBE_CLASSES = [
     "StateTreeAIComponent", "StateTreeReference", "InstancedPropertyBag", "NavMeshBoundsVolume",
     "AutoPossessAI", "GameplayEffectMagnitudeCalculation",
 ]
-# Python renames (C++ ScriptName) seen on 5.8.3: UAbilitySystemBlueprintLibrary -> AbilitySystemLibrary,
+# Python renames (C++ ScriptName) seen on 5.8.3 and 5.9.0: UAbilitySystemBlueprintLibrary -> AbilitySystemLibrary,
 # UBlueprintGameplayTagLibrary -> GameplayTagLibrary, UWidgetBlueprintLibrary -> WidgetLibrary,
 # UKismetSystemLibrary -> SystemLibrary. Classes below exist in C++ but are not exposed to Python
 # (no unreal.X attribute); unreal.load_class finds them and unreal.new_object instantiates them, but
-# their properties are only writable through Epic's MCP ObjectTools.set_properties (run on 5.8.3).
+# their properties are only writable through Epic's MCP ObjectToolset.SetProperties (run on 5.9.0;
+# 5.8: ObjectTools.set_properties). LevelEditorPlaySettings is exposed since 5.9.
 SCRIPT_ONLY_CLASSES = {
     "TargetTagsGameplayEffectComponent": "/Script/GameplayAbilities.TargetTagsGameplayEffectComponent",
     "AssetTagsGameplayEffectComponent": "/Script/GameplayAbilities.AssetTagsGameplayEffectComponent",
@@ -2293,7 +2295,7 @@ PROBE_PROPS = {
 def probe():
     """Record which [verify] names exist in this engine: classes, CDO properties, methods of
     BlueprintEditorLibrary / BlueprintGraphEditor / EditorUtilityLibrary / LevelEditorSubsystem.
-    Run first (job_00_gameplay_probe.py)."""
+    Run it first in a new project (procedures.md P0)."""
     unreal = _u()
     rep = {"engine": unreal.SystemLibrary.get_engine_version(), "classes": {}, "props": {},
            "methods": {}}
@@ -2309,6 +2311,8 @@ def probe():
         if c is None:
             continue
         ok, cdo = _try(unreal.get_default_object, c)
+        if not ok:  # a struct has no class default object: read a default instance
+            ok, cdo = _try(c)
         for p in props:
             if not ok:
                 rep["props"][cls][p] = "no CDO: %s" % cdo
@@ -2340,7 +2344,7 @@ def load_class(path_or_class):
 
 def create_blueprint(folder, name, parent):
     """Blueprint child of a C++ or Blueprint parent. Tries 5.5 CreateBlueprintAssetWithParent
-    on BlueprintEditorLibrary (present on 5.8.3), then AssetTools + BlueprintFactory."""
+    on BlueprintEditorLibrary, then AssetTools + BlueprintFactory."""
     unreal = _u()
     parent_cls = load_class(parent)
     if parent_cls is None:
@@ -2376,7 +2380,7 @@ def set_defaults(bp_path, props, save=True):
     """Set CDO properties on a Blueprint's generated class. props: {name: value}. Wrap paths:
     {"class": "/Script/M.Cls" or "/Game/BP"} for class slots, {"asset": "/Game/IA_Jump"} for
     object slots, {"soft": "/Game/IMC_Default.IMC_Default"} for soft pointers; plain values are
-    set as given. Returns applied/failed per property plus compile and save flags. Run on 5.8.3
+    set as given. Returns applied/failed per property plus compile and save flags. Run on 5.9.0
     (class, object, soft and enum slots on C++ parents compiled from ue_gameplay_cpp)."""
     unreal = _u()
     cls = unreal.EditorAssetLibrary.load_blueprint_class(bp_path)
@@ -2417,7 +2421,7 @@ def set_component_defaults(bp_path, component_prop, props, save=True):
 
 def make_key(name):
     """unreal.Key from an FKey name ('SpaceBar', 'Gamepad_Left2D'). unreal.Key(key_name=...) is
-    refused on 5.8.3; Key().import_text(name) works."""
+    refused (run on 5.8.3); Key().import_text(name) works."""
     unreal = _u()
     for attempt in (lambda: unreal.Key(key_name=name),
                     lambda: _key_import(unreal, name)):
@@ -2494,7 +2498,7 @@ def apply_input_plan(plan, folder="/Game/Input"):
             ok, err = _try(imc.map_key, actions[mp["action"]], make_key(mp["key"]))
             if not ok:
                 rep["failed"].append(("map_key", mp["key"], err))
-        # 5.8 (run on 5.8.3): map_key fills default_key_mappings.mappings (an
+        # Since 5.8 (run on 5.8.3 and 5.9.0): map_key fills default_key_mappings.mappings (an
         # InputMappingContextMappingData struct); the old top-level `mappings` array stays empty,
         # so writing it back silently drops nothing and changes nothing.
         holder = None
@@ -2533,7 +2537,7 @@ def apply_input_plan(plan, folder="/Game/Input"):
 
 
 def make_tag(name):
-    """unreal.GameplayTag for a registered tag name. import_text is the route that works on 5.8.3
+    """unreal.GameplayTag for a registered tag name. import_text is the route that works
     (GameplayTagLibrary.make_literal_gameplay_tag takes a tag, not a name). An unregistered name
     gives an invalid tag: add it first (GameplayTagsToolset.AddTag or the ini) and restart."""
     unreal = _u()
@@ -2560,13 +2564,14 @@ def make_tag_container(names):
 
 def create_gameplay_effect(folder, name, duration_policy="INSTANT", duration_s=None,
                            granted_tags=(), asset_tags=(), template=None):
-    """Gameplay Effect Blueprint, run on 5.8.3. template: duplicate a hand-made GE of the same
+    """Gameplay Effect Blueprint, run on 5.9.0 and 5.8.3. template: duplicate a hand-made GE of the same
     shape. Otherwise sets duration_policy and duration_magnitude on the CDO and, for tags, adds
     TargetTags / AssetTags components to ge_components.
 
-    5.8.3 limit: those component classes are not exposed to Python, so their tag containers
-    cannot be set here. The report's 'object_tools' lists the Epic MCP calls that finish the job
-    (ObjectTools.set_properties on each component), then call finish_gameplay_effect(path).
+    Those component classes are not exposed to Python, so their tag containers cannot be set
+    here. The report's 'object_tools' lists the arguments that finish the job: send each to
+    ObjectToolset.SetProperties (5.8: ObjectTools.set_properties), then call
+    finish_gameplay_effect(path). Until then the asset is saved without its tags ('compiled' False).
     The deprecated CDO field inheritable_owned_tags_container does not convert to a component on
     a new asset (the upgrade path only runs for assets saved before the 5.3 modular version).
     Cooldown GEs must grant a tag (AbilitySystem.WarnCooldownEffectWithoutTags, default 1)."""
@@ -2612,20 +2617,25 @@ def create_gameplay_effect(folder, name, duration_policy="INSTANT", duration_s=N
         ok, err = _try(_comps)
         (rep["applied"].append("components added, tags pending object_tools") if ok else
          rep["needs_gui"].append(("components", err)))
-    if not rep["object_tools"]:
+    if rep["object_tools"]:
+        # Saved without a compile: a job that ends here keeps the duration and the components.
+        # The tags are still missing until object_tools and finish_gameplay_effect have run.
+        rep["compiled"] = False
+        rep["saved"] = bool(unreal.EditorAssetLibrary.save_loaded_asset(unreal.EditorAssetLibrary.load_asset(path)))
+    else:
         rep.update(compile_and_save(unreal.EditorAssetLibrary.load_asset(path)))
     return rep
 
 
 def ge_tag_values(component_path, prop, tags):
-    """Arguments for Epic MCP editor_toolset.toolsets.object.ObjectTools.set_properties that write
-    the 'added' tags of a GE component (run on 5.8.3 for InheritableGrantedTagsContainer)."""
+    """Arguments for Epic MCP EditorToolset.ObjectToolset.SetProperties (5.8: ObjectTools
+    .set_properties) that write the 'added' tags of a GE component (run on 5.9.0 and 5.8.3)."""
     values = {prop: {"added": {"gameplayTags": [{"tagName": t} for t in tags]}}}
     return {"instance": {"refPath": component_path}, "values": json.dumps(values)}
 
 
 def finish_gameplay_effect(path):
-    """Compile and save a GE after its component tags were set through ObjectTools; returns
+    """Compile and save a GE after its component tags were set over MCP; returns
     compile_and_save's report plus the components' class names."""
     unreal = _u()
     bp = unreal.EditorAssetLibrary.load_asset(path)
@@ -2635,32 +2645,44 @@ def finish_gameplay_effect(path):
     return rep
 
 
+STATE_TREE_SCHEMAS = {
+    "ai": "/Script/GameplayStateTreeModule.StateTreeAIComponentSchema",
+    "component": "/Script/GameplayStateTreeModule.StateTreeComponentSchema",
+}
+
+
 def create_state_tree(folder, name, schema="ai", template=None):
-    """StateTree asset. 5.8.3 limit (run): StateTreeFactory.StateTreeSchemaClass is a plain
-    UPROPERTY, unreachable from Python and refused by ObjectTools.set_properties, and the factory
-    returns None without a schema. Pass template= an existing StateTree of the right schema (the
-    engine's Combat, Shooter, SideScroller and TwinStick template variants ship ST_* assets) to
-    duplicate it; otherwise the report says to create it in the editor. Editing states stays
-    editor work; StateTreeTools (MCP) reads trees."""
+    """StateTree asset. schema: 'ai', 'component' or a '/Script/Module.Class' path.
+    5.9: StateTreeFactory.state_tree_schema_class is writable, so the factory creates the tree.
+    5.8: the property is not reachable and the factory returns None, so pass template= (an
+    existing StateTree of the right schema, such as the Combat variant's ST_CombatEnemy).
+    template= wins on both engines."""
     unreal = _u()
     path = "%s/%s" % (folder.rstrip("/"), name)
     rep = {"path": path, "created": False, "how": None}
     if unreal.EditorAssetLibrary.does_asset_exist(path):
         rep.update(created=True, how="exists")
         return rep
-    fac = unreal.StateTreeFactory()
-    st = unreal.AssetToolsHelpers.get_asset_tools().create_asset(name, folder, unreal.StateTree, fac)
-    if st is not None:
-        unreal.EditorAssetLibrary.save_loaded_asset(st)
-        rep.update(created=True, how="factory")
-        return rep
     if template:
         dup = unreal.EditorAssetLibrary.duplicate_asset(template, path)
         if dup is not None:
             unreal.EditorAssetLibrary.save_loaded_asset(dup)
             rep.update(created=True, how="duplicated from %s" % template)
-            return rep
-    rep["how"] = "needs_gui: factory has no schema in Python; pass template= or create in the editor"
+        else:
+            rep["how"] = "template %s not duplicated" % template
+        return rep
+    fac = unreal.StateTreeFactory()
+    ok, err = _try(lambda: fac.set_editor_property(
+        "state_tree_schema_class", unreal.load_class(None, STATE_TREE_SCHEMAS.get(schema, schema))))
+    if not ok:
+        rep["how"] = "needs_gui: no schema access from Python (5.8), pass template= (%s)" % err
+        return rep
+    st = unreal.AssetToolsHelpers.get_asset_tools().create_asset(name, folder, unreal.StateTree, fac)
+    if st is None:
+        rep["how"] = "factory returned None for schema %s" % schema
+        return rep
+    unreal.EditorAssetLibrary.save_loaded_asset(st)
+    rep.update(created=True, how="factory")
     return rep
 
 
@@ -2678,7 +2700,7 @@ def create_widget_blueprint(folder, name, parent_class):
 def build_widget_tree(wbp, tree):
     """tree: [(widget_class_name, name, parent_name or None)], root first. Names must match
     the C++ BindWidget members (HealthBar, HealthText). EditorUtilityLibrary.add_source_widget
-    builds the tree (run on 5.8.3, root parent "None")."""
+    builds the tree (run on 5.9.0 and 5.8.3, root parent "None")."""
     unreal = _u()
     rep = {"added": [], "failed": []}
     for cls_name, wname, parent in tree:
@@ -2719,10 +2741,28 @@ def game_world():
 
 
 def configure_play(num_players=None, net_mode=None):
-    """Play-in-editor multiplayer settings. LevelEditorPlaySettings is not exposed to Python in
-    5.8.3; this returns the Epic MCP ObjectTools.set_properties arguments that worked live (two
-    PIE worlds with net_mode='PIE_ListenServer', num_players=2 in a headless editor). net_mode:
-    PIE_Standalone, PIE_ListenServer or PIE_Client. Reset to 1 / PIE_Standalone afterwards."""
+    """Play-in-editor multiplayer settings. net_mode: PIE_Standalone, PIE_ListenServer or
+    PIE_Client. Reset to 1 / PIE_Standalone afterwards. Two PIE worlds came up headless with
+    (2, 'PIE_ListenServer') on 5.9.0 and 5.8.3.
+    5.9 exposes LevelEditorPlaySettings: the values are written here, and the report has
+    'applied'. 5.8 does not (and 5.9 SetProperties refuses native class defaults), so there,
+    and outside the editor, this returns the ObjectTools.set_properties arguments to send."""
+    try:
+        import unreal
+        cls = getattr(unreal, "LevelEditorPlaySettings", None)
+    except ImportError:
+        cls = None
+    if cls is not None:
+        settings = unreal.get_default_object(cls)
+        applied = {}
+        if num_players is not None:
+            settings.set_editor_property("play_number_of_clients", int(num_players))
+            applied["play_number_of_clients"] = settings.get_editor_property("play_number_of_clients")
+        if net_mode is not None:
+            name = re.sub(r"(?<=[a-z])(?=[A-Z])", "_", str(net_mode)).upper()
+            settings.set_editor_property("play_net_mode", getattr(unreal.PlayNetMode, name))
+            applied["play_net_mode"] = str(settings.get_editor_property("play_net_mode"))
+        return {"applied": applied}
     values = {}
     if num_players is not None:
         values["PlayNumberOfClients"] = int(num_players)
@@ -2789,10 +2829,10 @@ def as_automation_latent(gen):
 
 
 def start_on_tick(gen):
-    """Drive a pie_scenario generator inside an editor that is already running (Epic MCP Python
-    toolset or Remote Execution), one step per Slate post-tick. Returns a state dict; poll
-    state['done'], then read state['result'] or state['error']. Run on 5.8.3 in a headless
-    (-nullrhi) editor: a Third Person jump measured an apex of 127.4 cm at JumpZVelocity 500,
+    """Drive a pie_scenario generator inside an editor that is already running (Epic MCP
+    execute_python or Remote Execution), one step per Slate post-tick. Returns a state dict; poll
+    state['done'], then read state['result'] or state['error']. Run on 5.9.0 in a headless
+    (-nullrhi) editor: a Third Person jump measured an apex of 127.5 cm at JumpZVelocity 500,
     gravity 980 (theory v^2/2g = 127.6 cm)."""
     unreal = _u()
     st = {"done": False, "result": None, "error": None, "ticks": 0, "wake": 0.0}
@@ -2935,7 +2975,7 @@ def pie_scenario(scenario, out_dir=None, settle_s=1.0, timeout_s=30.0):
 
 def gameplay_asset_facts(paths):
     """Facts per Blueprint for the audit: parent class, tick settings, ability cooldown class,
-    GE duration policy, widget bindings count (run on 5.8.3 through audit_gameplay)."""
+    GE duration policy, widget bindings count (run through audit_gameplay)."""
     unreal = _u()
     ar = unreal.AssetRegistryHelpers.get_asset_registry()
     facts = []
@@ -2997,9 +3037,9 @@ def audit_gameplay(paths, always_loaded=(), heavy_markers=("Boss", "Vehicle", "C
 
 def blueprint_components(bp_path):
     """{variable name: component template} for every component of a Blueprint, including those
-    added in the Blueprint (SCS), through SubobjectDataSubsystem (run on 5.8.3). CDO properties
+    added in the Blueprint (SCS), through SubobjectDataSubsystem (run on 5.9.0). CDO properties
     only reach C++-declared components; a StateTree component added in the Blueprint is only
-    visible here. Template object paths end in _GEN_VARIABLE (usable with ObjectTools)."""
+    visible here. Template object paths end in _GEN_VARIABLE (usable with SetProperties)."""
     unreal = _u()
     bp = unreal.EditorAssetLibrary.load_asset(bp_path)
     sds = unreal.get_engine_subsystem(unreal.SubobjectDataSubsystem)
@@ -3016,7 +3056,7 @@ def blueprint_components(bp_path):
 
 def ai_setup_facts(enemy_bp, controller_component_prop="state_tree_component",
                    tree_spec=None):
-    """In-editor facts for ai_setup_verdict (run on 5.8.3 on the Combat template enemy): the
+    """In-editor facts for ai_setup_verdict (run on 5.9.0 on the Combat template enemy): the
     enemy CDO's ai_controller_class and auto_possess_ai, the StateTree its controller runs
     (C++ component property or a Blueprint-added StateTreeAIComponent), a NavMeshBoundsVolume
     in the loaded level."""
@@ -3055,11 +3095,13 @@ def ai_setup_facts(enemy_bp, controller_component_prop="state_tree_component",
 
 
 def state_tree_parameter_values(state_tree_ref_json, params):
-    """Pure. Input: returnValue of Epic MCP ObjectTools.get_properties(instance=<StateTree
-    component template>, properties=["StateTreeRef"]). Output: 'values' for set_properties with
-    the named parameters changed. Property bags have no Python setters in 5.8.3 (run), so
-    per-enemy tuning of StateTree parameters goes through ObjectTools (Mononen YEmq4kcblj4
-    [00:16:40] for why parameters, not copies of the tree)."""
+    """Pure, for 5.8. Input: returnValue of Epic MCP ObjectTools.get_properties(instance=
+    <StateTree component template>, properties=["StateTreeRef"]). Output: 'values' for
+    set_properties with the named parameters changed (Mononen YEmq4kcblj4 [00:16:40] for why
+    parameters, not copies of the tree). Property bags have no Python setters in 5.8.3 (run).
+    Not on 5.9: SetProperties returns true and reads the new value back, but the parameter is
+    not marked overridden, so the tree's default is what counts (run on 5.9.0). There
+    set_state_tree_parameters writes it itself."""
     data = json.loads(state_tree_ref_json) if isinstance(state_tree_ref_json, str) else dict(state_tree_ref_json)
     ref = data.get("StateTreeRef", data)
     bag = ref.setdefault("parameters", {})
@@ -3071,41 +3113,89 @@ def state_tree_parameter_values(state_tree_ref_json, params):
     return json.dumps({"StateTreeRef": out})
 
 
-def set_state_tree_parameters(controller_bp, params, component_prop="state_tree_component"):
-    """Where to send the parameter change: returns the component template path for
-    ObjectTools.get_properties / set_properties (see state_tree_parameter_values), then call
-    compile_and_save on the controller. Run on 5.8.3 on the Combat template controller."""
+def set_state_tree_parameters(controller_bp, params, component_prop="state_tree_component", tree=None):
+    """Tune StateTree parameters on one controller Blueprint: {parameter name: value}.
+    5.9: writes them with StateTreeEditingSubsystem.set_state_tree_reference_parameter_value,
+    which also ticks the override, then compiles and saves; 'values' is the read back (run on
+    5.9.0 on the Combat template controller). A value is text as the Details panel copies it,
+    so pass a vector as "(X=0,Y=0,Z=0)".
+    tree: path of the StateTree to bind to the component first. Without it the component keeps the
+    tree it has, and a duplicate you made stays unused: 'tree' in the report names the bound one.
+    A parameter the bound tree does not have gives 'error' and nothing is saved.
+    5.8 has no such call: 'next' names the ObjectTools route (state_tree_parameter_values)."""
+    unreal = _u()
     comps = blueprint_components(controller_bp)
     for name, comp in comps.items():
-        if _try(comp.get_editor_property, "state_tree_ref")[0]:
-            return {"component": name, "instance": {"refPath": comp.get_path_name()},
-                    "params": dict(params),
-                    "next": "ObjectTools get_properties StateTreeRef, state_tree_parameter_values, "
-                            "set_properties, compile_and_save"}
+        if not _try(comp.get_editor_property, "state_tree_ref")[0]:
+            continue
+        rep = {"component": name, "instance": {"refPath": comp.get_path_name()}, "params": dict(params)}
+        cls = getattr(unreal, "StateTreeEditingSubsystem", None)
+        sub = unreal.get_editor_subsystem(cls) if cls else None
+        if not hasattr(sub, "set_state_tree_reference_parameter_value"):
+            rep["next"] = ("ObjectTools get_properties StateTreeRef, state_tree_parameter_values, "
+                           "set_properties, compile_and_save")
+            if tree:
+                rep["next"] = "set StateTreeRef.stateTree to %s, then %s" % (tree, rep["next"])
+            return rep
+        tree_ref = comp.get_editor_property("state_tree_ref")
+        if tree:
+            asset = unreal.EditorAssetLibrary.load_asset(tree)
+            if asset is None:
+                return dict(rep, error="no StateTree at %s" % tree)
+            tree_ref = tree_ref.copy()             # a change to the original would reach the component
+            tree_ref.set_editor_property("state_tree", asset)
+            tree_ref = sub.sync_state_tree_reference_parameters(tree_ref)
+        bound = tree_ref.get_editor_property("state_tree")
+        rep["tree"] = bound.get_path_name() if bound else None
+        for key, value in params.items():
+            ok, result = _try(sub.set_state_tree_reference_parameter_value, tree_ref, key, str(value))
+            if not ok:
+                return dict(rep, error="%s: %s" % (key, result))
+            tree_ref = result
+        marked = {str(n).lower() for n in sub.get_state_tree_reference_overridden_parameter_names(tree_ref)}
+        missing = [k for k in params if k.lower() not in marked]
+        if missing:
+            return dict(rep, error="not set, check the names and values: %s" % missing)
+        comp.set_editor_property("state_tree_ref", tree_ref)
+        rep.update(compile_and_save(unreal.EditorAssetLibrary.load_asset(controller_bp)))
+        tree_ref = comp.get_editor_property("state_tree_ref")
+        rep["values"] = {k: str(sub.get_state_tree_reference_parameter_value(tree_ref, k)) for k in params}
+        rep["overridden"] = [str(n) for n in sub.get_state_tree_reference_overridden_parameter_names(tree_ref)]
+        return rep
     return {"component": None, "needs_gui": "no StateTree component on %s" % controller_bp}
 
 
 def fixed_magnitude_values(modifiers_json, value):
-    """Pure. Input: the returnValue of Epic MCP ObjectTools.get_properties(instance=<GE CDO>,
-    properties=["Modifiers"]). Output: the 'values' string for ObjectTools.set_properties that
-    switches every modifier to a fixed Scalable Float magnitude and keeps everything else
-    (round trip run on 5.8.3: the lowerCamel keys of get_properties are accepted back)."""
+    """Pure. Input: the returnValue of Epic MCP ObjectToolset.GetProperties(instance=<GE CDO>,
+    properties=["Modifiers"]) (5.8: ObjectTools.get_properties). Output: the 'values' string for
+    SetProperties that switches every modifier to a fixed Scalable Float magnitude and keeps the
+    attribute, the operation and the tag requirements (run on 5.9.0 and 5.8.3).
+    A scalable float is value * curve at the effect's level, so its curve and data registry are
+    cleared: with them left in, the magnitude would not be the value asked for.
+    The unused magnitude types and the evaluation channel are left out: GetProperties can give
+    their hidden channel as 0, and 5.9 SetProperties refuses the number (it wants "Channel0")."""
     data = json.loads(modifiers_json) if isinstance(modifiers_json, str) else dict(modifiers_json)
     mods = data.get("Modifiers", data.get("modifiers", []))
     for m in mods:
-        mag = m.setdefault("modifierMagnitude", {})
-        mag["magnitudeCalculationType"] = "ScalableFloat"
-        sf = mag.setdefault("scalableFloatMagnitude", {})
+        m.pop("evaluationChannelSettings", None)
+        sf = dict(m.get("modifierMagnitude", {}).get("scalableFloatMagnitude", {}))
+        for key in sf:
+            if key.lower() == "curve":
+                sf[key] = {"curveTable": None, "rowName": "None"}
+            elif key.lower() == "registrytype":
+                sf[key] = "None"
         sf["value"] = float(value)
+        m["modifierMagnitude"] = {"magnitudeCalculationType": "ScalableFloat", "scalableFloatMagnitude": sf}
     return json.dumps({"Modifiers": mods})
 
 
 def make_fixed_magnitude_variant(src_path, dst_path, value=None):
     """Duplicate a GE whose modifiers use SetByCaller; the fixed-magnitude twin for console
-    isolation (ge_plan_verdict). 5.8.3 limit (run): modifier magnitudes are EditDefaultsOnly
-    struct fields, and Python refuses them ('cannot be edited on instances'). Finish through
-    Epic MCP: ObjectTools.get_properties(Modifiers) on rep['cdo'], fixed_magnitude_values(...,
-    value), ObjectTools.set_properties, then compile_and_save."""
+    isolation (ge_plan_verdict). Modifier magnitudes are EditDefaultsOnly struct fields, and
+    Python refuses them ('cannot be edited on instances', run on 5.9.0 and 5.8.3). Finish
+    through Epic MCP: ObjectToolset.GetProperties(Modifiers) on rep['cdo'],
+    fixed_magnitude_values(..., value), ObjectToolset.SetProperties, then compile_and_save
+    (5.8: ObjectTools.get_properties and set_properties)."""
     unreal = _u()
     rep = {"path": dst_path, "applied": [], "needs_gui": []}
     if not unreal.EditorAssetLibrary.does_asset_exist(dst_path):
@@ -3115,5 +3205,5 @@ def make_fixed_magnitude_variant(src_path, dst_path, value=None):
     rep["cdo"] = {"refPath": "%s.Default__%s_C" % (dst_path, name)}
     cdo = unreal.get_default_object(unreal.EditorAssetLibrary.load_blueprint_class(dst_path))
     rep["modifiers"] = len(cdo.get_editor_property("modifiers"))
-    rep["next"] = "ObjectTools get_properties Modifiers, fixed_magnitude_values, set_properties, compile_and_save"
+    rep["next"] = "ObjectToolset GetProperties Modifiers, fixed_magnitude_values, SetProperties, compile_and_save"
     return rep

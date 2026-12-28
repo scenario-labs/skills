@@ -3,7 +3,7 @@
 Distilled from `notes/optimization/`, `notes/profiling/`, `notes/packaging/`, the Niagara
 optimization digest and note, and the Lumen/VSM performance note. Codes as in `sources.md`.
 Timestamps point into the talk; a slide or frame timestamp is marked "slide" or "frame". [added]
-marks this skill's own inference. Status of anything that touches a UE name: [verify] on 5.8.
+marks this skill's own inference. Names were read on 5.9.0 where `procedures.md` says so.
 
 ## Matt Oztalay, Epic DevRel: "Start your project at 60 fps and keep it there" (OZ26, UE 5.8)
 
@@ -46,7 +46,7 @@ marks this skill's own inference. Status of anything that touches a UE name: [ve
 
 - **Budget first.** "What's your Nanite budget?" before debugging Nanite [00:29:18].
 - **Nanite decision tree:** VisBuffer, split fixed-function from programmable raster
-  (`r.Nanite.ShowMeshDrawEvents 1`, needed only up to 5.4; gone in 5.8.3), then Evaluate WPO, Pixel
+  (`r.Nanite.ShowMeshDrawEvents 1`, needed only up to 5.4; gone since), then Evaluate WPO, Pixel
   Programmable, then fixed-function and overdraw; base pass over budget means shading bins
   (NaniteStats, total minus empty) or expensive materials [00:29:52] to [00:36:46].
 - **A view is a locator, not a verdict:** overdraw white pixels do not mean a problem [00:32:13];
@@ -65,7 +65,7 @@ marks this skill's own inference. Status of anything that touches a UE name: [ve
   WPO disable distance with a too-low clipmap LOD bias
   (`r.Shadow.Virtual.Clipmap.WPODisableDistance.LodBias`, 2 to 4 typical) [00:46:49]. Read pages and
   invalidations on screen (`r.ShaderPrintEnable 1`, `r.Shadow.Virtual.ShowStats 2` in the talk; on
-  5.8.3 `r.ShaderPrint 1` and `r.Shadow.Virtual.Stats.Visible 1`) and decide whether to chase static
+  today `r.ShaderPrint 1` and `r.Shadow.Virtual.Stats.Visible 1`) and decide whether to chase static
   or dynamic invalidation [00:48:59]; objects past their WPO disable distance return to static
   caching [00:43:59] [00:44:33].
 - **Virtual textures:** SVT saves memory for a marginal cost, RVT saves time for memory [00:07:59];
@@ -141,8 +141,8 @@ marks this skill's own inference. Status of anything that touches a UE name: [ve
   [00:30:55] [00:33:06]; PrePhysics to DuringPhysics is "a bandage on an infection" [00:30:22].
 - **GPU capture hygiene:** lock dynres (`r.DynamicRes.TestScreenPercentage 75`),
   `r.RDG.AsyncCompute 0` "so there's nowhere to hide", `r.RHISetGPUCaptureOptions 1` [00:43:17] to
-  [00:45:45] (a console command on 5.8.3, so `-ExecCmds`, not `-DPCVars`). Triage: one big number,
-  many little numbers, numbers where they should not be [00:47:25].
+  [00:45:45] (a console command, so `-ExecCmds`, not `-DPCVars`). Triage: one big number, many
+  little numbers, numbers where they should not be [00:47:25].
 - **GPU culprits:** translucency After DOF renders at full output resolution even at 75% dynres
   [00:48:38] [00:49:03]; overlapping shadowed lights appear in VSM projection mask bits [00:49:35];
   96 Niagara readbacks hide in Visibility Commands (2 ms, ocean off screen) [00:51:16]; custom depth

@@ -1,45 +1,34 @@
 # Procedures (Editor Python and ue_materials, full code)
 
-**Status (2026-10-21, run on 5.8.3):** P0 to P8, P11 to P14 and P16 ran as one headless job
-(`ue_run.run_python(uproject, ".../run_procedure_snippets.py")`, commandlet, no errors). Headless
-means no shader compilation: the masters built by P3 and P4 were then compiled in an offscreen
-editor with `um.compile_check` (all six compile, run on 5.8.3). P9, P10, P10b, P15 and P17 need a
-live editor or a cooked build and are **[not yet run]**. Each block starts with `# test: <id>`;
-`tests/code/unreal-materials/run_procedure_snippets.py` extracts these exact blocks and runs them in
-order in one namespace, offline against `fake_unreal.py` (logic only) or in UE. Blocks tagged
-`live-editor` need a ticking editor with a viewport and are skipped headless; blocks tagged
-`agent-side` drive a live editor from outside and are skipped by the runner.
+Run on 5.9.0 on 2026-12-28 (offscreen editor, one project with Substrate off and one with Substrate
+Blendable), frames looked at. P9, P10 and P15 ran only in the Substrate one. Each block's
+`# status:` line says what ran where. P17 has not run: it needs a cooked build.
 
 For one-off edits (one material, a few instances, a texture's flags), Epic's toolsets are shorter:
-`references/mcp-materials.md`.
-
-Deeper tests of the same functions (P16 and P17 were added on 2026-09-24 after the blind grade U2):
-`test_ue_materials_offline.py` (pure layer, stdlib) and `test_editor_layer_fake.py` (in-editor layer
-on the fake). When the probe (P0) contradicts a name here, fix `ue_materials.CANDIDATES` and this
-file together.
+[`mcp-materials.md`](mcp-materials.md). When the probe (P0) contradicts a name here, the installed
+engine wins: fix `ue_materials.CANDIDATES` and this file together.
 
 **Channels** (owned by scenario-unreal-expert): headless
 `UnrealEditor-Cmd <uproject> -run=pythonscript -script=<file>` loads no level and does not tick, so
-it builds, imports, audits and lints, but cannot screenshot, time frames or compile shaders
-(`recompile_material` is a no-op, `get_statistics` reads zeros and `get_used_textures` is empty, run
-on 5.8.3). The same commandlet with `-AllowCommandletRendering`
+it builds, imports, audits and lints, but cannot screenshot, time frames or compile shaders (on
+5.8.3 `recompile_material` does nothing there and `get_statistics` reads zeros; 5.9 raises an error
+instead). The same commandlet with `-AllowCommandletRendering`
 (`ue_run.run_python(..., render=True)`) compiles: use it for `compile_check` without an editor. A
-live editor (Epic's 5.8 MCP server first, `ue_remote.PythonRemote` otherwise) does captures, view
-modes and GPU timing.
+live editor (Epic's MCP server first, `ue_remote.PythonRemote` otherwise) does captures, view modes
+and GPU timing. On 5.9 the in-editor blocks below run as they are inside `execute_python`.
 
 **Context the blocks assume:** `OUT` (absolute output folder), `PROJECT_DIR` (folder of the
-`.uproject`), `SAMPLE_PNGS` (three grayscale PNGs; the runner writes them). In your own job, define
-them first.
+`.uproject`), `SAMPLE_PNGS` (three grayscale PNGs). Define them first.
 
 ## P0. Session: import path and API probe
 
-Why: every UE class, pin and property name in this skill is a first guess; the probe lists what 5.8
-really exposes before anything is built (the Substrate and Toon class names in particular, digest
-P1).
+Why: every UE class, pin and property name in this skill is a first guess; the probe lists what the
+installed engine exposes before anything is built (the Substrate and Toon class names in particular,
+digest P1).
 
 ```python
 # test: P0_probe
-# status: run on 5.8.3 (headless job); offline: run_procedure_snippets.py on fake_unreal (logic only)
+# status: run on 5.9.0 and 5.8.3
 import json, os, sys
 SKILLS = os.environ.get("UE_SKILLS", os.path.expanduser("~/.claude/skills"))
 for p in (os.path.join(SKILLS, "scenario-unreal-materials", "scripts"), os.path.join(SKILLS, "scenario-unreal-expert", "scripts")):
@@ -58,19 +47,20 @@ print("Substrate/Toon classes:", [c for c in probe["substrate_toon_classes"] if 
 ```
 
 Check: `probe_materials.json` exists; `slab_inputs` lists Diffuse Albedo, F0, F90...; `list_shaders`
-present (5.8). Record corrections in `CANDIDATES`.
+present. Record corrections in `CANDIDATES`.
 
 ## P1. Substrate state and the GBuffer decision
 
-Why: new 5.8 projects have Substrate on with Blendable; upgraded projects stay legacy until opted in
-(Substrate overview, New Projects). Blendable is a ceiling for every platform, Adaptive a request
-that falls back per platform, 20 to 80 B/px, about +15% cook, forced DBuffer decals (Ben Cloward
-[P5I38f2O6W8 00:05:46, 00:06:54]; Morgan [SqPaL8HS_Lw 00:11:36]). Conversion of a material is
-one-way.
+Why: the New Project dialog writes `r.Substrate=True` with Blendable unless the template sets its
+own values (5.9 source, GameProjectUtils.cpp; 5.8 the same); an upgraded project or a hand-written
+`.uproject` stays legacy until opted in (Substrate overview, New Projects). Blendable is a ceiling
+for every platform, Adaptive a request that falls back per platform, 20 to 80 B/px, about +15% cook,
+forced DBuffer decals (Ben Cloward [P5I38f2O6W8 00:05:46, 00:06:54]; Morgan [SqPaL8HS_Lw 00:11:36]).
+Conversion of a material is one-way.
 
 ```python
 # test: P1_substrate_decision
-# status: run on 5.8.3 (headless job); offline: fake (logic) + test_ue_materials_offline.py t_ini
+# status: run on 5.9.0 and 5.8.3
 ini = os.path.join(PROJECT_DIR, "Config", "DefaultEngine.ini")
 text = open(ini).read() if os.path.isfile(ini) else ""
 state = um.substrate_state(text)           # None = key absent: read the project's history
@@ -93,7 +83,7 @@ if CHANGE:
 included, so it is never the answer "for the weaker platform"; Adaptive already falls back to
 Blendable where SM6 is missing (mat-upd 5.7; Ben [P5I38f2O6W8 00:06:54]). The GBuffer format key is
 `r.Substrate.ProjectGBufferFormat` in `[/Script/Engine.RendererSettings]` (0 Blendable, 1 Adaptive;
-it reads 1 when the ini is silent, run on 5.8.3), so write 0 explicitly when Blendable is the
+it reads 1 when the ini is silent, run on 5.9.0), so write 0 explicitly when Blendable is the
 decision. A Substrate project's first editor launch recompiles the global shaders: expect minutes,
 not seconds. Never set `r.Substrate` off once a material holds Substrate nodes (P3 export shows
 `shading: substrate`).
@@ -107,7 +97,7 @@ Art Aid [y0QASid1v8w 00:56:35]); compression by role, sRGB only on color (Ben [h
 
 ```python
 # test: P2_textures
-# status: run on 5.8.3 (headless job); offline: fake + t_check_texture, t_stats_and_packing
+# status: run on 5.9.0 and 5.8.3
 orm = um.pack_channels(os.path.join(OUT, "T_Panel_ORM.png"),
                        {"R": (SAMPLE_PNGS[0], 0), "G": (SAMPLE_PNGS[1], 0), "B": (SAMPLE_PNGS[2], 0)})
 stats = um.albedo_stats(um.read_png(SAMPLE_PNGS[1]), rough=True)   # run on base colour sources
@@ -141,7 +131,7 @@ More texture rules the audit reports:
 - ID textures for value-clamped masks (P3 options): paint each region at `um.id_band_value(band)` (4
   bands per channel), sRGB off, and check painted texels with `um.id_band_from_texel` before import.
 
-## P3. The kit master (opaque surface: metal, paint, wear, dirt)
+## P3. The kit master (opaque surface: coated metal, plaster or timber, wear, dirt)
 
 Design. Textures BaseColor, Normal, ORM, Masks (R edge, G cavity, B paint ID), a tiling Grunge and a
 DetailNormal, all Shared: Wrap.
@@ -157,20 +147,44 @@ DetailNormal, all Shared: Wrap.
 - Switches: UseWear (gates Masks and Grunge, and picks the specular occlusion) and UseDetailNormal.
   Per-actor variation: Custom Primitive Data 0 WearOffset, 1 DirtOffset.
 - Substrate: the Metalness helper feeds the base slab (dirt lerps albedo, F0 toward 0.04 and
-  roughness before the slab); a bare-metal slab takes albedo 0 and a measured F0 (iron 0.56); a
-  Horizontal Blend with Use Parameter Blending takes Mix = wear. Parameter blending makes it one
-  slab everywhere (Morgan [SqPaL8HS_Lw 00:37:35]), so WearSharpness is an art control, not a cost
-  lever; `um.mask_cost` matters only for a blend without parameter blending on Adaptive [00:29:38].
-  Legacy: the same masks drive root lerps.
+  roughness before the slab); a second helper turns RevealColor and RevealMetallic into the revealed
+  slab; a Horizontal Blend with Use Parameter Blending takes Mix = wear. Parameter blending makes it
+  one slab everywhere (Morgan [SqPaL8HS_Lw 00:37:35]), so WearSharpness is an art control, not a
+  cost lever; `um.mask_cost` matters only for a blend without parameter blending on Adaptive
+  [00:29:38]. Legacy: the same masks drive root lerps.
+- **Wear reveals what the piece is made of**, set per instance with `um.wear_reveal(...)` (plain
+  parameters, no permutation):
+  - Painted metal: `"metal"`, metallic 1 and a measured F0 (iron 0.56). Only a metal piece shows
+    metal.
+  - Painted plaster: `"plaster"`, metallic 0, pale and rough.
+  - Varnished or painted timber: `"wood"`, metallic 0, raw wood color and rough.
+  - The plaster and wood values are starting points [added]. Sample the project's own bare texture,
+    then pass `color=` (linear).
+  - A flat color holds on thin edges only. Wide chips need the bare material's texture, behind a
+    texture-gating switch.
+  - An uncoated piece (bare concrete) has nothing to reveal: paint mask 0, and its worn edges come
+    from its own mesh and textures.
+  - Set it on every worn instance. The master's default is metal, and no lint reports a plaster
+    piece left on it.
+- A master built before these parameters has BareMetalF0 instead: build a new version at a new path.
+  Give its presets and children new paths too, because P3 and P5 reuse any asset that exists.
+- Run on 5.9.0 (2026-12-28), Substrate off and Blendable: the master passes `compile_check`, and the
+  presets and the three worn children compile.
+  - Rendered side by side on cubes, with test masks painted along the edges, at the wear values
+    below and at WearAmount 0.6. The Metallic buffer read 1 on the metal piece's worn edges and 0
+    everywhere on the plaster and timber pieces.
+  - Not yet run: real kit meshes with baked masks, and Substrate Adaptive.
 
 ```python
 # test: P3_kit_master
-# status: run on 5.8.3 (headless job, compiled in an offscreen editor with um.compile_check); offline: fake + test_editor_layer_fake.py t_kit_substrate
+# status: run on 5.9.0, Substrate off and Blendable; 5.8.3 ran the version before RevealColor
 path = KIT + "/M_Kit_Surface"
 if unreal.EditorAssetLibrary.does_asset_exist(path):
     master = unreal.EditorAssetLibrary.load_asset(path)       # reuse; version before rebuilding
+    names = {str(n) for n in unreal.MaterialEditingLibrary.get_vector_parameter_names(master)}
+    assert "RevealColor" in names, "older master, wear shows metal on every piece: build a new version at a new path"
 else:
-    master, info = um.build_kit_surface(path)                 # substrate=None follows r.Substrate
+    master, info = um.build_kit_surface(path)                 # substrate=None follows r.Substrate; reveals="metal"
     assert not info["failed_links"], info["failed_links"]     # each entry lists the pins that exist
 graph = um.export_graph(master)
 with open(os.path.join(OUT, "M_Kit_Surface.graph.json"), "w") as f:
@@ -219,7 +233,7 @@ Convert To Decal (Substrate overview, Extras).
 
 ```python
 # test: P4_glass_screen_decal
-# status: run on 5.8.3 (headless job, compiled in an offscreen editor with um.compile_check); offline: fake + t_other_masters
+# status: run on 5.9.0 and 5.8.3
 built = {}
 for name, fn in (("M_Kit_Glass", lambda p: um.build_glass(p, flat=True, tinted=True)),
                  ("M_Kit_Screen", um.build_screen),
@@ -235,27 +249,28 @@ glass, screen, grime = built["M_Kit_Glass"], built["M_Kit_Screen"], built["M_Kit
 
 Frosted panels also need Project Settings > Rendering > Substrate > "Substrate translucent material
 rough refraction" (distortion pass costs more; ini key `r.Refraction.Blur` in
-`[/Script/Engine.RendererSettings]`, 5.8.3 RendererSettings.h). Decal masters come out with Used
-with Static Mesh off (`build_decal(..., mesh_decal=False)`).
+`[/Script/Engine.RendererSettings]`). Decal masters come out with Used with Static Mesh off
+(`build_decal(..., mesh_decal=False)`).
 
-Water surface (river, lake, sea): its own master too, and `ue_materials` has no builder for it. The
-classes, pins and links below exist in UE 5.9 (headless editor, 2026-12-28). No water material has
-been compiled or rendered yet: compile on a scratch material first.
+Water surface (river, lake, sea): its own master too, and `ue_materials` has no builder for it. Both
+graphs below were built, compiled and looked at on 5.9.0, on a Blendable GBuffer.
 
-- **Legacy:** Shading Model
+- **Default: the legacy shading model.** It also compiled and rendered with Substrate and ray
+  tracing on, which is what the New Project dialog sets. Shading Model
   [Single Layer Water](https://dev.epicgames.com/documentation/en-us/unreal-engine/single-layer-water-shading-model-in-unreal-engine),
   Blend Mode Opaque or Masked, and a Single Layer Water Material output node
-  (`MaterialExpressionSingleLayerWaterMaterialOutput`). Its pins include ScatteringCoefficients and
-  AbsorptionCoefficients, in 1/cm.
-- **Substrate on:** the Substrate Single Layer Water BSDF node
-  (`MaterialExpressionSubstrateSingleLayerWaterBSDF`) into Front Material instead. Beside Normal,
-  Roughness and Specular it takes WaterAlbedo and WaterExtinction (1/cm). Both default to 0, which
-  is perfectly clear water.
-- **Substrate on a Blendable GBuffer may not compile.** Epic's open issue UE-384718 reports this
-  node into Front Material failing in `RayTracingMaterialHitShaders.usf` on UE 5.7. The 5.9 source
-  still calls the legacy water output there, so expect the same until a compile passes [added]. If
-  the scratch compile fails, stop and report the error and the GBuffer format. Offer another setup
-  only once it has compiled.
+  (`MaterialExpressionSingleLayerWaterMaterialOutput`) with ScatteringCoefficients and
+  AbsorptionCoefficients wired, in 1/cm. Without that node, or with nothing wired into it, the
+  material does not compile.
+- **Wire a constant 0 into Opacity.** It defaults to 1: the water drew as an opaque black mirror
+  until Opacity was 0, then as clear tinted water with the bed visible.
+- **Substrate Single Layer Water BSDF** (`MaterialExpressionSubstrateSingleLayerWaterBSDF`) into
+  Front Material: only with `r.RayTracing` off. It takes WaterAlbedo and WaterExtinction (1/cm),
+  both 0 by default, which is perfectly clear water. With ray tracing on it fails to compile in
+  `RayTracingMaterialHitShaders.usf` (Epic's open issue UE-384718, still there on 5.9.0) and the
+  mesh shows the default grid material. With `r.Substrate` 0 it compiles but does nothing useful: it
+  reads the default material's instruction count.
+
 - **Ripples come from the Normal, not Roughness.** Lumen traces this water as a perfect mirror by
   default (Campbell [BKaAzhMHJZ0 00:20:24]). On a Blendable GBuffer it does so whatever the
   material's Roughness (5.9 shader source, `ApplySmoothBias` in `LumenReflectionCommon.ush`). Moving
@@ -268,15 +283,14 @@ scenario-unreal-lighting-rendering). Keep scanline, flicker and scroll math inde
 Content sample so it runs inside the fetch latency (Tech Art Aid [y0QASid1v8w 00:46:03]); HDR screen
 content as HDR Compressed (BC6H). Scrolling text that smears under TSR: the Temporal Responsiveness
 node (5.7, experimental, costly), masked to the text region. It needs
-`r.Velocity.TemporalResponsiveness.Supported=1` in the project's `Config/DefaultEngine.ini` under
-`[/Script/Engine.RendererSettings]` or `[SystemSettings]`, then an editor restart. Epic's console
-variable documentation lists those sections, not the article's `[/Script/Engine.Renderer]`. The cvar
-reads 0 by default on 5.8.3; setting it was **[not yet run]**. It also needs `recompileshaders all`
+`r.Velocity.TemporalResponsiveness.Supported=1` in the project's `Config/DefaultEngine.ini`, then an
+editor restart. Under `[/Script/Engine.RendererSettings]` or `[SystemSettings]` it reads back 1;
+under `[/Script/Engine.Renderer]` it is ignored (run on 5.9.0). It also needs `recompileshaders all`
 before 5.7.1, and a small WPO on Nanite meshes; levels above 0 to 0.5 give medium history rejection,
 above 0.5 full; check with `r.TSR.Visualize 3` (mat-upd 5.7).
 `lint_graph(..., cvars=probe["cvars"])` flags the missing cvar (`tr_cvar_off`) and a Nanite material
 without WPO (`tr_nanite_needs_wpo`). Class: `MaterialExpressionTemporalResponsivenessOutput`
-(display name "Temporal Responsiveness", Experimental; 5.8.3 header).
+(display name "Temporal Responsiveness", Experimental).
 
 ## P5. Approved presets, child instances, per-actor variation
 
@@ -287,7 +301,7 @@ through Custom Primitive Data costs no instance and no permutation (VTA [eBS3BOI
 
 ```python
 # test: P5_presets_instances
-# status: run on 5.8.3 (headless job); offline: fake + t_instances_census_usage
+# status: run on 5.9.0, Substrate off and Blendable; 5.8.3 ran the version before wear_reveal
 PRESETS = {"MI_Kit_Clean": {}, "MI_Kit_Worn": {"UseWear": True},
            "MI_Kit_Hero": {"UseWear": True, "UseDetailNormal": True}}
 presets = {}
@@ -295,14 +309,20 @@ for name, sw in PRESETS.items():
     p = KIT + "/Presets/" + name
     presets[name] = (unreal.EditorAssetLibrary.load_asset(p) if unreal.EditorAssetLibrary.does_asset_exist(p)
                      else um.make_instance(master, p, switches=sw, allow_static=bool(sw)))
-children = {"MI_Panel_Blue": (presets["MI_Kit_Worn"], {"WearAmount": 0.35, "WearSharpness": 16.0},
-                              {"BareMetalF0": um.METAL_F0["aluminum"]}),
+for name, p in presets.items():
+    assert p.get_base_material() == master, "%s sits on another master: use new preset and child paths" % name
+metal_s, metal_v = um.wear_reveal("metal", color=um.METAL_F0["aluminum"])   # what is under the coating
+plaster_s, plaster_v = um.wear_reveal("plaster")
+wood_s, wood_v = um.wear_reveal("wood")
+children = {"MI_Panel_Blue": (presets["MI_Kit_Worn"], {"WearAmount": 0.35, "WearSharpness": 16.0, **metal_s}, metal_v),
+            "MI_Wall_Plaster": (presets["MI_Kit_Worn"], {"WearAmount": 0.3, **plaster_s}, plaster_v),
+            "MI_Beam_Timber": (presets["MI_Kit_Worn"], {"WearAmount": 0.3, **wood_s}, wood_v),
             "MI_Floor_Grey": (presets["MI_Kit_Clean"], {"RoughnessScale": 0.9}, {})}
 for name, (parent, sc, vec) in children.items():
     p = KIT + "/" + name
     if not unreal.EditorAssetLibrary.does_asset_exist(p):
         um.make_instance(parent, p, scalars=sc, vectors=vec)
-print(um.check_values({"base_color": um.METAL_F0["aluminum"], "metallic": 1.0}, "legacy", name="BareMetalF0"))
+print(um.check_values({"base_color": um.METAL_F0["aluminum"], "metallic": 1.0}, "legacy", name="RevealColor"))
 import random
 eas = unreal.get_editor_subsystem(unreal.EditorActorSubsystem)
 for a in eas.get_all_level_actors():                       # CPD 0 WearOffset, 1 DirtOffset
@@ -317,13 +337,13 @@ placed actors.
 
 ## P6. Permutation census and switch ranking
 
-Why: the count that matters is unique static sets per root, times the shaders of one set from 5.8
+Why: the count that matters is unique static sets per root, times the shaders of one set from
 `ListShaders` (an upper bound; Nadro [wobQ8ZKQpbc 00:18:57]); Fortnite ranked switches by how many
 instances set them [00:29:31].
 
 ```python
 # test: P6_census
-# status: run on 5.8.3 (headless job); offline: fake + t_permutations
+# status: run on 5.9.0 and 5.8.3
 res = um.census_project("/Game/Kit", budget_keys={KIT + "/M_Kit_Surface": 2})   # Worn and Hero
 root = res.get(KIT + "/M_Kit_Surface", {})
 print("MIs", root.get("mi_count"), "| unique static sets", root.get("unique_keys"),
@@ -349,12 +369,12 @@ library is large (Sumo [SAr7oPKsgLE 00:03:20]; instances doc).
 ## P7. Usage flags right-sizing (Fortnite's two passes)
 
 Why: a flag on a parent adds a row of shaders to every unique child (Lauf [wobQ8ZKQpbc 00:24:25]);
-derive needs from referencers, pin them on MIs, then clear the parent, or shipped assets fall back
-to the default material [00:32:46, 00:37:09].
+derive needs from referencers, pin them on MIs (`um.set_usage` writes a per-instance override), then
+clear the parent, or shipped assets fall back to the default material [00:32:46, 00:37:09].
 
 ```python
 # test: P7_usage_flags
-# status: run on 5.8.3 (headless job); offline: fake + t_instances_census_usage
+# status: run on 5.9.0 and 5.8.3
 parent_flags = [k for k, v in um.usage_flags(master).items() if v and k != "used_with_static_mesh"]
 needs = {}
 for rec in res.get("_records", []):
@@ -371,25 +391,24 @@ if APPLY:
         unreal.EditorAssetLibrary.save_loaded_asset(mi)
     for fl in plan["pass2"][um._path(master)]:
         um.set_usage(master, fl, False)
-    unreal.MaterialEditingLibrary.recompile_material(master)
+    um.recompile(master)
     unreal.EditorAssetLibrary.save_loaded_asset(master)
 ```
 
 Also: Project Settings > Engine > Rendering > Materials > "Automatically set Material usage flags in
 editor default" off (Lauf [00:31:10]; ini key `bAutomaticallySetMaterialUsageInEditorDefault` in
-`[/Script/Engine.RendererSettings]`, 5.8.3 RendererSettings.h; per material
-`automatically_set_usage_in_editor`); UI materials from Content Browser > Material > UI Material;
-Used with Static Mesh off on UI, Niagara-only, sprite and decal materials (Nadro [00:18:38]; D-cost
-U2 application; lint rule `decal_static_mesh`), except a decal material applied to mesh-decal
-geometry [added]. Before "optimizing" by deleting nodes: 5.8 compiles only connected, non-zero
-outputs (`r.Material.UseShaderCompilationParameters`, default on; P0 reads it), so a zero WPO or a
-PDO switched off adds no shaders (Nadro [00:13:13]); compare `shader_count` before and after
-instead. Project-level levers, one at a time and only after measuring:
-`r.SkinCache.CompileShaders=2` with `r.SkinCache.Allow=1` when every skeletal mesh already renders
-through the skin cache (Fortnite's biggest win, 2,353 MB), and `slate.MaterialShaderMode=2` (hybrid)
-for UI-heavy projects (Nadro [00:11:34, 00:14:19, 00:15:57]). `plan["missing"]` lists MIs that need
-a flag nothing provides today: they already render the fallback, fix them first. Gate: the P10 board
-shows no gray default material on any mesh type.
+`[/Script/Engine.RendererSettings]`; per material `automatically_set_usage_in_editor`); UI materials
+from Content Browser > Material > UI Material; Used with Static Mesh off on UI, Niagara-only, sprite
+and decal materials (Nadro [00:18:38]; D-cost U2 application; lint rule `decal_static_mesh`), except
+a decal material applied to mesh-decal geometry [added]. Before "optimizing" by deleting nodes: 5.8
+and later compile only connected, non-zero outputs (`r.Material.UseShaderCompilationParameters`,
+default on; P0 reads it), so a zero WPO or a PDO switched off adds no shaders (Nadro [00:13:13]);
+compare `shader_count` before and after instead. Project-level levers, one at a time and only after
+measuring: `r.SkinCache.CompileShaders=2` with `r.SkinCache.Allow=1` when every skeletal mesh
+already renders through the skin cache (Fortnite's biggest win, 2,353 MB), and
+`slate.MaterialShaderMode=2` (hybrid) for UI-heavy projects (Nadro [00:11:34, 00:14:19, 00:15:57]).
+`plan["missing"]` lists MIs that need a flag nothing provides today: they already render the
+fallback, fix them first. Gate: the P10 board shows no gray default material on any mesh type.
 
 ## P8. Static switch triage and conversion plan
 
@@ -399,7 +418,7 @@ template, then remap instances.
 
 ```python
 # test: P8_switch_triage
-# status: run on 5.8.3 (headless job); offline: fake + t_switch_heavy
+# status: run on 5.9.0 and 5.8.3
 g = um.export_graph(master)
 triage = sorted(set((n["props"].get("parameter_name"),) + um.classify_switch(g, nid)
                     for nid, n in g["nodes"].items()
@@ -427,39 +446,67 @@ preset differ by less than the chosen threshold (`um.image_diff`).
 
 Why: the instruction count is "often total nonsense" (Tech Art Aid [y0QASid1v8w 00:20:57]); the
 verdict is measured ms on a fixed view. The editor must tick while frames are measured, so this runs
-from the agent side against a live editor (Epic's MCP server is preferred; this uses
-`ue_remote.PythonRemote`).
+from the agent side against a live editor, through its MCP server (`ue_remote.PythonRemote.exec`
+takes the same scripts on 5.8).
 
 ```python
 # test: P9_cost_ab agent-side
-# status: [not yet run] in Unreal (needs a live editor or a cooked build); needs a live editor with the P10 board in view. System python3 on the agent side.
+# status: run on 5.9.0. Host python3, live editor with the P10 board in view.
 import glob, os, time
-import ue_remote
-py = ue_remote.PythonRemote()
-ASSIGN = ("import unreal\nm = unreal.EditorAssetLibrary.load_asset(%r)\n"
+import ue_mcp, ue_stat
+m = ue_mcp.Mcp(MCP_URL)                                    # http://127.0.0.1:<port>/mcp
+ue_mcp.wait_ready(m, 60)                                   # opens the session
+ASSIGN = ("mat = unreal.load_asset(%r)\n"
           "for a in unreal.get_editor_subsystem(unreal.EditorActorSubsystem).get_all_level_actors():\n"
           "    if a.get_actor_label().startswith('Board_'):\n"
-          "        a.static_mesh_component.set_material(0, m)\n")
-py.exec("import ue_materials as um\nfor c in ('r.ScreenPercentage 100', 't.MaxFPS 0'): um.console(c)\n")
+          "        a.static_mesh_component.set_material(0, mat)\n")
+# an idle offscreen editor does not draw the level: without this the profile times the editor's own UI
+DRAW = ("level, left = unreal.get_editor_subsystem(unreal.LevelEditorSubsystem), [900]\n"
+        "def tick(dt):\n"
+        "    left[0] -= 1\n"
+        "    level.editor_invalidate_viewports()\n"
+        "    if left[0] <= 0:\n"
+        "        unreal.unregister_slate_post_tick_callback(handle)\n"
+        "handle = unreal.register_slate_post_tick_callback(tick)\n")
+
+
+def console(cmd):
+    r = m.call("Engine.ConsoleSubsystem", "RunConsoleCommand", {"command": cmd})
+    if not r.ok:
+        raise RuntimeError(r.text)
+
+
+for c in ("r.ScreenPercentage 100", "t.MaxFPS 0"):
+    console(c)
+csv_dir = os.path.join(PROJECT_DIR, "Saved", "Profiling", "CSV")
 csvs = {}
 for label, mi in (("worn", KIT + "/Presets/MI_Kit_Worn"), ("hero", KIT + "/Presets/MI_Kit_Hero")):
-    py.exec(ASSIGN % mi)
+    r = m.python(ASSIGN % mi + DRAW)
+    if not r.ok:
+        raise RuntimeError(r.text)
     time.sleep(3.0)                                        # shaders compiled, streaming settled [added]
-    py.exec("import ue_materials as um\num.console('CsvProfile Frames=300')\n")   # [verify command form]
-    time.sleep(20.0)
-    csvs[label] = sorted(glob.glob(os.path.join(PROJECT_DIR, "Saved", "Profiling", "CSV", "*.csv")))[-1]
-import ue_stat
-for label, path in csvs.items():
-    frames = ue_stat.csv_frames(ue_stat.parse_csv_profile(path))
+    before = set(glob.glob(os.path.join(csv_dir, "*.csv")))
+    console("CsvProfile Frames=300")
+    end, frames = time.time() + 60, []
+    while time.time() < end and len(frames) < 290:         # the file appears empty, the rows land at the end
+        time.sleep(1.0)
+        new = sorted(set(glob.glob(os.path.join(csv_dir, "*.csv"))) - before)
+        if new and os.path.getsize(new[-1]):
+            frames = ue_stat.csv_frames(ue_stat.parse_csv_profile(new[-1]))
+    csvs[label] = frames
+for label, frames in csvs.items():
     print(label, ue_stat.summarize(frames, key="gpu"), ue_stat.budget_check(frames, 16.6, key="gpu"))
-# Per-pass columns (BasePass, Translucency, DBuffer decals) need the GPU stat columns of 5.8 CSVs
-# [verify names]; ProfileGPU or an Insights trace with the GPU channel gives the same split.
 ```
+
+The CSV holds one `GPUTime` column, no per-pass GPU columns (read on 5.9.0): `ProfileGPU` or an
+Insights trace with the GPU channel gives the split by pass. An editor frame includes the editor's
+own work (3.0 ms with no level drawn, 6.9 and 7.1 ms on this board), so read the difference, not the
+total.
 
 Record `material_stats()` and `um.cost_census(um.export_graph(mat))` next to the ms: samples,
 independent vs dependent transcendentals and dependent reads explain a delta that the instruction
-count cannot. On this Mac the Apple GPU is not GCN: Tech Art Aid's cycle table ranks costs, the ms
-decide [added].
+count cannot. An Apple GPU is not GCN: Tech Art Aid's cycle table ranks costs, the ms decide
+[added].
 
 ## P10. Review board, view modes and image checks (live editor)
 
@@ -469,7 +516,7 @@ comparable, and screenshots are checked for all-white or all-black frames before
 
 ```python
 # test: P10_review_board live-editor
-# status: [not yet run] in Unreal (needs a live editor or a cooked build); offline: fake (logic only)
+# status: run on 5.9.0
 board_mats = [KIT + "/Presets/MI_Kit_Clean", KIT + "/Presets/MI_Kit_Worn", KIT + "/Presets/MI_Kit_Hero",
               KIT + "/MI_Panel_Blue", KIT + "/M_Kit_Glass", KIT + "/M_Kit_Screen"]
 board = um.spawn_board(board_mats, spacing=160.0)
@@ -484,7 +531,7 @@ look:
 
 ```python
 # test: P10b_review_checks agent-side
-# status: [not yet run] in Unreal (needs a live editor or a cooked build); agent side, after P10 in a live editor
+# status: run on 5.9.0; agent side, after P10
 import json, os
 import ue_review
 shots = json.load(open(os.path.join(OUT, "board_shots.json")))
@@ -494,16 +541,18 @@ rep = ue_review.review_images(shots, sheet=os.path.join(OUT, "board_sheet.png"))
 print(rep)                  # all_white / all_black / uniform flags first, then open the sheet
 ```
 
-Switch the viewport mode between requests in separate calls
-(`um.console("viewmode shadercomplexity")`, request, let it tick, `um.console("viewmode lit")`): a
-mode change and a capture in the same script see the same frame. Add captures in the Substrate view
-modes (Material Count, Material Classification; viewport View Modes > Substrate; console form **[not
-yet run]**) and the buffer visualizations Base Color, Roughness, Specular, Metallic
-(`r.BufferVisualizationTarget`, present in the 5.8.3 source; capture **[not yet run]**). Shader
-Complexity is instruction-count based: a coarse hint, never proof (mat-upd; Tech Art Aid). For a
-fallback-material check after P7, repeat the board with one mesh of each type (static, Nanite,
-skeletal, cloth, Niagara mesh) per affected MI. For glass and other translucency, one Shader
-Complexity or Quad Overdraw capture shows overdraw only (pbr doc).
+For a view mode, ask Epic's capture tool:
+`SceneCaptureToolset.SceneCaptureToolset.Capture(world, camera, mode, options)` returns the image,
+with no viewport state to restore. `ListModes` names the modes: `ShaderComplexity`, `BaseColor`,
+`Metallic`, `Opacity`, `ShadingModel`... (run on 5.9.0). For Substrate only `VisualizeSubstrate` is
+listed; it drew a flat blue frame without a legend. The other way is
+`EditorAppToolset.SetViewportViewMode("VMI_ShaderComplexity")`, a capture in the next call, then
+`VMI_Lit`. The console command `viewmode shadercomplexity` changed nothing in an offscreen editor,
+and `ShowFlag.VisualizeBuffer 1` drew the buffer overview whatever `r.BufferVisualizationTarget`
+said (run on 5.9.0). Shader Complexity is instruction-count based: a coarse hint, never proof
+(mat-upd; Tech Art Aid). For a fallback-material check after P7, repeat the board with one mesh of
+each type (static, Nanite, skeletal, cloth, Niagara mesh) per affected MI. For glass and other
+translucency, one Shader Complexity or Quad Overdraw capture shows overdraw only (pbr doc).
 
 When a Substrate material looks or costs wrong, open Window > Substrate in its Material Editor
 before touching the graph: it lists every feature in the order the project's format will downgrade
@@ -518,7 +567,7 @@ without collision (RVT doc; PrismaticaDev [RLEPA16QDRw 00:51:42]).
 
 ```python
 # test: P11_landscape_rvt
-# status: run on 5.8.3 (headless job); offline: fake + t_textures_rvt_board, t_landscape_rvt
+# status: run on 5.9.0 and 5.8.3
 eas = unreal.get_editor_subsystem(unreal.EditorActorSubsystem)
 lands = [a for a in eas.get_all_level_actors() if a.get_class().get_name() in ("Landscape", "LandscapeStreamingProxy")]
 if lands and not unreal.EditorAssetLibrary.does_asset_exist("/Game/Terrain/RVT_Landscape"):
@@ -542,15 +591,15 @@ SVT and rebuild after any RVT change (Build > Build Virtual Textures; a stale SV
 game, RVT doc). Gate: `stat gpu` VirtualTextureUpdate near idle on a still camera; near, mid and far
 screenshots.
 
-## P12. Toon BSDF material (5.8, experimental)
+## P12. Toon BSDF material (5.8 and later, experimental)
 
-Why: the 5.8 Substrate Toon BSDF bands per light (color, multiple lights, sky, Lumen) on the
-Blendable path; the ramp lives in a Toon Profile asset (Pitchfork [iMJJYXHMw4o 00:02:00, 00:07:02];
-rn58). Class names are unknown until the probe: the block adapts.
+Why: the Substrate Toon BSDF bands per light (color, multiple lights, sky, Lumen) on the Blendable
+path; the ramp lives in a Toon Profile asset (Pitchfork [iMJJYXHMw4o 00:02:00, 00:07:02]; rn58). It
+needs Substrate on: with `r.Substrate` 0 the ball renders black (run on 5.9.0).
 
 ```python
 # test: P12_toon
-# status: run on 5.8.3 (headless job); offline: fake (logic only; the fake has no Toon Profile class)
+# status: run on 5.9.0 and 5.8.3
 tp = KIT + "/M_Toon"
 if not unreal.EditorAssetLibrary.does_asset_exist(tp):
     toon_mat = um.new_material(tp)
@@ -562,13 +611,13 @@ if not unreal.EditorAssetLibrary.does_asset_exist(tp):
     g.link(g.scalar("Roughness", 0.5, -500, 160, "Toon"), "", toon, "Roughness")
     g.out(toon, "", "MP_FRONT_MATERIAL")
     profile = None
-    profile_cls = next((getattr(unreal, n) for n in ("ToonProfile", "SubstrateToonProfile") if hasattr(unreal, n)), None)  # ToonProfile in 5.8.3 (run on 5.8.3)
+    profile_cls = next((getattr(unreal, n) for n in ("ToonProfile", "SubstrateToonProfile") if hasattr(unreal, n)), None)  # ToonProfile on 5.8.3 and 5.9.0
     if profile_cls is not None:
         try:
             profile = unreal.AssetToolsHelpers.get_asset_tools().create_asset("TP_Kit", KIT, profile_cls, None)
             um._set(toon, ["toon_profile", "profile"], profile)
         except Exception as e:
-            print("Toon Profile creation needs its factory (ToonProfileFactory in 5.8.3):", e)
+            print("Toon Profile creation needs its factory (ToonProfileFactory):", e)
     print(g.finish(), "| profile:", profile)
     print(um.check_values({"metallic": 0.0, "roughness": 0.5, "specular": 0.5, "toon_profile": profile}, "toon", name="M_Toon"))
 ```
@@ -588,7 +637,7 @@ curve, smoothstep stands in.
 
 ```python
 # test: P13_pp_cel_ev
-# status: run on 5.8.3 (headless job); offline: fake (logic only)
+# status: run on 5.9.0 and 5.8.3
 HLSL = r"""
 float3 lightRGB = Scene / max(Base, 1e-4);
 float v = max(lightRGB.r, max(lightRGB.g, lightRGB.b));
@@ -603,12 +652,12 @@ pp_path = KIT + "/M_PP_CelEV"
 if not unreal.EditorAssetLibrary.does_asset_exist(pp_path):
     pp = um.new_material(pp_path)
     um._set(pp, "material_domain", unreal.MaterialDomain.MD_POST_PROCESS)
-    loc = um._enum_value("BlendableLocation", ["BL_SCENE_COLOR_AFTER_DOF", "BL_BEFORE_TONEMAPPING"])  # 5.8.3: BL_SceneColorAfterDOF; BL_BeforeTonemapping is its deprecated alias
+    loc = um._enum_value("BlendableLocation", ["BL_SCENE_COLOR_AFTER_DOF", "BL_BEFORE_TONEMAPPING"])  # BL_BeforeTonemapping is its deprecated alias
     if loc is not None:
         um._set(pp, "blendable_location", loc)
     g = um.Graph(pp)
     custom = g.node("custom", -200, 0, code=HLSL)
-    ci = getattr(unreal, "CustomInput", None)                     # [verify struct and field names]
+    ci = getattr(unreal, "CustomInput", None)
     if ci is not None:
         ins = []
         for n in ("Scene", "Base", "Bands", "Softness"):
@@ -630,12 +679,13 @@ if not unreal.EditorAssetLibrary.does_asset_exist(pp_path):
     print(g.finish())
 ```
 
-Assign it to an unbound Post Process Volume (`unbound = True`, blendables array [verify struct]).
-Gates: mean log2 luminance of captures with and without the material stay close (exposure
-unchanged); bands follow a sun sweep at three elevations; the sky is left unquantized; eye
-adaptation off when a stepped sky is used (Chris Murphy [exMzwH7EJUY 00:09:39]); outlines run before
-AA ("Scene Color After DOF") or they shimmer [00:22:31]. Unlike this global pass, the Toon BSDF
-(P12) keeps per-light control: the deciding condition is whole-world look versus per-asset banding.
+Assign it to an unbound Post Process Volume (`unbound = True`, `settings.weighted_blendables.array`,
+a `WeightedBlendable` with weight and object; run on 5.9.0). Gates: mean log2 luminance of captures
+with and without the material stay close (exposure unchanged); bands follow a sun sweep at three
+elevations; the sky is left unquantized; eye adaptation off when a stepped sky is used (Chris Murphy
+[exMzwH7EJUY 00:09:39]); outlines run before AA ("Scene Color After DOF") or they shimmer
+[00:22:31]. Unlike this global pass, the Toon BSDF (P12) keeps per-light control: the deciding
+condition is whole-world look versus per-asset banding.
 
 ## P14. Decal placement and receivers
 
@@ -645,12 +695,12 @@ are expensive in the path tracer (decal doc; Substrate overview).
 
 ```python
 # test: P14_decals
-# status: run on 5.8.3 (headless job); offline: fake (logic only)
+# status: run on 5.9.0 and 5.8.3
 dmi_path = KIT + "/MI_Decal_Grime_A"
 dmi = (unreal.EditorAssetLibrary.load_asset(dmi_path) if unreal.EditorAssetLibrary.does_asset_exist(dmi_path)
        else um.make_instance(grime, dmi_path, scalars={"OpacityScale": 0.8, "DecalRoughness": 0.85}))
 eas = unreal.get_editor_subsystem(unreal.EditorActorSubsystem)
-decal = eas.spawn_actor_from_class(unreal.DecalActor, unreal.Vector(0, 0, 0), unreal.Rotator(pitch=-90.0))  # projection axis not checked in a capture [not yet run]
+decal = eas.spawn_actor_from_class(unreal.DecalActor, unreal.Vector(0, 0, 0), unreal.Rotator(pitch=-90.0))  # projects along its local X: -90 points down
 decal.set_decal_material(dmi)
 comp = decal.decal
 um._set(comp, "decal_size", unreal.Vector(64, 128, 128))
@@ -659,24 +709,23 @@ um._set(comp, "fade_screen_size", 0.01)
 chans = um.decal_channels(um.export_graph(grime)) | um.decal_channels(um.export_graph(built["M_Kit_Decal_Seams"]))
 resp = um.decal_response_for(chans)                             # union of what the decals landing on the kit write
 print("kit receivers' Decal Response:", resp)
-mdr = getattr(unreal, "MaterialDecalResponse", None)            # [verify enum and property]
+mdr = getattr(unreal, "MaterialDecalResponse", None)
 if mdr is not None:
     if hasattr(mdr, resp):
         um._set(master, "material_decal_response", getattr(mdr, resp))
-        unreal.MaterialEditingLibrary.recompile_material(master)
+        um.recompile(master)
         unreal.EditorAssetLibrary.save_loaded_asset(master)
     if hasattr(mdr, "MDR_NONE"):
         um._set(screen, "material_decal_response", mdr.MDR_NONE)    # screens never receive
 ```
 
-Characters: `receives_decals = False` on their primitive components (`bReceivesDecals`, 5.8.3
-PrimitiveComponent.h). Receivers: each DBuffer channel a receiver accepts adds material code, so its
-Decal Response is the union of the channels its decals write (default Color Normal Roughness); a
-receiver blending decals itself through DBuffer Texture expressions takes None to avoid double
-application. Overlapping DBuffer-expression decals do not accumulate: one wins by sort order, so
-give overlapping decals distinct `sort_order` values and author stains as one decal (decal doc,
-Recreating Legacy Behavior). Gate: `stat gpu` with `ShowFlag.Decals 0` vs 1 on the same camera
-prices the decals (decal doc).
+Characters: `receives_decals = False` on their primitive components (`bReceivesDecals`). Receivers:
+each DBuffer channel a receiver accepts adds material code, so its Decal Response is the union of
+the channels its decals write (default Color Normal Roughness); a receiver blending decals itself
+through DBuffer Texture expressions takes None to avoid double application. Overlapping
+DBuffer-expression decals do not accumulate: one wins by sort order, so give overlapping decals
+distinct `sort_order` values and author stains as one decal (decal doc, Recreating Legacy Behavior).
+Gate: `stat gpu` with `ShowFlag.Decals 0` vs 1 on the same camera prices the decals (decal doc).
 
 ## P15. Parameter blending A/B (live editor)
 
@@ -686,7 +735,7 @@ the look difference before accepting it anywhere it was not planned.
 
 ```python
 # test: P15_parameter_blending_ab live-editor
-# status: [not yet run] in Unreal (needs a live editor or a cooked build); offline: fake (logic only)
+# status: run on 5.9.0
 src, dst = KIT + "/M_Kit_Surface", KIT + "/M_Kit_Surface_NoPB"
 if not unreal.EditorAssetLibrary.does_asset_exist(dst):
     unreal.EditorAssetLibrary.duplicate_asset(src, dst)
@@ -694,7 +743,7 @@ nopb = unreal.EditorAssetLibrary.load_asset(dst)
 front = unreal.MaterialEditingLibrary.get_material_property_input_node(nopb, unreal.MaterialProperty.MP_FRONT_MATERIAL)
 if front is not None:
     um._set(front, "use_parameter_blending", False)
-    unreal.MaterialEditingLibrary.recompile_material(nopb)
+    um.recompile(nopb)
 pair = um.spawn_board([KIT + "/Presets/MI_Kit_Worn", nopb], spacing=160.0, origin=(0, 400, 100))
 a = um.capture(os.path.join(OUT, "pb_on_off.png"), 1920, 1080)
 print("capture:", a, "| compare the two balls' crops with um.image_diff on the saved PNG halves")
@@ -714,7 +763,7 @@ Cloward [a94Lpu1_4dg 00:16:16], [fePsD_8p9vM 00:12:44, 00:20:55]; Morgan [SqPaL8
 
 ```python
 # test: P16_instance_values
-# status: run on 5.8.3 (headless job); offline: fake + test_editor_layer_fake.py t_v2_editor_additions
+# status: run on 5.9.0 and 5.8.3
 vals_findings, vals = um.audit_instance_values_project("/Game/Kit", classes={})   # {mi_path: 'gem'} for exceptions
 print(um.to_markdown(vals_findings, "Instance values"))
 with open(os.path.join(OUT, "instance_values.json"), "w") as f:
@@ -748,6 +797,6 @@ print(um.to_markdown(f, "Cooked texture memory"))
 
 Start the cooked build with the console commands `listtextures` and `stat streaming` (for example
 through `-ExecCmds=` [verify argument form]). The parser's row layout is a first guess [verify
-format on a 5.8 log]. To separate wanted-mip accuracy from pool size: `r.Streaming.DropMips 1`, then
-`r.Streaming.FullyLoadUsedTextures 1` (textures doc). Gate: no `streaming_pool_over`; every
+format on a real log]. To separate wanted-mip accuracy from pool size: `r.Streaming.DropMips 1`,
+then `r.Streaming.FullyLoadUsedTextures 1` (textures doc). Gate: no `streaming_pool_over`; every
 `cooked_texture_over_cap` has a reason.

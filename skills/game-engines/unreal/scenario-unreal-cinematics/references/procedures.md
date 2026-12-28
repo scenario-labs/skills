@@ -1,38 +1,28 @@
 # Procedures (full code)
 
-**Status (2026-10-21, Unreal 5.8.3, macOS):** each block's `# status:` line says what ran. Run on
-5.8.3: P0 (probe), P3_build (synthetic cast, audit verdict pass), P4_board (latent offscreen, 21
-frames), P8 graph authoring and audit (`job_25_author_graph.py`, audit pass), P9_render_editor (one
-shot, latent offscreen). The rest is not yet run in Unreal. Each block starts with `# test: <id>`.
-`tests/code/unreal-cinematics/test_procedures_snippets.py` extracts these exact blocks and runs them
-in order, in one namespace, against a fake `unreal` module (in-editor blocks) or for real (python3
-blocks, ffmpeg); blocks tagged `compile-only` are only compiled because they launch Unreal. The fake
-proves logic and call order, not API names: in the engine run `job_00_probe_cine.py` first and fix
-every name it reports missing. Deeper tests: `test_ue_cine_offline.py` (pure layer),
-`test_ue_cine_fakeunreal.py` (in-editor layer); engine jobs `job_00` to `job_30` in the same folder.
+**Status:** each block's `# status:` line says what ran, on which engine (macOS, Apple silicon). The
+blocks run in order and share one namespace. On a new engine version run P0 first and fix every name
+it reports missing.
 
 Channels (from scenario-unreal-expert): in-editor blocks run in a live editor through Epic's MCP
 server (Python tool) or `ue_remote.PythonRemote().exec(...)`, or as a job file through
 `ue_run.run_python(...)`; `mode="latent"` whenever a block yields (boards, renders). Agent-side
-blocks run in system python3. Context the blocks assume: `PLAN_PATH` (a plan JSON, the fixture is
-`tests/code/unreal-cinematics/fixtures/trailer_plan.json`), `OUT` (a writable folder), the skill's
+blocks run in system python3. Context the blocks assume: `PLAN_PATH` (a plan JSON;
+`C.default_trailer_plan()` gives one to start from), `OUT` (a writable folder), the skill's
 `scripts/` and scenario-unreal-expert's `scripts/` on `sys.path`.
 
-With an editor running Epic's Unreal MCP, single edits (bind, key, cut, marker) go through
-`animation_toolset.toolsets.sequencer.SequencerTools` and its sibling toolsets: `mcp-cinematics.md`
-has the signatures, JSON and six recipes run on 5.8.3, so `describe_toolset` (about 42,000 tokens)
-is not needed. No toolset covers Movie Render Graph or rendering. The blocks below build whole cuts,
-audit them and render.
+With an editor running Epic's Unreal MCP, single edits (bind, key, cut, marker) go through the
+Sequencer toolsets: `mcp-cinematics.md` has the intent map and the recipes run on 5.9.0. No toolset
+covers Movie Render Graph or rendering. The blocks below build whole cuts, audit them and render.
 
 ## P0. Probe the engine (in editor, first time only)
 
-Why: the saved 5.8 docs confirm the Sequencer extension libraries but not the section, channel,
-camera cut and graph-node names; a wrong name fails silently inside a try or loudly in the middle of
-a build.
+Why: names change between engine versions; a wrong one fails silently inside a try or loudly in the
+middle of a build.
 
 ```python
 # test: P0_probe
-# status: run on 5.8.3 (2026-10-21, commandlet); engine test: tests/code/unreal-cinematics/job_00_probe_cine.py
+# status: run on 5.9.0: every wanted name present
 import json
 import unreal
 import ue_cine as C
@@ -53,7 +43,7 @@ continuity are cheaper to fix in JSON than in Sequencer. Toonen locks shot lengt
 
 ```python
 # test: P1_plan
-# status: python3 only (no Unreal); test: test_procedures_snippets.py block P1_plan
+# status: python3 only (no Unreal)
 import json
 import ue_cine as C
 
@@ -104,10 +94,10 @@ from the Unreal Scene and Unreal Shot schemas (gui-paths.md); without CAT, the f
 the builder below do the same job. Copy the record into `plan["production"]` so `check_production`
 stops any plan that drifts.
 
-CAT in 5.8 (VP [00:19:07] [00:20:44]): a schema can carry a full timeline template (folders, level
-visibility tracks, spawnables), schemas nest (a `_LGT` lighting schema with its default kit inside
-the shot schema, tokenized names passing through), and an assembly can create its own level (a
-sub-level or a level per shot) that opens with it. Choose a level per shot when shots need unique
+CAT since 5.8 (VP [00:19:07] [00:20:44]): a schema can carry a full timeline template (folders,
+level visibility tracks, spawnables), schemas nest (a `_LGT` lighting schema with its default kit
+inside the shot schema, tokenized names passing through), and an assembly can create its own level
+(a sub-level or a level per shot) that opens with it. Choose a level per shot when shots need unique
 set states; otherwise keep one map with sub-levels or data layers (digest, World split). Opening a
 shot then opens its map, which answers "which level does this go with and why are my bindings
 broken" (SI [00:24:31]). The schemas are authored once in the GUI; assemblies can be scripted from a
@@ -115,14 +105,14 @@ shot manifest with the Create Assembly function [verify Python entry point, expe
 
 ```python
 # test: P2_scaffold
-# status: not yet run in Unreal; test: test_procedures_snippets.py block P2_scaffold
+# status: run on 5.9.0
 import unreal
 
 bad = [f for f in C.check_production(plan) if f["status"] == "fail"]
 assert not bad, bad                      # the plan follows the production record
 root = plan["root"]
 for sub in ("", "/Shots", "/Render", "/Audio", "/Review"):
-    unreal.EditorAssetLibrary.make_directory(root + sub)   # returns True (run on 5.8.3)
+    unreal.EditorAssetLibrary.make_directory(root + sub)   # returns True
 for s in plan["shots"]:
     unreal.EditorAssetLibrary.make_directory("%s/Shots/%s" % (root, s["name"]))
 ```
@@ -140,7 +130,7 @@ undo entry with a progress bar (SPI [00:16:16]).
 
 ```python
 # test: P3_build
-# status: run on 5.8.3 (2026-10-21, commandlet, synthetic cast: SkeletalMeshActor, no animation, no audio): audit verdict pass; test: test_procedures_snippets.py block P3_build, engine: job_10_build_trailer.py
+# status: run on 5.9.0: 7 shots, two animated mannequins, audit verdict pass (audio: not yet run)
 import unreal
 import ue_cine as C
 
@@ -185,7 +175,7 @@ level is a world dependency.
 
 ```python
 # test: P3_empty_level
-# status: not yet run in Unreal; test: test_procedures_snippets.py block P3_empty_level
+# status: run on 5.9.0: it named the one possessable set piece
 deps = C.empty_level_test(master, temp_level="/Game/_Temp/L_EmptyTest",
                           return_level=plan["map"])
 print("world dependencies per shot:", deps)   # expected: set pieces only, never cameras
@@ -199,7 +189,7 @@ any render.
 
 ```python
 # test: P4_board
-# status: run on 5.8.3 (2026-10-21, latent offscreen editor): 21 frames at 1280x536 through the shot cameras; test: test_procedures_snippets.py block P4_board, engine: job_20_board_latent.py
+# status: run on 5.9.0 (offscreen editor): 26 frames at 1280x536 through the shot cameras, pre-roll included
 import os
 board_dir = os.path.join(OUT, "board")
 result = {}
@@ -213,7 +203,7 @@ C.run_on_ticker(C.board_generator(master, plan, board_dir, width=1280, height=53
 
 ```python
 # test: P4_sheet
-# status: python3 (PIL); test: test_procedures_snippets.py block P4_sheet
+# status: python3 (PIL)
 import ue_review                      # scenario-unreal-expert toolkit: image_checks(path)
 board = result.get("board") or []
 checks = [ue_review.image_checks(b["path"]) for b in board]
@@ -236,7 +226,7 @@ shots (SI [00:41:34]); a take is the non-destructive experiment inside a shot (s
 
 ```python
 # test: P5_retime
-# status: not yet run in Unreal; test: test_procedures_snippets.py block P5_retime
+# status: run on 5.9.0: +12 frames on one shot, audit pass after it; new_take active in the master
 r = C.retime_shot(master, "%s_sh030" % plan["name"], 84)    # shot length in frames
 print(r)                                  # later shots shifted; master-level keys reported
 take = C.new_take(master, "%s_sh050" % plan["name"], "_take02")
@@ -262,7 +252,7 @@ audio or without the lock, and repeats stinger offsets:
 
 ```python
 # test: P5_lock
-# status: python3 only; test: test_procedures_snippets.py block P5_lock
+# status: python3 only
 plan["timing_locked"] = True              # only after the sheet and the cut with music were judged
 gate = C.ready_to_animate(plan)
 for f in gate:
@@ -279,7 +269,7 @@ jumps.
 
 ```python
 # test: P6_rack_focus
-# status: not yet run in Unreal; test: test_procedures_snippets.py block P6_rack_focus
+# status: run on 5.9.0: keys read back at 180 and 700 cm
 shot_seq = unreal.load_asset(C.shot_asset_path(plan, "sh020"))
 cam = [b for b in shot_seq.get_spawnables()
        if isinstance(b.get_object_template(), unreal.CineCameraActor)][0]
@@ -294,7 +284,7 @@ print(C.dof_limits(35, 4, near_cm, C.coc_for(C._filmback(plan))))
 ```
 
 If real-time DOF breaks on the pull (hair, a fence, foreground occluders), mark the shot DOF-centric
-and render it with Accumulation DOF (5.8, experimental plugin; VP [00:36:19]): the component on the
+and render it with Accumulation DOF (experimental plugin; VP [00:36:19]): the component on the
 camera with its sample count, or the MRG modifier in camera-default mode; cost grows linearly with
 samples, so only on those shots.
 
@@ -304,8 +294,7 @@ Why: Sir Wade's camera rigs separate base move, framing offset and shake (E7C1xb
 [00:05:17]); re-keying a dense base move to reframe destroys it.
 
 - Base move: the two transform keys from P3, or a Camera Rig Rail or Crane with the camera attached
-  and the rail position keyed (cam doc; class names `CameraRig_Rail`, `CameraRig_Crane`, both
-  present on 5.8.3).
+  and the rail position keyed (cam doc; class names `CameraRig_Rail`, `CameraRig_Crane`).
 - Framing offset: parent the camera to an offset actor and key the offset only [added]; in the GUI,
   a camera Control Rig's offset control or an Animation Layer (gui-paths.md).
 - Shake: its own weighted layer keyed per moment, strongest on action, near zero on slow moments
@@ -324,7 +313,7 @@ For a short piece this means one or two master shots.
 
 ```python
 # test: P7b_masters
-# status: python3 (plan) + editor (render specs); test: test_procedures_snippets.py block P7b_masters
+# status: python3 (plan) + editor (render specs)
 masters = C.lighting_masters(plan)        # one master per scenario (marked, else the longest)
 print([(m["scenario"], m["master"], len(m["shots"])) for m in masters])
 approval = C.render_jobs(plan, graph=plan["render"]["review_graph"],
@@ -356,35 +345,35 @@ Why: one source-controlled graph, per-shot values as exposed variables (8o2yaZzf
 is scriptable: `C.create_render_graph(path, width, height, output_dir, formats)` builds Global
 Output Settings, the output nodes, a Deferred Renderer and a render layer, following Epic's
 `MovieGraphCreateConfigExample.py` in
-`Engine/Plugins/MovieScene/MovieRenderPipeline/Content/Python/` (run on 5.8.3). Node classes on
-5.8.3: `MovieGraphImageSequenceOutputNode_EXR`, `..._PNG`,
+`Engine/Plugins/MovieScene/MovieRenderPipeline/Content/Python/` (run on 5.8.3 and 5.9.0). Node
+classes: `MovieGraphImageSequenceOutputNode_EXR`, `..._PNG`,
 `MovieGraphImageSequenceOutputNode_MultiLayerEXR`, `MovieGraphGlobalOutputSettingNode`. Samples,
 warm-up, camera settings, variables and the Execute Script node are not added by it: add them in the
-GUI (gui-paths.md) or extend the function, then re-audit.
+GUI (gui-paths.md) or in Python (mcp-cinematics.md, section 4), then re-audit.
 
 Spec of `MRG_<prod>_EXR` (names are what `ue_cine.render_jobs` overrides):
 
-| Node                                  | Settings                                                                                                                                                                                                                                                                                                                                                                                                                                         | Source                                                           |
-| ------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------- |
-| Global Output Settings                | resolution (3840 x 2160 or the scope 3840 x 1608), frame rate from the sequence, output folder `{project_dir}/Saved/MovieRenders/{sequence_name}` [added], file name `{sequence_name}.{frame_number}` with Zero Pad 4 (add `{layer_name}` with layers); `check_render_output`'s default pattern mirrors this                                                                                                                                     | mrg doc tokens                                                   |
-| Sampling Method                       | Temporal Sample Count exposed as `TemporalSamples` (Int32)                                                                                                                                                                                                                                                                                                                                                                                       | 8o2yaZzfHCA [00:28:03]                                           |
-| Warm Up Settings                      | frames exposed as `WarmUpFrames`; camera-cut warm-up exposed as `UseCameraCutWarmUp` (on 5.8.3 the Warm Up node lists `num_warm_up_frames`, `layer_warm_up_frames` and `emulate_motion_blur` from Python, no camera-cut property; where MRG keeps it is not yet checked); emulate motion blur on                                                                                                                                                 | tips doc; mrg doc                                                |
-| Camera Settings                       | shutter timing Frame Center (odd counts)                                                                                                                                                                                                                                                                                                                                                                                                         | dmrq                                                             |
-| Global Game Overrides                 | connected (cinematic quality applies only while connected); Use LODZero off in foliage shots                                                                                                                                                                                                                                                                                                                                                     | mrq-cli; mrg doc                                                 |
-| Render Layer + Deferred Renderer      | spatial 1, Anti-Aliasing override None, Disable Tone Curve on                                                                                                                                                                                                                                                                                                                                                                                    | mrg doc; WF 2Q3CybANHKE [00:04:31]                               |
-| Accumulation DOF modifier             | camera-default mode, toggled by `AccumulationDOF` (Bool)                                                                                                                                                                                                                                                                                                                                                                                         | 5.8 notes; VP [00:37:29]                                         |
-| EXR output                            | 16-bit half, PIZ or DWAA/DWAB (5.8), OCIO off unless a vendor asks for ACEScg                                                                                                                                                                                                                                                                                                                                                                    | WF [00:02:27]; 5.8 notes                                         |
-| Set Metadata Attributes               | shot, version, plan hash                                                                                                                                                                                                                                                                                                                                                                                                                         | mrg doc                                                          |
-| Execute Script                        | class `CineWrittenFiles` from `scripts/cine_render_callbacks.py` (copied to `Content/Python/`, imported in `init_unreal.py`, else it exists for one session only), mode Editor Only (5.8: Python needs it); writes the job's written-file manifest for `check_manifest`; per-shot callbacks run only with Flush Disk Writes Per Shot on Global Output Settings, which stalls at every shot end, so leave it off unless a per-shot hook is needed | mrq-cli (Callback Scripts, Enable Per Shot Callbacks); 5.8 notes |
-| Debug Settings (only when diagnosing) | Unreal Insights trace or a capture for a slow shot                                                                                                                                                                                                                                                                                                                                                                                               | mrq-cli (MRQ to MRG mapping)                                     |
-| Console variables                     | none by default; each one with a written reason for a named shot problem                                                                                                                                                                                                                                                                                                                                                                         | WF fVg5ihB8Wdc [00:03:00]                                        |
+| Node                                  | Settings                                                                                                                                                                                                                                                                                                                                                                                                                                                                              | Source                                                           |
+| ------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------- |
+| Global Output Settings                | resolution (3840 x 2160 or the scope 3840 x 1608), frame rate from the sequence, output folder `{project_dir}/Saved/MovieRenders/{sequence_name}` [added], file name `{sequence_name}.{frame_number}` with Zero Pad 4 (add `{layer_name}` with layers); `check_render_output`'s default pattern mirrors this                                                                                                                                                                          | mrg doc tokens                                                   |
+| Sampling Method                       | Temporal Sample Count exposed as `TemporalSamples` (Int32)                                                                                                                                                                                                                                                                                                                                                                                                                            | 8o2yaZzfHCA [00:28:03]                                           |
+| Warm Up Settings                      | frames exposed as `WarmUpFrames`; camera-cut warm-up exposed as `UseCameraCutWarmUp` (on 5.8 and 5.9 the Warm Up node lists `num_warm_up_frames`, `layer_warm_up_frames` and `emulate_motion_blur` from Python, no camera-cut property; where MRG keeps it is not yet checked); emulate motion blur on                                                                                                                                                                                | tips doc; mrg doc                                                |
+| Camera Settings                       | shutter timing Frame Center (odd counts)                                                                                                                                                                                                                                                                                                                                                                                                                                              | dmrq                                                             |
+| Global Game Overrides                 | connected (cinematic quality applies only while connected); Use LODZero off in foliage shots                                                                                                                                                                                                                                                                                                                                                                                          | mrq-cli; mrg doc                                                 |
+| Render Layer + Deferred Renderer      | spatial 1, Anti-Aliasing override None, Disable Tone Curve on                                                                                                                                                                                                                                                                                                                                                                                                                         | mrg doc; WF 2Q3CybANHKE [00:04:31]                               |
+| Accumulation DOF modifier             | camera-default mode, toggled by `AccumulationDOF` (Bool)                                                                                                                                                                                                                                                                                                                                                                                                                              | 5.8 notes; VP [00:37:29]                                         |
+| EXR output                            | 16-bit half, PIZ or DWAA/DWAB (5.8+), OCIO off unless a vendor asks for ACEScg                                                                                                                                                                                                                                                                                                                                                                                                        | WF [00:02:27]; 5.8 notes                                         |
+| Set Metadata Attributes               | shot, version, plan hash                                                                                                                                                                                                                                                                                                                                                                                                                                                              | mrg doc                                                          |
+| Execute Script                        | class `CineWrittenFiles` from `scripts/cine_render_callbacks.py` (copied to `Content/Python/`, imported in `init_unreal.py`, class picked from that copy, else it exists for one session only), in the editor-only slot (5.8: mode Editor Only); writes the job's written-file manifest for `check_manifest`; per-shot callbacks run only with Flush Disk Writes Per Shot on Global Output Settings, which stalls at every shot end, so leave it off unless a per-shot hook is needed | mrq-cli (Callback Scripts, Enable Per Shot Callbacks); 5.8 notes |
+| Debug Settings (only when diagnosing) | Unreal Insights trace or a capture for a slow shot                                                                                                                                                                                                                                                                                                                                                                                                                                    | mrq-cli (MRQ to MRG mapping)                                     |
+| Console variables                     | none by default; each one with a written reason for a named shot problem                                                                                                                                                                                                                                                                                                                                                                                                              | WF fVg5ihB8Wdc [00:03:00]                                        |
 
 Review graph `MRG_<prod>_Review`: same cameras and timing, lower resolution, PNG, burn-in (per
 output type since 5.7). Then audit whatever graph the job will use, read-only:
 
 ```python
 # test: P8_audit_graph
-# status: run on 5.8.3 (2026-10-21, commandlet) on a graph from `C.create_render_graph`: tone curve off, EXR PIZ, audit pass; test: test_procedures_snippets.py block P8_audit_graph
+# status: run on 5.9.0 on a graph from `C.create_render_graph` plus Sampling, Warm Up, cvar and Execute Script nodes
 graph = unreal.load_asset(plan["render"]["graph"])
 snap = C.graph_snapshot(graph)            # read-only walk from the Output node
 settings = C.normalize_graph_snapshot(snap)
@@ -402,7 +391,7 @@ render: fades belong to the edit [added].
 
 ```python
 # test: P9_render_editor
-# status: run on 5.8.3 (2026-10-21, latent offscreen editor, one shot, PIE executor): 48 EXR + 48 PNG for a 48-frame shot (end exclusive), half float, PIZ, output folder and file name format respected, about 32 s; test: test_procedures_snippets.py block P9_render_editor, engine: job_30_render_latent.py
+# status: run on 5.9.0 (offscreen editor, PIE executor): 6 EXR + 6 PNG for frames 40 to 46 (end exclusive), half float, PIZ. On 5.8.3: 48 + 48 for a 48-frame shot, about 32 s
 active = C.active_shot_paths(master, plan)   # the takes the edit plays, not the plan's names
 specs = C.render_jobs(plan, sequences=active)  # one job per shot, variables from motion, flags
 for f in C.render_orchestration(specs, unattended=False):
@@ -417,17 +406,23 @@ C.start_render(on_done=lambda ok: state.setdefault("ok", ok))
 `start_render` keeps the PIE executor in a module global: a local executor can be garbage collected
 mid-render (mrq-cli, Additional MRG Examples). Plain MRQ needs babysitting and a crash loses the
 shots (GLITCH [00:40:14]): an overnight multi-shot render goes through a farm manager (Deadline for
-Unreal at Glitch [verify 5.8 support]) or one command-line process per shot, and after any crash
+Unreal at Glitch [verify engine support]) or one command-line process per shot, and after any crash
 `C.shots_to_render(plan, render_root, sequences=...)` gives the shots to re-render whole (P10).
 
 Headless per shot (a real GPU in `-game` mode; never `-run=pythonscript`, never `-nullrhi`;
 `mrq_command_line` always adds `-notexturestreaming`, which every doc example carries so first
 frames are not rendered with low-resolution mips still streaming [reason added]): save the queue as
-an asset first (Movie Render Queue window > Save Queue As; scripted save [verify]), then:
+an asset first (Movie Render Queue window > Save Queue As), or from a script as a manifest,
+`unreal.MoviePipelineEditorLibrary.save_queue_to_manifest_file(queue)`. It writes
+`Saved/MovieRenderPipeline/QueueManifest.utxt` in the project and overwrites the last one. Pass
+`queue="MovieRenderPipeline/QueueManifest.utxt"`: a relative path starts at the project's `Saved`
+folder, so the path that the call returns is not usable as it is. A copy outside the project was not
+found, and the process still exited 0. One sequence with a graph needs no queue: `level_sequence=`
+and `config=<graph>`. Add `-RenderOffscreen` for no window. Then:
 
 ```python
 # test: P9_command_line compile-only
-# status: not yet run in Unreal; compile-only in test_procedures_snippets.py (launches Unreal)
+# status: run on 5.9.0 with a sequence and a graph, and with a queue manifest
 import subprocess
 import ue_env
 eng = ue_env.find_engine()                # editor_cmd may fall back to the editor binary on Mac
@@ -437,10 +432,14 @@ print(" ".join(cmd))
 subprocess.run(cmd, check=True, timeout=6 * 3600)
 ```
 
+Exit code 0 and `success: true` do not prove a frame: on 5.9.0 a job with a zero-length range
+reported success and wrote nothing. Run P10 after every render.
+
 For a farm, one command per shot (a queue per shot, or
-`-LevelSequence=<shot> -MoviePipelineConfig=<primary config>`), and `job.set_consumed(True)` on jobs
-already submitted (mrq-cli). Crash recovery for unattended multi-shot renders needs a farm manager
-such as Deadline for Unreal (GLITCH [00:40:14]) [verify 5.8 support].
+`-LevelSequence=<shot> -MoviePipelineConfig=<graph or primary config>`), and
+`job.set_consumed(True)` on jobs already submitted (mrq-cli). Crash recovery for unattended
+multi-shot renders needs a farm manager such as Deadline for Unreal (GLITCH [00:40:14]) [verify
+engine support].
 
 ## P10. Check the frames, not the log (python3)
 
@@ -449,7 +448,7 @@ highlights, warm-up and cut artifacts measured, then looked at.
 
 ```python
 # test: P10_checks
-# status: python3 + numpy + ffmpeg/ffprobe; test: test_procedures_snippets.py block P10_checks
+# status: python3 + numpy + ffmpeg/ffprobe
 import glob
 import os
 render_root = RENDER_ROOT                 # e.g. <project>/Saved/MovieRenders
@@ -479,7 +478,7 @@ print(C.summarize(out_f), report["luma"], "to render:", report["resume"])
 
 ```python
 # test: P10_review_media
-# status: python3 + PIL + ffmpeg; test: test_procedures_snippets.py block P10_review_media
+# status: python3 + PIL + ffmpeg
 import os
 import subprocess
 pngs = []
@@ -519,7 +518,7 @@ rendered, as the first node of the Color page (an ACES Transform) (WF [00:08:30]
 
 ```python
 # test: P11_delivery
-# status: python3 only; test: test_procedures_snippets.py block P11_delivery
+# status: python3 only
 note = C.delivery_note(plan, settings, sequences=seq_names)   # settings from P8's graph audit
 with open(os.path.join(OUT, "%s_delivery.txt" % plan["name"]), "w") as fh:
     fh.write(note)

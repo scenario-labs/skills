@@ -1,480 +1,327 @@
-# Epic Unreal MCP for animation: toolsets, signatures, live recipes
+# Animation through Epic's Unreal MCP toolsets on 5.9
 
-Run on UE 5.8.3 (macOS) on 2026-10-21 against engine template content only (the Third Person and
-Characters packs: SKM_Manny_Simple, SKM_Quinn_Simple, SK_Mannequin, CR_Mannequin_Body, the MM_*
-clips) and Epic's FBX test file `Engine/Content/FbxEditorAutomation/AnimatedCharacter.fbx`.
-`tests/code/unreal-animation/live_mcp_recipes.py` builds its own project, starts and stops its own
-editor, runs every `# script:` block of this page as written plus the Python recipes, and exits 0
-only if all pass. Object references are `{"refPath": "/Game/Folder/Asset.Asset"}`.
+Exact calls, read-backs and traps for skeletal meshes, physics assets, Control Rig, IK retargeting
+and Animation Blueprints. The recipes below ran as written on 5.9.0 (2026-12-28, macOS on Apple
+silicon) on the engine's own Characters template content. On 5.8 the toolset names, arguments and
+batching differ: use [`mcp-animation-5.8.md`](mcp-animation-5.8.md) there.
 
-**Batch first.** Four or more toolset calls in a row go in one
-`editor_toolset.toolsets.programmatic.ProgrammaticToolset.execute_tool_script {"script": "..."}`
-call: the script defines `run()`, calls `execute_tool("<toolset>.<tool>", json_string)` (it returns
-the result dict; read `["returnValue"]`), returns a dict (it comes back as a JSON string), and may
-import only json, math, re, time, datetime and copy (no `unreal`). Change only the `ARGS` line of a
-script below. A failing tool ends the script with its traceback and keeps what was created before
-it, so keep calls that may fail (name probes) as single `call_tool` calls.
+How a call looks, references, errors and "running a slow task": scenario-unreal-expert,
+`references/mcp-toolsets.md` and `references/channels.md`.
 
-There is no Epic agent skill for animation in the 5.8.3 `AgentSkillToolset` list, so nothing here is
-reconciled against one.
+**Batch.** Four or more calls in a row go in one
+`editor_toolset.toolsets.python_scripting.PythonScriptingTools.execute_python` call
+(`ue_mcp.Mcp.python(code)`). `await call_tool("Toolset.Tool", argument=value)` returns the unwrapped
+value and raises on failure, and `try` catches it. The last expression is the answer. Change only
+the capital-letter lines of a recipe.
+
+Epic ships in-editor agent skills on 5.9 that touch this domain (Sequencer keyframing, Control Rig
+in Sequencer, animation import and export). Read them with `ToolsetRegistry.AgentSkillToolset`
+(`ListSkills`, `GetSkills`) when a task goes past these recipes.
 
 ## Which tool for which intent
 
-| Intent                                                       | Tool                                                                             | Notes (run on 5.8.3)                                                                                                                                                                                                                                                                                      |
-| ------------------------------------------------------------ | -------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Bones, sockets, slots, LODs, morphs of a skeletal mesh       | `editor_toolset.toolsets.skeletal_mesh.SkeletalMeshTools`                        | script A1. `get_bone_names` lists the Skeleton asset's bones (161 for SK_Mannequin) even on SKM_Manny_Simple, whose own reference skeleton has 89 (Python `SkeletonModifier`); count mesh bones in Python                                                                                                 |
-| Import a skeletal FBX with its animation and a physics asset | `SkeletalMeshTools.import_file`                                                  | `{"source_file", "folder_path", "asset_name", "import_animations": true, "create_physics_asset": true}`; bone names may come back renumbered (`ShoulderLeft4` where the Interchange import of the same file gave `ShoulderLeft1`), so clips imported one way do not fit a skeleton imported the other way |
-| Physics asset from a mesh, bodies, shapes, constraints       | `PhysicsToolsets.PhysicsAssetToolset`                                            | script A2. `CreateFromMesh` `meshPath` is the PACKAGE path; on an existing `<Mesh>_PhysicsAsset` it returns that asset unchanged                                                                                                                                                                          |
-| Control Rig asset: hierarchy, controls, forward-solve graph  | `animation_toolset.toolsets.controlrig.ControlRigTools`                          | script A3. A new rig's forward graph is empty: add the event node yourself                                                                                                                                                                                                                                |
-| Animate a Control Rig in a Level Sequence                    | `animation_toolset.toolsets.controlrig_sequencer.SequencerControlRigTools`       | script A4. Keys land only while the sequence is open (`SequencerTools.open_sequence`)                                                                                                                                                                                                                     |
-| Raw channel keys on any section                              | `animation_toolset.toolsets.keyframing.SequencerKeyframingTools`                 | channel names `spine_03_ctrl.Rotation.Z` (yaw), `.Rotation.Y` (pitch); `get_keys` returns JSON text                                                                                                                                                                                                       |
-| Sequence to AnimSequence, FBX in and out                     | `animation_toolset.toolsets.import_export.SequencerImportExportTools`            | `export_anim_sequence` needs an existing AnimSequence with the right skeleton (create it in Python); see the bake trap                                                                                                                                                                                    |
-| Hand-keyed AnimSequence, montage, notifies, root motion      | Python (`ue_anim.create_keyed_sequence`, `create_montage`, `ensure_root_motion`) | no toolset writes AnimSequence keys; works headless and in a commandlet                                                                                                                                                                                                                                   |
-| IK Rig, retargeter, batch retarget                           | Python (`create_ik_rig`, `create_retargeter`, `batch_retarget`)                  | no toolset; recipe P2                                                                                                                                                                                                                                                                                     |
-| AnimBP flags, compile                                        | Python `animbp_settings`, `compile_and_scan`                                     | `BlueprintTools.compile_blueprint` also compiles an AnimBP                                                                                                                                                                                                                                                |
+- **Bones, sockets, slots, LODs, bounds of a mesh**: `EditorToolset.SkeletalMeshToolset` (A1).
+- **Physics asset**: `PhysicsToolsets.PhysicsAssetToolset` (A2). Tool names are those of 5.8.
+- **Control Rig asset** (hierarchy, controls, solve graphs):
+  `animation_toolset.toolsets.controlrig.ControlRigTools` (A3). It keeps snake_case names.
+- **Control Rig in a Level Sequence**: `ControlRigEditor.ControlRigSequencerEditorLibrary` (A4). It
+  has 238 tools and costs about 134,000 tokens to describe: call `describe_tools` with the names.
+- **IK Rigs and chains**: `IKRigEditor.IKRigToolset`; solvers: `IKRigSolverToolset`.
+- **Retargeter, poses, op stack**: `IKRigEditor.IKRetargeterToolset`, op settings:
+  `IKRetargetOpToolset`, contact numbers without an export: `IKRetargetEvaluationToolset` (A6).
+- **AnimGraph, state machines, transition rules as text**:
+  `AnimBlueprintToolset.AnimBlueprintDslToolset` (A7). New in 5.9.
+- **Rewind Debugger recordings**: `RewindDebuggerToolset.RewindDebuggerToolset` [not yet run].
+- **AnimSequence keys, montages, notifies, root motion, imports, batch retarget, Pose Search tags**:
+  Python, `scripts/ue_anim.py`. No toolset writes AnimSequence keys.
 
-## Recipes as scripts (each ran as written on 5.8.3)
+## Recipes
 
-### A1. Inspect a skeletal mesh and add a socket (11 calls)
+### A1. Inspect a skeletal mesh and add a socket
 
 ```python
-# script: A1_skeletal_mesh
-ARGS = {"mesh": "/Game/Characters/Mannequins/Meshes/SKM_Quinn_Simple.SKM_Quinn_Simple", "bone": "hand_r",
-        "socket": "weapon_r", "offset": {"x": 5, "y": -2, "z": 0}}
+# recipe: A1
+MESH, BONE, SOCKET = "/Game/Characters/Mannequins/Meshes/SKM_Quinn_Simple", "hand_r", "weapon_r"
 import json
-SK = "editor_toolset.toolsets.skeletal_mesh.SkeletalMeshTools."
-
-def call(tool, **kw):
-    return execute_tool(SK + tool, json.dumps(kw)).get("returnValue")
-
-def run():
-    m = {"refPath": ARGS["mesh"]}
-    bones = call("get_bone_names", mesh=m)
-    if ARGS["socket"] not in call("get_socket_names", mesh=m):
-        call("add_socket", mesh=m, bone_name=ARGS["bone"], socket_name=ARGS["socket"])
-    call("set_socket_transform", mesh=m, socket_name=ARGS["socket"],
-         transform={"location": ARGS["offset"], "rotation": {"pitch": 0, "yaw": 90, "roll": 0}, "scale": {"x": 1, "y": 1, "z": 1}})
-    return {"bones": len(bones), "skeleton": call("get_skeleton", mesh=m)["refPath"],
-            "parent_of_bone": call("get_bone_parent", mesh=m, bone_name=ARGS["bone"]),
-            "slots": call("get_material_slots", mesh=m), "morphs": call("get_morph_target_names", mesh=m),
-            "lods": call("get_lod_count", mesh=m), "verts_lod0": call("get_vertex_count", mesh=m, lod_index=0),
-            "physics": (call("get_physics_asset", mesh=m) or {}).get("refPath"),
-            "socket_bone": call("get_socket_bone", mesh=m, socket_name=ARGS["socket"]),
-            "socket_xf": call("get_socket_transform", mesh=m, socket_name=ARGS["socket"])}
+async def sk(tool, **kw):
+    return await call_tool("EditorToolset.SkeletalMeshToolset." + tool, mesh={"refPath": MESH + "." + MESH.rsplit("/", 1)[-1]}, **kw)
+bones = await sk("GetBoneNames")
+if SOCKET not in await sk("GetSocketNames"):
+    await sk("AddSocket", boneName=BONE, socketName=SOCKET)
+assert await sk("GetSocketBone", socketName=SOCKET) == BONE, SOCKET + " exists on another bone: use a new name"
+await sk("SetSocketTransform", socketName=SOCKET, translation={"x": 10, "y": 0, "z": 0}, rotation={"pitch": 0, "yaw": 90, "roll": 0})
+json.dumps({"bones": len(bones), "parent": await sk("GetBoneParent", boneName=BONE), "slots": await sk("GetMaterialSlots"),
+            "lods": await sk("GetLodCount"), "vertices": await sk("GetVertexCount", lodIndex=0),
+            "physics": (await sk("GetPhysicsAsset"))["refPath"], "socket_bone": await sk("GetSocketBone", socketName=SOCKET),
+            "socket": await sk("GetSocketTransform", socketName=SOCKET), "bounds": await sk("GetBounds")})
 ```
 
-Result on SKM_Quinn_Simple: 161 bones, slots `Quinn_01`, `Quinn_02`, 3 LODs, 45,993 vertices on LOD
-0, physics asset PA_Mannequin, no morph targets, the socket on `hand_r` read back at the offset
-given. `set_socket_transform` returns null on success. `rename_socket`, `remove_socket`,
-`set_material`, `assign_physics_asset` follow the same shapes (signatures below).
+On SKM_Quinn_Simple: 161 bones, slots `Quinn_01` and `Quinn_02`, 3 LODs, 45,993 vertices on LOD 0,
+physics asset PA_Mannequin, the socket on `hand_r` read back at its offset.
 
-### A2. Physics asset: create, add a head sphere, pin the pelvis, limit the knee (10 to 12 calls)
+- A socket keeps its bone: when the name already exists on another bone, the recipe stops and asks
+  for a new name.
+- `GetBoneNames` lists the Skeleton's bones (161), not the mesh's own reference skeleton (89 on
+  SKM_Manny_Simple). Count mesh bones in Python (`ue_anim.skeletal_mesh_facts`).
+- `SetSocketTransform` takes `translation`, `rotation` and `scale` as separate arguments and returns
+  null.
+- `ImportFile(sourceFile, folderPath, assetName, skeleton?, bImportAnimations?, bCreatePhysicsAsset?, bReplaceExisting?, bSave?)`
+  imports an FBX [not yet run]. `bSave` is false by default. Prefer `ue_anim.import_character`: it
+  sets the Interchange options and returns the log errors.
+
+### A2. Physics asset: head sphere, pinned pelvis, knee and neck limits
 
 ```python
-# script: A2_physics_asset
-ARGS = {"mesh_package": "/Game/Characters/Mannequins/Meshes/SKM_Quinn_Simple", "pinned": "pelvis", "head_radius": 11.0}
+# recipe: A2
+MESH = "/Game/Characters/Mannequins/Meshes/SKM_Quinn_Simple"      # package path, not a refPath
 import json
-PA = "PhysicsToolsets.PhysicsAssetToolset."
-
-def call(tool, **kw):
-    return execute_tool(PA + tool, json.dumps(kw)).get("returnValue")
-
-def run():
-    pa = call("CreateFromMesh", meshPath=ARGS["mesh_package"], bAssignToMesh=False)
-    bodies = call("GetBodyNames", physicsAsset=pa)
-    if "head" not in bodies:
-        call("AddBody", physicsAsset=pa, boneName="head")
-    call("SetSphere", physicsAsset=pa, boneName="head", shapeName="HeadSphere",
-         center={"x": 10, "y": 2, "z": 0}, radius=ARGS["head_radius"])
-    parent = next(b for b in ("neck_02", "neck_01", "spine_05") if b in bodies)   # auto bodies vary per mesh
-    call("AddConstraint", physicsAsset=pa, bone1Name="head", bone2Name=parent)
-    call("SetConstraintLimits", physicsAsset=pa, info={"bone1Name": "calf_l", "bone2Name": "thigh_l",
-         "swing1Motion": "Locked", "swing1LimitDegrees": 0, "swing2Motion": "Limited", "swing2LimitDegrees": 70,
-         "twistMotion": "Locked", "twistLimitDegrees": 0})
-    call("SetBodyPhysicsMode", physicsAsset=pa, boneName=ARGS["pinned"], mode="Kinematic")
-    cons = [c for c in call("GetConstraints", physicsAsset=pa) if c["bone1Name"] in ("calf_l", "head")]
-    return {"physics_asset": pa["refPath"], "bodies": len(call("GetBodyNames", physicsAsset=pa)),
-            "head": call("GetBodyShapes", physicsAsset=pa, boneName="head"),
-            "head_parent": parent, "pinned_mode": call("GetBodyPhysicsMode", physicsAsset=pa, boneName=ARGS["pinned"]), "constraints": cons}
+async def pa(tool, **kw):
+    return await call_tool("PhysicsToolsets.PhysicsAssetToolset." + tool, **kw)
+a = await pa("CreateFromMesh", meshPath=MESH, bAssignToMesh=False)
+bodies = await pa("GetBodyNames", physicsAsset=a)
+if "head" not in bodies:
+    await pa("AddBody", physicsAsset=a, boneName="head")
+for s in await pa("GetBodyShapes", physicsAsset=a, boneName="head"):
+    await pa("RemoveShape", physicsAsset=a, boneName="head", shapeName=s["shapeName"])
+await pa("SetSphere", physicsAsset=a, boneName="head", shapeName="head_s", center={"x": 6, "y": 0, "z": 0}, radius=11)
+parent = next(b for b in ("neck_02", "neck_01", "spine_05") if b in bodies)
+if not [c for c in await pa("GetConstraints", physicsAsset=a) if c["bone1Name"] == "head"]:
+    await pa("AddConstraint", physicsAsset=a, bone1Name="head", bone2Name=parent)
+await pa("SetConstraintLimits", physicsAsset=a, info={"bone1Name": "head", "bone2Name": parent, "swing1Motion": "Limited",
+         "swing1LimitDegrees": 30, "swing2Motion": "Limited", "swing2LimitDegrees": 30, "twistMotion": "Limited", "twistLimitDegrees": 40})
+await pa("SetConstraintLimits", physicsAsset=a, info={"bone1Name": "calf_l", "bone2Name": "thigh_l", "swing1Motion": "Locked",
+         "swing2Motion": "Limited", "swing2LimitDegrees": 70, "twistMotion": "Locked"})
+await pa("SetBodyPhysicsMode", physicsAsset=a, boneName="pelvis", mode="Kinematic")
+json.dumps({"asset": a["refPath"], "bodies": await pa("GetBodyNames", physicsAsset=a), "parent": parent,
+            "head": await pa("GetBodyShapes", physicsAsset=a, boneName="head"), "arm": await pa("GetBodyShapes", physicsAsset=a, boneName="upperarm_l"),
+            "pelvis": await pa("GetBodyPhysicsMode", physicsAsset=a, boneName="pelvis"),
+            "constraints": [c for c in await pa("GetConstraints", physicsAsset=a) if c["bone1Name"] in ("calf_l", "head", "hand_l")]})
 ```
 
-Result on Quinn: 13 generated bodies (pelvis, spine_02, spine_04, spine_05, neck_02, upperarm, hand,
-thigh and calf per side) plus the added head, capsules on limbs (upperarm_l radius 8.64, length
-29.0), every generated constraint Limited 45/45/45, a new constraint Free 45/45/45 until set.
-Manny's generated set has no `neck_02` body, hence the parent lookup. Shapes: `SetCapsule` (center,
-rotation, radius, length), `SetBox` (extentX, Y, Z), `SetSphere`. Modes: `Default`, `Kinematic`,
-`Simulated`. Motions: `Free`, `Limited`, `Locked`.
+On Quinn: 13 generated bodies plus the head, capsules on limbs (`upperarm_l` radius 8.64, length
+29.02), every generated constraint Limited 45/45/45.
 
-### A3. Control Rig with imported bones, a control and a forward-solve graph (17 calls)
+- `meshPath` is the package path, not `/Pkg.Asset`. On an existing `<Mesh>_PhysicsAsset`,
+  `CreateFromMesh` returns that asset unchanged.
+- The generated body set varies per mesh, hence the parent lookup.
+- Modes: `Default`, `Kinematic`, `Simulated`. Motions: `Free`, `Limited`, `Locked`. Other shapes:
+  `SetCapsule`, `SetBox`.
+
+### A3. Control Rig with imported bones, a control and a forward-solve graph
 
 ```python
-# script: A3_control_rig
-ARGS = {"path": "/Game/Rigs/CR_Script", "mesh": "/Game/Characters/Mannequins/Meshes/SKM_Manny_Simple.SKM_Manny_Simple",
-        "bone": "hand_r", "control": "hand_r_ctrl"}
+# recipe: A3
+PATH, MESH, BONE, CTRL = "/Game/Rigs/CR_Script", "/Game/Characters/Mannequins/Meshes/SKM_Manny_Simple", "hand_r", "hand_r_ctrl"
 import json
-CR = "animation_toolset.toolsets.controlrig.ControlRigTools."
-
-def call(tool, **kw):
-    return execute_tool(CR + tool, json.dumps(kw)).get("returnValue")
-
-def run():
-    cr = call("create", path=ARGS["path"])
-    bones = call("import_bones_from_asset", control_rig=cr, skeletal_mesh={"refPath": ARGS["mesh"]})
-    bone = {"type": "Bone", "name": ARGS["bone"]}
-    ctrl = call("add_control", control_rig=cr, name=ARGS["control"], parent=bone)
-    # put the control on the bone: initial global transform of the control = the bone's
-    xf = call("get_global_transform", control_rig=cr, item=bone, initial=True)
-    call("set_global_transform", control_rig=cr, item=ctrl, transform=xf, initial=True)
-    g = call("get_forward_solve_graph", control_rig=cr)
-    base = g["refPath"]
-    ev = call("add_event_node", control_rig=cr, graph=g, event_type="FORWARD_SOLVE")
-    get = call("create_node", control_rig=cr, graph=g, node_name="GetCtrl", node_type="RigUnit_GetTransform",
-               position={"x": 200, "y": 0})
-    put = call("create_node", control_rig=cr, graph=g, node_name="SetBone", node_type="RigUnit_SetTransform",
-               position={"x": 500, "y": 0})
-    pin = lambda node, p: {"refPath": node["refPath"] + "." + p}
-    call("set_pin_value", control_rig=cr, graph=g, pin=pin(get, "Item"), value='(Type=Control,Name="%s")' % ARGS["control"])
-    call("set_pin_value", control_rig=cr, graph=g, pin=pin(put, "Item"), value='(Type=Bone,Name="%s")' % ARGS["bone"])
-    call("connect_pins", control_rig=cr, graph=g, source_pin=pin(get, "Transform"), target_pin=pin(put, "Value"))
-    call("connect_pins", control_rig=cr, graph=g, source_pin=pin(ev, "ExecutePin"), target_pin=pin(put, "ExecutePin"))
-    return {"rig": cr["refPath"], "bones": len(bones), "controls": call("get_all_controls", control_rig=cr),
-            "control_global": call("get_global_transform", control_rig=cr, item=ctrl, initial=True),
-            "nodes": [n["refPath"].rsplit(".", 1)[-1] for n in call("list_nodes", control_rig=cr, graph=g)],
-            "set_item": call("get_pin_value", control_rig=cr, pin=pin(put, "Item")),
-            "value_from": [p["refPath"].rsplit(":", 1)[-1] for p in call("get_connected_pins", control_rig=cr, pin=pin(put, "Value"))]}
+cr = await call_tool("animation_toolset.toolsets.controlrig.ControlRigTools.create", path=PATH)
+async def rig(tool, **kw):
+    return await call_tool("animation_toolset.toolsets.controlrig.ControlRigTools." + tool, control_rig=cr, **kw)
+bones = await rig("import_bones_from_asset", skeletal_mesh={"refPath": MESH + "." + MESH.rsplit("/", 1)[-1]})
+bone = {"type": "Bone", "name": BONE}
+ctrl = await rig("add_control", name=CTRL, parent=bone)
+xf = await rig("get_global_transform", item=bone, initial=True)
+await rig("set_global_transform", item=ctrl, transform=xf, initial=True)
+g = await rig("get_forward_solve_graph")
+begin = [n for n in await rig("list_nodes", graph=g) if "BeginExecution" in n["refPath"]]
+ev = begin[0] if begin else await rig("add_event_node", graph=g, event_type="FORWARD_SOLVE")
+get = await rig("create_node", graph=g, node_name="GetCtrl", node_type="RigUnit_GetTransform", position={"x": 200, "y": 0})
+put = await rig("create_node", graph=g, node_name="SetBone", node_type="RigUnit_SetTransform", position={"x": 500, "y": 0})
+pin = lambda node, p: {"refPath": node["refPath"] + "." + p}
+await rig("set_pin_value", graph=g, pin=pin(get, "Item"), value='(Type=Control,Name="%s")' % CTRL)
+await rig("set_pin_value", graph=g, pin=pin(put, "Item"), value='(Type=Bone,Name="%s")' % BONE)
+await rig("connect_pins", graph=g, source_pin=pin(get, "Transform"), target_pin=pin(put, "Value"))
+await rig("connect_pins", graph=g, source_pin=pin(ev, "ExecutePin"), target_pin=pin(put, "ExecutePin"))
+bp = unreal.load_asset(PATH)
+bp.recompile_vm()
+unreal.EditorAssetLibrary.save_asset(PATH)
+json.dumps({"rig": cr["refPath"], "bones": len(bones), "controls": await rig("get_all_controls"), "begin_existed": bool(begin),
+            "control_at": (await rig("get_global_transform", item=ctrl, initial=True))["translation"], "bone_at": xf["translation"],
+            "nodes": [n["refPath"].rsplit(".", 1)[-1] for n in await rig("list_nodes", graph=g)],
+            "value_from": await rig("get_connected_pins", pin=pin(put, "Value"))})
 ```
 
-Traps: `import_bones_from_asset` brings the Skeleton's 161 bones, not the mesh's 89. `node_type`
-takes the RigUnit struct name (`RigUnit_GetTransform`, `RigUnit_SetTransform`, also
-`/Script/ControlRig.RigUnit_SetTransform`); node and pin refs are `<rig>:RigVMModel.<Node>.<Pin>`.
-`set_pin_value` takes the struct text form `(Type=Bone,Name="hand_r")`. The event node is
-`RigUnit_BeginExecution`, exec pin `ExecutePin`. Compile and save afterwards in Python:
-`bp.recompile_vm()`, `EditorAssetLibrary.save_asset` (ran).
+161 bones, the control on its bone, three nodes, `Value` fed by `GetCtrl.Transform`.
 
-### A4. Key a Control Rig in a Level Sequence and read it back (about 15 calls)
+- `node_type` takes the RigUnit struct name. Node and pin refs are `<rig>:RigVMModel.<Node>.<Pin>`.
+- `set_pin_value` takes struct text: `(Type=Bone,Name="hand_r")`.
+- A rig may arrive without the event node: the recipe looks for it first.
+
+### A4. Control Rig track in a Level Sequence, keys and read-back
 
 ```python
-# script: A4_rig_keys
-ARGS = {"folder": "/Game/Cine", "name": "LS_RigKeys", "mesh": "/Game/Characters/Mannequins/Meshes/SKM_Manny_Simple",
-        "rig": "/Game/Characters/Mannequins/Rigs/CR_Mannequin_Body", "control": "spine_03_ctrl",
-        "keys": [[0, 0.0], [30, 25.0]], "fps": 30, "end": 60}
+# recipe: A4
+FOLDER, NAME, MESH = "/Game/Cine", "LS_RigKeys", "/Game/Characters/Mannequins/Meshes/SKM_Manny_Simple"
+RIG, CTRL, KEYS, FPS, END = "/Game/Characters/Mannequins/Rigs/CR_Mannequin_Body", "spine_03_ctrl", [(0, 0.0), (30, 25.0)], 30, 60
 import json
-SEQ = "animation_toolset.toolsets.sequencer.SequencerTools."
-SCR = "animation_toolset.toolsets.controlrig_sequencer.SequencerControlRigTools."
-ST = "editor_toolset.toolsets.scene.SceneTools."
-
-def call(prefix, tool, **kw):
-    return execute_tool(prefix + tool, json.dumps(kw)).get("returnValue")
-
-def run():
-    ls = call(SEQ, "create_level_sequence", asset_name=ARGS["name"], package_path=ARGS["folder"])
-    call(SEQ, "set_display_rate", sequence=ls, numerator=ARGS["fps"], denominator=1)
-    call(SEQ, "set_playback_range", sequence=ls, start_frame=0, end_frame=ARGS["end"])
-    xf = {"location": {"x": 0, "y": 0, "z": 100}, "rotation": {"pitch": 0, "yaw": 0, "roll": 0}, "scale": {"x": 1, "y": 1, "z": 1}}
-    actor = call(ST, "add_to_scene_from_asset", asset_path=ARGS["mesh"], name="RigKeysActor", xform=xf)
-    call(SEQ, "open_sequence", sequence=ls)          # Control Rig keys land only in the open sequence
-    binding = call(SEQ, "add_actors", actors=[actor])[0]
-    track = json.loads(call(SCR, "find_or_create_track", sequence=ls, binding=binding, control_rig_asset_path=ARGS["rig"]))
-    names = [c["name"] for c in json.loads(call(SCR, "get_controls_info", sequence=ls, control_rig_asset_path=ARGS["rig"]))]
-    if ARGS["control"] not in names:                  # setters return true for unknown names: check first
-        return {"error": "no control " + ARGS["control"], "some_controls": names[:20]}
-    for frame, yaw in ARGS["keys"]:
-        call(SCR, "set_euler_transform", sequence=ls, control_rig_asset_path=ARGS["rig"], control_name=ARGS["control"],
-             frame=frame, rotation_yaw=yaw, set_key=True)
-    mid = (ARGS["keys"][0][0] + ARGS["keys"][-1][0]) // 2
-    read = {f: json.loads(call(SCR, "get_euler_transform", sequence=ls, control_rig_asset_path=ARGS["rig"],
-                               control_name=ARGS["control"], frame=f))["rotation"]["yaw"]
-            for f in (ARGS["keys"][0][0], mid, ARGS["keys"][-1][0])}
-    execute_tool("editor_toolset.toolsets.asset.AssetTools.save_assets", json.dumps({"asset_paths": [ARGS["folder"] + "/" + ARGS["name"]]}))
-    return {"sequence": ls["refPath"], "binding": binding, "track": track["track"], "controls": len(names), "yaw_read": read}
+SEQ, SUB, CRS = "SequencerScripting.MovieSceneSequenceExtensions.", "LevelSequenceEditor.LevelSequenceEditorSubsystem.", "ControlRigEditor.ControlRigSequencerEditorLibrary."
+ls = await call_tool("LevelSequenceEditor.LevelSequenceEditorBlueprintLibrary.CreateLevelSequence", assetName=NAME, packagePath=FOLDER)
+await call_tool(SEQ + "SetDisplayRate", sequence=ls, displayRate={"numerator": FPS, "denominator": 1})
+await call_tool(SEQ + "SetPlaybackRange", sequence=ls, startFrame=0, endFrame=END)
+actor = await call_tool("EditorToolset.LevelToolset.AddToSceneFromAsset", assetPath=MESH, name="RigKeysActor",
+                        xform={"translation": {"x": 0, "y": 0, "z": 100}, "rotation": {"pitch": 0, "yaw": 0, "roll": 0}, "scale3D": {"x": 1, "y": 1, "z": 1}})
+await call_tool(SUB + "OpenLevelSequenceAsync", sequence=ls)
+await call_tool(SUB + "WaitForEvaluationAsync", timeoutSeconds=10)       # without the waits the keys are lost
+binding = (await call_tool(SUB + "AddActors", actors=[actor]))[0]
+ref = await call_tool(CRS + "MakeControlRigReference", assetOrClassPath=RIG)
+level = await call_tool("EditorToolset.LevelToolset.GetCurrentLevel")
+track = await call_tool(CRS + "FindOrCreateControlRigTrackFromReference", levelSequence=ls, inRef=ref, inBinding=binding,
+                        world={"refPath": level + "." + level.rsplit("/", 1)[-1]})
+await call_tool(SUB + "WaitForEvaluationAsync", timeoutSeconds=10)
+rig = (await call_tool(CRS + "FindControlRigTracks", levelSequence=ls, inRef=ref))[0]["controlRig"]
+info = {c["controlName"]: c["controlType"] for c in await call_tool(CRS + "GetControlRigControls", controlRig=rig)}
+assert CTRL in info, "no control " + CTRL
+for frame, yaw in KEYS:
+    await call_tool(CRS + "SetLocalControlRigEulerTransform", levelSequence=ls, controlRig=rig, controlName=CTRL, frame={"value": frame},
+                    value={"location": {"x": 0, "y": 0, "z": 0}, "rotation": {"pitch": 0, "yaw": yaw, "roll": 0}, "scale": {"x": 1, "y": 1, "z": 1}})
+read = {}
+for f in (0, 15, 30):
+    v = await call_tool(CRS + "GetLocalControlRigEulerTransform", levelSequence=ls, controlRig=rig, controlName=CTRL, frame={"value": f})
+    read[f] = round(v["rotation"]["yaw"], 3)
+section = (await call_tool("SequencerScripting.MovieSceneTrackExtensions.GetSections", track=track))[0]
+stored = json.loads(await call_tool("SequencerScripting.MovieSceneSectionExtensions.GetChannelKeys", section=section, channelName=CTRL + ".Rotation.Z"))
+await call_tool("EditorToolset.AssetToolset.SaveAsset", assetPath=FOLDER + "/" + NAME)
+json.dumps({"sequence": ls, "controls": len(info), "type": info[CTRL], "yaw": read, "stored": [(k["frame"], k["value"]) for k in stored]})
 ```
 
-Result: CR_Mannequin_Body has 148 controls (117 Euler transform, 23 bool, 6 float, 2 rotator);
-`spine_03_ctrl` yaw read 0, 12.5, 25 at frames 0, 15, 30. Traps:
+148 controls on CR_Mannequin_Body, yaw 0, 12.5 and 25 at frames 0, 15 and 30, two stored keys.
 
-- Before `open_sequence`, every setter returns true and writes nothing; every getter returns zeros.
-- The setters also return true for a control name that does not exist (`spine_03_fk_ctrl`,
-  `hand_r_ctrl` on this rig): read `get_controls_info` first, as the script does.
-- Euler-transform controls take `set_euler_transform`; `set_rotator` on them returns true and keys
-  nothing.
-- `SequencerKeyframingTools.add_key_float {"section", "channel_name": "spine_03_ctrl.Rotation.Z", "frame", "value", "interpolation": "cubic"}`
-  keys the same channel directly and works without the open sequence; `bake_channel_keys` failed
-  with the sequence closed.
+- Wait after `OpenLevelSequenceAsync` and after the track is created. Without the waits the calls
+  returned, but the section stored no key and every yaw read 0.
+- With the sequence closed, each setter and getter raises "is not the sequence focused in
+  Sequencer".
+- Rigs are named by a reference on 5.9 (`MakeControlRigReference`, then the calls ending in
+  `FromReference`). A wrong path raises "is not a Control Rig asset or Control Rig class".
+- `GetControlRigControls` gives each control's type. Match the setter to it:
+  `SetLocalControlRigEulerTransform`, `SetLocalControlRigBool`, `SetLocalControlRigFloat`.
+- An unknown control, or a setter of the wrong type, raises. So does a control the rig overrides:
+  with `spine_fk_ik_switch` on IK, `spine_03_ctrl` raises "is driven by the rig" and stores nothing.
+- `CTRL + ".Rotation.Z"` read back through `GetChannelKeys` is the proof that a key is stored.
+- Channels are named `<control>.Rotation.Z` (yaw), `.Rotation.Y` (pitch), `.Rotation.X` (roll).
+- **Do not trust a bake of these keys without reading it back.** `export_anim_sequence` returned
+  true each time. With `global_ctrl`, `body_ctrl` and three more keyed, the root turned the keyed 25
+  degrees. With `spine_03_ctrl` keyed alone, `spine_03` turned 0 degrees. A rig made by A3 baked no
+  motion on any of 161 bones. Scrubbing or reopening the sequence first changed nothing. The cause
+  is not found.
 
-### Bake trap (run on 5.8.3)
-
-`SequencerImportExportTools.export_anim_sequence {"anim_sequence", "binding", "sequence", "world": {"refPath": "/Game/Map.Map"}, "create_link": true}`
-returned true in a headless (`-nullrhi`) editor, but the AnimSequence held the rest pose at every
-frame: the Control Rig is not evaluated without a viewport, and scrubbing with
-`LevelSequenceEditorBlueprintLibrary.set_current_time` did not move the bound mesh either. Python
-`SequencerTools.export_anim_sequence` of a spawnable with an animation track returned false
-headless. In an offscreen editor (`-RenderOffscreen`, recipe a7 of `live_mcp_recipes.py`) the same
-export returned true and the clip again held one pose (spine_03 yaw -10.95 at frames 0, 15 and 30
-for keys 0 to 25). A bake from the GUI editor is not yet run. For clips an agent authors, write the
-keys into the AnimSequence directly (`ue_anim.create_keyed_sequence`, offsets read back 0, 10, 20);
-always read bone poses back (`AnimPoseExtensions.get_anim_pose_at_frame`) before trusting a bake.
-
-## Python recipes (editor Python next to MCP, or a headless commandlet)
-
-`A` is `ue_anim` (`scripts/ue_anim.py`). All ran on 5.8.3.
+### A6. Two IK Rigs, a retargeter, ground snap, validation
 
 ```python
-# P1: a hand-keyed clip, a montage with a notify, root motion
-A.create_keyed_sequence("/Game/Anims/A_Nod", "/Game/Characters/Mannequins/Meshes/SK_Mannequin", 20, 30,
-                        {"head": [(20.0 * i / 20, 0, 0) for i in range(21)]})        # (pitch, yaw, roll) per key
-A.create_montage("/Game/Anims/A_Nod", "/Game/Anims/AM_Nod", [("Hits", 0.4, "AnimNotify_PlaySound")])
-A.set_montage_blend_out("/Game/Anims/AM_Nod", 0.0)
-A.ensure_root_motion(["/Game/Anims/A_Death_Copy"], True, "ANIM_FIRST_FRAME")
+# recipe: A6
+SRC, DST = "/Game/Characters/Mannequins/Meshes/SKM_Manny_Simple", "/Game/Characters/Mannequins/Meshes/SKM_Quinn_Simple"
+FOLDER, CLIP = "/Game/Retarget", "/Game/Characters/Mannequins/Anims/Death/MM_Death_Front_01"
+import json
+ref = lambda p: {"refPath": p + "." + p.rsplit("/", 1)[-1]}
+RT, IK, EV = "IKRigEditor.IKRetargeterToolset.", "IKRigEditor.IKRigToolset.", "IKRigEditor.IKRetargetEvaluationToolset."
+rigs = {}
+for side, mesh in (("Source", SRC), ("Target", DST)):
+    r = await call_tool(IK + "CreateIKRig", inPackagePath=FOLDER, inAssetName="IK_M_" + side)
+    await call_tool(IK + "SetSkeletalMesh", iKRig=r, skeletalMesh=ref(mesh))
+    ok = await call_tool(IK + "ApplyAutoGeneratedRetargetDefinition", iKRig=r)
+    rep = await call_tool(IK + "ApplyAutoFBIKWithReport", iKRig=r)
+    rigs[side] = {"ref": r, "auto": ok, "fbik": rep, "chains": len(await call_tool(IK + "GetRetargetChains", iKRig=r)),
+                  "root": await call_tool(IK + "GetRetargetRoot", iKRig=r)}
+unreal.AssetToolsHelpers.get_asset_tools().create_asset("RTG_M", FOLDER, unreal.IKRetargeter, unreal.IKRetargetFactory())
+rtg = ref(FOLDER + "/RTG_M")
+for side, mesh in (("Source", SRC), ("Target", DST)):
+    await call_tool(RT + "SetIKRig", retargeter=rtg, sourceOrTarget=side, iKRig=rigs[side]["ref"])
+    await call_tool(RT + "SetPreviewMesh", retargeter=rtg, sourceOrTarget=side, inPreviewMesh=ref(mesh))
+await call_tool(RT + "AddDefaultOps", retargeter=rtg)
+await call_tool(RT + "AutoMapChains", retargeter=rtg, autoMapType="Exact", bForceRemap=True)
+pose = await call_tool(RT + "CreateRetargetPose", retargeter=rtg, newPoseName="Aligned", sourceOrTarget="Target")
+await call_tool(RT + "AutoAlignAllBones", retargeter=rtg, sourceOrTarget="Target", method="ChainToChain")
+z0 = await call_tool(RT + "GetRootOffsetInRetargetPose", retargeter=rtg, sourceOrTarget="Target")
+await call_tool(RT + "SnapBoneToGround", retargeter=rtg, referenceBone="foot_l", sourceOrTarget="Target")
+z1 = await call_tool(RT + "GetRootOffsetInRetargetPose", retargeter=rtg, sourceOrTarget="Target")
+n = await call_tool(RT + "GetNumRetargetOps", retargeter=rtg)
+ops = [await call_tool(RT + "GetOpName", retargeter=rtg, inOpIndex=i) for i in range(n)]
+report = await call_tool(RT + "ValidateRetargeter", retargeter=rtg)
+pose60 = await call_tool(EV + "RetargetFrame", retargeter=rtg, sequence=ref(CLIP), frameIndex=20, overrideSetNames=[])
+for a in ("IK_M_Source", "IK_M_Target", "RTG_M"):
+    await call_tool("EditorToolset.AssetToolset.SaveAsset", assetPath=FOLDER + "/" + a)
+json.dumps({"rigs": rigs, "pose": pose, "root_offset": [z0, z1], "ops": ops, "report": report, "pose_keys": str(pose60)[:300]})
 ```
 
-Head pitch offsets read back 0, 10, 20 degrees at frames 0, 10, 20. A clip of N frames has N + 1
-keys (`AnimationLibrary.get_num_frames` counts intervals: 33 for a 1.1 s clip at 30 fps); the rate
-is on the data model (`seq.get_editor_property("data_model_interface").get_frame_rate()`), not on
-`AnimationLibrary`. `unreal.Rotator` positional order is (roll, pitch, yaw): build it with keywords.
-A montage from one clip has a `DefaultSlot` track, 0.25 s blend in and out, `blend_out_trigger_time`
--1.
+Both IK Rigs got 29 chains and the pelvis. The default stack is Pelvis Motion, FK Chains, Run IK
+Rig, Root Motion, Remap Curves. `ValidateRetargeter` reported ready with no error.
+
+- `SnapBoneToGround` works: a target root offset pushed to 12 cm came back to -0.14 with `foot_l`.
+  An unknown bone raises "Bone does not exist". It needs both preview meshes set first.
+- No tool creates the retargeter asset: use `IKRetargetFactory` in Python, as above.
+- The auto template returns without error and makes no chain on a skeleton it does not know: count
+  `GetRetargetChains`, then build chains with `AddRetargetChain` (`ue_anim.biped_chain_plan`).
+- `RetargetFrame` and `RetargetFrames` return the retargeted pose without writing an asset: compare
+  foot heights there before a batch.
+- Batch: `ue_anim.batch_retarget`, or `IKRetargetEvaluationToolset.RunBatchRetargetWithResults` [not
+  yet run].
+
+### A7. Read and edit an Animation Blueprint as text
 
 ```python
-# P2: IK Rigs, retargeter, batch retarget from Manny to a skeleton with other names
-A.create_ik_rig("/Game/Characters/Mannequins/Meshes/SKM_Manny_Simple", "/Game/Retarget/IK_Manny")       # template: 29 chains
-A.create_ik_rig("/Game/Imported/AnimChar/SKM_AnimChar", "/Game/Retarget/IK_AnimChar")                  # template finds 0: plan from the mesh
-A.create_retargeter("/Game/Retarget/RTG_Manny_AnimChar", "/Game/Retarget/IK_Manny", "/Game/Retarget/IK_AnimChar",
-                    "/Game/Characters/Mannequins/Meshes/SKM_Manny_Simple", "/Game/Imported/AnimChar/SKM_AnimChar")
-A.batch_retarget(["/Game/Characters/Mannequins/Anims/Death/MM_Death_Front_01"], "/Game/Characters/Mannequins/Meshes/SKM_Manny_Simple",
-                 "/Game/Imported/AnimChar/SKM_AnimChar", "/Game/Retarget/RTG_Manny_AnimChar", folder="/Game/Retarget/Out")
+# recipe: A7
+SRC, DST = "/Game/Characters/Mannequins/Anims/Unarmed/ABP_Unarmed", "/Game/Anims/ABP_Edit"
+import json
+D = "AnimBlueprintToolset.AnimBlueprintDslToolset."
+if not unreal.EditorAssetLibrary.does_asset_exist(DST):
+    unreal.EditorAssetLibrary.duplicate_asset(SRC, DST)
+r = await call_tool(D + "Read", assetPath=DST, scope="Locomotion")
+w = await call_tool(D + "Edit", assetPath=DST, scope="Locomotion", revision=r["revision"],
+                    edits=[{"oldString": ":`CrossfadeDuration` 0.3", "newString": ":`CrossfadeDuration` 0.25"}])
+r2 = await call_tool(D + "Read", assetPath=DST, scope="Locomotion")
+unreal.BlueprintEditorLibrary.compile_blueprint(unreal.load_asset(DST))
+unreal.EditorAssetLibrary.save_asset(DST)
+json.dumps({"edited": "`CrossfadeDuration` 0.25" in r2["dsl"], "revision_changed": r["revision"] != r2["revision"], "chars": len(r2["dsl"])})
 ```
 
-On a skeleton the auto template does not know (Hips1, AbdoBottom1, ShoulderLeft4, ElbowLeft,
-HeadEnd), `apply_auto_generated_retarget_definition` and `apply_auto_fbik` return without error and
-leave zero chains; `create_ik_rig` then builds the plan from the mesh (7 chains: Spine to the chest
-bone, Neck, Head, arms from the shoulder, legs). The default op stack is Pelvis Motion, FK Chains,
-Run IK Rig, Root Motion, Remap Curves. `run_batch_retarget` takes `IKRetargetBatchOperationInputs`
-with `assets_to_retarget` as AssetData, `ik_retarget_asset`, `target_path`; it returns AssetData.
-The retargeted death clip moved the target's hips 126 cm, as the source does.
+The whole ABP_Unarmed graph reads as 3,347 characters. The edit moved one transition's crossfade
+from 0.3 to 0.25 s, read back in the text, and the Blueprint compiled.
 
-```python
-# P3: imports with explicit options (Interchange)
-A.import_character(fbx, "/Game/Imported/Char")                     # mesh, skeleton, physics asset, clip, materials
-A.import_animations([fbx], "/Game/Imported/CharAnims", "/Game/Imported/Char/AnimatedCharacter_Skeleton")
-```
+- `scope` names one entry; leave it out for the whole asset. `Docs` gives the language,
+  `Schema(assetPath, nodeType)` the pins and properties of a node.
+- `Edit` replaces exact text and needs the `revision` of the last `Read`: read again after each
+  edit. An old one is refused with `[revision-mismatch]`.
+- A property at its default is not in the text: a crossfade of 0.2 s disappears from `Read`.
+- `Write` keeps each entry (graph, state machine) you omit. **Inside an entry you write, every node,
+  state or transition you leave out is deleted**, and every property you leave out returns to its
+  default (engine docs, not run). Start from the text `Read` gave, or use `Edit`.
+- `Schema` answered for `MotionMatching`, `BlendStack`, `OffsetRootBone`, `Steering`,
+  `OrientationWarping`, `StrideWarping`, `FootPlacement`, `ControlRig` and `Inertialization`. The
+  type is the node class without `AnimGraphNode_`: Pose History is `PoseSearchHistoryCollector`.
+- Work on a duplicate, compile, then scan the log (`ue_anim.compile_and_scan`).
 
-A refused import returns an empty list to Python and no exception; the reason is only in the log,
-which these helpers now return as `errors`. Two refusals seen: a clip that is not frame-aligned at a
-forced rate ("Animation length 4.958 is not compatible with import frame-rate 30 fps"; leave
-`sample_rate=None`, which sets `custom_bone_animation_sample_rate` 0, "find the best rate", and the
-24 fps clip imported with 119 frames), and a file whose bones are missing from the target skeleton
-("Unable to retrieve bone index for track").
+## Python beside the tools
 
-## When to use Python or a commandlet instead
+- `ue_anim.create_keyed_sequence(path, skeleton, frames, fps, tracks)` writes agent-made clips
+  through `AnimationDataController`. Keys of 0, 10 and 20 degrees read back at frames 0, 10 and 20.
+- `ue_anim.import_animations(..., sample_rate=30)` on a 24 fps clip of 4.958 s imports nothing and
+  raises nothing: "Animation length 4.958 is not compatible with import frame-rate 30 fps" is only
+  in the log. `sample_rate=None` keeps the source rate.
+- `ue_anim.create_ik_rig` falls back to a chain plan when the template makes 0 chains. 5.9 raises
+  "Goal does not exist" for a chain that names a missing goal: call `add_new_goal(goal, bone)`
+  first.
+- `ue_anim.create_montage`, `ensure_root_motion`, `add_pose_search_tag` (all five kinds),
+  `animbp_settings`, `compile_and_scan` and `review_sequence` ran on 5.9.0 too.
 
-- **Python only**: AnimSequence keys, montages, notifies, curves, root motion flags, IK Rig and
-  retargeter assets, batch retarget, Pose Search notify tags (`add_pose_search_tag`), AnimBP class
-  settings, imports with explicit pipelines, facts for the offline checks (`skeletal_mesh_facts`,
-  `anim_clip_facts`).
-- **Headless commandlet** (`ue_run.run_python`): the same, plus audits and disk checks after an MCP
-  session (`tests/code/unreal-animation/job_*.py`).
-- **GUI editor** [not yet run]: anything that needs a Control Rig evaluated (bakes, snapping, visual
-  review); offscreen did not evaluate it for a bake.
+## Signatures used above
 
-## Signatures (5.8.3 catalog, `gen_toolset_map.py`)
+Optional arguments end in `?`. Ask `describe_tools` for any other tool.
 
-### `PhysicsToolsets.PhysicsAssetToolset` (17 tools, describe is about 6378 tokens)
-
-- `AddBody(boneName: str, physicsAsset: Ref<PhysicsAsset>) -> None`
-- `AddConstraint(bone1Name: str, bone2Name: str, physicsAsset: Ref<PhysicsAsset>) -> None`
-- `CreateFromMesh(bAssignToMesh: bool, meshPath: str) -> Ref<PhysicsAsset>`
-- `GetBodyMassScale(boneName: str, physicsAsset: Ref<PhysicsAsset>) -> float`
-- `GetBodyNames(physicsAsset: Ref<PhysicsAsset>) -> [str]`
-- `GetBodyPhysicsMode(boneName: str, physicsAsset: Ref<PhysicsAsset>) -> enum(Default|Kinematic|Simulated)`
-- `GetBodyShapes(boneName: str, physicsAsset: Ref<PhysicsAsset>) -> [{PhysicsShapeInfo}]`
-- `GetConstraints(physicsAsset: Ref<PhysicsAsset>) -> [{PhysicsConstraintInfo}]`
-- `RemoveBody(boneName: str, physicsAsset: Ref<PhysicsAsset>) -> None`
-- `RemoveConstraint(bone1Name: str, bone2Name: str, physicsAsset: Ref<PhysicsAsset>) -> None`
-- `RemoveShape(boneName: str, physicsAsset: Ref<PhysicsAsset>, shapeName: str) -> None`
-- `SetBodyMassScale(boneName: str, massScale: float, physicsAsset: Ref<PhysicsAsset>) -> None`
-- `SetBodyPhysicsMode(boneName: str, mode: enum(Default|Kinematic|Simulated), physicsAsset: Ref<PhysicsAsset>) -> None`
-- `SetBox(boneName: str, center: {Vector}, extentX: float, extentY: float, extentZ: float, physicsAsset: Ref<PhysicsAsset>, rotation: {Rotator}, shapeName: str) -> None`
-- `SetCapsule(boneName: str, center: {Vector}, length: float, physicsAsset: Ref<PhysicsAsset>, radius: float, rotation: {Rotator}, shapeName: str) -> None`
-- `SetConstraintLimits(info: {PhysicsConstraintInfo}, physicsAsset: Ref<PhysicsAsset>) -> None`
-- `SetSphere(boneName: str, center: {Vector}, physicsAsset: Ref<PhysicsAsset>, radius: float, shapeName: str) -> None`
-
-### `animation_toolset.toolsets.controlrig.ControlRigTools` (44 tools, describe is about 27990 tokens)
-
-- `add_backward_solve_graph(control_rig: Ref<ControlRigBlueprint>, name?: str) -> Ref<RigVMGraph>`
-- `add_bone(control_rig: Ref<ControlRigBlueprint>, name: str, parent?: {RigElementKey}, transform?: {ToolsetTransform}) -> {RigElementKey}`
-- `add_control(control_rig: Ref<ControlRigBlueprint>, name: str, parent?: {RigElementKey}, settings?: {RigControlSettings}) -> {RigElementKey}`
-- `add_element(control_rig: Ref<ControlRigBlueprint>, element_type: str, name: str, parent?: {RigElementKey}, transform?: {ToolsetTransform}) -> {RigElementKey}`
-- `add_event_graph(control_rig: Ref<ControlRigBlueprint>, event_type: enum(FORWARD_SOLVE|BACKWARD_SOLVE|INTERACTION), name?: str) -> Ref<RigVMGraph>`
-- `add_event_node(control_rig: Ref<ControlRigBlueprint>, event_type: enum(FORWARD_SOLVE|BACKWARD_SOLVE|INTERACTION), graph: Ref<RigVMGraph>, position?: {Vector2D}) -> Ref<RigVMNode>`
-- `add_graph(control_rig: Ref<ControlRigBlueprint>, name: str) -> Ref<RigVMGraph>`
-- `add_interaction_graph(control_rig: Ref<ControlRigBlueprint>, name?: str) -> Ref<RigVMGraph>`
-- `add_null(control_rig: Ref<ControlRigBlueprint>, name: str, parent?: {RigElementKey}, transform?: {ToolsetTransform}) -> {RigElementKey}`
-- `add_variable(control_rig: Ref<ControlRigBlueprint>, default_value: str, is_public?: bool, is_read_only?: bool, name: str, type_path: str) -> None`
-- `add_variable_node(control_rig: Ref<ControlRigBlueprint>, graph: Ref<RigVMGraph>, is_getter?: bool, position?: {Vector2D}, variable_name: str) -> Ref<RigVMNode>`
-- `change_variable_type(control_rig: Ref<ControlRigBlueprint>, name: str, new_type: str) -> None`
-- `connect_pins(control_rig: Ref<ControlRigBlueprint>, graph: Ref<RigVMGraph>, source_pin: Ref<RigVMPin>, target_pin: Ref<RigVMPin>) -> None`
-- `create(path: str) -> Ref<ControlRigBlueprint>`
-- `create_node(control_rig: Ref<ControlRigBlueprint>, graph: Ref<RigVMGraph>, node_name: str, node_type: str, position?: {Vector2D}) -> Ref<RigVMNode>`
-- `delete_node(control_rig: Ref<ControlRigBlueprint>, graph: Ref<RigVMGraph>, node: Ref<RigVMNode>) -> None`
-- `disconnect_pins(control_rig: Ref<ControlRigBlueprint>, graph: Ref<RigVMGraph>, source_pin: Ref<RigVMPin>, target_pin: Ref<RigVMPin>) -> None`
-- `get_all_bones(control_rig: Ref<ControlRigBlueprint>) -> [{RigElementKey}]`
-- `get_all_controls(control_rig: Ref<ControlRigBlueprint>) -> [{RigElementKey}]`
-- `get_all_nulls(control_rig: Ref<ControlRigBlueprint>) -> [{RigElementKey}]`
-- `get_backward_solve_graph(control_rig: Ref<ControlRigBlueprint>) -> Ref<RigVMGraph>`
-- `get_children(control_rig: Ref<ControlRigBlueprint>, item: {RigElementKey}, recursive?: bool) -> [{RigElementKey}]`
-- `get_connected_pins(control_rig: Ref<ControlRigBlueprint>, pin: Ref<RigVMPin>) -> [Ref<RigVMPin>]`
-- `get_elements(control_rig: Ref<ControlRigBlueprint>, element_type?: enum(None|Bone|Null|+12)) -> [{RigElementKey}]`
-- `get_event_graph(control_rig: Ref<ControlRigBlueprint>, event_type: enum(FORWARD_SOLVE|BACKWARD_SOLVE|INTERACTION)) -> Ref<RigVMGraph>`
-- `get_forward_solve_graph(control_rig: Ref<ControlRigBlueprint>) -> Ref<RigVMGraph>`
-- `get_global_transform(control_rig: Ref<ControlRigBlueprint>, initial?: bool, item: {RigElementKey}) -> {ToolsetTransform}`
-- `get_graph(control_rig: Ref<ControlRigBlueprint>, graph_name: str) -> Ref<RigVMGraph>`
-- `get_interaction_graph(control_rig: Ref<ControlRigBlueprint>) -> Ref<RigVMGraph>`
-- `get_local_transform(control_rig: Ref<ControlRigBlueprint>, initial?: bool, item: {RigElementKey}) -> {ToolsetTransform}`
-- `get_node_position(control_rig: Ref<ControlRigBlueprint>, node: Ref<RigVMNode>) -> {Vector2D}`
-- `get_parent(control_rig: Ref<ControlRigBlueprint>, item: {RigElementKey}) -> {RigElementKey}`
-- `get_pin_value(control_rig: Ref<ControlRigBlueprint>, pin: Ref<RigVMPin>) -> str`
-- `get_variable(control_rig: Ref<ControlRigBlueprint>, name: str) -> {RigVMGraphVariableDescription}`
-- `import_bones_from_asset(control_rig: Ref<ControlRigBlueprint>, skeletal_mesh: Ref<SkeletalMesh>) -> [{RigElementKey}]`
-- `list_graphs(control_rig: Ref<ControlRigBlueprint>) -> [Ref<RigVMGraph>]`
-- `list_nodes(control_rig: Ref<ControlRigBlueprint>, graph: Ref<RigVMGraph>) -> [Ref<RigVMNode>]`
-- `list_pins(control_rig: Ref<ControlRigBlueprint>, node: Ref<RigVMNode>) -> [Ref<RigVMPin>]`
-- `list_variables(control_rig: Ref<ControlRigBlueprint>) -> [{RigVMGraphVariableDescription}]`
-- `remove_variable(control_rig: Ref<ControlRigBlueprint>, name: str) -> None`
-- `set_global_transform(control_rig: Ref<ControlRigBlueprint>, initial?: bool, item: {RigElementKey}, transform: {ToolsetTransform}) -> None`
-- `set_local_transform(control_rig: Ref<ControlRigBlueprint>, initial?: bool, item: {RigElementKey}, transform: {ToolsetTransform}) -> None`
-- `set_node_position(control_rig: Ref<ControlRigBlueprint>, graph: Ref<RigVMGraph>, node: Ref<RigVMNode>, position: {Vector2D}) -> None`
-- `set_pin_value(control_rig: Ref<ControlRigBlueprint>, graph: Ref<RigVMGraph>, pin: Ref<RigVMPin>, value: str) -> None`
-
-### `animation_toolset.toolsets.controlrig_sequencer.SequencerControlRigTools` (72 tools, describe is about 22245 tokens)
-
-- `add_layer_from_selection() -> int`
-- `bake_space(control_names: [str], control_rig_asset_path: str, end_frame: int, reduce_keys?: bool, sequence: Ref<LevelSequence>, start_frame: int, tolerance?: float) -> bool`
-- `bake_to_control_rig(binding: {MovieSceneBindingProxy}, control_rig_asset_path: str, reduce_keys?: bool, reset_controls?: bool, sequence: Ref<LevelSequence>, tolerance?: float) -> bool`
-- `blend_values_on_selected(blend_value: float, operation: str, sequence: Ref<LevelSequence>) -> bool`
-- `clear_selection() -> bool`
-- `collapse_anim_layers(control_rig_asset_path: str, reduce_keys?: bool, sequence: Ref<LevelSequence>, tolerance?: float) -> bool`
-- `delete_anim_layer(index: int) -> bool`
-- `delete_space(control_name: str, control_rig_asset_path: str, frame: int, sequence: Ref<LevelSequence>) -> bool`
-- `duplicate_anim_layer(index: int) -> int`
-- `export_fbx_from_rig(ascii?: bool, control_rig_asset_path: str, export_file_path: str, sequence: Ref<LevelSequence>) -> bool`
-- `find_or_create_track(binding: {MovieSceneBindingProxy}, control_rig_asset_path: str, is_layered?: bool, sequence: Ref<LevelSequence>) -> str`
-- `frame_selection() -> bool`
-- `get_actor_transform_at_frame(actor_name: str, frame: int, sequence: Ref<LevelSequence>) -> str`
-- `get_anim_layers() -> str`
-- `get_anim_mode_gizmo_scale() -> float`
-- `get_anim_mode_hide_manips() -> bool`
-- `get_anim_mode_hierarchy() -> bool`
-- `get_anim_mode_local_spaces() -> bool`
-- `get_anim_mode_nulls() -> bool`
-- `get_anim_mode_only_rig_sel() -> bool`
-- `get_bool(control_name: str, control_rig_asset_path: str, frame: int, sequence: Ref<LevelSequence>) -> bool`
-- `get_control_rigs(sequence: Ref<LevelSequence>) -> str`
-- `get_controls_info(control_rig_asset_path: str, sequence: Ref<LevelSequence>) -> str`
-- `get_controls_mask(control_name: str, section: Ref<MovieSceneSection>) -> bool`
-- `get_euler_transform(control_name: str, control_rig_asset_path: str, frame: int, sequence: Ref<LevelSequence>) -> str`
-- `get_float(control_name: str, control_rig_asset_path: str, frame: int, sequence: Ref<LevelSequence>) -> float`
-- `get_int(control_name: str, control_rig_asset_path: str, frame: int, sequence: Ref<LevelSequence>) -> int`
-- `get_position(control_name: str, control_rig_asset_path: str, frame: int, sequence: Ref<LevelSequence>) -> str`
-- `get_priority_order(control_rig_asset_path: str, sequence: Ref<LevelSequence>) -> int`
-- `get_rotator(control_name: str, control_rig_asset_path: str, frame: int, sequence: Ref<LevelSequence>) -> str`
-- `get_scale(control_name: str, control_rig_asset_path: str, frame: int, sequence: Ref<LevelSequence>) -> str`
-- `get_selected_controls(control_rig_asset_path: str, sequence: Ref<LevelSequence>) -> [str]`
-- `get_transform(control_name: str, control_rig_asset_path: str, frame: int, sequence: Ref<LevelSequence>) -> str`
-- `get_vector2d(control_name: str, control_rig_asset_path: str, frame: int, sequence: Ref<LevelSequence>) -> str`
-- `get_world_transform(control_name: str, control_rig_asset_path: str, frame: int, sequence: Ref<LevelSequence>) -> str`
-- `hide_all_controls(section: Ref<MovieSceneSection>) -> bool`
-- `import_fbx_to_rig(control_rig_asset_path: str, import_file_path: str, selected_controls: [str], sequence: Ref<LevelSequence>) -> bool`
-- `is_fk_control_rig(control_rig_asset_path: str, sequence: Ref<LevelSequence>) -> bool`
-- `is_layered_control_rig(control_rig_asset_path: str, sequence: Ref<LevelSequence>) -> bool`
-- `key_controls(control_names: [str], section: Ref<MovieSceneSection>) -> bool`
-- `key_controls_at_frames(control_names: [str], frames: [int], section: Ref<MovieSceneSection>) -> bool`
-- `load_anim_into_rig(anim_sequence_path: str, cr_section: Ref<MovieSceneSection>, key_reduce?: bool, reset_controls?: bool, start_frame?: int, tolerance?: float) -> bool`
-- `merge_anim_layers(indices: [int]) -> bool`
-- `mirror_selected_controls() -> bool`
-- `move_space(control_name: str, control_rig_asset_path: str, new_frame: int, old_frame: int, sequence: Ref<LevelSequence>) -> bool`
-- `reorder_anim_layers(new_index: int, old_index: int) -> bool`
-- `select_control(control_name: str, control_rig_asset_path: str, selected?: bool, sequence: Ref<LevelSequence>) -> bool`
-- `select_mirrored_controls() -> bool`
-- `set_anim_mode_gizmo_scale(scale: float) -> bool`
-- `set_anim_mode_hide_manips(hide: bool) -> bool`
-- `set_anim_mode_hierarchy(enabled: bool) -> bool`
-- `set_anim_mode_local_spaces(enabled: bool) -> bool`
-- `set_anim_mode_nulls(enabled: bool) -> bool`
-- `set_anim_mode_only_rig_sel(only_rig: bool) -> bool`
-- `set_bool(control_name: str, control_rig_asset_path: str, frame: int, sequence: Ref<LevelSequence>, set_key?: bool, value: bool) -> bool`
-- `set_controls_mask(control_names: [str], section: Ref<MovieSceneSection>, visible: bool) -> bool`
-- `set_euler_transform(control_name: str, control_rig_asset_path: str, frame: int, location_x?: float, location_y?: float, location_z?: float, rotation_pitch?: float, rotation_roll?: float, rotation_yaw?: float, scale_x?: float, scale_y?: float, scale_z?: float, sequence: Ref<LevelSequence>, set_key?: bool) -> bool`
-- `set_float(control_name: str, control_rig_asset_path: str, frame: int, sequence: Ref<LevelSequence>, set_key?: bool, value: float) -> bool`
-- `set_int(control_name: str, control_rig_asset_path: str, frame: int, sequence: Ref<LevelSequence>, set_key?: bool, value: int) -> bool`
-- `set_layered_mode(control_rig_asset_path: str, is_layered: bool, sequence: Ref<LevelSequence>) -> bool`
-- `set_position(control_name: str, control_rig_asset_path: str, frame: int, sequence: Ref<LevelSequence>, set_key?: bool, x?: float, y?: float, z?: float) -> bool`
-- `set_priority_order(control_rig_asset_path: str, order: int, sequence: Ref<LevelSequence>) -> bool`
-- `set_rotator(control_name: str, control_rig_asset_path: str, frame: int, pitch?: float, roll?: float, sequence: Ref<LevelSequence>, set_key?: bool, yaw?: float) -> bool`
-- `set_scale(control_name: str, control_rig_asset_path: str, frame: int, sequence: Ref<LevelSequence>, set_key?: bool, x?: float, y?: float, z?: float) -> bool`
-- `set_space(control_name: str, control_rig_asset_path: str, frame: int, sequence: Ref<LevelSequence>, space_target: str, space_type: str) -> bool`
-- `set_transform(control_name: str, control_rig_asset_path: str, frame: int, location_x?: float, location_y?: float, location_z?: float, rotation_pitch?: float, rotation_roll?: float, rotation_yaw?: float, sequence: Ref<LevelSequence>, set_key?: bool) -> bool`
-- `set_vector2d(control_name: str, control_rig_asset_path: str, frame: int, sequence: Ref<LevelSequence>, set_key?: bool, x?: float, y?: float) -> bool`
-- `set_world_transform(control_name: str, control_rig_asset_path: str, frame: int, location_x?: float, location_y?: float, location_z?: float, rotation_pitch?: float, rotation_roll?: float, rotation_yaw?: float, sequence: Ref<LevelSequence>, set_key?: bool) -> bool`
-- `show_all_controls(section: Ref<MovieSceneSection>) -> bool`
-- `snap_control_rig(control_names: [str], control_rig_asset_path: str, end_frame: int, keep_offset?: bool, sequence: Ref<LevelSequence>, snap_position?: bool, snap_rotation?: bool, snap_scale?: bool, start_frame: int, target_actor_name: str) -> bool`
-- `tween_control_rig(control_rig_asset_path: str, sequence: Ref<LevelSequence>, tween_value: float) -> bool`
-- `zero_transforms(include_channels?: bool, selection_only?: bool) -> bool`
-
-### `editor_toolset.toolsets.skeletal_mesh.SkeletalMeshTools` (22 tools, describe is about 8480 tokens)
-
-- `add_socket(bone_name: str, mesh: Ref<SkeletalMesh>, socket_name: str) -> Ref<SkeletalMeshSocket>`
-- `assign_physics_asset(mesh: Ref<SkeletalMesh>, physics_asset: Ref<PhysicsAsset>) -> bool`
-- `get_bone_children(bone_name: str, mesh: Ref<SkeletalMesh>) -> [str]`
-- `get_bone_names(mesh: Ref<SkeletalMesh>) -> [str]`
-- `get_bone_parent(bone_name: str, mesh: Ref<SkeletalMesh>) -> str`
-- `get_bounds(mesh: Ref<SkeletalMesh>) -> {BoxSphereBounds}`
-- `get_lod_count(mesh: Ref<SkeletalMesh>) -> int`
-- `get_material(mesh: Ref<SkeletalMesh>, slot_name: str) -> Ref<MaterialInterface>`
-- `get_material_slots(mesh: Ref<SkeletalMesh>) -> [str]`
-- `get_morph_target_names(mesh: Ref<SkeletalMesh>) -> [str]`
-- `get_physics_asset(mesh: Ref<SkeletalMesh>) -> Ref<PhysicsAsset>`
-- `get_section_count(lod_index?: int, mesh: Ref<SkeletalMesh>) -> int`
-- `get_skeleton(mesh: Ref<SkeletalMesh>) -> Ref<Skeleton>`
-- `get_socket_bone(mesh: Ref<SkeletalMesh>, socket_name: str) -> str`
-- `get_socket_names(mesh: Ref<SkeletalMesh>) -> [str]`
-- `get_socket_transform(mesh: Ref<SkeletalMesh>, socket_name: str) -> {ToolsetTransform}`
-- `get_vertex_count(lod_index?: int, mesh: Ref<SkeletalMesh>) -> int`
-- `import_file(asset_name: str, create_physics_asset?: bool, folder_path: str, import_animations?: bool, import_materials?: bool, import_textures?: bool, skeleton?: Ref<Skeleton>, source_file: str) -> [Ref<Object>]`
-- `remove_socket(mesh: Ref<SkeletalMesh>, socket_name: str) -> bool`
-- `rename_socket(mesh: Ref<SkeletalMesh>, new_name: str, old_name: str) -> bool`
-- `set_material(material: Ref<MaterialInterface>, mesh: Ref<SkeletalMesh>, slot_name: str) -> bool`
-- `set_socket_transform(mesh: Ref<SkeletalMesh>, socket_name: str, transform: {ToolsetTransform}) -> None`
-
-### `animation_toolset.toolsets.import_export.SequencerImportExportTools` (6 tools, describe is about 3612 tokens)
-
-- `export_anim_sequence(anim_sequence: Ref<AnimSequence>, binding: {MovieSceneBindingProxy}, create_link?: bool, sequence: Ref<LevelSequence>, world: Ref<World>) -> bool`
-- `export_fbx(bindings: [{MovieSceneBindingProxy}], fbx_file_path: str, override_options?: Ref<FbxExportOption>, sequence: Ref<LevelSequence>, world: Ref<World>) -> bool`
-- `get_linked_anim_sequences(sequence: Ref<LevelSequence>) -> [str]`
-- `get_linked_level_sequence(anim_sequence: Ref<AnimSequence>) -> str`
-- `import_fbx(bindings: [{MovieSceneBindingProxy}], fbx_file_path: str, import_settings: Ref<MovieSceneUserImportFBXSettings>, sequence: Ref<LevelSequence>, world: Ref<World>) -> bool`
-- `link_anim_sequence(anim_sequence: Ref<AnimSequence>, binding: {MovieSceneBindingProxy}, sequence: Ref<LevelSequence>) -> bool`
-
-### `animation_toolset.toolsets.keyframing.SequencerKeyframingTools` (22 tools, describe is about 6464 tokens)
-
-- `add_key_bool(channel_name: str, frame: int, section: Ref<MovieSceneSection>, value: bool) -> bool`
-- `add_key_float(channel_name: str, frame: int, interpolation: str, section: Ref<MovieSceneSection>, value: float) -> bool`
-- `add_key_integer(channel_name: str, frame: int, section: Ref<MovieSceneSection>, value: int) -> bool`
-- `add_key_string(channel_name: str, frame: int, section: Ref<MovieSceneSection>, value: str) -> bool`
-- `bake_channel_keys(channel_name: str, end_frame: int, section: Ref<MovieSceneSection>, start_frame: int) -> [float]`
-- `close_curve_editor() -> bool`
-- `curve_editor_empty_selection() -> bool`
-- `curve_editor_select_keys(channel: {SequencerChannelProxy}, indices: [int]) -> bool`
-- `get_channel_names(section: Ref<MovieSceneSection>) -> [str]`
-- `get_curve_editor_selected_keys(channel: {SequencerChannelProxy}) -> [int]`
-- `get_default_value(channel_name: str, section: Ref<MovieSceneSection>) -> float`
-- `get_keys(channel_name: str, section: Ref<MovieSceneSection>) -> str`
-- `get_keys_by_index(channel_name: str, indices: [int], section: Ref<MovieSceneSection>) -> str`
-- `get_selected_channels() -> [{SequencerChannelProxy}]`
-- `get_selected_key_channels() -> [{SequencerChannelProxy}]`
-- `is_curve_editor_open() -> bool`
-- `is_curve_shown(channel: {SequencerChannelProxy}) -> bool`
-- `open_curve_editor() -> bool`
-- `remove_key_at_frame(channel_name: str, frame: int, section: Ref<MovieSceneSection>) -> bool`
-- `select_channels(channels: [{SequencerChannelProxy}]) -> bool`
-- `set_default_value(channel_name: str, section: Ref<MovieSceneSection>, value: float) -> bool`
-- `show_curve(channel: {SequencerChannelProxy}, show: bool) -> bool`
+- `EditorToolset.SkeletalMeshToolset`: `GetBoneNames(mesh)`,
+  `AddSocket(mesh, socketName, boneName)`,
+  `SetSocketTransform(mesh, socketName, translation?, rotation?, scale?)`.
+- `IKRigEditor.IKRigToolset`: `CreateIKRig(inPackagePath, inAssetName)`,
+  `SetSkeletalMesh(iKRig, skeletalMesh)`, `ApplyAutoGeneratedRetargetDefinition(iKRig)`,
+  `GetRetargetChains(iKRig)`,
+  `AddRetargetChain(iKRig, chainName, startBoneName, endBoneName, goalName)`,
+  `SetRetargetRoot(iKRig, rootBoneName)`.
+- `IKRigEditor.IKRetargeterToolset`: `SnapBoneToGround(retargeter, referenceBone, sourceOrTarget)`,
+  `AutoMapChains(retargeter, autoMapType, bForceRemap, inOpName?)` with `Exact`, `Fuzzy` or `Clear`,
+  `CreateRetargetPose(retargeter, newPoseName, sourceOrTarget)`,
+  `AutoAlignAllBones(retargeter, sourceOrTarget, method?)`.
+- `ControlRigEditor.ControlRigSequencerEditorLibrary`:
+  `FindOrCreateControlRigTrackFromReference(world, levelSequence, inRef, inBinding, bIsLayeredControlRig?)`,
+  `SetLocalControlRigEulerTransform(levelSequence, controlRig, controlName, frame, value, timeUnit?, bSetKey?)`,
+  `CreateLinkedAnimSequence(binding, packagePath?, assetName?)`, `BakeToControlRigFromReference`
+  [not yet run].
+- `AnimBlueprintToolset.AnimBlueprintDslToolset`: `Read(assetPath, scope?)`,
+  `Edit(assetPath, revision, edits, scope?)`, `Schema(assetPath, nodeType)`, `Docs()`,
+  `Write(assetPath, dsl, scope?)`.

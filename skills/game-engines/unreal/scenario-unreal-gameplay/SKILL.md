@@ -1,6 +1,6 @@
 ---
 name: scenario-unreal-gameplay
-description: 'Use when building or debugging UE5 gameplay: a character with double jump or dash, abilities with cooldowns, enemy AI that patrols, chases and attacks, a health bar or HUD; Blueprint graphs through Epic''s MCP BlueprintTools DSL, UMG widgets, data tables, gameplay tags, Gameplay Effects, StateTree parameters, PIE and automation tests from an agent; choosing Blueprint vs C++, GAS or not, StateTree vs Behavior Tree; Enhanced Input, replication, save games; "Blueprints are slow", Tick, casts and hard references; "ability won''t activate", "enemy ignores the player"; or gameplay tests with injected input.'
+description: 'Use when building or debugging Unreal Engine 5.9 (or 5.8) gameplay: a character with double jump or dash, abilities with cooldowns, enemy AI that patrols, chases and attacks, a health bar or HUD; Blueprint graphs as text through Epic''s MCP server, UMG widgets, data tables, gameplay tags, Gameplay Effects, building a StateTree or Behavior Tree, PIE and automation tests from an agent; choosing Blueprint vs C++, GAS or not, StateTree vs Behavior Tree; Enhanced Input, replication, save games; "Blueprints are slow", Tick, casts and hard references; "ability won''t activate", "enemy ignores the player"; or gameplay tests with injected input.'
 license: MIT
 ---
 
@@ -14,11 +14,11 @@ skills, load it with `skill_get` (Scenario MCP) or ask the user to install it
 (https://github.com/scenario-labs/skills#install); unattended, proceed from tool schemas and flag
 the gap.
 
-**REQUIRED BACKGROUND:** scenario-unreal-expert (channels, review loop, 5.8 traps). Read Epic's
-in-editor BlueprintBasics skill (through `ToolsetRegistry.AgentSkillToolset`) before writing graphs.
+**REQUIRED BACKGROUND:** scenario-unreal-expert (channels, review loop, engine traps).
 
-**Status (2026-10-21):** what ran in Unreal and what did not:
-[`references/sources.md`](references/sources.md).
+**Status (2026-12-28, 5.9.0, macOS 27.3, Apple silicon):** the MCP recipes, the in-editor helpers,
+the C++ scaffold build, and the hero (double jump, dash, cooldown, damage, health bar) ran. The C++
+enemy, melee and multiplayer checks have not: [`references/sources.md`](references/sources.md).
 
 ## Stance (the expert delta)
 
@@ -59,46 +59,43 @@ in-editor BlueprintBasics skill (through `ToolsetRegistry.AgentSkillToolset`) be
 
 ## Establish first
 
-| Input                                             | Why it changes the plan                                                                          | Default when silent                                                                                       |
-| ------------------------------------------------- | ------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------- |
-| Single player or multiplayer, listen or dedicated | ASC placement, replication mode, prediction, test matrix                                         | single player, authority checks from day one                                                              |
-| C++ toolchain                                     | Xcode 26.6 built a 5.8.3 code project (run); Epic lists 26.1.1 as recommended, 26.4 incompatible | C++ when Xcode is present; else Blueprint DSL plus data                                                   |
-| Channel                                           | an open editor with Epic's MCP, or none                                                          | MCP toolsets for assets and graphs, headless jobs for bulk and audits                                     |
-| Scale                                             | tens of actors vs hundreds of interactables vs thousands of movers                               | actors; Instanced Actors, then Mass (KBn62trwkLw [00:01:06])                                              |
-| Feel targets                                      | jump height, dash distance, cooldown, speeds                                                     | ask; untouched CharacterMovement defaults "feel like an Unreal tutorial project" (IaU2Hue-ApI [00:23:39]) |
-| Character and level inputs                        | skeleton, montages, notifies; nav bounds, player starts                                          | from scenario-unreal-animation and scenario-unreal-world-building                                         |
+| Input                                             | Why it changes the plan                                             | Default when silent                                                                                       |
+| ------------------------------------------------- | ------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
+| Single player or multiplayer, listen or dedicated | ASC placement, replication mode, prediction, test matrix            | single player, authority checks from day one                                                              |
+| C++ toolchain                                     | Xcode 27.3 built a 5.9.0 code project (run); Epic recommends 26.1.1 | C++ when Xcode is present; else Blueprint DSL plus data                                                   |
+| Channel                                           | an open editor with Epic's MCP, or none                             | MCP toolsets for assets and graphs, headless jobs for bulk and audits                                     |
+| Scale                                             | tens of actors vs hundreds of interactables vs thousands of movers  | actors; Instanced Actors, then Mass (KBn62trwkLw [00:01:06])                                              |
+| Feel targets                                      | jump height, dash distance, cooldown, speeds                        | ask; untouched CharacterMovement defaults "feel like an Unreal tutorial project" (IaU2Hue-ApI [00:23:39]) |
+| Character and level inputs                        | skeleton, montages, notifies; nav bounds, player starts             | from scenario-unreal-animation and scenario-unreal-world-building                                         |
 
-## Authoring surfaces (run on 5.8.3)
+## Authoring surfaces (run on 5.9.0)
 
-- **Epic MCP first** for Blueprints (`BlueprintTools`: create, variables, functions,
-  `write_graph_dsl`, compile), widgets (`UMGToolSet`), data tables, gameplay tags, automation tests,
-  PIE start and stop, and any property Python refuses (`ObjectTools.set_properties`). Four or more
-  toolset calls in a row go through one `ProgrammaticToolset.execute_tool_script` (recipes 1, 2, 3,
-  8 and 9 of [`references/mcp-gameplay.md`](references/mcp-gameplay.md); recipe 9 is a pickup with
-  components, overlap, cast, int variables and DestroyActor, with node ids and pins that work).
-  Argument JSON, traps, signatures: same file; do not `describe_toolset` (BlueprintTools alone is
-  about 26k tokens).
-- **Python** (headless `ue_run.run_python`, or the Python toolset next to MCP) for Blueprint
-  children and CDO defaults, Enhanced Input with modifiers, widget trees, CSV tables, audits,
-  console commands and `Input.+key` injection, and creating GE and StateTree assets. Epic's toolsets
-  have no console tool.
-- **Hybrid steps:** GE tag components and modifiers, StateTree parameters and PIE player count are
-  writable only through `ObjectTools`; the helpers return the exact calls (`rep["object_tools"]`,
-  `configure_play`, `state_tree_parameter_values`).
-- **No API found:** states and transitions of a new StateTree. Duplicate a template tree (the
-  engine's Combat, Shooter, SideScroller and TwinStick variants ship them) or do one GUI pass from
-  the spec.
+- **Epic MCP first**, batched in one `execute_python` with `await call_tool("Toolset.Tool", ...)`.
+  Recipes, arguments and traps: [`references/mcp-gameplay.md`](references/mcp-gameplay.md). Do not
+  describe `BlueprintToolset` whole (about 46k tokens).
+  - Blueprint classes, variables, function graphs: `BlueprintToolsets.BlueprintToolset`. Logic as
+    text: `BlueprintToolsets.BlueprintDslToolset` (`Write`, `Read`, `Edit`).
+  - Widgets: `UMGEditor.WidgetBlueprintEditorSubsystem`. Behavior Trees and blackboards:
+    `AIModuleToolset.BehaviorTreeToolset`. Injected input: `InputToolset.InputToolset.ApplyInput`.
+  - Data tables, gameplay tags, automation tests, PIE, console commands, and any property Python
+    refuses (`EditorToolset.ObjectToolset.SetProperties`).
+- **Python** (the same `execute_python`, or headless `ue_run.run_python`) for CDO defaults, Enhanced
+  Input with modifiers, CSV tables, audits, and whole StateTrees: schema, states, tasks and
+  transitions.
+- **Hybrid step:** GE tag components and modifiers go through `SetProperties`;
+  `create_gameplay_effect` returns the exact calls (`rep["object_tools"]`).
+- **On 5.8** the toolset names, arguments and DSL differ, and no route creates StateTree states: use
+  [`references/mcp-gameplay-5.8.md`](references/mcp-gameplay-5.8.md).
 
-## Workflow
+## Steps
 
-1. **Probe once per engine.** `job_00_gameplay_probe.py` (headless, about 35 s): classes,
-   properties, Python names, cvars. GATE: `probe.json`; every `PROBE_CLASSES` entry true.
+1. **Probe once per engine.** `ue_gameplay.probe()` in the editor: classes, properties, Python
+   names. GATE: every `PROBE_CLASSES` entry true.
 2. **Decide.** `ue_gameplay.decide(spec)`: data placement, Blueprint vs C++, GAS or not, AI system,
    ASC placement, replication, UI. GATE: every datum has owner, replication and survival (respawn,
    map change, streaming).
 3. **Scaffold project and config.** `ue_env.enable_plugins`; tags through
-   `GameplayTagsToolset.AddTag` (always pass `comment` and `tagSource: "DefaultGameplayTags.ini"`)
-   or `add_gameplay_tags_ini`;
+   `GameplayTagsToolset.AddTag` (`tagSource: "DefaultGameplayTags.ini"`) or `add_gameplay_tags_ini`;
    `AbilitySystem.Fix.GameplayEffects.ReturnAssetTagsViaGetOwnedGameplayTags=0` under
    `[ConsoleVariables]` (default 2). GATE: `config_verdict` clean.
 4. **C++ layer.** `cpp_scaffold()`, `patch_build_cs()` (adds the modules and
@@ -109,9 +106,9 @@ in-editor BlueprintBasics skill (through `ToolsetRegistry.AgentSkillToolset`) be
    controller Blueprint holding the tree, `auto_possess_ai` placed or spawned; `apply_input_plan`;
    GE assets then their `object_tools` calls; widgets. GATE: `ge_plan_verdict`, `audit_gameplay()`,
    `ai_setup_verdict` clean.
-6. **Graphs.** Small logic: `BlueprintTools` DSL, then `read_graph_dsl` and `compile_blueprint`.
-   Trees: spec checked by `statetree_spec_verdict`, template duplicated, parameters per enemy. GATE:
-   Blueprints compile with `warnings_as_errors`; read-back matches intent.
+6. **Graphs.** Small logic: DSL `Write`, then `Read` and `CompileBlueprint`. Trees: spec checked by
+   `statetree_spec_verdict`, built in Python, parameters per enemy. GATE: Blueprints compile with
+   `bWarningsAsErrors`; read-back matches intent.
 7. **Test in isolation, then the chain.** Fixed-magnitude GE from the console
    (`AbilitySystem.Effect.Apply`), `showdebug abilitysystem`, the gameplay debugger on each AI,
    `gas_log_triage`; then `pie_scenario` (latent job, or `start_on_tick` in a running editor) and
@@ -119,48 +116,39 @@ in-editor BlueprintBasics skill (through `ToolsetRegistry.AgentSkillToolset`) be
    from the parameters (`analyze_jump`, `dash_expected_cm`, `analyze_cooldown`,
    `state_sequence_verdict`, `health_bar_verdict`). GATE: every scenario passes; no stuck ability;
    no unplanned root entry.
-8. **Persist and check from disk.** `AssetTools.save_assets` before stopping the editor; a headless
+8. **Persist and check from disk.** `AssetToolset.SaveAsset` before stopping the editor; a headless
    job that reloads and asserts the values. GATE: the reload agrees.
 9. **Evidence and measure.** Screenshots (offscreen editor), `stat game`, `dumpticks`
    (`tick_verdict`), `stat slate` with Global Invalidation off and on, an Insights trace before any
    rewrite (`rewrite_gate`). GATE: tick census justified; rewrites only for hot-set functions.
 
-## Live traps (run on 5.8.3)
+## Live traps (run on 5.9.0 unless marked)
 
-- Object refs need the object path: `/Game/X/BP.BP`, not `/Game/X/BP`. A Blueprint's graph is
-  `/Game/X/BP.BP:GraphName`; a Blueprint-added component template is `...BP_C:Name_GEN_VARIABLE`.
-- A new Actor Blueprint holds unconnected BeginPlay, `Collision|EventActorBeginOverlap` and Tick
-  nodes: write into them, do not add duplicates.
-- DSL: another Blueprint's members are `Class|BPHero|GetCoins` (`:self` the cast result). Function
-  names resolve across Blueprints: name them uniquely. Pass pins by keyword on member calls (a
-  positional literal binds to `self` and is lost); an unknown pin errors with the real pin list; a
-  type mismatch silently inserts a conversion; `read_graph_dsl` output is not always valid input;
-  the bool `bUsed` getter is `Variables|Default|GetUsed`; widget getters appear only after
-  `ToggleWidgetAsVariable` and a compile; `remove_variable` turns getters into literal 0 and still
-  compiles.
+- Object refs need both parts, `/Game/X/BP.BP`; a Blueprint-added component template is
+  `...BP_C:Name_GEN_VARIABLE`. DSL tools take the asset path, `/Game/X/BP`.
+- DSL call heads are references (`self.ScaledHeal`, `KismetSystemLibrary.PrintString`,
+  `/Game/X/BP_Y.Coins`), never palette ids. An unknown pin errors with the real pin list; a type
+  mismatch silently inserts a conversion; `RemoveVariable` deletes the nodes that used it and still
+  compiles. Read back.
+- `SetProperties` takes `values` as a JSON string, and refuses the defaults of native classes.
 - Python names differ from C++: `AbilitySystemLibrary`, `GameplayTagLibrary`, `WidgetLibrary`,
-  `SystemLibrary`; C++ bool properties drop the `b` (`orient_rotation_to_movement`), Blueprint
-  variables keep their exact names (`HealAmount`, `bUsed`). TargetTags and AssetTags GE components
-  and `LevelEditorPlaySettings` are not exposed (`unreal.load_class` finds them; `ObjectTools`
-  writes them).
-- `ObjectTools.set_properties` wants `values` as a JSON string: a JSON object returns ok with
-  `false` and sets nothing.
-- A sphere's scaled radius uses the smallest scale axis (a TriggerSphere of 40 at scale 2, 2, 0.5
-  reads 20): attach triggers to an unscaled root.
-- No MCP tool creates a level (the catalog has `load_level` and `create_level_instance`): make
-  levels in Python, graphs over MCP.
-- Enhanced Input 5.8 keeps mappings in `default_key_mappings.mappings`: write the struct back or
-  modifiers and triggers vanish silently.
-- GE modifier magnitudes refuse Python writes ("cannot be edited on instances"); `ObjectTools`
-  accepts the lowerCamel JSON that `get_properties` returns.
-- `StateTreeFactory` cannot get a schema outside the GUI: Python `create_asset` returns None.
-  Property bags have no Python setters.
-- `GameplayTagsToolset.AddTag` without `comment` writes the tool's own description as DevComment; an
-  unknown `tagSource` creates nothing and returns null.
-- PIE runs in a headless (`-nullrhi`) editor: `StartPIE {"options": {"warmupSeconds": 2.0}}`, then
-  `Input.+key SpaceBar` on the game world jumps the character; two players by setting
-  `PlayNumberOfClients` and `PlayNetMode` through `ObjectTools`.
-- A commandlet can exit 1 after a good run: judge by its result envelope.
+  `SystemLibrary`; C++ bool properties drop the `b`, Blueprint variables keep their exact names. The
+  TargetTags and AssetTags GE components are not exposed: `SetProperties` writes them.
+- GE modifier magnitudes refuse Python writes ("cannot be edited on instances"): `SetProperties`
+  accepts the JSON that `GetProperties` returns, minus the parts `fixed_magnitude_values` drops.
+- StateTree parameters: `SetProperties` on the reference returns true, yet the tree keeps its
+  default, because the override is not marked. Use `set_state_tree_parameters`.
+- Enhanced Input keeps mappings in `default_key_mappings.mappings`: write the struct back or
+  modifiers and triggers vanish silently (seen on 5.8.3; `apply_input_plan` handles it).
+- `load_level` discards unsaved changes to the open level: save first.
+- PIE runs headless (`-nullrhi`): `StartPIE`, then `ApplyInput` with a key or an Input Action. Two
+  players: `configure_play` before `StartPIE`.
+- A new test file is found only after an editor restart, and `RunTests` with an unknown name returns
+  a total of 0, not an error: check the total.
+- Live Coding is Windows only. On macOS and Linux close the editor and build.
+- A sphere's scaled radius uses the smallest scale axis: attach triggers to an unscaled root
+  (5.8.3).
+- A commandlet can exit 1 after a good run: judge by its result envelope (5.8.3).
 
 ## Numbers
 
@@ -173,9 +161,8 @@ in-editor BlueprintBasics skill (through `ToolsetRegistry.AgentSkillToolset`) be
 | GetAllActorsOfClass fine for a few dozen results per frame; WithTag and WithInterface scan every actor | world size                                        | Arnbjornsson [00:37:17], [00:38:56]      |
 | 20 active enemies cap; async path offset 0.2 to 0.5 s; 1 dangerous or up to 3 weak attackers           | Lords of the Fallen, per player                   | Bruno [00:16:25], [00:15:20], [00:38:40] |
 | Lyra modal push repainted 207 widgets; 25 after the fix                                                | paint count                                       | Albert [00:35:03]                        |
-| Jump apex h = v^2 / 2g: 127.6 cm at JumpZVelocity 500, gravity 980; measured 127.4 cm in headless PIE  | Third Person template                             | physics, run on 5.8.3                    |
-| Ground dash = speed x duration + exit coast (about 24 cm from 600 cm/s)                                | GroundFriction 8, BrakingDecelerationWalking 2048 | engine model [added, verify]             |
-| Scaffold build 67 s; probe 35 s; MCP recipes 116 s with editor start                                   | this Mac, load about 90                           | run on 5.8.3                             |
+| Jump apex h = v^2 / 2g: 127.6 cm at JumpZVelocity 500, gravity 980; measured 127.5 cm in headless PIE  | Third Person template                             | physics, run on 5.9.0                    |
+| Ground dash = speed x duration + exit coast: 623.6 cm derived, 619.5 cm measured (3000 cm/s, 0.2 s)    | GroundFriction 8, BrakingDecelerationWalking 2048 | engine model, run on 5.9.0               |
 
 ## Quality gates
 
@@ -199,12 +186,12 @@ in-editor BlueprintBasics skill (through `ToolsetRegistry.AgentSkillToolset`) be
 | Ability never ends; Delay inside it          | cannot re-trigger                                               | End Ability on every path; Wait Delay                    |
 | SetByCaller GE applied from the console      | zero damage                                                     | fixed-magnitude twin                                     |
 | Querying GE granted tags                     | reactions fire on wrong effects                                 | asset tags; asset-tag cvar at 0                          |
-| Cooldown tags set on the deprecated GE field | no component, no tag granted                                    | TargetTags component through `ObjectTools`               |
+| Cooldown tags set on the deprecated GE field | no component, no tag granted                                    | TargetTags component through `SetProperties`             |
 | Enter conditions trusted to be polled        | enemy keeps chasing inside attack range                         | event or On Tick transition on the running state         |
 | C++ controller class on the enemy CDO        | enemy stands still                                              | controller Blueprint holding the tree; placed or spawned |
-| Guessed node ids or pin names                | tool errors, silent conversions                                 | `find_node_types`, `get_node_type_pins`, read back       |
+| Guessed node ids or pin names                | tool errors, silent conversions                                 | `FindNodeReferences`, `Schema`, read back                |
 | UMG property binding, widget Tick            | per-frame cost; frozen under invalidation                       | events from the attribute delegate                       |
-| Editor stopped before saving                 | work lost                                                       | `save_assets`, then a reload check                       |
+| Editor stopped before saving                 | work lost                                                       | `SaveAsset`, then a reload check                         |
 | Rewrite from a stat hunch                    | effort, no gain                                                 | Insights trace, `rewrite_gate`                           |
 | Hand-picked test threshold                   | a correct build fails                                           | derive it from the parameters                            |
 
@@ -220,30 +207,29 @@ in-editor BlueprintBasics skill (through `ToolsetRegistry.AgentSkillToolset`) be
   movement model before motion matching data (DeVoe FLDXtAV7qsw [00:07:01]); to
   scenario-unreal-pipeline-automation: the automation tests for CI.
 
-## UE 5.8 notes
+## Version notes (5.9 unless marked)
 
-- Replicated properties auto-register (5.6); Iris Production Ready for licensees, generic
-  replication still default; Mover still Experimental.
-- Enhanced Input unified with Common UI; Combo trigger deprecated; `UPlayerMappableInputConfig`
-  deprecated (5.3).
-- GAS: NonInstanced abilities deprecated (5.5); cooldown GE validation (5.7,
-  `AbilitySystem.WarnCooldownEffectWithoutTags` default 1); debug commands under
-  `AbilitySystem.Ability` and `AbilitySystem.Effect`.
+- From 5.9 source, not run: `HasReceivedEffectWithPredictedKey` is now
+  `HasReceivedEffectOfClassWithPredictedKey`; Mover (Experimental) renamed `OnStart` and `OnEnd` to
+  `OnActivated` and `OnDeactivated`; `RewindDebugger.DebugRender.*` console names are now
+  `UE.DebugDraw.*`, without aliases; Iris is Beta, generic replication still the default.
+- Replicated properties auto-register (5.6). The Combo trigger (5.8), `UPlayerMappableInputConfig`
+  (5.3) and NonInstanced abilities (5.5) are deprecated.
+- Cooldown GE validation (5.7, `AbilitySystem.WarnCooldownEffectWithoutTags` default 1).
 - StateTree: Task Control Flow and scheduled ticks (5.6); Rewind Debugger track (5.7); start state
-  by tag (5.8); `StateTreeTools` reads trees over MCP.
-- Blueprint: IsA (Soft) (5.5); empty Tick free (5.6); `BlueprintGraphEditor` and `BlueprintTools`
-  DSL (5.8).
+  by tag (5.8).
+- Blueprint: IsA (Soft) (5.5); empty Tick free (5.6).
 
 ## References
 
-- `references/mcp-gameplay.md`: Epic MCP intent table, nine live recipes with JSON and scripts,
-  traps, when to use Python, signatures, BlueprintBasics reconciliation.
-- [`references/procedures.md`](references/procedures.md): code, test path and status per procedure;
-  authoring surfaces (P15).
+- `references/mcp-gameplay.md`: which tool for which intent, ten live recipes as scripts, traps,
+  when to use Python (5.9). `references/mcp-gameplay-5.8.md`: the same for 5.8.
+- [`references/procedures.md`](references/procedures.md): code and status per procedure; authoring
+  surfaces (P15).
 - [`references/expert-notes.md`](references/expert-notes.md): principles by expert, with timestamps.
 - [`references/critique.md`](references/critique.md): the rubric for the agent's own output.
 - [`references/gui-paths.md`](references/gui-paths.md): editors and menus for the GUI residue.
-- `references/sources.md`: every source with best timestamps.
+- `references/sources.md`: every source with best timestamps; verification status.
 - [`scripts/ue_gameplay.py`](scripts/ue_gameplay.py): decisions, scaffolds, lint, verdicts, trace
-  analysis, in-editor helpers (run on 5.8.3);
-  [`scripts/ue_gameplay_cpp.py`](scripts/ue_gameplay_cpp.py): C++ templates (compiled on 5.8.3).
+  analysis, in-editor helpers (5.9 and 5.8);
+  [`scripts/ue_gameplay_cpp.py`](scripts/ue_gameplay_cpp.py): C++ templates (compiled on 5.9.0).

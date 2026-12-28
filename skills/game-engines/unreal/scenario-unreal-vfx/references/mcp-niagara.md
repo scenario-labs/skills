@@ -1,575 +1,367 @@
-# Niagara and Dataflow through Epic's Unreal MCP (5.8.3)
+# Niagara and Dataflow through Epic's Unreal MCP (5.9.0)
 
-Lookup file for `scenario-unreal-vfx`. Read the table, copy the JSON. Every recipe below ran on
-5.8.3 (2026-10-21) through `ue_mcp.Mcp` in `tests/code/unreal-vfx/live_mcp_recipes.py` (it copies
-the arena project, saves a review level and one Effect Type with a headless Python job, starts its
-own editor, runs R1 to R10, saves, stops; exit 0 only if all pass). It passed headless (49 s) and
-offscreen (103 s). Nothing here needs `describe_toolset`: `NiagaraToolset_System` alone costs about
-112,601 tokens to describe.
+Lookup file for `scenario-unreal-vfx`. Read the table, copy the call. Every recipe ran on 5.9.0
+(2026-12-28) in an offscreen editor on macOS, unless its line says otherwise. On 5.8 read
+[`mcp-niagara-5.8.md`](mcp-niagara-5.8.md): the Niagara tool names are the same, several arguments
+and all the level, actor, object and asset toolsets are not.
 
-Toolset names (full): `NiagaraToolsets.NiagaraToolset_System`,
-`NiagaraToolsets.NiagaraToolset_Component`, `NiagaraToolsets.NiagaraToolset_Assets`,
-`NiagaraToolsets.NiagaraToolset_Blueprint`, `NiagaraToolsets.NiagaraToolset_Info`,
-`DataflowAgent.DataflowAgentToolset`. Placement and saving use
-`editor_toolset.toolsets.scene.SceneTools`, `...actor.ActorTools`, `...object.ObjectTools`,
-`...asset.AssetTools`.
+Nothing here needs `describe_toolsets`: `NiagaraToolset_System` with schemas costs about 121,000
+tokens. For one unlisted tool, call
+`describe_tools {"tool_names": ["NiagaraToolsets.NiagaraToolset_System.GetEmitterSchema"]}`.
+
+Toolsets: `NiagaraToolsets.NiagaraToolset_System` (46 tools), `_Component`, `_Assets`, `_Blueprint`,
+`_Info`; `DataflowAgent.DataflowAgentToolset` (23) and `DataflowEditor.DataflowScriptingSubsystem`
+(47, not used here). Placement and saving: `EditorToolset.LevelToolset`, `.ActorToolset`,
+`.ObjectToolset`, `.AssetToolset`. The `AllToolsets` plugin loads them all; nothing to add to the
+`.uproject`. Epic marks them Experimental.
 
 ## 1. Intent to tool
 
-| Intent                                          | Toolset and tool                                                                                          | Notes (run on 5.8.3 unless marked)                                                                                                                                                                                                      |
-| ----------------------------------------------- | --------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| New system from a template                      | System `CreateNiagaraSystem`                                                                              | templates under `/Niagara/DefaultAssets/Templates/Systems/` (RadialBurst, DirectionalBurst, SimpleExplosion, AttributeReaderTrails, ...); emitter templates under `.../Templates/Emitters/` (Fountain, SimpleSpriteBurst, Minimal, ...) |
-| What is in a system                             | System `GetSystemSummary`, `GetEmitterSummary`                                                            | small; `GetEmitterTopology` returned about 52 KB per emitter, use it only to find module and input names                                                                                                                                |
-| Add an emitter                                  | System `AddEmitter`                                                                                       | `templateEmitter` is an emitter asset, not a system                                                                                                                                                                                     |
-| Add a renderer                                  | System `AddRenderer`, then `SetRendererData`                                                              | returns `rendererIndex`; renderer classes `/Script/Niagara.Niagara<Kind>RendererProperties`                                                                                                                                             |
-| Module input value                              | System `SetStackInputData` / `GetStackInputData` / `GetModuleInputValues`                                 | typed value, see section 3; hidden inputs are refused                                                                                                                                                                                   |
-| User parameter                                  | System `AddUserVariables`, `GetUserVariables`                                                             | "Radius" and "User.Radius" both land as `User.Radius`                                                                                                                                                                                   |
-| Bind an input to a parameter                    | System `SetStackInputData` with `NiagaraExt_StackInputData_Linked`                                        | linking to a name that does not exist silently creates that User parameter                                                                                                                                                              |
-| Sim target, bounds, pool, Effect Type           | System `SetEmitterData`, `SetSystemData`                                                                  | `propertyValues` is a JSON string; a partial object merges                                                                                                                                                                              |
-| Errors after an edit                            | System `GetSystemCompileState`, `GetStackIssues`, `ApplyStackIssueFix`                                    | in a headless editor too, never a commandlet; wait until `bIsCompiling` is false                                                                                                                                                        |
-| Find a module or dynamic input                  | Assets `FindNiagaraScripts`, `GetNiagaraScriptDigest`; System `GetModuleSchemaFromAsset`                  | `name` is a substring ("Curl" finds CurlNoiseForce)                                                                                                                                                                                     |
-| Enum names                                      | Info `UEnum_Info`                                                                                         | gives `NewEnumerator0`-style names and display names                                                                                                                                                                                    |
-| Place in a level                                | SceneTools `add_to_scene_from_asset`; ActorTools `get_components`                                         | spawns a NiagaraActor with `NiagaraComponent0`                                                                                                                                                                                          |
-| Set a parameter on a placed effect              | Component `SetVariable` / `GetVariable` / `GetUserVariables`                                              | wrong type or unknown name: accepted, adds a stray override                                                                                                                                                                             |
-| Effect Type caps (cull distance, instance caps) | ObjectTools `get_properties` / `set_properties` on the Effect Type                                        | Python cannot reach these fields (R8, section 6)                                                                                                                                                                                        |
-| Blueprint wrapper                               | Blueprint `ConstructNiagaraBPWrapperFromSystem`                                                           | ran once in a probe, not in the recipe file                                                                                                                                                                                             |
-| Geometry Collection with a Dataflow             | Dataflow `ListDataflowTemplatesForAssetClass`, `CreateDataflowCompatibleAssetFromTemplate`, `SetVariable` | outputs are JSON text: parse them                                                                                                                                                                                                       |
-| Save                                            | AssetTools `save_assets`                                                                                  | `asset_paths` are package paths, no `.Name` suffix                                                                                                                                                                                      |
+| Intent                         | Toolset and tool                                                             | Notes                                                               |
+| ------------------------------ | ---------------------------------------------------------------------------- | ------------------------------------------------------------------- |
+| New system from a template     | System `CreateNiagaraSystem`                                                 | template refs under `/Niagara/DefaultAssets/Templates/Systems`      |
+| What is in it                  | System `GetSystemSummary`, `GetEmitterSummary`                               | `GetEmitterTopology` is tens of KB                                  |
+| Add an emitter, a renderer     | System `AddEmitter`, `AddRenderer`, `SetRendererData`                        | classes `/Script/Niagara.Niagara<Kind>RendererProperties`           |
+| Module input value             | System `SetStackInputData`, `GetStackInputData`, `GetModuleInputValues`      | typed value (section 3); hidden inputs are refused                  |
+| User parameter                 | System `AddUserVariables`, `GetUserVariables`, `RemoveUserVariables`         | "Radius" and "User.Radius" both land as `User.Radius`               |
+| Bind an input to a parameter   | System `SetStackInputData` with `NiagaraExt_StackInputData_Linked`           | an unknown name silently creates that User parameter                |
+| Sim target, bounds, pool, type | System `SetEmitterData`, `SetSystemData`                                     | `propertyValues` is a JSON string; a partial object merges          |
+| Errors after an edit           | System `GetSystemCompileState`, `GetStackIssues`, `ApplyStackIssueFix`       | full or headless editor, not a commandlet; wait for the compile     |
+| Find a module                  | Assets `FindNiagaraScripts`, `GetNiagaraScriptDigest`                        | `name` is a substring ("Curl" finds CurlNoiseForce)                 |
+| Enum names                     | Info `UEnum_Info`                                                            | `NewEnumerator0`-style names with display names                     |
+| Place in a level               | LevelToolset `AddToSceneFromAsset`; ActorToolset `GetComponents`             | a NiagaraActor with `NiagaraComponent0`                             |
+| Parameter on a placed effect   | Component `SetVariable`, `GetVariable`, `GetUserVariables`                   | wrong type or name: accepted, adds a stray override                 |
+| Effect Type caps               | ObjectToolset `SetProperties`, `GetProperties` on the Effect Type            | Python struct fields do not reach them                              |
+| Geometry Collection            | Dataflow `CreateDataflowCompatibleAssetFromTemplate`, `SetVariable`          | some outputs are JSON text: parse them                              |
+| Frame of an effect             | Python `ue_vfx.capture_ages`, or `SceneCaptureToolset.Capture` after advance | a placed effect does not tick by itself in an offscreen editor (R9) |
+| Cvars, console                 | `Engine.ConsoleSubsystem` `SearchCVars`, `GetCVarValue`, `RunConsoleCommand` | partial names work in the two search tools only                     |
+| Save                           | AssetToolset `SaveAsset`, LevelToolset `SaveCurrentLevel`                    | one asset per call                                                  |
 
-Not covered by the toolset (Epic's in-editor NiagaraFundamentalsSkill says so; not tested here):
-Lightweight Emitters and Niagara Data Channels. Use templates, the GUI (`gui-paths.md`) or say so.
+Epic's in-editor Niagara skill says the toolset does not cover Lightweight Emitters and Data
+Channels (not tested here): use templates or the GUI (`gui-paths.md`), or say so.
 
-## 2. Signature lines
+## 2. Signatures used below
 
-Generated with
-`python3 <skills>/scenario-unreal-expert/scripts/gen_toolset_map.py tests/arena/mcp-catalog-5.8.3 Niagara Dataflow`.
-`Ref<X>` is `{"refPath": "/Path/Asset.Asset"}`; `?` marks an optional argument.
+`Ref<X>` is `{"refPath": "/Path/Asset.Asset"}`: a bare package path (`/Game/VFX/NS_X`) is refused.
+`?` marks an optional argument. `StackRef` is
+`{system: Ref, emitterName, simulationStage, scriptName, moduleName, inputNameStack: [str], rendererIndex}`:
+send only the keys the call needs. Script names: `SystemSpawnScript`, `SystemUpdateScript`,
+`EmitterSpawnScript`, `EmitterUpdateScript`, `ParticleSpawnScript`, `ParticleUpdateScript`.
+**Changed from 5.8**: the reference argument is now named after its kind (bold lines).
 
-### `DataflowAgent.DataflowAgentToolset` (22 tools, describe is about 6089 tokens)
+System:
 
-- `AddCommentBox(color?: {LinearColor}, comment?: str, graph: Ref<Dataflow>, nodes: [Ref<DataflowEdNode>]) -> str`
-- `AddNode(graph: Ref<Dataflow>, jsonParams: str, nodeName: str, typeName: str, x?: int, y?: int) -> Ref<DataflowEdNode>`
-- `AddVariable(graph: Ref<Dataflow>, name: str, type: str) -> bool`
-- `AssignDataflowTemplate(asset: Ref<Object>, templateId: str) -> bool`
-- `ConnectNodePins(fromNode: Ref<DataflowEdNode>, fromPin: str, toNode: Ref<DataflowEdNode>, toPin: str) -> bool`
-- `CreateDataflowCompatibleAsset(className: str, name: str, path?: str) -> str`
-- `CreateDataflowCompatibleAssetFromTemplate(className: str, name: str, path: str, templateId: str) -> str`
-- `CreateGraph(name: str, path: str) -> str`
-- `DisconnectNodePins(fromNode: Ref<DataflowEdNode>, fromPin: str, toNode: Ref<DataflowEdNode>, toPin: str) -> None`
-- `GetGraphStructure(graph: Ref<Dataflow>) -> str`
-- `GetNodeInfo(node: Ref<DataflowEdNode>) -> str`
-- `GetNodeTypeSchema(typeName: str) -> str`
-- `ListDataflowCompatibleAssetTypes() -> str`
-- `ListDataflowTemplatesForAssetClass(bIncludeBlank?: bool, className: str) -> str`
-- `ListNodeTypes(bCommonOnly?: bool) -> str`
-- `ListVariables(graph: Ref<Dataflow>) -> str`
-- `RemoveCommentBox(commentId: str, graph: Ref<Dataflow>) -> None`
-- `RemoveNode(graph: Ref<Dataflow>, node: Ref<DataflowEdNode>) -> None`
-- `RemoveVariable(graph: Ref<Dataflow>, name: str) -> None`
-- `RepositionNode(node: Ref<DataflowEdNode>, x: int, y: int) -> None`
-- `SetVariable(graph: Ref<Dataflow>, name: str, value: str) -> bool`
-- `UpdateNode(jsonParams: str, node: Ref<DataflowEdNode>) -> None`
+- `CreateNiagaraSystem(assetName, assetPath, templateSystem: Ref) -> Ref`
+- `GetSystemSummary(system)`, `GetSystemData(system)`, `GetSystemCompileState(system)`,
+  `GetStackIssues(system)`, `GetUserVariables(system)`
+- `SetSystemData(system, systemData: {propertyValues: str})`
+- `AddEmitter(system, emitterName, templateEmitter: Ref)`
+- **`RemoveEmitter(emitterRef: StackRef)`**, **`GetEmitterSummary(emitterRef)`**,
+  **`SetEmitterData(emitterRef, emitterData: {propertyValues: str})`**
+- `AddRenderer(newRendererLocation: StackRef, rendererClass: Ref) -> {rendererIndex, ...}`
+- **`SetRendererData(rendererRef, rendererData: {propertyValues: str})`**,
+  **`RemoveRenderer(rendererRef)`**
+- **`GetModuleInputValues(moduleRef)`**, **`GetModuleSchema(moduleRef)`**,
+  **`RemoveModule(moduleRef)`**
+- **`GetStackInputData(stackInputRef)`**,
+  **`SetStackInputData(stackInputRef, inputData: InstancedValue)`**
+- `AddUserVariables(system, variablesToAdd: [{name, type, description, defaultValue}])`
+- `RemoveUserVariables(system, variablesToRemove: [{name, type}])`
+- `ApplyStackIssueFix(system, issueId, fixId) -> {applyResult: {bApplied}, postFixIssues}`
 
-### `NiagaraToolsets.NiagaraToolset_Assets` (3 tools, describe is about 2586 tokens)
+Component: `SetVariable(component: Ref, variable: {name, type, value})`,
+`GetVariable(component, var: {name, type})`, `GetUserVariables(component)`.
 
-- `FindNiagaraScripts(bIncludeDeprecated: bool, bRecursive: bool, folderPath: str, moduleUsageBitmask: int, name: str, usages: [enum(Function|Module|DynamicInput|+10)], visibilities: [enum(Invalid|Unexposed|Library|Hidden)]) -> [{AssetData}]`
-- `GetAssetDiscoveryInfo() -> [{NiagaraToolsetAssetDiscoveryGroup}]`
-- `GetNiagaraScriptDigest(objectPath: str) -> {NiagaraExt_ScriptDigest}`
+Dataflow: `ListDataflowTemplatesForAssetClass(className, bIncludeBlank?)`,
+`CreateDataflowCompatibleAssetFromTemplate(className, name, path, templateId)`,
+`GetGraphStructure(graph: Ref)`, `ListVariables(graph)`, `SetVariable(graph, name, value: str)`.
 
-### `NiagaraToolsets.NiagaraToolset_Blueprint` (2 tools, describe is about 1045 tokens)
+Results:
 
-- `ConstructNiagaraBPWrapperFromComponent(component: Ref<NiagaraComponent>, newAssetPath: str, parentClass: Ref<Object>) -> Ref<Blueprint>`
-- `ConstructNiagaraBPWrapperFromSystem(newAssetPath: str, parentClass: Ref<Object>, system: Ref<NiagaraSystem>) -> Ref<Blueprint>`
+- `GetStackIssues`:
+  `{issues: [{issueId, severity: Error|Warning|Info, shortDescription, fixes: [{fixId, description}], location}], numErrors, numWarnings, numInfos}`.
+- `GetSystemCompileState`:
+  `{aggregateStatus: Unknown|Dirty|Error|UpToDate|..., bHasErrors, bIsCompiling, scripts: [{scriptName, emitterName, lastCompileStatus, compileEvents}]}`.
 
-### `NiagaraToolsets.NiagaraToolset_Component` (4 tools, describe is about 11416 tokens)
-
-- `GetUserVariables(component: Ref<NiagaraComponent>) -> [{NiagaraExt_VariableInst}]`
-- `GetVariable(component: Ref<NiagaraComponent>, var: {NiagaraExt_Variable}) -> {NiagaraExt_VariableInst}`
-- `SetSystem(bResetExistingOverrideParameters: bool, niagaraComponent: Ref<NiagaraComponent>, system: Ref<NiagaraSystem>) -> None`
-- `SetVariable(component: Ref<NiagaraComponent>, variable: {NiagaraExt_VariableInst}) -> None`
-
-### `NiagaraToolsets.NiagaraToolset_Info` (1 tools, describe is about 288 tokens)
-
-- `UEnum_Info(enum: Ref<Enum>) -> str`
-
-### `NiagaraToolsets.NiagaraToolset_System` (46 tools, describe is about 112601 tokens)
-
-- `AddEmitter(emitterName: str, system: Ref<NiagaraSystem>, templateEmitter: Ref<NiagaraEmitter>) -> {NiagaraExt_EmitterTopology}`
-- `AddModule(moduleAsset: Ref<NiagaraScript>, moduleLocationRef: {NiagaraExt_StackItemReference}) -> {NiagaraExt_ModuleTopology}`
-- `AddRenderer(newRendererLocation: {NiagaraExt_StackItemReference}, rendererClass: Ref<NiagaraRendererProperties>) -> {NiagaraExt_RendererRef}`
-- `AddSetParameterEntry(entry: {NiagaraExt_SetParameterEntry}, moduleRef: {NiagaraExt_StackItemReference}) -> {NiagaraExt_ModuleTopology}`
-- `AddSetParametersModule(moduleLocationRef: {NiagaraExt_StackItemReference}, parameters: [{NiagaraExt_SetParameterEntry}]) -> {NiagaraExt_ModuleTopology}`
-- `AddUserVariables(system: Ref<NiagaraSystem>, variablesToAdd: [{NiagaraExt_UserVariable}]) -> None`
-- `ApplyStackIssueFix(fixId: str, issueId: str, system: Ref<NiagaraSystem>) -> {NiagaraToolset_ApplyStackIssueFixResult}`
-- `CreateNiagaraSystem(assetName: str, assetPath: str, templateSystem: Ref<NiagaraSystem>) -> Ref<NiagaraSystem>`
-- `GetAvailableDynamicInputs(type: {ToolsetNiagaraTypeDefinition}) -> [Ref<NiagaraScript>]`
-- `GetDataInterfaceSchema(dataInterfaceClass: Ref<NiagaraDataInterface>) -> {NiagaraExt_DataInterfaceSchema}`
-- `GetDynamicInputChain(stackInputRef: {NiagaraExt_StackItemReference}) -> {NiagaraToolsetInstancedValue}`
-- `GetDynamicInputSchema(dynamicInputReference: {NiagaraExt_StackItemReference}) -> {NiagaraExt_DynamicInputSchema}`
-- `GetDynamicInputSchemaFromAsset(dynamicInputAsset: Ref<NiagaraScript>) -> {NiagaraExt_DynamicInputSchema}`
-- `GetEmitterData(emitterRef: {NiagaraExt_StackItemReference}) -> {NiagaraExt_EmitterData}`
-- `GetEmitterInputValues(emitterRef: {NiagaraExt_StackItemReference}) -> [{NiagaraExt_ModuleInputValues}]`
-- `GetEmitterSchema() -> {NiagaraExt_EmitterSchema}`
-- `GetEmitterSummary(emitterRef: {NiagaraExt_StackItemReference}) -> {NiagaraExt_EmitterSummary}`
-- `GetEmitterTopology(emitterRef: {NiagaraExt_StackItemReference}) -> {NiagaraExt_EmitterTopology}`
-- `GetModuleInputValues(moduleRef: {NiagaraExt_StackItemReference}) -> {NiagaraExt_ModuleInputValues}`
-- `GetModuleSchema(moduleReference: {NiagaraExt_StackItemReference}) -> {NiagaraExt_ModuleSchema}`
-- `GetModuleSchemaFromAsset(moduleAsset: Ref<NiagaraScript>) -> {NiagaraExt_ModuleSchema}`
-- `GetModuleTopology(moduleRef: {NiagaraExt_StackItemReference}) -> {NiagaraExt_ModuleTopology}`
-- `GetRendererData(rendererRef: {NiagaraExt_StackItemReference}) -> {NiagaraExt_RendererData}`
-- `GetRendererSchema(rendererClass: Ref<NiagaraRendererProperties>) -> {NiagaraExt_RendererSchema}`
-- `GetScriptStackInputValues(scriptRef: {NiagaraExt_StackItemReference}) -> [{NiagaraExt_ModuleInputValues}]`
-- `GetScriptStackTopology(scriptRef: {NiagaraExt_StackItemReference}) -> {NiagaraExt_ScriptStackTopology}`
-- `GetStackInputData(stackInputRef: {NiagaraExt_StackItemReference}) -> {NiagaraToolsetInstancedValue}`
-- `GetStackInputSchema(inputReference: {NiagaraExt_StackItemReference}) -> {NiagaraExt_StackInputSchema}`
-- `GetStackInputTopology(stackInputRef: {NiagaraExt_StackItemReference}) -> {NiagaraExt_StackInputTopology}`
-- `GetStackIssues(system: Ref<NiagaraSystem>) -> {NiagaraExt_StackIssues}`
-- `GetSystemCompileState(system: Ref<NiagaraSystem>) -> {NiagaraExt_SystemCompileState}`
-- `GetSystemData(system: Ref<NiagaraSystem>) -> {NiagaraExt_SystemData}`
-- `GetSystemDependencies(system: Ref<NiagaraSystem>) -> {NiagaraExt_SystemDependencies}`
-- `GetSystemSchema() -> {NiagaraExt_SystemSchema}`
-- `GetSystemSummary(system: Ref<NiagaraSystem>) -> {NiagaraExt_SystemSummary}`
-- `GetUserVariables(system: Ref<NiagaraSystem>) -> {NiagaraExt_UserVariables}`
-- `RemoveEmitter(emitterToRemove: {NiagaraExt_StackItemReference}) -> None`
-- `RemoveModule(moduleToRemove: {NiagaraExt_StackItemReference}) -> None`
-- `RemoveRenderer(rendererToRemove: {NiagaraExt_StackItemReference}) -> None`
-- `RemoveSetParameterEntry(moduleRef: {NiagaraExt_StackItemReference}, parameterName: str) -> None`
-- `RemoveUserVariables(system: Ref<NiagaraSystem>, variablesToRemove: [{NiagaraExt_Variable}]) -> None`
-- `SetEmitterData(emitter: {NiagaraExt_StackItemReference}, emitterData: {NiagaraExt_EmitterData}) -> None`
-- `SetModuleEnabled(bEnabled: bool, moduleRef: {NiagaraExt_StackItemReference}) -> None`
-- `SetRendererData(renderer: {NiagaraExt_StackItemReference}, rendererData: {NiagaraExt_RendererData}) -> None`
-- `SetStackInputData(inputData: {NiagaraToolsetInstancedValue}, stackInputRef: {NiagaraExt_StackItemReference}) -> {NiagaraToolsetInstancedValue}`
-- `SetSystemData(system: Ref<NiagaraSystem>, systemData: {NiagaraExt_SystemData}) -> None`
-
-Struct shapes used above:
-
-- `NiagaraExt_StackItemReference {system: Ref, emitterName, scriptName, moduleName, inputNameStack: [str], rendererIndex: int}`:
-  send only the keys the call needs. Script names: `SystemSpawnScript`, `SystemUpdateScript`,
-  `EmitterSpawnScript`, `EmitterUpdateScript`, `ParticleSpawnScript`, `ParticleUpdateScript`.
-- `NiagaraToolsetInstancedValue {struct: Ref<ScriptStruct>, value: {...}}`: the struct names the
-  value type (section 3).
-- `ToolsetNiagaraTypeDefinition {classStructOrEnum: Ref}`, for example
-  `{"classStructOrEnum": {"refPath": "/Script/Niagara.NiagaraFloat"}}`.
-- `NiagaraExt_UserVariable {name, type, description, defaultValue: InstancedValue}`;
-  `NiagaraExt_VariableInst {name, type, value}`.
-- `NiagaraExt_StackIssues {issues: [{issueId, severity: Error|Warning|Info, shortDescription, longDescription, fixes: [{fixId, description, style}], location}], numErrors, numWarnings, numInfos}`.
-- `NiagaraExt_SystemCompileState {aggregateStatus: Unknown|Dirty|Error|UpToDate|..., bHasErrors, bHasWarnings, bIsCompiling, bIsStale, scripts: [{scriptName, emitterName, lastCompileStatus, errorSummary, compileEvents: [{severity, message}]}]}`.
-
-## 3. Value shapes for SetStackInputData (all run on 5.8.3)
+## 3. Value shapes for SetStackInputData (all run)
 
 ```json
 {"struct": {"refPath": "/Script/Niagara.NiagaraInt32"}, "value": {"value": 40}}
 {"struct": {"refPath": "/Script/Niagara.NiagaraFloat"}, "value": {"value": 0.6}}
-{"struct": {"refPath": "/Script/Niagara.NiagaraBool"}, "value": {"value": 1}}
 {"struct": {"refPath": "/Script/CoreUObject.LinearColor"}, "value": {"r": 4.0, "g": 1.2, "b": 0.2, "a": 1.0}}
 {"struct": {"refPath": "/Script/NiagaraEditor.NiagaraExt_StackInputData_Enum"},
  "value": {"enum": {"refPath": "/Niagara/Enums/ENiagara_LifetimeMode.ENiagara_LifetimeMode"}, "enumName": "ENiagara_LifetimeMode::NewEnumerator0"}}
 {"struct": {"refPath": "/Script/NiagaraEditor.NiagaraExt_StackInputData_Linked"},
  "value": {"linkedVariable": {"name": "User.Radius", "type": {"classStructOrEnum": {"refPath": "/Script/Niagara.NiagaraFloat"}}}}}
-{"struct": {"refPath": "/Script/NiagaraEditor.NiagaraExt_StackInputData_HlslExpression"}, "value": {"hlslExpression": "Engine.Owner.Velocity.z * 0.01"}}
+{"struct": {"refPath": "/Script/NiagaraEditor.NiagaraExt_StackInputData_HlslExpression"}, "value": {"hlslExpression": "0.4 + 0.2 * abs(sin(Engine.Time))"}}
 ```
 
-The `NiagaraBool` line and the valid HLSL expression were not run (R9 ran a broken one); the others
-were. Read the current value first (`GetStackInputData`) when unsure: it returns the same shape,
-including the enum asset for an enum input. `UEnum_Info` on that enum lists
-`NewEnumerator0 = Direct Set`, `NewEnumerator1 = Random` for the lifetime mode.
+`/Script/Niagara.NiagaraBool` reads back as `{"value": 0}` (seen, not set). When unsure, read the
+current value with `GetStackInputData`: it has the same shape, with the enum asset for an enum
+input. `NiagaraExt_StackInputData_Unsupported` in `GetModuleInputValues` marks an inactive input.
 
-## 4. Recipes (run live, `live_mcp_recipes.py`)
+## 4. The rule that saves an edit: retry a call that did not run
 
-Shorthand: `SYS = {"refPath": "/Game/VFX/Recipes/NS_Recipe.NS_Recipe"}`; `ref(...)` is a
-`NiagaraExt_StackItemReference` with `system: SYS` plus the keys shown.
+While shaders compile or a level opens, 5.9 answers any tool with "Not run: the Unreal Editor is
+running a slow task, which blocks editor tools. This call made no changes." This comes right after
+most Niagara edits. A missed `SaveAsset` or link then looks like a finished step. Check every answer
+for that text, wait one second, send the same call again (1.5 to 4 s here).
 
-**R1. System from a template, then its summary** (2 calls).
+## 5. Recipes as `execute_python` scripts
 
-```json
-NiagaraToolset_System.CreateNiagaraSystem {"assetName": "NS_Recipe", "assetPath": "/Game/VFX/Recipes",
-  "templateSystem": {"refPath": "/Niagara/DefaultAssets/Templates/Systems/RadialBurst.RadialBurst"}}
-NiagaraToolset_System.GetSystemSummary {"system": SYS}
-```
-
-Returns the new `refPath`; the summary lists emitters RibbonTrailFollower, OmnidirectionalBurst,
-Ribbon_Trail_Leader, all CPUSim.
-
-**R2. Add an emitter and a Light renderer; GPU breaks it; fix from the stack** (11 calls).
-
-```json
-AddEmitter {"system": SYS, "emitterName": "Sparks", "templateEmitter": {"refPath": "/Niagara/DefaultAssets/Templates/Emitters/Fountain.Fountain"}}
-AddRenderer {"newRendererLocation": {"system": SYS, "emitterName": "Sparks"}, "rendererClass": {"refPath": "/Script/Niagara.NiagaraLightRendererProperties"}}
-SetRendererData {"renderer": {"system": SYS, "emitterName": "Sparks", "rendererIndex": 1}, "rendererData": {"propertyValues": "{\"RadiusScale\": 0.5}"}}
-SetEmitterData {"emitter": {"system": SYS, "emitterName": "Sparks"}, "emitterData": {"propertyValues": "{\"SimTarget\": \"GPUComputeSim\"}"}}
-GetSystemCompileState {"system": SYS}            (repeat until bIsCompiling is false)
-GetStackIssues {"system": SYS}
-ApplyStackIssueFix {"system": SYS, "issueId": "<issues[i].issueId>", "fixId": "<issues[i].fixes[0].fixId>"}
-```
-
-The error is "Renderer incompatible with chosen Sim Target in Emitter Properties." and its fix
-"Change Sim Target to CPUSim"; after it, `postFixIssues.numErrors` is 0 and `GetEmitterSummary` says
-CPUSim.
-
-**R3. Module inputs: int, enum, then the float it unhides, color** (9 calls).
-
-```json
-SetStackInputData {"stackInputRef": ref(emitterName="OmnidirectionalBurst", scriptName="EmitterUpdateScript", moduleName="SpawnBurst_Instantaneous", inputNameStack=["Spawn Count"]), "inputData": <NiagaraInt32 40>}
-SetStackInputData {"stackInputRef": ref("Sparks", "ParticleSpawnScript", "InitializeParticle", ["Lifetime Mode"]), "inputData": <Enum NewEnumerator0>}
-SetStackInputData {"stackInputRef": ref("Sparks", "ParticleSpawnScript", "InitializeParticle", ["Lifetime"]), "inputData": <NiagaraFloat 0.6>}
-SetStackInputData {"stackInputRef": ref("Sparks", "ParticleSpawnScript", "InitializeParticle", ["Color"]), "inputData": <LinearColor>}
-GetModuleInputValues {"moduleRef": ref("Sparks", "ParticleSpawnScript", "InitializeParticle")}
-```
-
-Setting `Lifetime` before the mode is refused: "Refusing to set input 'Lifetime': input is hidden by
-static-switch / conditional logic ...". An Int32 value on that float input is refused: "Type
-mismatch for input 'Lifetime': expected 'NiagaraFloat' but got 'NiagaraInt32'".
-
-**R4. User parameters and a linked input** (4 calls).
-
-```json
-AddUserVariables {"system": SYS, "variablesToAdd": [
-  {"name": "Radius", "type": {"classStructOrEnum": {"refPath": "/Script/Niagara.NiagaraFloat"}}, "description": "damage radius, cm",
-   "defaultValue": {"struct": {"refPath": "/Script/Niagara.NiagaraFloat"}, "value": {"value": 300.0}}},
-  {"name": "Tint", "type": {"classStructOrEnum": {"refPath": "/Script/CoreUObject.LinearColor"}}, "description": "",
-   "defaultValue": {"struct": {"refPath": "/Script/CoreUObject.LinearColor"}, "value": {"r": 1, "g": 0.4, "b": 0.1, "a": 1}}}]}
-SetStackInputData {"stackInputRef": ref("OmnidirectionalBurst", "ParticleSpawnScript", "ShapeLocation", ["Sphere Radius"]), "inputData": <Linked User.Radius>}
-```
-
-`GetUserVariables` then lists `User.Radius`, `User.Tint`.
-
-**R5. System properties in one merge** (3 calls).
-
-```json
-SetSystemData {"system": SYS, "systemData": {"propertyValues": "{\"bFixedBounds\": true, \"FixedBounds\": {\"min\": {\"x\": -400, \"y\": -400, \"z\": -50}, \"max\": {\"x\": 400, \"y\": 400, \"z\": 400}, \"isValid\": true}, \"MaxPoolSize\": 8, \"bRequireCurrentFrameData\": false, \"EffectType\": \"/Game/VFX/EffectTypes/NET_OneShotCritical.NET_OneShotCritical\"}"}}
-GetSystemData {"system": SYS}
-AssetTools.save_assets {"asset_paths": ["/Game/VFX/Recipes/NS_Recipe"]}
-```
-
-`GetSystemData.propertyValues` is JSON text; defaults seen on a new system: MaxPoolSize 32,
-PoolPrimeSize 0, WarmupTime 0, bRequireCurrentFrameData true, EffectType None.
-
-**R6. Place it, drive it from the level, save the level** (8 calls).
-
-```json
-SceneTools.load_level {"level_path": "/Game/Maps/L_VFXReview"}
-SceneTools.add_to_scene_from_asset {"asset_path": "/Game/VFX/Recipes/NS_Recipe", "name": "FX_Recipe",
-  "xform": {"location": {"x": 0, "y": 0, "z": 100}, "rotation": {"pitch": 0, "yaw": 0, "roll": 0}, "scale": {"x": 1, "y": 1, "z": 1}}}
-ActorTools.get_components {"actor": <actor ref>}
-NiagaraToolset_Component.SetVariable {"component": <...NiagaraComponent0>, "variable": {"name": "User.Radius",
-  "type": {"classStructOrEnum": {"refPath": "/Script/Niagara.NiagaraFloat"}}, "value": {"struct": {"refPath": "/Script/Niagara.NiagaraFloat"}, "value": {"value": 450.0}}}}
-NiagaraToolset_Component.GetVariable {"component": <...>, "var": {"name": "User.Radius", "type": {...NiagaraFloat}}}
-AssetTools.save_assets {"asset_paths": ["/Game/Maps/L_VFXReview"]}
-```
-
-A typo (`Radiuss`) is accepted with no error and shows up in the component's `GetUserVariables` next
-to `Radius` and `Tint`: read the list back after setting.
-
-**R7. Geometry Collection from a Dataflow template** (7 calls).
-
-```json
-DataflowAgentToolset.ListDataflowTemplatesForAssetClass {"className": "GeometryCollection", "bIncludeBlank": true}
-DataflowAgentToolset.CreateDataflowCompatibleAssetFromTemplate {"className": "GeometryCollection", "name": "GC_Recipe", "path": "/Game/VFX/Recipes",
-  "templateId": "/GeometryCollectionPlugin/DataflowTemplates/DF_GC_Template_StaticMesh.DF_GC_Template_StaticMesh"}
-DataflowAgentToolset.GetGraphStructure {"graph": {"refPath": "/Game/VFX/Recipes/GC_Recipe.GC_Recipe:EmbeddedDataflow"}}
-DataflowAgentToolset.SetVariable {"graph": {...same...}, "name": "SourceStaticMesh", "value": "/Engine/BasicShapes/Cylinder.Cylinder"}
-```
-
-Templates for GeometryCollection: Blank, DF_GC_Template_Source, DF_GC_Template_StaticMesh. The
-StaticMesh template's nodes: GetDataflowVariable, StaticMeshToCollection_v2, UniformFracture,
-GeometryCollectionTerminal_v2. The new GC has Nanite off, the user-defined damage model and
-thresholds [500000, 50000, 5000]: run `ue_vfx.harden_gc` or set them before shipping.
-
-**R8. Effect Type caps** (4 calls).
-
-```json
-ObjectTools.set_properties {"instance": {"refPath": "/Game/VFX/EffectTypes/NET_OneShotCritical.NET_OneShotCritical"},
-  "values": "{\"SystemScalabilitySettings\": {\"settings\": [{\"platforms\": {\"qualityLevelMask\": -1}, \"bCullByDistance\": true, \"maxDistance\": 5000.0, \"bCullMaxInstanceCount\": true, \"maxInstances\": 30, \"bCullPerSystemMaxInstanceCount\": true, \"maxSystemInstances\": 15}]}}"}
-ObjectTools.get_properties {"instance": {...}, "properties": ["UpdateFrequency", "CullReaction", "SystemScalabilitySettings"]}
-```
-
-A new Effect Type had `settings: []`; after the write the entry also carries the defaults
-(cullProxyMode None, maxSystemProxies 32, visibility culling off, budget scaling off).
-
-**R9. Real compile errors** (6 calls). Put a broken expression on an input
-(`{"hlslExpression": "this_is_not_hlsl(("}`), wait for `bIsCompiling` false, read
-`GetSystemCompileState`: `aggregateStatus` "Error", `bHasErrors` true, the message starts "The
-Vector VM compile failed". Seen headless and offscreen. Restore the input, wait, `UpToDate` again.
-
-**R10. CVar names** (`EditorToolset.EditorAppToolset.SearchCVars {"name": "fx.Budget"}`, substring
-search, JSON text out). Present on 5.8.3: `r.HeterogeneousVolumes` (1),
-`r.HeterogeneousVolumes.Allowed` (not `.Allow`), `fx.Budget.Enabled` (0),
-`fx.Budget.EnabledInEditor` (0), `fx.Budget.GameThread` (2 ms), `fx.Budget.AdjustedUsageDecayRate`
-(0.1), `fx.Niagara.QualityLevel` (3), `t.OverrideFPS` (0). `fx.Niagara.Debug.Hud` and
-`fx.Niagara.Debug.PlaybackMode` are console commands (their names are in the 5.8.3 Niagara module),
-so SearchCVars does not list them.
-
-## 5. Traps (run on 5.8.3)
-
-- `GetStackIssues` fails with "Cannot collect stack issues while a compile is in flight" right after
-  an edit: poll `GetSystemCompileState` until `bIsCompiling` is false. The issues come back without
-  opening the Niagara editor (Epic's NiagaraFundamentalsSkill says opening it is needed; on 5.8.3
-  headless it was not).
-- Compile state right after an edit can still say UpToDate: wait as above before trusting it.
-  UpToDate does not prove the edit compiled: a broken HLSL expression written right after switching
-  the controlling enum left the system UpToDate for 120 s with no compile, and it saved and reloaded
-  UpToDate; writing a plain value first, waiting, then the expression gave Error within 2.4 s (seen
-  once each, offscreen, `live_niagara_disk_facts.py`). Check that `bIsCompiling` went true after the
-  edit, or that the change shows in `GetModuleInputValues`, before saving.
-- A system saved with a compile error reloads with it: in a new editor session the loaded asset
-  answered `aggregateStatus` Error, `bHasErrors` true at once. On loaded systems
-  `GetSystemCompileState` and `GetStackIssues` answered in 0.1 to 0.8 s, offscreen and headless (no
-  hang seen).
-- Hidden inputs are refused, not ignored: switch the controlling enum or bool first.
-- `SetStackInputData` with a Linked value to an unknown `User.X` creates `User.X` silently: check
-  `GetUserVariables` against your contract.
-- Component `SetVariable` with the wrong type or name returns success and adds a stray override the
-  effect never reads (Python's `set_variable_*` does the same).
-- `GetEmitterTopology` is about 52 KB per emitter. Prefer `GetEmitterSummary`,
-  `GetModuleInputValues`, `GetStackInputTopology`.
-- Engine template folders are invisible to a fresh commandlet's asset registry until scanned
-  (`ue_vfx.scan_paths`); in an editor they list normally.
-- `EditorAppToolset.CaptureViewport` needs `captureTransform` and `annotations` although the catalog
-  marks them optional, and an offscreen editor's viewport was 424 x 40. For frames of an effect use
-  the latent Python capture (`live_capture_series.py`: CameraActor plus `take_high_res_screenshot`),
-  not the MCP capture.
-
-## 6. When Python or a commandlet is the better channel
-
-- Creating a level or an Effect Type: no MCP tool does it (no Niagara tool creates anything but a
-  Niagara system; `AssetTools.duplicate` of an engine map gave a level that would not save);
-  `job_review_level.py`, `ue_vfx.create_effect_type` (Effect Type caps then via R8).
-- Batches over many systems (assign one Effect Type to 40 systems, audit every system): one headless
-  `ue_run` job. The same Niagara toolset calls are reachable from Python:
-  `ue_vfx.niagara_tool("GetSystemData", system)` calls
-  `unreal.get_default_object(unreal.NiagaraToolset_System).call_method(...)` (CreateNiagaraSystem,
-  GetSystemSummary and GetSystemData ran this way in a commandlet). So "Python cannot author
-  Niagara" (v0.1) no longer holds on 5.8. Plain editor Python, without the toolset, cannot read
-  stack contents: `NiagaraSystem` exposes no emitter handles or scripts, and
-  `NiagaraFunctionLibrary.get_all_emitters` returns only name, enabled, lightweight and renderer
-  materials and meshes (`get_all_user_parameters` for User parameters). Modules, inputs and renderer
-  settings come only from the toolset (run on 5.8.3, `job_niagara_python_reach.py`).
-- Toolset edits in a commandlet **[not yet run]**: never call `GetStackIssues` there, and never
-  trust its UpToDate. Reopen the system in an editor, set one input again so `bIsCompiling` goes
-  true, wait for it to clear, then check that particles move between two `capture_ages` frames.
-- Deterministic frames at fixed ages: latent Python job (`capture_ages`), not MCP.
-- Geometry Collection hardening (Nanite, removal, damage model): `ue_vfx.harden_gc` in a commandlet
-  (`job_gc_harden.py`, run on 5.8.3).
-- Four or more toolset calls in a row in a live session: one
-  `ProgrammaticToolset.execute_tool_script` call (section 7), not one MCP call per step.
-
-## 7. Batched recipes: one `execute_tool_script` call each
-
-Four or more toolset calls in a row go through one
-`editor_toolset.toolsets.programmatic.ProgrammaticToolset.execute_tool_script {"script": "<text>"}`
-call: the script defines `run()`, calls `execute_tool("<toolset>.<Tool>", json_string)` (full dotted
-name; it returns a dict with `returnValue`), and returns a dict, which comes back as JSON text in
-`returnValue`. Imports are limited to json, math, re, time, datetime, copy. `time.sleep` inside the
-script lets the editor keep compiling between calls. A refused call inside the script (a hidden
-input, a wrong type) failed the whole `execute_tool_script` call on 5.8.3 even inside
-`try`/`except`: the Niagara tool reports through the script log, not as a Python exception. So a
-script holds calls that should succeed; do the order right (switch first, then the input) and probe
-doubtful calls one at a time. The scripts below are the same recipes as section 4, on their own
-assets; each ran live as written (`live_mcp_recipes.py` extracts and runs every block that starts
-with `# script:`). Run N1 first: the others edit its system. Paths are the test project's: change
-them for yours.
+`editor_toolset.toolsets.python_scripting.PythonScriptingTools.execute_python` runs a script with
+`await call_tool("<toolset>.<Tool>", arg=value)` and returns its last expression. A refused call
+raises, and `try` catches it. Results are dicts and lists with the keys above; a missing key raises
+even through `.get`. Each script starts from an empty namespace, so put this prelude on top of each:
 
 ```python
-# script: N1  (R1 + R2) system from a template, emitter, Light renderer, GPU error fixed
-import json, time
-NS = "NiagaraToolsets.NiagaraToolset_System."
-SYS = {"refPath": "/Game/VFX/Batch/NS_Batch.NS_Batch"}
+# prelude
+import asyncio, json, unreal
+SYSTEM = "NiagaraToolsets.NiagaraToolset_System."
+LEVEL = "EditorToolset.LevelToolset."
+NS = {"refPath": "/Game/VFX/Batch/NS_Batch.NS_Batch"}
+FLOAT = {"refPath": "/Script/Niagara.NiagaraFloat"}
 
-def t(tool, args):
-    r = execute_tool(tool, json.dumps(args))
-    return r["returnValue"] if "returnValue" in r else None
+async def call(tool, **args):
+    for _ in range(120):                       # section 4: a slow task refuses the call, unchanged
+        try:
+            return await call_tool(tool, **args)
+        except Exception as exc:
+            if "slow task" not in str(exc):
+                raise
+            await asyncio.sleep(1)
+    raise RuntimeError("the editor stayed busy: " + tool)
 
-def em(name, **extra):
-    d = {"system": SYS, "emitterName": name}
-    d.update(extra)
-    return d
+async def compiled():
+    while (await call(SYSTEM + "GetSystemCompileState", system=NS))["bIsCompiling"]:
+        await asyncio.sleep(0.5)
+    return await call(SYSTEM + "GetSystemCompileState", system=NS)
 
-def wait_issues(timeout=120):
-    t0 = time.time()
-    while time.time() - t0 < timeout:
-        if not t(NS + "GetSystemCompileState", {"system": SYS})["bIsCompiling"]:
-            return t(NS + "GetStackIssues", {"system": SYS})   # never while compiling: it would fail
-        time.sleep(1.0)
-    raise RuntimeError("still compiling")
+def at(emitter, script=None, module=None, *names, **extra):
+    ref = {"system": NS, "emitterName": emitter, **extra}
+    if script:
+        ref.update(scriptName=script, moduleName=module)
+    if names:
+        ref["inputNameStack"] = list(names)
+    return ref
 
-def run():
-    t(NS + "CreateNiagaraSystem", {"assetName": "NS_Batch", "assetPath": "/Game/VFX/Batch",
-        "templateSystem": {"refPath": "/Niagara/DefaultAssets/Templates/Systems/RadialBurst.RadialBurst"}})
-    t(NS + "AddEmitter", {"system": SYS, "emitterName": "Sparks",
-        "templateEmitter": {"refPath": "/Niagara/DefaultAssets/Templates/Emitters/Fountain.Fountain"}})
-    idx = t(NS + "AddRenderer", {"newRendererLocation": em("Sparks"),
-        "rendererClass": {"refPath": "/Script/Niagara.NiagaraLightRendererProperties"}})["rendererIndex"]
-    t(NS + "SetRendererData", {"renderer": em("Sparks", rendererIndex=idx),
-        "rendererData": {"propertyValues": json.dumps({"RadiusScale": 0.5})}})
-    t(NS + "SetEmitterData", {"emitter": em("Sparks"),
-        "emitterData": {"propertyValues": json.dumps({"SimTarget": "GPUComputeSim"})}})
-    errs = [i for i in wait_issues()["issues"] if i["severity"] == "Error" and i["fixes"]]
-    fix = t(NS + "ApplyStackIssueFix", {"system": SYS, "issueId": errs[0]["issueId"],
-        "fixId": errs[0]["fixes"][0]["fixId"]})
-    sim = t(NS + "GetEmitterSummary", {"emitterRef": em("Sparks")})["simTarget"]
-    names = [e["emitterName"] for e in t(NS + "GetSystemSummary", {"system": SYS})["emitters"]]
-    return {"ok": bool(fix["applyResult"]["bApplied"]) and sim == "CPUSim", "emitters": names,
-            "error": errs[0]["shortDescription"], "sim": sim}
+async def put(ref, struct, value):
+    return await call(SYSTEM + "SetStackInputData", stackInputRef=ref,
+                      inputData={"struct": {"refPath": struct}, "value": value})
 ```
 
+**R1. System from a template, an emitter, a Light renderer; GPU breaks it; fix from the stack.**
+
 ```python
-# script: N3  (R3 + R4) stack inputs, a hidden input switched on, User parameters and a link
-import json
-NS = "NiagaraToolsets.NiagaraToolset_System."
-SYS = {"refPath": "/Game/VFX/Batch/NS_Batch.NS_Batch"}
-F32 = {"refPath": "/Script/Niagara.NiagaraFloat"}
-T_FLOAT = {"classStructOrEnum": F32}
-
-def t(tool, args):
-    r = execute_tool(tool, json.dumps(args))
-    return r["returnValue"] if "returnValue" in r else None
-
-def inp(emitter, script, module, *names):
-    return {"system": SYS, "emitterName": emitter, "scriptName": script, "moduleName": module,
-            "inputNameStack": list(names)}
-
-def put(ref, struct, value):
-    return t(NS + "SetStackInputData", {"stackInputRef": ref,
-        "inputData": {"struct": {"refPath": struct}, "value": value}})
-
-def run():
-    put(inp("OmnidirectionalBurst", "EmitterUpdateScript", "SpawnBurst_Instantaneous", "Spawn Count"),
-        "/Script/Niagara.NiagaraInt32", {"value": 40})
-    life = inp("Sparks", "ParticleSpawnScript", "InitializeParticle", "Lifetime")
-    mode = inp("Sparks", "ParticleSpawnScript", "InitializeParticle", "Lifetime Mode")
-    enum = t(NS + "GetStackInputData", {"stackInputRef": mode})["value"]["enum"]
-    put(mode, "/Script/NiagaraEditor.NiagaraExt_StackInputData_Enum",
-        {"enum": enum, "enumName": "ENiagara_LifetimeMode::NewEnumerator0"})     # Direct Set
-    put(life, F32["refPath"], {"value": 0.6})      # hidden (refused) until the switch above
-    put(inp("Sparks", "ParticleSpawnScript", "InitializeParticle", "Color"),
-        "/Script/CoreUObject.LinearColor", {"r": 4.0, "g": 1.2, "b": 0.2, "a": 1.0})
-    t(NS + "AddUserVariables", {"system": SYS, "variablesToAdd": [
-        {"name": "Radius", "type": T_FLOAT, "description": "damage radius, cm",
-         "defaultValue": {"struct": F32, "value": {"value": 300.0}}}]})
-    radius = inp("OmnidirectionalBurst", "ParticleSpawnScript", "ShapeLocation", "Sphere Radius")
-    put(radius, "/Script/NiagaraEditor.NiagaraExt_StackInputData_Linked",
-        {"linkedVariable": {"name": "User.Radius", "type": T_FLOAT}})
-    vals = {i["name"]: i["value"] for i in t(NS + "GetModuleInputValues", {"moduleRef": {
-        "system": SYS, "emitterName": "Sparks", "scriptName": "ParticleSpawnScript",
-        "moduleName": "InitializeParticle"}})["inputs"]}
-    link = t(NS + "GetStackInputData", {"stackInputRef": radius})["value"]["linkedVariable"]["name"]
-    users = [u["name"] for u in t(NS + "GetUserVariables", {"system": SYS})["userVariables"]]
-    ok = (abs(vals["Lifetime"]["value"]["value"] - 0.6) < 1e-5
-          and link == "User.Radius" and "User.Radius" in users)
-    return {"ok": ok, "link": link, "users": users}
+# script: R1
+T = "/Niagara/DefaultAssets/Templates/"
+await call(SYSTEM + "CreateNiagaraSystem", assetName="NS_Batch", assetPath="/Game/VFX/Batch",
+           templateSystem={"refPath": T + "Systems/RadialBurst.RadialBurst"})
+await call(SYSTEM + "AddEmitter", system=NS, emitterName="Sparks",
+           templateEmitter={"refPath": T + "Emitters/Fountain.Fountain"})
+light = await call(SYSTEM + "AddRenderer", newRendererLocation=at("Sparks"),
+                   rendererClass={"refPath": "/Script/Niagara.NiagaraLightRendererProperties"})
+await call(SYSTEM + "SetRendererData", rendererRef=at("Sparks", rendererIndex=light["rendererIndex"]),
+           rendererData={"propertyValues": json.dumps({"RadiusScale": 0.5})})
+await call(SYSTEM + "SetEmitterData", emitterRef=at("Sparks"),
+           emitterData={"propertyValues": json.dumps({"SimTarget": "GPUComputeSim"})})
+await compiled()
+issues = (await call(SYSTEM + "GetStackIssues", system=NS))["issues"]
+error = [i for i in issues if i["severity"] == "Error" and i["fixes"]][0]
+fix = await call(SYSTEM + "ApplyStackIssueFix", system=NS, issueId=error["issueId"],
+                 fixId=error["fixes"][0]["fixId"])
+await compiled()
+summary = await call(SYSTEM + "GetSystemSummary", system=NS)
+{"error": error["shortDescription"], "errors_left": fix["postFixIssues"]["numErrors"],
+ "emitters": {e["emitterName"]: e["simTarget"] for e in summary["emitters"]}}
 ```
 
+RadialBurst brings RibbonTrailFollower, OmnidirectionalBurst and Ribbon_Trail_Leader. The fix is
+"Change Sim Target to CPUSim": a Light renderer does not run on a GPU emitter.
+
+**R2. Inputs (switch first), a User parameter, a link, the save.**
+
 ```python
-# script: N5  (R5 + R8) system properties, Effect Type caps, save
-import json
-NS = "NiagaraToolsets.NiagaraToolset_System."
-OT = "editor_toolset.toolsets.object.ObjectTools."
-SYS = {"refPath": "/Game/VFX/Batch/NS_Batch.NS_Batch"}
-EFT = {"refPath": "/Game/VFX/EffectTypes/NET_OneShotCritical.NET_OneShotCritical"}
-
-def t(tool, args):
-    r = execute_tool(tool, json.dumps(args))
-    return r["returnValue"] if "returnValue" in r else None
-
-def run():
-    t(NS + "SetSystemData", {"system": SYS, "systemData": {"propertyValues": json.dumps({
-        "bFixedBounds": True,
-        "FixedBounds": {"min": {"x": -400, "y": -400, "z": -50}, "max": {"x": 400, "y": 400, "z": 400},
-                        "isValid": True},
-        "MaxPoolSize": 8, "EffectType": EFT["refPath"]})}})
-    d = json.loads(t(NS + "GetSystemData", {"system": SYS})["propertyValues"])
-    t(OT + "set_properties", {"instance": EFT, "values": json.dumps({"SystemScalabilitySettings": {
-        "settings": [{"platforms": {"qualityLevelMask": -1}, "bCullByDistance": True, "maxDistance": 5000.0,
-                      "bCullMaxInstanceCount": True, "maxInstances": 30,
-                      "bCullPerSystemMaxInstanceCount": True, "maxSystemInstances": 15}]}})})
-    caps = json.loads(t(OT + "get_properties", {"instance": EFT,
-        "properties": ["SystemScalabilitySettings"]}))["SystemScalabilitySettings"]["settings"][0]
-    t("editor_toolset.toolsets.asset.AssetTools.save_assets", {"asset_paths": [
-        "/Game/VFX/Batch/NS_Batch", "/Game/VFX/EffectTypes/NET_OneShotCritical"]})
-    ok = d["MaxPoolSize"] == 8 and "NET_OneShotCritical" in str(d["EffectType"]) and caps["maxSystemInstances"] == 15
-    return {"ok": ok, "pool": d["MaxPoolSize"], "effect_type": str(d["EffectType"]), "caps": caps}
+# script: R2
+SPAWN, INIT = "ParticleSpawnScript", "InitializeParticle"
+await put(at("OmnidirectionalBurst", "EmitterUpdateScript", "SpawnBurst_Instantaneous", "Spawn Count"),
+          "/Script/Niagara.NiagaraInt32", {"value": 40})
+mode = at("Sparks", SPAWN, INIT, "Lifetime Mode")
+enum = (await call(SYSTEM + "GetStackInputData", stackInputRef=mode))["value"]["enum"]
+await put(mode, "/Script/NiagaraEditor.NiagaraExt_StackInputData_Enum",
+          {"enum": enum, "enumName": "ENiagara_LifetimeMode::NewEnumerator0"})   # Direct Set
+await put(at("Sparks", SPAWN, INIT, "Lifetime"), FLOAT["refPath"], {"value": 0.6})
+await put(at("Sparks", SPAWN, INIT, "Color"), "/Script/CoreUObject.LinearColor",
+          {"r": 4.0, "g": 1.2, "b": 0.2, "a": 1.0})
+kind = {"classStructOrEnum": FLOAT}
+await call(SYSTEM + "AddUserVariables", system=NS, variablesToAdd=[
+    {"name": "Radius", "type": kind, "description": "damage radius, cm",
+     "defaultValue": {"struct": FLOAT, "value": {"value": 300.0}}}])
+radius = at("OmnidirectionalBurst", SPAWN, "ShapeLocation", "Sphere Radius")
+await put(radius, "/Script/NiagaraEditor.NiagaraExt_StackInputData_Linked",
+          {"linkedVariable": {"name": "User.Radius", "type": kind}})
+state = await compiled()
+await call("EditorToolset.AssetToolset.SaveAsset", assetPath="/Game/VFX/Batch/NS_Batch")
+link = await call(SYSTEM + "GetStackInputData", stackInputRef=radius)
+users = await call(SYSTEM + "GetUserVariables", system=NS)
+{"status": state["aggregateStatus"], "link": link["value"]["linkedVariable"]["name"],
+ "users": [u["name"] for u in users["userVariables"]]}
 ```
 
+Refusals seen: "Refusing to set input 'Lifetime': input is hidden by static-switch / conditional
+logic" before the switch; "Type mismatch for input 'Lifetime': expected 'NiagaraFloat' but got
+'NiagaraInt32'".
+
+**R3. System properties, then an Effect Type with caps.**
+
 ```python
-# script: N6  (R6) place in a saved level, set and read component variables, save the level
-import json
-NC = "NiagaraToolsets.NiagaraToolset_Component."
-T_FLOAT = {"classStructOrEnum": {"refPath": "/Script/Niagara.NiagaraFloat"}}
-
-def t(tool, args):
-    r = execute_tool(tool, json.dumps(args))
-    return r["returnValue"] if "returnValue" in r else None
-
-def run():
-    t("editor_toolset.toolsets.scene.SceneTools.load_level", {"level_path": "/Game/Maps/L_VFXReview"})
-    actor = t("editor_toolset.toolsets.scene.SceneTools.add_to_scene_from_asset", {
-        "asset_path": "/Game/VFX/Batch/NS_Batch", "name": "FX_Batch",
-        "xform": {"location": {"x": 300, "y": 0, "z": 100}, "rotation": {"pitch": 0, "yaw": 0, "roll": 0},
-                  "scale": {"x": 1, "y": 1, "z": 1}}})
-    comps = t("editor_toolset.toolsets.actor.ActorTools.get_components", {"actor": actor})
-    comp = [c for c in comps if "NiagaraComponent" in c["refPath"]][0]
-    t(NC + "SetVariable", {"component": comp, "variable": {"name": "User.Radius", "type": T_FLOAT,
-        "value": {"struct": {"refPath": "/Script/Niagara.NiagaraFloat"}, "value": {"value": 450.0}}}})
-    got = t(NC + "GetVariable", {"component": comp, "var": {"name": "User.Radius", "type": T_FLOAT}})
-    saved = t("editor_toolset.toolsets.asset.AssetTools.save_assets", {"asset_paths": ["/Game/Maps/L_VFXReview"]})
-    radius = got["value"]["value"]["value"]
-    return {"ok": abs(radius - 450.0) < 1e-4 and saved is True, "radius": radius, "component": comp["refPath"]}
+# script: R3
+import ue_vfx as V                             # put the skill's and the lead's scripts/ on sys.path first
+effect_type, log = V.create_effect_type("/Game/VFX/Batch/NET_Batch", "NET_OneShot")
+async def system_data(**values):
+    await call(SYSTEM + "SetSystemData", system=NS, systemData={"propertyValues": json.dumps(values)})
+await system_data(bFixedBounds=True, MaxPoolSize=15, bRequireCurrentFrameData=False,
+                  EffectType="/Game/VFX/Batch/NET_Batch.NET_Batch")
+await system_data(FixedBounds={"min": {"x": -400, "y": -400, "z": -50},      # a second call, see below
+                               "max": {"x": 400, "y": 400, "z": 400}, "isValid": True})
+await compiled()
+await call("EditorToolset.AssetToolset.SaveAsset", assetPath="/Game/VFX/Batch/NS_Batch")
+caps = await call("EditorToolset.ObjectToolset.GetProperties", instance=effect_type,
+                  properties=["UpdateFrequency", "CullReaction", "SystemScalabilitySettings"])
+data = json.loads((await call(SYSTEM + "GetSystemData", system=NS))["propertyValues"])
+{"log": log, "caps": json.loads(caps), "bounds": data["FixedBounds"], "pool": data["MaxPoolSize"]}
 ```
 
+- `bFixedBounds` and `FixedBounds` in one call fail: "'FixedBounds' is disabled by its EditCondition
+  (bFixedBounds)". The other keys of that call are applied all the same. Use two calls.
+- The caps entry takes `platforms.qualityLevelMask`, `bCullByDistance`, `maxDistance`,
+  `bCullMaxInstanceCount`, `maxInstances`, `bCullPerSystemMaxInstanceCount`, `maxSystemInstances`.
+- Effect Types are shared: list the existing ones and ask before creating one. Unattended, assign an
+  existing type or report that none fits.
+
+**R4. Place it, drive it from the level, read it back.**
+
 ```python
-# script: N7  (R7) Geometry Collection from the StaticMesh Dataflow template
-import json
+# script: R4
+await call(LEVEL + "CreateLevel", levelPath="/Game/Maps/L_BatchReview")       # opens the new level
+actor = await call(LEVEL + "AddToSceneFromAsset", assetPath="/Game/VFX/Batch/NS_Batch", name="FX_Batch",
+                   xform={"translation": {"x": 0, "y": 0, "z": 100},
+                          "rotation": {"pitch": 0, "yaw": 0, "roll": 0}, "scale3D": {"x": 1, "y": 1, "z": 1}})
+component = (await call("EditorToolset.ActorToolset.GetComponents", actor=actor,
+                        componentType={"refPath": "/Script/Niagara.NiagaraComponent"}))[0]
+kind = {"classStructOrEnum": FLOAT}
+await call("NiagaraToolsets.NiagaraToolset_Component.SetVariable", component=component,
+           variable={"name": "User.Radius", "type": kind, "value": {"struct": FLOAT, "value": {"value": 450.0}}})
+seen = await call("NiagaraToolsets.NiagaraToolset_Component.GetUserVariables", component=component)
+await call(LEVEL + "SaveCurrentLevel")
+[(v["name"], v["value"]["value"]) for v in seen]
+```
+
+A typo (`User.Radiuss`) or an Int32 sent to the float `Radius` is accepted without an error and adds
+a stray override the effect never reads: compare the list with the system's own.
+`LevelToolset.FindActors {"filter": {"name": "FX_Batch"}}` returns records whose path is
+`actorPath`, not `refPath`.
+
+**R5. Geometry Collection from a Dataflow template.**
+
+```python
+# script: R5
 DF = "DataflowAgent.DataflowAgentToolset."
-
-def t(tool, args):
-    r = execute_tool(tool, json.dumps(args))
-    return r["returnValue"] if "returnValue" in r else None
-
-def run():
-    tpls = json.loads(t(DF + "ListDataflowTemplatesForAssetClass",
-                        {"className": "GeometryCollection", "bIncludeBlank": True}))
-    tid = [x["templateId"] for x in tpls if x["templateId"].endswith("DF_GC_Template_StaticMesh")][0]
-    path = t(DF + "CreateDataflowCompatibleAssetFromTemplate", {"className": "GeometryCollection",
-        "name": "GC_Batch", "path": "/Game/VFX/Batch", "templateId": tid})
-    graph = {"refPath": path + ":EmbeddedDataflow"}
-    nodes = [n["type"] for n in json.loads(t(DF + "GetGraphStructure", {"graph": graph}))["nodes"]]
-    t(DF + "SetVariable", {"graph": graph, "name": "SourceStaticMesh",
-                           "value": "/Engine/BasicShapes/Cylinder.Cylinder"})
-    t("editor_toolset.toolsets.asset.AssetTools.save_assets", {"asset_paths": [path.split(".")[0]]})
-    return {"ok": "FUniformFractureDataflowNode" in nodes, "asset": path, "nodes": nodes}
+await call(DF + "CreateDataflowCompatibleAssetFromTemplate", className="GeometryCollection",
+           name="GC_Batch", path="/Game/VFX/Batch", templateId="/GeometryCollectionPlugin/"
+           "DataflowTemplates/DF_GC_Template_StaticMesh.DF_GC_Template_StaticMesh")
+graph = {"refPath": "/Game/VFX/Batch/GC_Batch.GC_Batch:EmbeddedDataflow"}
+await call(DF + "SetVariable", graph=graph, name="SourceStaticMesh",
+           value="/Engine/BasicShapes/Cylinder.Cylinder")
+await call("EditorToolset.AssetToolset.SaveAsset", assetPath="/Game/VFX/Batch/GC_Batch")
+json.loads(await call(DF + "ListVariables", graph=graph))
 ```
+
+Templates for GeometryCollection: Blank, DF_GC_Template_Source, DF_GC_Template_StaticMesh. The new
+asset has Nanite off, the user-defined damage model and thresholds [500000, 50000, 5000]: run
+`ue_vfx.harden_gc` before shipping.
+
+**R6. Prove a compile.** Put a broken expression on an input
+(`{"hlslExpression": "this_is_not_hlsl(("}`), wait, read `GetSystemCompileState`: `aggregateStatus`
+"Error", `bHasErrors` true, an event starting "The Vector VM compile failed". Writing a plain value
+again gave `UpToDate`.
+
+**R7. Cvars.** `Engine.ConsoleSubsystem.SearchCVars {"name": "fx.Budget"}` matches part of a name;
+`GetCVarValue` needs the exact one ("Console variable not found: X" otherwise). Read on 5.9.0:
+`fx.Budget.Enabled` false, `fx.Budget.EnabledInEditor` false, `fx.Budget.GameThread` 2,
+`fx.Budget.AdjustedUsageDecayRate` 0.1, `fx.Niagara.QualityLevel` 3,
+`r.HeterogeneousVolumes.Allowed` 1 (there is no `.Allow`), `t.OverrideFPS` 0.
+`SearchConsoleCommands {"name": "fx.Niagara.Debug"}` lists `.Hud`, `.KillSpawned`, `.PlaybackMode`,
+`.PlaybackRate`, `.SpawnComponent`.
+
+**R8. Fixed ages, from Python.** `R4` first, then:
 
 ```python
-# script: N9  (R9) a compile error read back, then the input restored
-import json, time
-NS = "NiagaraToolsets.NiagaraToolset_System."
-SYS = {"refPath": "/Game/VFX/Batch/NS_Batch.NS_Batch"}
-LIFE = {"system": SYS, "emitterName": "Sparks", "scriptName": "ParticleSpawnScript",
-        "moduleName": "InitializeParticle", "inputNameStack": ["Lifetime"]}   # unhidden by N3
-
-def t(tool, args):
-    r = execute_tool(tool, json.dumps(args))
-    return r["returnValue"] if "returnValue" in r else None
-
-def settle(want_error=False, timeout=120):
-    t0 = time.time()
-    while time.time() - t0 < timeout:
-        s = t(NS + "GetSystemCompileState", {"system": SYS})
-        if not s["bIsCompiling"] and (s["bHasErrors"] or not want_error):
-            return s
-        time.sleep(1.0)
-    return s
-
-def run():
-    settle()
-    t(NS + "SetStackInputData", {"stackInputRef": LIFE, "inputData": {
-        "struct": {"refPath": "/Script/NiagaraEditor.NiagaraExt_StackInputData_HlslExpression"},
-        "value": {"hlslExpression": "this_is_not_hlsl(("}}})
-    bad = settle(want_error=True)
-    errors = [e["message"][:120] for s in bad["scripts"] for e in s["compileEvents"] if e["severity"] == "Error"]
-    t(NS + "SetStackInputData", {"stackInputRef": LIFE, "inputData": {
-        "struct": {"refPath": "/Script/Niagara.NiagaraFloat"}, "value": {"value": 0.6}}})
-    good = settle()
-    return {"ok": bool(bad["bHasErrors"]) and not good["bHasErrors"], "status_with_error": bad["aggregateStatus"],
-            "errors": errors[:2], "status_after_fix": good["aggregateStatus"]}
+# script: R8
+import ue_vfx as V
+actors = unreal.get_editor_subsystem(unreal.EditorActorSubsystem)
+fx = [a for a in actors.get_all_level_actors() if a.get_actor_label() == "FX_Batch"][0]
+sun = actors.spawn_actor_from_class(unreal.DirectionalLight, unreal.Vector(0, 0, 500), unreal.Rotator(0, -50, 30))
+camera = actors.spawn_actor_from_class(unreal.CameraActor, unreal.Vector(-900, 0, 350), unreal.Rotator(0, -15, 0))
+component = fx.get_component_by_class(unreal.NiagaraComponent)
+done = []
+V.run_on_ticker(V.capture_ages(component, [0.05, 0.15, 0.4, 0.8], OUT, 1280, 720, camera=camera), done.append)
+while not done:
+    await asyncio.sleep(0.3)
+str(done[0])
 ```
+
+`OUT` is an absolute folder. `done[0]` holds the files, or the exception. Then open the frames and
+run `ue_review.image_checks`: it flags sparks over an empty black level as blank, so light the
+review level and give it a background. After opening the level or changing a light, run
+`ue_review.redraw(150, done_file)` and wait for the file before this recipe: an idle offscreen
+editor keeps the old lighting. For clean plates run the same ages again with `hide=True`.
+
+**R9. One frame through MCP.** `SceneCaptureToolset.SceneCaptureToolset.Capture` renders a camera
+given as `{location, rotation, fOV}`, but does not run the effect. In the offscreen editor a placed
+system stayed at age 0 (bounds 1 x 1 x 1) after `activate` and with the viewport set to real time.
+Step it first: `reinitialize_system()`, `activate(True)`, `advance_simulation_by_time(0.4, 1 / 60)`,
+`set_paused(True)`, then capture.
+
+**R10. Contact sheet of a system, no level needed.** The 5.9 Python API has
+`unreal.NiagaraBakerFunctionLibrary`; no MCP tool wraps it, so call it from `execute_python`.
+
+```python
+# script: R10
+system = unreal.load_asset("/Game/VFX/Batch/NS_Batch")
+sheet = unreal.NiagaraBakerFunctionLibrary.preview_niagara_system(
+    system, start_seconds=0.05, end_seconds=1.0, num_frames=8,
+    view=unreal.NiagaraSystemPreviewView.THREE_QUARTER, frame_size=256, output_directory=OUT)
+{"ok": sheet.succeeded, "sheet": sheet.sheet_image_path, "warnings": [str(w) for w in sheet.warnings],
+ "errors": [str(e) for e in sheet.errors],
+ "coverage": [(round(f.time_seconds, 2), round(f.coverage, 3)) for f in sheet.frames]}
+```
+
+Open the sheet and look. Read `coverage` first: near 0 means nothing was visible.
+
+- Start above 0: the frame at 0.0 s showed a developed effect, not the first one.
+- Frames are over black and tone mapped: judge shape and motion there, never exposure or contrast.
+- Emitters without Determinism differ on each call: do not diff two sheets.
+- It is a quick look at a template or an edit. The scored review stays R8, in the game's light.
+
+## 6. Traps
+
+- `GetStackIssues` during a compile fails: wait for `bIsCompiling` false. It works in an editor with
+  no window. In a commandlet both `GetSystemCompileState` and `GetStackIssues` returned a pending
+  object and no result (run on 5.9.0).
+- UpToDate does not prove the edit compiled (5.8.3: a broken expression stayed UpToDate for 120 s).
+  See `bIsCompiling` go true, or read the value back, before saving.
+- An old argument name is refused with the valid ones: "unrecognized parameter(s) [renderer]. Valid
+  parameters: [rendererData, rendererRef]".
+- A GPU emitter with dynamic bounds gives a stack Warning without a fix: set fixed bounds.
+- `simulationStage` in a StackRef addresses modules inside a simulation stage [not yet run].
+
+## 7. When Python or a commandlet is the better channel
+
+- `ue_vfx.niagara_tool("GetSystemData", system)` calls the same toolset class from editor Python
+  without the server. Use it for batches: one Effect Type on 40 systems, `audit_niagara`.
+- Plain editor Python cannot read the stack: modules, inputs and renderer settings come only from
+  the toolset (5.8.3 record).
+- Geometry Collection hardening (Nanite, removal, damage model, root proxy): `ue_vfx.harden_gc`.
+- Commandlet jobs do not start MCP. Engine template folders stay invisible there until
+  `ue_vfx.scan_paths` runs (run on 5.9.0).

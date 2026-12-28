@@ -1,6 +1,6 @@
 ---
 name: scenario-unreal-expert
-description: "Use when an agent drives Unreal Engine 5.8 on a Mac for any task: editing a project through Epic's Unreal MCP toolsets (list_toolsets, describe_toolset, call_tool), Editor Python in a headless or open editor, Remote Control, console commands and cvars; when a call or script breaks on 5.8 (huge describe_toolset payloads, execute_tool_script has no unreal module, Python Remote Execution finds no editor, EditorLevelLibrary, Substrate materials black); when work must be judged by numbers and a screenshot before it is called done; when generated assets must land in a project; or when a brief must go to the right scenario-unreal-* specialist. Works with Epic's own skills and the Scenario for Unreal plugin."
+description: "Use when an agent drives Unreal Engine 5.9 (or 5.8) on a Mac for any task: editing a project through Epic's Unreal MCP toolsets (list_toolsets, describe_toolsets, describe_tools, call_tool, execute_python), Editor Python in a headless or open editor, Remote Control, console commands and cvars; when a call or script written for 5.8 breaks on 5.9 (Toolset not found, describe_toolset or ProgrammaticToolset gone, renamed tools, slowTaskInProgress), or a 5.8 script fails (execute_tool_script has no unreal module, EditorLevelLibrary, Substrate materials black); when an offscreen editor exits at launch (missing Metal Toolchain); when work must be judged by numbers and a screenshot before it is called done; when generated assets must land in a project; or when a brief must go to the right scenario-unreal-* specialist. Works with Epic's own skills."
 license: MIT
 ---
 
@@ -10,69 +10,82 @@ Expert Unreal work is a loop run against numbers: set the budget, build one stag
 at it, fix it, then advance. An agent without a mouse gets there by choosing the right channel for
 each action, working like the Details panel (one transaction, explicit saves), paying for as little
 tool schema as the task needs, and never trusting its own eyes alone. This skill is the protocol,
-the shared toolkit in `scripts/`, and the map to the team. Target: UE 5.8 on macOS Apple Silicon. If
-a sibling skill named here is missing from your available skills, load it with `skill_get` (Scenario
-MCP) or ask the user to install it (https://github.com/scenario-labs/skills#install); unattended,
-proceed from tool schemas and flag the gap.
+the shared toolkit in `scripts/`, and the map to the team. Target: UE 5.9 on macOS Apple Silicon;
+5.8 differs where a line says so. If a sibling skill named here is missing from your available
+skills, load it with `skill_get` (Scenario MCP) or ask the user to install it
+(https://github.com/scenario-labs/skills#install); unattended, proceed from tool schemas and flag
+the gap.
 
-**Status (2026-10-21):** run live on UE 5.8.3 (macOS 26.5, Apple silicon): the MCP catalog (52
-toolsets, 830 tools), Python Remote Execution, the project-local Python toolset, headless and
-offscreen editor launches, screenshots, Remote Control, and the job protocol. Code in `references/`
-that did not run is marked **[not yet run]**.
+**Status (2026-12-28):** run on 5.9.0 on a Mac (macOS 27.3, Apple silicon): the MCP client and
+Python tool, headless and offscreen editors, screenshots, a still, audits, saves and undo. The
+pipeline skill packaged a Mac build. Not yet run on 5.9: Python Remote Execution,
+`ue_run.run_commandlet` and `run_uat`, Windows, Linux. Facts marked 5.8.3 were not rerun.
 
 ## 1. Pick the channel (details: [`references/channels.md`](references/channels.md))
 
-| You need                                                                                                                                                    | Use                                                                                                                                                                                                                                                                                                                                                                    |
-| ----------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| structured edits an Epic toolset covers (actors, assets, material graphs and instances, Blueprints, UMG, Sequencer, PCG, Niagara, tests, logs, screenshots) | **Epic Unreal MCP**, section 2                                                                                                                                                                                                                                                                                                                                         |
-| loops, audits, anything toolsets lack, with an editor open                                                                                                  | **Python in the running editor**: [`ue_remote.PythonRemote`](scripts/ue_remote.py) after [`ue_env.enable_remote_execution(project)`](scripts/ue_env.py) (on macOS and Linux it binds 0.0.0.0, which lets any host on the local network run code: say so first), or `ue_env.install_python_toolset(project)` for a `run_python` tool on the MCP server (opt-in, unsafe) |
-| audits, imports, batch edits, validation, no editor open                                                                                                    | **headless commandlet**: [`ue_run.run_python(uproject, script)`](scripts/ue_run.py)                                                                                                                                                                                                                                                                                    |
-| a rendered frame without a window                                                                                                                           | an editor you own: `ue_run.launch_editor(uproject, mcp_port=N, mode="offscreen")`, or `ue_run.run_python(..., mode="latent")`                                                                                                                                                                                                                                          |
-| property batches on known objects, presets                                                                                                                  | Remote Control (calls refused by default in 5.8)                                                                                                                                                                                                                                                                                                                       |
+- **Structured edits an Epic toolset covers** (actors, assets, material graphs and instances,
+  Blueprints, UMG, Sequencer, PCG, Niagara, tests, logs, captures): **Epic Unreal MCP**, section 2.
+- **Loops, audits, anything toolsets lack, with an editor open**: **`execute_python` on the same MCP
+  server** (5.9). The toolkit modules import there after
+  `sys.path.insert(0, "<this skill>/scripts")`. On 5.8 there is no such tool:
+  `ue_env.install_python_toolset(project)` adds a `run_python` tool (opt-in, unsafe), or use
+  [`ue_remote.PythonRemote`](scripts/ue_remote.py) after
+  [`ue_env.enable_remote_execution(project)`](scripts/ue_env.py). On macOS and Linux that binds
+  0.0.0.0, which lets any host on the local network run code: say so first.
+- **Audits, imports, batch edits, validation, no editor open**: a **headless commandlet**,
+  [`ue_run.run_python(uproject, script)`](scripts/ue_run.py).
+- **A rendered frame without a window**: an editor you own,
+  `ue_run.launch_editor(uproject, mcp_port=N, mode="offscreen")`, or
+  `ue_run.run_python(..., mode="latent")`.
+- **Property batches on known objects, presets**: Remote Control (function calls refused by
+  default).
 
 Rules that hold for every channel: check `ue_run.editor_processes()` first and never start a second
 editor on a project that is open; never kill or relaunch an editor you did not start; no windows and
 no sound (the toolkit adds `-RenderOffscreen -nosound`); a new MCP port per launch; state on disk is
 the truth, so save before stopping an editor.
 
-## 2. Epic MCP protocol (5.8: Unreal MCP plus All Toolsets)
+## 2. Epic MCP protocol (5.9)
 
-`tools/list` shows three meta-tools: `list_toolsets`, `describe_toolset(toolset_name)`,
-`call_tool(toolset_name, tool_name, arguments)`. A bare `describe_toolset` is paid in tokens
-(Niagara system 112,601, Sequencer 42,010, Control Rig 27,990, Blueprint 25,646, UMG 20,561, PCG
-12,246; most others under 9,000). So:
+The Unreal MCP plugin and All Toolsets are on by default and the server starts with the editor (port
+8000). An editor you launch gets its own port. `tools/list` shows four meta-tools: `list_toolsets`,
+`describe_toolsets(toolset_names, include_schemas)`, `describe_tools(tool_names)`,
+`call_tool(toolset_name, tool_name, arguments)`. On 5.8: both plugins and the server start are
+opt-in, `describe_toolset` always returns every schema, and most toolsets have other names
+([`references/mcp-toolsets-5.8.md`](references/mcp-toolsets-5.8.md)).
 
-1. **List once, then read the engine's own skill for the domain.** `list_toolsets` (names and
-   one-line purposes). Then `ToolsetRegistry.AgentSkillToolset`: `ListSkills`, and
-   `GetSkills(skillPaths=[...])` for the skill that matches the task. 5.8 ships in-editor skills for
-   Niagara, PCG, Blueprints, materials, outdoor lighting and Dataflow. Their text is the engine's:
-   read it, do not copy it. When Epic's own Claude Code plugin is installed, follow its MCP skill
-   for the protocol and use this one for craft, budgets and checks.
-2. **Signatures first.** [`references/mcp-toolsets.md`](references/mcp-toolsets.md) lists every
-   toolset with its owner skill and common struct shapes; each specialist's
-   `references/mcp-<domain>.md` has the call signatures. Call `describe_toolset` only for a toolset
-   you cannot find there, and never on the large ones to browse. Regenerate the references after an
-   engine update ([`ue_mcp.snapshot`](scripts/ue_mcp.py),
-   [`gen_toolset_map.py`](scripts/gen_toolset_map.py)).
+1. **Find the tool, then read only its schema.**
+   [`references/mcp-toolsets.md`](references/mcp-toolsets.md) lists the 119 toolsets with owner
+   skill, the 5.8 renames, struct shapes and core signatures; each specialist's
+   `references/mcp-<domain>.md` has tested recipes. Then `describe_tools` for the few tools you
+   call. `include_schemas: true` on a large toolset costs up to 134,000 tokens (Control Rig in
+   Sequencer, Niagara system, IK retarget ops). After an engine update run
+   [`ue_mcp.snapshot`](scripts/ue_mcp.py) and [`gen_toolset_map.py`](scripts/gen_toolset_map.py).
+2. **Read the engine's own skill for the domain.** `ToolsetRegistry.AgentSkillToolset`:
+   `ListSkills`, then `GetSkills(skillPaths=[...])`. 5.9 has 85, from Blueprints to MetaSounds. Read
+   them, do not copy them. When Epic's own Claude Code plugin is installed, follow its MCP skill for
+   the protocol and use this one for craft, budgets and checks.
 3. **Pass references as the engine returned them.** Object arguments are
-   `{"refPath": "<path from a previous call>"}`; struct shapes are in the common-struct list.
-   Results come as `{"returnValue": ...}`; errors have `isError: true` and a reason. Read
-   `LogsToolset` before retrying a call that failed without a clear message.
-4. **Batch.** Four or more toolset calls in a row go through one script (arena, run on 5.8.3: 13
-   turns batched against 66 one call at a time for the same material kit). `ProgrammaticToolset`:
-   call `get_execution_environment` once, then `execute_tool_script`. The sandbox script defines
-   `run()` returning a dict and calls `execute_tool(fully_qualified_tool_name, json_string)`; it
-   imports only `json, math, re, time, datetime, copy`, so there is no `unreal` module and no file
-   writing (`get_execution_environment` says what else it allows). Use it for N similar calls in one
-   round trip; use Python (section 1) for logic that needs the engine API.
-5. **Save and verify from disk.** `AssetTools.save_assets` (and the level) before any stop; read the
-   result back with `ObjectTools`, `SceneTools` or `ActorTools`; check logs; capture a frame
-   (`EditorAppToolset.CaptureViewport` or [`ue_review.screenshot`](scripts/ue_review.py)) and run
-   `ue_review.image_checks`. Calls from separate sessions run concurrently: serialize calls that
-   depend on each other.
-6. **When no toolset covers it**, switch channel (section 1) after the same error twice instead of
-   looping. Material graphs, Blueprint graphs and Niagara modules have toolsets; landscape
-   sculpting, foliage painting and Fracture Mode have none.
+   `{"refPath": "<path from a previous call>"}`. Results come as `{"returnValue": ...}`; errors have
+   `isError: true` and a reason, and a wrong name comes back with the closest ones. Read
+   `Engine.LogSubsystem.GetLogEntries` before retrying a call that failed without a clear message.
+   "Running a slow task": the editor is still loading, wait and retry (`ue_mcp.wait_ready`).
+4. **Batch.** Four or more calls in a row go through one `execute_python` script (toolset
+   `editor_toolset.toolsets.python_scripting.PythonScriptingTools`, argument
+   `script: {"content": "...", "language": "Python"}`):
+   - It runs real editor Python with `unreal`, and `await call_tool("Toolset.Tool", arg=value)` for
+     toolset tools. A failed call raises, so `try` works.
+   - It returns the last expression. `print` goes to the log. Every call starts with no variables.
+   - `time.sleep`, `subprocess.run` and star imports are refused: use `await asyncio.sleep(s)`.
+   - It has full access to the machine, like any Python: run only code you wrote or read.
+   - On 5.8 the batch tool is `ProgrammaticToolset.execute_tool_script`, a sandbox without `unreal`.
+5. **Save and verify from disk.** `AssetToolset.SaveAsset` (and the level) before any stop; read the
+   result back with `ObjectToolset`, `LevelToolset` or `ActorToolset`; check logs; capture a frame
+   ([`ue_review.screenshot`](scripts/ue_review.py) in an offscreen editor, where
+   `SceneCaptureToolset.CaptureEditorViewport` fails) and run `ue_review.image_checks`. Calls from
+   separate sessions run concurrently: serialize calls that depend on each other.
+6. **When no toolset covers it**, use Python instead of looping after the same error twice. Foliage
+   painting and Fracture Mode have no toolset.
 
 ## 3. The expert loop
 
@@ -87,24 +100,27 @@ template: [`references/toolkit-map.md`](references/toolkit-map.md).
    60 fps, 33.3 at 30; Ari Arnbjornsson, GuIav71867E [00:03:53]); output resolution and upscaler;
    scale (world size, actors, NPCs); gameplay or cinematic; references. When silent, take the domain
    skill's default and write it down.
-2. **Preflight.** `ue_env.preflight()` (chip, macOS, Xcode), `ue_env.find_project()` (plugins, path
-   spaces), and the project settings that change the plan: `r.Substrate`, Lumen, VSM, Nanite,
-   hardware ray tracing (`ue_env.read_ini_value`, or the probe). A bare project is not "new project"
-   defaults: `r.Substrate` reads 0 without config. Upgraded projects keep old renderer settings.
+2. **Preflight.** `ue_env.preflight()` (chip, macOS, Xcode, Metal Toolchain),
+   `ue_env.find_project()` (plugins, path spaces), and the project settings that change the plan:
+   `r.Substrate`, Lumen, VSM, Nanite, hardware ray tracing (`ue_env.read_ini_value`, or the probe).
+   A bare project is not "new project" defaults: `r.Substrate` reads 0 without config. Upgraded
+   projects keep old renderer settings.
 3. **Build one stage** with small idempotent steps: get-or-create by path, mark what you create, one
    transaction per logical operation, explicit saves.
 4. **Measure.** [`ue_audit.verdict`](scripts/ue_audit.py) for content; `stat unit` to classify
    (Frame, Game, Draw, GPU, RHIT), then Insights (lean capture for "are we on budget", rich with
    `-statnamedevents` for "why", about 20% overhead, C-AjCqjKRSs [00:11:27]);
-   [`ue_stat.budget_check`](scripts/ue_stat.py) on CSV profiler or TraceQuery JSONL. Profile a
-   cooked Development or Test build on target hardware; this Mac is a proxy for a console. Measure
-   before any rewrite (VMZftEVDuCE [00:16:33]).
+   [`ue_stat.budget_check`](scripts/ue_stat.py) on CSV profiler files. Profile a cooked Development
+   or Test build on target hardware; this Mac is a proxy for a console. Measure before any rewrite
+   (VMZftEVDuCE [00:16:33]).
 5. **Look AND check.** Screenshots from fixed camera bookmarks or an MRG still, opened with the
-   image reader, plus `ue_review.image_checks`: Epic's lighting agent approved an all-white frame
-   (lDf_y-YPELo [00:17:29]), and an empty map screenshots as all black. `review_images` gives flags
-   and a contact sheet in one call. Judge with the domain skill's `references/critique.md`. After a
-   render, look for 5.8's on-screen exposure-range warning; an MRG frame that differs from the
-   viewport: suspect Game Overrides first (fVg5ihB8Wdc [00:03:33]).
+   image reader. An idle offscreen editor does not draw, so after any light, sun or camera change
+   call `ue_review.redraw(150, done_file)` and wait for the file, or Lumen shows the old light. Then
+   `ue_review.image_checks`: Epic's lighting agent approved an all-white frame (lDf_y-YPELo
+   [00:17:29]), and an empty map screenshots as all black. `review_images` gives flags and a contact
+   sheet in one call. Judge with the domain skill's `references/critique.md`. After a render, look
+   for the on-screen exposure-range warning; an MRG frame that differs from the viewport: suspect
+   Game Overrides first (fVg5ihB8Wdc [00:03:33]).
 6. **Fix before advancing**, one change at a time, with `ue_review.compare` for before and after
    parity from the same views.
 7. **Deliver with evidence**: saved assets and levels, audit and stat JSON, the frames you looked at
@@ -112,23 +128,15 @@ template: [`references/toolkit-map.md`](references/toolkit-map.md).
 
 Never report a level, material, shot or build as done without numbers and a frame you looked at.
 
-## 4. Generated assets and the Scenario plugin
+## 4. Generated assets
 
-Assets made with Scenario (through the Scenario MCP or the Scenario for Unreal plugin,
-https://github.com/scenario-labs/unreal-plugin) arrive as GLB or FBX meshes, PNG or EXR textures,
-equirectangular skies and audio. They are finished in this team's skills, not in the generator:
-scale and axes on import, texture roles and sRGB flags, collision, LODs and Nanite, naming and
-folders. Route them to `scenario-unreal-pipeline-automation` (import and validation), then
-`scenario-unreal-materials` (PBR hookup, masked or packed maps),
-`scenario-unreal-lighting-rendering` (skies, HDRIs) or `scenario-unreal-world-building` (placement).
-With the plugin installed, the `scenario-unreal` skill covers its local MCP server (price, generate,
-import, place, save). Generation spends credits: quote first (`estimate_cost`), tell the user the
-price, and ask before `generate`. The plugin asks for approval in the editor only when 'Approve each
-spend here' is on (off by default), or when the call comes through Epic's Unreal MCP (toolset
-`ScenarioToolsets.ScenarioToolset` on 5.8). Read its tool results before polishing: they say what
-was imported and where. Intake rules and what a commandlet can and cannot import:
-`scenario-unreal-pipeline-automation/references/generated-assets.md`; generated skies:
-`scenario-unreal-lighting-rendering/references/generated-skies.md`.
+Assets made with Scenario MCP arrive as GLB or FBX meshes, PNG or EXR textures, equirectangular
+skies and audio. They are finished in this team's skills, not in the generator: scale and axes on
+import, texture roles and sRGB flags, collision, LODs and Nanite, naming and folders. Route them to
+`scenario-unreal-pipeline-automation` (import and validation, intake rules in its
+`references/generated-assets.md`), then `scenario-unreal-materials` (PBR hookup, masked or packed
+maps), `scenario-unreal-lighting-rendering` (skies and HDRIs, its `references/generated-skies.md`)
+or `scenario-unreal-world-building` (placement).
 
 ## 5. Persona pipelines
 
@@ -159,7 +167,7 @@ folder in the editor for one call.
 - `ue_env.py`: `find_engine(version=None)` (editor, editor_cmd, uat, version; `UE_ROOT` override),
   `find_project(path)`, `preflight()`, `plan_plugins` / `enable_plugins` (timestamped backup),
   `enable_remote_execution`, `install_python_toolset`, `set_ini_values` (backup first),
-  `read_ini_value`, `xcode_status`.
+  `read_ini_value`, `xcode_status`, `metal_toolchain`.
 - `ue_run.py`:
   `run_python(uproject, script, args=None, map=None, timeout=1800, mode="commandlet"|"editor"|"latent", strict=False, lock_check="warn")`
   returns the `UE_RESULT` envelope plus log scan and `warnings`; job side `result(obj)`, `args()`,
@@ -170,15 +178,15 @@ folder in the editor for one call.
   `RemoteControl(host, port).info/describe/get_property/set_property/call/batch/search_assets/console`
   (errors carry fix hints), `McpHttp().health()`, `loopback_only(port)`, `multicast_self_test()`,
   `pie_path`, `cdo_path`.
-- `ue_mcp.py`: a client for Epic's MCP server (`Mcp().connect/toolsets/describe/call`),
-  `snapshot(m, dir)`, `diff(old, new)`, `big_toolsets(index)`, `reachable(m)`. Use it for scripted
-  checks and catalog snapshots; your own MCP client does the normal work.
+- `ue_mcp.py`: a client for Epic's MCP server (`Mcp().connect/toolsets/describe/call/python`),
+  `wait_ready`, `snapshot(m, dir)`, `diff(old, new)`, `big_toolsets(index)`, `reachable(m)`. Use it
+  for scripted checks and catalog snapshots; your own MCP client does the normal work.
 - `gen_toolset_map.py`: turns a snapshot into signature lines
   (`name(arg: type, optional?: type) -> return`).
-- `ue_review.py`: in editor `set_camera`, `screenshot`, `wait_screenshot`, `screenshot_views`,
-  `camera_views_from_actors`, `render_still` (MRG or MRQ preset, own queue), `wait_render`; offline
-  `image_checks`, `image_verdict`, `compare`, `contact_sheet`, `review_images`, `wait_for_file`,
-  `build_render_command`.
+- `ue_review.py`: in editor `set_camera`, `redraw`, `screenshot`, `wait_screenshot`,
+  `screenshot_views`, `camera_views_from_actors`, `render_still` (MRG or MRQ preset, own queue),
+  `wait_render`; offline `image_checks`, `image_verdict`, `compare`, `contact_sheet`,
+  `review_images`, `wait_for_file`, `build_render_command`.
 - `ue_audit.py`: in editor `audit_assets(paths, rules, profile)`, `collect_facts`; anywhere
   `evaluate`, `build_report`, `verdict(report, "game"|"cinematic"|"mobile"|"prototype")`; Epic
   prefixes, texture size and compression, Nanite, collision, LODs, slots, instance parents, Custom
@@ -190,12 +198,17 @@ folder in the editor for one call.
 Domain skills add `scripts/ue_<domain>.py`; they never copy these. The engine call behind each
 function: `references/toolkit-map.md`.
 
-## 7. Top 5.8 traps (full list: [`references/ue-5.8-traps.md`](references/ue-5.8-traps.md))
+## 7. Top 5.9 traps (full list: [`references/ue-5.9-traps.md`](references/ue-5.9-traps.md))
 
+- **5.8 MCP names fail on 5.9**: most toolsets were renamed, tools are PascalCase, arguments
+  camelCase (toolsets with a lowercase path keep `snake_case`). Look the old name up in
+  `references/mcp-toolsets.md`, "Renamed since 5.8.3".
+- **An offscreen editor that exits at launch** on a Mac usually lacks the Metal Toolchain:
+  `ue_env.preflight()` says so. Ask the user to run `xcodebuild -downloadComponent MetalToolchain`.
 - **`EditorLevelLibrary` and `EditorAssetLibrary` are the old API**: `EditorActorSubsystem`,
   `LevelEditorSubsystem`, `UnrealEditorSubsystem`, `EditorAssetSubsystem` via
-  `unreal.get_editor_subsystem`. `unreal.ObjectRedirector` does not exist in 5.8 (match the asset
-  class name `ObjectRedirector`). `set_level_viewport_fov` needs the key from
+  `unreal.get_editor_subsystem`. `unreal.ObjectRedirector` does not exist (match the asset class
+  name `ObjectRedirector`). `set_level_viewport_fov` needs the key from
   `get_active_viewport_config_key()`. `unreal.Rotator(1, 2, 3)` is roll, pitch, yaw. `load_level`
   discards unsaved changes; `delete_asset` force-deletes and may clear undo; `destination_name` is
   ignored under Interchange.
@@ -206,20 +219,21 @@ function: `references/toolkit-map.md`.
   `MoviePipelinePrimaryConfig`, `MovieGraphConfig` are missing without the `MovieRenderPipeline`
   plugin; `ue_env.plan_plugins` first.
 - **Mac feature support**: Apple Silicon only; Nanite and VSM Beta on M2+; Lumen HWRT and MegaLights
-  Experimental on M2+; path tracing via Metal, macOS 26.4+. Xcode: Epic lists 26.0 minimum, 26.1.1
-  recommended, 26.4 incompatible; Xcode 26.6 is unlisted, verify a C++ build.
+  Experimental on M2+; path tracing via Metal, macOS 26.4+. Xcode: 26.1.1 is the one version every
+  Epic source accepts for 5.9; verify a C++ build on any other.
 - **MRG renames**: Movie Render Graph Production Ready, new features graph-only, MRQ presets legacy,
   queue default "Basic"; `set_graph_preset()` for graph jobs; end frames exclusive; H.264 node
   Windows only.
 - **Remote Control defaults**: the server may start with the editor ('Auto Start Web Server'), so
-  probe 30010 before `WebControl.StartServer`; a `-nullrhi` editor may not run it. Remote function
-  calls and console commands are refused until allowed. HTTP binds 127.0.0.1; the WebSocket bind
-  address is its own setting. Opening `DefaultBindAddress` to the LAN likely exposes the
+  probe 30010 before `WebControl.StartServer`; a `-nullrhi` editor does not run it. Remote function
+  calls and console commands are refused until allowed. HTTP binds 127.0.0.1, but **the WebSocket
+  server (30020) binds every interface**: set its address in `Config/DefaultRemoteControl.ini`
+  before enabling the plugin. Opening `DefaultBindAddress` to the LAN likely exposes the
   unauthenticated MCP server too.
 
 ## 8. macOS specifics
 
-- Launcher installs land in `/Users/Shared/Epic Games/UE_5.8/`; the editor is
+- Launcher installs land in `/Users/Shared/Epic Games/UE_5.9/`; the editor is
   `Engine/Binaries/Mac/UnrealEditor.app/Contents/MacOS/UnrealEditor`, the headless binary
   `Engine/Binaries/Mac/UnrealEditor-Cmd`; UAT is `RunUAT.sh`; cook platform `Mac`.
 - Keep the Unreal project in a path without spaces (Allar style guide); the toolkit stages jobs in a
@@ -236,10 +250,11 @@ function: `references/toolkit-map.md`.
 
 - `references/channels.md`: the channels with rules, the capability matrix, write locks, ports and
   cleanup.
-- `references/mcp-toolsets.md`: the 52 toolsets of 5.8.3 with owner skill, common struct shapes and
-  signatures of the core toolsets.
-- `references/ue-5.8-traps.md`: every 5.8 change that breaks remembered code or old tutorials, with
-  sources, and the first-run checklist. Load before writing code from memory.
+- `references/mcp-toolsets.md`: the 119 toolsets of 5.9.0 with owner skill, the 5.8 renames, common
+  struct shapes and signatures of the core toolsets. `references/mcp-toolsets-5.8.md`: the same for
+  5.8.3.
+- `references/ue-5.9-traps.md`: what 5.9 changed, every older change that breaks remembered code or
+  old tutorials, with sources, and the first-run checklist. Load before writing code from memory.
 - `references/toolkit-map.md`: the engine call, command or cvar behind every toolkit function, and
   the report format (engine call per step, Verified and Assumed).
 - [`references/python-reliability.md`](references/python-reliability.md): `unreal` module idioms and
@@ -248,4 +263,4 @@ function: `references/toolkit-map.md`.
 - [`references/sources.md`](references/sources.md): every source, with credentials, URLs and best
   timestamps.
 - [`scripts/agent_python_toolset.py`](scripts/agent_python_toolset.py): a project-local MCP toolset
-  that runs Python in the open editor.
+  that runs Python in the open editor, for 5.8.

@@ -3,8 +3,8 @@
 Menu paths from the 5.8 doc pages and the notes; labels marked [not yet run] come from older talks
 (5.1 to 5.5) or were not stated for 5.8. On macOS, documented Ctrl shortcuts usually map to Cmd [not
 yet run]. The code path for each row is in `procedures.md`. No label here was checked in a running
-5.8.3 editor (the v0.2 runs were headless); the code paths in the right column that ran are marked
-in `procedures.md`.
+editor on 5.8.3 or 5.9.0 (those runs had no window); the code paths in the right column that ran are
+marked in `procedures.md`.
 
 ## Plugins and project settings
 

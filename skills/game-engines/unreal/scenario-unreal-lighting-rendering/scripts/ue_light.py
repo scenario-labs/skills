@@ -1,15 +1,9 @@
 #!/usr/bin/env python3
-"""ue_light: toolkit of the scenario-unreal-lighting-rendering skill (Unreal Engine 5.8, macOS Apple Silicon).
+"""ue_light: toolkit of the scenario-unreal-lighting-rendering skill (Unreal Engine 5.9, and 5.8, macOS Apple Silicon).
 
-STATUS (v0.2, 2026-10-21): run on 5.8.3. probe() ran in an offscreen 5.8.3 editor: every class, enum
-and property it lists exists (one PPV field name was wrong and is fixed). Every cvar and command name in
-the tables was checked against the 5.8.3 console help dump (EditorAppToolset.SearchCVars and the
-`help` command's Saved/ConsoleHelp.html); renamed ones are fixed and listed in DEPRECATED_CVARS. The
-exposure constants (SUN_TRANSMITTANCE_583, EXPOSURE_FACTS_583) were measured on 5.8.3 with a grey card
-and the tone mapper off. The pure layer is tested offline (test_ue_light_offline.py); the editor layer
-also against a fake `unreal` module. Frame analysis (load_image and everything under "frames") needs
-numpy, which the editor's embedded Python does not ship on 5.8.3: run it on the host python3, on the PNG
-or EXR the editor wrote.
+STATUS (2026-12-28): the light, sky, fog, exposure, look, lint, view and metering calls ran on 5.9.0 (macOS
+27.3, Apple silicon, offscreen editor) and earlier on 5.8.3 (macOS). Not yet run: the Movie Render Graph
+render (queue_mrg_still past the graph load), any Windows, Linux or console target.
 
 Use in the editor (Editor Python through Epic's MCP server, Remote Control Python exec, or a headless
 `ue_run.run_python` job): put this folder on sys.path, then `import ue_light as L`.
@@ -30,7 +24,7 @@ Pure (python3 anywhere, and inside the editor):
               capture_plan, preset_commands, device_profile_lines
   lint        light_lint, ppv_lint, scene_lint, glass_lint, room_shell_lint, emissive_fixture_pairs,
               cheat_inventory, cvar_lint, render_settings_report, ini_patch, mrg_lint, pass_budget,
-              profilegpu_passes, exposure_warnings
+              profilegpu_passes, cached_exposure_range, exposure_warnings
   frames      load_image, luminance, region_mask, region_stats, frame_report, albedo_check,
               compare_ground_truth, temporal_flicker, noise_sigma, red_fraction, rank_lights_in_dump,
               write_report
@@ -39,17 +33,17 @@ Editor (needs `unreal`, imported lazily; nothing here runs at import time):
   get_or_spawn_ppv, set_pp, read_pp, apply_exposure, apply_look, set_cine_camera_exposure,
   spawn_light, set_light_physical, set_lighting_channels, set_emissive_light_source, collect_lights,
   collect_ppvs, collect_rooms, collect_mesh_bounds, collect_emissive_meshes, collect_masked_casters,
-  collect_glass_materials, build_exterior_rig, view_from, set_mi_scalar, spawn_calibrator,
+  collect_glass_materials, build_exterior_rig, view_from, redraw, set_mi_scalar, spawn_calibrator,
   queue_mrg_still, lighting_manifest, log_mark, log_since
 
 Conventions: distances in cm (Unreal), illuminance in lux, luminance in cd/m2, exposure in EV100.
 Tags on actors carry the lighter's intent: "role:<key|fill|rim|practical|neon|opening|still_only>",
 "fixture:<name in FIXTURES>", "flicker", "room:<name>". Sources: expert and doc notes in
-notes/lighting, notes/rendering, notes/post-process; `[added]` marks this toolkit's own rules.
+references/sources.md; `[added]` marks this toolkit's own rules.
 """
 from __future__ import annotations
 
-__version__ = "0.2.1"  # Unreal Engine Expert Skills v0.2.1 (2026-10-21)
+__version__ = "0.3.0"  # 2026-12-28, Unreal Engine 5.9
 
 import colorsys
 import json
@@ -143,7 +137,7 @@ def ev100_from_camera(aperture, shutter_s, iso):
 
 
 def exposure_scale(ev100, comp=0.0):
-    """Exposure = 2^Exposure Compensation / 2^EV100: a positive compensation brightens (run on 5.8.3:
+    """Exposure = 2^Exposure Compensation / 2^EV100: a positive compensation brightens (run on 5.9.0 and 5.8.3:
     Manual without the physical camera renders at EV100 = -compensation, and the default compensation
     of 1.0 brightens an un-overridden frame by one stop). v0.1 had the sign of comp reversed."""
     return 1.0 / (2.0 ** (ev100 - comp))
@@ -170,24 +164,26 @@ def ev100_for_illuminance(lux, albedo=MID_GREY, mid=MID_GREY):
     return ev100_for_luminance(albedo * lux / math.pi, mid)
 
 
-# Measured on 5.8.3 (2026-10-21): a DirectionalLight over a 0.18 grey floor, SkyAtmosphere at its
+# Measured on 5.8.3 (2026-10-21), and within 6 percent on 5.9.0 (2026-12-28: 0.863, 0.809, 0.565, 0.253,
+# 0.110): a DirectionalLight over a 0.18 grey floor, SkyAtmosphere at its
 # defaults, tone mapper off (ShowFlag.Tonemapper 0), manual exposure, sky light off. Ground lux divided
 # by (sun lux * sin(elevation)) = the atmosphere's transmittance on the sun. The same fraction held for a
-# 1,000 lux and a 120,000 lux sun. The sky adds light on top; that part was not measured reliably.
-SUN_TRANSMITTANCE_583 = {90.0: 0.848, 45.0: 0.801, 15.0: 0.597, 5.0: 0.248, 2.0: 0.108}
-SUN_GROUND_RGB_583 = {  # normalised colour of the light reaching the ground, white sun, no temperature
+# 1,000 lux and a 120,000 lux sun. 5.9.0 also read 0.637 at 20 degrees and 0.372 at 8 (interpolated here: 0.627, 0.323).
+# The sky adds light on top: 0.3 stop at 20 degrees and 0.9 at 8 on open ground in the P3 rig (5.9.0).
+SUN_TRANSMITTANCE = {90.0: 0.848, 45.0: 0.801, 15.0: 0.597, 5.0: 0.248, 2.0: 0.108}
+SUN_GROUND_RGB = {  # normalised color of the light reaching the ground, white sun, no temperature
     90.0: (0.38, 0.35, 0.30), 5.0: (0.24, 0.10, 0.026), 2.0: (0.18, 0.046, 0.005)}
-EXPOSURE_FACTS_583 = {
-    "pixel": "linear pixel before the tone mapper = L / 2^EV100 times 0.985 to 0.99 (tone mapper off, or the PreTonemapHDRColor dump); in the dump EV100 is the frame's, compensation included (measured with the physical camera off)",
-    "pretonemap_dump": "r.BufferVisualizationDumpFrames 1 + DumpFramesAsHDR 1 writes <shot>_PreTonemapHDRColor.exr beside a take_high_res_screenshot: emissive 1.0 at EV100 2 read 0.248; the same floor metered 4.96 lux at EV100 0 and at 3",
+EXPOSURE_FACTS = {
+    "pixel": "linear pixel before the tone mapper = L / 2^EV100 (times 0.985 to 0.99 on 5.8.3, exactly 1.0 on 5.9.0; tone mapper off, or the PreTonemapHDRColor dump); in the dump EV100 is the frame's, compensation included, physical camera on or off (run on 5.9.0)",
+    "pretonemap_dump": "r.BufferVisualizationDumpFrames 1 + DumpFramesAsHDR 1 writes <shot>_PreTonemapHDRColor.exr beside a take_high_res_screenshot: emissive 1.0 at EV100 2 reads 0.25 (0.248 on 5.8.3); the same floor metered 4.96 lux at EV100 0 and at 3",
     "default_sun_on_ground": "the default 10 lux sun at elevation 35 gave 4.96 lux on a 0.18 floor (sun plus sky): metered, PreTonemapHDRColor",
-    "cached_lighting_range": "r.EyeAdaptation.CachedLightingPreExposure 4 (default) covers about EV100 -8 to 12; 8 covers about -4 to 16 (5.8.3 console help): a physical noon sun (EV100 about 14) sits outside the default",
+    "cached_lighting_range": "r.EyeAdaptation.CachedLightingPreExposure 4 (default) covers about EV100 -8 to 12; 8 covers about -4 to 16 (console help): a physical noon sun (EV100 about 14) sits outside the default",
     "emissive": "an unlit emissive of 1.0 reads 1 cd/m2",
     "manual_no_physical_camera": "EV100 = -Exposure Compensation (bias -14 means EV100 14)",
     "manual_physical_camera": "EV100 from ISO, shutter, aperture; the compensation is added on top, so keep it 0",
     "auto_min_equals_max": "Auto with Min = Max = X EV100 and compensation 0 equals manual EV100 X (extended range project)",
     "default_compensation": "r.DefaultFeature.AutoExposure.Bias is 1.0: an un-overridden compensation adds 1 stop",
-    "extended_range": "r.DefaultFeature.AutoExposure.ExtendDefaultLuminanceRange depends on how the project was made (0 in the 5.8.3 test project): read it first; at 0, Min/Max Brightness are luminance, not EV100",
+    "extended_range": "r.DefaultFeature.AutoExposure.ExtendDefaultLuminanceRange depends on how the project was made: the 5.9 New Project dialog writes True, the engine default is 0 (hand-written or upgraded project). Read it first; at 0, Min/Max Brightness are luminance, not EV100",
     "adaptation": "Speed Up 3, Speed Down 1 EV/s by default: a frame taken seconds after a big light change shows the old exposure; set both speeds to 50 or use Manual before measuring",
     "hdr_capture": "take_high_res_screenshot(capture_hdr=True) writes the frame after the tone mapper; it is scene-linear only with ShowFlag.Tonemapper 0; prefer the PreTonemapHDRColor dump",
     "default_sun": "a spawned DirectionalLight is 10 lux, Stationary, Use Temperature off (6500 K stored)",
@@ -197,8 +193,8 @@ EXPOSURE_FACTS_583 = {
 
 def sun_transmittance(elevation_deg):
     """Atmosphere transmittance on the sun at this elevation, interpolated in log space between the
-    5.8.3 measurements (SUN_TRANSMITTANCE_583). Below 2 degrees it extrapolates: meter instead."""
-    pts = sorted(SUN_TRANSMITTANCE_583.items())
+    measurements (SUN_TRANSMITTANCE). Below 2 degrees it extrapolates: meter instead."""
+    pts = sorted(SUN_TRANSMITTANCE.items())
     e = max(min(float(elevation_deg), 90.0), 0.5)
     for (e0, t0), (e1, t1) in zip(pts, pts[1:]):
         if e <= e1:
@@ -208,9 +204,9 @@ def sun_transmittance(elevation_deg):
 
 
 def ground_lux_from_sun(sun_lux, elevation_deg):
-    """Direct sun illuminance on flat ground under the default SkyAtmosphere (5.8.3 measurements):
+    """Direct sun illuminance on flat ground under the default SkyAtmosphere (measured):
     sun_lux * sin(elevation) * transmittance. 120,000 lux gives about 101,700 at zenith, 68,000 at 45
-    degrees, 18,500 at 15, 2,600 at 5 and 450 at 2 (each run on 5.8.3)."""
+    degrees, 18,500 at 15, 2,600 at 5 and 450 at 2 (5.8.3; 5.9.0 read 103,600, 68,700, 17,500, 2,650 and 460)."""
     el = float(elevation_deg)
     return float(sun_lux) * math.sin(math.radians(max(el, 0.0))) * sun_transmittance(el)
 
@@ -218,14 +214,14 @@ def ground_lux_from_sun(sun_lux, elevation_deg):
 def ev100_for_sun(sun_lux, elevation_deg, albedo=MID_GREY, sky_stops=0.0):
     """EV100 that puts an `albedo` surface in direct sun on mid grey, from the measured transmittance.
     Pitch -35 in Unreal is elevation 35. sky_stops: add the sky's share once measured (a frame read,
-    not a guess). Examples, run on 5.8.3: 120,000 lux at 45 degrees -> 14.4; at 5 degrees -> 9.7."""
+    not a guess). Examples: 120,000 lux at 45 degrees -> 14.4; at 5 degrees -> 9.7."""
     e = ground_lux_from_sun(sun_lux, elevation_deg)
     return ev100_for_illuminance(e, albedo) + float(sky_stops)
 
 
 def exposure_settings_for_ev100(ev100, mode="manual"):
     """PostProcessSettings values (Python names) that fix exposure at `ev100`.
-    mode="manual": Manual, physical camera off, compensation = -EV100 (run on 5.8.3).
+    mode="manual": Manual, physical camera off, compensation = -EV100 (run on 5.9.0 and 5.8.3).
     mode="auto_locked": histogram with Min = Max = EV100 and compensation 0; valid only when
     ExtendDefaultLuminanceRange is on (run on 5.8.3). The MCP JSON form is in references/mcp-lighting.md."""
     if mode == "manual":
@@ -243,7 +239,8 @@ def exposure_check(sun_lux, elevation_deg, pp, extended_range=True):
     pp: PostProcessSettings values as set (Python names; missing = not overridden). Catches the
     combinations that blew out or blacked out frames on 5.8.3: a physical-camera EV plus a large
     compensation, a manual EV far from the sun's grey-card EV, a compensation table applied to an
-    auto exposure with no Min/Max in an extended-range project."""
+    auto exposure with no Min/Max in an extended-range project.
+    The target is sun only, so manual and Min/Max both get 1.5 stops: at 8 degrees the sky adds about one."""
     out = []
     target = ev100_for_sun(sun_lux, elevation_deg)
     method = str(pp.get("auto_exposure_method", "AEM_HISTOGRAM")).upper()
@@ -263,8 +260,9 @@ def exposure_check(sun_lux, elevation_deg, pp, extended_range=True):
         lo, hi = pp.get("auto_exposure_min_brightness"), pp.get("auto_exposure_max_brightness")
         if bias is not None and abs(bias) > 4 and lo is None and hi is None and extended_range:
             out.append("compensation %.1f with no Min/Max: the frame goes black or white in an extended-range project (run on 5.8.3)" % bias)
-        if lo is not None and hi is not None and extended_range and not (lo - 0.01 <= target <= hi + 0.01):
-            out.append("Min/Max EV100 %.1f..%.1f excludes the sun's grey-card EV100 %.1f" % (lo, hi, target))
+        comp = bias or 0.0  # compensation brightens: a clamp at EV100 x exposes like EV100 x - comp
+        if lo is not None and hi is not None and extended_range and not (lo - comp - 1.5 <= target <= hi - comp + 1.5):
+            out.append("Min/Max EV100 %.1f..%.1f with compensation %.1f excludes the sun's grey-card EV100 %.1f" % (lo, hi, comp, target))
         if pp.get("auto_exposure_speed_up", 3.0) < 10 and pp.get("auto_exposure_speed_down", 1.0) < 10:
             out.append("note: auto exposure adapts at 3 and 1 EV/s; settle or raise both speeds before a measurement capture")
     return out
@@ -290,7 +288,7 @@ def cvar_search_hit(search_json, name):
 
 # Generated equirect skies (references/generated-skies.md). Panorama convention used here: column
 # u = 0.5 + azimuth/360 (azimuth 0 at the image centre, increasing to the right), row v = 0.5 - el/180.
-EQUIRECT_UE_583 = {  # run on 5.8.3 with a synthetic panorama (make_synthetic_sky.py)
+EQUIRECT_UE = {  # run on 5.8.3 with a synthetic panorama; import, HDRIBackdrop orientation and rotation rerun on 5.9.0
     "import": ".hdr imports as TextureCube; .exr and .png import as Texture2D (long-lat, not a cube)",
     "orientation": "SkyLight specified cubemap at Source Cubemap Angle 0, a cube sampled by world direction in a "
                    "material, and HDRIBackdrop all show azimuth 90 (u = 0.75) at +X and the image centre at -Y; "
@@ -339,7 +337,7 @@ def find_sun_in_equirect(img, min_ratio=20.0):
 
 def rotate_equirect(img, yaw_deg):
     """Shift a panorama so content moves `yaw_deg` to the right (column roll). Use it for
-    HDRIBackdrop, which ignores its actor rotation (run on 5.8.3)."""
+    HDRIBackdrop, which ignores its actor rotation (run on 5.9.0 and 5.8.3)."""
     _need_numpy()
     a = np.asarray(img)
     return np.roll(a, int(round(a.shape[1] * float(yaw_deg) / 360.0)), axis=1)
@@ -354,8 +352,9 @@ def equirect_to_linear(img_display, scale=1.0):
     return lin * float(scale)
 
 
-def write_radiance_hdr(path, img):
-    """Flat (not run-length) Radiance RGBE writer: Unreal 5.8.3 imports it as a TextureCube."""
+def write_radiance_hdr(path, img, overwrite=False):
+    """Flat (not run-length) Radiance RGBE writer: Unreal imports it as a TextureCube (run on 5.9.0 and
+    5.8.3). An existing file raises FileExistsError unless overwrite=True."""
     _need_numpy()
     a = np.asarray(img, dtype=np.float64)[..., :3]
     h, w, _ = a.shape
@@ -365,7 +364,7 @@ def write_radiance_hdr(path, img):
     rgbe = np.zeros((h, w, 4), np.uint8)
     rgbe[..., :3] = np.clip(a * s[..., None], 0, 255).astype(np.uint8)
     rgbe[..., 3] = np.where(m > 1e-32, e + 128, 0).astype(np.uint8)
-    with open(path, "wb") as f:
+    with open(path, "wb" if overwrite else "xb") as f:
         f.write(b"#?RADIANCE\nFORMAT=32-bit_rle_rgbe\n\n-Y %d +X %d\n" % (h, w))
         f.write(rgbe.tobytes())
     return path
@@ -398,7 +397,7 @@ def sky_scale_for_ev100(ev100, sky_mean, stops_above_grey=1.5):
     """Multiplier for a generated sky (SkyLight Intensity and the backdrop's intensity, the same
     number for both) so its mean luminance sits `stops_above_grey` over mid grey at this EV100.
     A clear day sky reads about 1 to 2 stops over a grey card in sun [added: starting point,
-    read the frame]. Pixel check: B = L / 2^EV100 (run on 5.8.3)."""
+    read the frame]. Pixel check: B = L / 2^EV100 (run on 5.9.0 and 5.8.3)."""
     target = MID_GREY * 2.0 ** (float(ev100) + float(stops_above_grey))
     return target / max(float(sky_mean), 1e-9)
 
@@ -426,7 +425,7 @@ def camera_for_ev100(ev100, shutter_s=1.0 / 48.0, iso=None, aperture=None, snap=
 def emissive_for_stops(ev100, stops=4.0, comp=0.0, mid=MID_GREY):
     """Emissive luminance that reads `stops` above mid grey at this exposure [added]. Set emissive only
     after exposure is calibrated (Gobey nlbJwMoj1Dg [00:02:38]); probe P0b checks that emissive 1.0
-    renders B = 1.0 at manual EV100 0 (run on 5.8.3: emissive 1.0 reads 1 cd/m2)."""
+    renders B = 1.0 at manual EV100 0 (run on 5.9.0 and 5.8.3: emissive 1.0 reads 1 cd/m2)."""
     return mid * 2.0 ** (ev100 - comp + stops)
 
 
@@ -451,7 +450,7 @@ def tight_attenuation_radius(candela, ev100, stops_below_mid=6.0, comp=0.0):
 
 
 def hsv_linear(h_deg, s, v):
-    """Linear RGB from the colour picker's HSV (Faucher's moon: 214, 0.34, 1.0 gives about A9CFFF)."""
+    """Linear RGB from the color picker's HSV (Faucher's moon: 214, 0.34, 1.0 gives about A9CFFF)."""
     return colorsys.hsv_to_rgb((h_deg % 360.0) / 360.0, s, v)
 
 
@@ -461,13 +460,23 @@ def hsv_linear(h_deg, s, v):
 CONDITIONS = {
     "sunlit": {"ev100": 14.0, "lux": 100000.0, "src": "Gobey chart nlbJwMoj1Dg [00:12:02]; Epic sky doc 120,000 lux at zenith"},
     "cloudy": {"ev100": 10.0, "lux": 20000.0, "src": "Gobey chart [00:12:02]; 5,000 to 20,000 lux [00:20:48]"},
-    "low_sun": {"ev100": 7.0, "lux": 5000.0, "src": "Gobey chart [00:12:02]"},
+    # late_afternoon and low_sun: lux is sun plus sky on LEVEL GROUND, never the light's Intensity, which is the
+    # sunlight above the Sky Atmosphere (Epic Directional Lights doc) and stays 120,000. Metered on 5.9.0 (2026-12-28)
+    # in the exterior_rig_plan rig, open 0.18 grey ground. Sun alone: 26,100 and 6,200 lux. ev_range: level ground in
+    # sun alone to a wall facing the sun, sky included; ev100: a look target inside it.
+    "late_afternoon": {"ev100": 13.0, "ev_range": (13.0, 14.7), "lux": 32000.0,
+                       "src": "[added] sun at 20 degrees, default Sky Atmosphere, metered on 5.9.0; confirm in your scene with the HDR meter"},
+    "low_sun": {"ev100": 12.0, "ev_range": (11.0, 14.0), "lux": 11700.0,
+                "src": "[added] sun at 8 degrees, default Sky Atmosphere, metered on 5.9.0; confirm in your scene with the HDR meter. "
+                       "Gobey chart [00:12:02] says 5,000 lux and EV100 7, but EV100 7 exposes for about 400 lux"},
     "blue_hour": {"ev100": 6.5, "ev_range": (6.0, 7.0), "lux": None,
-                  "src": "[added] between the chart's low sun (7) and interior (4); confirm with the HDR meter"},
+                  "src": "[added] look target above the chart's interior (4), sun below the horizon; confirm with the HDR meter"},
     "interior": {"ev100": 4.0, "lux": None, "src": "Gobey chart [00:12:02]"},
     "moonlit": {"ev100": 1.0, "lux": 0.5, "src": "Gobey chart [00:12:02]; Epic moon 0.26 lux at zenith"},
     "moonless": {"ev100": -2.0, "lux": 0.001, "src": "Gobey chart [00:12:02]"},
 }
+
+SUN_CONDITIONS = ("sunlit", "late_afternoon", "low_sun")  # lit by the direct sun, whose Intensity stays 120,000 lux
 
 FIXTURES = {  # lumens, kelvin; ranges as (low, high)
     "candle": {"lumens": 12.0, "kelvin": 1900.0, "src": "Gobey chart [00:12:02]"},
@@ -477,7 +486,7 @@ FIXTURES = {  # lumens, kelvin; ranges as (low, high)
     "street_small": {"lumens": 2500.0, "kelvin": None, "src": "Argyriou Q1whHlGJB_o [00:13:36]"},
     "street_big": {"lumens": 10000.0, "kelvin": None, "src": "Argyriou Q1whHlGJB_o [00:13:36]"},
     "pendant": {"lumens": (300.0, 1000.0), "kelvin": (2700.0, 3000.0),
-                "src": "[added] chart's decorative to interior light, incandescent colour"},
+                "src": "[added] chart's decorative to interior light, incandescent color"},
     "fire": {"lumens": 1000.0, "kelvin": 1900.0, "src": "Gobey demo fire bowls [00:13:53]"},
 }
 
@@ -485,7 +494,7 @@ KELVIN = {"candle": 1900, "incandescent": 3000, "fluorescent": 4000, "sun_direct
           "shade": 8000, "blue_sky": 15000, "moonlight": 4000}  # Gobey chart; moon 4,000 K Faucher 1LfiYtKDsac [00:02:10]
 
 SKY = {"sun_zenith_lux": 120000.0, "sun_angle_deg": 0.545, "moon_zenith_lux": 0.26, "moon_angle_deg": 0.568,
-       "moon_hsv": (214.0, 0.34, 1.0), "src": "Epic sky doc (Additional Notes); moon colour Faucher [00:18:17]"}
+       "moon_hsv": (214.0, 0.34, 1.0), "src": "Epic sky doc (Additional Notes); moon color Faucher [00:18:17]"}
 
 BUDGETS = {  # documented numbers only; everything else is a project decision handed to scenario-unreal-performance
     "lumen_ms_60fps": 4.0, "lumen_ms_30fps": 8.0,  # Lumen GI + reflections, 1080p internal, console (Lumen doc)
@@ -523,7 +532,7 @@ THRESHOLDS = {  # all [added] unless noted: calibrate on an approved frame, then
     "albedo_max_path_traced": 0.8,  # path tracer doc (Limitations); Faucher X5zVhc5ahl0 [00:22:24]
     "albedo_max_lumen": 0.9,  # Faucher 1e6oOiKh91U [00:13:35]: never 1.0, snow 0.8 to 0.9
     "albedo_min": 0.02,  # [added] lower bound from the physical digest checklist
-    "albedo_high_frac_max": 0.01,  # [added] share of base-colour pixels allowed above the limit
+    "albedo_high_frac_max": 0.01,  # [added] share of base-color pixels allowed above the limit
     "albedo_low_frac_max": 0.05,  # [added]
     "specular_peak_stops": 1.5,  # [added] a highlight sits this far above the region median
     "specular_min_frac": 0.002,  # [added] share of a glossy region that must hold a highlight
@@ -535,16 +544,16 @@ THRESHOLDS = {  # all [added] unless noted: calibrate on an approved frame, then
     "lumen_emissive_boost": (5.0, 10.0),  # Campbell BKaAzhMHJZ0 [00:14:09]: visible about 1, Lumen scene 5 to 10
 }
 
-# Console names for representation views. Enable list, disable list. Every name exists on 5.8.3 (console
-# help dump, 2026-10-21). One view per capture call: a screenshot is latent, so toggling several views
-# in one Python call renders only the last state; always run the disable list before the next view.
-# Run on 5.8.3 through AutomationLibrary.take_high_res_screenshot in an offscreen editor:
-#   - "viewmode <name>" sent with execute_console_command changes nothing in the captured frame; use the
+# Console names for representation views. Enable list, disable list. One view per capture call: a
+# screenshot is latent, so a call that turns a view on, shoots and turns it off captures the plain frame.
+# Run the disable list in the next call, once the file has landed.
+# Run on 5.9.0 through AutomationLibrary.take_high_res_screenshot in an offscreen editor, frames looked at:
+#   - "viewmode <name>" sent as a console command changes nothing in the captured frame; use the
 #     ShowFlag overrides below (0 forces off, 1 forces on, 2 = no override, which is the clean "off").
-#   - changed the frame: LightingOnlyOverride, VisualizeHDR (draws the illuminance and luminance meters
-#     and Average Scene EV100), r.Lumen.Visualize 1, ShowFlag.PathTracing, the VSM cache view.
-#   - no visible change: ShowFlag.VisualizeLumen alone, ShowFlag.LightComplexity alone, and the
-#     MegaLights views in a frame without local lights (VIEW_MODES_UNCONFIRMED_583).
+#   - changed the frame: every view not listed in VIEW_MODES_UNCONFIRMED (VisualizeHDR draws the
+#     illuminance and luminance meters and Average Scene EV100).
+#   - no visible change: ShowFlag.LightComplexity, ShowFlag.VisualizeColorGrading (the renderer does not
+#     register its extension in unattended sessions), r.EyeAdaptation.VisualizeDebugType.
 #   - Base Color comes from r.BufferVisualizationDumpFrames (see buffer_dump_paths), not from a view.
 VIEW_MODES = {
     "lit": ([], []),
@@ -558,16 +567,19 @@ VIEW_MODES = {
     "mesh_distance_fields": (["ShowFlag.VisualizeMeshDistanceFields 1"], ["ShowFlag.VisualizeMeshDistanceFields 2"]),
     "megalights": (["r.MegaLights.Visualize 1"], ["r.MegaLights.Visualize 0"]),
     "megalights_raw_rt_shadows": (["ShowFlag.MegaLightsScreenTraces 0"], ["ShowFlag.MegaLightsScreenTraces 2"]),
-    "megalights_complexity_dump": (["r.MegaLights.Visualize.LightComplexity.Freeze 1",
+    "megalights_complexity": (["r.MegaLights.Visualize.LightComplexity 1"], ["r.MegaLights.Visualize.LightComplexity 0"]),  # heatmap
+    # Dump lists the lights at the pixel under the mouse, a few drawn frames later (LogRenderer), and only while
+    # the view is on. An offscreen editor has no mouse: 0 lights (5.9.0). Use the heatmap above there.
+    "megalights_complexity_dump": (["r.MegaLights.Visualize.LightComplexity 1", "r.MegaLights.Visualize.LightComplexity.Freeze 1",
                                     "r.MegaLights.Visualize.LightComplexity.Dump"],
-                                   ["r.MegaLights.Visualize.LightComplexity.Freeze 0"]),
+                                   ["r.MegaLights.Visualize.LightComplexity.Freeze 0", "r.MegaLights.Visualize.LightComplexity 0"]),
     "vsm_cache": (["r.Shadow.Virtual.Visualize cache", "ShowFlag.VisualizeVirtualShadowMap 1"],
                   ["ShowFlag.VisualizeVirtualShadowMap 2"]),
     "vsm_casters": (["ShowFlag.VisualizeShadowCasters 1"], ["ShowFlag.VisualizeShadowCasters 2"]),
-    "vsm_stats": (["r.ShaderPrint 1", "r.Shadow.Virtual.Stats.Visible 1"], ["r.Shadow.Virtual.Stats.Visible 0"]),  # 5.8.3 names
+    "vsm_stats": (["r.ShaderPrint 1", "r.Shadow.Virtual.Stats.Visible 1"], ["r.Shadow.Virtual.Stats.Visible 0"]),
     "sky_atmosphere": (["ShowFlag.VisualizeSkyAtmosphere 1"], ["ShowFlag.VisualizeSkyAtmosphere 2"]),
-    "color_grading": (["ShowFlag.VisualizeColorGrading 1"], ["ShowFlag.VisualizeColorGrading 2"]),  # 5.8
-    "post_stack": (["ShowFlag.VisualizePostProcessStack 1"], ["ShowFlag.VisualizePostProcessStack 2"]),  # 5.8, with r.PostProcessing.Debug.Property <name>
+    "color_grading": (["ShowFlag.VisualizeColorGrading 1"], ["ShowFlag.VisualizeColorGrading 2"]),
+    "post_stack": (["ShowFlag.VisualizePostProcessStack 1"], ["ShowFlag.VisualizePostProcessStack 2"]),  # with r.PostProcessing.Debug.Property <name>
     "light_complexity": (["ShowFlag.LightComplexity 1"], ["ShowFlag.LightComplexity 2"]),
     "path_tracing": (["ShowFlag.PathTracing 1", "r.PathTracing.ProgressDisplay 1"],
                      ["ShowFlag.PathTracing 2", "r.PathTracing.ProgressDisplay 0"]),
@@ -576,41 +588,41 @@ VIEW_MODES = {
                     ["r.BufferVisualizationDumpFrames 0", "r.BufferVisualizationDumpFramesAsHDR 0"]),
 }
 VIEW_MODES["base_color"] = VIEW_MODES["buffer_dump"]  # v0.1 name; the file is <shot>_BaseColor.exr
-VIEW_MODES_CHANGED_FRAME_583 = {"lighting_only", "hdr", "lumen_overview", "path_tracing", "vsm_cache", "buffer_dump", "base_color"}
-VIEW_MODES_UNCONFIRMED_583 = {"light_complexity", "megalights"}  # no visible change in the 5.8.3 test frame
-BUFFER_DUMP_NAMES_583 = ("BaseColor", "PreTonemapHDRColor", "PostTonemapHDRColor", "SceneColor", "SceneDepth",
+VIEW_MODES_UNCONFIRMED = {"light_complexity", "color_grading", "hdr_range", "megalights_raw_rt_shadows"}  # no visible change, 5.9.0
+VIEW_MODES_CHANGED_FRAME = set(VIEW_MODES) - VIEW_MODES_UNCONFIRMED - {"lit", "megalights_complexity_dump"}
+BUFFER_DUMP_NAMES = ("BaseColor", "PreTonemapHDRColor", "PostTonemapHDRColor", "SceneColor", "SceneDepth",
                          "SceneDepthWorldUnits", "WorldNormal", "WorldTangent", "Roughness", "Metallic", "Specular",
                          "Opacity", "SubsurfaceColor", "LightingModel", "SeparateTranslucencyRGB")
 
 
 def buffer_dump_paths(screenshot_path, hdr=True):
     """Files that r.BufferVisualizationDumpFrames 1 writes next to a take_high_res_screenshot file
-    (run on 5.8.3): <stem>_<Buffer>.exr with DumpFramesAsHDR 1, else .png. Returns {buffer: path}."""
+    (run on 5.9.0 and 5.8.3): <stem>_<Buffer>.exr with DumpFramesAsHDR 1, else .png. Returns {buffer: path}."""
     stem = os.path.splitext(screenshot_path)[0]
     ext = ".exr" if hdr else ".png"
-    return {n: stem + "_" + n + ext for n in BUFFER_DUMP_NAMES_583}
+    return {n: stem + "_" + n + ext for n in BUFFER_DUMP_NAMES}
 
 
-# Calibrated on 5.8.3 (2026-10-21): an emissive 1.0 card rendered at manual EV100 2 reads 0.248 in
-# <shot>_PreTonemapHDRColor.exr, and the reading scales by exactly 2^-dEV between EV100 0 and 3. Those
-# EV100 values were set as compensation, physical camera off (camera EV100 0, exposure doc): the buffer
-# carries the compensation, not the tone mapper. A physical camera's EV100 in it was not measured, so
-# meter with exposure_settings_for_ev100(ev100, "manual") and pass that ev100.
-PRETONEMAP_GAIN_583 = 0.99
+# Calibrated on 5.9.0 (2026-12-28): an emissive 1.0 card reads 1.0, 0.25 and 0.125 in
+# <shot>_PreTonemapHDRColor.exr at manual EV100 0, 2 and 3, and 4.0 with a physical camera at EV100 0 and
+# compensation +2: the buffer carries the frame's whole exposure, compensation included, not the tone
+# mapper. 5.8.3 read 0.248 at EV100 2: pass gain=0.99 there.
+PRETONEMAP_GAIN = 1.0
 
 
-def luminance_from_pretonemap(value, ev100, gain=PRETONEMAP_GAIN_583):
+def luminance_from_pretonemap(value, ev100, gain=PRETONEMAP_GAIN):
     """cd/m2 from a PreTonemapHDRColor dump value rendered at a known EV100 (L = B * 2^EV100 / gain).
-    ev100 is the frame's, compensation included: -compensation in Manual without a physical camera."""
+    ev100 is the frame's, compensation included: -compensation in Manual without a physical camera, the
+    camera's EV100 minus the compensation with one."""
     return float(value) * (2.0 ** ev100) / gain
 
 
-def illuminance_from_pretonemap(value, ev100, albedo=MID_GREY, gain=PRETONEMAP_GAIN_583):
+def illuminance_from_pretonemap(value, ev100, albedo=MID_GREY, gain=PRETONEMAP_GAIN):
     """Lux on a diffuse surface of known albedo from its PreTonemapHDRColor value: E = pi * L / albedo."""
     return math.pi * luminance_from_pretonemap(value, ev100, gain) / albedo
 
 
-def meter_pretonemap(path, ev100, regions, albedo=MID_GREY, gain=PRETONEMAP_GAIN_583):
+def meter_pretonemap(path, ev100, regions, albedo=MID_GREY, gain=PRETONEMAP_GAIN):
     """Median luminance (cd/m2), lux for `albedo`, and the EV100 that would put each region on mid grey,
     from a <shot>_PreTonemapHDRColor.exr rendered under exposure_settings_for_ev100(ev100, "manual").
     regions: {name: region spec as in region_mask}. Host side (numpy)."""
@@ -652,7 +664,7 @@ CVAR_PRESETS = {
     "measure": {
         "device_profile": {},
         "cvars": {"r.RDG.AsyncCompute": ("0", "isolate pass timings; ship with async on (Lumen, VSM and MegaLights docs)"),
-                  "r.DynamicRes.OperationMode": ("0", "dynamic resolution hides the truth (Campbell BKaAzhMHJZ0 [00:38:37]); exists on 5.8.3, default 0")},
+                  "r.DynamicRes.OperationMode": ("0", "dynamic resolution hides the truth (Campbell BKaAzhMHJZ0 [00:38:37]); default 0")},
         "commands": ["stat unit", "stat gpu", "ProfileGPU", "stat SceneRendering"],
         "notes": "turn every visualization off first; re-measure with async compute on for the real frame total",
     },
@@ -669,7 +681,7 @@ CVAR_PRESETS = {
 CVAR_FIXES = {  # named problem -> cvars (value None = tune after a test render). Sources in the reason strings.
     "vsm_close_up_resolution": {"r.Shadow.Virtual.ResolutionLodBiasDirectional": ("-1", "-1 doubles resolution (VSM doc, Clipmaps)")},
     "vsm_shallow_dof": {"r.Shadow.Virtual.MaxDOFResolutionBias": (None, "lower shadow resolution out of focus (VSM doc, Depth of Field)")},
-    "megalights_noise_offline": {"r.MegaLights.Reference.NumShadingPass": (None, "reference mode for offline quality (MegaLights doc); default 1 on 5.8.3, useful range not tested")},
+    "megalights_noise_offline": {"r.MegaLights.Reference.NumShadingPass": (None, "reference mode for offline quality (MegaLights doc); default 1, useful range not tested")},
     "nanite_proxy_in_rt": {"r.RayTracing.Nanite.Mode": ("1", "full-detail BVH, offline only: large cost, hitches (MegaLights doc; path tracer doc)")},
     "sky_cloud_cinematic": {
         "r.VolumetricRenderTarget": ("0", "full-quality cloud tracing (sky doc, Achieving Cinematic Quality)"),
@@ -680,36 +692,52 @@ CVAR_FIXES = {  # named problem -> cvars (value None = tune after a test render)
     "pt_instances_missing": {"r.RayTracing.Geometry.InstancedStaticMeshes.Culling": ("0", "ray tracing culling too aggressive for camera rays (path tracer doc, FAQ)")},
     "pt_show_sky_cubemap": {"r.PathTracing.VisibleLights": ("2", "Sky Light with a specified cubemap visible to camera rays, the HDRIBackdrop replacement; no effect under Reference Atmosphere, which ignores any Sky Light (path tracer doc)")},
     "pt_emissive_double_count_test": {"r.PathTracing.EnableEmissive": ("0", "debug only: A/B for fixtures with emissive plus a real light (path tracer doc)")},
-    "hidden_actor_in_lumen_reflections": {"r.Lumen.ScreenProbeGather.ScreenTraces": ("0", "Affect Indirect While Hidden needs screen traces off (Comly 8o2yaZzfHCA [00:19:38]); exists on 5.8.3, default 1"),
-                                          "r.Lumen.Reflections.ScreenTraces": ("0", "same; exists on 5.8.3, default 1")},
-    "sun_steals_megalights_samples": {"r.MegaLights.Directional.LightSampleFraction": (None, "cap the sun's share indoors; default 0.5 on 5.8.3 (the 5.7 name r.MegaLights.DirectionalLightSampleFraction is gone)")},
-    "megalights_alpha_masked_shadows": {"r.MegaLights.HardwareRayTracing.EvaluateMaterialMode": ("1", "alpha masks in RT shadows at non-trivial cost; better avoid masked casters (MegaLights doc)")},
+    "hidden_actor_in_lumen_reflections": {"r.Lumen.ScreenProbeGather.ScreenTraces": ("0", "Affect Indirect While Hidden needs screen traces off (Comly 8o2yaZzfHCA [00:19:38]); exists, default 1"),
+                                          "r.Lumen.Reflections.ScreenTraces": ("0", "same; default 1")},
+    "sun_steals_megalights_samples": {"r.MegaLights.Directional.LightSampleFraction": (None, "cap the sun's share indoors; default 0.5 (the 5.7 name r.MegaLights.DirectionalLightSampleFraction is gone)")},
+    "megalights_alpha_masked_shadows": {"r.MegaLights.HardwareRayTracing.EvaluateMaterialMode": ("1", "alpha masks in RT shadows at non-trivial cost; better avoid masked casters (MegaLights doc). Default 0; 2 does it in a separate pass, which may be faster without dedicated RT hardware (5.9 source)")},
     "reflections_budget": {"r.Lumen.Reflections.Allow": ("0", "SSR instead of Lumen reflections, 1 ms on Series S (Lumen doc, Tips); device profile only")},
 }
 
+# Read in a 5.9.0 editor (2026-12-28): every name on the left is absent, except the ones the engine
+# keeps as aliases (LightAttenuationFalloff, MinSampleWeight, ShowStats, UseClusteredDeferredShading)
+# and the three legacy r.RayTracing entries.
 DEPRECATED_CVARS = {
     "r.Lumen.CachedLightingPreExposure": "r.EyeAdaptation.CachedLightingPreExposure (5.8, default 4)",
     "r.SkyLight.RealTimeReflectionCapture.PreExposure": "r.EyeAdaptation.CachedLightingPreExposure (5.8)",
     "r.Lumen.Supported.SM5": "removed in 5.8",
     "r.Lumen.HardwareRayTracing.SurfaceCacheAlphaMasking": "removed in 5.8",
+    "r.Lumen.ScreenProbeGather.HardwareRayTracing": "removed in 5.9: r.Lumen.HardwareRayTracing switches all of Lumen",
+    "r.Lumen.Reflections.HardwareRayTracing": "removed in 5.9: r.Lumen.HardwareRayTracing switches all of Lumen",
+    "r.Lumen.RadianceCache.HardwareRayTracing": "removed in 5.9: r.Lumen.HardwareRayTracing switches all of Lumen",
+    "r.Lumen.TranslucencyVolume.HardwareRayTracing": "removed in 5.9: r.Lumen.HardwareRayTracing switches all of Lumen",
+    "r.LumenScene.DirectLighting.HardwareRayTracing": "removed in 5.9: r.Lumen.HardwareRayTracing switches all of Lumen",
+    "r.LumenScene.Radiosity.HardwareRayTracing": "removed in 5.9: r.Lumen.HardwareRayTracing switches all of Lumen",
+    "r.LumenScene.GPUDrivenUpdate": "removed in 5.9 (experimental), no replacement",
+    "r.MegaLights.LightAttenuationFalloff": "r.LightCulling.LightAttenuationFalloff (5.9)",
+    "r.MegaLights.MinSampleWeight": "r.LightCulling.MinSampleWeight (5.9)",
     "r.MegaLights.DownsampleFactor": "r.MegaLights.DownsampleMode (5.7)",
     "r.MegaLights.DownsampleCheckerboard": "r.MegaLights.DownsampleMode (5.7)",
-    "r.MegaLights.Volume.Debug": "absent on 5.8.3; r.MegaLights.Debug exists",
-    "r.Shadow.Virtual.ForceOnlyVirtualShadowMaps": "deprecated, no replacement (unsupported geometry casts no shadow)",
-    "r.MinScreenRadiusForCSMDepth": "r.Shadow.RadiusThreshold (5.5); absent on 5.8.3",
-    "r.UseClusteredDeferredShading": "renamed r.UseClusteredDeferredShading_ToBeRemoved on 5.8.3",
+    "r.MegaLights.Volume.Debug": "absent since 5.8.3; r.MegaLights.Debug exists",
+    "r.MegaLights.Allow": "r.MegaLights.Allowed (5.8)",
+    "r.MegaLights.DirectionalLightSampleFraction": "r.MegaLights.Directional.LightSampleFraction (5.8, default 0.5)",
+    "r.HeterogeneousVolumes.Allow": "r.HeterogeneousVolumes.Allowed",
+    "r.Shadow.Virtual.ForceOnlyVirtualShadowMaps": "removed, no replacement (unsupported geometry casts no shadow)",
+    "r.Shadow.Virtual.SMRT.RayCount": "r.Shadow.Virtual.SMRT.RayCountDirectional and .RayCountLocal",
+    "r.Shadow.Virtual.ShowStats": "r.Shadow.Virtual.Stats.Visible, or the command r.Shadow.Virtual.Stats <0|1|all>",
+    "r.MinScreenRadiusForCSMDepth": "r.Shadow.RadiusThreshold (5.5)",
+    "r.UseClusteredDeferredShading": "renamed r.UseClusteredDeferredShading_ToBeRemoved (5.7)",
     "r.EyeAdaptation.Focus": "Exposure Metering Mask (removed in 4.25)",
     "r.PathTracing.EnableBackfaceCulling": "removed in 5.8, culling always on: make the material two-sided [cvar name inferred]",
     "r.PathTracing.HeterogeneousVolumes": "removed in 5.4",
     "r.SSGI.Enable": "SSGI deprecated in 5.8: Lumen GI or Lumen Lite [cvar name added]",
     "r.RayTracing.GlobalIllumination": "Ray Tracing GI removed in 5.4 [cvar name added]",
-    "r.RayTracing.Reflections": "Ray Tracing Reflections deprecated: Lumen reflections, hit lighting [cvar name added]",
-    "r.TemporalAA.NumSamples": "absent on 5.8.3: r.TemporalAASamples (default 8)",
-    "r.MegaLights.Allow": "r.MegaLights.Allowed (5.8.3)",
-    "r.MegaLights.DirectionalLightSampleFraction": "r.MegaLights.Directional.LightSampleFraction (5.8.3, default 0.5)",
-    "r.Shadow.Virtual.ShowStats": "r.Shadow.Virtual.Stats.Visible (5.8.3)",
-    "r.Shadow.Virtual.Stats": "r.Shadow.Virtual.Stats.Visible (5.8.3)",
-    "r.ShaderPrintEnable": "r.ShaderPrint (5.8.3)",
+    "r.RayTracing.Reflections": "Ray Tracing Reflections removed: Lumen reflections, hit lighting [cvar name added]",
+    "r.RayTracing.AmbientOcclusion": "exists, legacy: inert on 5.9 without r.RayTracing.AmbientOcclusion.Supported=1 in an ini; use Lumen",
+    "r.RayTracing.Translucency": "exists, legacy: inert on 5.9 without r.RayTracing.Translucency.Supported=1 in an ini; use Lumen front-layer reflections",
+    "r.RayTracing.SkyLight": "exists, legacy: inert on 5.9 without r.RayTracing.SkyLight.Supported=1 in an ini; use Lumen",
+    "r.TemporalAA.NumSamples": "r.TemporalAASamples (default 8)",
+    "r.ShaderPrintEnable": "r.ShaderPrint (5.8)",
 }
 DEPRECATED_VALUES = {"r.Lumen.TraceMeshSDFs": ("1", "detail tracing deprecated in 5.6, default 0 in 5.7: use global tracing or HWRT")}
 CARGO_CULT_CVARS = {"r.MotionBlurQuality", "r.BloomQuality", "r.ShadowQuality"}  # Faucher's examples of pasted quality cvars [00:03:00]
@@ -747,7 +775,7 @@ GLASS_RECIPE = {  # path tracer doc (Basic Glass Material, Thin Translucency); F
                           "refraction_method": "Index of Refraction", "ior": 1.5, "opacity_refractive_part": 0.0, "max_bounces_min": 8,
                           "why": "a Refraction Method other than IOR makes the path tracer use transparency: not a bounce, roughness ignored"},
     "thin": {"shading_model": "Thin Translucent", "output": "Thin Translucent Material",
-             "why": "plastic wrap, bubbles, thin panes; IOR only splits reflect and transmit; coloured glass reads as plastic"},
+             "why": "plastic wrap, bubbles, thin panes; IOR only splits reflect and transmit; colored glass reads as plastic"},
     "gameplay": {"why": "keep glass cheap: plain translucent or a decal for grime instead of translucent geometry (Argyriou Q1whHlGJB_o [00:16:19]); front-layer translucency reflections only in a PPV around hero glass (MegaLights doc)"},
     "authoring": "material graph work: scenario-unreal-materials authors the masters once; this skill checks them with glass_lint",
 }
@@ -773,7 +801,7 @@ def exposure_plan(use="gameplay", conditions=("interior", "blue_hour"), subject=
     plan = {"use": use, "conditions": list(conditions), "bias": 0.0,
             "notes": ["Exposure Compensation 0 and clamped EV100 before any light is placed (Gobey [00:11:40])",
                       "viewport exposure on Game Settings, or screenshots bypass the PPV (Gobey [00:21:56])",
-                      "5.8 prints an on-screen warning when exposure leaves Lumen's supported range: it must not appear"]}
+                      "since 5.8 the engine prints an on-screen warning when exposure leaves Lumen's supported range: it must not appear"]}
     if use == "gameplay":
         lo, hi = min(evs), max(evs)
         plan.update(mode="histogram", min_ev100=lo, max_ev100=hi, histogram_min=lo - 4.0, histogram_max=hi + 4.0,
@@ -792,9 +820,9 @@ def exposure_plan(use="gameplay", conditions=("interior", "blue_hour"), subject=
 
 
 def pp_values_for_exposure(plan):
-    """PostProcessSettings fields for an exposure plan (names exist on 5.8.3, probe()). Enum values are 'enum:Type.NAME'.
+    """PostProcessSettings fields for an exposure plan (names exist on 5.9.0 and 5.8.3, probe()). Enum values are 'enum:Type.NAME'.
     Min/Max Brightness are EV100 only when ExtendDefaultLuminanceRange is on (it depends on how the
-    project was made; off in the 5.8.3 test project); check it first (probe()["cvars"] or SearchCVars)."""
+    project was made; see EXPOSURE_FACTS["extended_range"]); check it first (probe()["cvars"] or SearchCVars)."""
     v = {"auto_exposure_bias": float(plan.get("bias", 0.0))}
     mode = plan["mode"]
     if mode == "histogram":
@@ -820,7 +848,7 @@ def pp_values_for_exposure(plan):
 def look_values(dark_interior=False, lumen_gi=True):
     """Project-wide PPV look: Local Exposure is always set up with Lumen GI (doc); Film only here, never
     per shot (doc). With a dark interior under a correct exterior: Toe 0.3 and Shadow Contrast 0.6
-    (Gobey) before any fill light. Under 5.8's ACES 2.0 SDR path the Film values may act differently
+    (Gobey) before any fill light. The Film values act only under the Filmic tone curve (r.DefaultFeature.TonemappingMethod, or the volume's Tone Curve; 5.9)
     [not yet run: compare two screenshots]."""
     v = {}
     if lumen_gi:
@@ -875,10 +903,10 @@ _AXES = {"+X": (1, 0, 0), "-X": (-1, 0, 0), "+Y": (0, 1, 0), "-Y": (0, -1, 0), "
 def opening_rect_light(opening_min, opening_max, inward="+X", room_depth_cm=800.0, sky_luminance=None,
                        color=(0.75, 0.85, 1.0), offset_cm=2.0):
     """Faucher's fake-the-opening rect light (0GYyHDuaPcg [00:06:18]): on the inner face of a door or
-    window, facing in, Source Width/Height = the opening, barn doors 88 degrees and 20 cm, cool colour
+    window, facing in, Source Width/Height = the opening, barn doors 88 degrees and 20 cm, cool color
     for skylight, attenuation about the room depth. Intensity from the measured sky luminance through
     the opening (cd/m2, from a linear render: L = B * 2^EV100) [added]; without it, None (measure first).
-    Rect lights emit along +X (run on 5.8.3: forward vector (1, 0, 0) at rotation 0); source width along
+    Rect lights emit along +X (run: forward vector (1, 0, 0) at rotation 0); source width along
     local Y, height along local Z [not yet run]."""
     n = _AXES[inward]
     size = [opening_max[i] - opening_min[i] for i in range(3)]
@@ -943,12 +971,12 @@ def emissive_strategy(use="gameplay", small=True, lumen=True, path_traced_still=
     if s["emissive_light_source"]:
         s["why"].append("small emissive: Emissive Light Source keeps it in the Lumen Scene (Lumen doc)")
     if s["lumen_boost"]:
-        s["why"].append("optional Lumen-only boost %g to %g through a Ray Tracing Quality Switch master from scenario-unreal-materials (MaterialExpressionRayTracingQualitySwitch exists on 5.8.3; its effect under HWRT and SWRT is not yet run); list it in cheat_inventory" % (lo, hi))
+        s["why"].append("optional Lumen-only boost %g to %g through a Ray Tracing Quality Switch master from scenario-unreal-materials (MaterialExpressionRayTracingQualitySwitch exists; its effect under HWRT and SWRT is not yet run); list it in cheat_inventory" % (lo, hi))
     if path_traced_still:
         s["path_tracer"] = {"boost_visible": False,
                             "double_count_test": "r.PathTracing.EnableEmissive 0 (or PPV Emissive Materials off) as an A/B",
                             "indirect_emissive_off": bool(light_nearby)}
-        s["why"].append("path tracer: the boost does not exist there; with a real light at the fixture, A/B Emissive Materials (path_tracing_enable_emissive_materials); 5.8.3 has one Emissive lighting component (path_tracing_include_emissive), no separate indirect switch")
+        s["why"].append("path tracer: the boost does not exist there; with a real light at the fixture, A/B Emissive Materials (path_tracing_enable_emissive_materials); the volume has one Emissive lighting component (path_tracing_include_emissive), no separate indirect switch")
     return s
 
 
@@ -976,14 +1004,16 @@ def exterior_rig_plan(condition="blue_hour", moon=False, sun_elevation=None, sun
                       volumetric_fog=True, clouds=False, atmosphere_drives_fog=True, art_moon_lux=None,
                       key_camera_forward=None, key_to_light=None):
     """Physically based exterior (Epic sky doc; Faucher night recipe translated to 5.8).
-    Sun intensity stays at its zenith value with Atmosphere Sun Light on; the atmosphere does the dusk
-    (run on 5.8.3: ground lux falls to 0.248 of the zenith-normalised value at 5 degrees and the light reddens, see SUN_TRANSMITTANCE_583). The moon is a second atmosphere light (index 1), 0.26 lux physical;
+    Sun intensity stays at 120,000 lux with Atmosphere Sun Light on, at every elevation: it is the
+    sunlight above the atmosphere, which dims and tints what reaches the ground (Epic Directional Lights
+    doc; measured on 5.9.0, see SUN_TRANSMITTANCE). For late_afternoon and low_sun, CONDITIONS holds the
+    ground lux and the EV100 range at the default elevation. The moon is a second atmosphere light (index 1), 0.26 lux physical;
     film and gameplay readability push it brighter (Faucher 1LfiYtKDsac [00:01:37]; Argyriou; Oakley).
     key_camera_forward: the key camera's forward vector; the fog's Scattering Distribution then follows
     its angle to the light (scattering_distribution_for); key_to_light overrides the light direction
     (for example toward the brightest street lamp); default is the moon if present, else the sun."""
     if sun_elevation is None:
-        sun_elevation = {"blue_hour": -4.0, "low_sun": 8.0, "sunlit": 55.0, "cloudy": 40.0,
+        sun_elevation = {"blue_hour": -4.0, "low_sun": 8.0, "late_afternoon": 20.0, "sunlit": 55.0, "cloudy": 40.0,
                          "moonlit": -20.0, "moonless": -20.0}.get(condition, 30.0)
     lights = [{"class": "DirectionalLight", "label": "Sun", "rotation": sun_rotator(sun_elevation, sun_azimuth),
                "intensity": SKY["sun_zenith_lux"], "light_source_angle": SKY["sun_angle_deg"],
@@ -1050,7 +1080,7 @@ def still_plan(renderer="path_traced", quality="final", delivery="direct", motio
         if sky_atmosphere_visible:
             why.append("Reference Atmosphere: Sky Atmosphere Transform Mode Planet Top at Component Transform, moved below the scene; any Sky Light is then ignored, so r.PathTracing.VisibleLights does nothing (path tracer doc)")
         if emissive_fixtures:
-            why.append("emissive fixtures carry a real light: the doc's Indirect Emissive switch does not exist on 5.8.3 (the PPV has path_tracing_include_emissive only, checked by probe()); what that switch hides is not yet run, so A/B with r.PathTracing.EnableEmissive 0 and read both frames before choosing")
+            why.append("emissive fixtures carry a real light: the doc's Indirect Emissive switch does not exist (the PPV has path_tracing_include_emissive only, checked by probe()); what that switch hides is not yet run, so A/B with r.PathTracing.EnableEmissive 0 and read both frames before choosing")
         why.append("Max Path Intensity stays default: it is relative to exposure (path tracer doc)")
     elif renderer == "deferred":
         if motion_blur:
@@ -1118,7 +1148,7 @@ def capture_plan(cameras, modes=("lit", "hdr", "lumen_overview"), out_dir="Saved
         for m in modes:
             on, off = VIEW_MODES[m]
             steps.append({"camera": cam, "mode": m, "enable": on, "disable": off,
-                          "changed_frame_583": m in VIEW_MODES_CHANGED_FRAME_583 or m == "lit",
+                          "changed_frame": m in VIEW_MODES_CHANGED_FRAME or m == "lit",
                           "file": os.path.join(out_dir, "%s_%s_%s.png" % (tag, cam, m))})
     return steps
 
@@ -1315,7 +1345,7 @@ def light_lint(lights, context=None):
             lux = L.get("intensity")
             idx = L.get("atmosphere_sun_light_index", 0)
             if lux is not None and idx == 0 and lux > SKY["sun_zenith_lux"] * 1.05:
-                out.append(_f("sun_lux", "warn", "sun %.0f lux above 120,000 at zenith" % lux, "120,000 lux", SKY["src"], name, lux))
+                out.append(_f("sun_lux", "warn", "sun %.0f lux above the physical 120,000" % lux, "120,000 lux", SKY["src"], name, lux))
             if lux is not None and idx == 1:
                 out.append(_f("moon_lux", "info", "moon %.3g lux = %.1fx the physical 0.26 lux" % (lux, lux / SKY["moon_zenith_lux"]),
                               "record it as art-directed if above physical", SKY["src"], name, lux))
@@ -1464,7 +1494,7 @@ def scene_lint(scene, renderer="lumen"):
     pairs = scene.get("emissive_light_pairs") or []
     if renderer == "path_traced" and pairs and scene.get("pt_emissive_materials", True) and scene.get("pt_indirect_emissive", True):
         out.append(_f("pt_emissive_double_count", "warn", "%d emissive fixtures with a real light at them: %s" % (len(pairs), ", ".join("%s+%s" % (p[0], p[1]) for p in pairs[:6])),
-                      "A/B with r.PathTracing.EnableEmissive 0 (PPV Emissive Materials off); keep the tube visible and turn off Indirect Emissive in PPV Path Tracing > Lighting Components so only the light lights",
+                      "A/B with r.PathTracing.EnableEmissive 0 (PPV Emissive Materials off) and choose from the two frames; there is no Indirect Emissive switch",
                       "path tracer doc, Emissive Materials row and PPV table; rendering digest, path-traced scene audit", [p[0] for p in pairs], len(pairs)))
     if renderer != "path_traced" and scene.get("megalights") and scene.get("masked_casters"):
         mc = scene["masked_casters"]
@@ -1490,7 +1520,7 @@ def scene_lint(scene, renderer="lumen"):
     fog = scene.get("height_fog") or {}
     if scene.get("sky_atmosphere") and fog and scene.get("atmosphere_drives_fog"):
         if not (fog.get("fog_inscattering_black") and fog.get("directional_inscattering_black")):
-            out.append(_f("fog_inscattering", "warn", "height fog inscattering colours not black while the atmosphere should drive the fog",
+            out.append(_f("fog_inscattering", "warn", "height fog inscattering colors not black while the atmosphere should drive the fog",
                           "both black + Support Sky Atmosphere Affecting Height Fog", "sky doc, Artistic Direction; Faucher 1LfiYtKDsac [00:11:12]"))
         if not scene.get("support_sky_affects_height_fog"):
             out.append(_f("fog_project_setting", "warn", "Support Sky Atmosphere Affecting Height Fog is off", "enable it (restart)", "sky doc"))
@@ -1498,6 +1528,9 @@ def scene_lint(scene, renderer="lumen"):
         out.append(_f("pt_fog_volumetric", "warn", "height fog without Volumetric Fog: the path tracer needs it", "enable Volumetric Fog on the component",
                       "path tracer doc, Volumetric Fog"))
     am = scene.get("albedo_max")
+    if am is None and "albedo_max" in scene:
+        out.append(_f("albedo_unchecked", "fail", "no albedo value: the BaseColor dump was not read",
+                      "run albedo_check on <shot>_BaseColor.exr and pass its albedo_max", "path tracer doc, Limitations"))
     if am is not None:
         lim = THRESHOLDS["albedo_max_path_traced"] if renderer == "path_traced" else THRESHOLDS["albedo_max_lumen"]
         if am > lim:
@@ -1517,7 +1550,7 @@ def _norm(v):
 def glass_lint(materials, renderer="path_traced"):
     """Glass materials against GLASS_RECIPE. materials: [{"name", "shading_model", "blend_mode",
     "lighting_mode" (Translucency Lighting Mode), "refraction_method"}], enum names in any case
-    (collect_glass_materials reads them; Python enum names run on 5.8.3: TLM_SURFACE_PER_PIXEL_LIGHTING, RM_INDEX_OF_REFRACTION)."""
+    (collect_glass_materials reads them; Python enum names: TLM_SURFACE_PER_PIXEL_LIGHTING, RM_INDEX_OF_REFRACTION)."""
     out = []
     for m in materials:
         name = m.get("name", "?")
@@ -1533,7 +1566,7 @@ def glass_lint(materials, renderer="path_traced"):
                               "path tracer doc, Thin Translucency and Basic Glass Material", name))
             if not ("surfaceperpixellighting" in lm or "surfaceforwardshading" in lm):
                 out.append(_f("pt_glass_lighting_mode", "warn", "Lighting Mode %s" % (m.get("lighting_mode") or "unset"),
-                              "Surface ForwardShading (TLM_SURFACE_PER_PIXEL_LIGHTING on 5.8.3), Opacity 0 on the refractive part",
+                              "Surface ForwardShading (TLM_SURFACE_PER_PIXEL_LIGHTING), Opacity 0 on the refractive part",
                               "path tracer doc, Basic Glass Material; Faucher X5zVhc5ahl0 [00:14:36]", name))
         elif "surfaceperpixellighting" in lm or "surfaceforwardshading" in lm:
             out.append(_f("glass_gameplay_cost", "info", "forward-shaded glass in a real-time view", GLASS_RECIPE["gameplay"]["why"],
@@ -1780,7 +1813,7 @@ _MS = re.compile(r"(\d+(?:\.\d+)?)\s*ms")
 
 def profilegpu_passes(text):
     """Parse a ProfileGPU log dump into [(depth, name, inclusive_ms)].
-    Run on 5.8.3: ProfileGPU prints a box table to LogRHI (columns Exclusive | Inclusive | Events, cells
+    Run on 5.9.0 and 5.8.3: ProfileGPU prints a box table to LogRHI (columns Exclusive | Inclusive | Events, cells
     split by the heavy vertical bar, the event name indented by depth); the Inclusive time is taken.
     Older one-line formats ("12.3ms  Name") are still read as a fallback."""
     rows = []
@@ -1849,11 +1882,17 @@ def pass_budget(passes, fps=60, budgets=None):
     return {"groups": groups, "findings": out}
 
 
-def exposure_warnings(log_text):
-    """Lines that look like an exposure-range warning in the log. The exact on-screen text is not yet run
-    (no capture in the 5.8.3 runs printed one), so the match stays loose. What is known on 5.8.3 (console help):
-    r.EyeAdaptation.CachedLightingPreExposure 4 (default) covers about EV -8 to 12, and 8 covers about -4 to 16."""
-    return [l for l in log_text.splitlines() if re.search(r"exposure", l, re.I) and re.search(r"range|clip", l, re.I)]
+def cached_exposure_range(pre_exposure=4.0):
+    """EV100 range in which Lumen's and the real-time Sky Light's cached lighting is not clipped, for a value of
+    r.EyeAdaptation.CachedLightingPreExposure: 4 (default) gives (-8, 12), 8 gives (-4, 16) (5.9 source)."""
+    return pre_exposure - 12.0, pre_exposure + 8.0
+
+
+def exposure_warnings(text):
+    """Lines about the cached-lighting range in a pasted text. The engine draws that warning on the viewport
+    ("Cached lighting in Lumen and real-time sky capture lighting is going to be clipped ...") and never
+    logs it (5.9 source), so an empty result on a log proves nothing: check the EV100 instead."""
+    return [l for l in text.splitlines() if re.search(r"exposure", l, re.I) and re.search(r"range|clip", l, re.I)]
 
 
 # --------------------------------------------------------------------------------------------------
@@ -1861,7 +1900,7 @@ def exposure_warnings(log_text):
 # --------------------------------------------------------------------------------------------------
 def _need_numpy():
     if np is None:
-        raise RuntimeError("numpy is required for frame analysis; the editor's Python has none on 5.8.3: "
+        raise RuntimeError("numpy is required for frame analysis; the editor's Python has none (5.9.0 and 5.8.3): "
                            "run this on the host python3 against the file the editor wrote")
 
 
@@ -2022,24 +2061,49 @@ def _hue_dist(a, b):
     return min(x, 360.0 - x)
 
 
+def condition_finding(name, reads_ev100, condition=None, target_ev100=None, tolerance=None):
+    """condition_ev finding for one region, or None without a target. A sun condition passes anywhere in its
+    ev_range (level ground to a wall facing the sun) plus the tolerance; the others around their ev100."""
+    tol = THRESHOLDS["exposure_tolerance_stops"] if tolerance is None else tolerance
+    c = CONDITIONS.get(condition)
+    target = c["ev100"] if c else target_ev100
+    if target is None:
+        return None
+    sun = condition in SUN_CONDITIONS
+    low, high = c.get("ev_range", (target, target)) if sun else (target, target)
+    d = reads_ev100 - target
+    ok = low - tol <= reads_ev100 <= high + tol
+    fix = ("check the sun's elevation and the clouds; keep the sun at 120,000 lux (exposure cannot move this reading)" if sun
+           else "fix light values (lux, lumens) toward the condition, not the exposure")
+    return _f("condition_ev", "pass" if ok else "warn",
+              "%s reads EV100 %.2f vs %s target %.2f (%+.2f)" % (name, reads_ev100, condition, target, d),
+              None if ok else fix, "%s; [added] tolerance" % (c["src"] if c else "brief"), name, d)
+
+
 def frame_report(path, brief=None, reference=None, log_text=None):
     """Lighting checks on one frame. brief: {"use": "gameplay"|"still", "ev100": float (the exposure the
     frame was rendered at, needed for EXR readings), "comp": 0, "regions": {name: {"box" or "mask",
     "role": grey_card|condition|neon|focal|shadow|playable|practical|ambient|subject|glossy,
     "condition": name, "stops": intent}}}. reference: a path-traced frame of the same camera (optional).
-    log_text: the editor log since the capture (log_since); the 5.8 out-of-range exposure warning in it
-    fails the frame (5.8 release notes: Lumen and Sky Light cached lighting would clip)."""
+    With "ev100", an exposure outside cached_exposure_range(brief["cached_pre_exposure"], default 4) fails the
+    frame: Lumen and Sky Light cached lighting would clip. The engine only draws that warning on screen, so
+    log_text (or any pasted text) can fail a frame but never clear it."""
     _need_numpy()
     brief = brief or {}
     T = THRESHOLDS
     img, kind = load_image(path)
     findings = []
-    if log_text is not None:
-        warn_lines = exposure_warnings(log_text)
+    warn_lines = exposure_warnings(log_text) if log_text else []
+    if brief.get("ev100") is not None:
+        lo, hi = cached_exposure_range(float(brief.get("cached_pre_exposure", 4.0)))
+        shown = float(brief["ev100"]) - float(brief.get("comp", 0.0))
+        if not lo <= shown <= hi:
+            warn_lines.append("EV100 %.1f is outside [%.1f, %.1f]" % (shown, lo, hi))
+    if warn_lines or brief.get("ev100") is not None:
         findings.append(_f("exposure_range_warning", "fail" if warn_lines else "pass",
-                           ("5.8 exposure-range warning: %s" % warn_lines[0][:160]) if warn_lines else "no exposure-range warning in the log",
-                           "bring exposure back inside the supported range (EV100 clamps, light values), never raise the pre-exposure cvar blindly" if warn_lines else None,
-                           "5.8 release notes (r.EyeAdaptation.CachedLightingPreExposure default 4); Lumen doc, Outdated"))
+                           ("cached lighting will clip: %s" % warn_lines[0][:160]) if warn_lines else "exposure inside the cached-lighting range",
+                           "a physical daylight scene needs r.EyeAdaptation.CachedLightingPreExposure 8; otherwise bring EV100 back inside the range" if warn_lines else None,
+                           "r.EyeAdaptation.CachedLightingPreExposure (5.9 source); Lumen doc"))
     generic = None
     rv = _review()
     if rv is not None and hasattr(rv, "image_checks") and isinstance(path, str):
@@ -2087,13 +2151,10 @@ def frame_report(path, brief=None, reference=None, log_text=None):
                                    None if ok else "adjust EV100 (not the lights) until the card sits at the intent", "exposure doc (B = Exposure x L); [added] tolerance",
                                    name, d))
         if role == "condition" and "reads_ev100" in st:
-            target = CONDITIONS[spec["condition"]]["ev100"] if spec.get("condition") in CONDITIONS else spec.get("target_ev100")
-            if target is not None:
-                d = st["reads_ev100"] - target
-                ok = abs(d) <= T["exposure_tolerance_stops"]
-                findings.append(_f("condition_ev", "pass" if ok else "warn",
-                                   "%s reads EV100 %.2f vs %s target %.2f (%+.2f)" % (name, st["reads_ev100"], spec.get("condition"), target, d),
-                                   None if ok else "fix light values (lux, lumens) toward the condition, not the exposure", "Gobey chart; [added] tolerance", name, d))
+            finding = condition_finding(name, st["reads_ev100"], spec.get("condition"), spec.get("target_ev100"),
+                                        T["exposure_tolerance_stops"])
+            if finding:
+                findings.append(finding)
         if role in ("subject", "focal") and st["clipped_frac"] > T["clipped_frac_subject"]:
             findings.append(_f("subject_clipped", "warn", "%s: %.1f%% clipped" % (name, 100 * st["clipped_frac"]), "lower the key or darken the surround", "[added]", name))
         if role in ("playable", "shadow") and st["crushed_frac"] > T["crushed_frac_playable"]:
@@ -2132,7 +2193,7 @@ def frame_report(path, brief=None, reference=None, log_text=None):
             dh = _hue_dist(stats[n]["hue_deg"], rs["hue_deg"])
             st_ = "pass" if dh >= T["hue_contrast_pass_deg"] else ("warn" if dh >= T["hue_contrast_warn_deg"] else "warn")
             findings.append(_f("focal_hue_contrast", st_, "focal hue %.0f vs scene %.0f: %.0f degrees apart" % (stats[n]["hue_deg"], rs["hue_deg"], dh),
-                               None if st_ == "pass" else "move the focal element to the opposite side of the colour wheel, or limit the scene's hue range",
+                               None if st_ == "pass" else "move the focal element to the opposite side of the color wheel, or limit the scene's hue range",
                                "Oakley [00:09:19]; [added] thresholds", n, dh))
     report = {"frame": path if isinstance(path, str) else "<array>", "kind": kind, "generic": generic, "regions": stats,
               "findings": findings, "brief_regions": regions}
@@ -2148,7 +2209,7 @@ def albedo_check(path, region=None, renderer="path_traced", encoding="auto"):
     """Diffuse albedo audit on a Base Color buffer dump (VIEW_MODES["buffer_dump"], file
     <shot>_BaseColor.exr or .png): albedo is lighting (Gobey nlbJwMoj1Dg [00:07:30]) and above 0.8 it
     lengthens path-traced renders and washes out (path tracer doc; Faucher X5zVhc5ahl0 [00:22:24]).
-    Run on 5.8.3: a 0.18 base colour reads 0.181 in the EXR dump and 46/255 in the PNG dump, so both
+    Run on 5.8.3: a 0.18 base color reads 0.181 in the EXR dump and 46/255 in the PNG dump, so both
     hold LINEAR values (encoding "auto" treats a *_BaseColor file as linear; pass "srgb" for a
     display-encoded screenshot). Pure black (sky, background) is excluded. High check on the brightest
     channel, low check on luminance [added]. stats["albedo_max"] (99th percentile) feeds scene_lint."""
@@ -2163,17 +2224,17 @@ def albedo_check(path, region=None, renderer="path_traced", encoding="auto"):
     lim = T["albedo_max_path_traced"] if renderer == "path_traced" else T["albedo_max_lumen"]
     out = {"pixels": int(m.sum()), "limit": lim, "findings": []}
     if not out["pixels"]:
-        out["findings"].append(_f("albedo_empty", "warn", "no base-colour pixels (wrong view mode?)", "check the Base Color buffer capture", None))
+        out["findings"].append(_f("albedo_empty", "warn", "no base-color pixels (wrong view mode?)", "check the Base Color buffer capture", None))
         return out
     v, lum = mx[m], luminance(lin)[m]
     out.update(albedo_max=float(np.percentile(v, 99)), high_frac=float((v > lim).mean()), low_frac=float((lum < T["albedo_min"]).mean()),
                median=float(np.median(lum)))
     if out["high_frac"] > T["albedo_high_frac_max"]:
-        out["findings"].append(_f("albedo_high", "warn", "%.1f%% of base colour above %.1f (99th percentile %.2f)" % (100 * out["high_frac"], lim, out["albedo_max"]),
-                                  "lower base colour to %.1f or less (scenario-unreal-materials); snow 0.8 to 0.9, nothing real is 1" % lim,
+        out["findings"].append(_f("albedo_high", "warn", "%.1f%% of base color above %.1f (99th percentile %.2f)" % (100 * out["high_frac"], lim, out["albedo_max"]),
+                                  "lower base color to %.1f or less (scenario-unreal-materials); snow 0.8 to 0.9, nothing real is 1" % lim,
                                   "path tracer doc; Faucher X5zVhc5ahl0 [00:22:24]; 1e6oOiKh91U [00:13:35]; [added] share", None, out["high_frac"]))
     if out["low_frac"] > T["albedo_low_frac_max"]:
-        out["findings"].append(_f("albedo_low", "warn", "%.1f%% of base colour below %.2f" % (100 * out["low_frac"], T["albedo_min"]),
+        out["findings"].append(_f("albedo_low", "warn", "%.1f%% of base color below %.2f" % (100 * out["low_frac"], T["albedo_min"]),
                                   "near-black albedo makes shadows 'incredibly dark': check the textures before adding fill (scenario-unreal-materials)",
                                   "Gobey nlbJwMoj1Dg [00:07:30]; [added] bound", None, out["low_frac"]))
     return out
@@ -2249,9 +2310,18 @@ def red_fraction(path, region=None):
     return float(red[m].mean())
 
 
-def rank_lights_in_dump(text, labels):
-    """Format-agnostic reading of r.MegaLights.Visualize.LightComplexity.Dump: how often each known
-    light label appears after the marker, most frequent first [added; verify the dump format]."""
+_ML_ROW = re.compile(r"^\s*(?P<name>\S.*?)\s*,\s*(?P<ratio>\d+\.\d+) \((?P<w>[\d.]+)\)\s*,\s*(?P<vis>\d+\.\d+)\s*,\s*(?P<type>\w+)\s*,", re.M)
+
+
+def rank_lights_in_dump(text, labels=()):
+    """Lights in an r.MegaLights.Visualize.LightComplexity.Dump table (5.9: LightName, WeightRatio (Weight),
+    Visibility, LightType, position), as [(name, share of the sampling weight)], largest first. A text
+    without that table falls back to counting `labels`."""
+    rows = {}
+    for m in _ML_ROW.finditer(text):
+        rows[m.group("name")] = float(m.group("ratio"))
+    if rows:
+        return sorted(rows.items(), key=lambda x: -x[1])
     counts = {lab: len(re.findall(r"\b%s\b" % re.escape(lab), text)) for lab in labels}
     return sorted(((n, c) for n, c in counts.items() if c), key=lambda x: -x[1])
 
@@ -2287,7 +2357,7 @@ def write_report(report, out_dir, frame=None):
 
 
 # --------------------------------------------------------------------------------------------------
-# Editor layer (needs the `unreal` module). Names checked on 5.8.3 by probe() (2026-10-21).
+# Editor layer (needs the `unreal` module). Names checked by probe() on 5.9.0 (2026-12-28) and 5.8.3.
 # --------------------------------------------------------------------------------------------------
 def _ue():
     import unreal  # noqa: E402  (only inside the editor)
@@ -2311,7 +2381,7 @@ def _rot(r):
     u = _ue()
     if isinstance(r, dict):
         return u.Rotator(pitch=float(r.get("pitch", 0)), yaw=float(r.get("yaw", 0)), roll=float(r.get("roll", 0)))
-    return u.Rotator(pitch=float(r[0]), yaw=float(r[1]), roll=float(r[2]))  # keywords: the positional order is roll, pitch, yaw (run on 5.8.3)
+    return u.Rotator(pitch=float(r[0]), yaw=float(r[1]), roll=float(r[2]))  # keywords: the positional order is roll, pitch, yaw
 
 
 def _color(c):
@@ -2321,7 +2391,7 @@ def _color(c):
 
 def _set_light_color(comp, c):
     """light_color is an FColor: set_editor_property('light_color', LinearColor) raises "Cannot nativize
-    'LinearColor' as 'Color'" (run on 5.8.3). set_light_color takes the linear colour and converts it."""
+    'LinearColor' as 'Color'" (run on 5.8.3). set_light_color takes the linear color and converts it."""
     comp.set_light_color(_color(c))
 
 
@@ -2496,7 +2566,7 @@ def _component_for(target, prefer=("LightComponent", "StaticMeshComponent", "Pri
         label = target
         target = next((a for a in level_actors() if _label(a) == label), None)
         if target is None:
-            raise KeyError("no actor labelled %r" % label)
+            raise KeyError("no actor labeled %r" % label)
     if not hasattr(target, "get_component_by_class"):
         return target
     for cls in prefer:
@@ -2715,14 +2785,15 @@ def collect_glass_materials(paths):
 
 
 _PP_FIELDS = ["auto_exposure_method", "auto_exposure_bias", "auto_exposure_min_brightness", "auto_exposure_max_brightness",
-              "auto_exposure_apply_physical_camera_exposure", "local_exposure_highlight_contrast_scale",
+              "auto_exposure_apply_physical_camera_exposure", "camera_iso", "camera_shutter_speed", "depth_of_field_fstop",
+              "local_exposure_highlight_contrast_scale",
               "local_exposure_shadow_contrast_scale", "film_slope", "film_toe", "film_shoulder", "film_black_clip",
               "film_white_clip", "white_temp", "color_gain", "color_grading_intensity", "lumen_scene_lighting_quality",
               "lumen_final_gather_quality", "lumen_scene_detail", "lumen_ray_lighting_mode", "lumen_diffuse_color_boost",
               "lumen_front_layer_translucency_reflections", "motion_blur_amount", "path_tracing_max_bounces",
               "path_tracing_samples_per_pixel", "path_tracing_max_path_intensity", "path_tracing_enable_emissive_materials",
               "path_tracing_enable_reference_atmosphere", "path_tracing_enable_denoiser",
-              "path_tracing_include_emissive"]  # Lighting Components > Emissive; v0.1's ..._indirect_emissive does not exist on 5.8.3
+              "path_tracing_include_emissive"]  # Lighting Components > Emissive; ..._indirect_emissive does not exist
 
 
 def collect_ppvs():
@@ -2808,13 +2879,25 @@ def build_exterior_rig(rig, folder="Lighting/Exterior"):
     return made
 
 
+def redraw(frames=150):
+    """Make the level viewport draw `frames` frames after this call returns; log_since shows
+    UE_LIGHT_REDRAWN when done. An idle offscreen editor draws only the frame a screenshot asks for, so
+    after a light, sun or camera change Lumen still holds the old lighting: on 5.9.0 the same interior
+    read mean luma 0.44 before and 0.06 after 150 frames, stable from there. Redraw, wait for the mark
+    from the agent side, then shoot. ProfileGPU needs it too, or it profiles the editor's own UI frame."""
+    review = _review()
+    if review is None:
+        raise RuntimeError("redraw needs scenario-unreal-expert's scripts next to this skill")
+    return review.redraw(frames, mark="UE_LIGHT_REDRAWN")
+
+
 def view_from(camera_label):
-    """Put the level viewport at a bookmark camera (CameraActor or CineCameraActor label). set_level_viewport_camera_info ran on 5.8.3 (P11 snippet);
-    5.8 also adds per-viewport camera functions on LevelEditorSubsystem."""
+    """Put the level viewport at a bookmark camera (CameraActor or CineCameraActor label). set_level_viewport_camera_info
+    ran on 5.9.0 and 5.8.3; LevelEditorSubsystem also has per-viewport camera functions."""
     u = _ue()
     cam = next((a for a in level_actors() if _label(a) == camera_label), None)
     if cam is None:
-        raise KeyError("no camera labelled %r" % camera_label)
+        raise KeyError("no camera labeled %r" % camera_label)
     u.get_editor_subsystem(u.UnrealEditorSubsystem).set_level_viewport_camera_info(cam.get_actor_location(), cam.get_actor_rotation())
     return cam
 
@@ -2828,14 +2911,15 @@ def set_mi_scalar(mi_path, param, value):
     return mi
 
 
-CALIBRATOR_MESH = "/Engine/EditorMeshes/ColorCalibrator/SM_ColorCalibrator"  # chrome, grey spheres, chart (path run on 5.8.3)
+CALIBRATOR_MESH = "/Engine/EditorMeshes/ColorCalibrator/SM_ColorCalibrator"  # chrome, grey spheres, chart (path run on 5.9.0 and 5.8.3)
 
 
-def spawn_calibrator(location, label="Probe_Calibrator", hidden_in_game=True):
+def spawn_calibrator(location, label="Probe_Calibrator", hidden_in_game=False):
     """Chrome and grey probes at the subject, placed BEFORE any light (Faucher BGoaPyfZlYg [00:01:34]:
-    the chrome ball shows what the environment reflects; Gobey: Macbeth chart for albedo). Hidden in
-    game so the final render skips it; editor screenshots still show it. Reuses an actor with the same
-    label (moved to `location`), never duplicates."""
+    the chrome ball shows what the environment reflects; Gobey: Macbeth chart for albedo). Hide it in the editor or delete it before the final frame. An actor
+    only hidden in game leaves a scripted screenshot (game view) but was seen casting its shadow there
+    (5.9.0, ray traced local lights). Reuses an actor with the same label (moved to `location`), never
+    duplicates."""
     u = _ue()
     for a in level_actors():
         if _label(a) == label:
@@ -2857,7 +2941,7 @@ def queue_mrg_still(sequence_path, map_path, graph_path, variables, job_name="Li
     the shared graph), in PIE, from a transient queue so the user's queued jobs are never touched (same
     choice as ue_review.render_still, which sets only output folder and frame range). Asynchronous:
     the log gets UE_LIGHT_MRG_DONE; wait for it in a later call. Job and variable calls follow the MRG
-    scripting doc (5.7 reference); MoviePipelineQueue, MovieGraphConfig and MoviePipelinePIEExecutor exist on 5.8.3;
+    scripting doc (5.7 reference); MoviePipelineQueue, MovieGraphConfig and MoviePipelinePIEExecutor exist;
     `executor.execute(queue)` on a transient queue is not yet run."""
     global _EXECUTOR
     u = _ue()
@@ -2869,6 +2953,8 @@ def queue_mrg_still(sequence_path, map_path, graph_path, variables, job_name="Li
     job.set_editor_property("map", u.SoftObjectPath(map_path))
     job.set_editor_property("job_name", job_name)
     graph = u.load_asset(graph_path)
+    if graph is None:
+        raise ValueError("no Movie Render Graph at %s: create it once, see procedures.md" % graph_path)
     job.set_graph_preset(graph)
     va = job.get_or_create_variable_overrides(graph)
     found = set()
@@ -2901,6 +2987,9 @@ def log_mark(tag):
 
 def _log_file():
     u = _ue()
+    m = re.search(r'-abslog="?([^"]+?)"?(?:\s+-|\s*$)', u.SystemLibrary.get_command_line(), re.I)  # ue_run.launch_editor's log_path
+    if m and os.path.isfile(m.group(1)):
+        return m.group(1)
     d = u.Paths.project_log_dir()
     logs = [os.path.join(d, f) for f in os.listdir(d) if f.endswith(".log")]
     return max(logs, key=os.path.getmtime) if logs else None

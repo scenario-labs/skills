@@ -1,287 +1,206 @@
-# Lighting through Epic's Unreal MCP (5.8.3)
+# Lighting through Epic's Unreal MCP on 5.9
 
-Everything here ran on 5.8.3 (2026-10-21) unless a line says otherwise; signature lines come from
-the 5.8.3 catalog. Runner: `tests/code/unreal-lighting-rendering/live_mcp_recipes.py` reads the
-`# script:` blocks below from this file, runs each one through `execute_tool_script` in its own
-offscreen editor, and exits 0 only if every recipe passes.
+Every recipe ran as written on 5.9.0 (2026-12-28, macOS 27.3, offscreen editor), S5 after the fix
+noted in it. On 5.8 the toolsets are named differently: use
+[`mcp-lighting-5.8.md`](mcp-lighting-5.8.md) there. How a call looks, references and errors:
+scenario-unreal-expert, `references/mcp-toolsets.md` and `references/channels.md`.
 
-**Batch first.** Four or more toolset calls in a row go in one
-`ProgrammaticToolset.execute_tool_script` call: the script defines `run()`, calls
-`execute_tool("<toolset>.<tool>", json_string)`, returns a dict, and may import only json, math, re,
-time, datetime and copy (no `unreal`). Read `get_execution_environment` once per session. A failing
-tool inside the script aborts the whole script, and `try/except` around `execute_tool` did not catch
-it on 5.8.3; actors created before the failure stay in the level. So keep calls that are expected to
-fail (probes, traps) as single `call_tool` calls, and read the scene back before re-running a script
-that failed halfway.
-
-Short names: ST `editor_toolset.toolsets.scene.SceneTools`, AC `...actor.ActorTools`, OT
-`...object.ObjectTools`, TT `...texture.TextureTools`, EA `EditorToolset.EditorAppToolset`, PT
-`editor_toolset.toolsets.programmatic.ProgrammaticToolset`.
+**Batch.** Each script below is one
+`editor_toolset.toolsets.python_scripting.PythonScriptingTools.execute_python` call:
+`{"script": {"content": "<the block>", "language": "Python"}}`, or `ue_mcp.Mcp.python(code)`.
+`await call_tool("Toolset.Tool", argument=value)` returns the unwrapped value, takes `unreal`
+objects and classes as references, and raises on failure, so `try` catches an expected one. The last
+expression is the answer.
 
 ## 1. Intent to tool
 
-| Intent                       | Tool                                                                                         | Notes (run on 5.8.3)                                                                                                                                               |
-| ---------------------------- | -------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| New level                    | Python `LevelEditorSubsystem.new_level` + `save_current_level`                               | `AssetTools.duplicate` of a map gives a dirty map: `save_assets` returns false and `load_level` refuses it                                                         |
-| Place a light, sky, fog, PPV | ST `add_to_scene_from_class`                                                                 | `{"actor_type": {"refPath": "/Script/Engine.DirectionalLight"}, "name", "xform"}`; Blueprint classes work (`/HDRIBackdrop/Blueprints/HDRIBackdrop.HDRIBackdrop_C`) |
-| Light settings               | AC `get_components`, then OT `set_properties` on the COMPONENT                               | on the actor: "the following properties could not be set: Intensity"                                                                                               |
-| Sun direction                | AC `set_actor_transform`                                                                     | pitch 0 horizon, -90 overhead; pitch -5 is a 5 degree sunset                                                                                                       |
-| Light color                  | OT `set_properties {"LightColor": {"r","g","b","a"}}`                                        | FColor: floats 0..1 are stored as bytes (0.2 reads 0.2000, i.e. 51/255, no linear conversion); 0-255 integers return true and saturate to 1                        |
-| Exposure                     | OT `set_properties` on the PPV `{"bUnbound": true, "Settings": {...}}`                       | partial nested JSON merges; each value needs its `bOverride_*`; dotted `Settings.X` paths fail                                                                     |
-| Read anything back           | OT `get_properties {"instance", "properties": [...]}`                                        | returns a JSON string; keys come back as requested at top level, camelCase inside structs (`autoExposureBias`), `bOverride_*` as is                                |
-| Does a cvar exist            | EA `SearchCVars {"name"}`                                                                    | partial match: `r.MegaLights.Allow` returns `r.MegaLights.Allowed`; "{}" when absent; existence = exact key                                                        |
-| Import an equirect sky       | TT `import_file`                                                                             | `.hdr` becomes a TextureCube; `.exr` and `.png` a long-lat Texture2D                                                                                               |
-| Count lights before handover | ST `find_actors {"actor_type", "name": "", "tag": "", "collision_channels": []}`             | `name` matches label substrings                                                                                                                                    |
-| Camera                       | EA `SetCameraTransform {"transform"}`, `GetCameraTransform`                                  |                                                                                                                                                                    |
-| Frame to measure             | Python `AutomationLibrary.take_high_res_screenshot` with `r.BufferVisualizationDumpFrames 1` | EA `CaptureViewport` needs `annotations: {}`; offscreen it returned "Viewport has zero size." (or a 424x40 image in an earlier run): not a measuring tool          |
-| Console toggles              | Python `SystemLibrary.execute_console_command`                                               | `viewmode <x>` changed nothing in a scripted screenshot; use `ShowFlag.<X> 1/2` (`ue_light.VIEW_MODES`)                                                            |
+Short names: LT `EditorToolset.LevelToolset`, AC `EditorToolset.ActorToolset`, OT
+`EditorToolset.ObjectToolset`, CS `Engine.ConsoleSubsystem`, SC
+`SceneCaptureToolset.SceneCaptureToolset`.
 
-## 2. Signatures (catalog 5.8.3, `gen_toolset_map.py tests/arena/mcp-catalog-5.8.3 EditorAppToolset actor.ActorTools object.ObjectTools scene.SceneTools texture.TextureTools programmatic`)
+- **New level**: LT `CreateLevel(levelPath, bWorldPartition=false)`, LT `LoadLevel(levelPath)`, LT
+  `SaveCurrentLevel()`.
+- **Place a light, sky, fog or PPV**: LT `AddToSceneFromClass(actorType, name, xform)`. `xform` is
+  `{"translation", "rotation", "scale3D"}`. A new DirectionalLight is 10 lux and Stationary, a
+  SkyLight Stationary: S1 sets both Movable. A second SkyAtmosphere is refused
+  ("singleton-by-convention"): find the existing one.
+- **Light settings**: AC `GetComponents(actor, componentType)`, then OT `SetProperties` on the
+  COMPONENT. On the actor the call fails with "no such property on DirectionalLight: 'Intensity'"
+  and lists the valid names.
+- **Sun direction**: AC `SetActorTransform(actor, rotation)`: pitch 0 is the horizon, -90 overhead,
+  -5 a 5 degree sunset.
+- **Light color**: OT `SetProperties {"LightColor": {"r","g","b","a"}}`. Values are 0 to 1 and are
+  the DISPLAY value, not linear: 0.2 is stored as byte 51, linear 0.033. Bytes (255, 128, 51) clamp
+  to white. Read it back.
+- **Exposure**: OT `SetProperties` on the PPV: `{"bUnbound": true, "Settings": {...}}`. Partial
+  nested JSON merges, and each value needs its `bOverride_*`. Dotted names
+  (`"Settings.AutoExposureBias"`) work for reading and writing.
+- **Read anything back**: OT `GetProperties(instance, properties)` returns a JSON string.
+- **Does a cvar exist, and its value**: CS `GetCVarValue(name)`; an absent name is an error. CS
+  `SearchCVars(name)` matches partly, so it is no proof.
+- **Set a cvar or run a command**: CS `SetCVarValue(name, value)`, CS `RunConsoleCommand(command)`.
+- **Count lights before handover**: LT `FindActors(filter={"actorType": ...})`. Each row has
+  `actorPath`, `label`, `class`.
+- **Import an equirect sky**: `EditorToolset.TextureToolset.ImportFile`. An `.hdr` becomes a
+  TextureCube. The sky light's cubemap properties are locked while Real Time Capture is on (S5).
+- **Look at a frame**: SC `Capture` or `CaptureEditorViewport`. Its Lit image has no Lumen bounce
+  and its own exposure: a closed room lit by one spot came back black outside the direct light and
+  over-exposed on it, with the same picture whether Lumen was on or off. Use it for layout,
+  BaseColor, Roughness, collision and the virtual shadow map or MegaLights views (`ListModes` gives
+  39 names, with the reason when one is unavailable). Judge light on `ue_review.screenshot`.
+- **Frame to measure**: Python `ue_review.screenshot` with `r.BufferVisualizationDumpFrames 1`
+  (section 3).
 
-```
-EA  CaptureViewport(annotations?: {ViewportAnnotationConfig}, bShowUI?: bool, captureTransform?: {ToolsetTransform}) -> {ViewportCapture}
-EA  GetCameraTransform() -> {ToolsetTransform}
-EA  SetCameraTransform(transform: {ToolsetTransform}) -> None
-EA  SearchCVars(name: str) -> str
-EA  GetVisibleActors() -> [Ref<Actor>]
-AC  get_components(actor: Ref<Actor>, component_type?: Ref<Class>) -> [Ref<ActorComponent>]
-AC  get_actor_transform(actor: Ref<Actor>) -> {ToolsetTransform}
-AC  set_actor_transform(actor: Ref<Actor>, worldspace?: bool, xform: {ToolsetTransform}) -> bool
-AC  look_at(actor: Ref<Actor>, target: {Vector}) -> None
-AC  add_tag(actor: Ref<Actor>, tag: str) -> None
-OT  get_class(instance: Ref<Object>) -> Ref<Class>
-OT  get_properties(instance: Ref<Object>, properties: [str]) -> str
-OT  list_properties(instance: Ref<Object>) -> str
-OT  set_properties(instance: Ref<Object>, values: str) -> bool
-OT  reset_properties(instance: Ref<Object>, properties: [str]) -> bool
-ST  add_to_scene_from_class(actor_type: Ref<Class>, name: str, parent?: Ref<Actor>, snap_to_ground?: bool, xform: {ToolsetTransform}) -> Ref<Actor>
-ST  add_to_scene_from_asset(asset_path: str, name: str, parent?: Ref<Actor>, snap_to_ground?: bool, xform: {ToolsetTransform}) -> Ref<Actor>
-ST  find_actors(actor_type?: Ref<Class>, bounds?: {Box}, collision_channels: [enum], name: str, root?: Ref<Actor>, tag: str) -> [Ref<Actor>]
-ST  set_actor_folder(actor: Ref<Actor>, folder_path: str) -> None
-ST  load_level(level_path: str) -> None
-ST  get_current_level() -> str
-TT  import_file(asset_name: str, folder_path: str, source_file: str) -> [Ref<Object>]
-PT  execute_tool_script(script: str) -> str
-PT  get_execution_environment() -> {ProgrammaticApiExecutionEnvironmentInfo}
-```
+## 2. Recipes
 
-`ToolsetTransform` is
-`{"location": {"x","y","z"}, "rotation": {"pitch","yaw","roll"}, "scale": {"x","y","z"}}`; a
-reference is `{"refPath": "..."}` exactly as a tool returned it.
-
-## 3. Recipes (scripts run live; `ARGS` is the one line the runner replaces)
-
-### S1. Outdoor rig with exposure from the sun (1 call instead of 16)
-
-Run on 5.8.3: the whole runner made 19 calls for what took about 60 as single calls. Defaults read
-first (run on 5.8.3): a spawned DirectionalLight is 10 lux, Stationary, Use Temperature off (6500 K
-stored), Atmosphere Sun Light on; a SkyLight captures the scene (SLS_CapturedScene). The host
-computes `ev100` with `ue_light.ev100_for_sun(sun_lux, elevation)` (120,000 lux at 5 degrees gives
-9.69) and the script writes it as a manual exposure.
+### S1. Outdoor rig with exposure from the sun
 
 ```python
-# script: S1_outdoor_rig
-ARGS = {"sun_lux": 120000.0, "elevation": 5.0, "yaw": 30.0, "ev100": 9.69, "temperature": 5000.0}   # temperature None: white, off
+# recipe: S1 outdoor rig
 import json
-ST = "editor_toolset.toolsets.scene.SceneTools."
-AC = "editor_toolset.toolsets.actor.ActorTools."
-OT = "editor_toolset.toolsets.object.ObjectTools."
+SUN_LUX, ELEVATION, YAW, EV100, KELVIN = 120000.0, 5.0, 30.0, 9.69, None   # KELVIN None: white, the atmosphere reddens it
+LT, AT, OT = "EditorToolset.LevelToolset.", "EditorToolset.ActorToolset.", "EditorToolset.ObjectToolset."
 
-def xf(loc=(0, 0, 0), rot=(0, 0, 0)):
-    return {"location": dict(zip("xyz", loc)), "rotation": dict(zip(("pitch", "yaw", "roll"), rot)),
-            "scale": {"x": 1, "y": 1, "z": 1}}
+async def spawn(cls, name, pitch=0.0, yaw=0.0):
+    xform = {"translation": {"x": 0, "y": 0, "z": 500}, "rotation": {"pitch": pitch, "yaw": yaw, "roll": 0},
+             "scale3D": {"x": 1, "y": 1, "z": 1}}
+    return await call_tool(LT + "AddToSceneFromClass", actorType=cls, name=name, xform=xform)
 
-def spawn(cls, name, rot=(0, 0, 0)):
-    return execute_tool(ST + "add_to_scene_from_class", json.dumps(
-        {"actor_type": {"refPath": "/Script/Engine." + cls}, "name": name, "xform": xf((0, 0, 500), rot)}))["returnValue"]
+async def comp(actor, cls):
+    return (await call_tool(AT + "GetComponents", actor=actor, componentType=cls))[0]
 
-def comp(actor, cls):
-    return execute_tool(AC + "get_components", json.dumps(
-        {"actor": actor, "component_type": {"refPath": "/Script/Engine." + cls}}))["returnValue"][0]
+async def put(obj, **values):
+    await call_tool(OT + "SetProperties", instance=obj, values=json.dumps(values))
 
-def setp(obj, values):
-    return execute_tool(OT + "set_properties", json.dumps({"instance": obj, "values": json.dumps(values)}))["returnValue"]
+async def get(obj, *names):                             # GetProperties returns a JSON string
+    return json.loads(await call_tool(OT + "GetProperties", instance=obj, properties=list(names)))
 
-def getp(obj, names):
-    return json.loads(execute_tool(OT + "get_properties", json.dumps({"instance": obj, "properties": names}))["returnValue"])
-
-def run():
-    sun = spawn("DirectionalLight", "Sun", (-ARGS["elevation"], ARGS["yaw"], 0))
-    spawn("SkyAtmosphere", "SkyAtmosphere")
-    sky = spawn("SkyLight", "SkyLight")
-    spawn("ExponentialHeightFog", "HeightFog")
-    ppv = spawn("PostProcessVolume", "PPV_Global")
-    sun_c, sky_c = comp(sun, "DirectionalLightComponent"), comp(sky, "SkyLightComponent")
-    defaults = getp(sun_c, ["Intensity", "Mobility", "bUseTemperature", "Temperature", "bAtmosphereSunLight"])
-    warm = ARGS["temperature"] is not None                              # mild tint on top of the atmosphere's own reddening
-    setp(sun_c, {"Intensity": ARGS["sun_lux"], "bUseTemperature": warm, "Temperature": ARGS["temperature"] or 6500.0,
-                 "LightColor": {"r": 1, "g": 1, "b": 1, "a": 1}})
-    setp(sky_c, {"Mobility": "Movable", "bRealTimeCapture": True})
-    setp(ppv, {"bUnbound": True, "Settings": {
-        "bOverride_AutoExposureMethod": True, "AutoExposureMethod": "AEM_Manual",
-        "bOverride_AutoExposureApplyPhysicalCameraExposure": True, "AutoExposureApplyPhysicalCameraExposure": False,
-        "bOverride_AutoExposureBias": True, "AutoExposureBias": -ARGS["ev100"]}})   # manual, no physical camera: EV100 = -bias
-    s = getp(ppv, ["Settings"])["Settings"]
-    return {"sun": sun, "sun_c": sun_c, "sky": sky, "sky_c": sky_c, "ppv": ppv, "defaults": defaults,
-            "after": getp(sun_c, ["Intensity", "bUseTemperature", "Temperature", "LightColor"]),
-            "sky_light": getp(sky_c, ["Mobility", "bRealTimeCapture", "SourceType"]),
-            "bias": s["autoExposureBias"], "bias_override": s["bOverride_AutoExposureBias"]}
+sun = await spawn(unreal.DirectionalLight, "Sun", -ELEVATION, YAW)
+await spawn(unreal.SkyAtmosphere, "SkyAtmosphere")
+sky = await spawn(unreal.SkyLight, "SkyLight")
+await spawn(unreal.ExponentialHeightFog, "HeightFog")
+ppv = await spawn(unreal.PostProcessVolume, "PPV_Global")
+sun_c, sky_c = await comp(sun, unreal.DirectionalLightComponent), await comp(sky, unreal.SkyLightComponent)
+LIGHT = ("Intensity", "Mobility", "bUseTemperature", "Temperature", "bAtmosphereSunLight", "LightColor")
+defaults = await get(sun_c, *LIGHT)
+await put(sun_c, Mobility="Movable", Intensity=SUN_LUX, bUseTemperature=KELVIN is not None, Temperature=KELVIN or 6500.0)
+await put(sky_c, Mobility="Movable", bRealTimeCapture=True)
+await put(ppv, bUnbound=True, Settings={
+    "bOverride_AutoExposureMethod": True, "AutoExposureMethod": "AEM_Manual",
+    "bOverride_AutoExposureApplyPhysicalCameraExposure": True, "AutoExposureApplyPhysicalCameraExposure": False,
+    "bOverride_AutoExposureBias": True, "AutoExposureBias": -EV100})   # manual, no physical camera: EV100 = -bias
+BIAS = ("Settings.bOverride_AutoExposureBias", "Settings.AutoExposureBias")
+{"sun": sun, "sun_c": sun_c, "sky_c": sky_c, "ppv": ppv, "defaults": defaults, "after": await get(sun_c, *LIGHT),
+ "sky_light": await get(sky_c, "Mobility", "bRealTimeCapture", "SourceType"), "exposure": await get(ppv, *BIAS)}
 ```
 
-Read-back on 5.8.3: Intensity 120000, Use Temperature on at 5000 K, LightColor (1, 1, 1, 1),
-SkyLight Movable and SLS_CapturedScene, bias -9.69 with its override true. The PPV Settings
-read-back holds 463 keys: ask for `Settings` only when you need it.
-
-### S2. Sun color and position read-back, plus the scene audit (1 call instead of 14)
+### S2. Sun color and position read-back, plus the scene audit
 
 ```python
-# script: S2_colour_and_audit
-ARGS = {"sun": {"refPath": "<from S1>"}, "sun_c": {"refPath": "<from S1>"}, "elevation": 5.0, "yaw": 30.0}
+# recipe: S2 color and audit
 import json
-ST = "editor_toolset.toolsets.scene.SceneTools."
-AC = "editor_toolset.toolsets.actor.ActorTools."
-OT = "editor_toolset.toolsets.object.ObjectTools."
+LT, AT, OT = "EditorToolset.LevelToolset.", "EditorToolset.ActorToolset.", "EditorToolset.ObjectToolset."
 
-def call(name, args):
-    return execute_tool(name, json.dumps(args))["returnValue"]
+async def find(cls):
+    return await call_tool(LT + "FindActors", filter={"actorType": cls})
 
-def colour(values):
-    call(OT + "set_properties", {"instance": ARGS["sun_c"], "values": json.dumps({"LightColor": values})})
-    return json.loads(call(OT + "get_properties", {"instance": ARGS["sun_c"], "properties": ["LightColor"]}))["LightColor"]
+sun = (await find(unreal.DirectionalLight))[0]
+await call_tool(AT + "SetActorTransform", actor=sun["actorPath"], rotation={"pitch": -5.0, "yaw": 30.0, "roll": 0})
+rotation = (await call_tool(AT + "GetActorTransform", actor=sun["actorPath"]))["rotation"]
+sun_c = (await call_tool(AT + "GetComponents", actor=sun["actorPath"], componentType=unreal.DirectionalLightComponent))[0]
 
-def count(cls):
-    return len(call(ST + "find_actors", {"actor_type": {"refPath": "/Script/Engine." + cls}, "name": "", "tag": "",
-                                          "collision_channels": []}))
+async def tint(value):
+    await call_tool(OT + "SetProperties", instance=sun_c, values=json.dumps({"LightColor": value}))
+    return json.loads(await call_tool(OT + "GetProperties", instance=sun_c, properties=["LightColor"]))["LightColor"]
 
-def run():
-    call(AC + "set_actor_transform", {"actor": ARGS["sun"], "xform": {
-        "location": {"x": 0, "y": 0, "z": 500}, "rotation": {"pitch": -ARGS["elevation"], "yaw": ARGS["yaw"], "roll": 0},
-        "scale": {"x": 1, "y": 1, "z": 1}}})
-    rot = call(AC + "get_actor_transform", {"actor": ARGS["sun"]})["rotation"]
-    floats = colour({"r": 1.0, "g": 0.2, "b": 0.2, "a": 1.0})   # stored as bytes: reads 0.2000 (51/255)
-    bytes_ = colour({"R": 255, "G": 128, "B": 51, "A": 255})    # returns true, saturates: reads 1, 1, 1
-    white = colour({"r": 1, "g": 1, "b": 1, "a": 1})
-    counts = {c: count(c) for c in ("DirectionalLight", "SkyLight", "SkyAtmosphere", "PostProcessVolume", "ExponentialHeightFog")}
-    return {"pitch": rot["pitch"], "floats": floats, "bytes_written": bytes_, "white": white, "counts": counts}
+floats = await tint({"r": 1.0, "g": 0.2, "b": 0.2, "a": 1.0})
+bytes_written = await tint({"r": 255, "g": 128, "b": 51, "a": 255})
+white = await tint({"r": 1, "g": 1, "b": 1, "a": 1})
+counts = {c.__name__: len(await find(c)) for c in (unreal.DirectionalLight, unreal.SkyLight, unreal.SkyAtmosphere,
+                                                   unreal.PostProcessVolume, unreal.ExponentialHeightFog)}
+{"pitch": rotation["pitch"], "floats": floats, "bytes_written": bytes_written, "white": white, "counts": counts}
 ```
 
-Expected on 5.8.3: pitch -5, floats g 0.2000, the 0-255 write reads (1, 1, 1, 1), counts one of
-each. Write a tint as floats in 0..1, then read it back; for a temperature tint keep LightColor
-white and set `bUseTemperature` and `Temperature`.
+### S4. Every cvar the plan uses exists
+
+```python
+# recipe: S4 cvars exist
+NAMES = ["r.MegaLights.Allowed", "r.EyeAdaptation.CachedLightingPreExposure", "r.Shadow.Virtual.Stats.Visible",
+         "r.BufferVisualizationDumpFrames", "r.LightCulling.LightAttenuationFalloff", "r.MegaLights.LightAttenuationFalloff",
+         "r.MegaLights.Allow", "r.Shadow.Virtual.ShowStats"]
+out = {}
+for n in NAMES:
+    try:
+        out[n] = await call_tool("Engine.ConsoleSubsystem.GetCVarValue", name=n)
+    except Exception:                                   # "Console variable not found": the exact name is absent
+        out[n] = None
+out
+```
+
+### S5. Generated equirect as the sky light's cubemap
+
+```python
+# recipe: S5 generated sky
+import json
+HDR, ANGLE, SUN_PITCH, SUN_YAW = "/abs/path/sky.hdr", 270.0, -19.86, 269.82
+LT, AT, OT = "EditorToolset.LevelToolset.", "EditorToolset.ActorToolset.", "EditorToolset.ObjectToolset."
+
+async def first(cls, component):
+    actor = (await call_tool(LT + "FindActors", filter={"actorType": cls}))[0]["actorPath"]
+    return actor, (await call_tool(AT + "GetComponents", actor=actor, componentType=component))[0]
+
+tex = (await call_tool("EditorToolset.TextureToolset.ImportFile", folderPath="/Game/Sky", assetName="T_Sky", sourceFile=HDR))[0]
+_, sky_c = await first(unreal.SkyLight, unreal.SkyLightComponent)
+sun, _ = await first(unreal.DirectionalLight, unreal.DirectionalLightComponent)
+# Real Time Capture locks the cubemap properties: turn it off first, in a call of its own
+await call_tool(OT + "SetProperties", instance=sky_c, values=json.dumps({"bRealTimeCapture": False}))
+await call_tool(OT + "SetProperties", instance=sky_c, values=json.dumps({"SourceType": "SLS_SpecifiedCubemap"}))
+await call_tool(OT + "SetProperties", instance=sky_c, values=json.dumps({"Cubemap": tex, "SourceCubemapAngle": ANGLE}))
+await call_tool(AT + "SetActorTransform", actor=sun, rotation={"pitch": SUN_PITCH, "yaw": SUN_YAW, "roll": 0})
+await call_tool("EditorToolset.AssetToolset.SaveAsset", assetPath="/Game/Sky/T_Sky")
+{"class": await call_tool(OT + "GetClass", instance=tex),
+ "sky_light": json.loads(await call_tool(OT + "GetProperties", instance=sky_c,
+                                         properties=["SourceType", "Cubemap", "SourceCubemapAngle"]))}
+```
 
 ### S3. Exposure check against the sun, then the measured correction
 
-Host side, before any frame: `ue_light.exposure_check(sun_lux, elevation, pp)` returns problems; on
-the arena failure (a physical camera near EV100 9.9 plus a compensation of 13) it reported
-"overexposed by 12.8 stops". After a capture (section 4) the correction is one call:
+Host side, before any frame: `ue_light.exposure_check(sun_lux, elevation, pp)` returns problems.
+After a capture (section 3) the correction is one call: OT `SetProperties` on the PPV with
 
-```
-OT set_properties {"instance": <ppv>, "values": "{\"Settings\": {\"bOverride_AutoExposureBias\": true, \"AutoExposureBias\": -10.69}}"}
-```
-
-### S4. cvar existence for every name the plan uses (1 call instead of 6)
-
-```python
-# script: S4_cvars_exist
-ARGS = {"names": ["r.MegaLights.Allowed", "r.EyeAdaptation.CachedLightingPreExposure", "r.Shadow.Virtual.Stats.Visible", "r.BufferVisualizationDumpFrames", "r.MegaLights.Allow", "r.Shadow.Virtual.ShowStats"]}
-import json
-
-def run():
-    out = {}
-    for n in ARGS["names"]:
-        found = json.loads(execute_tool("EditorToolset.EditorAppToolset.SearchCVars", json.dumps({"name": n}))["returnValue"] or "{}")
-        out[n] = {"exact": any(k.lower() == n.lower() for k in found), "matches": sorted(found)[:3]}
-    return out
+```json
+{ "Settings": { "bOverride_AutoExposureBias": true, "AutoExposureBias": -10.69 } }
 ```
 
-On 5.8.3 the first four are exact; `r.MegaLights.Allow` only partially matches
-`r.MegaLights.Allowed`; `r.Shadow.Virtual.ShowStats` is absent (now
-`r.Shadow.Virtual.Stats.Visible`). `ue_light.cvar_search_hit` does the same check host side.
+## 3. The measurement loop (editor for the frame, host for the numbers)
 
-### S5. Generated equirect as the sky light's cubemap, sun aimed at the panorama's sun (1 call instead of 10)
+The meter needs a linear buffer, which no toolset returns, and numpy, which the editor's Python does
+not have.
 
-The host writes the panorama as Radiance `.hdr` (`ue_light.write_radiance_hdr`), finds its sun
-(`find_sun_in_equirect`) and computes `angle = cubemap_angle_for_forward(0)` (270: image center at
-+X) and the light rotation `sun_light_rotation(az, el, angle)`. Full method and checks:
-`generated-skies.md`.
-
-```python
-# script: S5_generated_sky
-ARGS = {"hdr": "/abs/path/sky.hdr", "sky_c": {"refPath": "<from S1>"}, "sun": {"refPath": "<from S1>"}, "angle": 270.0, "sun_rot": [-19.86, 269.82, 0.0], "backdrop": True}
-import json
-OT = "editor_toolset.toolsets.object.ObjectTools."
-
-def call(name, args):
-    return execute_tool(name, json.dumps(args))["returnValue"]
-
-def run():
-    tex = call("editor_toolset.toolsets.texture.TextureTools.import_file",
-               {"folder_path": "/Game/Sky", "asset_name": "T_Sky", "source_file": ARGS["hdr"]})[0]
-    cls = call(OT + "get_class", {"instance": tex})
-    call(OT + "set_properties", {"instance": ARGS["sky_c"], "values": json.dumps({
-        "SourceType": "SLS_SpecifiedCubemap", "Cubemap": tex, "SourceCubemapAngle": ARGS["angle"], "bRealTimeCapture": False})})
-    p, y, r = ARGS["sun_rot"]
-    call("editor_toolset.toolsets.actor.ActorTools.set_actor_transform", {"actor": ARGS["sun"], "xform": {
-        "location": {"x": 0, "y": 0, "z": 500}, "rotation": {"pitch": p, "yaw": y, "roll": r}, "scale": {"x": 1, "y": 1, "z": 1}}})
-    out = {"texture": tex, "class": cls,
-           "sky_light": json.loads(call(OT + "get_properties", {"instance": ARGS["sky_c"],
-                                                                 "properties": ["SourceType", "Cubemap", "SourceCubemapAngle"]}))}
-    if ARGS["backdrop"]:   # needs the HDRIBackdrop plugin; its own SkyLight then duplicates yours: keep one
-        hb = call("editor_toolset.toolsets.scene.SceneTools.add_to_scene_from_class", {
-            "actor_type": {"refPath": "/HDRIBackdrop/Blueprints/HDRIBackdrop.HDRIBackdrop_C"}, "name": "HDRIBackdrop",
-            "xform": {"location": {"x": 0, "y": 0, "z": 0}, "rotation": {"pitch": 0, "yaw": 0, "roll": 0}, "scale": {"x": 1, "y": 1, "z": 1}}})
-        call(OT + "set_properties", {"instance": hb, "values": json.dumps({"Cubemap": tex})})
-        out["backdrop"] = json.loads(call(OT + "get_properties", {"instance": hb, "properties": ["Cubemap", "Intensity", "Size"]}))
-    return out
-```
-
-Read-back on 5.8.3: class TextureCube, SourceType SLS_SpecifiedCubemap, angle 270; the backdrop
-takes the cubemap (Intensity 1, Size 150). Rotating the HDRIBackdrop actor did not rotate its sky:
-rotate the image instead (`rotate_equirect`).
-
-### Single calls kept single (they are expected to fail, or stand alone)
-
-```
-OT set_properties {"instance": <sun actor>, "values": "{\"Intensity\": 5}"}        -> error: could not be set: Intensity
-OT set_properties {"instance": <component>, "values": "{\"NoSuchProp\": 1}"}       -> error: could not be set: NoSuchProp
-OT set_properties {"instance": <ppv>, "values": "{\"Settings.AutoExposureBias\": 0}"} -> error
-EA CaptureViewport {"captureTransform": {...}}                                      -> "annotations" needs a default value
-EA CaptureViewport {"captureTransform": {...}, "annotations": {}, "bShowUI": false} -> offscreen: "Viewport has zero size."
-```
-
-## 4. The measurement loop (Python for the frame, host for the numbers)
-
-MCP has no high-resolution capture that worked offscreen, and the editor's Python has no numpy, so
-the frame step is one `run_python` (or editor console) call and the numbers are read on the host:
-
-1. Predict: `ev = ue_light.ev100_for_sun(sun_lux, elevation)`; write it with S1 (or the S3 call).
-2. Capture, one call: `execute_console_command` for each of `ue_light.VIEW_MODES["buffer_dump"][0]`
+1. Predict: `ev = ue_light.ev100_for_sun(sun_lux, elevation)`. Write it with S1 or S3.
+2. Draw: `ue_light.redraw(150)`, then wait for `UE_LIGHT_REDRAWN` in the log. An idle offscreen
+   editor does not draw between calls, so Lumen still shows the lighting from before the change.
+3. Capture, one call: CS `RunConsoleCommand` for each of `ue_light.VIEW_MODES["buffer_dump"][0]`
    (`r.BufferVisualizationDumpFrames 1`, `r.BufferVisualizationDumpFramesAsHDR 1`), then
-   `AutomationLibrary.take_high_res_screenshot(960, 540, path, force_game_view=True)`. The file
-   lands after the call returns, with `<stem>_PreTonemapHDRColor.exr`, `_BaseColor.exr`,
-   `_SceneColor.exr` and a dozen more beside it. Next call: the off list.
-3. Meter on the host:
+   `ue_review.screenshot(path, 960, 540, camera=...)` in `execute_python`. The file lands after the
+   call returns, with `<stem>_PreTonemapHDRColor.exr`, `_BaseColor.exr` and a dozen more beside it.
+   Next call: the off list.
+4. Meter on the host:
    `ue_light.meter_pretonemap(<stem>_PreTonemapHDRColor.exr, ev, {"ground": {"box": [0.3, 0.82, 0.7, 0.97]}})`
-   returns cd/m2, lux for a 0.18 surface and the EV100 that puts it on mid gray (calibrated with an
-   emissive card: 1.0 reads 0.248 at EV100 2, set as compensation -2). The buffer carries the
-   compensation: pass the EV100 that S1 wrote (compensation = -EV100, physical camera off).
-4. Correct and capture again; check `ue_review.image_checks(png)` is neither `all_white` nor
+   returns cd/m2, lux for a 0.18 surface, and the EV100 that puts it on mid gray. The buffer carries
+   the frame's exposure, compensation included: pass the EV100 the frame was rendered at.
+5. Correct and capture again. `ue_review.image_checks(png)` must report neither `all_white` nor
    `all_black`.
 
-Run on 5.8.3 with a 120,000 lux sun at 5 degrees over a 0.18 floor: predicted EV100 9.69 from the
-direct sun, metered 10.69 (5,185 lux: the real-time sky light added one stop at that elevation),
-corrected to 10.69, re-metered 10.69. `albedo_check` on `_BaseColor.exr` read 0.181 for the 0.18
-material.
+Measured with this loop on 5.9.0, S1 as written (5 degree sun, EV100 9.69): the 0.18 floor read 278
+cd/m2, 4,850 lux, gray-card EV100 10.6. The sun alone gives 2,650 lux there; the sky gives the rest.
 
-## 5. When to use Python or a commandlet instead
+## 4. When to use Python or a commandlet instead
 
-- Level creation and saving, open-world maps, anything with `LevelEditorSubsystem` (no MCP tool
-  creates a clean level).
-- Screenshots and console variables (`execute_console_command`), the measurement loop above.
-- `LightComponent.set_light_color(LinearColor)` when the color is LINEAR: it converts to the stored
-  sRGB FColor ((1, 0.5, 0.2) linear is stored as (255, 188, 124)).
-  `set_editor_property("light_color", LinearColor)` raises "Cannot nativize"; an `unreal.Color`
-  works.
-- Material and texture asset authoring for calibration (scenario-unreal-materials owns the masters).
+- `LightComponent.set_light_color(LinearColor)` when the color is LINEAR. The toolset takes display
+  values (see above).
+- Whole rigs, lint and view modes: [`../scripts/ue_light.py`](../scripts/ue_light.py) inside
+  `execute_python`.
+- Material and texture authoring for calibration: scenario-unreal-materials owns the masters.
 - Movie Render Graph stills (`ue_light.queue_mrg_still`, not yet run end to end).
 - Headless (`-nullrhi`) jobs for settings and lint only: nothing renders there.

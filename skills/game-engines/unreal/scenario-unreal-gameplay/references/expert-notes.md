@@ -1,8 +1,7 @@
 # Expert notes: gameplay framework, Blueprint vs C++, GAS, input, AI, UI
 
 Principles and judgment by expert, with source and timestamp. `[added]` marks the skill author's own
-inference; `[verify]` marks a name to confirm in the installed 5.8. Full notes live in
-`notes/gameplay-framework/`, `notes/blueprints/`, `notes/ai/`, `notes/ui/`, `notes/cpp/`.
+inference; `[verify]` marks a name to confirm in the installed engine.
 
 ## Alex Forsythe: framework, replication, Blueprint vs C++ (2020 to 2021, UE4; model still valid in 5.8)
 
@@ -73,7 +72,7 @@ Blueprints vs C++ (VMZftEVDuCE)
   frame on client, 700 on server [00:11:03].
 - 1,000 ticking bullet actors: aggregate into one manager moving instanced meshes, or Mass
   [00:11:35].
-- Empty Ticks cost nothing from 5.6 (article); on 5.8 count live Ticks.
+- Empty Ticks cost nothing from 5.6 (article); since then count live Ticks.
 - Blueprint cost is per node: about 0.7 us to enter a C++ UFUNCTION, 0.1 us between nodes packaged
   (0.5 editor); 10 us of work becomes 10.8, 1 us becomes 1.8 [00:18:48], [00:20:27]; math, Set and
   For Each graphs are pure overhead [00:20:59]. "There is no trophy for shipping a game Blueprint
@@ -129,19 +128,19 @@ GAS
 - Always End Ability or it can never re-trigger [00:13:02]; Wait Delay (GAS task) instead of Delay
   [00:43:03]; cache values before latent nodes [00:42:32].
 - Query a GE's asset tags (what it is), not its target tags (what it grants); Epic and Fortnite set
-  the cvar (`AbilitySystem.Fix.GameplayEffects.ReturnAssetTagsViaGetOwnedGameplayTags` on 5.8.3,
-  default 2) to 0 [00:21:43], [00:22:17].
+  the cvar (`AbilitySystem.Fix.GameplayEffects.ReturnAssetTagsViaGetOwnedGameplayTags` on 5.8 and
+  5.9, default 2) to 0 [00:21:43], [00:22:17].
 - Effect-granted abilities with removal tag requirements give a target a listening ability exactly
   as long as a debuff lasts [00:28:41] to [00:29:45].
 - One damage GE, many damages: SetByCaller keyed by a tag, also for random item stats [00:49:12] to
   [00:50:19]. "Never use the old actor Apply Damage function" [00:32:24].
-- Test in isolation: GE on self from a debug key, `AbilitySystem.Effect.Apply` (exists on 5.8.3),
-  then the gameplay debugger (blue granted and active, yellow granted inactive) [00:08:34],
-  [00:21:12], [00:24:08], [00:35:38]. Both isolation targets in the talk had fixed magnitudes (the
-  melee GE: 50 on the meta attribute `AbilityDamage` [00:07:40]; the console test:
-  `GE_Debuff_Cold_Frozen` [00:21:12]). [added, engine behavior, verify]: a SetByCaller magnitude
-  exists only when code sets it on the spec, so a SetByCaller GE applied from the console applies 0
-  and logs the missing magnitude; test it through its ability and use a fixed twin on the console.
+- Test in isolation: GE on self from a debug key, `AbilitySystem.Effect.Apply` (run on 5.9.0), then
+  the gameplay debugger (blue granted and active, yellow granted inactive) [00:08:34], [00:21:12],
+  [00:24:08], [00:35:38]. Both isolation targets in the talk had fixed magnitudes (the melee GE: 50
+  on the meta attribute `AbilityDamage` [00:07:40]; the console test: `GE_Debuff_Cold_Frozen`
+  [00:21:12]). [added, engine behavior, verify]: a SetByCaller magnitude exists only when code sets
+  it on the spec, so a SetByCaller GE applied from the console applies 0 and logs the missing
+  magnitude; test it through its ability and use a fixed twin on the console.
 
 Persistence
 
@@ -193,7 +192,7 @@ Persistence
 - New content is a child of a prebuilt parent with changed defaults (`GA_WeaponFire_SMG`)
   [00:50:07]: the practical substitute for graph authoring.
 - Bots idle without a NavMeshBoundsVolume [00:31:36].
-- PMI shown in the talk is deprecated since 5.4.
+- PMI shown in the talk is deprecated since 5.3.
 
 ## Epic Mass framework engineer (name unverified): Unlearning OOP (UXA8axmAb-U, Unreal Fest 2026, 5.8 era)
 

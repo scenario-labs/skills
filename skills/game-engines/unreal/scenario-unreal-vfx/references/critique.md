@@ -2,15 +2,13 @@
 
 The agent judges its own effect with this rubric after every capture pass and before delivery. Every
 row scores 0 (fails), 1 (partly), 2 (meets). Measurable rows are computed by `scripts/ue_vfx.py`
-(`score_rubric`, audits, verdicts) and by `tests/code/unreal-vfx/score_captures.py`; judgment rows
-need the agent to LOOK at the contact sheets and PIE screenshots and write one sentence of reason.
-Thresholds marked [added] are starting points of this skill, to calibrate on reference captures of
-the project; the principle behind each row is the expert's.
+(`score_rubric`, audits, verdicts; the scoring block is `procedures.md` V8); judgment rows need the
+agent to LOOK at the contact sheets and PIE screenshots and write one sentence of reason. Thresholds
+marked [added] are starting points of this skill, to calibrate on reference captures of the project;
+the principle behind each row is the expert's.
 
-Status: the metric functions passed offline on synthetic frames (2026-09-24); none has been
-calibrated on real Unreal captures yet. v0.2 (same day) made C2, C4 accent, S2 over time, T7 and Q3
-measurable and added K9 to K11, D0, D8, D9, P6 and P7 after the U7 blind grade
-(`tests/grading/U7_grade.md`).
+Status: the metric functions passed offline on synthetic frames, and the V8 scoring block ran on
+real 5.9.0 frames. The thresholds are not calibrated on reference captures.
 
 ## Inputs a review needs
 
@@ -18,8 +16,8 @@ measurable and added K9 to K11, D0, D8, D9, P6 and P7 after the U7 blind grade
    camera, component rendering off), from the gameplay camera distance, in a review level with
    Manual exposure (auto exposure changes values between frames).
 2. The gameplay numbers: event time (hit frame), gameplay window end, damage radius projected to
-   pixels (`UnrealEditorSubsystem.world_to_screen` of the center and of a point at the radius),
-   projectile head and tail screen points, screen velocity.
+   pixels (`ue_vfx.project_to_screen` of the center and of a point at the radius), projectile head
+   and tail screen points, screen velocity.
 3. A crowd capture (N copies plus other effects, procedure V9) and one capture per
    `sg.EffectsQuality` level (V11).
 4. For cost rows: the fixed-scenario numbers (V10) on the target core count.

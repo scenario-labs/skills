@@ -46,12 +46,12 @@ missing, graph not wired) is reported as "not checked" with the reason, never as
 
 ## D. Input
 
-| #   | Check                        | How                                         | Pass                                         | Source                           |
-| --- | ---------------------------- | ------------------------------------------- | -------------------------------------------- | -------------------------------- |
-| D1  | Plan valid                   | `G.input_verdict(plan)`                     | no errors (WASD modifiers, no Combo, no PMI) | framework doc; 5.8 and 5.4 notes |
-| D2  | Contexts live in each state  | `showdebug enhancedinput` screenshot in PIE | expected contexts and actions only           | framework doc (Debug Commands)   |
-| D3  | Gamepad parity               | `input_verdict` warnings                    | every Boolean action has a gamepad key       | [added]                          |
-| D4  | No reliable RPC on raw input | lint `RELIABLE_ON_INPUT`                    | zero, or rate-limited                        | networking doc (Tips)            |
+| #   | Check                        | How                                         | Pass                                         | Source                               |
+| --- | ---------------------------- | ------------------------------------------- | -------------------------------------------- | ------------------------------------ |
+| D1  | Plan valid                   | `G.input_verdict(plan)`                     | no errors (WASD modifiers, no Combo, no PMI) | framework doc; 5.8 notes; 5.3 header |
+| D2  | Contexts live in each state  | `showdebug enhancedinput` screenshot in PIE | expected contexts and actions only           | framework doc (Debug Commands)       |
+| D3  | Gamepad parity               | `input_verdict` warnings                    | every Boolean action has a gamepad key       | [added]                              |
+| D4  | No reliable RPC on raw input | lint `RELIABLE_ON_INPUT`                    | zero, or rate-limited                        | networking doc (Tips)                |
 
 ## E. Movement feel (measured, then watched)
 

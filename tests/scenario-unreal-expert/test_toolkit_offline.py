@@ -19,6 +19,7 @@ EXPERT = HERE.parents[1] / "skills" / "game-engines" / "unreal" / "scenario-unre
 sys.path.insert(0, str(EXPERT))
 
 import ue_run  # noqa: E402
+import ue_stat  # noqa: E402
 
 # Prints its pid, then floods stdout well past a pipe buffer, then leaves a marker.
 CHATTY = """
@@ -99,6 +100,17 @@ class Spawn(unittest.TestCase):
         self.assertFalse(alive(pid), "the editor's process group was left running")
         self.assertEqual(errors, [], "the log pump died on a closed file")
         self.assertGreaterEqual(text.count("x" * 1023), 1024)
+
+
+class StatFiles(unittest.TestCase):
+    def test_a_missing_file_is_not_read_as_text(self):
+        for name in ("no/such/Profile.csv", "missing.log"):
+            with self.subTest(name), self.assertRaises(FileNotFoundError):
+                ue_stat.parse_csv_profile(name)
+
+    def test_text_is_still_accepted(self):
+        self.assertEqual(ue_stat.parse_csv_profile("FrameTime\n16.6\n")["columns"], ["FrameTime"])
+        self.assertEqual(len(ue_stat.parse_stat_unit("Frame: 26.31 ms")), 1)
 
 
 if __name__ == "__main__":

@@ -1,11 +1,9 @@
 # scenario-unreal-vfx and Epic's in-editor Niagara and Dataflow skills
 
-Unreal 5.8 ships Agent Skills inside the editor. Read them through
-`ToolsetRegistry.AgentSkillToolset`: `ListSkills` once, then
-`GetSkills {"skillPaths": ["<path from ListSkills>"]}` for the one the task needs. Their text is
-Epic's: read it there, this file only says how it fits with `scenario-unreal-vfx`. Compared on
-2026-10-21 against the 5.8.3 install; facts marked "run on 5.8.3" were tested with
-`tests/code/unreal-vfx/live_mcp_recipes.py`.
+Unreal ships Agent Skills inside the editor. Read them through `ToolsetRegistry.AgentSkillToolset`:
+`ListSkills` once, then `GetSkills {"skillPaths": ["<path from ListSkills>"]}` for the one the task
+needs. Their text is Epic's: read it there, this file only says how it fits with
+`scenario-unreal-vfx`. Compared on 2026-12-28 against the 5.9.0 install.
 
 | Epic skill                   | Read it first when                                                                                                                | What scenario-unreal-vfx adds                                                                                    |
 | ---------------------------- | --------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
@@ -14,22 +12,27 @@ Epic's: read it there, this file only says how it fits with `scenario-unreal-vfx
 | NiagaraOptimizationSkill     | sim target, emitter consolidation, bounds modes, Effect Type axes, pooling, Require Current Frame Data                            | per-thread numbers by source (Kiraly), lever check per thread, budget oscillation, NDC and stateless spawn table |
 | NiagaraBlueprintInteropSkill | spawning from Blueprints, binding User parameters, pooling on the spawn node                                                      | `set_user_params` typed by the system's declaration, gameplay handoff                                            |
 | NiagaraCleanupSkill          | removing unused modules, parameters, Data Interface initializers                                                                  | nothing: follow it, and confirm with the user before removing                                                    |
-| NiagaraCustomHLSLSkill       | writing an HLSL expression input                                                                                                  | R9 compile check                                                                                                 |
+| NiagaraCustomHLSLSkill       | writing an HLSL expression input                                                                                                  | R6 compile check                                                                                                 |
 | NiagaraLevelPlacementSkill   | the user asks to put an existing effect in a level                                                                                | nothing: follow it (search, present, wait for a pick; do not author unless asked)                                |
 | DataflowGraphEditingSkill    | editing a Dataflow graph node by node (its node catalog is large; read only the part you need)                                    | destruction recipe: pattern by material, levels, damage model, removal, `harden_gc`                              |
 
-## Contradictions, tested
+## Contradictions, tested on 5.9.0
 
-| Epic text says                                                                        | 5.8.3 did                                                                                                                                                                                                   | What scenario-unreal-vfx teaches                                                               |
-| ------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
-| Stack errors surface only with the Niagara editor open (Fundamentals, "Verify State") | `GetStackIssues` returned the GPU plus Light renderer error, and `ApplyStackIssueFix` fixed it, in a headless editor with no asset editor open; it refuses only while a compile is in flight (run on 5.8.3) | check issues in a headless editor, never a commandlet, after `bIsCompiling` turns false        |
-| Pass the bare parameter name, no `User.` prefix (BlueprintInterop)                    | from Python and MCP, "Radius" and "User.Radius" both reached the same parameter (run on 5.8.3); Blueprint nodes were not tested                                                                             | either form in Python and MCP; bare name in Blueprints, as Epic says                           |
-| A wrong-type set is a silent no-op (BlueprintInterop)                                 | from Python and MCP it is silent but not a no-op: it adds a stray override of the wrong type under that name (run on 5.8.3)                                                                                 | read `GetUserVariables` back; `set_user_params` refuses unknown names and types by declaration |
+- **"Open the Niagara editor to see stack errors"** (Fundamentals): `GetStackIssues` returned the
+  GPU plus Light renderer error, and `ApplyStackIssueFix` fixed it, in an offscreen editor with no
+  asset editor open. Check issues in a running editor, after `bIsCompiling` turns false. A
+  commandlet only gets back a pending object it cannot wait on.
+- **"Pass the bare parameter name, no `User.` prefix"** (BlueprintInterop): from Python and MCP,
+  "Radius" and "User.Radius" reach the same parameter. Blueprint nodes were not tested: use the bare
+  name there, as Epic says.
+- **"A wrong-type set is a silent no-op"** (BlueprintInterop): from Python and MCP it is silent, but
+  it adds a stray override of the wrong type under that name. Read `GetUserVariables` back;
+  `set_user_params` refuses unknown names and types by declaration.
 
 ## Duplicates (kept short in scenario-unreal-vfx, pointing here)
 
 - CPU vs GPU and the CPU-only renderers: Epic's Optimization and Renderers skills cover the rules;
-  the Light renderer forcing CPU was confirmed live (R2). scenario-unreal-vfx keeps only "small
+  the Light renderer forcing CPU was confirmed live (R1). scenario-unreal-vfx keeps only "small
   counts stay on CPU" and the per-thread measurement.
 - Bounds modes and Require Current Frame Data: Epic's Optimization skill; scenario-unreal-vfx keeps
   `fixed_bounds_check` (speed x lifetime for world-space trails).
@@ -50,12 +53,14 @@ visibility tags vs the Meshes array, sort mode None, Dataflow node catalog.
 Gameplay-driven radius and timing, value and color budget, strobing, capture series with clean
 plates and a scored rubric, per-thread budgets at the target core count, budget oscillation, Chaos
 destruction recipe and cost order, Effect Type presets with numbers, and the MCP call shapes in
-`mcp-niagara.md`.
+`mcp-niagara.md`. Epic's texts name neither the "slow task" refusal (section 4 there) nor the
+preview and baker functions of `NiagaraBakerFunctionLibrary` (R10).
 
 ## Limits
 
 - Epic's Fundamentals skill says the Niagara toolset does not handle Lightweight Emitters or Data
   Channels; not tested here. Use templates or the GUI and say so.
-- Epic's Fundamentals and LevelPlacement skills name `/NiagaraToolsets/` as a template folder; on
-  5.8.3 the templates used here came from `/Niagara/DefaultAssets/Templates/`, and
-  `NiagaraToolset_Assets.GetAssetDiscoveryInfo` returned an empty list. Search both.
+- Epic's Fundamentals and LevelPlacement skills name `/NiagaraToolsets/` as a template folder. The
+  templates used here came from `/Niagara/DefaultAssets/Templates/`, and
+  `NiagaraToolset_Assets.GetAssetDiscoveryInfo` returned an empty list on 5.8.3 and 5.9.0. Search
+  both.

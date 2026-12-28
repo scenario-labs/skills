@@ -1,33 +1,29 @@
 ---
 name: scenario-unreal-vfx
-description: 'Use when a UE5 task involves Niagara or Chaos destruction: a Niagara fireball, projectile trail, impact explosion, muzzle flash, spell, smoke, sparks, debris, Niagara fluids or flipbooks; building or editing a Niagara system through Epic''s Unreal MCP (NiagaraToolset_System, SetStackInputData, user parameters, stack issues) or Python; "Niagara is too expensive", stat NiagaraOverview, Effect Types, pooling, Data Channels, lightweight emitters, VFX scalability; judging an effect''s readability, value, color, timing, white blowout or strobing; capturing an effect at fixed ages; or a wall that shatters, geometry collection fracture, Dataflow, damage thresholds, floating chunks, debris cost, Chaos Visual Debugger.'
+description: 'Use when an Unreal Engine 5.9 (or 5.8) task involves Niagara or Chaos destruction: a Niagara fireball, projectile trail, impact explosion, muzzle flash, spell, smoke, sparks, debris, Niagara fluids or flipbooks; building or editing a Niagara system through Epic''s Unreal MCP (NiagaraToolset_System, SetStackInputData, user parameters, stack issues) or Python; "Niagara is too expensive", stat NiagaraOverview, Effect Types, pooling, Data Channels, lightweight emitters, VFX scalability; judging an effect''s readability, value, color, timing, white blowout or strobing; capturing an effect at fixed ages; or a wall that shatters, geometry collection fracture, Dataflow, damage thresholds, floating chunks, debris cost, Chaos Visual Debugger.'
 license: MIT
 ---
 
 # Unreal VFX (Niagara, Chaos destruction, VFX critique)
 
 Expert level means an effect that tells the player the truth (where it hurts, when it is over),
-costs what its gameplay class allows across the whole world, and is proven by per-thread numbers on
-the target core count plus captures scored against a written rubric. On 5.8 the agent can author
-Niagara: Epic's toolsets build systems, emitters, modules, renderers, inputs and User parameters and
-read stack errors, over MCP or from Python (`ue_vfx.niagara_tool`). The craft stays the same:
-templates with a User parameter contract, Material Instances, Effect Types and Dataflow recipes. If
-a sibling skill named here is missing from your available skills, load it with `skill_get` (Scenario
-MCP) or ask the user to install it (https://github.com/scenario-labs/skills#install); unattended,
-proceed from tool schemas and flag the gap.
+costs what its gameplay class allows, and is proven by per-thread numbers on the target core count
+plus captures scored against a written rubric. If a sibling skill named here is missing from your
+available skills, load it with `skill_get` (Scenario MCP) or ask the user to install it
+(https://github.com/scenario-labs/skills#install); unattended, proceed from tool schemas and flag
+the gap.
 
-**REQUIRED BACKGROUND:** scenario-unreal-expert (channels, review loop, 5.8 traps).
+**REQUIRED BACKGROUND:** scenario-unreal-expert (channels, review loop, 5.9 traps).
 
-**Status (2026-10-21):** what ran in Unreal and what did not:
-[`references/sources.md`](references/sources.md).
+**Status (2026-12-28, Unreal 5.9.0, macOS 27.3, Apple silicon):** run: the MCP recipes, in-editor
+helpers, captures at fixed ages. Not run: PIE (pooled spawns, Data Channels, breaks), Fluids,
+Windows. Detail: [`references/sources.md`](references/sources.md).
 
-**MCP first.** With an editor and Epic's Unreal MCP: read
-[`references/mcp-niagara.md`](references/mcp-niagara.md) (signatures, JSON, recipes, traps) instead
-of `describe_toolset`; four or more toolset calls in a row go through one
-`ProgrammaticToolset.execute_tool_script` script (its section 7 has each recipe as one); read Epic's
-in-editor Niagara skill for the task through `ToolsetRegistry.AgentSkillToolset`
-([`references/engine-skills.md`](references/engine-skills.md): which one, and where 5.8.3
-disagrees). No editor: `ue_run` jobs.
+**MCP first.** With an editor and Epic's Unreal MCP, read
+[`references/mcp-niagara.md`](references/mcp-niagara.md) instead of `describe_toolsets`. Four or
+more calls in a row go in one `execute_python` script. A call answered "running a slow task" did not
+run: send it again. [`references/engine-skills.md`](references/engine-skills.md): which of Epic's
+in-editor Niagara skills to read, and where the engine disagrees. No editor: `ue_run` jobs.
 
 ## Stance (the expert delta)
 
@@ -82,10 +78,10 @@ disagrees). No editor: `ue_run` jobs.
 | Crowd and destruction scope                 | copies on screen; walls per level, must-break objects, low-end platforms                           | worst realistic fight; real time, Nanite on                                    |
 | Budgets                                     | no source gives per-effect ms                                                                      | [added] all Niagara under about 2 ms GT + GT Concurrent, 1.5 ms RT at min spec |
 
-## Workflow
+## Steps
 
-1. **Probe once per engine.** `job_00_vfx_probe.py` (headless). GATE: enum and class names as in
-   `probe.json` (5.8.3 answers are in the scripts).
+1. **Probe once per engine.** `ue_vfx.probe()` in the editor. GATE: enum and class names as in
+   `procedures.md` V0.
 2. **Classify elements, group them into systems.** `classify_element` per element, then
    `system_plan`: one Effect Type per system (its most critical element); the rest get Scalability
    Mode Self, or their own system when spammy or on GPU.
@@ -108,10 +104,10 @@ disagrees). No editor: `ue_run` jobs.
    (RadialBurst...) and `.../Emitters/` (Fountain...); a commandlet sees them only after
    `scan_paths`. `duplicate_template` or `CreateNiagaraSystem`, then `user_parameters`,
    `contract_verdict`; a missing control is added with `AddUserVariables` and a Linked stack input
-   (`mcp-niagara.md` R4), else one GUI request. After every edit: wait for the compile, then
-   `GetStackIssues` (headless editor, not a commandlet). Curves in that request pass
-   `fade_curve_verdict` (opacity fades from mid-life, never shrink-only) and
-   `flipbook_playback_verdict` (fast then slow). GATE: contract ok.
+   (`mcp-niagara.md` R2), else one GUI request. After every edit: wait for the compile, then
+   `GetStackIssues` (never in a commandlet). Curves in that request pass `fade_curve_verdict`
+   (opacity fades from mid-life, never shrink-only) and `flipbook_playback_verdict` (fast then
+   slow). GATE: contract ok.
 5. **Look: materials and textures.** Master material and instances from scenario-unreal-materials
    (erosion, gradient-map LUT, depth fade); reuse textures first (Trümpler [00:16:33]), generate
    glows, LUTs and noise in Python. Import masks with sRGB off, `TEXTUREGROUP_Effects`, big sources
@@ -122,9 +118,8 @@ disagrees). No editor: `ue_run` jobs.
    the type's system cap, prime 0 for mid-play loads, warmup 0, current-frame data off for static
    effects; world-space trails need fixed bounds of speed x lifetime (`fixed_bounds_check`). Effect
    Types are shared assets: list the existing ones and ask before creating one; new ones from
-   `EFFECT_TYPE_PRESETS` (`create_effect_type`, run on 5.8.3), caps through ObjectTools
-   (`mcp-niagara.md` R8; Python cannot reach them). GATE: no `NO_EFFECT_TYPE` in `audit_niagara`;
-   `caps_verdict`, `budget_verdict` clean.
+   `EFFECT_TYPE_PRESETS` (`create_effect_type`; `mcp-niagara.md` R3). GATE: no `NO_EFFECT_TYPE` in
+   `audit_niagara`; `caps_verdict`, `budget_verdict` clean.
 7. **Wire to gameplay.** scenario-unreal-gameplay spawns with the pooling method, sets User
    parameters from gameplay data, spawns the wind-up from the cast animation, writes Data Channel
    payloads, applies strain on hit (`strain_plan`; collision plus strain for must-break objects). On
@@ -140,15 +135,15 @@ disagrees). No editor: `ue_run` jobs.
    (`enable_break_events`, Xiao Yue [00:08:42]); switch only broken bones to a debris profile. Then
    `harden_gc`; piece count in a gym at 10, 50, 100 (Caillaud t_jy [00:35:12]). GATE:
    `gc_recipe_verdict`, `gc_verdict`, `physmat_check` clean.
-9. **Review loop.** Textured review level (`job_review_level.py`), Manual exposure, the gameplay
-   camera; `live_capture_series.py` or `capture_ages` with clean plates, rendered through a
-   CameraActor (an offscreen editor's viewport was 424 x 40, so viewport shots miss the effect;
-   `project_to_screen` gives the pixel center); `score_captures.py` (a blank frame voids the
-   series); LOOK at the color, grayscale and squint sheets; repeat in PIE ("the viewport lies",
-   Shishido [00:05:05]), over green and brown ground for the color-blind check, in a crowd grid and
-   at `sg.EffectsQuality` 0 to 3. On white-out run `duplicate_spawn_check` on Debugger counts first.
-   One change per pass. GATE: no rubric fail; judgment rows scored
-   ([`references/critique.md`](references/critique.md)).
+9. **Review loop.** Textured review level, Manual exposure, the gameplay camera; `ue_review.redraw`,
+   then `capture_ages` with clean plates through a CameraActor (`project_to_screen` gives the pixel
+   center). It steps the simulation: in an offscreen editor a placed effect does not tick, a plain
+   screenshot shows nothing. Quick contact sheet: `preview_niagara_system` (R10). Score with the
+   metrics and `score_rubric` (a blank frame voids the series); LOOK at the frames and the grayscale
+   `contact_sheet`; repeat in PIE ("the viewport lies", Shishido [00:05:05]), over green and brown
+   ground for the color-blind check, in a crowd grid and at `sg.EffectsQuality` 0 to 3. On white-out
+   run `duplicate_spawn_check` on Debugger counts first. One change per pass. GATE: no rubric fail;
+   judgment rows scored ([`references/critique.md`](references/critique.md)).
 10. **Measure.** Fixed worst fight at the target core count: `stat unit`, `stat NiagaraOverview`,
     Debug HUD, Insights with `-statnamedevents` (Niagara is invisible without it, Kiraly
     [00:10:52]); `init_for_performance_baseline()`; `lever_check` before each change;
@@ -171,7 +166,7 @@ disagrees). No editor: `ue_run` jobs.
 
 ## Quality gates
 
-- **Measurable:** the audits named in the workflow gates; per-thread stats at the target core count,
+- **Measurable:** the audits named in the step gates; per-thread stats at the target core count,
   averages and spikes; break spike and recovery; capture rubric (footprint vs radius, value bands,
   blowout, saturation under values, 60 / 30 / 10 with the accent at the focal point, size classes
   held over time, head contrast, color-blind contrast, intensity curve, schedule, strobing);
@@ -199,8 +194,9 @@ disagrees). No editor: `ue_run` jobs.
 | Sleeping debris that never wakes              | solver cost                          | disable                                                                          |
 | `gc.removal_duration = ...`                   | refused (read-only attribute)        | `set_editor_property`                                                            |
 | Setting a typo'd or wrong-type User parameter | no error, effect unchanged           | read `GetUserVariables` back; `set_user_params` refuses                          |
-| Reading stack issues right after an edit      | "compile is in flight"               | poll `GetSystemCompileState.bIsCompiling`                                        |
 | Writing an input a switch hides               | refused                              | set the switch first                                                             |
+| Ignoring "running a slow task"                | the edit or save never happened      | send the call again                                                              |
+| `bFixedBounds` and `FixedBounds` in one call  | call fails, other keys applied       | two calls                                                                        |
 | Trusting UpToDate after an edit               | broken expression saved as UpToDate  | see `bIsCompiling` go true before saving                                         |
 
 ## Handoffs
@@ -212,26 +208,23 @@ scenario-unreal-performance (system, Effect Type, caps, pool, sim target, per-th
 count, GC pieces, break spike); Chaos caches to scenario-unreal-cinematics; particle lights and
 Heterogeneous Volumes to scenario-unreal-lighting-rendering. Cloth: scenario-unreal-animation.
 
-## UE 5.8 notes
+## UE 5.9 notes
 
-- Data Channels Production Ready since 5.5 (the GDC 2025 talk still says experimental); lightweight
-  emitters Beta since 5.5, compile step dropped in 5.7; Niagara Fluids Beta; "Empty" template is
-  "Minimal".
-- `r.HeterogeneousVolumes.Allowed` on 5.8.3 (not `.Allow`); `fx.Budget.Enabled` defaults to 0;
-  `fx.Niagara.Debug.Hud` is a console command, not a CVar; Niagara Editor Preview Actor (5.7).
-- Chaos: default Dataflow template at GC creation, runtime Dataflow evaluation (5.8); destruction
-  throttles in Project Settings (5.6).
-- GC Python: `root_proxy_data`, `size_specific_data`, `set_dataflow_asset`; per-bone data (anchors,
-  Remove on Break, one-way levels) is not on the class. A GC from the StaticMesh Dataflow template
-  arrives with Nanite off and thresholds [500000, 50000, 5000]: harden it.
+- Fluids and Chaos Niagara stay Beta (release notes). Cascade is now a plugin, on by default.
+- `r.HeterogeneousVolumes.Allowed` (not `.Allow`); `fx.Budget.Enabled` defaults to off;
+  `fx.Niagara.Debug.Hud` is a console command, not a cvar.
+- Data Channels are Production Ready (5.5), lightweight emitters Beta; destruction throttles sit in
+  Project Settings (5.6).
+- Per-bone data (anchors, Remove on Break, one-way levels) is not on the GC class. A GC from the
+  StaticMesh Dataflow template arrives with Nanite off and thresholds [500000, 50000, 5000]: harden
+  it.
 
 ## References
 
-- `references/mcp-niagara.md`: signatures, JSON, recipes, batched scripts, traps.
-- `references/engine-skills.md`: Epic's in-editor Niagara and Dataflow skills, tested
-  contradictions.
+- [`references/mcp-niagara.md`](references/mcp-niagara.md): 5.9 calls, recipes, traps;
+  [`references/mcp-niagara-5.8.md`](references/mcp-niagara-5.8.md) on 5.8.
+- `references/engine-skills.md`: Epic's in-editor Niagara and Dataflow skills, checked.
 - [`references/procedures.md`](references/procedures.md) (code, status), `critique.md` (rubric),
   [`gui-paths.md`](references/gui-paths.md) (menus),
   [`expert-notes.md`](references/expert-notes.md), `sources.md`.
-- [`scripts/ue_vfx.py`](scripts/ue_vfx.py): offline verdicts and metrics; in-editor helpers (status
-  per function in its docstring).
+- [`scripts/ue_vfx.py`](scripts/ue_vfx.py): offline verdicts and metrics; in-editor helpers.

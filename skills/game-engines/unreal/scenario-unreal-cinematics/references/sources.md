@@ -87,16 +87,35 @@ session descriptions or Epic staff pages by the research agents; others are self
   procedure-block checks, all passing; everything still not yet run in Unreal.
 - 2026-10-21 v0.2 (release numbering; the 2026-09-24 entries above were internal drafts of v0.1):
   first live run on Unreal 5.8.3 (macOS). Probe, build (synthetic cast, audit pass), template graph
-  authoring, boards and a one-shot EXR render ran through `ue_run`;
-  `tests/code/unreal-cinematics/live_mcp_recipes.py` ran six Sequencer recipes over Epic's Unreal
-  MCP (headless). Fixed from the runs: spawnables through the sequence's own
-  `add_spawnable_from_class`, channel names with an index suffix, the orphan owner possessable when
-  binding a component, Guid comparison by `to_string()`, duplicate tracks, graph snapshot of named
-  branches and override flags, EXR node class `MovieGraphImageSequenceOutputNode_EXR`. Added
-  `references/mcp-cinematics.md` (signatures, JSON, recipes, the half-path cause and call order),
-  `create_render_graph`, `test_ue_cine_v02.py` (51 checks). Counts: offline 209, fake-unreal 98,
-  v0.2 51, procedure blocks 41, all pass. Facts read from the engine install: default filmback
-  preset (BaseEngine.ini), the toolset skill registrations.
+  authoring, boards and a one-shot EXR render ran through `ue_run`; a build-time script ran six
+  Sequencer recipes over Epic's Unreal MCP (headless). Fixed from the runs: spawnables through the
+  sequence's own `add_spawnable_from_class`, channel names with an index suffix, the orphan owner
+  possessable when binding a component, Guid comparison by `to_string()`, duplicate tracks, graph
+  snapshot of named branches and override flags, EXR node class
+  `MovieGraphImageSequenceOutputNode_EXR`. Added `references/mcp-cinematics.md` (signatures, JSON,
+  recipes, the half-path cause and call order), `create_render_graph`, `test_ue_cine_v02.py` (51
+  checks). Counts: offline 209, fake-unreal 98, v0.2 51, procedure blocks 41, all pass. Facts read
+  from the engine install: default filmback preset (BaseEngine.ini), the toolset skill
+  registrations.
+
+- 2026-12-28 move to Unreal 5.9: see the verification status below. `mcp-cinematics.md` rewritten
+  for the split Sequencer toolsets; the 5.8 text is `mcp-cinematics-5.8.md`. Fixed from the runs:
+  `retime_shot` left the camera cut at the old out point; `graph_snapshot` reads the 5.9 console
+  variable list; manifest keys were struct text with a memory address; `mrq_command_line` takes a
+  graph or a `.utxt` queue manifest, kept under the project's `Saved`. The Execute Script class is
+  taken from the project's copy: a graph that stored the class of another folder rendered from the
+  command line without the callback. `add_performer` reuses an animation track that is already
+  there. After review: `graph_snapshot` records whether OCIO is enabled, not only overridden, and
+  the camera recipes check that the camera travels from start to end.
+
+## Verification status (2026-12-28, Unreal 5.9.0, macOS 27.3, Apple silicon)
+
+Run: probe, `build_from_plan` with two animated mannequins (audit pass), rack focus, boards,
+`retime_shot`, `new_take`, `empty_level_test`, graph authoring and audit, one shot rendered in the
+editor and two from the command line (sequence plus graph, and a queue manifest),
+`cine_render_callbacks.py` (job-level manifest, editor and command line), and the MCP recipes. The
+frames were looked at. **Not yet run:** the per-shot callback, Accumulation DOF, audio tracks,
+ProRes, OCIO 2.5 view names, CAT, every GUI path; `procedures.md` marks each block.
 
 ## Verification status (2026-10-21, Unreal 5.8.3, macOS)
 

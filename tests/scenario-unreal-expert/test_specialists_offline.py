@@ -121,6 +121,35 @@ class ApplyIniPlan(TempDirCase):
         self.assertEqual([p.name for p in self.config.iterdir()], ["DefaultEngine.ini"])
 
 
+class LightChecks(TempDirCase):
+    def test_locked_auto_exposure_counts_its_compensation(self):
+        target = ue_light.ev100_for_sun(120000, 45)
+        locked = {"auto_exposure_method": "AEM_HISTOGRAM", "auto_exposure_speed_up": 20, "auto_exposure_speed_down": 20}
+
+        def problems(ev, bias):
+            pp = dict(locked, auto_exposure_min_brightness=ev, auto_exposure_max_brightness=ev, auto_exposure_bias=bias)
+            return ue_light.exposure_check(120000, 45, pp)
+        self.assertEqual(problems(target + 2, 2.0), [])
+        self.assertEqual(problems(target, 0.0), [])
+        self.assertEqual(len(problems(target + 2, 0.0)), 1)
+
+    def test_an_albedo_that_was_not_read_fails_the_scene(self):
+        def ids(scene):
+            return [f["id"] for f in ue_light.scene_lint(scene, "path_traced") if f["id"].startswith("albedo")]
+        self.assertEqual(ids({"albedo_max": None}), ["albedo_unchecked"])
+        self.assertEqual(ids({"albedo_max": 0.5}), [])
+        self.assertEqual(ids({"albedo_max": 0.95}), ["albedo_high"])
+
+    @unittest.skipIf(ue_light.np is None, "numpy not installed")
+    def test_a_panorama_is_not_overwritten_unless_asked(self):
+        path = os.path.join(self.tmp, "sky.hdr")
+        img = ue_light.np.ones((4, 8, 3))
+        ue_light.write_radiance_hdr(path, img)
+        with self.assertRaises(FileExistsError):
+            ue_light.write_radiance_hdr(path, img)
+        ue_light.write_radiance_hdr(path, img * 2, overwrite=True)
+
+
 class LightCli(TempDirCase):
     LIGHTS = [{"name": "Lamp", "cls": "PointLight", "intensity": 5000, "units": "Unitless", "mobility": "Static"}]
     BRIEF = {"regions": {"face": [0, 0, 1, 1]}, "mood": "dusk"}

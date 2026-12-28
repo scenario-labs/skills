@@ -1,8 +1,8 @@
 # scenario-unreal-animation: agent procedures
 
-Every procedure: goal, code, test path, status. Code runs inside the editor (Epic MCP Python
-toolset, `ue_remote.PythonRemote().exec`, or a headless job through `ue_run.run_python`) unless
-marked offline. Setup in every job:
+Every procedure: goal, code, status. Code runs inside the editor (Epic MCP Python toolset,
+`ue_remote.PythonRemote().exec`, or a headless job through `ue_run.run_python`) unless marked
+offline. Setup in every job:
 
 ```python
 import glob, sys
@@ -12,9 +12,8 @@ import ue_anim as A          # this skill
 import ue_run, ue_review     # lead toolkit: jobs, captures
 ```
 
-Status legend: **offline-tested** (`tests/code/unreal-animation/test_anim_offline.py` and
-`test_anim_v02_offline.py`), **run on 5.8.3** (2026-10-21, macOS: `live_mcp_recipes.py` recipes in
-its own editor, then the five `job_*.py` jobs headless on engine content), **not yet run** (needs
+Status legend, macOS on Apple silicon: **offline-tested** (checks on plain data, no Unreal), **run
+on 5.9.0** (2026-12-28), **run on 5.8.3** (2026-10-21, not rerun on 5.9), **not yet run** (needs
 content or features not exercised: Game Animation Sample, Lyra, MetaHuman, cloth, ML Deformer,
 captures). `[verify]` stays only on those; names are still resolved at run time by candidates,
 misses in `A.MISSES`.
@@ -23,7 +22,7 @@ Headless runs from the agent side (system python3):
 
 ```python
 import ue_run
-res = ue_run.run_python("/abs/MyGame/MyGame.uproject", "/abs/tests/code/unreal-animation/job_character_audit.py",
+res = ue_run.run_python("/abs/MyGame/MyGame.uproject", "/abs/my_job.py",
                         timeout=1800)            # commandlet: no level, no rendering
 print(res["ok"], res["result"], res["log"]["summary"])
 ```
@@ -38,17 +37,18 @@ docstring).
 Goal: replace every `[verify]` with the names this build exposes.
 
 ```python
-res = ue_run.run_python(UPROJECT, TESTS + "/job_00_anim_probe.py")
-# archive/tests/scenario-unreal-animation/<stamp>/probe.json: classes, wanted methods, enums,
-# Interchange pipeline properties, default pipeline asset paths, a.* console names
+# /abs/probe_job.py: the setup lines above, then ue_run.result(A.probe())
+res = ue_run.run_python(UPROJECT, "/abs/probe_job.py")
+print(res["result"])     # classes, wanted methods, enums, Interchange pipeline properties, a.* names
 ```
 
 Also set Project Settings > Plugins > Python > Developer Mode once: it writes
 `Intermediate/PythonStub/unreal.py`, the most reliable list of exposed names (version deltas, Python
-section). Test: `tests/code/unreal-animation/job_00_anim_probe.py`. Status: run on 5.8.3, no misses;
-`SkeletonModifier`, `SkinWeightModifier`, `BlueprintGraphEditor` and
-`IKRetargetBatchOperation.run_batch_retarget` present; the console names `a.Budget.BudgetMs` and
-`a.animnode.IKRig.Enable` were not found (Animation Budget Allocator plugin off).
+section). Status: run on 5.9.0: `SkeletonModifier`, `SkinWeightModifier`, `BlueprintGraphEditor` and
+`IKRetargetBatchOperation.run_batch_retarget` present, and with the Animation Budget Allocator
+plugin on, `a.Budget.Enabled` (0) and `a.Budget.BudgetMs` (1). `a.AnimNode.ControlRig.LODThreshold`
+exists, `a.AnimNode.ControlRig.Enable` does not. Classes of a plugin that is off are absent
+(MetaHuman, Mover, Deformer Graph).
 
 ## P1. Import a character and its animations (Maya, Blender)
 
@@ -66,7 +66,7 @@ clips = A.import_animations(["/abs/in/Hero_Walk_Loop_F.fbx", "/abs/in/Hero_Run_L
 assert all(c["skeleton_ok"] for c in clips), clips   # a clip on a stray skeleton will not play
 ```
 
-What it sets (Interchange; Python names run on 5.8.3, for example `use30_hz_to_bake_bone_animation`
+What it sets (Interchange; Python names run on 5.9.0, for example `use30_hz_to_bake_bone_animation`
 and `custom_bone_animation_sample_rate`, 0 = find the best rate): Import Only Animations, Skeleton,
 Import Skeletal Meshes, Import Morph Targets, Create Physics Asset, Import Animations, Import Bone
 Tracks, Use 30Hz to Bake Bone Animation or Custom Bone Animation Sample Rate, do not import all-zero
@@ -76,13 +76,13 @@ to `AssetImportTask` with `FbxImportUI` (legacy names). Use T0 As Ref Pose and U
 Reference Pose change shared data: only on purpose (import options doc). Generic batch imports
 (props, textures) belong to scenario-unreal-pipeline-automation (`ue_pipeline.import_source`); this
 procedure only adds the skeletal and animation options. Importer status: Interchange is production
-ready for asset import (5.5) and the default for FBX level import (5.6). On 5.8.3 both functions ran
+ready for asset import (5.5) and the default for FBX level import (5.6). On 5.9.0 both functions ran
 through Interchange (`route: interchange`): the character gave mesh, skeleton, physics asset,
-animation and materials; a clip imported at its source rate gave 119 frames at 24 fps. Forcing 30 Hz
-on that 4.958 s clip was refused: Python got an empty list and the reason ("not compatible with
-import frame-rate 30 fps") was only in the log, which the functions return as `errors`.
-`SkeletalMeshTools.import_file` renumbers bone names (`ShoulderLeft4` where Interchange gave
-`ShoulderLeft1`).
+animation and materials; a clip imported at its source rate. On 5.8.3 that clip read 119 frames at
+24 fps. Forcing 30 Hz on that 4.958 s clip was refused: Python got an empty list and the reason
+("not compatible with import frame-rate 30 fps") was only in the log, which the functions return as
+`errors`. On 5.8.3 the toolset's `SkeletalMeshTools.import_file` renumbered bone names
+(`ShoulderLeft4` where Interchange gave `ShoulderLeft1`).
 
 **Project-wide import defaults** (Lake [00:06:50]: change defaults in config, not per asset; import
 options doc: Do not import curves with 0 values for gameplay clips). People importing through the
@@ -98,13 +98,12 @@ A.apply_ini_plan(cfg, A.import_defaults_plan())        # backup in Saved/AgentBa
 
 Legacy importer: `[/Script/UnrealEd.FbxAnimSequenceImportData]` in
 `DefaultEditorPerProjectUserSettings.ini` (Lake edits the engine's
-`BaseEditorPerProjectUserSettings.ini`; the project file, section and keys are [verify]).
-Interchange: keep the duplicated pipeline `/Game/_Agent/Pipelines/PL_AnimOnly` (Do not import curves
-with 0 values, Use 30Hz to Bake Bone Animation or Custom Bone Animation Sample Rate) and put it in
-Project Settings > Engine > Interchange > Import Content stack (GUI; Python route [verify]). Test:
-recipe a8 of `live_mcp_recipes.py`; `job_character_audit.py` (option `fbx`, not used in the live
-run); `t_import_defaults_and_root_motion_decision`. Status: Interchange imports run on 5.8.3; ini
-plan offline-tested; the ini keys and the Import Content stack not yet run.
+`BaseEditorPerProjectUserSettings.ini`; section and keys read in that file on 5.9, where
+`bDoNotImportCurveWithZero` is already True). Interchange: keep the duplicated pipeline
+`/Game/_Agent/Pipelines/PL_AnimOnly` (Do not import curves with 0 values, Use 30Hz to Bake Bone
+Animation or Custom Bone Animation Sample Rate) and put it in Project Settings > Engine >
+Interchange > Import Content stack (GUI; Python route [verify]). Status: Interchange imports run on
+5.9.0; ini plan offline-tested; the ini keys and the Import Content stack not yet run.
 
 ## P2. Skeleton audit
 
@@ -120,14 +119,14 @@ bones (no weights, parent of none weighted; IK bones kept), influences over 8 wi
 influences (Biava: render-only artifacts), over 12 on non-hero (DeVoe), influences increasing by
 LOD, 800+ morphs, unit errors, missing mannequin IK bones, single LOD, no Physics Asset. Facts
 routes: bones and parents through `SkeletonModifier` (5.4+) else AnimPose ref pose (no parents);
-influences through `SkinWeightModifier` (run on 5.8.3: 8 on SKM_Manny_Simple), else `max_influences`
+influences through `SkinWeightModifier` (run on 5.9.0: 8 on SKM_Manny_Simple), else `max_influences`
 stays None and the check moves to the GUI (Skeletal Mesh editor, select a vertex). Fixes: unused
-bones with the 5.8 Skeletal Editor Bone Count Reduction (GUI, keeps parents up to root), or back to
-the DCC; extra procedural bones belong in the Control Rig Construction Event (Biava [00:05:09]).
-Test: `job_character_audit.py`; audit logic in `test_anim_offline.py::t_import_audit`. Status: logic
-offline-tested; facts run on 5.8.3 (Manny and an imported FBX biped, 0 errors, transfer
-`ik_retargeter`). Bone counts differ by source: `SkeletonModifier` reads the mesh (89 on
-SKM_Manny_Simple), `SkeletalMeshTools.get_bone_names` the Skeleton asset (161 on SK_Mannequin).
+bones with the Skeletal Editor Bone Count Reduction (5.8+, GUI, keeps parents up to root), or back
+to the DCC; extra procedural bones belong in the Control Rig Construction Event (Biava [00:05:09]).
+Status: logic offline-tested; facts run on 5.9.0 on Manny, and on 5.8.3 also on an imported FBX
+biped (0 errors, transfer `ik_retargeter`). Bone counts differ by source: `SkeletonModifier` reads
+the mesh (89 on SKM_Manny_Simple), `SkeletalMeshToolset.GetBoneNames` the Skeleton asset (161 on
+SK_Mannequin).
 
 ## P3. Transfer decision
 
@@ -141,7 +140,7 @@ Richardson's ladder: same skeleton (translation retargeting modes), compatible s
 asset > Compatible Skeletons; 5.6 lets translation modes inherit from a compatible skeleton, off by
 default), Copy Pose From Mesh (matching names only, ignores translation retargeting, unmatched bones
 stay at ref pose) or Leader Pose (children cannot animate except in a post-process AnimBP), else IK
-Retargeter. Test: `test_anim_offline.py::t_transfer_method`. Status: offline-tested.
+Retargeter. Status: offline-tested.
 
 ## P4. IK Rig for the target
 
@@ -155,18 +154,16 @@ rig = A.ik_rig_facts("/Game/Characters/Hero/Rigs/IK_Hero")
 print(A.chain_map_check(rig["chains"])["issues"])
 ```
 
-5.8 template layout (release notes): LeftLeg thigh to ankle with the IK goal at the ankle, LeftFoot
+Template layout (5.8 release notes): LeftLeg thigh to ankle with the IK goal at the ankle, LeftFoot
 ball to toe; FBIK auto setup SubIterations 10, Goal ChainDepth 2; 17 templates plus Rigify and
-Meshcapade. Pelvis: "Set Pelvis" in the GUI; in Python on 5.8.3 the controller still has
-`set_retarget_root` and `get_retarget_root` (no `set_pelvis`). Chains mapped by name later: keep
-IK_Mannequin chain names for Exact mapping (Richardson uses Exact "because I know exactly what I'm
-working with"). Goals only on chains that need Blend to Source, Stride Warp or Speed Plant (doc).
-FBIK fixes if goals misbehave (Control Rig doc values; IK Rig solver exposes similar settings
-`[verify]`): `A.fbik_foot_defaults()`. Test: `job_retarget_pass.py`, recipe a6; plan logic
-`t_biped_chain_plan_*`, `t_chain_map_check`. Status: run on 5.8.3: the auto template gave 29 chains
-on Manny; on an FBX biped with custom names it reported success with 0 chains, so `create_ik_rig`
-now builds the plan from the mesh (7 chains, pelvis `Hips1`, clavicles and toes reported
-unresolved).
+Meshcapade. Pelvis: "Set Pelvis" in the GUI; in Python the controller still has `set_retarget_root`
+and `get_retarget_root` (no `set_pelvis`). Chains mapped by name later: keep IK_Mannequin chain
+names for Exact mapping (Richardson uses Exact "because I know exactly what I'm working with").
+Goals only on chains that need Blend to Source, Stride Warp or Speed Plant (doc). FBIK fixes if
+goals misbehave (Control Rig doc values; IK Rig solver exposes similar settings `[verify]`):
+`A.fbik_foot_defaults()`. Status: run on 5.9.0: the auto template gave 29 chains on Manny; on an FBX
+biped with custom names it gave 0 chains, so `create_ik_rig` built the plan from the mesh (7 chains,
+4 goals, no solver, pelvis `Hips1`, clavicles and toes reported unresolved).
 
 ## P5. IK Retargeter, built once, then templated
 
@@ -181,13 +178,13 @@ ops = A.retargeter_facts("/Game/Characters/Hero/Rigs/RTG_UEFN_to_Hero")
 print(A.op_stack_check(ops, proportions_differ=True, runtime=False)["issues"])
 ```
 
-Order that decides contact (Richardson; 5.8 doc), set once, in the GUI where the controller does not
-reach (`gui-paths.md`):
+Order that decides contact (Richardson; retargeting doc), set once, in the GUI where the controller
+does not reach (`gui-paths.md`):
 
 1. Retarget pose: new named pose (never Default), Auto Align, Snap Character to Ground, slight knee
-   and elbow bend. `create_retargeter` scripts the first three; the snap calls 5.8's
-   `snap_bone_to_ground` [not yet run], and `gui_todo` asks for the GUI button when it could not
-   snap.
+   and elbow bend. `create_retargeter` scripts the first three (`snap_bone_to_ground`, 5.8+, run on
+   5.9.0: a root offset of 12 cm came back to -0.14; an unknown bone raises), and `gui_todo` asks
+   for the GUI button when it could not snap.
 2. Scale Source at the top only if heights differ a lot; dial while watching IK goal debug draws.
 3. Pelvis Motion: Floor Constraint Weight 1 with crotch offsets for shorter targets; Scale
    Horizontal and Vertical for stride and bounce.
@@ -210,21 +207,22 @@ reach (`gui-paths.md`):
 9. One-off corrections (legs spread on one character, a finger or neck offset): an Additive Pose op
    with a weight, placed where it acts (between FK and IK for fingers, neck, head), never edits to
    the base retarget pose or IK settings (Richardson [00:33:16]-[00:34:21]; op weighting was "not
-   quite ready" in 5.6 [verify 5.8]). Gate: Retarget Output Log clean after swapping preview meshes
-   (Window > Retarget Output Log; incompatibilities print there), `A.retarget_log_check(lines)` on
-   the copied or saved log lines (log category names [verify]). Any retargeter that survives into
-   shipping at runtime: per-op LOD thresholds on Run IK Rig, Filter Bones, Stretch Chains (sub-ops
-   are skipped through Run IK Rig) and Profile Ops timings recorded on the target, passed as
+   quite ready" in 5.6 [verify on 5.9]). Gate: Retarget Output Log clean after swapping preview
+   meshes (Window > Retarget Output Log; incompatibilities print there),
+   `A.retarget_log_check(lines)` on the copied or saved log lines (categories `LogIKRig`,
+   `LogIKRigEditor`, 5.9 source). Any retargeter that survives into shipping at runtime: per-op LOD
+   thresholds on Run IK Rig, Filter Bones, Stretch Chains (sub-ops are skipped through Run IK Rig)
+   and Profile Ops timings recorded on the target, passed as
    `op_stack_check(..., runtime=True, profile_ops_us={...})` (retargeting doc, Asset Settings and
    Retargeting Stack Framework; 5.7 notes). Save the tuned asset as `RTG_Template`; for each new
    character `A.create_retargeter(..., template="/Game/.../RTG_Template")` swaps target rig and
-   mesh; incompatibilities print in the Retarget Output Log. One retargeter with Override Sets (5.8)
-   replaces near-duplicates for gameplay states; `DuplicateRetargetOverrideSet()` is on the
-   controller (5.8 notes; Python spelling not yet run). Test: `job_retarget_pass.py`; rules
-   `t_op_stack_check`. Status: run on 5.8.3: `IKRetargetFactory` plus the controller made the
-   retargeter; its default stack read Pelvis Motion, FK Chains, Run IK Rig, Root Motion, Remap
-   Curves (`get_op_name`), and `op_stack_check` flagged it as expected (no Blend to Source, Root
-   Motion source unset). The other GUI steps above are not scripted.
+   mesh; incompatibilities print in the Retarget Output Log. One retargeter with Override Sets
+   replaces near-duplicates for gameplay states: `duplicate_retarget_override_set` on the
+   controller, `IKRetargeterToolset.DuplicateRetargetOverrideSet` over MCP (not yet run). Status:
+   run on 5.9.0: `IKRetargetFactory` plus the controller made the retargeter; its default stack read
+   Pelvis Motion, FK Chains, Run IK Rig, Root Motion, Remap Curves (`get_op_name`), and
+   `op_stack_check` flagged it as expected (no Blend to Source, Root Motion source unset). The other
+   GUI steps above are not scripted.
 
 ## P6. Batch retarget and validate contact
 
@@ -244,10 +242,10 @@ for s, t in zip(clips, b["created"]):
     print(A.root_motion_check(tf["samples"]["root"], tf["fps"], name=tf["name"], enabled=tf["root_motion"])["issues"])
 ```
 
-5.8: RunBatchRetarget with FIKRetargetBatchOperationInputs and bRetainAdditiveFlags (run on 5.8.3:
-inputs `assets_to_retarget` as AssetData, `target_path`, `retain_additive_flags`; a death clip
-retargeted onto the FBX biped moved its hips 126 cm); fallback `duplicate_and_retarget` (pre-5.8).
-Positions come from `anim_clip_facts` (AnimPose in component space); never from
+5.8+: RunBatchRetarget with FIKRetargetBatchOperationInputs and bRetainAdditiveFlags (run on 5.9.0:
+inputs `assets_to_retarget` as AssetData, `target_path`, `retain_additive_flags`; on 5.8.3 a death
+clip retargeted onto the FBX biped moved its hips 126 cm); fallback `duplicate_and_retarget`
+(pre-5.8). Positions come from `anim_clip_facts` (AnimPose in component space); never from
 `AnimationLibrary.get_bone_pose_for_frame` or `_for_time`, which return parent-relative transforms
 [added, verify]. Batch with a hand-built retargeter, never an auto-generated one (doc, Export
 Overrides). Tolerances in `foot_contact_metrics` and `compare_contact` are [added] defaults (1 to 2
@@ -256,7 +254,7 @@ cm). Visual gate (latent job or live editor):
 ```python
 seq = A.review_sequence(TGT_MESH, b["created"][0], "/Game/_Agent/Review/LS_Contact_Walk")["sequence"]
 # add a side and a front CineCamera to the sequence (scenario-unreal-cinematics owns camera setup), then:
-info = ue_review.render_still(seq, "/abs/archive/review/walk", frame=12)   # async; contact frame from the metrics
+info = ue_review.render_still(seq, "/abs/review/walk", frame=12)   # async; contact frame from the metrics
 done = yield from ue_review.wait_render(info)                              # latent job; live editor: ue_review.wait_for_file(info["done_file"])
 frames = sorted(glob.glob(info["out_dir"] + "/*.png") + glob.glob(info["out_dir"] + "/*.exr"))
 print(ue_review.review_images(frames, sheet=info["out_dir"] + "/sheet.png"))  # image checks: not all white or all black
@@ -264,9 +262,8 @@ print(ue_review.review_images(frames, sheet=info["out_dir"] + "/sheet.png"))  # 
 
 Look at contact frames side and front, characters side by side with the native in the middle (Jose
 [00:35:47]), knees and elbows direction, props, pelvis height on crouch. Play several clips after
-each change, toggling ops (Richardson [00:29:47], [00:32:08]). Test: `job_retarget_pass.py`; metrics
-`t_foot_contact_and_compare`, `t_root_motion_check`. Status: metrics offline-tested; batch and clip
-facts run on 5.8.3; the capture not yet run.
+each change, toggling ops (Richardson [00:29:47], [00:32:08]). Status: metrics offline-tested; batch
+and clip facts run on 5.9.0; the capture not yet run.
 
 ## P7. Mocap from a third skeleton
 
@@ -281,7 +278,7 @@ facts run on 5.8.3; the capture not yet run.
    weight 0, pass-through keys on golden frames, then weight 1 and constant keys. Agent substitute:
    pick frames at velocity extrema of key controls [added], key them on the override layer with
    `ControlRigSequencerLibrary.set_local_control_rig_transform(..., set_key=True)`, set constant
-   interpolation, then `A.stepped_check` on sampled bones. Test: filter and stepped checks
+   interpolation, then `A.stepped_check` on sampled bones. Status: filter and stepped checks
    offline-tested; the rest not yet run.
 
 ## P8. Animation content audit and cleanup
@@ -300,10 +297,10 @@ A.ensure_root_motion([f["path"] for f in facts if A.classify_clip(f["name"])["lo
 Lake: track count is a health signal (66 was right on his project, 89 and 159 meant problems); bone
 tracks are best removed at the source, curves in engine. Change import defaults project-wide, not
 per asset. ACL stays the default codec; editing a codec does not recompress until Compress is
-pressed. Test: `job_locomotion_data.py`; `t_anim_content_audit`, `t_classify_clip`. Status: audit
-offline-tested; facts run on 5.8.3 on the engine's Unarmed clips (coverage correctly reported
-missing starts, stops, arcs and refaces); `strip_curves` edits not yet run. Frame counts:
-`AnimationLibrary.get_num_frames` counts intervals (keys = frames + 1); the rate is
+pressed. Status: audit offline-tested; clip facts run on 5.9.0; coverage run on 5.8.3 on the
+engine's Unarmed clips (it correctly reported missing starts, stops, arcs and refaces);
+`strip_curves` ran on 5.9.0 as a dry run that found nothing to remove, its edits are not yet run.
+Frame counts: `AnimationLibrary.get_num_frames` counts intervals (keys = frames + 1); the rate is
 `data_model_interface.get_frame_rate()`.
 
 ## P8b. Movement model first, clips authored against it
@@ -340,16 +337,15 @@ the model.
    print(v["ok"], v["root_max_cm"], v.get("chest_max_cm"), v["capsule_stop"], v["root_stop"], [i["code"] for i in v["issues"]])
    ```
    then `A.speed_parity(model_speeds, measured)`. Tolerances (root 2 cm, chest 30 cm) are [added]
-   defaults. Test: `t_capsule_match`, `t_chest_over_root_and_speed_parity`. Status: checks
-   offline-tested; recording and export not yet run.
+   defaults. Status: checks offline-tested; recording and export not yet run.
 
 ## P9. Motion matching from GASP onto the character
 
-1. Get GASP for 5.8 from Fab (Launcher > Library > Vault > Create Project), Migrate its content into
-   the project; enable plugins through the lead toolkit, then restart:
+1. Get GASP for the project's engine version from Fab (Launcher > Library > Vault > Create Project),
+   Migrate its content into the project; enable plugins through the lead toolkit, then restart:
    ```python
    import ue_env
-   ue_env.enable_plugins(UPROJECT, ["PoseSearch", "Chooser", "AnimationWarping", "MotionWarping"])  # ids [verify]
+   ue_env.enable_plugins(UPROJECT, ["PoseSearch", "Chooser", "AnimationWarping", "MotionWarping"])  # off by default on 5.9
    ```
 2. Prototype with runtime retargeting (GASP doc): IK Retargeter from UEFN_Mannequin to the character
    (P5), entry `RTG_UEFN_to_{asset}` in `ABP_GenericRetarget` IKRetargeter_Map, child of
@@ -390,9 +386,9 @@ the model.
    ```
    Apply the remap in the schema editor (channel Bone fields) and set the schema's skeleton to the
    target (Python writes to instanced channels are [verify]); Pose History bones live on the
-   AnimGraph node (Details, GUI, or 5.8 `BlueprintGraphEditor` [verify]); rebuild the mirror data
-   table for the target skeleton; retargeted traversal clips need the attach bone on the target (add
-   it or pin it). Chest checks use the mapped `spine_05`.
+   AnimGraph node (Details, GUI, or `AnimBlueprintDslToolset` on 5.9 [property not yet tried]);
+   rebuild the mirror data table for the target skeleton; retargeted traversal clips need the attach
+   bone on the target (add it or pin it). Chest checks use the mapped `spine_05`.
 4. Tags for late tuning, not whole-database schema weights (Jose [00:18:28]); weights may still
    encode a design preference when coverage is low (step 6):
    ```python
@@ -415,17 +411,14 @@ the model.
    the transition frame: Active vs Continuing pose, Channel Breakdown. Timescale 0.25 still-camera
    captures of starts, stops, pivots, refacing starts. Small team or mobile: DeVoe's minimal set (12
    listed, 13 counted; 26 with strafing) plus the procedural nodes of P9b. A small set is not a
-   reason for a state machine (GASP [01:21:06]). Test: `job_locomotion_data.py` (options `schemas`,
-   `target_mesh`); `t_motion_matching_coverage`, `t_coverage_foot_pairs`,
-   `t_database_plan_and_decision`, `t_mannequin_bone_map_and_schema_check`. Status: planning and
-   checks offline-tested; asset edits and `schema_facts` not yet run (no Game Animation Sample in
-   the test project).
+   reason for a state machine (GASP [01:21:06]). Status: planning and checks offline-tested; asset
+   edits and `schema_facts` not yet run (no Game Animation Sample in the test project).
 
 ## P9b. Procedural nodes: steering, offset root bone, warping, foot placement
 
 Graph work (AnimGraph and the Motion Matching node's blend stack): keep GASP's graph, read the node
-order and settings (GUI, or 5.8 `BlueprintGraphEditor` on a copy [verify]), write them as a list and
-check it:
+order and settings (`AnimBlueprintDslToolset.Read` on 5.9, recipe A7 of `mcp-animation.md`; GUI on
+5.8), write them as a list and check it:
 
 ```python
 nodes = [{"name": "Motion Matching", "blend_stack": ["Orientation Warping", "Steering"]}, "Offset Root Bone", "Foot Placement"]
@@ -451,8 +444,8 @@ for st in ("moving_ground", "stopped", "falling", "montage"):
   mesh-space additive leans and look-at give intent with few clips (DeVoe [00:31:46]-[00:33:34]).
   GASP's lateral lean over-leans once arcs are in the databases (motion matching doc). Visual gate:
   running into a wall, stop at the capsule center, starts on keyboard input, arcs, each node toggled
-  from the GASP widget (Anim Nodes toggles) to judge its contribution. Test:
-  `t_offset_root_and_procedural_order`. Status: checks offline-tested; graph reading not yet run.
+  from the GASP widget (Anim Nodes toggles) to judge its contribution. Status: checks
+  offline-tested; reading a graph as text run on 5.9.0 on ABP_Unarmed, not on GASP.
 
 ## P10. State machine route (Lyra)
 
@@ -461,14 +454,15 @@ When `A.decide_locomotion(...)` returns `state_machine` or `hybrid`: migrate Lyr
 set Sequence Player and Blend Space variables on data-only child AnimBPs; distance matching for
 starts, stops and lands, stride warping on cycles, orientation warping so 4 cardinal strafes cover
 360 degrees; Turn Yaw curves baked with the Turn Yaw Anim Modifier (needs root motion enabled on the
-source). Graph edits (states, transitions, aliases) are GUI; keep flat top-level state machines
-reused through cached poses (Lake). Status: not yet run (no Lyra content).
+source). Graph edits (states, transitions, aliases): `AnimBlueprintDslToolset` on 5.9 (recipe A7 of
+`mcp-animation.md`), GUI on 5.8; keep flat top-level state machines reused through cached poses
+(Lake). Status: not yet run (no Lyra content).
 
 ## P11. Root motion and montages
 
 ```python
 print(A.root_motion_mode_check(current_mode=None, multiplayer=True, montage_root_motion=True)["plan"])
-# {'mode': 'ROOT_MOTION_FROM_MONTAGES_ONLY', 'graph_on_game_thread': True, ...}
+# {'mode': 'ROOT_MOTION_FROM_MONTAGES_ONLY', 'graph_on_game_thread': False, ...}
 A.animbp_settings("/Game/Characters/Hero/ABP_Hero", root_motion_mode="ROOT_MOTION_FROM_MONTAGES_ONLY")
 mf = A.anim_clip_facts("/Game/Characters/Hero/Montages/AM_Vault", bones=("root",))
 info = {"name": "AM_Vault", "length_s": 1.2, "blend_out_time": 0.25, "blend_out_trigger_time": -1, "enable_root_motion": True}
@@ -476,30 +470,28 @@ print(A.montage_blend_out_check(info, mf["samples"]["root"], mf["fps"]))
 A.set_montage_blend_out("/Game/Characters/Hero/Montages/AM_Vault", 0.0)   # GASP's live fix
 ```
 
-Game-thread cost, stated correctly: Root Motion from Everything AND Root Motion from Montages Only
-both update the AnimGraph on the game thread instead of a worker (root motion doc verbatim; Lake
-[00:13:18]; animation digest 10). Montages Only is the capsule-driven choice (networking, server
-does not run animation, CMC handles root motion poorly: GASP [00:23:53]), not a threading
-optimization: budget the game thread for every character using it and measure it in Insights. Crowds
-or NPCs that never play root-motion montages: No Root Motion Extraction, which the doc wording
-leaves on workers [inference, verify]. Whether the engine only moves the update while a root-motion
-montage plays is [verify] in the installed engine (Insights, animation channel, game thread vs
-worker tasks under each mode). In PIE: `show collision`, the capsule stays with the mesh instead of
-the mesh drifting and snapping back; Walking and Falling ignore root motion Z (Flying applies it).
-Multiplayer trajectories need the CMC's input acceleration replicated in C++ (GASP [01:36:57]): hand
-to scenario-unreal-gameplay. Traversal (GASP [00:50:39]-[01:08:07], [02:14:39]-[02:22:32]): a
-Chooser narrows candidates by action type, speed, obstacle height and depth to about two montages
-(left and right foot); a callable Motion Match picks asset, start time and play rate among frames
-marked by Pose Search Branch In; custom Blueprint channels read the ledge transform (5.8:
-`...FromContext` overrides) against an unweighted attach bone in the clips; Motion Warping absorbs
-the residual error. Tails: a notify state forces the montage to blend out early, and the clip's tail
-(landing and run-out) sits in a locomotion database the Chooser enables when JustTraversed, so
-follow-through plays yet the player steers at once; `database_plan` files `*_From_Traversal*` and
-`*Vault*_Tail` names there. Test: `job_locomotion_data.py` (options `montages`, `anim_bp`,
-`multiplayer`), recipe a5; `t_montage_blend_out`, `t_root_motion_mode_check`. Status: checks
-offline-tested; run on 5.8.3: `ensure_root_motion`, `create_montage` (DefaultSlot, blend 0.25 in and
-out, trigger -1, notifies through `AnimationLibrary.add_animation_notify_event`) and
-`set_montage_blend_out` (0.0 held after a reload); the threading questions above stay [verify].
+Game-thread cost: Root Motion from Everything updates the AnimGraph on the game thread. The root
+motion doc and Lake [00:13:18] say the same of Montages Only, but the 5.9 source does not:
+`UAnimInstance::NeedsImmediateUpdate` tests for Root Motion from Everything alone (source read, not
+measured). Other causes of a game-thread update there: multithreaded update off, parallel animation
+cvars at 0, an AnimBP being debugged. Montages Only is the capsule-driven choice (networking, server
+does not run animation, CMC handles root motion poorly: GASP [00:23:53]). Measure any mode in
+Insights (animation channel, game thread vs worker tasks) before budgeting it. In PIE:
+`show collision`, the capsule stays with the mesh instead of the mesh drifting and snapping back;
+Walking and Falling ignore root motion Z (Flying applies it). Multiplayer trajectories need the
+CMC's input acceleration replicated in C++ (GASP [01:36:57]): hand to scenario-unreal-gameplay.
+Traversal (GASP [00:50:39]-[01:08:07], [02:14:39]-[02:22:32]): a Chooser narrows candidates by
+action type, speed, obstacle height and depth to about two montages (left and right foot); a
+callable Motion Match picks asset, start time and play rate among frames marked by Pose Search
+Branch In; custom Blueprint channels read the ledge transform (5.8+: `...FromContext` overrides)
+against an unweighted attach bone in the clips; Motion Warping absorbs the residual error. Tails: a
+notify state forces the montage to blend out early, and the clip's tail (landing and run-out) sits
+in a locomotion database the Chooser enables when JustTraversed, so follow-through plays yet the
+player steers at once; `database_plan` files `*_From_Traversal*` and `*Vault*_Tail` names there.
+Status: checks offline-tested; run on 5.9.0: `ensure_root_motion`, `create_montage` (DefaultSlot,
+blend 0.25 in and out) and `set_montage_blend_out` (0.0 read back). On 5.8.3 the 0.0 also held after
+a reload, and notifies went in through `AnimationLibrary.add_animation_notify_event`; the threading
+cost is not yet measured.
 
 ## P12. Control Rig foot IK (runtime) and replay
 
@@ -528,8 +520,8 @@ out, trigger -1, notifies through `AnimationLibrary.add_animation_notify_event`)
    unit only for hot runtime functions (60 vs 10 to 16 µs, LEGO Fortnite).
 5. Verify: stairs and a 30 degree slope captures, foot-to-floor gap per frame (trace in the review
    level), no knee hyperextension, no pop onto a stair, no jitter standing. Status: not yet run.
-   Related, run on 5.8.3: `ControlRigTools` built a rig with a control and a Get/Set graph (recipe
-   A3 of `mcp-animation.md`), and `SequencerControlRigTools` keyed it (A4).
+   Related, run on 5.9.0: `ControlRigTools` built a rig with a control and a Get/Set graph (recipe
+   A3 of `mcp-animation.md`), and `ControlRigSequencerEditorLibrary` keys one in a sequence (A4).
 
 ## P13. Bake Sequencer work to animation, and animation onto a rig
 
@@ -545,16 +537,19 @@ Only rigs with a Backwards Solve appear in Bake To Control Rig. Use Warm Up Fram
 Start when post-process AnimBP effects must settle. In Sequencer, constraints start at their
 creation frame, the bottom active one wins, disable with the Active key, retime by deleting and
 re-keying (Sir Wade); constrain to bones or spawnables rather than controls (Biava). Shot structure
-belongs to scenario-unreal-cinematics. Status: run on 5.8.3 headless and offscreen: the export
-returned true but the clip held one pose at every frame (the rig was not evaluated); a GUI-editor
-bake is not yet run. `bake_to_control_rig` not yet run. Read poses back before trusting a bake.
+belongs to scenario-unreal-cinematics. Status: run on 5.9.0 offscreen: the export returned true
+every time. Keys on `global_ctrl` and `body_ctrl` of Epic's body rig reached the clip (root turned
+the keyed 25 degrees), a key on `spine_03_ctrl` alone did not turn `spine_03`, and a rig built by
+recipe A3 baked no motion; cause not found. On 5.8.3 the clip held one pose at every frame, headless
+and offscreen. A GUI-editor bake is not yet run. `bake_to_control_rig` not yet run. Read poses back
+before trusting a bake.
 
 ## P14. Animation performance pass
 
 ```python
 import ue_run
-res = ue_run.run_python(UPROJECT, TESTS + "/job_perf_defaults.py")      # dry run: lists ini changes
-# after review: UE_ANIM_JOB={"apply": true, "anim_bps": ["/Game/Characters/Hero/ABP_Hero"]} then restart the editor
+print(A.apply_ini_plan("/abs/MyGame/Config", A.anim_ini_plan(), dry_run=True)["changed"])   # review
+# then dry_run=False with the editor closed, and in the editor: A.animbp_settings("/Game/Characters/Hero/ABP_Hero")
 cfg = {"plugin_enabled": True, "component_class": "SkeletalMeshComponentBudgeted", "auto_calculate_significance": True,
        "auto_register": True, "enable_animation_budget_node": True, "cvar_enabled": True, "uro_enabled": False, "budget_ms": 1.0}
 print(A.allocator_config_check(cfg))
@@ -571,10 +566,9 @@ thread-safe functions, reference chains into Property Access); NPCs on SkeletalM
 Budget on Begin Play plus `a.Budget.Enabled`; LOD Settings asset, hysteresis, bone lists, influences
 8, 4, 1; fixed bounds only where the mesh stays inside; leader pose bounds on modular characters.
 Re-measure the same path; `ue_stat.budget_check` on the captured frames; screenshots at several
-distances. Test: `job_perf_defaults.py`; `t_ini_plan_and_apply`, `t_lod_and_allocator`. Status: ini
-writer offline-tested on temp files; dry run and AnimBP settings run on 5.8.3 (a copy of
-ABP_Unarmed); `SkeletalMeshComponentBudgeted` was absent (plugin off), so the allocator part is not
-yet run.
+distances. Status: ini writer offline-tested on temp files; AnimBP settings run on 5.9.0 and the dry
+run on 5.8.3 (a copy of ABP_Unarmed); `SkeletalMeshComponentBudgeted` exists once the Animation
+Budget Allocator plugin is on, and the allocator part is not yet run.
 
 ## P15. MetaHuman game tier
 
@@ -592,8 +586,8 @@ from LOD 2 on PS5-class; `stat anim`, `stat gpu` (catches a cinematic export), I
 build on target. Upgrading from 5.7:
 `ue_run.run_commandlet(UPROJECT, "ConvertLegacyDNAAssets", ["-PathFilter=/Game/MetaHumans", "-ResaveDNA", "-Verbose", "-DryRun"])`,
 then without `-DryRun`, then re-assemble. Cloud texture and auto-rig requests need an interactive
-Epic sign-in once. Test: `t_metahuman_cloth_filter_stepped`. Status: check offline-tested; build not
-yet run (the MetaHuman editor subsystem was absent with the plugin off).
+Epic sign-in once. Status: check offline-tested; build not yet run (the MetaHuman editor subsystem
+was absent with the plugin off).
 
 ## P16. ML Deformer data preparation
 
@@ -614,11 +608,11 @@ yet run (the MetaHuman editor subsystem was absent with the plugin off).
 
 `A.cloth_config_check(cfg)` then captures of sprint, sharp turn, sudden stop, crouch from front,
 side and back: clipping, over-stretch, pops at kinematic borders, tangling, fabric identity (Epic
-China TA). Game path: panel cloth (production ready in 5.8), coarse sim mesh with adaptive remesh on
-the max distance mask, backstop radius growing with distance, geodesic tethers with filtered ends,
-velocity scale clamps, sphere self collision, kinematic collider only near. Dataflow graph edits are
-GUI; runtime changes through the Cloth Outfit Interactor (Blueprint). Status: check offline-tested;
-the rest not yet run.
+China TA). Game path: panel cloth (production ready since 5.8), coarse sim mesh with adaptive remesh
+on the max distance mask, backstop radius growing with distance, geodesic tethers with filtered
+ends, velocity scale clamps, sphere self collision, kinematic collider only near. Dataflow graph
+edits are GUI; runtime changes through the Cloth Outfit Interactor (Blueprint). Status: check
+offline-tested; the rest not yet run.
 
 ## P18. Capture loop for animation review
 

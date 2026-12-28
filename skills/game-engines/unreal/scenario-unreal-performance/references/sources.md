@@ -77,5 +77,12 @@ and `notes/rendering/`; saved docs in `sources/docs/`; version facts in
 - 2026-10-21, v0.2: first runs on UE 5.8.3 (Apple Silicon Mac). Live facts are marked "run on
   5.8.3"; engine source checks name the file; Epic's in-editor NiagaraOptimization skill is cited,
   read through `ToolsetRegistry.AgentSkillToolset`. New: `references/mcp-performance.md`, the
-  Insights command-line reader, CSV counters, texture rules, the heavy test level and
-  `tests/code/unreal-performance/live_mcp_recipes.py`.
+  Insights command-line reader, CSV counters, texture rules and the heavy test level.
+- 2026-12-28: 5.9.0 becomes the primary version. New `mcp-performance.md` (recipes R1 to R8 run as
+  written, except the size line of R8, changed later, PerfToolset, before and after captures); the
+  5.8.3 file kept as `mcp-performance-5.8.md`. Run on 5.9.0: CSV capture of five levels, ProfileGPU
+  in both layouts, Insights export, `UnrealInsightsMCP` (one shot and stdio), hitch snapshots, the
+  audits. Fixed: names gone on 5.9, per-user CSV folder, stale game thread time in the editor,
+  `outputPath` naming in `MergeActors`. Also fixed: Insights export into a path with a space (each
+  command run on 5.9.0), and, tested offline only, exports that write nothing, a missing CSV file
+  name, event files without a game frame, and a texture cap above the budget.

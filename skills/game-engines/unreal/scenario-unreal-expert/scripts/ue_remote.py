@@ -1,13 +1,12 @@
 """
 ue_remote: talk to a RUNNING Unreal Editor from the agent side (system python3).
 
-STATUS: written 2026-09-24 before UE 5.8 was installed; request builders, error hints, path
-helpers, the SSE parser and the lsof parser ran offline, each client against a local fake server.
-PythonRemote (Epic's client and the fallback) and RemoteControl property reads, transactional
-writes and the 5.8 call refusal then ran against 5.8.3 on macOS (references/channels.md).
+STATUS: McpHttp.health, listeners, loopback_only, and RemoteControl info, property reads,
+transactional writes and the refusal of function calls ran on UE 5.9.0 on macOS (2026-12-28).
+PythonRemote (Epic's client and the fallback) ran on 5.8.3 and is not yet run on 5.9.
 
 Channels, in order of preference for live work (see SKILL.md, capability matrix):
-  1. Epic's Unreal MCP server (5.8, Experimental): the agent's MCP client talks to it
+  1. Epic's Unreal MCP server (Experimental): the agent's MCP client talks to it
      directly through .mcp.json (ModelContextProtocol.GenerateClientConfig ClaudeCode).
      Calls from separate sessions run concurrently: serialize calls that depend on each other.
      McpHttp below is only for scripted health checks and tests, not a replacement for the
@@ -20,9 +19,9 @@ Channels, in order of preference for live work (see SKILL.md, capability matrix)
   3. RemoteControl: HTTP on 127.0.0.1:30010 (plugin Remote Control API, Beta). The server may
      start with the editor (setting 'Auto Start Web Server'): probe with info() before
      `WebControl.StartServer`. Best for batched property writes and live presets.
-     5.8: remote UFUNCTION calls are DISABLED by default with an allow list (5.8 release
+     Remote UFUNCTION calls are DISABLED by default with an allow list (since 5.8, release
      notes, Motion Design and Virtual Production); property reads and transactional writes
-     still work (run on 5.8.3).
+     still work (run on 5.9.0).
 
 Library:
   import ue_remote as R
@@ -40,12 +39,12 @@ Security: every channel here is unauthenticated. Keep them on 127.0.0.1. The Rem
 docs tell users to set [HTTPServer.Listeners] DefaultBindAddress=0.0.0.0 for LAN access;
 Epic's MCP listener reads the same key, so that change likely exposes MCP too [added
 inference, verify with loopback_only(8000) after any change]. The Remote Control WebSocket
-server has its own bind address setting (RemoteControlWebsocketServerBindAddress): read it
-before assuming loopback. Python Remote Execution bound to 0.0.0.0 lets any host on the local
+server (30020) binds every interface by default: set RemoteControlWebsocketServerBindAddress in
+Config/DefaultRemoteControl.ini, then check loopback_only(30020). Python Remote Execution bound to 0.0.0.0 lets any host on the local
 network run code in the editor: TTL 0 limits what the editor sends, not what it receives.
 """
 
-__version__ = "0.2.1"  # Unreal Engine Expert Skills v0.2.1
+__version__ = "0.3.0"  # 2026-12-28, Unreal Engine 5.9
 
 import json
 import os
@@ -105,7 +104,7 @@ HINTS = {
                 "WebControl.EnableServerOnStartup); packaged or -game builds need "
                 "-RCWebControlEnable -RCWebInterfaceEnable; a -nullrhi (headless) editor may "
                 "not start it at all, so launch offscreen for this channel"),
-    "call": ("UE 5.8 disables remote UFUNCTION calls by default: allow them in Project "
+    "call": ("Unreal (since 5.8) disables remote UFUNCTION calls by default: allow them in Project "
              "Settings > Plugins > Remote Control ('Custom Allowed Remote Function Calls' or "
              "'Allow Any Remote Function Call'); function and parameter names are C++ names "
              "(bSweep, not Sweep); static functions are called on the CDO (cdo_path)"),
@@ -174,7 +173,7 @@ def search_body(query="", classes=(), paths=(), packages=(), recursive_paths=Tru
 
 class RemoteControl(object):
     """Minimal Remote Control API client (HTTP, JSON only). Property reads, transactional writes
-    and the 5.8 call refusal ran on 5.8.3; the other routes are not yet run."""
+    and the refusal of calls ran on 5.9.0; the other routes are not yet run."""
 
     def __init__(self, host="127.0.0.1", port=30010, timeout=10.0):
         self.base = "http://%s:%d" % (host, int(port))
@@ -245,7 +244,7 @@ class RemoteControl(object):
 
     def console(self, command, world_context=None):
         """Run a console command through KismetSystemLibrary.ExecuteConsoleCommand on the
-        CDO. Needs the 5.8 remote-call permission and, separately, 'Allow Console Command
+        CDO. Needs the remote-call permission and, separately, 'Allow Console Command
         Remote Execution' (bAllowConsoleCommandRemoteExecution); whether RC fills
         WorldContextObject by itself is [verify]. Alternative: a Python uclass in init_unreal.py
         with a static ufunction that runs the command, called at python_cdo_path(<Class>)."""
@@ -260,7 +259,7 @@ class RemoteControl(object):
 # =========================================================================== Python Remote Execution
 PROTOCOL_VERSION = 1
 PROTOCOL_MAGIC = "ue_py"
-DEFAULT_GROUP = ("239.0.0.1", 6766)      # multicast discovery  [verify defaults on 5.8]
+DEFAULT_GROUP = ("239.0.0.1", 6766)      # multicast discovery  [verify defaults]
 DEFAULT_COMMAND = ("127.0.0.1", 6776)    # our TCP listener the editor connects back to
 # Epic's default is 127.0.0.1, which keeps discovery on this machine on Windows. On macOS and Linux a
 # socket bound to 127.0.0.1 never receives datagrams sent to the group address, so no editor is ever
@@ -720,10 +719,8 @@ class McpHttp(object):
 
     def health(self):
         """{"reachable", "server", "tools", "tool_search"}. tool_search is True when
-        tools/list returns Epic's meta-tools list_toolsets, describe_toolset, call_tool
-        (Enable Tool Search, on by default). Their argument schemas are in the returned
-        tool list: read them before calling (the call_tool meta-tool's schema is
-        [verify])."""
+        tools/list returns Epic's meta-tools: list_toolsets, call_tool, and describe_toolsets
+        on 5.9 or describe_toolset on 5.8 (Enable Tool Search, on by default)."""
         out = {"reachable": False, "url": self.url}
         try:
             self.initialize()
@@ -736,7 +733,8 @@ class McpHttp(object):
             return out
         names = [t.get("name") for t in tools]
         out.update(reachable=True, server=self.server_info, tools=names,
-                   tool_search={"list_toolsets", "describe_toolset", "call_tool"} <= set(names))
+                   tool_search={"list_toolsets", "call_tool"} <= set(names)
+                   and bool({"describe_toolset", "describe_toolsets"} & set(names)))
         return out
 
 

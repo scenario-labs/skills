@@ -1,10 +1,10 @@
 # GUI paths (for a computer-use agent or a human)
 
-The same procedures as `procedures.md`, through menus. UE 5.8 on macOS: the 5.6 viewport toolbar
+The same procedures as `procedures.md`, through menus, for UE 5.9 and 5.8. The 5.6 viewport toolbar
 redesign moved the view mode, exposure and show menus (`ToolMenusViewportToolbars 0` restores the
 old toolbars); Ctrl shortcuts in Epic's docs usually map to Cmd on Mac [not yet run]. Paths come
 from the 5.8 docs quoted in the notes; wording may differ slightly in the installed editor [not yet
-run: GUI paths were not walked in 5.8.3].
+run: GUI paths were not walked in 5.8.3 or 5.9.0].
 
 ## Project settings (P1)
 
@@ -97,8 +97,8 @@ run: GUI paths were not walked in 5.8.3].
 
 - Viewport view mode > Path Tracing; PPV Details > Path Tracing: Max Bounces, Samples Per Pixel
   (viewport only), Max Path Intensity, Emissive Materials (the double-count A/B), Reference Depth of
-  Field, Reference Atmosphere, Denoiser, Lighting Components (untick Indirect Emissive when fixtures
-  carry real lights).
+  Field, Reference Atmosphere, Denoiser, Lighting Components (no Indirect Emissive switch on 5.8.3
+  and 5.9.0: A/B Emissive Materials when fixtures carry real lights).
 - Glass master (Material Editor, Details of the material node): Blend Mode Translucent, Lighting
   Mode Surface ForwardShading, Refraction Method Index of Refraction; Shading Model Thin Translucent
   only for thin films.

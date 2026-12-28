@@ -1,8 +1,8 @@
 # scenario-unreal-animation: GUI paths (for a computer-use agent)
 
-Menu names from the 5.8 docs and expert videos; Mac shortcuts often use Cmd where the docs say Ctrl
-[verify]. Unreal 5.8 editors: Skeletal Mesh editor (not "Persona"), Physics Asset editor (not
-"PhAT").
+Menu names from the 5.8 docs and expert videos, not checked on screen on 5.9; Mac shortcuts often
+use Cmd where the docs say Ctrl [verify]. Editors (5.8+): Skeletal Mesh editor (not "Persona"),
+Physics Asset editor (not "PhAT").
 
 ## Import
 
@@ -26,8 +26,9 @@ Menu names from the 5.8 docs and expert videos; Mac shortcuts often use Cmd wher
 ## Skeleton and skin
 
 - Skeletal Mesh editor: select a vertex to read its influences; Skin and Mesh tools (Skeletal
-  Editor, production ready) with 5.8 weight locks (lock icon per bone), mirror strings, **Bone Count
-  Reduction** (removes bones with no skin weights, keeps parents up to root), morph target editing.
+  Editor, production ready) with weight locks (5.8+) (lock icon per bone), mirror strings, **Bone
+  Count Reduction** (removes bones with no skin weights, keeps parents up to root), morph target
+  editing.
 - Project Settings > Engine > Rendering: Use Unlimited Bone Influences (threshold), Support 16-Bit
   Bone Index; mesh: Use High Precision Skin Weights.
 - Skeleton asset > Retarget Manager area: Compatible Skeletons, translation retargeting modes (5.6:
@@ -106,8 +107,9 @@ Menu names from the 5.8 docs and expert videos; Mac shortcuts often use Cmd wher
 - Class Settings: Use Multi Threaded Animation Update, **Warn About Blueprint Usage**
   (Optimization); Compiler Results lists fast path breaks with links.
 - Class Defaults: **Root Motion Mode** (No Root Motion Extraction, Ignore Root Motion, Root Motion
-  from Everything, Root Motion from Montages Only). Both "from" modes update the AnimGraph on the
-  game thread (root motion doc).
+  from Everything, Root Motion from Montages Only). From Everything updates the AnimGraph on the
+  game thread; the doc says the same of Montages Only, the 5.9 source does not (`procedures.md`,
+  P11).
 - My Blueprint > Functions > Override > **Blueprint Thread Safe Update Animation**; function
   Details > Thread Safe; right-click > Property Access; node Details > Functions > Create Binding
   (On Initial Update, On Become Relevant, On Update); node Performance > LOD Threshold.

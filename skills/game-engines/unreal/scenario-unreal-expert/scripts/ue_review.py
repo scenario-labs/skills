@@ -2,10 +2,10 @@
 ue_review: see what was built. In-editor screenshots and Movie Render Graph stills, plus
 offline image checks that catch what an agent's own eyes miss.
 
-STATUS: the offline part (PNG codec, image_checks, image_verdict, compare, contact_sheet,
-review_images, build_render_command) ran on synthetic images with system python3 on
-2026-09-24 (tests/code/unreal-expert/test_ue_review_offline.py). The in-editor part
-(screenshot, set_camera, screenshot_views, render_still) is NOT YET RUN IN UNREAL.
+STATUS: ran on UE 5.9.0 on macOS (2026-12-28): set_camera, screenshot, wait_screenshot,
+screenshot_views, camera_views_from_actors, and the offline checks on the frames they wrote.
+render_still ran there with a camera and no preset (legacy deferred pass, one PNG). Not yet run:
+render_still with a graph preset, build_render_command.
 
 Why the checks exist: in Epic's MCP talk the lighting agent changed the cloud material,
 took a screenshot, and judged a completely white frame "fine" (From Words to Worlds,
@@ -34,7 +34,7 @@ Command line (headless render of a Level Sequence, legacy Primary Config or save
   build_render_command(engine, uproject, map, sequence, config, resolution=(1920, 1080))
 """
 
-__version__ = "0.2.1"  # Unreal Engine Expert Skills v0.2.1 (2026-10-21; v0.1 was 2026-09-24)
+__version__ = "0.3.0"  # 2026-12-28, Unreal Engine 5.9
 
 import json
 import math
@@ -665,7 +665,7 @@ def build_render_command(engine, uproject, map_path, sequence=None, config=None,
 
 
 # =========================================================================== in the editor
-# Everything below needs a rendering editor (not a commandlet) and is NOT YET RUN IN UNREAL.
+# Everything below needs a rendering editor (not a commandlet).
 def _keepalive():
     """A module that survives toolkit reloads, to hold executors and callbacks."""
     name = "_ue_expert_keepalive"
@@ -687,7 +687,7 @@ def _vec(v):
 
 def _rot(r):
     """(pitch, yaw, roll) tuple or dict -> unreal.Rotator by keyword: the positional
-    order of unreal.Rotator is roll, pitch, yaw [verify], a classic source of wrong views."""
+    order of unreal.Rotator is roll, pitch, yaw, a classic source of wrong views."""
     import unreal
     if isinstance(r, unreal.Rotator):
         return r
@@ -700,7 +700,7 @@ def _rot(r):
 def set_camera(location, rotation, fov=None):
     """Put the active level viewport camera at location (cm) and rotation (pitch, yaw,
     roll in degrees). fov uses LevelEditorSubsystem.set_level_viewport_fov(fov, viewport_config_key)
-    (5.8: the key is required, taken from get_active_viewport_config_key(); clamped 5 to 170).
+    (the key is required, taken from get_active_viewport_config_key(); clamped 5 to 170).
     Returns what the viewport reports back."""
     import unreal
     ues = unreal.get_editor_subsystem(unreal.UnrealEditorSubsystem)
@@ -712,15 +712,44 @@ def set_camera(location, rotation, fov=None):
     return {"location": [loc.x, loc.y, loc.z], "rotation": [rot.pitch, rot.yaw, rot.roll]}
 
 
+def redraw(frames=150, done_file=None, mark="UE_REDRAWN"):
+    """Make the level viewport draw `frames` frames after this call returns.
+
+    An idle offscreen editor draws only the frame a screenshot asks for, so after a light, sun or
+    camera change Lumen still holds the old lighting: on 5.9.0 the same interior read mean luma 0.44
+    before and 0.06 after 150 frames, stable from there. Call it, wait from the agent side with
+    wait_for_file(done_file) or for `mark` in the log, then shoot in a later call. ProfileGPU needs
+    frames still being drawn: a profile taken 0.8 s after they ended was empty. In a latent job use screenshot_views, which draws while it settles."""
+    import unreal
+    level = unreal.get_editor_subsystem(unreal.LevelEditorSubsystem)
+    state = {"left": int(frames), "handle": None}
+    if done_file and os.path.isfile(done_file):
+        os.remove(done_file)  # our own marker from an earlier call
+    level.editor_invalidate_viewports()
+
+    def _tick(_dt):
+        state["left"] -= 1
+        level.editor_invalidate_viewports()
+        if state["left"] <= 0:
+            unreal.unregister_slate_post_tick_callback(state["handle"])
+            unreal.log(mark)
+            if done_file:
+                with open(done_file, "w", encoding="utf-8") as fh:
+                    fh.write(mark)
+    state["handle"] = unreal.register_slate_post_tick_callback(_tick)
+    return int(frames)
+
+
 def screenshot(path, width=1920, height=1080, camera=None, delay=0.0, game_view=True,
                hdr=False):
     """Request a high-resolution screenshot of the level viewport (or of `camera`, a
-    CameraActor). Returns at once: the file appears after the editor ticks. In a live
+    CameraActor object, not a transform: use set_camera for that). Returns at once: the file
+    appears after the editor ticks. After a light or camera change call redraw() first. In a live
     editor, wait with wait_for_file(path) from the agent side; in a latent job,
     `yield from wait_screenshot(req)`.
 
     Uses AutomationLibrary.take_high_res_screenshot (Epic's Python test sample), falling
-    back to the HighResShot console command [verify both on 5.8 Mac]. The viewport EV100
+    back to the HighResShot console command. The viewport EV100
     override bypasses the post process volume, so frames taken with it do not match the
     game view (exposure doc)."""
     import unreal
@@ -753,7 +782,7 @@ def screenshot(path, width=1920, height=1080, camera=None, delay=0.0, game_view=
 def wait_screenshot(req, timeout=60.0):
     """Generator for latent jobs: yields editor ticks until the screenshot is written.
     Returns the path; raises TimeoutError. Also looks in Saved/Screenshots when the
-    engine ignored the absolute path [verify where 5.8 writes it]."""
+    engine ignored the absolute path (5.9.0 honors it)."""
     t0 = time.time()
     task = req.get("task")
     while time.time() - t0 < timeout:
@@ -789,14 +818,18 @@ def _recent_saved_screenshot(since):
     return best
 
 
-def screenshot_views(views, out_dir, width=1920, height=1080, settle_ticks=5):
+def screenshot_views(views, out_dir, width=1920, height=1080, settle_ticks=60):
     """Generator for latent jobs: for each view {"name", "location", "rotation"[, "fov"]}
-    set the camera, let the frame settle, shoot and wait. Returns the list of paths.
+    set the camera, draw settle_ticks frames (150 before the first view, for Lumen), shoot and
+    wait. Returns the list of paths.
     Fixed bookmarks make iterations comparable (compare()) and reviewable (contact_sheet)."""
+    import unreal
+    level = unreal.get_editor_subsystem(unreal.LevelEditorSubsystem)
     paths = []
-    for v in views:
+    for i, v in enumerate(views):
         set_camera(v["location"], v["rotation"], v.get("fov"))
-        for _ in range(int(settle_ticks)):
+        for _ in range(int(settle_ticks) if i else max(150, int(settle_ticks))):
+            level.editor_invalidate_viewports()  # an idle viewport draws nothing by itself
             yield
         req = screenshot(os.path.join(out_dir, "%s.png" % v["name"]), width, height)
         p = yield from wait_screenshot(req)
@@ -819,7 +852,7 @@ def camera_views_from_actors(tag="AgentView"):
 
 def _temp_still_sequence(camera, folder="/Game/_Agent/Temp"):
     """One-frame Level Sequence with a camera cut to `camera` (created by us, left in
-    place as evidence: never deleted) [verify every call on 5.8]."""
+    place as evidence: never deleted). Run on 5.9.0."""
     import unreal
     tools = unreal.AssetToolsHelpers.get_asset_tools()
     name = "LS_AgentStill_%s" % time.strftime("%Y%m%d_%H%M%S")
@@ -838,20 +871,33 @@ def _temp_still_sequence(camera, folder="/Game/_Agent/Temp"):
     return seq
 
 
+def _render_verdict(success, files):
+    """render_done.json content. MRQ reports success for a job that wrote nothing: that is a failure."""
+    out = {"success": bool(success) and bool(files), "files": files, "finished": time.time()}
+    if success and not files:
+        out["error"] = ("the queue finished but wrote no file: the preset has no render pass or no "
+                        "output node")
+    return out
+
+
+def _files_with_mtime(folder):
+    return {os.path.join(d, f): os.path.getmtime(os.path.join(d, f))
+            for d, _s, fs in os.walk(folder) for f in fs}
+
+
 def render_still(level_sequence_or_camera, out_dir, preset=None, frame=0, resolution=None,
                  map_path=None):
     """Render one frame through Movie Render Graph (preset = MovieGraphConfig) or a legacy
-    Movie Render Queue preset (MoviePipelinePrimaryConfig), with the PIE executor.
+    Movie Render Queue preset (MoviePipelinePrimaryConfig), with the PIE executor. Without a
+    preset: one deferred pass to PNG.
     Asynchronous: returns {"started", "done_file", ...}; the executor callback writes
     <out_dir>/render_done.json. Agent side: wait_for_file(done_file); latent job:
     `yield from wait_render(r)`.
 
-    Uses its own transient queue so the user's queued jobs are never touched [verify that
-    executor.execute(queue) accepts a queue the subsystem does not own]. For graph jobs
+    Uses its own transient queue, so the user's queued jobs are never touched. For graph jobs
     the output folder and frame range come from the graph: expose them as graph variables
     (OutputDirectory, CustomStartFrame, CustomEndFrame) and render_still sets them when
-    present [verify API]. MRG is Production Ready in 5.8; new features are graph-only.
-    NOT YET RUN IN UNREAL."""
+    present [verify API]. Run on 5.9.0 without a preset; the graph path is not yet run."""
     import unreal
     out_dir = os.path.abspath(out_dir)
     os.makedirs(out_dir, exist_ok=True)
@@ -890,6 +936,12 @@ def render_still(level_sequence_or_camera, out_dir, preset=None, frame=0, resolu
         if preset is not None:
             job.set_configuration(preset)
         cfg = job.get_configuration()
+        if preset is None:
+            # An empty configuration has no pass and no output: MRQ then "succeeds" with no file.
+            # The anti-aliasing setting brings its 32 render warm-up frames (Lumen, TSR history).
+            for cls in (unreal.MoviePipelineDeferredPassBase, unreal.MoviePipelineAntiAliasingSetting,
+                        unreal.MoviePipelineImageSequenceOutput_PNG):
+                cfg.find_or_add_setting_by_class(cls)
         out = cfg.find_or_add_setting_by_class(unreal.MoviePipelineOutputSetting)
         out.output_directory = unreal.DirectoryPath(out_dir)
         out.use_custom_playback_range = True
@@ -900,12 +952,15 @@ def render_still(level_sequence_or_camera, out_dir, preset=None, frame=0, resolu
         info["mode"] = "legacy"
     executor = unreal.MoviePipelinePIEExecutor()
 
+    if os.path.isfile(done_file):
+        os.remove(done_file)  # ours, from an earlier render into the same folder
+    before = _files_with_mtime(out_dir)
+
     def _finished(executor_obj, success):
-        files = sorted(os.path.join(d, f) for d, _s, fs in os.walk(out_dir) for f in fs
-                       if f != "render_done.json")
+        files = sorted(p for p, t in _files_with_mtime(out_dir).items()
+                       if p != done_file and before.get(p) != t)
         with open(done_file, "w", encoding="utf-8") as fh:
-            json.dump({"success": bool(success), "files": files, "finished": time.time()}, fh,
-                      indent=2)
+            json.dump(_render_verdict(success, files), fh, indent=2)
 
     executor.on_executor_finished_delegate.add_callable_unique(_finished)
     _keepalive().refs.extend([executor, queue, _finished])

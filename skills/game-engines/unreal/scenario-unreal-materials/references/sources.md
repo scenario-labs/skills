@@ -65,9 +65,21 @@ folder (one note per source plus four digests). Version facts: `sources/unreal-v
   overwrite_existing on create_asset, decal blend before domain, Substrate legacy against on
   results, CPD reads 0. Every open name check resolved or marked [not yet run].
 
+- 2026-12-28, v0.3: 5.9 becomes the primary version. New `references/mcp-materials.md` for the 5.9
+  toolsets, the 5.8 page kept beside it. Fixed from live runs: the Grayscale default texture,
+  compile errors returned by `recompile_material`, view modes set by tool instead of console, a
+  legacy glass graph where Substrate is off.
+
+## Verification status (2026-12-28, run on 5.9.0)
+
+macOS 27.3, Apple silicon. Ran in an offscreen editor, in a legacy and a Substrate (Blendable)
+project: the MCP recipes, procedures P0 to P16, legacy and Substrate water, with ray tracing off and
+on. Boards, decals, the cel post process, the water and worn metal, plaster and timber side by side
+were looked at. A headless editor was asked to compile a sound and a broken graph: both raise.
+**[not yet run]**: P17 (cooked memory), Adaptive.
+
 ## Verification status (2026-10-21, run on 5.8.3)
 
-Ran: the MCP recipes (`tests/code/unreal-materials/live_mcp_recipes.py`, 6 of 6), the builders with
-compile check and look capture in a legacy and a Substrate project (`live_builders_look.py`),
-procedures P0 to P8, P11 to P14, P16 headless. **[not yet run]**: P9, P10, P15, P17 (GPU timing,
-review board, blending A/B, cooked memory).
+Ran: the MCP recipes (6 of 6), the builders with compile check and look capture in a legacy and a
+Substrate project, procedures P0 to P8, P11 to P14, P16 headless. **[not yet run]**: P9, P10, P15,
+P17 (GPU timing, review board, blending A/B, cooked memory).

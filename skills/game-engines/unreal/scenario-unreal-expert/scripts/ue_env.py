@@ -1,9 +1,9 @@
 """
 ue_env: find the Unreal Engine install and the project, and check the Mac before any job.
 
-STATUS: not yet run in Unreal. Written 2026-09-24 before UE 5.8 was installed on this Mac.
-The pure-Python parts (path search, Build.version and .uproject parsing, Xcode window,
-plugin edits with backup) ran offline in tests/code/unreal-expert/test_ue_env_offline.py.
+STATUS: find_engine, find_project, preflight, enable_plugins, set_ini_values and
+install_python_toolset ran against a UE 5.9.0 install and project on macOS (2026-12-28).
+The offline tests cover path search, version parsing, the Xcode range and the backups.
 
 Library (agent side, system python3; also importable inside the editor):
   import ue_env
@@ -30,8 +30,9 @@ Mac binaries (verify on the installed build, listed in the facts-to-verify check
   uat         Engine/Build/BatchFiles/RunUAT.sh
 """
 
-__version__ = "0.2.1"  # Unreal Engine Expert Skills v0.2.1
+__version__ = "0.3.0"  # 2026-12-28, Unreal Engine 5.9
 
+import filecmp
 import glob
 import json
 import os
@@ -42,10 +43,9 @@ import subprocess
 import sys
 import time
 
-# Epic, macOS development requirements for 5.8: Xcode 26.0 minimum, 26.1.1 recommended,
-# "Xcode 26.4 is not compatible". The 5.8 release notes' SDK table disagrees (Xcode 15.x for
-# macOS hosts), see unreal-version-deltas.md, Conflicts item 1. Versions above 26.4 are not
-# listed either way: reported as "unlisted", never as fine.
+# Fallback when no engine is found: Epic's macOS page (Xcode 26.0 minimum, 26.1.1
+# recommended, "Xcode 26.4 is not compatible"). An installed engine carries the range its own
+# build tool accepts, and engine_xcode_range() reads that instead (5.9.0: 15.2.0 to 27.9.0).
 XCODE_MIN = (26, 0)
 XCODE_RECOMMENDED = (26, 1, 1)
 XCODE_INCOMPATIBLE = (26, 4)
@@ -73,13 +73,35 @@ def _vcmp(a, b):
     return (a > b) - (a < b)
 
 
-def xcode_status(version):
-    """Classify an Xcode version against Epic's 5.8 macOS page.
+def engine_xcode_range(engine_root):
+    """{"min", "main", "max"} version tuples from Engine/Config/Apple/Apple_SDK.json, the range
+    this engine's build tool accepts; None when the file is missing or has no range."""
+    p = os.path.join(engine_root or "", "Engine", "Config", "Apple", "Apple_SDK.json")
+    try:
+        with open(p, "r", encoding="utf-8-sig") as fh:
+            text = fh.read()
+    except OSError:
+        return None
+    out = {}
+    for key, name in (("min", "MinVersion"), ("main", "MainVersion"), ("max", "MaxVersion")):
+        m = re.search(r'"%s"\s*:\s*"([\d.]+)"' % name, text)
+        out[key] = parse_version(m.group(1)) if m else None
+    return out if out["min"] and out["max"] else None
+
+
+def xcode_status(version, sdk=None):
+    """Classify an Xcode version against `sdk` (engine_xcode_range), else Epic's macOS page.
 
     Returns one of: 'missing', 'too_old', 'recommended', 'supported', 'incompatible',
-    'unlisted' (newer than 26.4: not named by Epic, treat as [verify])."""
+    'unlisted' (newer than every version named: treat as [verify])."""
     if not version:
         return "missing"
+    if sdk:
+        if _vcmp(version, sdk["min"]) < 0:
+            return "too_old"
+        if _vcmp(version, sdk["max"]) > 0:
+            return "unlisted"
+        return "recommended" if sdk["main"] and _vcmp(version, sdk["main"]) == 0 else "supported"
     if _vcmp(version, XCODE_MIN) < 0:
         return "too_old"
     if _vcmp(version, XCODE_INCOMPATIBLE) >= 0:
@@ -192,8 +214,8 @@ def engine_paths(root, system=None):
     return {
         "root": root, "editor": editor, "editor_cmd": editor_cmd,
         "editor_cmd_is_fallback": fallback, "uat": uat,
-        # TraceQuery is not in the launcher build of 5.8.3 (run on 5.8.3): read .utrace files through the
-        # UnrealInsights command line (scenario-unreal-performance: ue_perf.insights_export, load_insights_events).
+        # TraceQuery is not in the launcher builds of 5.8.3 and 5.9.0: read .utrace files through the
+        # UnrealInsights command line (scenario-unreal-performance: ue_perf.insights_export).
         "insights": insights, "trace_query": trace_query,
         "python_plugin": os.path.join(root, "Engine", "Plugins", "Experimental",
                                       "PythonScriptPlugin"),
@@ -325,19 +347,30 @@ def enable_plugins(uproject, names, enabled=True, backup_dir=None):
     return {"changes": changes, "backup": backup}
 
 
-def install_python_toolset(project, backup_dir=None):
+def install_python_toolset(project, backup_dir=None, replace=False):
     """Install agent_python_toolset.py into a project so Epic's MCP gets a `run_python` tool.
 
     `project` is a .uproject path or its folder. Copies the module to Content/Python/ and appends the
     register call to Content/Python/init_unreal.py (a timestamped backup of an existing init_unreal.py
-    goes to `backup_dir`, default Content/Python/_backup). Idempotent. Returns {installed, files,
+    goes to `backup_dir`, default Content/Python/_backup). Idempotent. A different file already at
+    Content/Python/agent_python_toolset.py raises FileExistsError: compare the two, then pass
+    replace=True to back it up and replace it. Returns {installed, files,
     needs_restart: True, call}. Opt-in: see the module docstring for the security note."""
     root = project if os.path.isdir(project) else os.path.dirname(os.path.abspath(project))
     pydir = os.path.join(root, "Content", "Python")
     os.makedirs(pydir, exist_ok=True)
     here = os.path.dirname(os.path.abspath(__file__))
     dst = os.path.join(pydir, "agent_python_toolset.py")
-    shutil.copy(os.path.join(here, "agent_python_toolset.py"), dst)
+    src = os.path.join(here, "agent_python_toolset.py")
+    bdir = backup_dir or os.path.join(pydir, "_backup")
+    stamp = time.strftime("%Y%m%d-%H%M%S")
+    if os.path.exists(dst) and not filecmp.cmp(src, dst, shallow=False):
+        if not replace:
+            raise FileExistsError("%s differs from this skill's copy: check whose it is, then pass "
+                                  "replace=True (a backup is kept)" % dst)
+        os.makedirs(bdir, exist_ok=True)
+        shutil.copy(dst, os.path.join(bdir, "agent_python_toolset.%s.py" % stamp))
+    shutil.copy(src, dst)
     init = os.path.join(pydir, "init_unreal.py")
     line = "import agent_python_toolset\nagent_python_toolset.register()\n"
     text = ""
@@ -347,9 +380,8 @@ def install_python_toolset(project, backup_dir=None):
     changed = "agent_python_toolset.register()" not in text
     if changed:
         if text:
-            bdir = backup_dir or os.path.join(pydir, "_backup")
             os.makedirs(bdir, exist_ok=True)
-            shutil.copy(init, os.path.join(bdir, "init_unreal.%s.py" % time.strftime("%Y%m%d-%H%M%S")))
+            shutil.copy(init, os.path.join(bdir, "init_unreal.%s.py" % stamp))
         with open(init, "w", encoding="utf-8") as fh:
             fh.write(text + ("\n" if text and not text.endswith("\n") else "") + line)
     return {"installed": True, "changed_init": changed, "files": [dst, init], "needs_restart": True,
@@ -482,14 +514,31 @@ def _run(cmd, timeout=20):
         return ""
 
 
-def preflight(run=None):
-    """Mac and toolchain checks before any Unreal job. `run` is injectable for tests.
+def metal_toolchain(run=None):
+    """True when Xcode's `metal` compiler runs, False when its component is missing, None when unknown.
 
-    Returns {"macos", "chip", "ram_gb", "xcode", "xcode_status", "lines"} where lines are
-    'error:', 'warn:' or 'info:' strings. Thresholds: Epic's macOS page for 5.8 (macOS
+    Xcode 26 and later ship the Metal Toolchain as a separate download. Without it an editor that
+    renders exits at startup ("cannot execute tool 'metal' due to missing Metal Toolchain", seen on
+    5.9.0 with Xcode 27.3); -nullrhi editors and commandlets still run."""
+    out = (run or _run)(["xcrun", "metal", "--version"])
+    if "missing Metal Toolchain" in out:
+        return False
+    return True if "metal" in out.lower() and "error" not in out.lower() else None
+
+
+def preflight(run=None, engine=None):
+    """Mac and toolchain checks before any Unreal job. `run` is injectable for tests; `engine`
+    is a find_engine() dict (default: the newest one installed, for its Xcode range).
+
+    Returns {"macos", "chip", "ram_gb", "xcode", "xcode_status", "metal_toolchain", "lines"} where lines are
+    'error:', 'warn:' or 'info:' strings. Thresholds: Epic's macOS page (macOS
     Sonoma 14.5 minimum, 16 GB minimum and 32 GB recommended, Apple Silicon M2+ for Nanite,
     VSM, Lumen HWRT and MegaLights)."""
+    if engine is None and run is None:
+        engine = find_engine()
     run = run or _run
+    sdk = engine_xcode_range(engine["root"]) if engine else None
+    ver = ((engine or {}).get("version") or {}).get("version") or "5.9"
     info = {"lines": []}
     L = info["lines"]
     if platform.system() != "Darwin" and run is _run:
@@ -501,13 +550,17 @@ def preflight(run=None):
     info["ram_gb"] = round(int(mem) / 2 ** 30, 1) if mem.isdigit() else None
     xc = run(["xcodebuild", "-version"])
     info["xcode"] = parse_version(xc.split("\n")[0]) if "Xcode" in xc else None
-    info["xcode_status"] = xcode_status(info["xcode"])
+    info["xcode_status"] = xcode_status(info["xcode"], sdk)
+    info["metal_toolchain"] = metal_toolchain(run)
+    if info["metal_toolchain"] is False:
+        L.append("error: Xcode's Metal Toolchain is missing, so an editor that renders exits at startup; "
+                 "headless jobs work. Ask the user to run: xcodebuild -downloadComponent MetalToolchain")
     mv = parse_version(info["macos"])
     if mv and _vcmp(mv, MACOS_MIN) < 0:
-        L.append("error: macOS %s is below the 5.8 minimum 14.5" % info["macos"])
+        L.append("error: macOS %s is below the minimum 14.5" % info["macos"])
     chip = info["chip"] or ""
     if "Apple" not in chip:
-        L.append("error: 5.8 renders on Apple Silicon only (Intel rendering removed): %s" % chip)
+        L.append("error: 5.8 and later render on Apple Silicon only (Intel rendering removed): %s" % chip)
     elif re.search(r"\bM1\b", chip):
         L.append("warn: M1: Nanite, VSM, Lumen HWRT and MegaLights need M2 or newer; judge "
                  "those looks on another machine")
@@ -517,11 +570,13 @@ def preflight(run=None):
     if st == "missing":
         L.append("info: no full Xcode: Blueprint-only projects work, C++ and code plugins do not")
     elif st in ("too_old", "incompatible"):
-        L.append("error: Xcode %s is %s for 5.8 (Epic: 26.0 min, 26.1.1 recommended, 26.4 "
-                 "not compatible)" % (".".join(map(str, info["xcode"])), st.replace("_", " ")))
+        dots = lambda v: ".".join(map(str, v))  # noqa: E731
+        rng = ("this engine accepts %s to %s" % (dots(sdk["min"]), dots(sdk["max"])) if sdk else
+               "Epic: 26.0 min, 26.1.1 recommended, 26.4 not compatible")
+        L.append("error: Xcode %s is %s for %s (%s)" % (dots(info["xcode"]), st.replace("_", " "), ver, rng))
     elif st == "unlisted":
-        L.append("warn: Xcode %s is newer than any version Epic lists for 5.8: verify a C++ "
-                 "build before relying on it" % ".".join(map(str, info["xcode"])))
+        L.append("warn: Xcode %s is newer than any version listed for %s: verify a C++ "
+                 "build before relying on it" % (".".join(map(str, info["xcode"])), ver))
     return info
 
 

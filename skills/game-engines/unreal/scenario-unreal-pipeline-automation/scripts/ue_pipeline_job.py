@@ -1,9 +1,6 @@
 """
 ue_pipeline_job: the job file ue_run.run_python executes inside Unreal for this skill.
-Run on 5.8.3 as a commandlet (actions preset and import, through
-tests/code/unreal-pipeline-automation/in_engine/run_in_unreal.py, 2026-10-21); the other actions
-[not yet run]. Offline: exercised against a fake `unreal` module in
-tests/code/unreal-pipeline-automation/test_offline_fake_unreal.py.
+Run on UE 5.9.0 in a commandlet (all five actions) and on 5.8.3 (import, preset, describe, flags).
 
 Parent side (system python3):
     import sys; sys.path.insert(0, "<skills>/scenario-unreal-expert/scripts"); import ue_run
@@ -14,8 +11,8 @@ Parent side (system python3):
 
 Actions (args["action"]):
     import    plan (abs path), out_dir, chunk (25), pipeline, rules    -> run_import_plan
-    preset    dest (content path), overwrite (False), route (post_import |
-              interchange_mi), master, vertex_color (False)            -> ensure_pipeline_preset
+    preset    dest (content path), route (post_import | interchange_mi), master, vertex_color (False), source (engine pipeline to
+              copy; for glTF /Interchange/Pipelines/DefaultGLTFAssetsPipeline) -> ensure_pipeline_preset
     describe  path (default engine generic assets pipeline)            -> describe_pipeline
     validate  paths (packages or folders), rules                       -> validate_paths
     flags                                                              -> Interchange FBX cvars + API presence
@@ -23,7 +20,7 @@ Never point a saving job at a project an open editor has loaded (write lock): ru
 action in that editor through the MCP toolset or ue_remote.PythonRemote instead.
 """
 
-__version__ = "0.2.1"  # Unreal Engine Expert Skills v0.2.1 (2026-10-21; v0.1 was 2026-09-24)
+__version__ = "0.3.0"  # 2026-12-28, Unreal Engine 5.9
 
 import json
 import os
@@ -69,7 +66,8 @@ def main(args):
     if act == "preset":
         rows = P.pipeline_settings(a.get("route", "post_import"), a.get("master"),
                                    _truthy(a.get("vertex_color", False)))
-        return P.ensure_pipeline_preset(a["dest"], settings=rows, overwrite=_truthy(a.get("overwrite", False)))
+        return P.ensure_pipeline_preset(a["dest"], settings=rows, source=a.get("source") or P.DEFAULT_PIPELINE,
+                                        overwrite=_truthy(a.get("overwrite", False)))
     if act == "describe":
         return P.describe_pipeline(a.get("path", P.DEFAULT_PIPELINE))
     if act == "validate":

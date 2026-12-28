@@ -38,10 +38,19 @@ Names uncertain in auto-captions are marked as such.
 - scenario-maya-rigging (`scenario-maya-rigging/SKILL.md`): the export contract
   (`game_skeleton_check`: one root at the origin, joints only, unique names, influences, FBX 2020.2
   by scenario-maya-pipeline-scripting).
-- scenario-unreal-expert: channels, `ue_run`, `ue_review`, `ue_audit`, `ue_stat`, `ue_env`, 5.8
+- scenario-unreal-expert: channels, `ue_run`, `ue_review`, `ue_audit`, `ue_stat`, `ue_env`, 5.9
   traps.
 
 ## Revision history
+
+- 2026-12-28, UE 5.9.0: 5.9 became the primary version, 5.8 stays where it differs. Rewritten:
+  `mcp-animation.md` (5.9 toolsets, recipes A1 to A7); the 5.8 file is now `mcp-animation-5.8.md`.
+  Fixed in `ue_anim.py`: `create_ik_rig` makes a plan's goals before its chains (5.9 raises on a
+  missing goal), `review_sequence` reuses the animation track the editor adds with the actor,
+  `batch_retarget` no longer calls a lookup deprecated in 5.9. Settled: `snap_bone_to_ground` runs,
+  the base cost bias tag is `AnimNotifyState_PoseSearchModifyCost`. After review: a failed import
+  record carries `skeleton_ok: False`; `create_keyed_sequence` checks key counts before it makes the
+  asset and always closes the controller's bracket; recipe A1 checks a socket's bone.
 
 - 2026-09-24, v0.2: refactor after the U5 blind grade (`tests/grading/U5_grade.md`, "missing from
   both" items 1 to 14 and the errors listed for both answers). Added: movement model first and clips
@@ -58,13 +67,21 @@ Names uncertain in auto-captions are marked as such.
   nothing run in Unreal yet. Previous state:
   `skills/_versions/scenario-unreal-animation v1 2026-09-24/`.
 
+## Verification status (2026-12-28, UE 5.9.0, macOS 27.3, Apple silicon)
+
+Ran live, in an offscreen editor: MCP recipes A1, A2, A3, A4, A6 and A7; imports, IK Rigs (template
+and chain plan), retargeter, batch retarget, keyed clips, montages, root motion, AnimBP settings and
+compile scan, all five Pose Search tags, review sequence; Control Rig bakes (unreliable, see P13).
+Offline tests pass. Not run: Motion Matching databases, schemas, Choosers, MetaHuman, ML Deformer,
+cloth, foot IK on slopes, Insights, `strip_curves` edits, `bake_to_control_rig`, a GUI bake.
+
 ## Verification status (2026-10-21, UE 5.8.3, macOS)
 
-Ran live: Epic's skeletal mesh, physics asset, Control Rig and Sequencer Control Rig toolsets
-(`tests/code/unreal-animation/live_mcp_recipes.py`, its own project and editor), the in-editor layer
-of `scripts/ue_anim.py` (imports, IK Rigs, retargeter, batch retarget, keyed clips, montages, root
-motion, AnimBP settings, Pose Search tags) and the five `job_*.py` jobs; a Control Rig bake (it held
-one pose); offline tests pass (`run_all.py --offline`). Not run: Motion Matching databases, schemas,
-Choosers (no Game Animation Sample), MetaHuman, ML Deformer, cloth, foot IK on slopes, Insights, and
-two calls added after the run (the retargeter's `snap_bone_to_ground` step, the base cost bias Pose
-Search tag); remaining `[verify]` marks are those.
+Ran live: Epic's skeletal mesh, physics asset, Control Rig and Sequencer Control Rig toolsets (a
+build-time script, its own project and editor), the in-editor layer of `scripts/ue_anim.py`
+(imports, IK Rigs, retargeter, batch retarget, keyed clips, montages, root motion, AnimBP settings,
+Pose Search tags) and the five `job_*.py` jobs; a Control Rig bake (it held one pose); offline tests
+pass (`run_all.py --offline`). Not run: Motion Matching databases, schemas, Choosers (no Game
+Animation Sample), MetaHuman, ML Deformer, cloth, foot IK on slopes, Insights, and two calls added
+after the run (the retargeter's `snap_bone_to_ground` step, the base cost bias Pose Search tag);
+remaining `[verify]` marks are those.
