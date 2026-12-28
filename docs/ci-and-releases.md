@@ -195,7 +195,8 @@ pointing at this repository, and hook steps read the index through them.
   - A partial run reports per skill instead (`scripts/skill-coverage.mjs`). GitHub's comment
     compares the whole repository, so there the skipped suites would count as 0%.
     - `coverage-comment` posts one comment, updated once a push's tests pass: each core skill whose
-      suite ran, next to its figure in the latest successful `main` run. Nothing else is comparable.
+      suite ran, next to its figure in the latest successful `main` run. When that report cannot be
+      downloaded, the comment says so and shows the PR's figures alone.
     - A fork or Dependabot PR gets the table in the `coverage` job summary only.
 - Python CI installs `tests/requirements-ci.txt` through uv, with hash checks and wheels only.
   `SKILLS_TEST_USE_SYSTEM_PYTHON=1` keeps tests and coverage in that verified environment. Local
