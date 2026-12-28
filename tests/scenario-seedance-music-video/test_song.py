@@ -7,6 +7,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
+# These helpers run ffmpeg.
 from helpers import make_master, make_music
 
 import song
