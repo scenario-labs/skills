@@ -13,8 +13,8 @@ import {
 } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import test from "node:test";
 import { fileURLToPath } from "node:url";
+import { test } from "vitest";
 import { buildReport, readGltf, report, turnPage } from "./preview-3d.mjs";
 
 const SCRIPT = fileURLToPath(new URL("./preview-3d.mjs", import.meta.url));
@@ -160,7 +160,7 @@ function box({ skinned = false, moves = 0, image, specks = false } = {}) {
 
 function workspace(t, bytes = box()) {
   const dir = mkdtempSync(join(tmpdir(), "preview-3d-test-"));
-  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  t.onTestFinished(() => rmSync(dir, { recursive: true, force: true }));
   const model = join(dir, "box.glb");
   writeFileSync(model, bytes);
   // The script's own temporary folder lands here, so a leftover is visible.
@@ -441,7 +441,8 @@ test("bad arguments stop before Blender", (t) => {
   assert.match(spaced.stderr, /Name the output folder/);
 });
 
-const live = { skip: BLENDER ? false : "Blender not found" };
+// blender-core.yml fails when one of these skips.
+const live = { skip: !BLENDER };
 const SIZE = 128;
 const fast = ["--size", String(SIZE), "--frames", "2", "--samples", "1"];
 const row = (text, name) =>

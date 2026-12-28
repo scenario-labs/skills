@@ -3,7 +3,7 @@
 // installs nothing, and so never runs the measuring job's dependencies with a
 // write token. That job's artifact is still read as untrusted data.
 //
-// The limits are the ones `pnpm style` fails on: scripts/check-style.sh reads
+// The limits are the ones `pnpm style` fails on: scripts/check-style.mjs reads
 // them from here, so this file is their only source.
 
 export const REPORT_VERSION = 1;
@@ -15,6 +15,24 @@ export const WORD_CAP = 2500;
 export const WORD_NOTICE = 2400;
 // The longest description that passes: a core one stays under 500 code points.
 export const DESCRIPTION_CAP = { core: 499, expert: 1024 };
+
+// Everything after the closing frontmatter `---`, without any later `---` line.
+export function bodyOf(text) {
+  let fences = 0;
+  const body = [];
+  for (const line of text.split("\n")) {
+    if (line === "---") {
+      fences++;
+      continue;
+    }
+    if (fences >= 2) body.push(line);
+  }
+  return `${body.join("\n")}\n`;
+}
+
+// What `LC_ALL=C.UTF-8 wc -w` counts, the command AGENTS.md gives authors. A
+// word made only of non-ASCII characters, such as a lone arrow, counts.
+export const countWords = (text) => text.split(/\s+/).filter(Boolean).length;
 
 const NAME = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const SHA = /^[0-9a-f]{40}$/;
