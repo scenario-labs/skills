@@ -67,9 +67,9 @@ returns, never one from memory.
    `model_descript-lipsync-v2-5`). No hit: stop and report.
 2. `model_schema_get` with that id.
 3. Check the source clip: one person, face visible and at least 64 px tall, speaking or at rest.
-4. Make the new voice track at the clip's length or close to it. Trim silence at both ends. Read
-   both durations with `asset_get`: they decide the `syncMode`.
-5. `upload_asset` the video and the audio (see the `scenario` skill) for their asset ids.
+4. Make the new voice track at the clip's length or close to it. Trim silence at both ends.
+5. `upload_asset` each local file (see the `scenario` skill) for its asset id. Then read both
+   durations with `asset_get`: they decide the `syncMode`.
 6. `model_run` with `dry_run=true` and
    `{"video": "asset_v", "audio": "asset_a", "syncMode": "remap"}`. Unattended, run only inside a
    budget or count the task states; otherwise report the price and stop.

@@ -98,7 +98,7 @@ be edited, rigged or imported as geometry. On these members the splat is an inte
   creatures: bipeds, quadrupeds, winged or tailed subjects. A rigid prop gets an unusable skeleton:
   leave `rig` off for props.
 - `animations` requires `rig`. Pass an array even for one clip. The four names are fixed: `walk`,
-  `run`, `jump`, `idle`. The clips loop.
+  `run`, `jump`, `idle`. The clips are made to loop, and the engine turns looping on.
 - A clip the skeleton cannot play is left out without an error. Walk, run and jump need legs. Count
   the clips in the returned file before promising them.
 - `enablePbr` adds roughness and metallic maps and leaves the base color unchanged.
@@ -158,7 +158,8 @@ check only when the brief depends on that property.
   count to report (no field sets it), joints in `gltf.skins` (22 in one run, 35 on a fox) and skin
   weights summing to 1.
 - Clips: names, frame counts and lengths in `gltf.animations` (they vary by subject: idle 2.54 s and
-  1.63 s, walk 1.67 s and 0.96 s in two runs). First and last keyframes equal means the clip loops.
+  1.63 s, walk 1.67 s and 0.96 s in two runs). Equal first and last keyframes mean the clip can loop
+  without a jump. glTF stores no loop flag: turn looping on in the engine and watch the seam.
 - Look at frames of each clip: on the fox the rig drove the tail as a leg, so one hind leg stayed
   still in the walk and the tail tip tore. That needs a new rig or a fix in a DCC. The draft cannot
   show this, since it has no rig.

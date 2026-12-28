@@ -85,7 +85,8 @@ Everything that is not movement has a field. Do not write it into the prompt.
   true the clip came back longer than asked in every run: 4.0 s for 3 asked (at 24 and at 30 fps)
   and 5.2 s for 5. A loop clip keeps the root on the spot and its last pose lands on the second
   frame (frame 0 is a rest pose). To fit a set length, read the returned length and set the engine's
-  loop range to it, or ask for `loop` false and close the loop in the engine.
+  loop range from the second frame to the last, or ask for `loop` false and close the loop in the
+  engine.
 - In place or traveling is the `moveInPlace` field alone, never prompt wording: the same walk prompt
   moved the Hips bone 0.000 m horizontally in place (0.057 m of vertical bob) and 4.1 m forward when
   false.
@@ -147,8 +148,8 @@ only inside the task's budget or count; otherwise report both prices.
    job id, re-called with `pending_job_ids` on timeout. Never send a second `model_run` for a job
    still in flight. On `no_match` from discovery, stop and report.
 6. `asset_display` the result, then `asset_download`. Check three things before delivery: the bones
-   sit inside the arms and legs, the last frame flows into the first, and the root stays in place.
-   If the take misses the action, rerun: there is no seed to adjust.
+   sit inside the arms and legs, the last frame flows into the second (frame 0 is a rest pose), and
+   the root stays in place. If the take misses the action, rerun: there is no seed to adjust.
 
 ## Check the result
 

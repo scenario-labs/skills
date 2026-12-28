@@ -87,8 +87,8 @@ The voice field cannot hold a clone, so the read is made first and passed as `au
    stay inside the task's budget or count, else report the price and stop. Listen: names, pacing,
    pronunciation. Keep its asset id, `asset_speech`.
 2. `upload_asset` the presenter still to get `asset_photo`.
-3. `recommend` with `capability="img2video"`, `features=["audio"]`, and the job as `prompt`. Take
-   the Turbo member for the draft (re-discover its id each session). On `no_match`, stop and report.
+3. `search` with `target="models"`, `query="heygen"`, `public=true`. Take the Avatar Turbo member
+   for the draft (re-discover its id each session). No hit: stop and report.
 4. `model_schema_get`: confirm `image`, `audio`, `motionPrompt`, `motionExpressiveness`.
 5. `model_run` with `dry_run=true` and
    `parameters={"image": "asset_photo", "audio": "asset_speech", "motionExpressiveness": "less", "motionPrompt": "Seated, relaxed shoulders, small open-palm gestures, eyes on the camera."}`.
