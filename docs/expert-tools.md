@@ -10,6 +10,8 @@ than the MCP server:
 - The MCP rules (MCP as the surface, `recommend` discovery, model ids) do not apply. The rest does,
   including the frontmatter, the 2500-word cap, house style, public content only, and the
   sibling-install sentence.
+- A family or skill that calls Scenario models (Photoshop, the Blender blockout skill) follows the
+  Scenario MCP rules for those steps.
 - In place of the tool reference, an application fact comes from the application's own documentation
   or source, or a plugin's public guide.
   - Read a value or feature-detect a call rather than assert a version or a default.
@@ -17,10 +19,10 @@ than the MCP server:
     <app>").
 - Descriptions follow the spec's 1024-character cap, not the 500-character target. Bodies may pass
   the 1000-word target. Both are the author's choice, kept until a live run shows what to trim.
-  - Draft a body to about 2300 words, so review fixes fit under the 2500 cap. A body already past
-    2300 trims before it grows.
 - Shipped scripts need no suite of their own under `tests/<name>/`: the behavior suites live in the
   author's build project and run against the application.
+  - A fix to a script's behavior adds a test to the family suite that fails without the fix: a live
+    one when the bug needs the application, where the family has live suites.
   - One suite per family, `tests/scenario-<app>-expert/` (the same file in each), imports every
     script with system Python and checks that each skill name a script uses to find the lead's
     `scripts/` exists. `pnpm skill-files` still parses every Python script.
@@ -49,6 +51,9 @@ than the MCP server:
     installed: file and log handling, locks, CLI entry points. A stand-in child process replaces the
     editor where one is spawned. Their leak checks fail on a handle left open, so a later edit
     cannot reopen one unnoticed.
+  - Photoshop's `tests/scenario-photoshop-expert/test_ps_offline.py` needs no application either: it
+    runs the job guard, the ExtendScript checks (reserved words, chained ternaries) and the
+    toolkits' pure helpers (History gates and recovery, colorway math, tiles) in `pnpm test`.
 - A link to a subfolder (`scripts/AgentKit/`, never `scripts/` itself) covers the files under it:
   these skills ship code trees an agent copies into a project whole.
 - cspell skips code, fenced and inline, and YouTube video ids. Prose is checked as everywhere else

@@ -58,7 +58,8 @@ This is the strongest install lever, and the one most ads skip.
 
 ## 6. Keep the end card alive
 
-- Light rays, a bobbing hero and a pulsing PLAY FREE button (`PA.drawEndCard` does this).
+- Light rays, a bobbing hero and a PLAY FREE button that pulses while a tap would open the store
+  (`PA.drawEndCard` does this).
 - PLAY FREE is the biggest thing on the card; Replay stays small.
 - The logo and hero are tappable too.
 

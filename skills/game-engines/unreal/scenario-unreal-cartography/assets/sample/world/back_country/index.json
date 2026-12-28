@@ -1,0 +1,31 @@
+{
+	"doc": "THE BACK COUNTRY, the sample's second region: added beside the first, which is frozen.",
+	"model": "draft",
+	"region": {
+		"id": "back_country",
+		"name": "Back Country",
+		"levels": [
+			6,
+			12
+		]
+	},
+	"parts": {
+		"shape.json": "the ground",
+		"places.json": "what stands on it",
+		"names.json": "the names and the legend"
+	},
+	"frame": {
+		"box": [
+			950,
+			50,
+			2700,
+			1350
+		]
+	},
+	"holds": [
+		"way_in",
+		"town",
+		"last_fight",
+		"elite_camp"
+	]
+}

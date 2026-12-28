@@ -22,14 +22,29 @@ the gap.
 
 ## Quick reference
 
-| Step                    | Call                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
-| ----------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Read the actual error   | `job_get` with `job_id`: the row carries `error` and `hint`, plus `modelId` (the model to exclude) and `cuCost` (what the failed run charged); `verbose=true` adds `metadata.input` with the exact prompt the job ran. Or read `error` and `hint` off the `jobs_wait` row                                                                                                                                                                                                                                       |
-| Confirm the charge      | `job_get`'s `cuCost` first; a policy block is typically refunded and failed jobs are reimbursed except xAI generations stopped by moderation (see `scenario`), but the reservation is not always released at once, so confirm later with `usage` bounded by `start_date` and `end_date` to the job's day and `include=["usages"]`, reading the per-type totals (the headline is project-lifetime; a team-gate screen shows as its own IP Detection line), and file the `job_id` with support if a charge stands |
-| Read the team's gate    | `teams_list`: the team row carries `ipDetectionEnforcement`; anything but `disabled` means a refusal naming intellectual-property risk is the team's own policy, screened before the run                                                                                                                                                                                                                                                                                                                        |
-| Find alternative models | `recommend` with the failed job's `capability` (`txt2img` for a text-to-image block, `img2img` with a reference in play, `img2video` for a clip animated from a still) plus the user's own words; set `max_cost_cu` a little above the failed row's `cuCost` per asset to stay in the cost band, and drop the failed `modelId` from the ranking yourself, since `recommend` has no exclusion argument                                                                                                           |
-| Price an alternative    | `model_run` with `dry_run=true`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
-| Re-test the same intent | One `model_run` per candidate, prompt unchanged, so the model stays the only variable                                                                                                                                                                                                                                                                                                                                                                                                                           |
+- **Read the actual error**: `job_get` with `job_id`: the row carries `error` and `hint`, plus
+  `modelId` (the model to exclude) and `cuCost` (what the failed run charged); `verbose=true` adds
+  `metadata.input` with the exact prompt the job ran. Or read `error` and `hint` off the `jobs_wait`
+  row
+- **Confirm the charge**:
+  - Read `job_get`'s `cuCost` first. A policy block is typically refunded, and failed jobs are
+    reimbursed except xAI generations stopped by moderation (see `scenario`).
+  - The reservation is not always released at once, so confirm later with `usage` and
+    `include=["usages"]`, bounded to the job's day: `start_date` at its first millisecond,
+    `end_date` at its last (`2026-03-31T23:59:59.999Z`).
+  - Read the per-type totals. A team-gate screen shows as its own IP Detection line.
+  - File the `job_id` with support if a charge stands.
+- **Read the team's gate**: `teams_list`: the team row carries `ipDetectionEnforcement`; anything
+  but `disabled` means a refusal naming intellectual-property risk is the team's own policy,
+  screened before the run
+- **Find alternative models**: `recommend` with the failed job's `capability` (`txt2img` for a
+  text-to-image block, `img2img` with a reference in play, `img2video` for a clip animated from a
+  still) plus the user's own words; set `max_cost_cu` a little above the failed row's `cuCost` per
+  asset to stay in the cost band, and drop the failed `modelId` from the ranking yourself, since
+  `recommend` has no exclusion argument
+- **Price an alternative**: `model_run` with `dry_run=true`
+- **Re-test the same intent**: One `model_run` per candidate, prompt unchanged, so the model stays
+  the only variable
 
 Four failures look alike and only the first is about wording: a provider moderation block, an IP
 Detection block from the team's own settings, a 403 Forbidden error (the plan does not include that

@@ -1,11 +1,12 @@
 """Playwright QA for a built playable.
 
 Usage: python3 qa.py <project_dir> [--speed 2]
-                    [--only hook,idle,touch_idle,active,fail,replay,cta,gate,lang,shots]  (the default: all)
+                    [--only hook,idle,touch_idle,active,fail,hold,replay,cta,gate,lang,shots]  (the default: all)
 
 Needs <project_dir>/qa_bot.py with:
   def active(snap, t) -> action      # a good player
   def fail(snap, t) -> action        # a player who loses (optional)
+  def hold(snap, t) -> action        # a player who holds one position from the first touch (optional)
   STORYBOARD = [(name, trigger)]     # active run; trigger: {"time": s} | {"snap": fn} |
                                      #   {"event": n, "nth": k, "delay": s, "data": {key: value | {">=": v}}}
                                      # v5: add "best": fn(snap) -> score and "window": s (default 1.5) to keep
@@ -33,7 +34,7 @@ The game exposes window.__qa() (snapshot with client-coordinate targets) and win
 Checks: the untouched hook moves within 1.5 s and stays silent, the idle run and a touch-once-then-idle
 run reach the end card (untouched: nothing plays, qa().progress stays 0, end card by 15 s; a started round's line
 holds at most 1.5 s), Replay restarts the game, the active run wins in 33-52 s, the fail run loses (within a quarter
-of the goal when the result reports score and goal), both the in-play pill
+of the goal when the result reports score and goal), the hold run wins (when qa_bot.hold is defined), both the in-play pill
 (PA.pillRect) and the end-card CTA call the network API, zero network
 requests, no console errors, file sizes under each network's limit. Writes qa/report.json and qa/*.png.
 A partial run (--only) writes qa/report_<only>.json and leaves the full report.json alone.
@@ -42,7 +43,8 @@ Every network that was built (dist/<net>/index.html) gets its own fake container
 (meta, moloco), ExitApi (google), mraid with a delayed ready and viewable (applovin, unity, mraid), Mintegral's
 gameReady / gameStart / install / gameEnd / gameRetry, Liftoff's postMessage, the playable SDK's openAppStore (pangle).
   cta    the pill and the end-card button call that network's CTA API (API map below); on FIRST_TAP_NO_STORE
-         the viewer's first tap must not; mintegral also checks
+         the viewer's first tap must not; with a pill and cfg.ctaPolicy.storeOpenCap 1, the end card must open
+         nothing after the pill did, then open the store on a fresh page; mintegral also checks
          gameReady at load, gameEnd at the end card and gameRetry on Replay; liftoff checks 'complete' at the end card
   gate   (GATED below) nothing runs before the container says viewable, it runs after,
          it pauses when the container hides the ad and resumes when it shows it again
@@ -74,7 +76,7 @@ from playwright.sync_api import TimeoutError as PlaywrightTimeoutError, sync_pla
 ap = argparse.ArgumentParser()
 ap.add_argument("project")
 ap.add_argument("--speed", type=float, default=2)
-ap.add_argument("--only", default="hook,idle,touch_idle,active,fail,replay,cta,gate,lang,shots")
+ap.add_argument("--only", default="hook,idle,touch_idle,active,fail,hold,replay,cta,gate,lang,shots")
 ap.add_argument("--timeout", type=float, default=95, help="max in-game seconds per run")
 args = ap.parse_args()
 root = Path(args.project).resolve()
@@ -158,12 +160,13 @@ window.gameRetry = function () { window.__cta.push('gameRetry'); };
 window.__fake.setViewable = function (v) { if (v) { if (window.gameStart) window.gameStart(); } else if (window.gameClose) window.gameClose(); };
 """
 # Liftoff's container listens for postMessage; the test page is top level, so window.open is stubbed (no real store tab)
+# (it returns a stand-in tab: null means a blocked popup, which the runtime does not count as a store open)
 LIFTOFF = """
 window.addEventListener('message', function (e) {
   if (e.data === 'download') window.__cta.push('postMessage:download');
   if (e.data === 'complete') window.__cta.push('postMessage:complete');
 });
-window.open = function () { window.__cta.push('window.open'); return null; };
+window.open = function () { window.__cta.push('window.open'); return {}; };
 """
 FAKES_BY_NET = {
     # "web" (local preview) gets both stand-ins, FbPlayableAd and ExitApi
@@ -206,10 +209,10 @@ def chromium(pw):
         return pw.chromium.launch(executable_path=exe[-1])
 
 
-def open_page(browser, net="web", viewport=PORTRAIT, speed=None, lang=None):
+def open_page(browser, net="web", viewport=PORTRAIT, speed=None, lang=None, log=None):
     ctx = browser.new_context(viewport=viewport, device_scale_factor=2, has_touch=False)
     page = ctx.new_page()
-    log = {"errors": [], "requests": []}
+    log = log or {"errors": [], "requests": []}  # a check that opens a second page passes the first one's log
     page.on("console", lambda m: log["errors"].append(f"{m.type}: {m.text}") if m.type == "error" else None)
     page.on("pageerror", lambda e: log["errors"].append(f"pageerror: {e}"))
     page.on("request", lambda r: log["requests"].append(r.url)
@@ -288,7 +291,7 @@ def run(browser, mode, shots=False):
             return {"tap_rel": (0.5, 0.55)}
         return None
     policy = {"active": getattr(bot, "active", None), "fail": getattr(bot, "fail", None),
-              "touch_idle": touch_once}.get(mode)
+              "hold": getattr(bot, "hold", None), "touch_idle": touch_once}.get(mode)
     taken, board = set(), (list(getattr(bot, "STORYBOARD_IDLE" if mode == "idle" else "STORYBOARD", []))
                            if shots else [])
     pending, best_scores = {}, {}          # v5: "best" storyboard frames still being chosen
@@ -425,13 +428,37 @@ def run(browser, mode, shots=False):
     return out
 
 
-def cta_check(browser, net):
-    ctx, page, log = open_page(browser, net, speed=6)
+def open_cta_page(browser, net, log=None):
+    ctx, page, log = open_page(browser, net, speed=6, log=log)
     # v4: cfg.ctaPolicy.pill === false means no in-play pill; the end card is then the only CTA to test
     # (without a pill, wait until the container lets the ad run, or the first tap would be ignored, not counted)
     page.wait_for_function("window.PA && PA.cfg && (PA.pillRect || ((PA.cfg.ctaPolicy || {}).pill === false"
                            " && window.__events.some(e => e.name === 'viewable')))", timeout=20000)
     page.wait_for_timeout(300)
+    return ctx, page, log
+
+
+def play_tap(page):
+    """One tap on the play area: the real move that a strict network's pill waits for."""
+    fx, fy = getattr(bot, "PLAY_TAP", (0.5, 0.55))
+    page.mouse.click(page.viewport_size["width"] * fx, page.viewport_size["height"] * fy)
+    page.wait_for_timeout(200)
+
+
+def tap_end_card(page):
+    """Waits for the end card and taps its button: the container's calls before the tap, then with it."""
+    page.wait_for_function("window.__events.some(e => e.name === %s)" % json.dumps(getattr(bot, "CTA_WAIT", "endcard")),
+                           timeout=60000)
+    page.wait_for_timeout(500)
+    end_calls = page.evaluate("window.__cta.slice()")  # what the container saw when the end card appeared
+    target = page.evaluate("window.__qa()").get("cta")
+    page.mouse.click(target["x"], target["y"])
+    page.wait_for_timeout(300)
+    return end_calls, page.evaluate("window.__cta.slice()")
+
+
+def cta_check(browser, net):
+    ctx, page, log = open_cta_page(browser, net)
     boot_calls = page.evaluate("window.__cta.slice()")  # what the container saw at load (Mintegral: gameReady)
     pill = page.evaluate("PA.pillRect")
     first_calls, pill_calls, held_calls = None, None, None
@@ -446,23 +473,14 @@ def cta_check(browser, net):
             page.mouse.click(pill["x"], pill["y"])
             page.wait_for_timeout(200)
             held_calls = page.evaluate("window.__cta.splice(0)")
-            fx, fy = getattr(bot, "PLAY_TAP", (0.5, 0.55))
-            page.mouse.click(vw * fx, vh * fy)
-            page.wait_for_timeout(200)
+            play_tap(page)
             held_calls += page.evaluate("window.__cta.splice(0)")
             pill = page.evaluate("PA.pillRect") or pill
     if pill:
         page.mouse.click(pill["x"], pill["y"])
         page.wait_for_timeout(200)
         pill_calls = page.evaluate("window.__cta.splice(0)")
-    page.wait_for_function("window.__events.some(e => e.name === %s)" % json.dumps(getattr(bot, "CTA_WAIT", "endcard")),
-                           timeout=60000)
-    page.wait_for_timeout(500)
-    end_calls = page.evaluate("window.__cta.slice()")  # what the container saw when the end card appeared
-    target = page.evaluate("window.__qa()").get("cta")
-    page.mouse.click(target["x"], target["y"])
-    page.wait_for_timeout(300)
-    calls = page.evaluate("window.__cta.slice()")
+    end_calls, calls = tap_end_card(page)
     retry_calls = None
     if net == "mintegral":
         rr = page.evaluate("PA.replayRect || null")
@@ -471,12 +489,22 @@ def cta_check(browser, net):
             page.wait_for_timeout(300)
             retry_calls = page.evaluate("window.__cta.slice()")
     out = {"boot_calls": boot_calls, "first_calls": first_calls, "held_calls": held_calls, "pill_calls": pill_calls,
-           "end_calls": end_calls, "calls": calls,
-           "retry_calls": retry_calls, "errors": log["errors"],
+           "capped_calls": None, "end_calls": end_calls, "calls": calls, "retry_calls": retry_calls,
            "events": events(page), "log": page.evaluate("window.__log || []"), "stamp": page.evaluate("PA.build"),
-           "pill": bool(pill),
-           "requests": [u for u in log["requests"] if u not in allowed_external(net)]}
+           "pill": bool(pill), "store_open_cap": page.evaluate("(PA.cfg.ctaPolicy || {}).storeOpenCap || 0")}
     ctx.close()
+    if pill and out["store_open_cap"] == 1:
+        # the pill spent the only open, so the end card tap above must have opened nothing. What the end card's
+        # button does with an open left is read on a fresh page: errors, requests and analytics count on both
+        out["capped_calls"] = calls
+        ctx, page, log = open_cta_page(browser, net, log)
+        play_tap(page)  # a strict network holds an untouched viewer's first tap, on the end card too
+        page.evaluate("window.__cta.splice(0)")
+        out["calls"] = tap_end_card(page)[1]
+        out["events"] += events(page)
+        ctx.close()
+    out["errors"] = log["errors"]
+    out["requests"] = [u for u in log["requests"] if u not in allowed_external(net)]
     return out
 
 
@@ -689,6 +717,8 @@ with sync_playwright() as pw:
         report["runs"]["active"] = run(browser, "active", shots="shots" in only)
     if "fail" in only and hasattr(bot, "fail"):
         report["runs"]["fail"] = run(browser, "fail")
+    if "hold" in only and hasattr(bot, "hold"):
+        report["runs"]["hold"] = run(browser, "hold")
     if "replay" in only:
         report["runs"]["replay"] = replay_check(browser)
     if "cta" in only:
@@ -742,11 +772,17 @@ if "fail" in R:
     _res = next((e.get("data") or {} for e in R["fail"]["events"] if e["name"] == "result"), {})
     if isinstance(_res.get("score"), (int, float)) and isinstance(_res.get("goal"), (int, float)) and _res["goal"] > 0:
         C["fail_path_ends_close"] = _res["score"] >= 0.75 * _res["goal"]
+if "hold" in R:
+    # a one-lane strategy is often what viewers try first: losing that way is a design defect QA should flag
+    C["hold_path_does_not_lose"] = R["hold"]["result"] == "win"
 for net, api in API.items():
     if f"cta_{net}" in R:
         C[f"cta_{net}_endcard_calls_{api}"] = api in R[f"cta_{net}"]["calls"]
         pc = R[f"cta_{net}"]["pill_calls"]
         C[f"cta_{net}_pill_calls_{api}"] = (pc is None and not R[f"cta_{net}"].get("pill")) or (pc is not None and api in pc)
+        capped = R[f"cta_{net}"]["capped_calls"]
+        if capped is not None:
+            C[f"cta_{net}_store_cap_holds"] = (pc + capped).count(api) <= 1  # one of the two taps at most
         if net in FIRST_TAP_NO_STORE:
             first = R[f"cta_{net}"]["first_calls"]
             C[f"cta_{net}_first_tap_never_opens_store"] = first is not None and api not in first
@@ -948,6 +984,9 @@ for net in API:
             except (KeyError, ValueError):
                 ok = False
         C[f"package_ok_{net}"] = ok
+for player in ("fail", "hold"):
+    if player in only and player not in R:
+        print(f"NOTE {player}: not tested, qa_bot.py defines no {player}()")
 full = only == set(ap.get_default("only").split(","))
 name = "report.json" if full else "report_" + "+".join(sorted(only)) + ".json"
 (qa_dir / name).write_text(json.dumps(report, indent=2))

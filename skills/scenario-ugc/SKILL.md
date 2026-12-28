@@ -31,15 +31,15 @@ a pick, per the `scenario` skill. Keep `search` for a member you can already nam
 generative model's id as a constant. Scenario's own single-purpose tool models are named outright
 below: there is exactly one of each, so discovering them would only re-derive a constant.
 
-| Lane                                | Route                                                                                                                                                                                                                                                                                          | Contract                                              |
-| ----------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------- |
-| Portrait plus speech audio          | Talking-avatar members (`img2video`)                                                                                                                                                                                                                                                           | `scenario-kling`                                      |
-| Existing footage, new words         | Lipsync members (`video2video`), audio or `text`, never both                                                                                                                                                                                                                                   | `scenario-kling`                                      |
-| Recorded delivery, different face   | Motion-control members (`video2video`, say "motion control" in the `recommend` prompt or lipsync members come back): character still plus the recording as driving `video`, `keepOriginalSound` keeps the voice; output lands at the member's own size, the still lending only its orientation | `scenario-kling`                                      |
-| Generated creator speaking natively | Native-audio video families (`txt2video`), dialogue in quotes with the delivery named (pace, tone, one gesture)                                                                                                                                                                                | `scenario-veo`, `scenario-seedance`, `scenario-kling` |
-| Faceless voiceover                  | B-roll clips (`txt2video`) plus TTS narration (`txt2audio`)                                                                                                                                                                                                                                    | `scenario-video`, `scenario-elevenlabs`               |
-| Product demo inserts                | Image-to-video off the uploaded product still                                                                                                                                                                                                                                                  | `scenario-product-shots`, `scenario-video`            |
-| Captions, cut, 9:16 master          | Assembly tool models; text cards as image layers                                                                                                                                                                                                                                               | `scenario-video-assembly`, `scenario-text-overlay`    |
+| Lane                                | Route                                                                                                                                                                                                                                                                                          | Contract                                           |
+| ----------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------- |
+| Portrait plus speech audio          | Talking-avatar members (`img2video`)                                                                                                                                                                                                                                                           | `scenario-kling`                                   |
+| Existing footage, new words         | Lipsync members (`video2video`), audio or `text`, never both                                                                                                                                                                                                                                   | `scenario-kling`                                   |
+| Recorded delivery, different face   | Motion-control members (`video2video`, say "motion control" in the `recommend` prompt or lipsync members come back): character still plus the recording as driving `video`, `keepOriginalSound` keeps the voice; output lands at the member's own size, the still lending only its orientation | `scenario-kling`                                   |
+| Generated creator speaking natively | Native-audio video families (`txt2video`), dialogue in quotes with the delivery named (pace, tone, one gesture)                                                                                                                                                                                | the picked family's own skill                      |
+| Faceless voiceover                  | B-roll clips (`txt2video`) plus TTS narration (`txt2audio`)                                                                                                                                                                                                                                    | `scenario-video`, `scenario-elevenlabs`            |
+| Product demo inserts                | Image-to-video off the uploaded product still                                                                                                                                                                                                                                                  | `scenario-product-shots`, `scenario-video`         |
+| Captions, cut, 9:16 master          | Assembly tool models; text cards as image layers                                                                                                                                                                                                                                               | `scenario-video-assembly`, `scenario-text-overlay` |
 
 Script in six spoken beats: hook (one concrete tension or result), context (why this speaker cares),
 product moment, proof (visible demo or a user-supplied fact), turn (objection answered or
@@ -61,23 +61,25 @@ generating; a cropped 16:9 master frames like television.
 ## Worked example: 25-second founder ad from a portrait
 
 1. Brief once: offer, platform, runtime, the facts the founder may claim, tone. Collect the portrait
-   and the real product photo, then run without stopping.
+   and the real product photo, then stop only for the script in step 3.
 2. Create this run's collection before the first generation (`collection_create`, catalog write
-   lane, `name` only), then `collection_add_assets` each keeper as it lands; its returned
-   `itemCount` is the receipt.
+   lane, `name` plus the scope pair), then `collection_add_assets` each keeper as it lands; its
+   returned `itemCount` is the receipt.
 3. Draft the six beats at about 60 words and confirm the wording with the user; the script is a
    claims surface, not just copy. Unattended, keep every line to wording the brief already supplied
    and cut any beat that would need a new claim.
 4. Voice: `upload_asset` the founder's recorded narration, or generate TTS per `scenario-elevenlabs`
    when they want a stand-in voice they approved.
-5. `recommend` with `capability="img2video"` and the brief in the user's words; pick from its ranked
-   list by input contract (a script-taking member when the speech exists only as text, an
-   audio-taking one when a recording exists), then by whether the member can be told not to burn in
-   captions: some hallucinate gibberish subtitles that no negative prompt suppresses, and the ones
-   with a switch cost several times more, which `recommend` prices for you.
+5. `recommend` with `capability="img2video"` and the brief in the user's words; on `no_match`, stop
+   and report. Pick from its ranked list by input contract (a script-taking member when the speech
+   exists only as text, an audio-taking one when a recording exists), then by whether the member can
+   be told not to burn in captions: some hallucinate gibberish subtitles that no negative prompt
+   suppresses, and the ones with a switch cost several times more, which `recommend` prices for you.
 6. `upload_asset` the portrait. Prompt the speaker's hands empty and the set free of products:
-   avatar members invent props and label type. `model_run` with `dry_run=true` first: avatar members
-   sit far apart on price, so quote before spending.
+   avatar members invent props and label type. Read `model_schema_get` for the pick, then
+   `model_run` with `dry_run=true` first: avatar members sit far apart on price, so quote before
+   spending. For every paid step: unattended, bill only inside a budget or count the task states;
+   otherwise report the prices and stop.
 7. Run for real with `wait=false`, then `jobs_wait` with the returned job id, re-called with
    `pending_job_ids` on timeout, never a second `model_run`.
 8. Demo insert: animate the uploaded product photo with an image-to-video member (`scenario-video`),
@@ -101,8 +103,8 @@ generating; a cropped 16:9 master frames like television.
     budget, because it yields no asset to file or audit and the gate stops being traceable; an
     invented product in the speaker's hands or legible generated type fails a clip exactly like
     label drift on the insert. Report spend by summing this run's own job records by job id:
-    `jobs_list` is project-scoped and over-reports, and `usage`'s headline figure is
-    project-lifetime.
+    `jobs_list` and `usage` cover the whole project and over-report, and an undated `usage` call
+    covers the last 31 days.
 
 ## Common mistakes
 

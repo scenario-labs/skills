@@ -66,6 +66,16 @@ FAR_FAIL = '''
 def fail(snap, t):  # one tap, then nothing: loses far from the goal
     return {"click": (100, 200)} if 0.4 <= t < 0.5 else None
 '''
+HOLD = '''
+
+def hold(snap, t):  # presses once at the starting position and holds it without moving again
+    return {"move": (0, 0)} if t >= 0.4 and snap["phase"] == "play" else None
+'''
+HOLD_NONE = '''
+
+def hold(snap, t):  # never touches: ends without a win result
+    return None
+'''
 STORY = '''
 
 STORYBOARD = [
@@ -343,6 +353,44 @@ class PartialRunTests(unittest.TestCase):
                          | {"cta_mintegral_replay_signals_gameRetry"})
         self.assertEqual(code, 1)
 
+    def test_a_store_cap_of_one_passes_and_tests_the_end_card_on_a_fresh_page(self):
+        project = new_project(self.tmp)
+        _, code, out = run_qa(project, "--only", "cta", faults=("store_cap_1",))
+        report = self.report(project, "cta")
+        self.assertEqual([k for k, v in report["checks"].items() if not v], [], out)
+        self.assertEqual(code, 0)
+        self.assertEqual([p.opens for p in fake_playwright.PAGES], [1, 1] * len(API))
+        self.assertTrue(all(p.endcard or p.net == "mintegral" for p in fake_playwright.PAGES))  # Mintegral replays
+        for net in API:
+            self.assertEqual(report["runs"][f"cta_{net}"]["store_open_cap"], 1)
+            self.assertIn(f"cta_{net}_store_cap_holds", report["checks"])
+
+    def test_without_a_cap_of_one_both_buttons_open_the_store_on_the_same_page(self):
+        project = new_project(self.tmp)
+        _, code, out = run_qa(project, "--only", "cta")
+        self.assertEqual(code, 0, out)
+        self.assertFalse([k for k in self.report(project, "cta")["checks"] if k.endswith("_store_cap_holds")])
+        self.assertEqual([p.opens for p in fake_playwright.PAGES], [2] * len(API))
+
+    def test_a_store_cap_of_one_hides_no_defect(self):
+        def dead(button):
+            return {f"cta_{n}_{button}_calls_{a}" for n, a in API.items()} | {"analytics_cta_sources_tracked"}
+
+        cases = {"dead_pill": dead("pill"), "dead_endcard_cta": dead("endcard"),
+                 "leaky_cap": {f"cta_{n}_store_cap_holds" for n in API},
+                 # signals sent after the pill opened the store: only the first page can miss them
+                 "silent_after_store": {"cta_mintegral_endcard_signals_gameEnd", "cta_liftoff_endcard_posts_complete",
+                                        "cta_mintegral_replay_signals_gameRetry"},
+                 # only the fresh page reaches its end card with no store open
+                 "endcard_leak": {"zero_network_requests", "no_console_errors"}}
+        for fault, expected in cases.items():
+            with self.subTest(fault), tempfile.TemporaryDirectory() as d:
+                project = new_project(d)
+                _, code, _ = run_qa(project, "--only", "cta", faults=("store_cap_1", fault))
+                checks = self.report(project, "cta")["checks"]
+                self.assertEqual({k for k, v in checks.items() if not v}, expected)
+                self.assertEqual(code, 1)
+
     def test_an_ad_that_ignores_the_container_fails_the_gate(self):
         project = new_project(self.tmp)
         _, code, _ = run_qa(project, "--only", "gate", faults=("ignores_gate",))
@@ -471,21 +519,73 @@ class PartialRunTests(unittest.TestCase):
 
     def test_a_fail_run_far_from_the_goal_fails_ends_close(self):
         project = new_project(self.tmp, bot=BOT + FAR_FAIL)
-        _, code, _ = run_qa(project, "--only", "fail")
+        _, code, out = run_qa(project, "--only", "fail")
         checks = self.report(project, "fail")["checks"]
         self.assertTrue(checks["fail_path_loses"])
         self.assertFalse(checks["fail_path_ends_close"])
+        self.assertNotIn("NOTE", out)  # the bot has no hold(), but --only left it out
         self.assertEqual(code, 1)
 
     def test_a_bot_without_fail_or_length_uses_the_default_window(self):
         project = new_project(self.tmp, bot=BOT)
-        _, code, _ = run_qa(project, "--only", "active,fail")
-        rep = self.report(project, "active+fail")
+        _, code, out = run_qa(project, "--only", "active,fail,hold")
+        rep = self.report(project, "active+fail+hold")
         self.assertEqual(set(rep["runs"]), {"active"})
         self.assertTrue(rep["checks"]["active_wins"])
         # the fake game ends in about 2 s, far under the default 33 to 52 s
         self.assertFalse(rep["checks"]["active_length_33_52s"])
         self.assertNotIn("fail_path_loses", rep["checks"])
+        self.assertNotIn("hold_path_does_not_lose", rep["checks"])
+        self.assertIn("NOTE fail: not tested, qa_bot.py defines no fail()", out)
+        self.assertIn("NOTE hold: not tested, qa_bot.py defines no hold()", out)
+        self.assertEqual(code, 1)
+
+    def test_a_hold_bot_that_wins_passes_and_reports_its_result(self):
+        project = new_project(self.tmp, bot=BOT + FAIL + HOLD)
+        _, code, out = run_qa(project, "--only", "hold", faults=("holding_scores",))
+        rep = self.report(project, "hold")
+        self.assertEqual(rep["runs"]["hold"]["result"], "win")
+        self.assertIs(rep["checks"]["hold_path_does_not_lose"], True)
+        self.assertIn("PASS hold_path_does_not_lose", out)
+        self.assertIn("hold: result=win", out)
+        self.assertEqual(code, 0)
+        self.assert_one_held_press()
+
+    def test_a_hold_bot_that_loses_is_flagged(self):
+        project = new_project(self.tmp, bot=BOT + FAIL + HOLD)
+        _, code, out = run_qa(project, "--only", "hold")
+        rep = self.report(project, "hold")
+        self.assertEqual(rep["runs"]["hold"]["result"], "lose")
+        self.assertIs(rep["checks"]["hold_path_does_not_lose"], False)
+        self.assertIn("FAIL hold_path_does_not_lose", out)
+        self.assertIn("hold: result=lose", out)
+        self.assertEqual(code, 1)
+        self.assert_one_held_press()
+
+    def assert_one_held_press(self):
+        """The finger went down once and stayed down until the round ended."""
+        log = fake_playwright.PAGES[0].mouse_log
+        self.assertEqual(sum(1 for e in log if e[0] == "down"), 1)
+        self.assertEqual(log.count(("up",)), 1)
+        self.assertEqual(log[-1], ("up",))
+
+    def test_a_hold_bot_without_a_result_fails(self):
+        project = new_project(self.tmp, bot=BOT + FAIL + HOLD_NONE)
+        _, code, _ = run_qa(project, "--only", "hold")
+        rep = self.report(project, "hold")
+        self.assertIsNone(rep["runs"]["hold"]["result"])
+        self.assertIs(rep["checks"]["hold_path_does_not_lose"], False)
+        self.assertEqual(code, 1)
+
+    def test_a_full_run_includes_hold_when_the_bot_defines_it(self):
+        project = new_project(self.tmp, bot=BOT + FAIL + HOLD + STORY)
+        _, code, out = run_qa(project)
+        rep = json.loads((project / "qa" / "report.json").read_text(encoding="utf-8"))
+        self.assertIn("hold", rep["runs"])
+        self.assertEqual(rep["runs"]["hold"]["result"], "lose")
+        self.assertIs(rep["checks"]["hold_path_does_not_lose"], False)
+        self.assertIn("FAIL hold_path_does_not_lose", out)
+        self.assertNotIn("NOTE", out)  # the bot defines both fail() and hold()
         self.assertEqual(code, 1)
 
 

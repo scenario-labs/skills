@@ -155,8 +155,8 @@ listings, timestamps, or `search`.
    sometimes the wrong move ([references/lane-schemas.md](references/lane-schemas.md)). Sheet via
    the grid maker, `transparent` background or a color when the brief is opaque; preview via
    sequence-to-video as GIF; the assembler has no background parameter, so a deliverable GIF takes
-   opaque frames already on its field. `asset_download` frames with `format="png"` and the preview
-   with `format="gif"`, and omit `format` on a video asset, which rejects `mp4`.
+   opaque frames already on its field. `asset_download` frames with `format="png"`; omit `format` on
+   the GIF preview, which `png` flattens to one frame, and on a video asset, which rejects `mp4`.
 
 ## Common mistakes
 

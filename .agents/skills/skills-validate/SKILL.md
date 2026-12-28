@@ -103,24 +103,35 @@ check `(cd "$RUN" && claude mcp list)`. Without the CLI use the subagent route b
   Scenario server:
 
   ```bash
-  cd "$RUN" && claude -p --setting-sources user,project \
+  GUARDS='{}'
+  SETTINGS="${CLAUDE_CONFIG_DIR:-$HOME/.claude}/settings.json"
+  if [ -f "$SETTINGS" ]; then
+    GUARDS=$(jq -c '{permissions: {deny: (.permissions.deny // []), ask: (.permissions.ask // [])}, sandbox: (.sandbox // {})}' "$SETTINGS") && [ -n "$GUARDS" ] || exit 1
+  fi
+  cd "$RUN" && claude -p --setting-sources project --settings "$GUARDS" \
     --append-system-prompt "$(cat "$RUN/contract.md")" \
     --allowedTools "mcp__<server> Read Write Edit Bash" \
     --output-format json "$(cat "$RUN/task.md")" < /dev/null | tee "$RESULT"
   ```
 
   Use the server name `claude mcp list` printed, normalized the way tool prefixes are: dots and
-  spaces become underscores, so `claude.ai Scenario` is `mcp__claude_ai_Scenario`. The child loads
-  the skills from `$RUN/.claude/skills/` and never sees this repository, though
-  `--setting-sources user,project` (which a user-scope connector needs) also carries the user's
-  plugins and hooks into it. Watch the transcript for injected noise. For a quarantined fork enforce
-  step 1 of `skills-pr-handle` instead. Its scripts run only in the container.
+  spaces become underscores, so `claude.ai Scenario` is `mcp__claude_ai_Scenario`. The child never
+  sees this repository. For a quarantined fork enforce step 1 of `skills-pr-handle` instead. Its
+  scripts run only in the container.
+  - Never add `user` to `--setting-sources`: a personal copy in `~/.claude/skills/` wins over the
+    copy under test in `$RUN/.claude/skills/`. It also carries the user's plugins and hooks in.
+    `--settings "$GUARDS"` brings back only the user's deny rules, ask rules and sandbox. An ask
+    rule refuses the call, since nobody can answer.
+  - claude.ai connectors load without it. A server added with `claude mcp add --scope user` does
+    not: pass its definition with `--mcp-config <file>`, and keep that file outside `$RUN`.
+  - After the run, check the child's session transcript. It must show the skill under test loaded (a
+    `Base directory for this skill` line) or its `SKILL.md` read, and every such path must be inside
+    `$RUN`. No such line, or a path outside, makes the run void.
   - `Edit` lets the tester fix its own run files; without it, it ships defects it already found.
   - `< /dev/null` keeps a stdin warning out of the JSON.
 
-- **Local-only expert run** (the task makes no Scenario call): no server is needed. Run with
-  `--setting-sources project`, drop `mcp__<server>` from `--allowedTools`, and name no team or
-  project in the task.
+- **Local-only expert run** (the task makes no Scenario call): no server is needed. Drop
+  `mcp__<server>` from `--allowedTools`, and name no team or project in the task.
 
 - **Subagent** when the CLI is unavailable or the list has no connected Scenario server. Spawn a
   fresh agent with the contract, the task, and the run directory path (Claude Code can use its
@@ -143,7 +154,8 @@ names for the version the skill targets, the correct flow is the lead's loop (ch
 gates, review renders or captures, audits), and the model-id and MCP bullets below do not apply.
 
 - **Objective met.** The artifacts exist and satisfy the criteria from step 2. Open them; do not
-  take the tester's word for it.
+  take the tester's word for it. For a mesh, create `$BUNDLE` (step 6) first, then build the 3D
+  preview and look at it.
 - **Real names only.** Every tool and parameter the tester used exists. One invented name is a fail.
 - **Correct flow.** The loop the skill under test teaches. For a generation task that is discovery
   (none for a model the skill names), `model_schema_get`, `model_run`, then `jobs_wait` re-called
@@ -172,19 +184,26 @@ its own mistake.
 ## 6. Prepare the evidence
 
 After the tester exits, create `BUNDLE=$(mktemp -d "${TMPDIR:-/tmp}/skill-evidence-XXXXXX")` outside
-the run. Write `$BUNDLE/report.md` from the template below. Copy only reviewed evidence beside it.
-Follow [Validation evidence](../../../docs/validation-evidence.md) for media, benchmarks, redaction
-and upload commands. Only the grader publishes. Never give GitHub credentials to the tester.
+the run. Write `$BUNDLE/report.md` from the template below (`draft.md` for a 3D report). Copy only
+reviewed evidence beside it. Follow [Validation evidence](../../../docs/validation-evidence.md) for
+media, benchmarks, redaction and upload commands. Only the grader publishes. Never give GitHub
+credentials to the tester.
 
 - Keep only public content (AGENTS.md). Omit signed URLs, private paths, team and project details.
 - Use filenames and public identifiers. For local-only work, say so and omit the three id columns.
 - For `--plan-only`, label calls as planned, include the graded plan and leave the evidence table
   empty. Never present a planned result as an observation.
+- **3D gate.** When the verdict rests on a mesh, including one from an earlier run, the report shows
+  it: orbitable mesh, matched views, turntable, counts and import check. Without them the verdict is
+  not publishable. Build them with `node scripts/preview-3d.mjs <model.glb> "$BUNDLE/<name>"` from
+  the repository, then `report.md` with `node scripts/preview-3d.mjs --report "$BUNDLE"`
+  ([3D: show the object](../../../docs/validation-evidence.md#3d-show-the-object)).
 - For a rerun, state the earlier verdict, change and fresh result. Distinguish a fix from a retest.
 
 ## 7. Publish and verify
 
-- **`--no-post`** overrides every destination. Print the report and local path. Upload nothing.
+- **`--no-post`** overrides every destination. Print the report (for 3D, its `draft.md`) and local
+  path. Upload nothing.
 - **Selected issue**. Follow `scenario-report` for deduplication and redaction. Publish an issue
   artifact only after approval of the exact text and files. Return its verified URL.
 - **PR**. Publish the report and its evidence together as `validation-<skill>-<live|plan>`. Return
@@ -225,6 +244,7 @@ Objective met: yes/no. <one sentence on what the agent produced>
 | ----- | -------- | ------ | -------- | ---- |
 
 <Caption and Markdown reference for each selected file, or benchmark table>
+<3D: a "3D-PREVIEW <name>" line for each mesh, or "No mesh involved" (plans too)>
 
 ### Defects
 
