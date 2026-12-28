@@ -63,7 +63,7 @@ console commands, commandlets and UAT. The offline layers of the modules run wit
 ## Install
 
 ```bash
-npx skills add scenario-labs/skills --skill scenario-unreal-expert scenario-unreal-expert scenario-unreal-animation scenario-unreal-buildings scenario-unreal-cartography scenario-unreal-cinematics scenario-unreal-gameplay scenario-unreal-lighting-rendering scenario-unreal-materials scenario-unreal-performance scenario-unreal-pipeline-automation scenario-unreal-sites scenario-unreal-vfx scenario-unreal-world-building
+npx skills add scenario-labs/skills --skill scenario-unreal-expert scenario-unreal-animation scenario-unreal-buildings scenario-unreal-cartography scenario-unreal-cinematics scenario-unreal-gameplay scenario-unreal-lighting-rendering scenario-unreal-materials scenario-unreal-performance scenario-unreal-pipeline-automation scenario-unreal-sites scenario-unreal-vfx scenario-unreal-world-building
 ```
 
 The installer puts the skills side by side, which the specialists need: they import the lead skill's
