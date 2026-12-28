@@ -742,6 +742,19 @@ test("holds the Photoshop plugin's skill to its own repository", (t) => {
   assert.ok(!style().includes(PLUGIN));
 });
 
+test("holds the After Effects plugin's skill to its own repository", (t) => {
+  const { write, style } = repo(t);
+  const repository = "https://github.com/scenario-labs/after-effects-plugin";
+  const note = (url) =>
+    `The \`scenario-after-effects\` tools. It installs from ${url}; \`skill_get\` cannot fetch it.\n`;
+  write(SKILL, skill(note(PLUGIN_REPO)));
+  failsPlugin(style, `${SKILL}: names scenario-after-effects`, repository);
+  write(SKILL, skill(note(repository)));
+  assert.ok(!style().includes(PLUGIN));
+  write(SKILL, skill("See `scenario-after-effects-expert`."));
+  assert.ok(!style().includes(PLUGIN));
+});
+
 test("fails when a plugin-repository skill has a folder here", (t) => {
   const { write, style } = repo(t);
   write(
