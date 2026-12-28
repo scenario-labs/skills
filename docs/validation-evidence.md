@@ -36,11 +36,12 @@ Never upload the directory wholesale.
 | 3D               | Orbitable mesh, matched views, turntable MP4, counts, import check     |
 | Benchmark        | Markdown table with baseline, candidate, units, sample count and delta |
 
-Label previews. Verify audio by listening and 3D by opening the model in the test environment.
-Record what passed separately from what the preview shows. For benchmarks, give the task, revisions,
-environment, repeat count, aggregation and failures. Compare like inputs. Keep quotes and measured
-consumption separate per [the protocol](application-test.md#rules-learned-from-past-runs). Include
-small sanitized CSV or JSON samples in fenced blocks.
+Label previews. Verify audio by listening and 3D by opening the model in the test environment. When
+nobody listened, say so in the report and name what was measured instead. Record what passed
+separately from what the preview shows. For benchmarks, give the task, revisions, environment,
+repeat count, aggregation and failures. Compare like inputs. Keep quotes and measured consumption
+separate per [the protocol](application-test.md#rules-learned-from-past-runs). Include small
+sanitized CSV or JSON samples in fenced blocks.
 
 For example, make a ten-second audio preview without overwriting the original:
 

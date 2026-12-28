@@ -162,3 +162,6 @@ pricing, and config fields differ from image training, and a license notice appl
 Voice cloning starts from the same `recommend_training` call with `modality: "voice"` and
 `dataset_shape: "short_audio"` or `"long_audio"`; the returned `type` feeds `model_create` the same
 way.
+
+A real person's voice needs that person's consent, before the upload. Unattended, when the task does
+not state it, stop and report.

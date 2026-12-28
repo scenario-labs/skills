@@ -1734,6 +1734,7 @@ vsplat
 vsync
 washi
 wdth
+webgl
 webrtc
 webtoon
 webtoons

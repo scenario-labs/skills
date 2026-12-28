@@ -103,8 +103,8 @@ generating; a cropped 16:9 master frames like television.
     budget, because it yields no asset to file or audit and the gate stops being traceable; an
     invented product in the speaker's hands or legible generated type fails a clip exactly like
     label drift on the insert. Report spend by summing this run's own job records by job id:
-    `jobs_list` is project-scoped and over-reports, and `usage`'s headline figure is
-    project-lifetime.
+    `jobs_list` and `usage` cover the whole project and over-report, and an undated `usage` call
+    covers the last 31 days.
 
 ## Common mistakes
 
