@@ -69,8 +69,9 @@ glass was cut from the edge of a blown disc, thicker and duller toward its middl
 (page). A clear single sheet is a modern window.
 
 **An opaque pane is dark inside.** Two houses had panes as opaque bodies with a glow: no light came
-in by them, and each room was lit by its doors and its broken panes. Three ways, none in the engine;
-the first worked once offline, bars drawn on the floor, the room 5.3 stops under the day outside:
+in by them, and each room was lit by its doors and its broken panes. Three ways, the first two never
+in the engine; the first worked once offline, bars drawn on the floor, the room 5.3 stops under the
+day outside:
 
 1. **The pane is a mesh of its own that casts no shadow and stands out of the light's scene** (its
    shadow off, out of the ray tracing scene and of the distance fields), thin and see-through,

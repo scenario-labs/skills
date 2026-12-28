@@ -22,7 +22,8 @@ words and orders; a survey or a trade body is better, and wins.
   [Purlin](https://en.wikipedia.org/wiki/Purlin)
 - **Rafters.** Rafters "extend from the ridge or hip to the wall plate, downslope perimeter or
   eave". A jack rafter is "a shortened rafter such as landing on a hip rafter". "The foot of a hip
-  rafter lands on a dragon beam." [Rafter](https://en.wikipedia.org/wiki/Rafter)
+  rafter lands on a dragon beam." There is "not always a ridge board or beam where the rafter tops
+  meet". [Rafter](https://en.wikipedia.org/wiki/Rafter)
 - **Birdsmouth.** A "seat cut" rests on the top plate and a "heel cut" lies parallel to the wall;
   "no more than one third of the depth of the rafter should be removed".
   [Birdsmouth joint](https://en.wikipedia.org/wiki/Birdsmouth_joint)
@@ -32,8 +33,8 @@ words and orders; a survey or a trade body is better, and wins.
   [Joist](https://en.wikipedia.org/wiki/Joist)
 - **Frames.** Timbers are "jointed together with various joints, commonly and originally with lap
   jointing, and then later pegged mortise and tenon joints". Braces are "slanting beams giving extra
-  support between horizontal or vertical members of the timber frame".
-  [Timber framing](https://en.wikipedia.org/wiki/Timber_framing)
+  support between horizontal or vertical members of the timber frame". Posts and studs are "fitted
+  using tenons" into the sill. [Timber framing](https://en.wikipedia.org/wiki/Timber_framing)
 - **Stairs.** "Side stringers are sometimes dadoed to receive risers and treads." A newel is "a
   large baluster or post used to anchor the handrail"; "it extends below the floor and subfloor to
   the bottom of the floor joists". "Treads often require two balusters"; where a baluster does not
@@ -43,13 +44,16 @@ words and orders; a survey or a trade body is better, and wins.
 
 ## Timber frame and daub
 
-- **Timbers.** Timbers run from 15 to 30 cm. The wall is as thick as its timbers.
+- **Timbers.** Timbers run from 15 to 30 cm. The wall is as thick as its timbers. The German house
+  "usually has a foundation of stone, or sometimes brick, perhaps up to several feet" high; "in
+  urban areas, the ground floor was formerly built in stone and the upper floors in timber framing".
   [Timber framing](https://en.wikipedia.org/wiki/Timber_framing)
 - **Panels.** Staves stand 7 to 16 inches apart.
   [Wattle and daub](https://en.wikipedia.org/wiki/Wattle_and_daub)
 - **Manners and infill.** "Close studding is found in England, Spain and France." "Square paneling
   is typical of the Low German house, and is found in England." Panels are "plastered for warmth and
-  appearance". [Timber framing](https://en.wikipedia.org/wiki/Timber_framing)
+  appearance". One regional manner has walls "crossed by two rails between which the windows are
+  placed". [Timber framing](https://en.wikipedia.org/wiki/Timber_framing)
 - **Staves and daub.** "A continuous groove is cut along the middle of each inner face of the lower
   timber." "The staves are positioned into the holes and then sprung into the grooves." Daub is
   "often then whitewashed to increase its resistance to rain".

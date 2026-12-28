@@ -91,7 +91,8 @@ trestle and needs no crane.
 65 m of floor, 3.4 wide, 40 m over the water, in single trees:
 
 1. **Find what bears first**: a step of rock on each side. The cribs stand there, 14 and 22 m high,
-   loaded with stones, cut to the rock.
+   loaded with stones, cut to the rock. By the usual rule above their sides are 5 and 7.5 m at the
+   least.
 2. **Stacked arms**: on each crib four tiers of logs, each standing out past the one below, 11.3 m
    at the last. On the short side the bank's rock holds the longest.
 3. **Each arm is held by its root**: the tiers above, the floor and a roofed hut lie on it. An arm

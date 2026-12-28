@@ -88,6 +88,7 @@ A light test says nothing of a patch it was not run on: test each kind of roof i
   attic ([joinery.md](joinery.md)); cloth roofs and tents ([walls.md](walls.md)); a jetty on two
   sides ([shell.md](shell.md)); roofs of boards as studied
   ([roofing-boards-turf.md](roofing-boards-turf.md)).
-- **Tried once, offline, by one tester**: a mass stove, panes that let light in, wood with no
-  photograph ([timber.md](timber.md), 7). Weak: bark, the grain of the logs, the fire.
+- **Tried once, offline, by one tester**: a mass stove, panes that let light in. Weak: bark, the
+  fire. Wood with no photograph was tried twice, the grain cured the second time
+  ([timber.md](timber.md), 7).
 - **No method**: curved principals and crucks, bracket sets, paper screens.

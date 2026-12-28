@@ -70,11 +70,11 @@ the axes of the walls, not their faces.
   (page `profile` of scenario-unreal-buildings, "What is worked out from it"; without it: from each
   place the body can stand, the arm swung with its ball at 24 yaws and 3 pitches, the view 35
   degrees down, 10 down and 15 up if the game gives none, a ball of 0.12 m, and a view is cut under
-  about 0.7 of the arm; **under a flat ceiling lower than about 2.9 m the arm that rises is always
-  cut, a third of the views, and a larger room does not cure it: a shorter arm does**), and a small
-  house fails it: the sample's warm room is cut at 48%, its entry at 80%, where that project
-  asks 30. Make it one room and larger, or write the exception, its share and its cure in the plan,
-  as the sample does.
+  about 0.7 of the arm, shut under about 0.4; **under a flat ceiling lower than about 2.9 m the arm
+  that rises is always cut, a third of the views, and a larger room does not cure it: a shorter arm
+  does**), and a small house fails it: the sample's warm room is cut at 48%, its entry at 80%, where
+  that project asks 30. Make it one room and larger, or write the exception, its share and its cure
+  in the plan, as the sample does.
 - Draw the rooms as boxes, then openings, hearth, stairs ([joinery.md](joinery.md), 4), then the
   roof's ridge along the long side. Every room is reached; nothing cuts a post, a truss, a purlin or
   the ridge.
@@ -91,7 +91,7 @@ run inward from the axis of an eaves wall.
 - Rise of a course `c = 2 sqrt(r2 - (b/2)2)`: r 0.14, b 0.10 gives 0.26.
 - Long walls: axis of course n at `plinth + r + n c`. Cross walls: half a course higher, so they
   start on a half log or on higher stones.
-- **The first cross log is notched over the long sill like any other**: it would stand some 13 cm
+- **The first cross log is notched over the long sill like any other**: it would stand some 15 cm
   deep in it.
 - **A sill lies on the joint between two courses**: clear sill = `first axis + (k + 1/2) c + frame`,
   on the axes of its own wall. A clear height of `m c - 2 frames` puts the head on a joint too. With

@@ -36,24 +36,24 @@ to back in the wall between them.
 - **Open fire**: a curb of stones 0.9 to 1.5 m across, ash and clay 10 cm deep, no timber nearer
   than 0.6 m; a crane or hook from a beam 1.8 m over it.
 - **Flue** 0.25 to 0.35 m clear; stack 0.45 to 0.7 m a side outside.
-- **Height**: at least 0.9 m above where it leaves the roof and 0.6 above anything within 3 m of it
-  (a present building code: 3 feet, 2 feet, 10 feet). So a stack at the ridge is short, one at the
-  eave is tall and needs a stay. Older ones were lower: the sheet decides, the code is the safe
-  reading.
+- **Height**: at least 0.9 m above the highest point where it leaves the roof and 0.6 above anything
+  within 3 m of it (a present building code: 3 feet, 2 feet, 10 feet). So a stack at the ridge is
+  short, one at the eave is tall and needs a stay. Older ones were lower: the sheet decides, the
+  code is the safe reading.
 
 ### A mass stove in numbers
 
 One stove as it was made (offline, one tester; the figures his own, from no page), and the flaws
 seen. The same, as data: `stove` in [`log_house.json`](../assets/sample/log_house.json).
 
-| Part                      | Meters, over the floor                                                                                                                                                                                    |
-| ------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Body                      | 1.6 wide, 1.8 deep, 1.6 high, clay over stones, limewashed, corners rounded by some 2 cm; a ledge 3 cm proud under the mouth and one at the top                                                           |
-| Mouth, in the narrow face | 0.64 wide, sill at 0.80, arched, crown at 1.28; a chamber 0.95 deep behind it                                                                                                                             |
-| Shelf before the mouth    | None was made. The sill of the mouth or a slab 0.2 to 0.3 deep holds a pot (usual)                                                                                                                        |
-| Niche under the mouth     | 0.44 wide, from 0.15 to 0.52, 0.5 deep, for wood                                                                                                                                                          |
-| Flue                      | 0.5 square outside, **over the front of the chamber**, just behind the mouth, never at the back: smoke comes out of the chamber's mouth and rises there. A thicker foot 0.5 high where it leaves the body |
-| Bench                     | Along the side away from the door: 0.34 wide, 0.5 high. One sleeps on the body: it asks 0.8 m clear over it (usual)                                                                                       |
+| Part                      | Meters, over the floor                                                                                                                                                                                                            |
+| ------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Body                      | 1.6 wide, 1.8 deep, 1.6 high, clay over stones, limewashed, corners rounded by some 2 cm; a ledge 3 cm proud under the mouth and one at the top                                                                                   |
+| Mouth, in the narrow face | 0.64 wide, sill at 0.80, arched, crown at 1.28; a chamber 0.95 deep behind it                                                                                                                                                     |
+| Shelf before the mouth    | None was made. The sill of the mouth or a slab 0.2 to 0.3 deep holds a pot (usual)                                                                                                                                                |
+| Niche under the mouth     | 0.44 wide, from 0.15 to 0.52, 0.5 deep, for wood                                                                                                                                                                                  |
+| Flue                      | 0.5 square outside (the sample takes 0.55), **over the front of the chamber**, just behind the mouth, never at the back: smoke comes out of the chamber's mouth and rises there. A thicker foot 0.5 high where it leaves the body |
+| Bench                     | Along the side away from the door: 0.34 wide, 0.5 high. One sleeps on the body: it asks 0.8 m clear over it (usual)                                                                                                               |
 
 - **The fire**: embers on the floor of the chamber, under halfway in, three or four split logs,
   flames 12 to 26 cm high from different points, the lamp among them, behind the lip of the mouth.

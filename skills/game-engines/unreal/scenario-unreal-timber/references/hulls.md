@@ -5,7 +5,8 @@ A ship, a barge on its slip, a wreck. A timber trade: members and matter are in
 
 **Status.** One ship of 36 m made and walked **offline**, with renders looked at: 2,770 pieces, 941
 own meshes, 5.4 M own triangles, 1,331 boxes, made in 20 s, some 104 MB in the engine by ratio (an
-estimate). **Never seen nor walked in the engine.** The method was tried on that hull alone.
+estimate). **This hull was never seen nor walked in the engine.** A ship on cribs stood in a camp
+there since ([log-works.md](log-works.md)).
 
 ## 1. The form, then the timbers
 

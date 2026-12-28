@@ -29,7 +29,7 @@ dovetails. "(page)": [sources.md](sources.md); "(usual)": the trade's order of m
 
 **Built, from the footing up.**
 
-1. **Plinth**: 0.15 to 0.6 m of the region's masonry (usual; page for its reason).
+1. **Plinth**: 0.2 to 0.6 m of the region's masonry (usual; page for its reason).
 2. **Sill beam** (sole plate) bedded on the plinth, halved at the corners. The posts and studs are
    "fitted using tenons" into it (page, summary).
 3. **Posts**: one at each corner, one each side of a door, one at each bay, no further apart than a
@@ -42,7 +42,7 @@ dovetails. "(page)": [sources.md](sources.md); "(usual)": the trade's order of m
 7. **Braces**: from a corner post to the sill or to the plate, at about 45 degrees, straight or
    curved (usual). A brace takes the place of the studs it crosses: the studs stop on it.
 8. **Infill**: upright staves "positioned into the holes and then sprung into the grooves" (page),
-   wattle woven between them, daub pressed through "to cover it to a 25 mm thickness" (page). The
+   wattle woven between them, daub pressed through until it covers them by about 25 mm (usual). The
    panel is one piece, a little thinner than the timbers.
 9. **A gable**: the frame carries on above the tie beam with studs up to the rafters (usual). A rail
    lies at the level of the plates, between the corner posts. Each stud above it is cut on the slope
@@ -90,11 +90,11 @@ upper story that stands out over the lower one) sheds the wall below: [shell.md]
 **Signs.** A stone wall to the window sills, or the whole ground story in stone, and a frame above
 it. The line between the two is level and is a timber: the sill beam.
 
-**Built.** "A foundation of stone ... perhaps up to several feet (a couple of meters) high"; "in
-urban areas, the ground floor was formerly built in stone and the upper floors in timber framing"
-(page). The stone is a rubble wall with its own corners, jambs and heads. The frame is the frame
-above, on its sill beam, flush with the outer face of the stone (usual). The stone is thicker: it
-shows a ledge inside, or the floor hides it.
+**Built.** "A foundation of stone ... perhaps up to several feet" high; "in urban areas, the ground
+floor was formerly built in stone and the upper floors in timber framing" (page). The stone is a
+rubble wall with its own corners, jambs and heads. The frame is the frame above, on its sill beam,
+flush with the outer face of the stone (usual). The stone is thicker: it shows a ledge inside, or
+the floor hides it.
 
 **An opening** takes the trade of the part it stands in. One that crosses the line (a door through a
 low base) has stone jambs below the line and posts above, under a head rail. The ledge stops each
@@ -119,7 +119,7 @@ to its head: nobody frames a strip. The entry says the least height (`least_abov
 
 **Built, from the footing up.**
 
-1. **Plinth** or pier stones, 0.15 to 0.3 m (page).
+1. **Plinth** or pier stones, 0.2 to 0.3 m (page).
 2. **Sill logs**, the stoutest, on two opposite walls; the first logs of the other two walls lie
    half a log higher, notched over them (usual).
 3. **Courses**: logs of 0.25 to 0.3 m (page), butt and top turned end for end from course to course
@@ -205,7 +205,7 @@ and towers: [log-works.md](log-works.md).
 
 **Built, from the footing up.**
 
-1. **Plinth**, 0.15 to 0.45 m (usual), and a sill beam.
+1. **Plinth**, 0.2 to 0.45 m (usual), and a sill beam.
 2. A light **frame**: corner posts, studs at about 18 inches (457 mm) between centers (page), a
    plate.
 3. **Boards**, feather edged, "7 inches (178 mm) with a bottom edge of about 20 mm and a top edge of
@@ -244,8 +244,7 @@ For houses drawn from a brief. The common words (`study`, `signs`, `layers`, `pl
 `walls` of scenario-unreal-stone.
 
 - The frame's plate is its own top rail; on logs it is the last log. The sill beam is seen outside
-  and not inside. A frame stands "on top of low masonry walls to raise them off the wet ground"
-  (page).
+  and not inside. A frame stands on a low masonry wall, off the wet ground (usual).
 
 | Layer     | Builds                                            | Driven by                        |
 | --------- | ------------------------------------------------- | -------------------------------- |

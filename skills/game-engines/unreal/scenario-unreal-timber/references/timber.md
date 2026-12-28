@@ -9,8 +9,8 @@ shelter with its palisade, two whole houses: grain, sawn ends, silver outside an
 iron, holes in the cover, frames, brick, slates and thatch hold from 1.5 to 40 m. Offline, mended
 since and not seen there again: stains and moss read from three sides. Whole sites since, walked: a
 town, a mill, a camp ([houses.md](houses.md), [log-works.md](log-works.md)). Never looked at:
-charred wood, ridges of tile, lead and boards, blunt breaks of a stake. `[not yet built]`: curved
-principals; what other pages mark so.
+charred wood near the eye (one burned lodge stands in the camp), ridges of tile, lead and boards,
+blunt breaks of a stake. `[not yet built]`: curved principals; what other pages mark so.
 
 ## 1. The order, and the words of a plan
 

@@ -6,12 +6,12 @@ laid as instances. Near a player, take the second. Signs, laps and edges are the
 
 ## Laid as real pieces
 
-Seen in the engine on trial levels: slates and thatch, sound and with holes. Ridges of tile, lead
-and boards: made, never looked at.
+Seen in the engine on trial levels: slates and thatch, sound and with holes. On a camp since:
+shingles. Ridges of tile, lead and boards: made, never looked at.
 
-1. **A sound slope is a whole number of patches** of 1.4 m2 (24 slates or 48 shingles in one shared
-   mesh), drawn in by a few hundredths. Eave, verge and head are forms of their own: no unit is cut
-   one by one, a patch is one instance.
+1. **A sound slope is a whole number of patches** of 1.4 m2 (24 slates in one shared mesh; 48
+   shingles in theirs, its area by their own exposure), drawn in by a few hundredths. Eave, verge
+   and head are forms of their own: no unit is cut one by one, a patch is one instance.
 2. **The patch has a closed bed**: its laths and a bed of lime under them (a slater torches his roof
    from within), lapping the next patch's by 1.5 to 3 cm. No ray of 36,677 passed under slates, none
    through a slope of thatch. Patches of slates alone, on open laths, let 109 of 36,733 through:
@@ -129,7 +129,8 @@ and boards: made, never looked at.
   covering roofs, and a street of detached buildings comes out mixed;
 - surface, thickness and edge say one thing;
 - water runs off every edge: no spot of the covering without a lower one beside it, and every open
-  edge at least 0.1 m past the wall under it (usual);
+  edge past the wall under it by its covering's own least (slate 0.05 m, stone slate 0.075), by 0.1
+  m where the covering names none (usual);
 - the covering is whole over the building;
 - no wall pokes through the covering;
 - every meeting of covering and masonry has its junction;
