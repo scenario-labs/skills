@@ -16,6 +16,13 @@ load it with `skill_get` (Scenario MCP) or ask the user to install it
 (https://github.com/scenario-labs/skills#install); unattended, proceed from tool schemas and flag
 the gap. A skill not published yet is a gap to say, not to hide.
 
+**Without the trunk**, make the sound building first as separate pieces, each with a name, a solid
+and a place. Its law of bearing, short: a piece is carried when its lower part touches the ground or
+a **carried** piece. A neighbor of its course carries nothing. A facing stone needs a bed under a
+third of its length, or its whole tail in the core.
+
+**The engine** (import, level, pictures): scenario-unreal-expert.
+
 **This skill is the method, not its code**: the tools are written in the project, in plain Python,
 from the pages.
 

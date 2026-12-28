@@ -3,7 +3,7 @@
   "form": {
     "worn": "the dial, as in profile.json: state new, lived_in, worn, abandoned, ruin; nature none, edges, taking_back",
     "events": "in order; `from` is the side or member that failed, `to` where it lies, `left_with` who took what away",
-    "bays": "a state a bay, 0 nearly whole to 4 nearly down; no two neighbours alike",
+    "bays": "a state a bay, 0 nearly whole to 4 nearly down; no two neighbors alike",
     "lines": "share of the matter's own figure (page age); null: true lines",
     "free": "what stays clear of stone and plant; widths come from the profile's `way` and `body`"
   },
@@ -54,7 +54,7 @@
         {
           "what": "poles and door taken for another house",
           "from": "room_2",
-          "left_with": "neighbours"
+          "left_with": "neighbors"
         }
       ],
       "bays": { "north": [1, 3, 2], "south": [0, 1] },
@@ -111,7 +111,7 @@
       },
       "walls": {
         "rot": "lowest two logs of the shaded side",
-        "grey": "where rain reaches",
+        "gray": "where rain reaches",
         "brown": "under what is left of the eave"
       },
       "growth": {
