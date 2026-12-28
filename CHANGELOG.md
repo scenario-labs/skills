@@ -1,5 +1,27 @@
 # Changelog
 
+## [0.67.0](https://github.com/scenario-labs/skills/compare/skills-v0.66.0...skills-v0.67.0) (2026-12-28)
+
+
+### Features
+
+* **scenario-mischief:** add the Mischief low-cost video family skill ([#573](https://github.com/scenario-labs/skills/issues/573)) ([607b58e](https://github.com/scenario-labs/skills/commit/607b58ea1fdffc9372fba7c76b12a7518dbaff71))
+* **skills:** add 3D, rigging and lip sync skills ([#637](https://github.com/scenario-labs/skills/issues/637)) ([95204e3](https://github.com/scenario-labs/skills/commit/95204e32185aaecec1516953fe4c5f4d910deea0))
+
+
+### Bug Fixes
+
+* **scenario-playable-ads:** keep 3D steering and drawing alive mid-run ([#646](https://github.com/scenario-labs/skills/issues/646)) ([9e5ce46](https://github.com/scenario-labs/skills/commit/9e5ce46d0f7a31a87edcbd1b51233a757ca5df27))
+* **skills:** correct WebGL fallback, low-sun exposure and wear layer ([#643](https://github.com/scenario-labs/skills/issues/643)) ([62ed6df](https://github.com/scenario-labs/skills/commit/62ed6dfebf0ff6196e6d5f19343662dd026268a6))
+* **skills:** require consent for cloned voices, correct usage facts ([#641](https://github.com/scenario-labs/skills/issues/641)) ([de30f1f](https://github.com/scenario-labs/skills/commit/de30f1ff843e3545e39a56b580de345bdaf5e3c0))
+* **tooling:** keep a PR with many 3D reports loading ([#638](https://github.com/scenario-labs/skills/issues/638)) ([12bb30b](https://github.com/scenario-labs/skills/commit/12bb30b2f45d05a74c088889527807ecc32cea82))
+
+
+### Documentation
+
+* **agents:** add the rules learned from the last 50 merged PRs ([#640](https://github.com/scenario-labs/skills/issues/640)) ([32a5c9b](https://github.com/scenario-labs/skills/commit/32a5c9bbcffd3706da6710118bd6b6565ecbc030))
+* **skills:** name checks for light, distance haze and water ([#621](https://github.com/scenario-labs/skills/issues/621)) ([d548973](https://github.com/scenario-labs/skills/commit/d5489731a9cf13c9cd30523d9e60d59e9406548d))
+
 ## [0.66.0](https://github.com/scenario-labs/skills/compare/skills-v0.65.0...skills-v0.66.0) (2026-12-28)
 
 
