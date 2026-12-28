@@ -522,6 +522,270 @@ describe("store button on release", () => {
   });
 });
 
+// A store button looks live exactly when a tap on it would open the store.
+describe("store button state", () => {
+  const PILL: [number, number] = [180, 75];
+  const PLAY: [number, number] = [100, 400];
+  const CARD: [number, number] = [180, 515]; // the end card's button
+  const STRICT = ["applovin", "unity", "mraid", "ironsource", "chartboost"];
+
+  // a game that shows the pill in play and the runtime's end card after it
+  async function game(
+    network: string,
+    cfg: Record<string, unknown> = {},
+    size: Record<string, number> = {},
+  ) {
+    const mraid = { ...fakeMraid(), open: vi.fn() };
+    const dapi = {
+      isReady: () => true,
+      isViewable: () => true,
+      addEventListener: vi.fn(),
+      openStoreUrl: vi.fn(),
+    };
+    const env = await loadRuntime({
+      network,
+      ...size,
+      win: network === "web" ? {} : { mraid, dapi },
+    });
+    let ended = false;
+    await boot(
+      env,
+      { ctaLabel: "GET IT", ...cfg },
+      makeGame({
+        draw: (c: unknown) =>
+          ended
+            ? env.PA.drawEndCard(c, { replay: () => (ended = false) })
+            : env.PA.draw.ctaPill(c, 200, 100, 320, 100),
+      }),
+    );
+    env.win.open.mockReturnValue({}); // the tab opened
+    const opens = () =>
+      env.win.open.mock.calls.length +
+      mraid.open.mock.calls.length +
+      dapi.openStoreUrl.mock.calls.length;
+    // draws one frame and says how each store button looks: "live" or "dimmed"
+    const looks = () => {
+      env.rec.calls.length = 0;
+      env.frame(16);
+      return env.rec.calls
+        .filter((c) => c.k === "fillText" && c.a[0] === "GET IT")
+        .map((c) => (c.alpha === 1 ? "live" : "dimmed"));
+    };
+    const end = () => {
+      ended = true;
+      env.PA.emit("endcard");
+    };
+    looks();
+    // the buttons assistive technology finds now, in the order they first appeared
+    const buttons = () => env.canvas.children.filter((b: any) => !b.hidden);
+    const says = () =>
+      buttons().map((b: any) =>
+        b.textContent === "GET IT" && b.attrs["aria-disabled"] === "false"
+          ? "live"
+          : "dimmed",
+      );
+    return { env, opens, looks, end, buttons, says };
+  }
+
+  it.each(STRICT)(
+    "%s lights the pill right after the first drag, when a tap on it opens the store",
+    async (network) => {
+      const { env, opens, looks } = await game(network);
+      expect(looks()).toEqual(["dimmed"]);
+      expect(env.PA.net.ctaReady("pill")).toBe(false);
+      env.pointer("pointerdown", ...PLAY);
+      env.pointer("pointermove", 140, 430);
+      env.pointer("pointerup", 140, 430);
+      expect(looks()).toEqual(["live"]);
+      expect(env.PA.net.ctaReady("pill")).toBe(true);
+      env.tap(...PILL);
+      expect(opens()).toBe(1);
+    },
+  );
+
+  it("taps on the pill alone never light it on a strict network", async () => {
+    const { env, opens, looks } = await game("applovin");
+    for (let i = 0; i < 3; i++) {
+      env.tap(...PILL);
+      expect(looks()).toEqual(["dimmed"]);
+    }
+    expect(opens()).toBe(0);
+  });
+
+  it("a game asking from inside the first tap is told that this tap opens nothing", async () => {
+    const env = await loadRuntime({
+      network: "applovin",
+      win: { mraid: fakeMraid() },
+    });
+    const seen: boolean[] = [];
+    await boot(
+      env,
+      {},
+      makeGame({ onDown: () => seen.push(env.PA.net.ctaReady()) }),
+    );
+    env.frame(16);
+    env.tap(...PLAY);
+    env.tap(...PLAY);
+    expect(seen).toEqual([false, true]);
+  });
+
+  it.each(["web", "applovin"])(
+    "%s dims the end card button and the pill once storeOpenCap is reached",
+    async (network) => {
+      const { env, opens, looks, end } = await game(network, {
+        ctaPolicy: { storeOpenCap: 2 },
+      });
+      env.tap(...PLAY);
+      end();
+      for (const n of [1, 2]) {
+        expect(looks()).toEqual(["live"]);
+        env.tap(...CARD);
+        expect(opens()).toBe(n);
+      }
+      expect(looks()).toEqual(["dimmed"]);
+      expect(env.PA.net.ctaReady("endcard")).toBe(false);
+      env.tap(...CARD);
+      expect(opens()).toBe(2);
+      env.tap(180, 576); // Replay still works
+      expect(looks()).toEqual(["dimmed"]); // the pill of the next round
+      env.tap(...PILL);
+      expect(opens()).toBe(2);
+    },
+  );
+
+  it("stays live after a blocked popup, which gives its slot back", async () => {
+    const { env, looks, end } = await game("web", {
+      ctaPolicy: { storeOpenCap: 1 },
+    });
+    end();
+    looks();
+    env.win.open.mockReturnValueOnce(null);
+    env.tap(...CARD);
+    expect(looks()).toEqual(["live"]);
+    env.tap(...CARD);
+    expect(looks()).toEqual(["dimmed"]);
+  });
+
+  it("the end card of an untouched viewer lights on the first tap, which opens nothing", async () => {
+    const { env, opens, looks, end } = await game("unity");
+    end();
+    expect(looks()).toEqual(["dimmed"]);
+    env.tap(...CARD);
+    expect(opens()).toBe(0);
+    expect(looks()).toEqual(["live"]);
+    env.tap(...CARD);
+    expect(opens()).toBe(1);
+  });
+
+  it("the side panel button follows the same rules", async () => {
+    const { env, opens, looks } = await game(
+      "applovin",
+      { ctaPolicy: { storeOpenCap: 1 } },
+      { width: 1280, height: 720 },
+    );
+    const side: [number, number] = [1111, 360];
+    expect(looks()).toEqual(["dimmed", "dimmed"]); // the panel, then the pill
+    env.tap(640, 500);
+    expect(looks()).toEqual(["live", "live"]);
+    env.tap(...side);
+    expect(opens()).toBe(1);
+    expect(looks()).toEqual(["dimmed", "dimmed"]);
+  });
+
+  it("a network without rules shows live buttons from the first frame", async () => {
+    const { looks, end } = await game("web");
+    expect(looks()).toEqual(["live"]);
+    end();
+    expect(looks()).toEqual(["live"]);
+  });
+
+  it("tells assistive technology the label, and disabled exactly while dimmed", async () => {
+    const { env, looks, end, buttons } = await game("applovin", {
+      ctaPolicy: { storeOpenCap: 1 },
+    });
+    const says = () =>
+      buttons().map((b: any) => [b.textContent, b.attrs["aria-disabled"]]);
+    expect(says()).toEqual([["GET IT", "true"]]);
+    env.tap(...PLAY);
+    looks();
+    expect(says()).toEqual([["GET IT", "false"]]);
+    end();
+    looks();
+    env.tap(...CARD);
+    looks();
+    expect(says()).toEqual([["GET IT", "true"]]);
+  });
+
+  it("announces each store button on screen with its own state", async () => {
+    const { env, opens, looks, end, buttons, says } = await game(
+      "unity",
+      {},
+      { width: 1280, height: 720 },
+    );
+    end();
+    env.tap(640, 700); // the first tap, on no button: the end card is live, the panel still waits for a move
+    expect(looks()).toEqual(["dimmed", "live"]); // the panel, then the end card
+    expect(says()).toEqual(looks());
+    const [panel, card] = buttons();
+    panel.fire("click");
+    expect(opens()).toBe(0);
+    card.fire("click");
+    expect(opens()).toBe(1);
+    expect(env.events("cta")[0].data.source).toBe("endcard");
+  });
+
+  it("announces nothing while no store button is on screen", async () => {
+    const { looks, end, says } = await game("web", {
+      ctaPolicy: { pill: false },
+    });
+    expect(says()).toEqual([]);
+    end();
+    looks();
+    expect(says()).toEqual(["live"]);
+  });
+
+  it("drops the end card's button from the announcement after Replay", async () => {
+    const { env, looks, end, buttons } = await game("web");
+    const [pill] = buttons();
+    end();
+    looks();
+    const [card] = buttons();
+    expect(card).not.toBe(pill);
+    env.tap(180, 576); // Replay
+    looks();
+    expect(buttons()).toEqual([pill]);
+    card.fire("click"); // a late press on a button that is gone
+    expect(env.win.open).not.toHaveBeenCalled();
+  });
+
+  it("a press through assistive technology is a tap under the same store rules", async () => {
+    const { env, opens, looks, end, buttons } = await game("applovin", {
+      ctaPolicy: { storeOpenCap: 1 },
+    });
+    buttons()[0].fire("click"); // the first tap, and no move
+    buttons()[0].fire("click");
+    expect(opens()).toBe(0);
+    expect(env.events("firstTouch")).toHaveLength(1);
+    expect(env.PA.input.plays).toBe(0);
+    end();
+    looks();
+    buttons()[0].fire("click");
+    expect(opens()).toBe(1);
+    buttons()[0].fire("click");
+    expect(opens()).toBe(1);
+    expect(env.events("ctaCapped")).toHaveLength(1);
+  });
+
+  it("a press through assistive technology does nothing while the ad is hidden", async () => {
+    const { env, opens, buttons } = await game("web");
+    env.doc.hidden = true;
+    env.doc.fire("visibilitychange");
+    buttons()[0].fire("click");
+    expect(opens()).toBe(0);
+    expect(env.PA.input.taps).toBe(0);
+  });
+});
+
 describe("end and retry signals", () => {
   it("signals gameEnd once per round and gameRetry only after an end", async () => {
     const gameEnd = vi.fn(),

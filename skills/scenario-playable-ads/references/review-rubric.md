@@ -98,7 +98,7 @@ Draw the CTA pill from the first frame, dimmed, and hold its tap until the first
 the pill until then satisfies C3 and breaks C1. The runtime does this on the strict networks:
 `PA.draw.ctaPill` dims the pill until `PA.net.ctaReady("pill")`, and a held tap emits `ctaHeld`, on
 which a game may show a short line such as "Sort one first". There the first tap never opens the
-store, so when it is also the first real move the pill unlocks on the second tap.
+store, so when it is also the first real move the pill lights up and the second tap opens the store.
 
 ## The verdict
 
