@@ -31,10 +31,9 @@ export function bodyOf(text) {
 }
 
 // What `LC_ALL=C.UTF-8 wc -w` counts, the command AGENTS.md gives authors. A
-// word made only of non-ASCII characters, such as a lone arrow, counts. wc also
-// splits on U+2060, which \s leaves out.
-export const countWords = (text) =>
-  text.split(/[\s\u2060]+/).filter(Boolean).length;
+// word made only of non-ASCII characters, such as a lone arrow, counts. GNU and
+// uutils wc disagree on rare separators such as U+2060, so no count matches both.
+export const countWords = (text) => text.split(/\s+/).filter(Boolean).length;
 
 const NAME = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const SHA = /^[0-9a-f]{40}$/;

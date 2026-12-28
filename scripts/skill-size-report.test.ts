@@ -77,22 +77,21 @@ const skill = (name, words, description = 100, expert = false) => ({
 });
 
 test("the body and its count are what AGENTS.md's awk and wc print", () => {
-  const text =
-    "---\nname: x\n---\n\nintro\n\n---\n\nafter a rule → here a\u2060b\n";
+  const text = "---\nname: x\n---\n\nintro\n\n---\n\nafter a rule → here\n";
   const awk = execFileSync(
     "awk",
     ["BEGIN { fm = 0 } /^---$/ { fm++; next } fm >= 2 { print }"],
     { input: text, encoding: "utf8" },
   );
   assert.equal(bodyOf(text).trimEnd(), awk.trimEnd());
-  // Under C.UTF-8 a lone arrow is a word, and a word joiner splits one.
+  // A lone arrow is a word under C.UTF-8.
   const wc = execFileSync("wc", ["-w"], {
     input: awk,
     env: { ...env, LC_ALL: "C.UTF-8" },
     encoding: "utf8",
   });
-  assert.equal(countWords(bodyOf(text)), 8);
-  assert.equal(Number(wc), 8);
+  assert.equal(countWords(bodyOf(text)), 6);
+  assert.equal(Number(wc), 6);
 });
 
 test("descriptions count code points, and an unreadable one counts 0", () => {
