@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.66.0](https://github.com/scenario-labs/skills/compare/skills-v0.65.0...skills-v0.66.0) (2026-12-28)
+
+
+### Features
+
+* **skills:** add audio model family skills ([#630](https://github.com/scenario-labs/skills/issues/630)) ([626731f](https://github.com/scenario-labs/skills/commit/626731f87fff193d789faf4749078e61d6f47424))
+* **skills:** add image model family skills ([#628](https://github.com/scenario-labs/skills/issues/628)) ([c98ef9f](https://github.com/scenario-labs/skills/commit/c98ef9f92724d9e67bf03c653b4361caeb80bd5b))
+* **skills:** add new members and budget rules to model family skills ([#627](https://github.com/scenario-labs/skills/issues/627)) ([0cd44fc](https://github.com/scenario-labs/skills/commit/0cd44fc0fa57473a78f1fa0438576fd58fd24f10))
+* **skills:** add video model family skills ([#629](https://github.com/scenario-labs/skills/issues/629)) ([422d84a](https://github.com/scenario-labs/skills/commit/422d84a18a8ba78333db08847a6f3c1766c0c354))
+
 ## [0.65.0](https://github.com/scenario-labs/skills/compare/skills-v0.64.0...skills-v0.65.0) (2026-12-27)
 
 
