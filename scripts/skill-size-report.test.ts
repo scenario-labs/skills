@@ -10,20 +10,22 @@ import {
 } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
-import test from "node:test";
 import { fileURLToPath } from "node:url";
+import { test } from "vitest";
 import {
   DESCRIPTION_CAP,
   DESCRIPTION_WARNING,
   MARKER,
   WORD_CAP,
   WORD_NOTICE,
+  bodyOf,
   changedSkills,
+  countWords,
   readReport,
   renderComment,
   renderSummary,
 } from "./lib/skill-size.mjs";
-import { bodyOf, countWords, descriptionChars } from "./skill-size-report.mjs";
+import { descriptionChars } from "./skill-size-report.mjs";
 
 const scripts = dirname(fileURLToPath(import.meta.url));
 const BASE = "a".repeat(40);
@@ -39,7 +41,7 @@ const skillText = (words, description = "Use when testing.") =>
 
 function repo(t) {
   const root = mkdtempSync(join(tmpdir(), "skills-size-"));
-  t.after(() => rmSync(root, { recursive: true, force: true }));
+  t.onTestFinished(() => rmSync(root, { recursive: true, force: true }));
   symlinkSync(join(scripts, "../node_modules"), join(root, "node_modules"));
   for (const file of [
     "skill-size-report.mjs",
@@ -74,7 +76,7 @@ const skill = (name, words, description = 100, expert = false) => ({
   description_chars: description,
 });
 
-test("the body is what check-style.sh's awk prints", () => {
+test("the body and its count are what AGENTS.md's awk and wc print", () => {
   const text = "---\nname: x\n---\n\nintro\n\n---\n\nafter a rule → here\n";
   const awk = execFileSync(
     "awk",
@@ -82,8 +84,14 @@ test("the body is what check-style.sh's awk prints", () => {
     { input: text, encoding: "utf8" },
   );
   assert.equal(bodyOf(text).trimEnd(), awk.trimEnd());
-  // A lone arrow is a word under C.UTF-8, as `pnpm style` counts it.
+  // A lone arrow is a word under C.UTF-8.
+  const wc = execFileSync("wc", ["-w"], {
+    input: awk,
+    env: { ...env, LC_ALL: "C.UTF-8" },
+    encoding: "utf8",
+  });
   assert.equal(countWords(bodyOf(text)), 6);
+  assert.equal(Number(wc), 6);
 });
 
 test("descriptions count code points, and an unreadable one counts 0", () => {

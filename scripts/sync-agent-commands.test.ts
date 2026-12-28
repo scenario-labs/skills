@@ -14,12 +14,12 @@ import {
 } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
-import test from "node:test";
+import { test } from "vitest";
 import { commands, syncCommands } from "./sync-agent-commands.mjs";
 
 function fixture(t) {
   const root = mkdtempSync(join(tmpdir(), "skills-commands-"));
-  t.after(() => rmSync(root, { recursive: true, force: true }));
+  t.onTestFinished(() => rmSync(root, { recursive: true, force: true }));
   for (const { name, argumentHint, explicitOnly } of commands) {
     const file = join(root, ".agents/skills", name, "SKILL.md");
     mkdirSync(dirname(file), { recursive: true });

@@ -10,8 +10,8 @@ import {
 } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
-import test from "node:test";
 import { fileURLToPath } from "node:url";
+import { test } from "vitest";
 
 const scripts = dirname(fileURLToPath(import.meta.url));
 const COPY = ".cursor/BUGBOT.md";
@@ -24,7 +24,7 @@ const env = Object.fromEntries(
 // A repo whose pre-commit hook regenerates the Bugbot copy, as husky does.
 function repo(t) {
   const root = mkdtempSync(join(tmpdir(), "skills-index-sync-"));
-  t.after(() => rmSync(root, { recursive: true, force: true }));
+  t.onTestFinished(() => rmSync(root, { recursive: true, force: true }));
   mkdirSync(join(root, "scripts"));
   for (const script of ["generate-bugbot.mjs", "sync-generated-index.mjs"]) {
     copyFileSync(join(scripts, script), join(root, "scripts", script));
