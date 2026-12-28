@@ -190,7 +190,7 @@ test("the report embeds the mesh, both previews and escaped counts", () => {
 
 test("the turn page needs no script or network and escapes the name", () => {
   const page = turnPage('<b>"&.glb', [Buffer.from("a"), Buffer.from("b")]);
-  assert.doesNotMatch(page, /<script|<b>|https?:|\son\w+=/);
+  assert.doesNotMatch(page, /<script|<b>|https?:|\son\w+=/i);
   assert.deepEqual(page.match(/aria-label="[^"]*"/g), [
     'aria-label="0 degrees"',
     'aria-label="180 degrees"',
