@@ -900,6 +900,14 @@
       "scenarioAgent": true
     },
     {
+      "name": "scenario-mischief",
+      "description": "Use when generating video with TBC's Mischief models on Scenario via MCP, or deciding whether a low-cost video model is good enough for a shot: animating a face or eye close-up, a flat 2D illustration, a calm slow-moving scene, or a slow transition between a start and an end image. Also use when a Mischief clip morphs, warps, comes back cropped, or sounds bad. Keywords: Mischief 1, Mischief 2, TBC, The Biological Computing Co, I2V, T2V, cheap, affordable, budget video.",
+      "group": "Video model families",
+      "path": "skills/scenario-mischief",
+      "expert": false,
+      "scenarioAgent": true
+    },
+    {
       "name": "scenario-magi",
       "description": "Use when generating video with Sand AI's MAGI models (MAGI-2) on Scenario via MCP: 4 to 30 second clips from a timed shot script, cuts that land on cue, spoken lines, exact on-screen text, a first and last frame, tagged image, video and audio references, a blockout or playblast turned into finished shots, game ads from an asset kit, or a job blocked by the content checker. Keywords: MAGI, MAGI 2, Sand AI, T2V, I2V, R2V, multi-shot, timed prompt, long video, dialogue, native audio.",
       "group": "Video model families",
