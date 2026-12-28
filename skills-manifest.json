@@ -757,7 +757,7 @@
     },
     {
       "name": "scenario-riverflow",
-      "description": "Use when generating or editing images with Sourceful Riverflow models on Scenario via MCP: brand and packaging images with text set from your own font files, edits or composites from up to ten reference images, transparent or solid-color backgrounds, thinking levels that trade time for quality, a scoring prompt or rubric that steers which candidate is returned, or output up to 4K. Keywords: Riverflow 2.5 Pro, 2.5 Fast, 2.0, Sourceful, custom fonts, label, txt2img, img2img.",
+      "description": "Use when generating or editing images with Sourceful Riverflow models on Scenario via MCP: brand and packaging images with label text in your own typeface or font file, edits or composites from up to ten reference images, transparent or solid-color backgrounds, thinking levels that trade time for quality, a scoring prompt or rubric that steers which candidate is returned, or output up to 4K. Keywords: Riverflow 2.5 Pro, 2.5 Fast, 2.0, Sourceful, custom fonts, label, txt2img, img2img.",
       "group": "Image model families",
       "path": "skills/scenario-riverflow",
       "expert": false,

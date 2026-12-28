@@ -1,6 +1,6 @@
 ---
 name: scenario-riverflow
-description: "Use when generating or editing images with Sourceful Riverflow models on Scenario via MCP: brand and packaging images with text set from your own font files, edits or composites from up to ten reference images, transparent or solid-color backgrounds, thinking levels that trade time for quality, a scoring prompt or rubric that steers which candidate is returned, or output up to 4K. Keywords: Riverflow 2.5 Pro, 2.5 Fast, 2.0, Sourceful, custom fonts, label, txt2img, img2img."
+description: "Use when generating or editing images with Sourceful Riverflow models on Scenario via MCP: brand and packaging images with label text in your own typeface or font file, edits or composites from up to ten reference images, transparent or solid-color backgrounds, thinking levels that trade time for quality, a scoring prompt or rubric that steers which candidate is returned, or output up to 4K. Keywords: Riverflow 2.5 Pro, 2.5 Fast, 2.0, Sourceful, custom fonts, label, txt2img, img2img."
 license: MIT
 ---
 
@@ -10,9 +10,9 @@ license: MIT
 
 Riverflow, Sourceful's image family on Scenario, generates from a prompt and edits or builds from
 reference images through the same member: the references decide which. Three inputs set it apart:
-text rendered in font files you supply, a thinking level that sets the effort spent on a result, and
-a scoring prompt and rubric that tell it how to pick among its own candidates. Discover members with
-`search` and treat `model_schema_get` as the contract.
+lettering copied from a picture of your typeface, a thinking level that sets the effort spent on a
+result, and a scoring prompt and rubric that tell it how to pick among its own candidates. Discover
+members with `search` and treat `model_schema_get` as the contract.
 
 Connection and the core loop: see the `scenario` skill in this repo; model-agnostic image work: the
 `scenario-image` skill. If a sibling skill named here is missing from your available skills, load it
@@ -36,14 +36,14 @@ differ on three caps:
 
 Jobs and the inputs that trigger them, on both members:
 
-| Job                                  | Inputs                                                        |
-| ------------------------------------ | ------------------------------------------------------------- |
-| Image from text                      | `prompt`                                                      |
-| Edit an image by instruction         | `referenceImages` with one image + `prompt`                   |
-| Build or combine from several images | `referenceImages` with several images + `prompt`              |
-| Exact text from your font files      | quoted string in `prompt` + `fontUrls` + `fontTexts`          |
-| Transparent or solid background      | `background: "transparent"`, or `"solid"` + `backgroundColor` |
-| Steer which candidate is returned    | `scoringPrompt`, `scoringRubric`                              |
+| Job                                  | Inputs                                                               |
+| ------------------------------------ | -------------------------------------------------------------------- |
+| Image from text                      | `prompt`                                                             |
+| Edit an image by instruction         | `referenceImages` with one image + `prompt`                          |
+| Build or combine from several images | `referenceImages` with several images + `prompt`                     |
+| Text in your own typeface            | quoted string in `prompt` + a lettering picture in `referenceImages` |
+| Transparent or solid background      | `background: "transparent"`, or `"solid"` + `backgroundColor`        |
+| Steer which candidate is returned    | `scoringPrompt`, `scoringRubric`                                     |
 
 Shared contract:
 
@@ -56,26 +56,37 @@ Shared contract:
 - `enhancePrompt`: off by default. When on, the member expands the instruction before generating.
 - One image per run. No seed, no mask, no negative prompt.
 
-## Exact text with your own fonts
+## Text in your own typeface
 
-`fontUrls` takes up to two links to font files (TTF, OTF, WOFF or WOFF2). They are URLs, not asset
-ids, so the files must be reachable by link. `fontTexts` holds the string to render in each font, in
-the same order: the first entry uses the first font. Each string is capped at 300 characters, and
-each font adds to the cost.
+Send a picture of the words, not a link to the font. `fontUrls` rarely sets the typeface: at
+authoring time, on Fast at `1K`, one of seven runs that relied on it matched the font file. The
+others came back in a serif or in another script. A direct link, a higher `thinkingLevel` and a
+`scoringPrompt` about the letterforms did not fix it.
 
-- Put the exact copy in quotes in `prompt`, give its place and size there, and repeat it in
-  `fontTexts`. Example: "The front of the bag shows the text \"North Field\" centered in large cream
-  lettering, set in the supplied font."
-- At authoring time (Fast, `1K`, 4:5, one script font link), two runs of that prompt returned "North
-  Field" once, spelled right, centered. A prompt that only said "the brand name sits centered in
-  large cream lettering" printed the font file's name, and the `fontTexts` string was absent.
-- The typeface is not guaranteed. Both of those runs came back in a heavy serif, not the script
-  font. Of two later runs (Fast, `1K`, 1:1, a direct link to a TTF, a one-word label), one matched
-  the script font letter for letter and one came back in a serif. Compare the output with a sample
-  of your font each time, and when the exact typeface matters, render the lettering in a compositing
-  step (see the `scenario-text-overlay` skill) and use this member for the surrounding scene.
-- Keep `enhancePrompt` off when the wording of the instruction matters.
-- Proofread the rendered strings before a batch.
+1. Render the exact words from the font file yourself, for example with Pillow: dark letters on
+   plain white, one line, the whole word inside the frame. Open the picture before using it. With no
+   font file, crop the wordmark from existing artwork.
+2. `upload_asset` the picture and add it to `referenceImages` after the product photo.
+3. In `prompt`, give the picture its role and quote the copy: "Image 2 shows the exact lettering of
+   the brand name. The label shows the text \"NORTH FIELD\" centered in large dark type, copying the
+   letterforms of image 2 exactly."
+4. Leave out `fontUrls` and `fontTexts`. With the picture and the font link together, one of two
+   runs fell back to a serif, and a font adds to the cost (it about doubled a `1K` Fast run).
+
+With the picture alone, four of four runs returned the right typeface (two fonts, Fast, `1K`,
+`low`). One of them deformed a letter with hairline strokes, so check each result:
+
+- Crop the lettering, enlarge it, and compare it letter by letter with your picture. A wrong
+  typeface or a deformed letter is a miss, even when the spelling is right.
+- After a miss, rerun the same payload inside the budget: there is no seed, so each run is a new
+  draw. Asking for larger type may help hairline strokes (untested).
+- The member redraws the letters, so weight and width can differ slightly from the font. When they
+  must be identical, generate the scene with a blank label and set the words in a compositing step
+  (see the `scenario-text-overlay` skill).
+
+Without a typeface to match, quote the copy in `prompt` and give its place and size. A prompt that
+only said "the brand name sits centered in large cream lettering", with a font link, printed the
+font file's name. Keep `enhancePrompt` off when the wording matters.
 
 ## Thinking and scoring
 
@@ -114,13 +125,13 @@ to rebuild the detail, and a high `resolution` (untested at authoring time).
 
 ## When to pick this family, when to look elsewhere
 
-Pick it when the copy must be set in a brand's own font, when the acceptance criteria can be written
-down as a rubric, or when one member must take many references and return up to 4K. It is a
+Pick it when a label must follow a brand's own lettering, when the acceptance criteria can be
+written down as a rubric, or when one member must take many references and return up to 4K. It is a
 general-purpose family; purpose-built tools form the second lane. Hard limits that decide:
 
 - a mask or a region-exact edit;
 - a seed, or several outputs in one run;
-- more than two custom fonts, or strings longer than 300 characters;
+- letterforms that must be identical to the font file, not redrawn;
 - more than ten references;
 - a cutout that must leave the subject pixel-identical, or an upscale of an existing file.
 
@@ -128,28 +139,29 @@ Run `recommend` with capability `txt2img` or `img2img` and the user's own words,
 from its answer. When two picks are close and the output matters, run one same-input test.
 Unattended, only inside the task's budget or count; otherwise report both prices.
 
-## Worked example: a label in the brand font, draft then final
+## Worked example: a label in the brand typeface, draft then final
 
 1. `search` with `target="models"`, `query="riverflow"`, `public=true`. Keep the two current hits,
    Fast and Pro, e.g. `model_sourceful-riverflow-2-5-fast` (a live hit at authoring time:
    re-discover each session, and skip any hit tagged Deprecated). No hit: stop and report.
 2. `model_schema_get` on both: confirm the caps in the table above.
-3. `upload_asset` the product photo (see the `scenario` skill). Host the font file at a link.
+3. Render "NORTH FIELD" from the brand's font file as dark letters on white and open the picture.
+   `upload_asset` it and the product photo (see the `scenario` skill).
 4. Draft on the Fast member: `model_run` with `dry_run=true` and
-   `parameters={"prompt": "Image 1 is the amber glass bottle to keep unchanged. Add a cream paper label on its front. The label shows the text \"NORTH FIELD\" centered in its upper half in large type, set in the supplied font.", "referenceImages": ["asset_bottle"], "fontUrls": ["https://example.com/fonts/Brand-Bold.woff2"], "fontTexts": ["NORTH FIELD"], "resolution": "1K", "thinkingLevel": "low"}`.
-   Read the cost. Unattended, run only inside a budget or count the task states; otherwise report
-   the price and stop. Then run it with `wait=false`.
+   `parameters={"prompt": "Image 1 is the amber glass bottle to keep unchanged, with the same background, lighting and framing. Image 2 shows the exact lettering of the brand name. Add a cream paper label on the front of the bottle. The label shows the text \"NORTH FIELD\" centered in large dark type, copying the letterforms of image 2 exactly. No other text on the label.", "referenceImages": ["asset_bottle", "asset_lettering"], "resolution": "1K", "aspectRatio": "1:1", "thinkingLevel": "low"}`,
+   with `aspectRatio` set to the photo's own ratio. Read the cost. Unattended, run only inside a
+   budget or count the task states; otherwise report the price and stop. Then run it with
+   `wait=false`.
 5. `jobs_wait` on the returned job id, re-called with `pending_job_ids` on timeout, never a second
-   `model_run`. `asset_display` the result and proofread the label. Compare its letterforms with a
-   sample of the font: when they differ and the typeface matters, set the lettering with
-   `scenario-text-overlay` instead.
+   `model_run` for the same draft. `asset_download` the result and compare the enlarged lettering
+   with your picture. On a miss, rerun step 4 inside the budget; out of budget, report the miss.
 6. Final on the Pro member: the same parameters with `"resolution": "4K"`, `"thinkingLevel": "high"`
    and
-   `"scoringPrompt": "Prefer the candidate where NORTH FIELD is fully legible and the bottle shape is unchanged."`.
-   `dry_run=true` first, under the same unattended rule, then run it and `jobs_wait` as in step 5.
-   With no seed the final is a new image: the draft validated the wording and the layout (the
-   typeface only if step 5 matched it), not the pixels. When the user wants that exact draft larger,
-   skip this step and enlarge it with an upscaler from `recommend` (`img2img`).
+   `"scoringPrompt": "Prefer the candidate where NORTH FIELD copies the letterforms of image 2 and the bottle shape is unchanged."`.
+   `dry_run=true` first, under the same unattended rule, then run it and check it as in step 5: the
+   lettering picture was not tested on Pro at authoring time. With no seed the final is a new image:
+   the draft validated the wording and the layout, not the pixels. When the user wants that exact
+   draft larger, skip this step and enlarge it with an upscaler from `recommend` (`img2img`).
 
 ## Check the result
 
@@ -160,8 +172,8 @@ check only when the brief depends on that property.
   `resolution` and the ratio, not the source.
 - Transparent background: open the PNG with PIL and confirm an alpha channel with transparent
   pixels.
-- Read the rendered string by eye against the quoted copy, letter by letter; compare the typeface
-  with a rendering of your font file only when the brief depends on that font.
+- Read the rendered string by eye against the quoted copy, letter by letter. When the brief names a
+  typeface, compare it with your lettering picture too.
 
 ## Replaced members
 
@@ -175,8 +187,8 @@ check only when the brief depends on that property.
 
 - **Reference images by order** (`referenceImages`, up to 4 on Fast, 10 on Pro): the product to keep
   and the parts to combine, each role named in the prompt.
-- **Font links and text** (`fontUrls`, `fontTexts`, up to 2 fonts): the exact copy on every image of
-  a series; the typeface itself can miss (see "Exact text with your own fonts").
+- **Lettering picture** (one entry of `referenceImages`): the same typeface on every image of a
+  series, with one picture per name (see "Text in your own typeface").
 - **Background** (`background`, `backgroundColor`): transparent, one solid color, or the original,
   held across a product set.
 - **Scoring** (`scoringPrompt`, `scoringRubric`): your acceptance criteria steer which candidate is
@@ -190,8 +202,9 @@ check only when the brief depends on that property.
 
 ## Common mistakes
 
-- Passing an asset id in `fontUrls`: it takes links to font files.
-- Giving `fontTexts` in a different order than `fontUrls`: the pairing is by position.
+- Trusting `fontUrls` for a brand typeface: it takes up to two links to font files (not asset ids),
+  paired by position with `fontTexts`, and it usually misses. Send a lettering picture instead.
+- Passing a render as the lettering picture without opening it: a long word can run past the frame.
 - Sending `4K` or `xhigh` to the Fast member: neither value is in its schema.
 - Carrying `superResolutionRefs`, `transparency` or `maxIterations` to the current members: those
   inputs belong to Riverflow 2.0. Use `background` and `thinkingLevel`.
