@@ -59,22 +59,24 @@ alternative only when the task allows another model.
 
 Before sending confidential or customer inputs, check the model's current compliance status on
 Scenario: `complianceMetadata.enterpriseStatus` in `model_get` (via `scenario_tool_execute_read`).
-Read it for both members, even to run one. Unless both say `Ready`, use neither: pick a model from
-another family whose status is `Ready`. Unattended, stop and report when none exists or the task
-allows no other model.
+Do not trust the status in a `search` hit, which can lag: at authoring time it said `Ready` for both
+members while `model_get` said `Pending`. Read it for both members, even to run one. Unless both say
+`Ready`, use neither: pick a model from another family whose status is `Ready`. Unattended, stop and
+report when none exists or the task allows no other model.
 
 ## Which member
 
 At authoring time; `model_schema_get` is the contract:
 
-| Need       | Mischief 1     | Mischief 2                                  |
-| ---------- | -------------- | ------------------------------------------- |
-| Input      | one image      | text alone, a first frame, or first and end |
-| Length     | 3 or 5 s       | 5, 10 or 15 s                               |
-| Shape      | landscape only | landscape (16:9) or portrait (9:16)         |
-| Resolution | 480p or 720p   | 768p                                        |
-| Sound      | none           | generated, or silent                        |
+| Need       | Mischief 1                             | Mischief 2                          |
+| ---------- | -------------------------------------- | ----------------------------------- |
+| Input      | `image`, required                      | text alone, `image`, or both frames |
+| `duration` | 3 or 5 s                               | 5, 10 or 15 s                       |
+| Shape      | landscape only                         | `aspectRatio` `16:9` or `9:16`      |
+| Size       | `resolution` `480p` or `720p` (16 fps) | 1344x768 or 768x1344                |
+| Sound      | none                                   | `generateAudio`, on by default      |
 
+- The end frame is `lastFrameImage`. It works only with `image` set too.
 - Both are named "Image to Video", but Mischief 2 also runs from text alone. Mischief 1 does not.
 - For a vertical clip, use Mischief 2. Mischief 1 always returns landscape.
 - With a usable still, prefer image-to-video on Mischief 2: the word and texture failures above were
@@ -82,19 +84,30 @@ At authoring time; `model_schema_get` is the contract:
 
 ## Getting a usable clip
 
-- **Match the canvas first.** Mischief 1 crops tall and square images to landscape by default, which
-  can cut a face. Crop or expand the still to 16:9 yourself (`scenario-image-editing`), or to the
-  output ratio for Mischief 2. The image-fit setting's resize option keeps the whole image but
-  stretches it.
+- **Check the canvas first.** By default (`imageTransform` `center_crop`) an image of another shape
+  is cropped around its center. A square keeps only the middle 56% of its height on a landscape
+  clip, which can cut the hair or the forehead.
+  - The face survives that crop: send the image as is. Paying for a centered crop first changes
+    nothing.
+  - It does not: expand the still to 16:9, or to 9:16 for a vertical Mischief 2 clip
+    (`scenario-image-editing`). At authoring time that edit was quoted above a Mischief 1 clip, so
+    price both.
+  - No Scenario tool crops around a chosen point at authoring time. An off-center crop has to be
+    made before the upload.
+  - `imageTransform` `resize` keeps the whole image but stretches it.
 - **Ask for one slow, steady movement.** A blink, a breath, hair drifting, a slow push-in. Name what
   stays still. The still already fixes the look, so do not describe it again.
+- **Set `promptExpansionMode` to `original` when every beat matters.** The default, `enhanced`,
+  rewrites the prompt. In two same-seed Mischief 1 pairs, it dropped a requested blink once, and
+  `original` kept it both times.
 - **Keep objects facing the camera.** Use a slow push-in instead of turning them.
 - **For a start and end image, keep the two close**: same subject, framing and light. A large change
   in a short clip is fast motion.
-- **Plan the sound separately.** On Mischief 2, turn sound off where the schema allows it, then add
-  effects, voice or music with `scenario-audio`.
-- **Price with `dry_run`.** Cost rises with length on Mischief 2, so draft at 5 s. Compare the quote
-  with a `recommend` pick before a batch.
+- **Plan the sound separately.** On Mischief 2, set `generateAudio=false` (it saves nothing), then
+  add effects, voice or music with `scenario-audio`.
+- **Price with `dry_run`.** Cost rises with length on both members, and with `resolution` on
+  Mischief 1: draft at the shortest length, and at `480p` there. Before a batch, compare the quote
+  with a `recommend` pick. Mischief can be missing from that ranking, which is not a low rank.
 - **Stop after two failures of the same kind.** Morphing is a limit of the family, not of the
   prompt: slow the shot down once, then switch models.
 
@@ -106,18 +119,18 @@ fits Mischief 1.
 1. `search` with `target="models"`, `query="mischief"`, `public=true`. Take Mischief 1, e.g.
    `model_tbc-mischief-1-i2v` (its sibling is `model_tbc-mischief-2-i2v`; live hits at authoring
    time, so re-discover each session). No hit: stop and report.
-2. `model_schema_get` with that id: the image field's name, durations, resolutions, image fit.
-3. `upload_asset` the portrait unless it is already on Scenario. Crop that asset to 16:9 with the
-   whole face inside, or expand it sideways when no crop keeps the face (`scenario-image-editing`).
-   The edit is billed: `dry_run` it first. Unattended, run it only inside a budget or count the task
-   states that also covers the clip; otherwise report the estimate and stop.
-4. `model_run` with the Mischief `model_id`, `dry_run=true`, and the asset id the edit returned,
-   passed as is with no second upload:
-   `parameters={"<image field>": "<edited asset id>", "prompt": "She blinks once, then a faint smile forms. A few strands of hair drift slowly. Her head and shoulders stay still. Locked-off camera."}`,
-   plus the schema's duration field at its shortest value. Unattended, run it only inside a budget
-   or count the task states; otherwise report the estimate and stop.
-5. Re-run without `dry_run` and with `wait=false`, then `jobs_wait` with the returned job id,
-   re-called with `pending_job_ids` on timeout, never a second `model_run`.
+2. `model_schema_get` with that id: confirm the fields and values below.
+3. `upload_asset` the portrait unless it is already on Scenario, then look at it. If the middle 56%
+   of its height holds the whole head, skip the edit in steps 4 and 5.
+4. Price everything before anything runs. `model_run` with `dry_run=true` for the clip, on the
+   original asset id since the image does not change the price:
+   `parameters={"image": "<asset id>", "prompt": "She blinks once, then a faint smile forms. A few strands of hair drift slowly. Her head and shoulders stay still. Locked-off camera.", "duration": 3, "resolution": "720p", "promptExpansionMode": "original"}`.
+   Then `dry_run` the sideways expansion to 16:9 (`scenario-image-editing`). Unattended, go on only
+   when the task's budget or count covers both; otherwise report the two prices and stop.
+5. Run the expansion and check the face against the original. Run the clip without `dry_run`, with
+   `wait=false` and `image` set to the asset id the edit returned, passed as is with no second
+   upload. Then `jobs_wait` with the job id, re-called with `pending_job_ids` until none remain,
+   never a second `model_run`.
 6. `asset_display` the clip. Watch the eyes, teeth, hands and object outlines from first frame to
    last. If the face changes shape, ask for less movement once, then switch models.
 
@@ -125,7 +138,8 @@ fits Mischief 1.
 
 - Choosing Mischief on price alone for action, dance or a product spin.
 - Sending a portrait or square image to Mischief 1 and losing the top of the head to the crop.
-- Fixing a crop with the resize option: it stretches the subject.
+- Paying for a centered crop that Mischief makes for free.
+- Fixing a crop with `imageTransform` `resize`: it stretches the subject.
 - Prompting signage, a price or a date into Mischief 2 text-to-video.
 - Shipping Mischief 2's own sound without listening to it.
 - Rerolling a morphing clip instead of slowing the motion or changing model.
