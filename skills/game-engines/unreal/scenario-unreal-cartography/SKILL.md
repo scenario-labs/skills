@@ -37,7 +37,8 @@ with the first frozen.
 - `brief_one_region.json`, the brief when it had one region;
 - `world/`, the same world grown to two: its brief, what its regions share, its names, one folder of
   data a region, the first with its `frozen.json`, three pictures in English;
-- `layers/terrace_coast/`, the layers exported for the first region;
+- `layers/terrace_coast/`, the first region's manifest and six vector layers; its seven rasters do
+  not ship;
 - the sheets of [the frozen coast](assets/sample/world/terrace_coast.md) and of
   [the editable neighbor](assets/sample/world/back_country.md).
 

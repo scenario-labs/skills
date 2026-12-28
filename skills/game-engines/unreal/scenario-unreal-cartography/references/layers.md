@@ -6,7 +6,9 @@ which the model does not carry yet. Engine readers are adapters. Verify their ac
 shader limits, collision and rendering in each receiving project.
 
 The sample: [`../assets/sample/layers/terrace_coast/`](../assets/sample/layers/terrace_coast/)
-(thirteen layers at 4 m a cell, 413 by 363 cells, 91 KB).
+(thirteen layers at 4 m a cell, 413 by 363 cells, 91 KB). Its manifest and six vector layers ship.
+The seven rasters (PNG) the manifest names do not: write them with your own export, whose sums then
+differ.
 
 ## Mixed ground on one terrain tile
 

@@ -140,7 +140,7 @@ the matching basin, then move the valley over the rim. Each case lists the requi
 ### Ordinary bank contact
 
 **W12. Trace an ordinary river bank to contact.** A window sized from the center depth can stop
-inside the adjoining slope. On the final terrain grid project each cell to the nearest centreline
+inside the adjoining slope. On the final terrain grid project each cell to the nearest centerline
 segment. At its arc length read water h, varied half-width w, positive grade s and horizontal
 distance r. With reach R and finished ground z, the uncut excess above the straight bank is e = z -
 h - s (r - w). Inspect R - 1 <= r < R. Keep a passing cut unchanged.
@@ -204,7 +204,7 @@ of the written design separate from predictions about the ground.
   each projected dale along its distance and across its full flat floor no farther apart than the
   final grid spacing. Use the same signed lake outline, world noise, islands and exterior band as
   the generator. Report the largest floor shortfall under the required rim in that band. A
-  centreline alone misses a floor that clips a lake on one side.
+  centerline alone misses a floor that clips a lake on one side.
 
 Run [the portable cases](../assets/sample/water.json) W14 with W12 and W13. The open valley passes
 14 m east of a 10 m lake radius. The 3 m half-floor reaches a radius of 11 m, below the required
