@@ -90,7 +90,7 @@ call.
    Sky Atmosphere, sun at 120,000 lux below the horizon, real-time Sky Light, volumetric fog with
    black inscattering, Scattering Distribution from the key camera's angle to the light (0.9 into
    it, 0 from the side: Faucher 1LfiYtKDsac [00:16:06]). Steady lamps scatter above 1 for halos,
-   flickering ones 0. GATE: `scene_lint` clean; sun out of MegaLights.
+   flickering ones 0. GATE: `scene_lint` clean; sun out of MegaLights; far views pass B11.
 4. **Practicals, neon, openings (P4, P5).** `FIXTURES` lumens and kelvin, radius from
    `tight_attenuation_radius` capped by the room, source radius, length or size matching the
    fixture, one rect per shelf, `neon_sign_light` in front of each sign, `opening_rect_light` for

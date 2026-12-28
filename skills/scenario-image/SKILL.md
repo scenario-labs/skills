@@ -85,6 +85,10 @@ before the run.
 
 ## Prompt wording
 
+Name the light, lens and material, not the quality you want: "low sun through gaps in the canopy,
+visible shafts in the mist, 35mm lens, wet moss on the stone", not "realistic" or "cinematic". A
+medium word that a family skill asks for ("photorealistic") stays.
+
 In-image text: quote each string exactly and say where it sits ("the label reads 'NORTH', top
 center"), keep to a few short strings, and spell a word that keeps mangling letter by letter (NORTH:
 N, O, R, T, H); unquoted copy gets reworded. Copy that must be letter-perfect (prices, legal lines)

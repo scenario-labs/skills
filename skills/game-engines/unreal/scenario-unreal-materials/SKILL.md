@@ -79,8 +79,8 @@ yet run in Unreal**: run P0 first.
 0. **Probe and decide.** P0 `um.probe()` lists what 5.8 really exposes; P1 reads the ini and runs
    `um.choose_gbuffer_format(targets, needs)`, whose reasons state the ceiling and the fallback.
    GATE: `CANDIDATES` corrected; the format decision written.
-1. **Plan the family.** One master per domain and blend mode (surface, glass, screen, decals, UI
-   Material, landscape), each with its switches and what they gate, approved presets, usage flags
+1. **Plan the family.** One master per domain and blend mode (surface, glass, water, screen, decals,
+   UI Material, landscape), each with its switches and what they gate, approved presets, usage flags
    per mesh type, sample and closure budgets, MPCs. GATE: every switch gates a texture and has a
    `switch_ranking` count; channel picks are Channel Mask Parameters; architecture written.
 2. **Textures** (P2): `pack_channels`, `import_textures`, `audit_textures(apply=True)`,
@@ -171,12 +171,12 @@ yet run in Unreal**: run P0 first.
   scenario-unreal-pipeline-automation (Interchange); meshes with slots named by family; exposure
   targets from scenario-unreal-lighting-rendering.
 - **Delivers:** to scenario-unreal-world-building, masters, presets and instances (paths,
-  parameters, CPD indices), the landscape master, RVT writer rules, decals and receivers' Decal
-  Response. To scenario-unreal-lighting-rendering, emissive and glass materials, Substrate state and
-  GBuffer format, albedo in range. To scenario-unreal-vfx, Niagara materials (flag on the instance,
-  Used with Static Mesh off). To scenario-unreal-performance, census, lint, texture and
-  cooked-memory reports. To scenario-unreal-pipeline-automation, `audit_rules()` and the permutation
-  gate.
+  parameters, CPD indices), the landscape master, the water surface (P4), RVT writer rules, decals
+  and receivers' Decal Response. To scenario-unreal-lighting-rendering, emissive and glass
+  materials, Substrate state and GBuffer format, albedo in range. To scenario-unreal-vfx, Niagara
+  materials (flag on the instance, Used with Static Mesh off). To scenario-unreal-performance,
+  census, lint, texture and cooked-memory reports. To scenario-unreal-pipeline-automation,
+  `audit_rules()` and the permutation gate.
 
 ## UE 5.8 notes
 
