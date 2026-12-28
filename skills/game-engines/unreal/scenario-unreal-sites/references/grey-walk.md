@@ -82,11 +82,10 @@ character**, not at the point asked: one stair read 59 cm off by the point, 13 b
 **How it runs**, one way that worked in 5.9 on a Mac, with the Python plugin on:
 
 1. Start the full editor on the map:
-   `UnrealEditor <project> <map> -ExecCmds="py <script>" -nullrhi -UseFixedTimeStep -FPS=25 -unattended`.
+   `UnrealEditor <project> <map> -ExecCmds="py <script>" -nullrhi -UseFixedTimeStep -FPS=25 -unattended -saveddirsuffix=GrayWalk1`.
    The script only registers a tick callback (`unreal.register_slate_post_tick_callback`). The
    callback waits until the map is the editor's world, then does steps 2 to 5, a little each tick.
-   `-nullrhi` draws nothing, which is enough for the walk. Take the views in a separate run without
-   that flag.
+   `-nullrhi` draws nothing, which is enough for the walk.
 2. Spawn the volumes in the editor's world: `EditorActorSubsystem.spawn_actor_from_class` with
    `StaticMeshActor`, the mesh `/Engine/BasicShapes/Cube`, scaled. Unsaved, they are copied into
    play. In a `-game` run Python has no spawn call, only the console's `summon`.
@@ -95,7 +94,29 @@ character**, not at the point asked: one stair read 59 cm off by the point, 13 b
 4. Each tick, `pawn.add_movement_input(direction, 1.0)` toward the next point, and
    `set_control_rotation` on its controller, so that the camera follows the way.
 5. `editor_request_end_play()`, then quit. No call that saves, anywhere in the script. Compare the
-   checksums of the project's content before and after.
+   checksums of the project's content and of `Saved/SaveGames` before and after.
+
+**Play can write a save by itself**, when the game autosaves. With `-saveddirsuffix=GrayWalk1` the
+run writes to `Saved_GrayWalk1` and leaves the user's `Saved` alone. Take a new suffix for each
+walk, or it loads the save of the last one. Name these folders in the report and never commit them.
+
+The flag does not hold what the game writes elsewhere: a server, a cloud save, a path of its own.
+Before the walk, look for such writes in the project's code and plugins. If you find one, or cannot
+tell, ask. With nobody to ask, leave out the engine walk in that case only, and report it as not
+run.
+
+**The views** come from a second run, with `-RenderOffscreen` in place of `-nullrhi`. Spawn the
+volumes, stay out of play, then for each view:
+
+- Place the eye with `UnrealEditorSubsystem.set_level_viewport_camera_info(eye, rotation)` and let
+  some 60 ticks pass.
+- Take it with `AutomationLibrary.take_high_res_screenshot(width, height, path)`. Wait until its
+  task is done and the file exists, 600 ticks at most. Past that, report the view as missing and go
+  on.
+- Open each file. A `SceneCapture2D` spawned from Python in the same run gave black pictures: do not
+  use one.
+
+After the last view, quit without saving and compare the checksums as in step 5.
 
 **Start on the road, never inside the place.** A port walked 1,479 points of 1,479 from its own
 square, and nobody could come to it: the road met a river with no bridge, four stops. **The bridge
