@@ -23,9 +23,10 @@ you, start at step 2 on what it created.
    meshes. Read the objects the import returns, or list the folder.
 4. **Scale, axis, pivot.** `get_bounds` against the size you expect. glTF and FBX through
    Interchange arrive in centimeters, Z up, pivot kept; OBJ arrives unconverted (below).
-5. **Names and folders.** Rename into the convention (`AssetToolset.Move`, which leaves no asset at
-   the old path) or stage the file under its target name before import. `destination_name` is
-   ignored for meshes.
+5. **Names and folders.** Read the names the import returned, then rename into the convention
+   (`AssetToolset.Move`, which leaves no asset at the old path). Staging the file under its target
+   name names the mesh only when the import combines the file into one mesh: a glTF with several
+   nodes keeps its node names. `destination_name` is ignored for meshes.
 6. **Materials.** Generated materials are instances of engine parents or plain Materials: replace
    them with instances of the project master (scenario-unreal-materials), or keep them for a quick
    look only.
@@ -58,16 +59,20 @@ off-center:
 | Build          | Nanite on, one convex hull (`agg_geom.convex_elems` = 1), 1 LOD, one UV channel                                                                                       |
 
 Fixes that ran on both, all through a preset passed in `override_pipelines`
-(`P.ensure_pipeline_preset`, then `P.import_source(path, folder, pipeline=...)`):
+(`P.ensure_pipeline_preset`, then `P.import_source(path, folder, pipeline=...)`). An existing preset
+is left as it is (`kept`): use a new name, or ask before `overwrite=True`.
 
 - **One mesh per file:**
   `mesh_pipeline.combine_static_meshes_behavior = InterchangeCombineStaticMeshesBehavior.ALL` gave
   one mesh `crate`, 100 x 50 x 200 cm. The older bool `combine_static_meshes` raises a
   DeprecationWarning.
 - **Keep material instances with a custom preset:** duplicate
-  `/Interchange/Pipelines/DefaultGLTFAssetsPipeline`, not `DefaultAssetsPipeline`. From the generic
-  one, glTF materials became plain `Material` assets in a flat folder; from the glTF one, instances
-  stayed (parent `/InterchangeAssets/Materials/PBRSurfaceMaterial_MR`) in the nested folders.
+  `/Interchange/Pipelines/DefaultGLTFAssetsPipeline`, not `DefaultAssetsPipeline`, and turn material
+  and texture import on, since the default rows turn both off:
+  `P.ensure_pipeline_preset(dest, P.pipeline_settings("file_materials"), source=P.GLTF_PIPELINE)`
+  (`mcp-pipeline.md` recipe 6). From the generic one, glTF materials became plain `Material` assets
+  in a flat folder; from the glTF one, instances stayed (parent
+  `/InterchangeAssets/Materials/PBRSurfaceMaterial_MR`) in the nested folders.
 - **The preset replaces the whole default stack:** `override_pipelines` uses "the specific custom
   set of pipelines" (5.8 Python reference). With the glTF preset alone, the parent moved from the
   default stack's `MI_Default_Opaque` to `PBRSurfaceMaterial_MR`. Stacks differ per format on 5.9.0:
@@ -75,7 +80,8 @@ Fixes that ran on both, all through a preset passed in `override_pipelines`
   `DefaultFBXOBJAssetsPipeline`, images `DefaultTexturePipeline`. Read it before overriding:
   `P.default_stack(path)`, or Project Settings > Engine > Interchange > Pipeline Stacks. To keep one
   of its pipelines, pass it after the preset (`pipeline=[preset, other]`): with
-  `DefaultGLTFPipeline` second, the parent stayed `MI_Default_Opaque_DS` (5.9.0).
+  `DefaultGLTFPipeline` second, the parent stayed `MI_Default_Opaque_DS`, or `M_GLTF` with textures
+  imported too (5.9.0).
 - **Nanite and collision decided later:** `mesh_pipeline.build_nanite = False` and
   `mesh_pipeline.collision = False` gave Nanite off and no convex hull. `collision = False` also
   drops `UCX_` meshes (5.9.0), so the preset sets

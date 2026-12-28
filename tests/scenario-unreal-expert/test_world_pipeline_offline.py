@@ -1,8 +1,9 @@
 """Runs ue_world and ue_pipeline logic with system Python and a fake `unreal` module.
 
-It covers wall segments, instance counts, the PCG volume size and builder arguments, the import
-rules for existing assets and skipped mesh work, the pipeline rows, the job's preset action and
-the forced save of re-parented instances. It needs no Unreal Editor.
+It covers wall segments, instance counts, loading World Partition actors before a count, the PCG
+volume size and builder arguments, the import rules for existing assets and skipped mesh work, the
+pipeline rows, presets that already exist, the job's preset action and the forced save of
+re-parented instances. It needs no Unreal Editor.
 """
 
 import inspect
@@ -48,6 +49,54 @@ class LevelCounts(unittest.TestCase):
         self.assertEqual(counts, {"Colonnade": 2, "instances:Colonnade": 20})
 
 
+class LoadMatching(unittest.TestCase):
+    """level_counts sees loaded actors only: W4 loads the brief's actors from their descriptors first."""
+
+    def run_load(self, descs, loaded, refuses=(), **wanted):
+        def desc(guid, label, folder="None", nested=False):
+            props = {"guid": guid, "instance_guid": guid + "@1" if nested else guid, "label": label,
+                     "folder_path": folder, "actor_path": "/L." + guid}
+            return mock.Mock(**{"get_editor_property.side_effect": props.__getitem__})
+
+        here = ["/L." + g for g in loaded]
+        lib = mock.Mock()
+        lib.get_actor_descs.return_value = None if descs is None else [desc(*d) for d in descs]
+        lib.load_actors.side_effect = lambda guids: here.extend("/L." + g for g in guids if g not in refuses)
+        subsystem = mock.Mock()
+        subsystem.get_all_level_actors.side_effect = lambda: [
+            mock.Mock(**{"get_path_name.return_value": path}) for path in here]
+        fake = types.SimpleNamespace(WorldPartitionBlueprintLibrary=lib)
+        with mock.patch.object(ue_world, "_ue", return_value=fake), \
+                mock.patch.object(ue_world, "_sub", return_value=subsystem):
+            return ue_world.load_matching(**wanted), lib
+
+    def test_only_unloaded_matches_are_loaded(self):
+        descs = [("a", "Colonnade"), ("b", "Colonnade2"), ("c", "Tree"), ("d", "Lamp", "Build/Lights"), ("e", "Hut", "Builder")]
+        out, lib = self.run_load(descs, ["a"], prefixes=["Colonnade"], folders=["Build"])
+        lib.load_actors.assert_called_once_with(["b", "d"])
+        self.assertEqual(out, {"loaded": ["Colonnade2", "Lamp"], "missing": []})
+
+    def test_an_actor_that_stays_unloaded_is_reported(self):
+        out, _ = self.run_load([("a", "Wall")], [], refuses=["a"], prefixes=["Wall"])
+        self.assertEqual(out, {"loaded": [], "missing": ["Wall"]})
+
+    def test_actors_inside_level_instances_are_left_out(self):
+        out, lib = self.run_load([("a", "Wall", "None", True)], [], prefixes=["Wall"])
+        lib.load_actors.assert_not_called()
+        self.assertEqual(out, {"loaded": [], "missing": []})
+
+    def test_an_empty_prefix_loads_every_actor(self):
+        descs = [("a", "Hut"), ("b", "Tree", "Nature"), ("c", "Rock"), ("d", "Inside", "None", True)]
+        out, lib = self.run_load(descs, ["c"], prefixes=[""])
+        lib.load_actors.assert_called_once_with(["a", "b"])
+        self.assertEqual(out, {"loaded": ["Hut", "Tree"], "missing": []})
+
+    def test_a_map_without_world_partition_has_nothing_to_load(self):
+        out, lib = self.run_load(None, [], prefixes=["Wall"])
+        lib.load_actors.assert_not_called()
+        self.assertEqual(out, {"loaded": [], "missing": []})
+
+
 class Pcg(unittest.TestCase):
     def test_volume_scale_gives_the_asked_size(self):
         scale = {}
@@ -81,12 +130,50 @@ class PipelineRows(unittest.TestCase):
         rows = ue_pipeline.pipeline_settings("interchange_mi", "/Game/M/M_Master")
         self.assertIs(self.row(rows, "material_pipeline.import_materials"), True)
 
+    def test_file_materials_route_imports_materials_and_textures(self):
+        texture_row = "material_pipeline.texture_pipeline.import_textures"
+        for route, expected in (("file_materials", True), ("post_import", False)):
+            rows = ue_pipeline.pipeline_settings(route)
+            self.assertIs(self.row(rows, "material_pipeline.import_materials"), expected)
+            self.assertIs(self.row(rows, texture_row), expected)
+
     def test_job_preset_passes_the_source_pipeline(self):
         source = "/Interchange/Pipelines/DefaultGLTFAssetsPipeline"
         for given, expected in ((source, source), (None, ue_pipeline.DEFAULT_PIPELINE)):
             with mock.patch.object(ue_pipeline, "ensure_pipeline_preset", return_value={}) as made:
                 ue_pipeline_job.main({"action": "preset", "dest": "/Game/P/PL", "source": given})
             self.assertEqual(made.call_args.kwargs["source"], expected)
+
+
+class EnsurePreset(unittest.TestCase):
+    ROWS = [(["import_offset_uniform_scale"], 100.0, "meters")]
+
+    def ensure(self, exists, **options):
+        asset = mock.Mock()
+        eas = mock.Mock(**{"does_asset_exist.return_value": exists, "load_asset.return_value": asset})
+        fake = mock.Mock()
+        fake.AssetToolsHelpers.get_asset_tools.return_value.duplicate_asset.return_value = asset
+        with mock.patch.multiple(ue_pipeline, _u=mock.Mock(return_value=fake), _eas=mock.Mock(return_value=eas)):
+            rec = ue_pipeline.ensure_pipeline_preset("/Game/P/PL", settings=self.ROWS, **options)
+        return rec, asset, eas
+
+    def test_an_existing_preset_is_left_as_it_is(self):
+        rec, asset, eas = self.ensure(exists=True)
+        self.assertEqual((rec["created"], rec["kept"], rec["set"]), (False, True, []))
+        asset.set_editor_property.assert_not_called()
+        eas.save_loaded_asset.assert_not_called()
+
+    def test_overwrite_applies_the_rows_again(self):
+        rec, asset, eas = self.ensure(exists=True, overwrite=True)
+        self.assertEqual((rec["created"], rec["kept"]), (False, False))
+        asset.set_editor_property.assert_called_once_with("import_offset_uniform_scale", 100.0)
+        eas.save_loaded_asset.assert_called_once()
+
+    def test_a_new_preset_gets_the_rows(self):
+        rec, asset, eas = self.ensure(exists=False)
+        self.assertEqual((rec["created"], rec["kept"]), (True, False))
+        asset.set_editor_property.assert_called_once_with("import_offset_uniform_scale", 100.0)
+        eas.save_loaded_asset.assert_called_once()
 
 
 class ImportItem(unittest.TestCase):

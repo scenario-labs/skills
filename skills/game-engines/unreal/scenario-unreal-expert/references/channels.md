@@ -5,17 +5,23 @@ ran there on 2026-10-21 and not on 5.9. "Not yet run" means neither.
 
 ## Choose in this order
 
-1. **Is an editor already open on this project?** Check with `ue_run.editor_processes()`. If yes,
-   never start a second one on it and never kill it: use its MCP server or its Python channel. If
-   you did not start it, you do not stop it.
+1. **Is an editor already open on this project?** Check with `ue_run.editor_processes(uproject)`. If
+   yes, never start a second one on it and never kill it: use its MCP server or its Python channel.
+   If you did not start it, you do not stop it.
 2. **Editor closed, edits and audits only:** headless commandlet (`ue_run.run_python`). No window,
    no GPU, about 13 to 16 s per job on a blank project (5.9.0).
 3. **Editor closed, you need Epic's toolsets or a rendered frame:** start one you own with
    `ue_run.launch_editor(uproject, mcp_port=N, mode="headless" | "offscreen")`. `offscreen` renders
    without a window and without taking focus; `headless` has no renderer (no screenshots, no lit
-   viewport). Use a new port each launch. Save before `stop_editor`.
+   viewport). Use a new port each launch. Save before `stop_editor`. Across separate shell calls,
+   write the handle's `pid` and `command` to a JSON file at launch and pass them to `stop_editor`
+   later.
 4. **Something no toolset covers:** `execute_python` in the running editor (below), or a headless
    job.
+
+**No project yet:** `ue_env.new_project(folder, name)` writes a blank project with the rendering
+settings of the New Project dialog. A project without them has no Lumen, and its exposure limits are
+not in EV100.
 
 Never open a visible window, play sound, send keystrokes, or `kill` a process you did not start. A
 plain `UnrealEditor ... -ExecCmds=...` launch opens a window; the toolkit adds
@@ -41,7 +47,9 @@ Each channel: what it is for, then its rules.
     `call_tool`. 5.8 has three, with `describe_toolset`.
   - Calls from separate sessions run concurrently (5.9: four 2 s scripts finished in 2.1 s; same on
     5.8.3): serialize calls that depend on each other.
-  - Loopback only, no authentication: any local process can use it. Protocol, batching, sizes:
+  - Loopback by default, no authentication: any local process can use it. A project whose
+    `[HTTPServer.Listeners] DefaultBindAddress` is `0.0.0.0` likely exposes it, and `run_python`, to
+    the network [verify]: check with `ue_remote.loopback_only(port)`. Protocol, batching, sizes:
     SKILL.md section 2 and `references/mcp-toolsets.md`.
 - **Python over the MCP server** (5.9:
   `editor_toolset.toolsets.python_scripting.PythonScriptingTools`).
@@ -78,8 +86,8 @@ Each channel: what it is for, then its rules.
     `result` variable, traceback on error. Run on 5.8.3, and it still registers and runs on 5.9.0.
   - On 5.9 use `execute_python` instead, unless you need variables to persist between calls.
   - Editor restart needed after install. The toolset registry does not exist in 5.6 or 5.7.
-  - Unsafe by design (arbitrary code over an unauthenticated loopback port): throwaway or trusted
-    projects only; say so before installing.
+  - Unsafe by design (arbitrary code over an unauthenticated port, loopback unless the bind address
+    above was changed): throwaway or trusted projects only; say so before installing.
 - **Headless commandlet** (`ue_run.run_python`, `UnrealEditor-Cmd <uproject> -run=pythonscript`).
   - For audits, imports, batch edits, validation, CI, when no editor has the project open.
   - No level loaded (`map=` loads one), fewer modules, no rendering.

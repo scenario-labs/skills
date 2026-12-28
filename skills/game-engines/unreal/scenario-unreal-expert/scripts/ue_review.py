@@ -62,7 +62,7 @@ DEFAULTS = {
     "crush_luma": 5,           # luma <= this counts as crushed
     "all_fraction": 0.98,      # >= this share clipped / crushed sets all_white / all_black
     "uniform_std": 0.01,       # luma standard deviation (0-1) below this: a flat frame
-    "centre_frac": 1.0 / 3.0,  # centre window, share of width and height
+    "centre_frac": 1.0 / 3.0,  # center window, share of width and height
     "max_samples": 400000,     # pixels sampled on a regular grid (both code paths)
     "bins": 16,
 }
@@ -411,11 +411,11 @@ def image_checks(path_or_pixels, thresholds=None, use_numpy=True):
     sum to 1); mean, median, std, p01, p99 of luma (0-1); clipped_fraction (luma >= 250),
     any_channel_clipped_fraction (a channel >= 254), crushed_fraction (luma <= 5);
     mean_linear and mean_ev = log2(mean linear luminance / 0.18) of the DISPLAY-referred
-    image (0 = average pixel at middle grey after tone mapping; a sanity measure, not scene
+    image (0 = average pixel at middle gray after tone mapping; a sanity measure, not scene
     EV100); log_avg_ev (geometric mean, robust to highlights); centre_surround_stops =
-    log2(centre / surround mean linear luminance) over the central third; alpha stats
+    log2(center / surround mean linear luminance) over the central third; alpha stats
     (Unreal screenshots can carry zero alpha that makes viewers show a transparent or black
-    image [added]); flags all_white, all_black, uniform (a flat frame of any colour) and
+    image [added]); flags all_white, all_black, uniform (a flat frame of any color) and
     blank (any of the three). Thresholds are [added] start values (see DEFAULTS)."""
     t = dict(DEFAULTS, **(thresholds or {}))
     meta = {}
@@ -500,7 +500,7 @@ def image_verdict(checks, expect="any"):
     lo = -4.5 if expect == "night" else -2.5
     hi = 2.5 if expect == "bright" else 1.5
     if not c["blank"] and not (lo <= c["log_avg_ev"] <= hi):
-        lines.append("warn: log-average exposure %+.2f EV from middle grey (band %+.1f to %+.1f)"
+        lines.append("warn: log-average exposure %+.2f EV from middle gray (band %+.1f to %+.1f)"
                      % (c["log_avg_ev"], lo, hi))
     if c.get("exr_nan") or c.get("exr_inf"):
         lines.append("error: EXR has %s NaN and %s inf pixels" % (c.get("exr_nan"), c.get("exr_inf")))
@@ -508,7 +508,7 @@ def image_verdict(checks, expect="any"):
     if a and a["zero_fraction"] > 0.5:
         lines.append("warn: %.0f%% of alpha is 0: an image viewer may show it transparent or "
                      "black; judge the RGB (flatten_alpha) not the preview" % (100 * a["zero_fraction"]))
-    lines.append("info: mean luma %.2f, log-avg %+.2f EV, centre vs surround %+.2f stops" % (
+    lines.append("info: mean luma %.2f, log-avg %+.2f EV, center vs surround %+.2f stops" % (
         c["mean_luma"], c["log_avg_ev"], c["centre_surround_stops"]))
     return lines
 
@@ -570,7 +570,7 @@ def _resize_nearest(w, h, rgb, tw, th):
 
 def contact_sheet(paths, out_path, cols=3, tile=512, labels=None, bg=(24, 24, 24)):
     """Tile frames into one PNG so a single look covers every camera bookmark. Labels are
-    drawn with Pillow when available (the pure fallback writes an unlabelled grid).
+    drawn with Pillow when available (the pure fallback writes an unlabeled grid).
     Returns {"path", "tiles", "labelled"}."""
     paths = list(paths)
     if not paths:
@@ -718,13 +718,16 @@ def redraw(frames=150, done_file=None, mark="UE_REDRAWN"):
     An idle offscreen editor draws only the frame a screenshot asks for, so after a light, sun or
     camera change Lumen still holds the old lighting: on 5.9.0 the same interior read mean luma 0.44
     before and 0.06 after 150 frames, stable from there. Call it, wait from the agent side with
-    wait_for_file(done_file) or for `mark` in the log, then shoot in a later call. ProfileGPU needs
-    frames still being drawn: a profile taken 0.8 s after they ended was empty. In a latent job use screenshot_views, which draws while it settles."""
+    wait_for_file(done_file) or for `mark` in the log, then shoot in a later call. In a latent job
+    use screenshot_views, which draws while it settles. It does not make ProfileGPU useful: in an
+    offscreen editor the table held editor UI and no scene pass (5.9.0), so profile a `-game` run."""
     import unreal
     level = unreal.get_editor_subsystem(unreal.LevelEditorSubsystem)
     state = {"left": int(frames), "handle": None}
-    if done_file and os.path.isfile(done_file):
-        os.remove(done_file)  # our own marker from an earlier call
+    if done_file:
+        os.makedirs(os.path.dirname(os.path.abspath(done_file)), exist_ok=True)
+        if os.path.isfile(done_file):
+            os.remove(done_file)  # our own marker from an earlier call
     level.editor_invalidate_viewports()
 
     def _tick(_dt):
@@ -732,10 +735,10 @@ def redraw(frames=150, done_file=None, mark="UE_REDRAWN"):
         level.editor_invalidate_viewports()
         if state["left"] <= 0:
             unreal.unregister_slate_post_tick_callback(state["handle"])
-            unreal.log(mark)
             if done_file:
                 with open(done_file, "w", encoding="utf-8") as fh:
                     fh.write(mark)
+            unreal.log(mark)
     state["handle"] = unreal.register_slate_post_tick_callback(_tick)
     return int(frames)
 

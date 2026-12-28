@@ -116,16 +116,16 @@ compile statistics: Python ([`scripts/ue_materials.py`](scripts/ue_materials.py)
    finds no sampler mismatch; albedo sRGB 20 (50 rough) to 240, metals at least 180.
 3. **Build masters** (P3, P4): `um.build_kit_surface` or a template: texture-gating switches, an If
    for the paint-mask source, Custom Primitive Data for per-actor wear and dirt, Specular = 0.5 x
-   (1 - cavity) as specular occlusion. Substrate: Metalness helpers feed a base slab and a revealed
-   slab; a parameter-blended Horizontal Blend takes the wear mask. Wear reveals what the piece is
-   made of, per instance (`um.wear_reveal`): plaster under paint, raw wood under a timber finish,
-   metal only on metal. Decals: blend mode before domain, or the first compile fails. GATE: no
-   failed links; `lint_graph` free of fail and warn; `compile_check` ok in a rendering process; one
-   closure.
+   (1 - cavity) as specular occlusion. Wear reveals what the piece is made of, per instance
+   (`um.wear_reveal`): plaster under paint, raw wood under a timber finish, metal only on metal.
+   Decals: blend mode before domain, or the first compile fails. GATE: no failed links; `lint_graph`
+   free of fail and warn; `compile_check` ok in a rendering process; one closure.
 4. **Instances** (P5, P6, P16): only `make_presets` sets static switches; children change values;
-   Custom Primitive Data varies placed actors. GATE: unique sets at most the preset count;
-   `HasStaticPermutationResource` True only on presets; `audit_instance_values_project` clean
-   (dielectric F0 at most 0.08, metal albedo 0, Metallic 0 or 1).
+   Custom Primitive Data varies placed actors. To move saved instances to another master, follow
+   [P5b](references/procedures.md): the wrong call saves nothing. GATE: unique sets at most the
+   preset count; `HasStaticPermutationResource` True only on presets;
+   `audit_instance_values_project` clean (dielectric F0 at most 0.08, metal albedo 0, Metallic 0 or
+   1).
 5. **Usage flags and shaders** (P7): pin needs on instances, then clear the parent; auto usage off
    (`bAutomaticallySetMaterialUsageInEditorDefault` in `[/Script/Engine.RendererSettings]`); Used
    with Static Mesh off on decal, UI and Niagara-only materials (Nadro [00:18:38]); `shader_count`
@@ -183,7 +183,6 @@ compile statistics: Python ([`scripts/ue_materials.py`](scripts/ue_materials.py)
 | Switch for a UV channel, tint or mask channel                                  | a shader map per unique instance            | If, Enum or Channel Mask                      |
 | Switch override left "at default"                                              | instance still forks                        | `set_parameter_override(override=false)`      |
 | Parent flag "just in case"; decal or UI material keeping Used with Static Mesh | every unique child compiles another row     | instance overrides, auto usage off            |
-| Deleting nodes "to strip shaders"                                              | no change                                   | check ListShaders                             |
 | Gray metallic wear                                                             | chalky, plaster edges                       | two slabs, parameter-blended Horizontal Blend |
 | Adaptive on a 60 Hz console game                                               | up to 5x GBuffer memory, forced DBuffer     | Blendable                                     |
 | Packed ORM left as imported; packed NOH as Normalmap                           | shifted roughness, flat terrain             | Masks or BC7, sRGB off                        |

@@ -3039,7 +3039,9 @@ def blueprint_components(bp_path):
     """{variable name: component template} for every component of a Blueprint, including those
     added in the Blueprint (SCS), through SubobjectDataSubsystem (run on 5.9.0). CDO properties
     only reach C++-declared components; a StateTree component added in the Blueprint is only
-    visible here. Template object paths end in _GEN_VARIABLE (usable with SetProperties)."""
+    visible here. Template object paths end in _GEN_VARIABLE (usable with SetProperties).
+    An inherited component comes back as this Blueprint's own override, so an edit stays off the
+    parent: get_object would give the parent's template."""
     unreal = _u()
     bp = unreal.EditorAssetLibrary.load_asset(bp_path)
     sds = unreal.get_engine_subsystem(unreal.SubobjectDataSubsystem)
@@ -3047,19 +3049,28 @@ def blueprint_components(bp_path):
     out = {}
     for h in sds.k2_gather_subobject_data_for_blueprint(bp):
         d = lib.get_data(h)
-        obj = lib.get_object(d)
-        if obj is None or isinstance(obj, unreal.Actor):
+        obj = lib.get_object_for_blueprint(d, bp)
+        if obj is None:   # a C++ component without an editable property: take it only from this Blueprint
+            obj = lib.get_object(d)
+            if obj is None or obj.get_outermost() != bp.get_outermost():
+                continue
+        if isinstance(obj, unreal.Actor):
             continue
         out[str(lib.get_variable_name(d))] = obj
     return out
+
+
+def _same_name(a, b):
+    """A C++ property reads state_tree_component in Python and StateTreeComponent in the Blueprint."""
+    return a.replace("_", "").lower() == b.replace("_", "").lower()
 
 
 def ai_setup_facts(enemy_bp, controller_component_prop="state_tree_component",
                    tree_spec=None):
     """In-editor facts for ai_setup_verdict (run on 5.9.0 on the Combat template enemy): the
     enemy CDO's ai_controller_class and auto_possess_ai, the StateTree its controller runs
-    (C++ component property or a Blueprint-added StateTreeAIComponent), a NavMeshBoundsVolume
-    in the loaded level."""
+    (C++ component property or a Blueprint-added StateTreeAIComponent, the one named
+    controller_component_prop first), a NavMeshBoundsVolume in the loaded level."""
     unreal = _u()
     cdo = unreal.get_default_object(unreal.EditorAssetLibrary.load_blueprint_class(enemy_bp))
     facts = {"pawn": enemy_bp, "tree_spec": tree_spec}
@@ -3080,7 +3091,8 @@ def ai_setup_facts(enemy_bp, controller_component_prop="state_tree_component",
         if ctrl_bp.startswith("/Game/"):
             got, found = _try(blueprint_components, ctrl_bp)
             if got:
-                comps += list(found.values())
+                named = [c for n, c in found.items() if _same_name(n, controller_component_prop or "")]
+                comps = named + comps + list(found.values())
         for comp in comps:
             g2, ref = _try(comp.get_editor_property, "state_tree_ref")
             if g2 and ref is not None:
@@ -3113,21 +3125,29 @@ def state_tree_parameter_values(state_tree_ref_json, params):
     return json.dumps({"StateTreeRef": out})
 
 
-def set_state_tree_parameters(controller_bp, params, component_prop="state_tree_component", tree=None):
+def set_state_tree_parameters(controller_bp, params, component_prop=None, tree=None):
     """Tune StateTree parameters on one controller Blueprint: {parameter name: value}.
     5.9: writes them with StateTreeEditingSubsystem.set_state_tree_reference_parameter_value,
     which also ticks the override, then compiles and saves; 'values' is the read back (run on
     5.9.0 on the Combat template controller). A value is text as the Details panel copies it,
     so pass a vector as "(X=0,Y=0,Z=0)".
+    component_prop: name of the StateTree component. Needed only when the controller has several:
+    without it, or with a name none has, the report gives 'error' and nothing is saved.
     tree: path of the StateTree to bind to the component first. Without it the component keeps the
     tree it has, and a duplicate you made stays unused: 'tree' in the report names the bound one.
     A parameter the bound tree does not have gives 'error' and nothing is saved.
     5.8 has no such call: 'next' names the ObjectTools route (state_tree_parameter_values)."""
     unreal = _u()
-    comps = blueprint_components(controller_bp)
-    for name, comp in comps.items():
-        if not _try(comp.get_editor_property, "state_tree_ref")[0]:
-            continue
+    trees = {n: c for n, c in blueprint_components(controller_bp).items()
+             if _try(c.get_editor_property, "state_tree_ref")[0]}
+    picked = trees
+    if component_prop:
+        picked = {n: c for n, c in trees.items() if n == component_prop} or \
+                 {n: c for n, c in trees.items() if _same_name(n, component_prop)}
+    if trees and len(picked) != 1:
+        return {"component": None, "error": "component_prop=%r: pass one of the StateTree components of %s: %s"
+                % (component_prop, controller_bp, ", ".join(sorted(trees)))}
+    for name, comp in picked.items():
         rep = {"component": name, "instance": {"refPath": comp.get_path_name()}, "params": dict(params)}
         cls = getattr(unreal, "StateTreeEditingSubsystem", None)
         sub = unreal.get_editor_subsystem(cls) if cls else None

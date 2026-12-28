@@ -111,24 +111,24 @@ FBX, OBJ and GLB on 5.9; presets and batches go through Python there, or through
    (Python Editor Script, Editor Scripting Utilities, Interchange, Data Validation,
    PythonAutomationTest), editor holding the project, `p4 opened`. GATE: no error line; channel
    chosen (P0).
-2. **Plan and stage, offline.** `P.scan_sources`, `P.read_dcc_manifest`,
+2. **Plan and stage offline.** `P.scan_sources`, `P.read_dcc_manifest`,
    `P.plan_imports(..., previous=manifest, policy="PL_Props@3")`, `P.stage_plan`. GATE: items plus
-   rejections equal sources; D01 to D07 read; sources byte-identical (P1).
+   rejections equal sources; D01 to D07 read; sources unchanged (P1).
 3. **Import policy.** Job `describe`, then `preset`: a copy of `DefaultAssetsPipeline`, or for glTF
-   pass `source` = `/Interchange/Pipelines/DefaultGLTFAssetsPipeline`, so material instances
-   survive. It replaces the per-format default stack (`P.default_stack`): for glTF, pass
-   `DefaultGLTFPipeline` after the preset to keep the stock parents. Route: `post_import` (default:
-   materials off, instances built after import with an explicit parameter map) or `interchange_mi`
-   (Material Import = Import as Material Instance, Parent Material = master; fills only parameters
-   Interchange knows by name). Vertex Color Import Option Ignore unless the master reads vertex
-   color; Generate Lightmap UVs off for Lumen. GATE: `failed` empty;
-   `P.pipeline_stack_problems(stack)` clean (P2).
-4. **Trial.** One small broken file per rule plus 5 to 10 real files. GATE: each broken fixture
-   shows its issue id; seconds per file known.
+   pass `source` = `/Interchange/Pipelines/DefaultGLTFAssetsPipeline`. An existing preset is left as
+   it is (`kept`): ask before `overwrite`. The preset replaces the default stack
+   (`P.default_stack`): for glTF, `DefaultGLTFPipeline` after it keeps the stock parents. Route:
+   `post_import` (default: materials off, instances built after import with an explicit parameter
+   map), `file_materials` (the file's own materials and textures) or `interchange_mi` (Import as
+   Material Instance, Parent Material = master; fills only parameters Interchange knows by name).
+   Vertex Color Import Option Ignore unless the master reads vertex color; Generate Lightmap UVs off
+   for Lumen. GATE: `kept` false, `failed` empty; `P.pipeline_stack_problems(stack)` clean (P2).
+4. **Trial.** One small broken file per rule plus 5 to 10 real files. GATE: each fixture shows its
+   issue id.
 5. **Import.** Headless: job `import` through `ue_run.run_python`; editor open: `P.run_import_plan`
-   in `execute_python` (P4); engine calls in P3b. Chunks of 25, `unreal.collect_garbage()`. A new
-   import never replaces an existing asset (I04): ask, or unattended report it. GATE: every file
-   accounted for, `P.job_verdict` exit 0 (P3, P4).
+   in `execute_python` (P4); calls in P3b. Chunks of 25, `unreal.collect_garbage()`. A new import
+   never replaces an existing asset (I04): ask, or unattended report it. GATE: all files accounted
+   for, `P.job_verdict` exit 0 (P3, P4).
 
    Screenshots and views need `mode="latent"`; master graphs go to scenario-unreal-materials.
 
@@ -190,7 +190,7 @@ scenario-unreal-lighting-rendering's rig.
 | Trusting a commandlet's exit code                   | red run, job fine; or the reverse          | result line, `P.job_verdict`                                  |
 | Registry query at headless start                    | assets missing from lists                  | `wait_for_completion()` first                                 |
 | `EditorAssetLibrary`, `ScriptingCollisionShapeType` | deprecation warnings, type errors          | subsystems, `ScriptCollisionShapeType`                        |
-| Normal map through the MCP texture tool             | lit wrong: sRGB, `TC_Default`              | set `TC_Normalmap`, sRGB off                                  |
+| Normal map through the MCP texture tool             | lit wrong: sRGB, `TC_Default`              | `TC_Normalmap`, sRGB off                                      |
 | Test file that only defines `test_*` functions      | passes without running them                | run them under `__main__` (P6)                                |
 | Saving against an open editor                       | locked files                               | in-editor channel                                             |
 | One loop over hundreds of files                     | memory climbs                              | chunks plus `collect_garbage`; batch processor for thousands  |

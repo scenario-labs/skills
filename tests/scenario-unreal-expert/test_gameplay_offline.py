@@ -1,7 +1,8 @@
 """Runs the asset-editing logic of ue_gameplay with system Python, without Unreal.
 
-fixed_magnitude_values is pure. create_gameplay_effect and set_state_tree_parameters
-run against small stand-ins for the unreal module that record what was saved.
+fixed_magnitude_values is pure. create_gameplay_effect, set_state_tree_parameters,
+blueprint_components and ai_setup_facts run against small stand-ins for the unreal module
+that record what was saved.
 """
 
 import json
@@ -139,7 +140,7 @@ def asset(path):
 
 
 class StateTreeParameters(unittest.TestCase):
-    def tune(self, params, subsystem=True, **kwargs):
+    def tune(self, params, subsystem=True, components=("Tree",), **kwargs):
         assets = {"/Game/ST_New": asset("/Game/ST_New.ST_New"), "/Game/BP": asset("/Game/BP.BP")}
         unreal = types.SimpleNamespace(
             EditorAssetLibrary=types.SimpleNamespace(load_asset=assets.get),
@@ -147,9 +148,10 @@ class StateTreeParameters(unittest.TestCase):
         )
         if subsystem:
             unreal.StateTreeEditingSubsystem = object
-        self.component = Component(Reference(asset("/Game/ST_Old.ST_Old")))
+        self.components = {n: Component(Reference(asset("/Game/ST_Old.ST_Old"))) for n in components}
+        self.component = next(iter(self.components.values()), None)
         with mock.patch.object(G, "_u", return_value=unreal), mock.patch.object(
-            G, "blueprint_components", return_value={"Tree": self.component}
+            G, "blueprint_components", return_value=self.components
         ), mock.patch.object(G, "compile_and_save", return_value={"compiled": True, "saved": True}) as self.save:
             return G.set_state_tree_parameters("/Game/BP", params, **kwargs)
 
@@ -181,6 +183,77 @@ class StateTreeParameters(unittest.TestCase):
         rep = self.tune({"AttackRange": 180.0}, subsystem=False, tree="/Game/ST_New")
         self.assertIn("stateTree to /Game/ST_New", rep["next"])
         self.save.assert_not_called()
+
+    def test_the_named_component_is_tuned(self):
+        for name in ("CombatTree", "combat_tree"):   # as in the Blueprint, or as Python spells a C++ property
+            with self.subTest(name=name):
+                rep = self.tune({"AttackRange": 180.0}, components=("AmbientTree", "CombatTree"), component_prop=name)
+                self.assertEqual(rep["component"], "CombatTree")
+                self.assertEqual(self.components["CombatTree"].ref.marked, {"AttackRange"})
+                self.assertEqual(self.components["AmbientTree"].ref.marked, set())
+
+    def test_an_unknown_or_missing_choice_saves_nothing(self):
+        for name in ("Typo", None):
+            with self.subTest(name=name):
+                rep = self.tune({"AttackRange": 180.0}, components=("AmbientTree", "CombatTree"), component_prop=name)
+                self.assertIn("AmbientTree, CombatTree", rep["error"])
+                self.save.assert_not_called()
+
+    def test_no_state_tree_component(self):
+        self.assertIn("needs_gui", self.tune({"AttackRange": 180.0}, components=()))
+
+
+class BlueprintComponents(unittest.TestCase):
+    """A child Blueprint with an inherited, an own, a C++ and an unusable component."""
+
+    def components(self):
+        child, parent = object(), object()
+        blueprint = types.SimpleNamespace(get_outermost=lambda: child)
+        make = lambda package: types.SimpleNamespace(get_outermost=lambda: package)  # noqa: E731
+        self.override, self.own, self.native = make(child), make(child), make(child)
+        rows = {   # name: (get_object, get_object_for_blueprint)
+            "Inherited": (make(parent), self.override),
+            "Own": (self.own, self.own),
+            "Native": (self.native, None),       # a C++ component without an editable property
+            "Broken": (make(parent), None),
+        }
+        library = types.SimpleNamespace(
+            get_data=lambda handle: handle, get_variable_name=lambda data: data,
+            get_object=lambda data: rows[data][0],
+            get_object_for_blueprint=lambda data, bp: rows[data][1] if bp is blueprint else None)
+        unreal = types.SimpleNamespace(
+            Actor=type("Actor", (), {}), SubobjectDataSubsystem=object,
+            SubobjectDataBlueprintFunctionLibrary=library,
+            EditorAssetLibrary=types.SimpleNamespace(load_asset=lambda path: blueprint),
+            get_engine_subsystem=lambda cls: types.SimpleNamespace(
+                k2_gather_subobject_data_for_blueprint=lambda bp: list(rows)))
+        with mock.patch.object(G, "_u", return_value=unreal):
+            return G.blueprint_components("/Game/BP_Child")
+
+    def test_inherited_components_resolve_in_the_child(self):
+        found = self.components()
+        self.assertIs(found["Inherited"], self.override)
+        self.assertIs(found["Own"], self.own)
+        self.assertIs(found["Native"], self.native)
+
+    def test_a_parent_template_is_never_returned(self):
+        self.assertNotIn("Broken", self.components())
+
+
+class SetupFacts(unittest.TestCase):
+    def test_the_named_tree_component_is_read(self):
+        controller = types.SimpleNamespace(get_path_name=lambda: "/Game/BP_AI.BP_AI_C")
+        pawn = {"ai_controller_class": controller, "auto_possess_ai": "PLACED"}
+        found = {n: Component(Reference(asset("/Game/%s" % n))) for n in ("AmbientTree", "CombatTree")}
+        unreal = mock.MagicMock()
+        unreal.NavMeshBoundsVolume = object
+        unreal.get_default_object.side_effect = [
+            types.SimpleNamespace(get_editor_property=pawn.__getitem__),
+            types.SimpleNamespace(get_editor_property={}.__getitem__)]
+        with mock.patch.object(G, "_u", return_value=unreal), mock.patch.object(
+            G, "blueprint_components", return_value=found):
+            facts = G.ai_setup_facts("/Game/BP_Enemy", "CombatTree")
+        self.assertEqual(facts["controller_state_tree"], "/Game/CombatTree")
 
 
 if __name__ == "__main__":

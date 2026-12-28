@@ -1,8 +1,9 @@
 """Runs the input checks of ue_perf and ue_vfx with system Python.
 
-It covers missing CSV files, failed and stale Insights exports, event files without a game frame,
-the texture size cap, niagara_facts read errors, and set_user_params type dispatch. The Insights
-program is a small stand-in script and the `unreal` module is a stub. It needs no Unreal Editor.
+It covers missing CSV files, columns without a number, failed Insights exports and the folder each
+one gets, event files without a game frame, the texture size cap, niagara_facts read errors,
+set_user_params type dispatch, live_particles and the restarts of capture_ages. The Insights program
+is a small stand-in script and the `unreal` module is a stub. It needs no Unreal Editor.
 """
 
 import contextlib
@@ -61,6 +62,18 @@ class CsvInput(TempDirCase):
         for source in (path, parsed, text):
             self.assertEqual(ue_perf.csv_counters(source, ("FrameTime",)), {"FrameTime": 11.0})
 
+    def test_column_without_a_number_is_none(self):
+        empty = {"columns": ["FrameTime"], "rows": []}
+        words = {"columns": ["FrameTime"], "rows": [{"FrameTime": None}, {"FrameTime": "n/a"}]}
+        for source in (empty, words):
+            self.assertEqual(ue_perf.csv_counters(source, ("FrameTime",)), {"FrameTime": None})
+        full = {"columns": ["FrameTime"], "rows": [{"FrameTime": 10.0}]}
+        for steps in ([("a", empty), ("b", full)], [("a", full), ("b", empty)]):
+            rows = ue_perf.csv_step_table(steps, ("FrameTime",))
+            self.assertEqual([r["values"]["FrameTime"] for r in rows],
+                             [None if source is empty else 10.0 for _, source in steps])
+            self.assertIsNone(rows[1]["ratio_to_first"]["FrameTime"])
+
 
 class StaleThread(unittest.TestCase):
     def test_frozen_game_thread_gives_no_verdict(self):
@@ -81,8 +94,9 @@ class InsightsExport(TempDirCase):
     def export(self, written, code=0):
         """insights_export with a stand-in program that writes `written` and exits with `code`."""
         def program(argv, **_):
+            log = next(a.split("=", 1)[1] for a in argv if a.startswith("-ABSLOG="))
             for name, text in written.items():
-                (self.out / name).write_text(text, encoding="utf-8")
+                (pathlib.Path(log).parent / name).write_text(text, encoding="utf-8")
             return types.SimpleNamespace(returncode=code)
         with mock.patch("subprocess.run", program):
             return ue_perf.insights_export("insights", self.trace, str(self.out))
@@ -98,6 +112,18 @@ class InsightsExport(TempDirCase):
         for code in (0, 1):
             with self.assertRaisesRegex(OSError, "events"):
                 self.export({}, code)
+
+    def test_each_export_has_its_own_folder(self):
+        self.out.mkdir()
+        names = ("insights_export.rsp", "insights_export.log", "threads.csv", "events.csv")
+        for name in names:
+            (self.out / name).write_text("mine", encoding="utf-8")
+        plans = [self.export(self.full()) for _ in range(2)]
+        folders = {os.path.dirname(p) for plan in plans
+                   for p in [plan["rsp"], plan["log"], *plan["outputs"].values()]}
+        self.assertEqual(folders, {plan["dir"] for plan in plans})
+        self.assertEqual(len(folders), 2)
+        self.assertEqual([(self.out / name).read_text(encoding="utf-8") for name in names], ["mine"] * 4)
 
     def test_failed_exit_code(self):
         with self.assertRaisesRegex(OSError, "exit code 3"):
@@ -236,6 +262,7 @@ class UserParams(unittest.TestCase):
     def test_unreadable_declarations_refuse_every_name(self):
         calls, log = self.call(RuntimeError("no asset"), {"Radius": 1.0, "Typo": 2.0})
         self.assertEqual(calls, [])
+        self.assertEqual(set(log), {"Radius", "Typo"})
         self.assertTrue(all(v.startswith("REFUSED") for v in log.values()), log)
 
     def test_unknown_name_is_refused(self):
@@ -268,6 +295,122 @@ class UserParams(unittest.TestCase):
         calls, _ = self.call({"Mesh": "StaticMesh", "Any": "Object"},
                              lambda u: {"Mesh": u.StaticMesh(), "Any": u.Object()})
         self.assertEqual([c[0] for c in calls], ["static_mesh", "object"])
+
+
+class Effect:
+    """A Niagara component of ten particles a step: it logs what drives it."""
+
+    def __init__(self, active=True):
+        self.log, self.age, self.paused, self.active = [], 0, False, active
+
+    def set_paused(self, on):
+        self.paused = on
+
+    def is_paused(self):
+        return self.paused
+
+    def is_active(self):
+        return self.active
+
+    def is_visible(self):
+        return True
+
+    def set_visibility(self, on):
+        self.log.append(("visible", on))
+
+    def set_age_update_mode(self, _mode):
+        pass
+
+    def reinitialize_system(self):
+        self.age = 0
+        self.log.append("restart")
+
+    def activate(self, _reset):
+        pass
+
+    def advance_simulation(self, ticks, step):
+        self.age += ticks
+        self.log.append((ticks, round(step, 4)))
+
+
+class Capture(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.out = tmp.name
+
+        def cache(_empty, _params, comp):
+            if comp.paused or not comp.active:
+                return None             # the engine call returns false: Python gets None
+            return types.SimpleNamespace(
+                get_emitter_names=lambda: ["Sparks", "Smoke"],
+                read_position_attribute=lambda _name, e, _frame: [0] * (comp.age * 10 if e == "Sparks" else 1))
+
+        unreal = types.SimpleNamespace(
+            NiagaraSimCacheCreateParameters=lambda: None,
+            NiagaraAgeUpdateMode=types.SimpleNamespace(TICK_DELTA_TIME=1),
+            NiagaraSimCacheFunctionLibrary=types.SimpleNamespace(
+                create_niagara_sim_cache=lambda comp: "empty", capture_niagara_sim_cache_immediate=cache))
+
+        def wait(path):
+            return path
+            yield
+
+        review = types.SimpleNamespace(screenshot=lambda path, *_, **__: path, wait_screenshot=wait)
+        for patch in (mock.patch.object(ue_vfx, "_ue", lambda: unreal),
+                      mock.patch.dict(sys.modules, {"ue_review": review})):
+            patch.start()
+            self.addCleanup(patch.stop)
+
+    def run_series(self, comp, ages, **kw):
+        gen = ue_vfx.capture_ages(comp, ages, self.out, step=0.1, **kw)
+        while True:
+            try:
+                next(gen)
+            except StopIteration as end:
+                return end.value
+
+    def test_live_particles_counts_each_emitter(self):
+        comp = Effect()
+        comp.age = 3
+        self.assertEqual(ue_vfx.live_particles(comp), {"Sparks": 30, "Smoke": 1})
+
+    def test_no_count_is_never_a_zero(self):
+        paused = Effect()
+        paused.paused = True
+        with self.assertRaisesRegex(RuntimeError, "paused"):
+            ue_vfx.live_particles(paused)
+        self.assertEqual(ue_vfx.live_particles(Effect(active=False)), {})
+
+    def test_each_age_restarts_and_is_counted_before_the_pause(self):
+        comp = Effect()
+        got = self.run_series(comp, [0.1, 0.3])
+        self.assertEqual(comp.log, ["restart", (1, 0.1), "restart", (3, 0.1)])
+        self.assertEqual([p["Sparks"] for p in got["particles"]], [10, 30])
+
+    def test_continuous_series_restarts_once(self):
+        comp = Effect()
+        got = self.run_series(comp, [0.1, 0.3, 0.4, 1.0], restart=False)
+        self.assertEqual(comp.log, ["restart", (1, 0.1), (2, 0.1), (1, 0.1), (6, 0.1)])
+        self.assertEqual([p["Sparks"] for p in got["particles"]], [10, 30, 40, 100])
+        self.assertTrue(got["continuous"])
+
+    def test_first_age_waits_for_a_component_spawned_in_this_tick(self):
+        comp = Effect()
+        gen = ue_vfx.capture_ages(comp, [0.1], self.out, step=0.1, settle_ticks=2)
+        next(gen)
+        self.assertEqual(comp.log, [])      # 5.9.0: no simulation data yet, a step now is lost
+        next(gen)
+        self.assertEqual(comp.log, [])
+        next(gen)
+        self.assertEqual(comp.log, ["restart", (1, 0.1)])
+
+    def test_continuous_series_needs_rising_ages(self):
+        for kw in ({"ages": [0.3, 0.1]}, {"ages": [0.1, 0.3], "method": "seek"}):
+            comp = Effect()
+            with self.assertRaises(ValueError):
+                self.run_series(comp, restart=False, **kw)
+            self.assertEqual(comp.log, [])
 
 
 if __name__ == "__main__":

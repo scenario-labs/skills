@@ -65,6 +65,8 @@ for name in %r:
     try:
         out[name] = await call_tool("Engine.ConsoleSubsystem.GetCVarValue", name=name)
     except Exception as error:
+        if "variable not found" not in str(error):
+            raise               # a busy editor or a lost connection says nothing about the name
         out[name] = None        # unknown name, a prefix, or a console command
 out""" % names)
 print(values.text)
@@ -72,6 +74,10 @@ print("insights:", P.insights_binary(ENG["root"]))
 ```
 
 If a name has no value here, look it up with `SearchCVars` before it goes into a capture command.
+
+On 5.8 this probe does not work: `Engine.ConsoleSubsystem` and `call_tool` in Python are 5.9. Put
+the same `names` in R1 of [`mcp-performance-5.8.md`](mcp-performance-5.8.md)
+(`EditorAppToolset.SearchCVars`, exact match).
 
 ## P1. Frame the gap and write the budget table
 

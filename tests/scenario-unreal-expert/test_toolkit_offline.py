@@ -5,7 +5,9 @@ thread. A real child process stands in for the editor. POSIX only: `_spawn` stop
 through its process group.
 """
 
+import json
 import os
+import subprocess
 import sys
 import tempfile
 import threading
@@ -13,11 +15,13 @@ import time
 import unittest
 import unittest.mock
 from pathlib import Path
+from unittest import mock
 
 HERE = Path(__file__).parent
 EXPERT = HERE.parents[1] / "skills" / "game-engines" / "unreal" / "scenario-unreal-expert" / "scripts"
 sys.path.insert(0, str(EXPERT))
 
+import ue_env  # noqa: E402
 import ue_run  # noqa: E402
 import ue_stat  # noqa: E402
 
@@ -100,6 +104,62 @@ class Spawn(unittest.TestCase):
         self.assertFalse(alive(pid), "the editor's process group was left running")
         self.assertEqual(errors, [], "the log pump died on a closed file")
         self.assertGreaterEqual(text.count("x" * 1023), 1024)
+
+
+class NewProject(unittest.TestCase):
+    ENGINE = {"version": {"major": 5, "minor": 9, "patch": 0, "string": "5.9.0"}}
+
+    def test_a_blank_project_has_the_renderer_lines_of_the_dialog(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            got = ue_env.new_project(tmp, "Demo", engine=self.ENGINE, ray_tracing=False)
+            data = json.loads(Path(got["uproject"]).read_text(encoding="utf-8"))
+            ini = Path(got["ini"]).read_text(encoding="utf-8")
+            self.assertEqual(data["EngineAssociation"], "5.9")
+            self.assertIn("r.DefaultFeature.AutoExposure.ExtendDefaultLuminanceRange=True", ini)
+            self.assertIn("r.Substrate.ProjectGBufferFormat=0", ini)
+            self.assertNotIn("r.RayTracing", ini)
+            with self.assertRaises(FileExistsError):
+                ue_env.new_project(tmp, "Demo", engine=self.ENGINE)
+            with self.assertRaises(ValueError):
+                ue_env.new_project(tmp, "My Game", engine=self.ENGINE)
+
+
+@unittest.skipUnless(hasattr(os, "killpg"), "process groups")
+class StopFromAnotherProcess(unittest.TestCase):
+    def handle(self, uproject="/p/Demo.uproject"):
+        proc = subprocess.Popen([sys.executable, "-c", "import time; time.sleep(60)"], start_new_session=True)
+        self.addCleanup(lambda: (proc.poll() is None and proc.kill(), proc.wait()))
+        return proc, {"pid": proc.pid, "command": ["UnrealEditor", uproject]}
+
+    def test_a_pid_that_still_has_the_project_open_is_stopped(self):
+        proc, handle = self.handle()
+        ps = "%d /E/UnrealEditor /p/Demo.uproject" % proc.pid
+        with mock.patch.object(ue_run, "_ps_text", return_value=ps):
+            self.assertTrue(ue_run.stop_editor(handle, timeout=10)["stopped"])
+        self.assertIsNotNone(proc.poll())
+
+    def test_a_pid_that_is_no_longer_that_editor_is_left_alone(self):
+        proc, handle = self.handle()
+        with mock.patch.object(ue_run, "_ps_text", return_value="%d /bin/sleep 60" % proc.pid):
+            self.assertTrue(ue_run.stop_editor(handle)["already_exited"])
+        self.assertIsNone(proc.poll())
+        with mock.patch.object(ue_run, "_ps_text", return_value=None), self.assertRaises(RuntimeError):
+            ue_run.stop_editor(handle)
+
+
+@unittest.skipUnless(os.name == "posix", "symlinks")
+class SameProject(unittest.TestCase):
+    def test_another_path_to_the_same_project_counts_and_a_namesake_does_not(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            for folder in ("my game", "other"):
+                Path(tmp, folder).mkdir()
+                Path(tmp, folder, "Arena.uproject").write_text("{}")
+            Path(tmp, "alias dir").symlink_to(Path(tmp, "my game"))
+            target = str(Path(tmp, "my game", "Arena.uproject"))
+            row = "7 /E/Epic Games/UnrealEditor %s/Arena.uproject -game"
+            self.assertTrue(ue_run.parse_ps(row % Path(tmp, "alias dir"), target))
+            self.assertFalse(ue_run.parse_ps(row % Path(tmp, "other"), target))
+            self.assertTrue(ue_run.parse_ps("7 UnrealEditor Arena.uproject", target))
 
 
 class StatFiles(unittest.TestCase):

@@ -641,7 +641,7 @@ def _is_niagara_timer(name: str) -> bool:
 
 
 def niagara_trace_summary(rows: Any, top: int = 15) -> List[Dict[str, Any]]:
-    """Summarise Niagara timers (Kiraly: search NS_ timers; Niagara only appears with
+    """Summarize Niagara timers (Kiraly: search NS_ timers; Niagara only appears with
     statnamedevents, [00:10:52], [00:12:30]).
 
     rows: either the dict returned by ue_stat.timer_totals(records) (keys total_ms, count,
@@ -1672,7 +1672,7 @@ def strobe_overlap(mask_a, mask_b) -> float:
 
 
 def palette_shares(img, mask=None, k: int = 3, iters: int = 20, max_pixels: int = 20000) -> Dict[str, Any]:
-    """Colour clusters of the effect pixels (deterministic k-means). Firsova: about 60/30/10 with
+    """Color clusters of the effect pixels (deterministic k-means). Firsova: about 60/30/10 with
     the accent near the focal point ([00:14:39]); tolerance in the verdict is [added]."""
     np = _np()
     a = load_image(img)
@@ -1707,7 +1707,7 @@ _CVD = {  # Machado, Oliveira, Fernandes 2009, severity 1.0, linear RGB [added]
 
 
 def simulate_cvd(img, kind: str = "deuteranopia"):
-    """Colour-vision-deficiency simulation for Keyser's red-on-green check (3DaBs-7oFhM [00:10:54])."""
+    """Color-vision-deficiency simulation for Keyser's red-on-green check (3DaBs-7oFhM [00:10:54])."""
     np = _np()
     lin = srgb_to_linear(load_image(img))
     m = np.array(_CVD[kind], dtype=np.float32)
@@ -2473,26 +2473,52 @@ def project_to_screen(cam_loc: Sequence[float], cam_rot: Sequence[float], point:
             height / 2.0 - k * sum(d[i] * up[i] for i in range(3)) / z)
 
 
+def live_particles(comp):
+    """{emitter: live particle count} of a running Niagara component, read from an immediate
+    NiagaraSimCache. Count before set_paused(True): a paused component gives an empty cache, so this
+    raises RuntimeError there instead of reporting none. {} means the component is not active: it
+    has finished, or it was spawned in this same tick and has no simulation data yet (yield first).
+    It counts particles that have a Position. The same engine calls ran on 5.9.0; this function and
+    GPU emitters are not yet run there."""
+    u = _ue()
+    if comp.is_paused():
+        raise RuntimeError("the component is paused, its cache would be empty: count before the pause")
+    lib = u.NiagaraSimCacheFunctionLibrary
+    cache = lib.capture_niagara_sim_cache_immediate(
+        lib.create_niagara_sim_cache(comp), u.NiagaraSimCacheCreateParameters(), comp)
+    if cache is None:
+        if comp.is_active():
+            raise RuntimeError("the engine captured no NiagaraSimCache of an active component")
+        return {}
+    return {str(e): len(cache.read_position_attribute("Position", e, 0)) for e in cache.get_emitter_names()}
+
+
 def capture_ages(comp, ages: Sequence[float], out_dir: str, width: int = 1280, height: int = 720,
                  prefix: str = "fx", settle_ticks: int = 2, camera=None, method: str = "advance",
-                 step: float = 1.0 / 60.0, hide: bool = False):
+                 step: float = 1.0 / 60.0, hide: bool = False, restart: bool = True):
     """GENERATOR: deterministic capture of a Niagara component at fixed ages. Run it as a latent
     job (ue_run.run_python(..., mode="latent"): one editor tick per yield) or in a live editor with
     run_on_ticker(). Needs a rendering editor (never a commandlet or -nullrhi).
 
-    method "advance" (default, run on 5.9.0): restart, advance_simulation_by_time(age, step), pause,
-    shoot. In an offscreen 5.9 editor a Niagara component does not tick by itself, and the older
-    "seek" method (DesiredAge plus seek, run on 5.8.3) gave frames without particles there.
-    Not yet run on GPU emitters: check them in PIE.
+    method "advance" (default): wait settle_ticks, restart, advance_simulation by round(age / step)
+    steps, count, pause, shoot. A restart per age ran on 5.9.0 with advance_simulation_by_time; the
+    rounded steps, the count and restart=False are not yet run there. In an offscreen 5.9 editor a
+    Niagara component does not tick by itself, and the older "seek" method (DesiredAge plus seek,
+    run on 5.8.3) gave frames without particles there. GPU emitters not yet run: check them in PIE.
     Then ue_review.screenshot + wait_screenshot (lead toolkit). Writes
-    <out_dir>/<prefix>_series.json and returns {"ages", "files", "series", "inactive"}: "inactive"
-    lists the ages at which the component was not active, so an empty frame is explained.
+    <out_dir>/<prefix>_series.json and returns {"ages", "files", "series", "inactive", "particles",
+    "continuous"}: "inactive" lists the ages at which the component was not active, so an empty frame
+    is explained; "particles" holds live_particles() per age (None with "seek", or when unreadable).
+    restart=False steps one run forward through rising ages. Use it to prove motion: with a restart
+    per age, an emitter without bDeterminism draws new random particles at each age.
     Pass camera= a CameraActor: the shot renders through it at width x height; without it the shot
     follows the editor viewport, whose size and view the job does not control.
     hide=True hides the component for the whole series: the clean plates. set_rendering_enabled(False)
     does not do that here, because each age restarts the system and the restart draws again."""
     import ue_review  # <skills>/scenario-unreal-expert/scripts
     u = _ue()
+    if not restart and (method != "advance" or list(ages) != sorted(ages)):
+        raise ValueError("restart=False needs method 'advance' and rising ages")
     os.makedirs(out_dir, exist_ok=True)
     if method == "seek":
         comp.set_age_update_mode(_enum(u.NiagaraAgeUpdateMode, ("DESIRED_AGE",)))
@@ -2502,21 +2528,33 @@ def capture_ages(comp, ages: Sequence[float], out_dir: str, width: int = 1280, h
         comp.set_age_update_mode(_enum(u.NiagaraAgeUpdateMode, ("TICK_DELTA_TIME",)))
     else:
         raise ValueError("method is 'advance' or 'seek', not %r" % method)
-    files, inactive = [], []
+    files, inactive, particles, done = [], [], [], 0
     was_visible = comp.is_visible()
     if hide:
         comp.set_visibility(False)
     try:
+        for _ in range(int(settle_ticks)):
+            yield                           # a component spawned in this tick has nothing to step yet
         for i, age in enumerate(ages):
+            count = None
             if method == "seek":
                 comp.seek_to_desired_age(float(age))
             else:
                 comp.set_paused(False)
-                comp.reinitialize_system()
-                comp.activate(True)
-                if age > 0:
-                    comp.advance_simulation_by_time(float(age), float(step))
+                if restart or i == 0:
+                    comp.reinitialize_system()
+                    comp.activate(True)
+                    done = 0
+                ticks = int(float(age) / float(step) + 0.5)
+                if ticks > done:
+                    comp.advance_simulation(ticks - done, float(step))
+                    done = ticks
+                try:
+                    count = live_particles(comp)
+                except Exception:
+                    pass                    # the frame is still good: None says "not counted"
                 comp.set_paused(True)
+            particles.append(count)
             for _ in range(int(settle_ticks)):
                 yield
             if not comp.is_active():
@@ -2532,8 +2570,10 @@ def capture_ages(comp, ages: Sequence[float], out_dir: str, width: int = 1280, h
             comp.set_paused(False)
     series = os.path.join(out_dir, prefix + "_series.json")
     with open(series, "w", encoding="utf-8") as fh:
-        json.dump({"ages": list(ages), "files": files, "inactive": inactive}, fh, indent=1)
-    return {"ages": list(ages), "files": files, "series": series, "inactive": inactive}
+        json.dump({"ages": list(ages), "files": files, "inactive": inactive, "particles": particles,
+                   "continuous": not restart}, fh, indent=1)
+    return {"ages": list(ages), "files": files, "series": series, "inactive": inactive,
+            "particles": particles, "continuous": not restart}
 
 
 def run_on_ticker(gen, on_done=None):

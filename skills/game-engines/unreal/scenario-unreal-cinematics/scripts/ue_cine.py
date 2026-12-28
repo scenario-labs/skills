@@ -491,7 +491,7 @@ def check_lenses(plan):
 
 
 def check_framing(plan):
-    """Does the labelled shot size match what the lens frames at the planned distance?"""
+    """Does the labeled shot size match what the lens frames at the planned distance?"""
     out = []
     fb = _filmback(plan)
     for s in plan["shots"]:
@@ -504,7 +504,7 @@ def check_framing(plan):
         h = framed_height_m(s["focal"], g["subject_distance"], fb)
         got = classify_size(h, subj_h)
         gap = abs(SIZE_ORDER.index(got) - SIZE_ORDER.index(size))
-        msg = "labelled %s, frames %.2f m at %.1f m with %g mm (reads as %s)" % (
+        msg = "labeled %s, frames %.2f m at %.1f m with %g mm (reads as %s)" % (
             size, h, g["subject_distance"] / 100.0, s["focal"], got)
         out.append(_f("warn" if gap > 1 else ("info" if gap == 1 else "pass"),
                       "framing.size", msg, s["name"], "[added] framed-height table"))
@@ -1594,7 +1594,7 @@ def luminance_continuity(per_shot, max_jump=1.0, intended=()):
 
 def tonemap_preview(rgb, exposure_stops=0.0):
     """uint8 sRGB review image from linear RGB with an ACES-like filmic fit (Narkowicz)
-    [added]. An approximation for composition and exposure review only: the colour decision
+    [added]. An approximation for composition and exposure review only: the color decision
     is made through the same OCIO view as the grade (WF 2Q3CybANHKE [00:10:28])."""
     import numpy as np
     x = np.nan_to_num(rgb.astype("float32"), nan=0.0, posinf=64.0) * (2.0 ** exposure_stops)
@@ -1700,7 +1700,7 @@ def color_handoff(settings):
     """How the colorist must read the EXRs, per render mode (WF 2Q3CybANHKE [00:08:30]
     [00:09:05]), and the viewport setting that shows the same look while lighting (WF
     [00:10:28] [00:11:00]). Without this note a linear EXR read in Resolve looks dark with odd
-    colours (WF [00:07:24])."""
+    colors (WF [00:07:24])."""
     mode = color_mode(settings)
     if mode == "ocio_other":
         rt = {"input": "the destination color space set on the EXR node's OCIO (read it from "
@@ -2677,11 +2677,15 @@ def render_generator(poll_seconds=2.0, timeout=6 * 3600):
 def retime_shot(master, shot_seq_name, new_frames):
     """Change one shot's length in the edit: the shot's playback end, its section, and every
     later shot section shift by the difference, in one transaction. Camera cuts inside the shot
-    that ended at the old out point follow it; other sections that ended there (animation,
-    audio) come back in "ends_at_old_out", to extend by hand. Master-level keys after
+    that ended at the old out point follow it, and a shorter shot trims the cut it now ends in.
+    A cut that would start at or after the new out point is refused before anything changes.
+    Other sections that ended at the old out point (animation, audio, a lighting subsequence)
+    come back in "ends_at_old_out", to extend by hand. Master-level keys after
     the edit point are reported, not moved (the music drives the cut). Spanning subsequences
     must be chopped per shot (SPI [00:19:36]); this tool refuses when it finds one."""
     u = _u()
+    if int(new_frames) < 1:
+        raise ValueError("a shot needs at least 1 frame, not %s" % new_frames)
     with editor_tool("Retime %s" % shot_seq_name, 3) as task:
         task.enter_progress_frame(1, "Reading the edit")
         secs = sorted(_sections(master, u.MovieSceneCinematicShotTrack),
@@ -2699,18 +2703,28 @@ def retime_shot(master, shot_seq_name, new_frames):
             raise RuntimeError("a master-level subsequence covers frames after the edit point "
                                "(it would not move with the shots): chop it per shot first "
                                "(SPI chop and split)")
-        task.enter_progress_frame(1, "Shifting later shots")
         seq = sec.get_sequence()
         old_end, new_end = seq.get_playback_end(), seq.get_playback_start() + int(new_frames)
+        cuts = _sections(seq, u.MovieSceneCameraCutTrack)
+        lost = [c.get_start_frame() for c in cuts
+                if c.has_start_frame() and new_end <= c.get_start_frame() < old_end]
+        if lost:
+            raise RuntimeError("camera cuts of %s start at frames %s, at or after the new out point %d: "
+                               "move or remove them first" % (shot_seq_name, sorted(lost), new_end))
+        task.enter_progress_frame(1, "Shifting later shots")
         seq.set_playback_end(new_end)
-        for c in _sections(seq, u.MovieSceneCameraCutTrack):  # else the added frames have no camera
-            if c.get_end_frame() == old_end:
-                c.set_range(c.get_start_frame(), new_end)
+        for c in cuts:  # the one at the old out point (else added frames have no camera), or past the new one
+            if c.has_end_frame() and min(new_end + 1, old_end) <= c.get_end_frame() <= old_end:
+                c.set_end_frame(new_end)
         stale = []
-        for b_ in seq.get_bindings():
-            for tr in b_.get_tracks():
+        owners = [(shot_seq_name, seq.get_tracks())]
+        owners += [(b_.get_display_name(), b_.get_tracks()) for b_ in seq.get_bindings()]
+        for owner, tracks in owners if delta else ():
+            for tr in tracks:
+                if isinstance(tr, u.MovieSceneCameraCutTrack):  # set above
+                    continue
                 if any(s.has_end_frame() and s.get_end_frame() == old_end for s in tr.get_sections()):
-                    stale.append("%s: %s" % (b_.get_display_name(), type(tr).__name__))
+                    stale.append("%s: %s" % (owner, type(tr).__name__))
         later = [s for s in secs if s.get_start_frame() >= b]
         for s in sorted(later, key=lambda s: -s.get_start_frame() if delta > 0
                         else s.get_start_frame()):

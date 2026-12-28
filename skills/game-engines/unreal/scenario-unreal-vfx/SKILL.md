@@ -117,9 +117,9 @@ in-editor Niagara skills to read, and where the engine disagrees. No editor: `ue
 6. **System properties and scalability.** `set_system_properties`: `effect_type`, `max_pool_size` =
    the type's system cap, prime 0 for mid-play loads, warmup 0, current-frame data off for static
    effects; world-space trails need fixed bounds of speed x lifetime (`fixed_bounds_check`). Effect
-   Types are shared assets: list the existing ones and ask before creating one; new ones from
-   `EFFECT_TYPE_PRESETS` (`create_effect_type`; `mcp-niagara.md` R3). GATE: no `NO_EFFECT_TYPE` in
-   `audit_niagara`; `caps_verdict`, `budget_verdict` clean.
+   Types are shared assets: list the existing ones (Epic ships four, `mcp-niagara.md` R3) and ask
+   before creating one from `EFFECT_TYPE_PRESETS` (`create_effect_type`). GATE: no `NO_EFFECT_TYPE`
+   in `audit_niagara`; `caps_verdict`, `budget_verdict` clean.
 7. **Wire to gameplay.** scenario-unreal-gameplay spawns with the pooling method, sets User
    parameters from gameplay data, spawns the wind-up from the cast animation, writes Data Channel
    payloads, applies strain on hit (`strain_plan`; collision plus strain for must-break objects). On
@@ -136,14 +136,15 @@ in-editor Niagara skills to read, and where the engine disagrees. No editor: `ue
    `harden_gc`; piece count in a gym at 10, 50, 100 (Caillaud t_jy [00:35:12]). GATE:
    `gc_recipe_verdict`, `gc_verdict`, `physmat_check` clean.
 9. **Review loop.** Textured review level, Manual exposure, the gameplay camera; `ue_review.redraw`,
-   then `capture_ages` with clean plates through a CameraActor (`project_to_screen` gives the pixel
-   center). It steps the simulation: in an offscreen editor a placed effect does not tick, a plain
-   screenshot shows nothing. Quick contact sheet: `preview_niagara_system` (R10). Score with the
-   metrics and `score_rubric` (a blank frame voids the series); LOOK at the frames and the grayscale
-   `contact_sheet`; repeat in PIE ("the viewport lies", Shishido [00:05:05]), over green and brown
-   ground for the color-blind check, in a crowd grid and at `sg.EffectsQuality` 0 to 3. On white-out
-   run `duplicate_spawn_check` on Debugger counts first. One change per pass. GATE: no rubric fail;
-   judgment rows scored ([`references/critique.md`](references/critique.md)).
+   then `capture_ages` with clean plates through a CameraActor (`project_to_screen` with its FOV
+   gives the pixel center); `restart=False` to prove motion. It steps the simulation: in an
+   offscreen editor a placed effect does not tick, a plain screenshot shows nothing. Quick contact
+   sheet: `preview_niagara_system` (R10). Score with the metrics and `score_rubric` (a blank frame
+   voids the series); LOOK at the frames and the grayscale `contact_sheet`; repeat in PIE ("the
+   viewport lies", Shishido [00:05:05]), over green and brown ground for the color-blind check, in a
+   crowd grid and at `sg.EffectsQuality` 0 to 3. On white-out run `duplicate_spawn_check` on
+   Debugger counts first. One change per pass. GATE: no rubric fail; judgment rows scored
+   ([`references/critique.md`](references/critique.md)).
 10. **Measure.** Fixed worst fight at the target core count: `stat unit`, `stat NiagaraOverview`,
     Debug HUD, Insights with `-statnamedevents` (Niagara is invisible without it, Kiraly
     [00:10:52]); `init_for_performance_baseline()`; `lever_check` before each change;
@@ -183,7 +184,6 @@ in-editor Niagara skills to read, and where the engine disagrees. No editor: `ue
 | Round head at speed                           | strobing dots                        | stretch along velocity, motion blur in the texture                               |
 | Shrink-only fade                              | popcorning cards                     | opacity fade from mid-life, matched layer colors                                 |
 | Distance culling to cut RT                    | RT unchanged                         | `lever_check`: caps, CPU sims, stateless                                         |
-| Budget without decay                          | cull, respawn, cull                  | decay rate, non-critical types only                                              |
 | Fixed bounds smaller than the trail           | trail vanishes on screen             | `fixed_bounds_check`                                                             |
 | Destroying the projectile on impact           | trail pops off                       | deactivate, let particles finish                                                 |
 | Sleep to hold a wall                          | wakes on a bump                      | anchor or kinematic bones                                                        |
@@ -191,13 +191,11 @@ in-editor Niagara skills to read, and where the engine disagrees. No editor: `ue
 | MSC with a tuned threshold array              | tuning does nothing                  | tensile strength on the physical material                                        |
 | Field or strain falloff per bullet            | physics spike                        | strain plus breaking velocity, no falloff                                        |
 | Debris profile on the whole GC                | player walks through the intact wall | switch broken bones on the break event                                           |
-| Sleeping debris that never wakes              | solver cost                          | disable                                                                          |
 | `gc.removal_duration = ...`                   | refused (read-only attribute)        | `set_editor_property`                                                            |
 | Setting a typo'd or wrong-type User parameter | no error, effect unchanged           | read `GetUserVariables` back; `set_user_params` refuses                          |
 | Writing an input a switch hides               | refused                              | set the switch first                                                             |
-| Ignoring "running a slow task"                | the edit or save never happened      | send the call again                                                              |
-| `bFixedBounds` and `FixedBounds` in one call  | call fails, other keys applied       | two calls                                                                        |
-| Trusting UpToDate after an edit               | broken expression saved as UpToDate  | see `bIsCompiling` go true before saving                                         |
+| A value and its toggle in one call            | call fails, other keys applied       | toggle first, then the value                                                     |
+| Editing right after an enum switch            | broken expression saved as UpToDate  | wait for the compile after the switch, before the next edit                      |
 
 ## Handoffs
 
@@ -211,8 +209,6 @@ Heterogeneous Volumes to scenario-unreal-lighting-rendering. Cloth: scenario-unr
 ## UE 5.9 notes
 
 - Fluids and Chaos Niagara stay Beta (release notes). Cascade is now a plugin, on by default.
-- `r.HeterogeneousVolumes.Allowed` (not `.Allow`); `fx.Budget.Enabled` defaults to off;
-  `fx.Niagara.Debug.Hud` is a console command, not a cvar.
 - Data Channels are Production Ready (5.5), lightweight emitters Beta; destruction throttles sit in
   Project Settings (5.6).
 - Per-bone data (anchors, Remove on Break, one-way levels) is not on the GC class. A GC from the
@@ -223,7 +219,6 @@ Heterogeneous Volumes to scenario-unreal-lighting-rendering. Cloth: scenario-unr
 
 - [`references/mcp-niagara.md`](references/mcp-niagara.md): 5.9 calls, recipes, traps;
   [`references/mcp-niagara-5.8.md`](references/mcp-niagara-5.8.md) on 5.8.
-- `references/engine-skills.md`: Epic's in-editor Niagara and Dataflow skills, checked.
 - [`references/procedures.md`](references/procedures.md) (code, status), `critique.md` (rubric),
   [`gui-paths.md`](references/gui-paths.md) (menus),
   [`expert-notes.md`](references/expert-notes.md), `sources.md`.

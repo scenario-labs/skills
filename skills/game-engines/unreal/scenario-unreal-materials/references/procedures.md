@@ -1,7 +1,7 @@
 # Procedures (Editor Python and ue_materials, full code)
 
 Run on 5.9.0 on 2026-12-28 (offscreen editor, one project with Substrate off and one with Substrate
-Blendable), frames looked at. P9, P10 and P15 ran only in the Substrate one. Each block's
+Blendable), frames looked at. P5b, P9, P10 and P15 ran only in the Substrate one. Each block's
 `# status:` line says what ran where. P17 has not run: it needs a cooked build.
 
 For one-off edits (one material, a few instances, a texture's flags), Epic's toolsets are shorter:
@@ -84,8 +84,14 @@ included, so it is never the answer "for the weaker platform"; Adaptive already 
 Blendable where SM6 is missing (mat-upd 5.7; Ben [P5I38f2O6W8 00:06:54]). The GBuffer format key is
 `r.Substrate.ProjectGBufferFormat` in `[/Script/Engine.RendererSettings]` (0 Blendable, 1 Adaptive;
 it reads 1 when the ini is silent, run on 5.9.0), so write 0 explicitly when Blendable is the
-decision. A Substrate project's first editor launch recompiles the global shaders: expect minutes,
-not seconds. Never set `r.Substrate` off once a material holds Substrate nodes (P3 export shows
+decision.
+
+A new Substrate project's first launch compiles the global shaders, and **the log stays silent
+meanwhile: that is not a hang**. On 5.9.0, on a busy machine, no line came for 245 s, then none for
+87 s more. Give that launch `ue_mcp.wait_ready(m, timeout=900)` (the default is 180 s), and stop it
+only when its shader workers are idle too.
+
+Never set `r.Substrate` off once a material holds Substrate nodes (P3 export shows
 `shading: substrate`).
 
 ## P2. Textures: pack, import, apply the role policy, check albedo
@@ -152,6 +158,13 @@ DetailNormal, all Shared: Wrap.
   one slab everywhere (Morgan [SqPaL8HS_Lw 00:37:35]), so WearSharpness is an art control, not a
   cost lever; `um.mask_cost` matters only for a blend without parameter blending on Adaptive
   [00:29:38]. Legacy: the same masks drive root lerps.
+- **Color and metalness controls**, per instance and without a permutation: `BaseTint` multiplies
+  the base color, `MetallicScale` the ORM blue channel. Both default to 1, which changes nothing,
+  and both leave the revealed material alone.
+  - A scale makes no metal where blue is 0. For a master driven by the scalar alone, author the blue
+    channel white. Keep the value at 0 or 1 (P16 checks it).
+  - A control the master lacks: build your own graph with `um.Graph` (`vector`, `scalar`, `op`,
+    `link`, `out`, `finish`), as `build_kit_surface` does.
 - **Wear reveals what the piece is made of**, set per instance with `um.wear_reveal(...)` (plain
   parameters, no permutation):
   - Painted metal: `"metal"`, metallic 1 and a measured F0 (iron 0.56). Only a metal piece shows
@@ -167,9 +180,15 @@ DetailNormal, all Shared: Wrap.
   - Set it on every worn instance. The master's default is metal, and no lint reports a plaster
     piece left on it.
 - A master built before these parameters has BareMetalF0 instead: build a new version at a new path.
-  Give its presets and children new paths too, because P3 and P5 reuse any asset that exists.
-- Run on 5.9.0 (2026-12-28), Substrate off and Blendable: the master passes `compile_check`, and the
-  presets and the three worn children compile.
+  Give its presets and children new paths too, because P3 and P5 reuse any asset that exists. P5b
+  moves saved instances instead, when the new master keeps their parameter names.
+- A master built before BaseTint and MetallicScale lacks both. `make_instance` logs the names it
+  could not set.
+- `BaseTint` and `MetallicScale` ran on 5.9.0 with Substrate Blendable only: `compile_check` passes
+  with 3 more pixel instructions (394, was 391), the default look did not change, and red, metal and
+  non-metal instances rendered as set. The legacy branch is tested offline.
+- Run on 5.9.0 (2026-12-28), Substrate off and Blendable, before those two: the master passes
+  `compile_check`, and the presets and the three worn children compile.
   - Rendered side by side on cubes, with test masks painted along the edges, at the wear values
     below and at WearAmount 0.6. The Metallic buffer read 1 on the metal piece's worn edges and 0
     everywhere on the plaster and timber pieces.
@@ -335,6 +354,94 @@ for a in eas.get_all_level_actors():                       # CPD 0 WearOffset, 1
 Save the level afterwards (`LevelEditorSubsystem.save_current_level()`) when CPD values were set on
 placed actors.
 
+### P5b. Move saved instances to another master
+
+Why: an instance keeps its values by parameter name, and a parent set with
+`set_material_instance_parent` is lost unless the save is forced. Set the `parent` property instead:
+it can be undone (scenario-unreal-expert, `python-reliability.md`, P1). Move only the instances that
+sit directly on the old master; their children follow. The block stops when an instance sets a
+parameter that the new master lacks: that value would be lost, so give it a new home first.
+
+```python
+# test: P5b_reparent
+# status: the refusal ran on 5.9.0 (an instance still set BareMetalF0); the move is not yet run as written
+OLD, NEW = KIT + "/M_Kit_Surface", KIT + "/M_Kit_Surface_v2"     # the new version exists at a new path
+EAL, MEL = unreal.EditorAssetLibrary, unreal.MaterialEditingLibrary
+old, new = EAL.load_asset(OLD), EAL.load_asset(NEW)
+assert old and new, "both masters must exist"
+mis = [a for a in (EAL.load_asset(p) for p in EAL.list_assets(KIT, recursive=True))
+       if isinstance(a, unreal.MaterialInstanceConstant) and a.get_base_material() == old]
+direct = [mi for mi in mis if mi.get_editor_property("parent") == old]
+known = {str(n) for f in (MEL.get_scalar_parameter_names, MEL.get_vector_parameter_names,
+                          MEL.get_texture_parameter_names, MEL.get_static_switch_parameter_names) for n in f(new)}
+def overrides(mi):
+    kinds = ("scalar_parameter_values", "vector_parameter_values", "texture_parameter_values")
+    return sorted(str(v.parameter_info.name) for k in kinds for v in mi.get_editor_property(k))
+lost = {um._path(mi): sorted(set(overrides(mi)) - known) for mi in mis if set(overrides(mi)) - known}
+assert not lost, "the new master lacks these parameters: %s" % lost
+expected = {um._path(mi): {"values": um.instance_values(mi), "overrides": overrides(mi), "direct": mi in direct} for mi in mis}
+with unreal.ScopedEditorTransaction("Move instances to " + NEW):
+    for mi in direct:
+        mi.set_editor_property("parent", new)
+saved = unreal.get_editor_subsystem(unreal.EditorAssetSubsystem).save_loaded_assets(direct, only_if_is_dirty=False)
+with open(os.path.join(OUT, "reparent.json"), "w") as f:
+    json.dump({"old": OLD, "new": NEW, "instances": expected}, f, indent=1)
+print("moved", len(direct), "of", len(mis), "| saved:", saved)
+```
+
+The editor's memory proves nothing about the files. Close it, then run this check in a process of
+its own: `ue_run.run_python(uproject, "reparent_check.py", args=[OUT + "/reparent.json"])`.
+
+```python
+# test: P5b_reparent_check separate-process
+# status: not yet run as written; save it as reparent_check.py
+import json
+import unreal
+import ue_materials as um
+
+def main(args):
+    with open(args[0]) as f:
+        want = json.load(f)
+    EAL = unreal.EditorAssetLibrary
+    reg = unreal.AssetRegistryHelpers.get_asset_registry()
+    opt = unreal.AssetRegistryDependencyOptions(include_hard_package_references=True, include_soft_package_references=False)
+    bad = []
+    for path, w in want["instances"].items():
+        mi = EAL.load_asset(path)
+        if um._path(mi.get_base_material()) != want["new"]:
+            bad.append("%s: root is %s" % (path, um._path(mi.get_base_material())))
+        now, before = um.instance_values(mi), w["values"]
+        for kind in ("scalars", "vectors"):
+            for name in set(w["overrides"]) & set(before[kind]):
+                a, b = now[kind].get(name), before[kind][name]
+                a, b = ([a], [b]) if kind == "scalars" else (list(a or ()), b)
+                if a == [None] or len(a) != len(b) or any(abs(x - y) > 1e-4 for x, y in zip(a, b)):
+                    bad.append("%s.%s: %s, was %s" % (path, name, a, b))
+        if w["direct"]:                                          # the package on disk names its parent
+            deps = {str(d) for d in reg.get_dependencies(path, opt) or []}
+            if want["new"] not in deps or want["old"] in deps:
+                bad.append("%s: depends on %s" % (path, sorted(deps)))
+    assert want["instances"] and not bad, bad
+    return {"checked": len(want["instances"])}
+```
+
+The same steps with `set_material_instance_parent` and a forced save moved four instances on 5.9.0,
+and a second process read back the parent, the values and the dependencies. The check compares the
+scalars and vectors an instance sets itself. Values it only inherits follow the new master's
+defaults, so read those too when the defaults changed.
+
+### What proves that an instance compiled
+
+Read in the 5.9 source of `MaterialEditingLibrary`:
+
+- `um.material_stats(mi)` finishes the compile first and raises when it failed (returned as
+  `error`). Numbers prove the shader map for this editor's platform and quality level.
+- An instance has a shader map of its own only with `HasStaticPermutationResource` True (a static
+  switch or an override). Otherwise the numbers are its parent's: the proof is the parent's.
+- `um.shader_count` lists the shaders the material asks for and compiles nothing, so it is no proof.
+- `compile_check` takes a base material, not an instance.
+- None of them covers another platform, a missing usage flag (P7) or the look (P10).
+
 ## P6. Permutation census and switch ranking
 
 Why: the count that matters is unique static sets per root, times the shaders of one set from
@@ -454,46 +561,55 @@ takes the same scripts on 5.8).
 # status: run on 5.9.0. Host python3, live editor with the P10 board in view.
 import glob, os, time
 import ue_mcp, ue_stat
-m = ue_mcp.Mcp(MCP_URL)                                    # http://127.0.0.1:<port>/mcp
+MCP_URL = "http://127.0.0.1:8000/mcp"                      # the port of your editor
+KIT = "/Game/Kit/Materials"                                # P0's folder: this block runs outside the editor
+m = ue_mcp.Mcp(MCP_URL)
 ue_mcp.wait_ready(m, 60)                                   # opens the session
 ASSIGN = ("mat = unreal.load_asset(%r)\n"
           "for a in unreal.get_editor_subsystem(unreal.EditorActorSubsystem).get_all_level_actors():\n"
           "    if a.get_actor_label().startswith('Board_'):\n"
           "        a.static_mesh_component.set_material(0, mat)\n")
 # an idle offscreen editor does not draw the level: without this the profile times the editor's own UI
-DRAW = ("level, left = unreal.get_editor_subsystem(unreal.LevelEditorSubsystem), [900]\n"
-        "def tick(dt):\n"
-        "    left[0] -= 1\n"
-        "    level.editor_invalidate_viewports()\n"
-        "    if left[0] <= 0:\n"
-        "        unreal.unregister_slate_post_tick_callback(handle)\n"
-        "handle = unreal.register_slate_post_tick_callback(tick)\n")
+DRAW = ("level = unreal.get_editor_subsystem(unreal.LevelEditorSubsystem)\n"
+        "unreal.p9_draw = unreal.register_slate_post_tick_callback(lambda dt: level.editor_invalidate_viewports())\n")
+STOP = ("if hasattr(unreal, 'p9_draw'):\n"                 # each call starts with empty names
+        "    unreal.unregister_slate_post_tick_callback(unreal.p9_draw)\n"
+        "    del unreal.p9_draw\n")
+MEASURE = {"r.ScreenPercentage": "100", "t.MaxFPS": "0"}
 
 
-def console(cmd):
-    r = m.call("Engine.ConsoleSubsystem", "RunConsoleCommand", {"command": cmd})
+def checked(r):
     if not r.ok:
         raise RuntimeError(r.text)
+    return r
 
 
-for c in ("r.ScreenPercentage 100", "t.MaxFPS 0"):
-    console(c)
+def cvar(tool, **args):
+    return m.call("Engine.ConsoleSubsystem", tool, args)
+
+
+prev = {n: str(checked(cvar("GetCVarValue", name=n)).value) for n in MEASURE}
 csv_dir = os.path.join(PROJECT_DIR, "Saved", "Profiling", "CSV")
 csvs = {}
-for label, mi in (("worn", KIT + "/Presets/MI_Kit_Worn"), ("hero", KIT + "/Presets/MI_Kit_Hero")):
-    r = m.python(ASSIGN % mi + DRAW)
-    if not r.ok:
-        raise RuntimeError(r.text)
-    time.sleep(3.0)                                        # shaders compiled, streaming settled [added]
-    before = set(glob.glob(os.path.join(csv_dir, "*.csv")))
-    console("CsvProfile Frames=300")
-    end, frames = time.time() + 60, []
-    while time.time() < end and len(frames) < 290:         # the file appears empty, the rows land at the end
-        time.sleep(1.0)
-        new = sorted(set(glob.glob(os.path.join(csv_dir, "*.csv"))) - before)
-        if new and os.path.getsize(new[-1]):
-            frames = ue_stat.csv_frames(ue_stat.parse_csv_profile(new[-1]))
-    csvs[label] = frames
+try:
+    for n, v in MEASURE.items():
+        checked(cvar("SetCVarValue", name=n, value=v))
+    checked(m.python(DRAW))
+    for label, mi in (("worn", KIT + "/Presets/MI_Kit_Worn"), ("hero", KIT + "/Presets/MI_Kit_Hero")):
+        checked(m.python(ASSIGN % mi))
+        time.sleep(3.0)                                    # shaders compiled, streaming settled [added]
+        before = set(glob.glob(os.path.join(csv_dir, "*.csv")))
+        checked(cvar("RunConsoleCommand", command="CsvProfile Frames=300"))
+        end, frames = time.time() + 60, []
+        while time.time() < end and len(frames) < 290:     # the file appears empty, the rows land at the end
+            time.sleep(1.0)
+            new = sorted(set(glob.glob(os.path.join(csv_dir, "*.csv"))) - before)
+            if new and os.path.getsize(new[-1]):
+                frames = ue_stat.csv_frames(ue_stat.parse_csv_profile(new[-1]))
+        csvs[label] = frames
+finally:                                                   # also after an error: the user's values, no more drawing
+    for done in [cvar("SetCVarValue", name=n, value=v) for n, v in prev.items()] + [m.python(STOP)]:
+        checked(done)
 for label, frames in csvs.items():
     print(label, ue_stat.summarize(frames, key="gpu"), ue_stat.budget_check(frames, 16.6, key="gpu"))
 ```
@@ -502,6 +618,10 @@ The CSV holds one `GPUTime` column, no per-pass GPU columns (read on 5.9.0): `Pr
 Insights trace with the GPU channel gives the split by pass. An editor frame includes the editor's
 own work (3.0 ms with no level drawn, 6.9 and 7.1 ms on this board), so read the difference, not the
 total.
+
+**Check that the level was drawn.** Capture once with an empty view first. A later run of this block
+gave medians of 2.9 and 2.6 ms on a small board, the level of an empty editor frame: such numbers
+say nothing about the materials. Then measure in a `-game` run (scenario-unreal-performance).
 
 Record `material_stats()` and `um.cost_census(um.export_graph(mat))` next to the ms: samples,
 independent vs dependent transcendentals and dependent reads explain a delta that the instruction
@@ -514,12 +634,67 @@ Why: a material is judged in context under light, not in the preview; the board 
 comparable, and screenshots are checked for all-white or all-black frames before anyone looks
 (scenario-unreal-expert's image_checks).
 
+A board needs a stage, a light and a fixed exposure. These values are one working setup, not a
+standard: on 5.9.0 five different looks were all told apart, with 0.04% of the frame clipped. The
+bars behind the glass show its refraction. The light and exposure come from
+scenario-unreal-lighting-rendering's `ue_light`.
+
 ```python
 # test: P10_review_board live-editor
 # status: run on 5.9.0
+import ue_light as L
+import ue_review
+LEVEL = "/Game/Maps/L_MaterialBoard"
+les = unreal.get_editor_subsystem(unreal.LevelEditorSubsystem)
+eas = unreal.get_editor_subsystem(unreal.EditorActorSubsystem)
+assert not unreal.EditorAssetLibrary.does_asset_exist(LEVEL), "use a new level name"
+assert not unreal.EditorLoadingAndSavingUtils.get_dirty_map_packages(), "save the open level first: new_level drops its changes"
+assert les.new_level(LEVEL)
+def stage(name, gray):
+    p = "/Game/Board/" + name
+    if unreal.EditorAssetLibrary.does_asset_exist(p):
+        return unreal.EditorAssetLibrary.load_asset(p)
+    return um.make_instance(unreal.load_asset("/Engine/BasicShapes/BasicShapeMaterial"), p, vectors={"Color": (gray,) * 3})
+def box(label, loc, scale, mat):
+    a = eas.spawn_actor_from_class(unreal.StaticMeshActor, unreal.Vector(*loc), unreal.Rotator())
+    a.static_mesh_component.set_static_mesh(unreal.load_asset("/Engine/BasicShapes/Cube"))
+    a.static_mesh_component.set_material(0, mat)
+    a.set_actor_scale3d(unreal.Vector(*scale))
+    a.set_actor_label(label)
+mid, dark, light = stage("MI_Stage_Mid", 0.18), stage("MI_Stage_Dark", 0.04), stage("MI_Stage_Light", 0.6)
+box("Stage_Floor", (300, 0, -5), (60, 60, 0.1), mid)
+box("Stage_Wall", (300, -260, 150), (14, 0.2, 3), mid)
 board_mats = [KIT + "/Presets/MI_Kit_Clean", KIT + "/Presets/MI_Kit_Worn", KIT + "/Presets/MI_Kit_Hero",
-              KIT + "/MI_Panel_Blue", KIT + "/M_Kit_Glass", KIT + "/M_Kit_Screen"]
-board = um.spawn_board(board_mats, spacing=160.0)
+              KIT + "/MI_Panel_Blue", KIT + "/M_Kit_Glass"]
+for i in range(6):                                          # bars behind the glass (last look): they show refraction
+    box("Stage_Bar_%d" % i, (525 + i * 30, -160, 60), (0.15, 0.15, 1.2), light if i % 2 else dark)
+board = um.spawn_board(board_mats, spacing=150.0, origin=(0, 0, 50))
+L.build_exterior_rig(L.exterior_rig_plan("late_afternoon", volumetric_fog=False))
+sun = next(a for a in eas.get_all_level_actors() if isinstance(a, unreal.DirectionalLight))
+sun.set_actor_rotation(unreal.Rotator(pitch=-35, yaw=-55, roll=0), False)
+L.set_pp(L.get_or_spawn_ppv("PPV_Global", unbound=True), L.exposure_settings_for_ev100(14.0, "manual"))
+les.save_current_level()
+# close-ups: (150, 330, 90) and (450, 330, 90), rotation (-6, -90, 0), fov 70
+ue_review.set_camera((300, 620, 150), (-8, -90, 0), 60)     # rotation is (pitch, yaw, roll)
+unreal.AutomationLibrary.finish_loading_before_screenshot() # blocks until shaders and textures are ready
+ue_review.redraw(150, os.path.join(OUT, "board_drawn.txt")) # then let Lumen see the real materials
+```
+
+**Shader compiles have a real end signal**, so no fixed wait is needed.
+`unreal.AutomationLibrary.finish_loading_before_screenshot()` submits the missing shader maps of
+every material in use, then blocks until all asset compilation is done and textures are streamed in.
+`take_high_res_screenshot` (under `um.capture`) calls it too. Call it yourself before the redraws:
+otherwise Lumen may gather its light from default materials. On 5.9.0 the call took 2.8 s on a new
+board and 0.03 s when repeated. A shot requested right after a new master and a new switch set were
+assigned blocked for 1.1 s, and the picture showed both real materials.
+
+Wait for the file from the agent side (`ue_review.wait_for_file(OUT + "/board_drawn.txt", 120)`),
+then shoot in a later call:
+
+```python
+# test: P10a_shoot live-editor
+# status: run on 5.9.0
+assert os.path.isfile(os.path.join(OUT, "board_drawn.txt")), "still drawing"
 shots = [um.capture(os.path.join(OUT, "board_lit.png"), 1920, 1080)]   # returns at once, file lands after ticks
 with open(os.path.join(OUT, "board_shots.json"), "w") as f:
     json.dump(shots, f)
@@ -531,7 +706,7 @@ look:
 
 ```python
 # test: P10b_review_checks agent-side
-# status: run on 5.9.0; agent side, after P10
+# status: run on 5.9.0; agent side, after P10a
 import json, os
 import ue_review
 shots = json.load(open(os.path.join(OUT, "board_shots.json")))

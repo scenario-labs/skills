@@ -865,12 +865,12 @@ def _median(vals):
 
 def csv_counters(path_or_parsed, columns=CSV_COUNTERS, tail=None):
     """Median of each CSV profiler column over the last `tail` frames (all when None);
-    None for a column the file lacks. Skip boot frames with tail (the first frames after a
-    -csvCaptureFrames boot capture include level load)."""
+    None for a column the file lacks or that holds no number there. Skip boot frames with tail
+    (the first frames after a -csvCaptureFrames boot capture include level load)."""
     p = _csv_parsed(path_or_parsed)
     rows = p["rows"][-tail:] if tail else p["rows"]
-    return {c: (round(_median(r.get(c) for r in rows), 3)
-                if c in p["columns"] else None) for c in columns}
+    medians = {c: _median(r.get(c) for r in rows) if c in p["columns"] else None for c in columns}
+    return {c: None if m is None else round(m, 3) for c, m in medians.items()}
 
 
 def csv_breakdown(path_or_parsed, prefixes=CSV_BREAKDOWN_PREFIXES, tail=None, n=15, min_ms=0.15):
@@ -1401,21 +1401,20 @@ def insights_export_plan(utrace, out_dir, threads=("GameThread", "RenderThread")
 
 
 def insights_export(insights_bin, utrace, out_dir, timeout_s=900, **kw):
-    """Run insights_export_plan() with no window and wait (agent side). Returns the plan with
-    "rc" and "exported" (the 'Exported N ...' log lines). Raises OSError when the run fails or
-    leaves an output missing or unchanged, so a file of an earlier capture in the same folder is
-    never read as this one. Only the counter list may be absent: "counters" is then None."""
+    """Run insights_export_plan() with no window and wait (agent side). Each run writes to a new
+    folder export_* under out_dir, so it replaces no file, never reads an earlier export as this one
+    and can run beside another. Returns the plan with "dir" (that folder), "rc" and "exported" (the
+    'Exported N ...' log lines): take the paths from "outputs". Raises OSError when the run fails
+    or an output is missing. Only the counter list may be absent: "counters" is then None."""
     import subprocess
+    import tempfile
     if not os.path.isfile(utrace):
         raise OSError("no such file: %s" % utrace)
     os.makedirs(out_dir, exist_ok=True)
-    plan = insights_export_plan(utrace, out_dir, **kw)
-
-    def stamp(p):
-        return (os.stat(p).st_mtime_ns, os.stat(p).st_size) if os.path.isfile(p) else None
-
-    before = {k: stamp(p) for k, p in plan["outputs"].items()}
-    with open(plan["rsp"], "w", encoding="utf-8") as f:
+    run_dir = tempfile.mkdtemp(prefix="export_", dir=os.path.abspath(out_dir))
+    plan = insights_export_plan(utrace, run_dir, **kw)
+    plan["dir"] = run_dir
+    with open(plan["rsp"], "x", encoding="utf-8") as f:
         f.write(plan["rsp_text"])
     p = subprocess.run([insights_bin] + plan["args"], stdout=subprocess.DEVNULL,
                        stderr=subprocess.DEVNULL, timeout=timeout_s)
@@ -1425,13 +1424,13 @@ def insights_export(insights_bin, utrace, out_dir, timeout_s=900, **kw):
             plan["exported"] = [ln.split("]", 2)[-1].strip() for ln in f if "Exported " in ln]
     except OSError:
         plan["exported"] = []
-    stale = [k for k, p in plan["outputs"].items() if stamp(p) in (None, before[k])]
-    if "counters" in stale:
-        stale.remove("counters")
+    missing = [k for k, p in plan["outputs"].items() if not os.path.isfile(p)]
+    if "counters" in missing:
+        missing.remove("counters")
         plan["outputs"]["counters"] = None
-    if plan["rc"] != 0 or stale:
+    if plan["rc"] != 0 or missing:
         raise OSError("Insights export failed (exit code %s, not written: %s): read %s"
-                      % (plan["rc"], ", ".join(stale) or "none", plan["log"]))
+                      % (plan["rc"], ", ".join(missing) or "none", plan["log"]))
     return plan
 
 

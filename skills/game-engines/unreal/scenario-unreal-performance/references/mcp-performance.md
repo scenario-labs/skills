@@ -79,7 +79,9 @@ values = {}
 for name in NAMES:
     try:
         values[name] = await call("Engine.ConsoleSubsystem.GetCVarValue", name=name)
-    except Exception:
+    except Exception as exc:
+        if "variable not found" not in str(exc):
+            raise                        # a busy editor or a lost connection says nothing about the name
         values[name] = None              # fix this name before it goes into a capture command
 values
 ```
@@ -148,17 +150,33 @@ for tag in TAGS:
 
 Run on 5.9.0: 1,660 actors in 1.3 s, none failed. `SaveCurrentLevel` returns null, not true.
 
-**R5. Tighten light radii, keep shadows on few lights.**
+**R5. Tighten light radii, keep shadows on the lights the owner chose.**
 
 ```python
 # script: R5
+ROOT = "/Game/Perf/L_Heavy.L_Heavy:PersistentLevel."
+KEEP = {ROOT + "PointLight_%d" % i for i in (0, 8, 16, 24, 32, 40)}   # the lighting owner's answer
 lights = await find(actorType={"refPath": "/Script/Engine.PointLight"})
-for i, actor in enumerate(lights):
-    await put(actor + ".LightComponent0", AttenuationRadius=1200, CastShadows=i % 8 == 0)
-{"lights": len(lights), "shadowed": len(lights[::8]), "saved": await call(LEVEL + "SaveCurrentLevel")}
+if not KEEP <= set(lights):
+    raise RuntimeError("not in this level: %s" % sorted(KEEP - set(lights)))
+done, failed, shadowed = 0, [], 0
+for actor in lights:
+    light = actor + ".LightComponent0"
+    if await put(light, AttenuationRadius=1200, **({} if actor in KEEP else {"CastShadows": False})):
+        done += 1
+    else:
+        failed.append(actor)
+    shadowed += (await props(light, "CastShadows"))["CastShadows"]
+{"lights": len(lights), "changed": done, "failed": failed[:5], "shadowed": shadowed,
+ "saved": await call(LEVEL + "SaveCurrentLevel")}
 ```
 
-Which lights keep shadows is the lighting owner's call: send the change request, then run this.
+Run on 5.9.0: 48 lights changed, none failed, only the six in `KEEP` shadowed. With an unknown name
+in `KEEP` it stopped before any change.
+
+Which lights keep shadows is the lighting owner's call: send the change request with the `actorPath`
+of each light, then put the answer in `KEEP`. Unattended with no answer, report the list and change
+no light.
 
 **R6. Merge many small actors into one.**
 
@@ -201,36 +219,39 @@ should be Nanite, `SetNaniteEnabled {"mesh", "bEnabled"}` is the other answer.
 ```python
 # script: R8
 ROOT, MAX = "/Game/Perf", 2048
-FIX = {"CompressionSettings": "TC_Default", "MipGenSettings": "TMGS_FromTextureGroup",
-       "NeverStream": False, "MaxTextureSize": MAX}
 RAW = ("TC_EditorIcon", "TC_HDR", "TC_VectorDisplacementmap", "TC_HDR_F32")
-async def findings(path):
-    p = await props(path, *FIX, "LODGroup")
+async def findings(path):                # {finding: the one setting that answers it}
+    p = await props(path, "CompressionSettings", "SRGB", "MipGenSettings", "NeverStream", "LODGroup")
     size = unreal.load_asset(path).blueprint_get_built_texture_size()     # after MaxTextureSize
+    color = p["CompressionSettings"] == "TC_EditorIcon" and p["SRGB"]     # not a normal map, mask or HDR
     if p["LODGroup"] == "TEXTUREGROUP_UI":
-        return []
-    return [name for name, bad in (
-        ("oversized", max(size.x, size.y) > MAX),
-        ("uncompressed", p["CompressionSettings"] in RAW),
-        ("no_mips", p["MipGenSettings"] == "TMGS_NoMipmaps"), ("never_streamed", p["NeverStream"])) if bad]
+        return {}
+    return {name: fix for name, bad, fix in (
+        ("oversized", max(size.x, size.y) > MAX, {"MaxTextureSize": MAX}),
+        ("uncompressed", p["CompressionSettings"] in RAW, {"CompressionSettings": "TC_Default"} if color else {}),
+        ("no_mips", p["MipGenSettings"] == "TMGS_NoMipmaps", {"MipGenSettings": "TMGS_FromTextureGroup"}),
+        ("never_streamed", p["NeverStream"], {"NeverStream": False})) if bad}
 out = {}
 for package in await call(ASSET + "FindAssets", filter={
         "assetType": {"refPath": "/Script/Engine.Texture2D"}, "folderPath": ROOT, "bRecursive": True}):
     path = package if "." in package else package + "." + package.rsplit("/", 1)[1]
     before = await findings(path)
-    if before:
-        await put(path, **FIX)
+    values = {key: value for fix in before.values() for key, value in fix.items()}
+    if values:
+        await put(path, **values)
         await call(ASSET + "SaveAsset", assetPath=path.split(".")[0])
-    out[path] = {"before": before, "after": await findings(path)}
+    out[path] = {"before": list(before), "after": list(await findings(path))}
 out
 ```
 
-Run on 5.9.0: the four findings on the test texture, none after. The size line was changed after
-that run: it is **[not yet run]** inside R8, and read 4096 for a 4096 cap in `texture_facts`. Do not
+Run on 5.9.0: the test texture had all four findings, then none. A normal map kept `TC_Normalmap`,
+and a mask and an HDR texture kept their format: they are still reported as `uncompressed`. Do not
 use `TextureToolset.GetSize` right after an edit: while the texture rebuilds it returns the size of
-the default texture, so an oversized one passes. A blanket `TC_Default` is wrong for normal maps,
-masks and HDR: in a real project the materials owner chooses per texture, this is the shape of the
-batch.
+the default texture, so an oversized one passes.
+
+Each finding changes only its own setting. `TC_Default` goes on sRGB color only: it is wrong for
+normal maps, masks and HDR. Those keep `uncompressed` in `after`: the materials owner chooses their
+format.
 
 **R9. Run an automation test.** `AutomationTestToolset`: `DiscoverTests`, then
 `ListTests {"nameFilter": "FrameRate", "limit": 5}`, then `RunTests {"testNames": [...]}`. The
@@ -256,13 +277,11 @@ Toolset names: `PerfToolset.StatsToolset`, `.GpuProfilerToolset`, `.CsvProfilerT
   The path starts at the project: `/Saved/Profiling/CSV/<file>.csv`. `TopStats` without a filter
   ranks memory counters first, since it sorts by raw value: ask for named stats.
 
-Make the level draw before a GPU profile. An idle offscreen editor draws no level: the profile then
-held the editor interface only (6.9 ms, 6.7 of it the "Profile Data Visualizer" window that an
-earlier profile had opened). `ue_review.redraw` helps only while it runs: a profile 0.8 s after its
-150 frames had ended was the interface again (run on 5.9.0). So start a long one
-(`ue_review.redraw(3000)`) and trigger the profile in the next call, without waiting for its end
-(**[not yet run]**). The sure way is a `-game` run (section 5). A tree without a `Scene` node is
-void.
+Take a GPU profile from a `-game` run (section 5). An offscreen editor draws no level by itself: the
+profile then held the editor interface only (6.9 ms, 6.7 of it the "Profile Data Visualizer" window
+that an earlier profile had opened). `ue_review.redraw` did not help on 5.9.0: a profile fired just
+before 10 redraw frames, and one 0.8 s after 150 frames had ended, were the interface again. A tree
+without a `Scene` node is void.
 
 ## 5. Measure (separate processes)
 

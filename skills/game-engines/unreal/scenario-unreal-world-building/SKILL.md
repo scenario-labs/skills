@@ -21,8 +21,8 @@ the gap.
 with `ue_run`, `ue_review`, `ue_audit`, `ue_stat`. A written plan names the engine call behind each
 `W.*` step (procedures P0 table). **Status (2026-12-28, UE 5.9.0, macOS 27.3, Apple silicon,
 offscreen):** a World Partition map, grid, landscape with a sculpted layer, instanced pieces, Data
-and HLOD layers, a level instance, a small PCG graph and the builders ran. Forest and runtime grass
-graphs, rivers, materials and packaged streaming did not. Details:
+and HLOD layers, a level instance, two small PCG graphs and the builders ran. Forest and runtime
+grass graphs, rivers, materials and packaged streaming did not. Details:
 [`references/sources.md`](references/sources.md).
 
 ## Stance (the expert delta)
@@ -74,16 +74,19 @@ graphs, rivers, materials and packaged streaming did not. Details:
 Most build errors are arithmetic (11 pillars for 12, a wall half its length): plan the numbers,
 build, read the level back, compare.
 
-- **Numbers:** `W.ring_layout(n, radius, centre)`, `W.line_layout(n, start, end)`,
-  `W.wall_with_gate(length, gate_width, gate_centre)` (segments plus gate equal the wall).
+- **Numbers:** `W.ring_layout(n, radius, center)`, `W.line_layout(n, start, end)`,
+  `W.wall_with_gate(length, gate_width, gate_center)` (segments plus gate equal the wall).
 - **One instanced component per repeated mesh,** never N actors:
   `W.add_instanced_mesh(actor, mesh, items)` inside `execute_python`. Through MCP `SetProperties`, a
   first `PerInstanceSMData` write leaves every new entry at the actor origin with the count right:
   write the same array twice.
 - **Audit from the level:** `W.instance_positions`, then `W.position_audit(expected, actual, tol)`
-  and `W.count_audit(brief, W.level_counts(...))`; walls from component location and scale (the
-  engine cube is 100 cm). Actor bounds include a phantom 256 cm box at an empty root: never audit
-  with them.
+  and `W.count_audit(brief, W.level_counts(...))`, on a World Partition map after
+  `W.load_matching(labels)` (counts see loaded actors only); walls from component location and scale
+  (the engine cube is 100 cm). Never audit with actor bounds: an empty root adds a phantom 256 cm
+  box, and a PCG volume's can reach the world origin (measure its brush component).
+- **Doors and collision** (P7c): instanced meshes have no collision until the world ticks. Load,
+  wait, then sweep, and sweep a wall too: that control must hit.
 
 ## Establish first
 
@@ -106,7 +109,8 @@ need editor ticks (PCG points, navmesh) in the next call. Editor closed: jobs an
 
 1. **Brief as a world spec** (P1), like `W.U1_EXAMPLE_SPEC`; `W.probe()` once per install. GATE:
    `W.check_world_spec(spec)["ok"]`, info findings answered.
-2. **Map** (P2). `W.new_open_world_map(path)` from `/Engine/Maps/Templates/OpenWorld`; old levels
+2. **Map** (P2). `W.new_open_world_map(path)` from `/Engine/Maps/Templates/OpenWorld` (it brings a 2
+   km landscape; for about 500 m, an empty World Partition map and your own landscape); old levels
    through `W.convert_args(..., report_only=True)` first. GATE: `W.wp_facts_check(W.world_facts())`
    clean; PIE screenshot with `wp.Runtime.ToggleDrawRuntimeHash2D`.
 3. **Terrain** (P3, P4). DCC heightmap or the blockout `W.valley_heightmap`; `W.export_heightmap`
@@ -198,9 +202,9 @@ need editor ticks (PCG points, navmesh) in the next call. Editor closed: jobs an
 
 ## PCG by script (run on 5.9.0)
 
-- Build the graph in one script (W6). Node types carry spaces ("Create Points Grid"); set a Static
-  Mesh Spawner's mesh on its selector object; `ExecuteGraphInstance` takes the component, not the
-  volume.
+- Build the graph in one script (W6; W8 adds jitter, exact corners and collision). Node types carry
+  spaces ("Create Points Grid"); set a Static Mesh Spawner's mesh on its selector object;
+  `ExecuteGraphInstance` takes the component, not the volume.
 - Epic's ready subgraphs and instant graphs need the PCGPrimitives plugin, off by default. Ask
   before enabling it. Unattended, leave it off, use native nodes, report it.
 - `RunPCGInstantGraph` can return ok and still leave an actor: list the level.

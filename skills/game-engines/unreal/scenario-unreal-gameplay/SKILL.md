@@ -98,9 +98,10 @@ enemy, melee and multiplayer checks have not: [`references/sources.md`](referenc
    `GameplayTagsToolset.AddTag` (`tagSource: "DefaultGameplayTags.ini"`) or `add_gameplay_tags_ini`;
    `AbilitySystem.Fix.GameplayEffects.ReturnAssetTagsViaGetOwnedGameplayTags=0` under
    `[ConsoleVariables]` (default 2). GATE: `config_verdict` clean.
-4. **C++ layer.** `cpp_scaffold()`, `patch_build_cs()` (adds the modules and
-   `PublicIncludePaths.Add(ModuleDirectory)`, without which every scaffold include fails),
-   `build_command()` with the editor closed. GATE: UBT exit 0; `cpp_lint` without errors.
+4. **C++ layer**, only when step 2 chose C++. `cpp_scaffold()`, `patch_build_cs()` (adds the modules
+   and `PublicIncludePaths.Add(ModuleDirectory)`, without which every scaffold include fails),
+   `build_command()` with the editor closed. GATE: UBT exit 0; `cpp_lint` without errors. A
+   Blueprint-only plan skips this step and its gate.
 5. **Data layer.** Blueprint children and defaults (`set_defaults`: `{"class"}`, `{"asset"}`,
    `{"soft"}` slots), movement, `JumpMaxCount`, every AI pawn's `ai_controller_class` = the
    controller Blueprint holding the tree, `auto_possess_ai` placed or spawned; `apply_input_plan`;

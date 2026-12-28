@@ -134,8 +134,12 @@ class Mcp(object):
                 detail = ""
             if exc.code == 404 and self.session and retry:
                 # The server dropped the session (an editor restart does): the MCP spec says
-                # start a new one with initialize, then send the request again.
+                # start a new one with initialize. A call_tool request is not sent again: another
+                # project's editor may answer on this port now.
                 self.connect()
+                if (msg.get("params") or {}).get("name") == "call_tool":
+                    raise McpError("the editor on %s changed or restarted: the call was not run. Connected "
+                                   "again; check that it has your project open, then repeat the call" % self.url)
                 return self._post(msg, retry=False)
             raise McpError("HTTP %d from %s: %s" % (exc.code, self.url, detail[:300] or exc.reason))
         except (urllib.error.URLError, OSError) as exc:
@@ -276,11 +280,13 @@ def wait_ready(m, timeout=180.0, every=2.0, handle=None):
     editor accepts calls. Pass ue_run.launch_editor's handle to fail at once when the editor exits."""
     started, why = time.time(), "no answer"
     proc = (handle or {}).get("process")
+    own_timeout = m.timeout
     while True:
         if proc is not None and proc.poll() is not None:
             raise McpError("the editor exited with code %s before the server answered; read %s"
                            % (proc.returncode, (handle or {}).get("log_path") or "its log"))
-        try:
+        try:  # a server that accepts and never answers must not hold one request past the deadline
+            m.timeout = min(own_timeout, 30.0, max(1.0, started + timeout - time.time()))
             if m.session is None:
                 m.connect()
             res = m.call_top("list_toolsets", busy_wait=0)
@@ -289,9 +295,12 @@ def wait_ready(m, timeout=180.0, every=2.0, handle=None):
             why = res.text[:200]
         except McpError as exc:
             why = str(exc)[:200]
-        if time.time() - started >= timeout:
+        finally:
+            m.timeout = own_timeout
+        left = started + timeout - time.time()
+        if left <= 0:
             raise McpError("editor not ready after %.0f s: %s" % (timeout, why))
-        time.sleep(every)
+        time.sleep(min(every, left))
 
 
 def _tokens(nbytes):

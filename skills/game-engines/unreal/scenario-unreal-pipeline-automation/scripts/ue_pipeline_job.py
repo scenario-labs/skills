@@ -11,8 +11,9 @@ Parent side (system python3):
 
 Actions (args["action"]):
     import    plan (abs path), out_dir, chunk (25), pipeline, rules    -> run_import_plan
-    preset    dest (content path), route (post_import | interchange_mi), master, vertex_color (False), source (engine pipeline to
-              copy; for glTF /Interchange/Pipelines/DefaultGLTFAssetsPipeline) -> ensure_pipeline_preset
+    preset    dest (content path), route (post_import | file_materials | interchange_mi), master, vertex_color (False),
+              source (engine pipeline to copy; for glTF /Interchange/Pipelines/DefaultGLTFAssetsPipeline),
+              overwrite (False: an existing preset is left as it is, "kept": true) -> ensure_pipeline_preset
     describe  path (default engine generic assets pipeline)            -> describe_pipeline
     validate  paths (packages or folders), rules                       -> validate_paths
     flags                                                              -> Interchange FBX cvars + API presence

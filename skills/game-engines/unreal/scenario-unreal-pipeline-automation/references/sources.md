@@ -95,7 +95,7 @@ notes; spoken names that captions garbled are marked.
 
 macOS 27.3, Apple silicon, Xcode 27.3, offscreen or headless. Ran:
 
-- the seven MCP recipes, as written;
+- the seven MCP recipes, as printed, with the `file_materials` route and an existing preset kept;
 - master, preset, import, validation and contact sheet jobs (P2, P3, P5, P7), and P4 in an open
   editor;
 - the default Interchange stacks for glTF, FBX, OBJ, PNG and WAV, and the collision fallback types;
@@ -103,7 +103,8 @@ macOS 27.3, Apple silicon, Xcode 27.3, offscreen or headless. Ran:
 - automation tests (P6): engine tests, a test runner file, a raise, a latent test;
 - a cook, and `BuildCookRun` for Mac Development. The app was not launched.
 
-**[not yet run]**: Gauntlet, P10 to P14, source control paths.
+**[not yet run]**: overwriting an existing preset, Python Remote Execution, Gauntlet, P10 to P14,
+source control paths.
 
 ## Verification status (2026-10-21, run on 5.8.3)
 

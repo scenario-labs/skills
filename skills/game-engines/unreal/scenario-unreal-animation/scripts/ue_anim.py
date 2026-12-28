@@ -581,9 +581,11 @@ def op_stack_check(ops, proportions_differ=False, runtime=False, auto_generated=
         iss.append(_issue("error", "R05", msg, "Richardson [00:21:26]"))
     if proportions_differ and ik:
         subs = [s for o in ik for s in (o.get("sub_ops") or [])]
-        bts = [s for s in subs if s.get("type") == "Blend to Source" and s.get("enabled", True)]
+        # an op whose chains all weigh 0 (the default of a new one) blends nothing
+        bts = [s for s in subs if s.get("type") == "Blend to Source" and s.get("enabled", True)
+               and s.get("chains") != []]
         if not bts:
-            iss.append(_issue("error", "R06", "no Blend to Source sub-op on Run IK Rig: feet sink into the floor on "
+            iss.append(_issue("error", "R06", "no active Blend to Source sub-op on Run IK Rig: feet sink into the floor on "
                               "different proportions", "Richardson [00:16:29]"))
         else:
             chains = set(c for s in bts for c in (s.get("chains") or ["LeftLeg", "RightLeg"]))
@@ -616,7 +618,10 @@ def op_stack_check(ops, proportions_differ=False, runtime=False, auto_generated=
                                   "retargeting doc, FK Chain Retarget"))
         if o.get("type") == "Root Motion":
             src = (o.get("settings") or {}).get("root_motion_source")
-            if not src:
+            if o.get("settings") is None:   # retargeter_facts does not read op settings: nothing was proven wrong
+                iss.append(_issue("info", "R13", "Root Motion source not read; check it in the retargeter: Copy From Source "
+                                  "Root for mannequin locomotion, Generate From Target Pelvis for mocap", "retargeting doc"))
+            elif not src:
                 iss.append(_issue("warn", "R13", "Root Motion op without an explicit source (Copy From Source Root "
                                   "for mannequin locomotion, Generate From Target Pelvis for mocap)", "retargeting doc"))
     if runtime:
@@ -1114,9 +1119,14 @@ def foot_contact_metrics(frames, fps, contact_z=None, height_tol_cm=2.0, speed_t
             "thresholds": {"height_tol_cm": height_tol_cm, "speed_tol_cm_s": speed_tol_cm_s}, "source": "[added]"}
 
 
-def compare_contact(source_metrics, target_metrics, height_ratio, tol_cm=2.0, name=None):
-    """Target planted foot height vs source planted height scaled by the target/source height ratio.
+def compare_contact(source_metrics, target_metrics, height_ratio, source_rest_cm, target_rest_cm,
+                    tol_cm=2.0, name=None):
+    """How far each planted foot stands above its own skeleton's rest height, target vs source.
 
+    source_rest_cm, target_rest_cm: height of the same bone in each reference pose
+    (anim_clip_facts(...)["rest"][bone][2]). Ankle heights do not follow body height: Manny rests at 8.2 cm
+    and the UE4 mannequin at 13.5 cm for the same stature. height_ratio (target/source body height) scales
+    the lift above rest, and the slide.
     Lower = sinking (Blend to Source missing, Richardson [00:16:29]); higher = floating (floor
     constraint or retarget pose). Also compares plant counts and slide. tol is [added]."""
     iss = []
@@ -1125,13 +1135,12 @@ def compare_contact(source_metrics, target_metrics, height_ratio, tol_cm=2.0, na
     if sh is None or th is None:
         iss.append(_issue("warn", "F00", "%s: no planted frames found on one side" % tag, ""))
     else:
-        expect = sh * float(height_ratio)
-        delta = th - expect
+        delta = (th - float(target_rest_cm)) - (sh - float(source_rest_cm)) * float(height_ratio)
         if delta < -tol_cm:
-            iss.append(_issue("error", "F01", "%s: feet sink %.1f cm below the scaled source; enable Blend to Source on "
-                              "leg IK" % (tag, -delta), "Richardson [00:16:29]"))
+            iss.append(_issue("error", "F01", "%s: feet sink %.1f cm below their rest height; enable Blend to Source on "
+                              "leg IK, or give its Z axis weight 0 if the ankles rest at different heights" % (tag, -delta), "Richardson [00:16:29]"))
         elif delta > tol_cm:
-            iss.append(_issue("error", "F02", "%s: feet float %.1f cm above the scaled source; check the retarget pose "
+            iss.append(_issue("error", "F02", "%s: feet float %.1f cm above their rest height; check the retarget pose "
                               "(Snap Character to Ground) and the Floor Constraint" % (tag, delta), "retargeting doc"))
     if source_metrics.get("plant_count") != target_metrics.get("plant_count"):
         iss.append(_issue("warn", "F03", "%s: %s plants on source vs %s on target" % (
@@ -1464,13 +1473,13 @@ def offset_root_bone_modes(state):
     """Offset Root Bone translation and rotation modes for a movement state ('moving_ground', 'stopped',
     'falling', 'montage'), plus the GASP limits (radius about 30 cm, clips into walls: smaller radius near
     walls or collision-aware trajectory; translation half-life fast when stopped so stops end at the capsule
-    centre, smoother when moving). GASP mhVp_cC9MLc [01:51:44]-[01:55:09]; tNw9lD2PW3U [00:32:07]; motion
+    center, smoother when moving). GASP mhVp_cC9MLc [01:51:44]-[01:55:09]; tNw9lD2PW3U [00:32:07]; motion
     matching doc (GASP functions, Offset Root Bone known issues)."""
     if state not in OFFSET_ROOT_BONE_MODES:
         raise ValueError("state must be one of %s" % sorted(OFFSET_ROOT_BONE_MODES))
     d = dict(OFFSET_ROOT_BONE_MODES[state])
     d.update(radius_cm=OFFSET_ROOT_RADIUS_CM,
-             translation_half_life="fast (stop ends at capsule centre)" if state == "stopped" else "smoother",
+             translation_half_life="fast (stop ends at capsule center)" if state == "stopped" else "smoother",
              limits="no collision checks: reduce the radius near walls or bend the trajectory around them; releasing "
                     "during montages plus motion warping can move the character unexpectedly")
     return d
@@ -1996,7 +2005,8 @@ PROBE = {
     "IKRetargeter": [], "IKRetargeterController": ["get_controller", "set_ik_rig", "set_preview_mesh", "add_default_ops",
                                                    "auto_map_chains", "create_retarget_pose", "auto_align_all_bones",
                                                    "set_current_retarget_pose",
-                                                   "get_num_retarget_ops", "get_op_name", "get_op_controller", "add_retarget_op",
+                                                   "get_num_retarget_ops", "get_op_name", "get_op_type_by_name",
+                                                   "get_op_controller", "add_retarget_op", "get_parent_op_by_name",
                                                    "move_retarget_op_in_stack", "set_retarget_op_enabled",
                                                    "get_retarget_op_enabled", "duplicate_retarget_override_set",
                                                    "snap_bone_to_ground"],
@@ -2144,7 +2154,8 @@ def anim_clip_facts(seq_or_path, bones=("root", "pelvis", "foot_l", "foot_r", "b
                     sample=True, zero_check=True):
     """Facts for anim_content_audit, root_motion_check and foot_contact_metrics. Bone positions are
     component-space ('WORLD' in AnimPose terms) per frame, root motion kept on the root (run on 5.8.3: a
-    retargeted death clip's hips travel 126 cm while planted feet stay near z 1 cm).
+    retargeted death clip's hips travel 126 cm while planted feet stay near z 1 cm). "rest" holds the same
+    bones in the skeleton's reference pose, for compare_contact.
     Never sample positions with AnimationLibrary.get_bone_pose_for_frame / _for_time: they return a
     parent-relative (bone-space) transform, so foot heights and slides would be wrong [added, verify]."""
     u = _u()
@@ -2196,6 +2207,11 @@ def anim_clip_facts(seq_or_path, bones=("root", "pelvis", "foot_l", "foot_r", "b
                     t = u.AnimPoseExtensions.get_bone_pose(pose, b, u.AnimPoseSpaces.WORLD)
                     samples[b].append([t.translation.x, t.translation.y, t.translation.z])
         f["samples"] = {b: v for b, v in samples.items() if v}
+        f["rest"] = {}
+        ref = u.AnimPoseExtensions.get_reference_pose(skel) if skel else None
+        for b in f["samples"] if ref is not None else ():
+            t = u.AnimPoseExtensions.get_ref_bone_pose(ref, b, u.AnimPoseSpaces.WORLD).translation
+            f["rest"][b] = [t.x, t.y, t.z]
     return f
 
 
@@ -2547,30 +2563,118 @@ def create_retargeter(path, source_rig, target_rig, source_mesh=None, target_mes
             except Exception as exc:  # noqa: BLE001
                 steps["ground"] = "failed: %s" % exc
     save(rtg)
-    gui_todo = [] if template else ["op settings: Blend to Source on legs, Scale Source if needed, "
-                                    "Root Motion source, Floor Constraint; then save as RTG_Template"]
+    gui_todo = [] if template else ["op settings: Scale Source if needed, Root Motion source, Floor Constraint; "
+                                    "then save as RTG_Template (Blend to Source: add_blend_to_source)"]
     if not template and steps.get("ground") is not True:
         gui_todo.insert(0, "retarget pose: Snap Character to Ground")
     return {"asset": rtg.get_path_name(), "from_template": bool(template), "steps": steps,
             "ground_bone": ground_bone, "gui_todo": gui_todo}
 
 
+# Struct (IKRetargetRunIKRigOp) and controller class (IKRetargetRunIKRigController) stem: type, as the
+# op_stack_check rules spell it. 5.9 source.
+RETARGET_OP_TYPES = {
+    "PelvisMotion": "Pelvis Motion", "FKChains": "FK Chains", "RunIKRig": "Run IK Rig",
+    "RootMotion": "Root Motion", "CurveRemap": "Remap Curves", "ScaleSource": "Scale Source",
+    "Pose": "Retarget Pose", "FilterBone": "Filter Bones", "StretchChain": "Stretch Chains",
+    "PinBone": "Pin Bones", "BlendToSource": "Blend to Source", "OffsetGoals": "Offset Goals",
+    "ScaleGoals": "Scale Goals", "FloorConstraint": "Floor Constraint", "SpeedPlanting": "Speed Plant",
+    "StrideWarping": "Stride Warp", "RelativeIK": "Relative IK Retarget",
+    "BodyIntersectIK": "Body Intersect Goals", "AdditivePose": "Additive Pose",
+    "AlignPoleVector": "Pole Vector Alignment", "CopyBasePose": "Copy Base Pose",
+    "WeaponGoal": "Weapon Goals"}
+
+
+def _op_type(controller, index, name):
+    """Type of a retarget op whatever its editable name: get_op_type_by_name (5.9), else the class of its
+    op controller, else the name without the number that makes it unique."""
+    if _has(controller, "get_op_type_by_name"):
+        raw = str(controller.get_op_type_by_name(name))
+    elif _has(controller, "get_op_controller"):
+        raw = type(controller.get_op_controller(index)).__name__
+    else:
+        raw = ""
+    stem = re.sub(r"^IKRetarget|(Op)?(Controller)?$", "", raw.rsplit(".", 1)[-1])
+    return RETARGET_OP_TYPES.get(stem) or re.sub(r"\s*\d+$", "", name)
+
+
+def _blended_chains(op_controller):
+    """Target chains a Blend to Source op moves: the weight is 0 on every chain of a new op (5.9 source)."""
+    st = op_controller.get_settings()
+    if not float(_get(st, ["alpha"], 0.0)):
+        return []
+    return [str(_get(row, ["target_chain_name"])) for row in _get(st, ["chains"], [])
+            if float(_get(row, ["blend_to_source"], 0.0)) * float(_get(row, ["translation_alpha"], 0.0)) > 0]
+
+
 def retargeter_facts(rtg):
-    """Op stack as op_stack_check input. Run on 5.9.0: get_num_retarget_ops, get_op_name(i) (the op's display
-    name, e.g. "Pelvis Motion"), get_op_controller(i), get_retarget_op_enabled(i)."""
+    """Op stack as op_stack_check input: "type" is the op's type, "name" its editable name, "sub_ops" the ops
+    that run under it (the engine lists them flat, each before its parent). "index" stays the flat index.
+    Run on 5.9.0: get_num_retarget_ops, get_op_name(i), get_op_controller(i), get_retarget_op_enabled(i),
+    get_parent_op_by_name(name)."""
     u = _u()
     rtg = load(rtg)
     c = u.IKRetargeterController.get_controller(rtg)
-    ops = []
+    ops, parents = [], {}
     try:
         for i in range(int(_call(c, ["get_num_retarget_ops"]))):
             name = str(c.get_op_name(i))
-            typ = re.sub(r"\s*\d+$", "", name)   # "Run IK Rig 1" style uniquified names keep the type
-            ops.append({"type": typ, "name": name, "index": i,
-                        "enabled": bool(_call(c, ["get_retarget_op_enabled"], i)) if _has(c, "get_retarget_op_enabled") else True})
+            op = {"type": _op_type(c, i, name), "name": name, "index": i, "sub_ops": [],
+                  "enabled": bool(_call(c, ["get_retarget_op_enabled"], i)) if _has(c, "get_retarget_op_enabled") else True}
+            if op["type"] == "Blend to Source":
+                op["chains"] = _blended_chains(c.get_op_controller(i))
+            if _has(c, "get_parent_op_by_name"):
+                parents[name] = str(c.get_parent_op_by_name(name))
+            ops.append(op)
     except Exception as exc:  # noqa: BLE001
         MISSES.append("retargeter ops: %s" % exc)
-    return ops
+    by_name = {o["name"]: o for o in ops}
+    for o in ops:
+        if parents.get(o["name"]) in by_name:
+            by_name[parents[o["name"]]]["sub_ops"].append(o)
+    return [o for o in ops if parents.get(o["name"]) not in by_name]
+
+
+def add_blend_to_source(rtg, chains=("LeftLeg", "RightLeg"), axes=(1.0, 1.0, 1.0)):
+    """Blend to Source under Run IK Rig, at full weight on `chains` (target chain names), saved. A new op has
+    weight 0 on every chain, so adding it alone changes nothing. A second call reuses the op.
+    axes: weight per axis (x, y, z). The goal goes to the source ankle's position, so use (1, 1, 0) when the two
+    ankles rest at different heights. Run on 5.9.0, Manny to the UE4 mannequin: a walk sank 5.2 cm with
+    (1, 1, 1) and kept its rest height with (1, 1, 0).
+    add_retarget_op takes the op's struct path, a string: IKRetargetOpTypeInfo.op_type of
+    get_retarget_op_types(), not the info struct. A sub-op attaches itself to the Run IK Rig op."""
+    u = _u()
+    rtg = load(rtg)
+    c = u.IKRetargeterController.get_controller(rtg)
+    index = next((s["index"] for o in retargeter_facts(rtg) for s in o["sub_ops"]
+                  if s["type"] == "Blend to Source"), None)
+    added = index is None
+    if added:
+        index = int(c.add_retarget_op("/Script/IKRig.IKRetargetBlendToSourceOp"))
+        if index < 0:
+            raise RuntimeError("Blend to Source was not added (is there a Run IK Rig op?)")
+    oc = c.get_op_controller(index)
+    st = oc.get_settings()
+    rows = list(_get(st, ["chains"], []))
+    unknown = sorted(set(chains) - {str(_get(r, ["target_chain_name"])) for r in rows})
+    if unknown:
+        if added:
+            c.remove_retarget_op(index)
+        raise ValueError("no IK chain %s on the target rig: a chain needs an IK goal" % ", ".join(unknown))
+    for row in rows:
+        if str(_get(row, ["target_chain_name"])) in chains:
+            for prop, value in (("blend_to_source", 1.0), ("translation_alpha", 1.0),
+                                ("translation_per_axis_alpha", u.Vector(*axes))):
+                if _set(row, [prop], value) is None:
+                    raise RuntimeError(MISSES[-1])
+    if _set(st, ["chains"], rows) is None:
+        raise RuntimeError(MISSES[-1])
+    oc.set_settings(st)
+    active = _blended_chains(c.get_op_controller(index))
+    if not set(chains) <= set(active):
+        raise RuntimeError("Blend to Source weights did not apply: active on %s" % active)
+    save(rtg)
+    return {"index": index, "added": added, "chains": active}
 
 
 def batch_retarget(anims, source_mesh, target_mesh, retargeter, suffix="_Retarget", prefix="", folder="",
@@ -2579,7 +2683,8 @@ def batch_retarget(anims, source_mesh, target_mesh, retargeter, suffix="_Retarge
     IKRetargetBatchOperationInputs, whose fields are assets_to_retarget (a list of AssetData, not assets),
     source_mesh, target_mesh, ik_retarget_asset, prefix, suffix, target_path (or use_source_path),
     retain_additive_flags, override_set_names (a list), overwrite_existing_files. It returns a list of AssetData.
-    Fallback for older engines: duplicate_and_retarget."""
+    Fallback for older engines: duplicate_and_retarget.
+    Neither call saves the clips it makes, so this saves them (run on 5.9.0: a second process found them). "unsaved" names any that did not save."""
     u = _u()
     assets = [load(a) for a in anims]
     op = u.IKRetargetBatchOperation
@@ -2604,7 +2709,7 @@ def batch_retarget(anims, source_mesh, target_mesh, retargeter, suffix="_Retarge
                                         "", "", prefix, suffix, True)
         route = "duplicate_and_retarget"
         out = [getattr(a, "get_path_name", lambda: str(a))() for a in (res or [])]
-    return {"route": route, "created": out}
+    return {"route": route, "created": out, "unsaved": [p for p in out if not save(p.split(".")[0])]}
 
 
 # ----------------------------------------------------------------------------- Pose Search

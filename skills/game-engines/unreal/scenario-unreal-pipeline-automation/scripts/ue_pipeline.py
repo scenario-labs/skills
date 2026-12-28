@@ -8,8 +8,9 @@ build command lines, log parsing.
 STATUS (2026-12-28): the PURE layer runs offline under python3. Run on UE 5.9.0 as commandlet jobs:
 preset, import (FBX, GLB, a broken file), textures, instances, class rules, facts, validators,
 validate_paths, redirector query, the contact sheet, DataValidation, cook, BuildCookRun for Mac,
-Python automation tests. Run on 5.8.3 too: the import path. [not yet run]: Gauntlet, the batch
-processor, checkout under Perforce. UNREAL_API lists every engine name this module touches;
+Python automation tests. Run on 5.9.0 in an open editor: the file_materials route, an existing preset
+kept. Run on 5.8.3 too: the import path. [not yet run]: overwriting an existing preset, Gauntlet, the
+batch processor, checkout under Perforce. UNREAL_API lists every engine name this module touches;
 api_presence() checks them. Absent on 5.8.3 and 5.9.0: AutomationScheduler until the
 PythonAutomationTest plugin is on, StaticMeshEditorSubsystem in a commandlet.
 
@@ -26,8 +27,8 @@ PURE (python3 anywhere, and inside Unreal)
               read_material_sidecar(), project_path_problems()
   plan        plan_imports() (sha1 and import-policy changes -> reimport), stage_plan(),
               publish_diff(), manifest_from_records()
-  policy      PROP_PIPELINE_SETTINGS, pipeline_settings() (post-import MI route or Interchange's
-              own MI route, vertex colour), EnumRef, PathRef
+  policy      PROP_PIPELINE_SETTINGS, pipeline_settings() (post-import MI route, Interchange's own
+              MI route or the file's own materials; vertex color), EnumRef, PathRef
   rules       ASSET_CLASSES, classify(), nanite_decision(), collision_decision(),
               lod_decision(), mesh_rules(), pipeline_stack_problems(), frame_camera()
   validation  ISSUES, DEFAULT_RULES, validate_mesh_facts(), validate_texture_facts(),
@@ -267,7 +268,7 @@ def check_name(name, class_name, convention="epic", folder=None, project_root=No
     if last.isdigit() and len(last) != 2:
         out.append(_issue("N03", "warning", "%s: numeric variants are two digits from 01 (Allar 1.1)" % name))
     if class_name == "Texture2D" and texture_role(name) is None:
-        out.append(_issue("N04", "warning", "%s has no recognised texture suffix (_D _N _ORM ...)" % name))
+        out.append(_issue("N04", "warning", "%s has no recognized texture suffix (_D _N _ORM ...)" % name))
     if project_root and folder and not (folder + "/").startswith(project_root.rstrip("/") + "/"):
         out.append(_issue("F01", "error", "%s is outside the project folder %s (Allar 2.2)" % (folder, project_root)))
     return out
@@ -706,7 +707,7 @@ def frame_camera(bmin, bmax, fov_deg=40.0, margin=1.25, yaw_deg=45.0, pitch_deg=
 # =================================================================================== validation
 ISSUES = {
     "N01": "name prefix does not match the class", "N02": "characters outside [A-Za-z0-9_]",
-    "N03": "empty name part or variant not two digits", "N04": "texture suffix not recognised",
+    "N03": "empty name part or variant not two digits", "N04": "texture suffix not recognized",
     "F01": "asset outside the project folder", "F02": "package path too long for cooking",
     "M01": "empty slot or engine default material", "M02": "material instance parent is not an approved master",
     "M03": "slot uses a base material, not an instance", "M04": "texture parameter missing on the master",
@@ -800,7 +801,7 @@ def validate_mesh_facts(facts, rules=None):
         bmin, bmax, tol = facts["bounds_min"], facts["bounds_max"], r.get("pivot_tolerance_cm", 1.0)
         cx, cy = (bmin[0] + bmax[0]) / 2.0, (bmin[1] + bmax[1]) / 2.0
         if abs(bmin[2]) > tol or abs(cx) > tol or abs(cy) > tol:
-            out.append(_issue("S02", "warning", "pivot not at bottom centre (min z %.2f, centre %.2f, %.2f)" % (bmin[2], cx, cy)))
+            out.append(_issue("S02", "warning", "pivot not at bottom center (min z %.2f, center %.2f, %.2f)" % (bmin[2], cx, cy)))
     if r.get("max_cook_path") and facts.get("cook_path_length") and facts["cook_path_length"] > r["max_cook_path"]:
         out.append(_issue("F02", "error", "cook path length %d > %d" % (facts["cook_path_length"], r["max_cook_path"])))
     return out
@@ -1352,7 +1353,7 @@ PROP_PIPELINE_SETTINGS = [
        EnumRef("InterchangeVertexColorImportOption", ("IVCIO_IGNORE", "IGNORE"))),
       ("mesh_pipeline.vertex_color_import_option",
        EnumRef("InterchangeVertexColorImportOption", ("IVCIO_IGNORE", "IGNORE")))], None,
-     "Vertex Color Import Option = Ignore unless the master reads vertex colour (pipeline digest P2 preset)"),
+     "Vertex Color Import Option = Ignore unless the master reads vertex color (pipeline digest P2 preset)"),
     (["animation_pipeline.import_animations"], False, "static props"),
     # 5.8.3: InterchangeMaterialImportOption has only IMPORT_AS_MATERIALS and IMPORT_AS_MATERIAL_INSTANCES;
     # "no materials" is import_materials False. The texture pipeline sits under the material pipeline.
@@ -1377,18 +1378,24 @@ def pipeline_settings(route="post_import", master=None, master_uses_vertex_color
     Interchange knows, by the parent's parameter names (Interchange note, agent translation): use
     it when the master's parameter names match, or map textures afterwards and still run
     validate_mesh_facts (M02 parent, M04 parameters).
-    master_uses_vertex_color: keep the file's vertex colours (Replace) instead of Ignore."""
+    route "file_materials": the file's own materials and textures come in with the mesh, for a quick
+    look at a generated asset. With a glTF source pipeline they are material instances.
+    master_uses_vertex_color: keep the file's vertex colors (Replace) instead of Ignore."""
     rows = [list(r) for r in PROP_PIPELINE_SETTINGS]
     if master_uses_vertex_color:
         for r in rows:
             if "vertex_color" in str(r[0]):
                 r[0] = [(c[0], EnumRef("InterchangeVertexColorImportOption", ("IVCIO_REPLACE", "REPLACE")))
                         for c in r[0]]
-                r[2] = "the master reads vertex colour: keep the file's colours"
+                r[2] = "the master reads vertex color: keep the file's colors"
     if route == "post_import":
         return [tuple(r) for r in rows]
+    if route == "file_materials":
+        return [(r[0], True, "the file's own materials and textures")
+                if "import_materials" in str(r[0]) or "texture_pipeline.import_textures" in str(r[0]) else tuple(r)
+                for r in rows]
     if route != "interchange_mi":
-        raise ValueError("route must be post_import or interchange_mi: %r" % route)
+        raise ValueError("route must be post_import, file_materials or interchange_mi: %r" % route)
     if not master:
         raise ValueError("interchange_mi needs the master material path (Parent Material)")
     out = []
@@ -1498,22 +1505,28 @@ def ensure_pipeline_preset(dest_path, settings=None, source=DEFAULT_PIPELINE, ov
     """IN-EDITOR (run on 5.8.3 and 5.9.0). Duplicate the engine's generic assets pipeline into the
     project and set the import policy (Interchange PM, Oq6KbrqkGnw [00:10:59]: presets are team
     policy; [00:39:28]: scripted imports use the pipeline's defaults, not the dialog memory).
-    An existing preset is loaded and the rows are applied again. `overwrite` is accepted for
-    older jobs and changes nothing: to start from another source, use a new dest_path. Returns {path, created, set: [...],
-    failed: [...]}; `failed` lists property paths the engine refused.
+    An existing preset is project policy: it is left as it is and reported with kept True. Pass
+    overwrite=True, once the user agreed, to apply the rows to it and save it. To start from another
+    source, use a new dest_path. Returns {path, created, kept, set: [...], failed: [...]}; `failed`
+    lists property paths the engine refused.
 
     5.8.3: EditorAssetSubsystem.duplicate_asset returned None for /Interchange/Pipelines/... in a
     commandlet (the registry there misses plugin and engine content, and it logs an Error);
     AssetTools.duplicate_asset on the object from unreal.load_asset works in both channels.
-    For glTF sources pass source="/Interchange/Pipelines/DefaultGLTFAssetsPipeline": a preset
-    duplicated from the generic DefaultAssetsPipeline imports glTF materials as Material assets
-    in a flat folder, the glTF one keeps material instances (run on 5.8.3). Their parent was
+    For glTF sources pass source="/Interchange/Pipelines/DefaultGLTFAssetsPipeline". The default rows
+    import no material: with pipeline_settings("file_materials"), a preset duplicated from the
+    generic DefaultAssetsPipeline imports glTF materials as Material assets in a flat folder, the
+    glTF one keeps material instances (run on 5.8.3). Their parent was
     PBRSurfaceMaterial_MR, not the default stack's MI_Default_Opaque (run on 5.8.3). The override
     replaces the whole default stack (5.8 Python reference): compare it with default_stack(path)."""
     u = _u()
     eas = _eas()
-    rec = {"path": dest_path, "created": False, "set": [], "failed": []}
-    asset = eas.load_asset(dest_path) if eas.does_asset_exist(dest_path) else None
+    rec = {"path": dest_path, "created": False, "kept": False, "set": [], "failed": []}
+    exists = eas.does_asset_exist(dest_path)
+    if exists and not overwrite:
+        rec["kept"] = True
+        return rec
+    asset = eas.load_asset(dest_path) if exists else None
     if asset is None:
         src = u.load_asset(source)
         if src is not None:   # AssetTools first: the subsystem logs an Error in a commandlet

@@ -156,7 +156,7 @@ Size fixed bounds for what the system leaves behind, not for the head (offline, 
 ```python
 print(V.fixed_bounds_check(speed_cm_s=2000, max_lifetime_s=1.2, effect_radius_cm=50, box_half_extent_cm=300))
 # needed 2450 cm: a 300 cm box culls the smoke trail while it is on screen (BOUNDS_TOO_SMALL)
-print(V.fixed_bounds_check(10000, 1.0, 20))      # PREFER_DYNAMIC: small effect travelling far
+print(V.fixed_bounds_check(10000, 1.0, 20))      # PREFER_DYNAMIC: small effect traveling far
 ```
 
 World-space particles trail up to speed x lifetime behind a moving emitter [derived]. Fixed bounds
@@ -186,7 +186,8 @@ Keyser's (#1 [00:09:44]).
 Test: run on 5.9.0: the factory, `update_frequency`, `cull_reaction`, the significance handler
 (loaded by class path) and the caps, which `create_effect_type` writes through Epic's ObjectToolset.
 On 5.8 the caps log FAILED: use `mcp-niagara-5.8.md` R8. Effect Types are shared: list existing ones
-and ask before creating (unattended: assign an existing one, or report).
+and ask before creating (unattended: assign an existing one, or report). Epic's own four, and why to
+copy them into the project first: `mcp-niagara.md` R3.
 
 ```python
 for name in ("NET_OneShot", "NET_OneShotCritical", "NET_PersistentCritical", "NET_Ambient"):
@@ -273,7 +274,7 @@ Generate what is missing (offline, system python3):
 ```python
 import ue_vfx as V
 V.save_png(V.make_glow_dot(256), "<out>/T_GlowDot.png")                # dot, blur, blur more, artifacts (Shishido [00:14:22])
-V.save_png(V.make_gradient_lut(V.FIRE_RAMP), "<out>/T_LUT_Fire.png")   # grayscale flipbook + LUT beats colour variants
+V.save_png(V.make_gradient_lut(V.FIRE_RAMP), "<out>/T_LUT_Fire.png")   # grayscale flipbook + LUT beats color variants
 V.save_png(V.make_erosion_noise(512), "<out>/T_Erosion_Noise.png")     # tileable erosion mask (Trumpler [00:39:52])
 ```
 
@@ -339,7 +340,8 @@ rc.call("/Game/Maps/VFX_Review.VFX_Review:PersistentLevel.NiagaraActor_0.Niagara
 ## V7. Deterministic capture series (live editor)
 
 Test: run on 5.9.0 in an offscreen editor through `execute_python` (`mcp-niagara.md` R8), frames
-opened and checked. On 5.8.3 the "seek" method ran as a latent job.
+opened and checked. Added since and **[not yet run]**: the rounded steps, `particles` and
+`restart=False`. On 5.8.3 the "seek" method ran as a latent job.
 
 1. Review level: the game's own lighting or a neutral but textured background (never a flat color:
    `ue_review.image_checks` flags a uniform frame as blank, and value is judged over the game
@@ -349,8 +351,10 @@ opened and checked. On 5.8.3 the "seek" method ran as a latent job.
 2. Place, parameterize, capture at fixed ages, then the same ages with `hide=True` (clean plates for
    effect masks). `set_rendering_enabled(False)` is not enough: each age restarts the system, which
    draws again (seen on 5.9.0). `V.capture_ages` is a generator, one editor tick per yield. It
-   restarts the component, steps it with `advance_simulation_by_time`, pauses it and shoots through
-   the camera. In a running editor (`execute_python`):
+   restarts the component, steps it with `advance_simulation`, counts the particles, pauses it and
+   shoots through the camera. A difference between two ages does not prove motion, because each
+   restart draws new random particles: use `restart=False` or determinism (`mcp-niagara.md` R8). In
+   a running editor (`execute_python`):
 
 ```python
 def review(system_path, ages, out, camera):
@@ -370,9 +374,10 @@ Headless instead: the same generator as the `main` of a latent job
 (`ue_run.run_python(..., map=..., mode="latent")`).
 
 3. Project the intended points for scoring:
-   `V.project_to_screen(camera location, rotation, point, 1280, 720)` for the center and for a point
-   at the radius (`radius_px`). `world_to_screen` projects through the editor viewport, not the
-   camera.
+   `V.project_to_screen(camera location, rotation, point, 1280, 720, hfov_deg=camera.camera_component.field_of_view)`
+   for the center and for a point at the radius (`radius_px`). Without `hfov_deg` it assumes 90
+   degrees, and any other camera gets a wrong radius in pixels. `world_to_screen` projects through
+   the editor viewport, not the camera.
 4. GPU emitters: this capture is **[not yet run]** on GPU emitters. An emitter that generates events
    (DirectionalBurst with its location event) does not compile on GPU on 5.9.0, and the system then
    recompiles in a loop: check `GetStackIssues` after a Sim Target change.

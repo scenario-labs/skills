@@ -128,14 +128,18 @@ yet run].
 job = SK + "/scenario-unreal-pipeline-automation/scripts/ue_pipeline_job.py"
 d = ue_run.run_python(UPROJECT, job, args={"action": "describe"})        # real property names on this build
 p = ue_run.run_python(UPROJECT, job, args={"action": "preset", "dest": "/Game/MyGame/Pipelines/PL_PropsImport",
-                                           "route": "post_import",      # or "interchange_mi" (below)
+                                           "route": "post_import",      # or "file_materials", "interchange_mi" (below)
                                            "master": "/Game/MyGame/MaterialLibrary/M_PropMaster",
-                                           "vertex_color": False})      # True only if the master reads vertex colour
-print(p["result"]["set"], p["result"]["failed"])   # failed: fix the row names from `describe`
+                                           "vertex_color": False})      # True only if the master reads vertex color
+print(p["result"]["kept"], p["result"]["set"], p["result"]["failed"])   # failed: fix the row names from `describe`
 f = ue_run.run_python(UPROJECT, job, args={"action": "flags"})           # Interchange FBX cvars, API presence
 stack = ["/Interchange/Pipelines/DefaultAssetsPipeline", "/Game/MyGame/Pipelines/PL_FolderRouting"]
 print(P.pipeline_stack_problems(stack))            # P02 Graph Inspector, P03 order (Oq6KbrqkGnw [00:20:22])
 ```
+
+`kept` true means the preset already existed and nothing was changed. To change it, ask, then pass
+`"overwrite": True`. Unattended, use a new `dest` or report it. Keeping a preset and the
+`file_materials` route ran on 5.9.0; `overwrite` was tested offline only.
 
 The policy (`P.PROP_PIPELINE_SETTINGS`, returned by `P.pipeline_settings()`):
 
@@ -168,18 +172,21 @@ Enum values are `P.EnumRef` rows resolved inside Unreal; a row whose names do no
   materials into `Material` assets in a flat folder; duplicated from the glTF one, it kept material
   instances (parent `/InterchangeAssets/Materials/PBRSurfaceMaterial_MR`) in
   `<file>/StaticMeshes|Materials|Textures` folders. Duplicate the glTF one for glTF sources
-  (`ensure_pipeline_preset(..., source=P.GLTF_PIPELINE)`).
+  (`ensure_pipeline_preset(..., source=P.GLTF_PIPELINE)`), with the `file_materials` route: the
+  default rows import no material.
 - The default stack differs per format (`P.default_stack(path)`, run on 5.9.0): glTF gets
   `DefaultGLTFAssetsPipeline` then `DefaultGLTFPipeline`; FBX and OBJ get
   `DefaultFBXOBJAssetsPipeline`; images get `DefaultTexturePipeline`. `override_pipelines` replaces
   all of it. A glTF preset alone gave instances of `PBRSurfaceMaterial_MR`; passing
-  `/Interchange/Pipelines/DefaultGLTFPipeline` after it kept the stock `MI_Default_Opaque_DS`.
+  `/Interchange/Pipelines/DefaultGLTFPipeline` after it kept the stock glTF parents
+  (`MI_Default_Opaque_DS`, or `M_GLTF` with textures imported too).
 - In a commandlet, `EditorAssetSubsystem.duplicate_asset` cannot find plugin content
   (`/Interchange/...` is not in that registry) and logs an Error;
   `AssetTools.duplicate_asset(name, folder, unreal.load_asset(source))` works in both channels, and
   `ensure_pipeline_preset` uses it first.
 
-Two material routes, chosen per project:
+Two material routes for production, chosen per project (`file_materials` keeps the file's own
+materials and textures, for a quick look):
 
 | Route                   | Pipeline rows                                                                                                                                      | Use when                                                                                 | Caveat                                                                                                                                                                                                                                         |
 | ----------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -434,8 +441,18 @@ One call blocks the editor until it returns: slice a long plan into chunks (`pla
 call starts with empty names, but an imported module stays loaded: after editing the script,
 `importlib.reload(P)`.
 
-Option A without MCP, or on 5.8: Python remote execution through the lead's client (Project
-Settings > Plugins > Python > Enable Remote Execution, off by default, keep it on loopback):
+Option A without MCP, or on 5.8: Python Remote Execution through the lead's client (run on 5.8.3,
+not yet on 5.9). It is off by default. `ue_env.enable_remote_execution(project)` turns it on with
+the bind address the OS needs, then the editor must restart:
+
+- Windows: `127.0.0.1`.
+- macOS and Linux: `0.0.0.0`, since a socket bound to `127.0.0.1` never receives the discovery
+  pings. **Any host on the local network can then run code in the editor**: say so first. Use a
+  trusted network, or a firewall that drops inbound UDP 6766 from other hosts.
+
+On every OS, any local process can run code in that editor. Set `bRemoteExecution` back to False
+when done. Unattended, do not turn it on: use the headless job (P3) if no editor holds the project,
+else stop and report.
 
 ```python
 import ue_remote

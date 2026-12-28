@@ -50,13 +50,13 @@ the timestamps worth opening. Notes live in `notes/lighting/`, `notes/rendering/
 ## Verification status (2026-12-28, run on 5.9.0)
 
 macOS 27.3, Apple silicon, offscreen editor, four sessions. Ran: the MCP recipes S1 to S5;
-procedures P0 to P12 and the P13 audits; the exposure gain, sun transmittance, sunset tint and
-pre-tonemap meter measurements; an interior and an exterior at sun elevations 45, 15 and 5 degrees,
-looked at; the `late_afternoon` and `low_sun` rigs, metered on open ground and on a card facing the
-sun, one frame each looked at. Source and config read: `GameProjectUtils.cpp`,
-`BaseScalability.ini`, `PostProcessEyeAdaptation.cpp`, the MegaLights light complexity view. **[not
-yet run]** on 5.9: an MRG render end to end, path tracer lighting channels, the MegaLights light
-list with a mouse, a real generated panorama's energy.
+procedures P0 to P12 (P12's GPU table held no scene) and the P13 audits; the exposure gain, sun
+transmittance, sunset tint and pre-tonemap meter measurements; an interior and an exterior at sun
+elevations 45, 15 and 5 degrees, looked at; the `late_afternoon` and `low_sun` rigs, metered on open
+ground and on a card facing the sun, one frame each looked at. Source and config read:
+`GameProjectUtils.cpp`, `BaseScalability.ini`, `PostProcessEyeAdaptation.cpp`, the MegaLights light
+complexity view. **[not yet run]** on 5.9: an MRG render end to end, path tracer lighting channels,
+the MegaLights light list with a mouse, a real generated panorama's energy.
 
 ## Verification status (2026-10-21, run on 5.8.3)
 

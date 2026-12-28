@@ -53,8 +53,8 @@ Import:
 - **Keep the AnimBP off the game thread, and budget root motion.** Thread-safe update, Property
   Access, fast path on every node (Matthew Lake, N_suMyUuork [00:12:44]-[00:16:53]). Root Motion
   from Everything updates the AnimGraph on the game thread. The root motion doc and Lake [00:13:18]
-  say the same of Montages Only; the 5.9 source (`UAnimInstance::NeedsImmediateUpdate`) does not.
-  Montages Only is chosen because capsule-driven locomotion networks well. Measure it in Insights
+  say the same of Montages Only; the 5.9 source (`UAnimInstance::NeedsImmediateUpdate`) does not
+  force it. Montages Only is for capsule-driven locomotion, which networks well. Measure in Insights
   before budgeting.
 - **Clean at the source, throttle what is unseen.** Stripping twist, face and deformation tracks and
   Maya helper curves cut storage 71% and memory 90% on one clip; import defaults set project-wide,
@@ -109,8 +109,8 @@ Import:
    down.
 4. **IK Rigs.** `A.create_ik_rig` (auto template: 29 chains on the mannequin; on unknown names zero,
    then `A.biped_chain_plan`). GATE: `A.chain_map_check` clean.
-5. **Retargeter, built once, then templated.** `A.create_retargeter`; op settings once in the GUI,
-   saved as `RTG_Template`; Pin Bones from
+5. **Retargeter, built once, then templated.** `A.create_retargeter`, `A.add_blend_to_source`; other
+   op settings once in the GUI, saved as `RTG_Template`; Pin Bones from
    `A.ik_bone_pin_plan(bones, A.mannequin_bone_map(bones, parents))`. GATE:
    `A.op_stack_check(ops, proportions_differ=True, target_ik_bones=..., runtime=..., profile_ops_us=...)`
    clean; `A.retarget_log_check` on the Retarget Output Log clean; LOD thresholds and Profile Ops
@@ -144,14 +144,14 @@ Import:
 11. **Performance pass.** `A.anim_ini_plan`, `A.animbp_settings`, `A.compile_and_scan`,
     `A.allocator_config_check`, `A.lod_settings_check`. GATE: `stat anim`, `stat unit`, Insights
     before and after on the same path.
-12. **Deliver** per Handoffs, with what was not verified.
+12. **Deliver** per Handoffs; name what was not verified.
 
 ## Live traps (run on 5.9.0)
 
 - Control Rig key setters need the sequence open, and `WaitForEvaluationAsync` after opening it and
   after creating the track: without the waits no key was stored. Read the keys back.
-- `PhysicsAssetToolset.CreateFromMesh` takes the package path, not `/Pkg.Asset`; on an existing
-  `<Mesh>_PhysicsAsset` it returns it unchanged.
+- `PhysicsAssetToolset.CreateFromMesh` takes the package path, not `/Pkg.Asset`; it rebuilds an
+  existing `<Mesh>_PhysicsAsset` and loses its edits.
 - `SkeletalMeshToolset.GetBoneNames` gives the Skeleton's bones (161 on SK_Mannequin), not the
   mesh's (89 on SKM_Manny_Simple).
 - The IK Rig auto template returns without error and makes zero chains on a skeleton it does not
@@ -246,6 +246,8 @@ scenario-unreal-performance.
   scripted step.
 - [`references/expert-notes.md`](references/expert-notes.md): judgment by expert, disagreements and
   deciding conditions.
+- [`references/first-clip.md`](references/first-clip.md): engine characters, a first clip, playing
+  and scrubbing it on an actor with proof that bones move.
 - `references/critique.md`: the self-review rubric; at every gate.
 - [`references/gui-paths.md`](references/gui-paths.md): editors, menus, settings for a computer-use
   agent.

@@ -16,7 +16,7 @@ Pure (python3 anywhere, and inside the editor):
               ev100_for_luminance, ev100_for_illuminance, camera_for_ev100, emissive_for_stops,
               rect_candela_from_luminance, illuminance_at, tight_attenuation_radius, hsv_linear
   tables      CONDITIONS, FIXTURES, KELVIN, SKY, BUDGETS, THRESHOLDS, VIEW_MODES, CVAR_PRESETS,
-              CVAR_FIXES, DEPRECATED_CVARS, CARGO_CULT_CVARS, SHADOW_LIFT_LADDER, NOISE_TRIAGE,
+              CVAR_FIXES, DEPRECATED_CVARS, DEPRECATED_CVARS_5_9, CARGO_CULT_CVARS, SHADOW_LIFT_LADDER, NOISE_TRIAGE,
               RENDER_DIFF_TRIAGE, GLASS_RECIPE
   planning    exposure_plan, pp_values_for_exposure, look_values, sun_rotator, aim_rotator,
               forward_from_rotator, scattering_distribution_for, opening_rect_light, neon_sign_light,
@@ -707,15 +707,6 @@ DEPRECATED_CVARS = {
     "r.SkyLight.RealTimeReflectionCapture.PreExposure": "r.EyeAdaptation.CachedLightingPreExposure (5.8)",
     "r.Lumen.Supported.SM5": "removed in 5.8",
     "r.Lumen.HardwareRayTracing.SurfaceCacheAlphaMasking": "removed in 5.8",
-    "r.Lumen.ScreenProbeGather.HardwareRayTracing": "removed in 5.9: r.Lumen.HardwareRayTracing switches all of Lumen",
-    "r.Lumen.Reflections.HardwareRayTracing": "removed in 5.9: r.Lumen.HardwareRayTracing switches all of Lumen",
-    "r.Lumen.RadianceCache.HardwareRayTracing": "removed in 5.9: r.Lumen.HardwareRayTracing switches all of Lumen",
-    "r.Lumen.TranslucencyVolume.HardwareRayTracing": "removed in 5.9: r.Lumen.HardwareRayTracing switches all of Lumen",
-    "r.LumenScene.DirectLighting.HardwareRayTracing": "removed in 5.9: r.Lumen.HardwareRayTracing switches all of Lumen",
-    "r.LumenScene.Radiosity.HardwareRayTracing": "removed in 5.9: r.Lumen.HardwareRayTracing switches all of Lumen",
-    "r.LumenScene.GPUDrivenUpdate": "removed in 5.9 (experimental), no replacement",
-    "r.MegaLights.LightAttenuationFalloff": "r.LightCulling.LightAttenuationFalloff (5.9)",
-    "r.MegaLights.MinSampleWeight": "r.LightCulling.MinSampleWeight (5.9)",
     "r.MegaLights.DownsampleFactor": "r.MegaLights.DownsampleMode (5.7)",
     "r.MegaLights.DownsampleCheckerboard": "r.MegaLights.DownsampleMode (5.7)",
     "r.MegaLights.Volume.Debug": "absent since 5.8.3; r.MegaLights.Debug exists",
@@ -733,11 +724,22 @@ DEPRECATED_CVARS = {
     "r.SSGI.Enable": "SSGI deprecated in 5.8: Lumen GI or Lumen Lite [cvar name added]",
     "r.RayTracing.GlobalIllumination": "Ray Tracing GI removed in 5.4 [cvar name added]",
     "r.RayTracing.Reflections": "Ray Tracing Reflections removed: Lumen reflections, hit lighting [cvar name added]",
+    "r.TemporalAA.NumSamples": "r.TemporalAASamples (default 8)",
+    "r.ShaderPrintEnable": "r.ShaderPrint (5.8)",
+}
+DEPRECATED_CVARS_5_9 = {  # 5.8 still has and uses these names
+    "r.Lumen.ScreenProbeGather.HardwareRayTracing": "removed in 5.9: r.Lumen.HardwareRayTracing switches all of Lumen",
+    "r.Lumen.Reflections.HardwareRayTracing": "removed in 5.9: r.Lumen.HardwareRayTracing switches all of Lumen",
+    "r.Lumen.RadianceCache.HardwareRayTracing": "removed in 5.9: r.Lumen.HardwareRayTracing switches all of Lumen",
+    "r.Lumen.TranslucencyVolume.HardwareRayTracing": "removed in 5.9: r.Lumen.HardwareRayTracing switches all of Lumen",
+    "r.LumenScene.DirectLighting.HardwareRayTracing": "removed in 5.9: r.Lumen.HardwareRayTracing switches all of Lumen",
+    "r.LumenScene.Radiosity.HardwareRayTracing": "removed in 5.9: r.Lumen.HardwareRayTracing switches all of Lumen",
+    "r.LumenScene.GPUDrivenUpdate": "removed in 5.9 (experimental), no replacement",
+    "r.MegaLights.LightAttenuationFalloff": "r.LightCulling.LightAttenuationFalloff (5.9)",
+    "r.MegaLights.MinSampleWeight": "r.LightCulling.MinSampleWeight (5.9)",
     "r.RayTracing.AmbientOcclusion": "exists, legacy: inert on 5.9 without r.RayTracing.AmbientOcclusion.Supported=1 in an ini; use Lumen",
     "r.RayTracing.Translucency": "exists, legacy: inert on 5.9 without r.RayTracing.Translucency.Supported=1 in an ini; use Lumen front-layer reflections",
     "r.RayTracing.SkyLight": "exists, legacy: inert on 5.9 without r.RayTracing.SkyLight.Supported=1 in an ini; use Lumen",
-    "r.TemporalAA.NumSamples": "r.TemporalAASamples (default 8)",
-    "r.ShaderPrintEnable": "r.ShaderPrint (5.8)",
 }
 DEPRECATED_VALUES = {"r.Lumen.TraceMeshSDFs": ("1", "detail tracing deprecated in 5.6, default 0 in 5.7: use global tracing or HWRT")}
 CARGO_CULT_CVARS = {"r.MotionBlurQuality", "r.BloomQuality", "r.ShadowQuality"}  # Faucher's examples of pasted quality cvars [00:03:00]
@@ -1642,13 +1644,26 @@ def cheat_inventory(lights, ppvs=(), materials=()):
     return inv
 
 
-def cvar_lint(cvars, context="mrg"):
-    """cvars: {name: value} or {name: (value, reason)}. context "mrg" (a render) or "gameplay"."""
+def _engine_version(engine=None):
+    """(major, minor) of `engine` ("5.8"), else of the running editor, else 5.9."""
+    if engine is None:
+        try:
+            engine = _ue().SystemLibrary.get_engine_version()
+        except ImportError:
+            pass
+    m = re.match(r"(\d+)\.(\d+)", str(engine))
+    return (int(m.group(1)), int(m.group(2))) if m else (5, 9)
+
+
+def cvar_lint(cvars, context="mrg", engine=None):
+    """cvars: {name: value} or {name: (value, reason)}. context "mrg" (a render) or "gameplay".
+    engine: "5.8" when linting for it outside its editor."""
     out = []
+    deprecated = dict(DEPRECATED_CVARS, **(DEPRECATED_CVARS_5_9 if _engine_version(engine) >= (5, 9) else {}))
     for name, val in cvars.items():
         value, reason = (val if isinstance(val, tuple) else (val, None))
-        if name in DEPRECATED_CVARS:
-            out.append(_f("cvar_deprecated", "fail", "%s: %s" % (name, DEPRECATED_CVARS[name]), "remove or replace", "deltas file", name))
+        if name in deprecated:
+            out.append(_f("cvar_deprecated", "fail", "%s: %s" % (name, deprecated[name]), "remove or replace", "deltas file", name))
         if name in DEPRECATED_VALUES and str(value) == DEPRECATED_VALUES[name][0]:
             out.append(_f("cvar_deprecated_value", "warn", "%s %s: %s" % (name, value, DEPRECATED_VALUES[name][1]), "remove", "deltas file", name))
         if context == "mrg" and name in CARGO_CULT_CVARS:
@@ -1763,8 +1778,9 @@ def ini_patch(text, updates, section="/Script/Engine.RendererSettings"):
     return "\n".join(out) + ("\n" if not out or out[-1] != "" else "")
 
 
-def mrg_lint(plan):
-    """Render configuration checklist before a final (demystifying-mrq, MRG doc, path tracer doc, Faucher)."""
+def mrg_lint(plan, engine=None):
+    """Render configuration checklist before a final (demystifying-mrq, MRG doc, path tracer doc, Faucher).
+    engine: see cvar_lint."""
     out = []
     r, ss, ts = plan.get("renderer"), int(plan.get("spatial_samples", 1)), int(plan.get("temporal_samples", 1))
     total = ss * ts
@@ -1795,7 +1811,7 @@ def mrg_lint(plan):
                 out.append(_f("pt_ref_mb", "warn", "Reference Motion Blur off", "on for path-traced animation", "path tracer doc"))
             if plan.get("denoiser") == "nne":
                 out.append(_f("pt_anim_denoiser", "warn", "spatial denoiser on animation flickers", "NFOR temporal denoiser, or off", "path tracer doc; Faucher [00:09:03]"))
-    out += cvar_lint(plan.get("cvars") or {}, context="mrg")
+    out += cvar_lint(plan.get("cvars") or {}, context="mrg", engine=engine)
     o = plan.get("output") or {}
     if o.get("format") == "exr" and o.get("bit_depth") not in (16, 32):
         out.append(_f("mrg_exr_depth", "warn", "EXR bit depth %s" % o.get("bit_depth"), "16-bit half for grading latitude", "Faucher fVg5ihB8Wdc [00:01:37]"))
@@ -1811,18 +1827,19 @@ def mrg_lint(plan):
 _MS = re.compile(r"(\d+(?:\.\d+)?)\s*ms")
 
 
+def _log_body(line):
+    """A log line without its timestamp, frame and category prefix."""
+    return re.sub(r"^\s*Log\w+:(?: Display:)? ?", "", re.sub(r"^\[[^\]]*\]\[[^\]]*\]", "", line))
+
+
 def profilegpu_passes(text):
     """Parse a ProfileGPU log dump into [(depth, name, inclusive_ms)].
     Run on 5.9.0 and 5.8.3: ProfileGPU prints a box table to LogRHI (columns Exclusive | Inclusive | Events, cells
     split by the heavy vertical bar, the event name indented by depth); the Inclusive time is taken.
-    Older one-line formats ("12.3ms  Name") are still read as a fallback."""
+    The one-line format ("40.0%  12.3ms  Name") is read too: one log can hold both (seen on 5.9.0)."""
     rows = []
-    boxed = "\u2503" in text
     for line in text.splitlines():
-        body = re.sub(r"^\[[^\]]*\]\[[^\]]*\]", "", line)
-        body = re.sub(r"^\s*Log\w+:(?: Display:)? ?", "", body)
-        if boxed and "\u2503" not in body:
-            continue
+        body = _log_body(line)
         if "\u2503" in body:                                   # box table row
             cells = body.split("\u2503")
             if len(cells) >= 4:
@@ -2318,7 +2335,7 @@ def rank_lights_in_dump(text, labels=()):
     Visibility, LightType, position), as [(name, share of the sampling weight)], largest first. A text
     without that table falls back to counting `labels`."""
     rows = {}
-    for m in _ML_ROW.finditer(text):
+    for m in _ML_ROW.finditer("\n".join(_log_body(line) for line in text.splitlines())):
         rows[m.group("name")] = float(m.group("ratio"))
     if rows:
         return sorted(rows.items(), key=lambda x: -x[1])
@@ -2884,7 +2901,8 @@ def redraw(frames=150):
     UE_LIGHT_REDRAWN when done. An idle offscreen editor draws only the frame a screenshot asks for, so
     after a light, sun or camera change Lumen still holds the old lighting: on 5.9.0 the same interior
     read mean luma 0.44 before and 0.06 after 150 frames, stable from there. Redraw, wait for the mark
-    from the agent side, then shoot. ProfileGPU needs it too, or it profiles the editor's own UI frame."""
+    from the agent side, then shoot. It does not help ProfileGPU: offscreen, the table still held only the
+    editor's UI (5.9.0), so profile a -game run."""
     review = _review()
     if review is None:
         raise RuntimeError("redraw needs scenario-unreal-expert's scripts next to this skill")

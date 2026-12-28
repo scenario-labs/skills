@@ -250,7 +250,8 @@ back = json.loads(await call_tool(OT + "GetProperties", instance=mpc, properties
   returns True and changes nothing.
 - **Re-parenting is not saved**: `MaterialEditingLibrary.set_material_instance_parent` does not mark
   the package dirty and records no undo, so `EditorAssetLibrary.save_loaded_asset(mi)` returns True
-  and writes nothing (run on 5.9.0). Call `save_loaded_asset(mi, only_if_is_dirty=False)`.
+  and writes nothing (run on 5.9.0). Call `save_loaded_asset(mi, only_if_is_dirty=False)`. For a
+  batch with its check, use P5b in [`procedures.md`](procedures.md).
 - **A failed script keeps its assets**: what ran before the error stays in the project.
 - **Default texture**: a new texture parameter holds `DefaultTexture` (Color). Assigning a texture
   also sets the matching sampler type (seen from Python), so assign it first and compile.

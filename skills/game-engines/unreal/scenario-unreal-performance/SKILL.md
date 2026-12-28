@@ -77,13 +77,16 @@ counters, not the third digit.
 
 **Channel.** Epic's toolsets first for reading and changing content, settings and cvars
 ([`references/mcp-performance.md`](references/mcp-performance.md)). Four or more calls in a row go
-in one `execute_python` script with `await call_tool(...)`: the reference has the audit and each fix
-as one script. `PerfToolset` ranks suspects in the open editor; it proves nothing. Measuring is not
-MCP: captures are separate `-game` or packaged runs (`P.capture_plan`), traces are read with
-`P.insights_export`, whole-project audits run as Python (`P.perf_audit_level`,
+in one `execute_python` script with `await call_tool(...)`; on 5.8, one
+`ProgrammaticToolset.execute_tool_script`
+([`references/mcp-performance-5.8.md`](references/mcp-performance-5.8.md)). Both references have the
+audit and each fix as one script. `PerfToolset` ranks suspects in the open editor; it proves
+nothing. Measuring is not MCP: captures are separate `-game` or packaged runs (`P.capture_plan`),
+traces are read with `P.insights_export`, whole-project audits run as Python (`P.perf_audit_level`,
 `P.perf_audit_assets`). `import ue_perf as P` on the agent side.
 
-0. **Probe.** MCP R1 (`GetCVarValue`) for every cvar a plan uses. GATE: every name returned a value.
+0. **Probe.** MCP R1 (`GetCVarValue`; on 5.8 `SearchCVars`) for every cvar a plan uses. GATE: every
+   name returned a value.
 1. **Frame the gap, write budgets.** 38 fps is 26.3 ms, 9.6 ms over 16.67.
    `P.budget_table(platform, fps, pass_budgets)` (OZ26 [00:45:55]). GATE: sources on every row,
    passes sum under the stage.
@@ -187,7 +190,7 @@ settings, device profiles, validators, packaged builds, nightly perf test).
 ## References
 
 - `references/mcp-performance.md`: 5.9 calls, nine recipes, PerfToolset, measured before and after,
-  traps; [`references/mcp-performance-5.8.md`](references/mcp-performance-5.8.md) on 5.8.
+  traps; `references/mcp-performance-5.8.md` on 5.8.
 - [`references/procedures.md`](references/procedures.md): P0 to P11 with full code and status.
 - [`references/expert-notes.md`](references/expert-notes.md): principles by expert, disagreements,
   deciding conditions.

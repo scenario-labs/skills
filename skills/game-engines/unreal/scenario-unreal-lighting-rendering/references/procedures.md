@@ -22,7 +22,9 @@ latent.** The frame renders after the call returns, with the state the call left
 **An idle offscreen editor does not draw between calls**, so Lumen keeps the lighting from before
 the last change. Run on 5.9.0: one interior read mean luma 0.44 right after a sun change and 0.06
 after 150 drawn frames, stable from there. After any light, sun, camera or exposure change, call
-`L.redraw(150)`, wait about 5 s for `UE_LIGHT_REDRAWN` in the log, and shoot in the next call.
+`L.redraw(150)`, wait about 5 s for `UE_LIGHT_REDRAWN` in the log, and shoot in the next call. Each
+redraw writes its own line, so wait for a new one. A block below that ends with `L.redraw` is one
+call, and the block after it is the next.
 
 ## P0. Probe the engine and the project before planning
 
@@ -187,7 +189,13 @@ else:
 meter_ppv = L.get_or_spawn_ppv("PPV_Meter", unbound=True, priority=10.0)
 meter_ppv.set_editor_property("enabled", True)
 L.set_pp(meter_ppv, L.exposure_settings_for_ev100(ev_pred, "manual"))
-for c in L.VIEW_MODES["buffer_dump"][0]:
+L.redraw(150)
+```
+
+```python
+# test: P3b2_meter_shot
+# status: run on 5.9.0
+for c in L.VIEW_MODES["buffer_dump"][0]:            # next call, once the log has a new UE_LIGHT_REDRAWN
     L.console(c)
 meter_shot = os.path.join(OUT, "meter_sun.png")
 R.screenshot(meter_shot, 960, 540)
@@ -346,10 +354,16 @@ Cards from 12 in the mesh Build Settings (Lumen doc, Surface Cache); `room_shell
 # status: run on 5.9.0; frames of all the views looked at
 probe_actor = L.spawn_calibrator(PENDANTS[0][1][:2] + (100.0,))
 steps = L.capture_plan(CAMS, ("lit", "lumen_overview", "lumen_cards", "mesh_distance_fields"), OUT, "lumen")
-STEP = 0                                            # send this block, then the next one, once per step (0, 1, 2, ...)
+STEP = 0                                            # send this block and the next two once per step (0, 1, 2, ...)
 step = steps[STEP]
 L.view_from(step["camera"])
-for c in step["enable"]:
+L.redraw(150)
+```
+
+```python
+# test: P7_view_shot
+# status: run on 5.9.0; frames of all the views looked at
+for c in step["enable"]:                            # next call, once the log has a new UE_LIGHT_REDRAWN
     L.console(c)
 R.screenshot(step["file"], 1920, 1080)
 print("step %d/%d %s %s, view known to change the frame: %s" % (STEP + 1, len(steps), step["camera"], step["mode"], step["changed_frame"]))
@@ -381,7 +395,13 @@ Complexity names the thieves; the mismatch view with screen traces off shows pro
 # test: P8_megalights
 # status: run on 5.9.0
 L.view_from("CAM_BarWide")
-for c in L.VIEW_MODES["megalights_complexity"][0]:
+L.redraw(150)
+```
+
+```python
+# test: P8_complexity_shot
+# status: run on 5.9.0
+for c in L.VIEW_MODES["megalights_complexity"][0]:   # next call, once the log has a new UE_LIGHT_REDRAWN
     L.console(c)                     # heatmap of the sampling cost
 R.screenshot(os.path.join(OUT, "megalights_complexity.png"), 1920, 1080)
 ```
@@ -439,7 +459,13 @@ invalidate; reduce Source Radius or Angle before SMRT counts (VSM doc).
 # test: P9_vsm
 # status: run on 5.9.0
 L.view_from("CAM_Street")
-for c in L.VIEW_MODES["vsm_cache"][0]:
+L.redraw(150)
+```
+
+```python
+# test: P9_vsm_shot
+# status: run on 5.9.0
+for c in L.VIEW_MODES["vsm_cache"][0]:               # next call, once the log has a new UE_LIGHT_REDRAWN
     L.console(c)
 R.screenshot(os.path.join(OUT, "vsm_cache_still.png"), 1920, 1080)   # camera still: red = invalidated pages
 ```
@@ -493,8 +519,14 @@ SIGGRAPH [00:48:40]).
 ```python
 # test: P11_review_loop
 # status: run on 5.9.0 and 5.8.3
-frame = os.path.join(OUT, "iter01_street_lit.png")
 L.view_from("CAM_Street")
+L.redraw(150)
+```
+
+```python
+# test: P11_shot
+# status: run on 5.9.0
+frame = os.path.join(OUT, "iter01_street_lit.png")   # next call, once the log has a new UE_LIGHT_REDRAWN
 R.screenshot(frame, 1920, 1080)    # returns a request: the file lands once the editor ticks, after this call
 ```
 
@@ -531,32 +563,71 @@ no-lights baseline (Argyriou [00:08:36]; Campbell BKaAzhMHJZ0 [00:38:37] [00:39:
 MegaLights docs). Lumen GI plus reflections at or under 4 ms at 60 fps, 1080p internal on console
 (Lumen doc). A Mac number is a relative proxy, never the console figure.
 
+**Profile a `-game` run, not an offscreen editor**: on 5.9.0, two cameras on a lit level each
+returned 17 rows of editor UI from the editor, with P12a's redraw. Save the level and close the
+editor, then run P12_game on the host, one launch per camera, and P12b from its `rows =` line. P12b
+refuses a table without a scene.
+
+```python
+# test: P12_game agent-side
+# status: not yet run
+import json, os
+import ue_light as L, ue_run                               # host python3, both scripts folders on its path
+UPROJECT, LEVEL = "/abs/Game.uproject", "/Game/Maps/L_Lit"  # OUT as in the other blocks
+CAM, VIEW = "CAM_Street", (-900, 400, 170, 0, 0, 0)        # the camera's x y z pitch yaw roll
+LOG = os.path.join(OUT, "gpu_%s.log" % CAM)
+cvars = dict({k: v[0] for k, v in L.CVAR_PRESETS["measure"]["cvars"].items()},
+             **{"r.VSync": 0, "t.MaxFPS": 0, "r.ProfileGPU.ShowUI": 0, "r.ProfileGPU.ThresholdPercent": 1})
+h = ue_run.launch_editor(UPROJECT, map=LEVEL, mode="offscreen", log_path=LOG, extra=[
+    "-game", "-windowed", "-ResX=1920", "-ResY=1080", "-DPCVars=" + ",".join("%s=%s" % c for c in cvars.items()),
+    "-csvCaptureFrames=600", "-ExitAfterCsvProfiling",     # the run ends by itself
+    "-csvExecCmds=100:BugItGo %g %g %g %g %g %g,400:ProfileGPU" % VIEW])   # frame:command, once it has settled
+h["process"].wait(timeout=600)
+with open(LOG, encoding="utf-8", errors="replace") as f:
+    text = f.read()
+```
+
+In a visible editor, use the blocks below instead.
+
 ```python
 # test: P12_budget
 # status: run on 5.9.0
-prev = L.apply_cvars(L.CVAR_PRESETS["measure"]["cvars"])
-CAM = CAMS[0]                        # one camera per round: this block, then the next one
+prev = L.apply_cvars(L.CVAR_PRESETS["measure"]["cvars"])   # once: a second run would save the measurement values
+```
+
+```python
+# test: P12_camera
+# status: run on 5.9.0
+CAM = CAMS[0]                        # one round per camera: this block and the next two
 L.view_from(CAM)
 L.redraw(150)
 ```
 
 ```python
 # test: P12a_profile
-# status: run on 5.9.0
+# status: run on 5.9.0: the dump held no scene in an offscreen editor; for a visible editor, not yet run
 L.log_mark("gpu_" + CAM)             # a new call, once UE_LIGHT_REDRAWN is in the log
 L.console("ProfileGPU")              # the table reaches the log after a frame (LogRHI)
-L.redraw(10)                         # without a drawn frame the profile holds only the editor's UI, about 20 rows
+L.redraw(10)
 ```
 
 ```python
 # test: P12b_read
-# status: run on 5.9.0
-rows = L.profilegpu_passes(L.log_since("gpu_" + CAM))
+# status: run on 5.9.0 on a table without a scene; the check on `groups` came after that run
+text = L.log_since("gpu_" + CAM)     # a new call
+assert "UE_LIGHT_REDRAWN" in text, "still drawing, the table may be incomplete: send this block again"
+rows = L.profilegpu_passes(text)
 budget = L.pass_budget(rows, fps=60)
+assert budget["groups"], "%d rows and no lighting pass: no scene was drawn, profile a -game run" % len(rows)
 with open(os.path.join(OUT, "budget_%s.json" % CAM), "w", encoding="utf-8") as f:
     json.dump(budget, f, indent=1, default=str)
-print(len(rows), "passes", budget["groups"])   # several hundred passes; about 20 means no scene was drawn
-L.restore_cvars(prev)                # after the last camera
+print(len(rows), "passes", budget["groups"])
+```
+
+```python
+# test: P12c_restore
+# status: run on 5.9.0
+L.restore_cvars(prev)                # once, after the last camera
 ```
 
 ## P13. The cinematic still: path tracer (or deferred) through Movie Render Graph
@@ -590,6 +661,13 @@ First the scene audit (P13a), because the path tracer shows what the scene reall
 # test: P13a_scene_audit
 # status: run on 5.9.0 (albedo_check on the host: highest albedo 0.35 and 0.50 in two test scenes)
 L.view_from("CINE_BarHero")
+L.redraw(150)
+```
+
+```python
+# test: P13a1_scene_shot
+# status: run on 5.9.0 (albedo_check on the host: highest albedo 0.35 and 0.50 in two test scenes)
+# next call, once the log has a new UE_LIGHT_REDRAWN
 for c in L.VIEW_MODES["buffer_dump"][0]:              # G-buffer dumps beside the screenshot
     L.console(c)
 still_png = os.path.join(OUT, "still_lit.png")

@@ -10,6 +10,7 @@ Library (agent side, system python3; also importable inside the editor):
   eng = ue_env.find_engine()          # dict or None: root, version, editor, editor_cmd, uat...
   prj = ue_env.find_project("/abs/MyGame")   # dict or None: uproject, root, plugins, flags
   ue_env.preflight()                  # macOS, chip, RAM, Xcode, verdict lines
+  ue_env.new_project("/abs/folder", "MyGame")   # blank project, settings of the New Project dialog
   ue_env.plan_plugins(prj["uproject"], ["ModelContextProtocol", "AllToolsets"])
   ue_env.enable_plugins(prj["uproject"], [...])   # writes, after a timestamped backup copy
 
@@ -370,7 +371,9 @@ def install_python_toolset(project, backup_dir=None, replace=False):
                                   "replace=True (a backup is kept)" % dst)
         os.makedirs(bdir, exist_ok=True)
         shutil.copy(dst, os.path.join(bdir, "agent_python_toolset.%s.py" % stamp))
-    shutil.copy(src, dst)
+    if not os.path.exists(dst) or not filecmp.cmp(src, dst, shallow=False):
+        shutil.copy(src, dst + ".agent-tmp")
+        os.replace(dst + ".agent-tmp", dst)  # an interrupted install leaves the old file whole
     init = os.path.join(pydir, "init_unreal.py")
     line = "import agent_python_toolset\nagent_python_toolset.register()\n"
     text = ""
@@ -382,8 +385,9 @@ def install_python_toolset(project, backup_dir=None, replace=False):
         if text:
             os.makedirs(bdir, exist_ok=True)
             shutil.copy(init, os.path.join(bdir, "init_unreal.%s.py" % stamp))
-        with open(init, "w", encoding="utf-8") as fh:
+        with open(init + ".agent-tmp", "w", encoding="utf-8") as fh:
             fh.write(text + ("\n" if text and not text.endswith("\n") else "") + line)
+        os.replace(init + ".agent-tmp", init)
     return {"installed": True, "changed_init": changed, "files": [dst, init], "needs_restart": True,
             "call": 'call_tool(toolset_name="agent.AgentPythonToolset", tool_name="run_python", '
                     'arguments={"code": "..."})'}
@@ -452,6 +456,45 @@ def set_ini_values(ini_path, section, values, backup_dir=None):
         fh.write("\n".join(out) + "\n")
     os.replace(tmp, ini_path)
     return {"changed": changed, "backup": backup}
+
+
+# What the 5.9 New Project dialog writes for a blank project (GameProjectUtils.cpp). Without these lines a
+# hand-made project has the engine's code defaults: no Lumen, and exposure limits that are not in EV100.
+NEW_PROJECT_RENDERER = {
+    "r.AllowStaticLighting": "0", "r.GenerateMeshDistanceFields": "True",
+    "r.DynamicGlobalIlluminationMethod": "1", "r.ReflectionMethod": "1", "r.Shadow.Virtual.Enable": "1",
+    "r.DefaultFeature.AutoExposure.ExtendDefaultLuminanceRange": "True",
+    "r.DefaultFeature.LocalExposure.HighlightContrastScale": "0.8",
+    "r.DefaultFeature.LocalExposure.ShadowContrastScale": "0.8"}
+NEW_PROJECT_RAY_TRACING = {"r.SkinCache.CompileShaders": "True", "r.RayTracing": "True",
+                           "r.RayTracing.RayTracingProxies.ProjectEnabled": "True"}
+NEW_PROJECT_SUBSTRATE = {"r.Substrate": "True", "r.Substrate.ProjectGBufferFormat": "0"}  # 0: Blendable
+
+
+def new_project(folder, name, engine=None, ray_tracing=True, substrate=True, plugins=()):
+    """Write a blank project (no C++) at <folder>/<name>/<name>.uproject, with the renderer lines of the New
+    Project dialog, ray tracing and Substrate included; pass False to leave either at the engine's
+    default (off). Refuses a folder that already holds a file.
+    Returns {"uproject", "ini"}."""
+    if not re.match(r"^[A-Za-z][A-Za-z0-9_]{0,19}$", name):
+        raise ValueError("project name: a letter, then letters, digits or _, 20 characters at most: %r" % name)
+    root = os.path.join(os.path.abspath(folder), name)
+    if os.path.isdir(root) and os.listdir(root):
+        raise FileExistsError("not empty, nothing written: %s" % root)
+    eng = engine or find_engine()
+    if not eng or not eng.get("version"):
+        raise RuntimeError("Unreal Engine not found: set UE_ROOT")
+    os.makedirs(os.path.join(root, "Content"), exist_ok=True)
+    uproject = os.path.join(root, name + ".uproject")
+    data = {"FileVersion": 3, "EngineAssociation": "%(major)s.%(minor)s" % eng["version"], "Category": "",
+            "Description": "", "Plugins": [{"Name": p, "Enabled": True} for p in plugins]}
+    with open(uproject, "x", encoding="utf-8") as fh:
+        json.dump(data, fh, indent=1)
+    ini = os.path.join(root, "Config", "DefaultEngine.ini")
+    lines = dict(NEW_PROJECT_RENDERER, **(NEW_PROJECT_RAY_TRACING if ray_tracing else {}))
+    lines.update(NEW_PROJECT_SUBSTRATE if substrate else {})
+    set_ini_values(ini, "/Script/Engine.RendererSettings", lines)
+    return {"uproject": uproject, "ini": ini}
 
 
 def enable_remote_execution(project, bind=None, backup_dir=None):

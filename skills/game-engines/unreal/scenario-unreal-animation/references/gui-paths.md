@@ -52,9 +52,9 @@ Physics Asset editor (not "PhAT").
   (Align All Bones, Selected, Selected and Children), **Snap Character to Ground**, Import from
   Animation Sequence or Pose Asset, Retarget Pose Blend slider.
 - Chain map inside each chain op: Map All (Exact) / Map All (Fuzzy) / Map Only Empty.
-- Run IK Rig sub-ops: Blend to Source, Offset Goals, Scale Goals, Floor Constraint (Foot Settings:
-  Use Foot, Use Toes), Speed Plant, Stride Warp. Asset Settings: Profile Ops, per-op LOD thresholds,
-  Ignore Root Lock in Preview, ExportRootLockMode.
+- Run IK Rig sub-ops: Blend to Source (scripted: `add_blend_to_source`), Offset Goals, Scale Goals,
+  Floor Constraint (Foot Settings: Use Foot, Use Toes), Speed Plant, Stride Warp. Asset Settings:
+  Profile Ops, per-op LOD thresholds, Ignore Root Lock in Preview, ExportRootLockMode.
 - Op Stack > add op: **Pin Bones** (one row per bone: the IK helper bone to pin and the bone it
   follows, source or target skeleton, Copy Local Position with relative scale for props; field names
   [verify]); **Additive Pose** (pick or author the corrective pose, weight 0 to 1, drag it where it
@@ -108,8 +108,8 @@ Physics Asset editor (not "PhAT").
   (Optimization); Compiler Results lists fast path breaks with links.
 - Class Defaults: **Root Motion Mode** (No Root Motion Extraction, Ignore Root Motion, Root Motion
   from Everything, Root Motion from Montages Only). From Everything updates the AnimGraph on the
-  game thread; the doc says the same of Montages Only, the 5.9 source does not (`procedures.md`,
-  P11).
+  game thread; the doc says the same of Montages Only, the 5.9 source does not force it
+  (`procedures.md`, P11).
 - My Blueprint > Functions > Override > **Blueprint Thread Safe Update Animation**; function
   Details > Thread Safe; right-click > Property Access; node Details > Functions > Create Binding
   (On Initial Update, On Become Relevant, On Update); node Performance > LOD Threshold.

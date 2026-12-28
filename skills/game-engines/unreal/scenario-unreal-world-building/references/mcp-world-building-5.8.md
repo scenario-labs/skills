@@ -77,7 +77,7 @@ PT  get_execution_environment() -> {ProgrammaticApiExecutionEnvironmentInfo}
 Mistakes this prevents: 11 pillars where 12 were asked, one pillar left at the origin, separate
 actors where one instanced component does the job. Positions are computed in the script; the host
 audits the read-back with `ue_world.count_audit` and `position_audit` against
-`ring_layout(12, 1000)` or `line_layout(...)`.
+`ring_layout(12, 1000, (0, 0, 150))` (the `z` of `ARGS`) or `line_layout(...)`.
 
 ```python
 # script: W1_instanced_ring
@@ -202,6 +202,10 @@ def run():
 
 On 5.8.3 after W1 and W2: tags colonnade 1, wall 1; folder Build 1; the Pillars component 12.
 
+The tools see loaded actors only. On a World Partition map, load the actors the brief names first:
+`ue_world.load_matching(labels, folders)` through editor Python (not yet run on 5.8). While its
+`missing` list is not empty, report the counts as incomplete.
+
 ### W4. PCG grid built, spawned and executed (1 call instead of 9; read the result next call)
 
 Epic's in-editor PCG skills also ask for scripted graph building. Native node names carry spaces;
@@ -247,8 +251,8 @@ def run():
 
 The script also wires the Spawner's `Out` to the graph's own `DefaultOutputNode` (pin `Out`; its ref
 comes from `GetGraphStructure`): the spawner generates without it, but the graph then has no output
-(2 edges, 16 instances unchanged, run on 5.8.3). Next call: W3 with
-`"instanced_actors": ["PCG_Grid_Volume"]` (or `get_components` on the volume): 16 instances of the
+(2 edges, 16 instances unchanged, run on 5.8.3). Next call: `get_components` on the returned
+`volume`, never a search by label, which also finds older volumes of that name: 16 instances of the
 cube on an `ISM_Cube_0` component, at ±250 and ±750 cm around the volume center: LocalComponent
 space ignored the volume scale of 20 (run on 5.8.3, offscreen). `GetNodeDataView` on the grid's
 `Out` pin answered "was executed but produced no data" even after generation. The volume's trigger

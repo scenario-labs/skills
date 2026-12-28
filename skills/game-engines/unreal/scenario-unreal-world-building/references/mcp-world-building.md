@@ -2,8 +2,9 @@
 
 Exact calls, read-backs and traps for levels, repeated geometry, landscapes and PCG on 5.9.0.
 Recipes W1 to W7 ran as written on 5.9.0 (2026-12-28, offscreen editor on Apple silicon), in this
-order, in one map. On 5.8 the toolsets are named differently, scripts have no `unreal` module and
-landscapes have no API: use [`mcp-world-building-5.8.md`](mcp-world-building-5.8.md) there.
+order, in one map. W8 is the short form of a graph that ran there. On 5.8 the toolsets are named
+differently, scripts have no `unreal` module and landscapes have no API: use
+[`mcp-world-building-5.8.md`](mcp-world-building-5.8.md) there.
 
 How a call looks, references, errors and pictures: scenario-unreal-expert,
 `references/mcp-toolsets.md` and `references/channels.md`.
@@ -19,7 +20,8 @@ Four or more calls in a row go in one
   again.
 - The last expression is the answer. Each call starts with empty names.
 - The script has the full `unreal` module, so toolset calls and `ue_world` mix.
-- Results that need editor ticks (navmesh, PCG started from Python) are read in the next call.
+- Results that need editor ticks are read in the next call: navmesh, PCG started from Python, and
+  traces against instanced meshes right after a map or its actors load (procedures P7c).
 - Transforms are `{"translation", "rotation": {"pitch", "yaw", "roll"}, "scale3D"}`, in cm and
   degrees.
 - `/abs/skills/` and `/abs/in/` are placeholders for your folders.
@@ -76,7 +78,7 @@ facts = W.world_facts()
 Seen on 5.9.0: one partition, `MainPartition`, cell 12,800 cm, range 25,600 cm, with an Instanced
 and a Merged HLOD layer created beside the map. The Open World template (`W.new_open_world_map`) has
 `MainGrid` instead: 25,200 and 76,800 cm. The new map is empty: add lights and a sky before any
-picture.
+picture. This empty map is the start for an area of about 500 m (procedures P2).
 
 ### W2. A ring of pillars as one instanced actor
 
@@ -162,18 +164,24 @@ import ue_world as W
 LT = "EditorToolset.LevelToolset."
 BRIEF = {"Wall": 1, "instances:Colonnade": 12}
 
+load = W.load_matching(["Wall", "Colonnade"], folders=["Build"])     # World Partition: counts see loaded actors only
 counts = W.level_counts(["Wall", "Colonnade"])
 tagged = await call_tool(LT + "FindActors", filter={"tag": "colonnade"})
 NONE = "00000000-0000-0000-0000-000000000000"           # without levelInstance the call fails on 5.9.0
 foldered = await call_tool(LT + "GetActorsInFolder", folderPath="Build", bRecursive=True,
                            levelInstance={"guid": NONE, "instanceGuid": NONE})
-await call_tool(LT + "SaveCurrentLevel")
-{"counts": counts, "problems": W.count_audit(BRIEF, counts), "tagged": len(tagged), "foldered": len(foldered)}
+{"not_loaded": load["missing"], "counts": counts, "problems": W.count_audit(BRIEF, counts), "tagged": len(tagged), "foldered": len(foldered)}
 ```
 
-Seen: no problem. `level_counts` sums the instances of actors that share a label, so a second
+The audit changes nothing on disk. Save the level (`SaveCurrentLevel`) only when the user asked for
+the build or agreed: it also writes edits that were there before you came. While `not_loaded` is not
+empty (a Data Layer that is off in the editor, for example), report the counts as incomplete.
+
+Seen after the map was closed and opened again: the plain count missed the Wall, and W4 loaded it
+and counted it. `level_counts` sums the instances of actors that share a label, so a second
 colonnade shows as 24, not 12. `FindActors` takes one `filter` object: `name` matches a part of the
-label, and `tag` and `actorType` also work. It sees loaded actors only.
+label, and `tag` and `actorType` also work. `FindActors` and `GetActorsInFolder` see loaded actors
+only.
 
 ### W5. A landscape from a heightmap, then a sculpt layer
 
@@ -252,7 +260,8 @@ part = (await call_tool("EditorToolset.ActorToolset.GetComponents", actor=made["
   `meshEntries` on the selector object, as above.
 - `ExecuteGraphInstance` wants the PCG component. The volume gives "must implement
   PCGGraphExecutionSource".
-- An empty message list means it started without errors, not that the count is right: run W7.
+- An empty message list means it started without errors, not that the count is right: run W7 with
+  the `actor` reference in `made`.
 - LocalComponent space ignores the volume's scale: 500 cm cells stay 500 cm.
 
 ### W7. Read what PCG made, in the next call
@@ -265,14 +274,80 @@ import unreal
 sys.path[:0] = ["/abs/skills/scenario-unreal-world-building/scripts"]
 import ue_world as W
 
-actors = unreal.get_editor_subsystem(unreal.EditorActorSubsystem).get_all_level_actors()
-posts = [a for a in actors if a.get_actor_label() == "PCG_Posts"][0]
+ACTOR = "<made.actor.refPath from the W6 answer>"        # never the label: an older actor can share it
+posts = unreal.load_object(None, ACTOR)
 points = [p for found in W.instance_positions(posts).values() for p in found]
 {"count": len(points), "points": points[:4]}
 ```
 
 Seen: 16 points, 500 cm apart. In the same script the count can still be 0 (seen when the graph is
 started from Python).
+
+### W8. A jittered field that fills its volume, with collision
+
+W6 is a plain grid. This graph has two branches in a 60 x 40 m volume: 384 jittered rocks and 4
+corner stakes.
+
+```python
+import json
+import sys
+
+import unreal
+
+sys.path[:0] = ["/abs/skills/scenario-unreal-world-building/scripts"]
+import ue_world as W
+
+PCG, OT = "PCGToolset.PCGToolset.", "EditorToolset.ObjectToolset."
+FOLDER, NAME, SIZE = "/Game/PCG", "PCG_RockField", (6000.0, 4000.0, 1000.0)
+ROCK, STAKE = "/Engine/BasicShapes/Sphere.Sphere", "/Engine/BasicShapes/Cube.Cube"
+graph = await call_tool(PCG + "CreateGraph", name=NAME, path=FOLDER)
+
+
+def v(x, y, z):
+    return {"x": x, "y": y, "z": z}
+
+
+async def node(kind, name, **params):
+    extra = {"jsonParams": json.dumps(params)} if params else {}
+    return await call_tool(PCG + "AddNode", graph=graph, nativeNodeType=kind, nodeName=name, **extra)
+
+
+async def branch(tag, cell, position, mesh, **transform):
+    grid = await node("Create Points Grid", tag + "Grid", gridExtents=v(SIZE[0] / 2, SIZE[1] / 2, 0), cellSize=cell,
+                      coordinateSpace="LocalComponent", pointPosition=position, bCullPointsOutsideVolume=False)
+    move = await node("Transform Points", tag + "Transform", bAbsoluteScale=True, **transform)
+    spawner = await node("Static Mesh Spawner", tag + "Spawner")
+    info = await call_tool(PCG + "GetNodeInfo", node=spawner)
+    await call_tool(OT + "SetProperties", instance=info["paramOverrides"]["meshSelectorParameters"],
+                    values=json.dumps({"meshEntries": [{"weight": 1, "descriptor": {
+                        "staticMesh": {"refPath": mesh}, "bUseDefaultCollision": True}}]}))
+    for a, b in ((grid, move), (move, spawner)):
+        await call_tool(PCG + "ConnectNodePins", fromNode=a, fromPinLabel="Out", toNode=b, toPinLabel="In")
+
+
+await branch("Rock", v(250, 250, 100), "CellCenter", ROCK, offsetMin=v(-100, -100, -5), offsetMax=v(100, 100, 5),
+             rotationMin={"pitch": 0, "yaw": -180, "roll": 0}, rotationMax={"pitch": 0, "yaw": 180, "roll": 0},
+             scaleMin=v(0.45, 1, 1), scaleMax=v(1.3, 1, 1), bUniformScale=True)          # uniform reads x only
+await branch("Stake", v(SIZE[0], SIZE[1], 100), "CellCorners", STAKE, offsetMin=v(0, 0, 50), offsetMax=v(0, 0, 50),
+             scaleMin=v(0.3, 0.3, 1.6), scaleMax=v(0.3, 0.3, 1.6), bUniformScale=False)
+await call_tool("EditorToolset.AssetToolset.SaveAsset", assetPath=FOLDER + "/" + NAME)
+W.spawn_pcg_volume(unreal.load_asset(FOLDER + "/" + NAME), (11000, -11000, 0), SIZE, partitioned=False,
+                   trigger="OnDemand", seed=1234, generate=False, label=NAME)
+```
+
+The same nodes and values ran on 5.9.0 with project meshes. This shorter script has not run as
+printed. Save the level once the user agreed, close the editor, then generate with the PCG builder
+(procedures P11). Seen: 388 points, `BlockAll` on both components.
+
+- **Jitter leaves a margin.** The rocks span 59.19 x 39.25 m, not 60 x 40: a cell center sits 125 cm
+  inside the edge and moves 100 cm at most. The corner stakes make the whole output exactly 60 x 40
+  m. Without them, report the measured span.
+- **`bAbsoluteScale`** sets the scale. Off, it multiplies the point's own scale.
+- **Collision is off by default** on a spawner. `bUseDefaultCollision` takes the mesh's own.
+- **Measure the volume on its brush,** never on actor bounds. Here `get_actor_bounds` gave 140 x 130
+  m, a box that reached back to the world origin, and the brush gave 60 x 40 m:
+  `unreal.SystemLibrary.get_component_bounds(volume.get_component_by_class(unreal.BrushComponent))`
+  returns the origin, the half extent and the radius.
 
 ## Epic's PCG graphs
 

@@ -6,8 +6,8 @@ This is the 5.8.3 record: on 5.9 the toolset names, arguments and batching diffe
 Run on UE 5.8.3 (macOS) on 2026-10-21 against engine template content only (the Third Person and
 Characters packs: SKM_Manny_Simple, SKM_Quinn_Simple, SK_Mannequin, CR_Mannequin_Body, the MM_*
 clips) and Epic's FBX test file `Engine/Content/FbxEditorAutomation/AnimatedCharacter.fbx`. Every
-`# script:` block of this page ran as written, plus the Python recipes. Object references are
-`{"refPath": "/Game/Folder/Asset.Asset"}`.
+`# script:` block of this page ran as written, except the marked guards of A1 and A2, plus the
+Python recipes. Object references are `{"refPath": "/Game/Folder/Asset.Asset"}`.
 
 **Batch first.** Four or more toolset calls in a row go in one
 `editor_toolset.toolsets.programmatic.ProgrammaticToolset.execute_tool_script {"script": "..."}`
@@ -54,6 +54,9 @@ def run():
     bones = call("get_bone_names", mesh=m)
     if ARGS["socket"] not in call("get_socket_names", mesh=m):
         call("add_socket", mesh=m, bone_name=ARGS["bone"], socket_name=ARGS["socket"])
+    on = call("get_socket_bone", mesh=m, socket_name=ARGS["socket"])
+    if on != ARGS["bone"]:
+        return {"error": "socket %s is on %s: use a new name" % (ARGS["socket"], on)}
     call("set_socket_transform", mesh=m, socket_name=ARGS["socket"],
          transform={"location": ARGS["offset"], "rotation": {"pitch": 0, "yaw": 90, "roll": 0}, "scale": {"x": 1, "y": 1, "z": 1}})
     return {"bones": len(bones), "skeleton": call("get_skeleton", mesh=m)["refPath"],
@@ -67,10 +70,10 @@ def run():
 
 Result on SKM_Quinn_Simple: 161 bones, slots `Quinn_01`, `Quinn_02`, 3 LODs, 45,993 vertices on LOD
 0, physics asset PA_Mannequin, no morph targets, the socket on `hand_r` read back at the offset
-given. A socket name that already exists keeps its bone: check `get_socket_bone` first, and take a
-new name when it is not on `ARGS["bone"]`. `set_socket_transform` returns null on success.
-`rename_socket`, `remove_socket`, `set_material`, `assign_physics_asset` follow the same shapes
-(signatures below).
+given. A socket name that already exists keeps its bone: on another bone the script stops before it
+moves the socket (this check is not yet run on 5.8.3). `set_socket_transform` returns null on
+success. `rename_socket`, `remove_socket`, `set_material`, `assign_physics_asset` follow the same
+shapes (signatures below).
 
 ### A2. Physics asset: create, add a head sphere, pin the pelvis, limit the knee (10 to 12 calls)
 
@@ -84,6 +87,9 @@ def call(tool, **kw):
     return execute_tool(PA + tool, json.dumps(kw)).get("returnValue")
 
 def run():
+    path = ARGS["mesh_package"] + "_PhysicsAsset"
+    if execute_tool("editor_toolset.toolsets.asset.AssetTools.exists", json.dumps({"path": path}))["returnValue"]:
+        return {"error": path + " exists: get approval to change it, or duplicate the mesh and use the copy"}
     pa = call("CreateFromMesh", meshPath=ARGS["mesh_package"], bAssignToMesh=False)
     bodies = call("GetBodyNames", physicsAsset=pa)
     if "head" not in bodies:
@@ -105,9 +111,10 @@ def run():
 Result on Quinn: 13 generated bodies (pelvis, spine_02, spine_04, spine_05, neck_02, upperarm, hand,
 thigh and calf per side) plus the added head, capsules on limbs (upperarm_l radius 8.64, length
 29.0), every generated constraint Limited 45/45/45, a new constraint Free 45/45/45 until set.
-Manny's generated set has no `neck_02` body, hence the parent lookup. Shapes: `SetCapsule` (center,
-rotation, radius, length), `SetBox` (extentX, Y, Z), `SetSphere`. Modes: `Default`, `Kinematic`,
-`Simulated`. Motions: `Free`, `Limited`, `Locked`.
+Manny's generated set has no `neck_02` body, hence the parent lookup. The script stops when the
+physics asset already exists, so it never changes a tuned one (this check is not yet run on 5.8.3).
+Shapes: `SetCapsule` (center, rotation, radius, length), `SetBox` (extentX, Y, Z), `SetSphere`.
+Modes: `Default`, `Kinematic`, `Simulated`. Motions: `Free`, `Limited`, `Locked`.
 
 ### A3. Control Rig with imported bones, a control and a forward-solve graph (17 calls)
 

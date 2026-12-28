@@ -16,8 +16,8 @@ real 5.9.0 frames. The thresholds are not calibrated on reference captures.
    camera, component rendering off), from the gameplay camera distance, in a review level with
    Manual exposure (auto exposure changes values between frames).
 2. The gameplay numbers: event time (hit frame), gameplay window end, damage radius projected to
-   pixels (`ue_vfx.project_to_screen` of the center and of a point at the radius), projectile head
-   and tail screen points, screen velocity.
+   pixels (`ue_vfx.project_to_screen` of the center and of a point at the radius, with the camera's
+   FOV as `hfov_deg`), projectile head and tail screen points, screen velocity.
 3. A crowd capture (N copies plus other effects, procedure V9) and one capture per
    `sg.EffectsQuality` level (V11).
 4. For cost rows: the fixed-scenario numbers (V10) on the target core count.

@@ -71,24 +71,31 @@ Nanite, macOS) and the release-note excerpts `sources/docs/versions__ue-5.4-rele
   `mcp-world-building-5.8.md`. Landscapes are created and sculpted by script; streaming cells are
   read from Python. Fixed: PCG volume size (twice too large), PCG generation on 5.9, short wall
   segments, instance counts of actors that share a label, region batches, the PCG builder's
-  component mode.
+  component mode. Added: `load_matching`, W8 (jittered field), P7c (doors, slopes, collision), a map
+  of about 500 m (P2).
 
 ## Verification status (2026-12-28, run on 5.9.0)
 
 macOS 27.3, Apple silicon, one offscreen editor session and one headless batch. Ran:
 
-- the seven MCP recipes, as written;
+- the MCP recipes W1 to W7, as printed, with `load_matching` after the map was reopened and on a map
+  without World Partition;
+- `create_landscape` with the P4 center (100800, 100800): the actor landed at (0, 0, 0);
 - the Open World template and a blank World Partition map, with their grids;
 - landscape creation, heightmap import, a sculpt layer (seen in a frame);
 - Data Layer and HLOD layer helpers, `set_streaming`, a level instance, a navmesh, a merged actor;
 - a PCG grid of 16 points through MCP and through `spawn_pcg_volume` (seen in a frame);
 - `region_batch` with a read-only process, the census, the validator registration, the
   `batch_nanite` dry run;
-- the landscape and HLOD builders. The PCG builder started but found nothing to generate.
+- the landscape, PCG and HLOD builders. The PCG builder generated a 60 x 40 m rock field of 388
+  points, with the corrected volume size and component mode switch;
+- a 504 m village map built by a separate agent from these pages: an empty World Partition map, its
+  landscape, instanced houses and trees, the rock field (W8), door sweeps with wall controls (P7c).
 
-**[not yet run]**: the corrected PCG volume size and PCG builder switch, map conversion, river,
-landscape material and weightmaps, forest and grass graphs, a saving `batch_nanite` or
-`region_batch`, the tour loop, streaming in a packaged build.
+**[not yet run]**: the W8 and P7c scripts as printed, `load_matching` with an empty prefix, the P3
+river and the P9 forest on the P4 landscape, map conversion, river, landscape material and
+weightmaps, forest and grass graphs, a saving `batch_nanite` or `region_batch`, the tour loop,
+streaming in a packaged build.
 
 ## Verification status (2026-10-21, run on 5.8.3)
 

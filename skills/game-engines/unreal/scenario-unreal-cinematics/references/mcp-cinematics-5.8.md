@@ -66,7 +66,8 @@ This is the order that held on 5.8.3 (R2 to R4). The point of each step is in br
    locations if the camera must face a point.
 8. Read back: SEQ `set_playhead_frame`, `force_evaluate`, ACT `get_actor_transform` at 5 or more
    frames; compare with the intended path, not with the keys.
-9. Check SEQ `get_tracks_on_binding` returns one transform track, then AT `save_assets`.
+9. Check SEQ `get_tracks_on_binding` returns one transform track, then AT `save_assets` on the
+   sequence and on the level: the camera is a level actor, gone after a reload without it.
 
 **Why a second transform track halves the path (R3).** `add_actors` already made a transform track
 whose one section is infinite, Absolute, and holds the actor's location as channel defaults. A
@@ -497,8 +498,8 @@ re, time, datetime, copy. Inside a script the same order holds: `open_sequence` 
 A failed call ends the whole script (it raises `RuntimeError` with the tool's message and the script
 line), so guard calls that can refuse: `load_level` refuses while the open level has unsaved
 changes, hence the `get_current_level` check in B1 and B4. The scripts below are the recipes of
-section 6 on their own assets; each ran live as written. B5 edits the sequence B4 made. Paths are
-the test project's: change them for yours.
+section 6 on their own assets; each ran live as written, except that B4's level save was added later
+[not yet run]. B5 edits the sequence B4 made. Paths are the test project's: change them for yours.
 
 ```python
 # script: B1  (R1) sequence at 24 fps, 120 frames, a marker at display frame 60
@@ -632,7 +633,8 @@ def run():
         worst = max(worst, err)
         rows.append([f, round(L["x"], 1), round(L["y"], 1), round(L["z"], 1), round(err, 3)])
     tracks = len(t(SEQ + "get_tracks_on_binding", {"binding": b}))
-    t("editor_toolset.toolsets.asset.AssetTools.save_assets", {"asset_paths": ["/Game/Cine/Batch/LS_B4"]})
+    t("editor_toolset.toolsets.asset.AssetTools.save_assets",              # the camera is a level actor
+      {"asset_paths": ["/Game/Cine/Batch/LS_B4", "/Game/Maps/L_CineReview"]})
     linear_15 = START[1] + (END[1] - START[1]) * 15 / LAST
     ok = (tracks == 1 and worst < 1.0 and rows[1][2] < linear_15 - 50
           and abs(rows[0][2] - START[1]) < 1 and abs(rows[-1][2] - END[1]) < 1   # it moved

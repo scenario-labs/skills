@@ -624,6 +624,7 @@ def check_values(params, kind="legacy", material_class=None, style="realistic", 
 # not listed are ignored. Roles map onto check_values keys.
 PARAM_ROLES = {
     "Metallic": ("legacy", "metallic"), "Specular": ("legacy", "specular"), "BaseColor": ("legacy", "base_color"),
+    "MetallicScale": ("legacy", "metallic"),  # times the ORM blue channel: 0 or 1 here too
     "Roughness": ("legacy", "roughness"), "BareMetalF0": ("substrate", "metal_f0"), "F0": ("substrate", "f0"),
     "DiffuseAlbedo": ("substrate", "diffuse_albedo"), "PaintF0": ("substrate", "f0"),
     # the wear layer is a second surface: checked on its own, never mixed with the base values
@@ -2326,9 +2327,9 @@ def compile_check(material, log_path=None):
     the list recompile_material returns (Array[str], empty on success). It does not raise on a broken
     graph, but get_statistics does on 5.9 (run on 5.9.0), so its message is caught here.
     A build that returns no list falls back to the log lines this recompile wrote ('Failed to compile
-    Material <path>' and the reason under it; the recompile is synchronous). Statistics count the
-    surface base pass only: a decal, post-process or UI material reads 0 instructions when it
-    compiled fine, so for those `ok` rests on the errors. Returns {"ok", "stats", "errors", "rendering"}."""
+    Material <path>' and the reason under it; the recompile is synchronous), and fails when there is no
+    log to read. Statistics count the surface base pass only: a decal, post-process or UI material
+    reads 0 instructions when it compiled fine, so for those `ok` rests on the errors. Returns {"ok", "stats", "errors", "rendering"}."""
     u = _u()
     MEL = u.MaterialEditingLibrary
     log_path = log_path or editor_log_path()
@@ -2354,9 +2355,11 @@ def compile_check(material, log_path=None):
             pass
     if errors is None:
         errors = []
-        if start is not None:
+        if not (log_path and os.path.isfile(log_path)):
+            errors.append("compile not proven: recompile_material returned no messages and there is no log at %s" % log_path)
+        else:
             with open(log_path, encoding="utf-8", errors="replace") as fh:
-                fh.seek(start)
+                fh.seek(start or 0)
                 lines = fh.read().splitlines()
             # a saved asset can log its disk path (.../Content/Mat/M_X.uasset) instead of /Game/Mat/M_X,
             # so match the path below the mount point with either separator
@@ -2534,6 +2537,8 @@ def build_kit_surface(path, substrate=None, overwrite=False, textures=None, reve
     reveals: what the worn coating shows by default ('metal', 'plaster', 'wood'). Pieces made of
     something else override it per instance with wear_reveal(); RevealColor, RevealMetallic and
     RevealRoughness are plain parameters, so that adds no permutation.
+    Per instance, BaseTint multiplies the base color and MetallicScale the ORM blue channel; both default to 1.
+    A scale makes no metal where blue is 0: author blue white when the scalar alone should decide.
     Design (SKILL.md, stage 3): textures BaseColor, Normal, ORM (AO, Roughness, Metallic), Masks
     (R edge/curvature, G cavity, B paint ID) and a tiling Grunge, all on Shared: Wrap samplers.
     Static switches only where they gate textures (Lauf): UseWear (Masks + Grunge), UseDetailNormal.
@@ -2543,8 +2548,8 @@ def build_kit_surface(path, substrate=None, overwrite=False, textures=None, reve
     Blending on the wear mask (one closure everywhere, Morgan [SqPaL8HS_Lw 00:37:35], so the mask's
     sharpness is an artistic choice, not a cost lever); dirt lerps albedo/F0/roughness before the slab;
     Specular = 0.5 x (1 - cavity) under UseWear (specular occlusion). Legacy: the same masks drive
-    lerps into the root pins. Run on 5.9.0, compile_check and frames, Substrate off and Blendable (5.8.3 ran
-    the version before the reveal parameters)."""
+    lerps into the root pins. Run on 5.9.0, compile_check and frames, Substrate off and Blendable;
+    BaseTint and MetallicScale on Blendable only (5.8.3 ran the version before the reveal parameters)."""
     if substrate is None:
         substrate = bool(project_uses_substrate())
     rev_s, rev_v = wear_reveal(reveals)  # refuses an unknown material before any asset exists
@@ -2650,10 +2655,15 @@ def build_kit_surface(path, substrate=None, overwrite=False, textures=None, reve
     sw_spec = g.switch("UseWear", False, X + 800, -300)
     g.link(spec_occ, "", sw_spec, "True")
     g.link(spec, "", sw_spec, "False")
+    # neutral defaults: tint and scale change the coating only, never the revealed material
+    tint = g.vector("BaseTint", (1.0, 1.0, 1.0), X + 200, -750, "Surface", 0)
+    base_col = g.op("mul", bc, tint, X + 400, -650, a_out="RGB")
+    met_s = g.scalar("MetallicScale", 1.0, X + 200, -500, "Surface", 3)
+    base_met = g.op("mul", orm, met_s, X + 400, -450, a_out="B")
     if substrate:
         helper = g.node("metal2sub", X + 600, -500)
-        g.link(bc, "RGB", helper, "Base Color")
-        g.link(orm, "B", helper, "Metallic")
+        g.link(base_col, "", helper, "Base Color")
+        g.link(base_met, "", helper, "Metallic")
         g.link(sw_spec, "", helper, "Specular")
         alb_d = g.node("lerp", X + 2000, -600)
         g.link(helper, "Diffuse Albedo", alb_d, "A")
@@ -2688,7 +2698,7 @@ def build_kit_surface(path, substrate=None, overwrite=False, textures=None, reve
         g.out(mix, "", "MP_FRONT_MATERIAL")
     else:
         bc_d = g.node("lerp", X + 2000, -600)
-        g.link(bc, "RGB", bc_d, "A")
+        g.link(base_col, "", bc_d, "A")
         g.link(dirt_col, "", bc_d, "B")
         g.link(sw_dirt, "", bc_d, "Alpha")
         bc_w = g.node("lerp", X + 2400, -600)
@@ -2696,7 +2706,7 @@ def build_kit_surface(path, substrate=None, overwrite=False, textures=None, reve
         g.link(rev_col, "", bc_w, "B")
         g.link(sw_wear, "", bc_w, "Alpha")
         met_w = g.node("lerp", X + 2400, -300)
-        g.link(orm, "B", met_w, "A")
+        g.link(base_met, "", met_w, "A")
         g.link(rev_met, "", met_w, "B")
         g.link(sw_wear, "", met_w, "Alpha")
         rough_w = g.node("lerp", X + 2400, 0)
@@ -3065,7 +3075,11 @@ def export_graph(material):
 
 
 def material_stats(material):
-    """get_statistics fields (instruction counts are context, never the verdict: Tech Art Aid)."""
+    """get_statistics fields (instruction counts are context, never the verdict: Tech Art Aid).
+
+    On 5.9 the call finishes the compile first and raises when it failed, returned here as {"error"}. So
+    numbers prove that the shader map compiled for this editor's platform and quality level (read in the
+    source). An instance without static overrides has no shader map: its numbers are its parent's."""
     MEL = _mel()
     out = {}
     try:
@@ -3085,7 +3099,8 @@ def material_stats(material):
 
 def shader_count(material_or_mi):
     """Length of MaterialEditingLibrary.list_shaders (5.8), an upper bound (Nadro [wobQ8ZKQpbc
-    00:18:57]). Returns (count, [(vertex_factory, shader_type)] sample) or (None, error)."""
+    00:18:57]). It lists the shaders the material asks for and compiles nothing, so a count is no proof
+    of a compile. Returns (count, [(vertex_factory, shader_type)] sample) or (None, error)."""
     MEL = _mel()
     if not hasattr(MEL, "list_shaders"):
         return None, "list_shaders not exposed to Python"
@@ -3356,6 +3371,7 @@ def console(cmd):
 
 def capture(path, width=1920, height=1080, camera=None):
     """Request a screenshot through scenario-unreal-expert's ue_review.screenshot (HighResShot fallback).
+    The request itself blocks until pending shaders and textures are ready (5.9 source).
     Returns the absolute path at once: the file appears only after the editor ticks, so check it
     afterwards (agent side: ue_review.wait_for_file(path), then ue_review.review_images; latent
     job: yield from ue_review.wait_screenshot(req)). Never in a commandlet: it renders nothing."""

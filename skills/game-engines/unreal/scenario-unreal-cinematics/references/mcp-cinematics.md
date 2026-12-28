@@ -74,7 +74,8 @@ tokens) and SEC 65 (26,000): call `describe_tools` with the names, never the who
    few frames from the evaluated locations.
 8. Read back what plays: `SetPlayheadFrameAsync`, `ForceUpdateAsync`, `GetActorTransform` at 5 or
    more frames, both ends and the middle. Compare with the intended path, not with the keys.
-9. Check that `GetTracks` lists one transform track, then save.
+9. Check that `GetTracks` lists one transform track, then save the sequence and the level. The
+   camera is a level actor: without the level save it is gone after a reload.
 
 **Why a second transform track halves the path.** The section from `AddActors` is infinite, absolute
 and holds the actor's location. Sequencer blends overlapping absolute sections by weight, so the
@@ -155,6 +156,7 @@ for f in (0, 15, 33, 60, 87, 110, LAST):
     worst = max(worst, err)
     rows.append([f] + [round(x["translation"][a], 1) for a in "xyz"] + [round(err, 3)])
 await call_tool("EditorToolset.AssetToolset.SaveAsset", assetPath="/Game/Cine/Recipes/" + NAME)
+await call_tool("EditorToolset.LevelToolset.SaveCurrentLevel")       # the camera is an actor of the open level
 ys = [r[2] for r in rows]
 assert abs(ys[0] - START[1]) < 1 and abs(ys[-1] - END[1]) < 1 and ys == sorted(set(ys)), "the camera did not travel: %s" % ys
 json.dumps({"rows": rows, "worst_deg": round(worst, 3), "tracks": len(await call_tool(BND + "GetTracks", inBinding=b)), "chan": sorted(chan)})
@@ -164,6 +166,9 @@ A straight dolly from `START` to `END` that eases in and out and keeps `TARGET` 
 Played y at frames 0, 15, 33, 60, 87, 110, 119: -1000, -912.7, -623.9, 12.6, 643.9, 967.4, 1000. The
 worst aim error was 0.175 degrees. The rotation keys sit every 6 frames: halve the step for a
 tighter aim.
+
+`SaveCurrentLevel` writes every unsaved change of the open level. When the level must not change,
+use a spawnable camera (R6), which lives in the sequence.
 
 ### R5. Camera cut and validation
 

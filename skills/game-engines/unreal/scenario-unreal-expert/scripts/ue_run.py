@@ -345,12 +345,21 @@ LOCK_MESSAGE = ("an Unreal Editor process has this project open (pid %s): it kee
                 "ue_remote.PythonRemote), close it, or run read-only")
 
 
-def _same_name_elsewhere(name, cmd):
+def _same_name_elsewhere(name, cmd, target):
     """True when cmd names this .uproject by a bare, relative or ~ path (it may be the same project
-    opened another way). False when every mention is a different absolute path: arena runs each
-    open their own Arena.uproject and must not block each other."""
+    opened another way), or by another absolute path to the same file (a symlink, another case). False
+    when every mention is a different file: arena runs each open their own Arena.uproject and must
+    not block each other."""
     for m in re.finditer(r"(\S*)" + re.escape(name or "") + r"(?!\S)", cmd):
-        if not (m.group(1) + name).startswith("/"):
+        head = cmd[:m.end()]
+        starts = [i for i in range(len(head)) if head[i] == "/" and (i == 0 or head[i - 1] in " \"")]
+        for i in starts:  # a folder name may hold spaces, so every absolute start is tried
+            try:
+                if os.path.samefile(head[i:], target):
+                    return True
+            except OSError:
+                pass
+        if not (m.group(1) + name).startswith("/") and not any(os.path.exists(head[i:]) for i in starts):
             return True
     return False
 
@@ -369,7 +378,7 @@ def parse_ps(text, uproject):
         pid, cmd = int(m.group(1)), m.group(2)
         if not _EDITOR_RE.search(cmd):
             continue
-        if target and target not in cmd and not _same_name_elsewhere(name, cmd):
+        if target and target not in cmd and not _same_name_elsewhere(name, cmd, target):
             continue
         rows.append({"pid": pid, "command": cmd[:300], "commandlet": "-run=" in cmd.lower()})
     return rows
@@ -686,13 +695,37 @@ def launch_editor(uproject, map=None, mcp_port=None, engine=None, extra=(), log_
             "started": time.time()}
 
 
+class _PidProcess(object):
+    """The part of Popen that _terminate_group needs, for an editor started by another process."""
+
+    def __init__(self, pid):
+        self.pid, self.returncode, self.gone = pid, None, False
+        if os.getpgid(pid) != pid:  # launch_editor starts each editor in its own session
+            raise RuntimeError("pid %s was not started by launch_editor: not stopping it" % pid)
+
+    def poll(self):
+        if not self.gone:  # Z: it exited, and the process that launched it has not collected it yet
+            state = subprocess.run(["ps", "-o", "stat=", "-p", str(self.pid)], capture_output=True, text=True)
+            self.gone = state.stdout.strip()[:1] in ("", "Z")
+        return 0 if self.gone else None
+
+
 def stop_editor(handle, timeout=60.0):
     """Stop an editor started by launch_editor: SIGTERM to its group (UE requests a normal
     exit on SIGTERM, exit code 0 on 5.9.0), SIGKILL only after `timeout`; on Windows an immediate
     terminate (_terminate_group). Prefer quitting from inside
     first (PythonRemote: unreal.SystemLibrary.quit_editor()). Unsaved work is the caller's
-    responsibility: save before stopping."""
+    responsibility: save before stopping.
+    From another Python process, pass the "pid" and "command" of the handle (save them as JSON at
+    launch): the pid is stopped only while it still has that project open; exit_code is then None."""
     proc = handle.get("process")
+    if proc is None and handle.get("pid"):
+        text = _ps_text()
+        if text is None:
+            raise RuntimeError("cannot list processes, so pid %s is not proven to be this editor: quit it "
+                               "from inside" % handle["pid"])
+        if handle["pid"] in [e["pid"] for e in editor_processes(handle["command"][1], text)]:
+            proc = _PidProcess(handle["pid"])
     if proc is None or proc.poll() is not None:
         return {"stopped": True, "already_exited": True}
     _terminate_group(proc, wait=timeout)

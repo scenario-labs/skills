@@ -82,7 +82,10 @@ Sam Deiter `k0tgmrBuIJc`.
   `with unreal.ScopedEditorTransaction("Agent: retint props"):` (Python doc; Matt: "the first thing
   you want to do with your editor utilities is undo them", [00:05:10]). Imports are not undoable,
   force deletes may clear the undo buffer: never put them inside a transaction you expect to undo.
-  An edit made in one MCP call can be undone from a later one (5.9.0): read the value back after.
+- To undo from an agent on 5.9, call `Engine.ConsoleSubsystem` `RunConsoleCommand` with
+  `TRANSACTION UNDO`. Sent from inside `execute_python` it did nothing (5.9.0): the tool wraps a
+  script without a top-level `await` in a transaction of its own. An edit made in one MCP call can
+  be undone from a later one (5.9.0): read the value back after.
 - Remote Control writes get the same behavior with `WRITE_TRANSACTION_ACCESS` or
   `generateTransaction: true` (rc); MCP tool edits land in the normal undo history (Sam,
   [00:26:42]).
@@ -243,12 +246,12 @@ with unreal.ScopedEditorTransaction("Agent: reparent prop instances"):
                 break
             task.enter_progress_frame(1)
             try:
-                unreal.MaterialEditingLibrary.set_material_instance_parent(mi, parent)
+                mi.set_editor_property("parent", parent)     # the MaterialEditingLibrary call has no undo
                 report["updated"].append(mi.get_path_name())
             except Exception as e:
                 report["failed"].append((mi.get_path_name(), str(e)))
 EAS.checkout_loaded_assets(mis)                              # silent without source control
-EAS.save_loaded_assets(mis, only_if_is_dirty=False)          # a re-parent does not mark them dirty
+EAS.save_loaded_assets(mis, only_if_is_dirty=False)          # never trust the dirty flag alone
 json.dumps({"ok": not report["failed"], "result": report})
 ```
 

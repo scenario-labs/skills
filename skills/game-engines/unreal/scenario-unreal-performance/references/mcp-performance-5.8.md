@@ -201,8 +201,9 @@ def run():
             comp = a["refPath"] + ".StaticMeshComponent0"
             ok = call("editor_toolset.toolsets.object.ObjectTools.set_properties",
                       {"instance": {"refPath": comp}, "values": json.dumps({"Mobility": "Static"})})
-            n += 1
-            if not ok:
+            if ok:
+                n += 1
+            else:
                 failed.append(comp)
     saved = call("editor_toolset.toolsets.asset.AssetTools.save_assets", {"asset_paths": [LEVEL]})
     return {"set_static": n, "failed": failed[:5], "saved": saved}
@@ -212,25 +213,42 @@ Result: 1,660 set, 0 failed, level saved. This one change took the measured fram
 (see "Measure"): static primitives under movable shadowed point lights use cached shadow maps.
 
 ```python
-# execute_tool_script: R5 tighten point light radii and keep shadows on one light in eight
+# execute_tool_script: R5 tighten point light radii, keep shadows on the lights the owner chose
 import json
 LEVEL = "/Game/Perf/L_Heavy"
+KEEP = ["/Game/Perf/L_Heavy.L_Heavy:PersistentLevel.PointLight_%d" % i
+        for i in (0, 8, 16, 24, 32, 40)]  # the lighting owner's answer
 def call(name, args):
     return execute_tool(name, json.dumps(args))["returnValue"]
 def run():
     lights = call("editor_toolset.toolsets.scene.SceneTools.find_actors",
                   {"actor_type": {"refPath": "/Script/Engine.PointLight"}, "name": "", "tag": "",
                    "collision_channels": []})
-    for i, a in enumerate(lights):
-        call("editor_toolset.toolsets.object.ObjectTools.set_properties",
-             {"instance": {"refPath": a["refPath"] + ".LightComponent0"},
-              "values": json.dumps({"AttenuationRadius": 1200, "CastShadows": i % 8 == 0})})
+    unknown = sorted(set(KEEP) - set(a["refPath"] for a in lights))
+    if unknown:
+        return {"not in this level, nothing changed": unknown}
+    done, failed, shadowed = 0, [], 0
+    for a in lights:
+        light = {"refPath": a["refPath"] + ".LightComponent0"}
+        values = {"AttenuationRadius": 1200}
+        if a["refPath"] not in KEEP:
+            values["CastShadows"] = False
+        if call("editor_toolset.toolsets.object.ObjectTools.set_properties",
+                {"instance": light, "values": json.dumps(values)}):
+            done += 1
+        else:
+            failed.append(a["refPath"])
+        if json.loads(call("editor_toolset.toolsets.object.ObjectTools.get_properties",
+                           {"instance": light, "properties": ["CastShadows"]}))["CastShadows"]:
+            shadowed += 1
     saved = call("editor_toolset.toolsets.asset.AssetTools.save_assets", {"asset_paths": [LEVEL]})
-    return {"lights": len(lights), "shadowed": len(lights[::8]), "saved": saved}
+    return {"lights": len(lights), "changed": done, "failed": failed[:5], "shadowed": shadowed, "saved": saved}
 ```
 
-Result: 48 lights, 6 shadowed, saved. Which lights keep shadows is the lighting owner's call (a
-change request, then this script).
+Result of an earlier form that kept every eighth light: 48 lights, 6 shadowed, saved. The explicit
+`KEEP` list and the counts are **[not yet run]** on 5.8.3. Which lights keep shadows is the lighting
+owner's call: send the change request, then put the answer in `KEEP`. Unattended with no answer,
+report the list and change no light.
 
 ```python
 # execute_tool_script: R6 merge many small static mesh actors into one, read back, save
@@ -290,17 +308,18 @@ screen sizes), so always set them. For a mesh that should be Nanite, `set_nanite
 other answer; LODs are for non-Nanite meshes, skeletal meshes and platforms without Nanite.
 
 ```python
-# execute_tool_script: R8 audit every texture in a folder and fix the four costly settings
+# execute_tool_script: R8 audit every texture in a folder and fix each costly setting it has
 import json
 ROOT = "/Game/Perf"
 MAX = 2048
-FIX = {"CompressionSettings": "TC_Default", "MipGenSettings": "TMGS_FromTextureGroup",
-       "NeverStream": False, "MaxTextureSize": MAX}
+FIX = {"oversized": {"MaxTextureSize": MAX}, "uncompressed": {"CompressionSettings": "TC_Default"},
+       "no_mips": {"MipGenSettings": "TMGS_FromTextureGroup"}, "never_streamed": {"NeverStream": False}}
+READ = ["CompressionSettings", "SRGB", "MipGenSettings", "NeverStream", "MaxTextureSize", "LODGroup"]
 def call(name, args):
     return execute_tool(name, json.dumps(args))["returnValue"]
 def facts(t):
     p = json.loads(call("editor_toolset.toolsets.object.ObjectTools.get_properties",
-                        {"instance": {"refPath": t}, "properties": list(FIX) + ["LODGroup"]}))
+                        {"instance": {"refPath": t}, "properties": READ}))
     p["size"] = call("editor_toolset.toolsets.texture.TextureTools.get_size", {"texture": {"refPath": t}})
     return p
 def findings(p):
@@ -323,9 +342,13 @@ def run():
         t = pkg + "." + pkg.rsplit("/", 1)[1]
         before = facts(t)
         f = findings(before)
-        if f and before.get("LODGroup") != "TEXTUREGROUP_UI":
+        values = {}
+        for name in f:  # only sRGB color takes TC_Default: not a normal map, a mask or HDR
+            if name != "uncompressed" or (before["CompressionSettings"] == "TC_EditorIcon" and before["SRGB"]):
+                values.update(FIX[name])
+        if values and before.get("LODGroup") != "TEXTUREGROUP_UI":
             call("editor_toolset.toolsets.object.ObjectTools.set_properties",
-                 {"instance": {"refPath": t}, "values": json.dumps(FIX)})
+                 {"instance": {"refPath": t}, "values": json.dumps(values)})
             call("editor_toolset.toolsets.asset.AssetTools.save_assets", {"asset_paths": [pkg]})
         out[t] = {"findings": f, "after": findings(facts(t))}
     return out
@@ -333,11 +356,12 @@ def run():
 
 Result: the 4K texture had all four findings and none after; non-streaming texture memory in the
 next capture fell from 105.7 to 41.7 MB. `TextureTools.get_size` reads the source size:
-`MaxTextureSize` does not change it, so judge the fix by the setting or by the capture. (The
-oversized test was corrected on 2026-12-28 to count a cap only when it is at or under `MAX`; that
-line was not rerun on 5.8.3.) A blanket `TC_Default` is wrong for normal maps, masks and HDR: in a
-real project choose the setting per texture (the materials owner decides), this script is the shape
-of the batch.
+`MaxTextureSize` does not change it, so judge the fix by the setting or by the capture.
+
+That run wrote all four settings at once. The script now writes only the setting of each finding,
+and counts a cap only when it is at or under `MAX`: both are **[not yet run]** on 5.8.3.
+`TC_Default` goes on sRGB color only, because it is wrong for normal maps, masks and HDR. Those keep
+`uncompressed` in `after`: the materials owner chooses their format.
 
 ```python
 # execute_tool_script: R9 discover, list and run an automation test, then read its result

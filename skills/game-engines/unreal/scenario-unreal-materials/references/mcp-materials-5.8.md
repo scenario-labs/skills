@@ -113,6 +113,8 @@ Toolset prefixes: `MaterialTools` and the others are
 
 ### R1. Master with parameters and a texture-gating switch (20 calls)
 
+The shape of each call, not the whole recipe: the script below holds every node and wire.
+
 ```json
 MaterialTools.create_material      {"folder_path": "/Game/Mat", "asset_name": "M_Master"}
 MaterialTools.add_expression       {"material_or_function": {"refPath": "/Game/Mat/M_Master.M_Master"},
@@ -191,6 +193,9 @@ def run():
 ```
 
 ### R2. Instances, overrides, readback
+
+The shape of each call, not the whole recipe: the script below also creates the second instance
+(`<mi2>`).
 
 ```json
 MaterialInstanceTools.create               {"folder_path": "/Game/Mat", "asset_name": "MI_Red", "parent": <material>}
@@ -416,5 +421,6 @@ def run():
 - **Usage flag overrides per instance:** `MaterialEditingLibrary.set_material_usage_override` /
   `has_material_usage_override` exist in 5.8.3 Python; no toolset covers them.
 - **Asset creation that may overwrite:** `create_material` refuses an existing name. In Python,
-  unattended `create_asset` on an existing path returns None ("CanCreateAsset cannot ask the user");
-  pass `overwrite_existing=True` (5.8) or delete first (run on 5.8.3).
+  unattended `create_asset` on an existing path returns None ("CanCreateAsset cannot ask the user").
+  Use a new versioned name. Pass `overwrite_existing=True` (run on 5.8.3) only when the user asked
+  to replace that asset, and duplicate it first.

@@ -174,6 +174,7 @@ r = A.create_retargeter("/Game/Characters/Hero/Rigs/RTG_UEFN_to_Hero",
                         source_mesh="/Game/Characters/UEFN_Mannequin/Meshes/SKM_UEFN_Mannequin",
                         target_mesh="/Game/Characters/Hero/SK_Hero")
 print(r["steps"], r["ground_bone"], r["gui_todo"])   # ground_bone= overrides the LeftLeg chain's ankle
+A.add_blend_to_source("/Game/Characters/Hero/Rigs/RTG_UEFN_to_Hero")   # both legs, weight 1
 ops = A.retargeter_facts("/Game/Characters/Hero/Rigs/RTG_UEFN_to_Hero")
 print(A.op_stack_check(ops, proportions_differ=True, runtime=False)["issues"])
 ```
@@ -190,9 +191,14 @@ does not reach (`gui-paths.md`):
    Horizontal and Vertical for stride and bounce.
 4. FK Chains: Interpolated for spine and different bone counts, One to One for fingers, Translation
    Mode None.
-5. Run IK Rig: legs enabled; sub-ops Blend to Source (Translation Alpha 1) on both legs, Floor
-   Constraint with Use Foot and Use Toes (offsets default 10 cm), Stride Warp on legs only; Pole
-   Vector Alignment op if knees twist.
+5. Run IK Rig: legs enabled. Blend to Source on both legs is scripted: `A.add_blend_to_source`. A
+   new op has weight 0 on every chain and changes nothing until the weights are set. It moves the
+   goal to the source ankle's position, so pass `axes=(1, 1, 0)` when the two ankles rest at
+   different heights (`anim_clip_facts(...)["rest"]`), or the feet sink or float by that difference.
+   Any other op: `add_retarget_op(info.op_type)` on the controller, with `info` from
+   `get_retarget_op_types()`; the info struct itself is refused. Other sub-ops: Floor Constraint
+   with Use Foot and Use Toes (offsets default 10 cm), Stride Warp on legs only; Pole Vector
+   Alignment op if knees twist.
 6. Pin Bones: every mannequin IK helper bone the target has, so gameplay IK that reads them (GASP
    leg IK on `ik_foot_l/r`, weapon IK on `ik_hand_gun`) keeps working after retarget (IK Rig doc,
    Pin Bones; rigging digest 7). Pairs from
@@ -221,8 +227,9 @@ does not reach (`gui-paths.md`):
    controller, `IKRetargeterToolset.DuplicateRetargetOverrideSet` over MCP (not yet run). Status:
    run on 5.9.0: `IKRetargetFactory` plus the controller made the retargeter; its default stack read
    Pelvis Motion, FK Chains, Run IK Rig, Root Motion, Remap Curves (`get_op_name`), and
-   `op_stack_check` flagged it as expected (no Blend to Source, Root Motion source unset). The other
-   GUI steps above are not scripted.
+   `op_stack_check` flagged it as expected (no Blend to Source). `add_blend_to_source` ran too: a
+   walk from Manny to the UE4 mannequin sank 5.2 cm with the Z axis on, and kept its rest height
+   with `axes=(1, 1, 0)`. The other GUI steps above have no helper.
 
 ## P6. Batch retarget and validate contact
 
@@ -231,13 +238,16 @@ clips = ["/Game/.../M_Neutral_Walk_Loop_F", "/Game/.../M_Neutral_Run_Loop_F", "/
          "/Game/.../M_Crouch_Walk_Loop_F", "/Game/.../M_Neutral_Jump_Start", "/Game/.../M_Neutral_Mantle_1m",
          "/Game/Mocap/Hero/Mocap_Walk_Take03"]           # walk, run, turn, crouch, jump, contact, mocap
 b = A.batch_retarget(clips, SRC_MESH, TGT_MESH, RTG, suffix="_Hero", retain_additive=True)
+assert not b["unsaved"], b["unsaved"]                   # the engine call leaves its clips unsaved; the helper saves them
 ratio = A.skeletal_mesh_facts(TGT_MESH)["height_cm"] / A.skeletal_mesh_facts(SRC_MESH)["height_cm"]
 for s, t in zip(clips, b["created"]):
     sf = A.anim_clip_facts(s, bones=("root", "foot_l", "foot_r"))
     tf = A.anim_clip_facts(t, bones=("root", "foot_l", "foot_r"))
     for foot in ("foot_l", "foot_r"):
         v = A.compare_contact(A.foot_contact_metrics(sf["samples"][foot], sf["fps"]),
-                              A.foot_contact_metrics(tf["samples"][foot], tf["fps"]), ratio, name=tf["name"] + " " + foot)
+                              A.foot_contact_metrics(tf["samples"][foot], tf["fps"]), ratio,
+                              source_rest_cm=sf["rest"][foot][2], target_rest_cm=tf["rest"][foot][2],
+                              name=tf["name"] + " " + foot)
         print(v["ok"], [i["message"] for i in v["issues"]])
     print(A.root_motion_check(tf["samples"]["root"], tf["fps"], name=tf["name"], enabled=tf["root_motion"])["issues"])
 ```
@@ -248,8 +258,10 @@ clip retargeted onto the FBX biped moved its hips 126 cm); fallback `duplicate_a
 (pre-5.8). Positions come from `anim_clip_facts` (AnimPose in component space); never from
 `AnimationLibrary.get_bone_pose_for_frame` or `_for_time`, which return parent-relative transforms
 [added, verify]. Batch with a hand-built retargeter, never an auto-generated one (doc, Export
-Overrides). Tolerances in `foot_contact_metrics` and `compare_contact` are [added] defaults (1 to 2
-cm). Visual gate (latent job or live editor):
+Overrides). `compare_contact` measures each foot from its own skeleton's rest height: ankle heights
+do not follow body height (Manny 8.2 cm, the UE4 mannequin 13.5 cm). Tolerances in
+`foot_contact_metrics` and `compare_contact` are [added] defaults (1 to 2 cm). Visual gate (latent
+job or live editor):
 
 ```python
 seq = A.review_sequence(TGT_MESH, b["created"][0], "/Game/_Agent/Review/LS_Contact_Walk")["sequence"]

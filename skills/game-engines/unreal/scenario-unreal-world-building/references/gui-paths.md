@@ -26,10 +26,10 @@ yet run] come from older screenshots.
 
 - Create: mode dropdown > Landscape (Shift+2) > Manage > New > Import from File: Section Size 63x63
   quads, Sections Per Component 2x2, Number of Components 16 x 16, Overall Resolution 2017 x 2017,
-  Location Z = `actor_z_cm` and Scale 100, 100, `z_scale` from the export's import JSON (P3; the
-  blockout valley gives about 15,443 cm and 63.68). Never type Scale Z 100 for a heightmap exported
-  with another Z. Component outline colors: yellow actor, light green component, medium green
-  section, dark green quad.
+  Location 100800, 100800, `actor_z_cm` (the middle, so the corner is at the origin) and Scale 100,
+  100, `z_scale` from the export's import JSON (P3; the blockout valley gives about 15,443 cm and
+  63.68). Never type Scale Z 100 for a heightmap exported with another Z. Component outline colors:
+  yellow actor, light green component, medium green section, dark green quad.
 - Material: select the Landscape > Details > Landscape Material. In the landscape material instance
   (materials owner): per-layer specular, anti-tiling (Distance Blend, Cell Bombing), triplanar on
   the steep layer; in the master, Landscape Layer Coords Mapping Type XZ or YZ for side projection.

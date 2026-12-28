@@ -20,14 +20,15 @@ Toolsets: `NiagaraToolsets.NiagaraToolset_System` (46 tools), `_Component`, `_As
 | Intent                         | Toolset and tool                                                             | Notes                                                               |
 | ------------------------------ | ---------------------------------------------------------------------------- | ------------------------------------------------------------------- |
 | New system from a template     | System `CreateNiagaraSystem`                                                 | template refs under `/Niagara/DefaultAssets/Templates/Systems`      |
-| What is in it                  | System `GetSystemSummary`, `GetEmitterSummary`                               | `GetEmitterTopology` is tens of KB                                  |
+| What is in it                  | System `GetSystemSummary`, `GetEmitterSummary`                               | small answers                                                       |
+| Module and input names         | System `GetEmitterInputValues`, `GetEmitterTopology`                         | 24 to 61 KB per emitter: return only names (section 2)              |
 | Add an emitter, a renderer     | System `AddEmitter`, `AddRenderer`, `SetRendererData`                        | classes `/Script/Niagara.Niagara<Kind>RendererProperties`           |
 | Module input value             | System `SetStackInputData`, `GetStackInputData`, `GetModuleInputValues`      | typed value (section 3); hidden inputs are refused                  |
 | User parameter                 | System `AddUserVariables`, `GetUserVariables`, `RemoveUserVariables`         | "Radius" and "User.Radius" both land as `User.Radius`               |
 | Bind an input to a parameter   | System `SetStackInputData` with `NiagaraExt_StackInputData_Linked`           | an unknown name silently creates that User parameter                |
 | Sim target, bounds, pool, type | System `SetEmitterData`, `SetSystemData`                                     | `propertyValues` is a JSON string; a partial object merges          |
 | Errors after an edit           | System `GetSystemCompileState`, `GetStackIssues`, `ApplyStackIssueFix`       | full or headless editor, not a commandlet; wait for the compile     |
-| Find a module                  | Assets `FindNiagaraScripts`, `GetNiagaraScriptDigest`                        | `name` is a substring ("Curl" finds CurlNoiseForce)                 |
+| Find a module                  | Assets `FindNiagaraScripts`, `GetNiagaraScriptDigest`                        | `name` is a substring; all seven arguments required (section 2)     |
 | Enum names                     | Info `UEnum_Info`                                                            | `NewEnumerator0`-style names with display names                     |
 | Place in a level               | LevelToolset `AddToSceneFromAsset`; ActorToolset `GetComponents`             | a NiagaraActor with `NiagaraComponent0`                             |
 | Parameter on a placed effect   | Component `SetVariable`, `GetVariable`, `GetUserVariables`                   | wrong type or name: accepted, adds a stray override                 |
@@ -69,6 +70,18 @@ System:
 - `RemoveUserVariables(system, variablesToRemove: [{name, type}])`
 - `ApplyStackIssueFix(system, issueId, fixId) -> {applyResult: {bApplied}, postFixIssues}`
 
+- `GetEmitterTopology(emitterRef)`: structure and input names (31 KB for SimpleSpriteBurst, 61 KB
+  for OmnidirectionalBurst). `GetEmitterInputValues(emitterRef)`: a list of
+  `{moduleName, inputs: [{name, value}]}` (24 and 49 KB). Return only the names from the script:
+  `[(m["moduleName"], [i["name"] for i in m["inputs"]]) for m in values]`.
+
+Assets (the seven arguments are all required; 5.8 has `moduleUsageBitmask` instead of
+`supportedUsages`):
+
+- `FindNiagaraScripts(folderPath, name, usages: [], visibilities: [], supportedUsages: [], bRecursive, bIncludeDeprecated)`.
+  An empty list sets no filter, except empty `visibilities`, which means Library. Run:
+  `folderPath="/Niagara/Modules", name="Curl", usages=[], visibilities=[], supportedUsages=[], bRecursive=True, bIncludeDeprecated=False`.
+
 Component: `SetVariable(component: Ref, variable: {name, type, value})`,
 `GetVariable(component, var: {name, type})`, `GetUserVariables(component)`.
 
@@ -96,9 +109,10 @@ Results:
 {"struct": {"refPath": "/Script/NiagaraEditor.NiagaraExt_StackInputData_HlslExpression"}, "value": {"hlslExpression": "0.4 + 0.2 * abs(sin(Engine.Time))"}}
 ```
 
-`/Script/Niagara.NiagaraBool` reads back as `{"value": 0}` (seen, not set). When unsure, read the
-current value with `GetStackInputData`: it has the same shape, with the enum asset for an enum
-input. `NiagaraExt_StackInputData_Unsupported` in `GetModuleInputValues` marks an inactive input.
+`/Script/Niagara.NiagaraBool` takes `{"value": -1}` for true and `{"value": 0}` for false. When
+unsure, read the current value with `GetStackInputData`: it has the same shape, with the enum asset
+for an enum input. `NiagaraExt_StackInputData_Unsupported` in `GetModuleInputValues` marks an
+inactive input.
 
 ## 4. The rule that saves an edit: retry a call that did not run
 
@@ -137,6 +151,15 @@ async def compiled():
         await asyncio.sleep(0.5)
     return await call(SYSTEM + "GetSystemCompileState", system=NS)
 
+async def save():                              # a system with an error never reaches the disk
+    state = await compiled()
+    issues = (await call(SYSTEM + "GetStackIssues", system=NS))["issues"]
+    errors = [i["shortDescription"] for i in issues if i["severity"] == "Error"]
+    if errors or state["bHasErrors"] or "UpToDate" not in state["aggregateStatus"]:
+        raise RuntimeError("not saved: %s %s" % (state["aggregateStatus"], errors))
+    await call("EditorToolset.AssetToolset.SaveAsset", assetPath=NS["refPath"].split(".")[0])
+    return state
+
 def at(emitter, script=None, module=None, *names, **extra):
     ref = {"system": NS, "emitterName": emitter, **extra}
     if script:
@@ -146,8 +169,11 @@ def at(emitter, script=None, module=None, *names, **extra):
     return ref
 
 async def put(ref, struct, value):
-    return await call(SYSTEM + "SetStackInputData", stackInputRef=ref,
-                      inputData={"struct": {"refPath": struct}, "value": value})
+    result = await call(SYSTEM + "SetStackInputData", stackInputRef=ref,
+                        inputData={"struct": {"refPath": struct}, "value": value})
+    if struct.endswith(("_Enum", "NiagaraBool")):
+        await compiled()                       # a switch: without this wait the next edits may never compile
+    return result
 ```
 
 **R1. System from a template, an emitter, a Light renderer; GPU breaks it; fix from the stack.**
@@ -200,8 +226,7 @@ await call(SYSTEM + "AddUserVariables", system=NS, variablesToAdd=[
 radius = at("OmnidirectionalBurst", SPAWN, "ShapeLocation", "Sphere Radius")
 await put(radius, "/Script/NiagaraEditor.NiagaraExt_StackInputData_Linked",
           {"linkedVariable": {"name": "User.Radius", "type": kind}})
-state = await compiled()
-await call("EditorToolset.AssetToolset.SaveAsset", assetPath="/Game/VFX/Batch/NS_Batch")
+state = await save()                           # raises instead of saving an error
 link = await call(SYSTEM + "GetStackInputData", stackInputRef=radius)
 users = await call(SYSTEM + "GetUserVariables", system=NS)
 {"status": state["aggregateStatus"], "link": link["value"]["linkedVariable"]["name"],
@@ -211,6 +236,8 @@ users = await call(SYSTEM + "GetUserVariables", system=NS)
 Refusals seen: "Refusing to set input 'Lifetime': input is hidden by static-switch / conditional
 logic" before the switch; "Type mismatch for input 'Lifetime': expected 'NiagaraFloat' but got
 'NiagaraInt32'".
+
+The recipe ran on 5.9.0 before `put` waited for the compile; with the wait it is **[not yet run]**.
 
 **R3. System properties, then an Effect Type with caps.**
 
@@ -224,8 +251,7 @@ await system_data(bFixedBounds=True, MaxPoolSize=15, bRequireCurrentFrameData=Fa
                   EffectType="/Game/VFX/Batch/NET_Batch.NET_Batch")
 await system_data(FixedBounds={"min": {"x": -400, "y": -400, "z": -50},      # a second call, see below
                                "max": {"x": 400, "y": 400, "z": 400}, "isValid": True})
-await compiled()
-await call("EditorToolset.AssetToolset.SaveAsset", assetPath="/Game/VFX/Batch/NS_Batch")
+await save()
 caps = await call("EditorToolset.ObjectToolset.GetProperties", instance=effect_type,
                   properties=["UpdateFrequency", "CullReaction", "SystemScalabilitySettings"])
 data = json.loads((await call(SYSTEM + "GetSystemData", system=NS))["propertyValues"])
@@ -238,6 +264,12 @@ data = json.loads((await call(SYSTEM + "GetSystemData", system=NS))["propertyVal
   `bCullMaxInstanceCount`, `maxInstances`, `bCullPerSystemMaxInstanceCount`, `maxSystemInstances`.
 - Effect Types are shared: list the existing ones and ask before creating one. Unattended, assign an
   existing type or report that none fits.
+- Epic ships four in `/NiagaraToolsets/Templates/EffectType/`. `NET_Environment_Burst` and
+  `NET_Gameplay_Burst`: SpawnOnly, DeactivateImmediate. `NET_Environment_Looping`: High,
+  PauseResume. `NET_Gameplay_Looping`: Continuous, PauseResume.
+- That plugin is Experimental and off by default. Copy the type into the project with
+  `AssetToolset.Duplicate(path, newPath)` and assign the copy, so the shipped system does not depend
+  on the plugin.
 
 **R4. Place it, drive it from the level, read it back.**
 
@@ -281,10 +313,24 @@ Templates for GeometryCollection: Blank, DF_GC_Template_Source, DF_GC_Template_S
 asset has Nanite off, the user-defined damage model and thresholds [500000, 50000, 5000]: run
 `ue_vfx.harden_gc` before shipping.
 
-**R6. Prove a compile.** Put a broken expression on an input
-(`{"hlslExpression": "this_is_not_hlsl(("}`), wait, read `GetSystemCompileState`: `aggregateStatus`
-"Error", `bHasErrors` true, an event starting "The Vector VM compile failed". Writing a plain value
-again gave `UpToDate`.
+**R6. Prove that compile errors show, on a copy.** A plain value written afterwards does not bring
+back the expression or link that an input held, so never break the real system.
+
+```python
+# script: R6
+source, copy = NS["refPath"].split(".")[0], "/Game/VFX/Batch/NS_CompileTest"
+await call("EditorToolset.AssetToolset.Duplicate", path=source, newPath=copy)
+NS = {"refPath": copy + "." + copy.rsplit("/", 1)[1]}        # the prelude's functions now use the copy
+await compiled()
+await put(at("Sparks", "ParticleSpawnScript", "InitializeParticle", "Lifetime"),
+          "/Script/NiagaraEditor.NiagaraExt_StackInputData_HlslExpression", {"hlslExpression": "this_is_not_hlsl(("})
+bad = await compiled()
+await call("EditorToolset.AssetToolset.Delete", path=copy)
+{"status": bad["aggregateStatus"], "has_errors": bad["bHasErrors"],
+ "events": [e["message"][:80] for s in bad["scripts"] for e in s["compileEvents"] if e["severity"] == "Error"][:1]}
+```
+
+Run on 5.9.0: "Error", true, and an event starting "The Vector VM compile failed".
 
 **R7. Cvars.** `Engine.ConsoleSubsystem.SearchCVars {"name": "fx.Budget"}` matches part of a name;
 `GetCVarValue` needs the exact one ("Console variable not found: X" otherwise). Read on 5.9.0:
@@ -311,11 +357,23 @@ while not done:
 str(done[0])
 ```
 
-`OUT` is an absolute folder. `done[0]` holds the files, or the exception. Then open the frames and
-run `ue_review.image_checks`: it flags sparks over an empty black level as blank, so light the
-review level and give it a background. After opening the level or changing a light, run
-`ue_review.redraw(150, done_file)` and wait for the file before this recipe: an idle offscreen
-editor keeps the old lighting. For clean plates run the same ages again with `hide=True`.
+`OUT` is an absolute folder. `done[0]` holds the files, or the exception. Each age restarts the
+system, and an emitter without determinism draws new random particles at each restart. A difference
+between two frames then does not prove motion. Two ways to prove it:
+
+- `capture_ages(..., restart=False)`: one run stepped forward through rising ages (this option is
+  **[not yet run]**; the same steps written by hand ran on 5.9.0).
+- `SetEmitterData` with `{"bDeterminism": true, "RandomSeed": 7}` on every emitter, then the ages.
+
+`particles` in the result counts live particles per emitter and age (`ue_vfx.live_particles`, also
+**[not yet run]**; its engine calls ran on 5.9.0). It reads a NiagaraSimCache, which is empty while
+the component is paused and in the tick that spawned it: count before the pause, one tick after the
+spawn.
+
+Then open the frames and run `ue_review.image_checks`: it flags sparks over an empty black level as
+blank, so light the review level and give it a background. After opening the level or changing a
+light, run `ue_review.redraw(150, done_file)` and wait for the file before this recipe: an idle
+offscreen editor keeps the old lighting. For clean plates run the same ages again with `hide=True`.
 
 **R9. One frame through MCP.** `SceneCaptureToolset.SceneCaptureToolset.Capture` renders a camera
 given as `{location, rotation, fOV}`, but does not run the effect. In the offscreen editor a placed
@@ -349,8 +407,26 @@ Open the sheet and look. Read `coverage` first: near 0 means nothing was visible
 - `GetStackIssues` during a compile fails: wait for `bIsCompiling` false. It works in an editor with
   no window. In a commandlet both `GetSystemCompileState` and `GetStackIssues` returned a pending
   object and no result (run on 5.9.0).
-- UpToDate does not prove the edit compiled (5.8.3: a broken expression stayed UpToDate for 120 s).
-  See `bIsCompiling` go true, or read the value back, before saving.
+- UpToDate does not prove the edit compiled. After an enum switch with no wait, the next edits did
+  not compile at all: a broken expression stayed UpToDate and was saved (8 of 8, 5.9.0). `save()`
+  cannot see that case.
+  - Wait with `compiled()` right after a switch, before the next edit: the same expression then gave
+    Error (3 of 3). The prelude's `put` does this for enum and bool inputs (this version of `put` is
+    **[not yet run]**).
+  - Already stuck: write a plain value, wait, write the edit again (Error, 3 of 3).
+- Right after an edit that does compile, the first read still says UpToDate, with `bIsCompiling`
+  true. Never read `aggregateStatus` alone.
+- A value and the toggle that enables it need two calls, toggle first. "Disabled by its
+  EditCondition" was seen on these:
+  - `FixedBounds`: set `bFixedBounds` true first;
+  - `DefaultExponent` of a Light renderer: set `bUseInverseSquaredFalloff` false first;
+  - "Scale RGB" of ScaleColor in SimpleSpriteBurst: set the bool input `ScaleRGB` first.
+- `smoothstep` does not compile in a CPU expression ("VM does not have a valid operation for float
+  smoothstep"). A linear ramp does: `1.0 - saturate((Particles.NormalizedAge - 0.5) / 0.5)`.
+- The velocity cone of OmnidirectionalBurst points along X, not up: AddVelocity is "From Point" by
+  default, and after a switch to "In Cone" its `Cone Axis` reads (1, 0, 0). Set (0, 0, 1) for up.
+  Fountain already has (0, 0, 1).
+- `GetUserVariables` can list the parameters in another order after a reload: compare by name.
 - An old argument name is refused with the valid ones: "unrecognized parameter(s) [renderer]. Valid
   parameters: [rendererData, rendererRef]".
 - A GPU emitter with dynamic bounds gives a stack Warning without a fix: set fixed bounds.

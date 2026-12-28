@@ -75,6 +75,7 @@ physics asset PA_Mannequin, the socket on `hand_r` read back at its offset.
 # recipe: A2
 MESH = "/Game/Characters/Mannequins/Meshes/SKM_Quinn_Simple"      # package path, not a refPath
 import json
+assert not unreal.EditorAssetLibrary.does_asset_exist(MESH + "_PhysicsAsset"), "the physics asset exists: get approval, or duplicate the mesh"
 async def pa(tool, **kw):
     return await call_tool("PhysicsToolsets.PhysicsAssetToolset." + tool, **kw)
 a = await pa("CreateFromMesh", meshPath=MESH, bAssignToMesh=False)
@@ -102,7 +103,8 @@ On Quinn: 13 generated bodies plus the head, capsules on limbs (`upperarm_l` rad
 29.02), every generated constraint Limited 45/45/45.
 
 - `meshPath` is the package path, not `/Pkg.Asset`. On an existing `<Mesh>_PhysicsAsset`,
-  `CreateFromMesh` returns that asset unchanged.
+  `CreateFromMesh` rebuilds it: the added head body and the Kinematic pelvis were gone. The
+  assertion prevents that.
 - The generated body set varies per mesh, hence the parent lookup.
 - Modes: `Default`, `Kinematic`, `Simulated`. Motions: `Free`, `Limited`, `Locked`. Other shapes:
   `SetCapsule`, `SetBox`.
@@ -251,8 +253,8 @@ Rig, Root Motion, Remap Curves. `ValidateRetargeter` reported ready with no erro
   `GetRetargetChains`, then build chains with `AddRetargetChain` (`ue_anim.biped_chain_plan`).
 - `RetargetFrame` and `RetargetFrames` return the retargeted pose without writing an asset: compare
   foot heights there before a batch.
-- Batch: `ue_anim.batch_retarget`, or `IKRetargetEvaluationToolset.RunBatchRetargetWithResults` [not
-  yet run].
+- Batch: `ue_anim.batch_retarget` (it saves the new clips; the engine call does not), or
+  `IKRetargetEvaluationToolset.RunBatchRetargetWithResults` [not yet run].
 
 ### A7. Read and edit an Animation Blueprint as text
 
@@ -261,8 +263,8 @@ Rig, Root Motion, Remap Curves. `ValidateRetargeter` reported ready with no erro
 SRC, DST = "/Game/Characters/Mannequins/Anims/Unarmed/ABP_Unarmed", "/Game/Anims/ABP_Edit"
 import json
 D = "AnimBlueprintToolset.AnimBlueprintDslToolset."
-if not unreal.EditorAssetLibrary.does_asset_exist(DST):
-    unreal.EditorAssetLibrary.duplicate_asset(SRC, DST)
+assert not unreal.EditorAssetLibrary.does_asset_exist(DST), DST + " exists: use a new name"
+unreal.EditorAssetLibrary.duplicate_asset(SRC, DST)
 r = await call_tool(D + "Read", assetPath=DST, scope="Locomotion")
 w = await call_tool(D + "Edit", assetPath=DST, scope="Locomotion", revision=r["revision"],
                     edits=[{"oldString": ":`CrossfadeDuration` 0.3", "newString": ":`CrossfadeDuration` 0.25"}])
@@ -286,7 +288,8 @@ from 0.3 to 0.25 s, read back in the text, and the Blueprint compiled.
 - `Schema` answered for `MotionMatching`, `BlendStack`, `OffsetRootBone`, `Steering`,
   `OrientationWarping`, `StrideWarping`, `FootPlacement`, `ControlRig` and `Inertialization`. The
   type is the node class without `AnimGraphNode_`: Pose History is `PoseSearchHistoryCollector`.
-- Work on a duplicate, compile, then scan the log (`ue_anim.compile_and_scan`).
+- Work on a duplicate (the recipe stops when `DST` exists), compile, then scan the log
+  (`ue_anim.compile_and_scan`).
 
 ## Python beside the tools
 

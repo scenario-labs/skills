@@ -1,7 +1,7 @@
 # Import and asset hygiene through Epic's Unreal MCP toolsets on 5.9
 
 Exact calls, read-backs and traps for imports, texture flags, LODs, collision, renames and checks on
-5.9.0. The seven recipes below ran as written on 5.9.0 (2026-12-28, offscreen editor on Apple
+5.9.0. The seven recipes below ran as printed on 5.9.0 (2026-12-28, offscreen editor on Apple
 silicon) with small synthetic files. On 5.8 the toolsets are named differently, `.glb` is refused
 and scripts run in a sandbox: use [`mcp-pipeline-5.8.md`](mcp-pipeline-5.8.md) there.
 
@@ -185,13 +185,15 @@ await call_tool(AT + "Move", path=OLD, newPath=NEW)
 await call_tool(AT + "UpdateMetadataTags", assetPath=NEW,
                 setTags=[{"key": "Source", "value": "generated"}, {"key": "Reviewed", "value": "no"}])
 await call_tool(AT + "SaveAsset", assetPath=NEW)
-await call_tool(AT + "FixUpRedirectors", path="/Game/Props", bDeleteRedirectors=True)
+await call_tool(AT + "FixUpRedirectors", path=OLD, bDeleteRedirectors=True)   # this asset only
 check = await call_tool(AT + "ValidateAssets", assetPaths=[NEW])
 {"old": await call_tool(AT + "Exists", path=OLD), "new": await call_tool(AT + "Exists", path=NEW),
  "tags": await call_tool(AT + "GetMetadataTags", assetPath=NEW),
  "invalid": check["numInvalid"], "errors": check["errors"]}
 ```
 
+- Pass `FixUpRedirectors` the old path of each asset you moved. A folder path also rewires and
+  deletes every other redirector under it: ask first, and unattended leave them.
 - `FindAssets` listed only saved assets. For unsaved ones use the import's return value or
   `unreal.EditorAssetLibrary.list_assets(folder)`.
 - `GetDependencies` and `GetReferencers` answered empty in the script that saved the asset and
@@ -207,25 +209,36 @@ import ue_pipeline as P
 
 GLB, OBJ = "/abs/in/crate2.glb", "/abs/in/crate_plain.obj"
 GLTF_SECOND = "/Interchange/Pipelines/DefaultGLTFPipeline"
-P.ensure_pipeline_preset("/Game/Pipelines/PL_Gltf", source=P.GLTF_PIPELINE)
-preset = unreal.load_asset("/Game/Pipelines/PL_Gltf")
-preset.material_pipeline.set_editor_property("import_materials", True)
-glb = P.import_source(GLB, "/Game/Props/Preset", ["/Game/Pipelines/PL_Gltf", GLTF_SECOND])
+PL_GLTF, PL_OBJ = "/Game/Pipelines/PL_Gltf", "/Game/Pipelines/PL_ObjMeters"
+taken = [p for p in (PL_GLTF, PL_OBJ) if unreal.EditorAssetLibrary.does_asset_exist(p)]
+if taken:
+    raise RuntimeError("presets already in the project, use other names: %s" % taken)
 
-P.ensure_pipeline_preset("/Game/Pipelines/PL_ObjMeters", source="/Interchange/Pipelines/DefaultFBXOBJAssetsPipeline")
-meters = unreal.load_asset("/Game/Pipelines/PL_ObjMeters")
-meters.set_editor_property("import_offset_uniform_scale", 100.0)
-meters.set_editor_property("import_offset_rotation", unreal.Rotator(roll=90, pitch=0, yaw=0))
-obj = P.import_source(OBJ, "/Game/Props/PresetObj", "/Game/Pipelines/PL_ObjMeters")
+METERS = [(["import_offset_uniform_scale"], 100.0, "meters to centimeters"),
+          (["import_offset_rotation"], unreal.Rotator(roll=90, pitch=0, yaw=0), "Y up to Z up")]
+made = [P.ensure_pipeline_preset(PL_GLTF, P.pipeline_settings("file_materials"), source=P.GLTF_PIPELINE),
+        P.ensure_pipeline_preset(PL_OBJ, P.pipeline_settings() + METERS,
+                                 source="/Interchange/Pipelines/DefaultFBXOBJAssetsPipeline")]
+glb = P.import_source(GLB, "/Game/Props/Preset", [PL_GLTF, GLTF_SECOND])
+obj = P.import_source(OBJ, "/Game/Props/PresetObj", PL_OBJ)
 box = [o for o in obj if isinstance(o, unreal.StaticMesh)][0].get_bounding_box()
 parents = {o.get_name(): o.get_editor_property("parent").get_name() for o in glb if isinstance(o, unreal.MaterialInstanceConstant)}
-{"glb": [o.get_path_name() for o in glb], "parents": parents, "obj_max": [round(v, 1) for v in box.max.to_tuple()],
+{"failed": [m["failed"] for m in made], "glb": [o.get_path_name() for o in glb], "parents": parents, "obj_max": [round(v, 1) for v in box.max.to_tuple()],
  "stack_glb": P.default_stack(GLB)}
 ```
 
+A preset that exists is someone's import policy. `ensure_pipeline_preset` leaves it as it is and
+returns `kept`; pass `overwrite=True` only when the user agreed. Its default rows import no material
+and no texture; the `file_materials` route turns both on.
+
+Seen: no failed row, a mesh, two material instances and a texture from the GLB, the texture set on
+its instance, OBJ top at 200 cm. A second run stopped at `taken`. With the default rows the same GLB
+gave the mesh alone.
+
 `override_pipelines` replaces the whole stack. The glTF default stack has two pipelines: with the
 preset alone the parent became `PBRSurfaceMaterial_MR`; with `DefaultGLTFPipeline` passed after it,
-the stock parent `MI_Default_Opaque_DS` stayed.
+the stock glTF materials stayed as parents: `M_GLTF` with this recipe, `MI_Default_Opaque_DS` when
+textures were not imported.
 
 ### 7. Importers and settings
 

@@ -1,9 +1,9 @@
 # Procedures: scenario-unreal-world-building (Editor Python, commandlets, ue_world)
 
-**Status (2026-12-28).** Run on 5.9.0 in an offscreen editor: P0 probe, P2 (template map, grid
-read), P4 landscape creation, edit layers and heightmap import, P5, P6 (HLOD layers,
-`set_streaming`), P7b, the P8 dry run, P9 volume and graph dump, P12, the P14 census and validator
-registration, and P11 where its status says so. Blocks marked **[not yet run]** have not run in the
+**Status (2026-12-28).** Run on 5.9.0 in an offscreen editor: P0 probe, P2 (template map, grid read,
+the empty 500 m map), P4 landscape creation, edit layers and heightmap import, P5, P6 (HLOD layers,
+`set_streaming`), P7b, the P7c checks, the P8 dry run, P9 volume and graph dump, the P11 builders,
+P12, the P14 census and validator registration. Blocks marked **[not yet run]** have not run in the
 engine. The same steps through Epic's MCP server: `mcp-world-building.md`.
 
 Rules from scenario-unreal-expert apply to all of it: one job per stage, results as `UE_RESULT`
@@ -63,6 +63,8 @@ without the toolkit can still execute it. Run on 5.9.0 unless marked.
 - `set_graph_params`: `PCGGraphParametersHelpers.set_double_parameter(gi, name, v)` [not yet run].
 - `dump_pcg_graph`: the `PCGGraph.nodes` property, `node.get_settings()`,
   `settings.get_editor_property(...)`.
+- `load_matching`: `WorldPartitionBlueprintLibrary.get_actor_descs()` (saved actors, loaded or not),
+  `load_actors(guids)`.
 - `region_batch`: `WorldPartitionBlueprintLibrary.get_intersecting_actor_descs(box)`,
   `load_actors(guids)`, `LevelEditorSubsystem.save_all_dirty_levels()`, `unload_actors(guids)`.
 - `tour`: `UnrealEditorSubsystem.set_level_viewport_camera_info(loc, rot)`,
@@ -73,7 +75,7 @@ without the toolkit can still execute it. Run on 5.9.0 unless marked.
 - `landscape_builder_args`:
   `UnrealEditor-Cmd <uproject> -run=WorldPartitionBuilderCommandlet <Map> -Builder=WorldPartitionLandscapeBuilder -AllowCommandletRendering`.
 - `pcg_builder_args`: the same commandlet with
-  `-Unattended -Builder=PCGWorldPartitionBuilder -IncludeGraphNames=PCG_Forest;PCG_Rocks -GenerateComponentEditingModeNormal`.
+  `-Unattended -AllowCommandletRendering -Builder=PCGWorldPartitionBuilder -IncludeGraphNames=PCG_Forest;PCG_Rocks -GenerateComponentEditingModeNormal`.
 - `hlod_builder_args`: the same with `-Builder=WorldPartitionHLODsBuilder` and optionally
   `-SetupHLODs` or `-BuildHLODs`.
 - `convert_args`:
@@ -129,6 +131,24 @@ Two different defaults, both read on 5.9.0:
   range 25,600 cm, with an Instanced and a Merged HLOD layer already created beside the map. It has
   no light and no sky.
 
+**An area of about 500 m.** Do not use the template: it brings its own 2 km landscape. Make an empty
+World Partition map and a landscape that fits (run on 5.9.0):
+
+```python
+import unreal, ue_world as W
+unreal.get_editor_subsystem(unreal.LevelEditorSubsystem).new_level("/Game/Maps/L_Village", is_partitioned_world=True)
+land = W.create_landscape(components=4, quads_per_section=63, sections=2, xy_scale_cm=100.0,
+                          z_scale=meta["z_scale"], actor_z_cm=meta["actor_z_cm"], center_cm=(0.0, 0.0),
+                          heightmap="/abs/out/HM_Village.png")      # 505 x 505 pixels, meta: its import.json
+```
+
+- `W.plan_landscape(size_m=500, quad_m=1.0)` gives this size: 505 pixels, 504 m, 16 components. It
+  landed on 4 streaming proxies.
+- Add the sun, sky and fog yourself.
+- A level without World Partition also holds 500 m. Keep World Partition when the area may grow,
+  several people edit it, or the landscape and HLOD builders are needed. The PCG builder also
+  accepts a level without it (5.9 source).
+
 Conversion: [not yet run].
 
 ## P3. Landscape plan and heightmap (offline)
@@ -143,7 +163,7 @@ gate = W.heightmap_clip_gate(hm)                                     # [] requir
 assert not gate, gate
 json.dump({"z_scale": hm["z_scale"], "actor_z_cm": hm["actor_z_cm"], "min_m": hm["height_min_m"],
            "max_m": hm["height_max_m"]}, open("/abs/out/HM_Valley.import.json", "w"))
-json.dump(v["river_points_m"], open("/abs/out/river_points.json", "w"))   # world metres, unaffected by the actor Z
+json.dump(v["river_points_m"], open("/abs/out/river_points.json", "w"))   # world meters, unaffected by the actor Z
 ```
 
 **Why the fit.** Z scale and actor Z come from the real height range, never from a declared relief.
@@ -170,18 +190,23 @@ exits 1 when the gate fails). A 505 pixel PNG imported on 5.9.0 with the expecte
 
 ```python
 land = W.create_landscape(components=16, quads_per_section=63, sections=2, xy_scale_cm=100.0,
-                          z_scale=meta["z_scale"], actor_z_cm=meta["actor_z_cm"], center_cm=(0.0, 0.0),
+                          z_scale=meta["z_scale"], actor_z_cm=meta["actor_z_cm"], center_cm=(100800.0, 100800.0),
                           heightmap="/abs/out/HM_Valley.png")        # meta: HM_Valley.import.json
 ```
 
-- `center_cm` is the middle of the landscape. The actor itself sits at its corner.
+- `center_cm` is the middle of the landscape. The actor itself sits at its corner. P3 counts river,
+  pad and path meters from that corner, so the corner goes at the world origin: center = half the
+  extent, 2016 m / 2 = 100,800 cm. Centered on the origin, the river and the PCG volume (P9) miss
+  the terrain by 1,008 m on each axis. On 5.9.0 this call put the actor at (0, 0, 0). The river and
+  the forest have not been run on it.
 - On a World Partition map one call makes at most 16 x 16 components. More raises an error and needs
   landscape regions, or Landscape mode.
 - `quads_per_section` must be 7, 15, 31, 63, 127 or 255.
 - Stored height = 32768 + (height - actor Z) * 128 / Z scale, the P3 formula.
 - On 5.8, or by hand: Landscape mode > Manage > New > Import from File, with the plan's numbers
   (Section Size 63x63 quads, Sections Per Component 2x2, Number of Components 16 x 16, Overall
-  Resolution 2017, Location Z = `actor_z_cm`, Scale 100, 100, `z_scale`).
+  Resolution 2017, Location 100800, 100800, `actor_z_cm`, Scale 100, 100, `z_scale`). Location is
+  the middle there too.
 
 2. **Check.**
 
@@ -381,10 +406,65 @@ got = list(W.instance_positions(a).values())[0]
 issues = W.position_audit(pts, got, 1.0, "pillars") + W.count_audit({"instances:Colonnade": 12}, W.level_counts(["Colonnade"]))
 ```
 
+On a World Partition map, `level_counts` sees loaded actors only: call
+`W.load_matching(["Colonnade"])` first (run on 5.9.0), and call the count incomplete while `missing`
+is not empty. **To load every actor of the map** in a new process, pass an empty prefix:
+`W.load_matching([""])`, since every label starts with it. Level Instances load their own content.
+On 5.9.0 a whole map of 42 actors loaded through the same `load_actors` call; the empty prefix
+itself was tested offline only.
+
 GATE: `issues == []`. A count alone is not the audit: through MCP `SetProperties`, a first
 `PerInstanceSMData` write reports 12 instances and leaves all 12 at the origin (W2). Walls:
 `wall_with_gate` gives the segments; check spans and the gap from component location and scale, not
 actor bounds.
+
+## P7c. Can a player walk it? Doors, slopes, collision (run on 5.9.0)
+
+**Instanced meshes have no collision until the world ticks.** A trace or sweep right after the map
+or its actors load passes through every instance, and a door check then passes for the wrong reason.
+On 5.9.0 ten walls out of ten let the capsule through before ticks, and ten out of ten stopped it 5
+seconds later. Before ticks, the components a PCG volume saved read `NoCollision`, and `BlockAll`
+after: wait before calling it a defect.
+
+- In a job use `mode="latent"` and `yield` after loading. A commandlet has no ticking world.
+- Through MCP, load in one call and trace in the next.
+- **Always run the control:** the same sweep against a wall must hit. If it does not, the check
+  proves nothing.
+
+```python
+# job_walk.py, mode="latent", map loaded. doors: [{"out": [x, y, z], "in": [x, y, z], "side": [dx, dy]}] in cm
+import unreal, ue_world as W
+def main(args):
+    W.load_matching([""])
+    yield 5.0                                                    # collision exists only after ticks
+    world = unreal.get_editor_subsystem(unreal.UnrealEditorSubsystem).get_editor_world()
+    def hits(a, b):                                              # capsule center: floor + half height + 5
+        return unreal.SystemLibrary.capsule_trace_single(
+            world, unreal.Vector(*a), unreal.Vector(*b), args["radius"], args["half_height"],
+            unreal.TraceTypeQuery.TRACE_TYPE_QUERY1, False, [], unreal.DrawDebugTrace.NONE, True) is not None
+    out = []
+    for d in args["doors"]:
+        dx, dy = d["side"]                                       # 2 m along the wall, away from the opening
+        beside = [[p[0] + dx, p[1] + dy, p[2]] for p in (d["out"], d["in"])]
+        out.append({"passes": not hits(d["out"], d["in"]), "control_hits": hits(*beside)})
+    return {"doors": out}
+```
+
+The calls and the wait ran on 5.9.0; this job as printed has not. GATE: every door has `passes` and
+`control_hits` true.
+
+Take the numbers from the project's own Character first. Without one:
+
+- **Engine defaults** (`ACharacter` and its movement component, 5.9 source): capsule radius 34 cm,
+  half height 88 cm (176 cm tall), step height 45 cm, walkable floor Z 0.71, a slope of 44.8
+  degrees.
+- **Epic's Third Person template:** radius 42 cm, half height 96 cm (192 cm tall). A door sized for
+  the engine default can be tight for it.
+- **Choices, not engine values** [added]: a 180 cm player (half height 90 cm, radius 34 cm), a slope
+  limit of 44 degrees, doors of 120 x 220 cm, a path 4 m wide. State them in the report.
+
+Slopes: trace the ground on a grid with complex collision, compare neighbors 1 m apart, and count
+the samples over the limit. Sweeps are not a play test: say so in the report.
 
 ## P8. Nanite and tessellation
 
@@ -497,8 +577,9 @@ names are the template's; densities are the project's (expected count:
 GATE: `W.pcg_component_check(components, world_actor)` clean (no `pcg.no_hlod_layer`); graph lint
 clean; instance counts in range; no trees on paths, river or village; banks thinned; nothing on
 curated compositions; after the HLOD build, forest proxies visible in Hierarchical LOD Coloration.
-Run on 5.9.0: a volume with a small grid graph (16 points), its layers and the dump. The forest
-graph is [not yet run].
+Run on 5.9.0: a volume with a small grid graph (16 points), its layers and the dump, and a jittered
+rock field of 388 points in a 60 x 40 m volume (`mcp-world-building.md` W8). The forest graph is
+[not yet run].
 
 ## P10. Runtime grass
 
@@ -576,10 +657,14 @@ or Region, or `BuildHLODForActors` / `BuildHLODForVolume` from an Editor Utility
 for each step, no fatal lines, HLOD actors per layer counted in a census.
 
 Run on 5.9.0, on a small map: all three steps exit 0, in 76, 121 and 36 seconds. The landscape
-builder saved 16 proxies and the HLOD builder built 22 actors. The PCG builder generated nothing and
-still exited 0: it takes only components in Load As Preview mode, and the log says "No components
-found to generate". `W.pcg_builder_args` now adds `-GenerateComponentEditingModeNormal` (5.9 source,
-[not yet run]). Search the log for that line, and count the instances after the build.
+builder saved 16 proxies and the HLOD builder built 22 actors.
+
+**PCG builder.** Without `-GenerateComponentEditingModeNormal` it takes only components in Load As
+Preview mode: it generated nothing, logged "No components found to generate" and still exited 0.
+`W.pcg_builder_args` adds the switch. With it, on 5.9.0, one volume that held no instance was
+generated: exit 0 in 186 seconds, "Generation complete, 2 packages dirtied", the volume and a new
+PCG World Actor saved. A separate process then read 388 points (384 rocks, 4 corner stakes). Search
+the log for the "No components" line, and count the instances after the build.
 
 ## P12. Region-by-region batch edits
 
@@ -637,6 +722,11 @@ GATE: critique rubric passes; every claim in the report has its capture or numbe
 [not yet run]. An idle offscreen editor on 5.9.0 may keep an old picture after a light or camera
 change: call `ue_review.redraw(150, done_file)`, wait for the file, then shoot in a later call
 (`ue_review.screenshot_views` does it).
+
+`redraw` does not wait for texture streaming. On 5.9.0 a painted path on the ground came out as soft
+blocks in one session and sharp in another. Look at the ground in every picture. If it is blurred,
+set `never_stream` on that texture and shoot again: the path was sharp after that. The flag is saved
+with the asset and keeps the full texture in memory, so set it on your own textures, or ask first.
 
 ## P14. World rules as validators and a census
 

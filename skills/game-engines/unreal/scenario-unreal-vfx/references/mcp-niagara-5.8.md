@@ -210,6 +210,7 @@ CPUSim.
 ```json
 SetStackInputData {"stackInputRef": ref(emitterName="OmnidirectionalBurst", scriptName="EmitterUpdateScript", moduleName="SpawnBurst_Instantaneous", inputNameStack=["Spawn Count"]), "inputData": <NiagaraInt32 40>}
 SetStackInputData {"stackInputRef": ref("Sparks", "ParticleSpawnScript", "InitializeParticle", ["Lifetime Mode"]), "inputData": <Enum NewEnumerator0>}
+GetSystemCompileState {"system": SYS}            (repeat until bIsCompiling is false, before the next edit) [not yet run]
 SetStackInputData {"stackInputRef": ref("Sparks", "ParticleSpawnScript", "InitializeParticle", ["Lifetime"]), "inputData": <NiagaraFloat 0.6>}
 SetStackInputData {"stackInputRef": ref("Sparks", "ParticleSpawnScript", "InitializeParticle", ["Color"]), "inputData": <LinearColor>}
 GetModuleInputValues {"moduleRef": ref("Sparks", "ParticleSpawnScript", "InitializeParticle")}
@@ -232,11 +233,13 @@ SetStackInputData {"stackInputRef": ref("OmnidirectionalBurst", "ParticleSpawnSc
 
 `GetUserVariables` then lists `User.Radius`, `User.Tint`.
 
-**R5. System properties in one merge** (3 calls).
+**R5. System properties in one merge** (3 calls, plus the compile check before the save).
 
 ```json
 SetSystemData {"system": SYS, "systemData": {"propertyValues": "{\"bFixedBounds\": true, \"FixedBounds\": {\"min\": {\"x\": -400, \"y\": -400, \"z\": -50}, \"max\": {\"x\": 400, \"y\": 400, \"z\": 400}, \"isValid\": true}, \"MaxPoolSize\": 8, \"bRequireCurrentFrameData\": false, \"EffectType\": \"/Game/VFX/EffectTypes/NET_OneShotCritical.NET_OneShotCritical\"}"}}
 GetSystemData {"system": SYS}
+GetSystemCompileState {"system": SYS}            (repeat until bIsCompiling is false; stop here when bHasErrors is true)
+GetStackIssues {"system": SYS}                   (stop here on an Error)
 AssetTools.save_assets {"asset_paths": ["/Game/VFX/Recipes/NS_Recipe"]}
 ```
 
@@ -285,10 +288,13 @@ ObjectTools.get_properties {"instance": {...}, "properties": ["UpdateFrequency",
 A new Effect Type had `settings: []`; after the write the entry also carries the defaults
 (cullProxyMode None, maxSystemProxies 32, visibility culling off, budget scaling off).
 
-**R9. Real compile errors** (6 calls). Put a broken expression on an input
+**R9. Real compile errors** (6 calls). Keep what the input holds first (`GetStackInputData`): a
+plain value written afterwards does not bring back an expression or a link. An input that holds a
+dynamic input is tested on a copy (`AssetTools.duplicate`). Then put a broken expression on an input
 (`{"hlslExpression": "this_is_not_hlsl(("}`), wait for `bIsCompiling` false, read
 `GetSystemCompileState`: `aggregateStatus` "Error", `bHasErrors` true, the message starts "The
-Vector VM compile failed". Seen headless and offscreen. Restore the input, wait, `UpToDate` again.
+Vector VM compile failed". Seen headless and offscreen. Write the kept value back, wait, `UpToDate`
+again (run with a plain value; with a kept expression or link **[not yet run]**).
 
 **R10. CVar names** (`EditorToolset.EditorAppToolset.SearchCVars {"name": "fx.Budget"}`, substring
 search, JSON text out). Present on 5.8.3: `r.HeterogeneousVolumes` (1),
@@ -308,13 +314,18 @@ so SearchCVars does not list them.
   UpToDate does not prove the edit compiled: a broken HLSL expression written right after switching
   the controlling enum left the system UpToDate for 120 s with no compile, and it saved and reloaded
   UpToDate; writing a plain value first, waiting, then the expression gave Error within 2.4 s (seen
-  once each, offscreen, `live_niagara_disk_facts.py`). Check that `bIsCompiling` went true after the
-  edit, or that the change shows in `GetModuleInputValues`, before saving.
+  once each, offscreen, `live_niagara_disk_facts.py`). Wait for the compile right after a switch,
+  before the next edit; already stuck, write a plain value, wait, then write the edit again. On
+  5.9.0 the wait made the broken expression show (3 of 3); on 5.8 it is **[not yet run]**. The
+  change in `GetModuleInputValues` proves only the value.
 - A system saved with a compile error reloads with it: in a new editor session the loaded asset
   answered `aggregateStatus` Error, `bHasErrors` true at once. On loaded systems
   `GetSystemCompileState` and `GetStackIssues` answered in 0.1 to 0.8 s, offscreen and headless (no
   hang seen).
 - Hidden inputs are refused, not ignored: switch the controlling enum or bool first.
+- Seen on 5.9.0, **[not yet run]** on 5.8 (`mcp-niagara.md` section 6): toggles that need their own
+  call before the value, `smoothstep` refused in a CPU expression, the X axis of the
+  OmnidirectionalBurst cone, `GetUserVariables` in another order after a reload.
 - `SetStackInputData` with a Linked value to an unknown `User.X` creates `User.X` silently: check
   `GetUserVariables` against your contract.
 - Component `SetVariable` with the wrong type or name returns success and adds a stray override the
@@ -346,7 +357,8 @@ so SearchCVars does not list them.
   settings come only from the toolset (run on 5.8.3).
 - Toolset edits in a commandlet **[not yet run]**: never call `GetStackIssues` there, and never
   trust its UpToDate. Reopen the system in an editor, set one input again so `bIsCompiling` goes
-  true, wait for it to clear, then check that particles move between two `capture_ages` frames.
+  true, wait for it to clear, then check that particles move between two frames of
+  `capture_ages(..., restart=False)`.
 - Deterministic frames at fixed ages: latent Python job (`capture_ages`), not MCP.
 - Geometry Collection hardening (Nanite, removal, damage model): `ue_vfx.harden_gc` in a commandlet
   (run on 5.8.3).
@@ -365,8 +377,10 @@ input, a wrong type) failed the whole `execute_tool_script` call on 5.8.3 even i
 `try`/`except`: the Niagara tool reports through the script log, not as a Python exception. So a
 script holds calls that should succeed; do the order right (switch first, then the input) and probe
 doubtful calls one at a time. The scripts below are the same recipes as section 4, on their own
-assets; each ran live as written (blocks that start with `# script:`). Run N1 first: the others edit
-its system. Paths are the test project's: change them for yours.
+assets; each ran live (blocks that start with `# script:`). Added since and **[not yet run]** on
+5.8.3: the wait after the switch in N3, the compile check before the save in N5, and the kept input
+value in N9. Run N1 first: the others edit its system. Paths are the test project's: change them for
+yours.
 
 ```python
 # script: N1  (R1 + R2) system from a template, emitter, Light renderer, GPU error fixed
@@ -413,7 +427,7 @@ def run():
 
 ```python
 # script: N3  (R3 + R4) stack inputs, a hidden input switched on, User parameters and a link
-import json
+import json, time
 NS = "NiagaraToolsets.NiagaraToolset_System."
 SYS = {"refPath": "/Game/VFX/Batch/NS_Batch.NS_Batch"}
 F32 = {"refPath": "/Script/Niagara.NiagaraFloat"}
@@ -431,6 +445,13 @@ def put(ref, struct, value):
     return t(NS + "SetStackInputData", {"stackInputRef": ref,
         "inputData": {"struct": {"refPath": struct}, "value": value}})
 
+def settle(timeout=120):
+    t0 = time.time()
+    while t(NS + "GetSystemCompileState", {"system": SYS})["bIsCompiling"]:
+        if time.time() - t0 > timeout:
+            raise RuntimeError("still compiling")
+        time.sleep(1.0)
+
 def run():
     put(inp("OmnidirectionalBurst", "EmitterUpdateScript", "SpawnBurst_Instantaneous", "Spawn Count"),
         "/Script/Niagara.NiagaraInt32", {"value": 40})
@@ -439,6 +460,7 @@ def run():
     enum = t(NS + "GetStackInputData", {"stackInputRef": mode})["value"]["enum"]
     put(mode, "/Script/NiagaraEditor.NiagaraExt_StackInputData_Enum",
         {"enum": enum, "enumName": "ENiagara_LifetimeMode::NewEnumerator0"})     # Direct Set
+    settle()                                       # without it the next edits may never compile
     put(life, F32["refPath"], {"value": 0.6})      # hidden (refused) until the switch above
     put(inp("Sparks", "ParticleSpawnScript", "InitializeParticle", "Color"),
         "/Script/CoreUObject.LinearColor", {"r": 4.0, "g": 1.2, "b": 0.2, "a": 1.0})
@@ -459,8 +481,8 @@ def run():
 ```
 
 ```python
-# script: N5  (R5 + R8) system properties, Effect Type caps, save
-import json
+# script: N5  (R5 + R8) system properties, Effect Type caps, compile check, save
+import json, time
 NS = "NiagaraToolsets.NiagaraToolset_System."
 OT = "editor_toolset.toolsets.object.ObjectTools."
 SYS = {"refPath": "/Game/VFX/Batch/NS_Batch.NS_Batch"}
@@ -483,6 +505,17 @@ def run():
                       "bCullPerSystemMaxInstanceCount": True, "maxSystemInstances": 15}]}})})
     caps = json.loads(t(OT + "get_properties", {"instance": EFT,
         "properties": ["SystemScalabilitySettings"]}))["SystemScalabilitySettings"]["settings"][0]
+    for _ in range(120):
+        state = t(NS + "GetSystemCompileState", {"system": SYS})
+        if not state["bIsCompiling"]:
+            break
+        time.sleep(1.0)
+    else:
+        return {"ok": False, "not saved": "still compiling"}
+    errors = [i["shortDescription"] for i in t(NS + "GetStackIssues", {"system": SYS})["issues"]
+              if i["severity"] == "Error"]
+    if state["bHasErrors"] or errors:
+        return {"ok": False, "not saved": state["aggregateStatus"], "errors": errors}
     t("editor_toolset.toolsets.asset.AssetTools.save_assets", {"asset_paths": [
         "/Game/VFX/Batch/NS_Batch", "/Game/VFX/EffectTypes/NET_OneShotCritical"]})
     ok = d["MaxPoolSize"] == 8 and "NET_OneShotCritical" in str(d["EffectType"]) and caps["maxSystemInstances"] == 15
@@ -561,13 +594,13 @@ def settle(want_error=False, timeout=120):
 
 def run():
     settle()
+    kept = t(NS + "GetStackInputData", {"stackInputRef": LIFE})      # written back below, whatever it is
     t(NS + "SetStackInputData", {"stackInputRef": LIFE, "inputData": {
         "struct": {"refPath": "/Script/NiagaraEditor.NiagaraExt_StackInputData_HlslExpression"},
         "value": {"hlslExpression": "this_is_not_hlsl(("}}})
     bad = settle(want_error=True)
     errors = [e["message"][:120] for s in bad["scripts"] for e in s["compileEvents"] if e["severity"] == "Error"]
-    t(NS + "SetStackInputData", {"stackInputRef": LIFE, "inputData": {
-        "struct": {"refPath": "/Script/Niagara.NiagaraFloat"}, "value": {"value": 0.6}}})
+    t(NS + "SetStackInputData", {"stackInputRef": LIFE, "inputData": kept})
     good = settle()
     return {"ok": bool(bad["bHasErrors"]) and not good["bHasErrors"], "status_with_error": bad["aggregateStatus"],
             "errors": errors[:2], "status_after_fix": good["aggregateStatus"]}

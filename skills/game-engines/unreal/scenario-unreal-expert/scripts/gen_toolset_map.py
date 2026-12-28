@@ -95,6 +95,9 @@ def render(catalog_dir, names=None, heading_level=3):
         if names and not any(n in ts for n in names):
             continue
         info = index[ts]
+        if "error" in info:
+            lines += ["%s `%s` (not described: %s)" % ("#" * heading_level, ts, info["error"]), ""]
+            continue
         with open(os.path.join(catalog_dir, ts + ".json"), encoding="utf-8") as fh:
             d = json.load(fh)
         lines.append("%s `%s` (%d tools, describe is about %d tokens)" % ("#" * heading_level, ts, info["tools"],

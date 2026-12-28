@@ -2,7 +2,8 @@
 
 This is the 5.8.3 record: on 5.9 the toolset names, arguments and batching differ, so read
 [`mcp-lighting.md`](mcp-lighting.md) there. Everything here ran on 5.8.3 (2026-10-21) unless a line
-says otherwise; signature lines come from the 5.8.3 catalog.
+says otherwise; signature lines come from the 5.8.3 catalog. Not yet run on 5.8: S1 reusing the
+level's actors and leaving the temperature off, S2 putting the sun back.
 
 **Batch first.** Four or more toolset calls in a row go in one
 `ProgrammaticToolset.execute_tool_script` call: the script defines `run()`, calls
@@ -76,23 +77,39 @@ Run on 5.8.3: the five scripts and their checks made 19 calls for what took abou
 calls. Defaults read first (run on 5.8.3): a spawned DirectionalLight is 10 lux, Stationary, Use
 Temperature off (6500 K stored), Atmosphere Sun Light on; a SkyLight captures the scene
 (SLS_CapturedScene). The host computes `ev100` with `ue_light.ev100_for_sun(sun_lux, elevation)`
-(120,000 lux at 5 degrees gives 9.69) and the script writes it as a manual exposure.
+(120,000 lux at 5 degrees gives 9.69) and the script writes it as a manual exposure. It reuses the
+actors the level already has. With several of one class and none under the label in `RIG`, it stops
+before it changes anything.
 
 ```python
 # script: S1_outdoor_rig
-ARGS = {"sun_lux": 120000.0, "elevation": 5.0, "yaw": 30.0, "ev100": 9.69, "temperature": 5000.0}   # temperature None: white, off
+ARGS = {"sun_lux": 120000.0, "elevation": 5.0, "yaw": 30.0, "ev100": 9.69, "temperature": None}   # None: off, the atmosphere reddens a low sun
 import json
 ST = "editor_toolset.toolsets.scene.SceneTools."
 AC = "editor_toolset.toolsets.actor.ActorTools."
 OT = "editor_toolset.toolsets.object.ObjectTools."
+RIG = {"sun": ("DirectionalLight", "Sun"), "atmosphere": ("SkyAtmosphere", "SkyAtmosphere"), "sky": ("SkyLight", "SkyLight"),
+       "fog": ("ExponentialHeightFog", "HeightFog"), "ppv": ("PostProcessVolume", "PPV_Global")}
 
 def xf(loc=(0, 0, 0), rot=(0, 0, 0)):
     return {"location": dict(zip("xyz", loc)), "rotation": dict(zip(("pitch", "yaw", "roll"), rot)),
             "scale": {"x": 1, "y": 1, "z": 1}}
 
-def spawn(cls, name, rot=(0, 0, 0)):
+def find(cls, name):
+    return execute_tool(ST + "find_actors", json.dumps(
+        {"actor_type": {"refPath": "/Script/Engine." + cls}, "name": name, "tag": "", "collision_channels": []}))["returnValue"]
+
+def existing(cls, name):                                                # `name` also matches a part of a label
+    rows = find(cls, name)
+    if not rows and cls != "PostProcessVolume":                         # another volume can be a local one
+        rows = find(cls, "")
+    if len(rows) > 1:
+        raise ValueError("which %s? %s" % (cls, rows))
+    return rows[0] if rows else None
+
+def spawn(cls, name):
     return execute_tool(ST + "add_to_scene_from_class", json.dumps(
-        {"actor_type": {"refPath": "/Script/Engine." + cls}, "name": name, "xform": xf((0, 0, 500), rot)}))["returnValue"]
+        {"actor_type": {"refPath": "/Script/Engine." + cls}, "name": name, "xform": xf((0, 0, 500))}))["returnValue"]
 
 def comp(actor, cls):
     return execute_tool(AC + "get_components", json.dumps(
@@ -105,11 +122,11 @@ def getp(obj, names):
     return json.loads(execute_tool(OT + "get_properties", json.dumps({"instance": obj, "properties": names}))["returnValue"])
 
 def run():
-    sun = spawn("DirectionalLight", "Sun", (-ARGS["elevation"], ARGS["yaw"], 0))
-    spawn("SkyAtmosphere", "SkyAtmosphere")
-    sky = spawn("SkyLight", "SkyLight")
-    spawn("ExponentialHeightFog", "HeightFog")
-    ppv = spawn("PostProcessVolume", "PPV_Global")
+    found = {key: existing(*want) for key, want in RIG.items()}         # all of them before the first change
+    rig = {key: found[key] or spawn(*want) for key, want in RIG.items()}
+    sun, sky, ppv = rig["sun"], rig["sky"], rig["ppv"]
+    execute_tool(AC + "set_actor_transform", json.dumps(
+        {"actor": sun, "xform": xf((0, 0, 500), (-ARGS["elevation"], ARGS["yaw"], 0))}))
     sun_c, sky_c = comp(sun, "DirectionalLightComponent"), comp(sky, "SkyLightComponent")
     defaults = getp(sun_c, ["Intensity", "Mobility", "bUseTemperature", "Temperature", "bAtmosphereSunLight"])
     warm = ARGS["temperature"] is not None                              # mild tint on top of the atmosphere's own reddening
@@ -121,15 +138,15 @@ def run():
         "bOverride_AutoExposureApplyPhysicalCameraExposure": True, "AutoExposureApplyPhysicalCameraExposure": False,
         "bOverride_AutoExposureBias": True, "AutoExposureBias": -ARGS["ev100"]}})   # manual, no physical camera: EV100 = -bias
     s = getp(ppv, ["Settings"])["Settings"]
-    return {"sun": sun, "sun_c": sun_c, "sky": sky, "sky_c": sky_c, "ppv": ppv, "defaults": defaults,
+    return {"reused": [key for key in found if found[key]], "sun": sun, "sun_c": sun_c, "sky": sky, "sky_c": sky_c, "ppv": ppv, "defaults": defaults,
             "after": getp(sun_c, ["Intensity", "bUseTemperature", "Temperature", "LightColor"]),
             "sky_light": getp(sky_c, ["Mobility", "bRealTimeCapture", "SourceType"]),
             "bias": s["autoExposureBias"], "bias_override": s["bOverride_AutoExposureBias"]}
 ```
 
-Read-back on 5.8.3: Intensity 120000, Use Temperature on at 5000 K, LightColor (1, 1, 1, 1),
-SkyLight Movable and SLS_CapturedScene, bias -9.69 with its override true. The PPV Settings
-read-back holds 463 keys: ask for `Settings` only when you need it.
+Read-back on 5.8.3, run with `temperature` at 5000.0: Intensity 120000, Use Temperature on at 5000
+K, LightColor (1, 1, 1, 1), SkyLight Movable and SLS_CapturedScene, bias -9.69 with its override
+true. The PPV Settings read-back holds 463 keys: ask for `Settings` only when you need it.
 
 ### S2. Sun color and position read-back, plus the scene audit (1 call instead of 14)
 
@@ -144,24 +161,29 @@ OT = "editor_toolset.toolsets.object.ObjectTools."
 def call(name, args):
     return execute_tool(name, json.dumps(args))["returnValue"]
 
+def read_colour():
+    return json.loads(call(OT + "get_properties", {"instance": ARGS["sun_c"], "properties": ["LightColor"]}))["LightColor"]
+
 def colour(values):
     call(OT + "set_properties", {"instance": ARGS["sun_c"], "values": json.dumps({"LightColor": values})})
-    return json.loads(call(OT + "get_properties", {"instance": ARGS["sun_c"], "properties": ["LightColor"]}))["LightColor"]
+    return read_colour()
 
 def count(cls):
     return len(call(ST + "find_actors", {"actor_type": {"refPath": "/Script/Engine." + cls}, "name": "", "tag": "",
                                           "collision_channels": []}))
 
 def run():
+    before = {"xform": call(AC + "get_actor_transform", {"actor": ARGS["sun"]}), "colour": read_colour()}
     call(AC + "set_actor_transform", {"actor": ARGS["sun"], "xform": {
         "location": {"x": 0, "y": 0, "z": 500}, "rotation": {"pitch": -ARGS["elevation"], "yaw": ARGS["yaw"], "roll": 0},
         "scale": {"x": 1, "y": 1, "z": 1}}})
     rot = call(AC + "get_actor_transform", {"actor": ARGS["sun"]})["rotation"]
     floats = colour({"r": 1.0, "g": 0.2, "b": 0.2, "a": 1.0})   # stored as bytes: reads 0.2000 (51/255)
     bytes_ = colour({"R": 255, "G": 128, "B": 51, "A": 255})    # returns true, saturates: reads 1, 1, 1
-    white = colour({"r": 1, "g": 1, "b": 1, "a": 1})
+    call(AC + "set_actor_transform", {"actor": ARGS["sun"], "xform": before["xform"]})
+    restored = colour(before["colour"])
     counts = {c: count(c) for c in ("DirectionalLight", "SkyLight", "SkyAtmosphere", "PostProcessVolume", "ExponentialHeightFog")}
-    return {"pitch": rot["pitch"], "floats": floats, "bytes_written": bytes_, "white": white, "counts": counts}
+    return {"pitch": rot["pitch"], "floats": floats, "bytes_written": bytes_, "restored": restored, "counts": counts}
 ```
 
 Expected on 5.8.3: pitch -5, floats g 0.2000, the 0-255 write reads (1, 1, 1, 1), counts one of

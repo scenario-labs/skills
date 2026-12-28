@@ -61,11 +61,11 @@ Names uncertain in auto-captions are marked as such.
   Profile Ops checks (`retarget_log_check`, R17), capsule vs root-motion-driven condition with Mover
   5.8, 5.8 `BlueprintGraphEditor` probe, Motion Matching node guards, project-wide import defaults
   (`import_defaults_plan`), Additive Pose op, traversal tails. Fixed: both Root Motion from
-  Everything and from Montages Only put the AnimGraph on the game thread (`root_motion_mode_check`);
-  GASP 5.4 leg IK has no ground adaptation; sub-ops no longer listed as top-level costly ops;
-  weights nuance; Interchange default stated as [verify]. Offline tests 23 to 30, all passing;
-  nothing run in Unreal yet. Previous state:
-  `skills/_versions/scenario-unreal-animation v1 2026-09-24/`.
+  Everything and from Montages Only put the AnimGraph on the game thread (`root_motion_mode_check`;
+  corrected 2026-12-28: the 5.9 source shows that Montages Only does not force it); GASP 5.4 leg IK
+  has no ground adaptation; sub-ops no longer listed as top-level costly ops; weights nuance;
+  Interchange default stated as [verify]. Offline tests 23 to 30, all passing; nothing run in Unreal
+  yet. Previous state: `skills/_versions/scenario-unreal-animation v1 2026-09-24/`.
 
 ## Verification status (2026-12-28, UE 5.9.0, macOS 27.3, Apple silicon)
 

@@ -40,10 +40,10 @@ pipeline skill packaged a Mac build. Not yet run on 5.9: Python Remote Execution
 - **Property batches on known objects, presets**: Remote Control (function calls refused by
   default).
 
-Rules that hold for every channel: check `ue_run.editor_processes()` first and never start a second
-editor on a project that is open; never kill or relaunch an editor you did not start; no windows and
-no sound (the toolkit adds `-RenderOffscreen -nosound`); a new MCP port per launch; state on disk is
-the truth, so save before stopping an editor.
+Rules that hold for every channel: check `ue_run.editor_processes(uproject)` first and never start a
+second editor on a project that is open; never kill or relaunch an editor you did not start; no
+windows and no sound (the toolkit adds `-RenderOffscreen -nosound`); a new MCP port per launch;
+state on disk is the truth, so save before stopping an editor.
 
 ## 2. Epic MCP protocol (5.9)
 
@@ -78,7 +78,8 @@ opt-in, `describe_toolset` always returns every schema, and most toolsets have o
    - It returns the last expression. `print` goes to the log. Every call starts with no variables.
    - `time.sleep`, `subprocess.run` and star imports are refused: use `await asyncio.sleep(s)`.
    - It has full access to the machine, like any Python: run only code you wrote or read.
-   - On 5.8 the batch tool is `ProgrammaticToolset.execute_tool_script`, a sandbox without `unreal`.
+   - On 5.8 the batch tool is `ProgrammaticToolset.execute_tool_script`, a sandbox without `unreal`;
+     step 5 uses `AssetTools.save_assets`, `ObjectTools`, `SceneTools` and `ActorTools`.
 5. **Save and verify from disk.** `AssetToolset.SaveAsset` (and the level) before any stop; read the
    result back with `ObjectToolset`, `LevelToolset` or `ActorToolset`; check logs; capture a frame
    ([`ue_review.screenshot`](scripts/ue_review.py) in an offscreen editor, where

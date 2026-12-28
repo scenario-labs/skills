@@ -7,9 +7,12 @@ the 5.9 ones. The reply shapes are the ones the two engines returned (5.8.3 and 
 
 import importlib.util
 import json
+import os
+import socket
 import sys
 import tempfile
 import threading
+import time
 import types
 import unittest
 import unittest.mock
@@ -199,8 +202,14 @@ class Client(McpCase):
         fake, m = self.editor("5.9")
         m.connect()
         fake.drop = True
-        self.assertTrue(m.call("A.B", "C").ok)
+        self.assertTrue(m.call_top("list_toolsets").ok)
         self.assertEqual(fake.sessions, 2)
+        # Another project's editor may own the port now, so a call that can edit is not replayed.
+        fake.drop, ran = True, len(fake.calls)
+        with self.assertRaisesRegex(ue_mcp.McpError, "was not run"):
+            m.call("A.B", "C")
+        self.assertEqual((fake.sessions, len(fake.calls)), (3, ran))
+        self.assertTrue(m.call("A.B", "C").ok)
 
     def test_a_call_refused_by_a_slow_task_is_sent_again(self):
         fake, m = self.editor("5.9", slow_calls=2)
@@ -247,6 +256,15 @@ class WaitReady(McpCase):
         with self.assertRaisesRegex(ue_mcp.McpError, "slow task"):
             ue_mcp.wait_ready(m, timeout=0.05, every=0.01)
 
+    def test_a_server_that_never_answers_does_not_outlast_the_deadline(self):
+        with socket.create_server(("127.0.0.1", 0)) as mute:
+            m = ue_mcp.Mcp("http://127.0.0.1:%d/mcp" % mute.getsockname()[1], timeout=60)
+            started = time.time()
+            with self.assertRaisesRegex(ue_mcp.McpError, "not ready"):
+                ue_mcp.wait_ready(m, timeout=0.2)
+            self.assertLess(time.time() - started, 5)
+            self.assertEqual(m.timeout, 60)
+
     def test_stops_at_once_when_the_editor_exited(self):
         proc = types.SimpleNamespace(poll=lambda: 1, returncode=1)
         with self.assertRaisesRegex(ue_mcp.McpError, "exited with code 1.*editor.log"):
@@ -269,6 +287,7 @@ class Catalog(McpCase):
             self.assertNotIn(ACTORS["name"], changes["changed"])
             rendered = gen_toolset_map.render(str(b), ["ActorToolset"])
             self.assertIn("EditorToolset.ActorToolset", rendered)
+            self.assertIn("`Plain.NoDescription` (not described: ", gen_toolset_map.render(str(b)))
             self.assertIn("Vector {x: float}", gen_toolset_map.struct_legend(str(b)))
 
     def test_signature(self):
@@ -391,6 +410,25 @@ class InstallToolset(unittest.TestCase):
             ue_env.install_python_toolset(tmp)
             self.assertEqual((dst.parent / "init_unreal.py").read_text().count("register()"), 1)
 
+    def test_an_interrupted_install_leaves_the_startup_script_whole(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            init = Path(tmp, "Content", "Python", "init_unreal.py")
+            init.parent.mkdir(parents=True)
+            init.write_text("theirs()\n")
+            real = os.replace
+
+            def stop(src, dst):
+                if str(dst) == str(init):
+                    raise KeyboardInterrupt
+                real(src, dst)
+
+            with unittest.mock.patch.object(ue_env.os, "replace", stop), self.assertRaises(KeyboardInterrupt):
+                ue_env.install_python_toolset(tmp)
+            self.assertEqual(init.read_text(), "theirs()\n")
+            ue_env.install_python_toolset(tmp)
+            self.assertTrue(init.read_text().startswith("theirs()\n"))
+            self.assertIn("register()", init.read_text())
+
 
 class RenderFiles(unittest.TestCase):
     def test_an_older_frame_in_the_folder_is_not_a_result(self):
@@ -412,7 +450,8 @@ class Redraw(unittest.TestCase):
             register_slate_post_tick_callback=lambda fn: log.update(tick=fn) or "handle",
             unregister_slate_post_tick_callback=lambda h: log.update(removed=h))
         with tempfile.TemporaryDirectory() as tmp, unittest.mock.patch.dict(sys.modules, {"unreal": fake}):
-            done = Path(tmp, "done")
+            done = Path(tmp, "new folder", "done")
+            done.parent.mkdir()
             done.write_text("old")
             ue_review.redraw(3, str(done))
             self.assertFalse(done.exists())
@@ -421,6 +460,9 @@ class Redraw(unittest.TestCase):
                 log["tick"](0.01)
             self.assertEqual((log["removed"], log["drawn"], log["mark"]), ("handle", 4, "UE_REDRAWN"))
             self.assertTrue(done.exists())
+            ue_review.redraw(1, str(Path(tmp, "missing", "done")))
+            log["tick"](0.01)
+            self.assertTrue(Path(tmp, "missing", "done").exists())
 
 
 class Preflight(unittest.TestCase):
