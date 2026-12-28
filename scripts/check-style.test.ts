@@ -11,8 +11,8 @@ import {
 } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
-import test from "node:test";
 import { fileURLToPath } from "node:url";
+import { test } from "vitest";
 
 const scripts = dirname(fileURLToPath(import.meta.url));
 const REFERENCE = "skills/scenario-demo/references/notes.md";
@@ -25,13 +25,13 @@ const env = Object.fromEntries(
 
 function repo(t, { modules = true } = {}) {
   const root = mkdtempSync(join(tmpdir(), "skills-style-"));
-  t.after(() => rmSync(root, { recursive: true, force: true }));
+  t.onTestFinished(() => rmSync(root, { recursive: true, force: true }));
   // The frontmatter check imports `yaml` from the repository root.
   if (modules) {
     symlinkSync(join(scripts, "../node_modules"), join(root, "node_modules"));
   }
   for (const file of [
-    "check-style.sh",
+    "check-style.mjs",
     "lib/skill-size.mjs",
     "lib/skills.mjs",
   ]) {
@@ -83,7 +83,7 @@ function repo(t, { modules = true } = {}) {
   // Throws on a non-zero exit, so every passing test also proves the notice
   // never fails the check.
   const style = (extra = {}) =>
-    execFileSync(join(root, "scripts/check-style.sh"), {
+    execFileSync(process.execPath, [join(root, "scripts/check-style.mjs")], {
       cwd: root,
       env: { ...env, ...extra },
       encoding: "utf8",
@@ -134,6 +134,46 @@ test("keeps an escaped pipe inside its cell", (t) => {
   write(REFERENCE, table(`| ${cell(120)} \\| ${cell(120)} | short |`));
   git("add", REFERENCE);
   assert.match(style(), /a 2\d\d-character cell/);
+});
+
+// The awk version counted bytes, so an accented cell read twice its length.
+test("counts a cell's characters, not its bytes", (t) => {
+  const { write, git, style } = repo(t);
+  write(REFERENCE, table(`| ${"\u00e9".repeat(200)} | short |`));
+  git("add", REFERENCE);
+  assert.ok(!style().includes(NOTICE));
+  write(REFERENCE, table(`| ${"\u00e9".repeat(201)} | short |`));
+  git("add", REFERENCE);
+  assert.match(style(), /a 201-character cell/);
+});
+
+test("reads the staged file, not a later edit", (t) => {
+  const { root, write, git, style } = repo(t);
+  write(REFERENCE, table(`| ${cell(250)} | short |`));
+  git("add", REFERENCE);
+  rmSync(join(root, REFERENCE));
+  assert.ok(style().includes(`${REFERENCE}:3: a 250-character cell`));
+});
+
+// A diff's own headers can appear in the text it adds, and a user's git
+// settings can change its format.
+test("maps added lines across files, whatever they hold", (t) => {
+  const { write, git, style } = repo(t);
+  const other = "skills/scenario-demo/references/other file.md";
+  write(REFERENCE, "Old.\n\nKept.\n");
+  git("add", REFERENCE);
+  git("commit", "-q", "-m", "notes");
+  git("config", "color.ui", "always");
+  git("config", "diff.noprefix", "true");
+  write(
+    REFERENCE,
+    `++ b/x\n@@ -1 +1 @@\ndiff --git a/x b/x\n\nKept.\n\n${wrapped(41)}\n`,
+  );
+  write(other, `${wrapped(42)}\n`);
+  git("add", "-A");
+  const out = style();
+  assert.ok(out.includes(`${REFERENCE}:7: a 41-word sentence`), out);
+  assert.ok(out.includes(`${other}:1: a 42-word sentence`), out);
 });
 
 test("skips table rows inside fenced code", (t) => {
@@ -289,6 +329,90 @@ test("ignores workflow in code, link targets, and skill names", (t) => {
   assert.ok(!style().includes(TERM));
 });
 
+const WEASEL =
+  "Notice (not a failure): staged skill markdown adds a weasel word";
+
+test("names an added weasel word with its line", (t) => {
+  const { write, git, style } = repo(t);
+  write(REFERENCE, "# Notes\n\nIt is Very slow.\n\n| a | probably fine |\n");
+  git("add", REFERENCE);
+  const out = style();
+  assert.ok(out.includes(WEASEL), out);
+  assert.ok(
+    out.includes(`  ${REFERENCE}:3: Very\n  ${REFERENCE}:5: probably\n`),
+    out,
+  );
+});
+
+test("leaves a weasel word alone in quotes, code, and longer words", (t) => {
+  const { write, git, style } = repo(t);
+  write(
+    REFERENCE,
+    [
+      'The prompt says "a very busy street,',
+      'simply lit" and nothing else.',
+      "",
+      "Set `quite` there, in [the docs](https://example.com/very).",
+      "",
+      "Every relatively-placed item, at the very bottom.",
+      "```text",
+      "very",
+      "```",
+      "",
+    ].join("\n"),
+  );
+  git("add", REFERENCE);
+  assert.ok(!style().includes(WEASEL));
+});
+
+test("leaves a weasel word alone in blockquotes and every kind of code", (t) => {
+  const { write, git, style } = repo(t);
+  write(
+    REFERENCE,
+    [
+      "> A very busy street,",
+      "> simply lit.",
+      "",
+      "Use ``a very `small` value`` here.",
+      "",
+      "    very = 1",
+      "    quite = 2",
+      "",
+      "- An item.",
+      "",
+      "    It is probably prose.",
+      "",
+      "It is really prose.",
+      "",
+    ].join("\n"),
+  );
+  git("add", REFERENCE);
+  const out = style();
+  assert.ok(
+    out.includes(`:\n  ${REFERENCE}:11: probably\n  ${REFERENCE}:13: really\n`),
+    out,
+  );
+});
+
+test("an unclosed quote hides only its own paragraph", (t) => {
+  const { write, git, style } = repo(t);
+  write(REFERENCE, 'A 5" pipe, very long.\n\nIt is very long.\n');
+  git("add", REFERENCE);
+  const out = style();
+  assert.ok(out.includes(`${WEASEL}`), out);
+  assert.ok(out.includes(`${REFERENCE}:3: very`), out);
+});
+
+test("ignores a weasel word on lines the change does not add", (t) => {
+  const { write, git, style } = repo(t);
+  write(REFERENCE, "It is very slow.\n");
+  git("add", REFERENCE);
+  git("commit", "-q", "-m", "notes");
+  write(REFERENCE, "It is very slow.\n\nA new line.\n");
+  git("add", REFERENCE);
+  assert.ok(!style().includes(WEASEL));
+});
+
 test("ignores workflow on lines the change does not add", (t) => {
   const { write, git, style } = repo(t);
   write(REFERENCE, "Follow this workflow.\n");
@@ -426,6 +550,27 @@ test("fails on an em dash in REVIEW.md", (t) => {
   write("REVIEW.md", `Report it ${String.fromCodePoint(0x2014)} or not.\n`);
   assert.throws(style, (error) => {
     assert.ok(error.stdout.includes("REVIEW.md:1:11:"), error.stdout);
+    return true;
+  });
+});
+
+test("fails when a searched folder is missing", (t) => {
+  const { root, style } = repo(t);
+  rmSync(join(root, "docs"), { recursive: true });
+  assert.throws(style, (error) => {
+    assert.ok(error.stdout.includes("cannot read docs"), error.stdout);
+    return true;
+  });
+});
+
+test("fails a skill folder without a SKILL.md", (t) => {
+  const { root, style } = repo(t);
+  mkdirSync(join(root, "skills/scenario-empty"));
+  assert.throws(style, (error) => {
+    assert.ok(
+      error.stdout.includes("skills/scenario-empty/SKILL.md: cannot be read"),
+      error.stdout,
+    );
     return true;
   });
 });

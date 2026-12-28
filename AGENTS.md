@@ -254,7 +254,8 @@ These rules cover skill bodies and references, scripts, commit messages, PR text
 - a table cell past 200 characters, anywhere in a staged file, so old tables convert when next
   edited;
 - a sentence past 40 words, on added lines only;
-- "workflow" on added lines outside the workflow skills.
+- "workflow" on added lines outside the workflow skills;
+- a weasel word ("very", "probably", "simply") on added lines, outside quotes and code.
 
 Before, one 84-word sentence:
 
@@ -450,7 +451,7 @@ never its copy `.cursor/BUGBOT.md`.
     back to the bare `python3` only when uv is missing.
   - CI installs only hashed locks: after changing a suite's requirements, regenerate the locks
     covering it ([docs/ci-and-releases.md](docs/ci-and-releases.md#ci)).
-- `pnpm test` also runs `pnpm test:meta`, the regression suites of the repo's scripts and hooks.
+- `pnpm test` also runs `pnpm test:meta`, the vitest suites of the repo's scripts and hooks.
 - `pnpm test:coverage` runs the shipped-script suites with line coverage of core skills, report only
   ([docs/ci-and-releases.md](docs/ci-and-releases.md#ci)).
 - Before merging a new or changed skill, run the application test. Mechanical validation checks the

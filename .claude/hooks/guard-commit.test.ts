@@ -3,8 +3,8 @@ import { execFileSync, spawnSync } from "node:child_process";
 import { mkdtempSync, rmSync, symlinkSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
-import test from "node:test";
 import { fileURLToPath } from "node:url";
+import { test } from "vitest";
 import { inspect } from "./guard-commit.mjs";
 
 const hook = join(dirname(fileURLToPath(import.meta.url)), "guard-commit.sh");
@@ -19,7 +19,7 @@ const env = Object.fromEntries(
 // writes "local" or "global" config.
 function project(t, hooksPath) {
   const root = mkdtempSync(join(tmpdir(), "guard-commit-"));
-  t.after(() => rmSync(root, { recursive: true, force: true }));
+  t.onTestFinished(() => rmSync(root, { recursive: true, force: true }));
   const gitEnv = {
     ...env,
     GIT_CONFIG_GLOBAL: join(root, ".git", "global-config"),
@@ -46,7 +46,7 @@ function project(t, hooksPath) {
 // A PATH holding only the given tools, found on the current PATH.
 function pathWith(t, tools) {
   const bin = mkdtempSync(join(tmpdir(), "guard-commit-bin-"));
-  t.after(() => rmSync(bin, { recursive: true, force: true }));
+  t.onTestFinished(() => rmSync(bin, { recursive: true, force: true }));
   for (const tool of tools) {
     const found =
       tool === "node"

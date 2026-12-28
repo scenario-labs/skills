@@ -21,43 +21,59 @@ the runtime's 2D canvas each frame. The runtime is unchanged: mute, hint hand, C
 end card and every QA hook work exactly as in the 2D games.
 
 ```js
-// build once (the game's init)
+const HFOV = 46;
 const cv = document.createElement("canvas");
-let renderer;
-try {
-  renderer = new THREE.WebGLRenderer({ canvas: cv, antialias: true });
-} catch (e) {
-  W3.failed = true;
-} // no WebGL: keep a 2D fallback (the sky plate) so the ad still plays
-renderer.setPixelRatio(1);
+let renderer = null, // stays null without WebGL
+  scene,
+  camera;
 
-// on resize: cap the buffer, keep a constant horizontal field of view
-const v = PA.view,
-  w = Math.round(Math.min(v.gw * v.dpr, 720)),
-  h = Math.round((w * v.gh) / v.gw);
-renderer.setSize(w, h, false);
-camera.aspect = v.gw / v.gh;
-camera.fov =
-  (2 * Math.atan(Math.tan(((HFOV / 2) * Math.PI) / 180) / camera.aspect) * 180) / Math.PI; // HFOV = 46
-camera.updateProjectionMatrix();
+// call once, from game.init
+function initWorld() {
+  try {
+    renderer = new THREE.WebGLRenderer({ canvas: cv, antialias: true });
+  } catch (e) {
+    return; // no WebGL: the game draws its objects in 2D instead
+  }
+  renderer.setPixelRatio(1);
+  scene = new THREE.Scene();
+  camera = new THREE.PerspectiveCamera(HFOV, 1, 0.1, 1000);
+  fitWorld();
+}
 
-// in game.draw: render, then draw the WebGL canvas into the 2D canvas in the same frame
-const webgl = !!renderer && !renderer.getContext().isContextLost(); // the browser can take it away
-if (webgl) renderer.render(scene, camera);
-c.drawImage(webgl ? cv : PA.img.sky, 0, 0, PA.view.w, PA.view.h); // sky: a portrait plate in cfg.images
-// then the 2D HUD, hand, banners on top
+// call from game.resize too: cap the buffer, keep a constant horizontal field of view
+function fitWorld() {
+  if (!renderer) return; // no WebGL, or the runtime's first resize, which runs before game.init
+  const v = PA.view,
+    w = Math.round(Math.min(v.gw * v.dpr, 720)),
+    h = Math.round((w * v.gh) / v.gw);
+  renderer.setSize(w, h, false);
+  camera.aspect = v.gw / v.gh;
+  camera.fov =
+    (2 * Math.atan(Math.tan(((HFOV / 2) * Math.PI) / 180) / camera.aspect) * 180) / Math.PI;
+  camera.updateProjectionMatrix();
+}
+
+// call first in game.draw(c): render and copy in the same frame, then the 2D HUD, hand, banners on top
+function drawWorld(c) {
+  const webgl = !!renderer && !renderer.getContext().isContextLost(); // the browser can take it away
+  if (webgl) renderer.render(scene, camera);
+  c.drawImage(webgl ? cv : PA.img.sky, 0, 0, PA.view.w, PA.view.h); // sky: a portrait plate in cfg.images
+  return webgl; // false: the game draws its objects in 2D
+}
 ```
 
-- **Draw right after `render()`** in the same frame. Then `preserveDrawingBuffer` is not needed.
-- **A lost context:** the browser can drop WebGL mid-run. The canvas goes blank and the game runs
-  on.
-  - While `webgl` is false, draw the player, obstacles and pickups in 2D over the sky plate, from
-    the game state.
-  - three.js restores the scene, meshes and textures when the context returns. Set the backdrop with
-    `scene.background`: a `renderer.setClearColor` comes back black.
-  - Test it: `const x = renderer.getContext().getExtension("WEBGL_lose_context")`, then
+- **Without WebGL, or while the browser has dropped it mid-run,** `drawWorld` gives only the sky
+  plate and returns false. Draw the player, obstacles and pickups over it in 2D, projected from the
+  game state, or the player sees nothing to play.
+  - So keep that state out of the 3D objects, and guard every other three.js call (`if (renderer)`).
+  - three.js restores the scene, meshes and textures when a dropped context returns. Set the
+    backdrop with `scene.background`: a `renderer.setClearColor` comes back black.
+  - Test no WebGL in Chromium with `--disable-3d-apis`. three.js logs its own console errors there;
+    a page error is a bug.
+  - Test a drop: `const x = renderer.getContext().getExtension("WEBGL_lose_context")`, then
     `x.loseContext()`. Call `x.restoreContext()` a few frames later: in the same step the browser
     refuses it.
+- **Draw right after `render()`** in the same frame. Then `preserveDrawingBuffer` is not needed.
 - **Cap the WebGL buffer** at 720 px wide with pixel ratio 1. That is sharp enough under a 2D HUD,
   kind to low-end GPUs, and keeps QA runs inside `qa.py`'s wall-clock limit (headless Chromium
   renders WebGL in software, through SwiftShader).
@@ -102,9 +118,10 @@ function onMove(x) {
   G.steer = Math.max(-LIMIT, Math.min(LIMIT, drag.steer + (x - drag.x) / GAIN));
 }
 
-// call first in game.resize
+// game.resize
 function onResize() {
   drag = null;
+  fitWorld();
 }
 
 // call once, from game.init: the runtime's own listener is already on the canvas and runs first
