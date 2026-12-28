@@ -309,6 +309,27 @@ jobs:
             coverage/vitest/cobertura-coverage.xml
           if-no-files-found: error
 
+  # The one check a ruleset can require for script-tests, whose jobs vary per PR, down to none.
+  # always(), since GitHub counts a skipped required check as passed.
+  script-tests-result:
+    needs: [test-plan, script-tests]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions: {}
+    steps:
+      - name: Every planned test job passed
+        env:
+          PLAN: ${{ needs.test-plan.result }}
+          MATRIX: ${{ needs.test-plan.outputs.matrix }}
+          TESTS: ${{ needs.script-tests.result }}
+        run: |
+          # An empty plan skips script-tests, any other must see it succeed.
+          expected=success
+          if [ "$MATRIX" = '[]' ]; then expected=skipped; fi
+          echo "test-plan: $PLAN, script-tests: $TESTS (expected: $expected)"
+          [ "$PLAN" = success ] && [ -n "$MATRIX" ] && [ "$TESTS" = "$expected" ]
+
   # A full run reports the whole repository, a partial one each core skill whose suite ran.
   coverage:
     needs: [test-plan, script-tests]
