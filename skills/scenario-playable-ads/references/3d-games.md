@@ -21,31 +21,58 @@ the runtime's 2D canvas each frame. The runtime is unchanged: mute, hint hand, C
 end card and every QA hook work exactly as in the 2D games.
 
 ```js
-// build once (the game's init)
+const HFOV = 46;
 const cv = document.createElement("canvas");
-let renderer;
-try {
-  renderer = new THREE.WebGLRenderer({ canvas: cv, antialias: true });
-} catch (e) {
-  W3.failed = true;
-} // no WebGL: keep a 2D fallback (the sky plate) so the ad still plays
-renderer.setPixelRatio(1);
+let renderer = null, // stays null without WebGL
+  scene,
+  camera;
 
-// on resize: cap the buffer, keep a constant horizontal field of view
-const v = PA.view,
-  w = Math.round(Math.min(v.gw * v.dpr, 720)),
-  h = Math.round((w * v.gh) / v.gw);
-renderer.setSize(w, h, false);
-camera.aspect = v.gw / v.gh;
-camera.fov =
-  (2 * Math.atan(Math.tan(((HFOV / 2) * Math.PI) / 180) / camera.aspect) * 180) / Math.PI; // HFOV = 46
-camera.updateProjectionMatrix();
+// call once, from game.init
+function initWorld() {
+  try {
+    renderer = new THREE.WebGLRenderer({ canvas: cv, antialias: true });
+  } catch (e) {
+    return; // no WebGL: the game draws its objects in 2D instead
+  }
+  renderer.setPixelRatio(1);
+  scene = new THREE.Scene();
+  camera = new THREE.PerspectiveCamera(HFOV, 1, 0.1, 1000);
+  fitWorld();
+}
 
-// in game.draw: render, then draw the WebGL canvas into the 2D canvas in the same frame
-renderer.render(scene, camera);
-c.drawImage(cv, 0, 0, PA.view.w, PA.view.h); // then the 2D HUD, hand, banners on top
+// call from game.resize too: cap the buffer, keep a constant horizontal field of view
+function fitWorld() {
+  if (!renderer) return; // no WebGL, or the runtime's first resize, which runs before game.init
+  const v = PA.view,
+    w = Math.round(Math.min(v.gw * v.dpr, 720)),
+    h = Math.round((w * v.gh) / v.gw);
+  renderer.setSize(w, h, false);
+  camera.aspect = v.gw / v.gh;
+  camera.fov =
+    (2 * Math.atan(Math.tan(((HFOV / 2) * Math.PI) / 180) / camera.aspect) * 180) / Math.PI;
+  camera.updateProjectionMatrix();
+}
+
+// call first in game.draw(c): render and copy in the same frame, then the 2D HUD, hand, banners on top
+function drawWorld(c) {
+  const webgl = !!renderer && !renderer.getContext().isContextLost(); // the browser can take it away
+  if (webgl) renderer.render(scene, camera);
+  c.drawImage(webgl ? cv : PA.img.sky, 0, 0, PA.view.w, PA.view.h); // sky: a portrait plate in cfg.images
+  return webgl; // false: the game draws its objects in 2D
+}
 ```
 
+- **Without WebGL, or while the browser has dropped it mid-run,** `drawWorld` gives only the sky
+  plate and returns false. Draw the player, obstacles and pickups over it in 2D, projected from the
+  game state, or the player sees nothing to play.
+  - So keep that state out of the 3D objects, and guard every other three.js call (`if (renderer)`).
+  - three.js restores the scene, meshes and textures when a dropped context returns. Set the
+    backdrop with `scene.background`: a `renderer.setClearColor` comes back black.
+  - Test no WebGL in Chromium with `--disable-3d-apis`. three.js logs its own console errors there;
+    a page error is a bug.
+  - Test a drop: `const x = renderer.getContext().getExtension("WEBGL_lose_context")`, then
+    `x.loseContext()`. Call `x.restoreContext()` a few frames later: in the same step the browser
+    refuses it.
 - **Draw right after `render()`** in the same frame. Then `preserveDrawingBuffer` is not needed.
 - **Cap the WebGL buffer** at 720 px wide with pixel ratio 1. That is sharp enough under a 2D HUD,
   kind to low-end GPUs, and keeps QA runs inside `qa.py`'s wall-clock limit (headless Chromium
@@ -62,6 +89,75 @@ c.drawImage(cv, 0, 0, PA.view.w, PA.view.h); // then the 2D HUD, hand, banners o
 - **Physics in a plain JS file** (no three.js), shared by the game and a headless Node sim that runs
   the QA bot policies. Tune in the sim first; in one racer build the QA run matched the sim to 0.1
   s.
+
+## Steer through a rotation and in landscape
+
+A drag game needs three things the runtime does not do for it:
+
+- **Rotation:** a finger held through it keeps its pointer, but its coordinates change. Take hold
+  again on the next move, or the steering jumps.
+- **Landscape:** the game sits in a 9:16 strip. The runtime counts a touch beside it as the first
+  touch, then drops it, so the game keeps waiting. Hand that touch to the game, except on the store
+  button in the right panel.
+- **Store links:** on a wide screen that button shows even in a game with no pill. In the local
+  preview and the MRAID files its tap reads `cfg.store`. Set `store: { ios, android }` in
+  `GAME_CFG`, in a test page too, or the tap throws and opens nothing.
+
+```js
+const GAIN = 55, // logical px of drag per meter
+  LIMIT = 2.7; // meters to each side
+let drag = null, // where the finger took hold, and the steering then
+  taps = 0;
+
+// game.onDown and game.onMove
+function onDown(x) {
+  drag = { x: x, steer: G.steer };
+}
+function onMove(x) {
+  if (!drag) onDown(x); // first move after a rotation
+  G.steer = Math.max(-LIMIT, Math.min(LIMIT, drag.steer + (x - drag.x) / GAIN));
+}
+
+// game.resize
+function onResize() {
+  drag = null;
+  fitWorld();
+}
+
+// call once, from game.init: the runtime's own listener is already on the canvas and runs first
+function initInput() {
+  document.getElementById("c").addEventListener("pointerdown", function (e) {
+    const v = PA.view,
+      i = PA.input,
+      bw = Math.min(v.gx * 0.7, 320), // width of the store button the runtime draws in the right panel
+      counted = i.taps > taps; // not while the container hides the ad, and not on the mute button
+    taps = i.taps;
+    if (
+      !counted ||
+      i.id !== null ||
+      G.phase === "end" ||
+      (e.clientX >= v.gx && e.clientX <= v.gx + v.gw)
+    )
+      return;
+    const dx = Math.abs(e.clientX - (v.W - v.gx / 2)),
+      dy = Math.abs(e.clientY - v.H / 2);
+    if (v.gx > 120 && dx <= bw / 2 && dy <= bw * 0.15) return; // on that button
+    const p = PA.toLogical(e.clientX, e.clientY);
+    i.id = e.pointerId; // the runtime now sends this finger's moves and release to the game
+    i.down = true;
+    i.x = i.sx = p.x;
+    i.y = i.sy = p.y;
+    i.plays++; // a real move, so the store button may open after it
+    game.onDown(p.x, p.y);
+  });
+}
+```
+
+- `game` is the object passed to `PA.boot`. Its `onDown` starts the round on the first touch.
+- Steer by the drag's distance, never by the finger's absolute position: beside the strip, `x` is
+  below 0 or above `PA.view.w`.
+- Test both in Chromium with touch emulation: resize the viewport with the finger down, and start a
+  drag at each edge of the screen at 844 x 390.
 
 ## Bundle three.js without loaders (about 473 KB)
 

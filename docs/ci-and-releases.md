@@ -247,7 +247,7 @@ pointing at this repository, and hook steps read the index through them.
   pipeline through the `bpy` module.
   - The `script-tests` suites reach those scripts through a stand-in `bpy`, and coverage.py cannot
     follow into Blender, so this job is the one check that they still run in Blender.
-  - It also runs `scripts/preview-3d.test.mjs`, the 3D preview of validation reports. Its live tests
+  - It also runs `scripts/preview-3d.test.ts`, the 3D preview of validation reports. Its live tests
     skip in `script-tests`, where its other tests still run.
   - It triggers only on changes to those scripts, their tests, or the Blender setup.
   - It installs Blender through `.github/actions/install-blender`, shared with `blender.yml`. Keep

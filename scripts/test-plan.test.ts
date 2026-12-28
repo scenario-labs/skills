@@ -3,8 +3,8 @@ import { execFileSync } from "node:child_process";
 import { cpSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
-import test from "node:test";
 import { fileURLToPath } from "node:url";
+import { test } from "vitest";
 import { affected, dependencies, runners } from "./test-plan.mjs";
 
 const skill = (name) => ({ name, dir: `skills/${name}`, expert: false });
@@ -123,7 +123,7 @@ test("the full suite takes every runner, a small one takes one, none takes none"
 test("the command reads a change from git and prints the job outputs", (t) => {
   const scripts = dirname(fileURLToPath(import.meta.url));
   const root = mkdtempSync(join(tmpdir(), "skills-test-plan-"));
-  t.after(() => rmSync(root, { recursive: true, force: true }));
+  t.onTestFinished(() => rmSync(root, { recursive: true, force: true }));
   // Under a git hook, GIT_DIR and friends would point every call at this repo.
   const env = Object.fromEntries(
     Object.entries(process.env).filter(([key]) => !key.startsWith("GIT_")),

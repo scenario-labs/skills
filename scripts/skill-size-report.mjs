@@ -15,38 +15,14 @@ import { fileURLToPath } from "node:url";
 import { parse } from "yaml";
 import {
   REPORT_VERSION,
+  bodyOf,
+  countWords,
   readReport,
   renderSummary,
 } from "./lib/skill-size.mjs";
 import { listSkills } from "./lib/skills.mjs";
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
-
-// The body as check-style.sh's awk reads it: every line after the second
-// `---`, skipping each later `---` line too.
-export function bodyOf(text) {
-  let fences = 0;
-  const body = [];
-  for (const line of text.split("\n")) {
-    if (line === "---") {
-      fences++;
-      continue;
-    }
-    if (fences >= 2) body.push(line);
-  }
-  return `${body.join("\n")}\n`;
-}
-
-// wc itself, under the locale `pnpm style` pins, so the two never disagree on
-// what a word is.
-export function countWords(text) {
-  const out = execFileSync("wc", ["-w"], {
-    input: text,
-    env: { ...process.env, LC_ALL: "C.UTF-8" },
-    encoding: "utf8",
-  });
-  return Number.parseInt(out.trim(), 10);
-}
 
 // Code points, as `pnpm style` counts them. A description `pnpm style` cannot
 // read counts 0 here: that check reports it.

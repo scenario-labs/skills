@@ -54,10 +54,10 @@ jobs:
       # release-please-config.json selects, it passes just fork/skipLabeling to
       # Manifest.fromManifest and silently drops the version, so a forced
       # version goes through the CLI below instead. The CLI is a
-      # lockfile-pinned devDependency (same 17.6.0 the action bundles), not an
+      # lockfile-pinned devDependency (same 17.13.1 the action bundles), not an
       # `npx` fetch: this job holds the App token, so nothing may resolve
       # dependencies live from the registry here.
-      - uses: googleapis/release-please-action@45996ed1f6d02564a971a2fa1b5860e934307cf7 # v5.0.0
+      - uses: googleapis/release-please-action@27f1e904f8f8f51ba798e71484ab92895a74d0dc # v5.0.4
         if: ${{ !inputs.release_as }}
         id: release-please
         with:

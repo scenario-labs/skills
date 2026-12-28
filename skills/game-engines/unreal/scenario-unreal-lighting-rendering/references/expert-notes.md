@@ -26,7 +26,9 @@ UE5 Early Access, Argyriou and Campbell shipped on 5.3; every 5.8 correction is 
   cloudy 20,000 / low sun 5,000 / moon 0.5 / cloudy night 0.001 lux; EV100 sunlit 14, cloudy 10, low
   sun 7, interior 4, moonlit 1, moonless -2; candle 12, decorative 300, interior 1,000, exterior
   10,000 lm; candle 1,900 K to blue sky 15,000 K. Treat the EVs as look targets, not meter readings
-  [added: `ev100_for_illuminance` puts noon at about 15].
+  [added: `ev100_for_illuminance` puts noon at about 15]. The low-sun pair does not agree with
+  itself: 5,000 lux meters at EV100 10.6, and EV100 7 exposes for about 400 lux. `CONDITIONS`
+  therefore uses 12 for low sun [added].
 - Viewport exposure must be on Game Settings or the PPV is bypassed [00:21:56].
 - Q&A (speakers who appear to be Epic staff): do not light busy emissive scenes (a nightclub, a
   Tokyo street) with emissive; place tube lights [00:37:33]. Lumen PPV quality sliders are
@@ -198,9 +200,9 @@ Blur Amount 1.0 [00:07:59].
   Complexity view and dump.
 - **VSM**: designed for Nanite; cost is invalidation; stats with `r.ShaderPrintEnable 1`; Source
   Radius or Angle before SMRT counts; Apple Silicon M2 or newer.
-- **Sky and fog**: sun 120,000 lux at zenith, moon 0.26 lux; Mie is already a height fog; shadowed
-  local lights cost about 3x in volumetric fog; fast lights trail; cinematic cvars for clouds and
-  atmosphere.
+- **Sky and fog**: sun 120,000 lux above the atmosphere, moon 0.26 lux; Mie is already a height fog;
+  shadowed local lights cost about 3x in volumetric fog; fast lights trail; cinematic cvars for
+  clouds and atmosphere.
 - **Exposure and color**: EV100 = log2(N^2 / t x 100 / ISO); Exposure = 1 / 2^(EV100 + comp); B =
   Exposure x L; Min = Max disables auto exposure; Local Exposure always with Lumen GI; Film
   project-wide; no Gain for exposure; LUTs only as a quick look; 5.8: ACES 2.0 SDR path, OCIO 2.5.1,

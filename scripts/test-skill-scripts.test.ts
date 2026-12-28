@@ -12,8 +12,8 @@ import {
 } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
-import test from "node:test";
 import { fileURLToPath } from "node:url";
+import { test } from "vitest";
 
 const scripts = dirname(fileURLToPath(import.meta.url));
 const NAME = "scenario-demo";
@@ -90,7 +90,7 @@ function run(
   },
 ) {
   const root = mkdtempSync(join(tmpdir(), "skills-script-tests-"));
-  t.after(() => rmSync(root, { recursive: true, force: true }));
+  t.onTestFinished(() => rmSync(root, { recursive: true, force: true }));
   for (const file of [
     "test-skill-scripts.sh",
     "lib/skills.mjs",

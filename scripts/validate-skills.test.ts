@@ -11,8 +11,8 @@ import {
 } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
-import test from "node:test";
 import { fileURLToPath } from "node:url";
+import { test } from "vitest";
 
 const scripts = dirname(fileURLToPath(import.meta.url));
 const SKILLS = [
@@ -39,7 +39,7 @@ const which = (tool) =>
 // so a test reads which skill folders the validator would receive.
 function repo(t, { uv = true } = {}) {
   const root = mkdtempSync(join(tmpdir(), "skills-spec-"));
-  t.after(() => rmSync(root, { recursive: true, force: true }));
+  t.onTestFinished(() => rmSync(root, { recursive: true, force: true }));
   mkdirSync(join(root, "scripts/lib"), { recursive: true });
   for (const file of ["validate-skills.sh", "lib/skills.mjs"]) {
     copyFileSync(join(scripts, file), join(root, "scripts", file));
