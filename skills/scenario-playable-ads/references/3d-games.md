@@ -44,7 +44,8 @@ camera.updateProjectionMatrix();
 // in game.draw: render, then draw the WebGL canvas into the 2D canvas in the same frame
 const webgl = !!renderer && !renderer.getContext().isContextLost(); // the browser can take it away
 if (webgl) renderer.render(scene, camera);
-c.drawImage(webgl ? cv : PA.img.sky, 0, 0, PA.view.w, PA.view.h); // then the 2D HUD, hand, banners on top
+c.drawImage(webgl ? cv : PA.img.sky, 0, 0, PA.view.w, PA.view.h); // sky: a portrait plate in cfg.images
+// then the 2D HUD, hand, banners on top
 ```
 
 - **Draw right after `render()`** in the same frame. Then `preserveDrawingBuffer` is not needed.
@@ -52,9 +53,11 @@ c.drawImage(webgl ? cv : PA.img.sky, 0, 0, PA.view.w, PA.view.h); // then the 2D
   on.
   - While `webgl` is false, draw the player, obstacles and pickups in 2D over the sky plate, from
     the game state.
-  - three.js restores its scene when the context returns. Reload nothing.
+  - three.js restores the scene, meshes and textures when the context returns. Set the backdrop with
+    `scene.background`: a `renderer.setClearColor` comes back black.
   - Test it: `const x = renderer.getContext().getExtension("WEBGL_lose_context")`, then
-    `x.loseContext()` and `x.restoreContext()`.
+    `x.loseContext()`. Call `x.restoreContext()` a few frames later: in the same step the browser
+    refuses it.
 - **Cap the WebGL buffer** at 720 px wide with pixel ratio 1. That is sharp enough under a 2D HUD,
   kind to low-end GPUs, and keeps QA runs inside `qa.py`'s wall-clock limit (headless Chromium
   renders WebGL in software, through SwiftShader).
@@ -109,11 +112,19 @@ function initInput() {
   document.getElementById("c").addEventListener("pointerdown", function (e) {
     const v = PA.view,
       i = PA.input,
-      right = e.clientX > v.gx + v.gw,
+      bw = Math.min(v.gx * 0.7, 320), // width of the store button the runtime draws in the right panel
       counted = i.taps > taps; // not while the container hides the ad, and not on the mute button
     taps = i.taps;
-    if (!counted || i.id !== null || G.phase === "end" || (e.clientX >= v.gx && !right)) return;
-    if (right && Math.abs(e.clientY - v.H / 2) < v.gx * 0.12) return; // the store button's band
+    if (
+      !counted ||
+      i.id !== null ||
+      G.phase === "end" ||
+      (e.clientX >= v.gx && e.clientX <= v.gx + v.gw)
+    )
+      return;
+    const dx = Math.abs(e.clientX - (v.W - v.gx / 2)),
+      dy = Math.abs(e.clientY - v.H / 2);
+    if (v.gx > 120 && dx <= bw / 2 && dy <= bw * 0.15) return; // on that button
     const p = PA.toLogical(e.clientX, e.clientY);
     i.id = e.pointerId; // the runtime now sends this finger's moves and release to the game
     i.down = true;
@@ -129,7 +140,7 @@ function initInput() {
 - Steer by the drag's distance, never by the finger's absolute position: beside the strip, `x` is
   below 0 or above `PA.view.w`.
 - Test both in Chromium with touch emulation: resize the viewport with the finger down, and start a
-  drag in each side panel at 844 x 390.
+  drag at each edge of the screen at 844 x 390.
 
 ## Bundle three.js without loaders (about 473 KB)
 
