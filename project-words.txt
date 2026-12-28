@@ -205,6 +205,7 @@ Alexandrov
 Aleya
 Alin
 Allar
+Alwash
 Anar
 Andaluz
 Andarta
@@ -240,6 +241,7 @@ BPTC
 BRDF
 BRNG
 BSDF
+Badis
 Balatro
 Bammes
 Banerjee
@@ -247,9 +249,11 @@ Bardoux
 Bassel
 Baszucki
 Bergholz
+Bharathy
 Biava
 Bieg
 Binormals
+Birefnet
 Bkgrd
 Blargis
 Blekoh
@@ -279,6 +283,7 @@ CGMA
 CGNAT
 CGPROGRAM
 CIELAB
+CMYK
 COEP
 CPJKU
 CTEO
@@ -290,6 +295,7 @@ Cappiello
 Cardoso
 Carotenuto
 Chaikin
+Chandru
 Changsoo
 Chema
 Chervenka
@@ -299,6 +305,7 @@ Christo
 Cinzel
 Ciri
 Ciro
+Clickme
 Cloward
 Cloward's
 Colyseus
@@ -332,14 +339,20 @@ Damjanov
 Danieli
 Dawnosaur
 Decollider
+Defringe
+Dehaze
 Demeusy
 Demi
 Demucs
 Denoiser
 Denoisers
 Deoccluder
+Descript
 Develuper
+Dewis
+Dharnyelpeter
 Dikko
+Dinda
 Dombrova
 Dondelinger
 Dont
@@ -378,6 +391,7 @@ FABRIK
 FACS
 FBIK
 FBXUE
+FCOO
 FKIK
 FMOD
 FXAA
@@ -387,6 +401,7 @@ Faucher
 Faucher's
 Favrel
 Ferro
+FeyNobg
 Filmakademie
 Flassari
 Flpv
@@ -416,12 +431,14 @@ Galffy
 Gambrell
 Gamemakin
 Gast
+Gaussians
 Geert
 Gergely
 Geschwindigkeit
 Geschwindigkeitsbegrenzungen
 Giovannini
 Gleb
+Glyn
 Gobey
 Gobey's
 Godotneers
@@ -429,6 +446,7 @@ Goertzel
 Goralczyk
 Grassetti
 Greal
+Gress
 Grps
 Guignolle
 Guillaume
@@ -484,10 +502,13 @@ Infogrames
 Insta
 Instancer
 Interp
+Ioan
 JHILL
 JNLM
 JOUER
+Jafar
 Jarek
+Jesús
 Jezixa
 Jixie
 Jordy
@@ -515,12 +536,14 @@ Kerstin
 Ketra
 Khamash
 Khronos
+Kimi
 Kimodo
 Kiraly
 Kiraly's
 Klich
 Klimer
 Klimer's
+Kloskowski
 Koliba
 Kolja
 Kombat
@@ -528,6 +551,7 @@ Konstantinos
 Kontext
 Korenman
 Korenman's
+Kost
 Kosta
 Krita
 Krivulya
@@ -595,6 +619,7 @@ Manny
 Marko
 Markowski
 Marmion
+Martelo
 Matsumoto
 Mauna
 Maxime
@@ -640,6 +665,7 @@ NFOR
 NGSP
 NPOT
 NURBS
+Nace
 Nachman
 Nadro
 Nakama
@@ -647,6 +673,7 @@ Nally
 Nanite
 Narkowicz
 Narukawa
+Naruto
 Nasolabial
 Naughtyy
 Nayar
@@ -670,6 +697,7 @@ Nima
 Nisky
 Noara
 Nobbs
+Nobg
 Noell
 Noland
 Noob
@@ -677,6 +705,7 @@ Noobs
 Nostaria
 Nostdahl
 Noto
+Nour
 Novak
 Nowak
 Nsight
@@ -697,10 +726,12 @@ Occl
 Occludee
 Occluder
 Octodemy
+Octopunish
 Ogawa
 Olle
 Omogonix
 Oodle
+Opra
 Opti
 Orbi
 Oriz
@@ -712,8 +743,10 @@ Oztalay
 Oztalay's
 Ozzi
 PBAKE
+PHLEARN
 PRNG
 PROJEKT
+PSDT
 PSNR
 PSSM
 PVRTC
@@ -772,6 +805,7 @@ RTPC
 Raffaele
 Rajdhani
 Rakan
+Raskin
 Ratti
 Rawb
 Reanticipate
@@ -816,6 +850,7 @@ Roselle
 Roselle's
 Roug
 Rthro
+Rudis
 Ruud
 Ryse
 Ryuu
@@ -826,6 +861,7 @@ SARKAMARI
 SARKAMARI's
 SCAL
 SDFGI
+SKYL
 SMAA
 SMRT
 SPAB
@@ -835,6 +871,7 @@ SSAO
 SSGI
 SSIL
 SWRT
+SXVB
 Saby
 Sannino
 Santo
@@ -873,9 +910,11 @@ Sona
 Spannule
 Spannule's
 Speculars
+Sperid
 Sphynx
 Sponza
 Sprt
+Squircle
 Stahl
 Stalman
 Stampfli
@@ -916,6 +955,7 @@ Tierney
 Tindall
 Tokisan
 Tokisan's
+Toma
 Toney
 Tonko
 Toon
@@ -933,6 +973,8 @@ Trous
 Truchet
 Trümpler
 Trümpler's
+Tuffan
+Tunde
 Turntabler
 Tweener
 Txtr
@@ -958,6 +1000,7 @@ Ungroup
 Unhide
 Unkeyed
 Unmatted
+Unmesh
 Unmult
 Unpulled
 Unquarantine
@@ -1007,6 +1050,7 @@ Widup
 Willem
 Willenskomer
 Wisconsi
+Woelfel
 Wojcie
 Worley
 Wuerttemberg
@@ -1039,6 +1083,7 @@ Zstd
 Zsub
 aabb
 abarichello
+adelay
 adge
 adtools
 aekit
@@ -1049,10 +1094,13 @@ aerendercore
 aerenders
 aescripts
 afade
+aloop
+amix
 anguli
 animbp
 aniso
 anthropics
+anullsrc
 apad
 appleid
 applovin
@@ -1091,6 +1139,7 @@ bluu
 bmap
 bmesh
 bokeh
+bria
 byref
 camo
 captioner
@@ -1106,6 +1155,7 @@ coaxiality
 contrapposto
 coordsys
 coveragerc
+creatify
 criss
 csound
 cycs
@@ -1132,6 +1182,7 @@ desaturated
 desaturates
 desaturating
 desaturation
+descript
 destructibles
 desync
 desynchronized
@@ -1143,6 +1194,7 @@ ditko
 dkcgi
 dmrq
 dnach
+dreal
 dsdiv
 dsmax
 dsmaxbatch
@@ -1152,6 +1204,7 @@ dynamesh
 dynres
 dyntopo
 ebur
+ecommerce
 edemaistre
 edstudios
 elttob
@@ -1169,6 +1222,8 @@ fbaipublicfiles
 fcurve
 fcurves
 ffprobe
+fibo
+fleurs
 floreo
 fourcc
 fract
@@ -1187,6 +1242,7 @@ gonial
 gons
 gozbruh
 gprims
+grapexels
 greeble
 greebles
 grilme
@@ -1194,10 +1250,12 @@ guillemets
 gular
 hailuo
 hasattr
+heavyhooved
 hergé
 hitem
 hlsl
 homography
+hooved
 hsgrey
 hstack
 htdemucs
@@ -1208,6 +1266,7 @@ ijacobs
 imager
 imagers
 imgui
+imread
 inbetween
 ingame
 inlines
@@ -1223,6 +1282,7 @@ interstitials
 ints
 iridesce
 isinstance
+itchily
 itertools
 itoo
 jansson
@@ -1243,14 +1303,18 @@ kbps
 kenzo
 ketsu
 keyer
+kimi
+kimodo
 kling
 koma
+kore
 krea
 kuaishou
 lacunarity
 laggy
 lanczos
 layerize
+leanhooved
 legalizer
 lerp
 lerped
@@ -1269,6 +1333,9 @@ ligne
 limboai
 lkfs
 lmbake
+longanfengyue
+longanhuan
+longanlingxin
 lookdev
 lookdev's
 loras
@@ -1276,6 +1343,7 @@ lufs
 luhrmann
 luma
 luts
+lyria
 magick
 maketx
 mamoworld
@@ -1300,6 +1368,7 @@ misregistration
 mistagged
 miura
 mixamo
+mixamorig
 mlsd
 mocap
 moebius
@@ -1359,11 +1428,13 @@ pcall
 pdftoppm
 pheomelanin
 phonk
+phota
 physx
 pixol
 pixols
 pluggnsb
 pocacola
+pointerup
 polies
 polyop
 portra
@@ -1375,7 +1446,11 @@ previs
 procerus
 proresks
 proxified
+pruna
+psjs
 pyflakes
+pygltflib
+pyin
 pymel
 pymxs
 qtmax
@@ -1398,6 +1473,7 @@ rects
 redirector
 refmb
 refr
+refsr
 regenerable
 reimports
 relocators
@@ -1408,6 +1484,7 @@ remeshers
 remeshes
 remeshing
 removability
+remux
 reparent
 reparented
 reparenting
@@ -1460,7 +1537,9 @@ rigify
 rileyb
 riso
 risograph
+rmbg
 roas
+rodentia
 rrect
 sbegrenzungen
 sbsar
@@ -1471,6 +1550,7 @@ sdfgi
 segs
 seinen
 sempé
+setcpm
 sfar
 shengshu
 shfmt
@@ -1482,15 +1562,21 @@ sleitnick
 slerp
 smin
 smpte
+sourceful
 spammy
 spctl
 specularly
 speculars
+sperid
 sphn
 splotchiness
+squircle
 ssel
+ssml
 steamcmd
 sternocleidomastoid
+stft
+storezar
 strobing
 strokey
 stylua
@@ -1513,6 +1599,7 @@ thock
 threed
 thresholded
 ticka
+tongyi
 toon
 tove
 traj
@@ -1549,6 +1636,7 @@ unbuilt
 unbuyable
 unchoked
 uncited
+unclips
 unconfigured
 unconverged
 uncreased
@@ -1613,6 +1701,7 @@ untick
 unticked
 untinted
 unvalidated
+unwarp
 unweld
 unwired
 upgrader
@@ -1620,6 +1709,7 @@ upscales
 upvalue
 urasawa
 ustwo
+uthana
 utrace
 uxml
 vace
@@ -1631,6 +1721,7 @@ veraktt
 verts
 vfbl
 vidu
+viggle
 virtualizes
 viseme
 vivox
@@ -1640,10 +1731,12 @@ vray
 vraylightmix
 vraymtl
 vrimg
+vsplat
 vsync
 washi
 wdth
 weatherings
+webgl
 webrtc
 webtoon
 webtoons
@@ -1661,6 +1754,7 @@ xfade
 xgen
 xhigh
 xpcall
+xunanchuan
 xxxhdpi
 yonkoma
 yuva

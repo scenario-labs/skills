@@ -12,15 +12,15 @@ Scenario runs hundreds of image models, split across `txt2img` (generate from a 
 `img2img` (edit, restyle, inpaint, upscale). The loop is the one the `scenario` skill teaches. What
 breaks image runs is the per-model contract: sizing fields, prompt limits, and reference caps differ
 between two models that do the same job, so read `model_schema_get` every time. Per-family contracts
-(sizing families, reference caps, edit modes): `scenario-seedream`, `scenario-gpt-image`,
-`scenario-gemini-image`, `scenario-ideogram`, `scenario-reve`, `scenario-luma-image`,
-`scenario-mai-image`, `scenario-grok-imagine-image`. Upscaling, grading, effects, expand, resize and
-the other tool models: see `scenario-image-editing`. Holding one look across a set: see
-`scenario-consistency`. One image from several references, each with one job:
-`scenario-multi-reference`. Sprites, icons, and tilesets: see `scenario-game-assets`. If a sibling
-skill named here is missing from your available skills, load it with `skill_get` (Scenario MCP) or
-ask the user to install it (https://github.com/scenario-labs/skills#install); unattended, proceed
-from tool schemas and flag the gap.
+live in one skill per model family, named after it (`scenario-reve` for Reve). They hold the sizing
+families, reference caps and edit modes. Nano Banana belongs to the Gemini image skill. Once a
+member is picked, match its name against the skill descriptions you have and load that one family
+skill, never several to compare. Upscaling, grading, effects, expand, resize and the other tool
+models: see `scenario-image-editing`. Holding one look across a set: see `scenario-consistency`. One
+image from several references, each with one job: `scenario-multi-reference`. If a sibling skill
+named here is missing from your available skills, load it with `skill_get` (Scenario MCP) or ask the
+user to install it (https://github.com/scenario-labs/skills#install); unattended, proceed from tool
+schemas and flag the gap.
 
 ## Quick reference
 
@@ -30,7 +30,7 @@ from tool schemas and flag the gap.
 | Read the contract | `model_schema_get`, before every `model_run`                                                           |
 | Estimate cost     | `model_run` with `dry_run=true`; `cost_impact: true` marks the fields that move price                  |
 | Generate or edit  | `model_run`, then `jobs_wait`                                                                          |
-| Review and save   | `asset_display`, then `asset_download` (`png` default, `webp`, `jpg`)                                  |
+| Review and save   | `asset_display`, then `asset_download` (no `format`: the stored file; `png`, `webp`, `jpg` convert)    |
 | Land exact pixels | Generate at the nearest reachable size, then `model_scenario-resize-image` (see Landing an exact size) |
 
 Inpainting and outpainting are `img2img`, not capabilities of their own.
@@ -60,9 +60,11 @@ set. Anything with a per-item difference needs one `model_run` per item.
 In-game placements need exact pixels (a 210x600 banner, a 256x256 icon), which a generative model
 may not support directly. Numeric sizing fields snap to a grid (a `step` of 16 is common, with `min`
 and `max` bounding the range), enum fields offer fixed tiers, and some members silently replace a
-request below their floor: 512x128 came back as 1408x480 on one member, with no error. When the
-target is unsupported, generate at the nearest reachable size at or above it, matching the ratio
-where possible and respecting every schema limit (1024x1024 for a 256x256 icon on a member with a 1K
+request below their floor: 512x128 came back as 1408x480 on one member, with no error. First look
+for a member that reaches the target directly: one run can cost less than the top pick plus a
+resize, so compare the `dry_run` totals (quote the resize on any project image). When the target is
+unsupported, generate at the nearest reachable size at or above it, matching the ratio where
+possible and respecting every schema limit (1024x1024 for a 256x256 icon on a member with a 1K
 floor; 224x640 for a 210x600 banner only if both dimensions meet that member's limits), then finish
 with `model_scenario-resize-image`, a fixed id since it is Scenario's single deterministic
 exact-dimension resize tool and discovery would only re-derive it: `images` as an array even for one
@@ -83,6 +85,10 @@ before the run.
 
 ## Prompt wording
 
+Name the light, lens and material, not the quality you want: "low sun through gaps in the canopy,
+visible shafts in the mist, 35mm lens, wet moss on the stone", not "realistic" or "cinematic". A
+medium word that a family skill asks for ("photorealistic") stays.
+
 In-image text: quote each string exactly and say where it sits ("the label reads 'NORTH', top
 center"), keep to a few short strings, and spell a word that keeps mangling letter by letter (NORTH:
 N, O, R, T, H); unquoted copy gets reworded. Copy that must be letter-perfect (prices, legal lines)
@@ -99,7 +105,8 @@ size and position". Anything unnamed is open to change.
 ## Worked example: replacing a label on a product shot
 
 1. `recommend` with `capability="img2img"` and the user's own words as `prompt`. Handle `next_step`
-   as the `scenario` skill directs, and never run a `requires_plan_upgrade` entry.
+   as the `scenario` skill directs, stop and report on `no_match`, and never run a
+   `requires_plan_upgrade` entry.
 2. `upload_asset` the product photo, then `upload_asset_complete`, which returns the `asset_id`. An
    inline upload under ~100KB skips the second call only when it returns the asset; an `upload_id`
    resumes with `upload_asset_complete`.
@@ -115,7 +122,8 @@ size and position". Anything unnamed is open to change.
    prose instead.
 5. `model_run` with the schema's own field names: the prompt, the reference (wrapped in an array
    only where the schema says `array: true`), plus the mask and sizing fields it named. Use
-   `dry_run=true` first when cost matters.
+   `dry_run=true` first. Unattended, bill only inside a budget or count the task states; otherwise
+   report the price and stop.
 6. `jobs_wait`; its ~180s timeout is not an error, so re-call it with the returned `pending_job_ids`
    as `job_ids`. Then `asset_display` to review and `asset_download` to save.
 

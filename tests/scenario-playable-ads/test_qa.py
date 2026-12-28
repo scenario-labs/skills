@@ -77,6 +77,49 @@ class FullQaTests(unittest.TestCase):
             self.assertTrue((qa / name).is_file(), name)
         self.assertTrue(list(qa.glob("story_*.png")))
 
+    def test_the_first_touch_opens_the_store_past_the_popup_blocker(self):
+        """A touch grants activation on release, so a store opened on press is refused.
+
+        The headless shell never blocks a popup, so this needs the full Chromium build, without the flag Playwright
+        adds to turn the blocker off. State is read over CDP: page.evaluate would itself grant activation.
+        """
+        from playwright.sync_api import Error, sync_playwright
+
+        with sync_playwright() as pw:
+            try:
+                browser = pw.chromium.launch(channel="chromium", ignore_default_args=["--disable-popup-blocking"])
+            except Error:
+                self.skipTest("needs ffmpeg, Playwright and a full Chromium build")
+            ctx = browser.new_context(**pw.devices["Pixel 7"])
+            ctx.route("**/*", lambda r: r.continue_() if r.request.url.startswith("file:") else r.fulfill(body=""))
+            page = ctx.new_page()
+            cdp = ctx.new_cdp_session(page)
+
+            def js(expression):
+                out = cdp.send("Runtime.evaluate", {"expression": expression, "returnByValue": True})
+                return out["result"].get("value")
+
+            def wait(expression):
+                for _ in range(100):
+                    if js(expression):
+                        return
+                    page.wait_for_timeout(50)
+                self.fail(f"never true: {expression}")
+
+            page.goto((self.project / "dist" / "web" / "index.html").as_uri())
+            wait("!!(window.PA && PA.pillRect)")
+            pill = js("PA.pillRect")
+            cdp.send("Input.dispatchTouchEvent", {"type": "touchStart", "touchPoints": [pill]})
+            page.wait_for_timeout(100)
+            on_press = js("PA.events.filter(e => e.name === 'cta').length")
+            cdp.send("Input.dispatchTouchEvent", {"type": "touchEnd", "touchPoints": []})
+            wait("PA.events.some(e => e.name === 'cta')")
+            page.wait_for_timeout(500)
+            tabs = len(ctx.pages)
+            browser.close()
+        self.assertEqual(on_press, 0)
+        self.assertEqual(tabs, 2, "the store tab did not open")
+
 
 @unittest.skipUnless(playable.HAS_FFMPEG and chromium_available(), "needs ffmpeg, Playwright and a Chromium build")
 class PresetTuneAndQaTests(unittest.TestCase):

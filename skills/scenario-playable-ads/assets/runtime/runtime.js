@@ -78,6 +78,7 @@
       else if (name === "replay") PA.net.gameRetry();
     }
     if (name === "replay" && PA.input) PA.input.roundTouched = false; // the next tap is this round's first touch
+    if (name === "replay") armed = {}; // a finger still down on the old end card opens nothing in the new round
     if (PA.analytics) PA.analytics.observe(name, data);
   };
 
@@ -97,6 +98,7 @@
   //                           viewableChange({isViewable:false}); start muted when dapi.getAudioVolume() is 0
   //   chartboost (v4)         the MRAID contract (Chartboost serves playables through MRAID 2.0)
   //   web                     local preview: a tap opens the store link in a new tab
+  // A tap on a store button opens the store on release (pointerup), on every network.
   const NET = window.NETWORK || "web";
   // containers that speak MRAID: wait for ready, hold until viewable, mraid.open for the CTA
   const MRAID_NETS = {
@@ -126,6 +128,12 @@
   // v4 CTA policy, from cfg.ctaPolicy (all optional): { storeOpenCap: n } stops store opens after n (0 = no cap);
   // { pill: false } hides the in-play pill (the end card always keeps its button). Defaults keep the earlier behavior.
   let storeOpens = 0;
+  // A touch grants user activation on pointerup, not on pointerdown, and a popup blocker refuses a store tab
+  // opened without it. So a cta() called while a pointerdown is handled (a button, onDown, onTap) waits in
+  // `armed` until that pointer is released. A hide or a Replay in between drops it.
+  let press = null, // the pointerdown being handled: { id, box }, box = the pressed button in client px
+    armed = {}; // by pointer id: { box, source }
+  const SLIDE_OFF = 16; // client px a finger may roll past the button's edge and still count
   function ctaPolicy() {
     return (PA.cfg && PA.cfg.ctaPolicy) || {};
   }
@@ -134,6 +142,7 @@
   function netPause(on) {
     if (netHold === on) return;
     netHold = on;
+    armed = {};
     PA.emit(on ? "netHold" : "netResume");
     syncAudio();
   }
@@ -167,6 +176,10 @@
           source: source,
           opens: storeOpens,
         });
+        return;
+      }
+      if (press) {
+        armed[press.id] = { box: press.box, source: source };
         return;
       }
       storeOpens++;
@@ -875,6 +888,34 @@
     });
   };
   function onDown(e) {
+    dropCta(e); // its release never came
+    press = { id: e.pointerId, box: null };
+    try {
+      handleDown(e);
+    } finally {
+      press = null;
+    }
+  }
+  // the release of a press on a store button: every store rule is checked again, at this moment
+  function releaseCta(e) {
+    const a = armed[e.pointerId];
+    if (!a) return;
+    dropCta(e);
+    const b = a.box;
+    if (
+      b &&
+      (e.clientX < b.x - SLIDE_OFF ||
+        e.clientX > b.x + b.w + SLIDE_OFF ||
+        e.clientY < b.y - SLIDE_OFF ||
+        e.clientY > b.y + b.h + SLIDE_OFF)
+    )
+      return;
+    PA.net.cta(a.source);
+  }
+  function dropCta(e) {
+    delete armed[e.pointerId];
+  }
+  function handleDown(e) {
     e.preventDefault();
     // before the container shows the ad, or while it hides it, a tap must not start sound or play
     if (!live || netHold || paused) return;
@@ -911,7 +952,10 @@
       view.letterbox &&
       (e.clientX < view.gx || e.clientX > view.gx + view.gw)
     ) {
-      if (sideCtaHit(e.clientX, e.clientY)) PA.net.cta("side");
+      if (sideCtaHit(e.clientX, e.clientY)) {
+        press.box = sideBtn;
+        PA.net.cta("side");
+      }
       return;
     }
     const p = PA.toLogical(e.clientX, e.clientY);
@@ -919,6 +963,8 @@
       const h = hits[i];
       if (p.x >= h.x && p.x <= h.x + h.w && p.y >= h.y && p.y <= h.y + h.h) {
         if (!h.cta && !h.control) credit();
+        const o = PA.toClient(h.x, h.y);
+        press.box = { x: o.x, y: o.y, w: h.w * view.s, h: h.h * view.s };
         h.fn(p.x, p.y);
         return;
       }
@@ -1382,30 +1428,37 @@
   // bold text with a dark outline, the house style of mobile game HUDs
   // o.maxW (v7): shrink the size until the text fits that width, for titles and headlines in any language
   // o.fixed (v7): a number that never changes by design (a price, a cost): hud_numbers_move_in_play skips it
+  // returns the size drawn: a second pass over the same text with another o.sw passes it as o.size, or the two differ
   draw.text = function (c, str, x, y, o) {
     o = o || {};
     let size = o.size || 32;
+    const outline = () =>
+      o.stroke === false ? 0 : o.sw || Math.max(3, size * 0.18);
     c.font = draw.font(size);
-    if (o.maxW) {
-      const wd =
-        c.measureText(str).width + (o.stroke !== false ? size * 0.18 : 0);
-      if (wd > o.maxW) {
-        size = Math.max(8, (size * o.maxW) / wd);
-        c.font = draw.font(size);
-      }
+    // measured again after each shrink: hinted text (QA's headless Chromium on Linux) does not scale evenly. Each
+    // pass drops at least one whole pixel: draw.font rounds, so a smaller fraction would draw the same size again
+    for (let i = 0; o.maxW && i < 5; i++) {
+      const wd = c.measureText(str).width + outline();
+      if (wd <= o.maxW || size <= 8) break;
+      size = Math.max(
+        8,
+        Math.min(Math.round(size) - 1, Math.round((size * o.maxW) / wd)),
+      );
+      c.font = draw.font(size);
     }
     c.textAlign = o.align || "center";
     c.textBaseline = o.baseline || "middle";
     c.lineJoin = "round";
     if (o.stroke !== false) {
       c.strokeStyle = o.stroke || PA.cfg.ink || "#13244d";
-      c.lineWidth = o.sw || Math.max(3, size * 0.18);
+      c.lineWidth = outline();
       c.strokeText(str, x, y);
     }
     c.fillStyle = o.color || "#fff";
     c.fillText(str, x, y);
     if (QA.track && c.globalAlpha > 0.3)
       trackText(c, String(str), x, y, size, o.fixed);
+    return size;
   };
   // v5, QA only: where each text landed this frame, in CSS pixels, for the text-overlap check
   let textNow = [];
@@ -1706,10 +1759,12 @@
     draw.rrect(c, h * 0.18, h * 0.1, w - h * 0.36, h * 0.3, h * 0.15);
     c.fillStyle = "rgba(255,255,255,0.35)";
     c.fill();
+    // a long label (often a translation) shrinks to fit inside the rounded ends
     draw.text(c, label, w / 2, h * 0.53, {
       size: o.size || h * 0.46,
       color: "#fff",
       stroke: ink,
+      maxW: w - h * 0.36,
     });
     c.restore();
     if (fn) PA.hit(x, y, w, h, fn, { cta: o.cta });
@@ -2355,6 +2410,7 @@
   }
   document.addEventListener("visibilitychange", function () {
     paused = document.hidden;
+    armed = {};
     syncAudio();
   });
 
@@ -2623,7 +2679,9 @@
       canvas.addEventListener("pointerdown", onDown);
       window.addEventListener("pointermove", onMove);
       window.addEventListener("pointerup", onUp);
+      window.addEventListener("pointerup", releaseCta);
       window.addEventListener("pointercancel", onCancel);
+      window.addEventListener("pointercancel", dropCta);
       game.init();
       window.__qa = function () {
         return game.qa ? game.qa() : {};

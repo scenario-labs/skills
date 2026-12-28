@@ -40,6 +40,8 @@ Start with the lead skill, `scenario-unreal-expert`.
   command in the skills is marked "not yet run in Unreal"; C++ builds and the MCP toolsets are
   untested. Treat the in-engine code paths as unverified until a first live run
   (`tests/OPEN_ISSUES.md` in the build project).
+- Since then, a headless UE 5.9 editor (2026-12-28) checked the water nodes and every node and link
+  of the kit master, Substrate and legacy. No material has been compiled or rendered.
 - `scenario-unreal-stone` ships a method, no script. Its table of proof separates what stood in
   Unreal Engine 5.9 from what ran offline only.
 

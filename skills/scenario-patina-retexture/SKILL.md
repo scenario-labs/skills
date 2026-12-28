@@ -18,13 +18,13 @@ locally to present the 3D deliverable, never generated on Scenario, so the skill
 3D.
 
 PATINA is Patina AI's material family on Scenario (tag `sc:texture`). This skill runs PATINA
-Material, the prompt-to-material member; the flat-texture members (Image to Maps, Material Extract)
-belong to `scenario-textures`. Repainting a whole mesh with a 3D-to-3D texturing model is the
-`scenario-3d` lane; this one keeps per-material control and editable Blender shaders. The agent's
-own steps stay on MCP; the bundled scripts (Blender 4.2 or newer, Python 3 with Pillow and numpy,
-ffmpeg) do the local repetition and never call Scenario. Connection and the core loop: the
-`scenario` skill. If a sibling skill named here is missing from your available skills, load it with
-`skill_get` (Scenario MCP) or ask the user to install it
+Material, the prompt-to-material member; making flat materials and maps with the whole family (Image
+to Maps, Material Extract) belongs to `scenario-patina`. Repainting a whole mesh with a 3D-to-3D
+texturing model is the `scenario-3d` lane; this one keeps per-material control and editable Blender
+shaders. The agent's own steps stay on MCP; the bundled scripts (Blender 4.2 or newer, Python 3 with
+Pillow and numpy, ffmpeg) do the local repetition and never call Scenario. Connection and the core
+loop: the `scenario` skill. If a sibling skill named here is missing from your available skills,
+load it with `skill_get` (Scenario MCP) or ask the user to install it
 (https://github.com/scenario-labs/skills#install); unattended, proceed from tool schemas and flag
 the gap.
 
@@ -39,7 +39,7 @@ the gap.
 | Price          | `model_run` with `dry_run=true`                                  | One 1024x1024 five-map set was 17 CU at authoring time; `width`, `height`, `maps`, `upscaleFactor`, and `numOutputs` move it |
 | Generate       | `model_run` with `wait=false`, one per family                    | Fixed `seed` per family; one `jobs_wait` over every `job_id`                                                                 |
 | Identify maps  | `asset_get` on each output                                       | `metadata.type` names the role; never rely on position                                                                       |
-| Download       | `asset_download`, then `curl -fL`                                | `textures/<family>/<role>.png`                                                                                               |
+| Download       | `asset_download` with `format="png"`, then `curl -fL`            | `textures/<family>/<role>.png`                                                                                               |
 | Apply          | [apply_materials.py](scripts/apply_materials.py) in Blender      | Manifest in [materials-manifest.md](references/materials-manifest.md); geometry hash asserted                                |
 | Film           | [film.py](scripts/film.py) `pilot`, `run`, `status`              | Config in [film-config.md](references/film-config.md); resumable                                                             |
 
@@ -87,7 +87,7 @@ contract and map them to the five roles, never the order. The roughness request 
 smoothness, and at authoring time the values were roughness (a brushed brass map read darker than a
 matte gray one), so the label is the trap, not the data: `asset_display` that map for a family whose
 finish you know before touching `roughness_is_smoothness` in the manifest, which inverts it when
-true. `asset_download` each map (PNG by default) into `textures/<family>/<role>.png`, and record
+true. `asset_download` each map with `format="png"` into `textures/<family>/<role>.png`, and record
 prompt, seed, job id, asset ids, scope pair, and the `dry_run` quote under the manifest's
 `provenance`.
 
@@ -144,8 +144,8 @@ defect that fades in mid-shot. A clean encoder log is not visual approval.
    fine mineral grain, flat, evenly lit, seamless", `seed` fixed per family; one `jobs_wait` with
    all fourteen ids until every row is complete.
 6. `asset_get` on each output to read `metadata.type`; `asset_display` the smoothness-labeled
-   plaster map to settle polarity; `asset_download` and `curl -fL` every map into
-   `textures/<family>/`.
+   plaster map to settle polarity; `asset_download` with `format="png"` and `curl -fL` every map
+   into `textures/<family>/`.
 7. Write `materials.json` (roughness ranges per family, `roughness_is_smoothness` as settled,
    `provenance` with job ids and cost) and run `apply_materials.py`; open `PATINA.blend` once.
 8. Copy [example-config.json](references/example-config.json), replace the shots with ones framed

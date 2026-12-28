@@ -10,9 +10,9 @@ license: MIT
 
 Scenario exposes a large video catalog through one MCP loop: text-to-video and image-to-video
 generators plus video-to-video editors, lipsync, upscalers, and deterministic cut/split/concat
-tools. Per-family contracts: `scenario-kling`, `scenario-veo`, `scenario-seedance`,
-`scenario-gemini-omni`, `scenario-luma-video`, `scenario-runway`, `scenario-grok-imagine-video`,
-`scenario-wan`, `scenario-minimax-video`, `scenario-vidu`.
+tools. Per-family contracts live in one skill per model family, named after it (`scenario-veo` for
+Veo). Once a member is picked, load the one skill whose description names it (none installed:
+`skill_get()` lists them), never several to compare.
 
 Connection and the core generation loop: see the `scenario` skill. If a sibling skill named here is
 missing from your available skills, load it with `skill_get` (Scenario MCP) or ask the user to
@@ -32,14 +32,15 @@ and flag the gap.
 
 ## Worked example: animate a key art still into a short ad clip
 
-1. `recommend` with the user's own words as `prompt` (the need is a capability, `img2video`); handle
-   `next_step` as the `scenario` skill directs.
-2. `model_schema_get` on the pick. Note the image field, duration options, and any last-frame
-   anchor.
+1. `recommend` with `capability="img2video"` and the user's own words as `prompt`; handle
+   `next_step` as the `scenario` skill directs, and on `no_match` stop and report.
+2. `model_schema_get` on the pick. Note the first-frame field's name (`image`, `startImage`,
+   `firstFrameImage`), duration options, and any last-frame anchor.
 3. `upload_asset` the still; it returns `asset_id="asset_abc"`.
 4. `model_run` with
-   `parameters={"image": "asset_abc", "prompt": "Close-up on the mug; slow dolly-in as steam curls through window light, shallow focus on the rim. Room tone and a soft kettle hiss, no subtitles."}`
-   and `wait=false`. Returns a `job_id`.
+   `parameters={"<first-frame field>": "asset_abc", "prompt": "Close-up on the mug; slow dolly-in as steam curls through window light, shallow focus on the rim. Room tone and a soft kettle hiss, no subtitles."}`
+   and `dry_run=true`, then again with `wait=false` instead. Unattended, bill only inside a budget
+   or count the task states; otherwise report the price and stop. The run returns a `job_id`.
 5. `jobs_wait` with `job_ids=["job_xyz"]`, re-called with `pending_job_ids` while any remain.
 6. `asset_display` the output (`asset_id`), then `asset_download` (no `format`).
 
@@ -49,16 +50,19 @@ opens (a last-frame field, where offered, how it lands, and only beside a first 
 400 `A first frame must be provided if a last frame is set`); a reference-image field carries
 identity and look without fixing any moment. So an exact opening composition goes in as a rendered
 still and a recurring character or product as references; whether one run takes both is per schema,
-and several forbid the pair. A reference-audio field is guidance the prompt has to claim: what it
-conditions (timing and energy on one family, a voice on another) and whether it rides alone or needs
-an image or video reference beside it are the family skill's contract, but on every member a track
-passed silently beside a character reference is easily ignored, so the prompt says what the track is
-for ("the reference audio is her own voice, lip-synced" for speech; the beat the cuts land on for
-music). Trained LoRAs do not ride along: at authoring time no video member took `loras`, so a custom
-style reaches video through a still generated with the LoRA and passed as the first frame or a
-reference. Iterate at the cheapest resolution tier and shortest useful `duration`, then upscale the
-keeper: a re-run at a higher tier is a new generation, since many video schemas expose no `seed` and
-none promises one reproduces a shot across tiers.
+and several forbid the pair. Trained LoRAs: at authoring time only the two MiniMax LoRA members took
+`loras`. On any other member, a custom style reaches video through a still generated with the LoRA
+and passed as the first frame or a reference. Iterate at the cheapest resolution tier and shortest
+useful `duration`, then upscale the keeper: a re-run at a higher tier is a new generation, since
+many schemas expose no `seed` and none promises one reproduces a shot across tiers.
+
+Reference audio is guidance the prompt has to claim:
+
+- The family skill says what it conditions (timing and energy, or a voice) and whether it needs an
+  image or video reference beside it.
+- A track passed silently beside a character reference is easily ignored. So the prompt names its
+  job: "the reference audio is her own voice, lip-synced" for speech, the beat the cuts land on for
+  music.
 
 ## Prompting a shot
 
@@ -68,16 +72,16 @@ skill gives. Named moves and concrete light survive generation; mood words do no
 
 Many generators return sound with the picture (dialogue, effects, ambience, sometimes a score),
 switched by `generateAudio` or `audio` where the schema has one, each with its own default; with
-none, the search hit says whether sound comes back, and the prompt is the only lever over what does.
-Effects and ambience go in plain words and dialogue in quotes, naming only what should sound: "no
-music" can trip the soundtrack's own moderation just as a named genre or instrument does (the score
-is laid once in assembly; switch the audio off when assembly supplies the whole soundtrack). When
-music leaks in anyway, re-run with the audio off and add the sound from a sound-effects or
-video-to-audio model; a member with no audio switch cannot take that re-run, so move to one that has
-one. The picture still takes exclusions, "no subtitles, no on-screen text", since a caption tool
-adds captions and removes none. Exclusions ride the prompt unless the schema has `negativePrompt`.
-Type the viewer must read is composited in assembly (`scenario-video-assembly`): generated type
-drifts.
+none, the search hit says whether sound comes back, and the prompt is the only lever over what does:
+when music would spoil the clip, pick a member with a switch. Effects and ambience go in plain words
+and dialogue in quotes, naming only what should sound: "no music" can trip the soundtrack's own
+moderation just as a named genre or instrument does (the score is laid once in assembly; switch the
+audio off when assembly supplies the whole soundtrack). When music leaks in anyway, re-run with the
+audio off and add the sound from a sound-effects or video-to-audio model; a member with no audio
+switch cannot take that re-run, so move to one that has one. The picture still takes exclusions, "no
+subtitles, no on-screen text", since a caption tool adds captions and removes none. Exclusions ride
+the prompt unless the schema has `negativePrompt`. Type the viewer must read is composited in
+assembly (`scenario-video-assembly`): generated type drifts.
 
 ## Editing existing footage
 
@@ -120,20 +124,18 @@ any trim the limits below require:
    `bounce` extend the shorter stream while `cut_off` ends at it; elsewhere a `loop` boolean loops
    the audio instead.
 
-Judge a localized talking head on a stylized character before promising it on a photoreal one.
-
 ## Duration limits
 
-An overlong reference can fail the whole run. One error named both the 30.08 second input and the
-30.0 second limit. A successful `dry_run` gives a price without guaranteeing acceptance. Read each
-audio and video input's duration from `asset_get`. Check the file field's `min_duration`,
-`max_duration`, and description. Some members state limits only in prose or omit them. Accept an
-exact minimum or maximum unless the member explicitly excludes it. For inputs over the limit, use
-the deterministic cut or split tools (`model_scenario-video-cut`, `model_scenario-video-split`,
-fixed ids for the same reason as the extractor above) before the run that enforces it, and before
-any step whose output must match the trimmed footage, such as a dub. Never send a clip below the
-minimum. Pick another member or ask for a longer source (unattended, report and stop). Never pad or
-loop the clip itself to clear a floor unless the user agrees. Recheck the duration after trimming.
+An overlong reference can fail the whole run: a 30.08 second input failed a 30.0 second limit. A
+successful `dry_run` gives a price without guaranteeing acceptance. Read each audio and video
+input's duration from `asset_get`. Check the file field's `min_duration`, `max_duration`, and
+description. Some members state limits only in prose or omit them. Accept an exact minimum or
+maximum unless the member explicitly excludes it. For inputs over the limit, use the deterministic
+cut or split tools (`model_scenario-video-cut`, `model_scenario-video-split`, fixed ids for the same
+reason as the extractor above) before the run that enforces it, and before any step whose output
+must match the trimmed footage, such as a dub. Never send a clip below the minimum. Pick another
+member or ask for a longer source (unattended, report and stop). Never pad or loop the clip itself
+to clear a floor unless the user agrees. Recheck the duration after trimming.
 
 Output floors bind as hard. The shortest clip a member renders is in its schema, as a `min` on a
 numeric `duration`, as the smallest of a `duration` enum's `allowed_values`, or as a fixed length
@@ -153,37 +155,35 @@ and keep the rest of the frame (`video` and `audio`, or `videoUrl` and `audioFil
 `text` with a voice instead of audio, never both). A still plus a track is `capability="img2video"`:
 the talking-avatar members animate the whole portrait and invent its motion, so they serve a
 portrait with no footage, or footage whose motion is disposable, and never rescue a clip whose
-lipsync failed, since the result is a different performance of a different shot. Naming lipsync as
-the capability gets re-read as one of these two, so name the input.
+lipsync failed, since the result is a different performance of a different shot.
 
 Preflight is free and decides the run. Sync members redraw pixels around the mouth they detect; a
 face that is small in frame, turned away, occluded, or blurred by motion gives them nothing to
-redraw, and the run then completes and bills with the mouth still under the new track, the failure
-users report as "no lipsync at all". `asset_display` the clip's `firstFrame` (free, from
-`asset_get`): the lips should read at display size. When they do not, crop onto the face first
-(`model_scenario-compose-video`, the compositor `scenario-video-assembly` teaches and a fixed
-first-party id like the cut tools above, or a generative reframe prompted to tighten on the speaker;
-an outpainting reframe widens the frame and shrinks the face) rather than retrying members. A crop
-lowers resolution, so read the cropped clip's width and height off `asset_get` against the member's
-floor before pricing the sync run, and upscale it or pick a member without a floor when it falls
-short. With several faces in frame, pick a member exposing speaker selection (`activeSpeaker` on one
-at authoring time) or crop to one speaker. Per-member limits sit in the schema, not the description:
-one member takes clips of 2 to 10 seconds at 720p to 1080p, others carry none; the `video` field
-carries `cost_impact: true`, so trim to the shipped range before the run (Duration limits above).
+redraw, and the run then completes and bills with the mouth still under the new track.
+`asset_display` the clip's `firstFrame` (free, from `asset_get`): the lips should read at display
+size. When they do not, crop onto the face first (`model_scenario-compose-video`, the compositor
+`scenario-video-assembly` teaches and a fixed first-party id like the cut tools above, or a
+generative reframe prompted to tighten on the speaker; an outpainting reframe widens the frame and
+shrinks the face) rather than retrying members. A crop lowers resolution, so read the cropped clip's
+width and height off `asset_get` against the member's floor before pricing the sync run, and upscale
+it or pick a member without a floor when it falls short. With several faces in frame, pick a member
+exposing speaker selection (`activeSpeaker` on one at authoring time) or crop to one speaker.
+Per-member limits sit in the schema, not the description: one member takes clips of 2 to 60 seconds
+at 720p or 1080p, others carry none; the `video` field carries `cost_impact: true`, so trim to the
+shipped range before the run (Duration limits above).
 
 Plan gating is common here: `recommend` flags such members on their ranked entry with
 `requires_plan_upgrade: true` and names the plan in `required_plan` (unless its response says plan
-gating is `_degraded`). Running one anyway returns a 403 naming the model and the plan it needs,
-which no retry clears. When choosing the model yourself, pick an unflagged member. When the user
-named a flagged one, surface the upgrade and switch only if the user (unattended: the task) agrees.
-After a 403, follow the `scenario` skill's plan entry.
+gating is `_degraded`). Running one anyway returns a 403 no retry clears. When choosing the model
+yourself, pick an unflagged member. When the user named a flagged one, surface the upgrade and
+switch only if the user (unattended: the task) agrees. After a 403, follow the `scenario` skill's
+plan entry.
 
 A completed job proves the model ran, not that the mouth moved. Before shipping, download the output
 and the source and compare frames at the same timestamps (sweep both into contact sheets locally,
 `ffmpeg -vf "fps=2"`, and read the mouth region): unchanged mouth pixels across the sweep mean the
 face was not found, and the same payload reproduces it, so change the framing or the lane rather
-than the seed. Listen as well: whether the input's own track survives is undocumented (Dubbing
-above).
+than the seed. Listen as well: the input's own track may not survive (Dubbing above).
 
 ## A whole song in one run
 
@@ -206,9 +206,8 @@ the song.
 
 ## Common mistakes
 
-- Shipping a lipsync run on the strength of its completed status: the failure mode is a still mouth
-  under the new track, so compare frames against the source first.
-- Calling `model_run` without `model_schema_get`: a payload that worked on Kling will not fit Veo.
+- Shipping a lipsync run on its completed status: the mouth can stay still, so compare frames
+  against the source first.
 - Treating search hits as stable: catalogs evolve, so re-run `search` and prefer non-deprecated hits
   (a `deprecated:<replacement_id>` tag names the successor). Families retire whole generations on
   notice, and a retired member's per-member controls (a keyframe strength, an fps enum) do not carry

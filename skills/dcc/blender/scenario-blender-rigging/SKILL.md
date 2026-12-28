@@ -207,9 +207,9 @@ export [verified], so the file looks complete.
   `VertexGroup.remove` with out-of-range indices crashes 5.2.1 [verified].
 - Setting a parent's `tail` moves a connected child's `head`; `EditBone.transform` on a connected
   group double-moves shared ends [verified]: use `transform_bones`.
-- Python drivers start with keys (0,0),(1,1); remap them (`remap_driver`). Action constraints pick
-  the action slot automatically. Only Insert Available is on by default; `keyframe_insert` from
-  Python is unaffected.
+- Python drivers start with keys (0,0),(1,1); remap them (`remap_driver`). Action constraints pick a
+  slot only when the action has one or one carries the rig's name (`action_drive(slot=)`). Only
+  Insert Available is on by default; `keyframe_insert` from Python is unaffected.
 - Custom shapes: Affect Gizmo (`use_transform_at_custom_shape`), Use As Pivot
   (`use_transform_around_custom_shape`). 5.2 adds Duplicate and Rename and Add Bone align Axes.
 
