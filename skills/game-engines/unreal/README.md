@@ -13,6 +13,7 @@ Start with the lead skill, `scenario-unreal-expert`.
 | Skill                                 | Use it when                                                                                                                                              |
 | ------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `scenario-unreal-animation`           | a UE5 task involves characters in motion: "import FBX from Maya" with a skeleton, "retarget animations", IK Rig, IK Retargeter, feet sinking or...       |
+| `scenario-unreal-cartography`         | creating or revising maps and natural environments for Unreal Engine, from a single region to an open world: terrain, water, routes, biome borders...    |
 | `scenario-unreal-cinematics`          | making a trailer, cutscene, cinematic or short film in Unreal Engine 5.8 with Sequencer: shot lists, master and shot sequences, cameras, lenses...       |
 | `scenario-unreal-expert`              | an agent drives Unreal Engine 5.8 on a Mac for any task: Editor Python (the unreal module), headless UnrealEditor-Cmd -run=pythonscript jobs, Epic's...  |
 | `scenario-unreal-gameplay`            | building or debugging UE5 gameplay: a character with double jump or dash, abilities with cooldowns, enemy AI that patrols, chases and attacks, a...      |
@@ -41,6 +42,9 @@ Start with the lead skill, `scenario-unreal-expert`.
   (`tests/OPEN_ISSUES.md` in the build project).
 - Since then, a headless UE 5.9 editor (2026-12-28) checked the water nodes and every node and link
   of the kit master, Substrate and legacy. No material has been compiled or rendered.
+- `scenario-unreal-cartography` ships a method and one sample world as data, no script. Its maps,
+  checks and layers ran offline in one project; the engine reading its layers is marked as not
+  built.
 
 ## Requirements
 
@@ -52,7 +56,7 @@ console commands, commandlets and UAT. The offline layers of the modules run wit
 ## Install
 
 ```bash
-npx skills add scenario-labs/skills --skill scenario-unreal-expert scenario-unreal-animation scenario-unreal-cinematics scenario-unreal-gameplay scenario-unreal-lighting-rendering scenario-unreal-materials scenario-unreal-performance scenario-unreal-pipeline-automation scenario-unreal-vfx scenario-unreal-world-building
+npx skills add scenario-labs/skills --skill scenario-unreal-expert scenario-unreal-animation scenario-unreal-cartography scenario-unreal-cinematics scenario-unreal-gameplay scenario-unreal-lighting-rendering scenario-unreal-materials scenario-unreal-performance scenario-unreal-pipeline-automation scenario-unreal-vfx scenario-unreal-world-building
 ```
 
 The installer puts the skills side by side, which the specialists need: they import the lead skill's

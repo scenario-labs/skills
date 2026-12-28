@@ -1,0 +1,469 @@
+{
+	"doc": "THE GROUND OF THE TERRACE COAST. reason (relief): the one reason of the whole relief. Each plateau says its cause: why its top stands at that height.",
+	"seed": 811,
+	"land": {
+		"outline": [
+			[
+				150,
+				220
+			],
+			[
+				330,
+				120
+			],
+			[
+				520,
+				170
+			],
+			[
+				700,
+				110
+			],
+			[
+				880,
+				180
+			],
+			[
+				1050,
+				140
+			],
+			[
+				1230,
+				230
+			],
+			[
+				1300,
+				420
+			],
+			[
+				1250,
+				600
+			],
+			[
+				1320,
+				780
+			],
+			[
+				1240,
+				960
+			],
+			[
+				1080,
+				1060
+			],
+			[
+				900,
+				1000
+			],
+			[
+				720,
+				1080
+			],
+			[
+				540,
+				1020
+			],
+			[
+				360,
+				1090
+			],
+			[
+				200,
+				980
+			],
+			[
+				120,
+				800
+			],
+			[
+				180,
+				620
+			],
+			[
+				100,
+				430
+			]
+		],
+		"warp_m": {
+			"swell": 60,
+			"swell_wavelength": 200,
+			"teeth": 25,
+			"teeth_wavelength": 60
+		},
+		"coves": [
+			[
+				255,
+				150,
+				60,
+				50
+			],
+			[
+				1010,
+				1080,
+				40,
+				30
+			]
+		],
+		"strand_coves": [
+			0
+		],
+		"capes": [
+			[
+				60,
+				520,
+				40,
+				30
+			]
+		],
+		"islets": [
+			[
+				40,
+				300,
+				12,
+				8
+			]
+		],
+		"islands": []
+	},
+	"relief": {
+		"reason": "A coast the sea cut in steps: at each of its old levels it left a terrace, under one bed of hard rock that the waves could not plane; the bed dips to the west, and one remnant of a higher bed stands on it.",
+		"levels": [
+			[
+				400,
+				280,
+				8,
+				400
+			],
+			[
+				900,
+				280,
+				8,
+				400
+			],
+			[
+				700,
+				800,
+				8,
+				500
+			]
+		],
+		"roll_m": 3,
+		"shore_m": 15,
+		"palette_span_m": [
+			6,
+			80
+		],
+		"plateaus": [
+			{
+				"id": "sea_terrace",
+				"top_m": 24,
+				"cause": "the terrace the sea cut at its old level of 24 m",
+				"outline": [
+					[
+						60,
+						440
+					],
+					[
+						330,
+						330
+					],
+					[
+						520,
+						380
+					],
+					[
+						700,
+						330
+					],
+					[
+						880,
+						400
+					],
+					[
+						1060,
+						360
+					],
+					[
+						1400,
+						400
+					],
+					[
+						1400,
+						1150
+					],
+					[
+						60,
+						1150
+					]
+				]
+			},
+			{
+				"id": "west_slab",
+				"top_m": 44,
+				"low_m": 18,
+				"dips_to": 270,
+				"cause": "the hard bed, west of the fault that runs under the town: it dips west with the bed and goes under the terrace",
+				"outline": [
+					[
+						200,
+						560
+					],
+					[
+						190,
+						760
+					],
+					[
+						260,
+						900
+					],
+					[
+						380,
+						880
+					],
+					[
+						390,
+						640
+					],
+					[
+						330,
+						540
+					]
+				]
+			},
+			{
+				"id": "town_bench",
+				"top_m": 44,
+				"cause": "the hard bed the sea could not plane: its top is the bed's own surface",
+				"gully_m": 30,
+				"outline": [
+					[
+						420,
+						560
+					],
+					[
+						400,
+						820
+					],
+					[
+						520,
+						940
+					],
+					[
+						760,
+						970
+					],
+					[
+						1000,
+						1010
+					],
+					[
+						1400,
+						1000
+					],
+					[
+						1400,
+						560
+					],
+					[
+						1100,
+						520
+					],
+					[
+						800,
+						560
+					],
+					[
+						600,
+						520
+					]
+				]
+			},
+			{
+				"id": "watch_table",
+				"top_m": 78,
+				"cause": "the one remnant of the upper bed, 34 m above the hard bed: what the sea left when it cut the rest away",
+				"gully_m": 25,
+				"ramps": [
+					[
+						890,
+						700
+					]
+				],
+				"outline": [
+					[
+						900,
+						620
+					],
+					[
+						880,
+						760
+					],
+					[
+						960,
+						860
+					],
+					[
+						1100,
+						850
+					],
+					[
+						1180,
+						740
+					],
+					[
+						1140,
+						630
+					],
+					[
+						1020,
+						590
+					]
+				]
+			}
+		]
+	},
+	"water": {
+		"reason": "One beck: the hard bed holds the rain, and it comes out in a spring line at the foot of the bench's south face; the beck falls over the terrace's edge to the shore.",
+		"rivers": {
+			"beck": {
+				"name": "the Beck",
+				"width_m": 5,
+				"valley_m": 2.0,
+				"cause": "the spring line at the foot of the town bench",
+				"line": [
+					[
+						640,
+						505
+					],
+					[
+						610,
+						440
+					],
+					[
+						650,
+						380
+					],
+					[
+						600,
+						310
+					],
+					[
+						640,
+						240
+					],
+					[
+						605,
+						170
+					],
+					[
+						615,
+						122
+					]
+				]
+			}
+		},
+		"lakes": [],
+		"pools": []
+	},
+	"countries": {
+		"blend_m": 70,
+		"list": {
+			"shore": {
+				"seeds": [
+					[
+						400,
+						250
+					],
+					[
+						900,
+						250
+					],
+					[
+						1150,
+						300
+					]
+				],
+				"palette": [
+					[
+						116,
+						146,
+						118
+					],
+					[
+						168,
+						178,
+						142
+					],
+					[
+						146,
+						128,
+						130
+					],
+					[
+						146,
+						152,
+						160
+					],
+					[
+						62,
+						100,
+						86
+					]
+				],
+				"heath": 0.3,
+				"rock": 0.05,
+				"forest": 0.05
+			},
+			"upland": {
+				"seeds": [
+					[
+						300,
+						750
+					],
+					[
+						650,
+						780
+					],
+					[
+						1000,
+						800
+					],
+					[
+						1200,
+						600
+					]
+				],
+				"palette": [
+					[
+						132,
+						150,
+						104
+					],
+					[
+						190,
+						186,
+						138
+					],
+					[
+						150,
+						132,
+						118
+					],
+					[
+						140,
+						142,
+						148
+					],
+					[
+						70,
+						104,
+						74
+					]
+				],
+				"heath": 0.4,
+				"rock": 0.06,
+				"forest": 0.1
+			}
+		}
+	}
+}
