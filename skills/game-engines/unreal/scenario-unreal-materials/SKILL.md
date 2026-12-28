@@ -19,7 +19,8 @@ the gap.
 
 **Status (2026-09-24):** Unreal is not installed; offline tests pass
 (`tests/code/unreal-materials/run_all.sh`, editor layer on a fake `unreal`). Every snippet is **not
-yet run in Unreal**: run P0 first. Only node links were checked, in headless UE 5.9 (2026-12-28).
+yet run in Unreal**: run P0 first. Headless UE 5.9 checked only the kit master's links and instance
+values, and the water nodes (2026-12-28).
 
 ## Stance (the expert delta)
 

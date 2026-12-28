@@ -1704,7 +1704,7 @@ def condition_finding(name, reads_ev100, condition=None, target_ev100=None, tole
     low, high = c.get("ev_range", (target, target)) if sun else (target, target)
     d = reads_ev100 - target
     ok = low - tol <= reads_ev100 <= high + tol
-    fix = ("check the sun's elevation, the clouds and the exposure; keep the sun at 120,000 lux" if sun
+    fix = ("check the sun's elevation and the clouds; keep the sun at 120,000 lux (exposure cannot move this reading)" if sun
            else "fix light values (lux, lumens) toward the condition, not the exposure")
     return _f("condition_ev", "pass" if ok else "warn",
               "%s reads EV100 %.2f vs %s target %.2f (%+.2f)" % (name, reads_ev100, condition, target, d),
