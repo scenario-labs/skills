@@ -99,10 +99,13 @@ shows geometry only, decimated to 6,000 triangles. `--stl-triangles` changes the
 
 What GitHub renders, tested on 2026-12-28:
 
-- **`stl` block in a Markdown artifact**: an orbitable viewer inside the report, signed out too. A
-  2.4 MB block (17,650 triangles) loaded in about seven seconds.
-- **HTML artifact**: the source, until a signed-in reader selects Preview. `<script>` elements do
-  not run there and network access is blocked, so a three.js or model-viewer page stays blank.
+- **`stl` block in a Markdown artifact**: an orbitable viewer inside the report, on PRs and issues.
+  A 2.4 MB block (17,650 triangles) loaded in about seven seconds.
+- **HTML artifact**: its source, until a signed-in reader selects Preview. On a PR, inline scripts
+  and WebGL then run, but every network request is blocked. On an issue, `<script>` elements do not
+  run.
+- **`.glb` attachment**: refused. `--attach` takes images and videos only.
+- **Signed out**: issue artifacts show, PR artifacts do not.
 
 If the preview cannot be built (no Blender, a failed import), keep the report local and report the
 blocker. A failed import is itself a finding.
