@@ -108,7 +108,8 @@ street lamp, not the sun. Steady street lamps take Volumetric Scattering Intensi
 in the haze (Faucher [00:13:23]; 0GYyHDuaPcg [00:12:51]); flickering ones stay at 0.
 
 Far planes (B11) take their haze from height fog density and falloff. Volumetric fog ends at its
-View Distance, 6,000 cm by default (UE 5.9 source) [added].
+View Distance: read `volumetric_fog_distance` (cm) on the scene's fog component before blaming
+either one [added].
 
 ```python
 # test: P3_exterior_rig
