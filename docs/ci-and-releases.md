@@ -156,6 +156,8 @@ pointing at this repository, and hook steps read the index through them.
     `UNTESTED` list there.
   - A partial run takes fewer runners, down to none, and skips `pnpm test:meta`.
   - `validate` checks on every PR that each shipped script has a suite.
+- `script-tests-result` passes when every planned `script-tests` job passed, or when the plan holds
+  none. Require this check in the `main` ruleset, never a `script-tests` job: their number varies.
 - `script-tests` covers two ffmpeg versions, each from its Ubuntu release's apt.
   - `ubuntu-26.04` (ffmpeg 8.0) splits the full suite across up to four parallel runners.
   - `ubuntu-24.04` (ffmpeg 6.1) uses up to two, with `SKILLS_TEST_FFMPEG_ONLY=1`: the Python modules
