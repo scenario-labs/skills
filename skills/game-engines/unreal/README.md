@@ -10,25 +10,26 @@ them. Start with the lead skill, `scenario-unreal-expert`.
 
 ## Skills
 
-| Skill                                 | Use it when                                                                                                                                         |
-| ------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `scenario-unreal-expert`              | an agent drives Unreal Engine 5.9 (or 5.8) on a Mac for any task: editing a project through Epic's Unreal MCP toolsets (list_toolsets...            |
-| `scenario-unreal-animation`           | an Unreal Engine 5.9 task (5.8 too) involves characters in motion: "import FBX from Maya" with a skeleton, "retarget animations", IK Rig, IK...     |
-| `scenario-unreal-cinematics`          | making a trailer, cutscene, cinematic or short film in Unreal Engine 5.9 (5.8 too) with Sequencer: shot lists, master and shot sequences...         |
-| `scenario-unreal-gameplay`            | building or debugging Unreal Engine 5.9 (or 5.8) gameplay: a character with double jump or dash, abilities with cooldowns, enemy AI that patrols... |
-| `scenario-unreal-lighting-rendering`  | lighting or rendering in Unreal Engine 5.9 (or 5.8): physical light units and exposure (EV100, lux, lumens), a sun, sunset or dusk rig, Lumen GI... |
-| `scenario-unreal-materials`           | an Unreal Engine 5.9 (or 5.8) task involves materials or textures: a master material and instances for a kit, Substrate or legacy, Blendable vs...  |
-| `scenario-unreal-performance`         | an Unreal Engine 5.9 (or 5.8) project misses its frame rate or stutters: "optimize to 60 fps", "we run at 38 fps", CPU or GPU bound, game or...     |
-| `scenario-unreal-pipeline-automation` | importing FBX, USD, OBJ, glTF or GLB from Maya, ZBrush, Blender or an AI generator (Scenario MCP) into Unreal Engine 5.9 or 5.8, in bulk or as...   |
-| `scenario-unreal-vfx`                 | an Unreal Engine 5.9 (or 5.8) task involves Niagara or Chaos destruction: a Niagara fireball, projectile trail, impact explosion, muzzle flash...   |
-| `scenario-unreal-world-building`      | building or fixing an Unreal Engine 5.9 or 5.8 level or open world: World Partition, OFPA, Data Layers, Level Instances, Packed Level Actors...     |
+| Skill                                 | Use it when                                                                                                                                           |
+| ------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `scenario-unreal-expert`              | an agent drives Unreal Engine 5.9 (or 5.8) on a Mac for any task: editing a project through Epic's Unreal MCP toolsets (list_toolsets...              |
+| `scenario-unreal-animation`           | an Unreal Engine 5.9 task (5.8 too) involves characters in motion: "import FBX from Maya" with a skeleton, "retarget animations", IK Rig, IK...       |
+| `scenario-unreal-cartography`         | creating or revising maps and natural environments for Unreal Engine, from a single region to an open world: terrain, water, routes, biome borders... |
+| `scenario-unreal-cinematics`          | making a trailer, cutscene, cinematic or short film in Unreal Engine 5.9 (5.8 too) with Sequencer: shot lists, master and shot sequences...           |
+| `scenario-unreal-gameplay`            | building or debugging Unreal Engine 5.9 (or 5.8) gameplay: a character with double jump or dash, abilities with cooldowns, enemy AI that patrols...   |
+| `scenario-unreal-lighting-rendering`  | lighting or rendering in Unreal Engine 5.9 (or 5.8): physical light units and exposure (EV100, lux, lumens), a sun, sunset or dusk rig, Lumen GI...   |
+| `scenario-unreal-materials`           | an Unreal Engine 5.9 (or 5.8) task involves materials or textures: a master material and instances for a kit, Substrate or legacy, Blendable vs...    |
+| `scenario-unreal-performance`         | an Unreal Engine 5.9 (or 5.8) project misses its frame rate or stutters: "optimize to 60 fps", "we run at 38 fps", CPU or GPU bound, game or...       |
+| `scenario-unreal-pipeline-automation` | importing FBX, USD, OBJ, glTF or GLB from Maya, ZBrush, Blender or an AI generator (Scenario MCP) into Unreal Engine 5.9 or 5.8, in bulk or as...     |
+| `scenario-unreal-vfx`                 | an Unreal Engine 5.9 (or 5.8) task involves Niagara or Chaos destruction: a Niagara fireball, projectile trail, impact explosion, muzzle flash...     |
+| `scenario-unreal-world-building`      | building or fixing an Unreal Engine 5.9 or 5.8 level or open world: World Partition, OFPA, Data Layers, Level Instances, Packed Level Actors...       |
 
 ## Status
 
-- 10 skills (the lead `scenario-unreal-expert` and 9 specialists) written from 115 expert videos (77
-  h) and 82 official documentation pages, each with references and a `ue_<domain>.py` module. The
-  lead carries the shared toolkit (`ue_env`, `ue_run`, `ue_remote`, `ue_review`, `ue_audit`,
-  `ue_stat`, `ue_mcp`).
+- 10 of the 11 skills (the lead `scenario-unreal-expert` and 9 specialists) were written from 115
+  expert videos (77 h) and 82 official documentation pages, each with references and a
+  `ue_<domain>.py` module. The lead carries the shared toolkit (`ue_env`, `ue_run`, `ue_remote`,
+  `ue_review`, `ue_audit`, `ue_stat`, `ue_mcp`).
 - **Unreal Engine 5.9.0 pass (2026-12-28)**, launcher build, macOS on Apple Silicon. The toolset
   catalog was regenerated from the live server (119 toolsets, 2,354 tools), and the skills' code was
   run again in the engine. Each skill's Status line names what ran and what did not.
@@ -46,6 +47,9 @@ them. Start with the lead skill, `scenario-unreal-expert`.
   direction, not a statistic. They were not repeated for 5.9.
 - **Tests:** `tests/scenario-unreal-expert/` covers the shared modules and each specialist's module
   without an engine, with fake `unreal` modules and a local HTTP server.
+- `scenario-unreal-cartography`, added later, ships a method and one sample world as data, no
+  script. Its maps, checks and layers ran offline in one project; the engine reading its layers is
+  marked as not built. The 5.9.0 pass above does not cover it.
 
 ## Requirements
 
@@ -61,7 +65,7 @@ console commands, commandlets and UAT.
 ## Install
 
 ```bash
-npx skills add scenario-labs/skills --skill scenario-unreal-expert scenario-unreal-animation scenario-unreal-cinematics scenario-unreal-gameplay scenario-unreal-lighting-rendering scenario-unreal-materials scenario-unreal-performance scenario-unreal-pipeline-automation scenario-unreal-vfx scenario-unreal-world-building
+npx skills add scenario-labs/skills --skill scenario-unreal-expert scenario-unreal-animation scenario-unreal-cartography scenario-unreal-cinematics scenario-unreal-gameplay scenario-unreal-lighting-rendering scenario-unreal-materials scenario-unreal-performance scenario-unreal-pipeline-automation scenario-unreal-vfx scenario-unreal-world-building
 ```
 
 The installer puts the skills side by side, which the specialists need: they import the lead skill's

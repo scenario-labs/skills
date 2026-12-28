@@ -1,0 +1,19 @@
+{
+	"doc": "THE RESOURCE SPOTS of the advanced resources, by corner: a corner is two to four spots. The basic resources are spread by the biome's own rules and are no part of the map.",
+	"corners": [
+		{
+			"id": "east_ore",
+			"resource": "ore",
+			"spots": [
+				[
+					1150,
+					330
+				],
+				[
+					1200,
+					390
+				]
+			]
+		}
+	]
+}
