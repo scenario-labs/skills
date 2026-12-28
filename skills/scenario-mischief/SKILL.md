@@ -38,7 +38,7 @@ Pick something else when the shot needs any of these:
 - **Fast motion**: action, sport, dance, combat, whip pans. In testing, people and objects morphed
   and changed shape on both members.
 - **An object that turns or rotates**: a product turntable, a spinning prop. In testing, objects
-  changed shape on Mischief 1.
+  changed shape on Mischief 1. Mischief 2 was not tested on this: expect the same.
 - **Readable words or numbers, from text alone**: they came out wrong in Mischief 2 text-to-video. A
   calm shot with the sign left blank still fits: composite the words afterwards
   (`scenario-text-overlay`, `scenario-video-assembly`).
@@ -47,8 +47,9 @@ Pick something else when the shot needs any of these:
   testing.
 - **A ratio other than 16:9 or 9:16, or more than 768p from the generator.**
 - **Reference images**: neither member lists them.
-- **An edit of existing footage**: neither member lists it. Skip `recommend` here: trims, grades and
-  effects are `scenario-video-editing`, a restyle is `scenario-video`.
+- **An edit of existing footage**: neither member lists it. Trims, grades and effects are
+  `scenario-video-editing`. A restyle is `scenario-video`, which finds a model with `recommend` and
+  `capability` `video2video`.
 
 For the others, call `recommend` with the user's own words and `capability` `img2video` or
 `txt2video`, and handle `next_step` as the `scenario` skill directs. Set `priority="cost"` when the
@@ -90,8 +91,8 @@ At authoring time; `model_schema_get` is the contract:
   - The face survives that crop: send the image as is. Paying for a centered crop first changes
     nothing.
   - It does not: expand the still to 16:9, or to 9:16 for a vertical Mischief 2 clip
-    (`scenario-image-editing`). At authoring time that edit was quoted above a Mischief 1 clip, so
-    price both.
+    (`scenario-image-editing`, Photoroom Expand at authoring time). That edit was quoted above a
+    Mischief 1 clip, so price both.
   - No Scenario tool crops around a chosen point at authoring time. An off-center crop has to be
     made before the upload.
   - `imageTransform` `resize` keeps the whole image but stretches it.
@@ -102,7 +103,7 @@ At authoring time; `model_schema_get` is the contract:
   `original` kept it both times.
 - **Keep objects facing the camera.** Use a slow push-in instead of turning them.
 - **For a start and end image, keep the two close**: same subject, framing and light. A large change
-  in a short clip is fast motion.
+  in a short clip is fast motion. One view going from day to dusk ran clean at 5 s with `original`.
 - **Plan the sound separately.** On Mischief 2, set `generateAudio=false` (it saves nothing), then
   add effects, voice or music with `scenario-audio`.
 - **Price with `dry_run`.** Cost rises with length on both members, and with `resolution` on
@@ -132,7 +133,9 @@ fits Mischief 1.
    upload. Then `jobs_wait` with the job id, re-called with `pending_job_ids` until none remain,
    never a second `model_run`.
 6. `asset_display` the clip. Watch the eyes, teeth, hands and object outlines from first frame to
-   last. If the face changes shape, ask for less movement once, then switch models.
+   last. If the face changes shape, ask for less movement once, then switch models. Time each beat
+   too: in three `original` takes of this prompt, the blink ran from under half a second to over a
+   second.
 
 ## Common mistakes
 
