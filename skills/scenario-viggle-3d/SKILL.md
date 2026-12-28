@@ -158,8 +158,10 @@ check only when the brief depends on that property.
 - Whether any mesh came along (`rig: "mixamo"`, GLB and FBX: yes, a template figure).
 - One `mixamo` FBX at `targetFps` 24, read at authoring time:
   - It was ASCII. Blender's `import_scene.fbx` refuses that; `bpy.ops.wm.fbx_import` opens it.
+    `asset_download` with `format: "glb"` failed on it too: for a GLB, set `outputFormat: "glb"` in
+    the run.
   - The keys were 1/24 s apart but the header said 30 fps, so Blender placed them on fractional
-    frames. Set the scene to 24 fps and scale the keys by 24/30.
+    frames. Set the scene to 24 fps and scale the keys by 24/30 around frame 1.
   - It held 65 `mixamorig:` bones, end bones and fingers included. The schema says 50 joints.
 - Each requested action in the motion data (Hips translation Y rises and returns for a jump, one arm
   rotates far from frame 0 for a raised hand; a jump is the usual missing one), only when the brief

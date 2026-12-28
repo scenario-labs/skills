@@ -128,7 +128,7 @@ Limits that decide usability:
 - **Export.** Rodin gives GLB, FBX, or USDZ, Viggle GLB or FBX, Cartwheel seven targets including
   Unreal, Maya, and Roblox, Kimodo BVH, builders seven formats plus a Blender file. Tripo, Meshy,
   and Uthana have no format field: `asset_get` the result and convert with `asset_download` `format`
-  (it resampled a walk to 24 fps) or in a DCC.
+  (it can resample the clip) or in a DCC.
 
 ## Rigging member or 3D builder
 
