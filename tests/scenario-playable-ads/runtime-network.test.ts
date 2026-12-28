@@ -299,6 +299,229 @@ describe("cta", () => {
   });
 });
 
+// A touch grants user activation on release, not on press: a store opened on pointerdown can be
+// refused by the browser's popup blocker.
+describe("store button on release", () => {
+  const PILL: [number, number] = [180, 75];
+  const PLAY: [number, number] = [100, 400];
+
+  // the pill at client 100..260 x 50..100, and a game that records its own input
+  async function withPill(
+    network: string,
+    win: Record<string, unknown> = {},
+    cfg: Record<string, unknown> = {},
+    extra: Record<string, unknown> = {},
+  ) {
+    const env = await loadRuntime({ network, win });
+    const game = await boot(
+      env,
+      cfg,
+      makeGame({
+        draw: (c: unknown) => env.PA.draw.ctaPill(c, 200, 100, 320, 100),
+        ...extra,
+      }),
+    );
+    env.win.open.mockReturnValue({}); // the tab opened
+    env.frame(16);
+    return { env, game };
+  }
+
+  it("opens the store on pointerup, never on pointerdown", async () => {
+    const { env, game } = await withPill("web");
+    env.pointer("pointerdown", ...PILL);
+    expect(env.win.open).not.toHaveBeenCalled();
+    expect(env.events("cta")).toEqual([]);
+    env.pointer("pointerup", ...PILL);
+    expect(env.win.open).toHaveBeenCalledTimes(1);
+    expect(env.win.open).toHaveBeenCalledWith(STORE.android, "_blank");
+    expect(env.events("cta")[0].data).toEqual({
+      network: "web",
+      source: "pill",
+    });
+    env.pointer("pointerup", ...PILL); // one press opens the store once
+    expect(env.win.open).toHaveBeenCalledTimes(1);
+    expect(game.onDown).not.toHaveBeenCalled();
+    expect(game.onUp).not.toHaveBeenCalled();
+  });
+
+  it("gameplay still gets pointerdown at once", async () => {
+    const { env, game } = await withPill("web");
+    env.pointer("pointerdown", ...PLAY);
+    expect(game.onDown).toHaveBeenCalledTimes(1);
+    env.pointer("pointerup", ...PILL); // a drag that ends on the pill is not a tap on it
+    expect(game.onUp).toHaveBeenCalledTimes(1);
+    expect(env.win.open).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ["meta", "FbPlayableAd", "onCTAClick"],
+    ["moloco", "FbPlayableAd", "onCTAClick"],
+    ["google", "ExitApi", "exit"],
+    ["mintegral", "", "install"],
+    ["pangle", "", "openAppStore"],
+    ["liftoff", "parent", "postMessage"],
+    ["applovin", "mraid", "open"],
+    ["unity", "mraid", "open"],
+    ["mraid", "mraid", "open"],
+    ["chartboost", "mraid", "open"],
+    ["ironsource", "dapi", "openStoreUrl"],
+  ])("%s calls its own bridge on release", async (network, obj, fn) => {
+    const call = vi.fn();
+    const base = obj === "mraid" ? fakeMraid() : {};
+    const win = obj ? { [obj]: { ...base, [fn]: call } } : { [fn]: call };
+    const { env } = await withPill(network, win);
+    env.tap(...PLAY); // strict networks: the first tap, and a real move
+    env.pointer("pointerdown", ...PILL);
+    expect(call).not.toHaveBeenCalled();
+    env.pointer("pointerup", ...PILL);
+    expect(call).toHaveBeenCalledTimes(1);
+    expect(env.win.open).not.toHaveBeenCalled();
+  });
+
+  it("a press the strict rules hold opens nothing on release", async () => {
+    const mraid = fakeMraid();
+    const { env } = await withPill("applovin", { mraid });
+    env.pointer("pointerdown", ...PILL, 1); // the first tap
+    env.tap(...PLAY, 2); // a move by another finger does not unlock a press made before it
+    env.pointer("pointerup", ...PILL, 1);
+    expect(mraid.open).not.toHaveBeenCalled();
+    expect(env.events("ctaHeld")).toHaveLength(1);
+    env.tap(...PILL);
+    expect(mraid.open).toHaveBeenCalledTimes(1);
+  });
+
+  it("keeps the store-open cap, and gives a blocked popup's slot back", async () => {
+    const { env } = await withPill(
+      "web",
+      {},
+      { ctaPolicy: { storeOpenCap: 1 } },
+    );
+    env.win.open.mockReturnValueOnce(null);
+    env.tap(...PILL); // blocked
+    env.tap(...PILL); // opens
+    env.tap(...PILL); // capped
+    expect(env.win.open).toHaveBeenCalledTimes(2);
+    expect(env.events("ctaCapped")).toHaveLength(1);
+  });
+
+  it("opens nothing when the finger slides off or the browser takes the pointer", async () => {
+    const { env } = await withPill("web");
+    env.pointer("pointerdown", ...PILL);
+    env.pointer("pointerup", ...PLAY);
+    env.pointer("pointerdown", ...PILL);
+    env.pointer("pointercancel", ...PILL);
+    env.pointer("pointerup", ...PILL);
+    expect(env.win.open).not.toHaveBeenCalled();
+    env.pointer("pointerdown", 258, 75); // near the edge: a fingertip rolls a little
+    env.pointer("pointerup", 266, 75);
+    expect(env.win.open).toHaveBeenCalledTimes(1);
+  });
+
+  it("forgets a press whose release never came", async () => {
+    const { env } = await withPill("web");
+    env.pointer("pointerdown", ...PILL);
+    env.pointer("pointerdown", ...PLAY); // the same pointer again: its release was lost
+    env.pointer("pointerup", ...PILL);
+    expect(env.win.open).not.toHaveBeenCalled();
+  });
+
+  it("opens nothing on release while the container or the browser hides the ad", async () => {
+    const mraid = fakeMraid();
+    const { env } = await withPill("mraid", { mraid });
+    env.tap(...PLAY);
+    env.pointer("pointerdown", ...PILL);
+    mraid.fire("viewableChange", false);
+    env.pointer("pointerup", ...PILL);
+    mraid.fire("viewableChange", true);
+    env.pointer("pointerdown", ...PILL);
+    env.doc.hidden = true;
+    env.doc.fire("visibilitychange");
+    env.pointer("pointerup", ...PILL);
+    expect(mraid.open).not.toHaveBeenCalled();
+    env.doc.hidden = false;
+    env.doc.fire("visibilitychange");
+    env.tap(...PILL);
+    expect(mraid.open).toHaveBeenCalledTimes(1);
+  });
+
+  it("a second finger opens the store while the first one plays", async () => {
+    const { env, game } = await withPill("web");
+    env.pointer("pointerdown", ...PLAY, 7);
+    env.pointer("pointerdown", ...PILL, 8);
+    env.pointer("pointerup", ...PLAY, 7); // the playing finger's release is not the button's
+    expect(env.win.open).not.toHaveBeenCalled();
+    expect(game.onUp).toHaveBeenCalledTimes(1);
+    env.pointer("pointerup", ...PILL, 8);
+    expect(env.win.open).toHaveBeenCalledTimes(1);
+  });
+
+  it("a second finger that slides off the button leaves the first one's press alone", async () => {
+    const { env } = await withPill("web");
+    env.pointer("pointerdown", ...PILL, 7);
+    env.pointer("pointerdown", ...PILL, 8);
+    env.pointer("pointerup", ...PLAY, 8);
+    expect(env.win.open).not.toHaveBeenCalled();
+    env.pointer("pointerup", ...PILL, 7);
+    expect(env.win.open).toHaveBeenCalledTimes(1);
+  });
+
+  it("a hide between press and release drops the press, even when the ad shows again", async () => {
+    const mraid = fakeMraid();
+    const { env } = await withPill("mraid", { mraid });
+    env.tap(...PLAY);
+    env.pointer("pointerdown", ...PILL);
+    mraid.fire("viewableChange", false);
+    mraid.fire("viewableChange", true);
+    env.pointer("pointerup", ...PILL);
+    env.pointer("pointerdown", ...PILL);
+    for (const hidden of [true, false]) {
+      env.doc.hidden = hidden;
+      env.doc.fire("visibilitychange");
+    }
+    env.pointer("pointerup", ...PILL);
+    expect(mraid.open).not.toHaveBeenCalled();
+    env.tap(...PILL);
+    expect(mraid.open).toHaveBeenCalledTimes(1);
+  });
+
+  it("Replay drops a press held on the old end card", async () => {
+    const { env } = await withPill("web");
+    env.PA.emit("endcard");
+    env.pointer("pointerdown", ...PILL, 7);
+    env.PA.emit("replay"); // another finger's tap on Replay
+    env.pointer("pointerup", ...PILL, 7);
+    expect(env.win.open).not.toHaveBeenCalled();
+  });
+
+  it("the end card and a game's own CTA wait for the release too", async () => {
+    const env = await loadRuntime({ network: "web" });
+    env.win.open.mockReturnValue({});
+    let own = false;
+    await boot(
+      env,
+      {},
+      makeGame({
+        draw: (c: unknown) => env.PA.drawEndCard(c, {}),
+        onDown: () => own && env.PA.net.cta("mine"),
+      }),
+    );
+    env.frame(16);
+    env.pointer("pointerdown", 180, 100); // the hero area
+    expect(env.win.open).not.toHaveBeenCalled();
+    env.pointer("pointerup", 180, 100);
+    expect(env.win.open).toHaveBeenCalledTimes(1);
+    own = true;
+    env.pointer("pointerdown", 20, 600); // below the buttons: the game's onDown
+    expect(env.win.open).toHaveBeenCalledTimes(1);
+    env.pointer("pointerup", 20, 600);
+    expect(env.win.open).toHaveBeenCalledTimes(2);
+    expect(env.events("cta").map((e: any) => e.data.source)).toEqual([
+      "endcard",
+      "mine",
+    ]);
+  });
+});
+
 describe("end and retry signals", () => {
   it("signals gameEnd once per round and gameRetry only after an end", async () => {
     const gameEnd = vi.fn(),

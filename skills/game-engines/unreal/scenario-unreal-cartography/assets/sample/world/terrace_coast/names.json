@@ -1,0 +1,184 @@
+{
+	"doc": "The names of the Terrace Coast, in their languages.",
+	"labels": {
+		"list": [
+			{
+				"text": {
+					"fr": "C O T E   D E S   T E R R A S S E S",
+					"en": "T E R R A C E   C O A S T"
+				},
+				"at": [
+					700,
+					1180
+				],
+				"style": "far"
+			},
+			{
+				"text": {
+					"fr": "la Ville des Marches",
+					"en": "Steps Town"
+				},
+				"at": [
+					630,
+					812
+				],
+				"style": "town"
+			},
+			{
+				"text": {
+					"fr": "la Table du guet",
+					"en": "the Watch Table"
+				},
+				"at": [
+					1030,
+					790
+				],
+				"style": "key",
+				"anchor": "ma"
+			},
+			{
+				"text": {
+					"fr": "la Vieille Tour",
+					"en": "the Old Tower"
+				},
+				"at": [
+					1120,
+					270
+				],
+				"style": "key"
+			},
+			{
+				"text": {
+					"fr": "greve d'arrivee",
+					"en": "arrival strand"
+				},
+				"at": [
+					250,
+					215
+				],
+				"style": "note"
+			},
+			{
+				"text": {
+					"fr": "le Ru",
+					"en": "the Beck"
+				},
+				"at": [
+					660,
+					420
+				],
+				"style": "river"
+			},
+			{
+				"text": {
+					"fr": "zone sans ennemi",
+					"en": "zone with no enemy"
+				},
+				"at": [
+					290,
+					388
+				],
+				"style": "note"
+			}
+		]
+	},
+	"legend": {
+		"title": {
+			"fr": "Legende",
+			"en": "Legend"
+		},
+		"countries_title": {
+			"fr": "Les pays, par leur sol",
+			"en": "The countries, by their ground"
+		},
+		"countries": {
+			"terrace_coast/shore": {
+				"fr": "Le rivage : herbe rase, sable",
+				"en": "The shore: short grass, sand"
+			},
+			"terrace_coast/upland": {
+				"fr": "Le haut : lande",
+				"en": "The upland: heath"
+			}
+		},
+		"grounds": {
+			"wood": {
+				"fr": "Bois",
+				"en": "Woods"
+			},
+			"beach": {
+				"fr": "Greve",
+				"en": "Strand"
+			},
+			"cliff": {
+				"fr": "Falaise, paroi",
+				"en": "Cliff, rock face"
+			},
+			"fresh": {
+				"fr": "Eau douce",
+				"en": "Fresh water"
+			},
+			"sea": {
+				"fr": "Mer",
+				"en": "Sea"
+			},
+			"mist": {
+				"fr": "Sol qui attend, dans la brume",
+				"en": "Ground that waits, in the mist"
+			}
+		},
+		"signs": {
+			"elite": {
+				"fr": "Elite et ses gardes",
+				"en": "Elite and its guards"
+			},
+			"group": {
+				"fr": "Camp d'elite (pour un groupe)",
+				"en": "Elite camp (for a group)"
+			},
+			"view": {
+				"fr": "Belvedere",
+				"en": "Viewpoint"
+			},
+			"ford": {
+				"fr": "Gue",
+				"en": "Ford"
+			}
+		},
+		"harvest": {
+			"ore": {
+				"fr": "Minerai (un coin de 2 a 4)",
+				"en": "Ore (a corner of 2 to 4)"
+			}
+		},
+		"notes": [
+			{
+				"fr": "Region d'exemple, un brouillon.",
+				"en": "A sample region, a draft."
+			},
+			{
+				"fr": "Niveaux : 8, 24, 44, 78 m.",
+				"en": "Levels: 8, 24, 44, 78 m."
+			},
+			{
+				"fr": "Tirets verts : zone sans ennemi.",
+				"en": "Green dashes: zone with no enemy."
+			}
+		],
+		"cartouche": {
+			"at": [
+				-100,
+				0
+			],
+			"title": {
+				"fr": "La Cote des Terrasses",
+				"en": "The Terrace Coast"
+			},
+			"sub": {
+				"fr": "region 1  -  niveaux 1 a 6",
+				"en": "region 1  -  levels 1 to 6"
+			},
+			"bar_m": 100
+		}
+	}
+}
