@@ -107,6 +107,9 @@ the key camera's angle to the light: near 0.9 looking into it, near 0 for shafts
 street lamp, not the sun. Steady street lamps take Volumetric Scattering Intensity above 1 for halos
 in the haze (Faucher [00:13:23]; 0GYyHDuaPcg [00:12:51]); flickering ones stay at 0.
 
+Far planes (B11) take their haze from height fog density and falloff. Volumetric fog ends at its
+View Distance, 6,000 cm by default (UE 5.9 source) [added].
+
 ```python
 # test: P3_exterior_rig
 # status: not yet run in Unreal 5.8; test: job_procedures_snippets.py (block P3_exterior_rig)

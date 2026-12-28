@@ -239,8 +239,9 @@ been compiled or rendered yet: compile on a scratch material first.
   (`MaterialExpressionSingleLayerWaterMaterialOutput`). Its pins include ScatteringCoefficients and
   AbsorptionCoefficients, in 1/cm.
 - **Substrate on:** the Substrate Single Layer Water BSDF node
-  (`MaterialExpressionSubstrateSingleLayerWaterBSDF`) into Front Material instead. It takes
-  WaterAlbedo and WaterExtinction (1/cm). Both default to 0, which is perfectly clear water.
+  (`MaterialExpressionSubstrateSingleLayerWaterBSDF`) into Front Material instead. Beside Normal,
+  Roughness and Specular it takes WaterAlbedo and WaterExtinction (1/cm). Both default to 0, which
+  is perfectly clear water.
 - **Ripples come from the Normal, not Roughness.** Lumen traces this water as a perfect mirror by
   default (Campbell [BKaAzhMHJZ0 00:20:24]). On a Blendable GBuffer it does so whatever the
   material's Roughness (5.9 shader source, `ApplySmoothBias` in `LumenReflectionCommon.ush`). Moving
