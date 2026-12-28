@@ -44,7 +44,7 @@ test("no history distributes jobs evenly in stable path order", async () => {
   ];
   assert.deepEqual(balance(targets), expected);
   assert.deepEqual(
-    balance(targets.reverse(), { deleted: 100 }, true),
+    balance(targets.reverse(), { deleted: 100 }, [0, 60, 40]),
     expected,
   );
 });
@@ -57,7 +57,7 @@ test("long jobs run first and the least loaded runner takes the next job", () =>
     ["c", "e"],
     ["b", "d"],
   ]);
-  assert.deepEqual(balance(targets, times, true), [
+  assert.deepEqual(balance(targets, times, [0, 60, 40]), [
     ["a", "f"],
     ["c", "d"],
     ["b", "e"],
@@ -70,4 +70,12 @@ test("new modules use the median and an obsolete path never enters the queue", (
   const queues = balance(targets, times);
   assert.deepEqual(queues, [["slow"], ["new", "fast"], ["medium", "other"]]);
   assert.deepEqual(queues.flat().sort(), targets.sort());
+});
+
+test("the reserve sets how many shards share the jobs", () => {
+  const times = { a: 200, b: 140, c: 120, d: 60, e: 40, f: 20 };
+  assert.deepEqual(balance(Object.keys(times), times, [0, 0]), [
+    ["a", "d", "e"],
+    ["b", "c", "f"],
+  ]);
 });
