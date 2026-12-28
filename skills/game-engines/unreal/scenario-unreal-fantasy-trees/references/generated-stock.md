@@ -3,8 +3,8 @@
 Read this when the stock comes from an image-to-3D model. Such a mesh gives a convincing mass and
 silhouette. It is not a finished surface: the bark reads as stripes or clay at arm's length, the
 roots end in midair and hidden shells waste triangles. Everything below ran offline on two stocks of
-45 m from two different makers. The engine side (tessellation, wind, collision, frame cost) was not
-tested, and limbs were not checked from closer than 6 m.
+45 m from two different makers, with limbs checked no closer than 6 m. What the engine then asks
+(leaves far away, cuts between pieces, collision) is in [the engine rules](giant-in-engine.md).
 
 ## Judge the raw mesh for what it can give
 
