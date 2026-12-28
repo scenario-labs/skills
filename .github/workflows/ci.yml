@@ -334,7 +334,13 @@ jobs:
           merge-multiple: true
           path: coverage
       - name: Combine Python coverage and check both reports
+        env:
+          MATRIX: ${{ needs.test-plan.outputs.matrix }}
         run: |
+          # A missing shard would lower the figures without an error.
+          for shard in $(jq '.[] | select(.os == "ubuntu-26.04") | .shard' <<< "$MATRIX"); do
+            test -s "coverage/python-$shard"
+          done
           python -m coverage combine coverage/python-*
           python -m coverage report --format=markdown >> "$GITHUB_STEP_SUMMARY"
           python -m coverage xml -o coverage/python.xml
