@@ -47,6 +47,10 @@ height, step, jump, steepest slope, and its camera arm if it has one.
 
 **Read the slopes on the real ground** for the traps: a height grid smooths a bank (section 3).
 
+**Test the walker before you trust it.** Plant a pen with no way out and a wall to fall from: the
+check must find the pen, and the body must fall. One walker crept up banks too steep to climb and
+never fell off a wall: its "nothing traps" proved little.
+
 **Ask the ground in data, before anything is laid.** The plan holds a list: each bed with its level,
 its edge and what holds its side, each bank, each yard kept clear, each way that moves, each view to
 open, all with a reason. The map's owner answers it, the ground is generated, and then:
@@ -68,6 +72,7 @@ scale; no light, no plant, no rock. Put a red person of the body's height in eac
 
 ## 3. One walk in the engine
 
+Start it only once every offline check passes: a run started on a failed offline walk was lost.
 Stand the volumes solid in an uncooked run with nothing saved, take the enemies off, 14 views at
 most. Then walk with the strict rule: a point taken within 65 cm in plan and on its own floor, no
 jump, stop on a snag, feet and camera written at each point. 60 cm in height told one floor from
@@ -97,8 +102,9 @@ character**, not at the point asked: one stair read 59 cm off by the point, 13 b
    checksums of the project's content and of `Saved/SaveGames` before and after.
 
 **Play can write a save by itself**, when the game autosaves. With `-saveddirsuffix=GrayWalk1` the
-run writes to `Saved_GrayWalk1` and leaves the user's `Saved` alone. Take a new suffix for each
-walk, or it loads the save of the last one. Name these folders in the report and never commit them.
+run writes its saves to `Saved_GrayWalk1`, and the user's `Saved/SaveGames` stays as it was. Take a
+new suffix for each walk, or it loads the save of the last one. The editor may still add a settings
+file under `Saved/UnrealBuildTool`. Name what was added in the report and never commit it.
 
 The flag does not hold what the game writes elsewhere: a server, a cloud save, a path of its own.
 Before the walk, look for such writes in the project's code and plugins. If you find one, or cannot
