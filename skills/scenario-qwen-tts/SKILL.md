@@ -14,16 +14,16 @@ direction: the current members perform bracket tags written in the script and fo
 `instruction` in plain words. Treat `model_schema_get` as the contract; voice and language lists
 differ per member.
 
-| Job                                         | Member              | Trigger                                  |
-| ------------------------------------------- | ------------------- | ---------------------------------------- |
-| Acted line or narration, multilingual voice | Plus                | `text`, `voice`, optional `instruction`  |
-| Drafts, bulk lines, wide language coverage  | Flash               | same fields, larger `voice` list         |
-| Narration in a Chinese dialect              | Flash               | multilingual `voice` plus a dialect code |
-| Shift delivery inside one take              | Plus, Flash         | bracket tags in `text`                   |
-| Laugh, sigh, or cough inside a line         | Plus, Flash         | sound tags in `text`                     |
-| Exact pauses and pronunciation              | Plus, Flash         | `enableSsml` with an SSML document       |
-| Reroll a line, or repeat a plain one        | Plus, Flash         | `seed` (see Draft to final)              |
-| Plain read by a named preset voice          | previous generation | `text`, `voice`, `language`              |
+| Job                                         | Member              | Trigger                                   |
+| ------------------------------------------- | ------------------- | ----------------------------------------- |
+| Acted line or narration, multilingual voice | Plus                | `text`, `voice`, optional `instruction`   |
+| Drafts, bulk lines, wide language coverage  | Flash               | same fields, larger `voice` list          |
+| Narration in a Chinese dialect              | Flash               | multilingual `voice` plus a dialect code  |
+| Shift delivery inside one take              | Plus, Flash         | bracket tags in `text`                    |
+| Laugh, sigh, or cough inside a line         | Plus, Flash         | sound tags in `text`                      |
+| Exact pauses and pronunciation              | Plus, Flash         | `enableSsml` with an SSML document        |
+| Another read of a line                      | Plus, Flash         | reword `instruction` (see Draft to final) |
+| Plain read by a named preset voice          | previous generation | `text`, `voice`, `language`               |
 
 Connection and the core loop: see the `scenario` skill in this repo; model-agnostic audio work: the
 `scenario-audio` skill. If a sibling skill named here is missing from your available skills, load it
@@ -58,7 +58,7 @@ Fields shared by Plus and Flash:
 - `format`: mp3, wav, or opus (in an OGG file). `sampleRate` (8000 to 48000, a closed list) defaults
   to 24 kHz, 48 kHz for Opus. Opus rejects 22.05 and 44.1 kHz.
 - `seed` (0 to 65535): the schema says the same seed, text, voice, and settings give the same audio.
-  At authoring time that held only for plain lines on Plus (see Draft to final).
+  Tests at authoring time did not bear this out (see Draft to final).
 
 The previous-generation member has `text`, `voice`, and `language` only: use it when a production
 already cast one of its named voices, never as the default.
@@ -96,24 +96,27 @@ taken from a document.
 - One voice per run. A dialogue is one run per speaker, then an assembly step.
 
 The named presets of the previous generation are not valid on Plus or Flash. So a voice cast there
-cannot read a dialect by code, take tags or an `instruction`, or repeat a line by `seed`. When the
-script needs one of those, recast the part on a multilingual voice and tell the user. When the voice
-matters more, keep it and archive the approved files.
+cannot read a dialect by code, and takes no tags or `instruction`. When the script needs one of
+those, recast the part on a multilingual voice and tell the user. When the voice matters more, keep
+it and archive the approved files.
 
 ## Draft to final
 
-Audition a short excerpt on Flash, then fix `voice`, `instruction`, tags, and a `seed`. Move to Plus
-only when the chosen voice is one of the four multilingual ones; the schema does not say a voice
-sounds identical on both tiers, so re-check the first line. To redo one line, rerun it alone with a
-new `seed`; the opening can stay the same and only the later part change.
+Audition a short excerpt on Flash, then fix `voice`, `instruction`, and tags. Move to Plus only when
+the chosen voice is one of the four multilingual ones; the schema does not say a voice sounds
+identical on both tiers, so re-check the first line. To redo one line, rerun it alone.
 
-**Keep the file of every take you approve: the seed is not a backup.** Identical payloads sent twice
-at authoring time:
+**The seed neither repeats nor rerolls a take. Keep the file of every take you approve.** Measured
+at authoring time, sample by sample:
 
-- Plus, plain `text`, no tags and no `instruction`: identical sample for sample in 3 pairs of 3.
-- Plus, with tags and an `instruction`: a different take in 2 pairs of 2, up to 0.6 s apart, one
-  without its sigh.
-- Flash: a different take in 2 pairs of 2, plain or tagged.
+- A plain line on Plus came back identical with seed 7, 21, 40000, and none. A new seed buys the
+  same audio again. On Flash, one seed gave two takes of the same plain line.
+- A line with tags and an `instruction` varied from run to run on both members, whatever the seed.
+  Seed 7 gave two takes 0.6 s apart, one without its sigh. Once, seeds 7 and 21 gave the same take.
+
+For another read, reword the `instruction`, or change the tags or `speed`. Then compare the decoded
+audio with the first take (`ffmpeg -i take.wav -f md5 -`) before you offer it as a choice: the files
+themselves can differ while the audio is the same.
 
 Verify the words before assembly (see Check the result).
 
@@ -143,28 +146,28 @@ Plus, for an acted line on a multilingual voice.
    time: re-discover each session). No hit: stop and report.
 2. `model_schema_get` with that id: read the `voice` and `language` values.
 3. `model_run` with that `model_id`, `dry_run=true`, and
-   `parameters={"text": "[whispers] They are still in the vault. [sighing] [very slowly] Count to ten. [excited] Now run!", "voice": "xunanchuan_v3.1", "language": "en", "instruction": "A tired veteran thief, low voice, dry humor, close to the microphone.", "format": "wav", "seed": 7}`:
+   `parameters={"text": "[whispers] They are still in the vault. [sighing] [very slowly] Count to ten. [excited] Now run!", "voice": "xunanchuan_v3.1", "language": "en", "instruction": "A tired veteran thief, low voice, dry humor, close to the microphone.", "format": "wav"}`:
    the script length sets the price. Unattended, run only inside the budget the task states;
    otherwise report the price and stop.
 4. Repeat `model_run` without `dry_run` and with `wait=false`, then `jobs_wait` with the returned
    job id, re-called with `pending_job_ids` on timeout, never a second `model_run`.
 5. `asset_display` the take with `format=json`: its transcript shows whether a tag word was spoken.
-   Download the file and keep it: a directed take may not come back from its seed. For another read,
-   change `seed` only, within the same budget.
+   Download the file and keep it: the take may not come back. For another read, reword the
+   `instruction`, within the same budget.
 
 ## Check the result
 
 Keep checks light: use what the job already returns, then one local look at the file. Run a heavier
 check only when the brief depends on that property.
 
-- `ffprobe` the format and sample rate against `format` and `sampleRate`.
+- `ffprobe` the downloaded file against `format` and `sampleRate`: `asset_display` can describe an
+  MP3 preview.
 - Words: `asset_display` with `format=json` carries an automatic transcript of a speech asset, at no
   cost: no tag or instruction word in it. Pay for a transcription (`recommend` with `audio2txt`)
   only when it is missing or doubtful.
 - Sound tags: a level or spectrogram look where the tag stands. A `[sighing]` was missing from one
   take of three.
-- `seed`: only when the brief depends on reproducibility, a second generation compared sample by
-  sample. An equal duration alone does not prove it.
+- Two takes offered as a choice: their decoded audio differs (see Draft to final).
 
 ## What you can control and keep consistent
 
@@ -176,7 +179,7 @@ check only when the brief depends on that property.
   (see Direction lives in two places).
 - **Speed, pitch, volume, language** (`speed`, `pitch`, `volume`, `language`): one read held across
   lines, numbers and symbols read the same way.
-- **Seed** (`seed`): one line rerolled with nothing else changed. To keep a line, keep its file.
+- **A kept line** (its downloaded file): no field brings a take back for certain, `seed` included.
 
 ## Related skills
 

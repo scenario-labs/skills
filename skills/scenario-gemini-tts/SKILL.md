@@ -65,10 +65,12 @@ should happen.
   `recommend` with `txt2audio` and "whispered" in the prompt. The speaker's voice changes with the
   family.
 - **`<long pause>`** may add little. On the standard tier at authoring time, one read left a 1.18 s
-  gap against 0.42 s between ordinary sentences, and three takes of a dialogue left 0.44 to 0.67 s
-  against 0.37 s. Doubling the tag or giving it its own line did not help. When the pause has to be
-  long or exact, do not buy retakes: measure the gap and widen it locally with ffmpeg, using a
-  stretch of the take's own room tone.
+  gap against 0.42 s between ordinary sentences, and four takes of a dialogue left 0.44 to 1.03 s
+  against about 0.4 s. Doubling the tag or giving it its own line did not help. When the pause has
+  to be long or exact, do not buy retakes: measure the gap and widen it locally by repeating a quiet
+  stretch of it. At 24 kHz, `ffmpeg -i in.wav -af "aloop=loop=4:size=7200:start=40800" out.wav`
+  repeats the 0.3 s at 1.7 s four more times: the pause grows by 1.2 s and the rest stays identical.
+  Pick a stretch without a click or a breath.
 - **Punctuation.** Commas, periods, ellipses, and line breaks set the rhythm. Write numbers,
   acronyms, and unusual names the way they should be said.
 - **Delivery changes length.** A tag that slows the read changes the clip duration. Check timing
@@ -98,7 +100,9 @@ description, not by listening:
   stiff (practitioners report this; untested on Scenario at authoring time: check the first output).
 - **More than two speakers, or a long script.** Split into several runs (per pair of speakers, per
   paragraph or chapter under the character cap), same voices and settings, then assemble the files.
-  Takes vary between runs because no seed exists.
+  Takes vary between runs because no seed exists, and a preset's pitch moves with them: at authoring
+  time Puck measured 91 and 113 Hz in two dialogues, and about 135 Hz on a lone French line. Compare
+  the median pitch of the parts before joining them, and tell the user when one stands apart.
 - **Fixes.** To repair a sentence, voice that passage again alone. Cut the old one out with
   `model_scenario-audio-cut` (fixed id: the one platform tool for that operation), then join the
   pieces locally: it does not join files. In another language, transcribe the take and compare it

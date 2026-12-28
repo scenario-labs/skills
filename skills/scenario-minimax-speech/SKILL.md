@@ -65,17 +65,19 @@ dictionary. A take cannot be repeated, so keep every file you approve.
 segments, not at the very start or end.
 
 The silence you get is longer than x, because the voice's own quiet edges add to it. At authoring
-time, four gaps between sentences ran 0.35 to 0.55 s over their tags. When the timing matters,
-measure the draft (`ffmpeg` `silencedetect` at -50 dB) and lower each tag by its excess. The next
-take shifts by about 0.1 s, so trim the last of it locally.
+time, every gap measured between sentences ran 0.35 to 0.55 s over its tag, on both tiers. When the
+timing matters, measure the draft (`ffmpeg` `silencedetect` at -50 dB) and lower each tag by its
+excess. The next take shifts by about 0.1 s, so correct the last of it locally: add or remove
+samples inside the silence, and save a WAV to avoid a second lossy encode.
 
 **Reactions.** An interjection in parentheses is performed where it stands: `(laughs)`, `(sighs)`.
 The schema gives examples, not a closed list: the HD tier adds `(applause)`, the Turbo tier
-`(breath)`. Use them sparingly and check the take: an unsupported one may be read aloud. At
-authoring time, against a control take without the markup, `(laughs)` and `(sighs)` came back as
-short bursts of about 0.4 s in place. They were heard as a short laugh and a short sigh, and the
-words were not spoken. A laugh, a sigh and breathing as a run of sounds is better made one clip per
-sound (outside this family: `recommend` with `txt2audio`) and joined locally.
+`(breath)`. HD took `(breath)` in two runs without reading it aloud. Use them sparingly and check
+the take: an unsupported one may be read aloud. At authoring time, against a control take without
+the markup, `(laughs)` and `(sighs)` came back as short bursts of about 0.4 s in place. They were
+heard as a short laugh and a short sigh, and the words were not spoken. A laugh, a sigh and
+breathing as a run of sounds is better made one clip per sound (outside this family: `recommend`
+with `txt2audio`) and joined locally.
 
 **Emotion.** `emotion` is one value for the whole run. `auto` picks a tone from the text. For a
 script whose mood turns, split it at the turn and run each part with its own value, same `voiceId`,

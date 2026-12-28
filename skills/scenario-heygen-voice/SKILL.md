@@ -39,10 +39,13 @@ Facts read off the schema at authoring time:
 
 - Voice and Voice Turbo share one schema: `text` (5,000 characters), `voice`, `audio`, `language`,
   `expressivenessBoost`. A payload moves between them unchanged.
-- `voice` takes library names (24). The schema gives no gender, age or accent: audition candidates
-  on one short sentence, inside the budget or count. The schema says `voice` is ignored when `audio`
-  is set. Runs at authoring time agreed: with both fields set, output pitch followed the recording
-  (a 187 Hz recording gave 187 Hz and 184 Hz), not the library voice.
+- `voice` takes library names (24). The schema gives no gender, age or accent. Compare voices for
+  free first: the model's `search` hit lists `exampleAssetIds`, and `asset_get` on one shows its
+  `metadata.voice`. Then audition on one short sentence, inside the budget or count. Median pitch
+  measured at authoring time: Meredith 150 Hz, Nadine 155 Hz, Sabrina about 200 Hz. The schema says
+  `voice` is ignored when `audio` is set. Runs at authoring time agreed: with both fields set,
+  output pitch followed the recording (a 187 Hz recording gave 187 Hz and 184 Hz), not the library
+  voice.
 - `audio` on these two is the recording to clone: one speaker, up to 3 minutes. The clone lives for
   that run. No voice id comes back, so every later run passes the recording again.
 - `expressivenessBoost` (0 to 1, default 1) acts on a cloned voice only per the schema. At authoring
@@ -136,8 +139,9 @@ check only when the brief depends on that property.
 - Words: `asset_display` with `format=json` carries an automatic transcript of a speech asset, at no
   cost: compare it with the script. Pay for a transcription (`recommend` with `audio2txt`) only when
   it is missing or doubtful.
-- Speech to Speech: the same duration as the take, and the same pauses (`ffmpeg` `silencedetect` on
-  both). At authoring time one 9.4 s take kept its length exactly and its phrase edges within 0.1 s.
+- Speech to Speech: the same duration as the take, and the same pauses (`ffmpeg` `silencedetect` at
+  -30 dB on both: a stricter level can miss a pause in the new voice). At authoring time two takes
+  of 8 to 9 s kept their length exactly and their phrase edges within 0.1 s.
 - Clone or library voice: median pitch of the output against the recording (`librosa.pyin`, 70 to
   500 Hz, or any autocorrelation tracker), only when the brief depends on voice identity. A close
   pitch does not prove likeness: that needs a listen.

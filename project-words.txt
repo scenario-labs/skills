@@ -1087,6 +1087,7 @@ aerendercore
 aerenders
 aescripts
 afade
+aloop
 amix
 anguli
 animbp
