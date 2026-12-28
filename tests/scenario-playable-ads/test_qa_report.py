@@ -353,6 +353,41 @@ class PartialRunTests(unittest.TestCase):
                          | {"cta_mintegral_replay_signals_gameRetry"})
         self.assertEqual(code, 1)
 
+    def test_a_store_cap_of_one_passes_and_tests_the_end_card_on_a_fresh_page(self):
+        project = new_project(self.tmp)
+        _, code, out = run_qa(project, "--only", "cta", faults=("store_cap_1",))
+        report = self.report(project, "cta")
+        self.assertEqual([k for k, v in report["checks"].items() if not v], [], out)
+        self.assertEqual(code, 0)
+        self.assertEqual([p.opens for p in fake_playwright.PAGES], [1, 1] * len(API))
+        self.assertTrue(all(p.endcard or p.net == "mintegral" for p in fake_playwright.PAGES))  # Mintegral replays
+        for net in API:
+            self.assertEqual(report["runs"][f"cta_{net}"]["store_open_cap"], 1)
+            self.assertIn(f"cta_{net}_store_cap_holds", report["checks"])
+
+    def test_without_a_cap_of_one_both_buttons_open_the_store_on_the_same_page(self):
+        project = new_project(self.tmp)
+        _, code, out = run_qa(project, "--only", "cta")
+        self.assertEqual(code, 0, out)
+        self.assertFalse([k for k in self.report(project, "cta")["checks"] if k.endswith("_store_cap_holds")])
+        self.assertEqual([p.opens for p in fake_playwright.PAGES], [2] * len(API))
+
+    def test_a_store_cap_of_one_hides_no_defect(self):
+        def dead(button):
+            return {f"cta_{n}_{button}_calls_{a}" for n, a in API.items()} | {"analytics_cta_sources_tracked"}
+
+        cases = {"dead_pill": dead("pill"), "dead_endcard_cta": dead("endcard"),
+                 "leaky_cap": {f"cta_{n}_store_cap_holds" for n in API},
+                 # only the fresh page reaches its end card with no store open
+                 "endcard_leak": {"zero_network_requests", "no_console_errors"}}
+        for fault, expected in cases.items():
+            with self.subTest(fault), tempfile.TemporaryDirectory() as d:
+                project = new_project(d)
+                _, code, _ = run_qa(project, "--only", "cta", faults=("store_cap_1", fault))
+                checks = self.report(project, "cta")["checks"]
+                self.assertEqual({k for k, v in checks.items() if not v}, expected)
+                self.assertEqual(code, 1)
+
     def test_an_ad_that_ignores_the_container_fails_the_gate(self):
         project = new_project(self.tmp)
         _, code, _ = run_qa(project, "--only", "gate", faults=("ignores_gate",))

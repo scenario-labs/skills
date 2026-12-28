@@ -43,7 +43,8 @@ Every network that was built (dist/<net>/index.html) gets its own fake container
 (meta, moloco), ExitApi (google), mraid with a delayed ready and viewable (applovin, unity, mraid), Mintegral's
 gameReady / gameStart / install / gameEnd / gameRetry, Liftoff's postMessage, the playable SDK's openAppStore (pangle).
   cta    the pill and the end-card button call that network's CTA API (API map below); on FIRST_TAP_NO_STORE
-         the viewer's first tap must not; mintegral also checks
+         the viewer's first tap must not; with a pill and cfg.ctaPolicy.storeOpenCap 1, the end card must open
+         nothing after the pill did, then open the store on a fresh page; mintegral also checks
          gameReady at load, gameEnd at the end card and gameRetry on Replay; liftoff checks 'complete' at the end card
   gate   (GATED below) nothing runs before the container says viewable, it runs after,
          it pauses when the container hides the ad and resumes when it shows it again
@@ -159,12 +160,13 @@ window.gameRetry = function () { window.__cta.push('gameRetry'); };
 window.__fake.setViewable = function (v) { if (v) { if (window.gameStart) window.gameStart(); } else if (window.gameClose) window.gameClose(); };
 """
 # Liftoff's container listens for postMessage; the test page is top level, so window.open is stubbed (no real store tab)
+# (it returns a stand-in tab: null means a blocked popup, which the runtime does not count as a store open)
 LIFTOFF = """
 window.addEventListener('message', function (e) {
   if (e.data === 'download') window.__cta.push('postMessage:download');
   if (e.data === 'complete') window.__cta.push('postMessage:complete');
 });
-window.open = function () { window.__cta.push('window.open'); return null; };
+window.open = function () { window.__cta.push('window.open'); return {}; };
 """
 FAKES_BY_NET = {
     # "web" (local preview) gets both stand-ins, FbPlayableAd and ExitApi
@@ -207,10 +209,10 @@ def chromium(pw):
         return pw.chromium.launch(executable_path=exe[-1])
 
 
-def open_page(browser, net="web", viewport=PORTRAIT, speed=None, lang=None):
+def open_page(browser, net="web", viewport=PORTRAIT, speed=None, lang=None, log=None):
     ctx = browser.new_context(viewport=viewport, device_scale_factor=2, has_touch=False)
     page = ctx.new_page()
-    log = {"errors": [], "requests": []}
+    log = log or {"errors": [], "requests": []}  # a check that opens a second page passes the first one's log
     page.on("console", lambda m: log["errors"].append(f"{m.type}: {m.text}") if m.type == "error" else None)
     page.on("pageerror", lambda e: log["errors"].append(f"pageerror: {e}"))
     page.on("request", lambda r: log["requests"].append(r.url)
@@ -426,13 +428,37 @@ def run(browser, mode, shots=False):
     return out
 
 
-def cta_check(browser, net):
-    ctx, page, log = open_page(browser, net, speed=6)
+def open_cta_page(browser, net, log=None):
+    ctx, page, log = open_page(browser, net, speed=6, log=log)
     # v4: cfg.ctaPolicy.pill === false means no in-play pill; the end card is then the only CTA to test
     # (without a pill, wait until the container lets the ad run, or the first tap would be ignored, not counted)
     page.wait_for_function("window.PA && PA.cfg && (PA.pillRect || ((PA.cfg.ctaPolicy || {}).pill === false"
                            " && window.__events.some(e => e.name === 'viewable')))", timeout=20000)
     page.wait_for_timeout(300)
+    return ctx, page, log
+
+
+def play_tap(page):
+    """One tap on the play area: the real move that a strict network's pill waits for."""
+    fx, fy = getattr(bot, "PLAY_TAP", (0.5, 0.55))
+    page.mouse.click(page.viewport_size["width"] * fx, page.viewport_size["height"] * fy)
+    page.wait_for_timeout(200)
+
+
+def tap_end_card(page):
+    """Waits for the end card and taps its button: the container's calls before the tap, then with it."""
+    page.wait_for_function("window.__events.some(e => e.name === %s)" % json.dumps(getattr(bot, "CTA_WAIT", "endcard")),
+                           timeout=60000)
+    page.wait_for_timeout(500)
+    end_calls = page.evaluate("window.__cta.slice()")  # what the container saw when the end card appeared
+    target = page.evaluate("window.__qa()").get("cta")
+    page.mouse.click(target["x"], target["y"])
+    page.wait_for_timeout(300)
+    return end_calls, page.evaluate("window.__cta.slice()")
+
+
+def cta_check(browser, net):
+    ctx, page, log = open_cta_page(browser, net)
     boot_calls = page.evaluate("window.__cta.slice()")  # what the container saw at load (Mintegral: gameReady)
     pill = page.evaluate("PA.pillRect")
     first_calls, pill_calls, held_calls = None, None, None
@@ -447,23 +473,24 @@ def cta_check(browser, net):
             page.mouse.click(pill["x"], pill["y"])
             page.wait_for_timeout(200)
             held_calls = page.evaluate("window.__cta.splice(0)")
-            fx, fy = getattr(bot, "PLAY_TAP", (0.5, 0.55))
-            page.mouse.click(vw * fx, vh * fy)
-            page.wait_for_timeout(200)
+            play_tap(page)
             held_calls += page.evaluate("window.__cta.splice(0)")
             pill = page.evaluate("PA.pillRect") or pill
     if pill:
         page.mouse.click(pill["x"], pill["y"])
         page.wait_for_timeout(200)
         pill_calls = page.evaluate("window.__cta.splice(0)")
-    page.wait_for_function("window.__events.some(e => e.name === %s)" % json.dumps(getattr(bot, "CTA_WAIT", "endcard")),
-                           timeout=60000)
-    page.wait_for_timeout(500)
-    end_calls = page.evaluate("window.__cta.slice()")  # what the container saw when the end card appeared
-    target = page.evaluate("window.__qa()").get("cta")
-    page.mouse.click(target["x"], target["y"])
-    page.wait_for_timeout(300)
-    calls = page.evaluate("window.__cta.slice()")
+    cap = page.evaluate("(PA.cfg.ctaPolicy || {}).storeOpenCap || 0")
+    end_calls, calls = tap_end_card(page)
+    capped_calls, capped_events = None, []
+    if pill and cap == 1:
+        # the pill spent the only open, so that tap must open nothing: the end card's own open needs a fresh page
+        capped_calls, capped_events = calls, events(page)
+        ctx.close()
+        ctx, page, log = open_cta_page(browser, net, log)
+        play_tap(page)  # a strict network holds an untouched viewer's first tap, on the end card too
+        page.evaluate("window.__cta.splice(0)")
+        end_calls, calls = tap_end_card(page)
     retry_calls = None
     if net == "mintegral":
         rr = page.evaluate("PA.replayRect || null")
@@ -472,10 +499,10 @@ def cta_check(browser, net):
             page.wait_for_timeout(300)
             retry_calls = page.evaluate("window.__cta.slice()")
     out = {"boot_calls": boot_calls, "first_calls": first_calls, "held_calls": held_calls, "pill_calls": pill_calls,
-           "end_calls": end_calls, "calls": calls,
+           "capped_calls": capped_calls, "end_calls": end_calls, "calls": calls,
            "retry_calls": retry_calls, "errors": log["errors"],
-           "events": events(page), "log": page.evaluate("window.__log || []"), "stamp": page.evaluate("PA.build"),
-           "pill": bool(pill),
+           "events": capped_events + events(page), "store_open_cap": cap,
+           "log": page.evaluate("window.__log || []"), "stamp": page.evaluate("PA.build"), "pill": bool(pill),
            "requests": [u for u in log["requests"] if u not in allowed_external(net)]}
     ctx.close()
     return out
@@ -753,6 +780,9 @@ for net, api in API.items():
         C[f"cta_{net}_endcard_calls_{api}"] = api in R[f"cta_{net}"]["calls"]
         pc = R[f"cta_{net}"]["pill_calls"]
         C[f"cta_{net}_pill_calls_{api}"] = (pc is None and not R[f"cta_{net}"].get("pill")) or (pc is not None and api in pc)
+        capped = R[f"cta_{net}"]["capped_calls"]
+        if capped is not None:
+            C[f"cta_{net}_store_cap_holds"] = (pc + capped).count(api) <= 1
         if net in FIRST_TAP_NO_STORE:
             first = R[f"cta_{net}"]["first_calls"]
             C[f"cta_{net}_first_tap_never_opens_store"] = first is not None and api not in first

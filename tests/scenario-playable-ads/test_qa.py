@@ -198,6 +198,28 @@ class FullQaTests(unittest.TestCase):
 
 
 @unittest.skipUnless(playable.HAS_FFMPEG and chromium_available(), "needs ffmpeg, Playwright and a Chromium build")
+class StoreOpenCapQaTests(unittest.TestCase):
+    """The template with one store open allowed: the CTA checks still see both buttons open the store."""
+
+    def test_the_cta_checks_pass_with_a_cap_of_one(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            project = playable.new_project(tmp)
+            (project / "variants.json").write_text(json.dumps({"variants": [
+                {"name": "capped", "cfg": {"ctaPolicy": {"storeOpenCap": 1}}}]}), encoding="utf-8")
+            # one target of each kind: no gate, strict MRAID, Mintegral; FullQaTests covers all of them uncapped
+            playable.build(project, "--networks", "meta,unity,mintegral", "--variant", "capped")
+            out = playable.run(playable.SCRIPTS / "qa.py", project, "--only", "cta", check=False)
+            report = json.loads((project / "qa" / "report_cta.json").read_text())
+        self.assertEqual([k for k, v in report["checks"].items() if not v], [], out.stdout)
+        self.assertEqual(out.returncode, 0)
+        for net, call in (("meta", "FbPlayableAd.onCTAClick"), ("unity", "mraid.open"), ("mintegral", "install")):
+            run = report["runs"][f"cta_{net}"]
+            self.assertEqual(run["store_open_cap"], 1)
+            self.assertEqual((run["pill_calls"].count(call), run["calls"].count(call)), (1, 1), net)
+            self.assertNotIn(call, run["capped_calls"], net)
+
+
+@unittest.skipUnless(playable.HAS_FFMPEG and chromium_available(), "needs ffmpeg, Playwright and a Chromium build")
 class PresetTuneAndQaTests(unittest.TestCase):
     """The sort preset from placeholders: tune.py sets its difficulty, then the full QA passes."""
 

@@ -11,7 +11,7 @@ FAULTS names the broken behaviors to play, so a test can prove the matching chec
   hangs_after_first_touch, long_idle_line;
 - game and replay: cant_win, no_lose, frozen_replay, replay_ends_at_once;
 - CTA: store_on_first_tap, pill_before_play, dead_pill, dead_endcard_cta, no_game_ready, late_game_end, no_retry,
-  no_complete;
+  no_complete, endcard_leak (an error and a request at an end card reached with no store open);
 - gate: ignores_gate, never_viewable, early_touch, runs_while_hidden, loud_when_hidden, silent_after_resume;
 - analytics and build stamp: untracked, no_game_load_log, unstamped, no_midway (no midway event);
 - text and layout: overlapping_text, clipped_text, hero_on_button, wrong_lang, leaked_default_text,
@@ -19,6 +19,7 @@ FAULTS names the broken behaviors to play, so a test can prove the matching chec
   whose digits change every sample).
 Not faults but page options: applovin_analytics (the applovin file loads ALPlayableAnalytics, as with
 build.py --applovin-analytics), payoff_rect (qa() gives one global payoffRect and no payoffRects),
+store_cap_1 (cfg.ctaPolicy.storeOpenCap is 1: a page opens the store once; leaky_cap is the fault that ignores it),
 holding_scores (a finger kept down scores again every 0.2 s, as a squad that auto-fires up its lane).
 """
 
@@ -110,6 +111,8 @@ class Page:
         self.moved = False  # a real move on the play area: the pill of a strict network waits for it
         self.score, self.result, self.endcard, self.endcard_due = 0, None, False, None
         self.muted, self.audio, self.events, self.cta = False, None, [], []
+        self.opens = 0  # store opens on this page, counted against store_cap_1
+        self.taps = 0  # every tap but the mute button's; Replay does not reset it
         PAGES.append(self)
 
     # wiring qa.py sets up before load
@@ -164,6 +167,14 @@ class Page:
         for h in self.handlers.get(kind, []):
             h(arg)
 
+    def open_store(self, source):
+        """One store tap that no rule holds: the container's call and the tracked source, unless the cap is spent."""
+        if "store_cap_1" in FAULTS and "leaky_cap" not in FAULTS and self.opens >= 1:
+            return
+        self.opens += 1
+        self.cta.append(CTA_CALL[self.net])
+        self.track("cta", source=source)
+
     # the simulated game
     def running(self):
         return self.started and (not self.hidden or "runs_while_hidden" in FAULTS) and not self.paused
@@ -212,6 +223,9 @@ class Page:
         self.endcard, self.endcard_due = True, None
         self.events.append({"name": "endcard", "t": self.t})
         self.track("endcard")
+        if "endcard_leak" in FAULTS and not self.opens:
+            self.emit("request", Request("https://tracker.invalid/end.gif"))
+            self.emit("pageerror", "boom")
         if self.net == "mintegral" and "late_game_end" not in FAULTS:
             self.cta.append("gameEnd")
         if self.net == "liftoff" and "no_complete" not in FAULTS:
@@ -227,12 +241,13 @@ class Page:
             if "mute_starts_game" in FAULTS:
                 self.touched, self.first_touch, self.last_tap = True, self.t, self.t
             return
+        self.taps += 1
         if self.endcard:
             if near(x, y, CTA) and "dead_endcard_cta" not in FAULTS:
                 if self.net == "mintegral" and "late_game_end" in FAULTS:
                     self.cta.append("gameEnd")
-                self.cta.append(CTA_CALL[self.net])
-                self.track("cta", source="endcard")
+                if self.taps > 1 or self.net not in FIRST_TAP_NO_STORE:  # the first tap is held here too
+                    self.open_store("endcard")
             elif near(x, y, REPLAY) and "frozen_replay" not in FAULTS:
                 self.endcard, self.result, self.score, self.touched = False, None, 0, False
                 self.moved = False
@@ -255,8 +270,7 @@ class Page:
                 if not first and not self.moved and "pill_before_play" not in FAULTS:
                     return  # held: the pill opens the store only after a real move
             if "dead_pill" not in FAULTS:
-                self.cta.append(CTA_CALL[self.net])
-                self.track("cta", source="pill")
+                self.open_store("pill")
             return
         if first:
             self.events.append({"name": "firstTouch", "t": self.t})
@@ -291,6 +305,7 @@ class Page:
             # the round lasts about 1.5 s after the first touch: "midway_at_1" makes midway due within it
             "((PA.cfg && PA.cfg.analytics) || {}).midwayAt || 18": lambda: 1 if "midway_at_1" in FAULTS else 18,
             "PA.pillRect": lambda: dict(PILL),
+            "(PA.cfg.ctaPolicy || {}).storeOpenCap || 0": lambda: 1 if "store_cap_1" in FAULTS else 0,
             "PA.muteRect || null": lambda: dict(MUTE),
             "PA.replayRect": lambda: dict(REPLAY) if self.endcard else None,
             "PA.replayRect || null": lambda: dict(REPLAY) if self.endcard else None,
