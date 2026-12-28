@@ -19,7 +19,8 @@ the gap.
 
 **Status (2026-09-24):** Unreal is not installed; offline tests pass
 (`tests/code/unreal-materials/run_all.sh`, editor layer on a fake `unreal`). Every snippet is **not
-yet run in Unreal**: run P0 first.
+yet run in Unreal**: run P0 first. Headless UE 5.9 checked only the kit master's links and instance
+values, and the water nodes (2026-12-28).
 
 ## Stance (the expert delta)
 
@@ -89,12 +90,13 @@ yet run in Unreal**: run P0 first.
    240, metals at least 180.
 3. **Build masters** (P3, P4): `um.build_kit_surface` or a template: texture-gating switches, an If
    for the paint-mask source, Custom Primitive Data for per-actor wear and dirt, Specular = 0.5 x
-   (1 - cavity) as specular occlusion. Substrate: the Metalness helper feeds a base slab, a
-   bare-metal slab takes albedo 0 and a measured F0, a parameter-blended Horizontal Blend takes the
-   wear mask. Options: value-clamped ID masks, 4 bands per channel (Sumo [00:14:54]); world-aligned
-   texture and normal across modular seams, 3 samples per texture (Ben [pXOknekvmwE 00:12:57]);
-   world-space directional dust (Sumo [00:20:11]). GATE: no failed links; `lint_graph` free of fail
-   and warn; one closure; clean compile log.
+   (1 - cavity) as specular occlusion. Substrate: Metalness helpers feed a base slab and a revealed
+   slab; a parameter-blended Horizontal Blend takes the wear mask. Wear reveals what the piece is
+   made of, per instance (`um.wear_reveal`): plaster under paint, raw wood under a timber finish,
+   metal only on metal. Options: value-clamped ID masks, 4 bands per channel (Sumo [00:14:54]);
+   world-aligned texture and normal across modular seams, 3 samples per texture (Ben [pXOknekvmwE
+   00:12:57]); world-space directional dust (Sumo [00:20:11]). GATE: no failed links; `lint_graph`
+   free of fail and warn; one closure; clean compile log.
 4. **Instances** (P5, P6, P16): only `make_presets` sets static switches; children change values;
    Custom Primitive Data varies placed actors. GATE: unique sets at most the preset count, no
    override at default, HSPR only on presets; `audit_instance_values_project` clean (dielectric F0
