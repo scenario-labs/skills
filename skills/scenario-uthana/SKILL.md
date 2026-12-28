@@ -123,6 +123,9 @@ blur. Capture covers body and fingers and no face. Start with a short, simple cl
 documents that a file that fails on memory or time is refused afterward, and renaming it does not
 help.
 
+- A real person's video needs that person's consent. Unattended, when the task does not state it,
+  stop and report.
+
 Give the auto-rig a readable biped: neutral standing pose, legs apart, arms off the torso, hands
 empty, separated fingers. Long skirts, capes, large wings, tails, and held props confuse the rig. A
 kneeling mesh deforms where a standing one rigs cleanly, and loose straps or braids may need to be

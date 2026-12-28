@@ -93,6 +93,8 @@ photo. Use it to capture a pose or a body proportion from a reference photo, or 
 a person and object scene.
 
 - It is built for people. Send anything else to the objects member.
+- A real person's photo needs that person's consent. Unattended, when the task does not state it,
+  stop and report.
 - The schema describes "body meshes" in the plural and states no person count. Send one clearly
   visible person, and test a group photo before relying on it.
 - One run on a standing man in a raincoat returned a GLB of 36,874 faces with vertex colors, no UVs,

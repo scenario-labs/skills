@@ -86,6 +86,8 @@ scene input, so spend the 400 characters on movement.
 
 **Video to Motion 3D.** There is no prompt, and the clip is the performance.
 
+- A real person's photo or video needs that person's consent. Unattended, when the task does not
+  state it, stop and report.
 - Keep the whole body in frame for the whole clip, with one performer and feet visible. A moving
   camera, as in a film shot, gives an unclear capture.
 - A generated clip works as a source. Generate it full body on a plain background with a fixed

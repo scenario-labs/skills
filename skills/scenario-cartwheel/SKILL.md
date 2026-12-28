@@ -104,6 +104,9 @@ several times. For two to four people who interact, use one Swing Choreo run.
 The capture member has no prompt and no trim, and `video` moves cost. Cut the clip to the action
 before `upload_asset`. Pacing carries straight through: slow footage gives a slow animation.
 
+- A real person's photo or video needs that person's consent. Unattended, when the task does not
+  state it, stop and report.
+
 Practitioners report these footage rules (untested on Scenario at authoring time): one fixed camera,
 the whole body in frame including the feet, a plain background, and clothing that contrasts with it.
 Hands and fingers are the least reliable part, and crossed arms or motion blur keep only the main
