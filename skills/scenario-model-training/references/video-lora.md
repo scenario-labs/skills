@@ -1,8 +1,8 @@
 # Video LoRAs
 
-Read this before training a video LoRA. The steps in SKILL.md still apply; this file holds what
-differs. Every number and type id here is an authoring-time value: re-read it off the `train` schema
-and the recommendation.
+Read this before training or running a video LoRA. The steps in SKILL.md still apply; this file
+holds what differs. Every number and type id here is an authoring-time value: re-read it off the
+`train` schema and the recommendation.
 
 ## Pick the type
 
@@ -123,3 +123,23 @@ The size sweet spots, resolution floor, and parameter table in the dataset refer
 - Get the user's explicit go-ahead on the quoted CU first.
 - Unattended, launch only inside a budget or authorization the task states. Otherwise report the
   quote and stop.
+
+## Generate
+
+A trained H3 LoRA runs through a public base model, never by its own id. At authoring time
+`model_schema_get` on the trained id returns empty `parameters` and no `run_with`, so take the base
+from the LoRA's `type` (`model_get` or `models_list`):
+
+| LoRA `type`                               | Base `model_id`             |
+| ----------------------------------------- | --------------------------- |
+| `minimax-h3-lora`, `minimax-h3-int8-lora` | `model_minimax-h3-lora`     |
+| `minimax-h3-ref-lora`                     | `model_minimax-h3-ref-lora` |
+
+- If the schema does carry `run_with`, follow it instead.
+- Call `model_schema_get` on the base: the `model_types` of its `loras` field must list the LoRA's
+  `type`.
+- `model_run` the base with `loras: ["<trained id>"]`, always an array, plus `prompt`, `duration`,
+  `width` and `height`. Price it with `dry_run` first: size and duration move the cost.
+- Unattended, generate only inside a count or budget the task states. A training budget does not
+  cover it. Otherwise report the `dry_run` quote and stop.
+- `model_minimax-h3-ref-lora` also needs at least one reference image or video.

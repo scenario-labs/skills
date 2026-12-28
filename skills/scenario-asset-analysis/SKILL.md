@@ -69,7 +69,8 @@ Retrieval is `search` with `target="assets"`, and at least one of `query`, `filt
   meaning (0.5 to 0.8 suits mood queries like "dark medieval atmosphere", 1 is pure semantic).
   `sort_by` (say `["createdAt:desc"]`) is ignored while that ratio is above 0, so a newest-first
   list needs keyword mode.
-- **By similarity.** `image` takes one asset id or image URL and returns lookalikes; `images` takes
+- **By similarity.** `image` takes one asset id, data URL, or base64 image and returns lookalikes;
+  HTTP(S) URLs are unsupported, and inline bytes are saved in the selected project. `images` takes
   `{"like": [...], "unlike": [...]}` to steer with positive and negative examples (the two fields
   are mutually exclusive). `image_semantic_ratio` decides what similar means: 1, the default,
   matches subject and mood; 0 matches image features, the setting for hunting near-duplicates and

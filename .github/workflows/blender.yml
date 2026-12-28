@@ -2,12 +2,13 @@ name: Blender toolkit
 
 # Runs tests/scenario-blender-expert against a real Blender on Linux. Without
 # Blender its live suites skip, so the CI workflow's script-tests job never runs
-# them. Only Blender script or test changes trigger it: the download is about
-# 380 MB, and docs changes cannot break the toolkit.
+# them. Keep the path filters narrow because the download is about 380 MB.
+# Include procedures.md because the live skeleton test runs its P16 example.
 on:
   pull_request:
     paths:
       - "skills/dcc/blender/*/scripts/**"
+      - "skills/dcc/blender/scenario-blender-rigging/references/procedures.md"
       - ".github/actions/install-blender/**"
       - "tests/scenario-blender-expert/**"
       - ".github/workflows/blender.yml"
@@ -15,6 +16,7 @@ on:
     branches: [main]
     paths:
       - "skills/dcc/blender/*/scripts/**"
+      - "skills/dcc/blender/scenario-blender-rigging/references/procedures.md"
       - ".github/actions/install-blender/**"
       - "tests/scenario-blender-expert/**"
       - ".github/workflows/blender.yml"

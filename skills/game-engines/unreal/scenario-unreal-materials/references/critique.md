@@ -149,6 +149,8 @@ an agent once approved an all-white frame (scenario-unreal-expert).
 
 - [ ] Board under the level lighting and under a neutral rig: metal to paint transitions read as two
       real materials, never chalk or plaster (Ben [VrY_SSvWdQ4 00:05:39]; Morgan slide 00:08:23).
+- [ ] Wear reveals what the piece is made of: plaster under wall paint, raw wood under a timber
+      finish, metal only on metal [added].
 - [ ] Wear sits on edges and exposed corners, dirt in cavities and down-facing crevices; not uniform
       noise.
 - [ ] Modular pieces assembled: no visible seam or tile grid across them (world-aligned where used)

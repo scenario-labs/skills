@@ -99,10 +99,10 @@ Then `asset_display` each output at full size: a sheet hides fine text, edge hal
 anatomy. Score every criterion for every candidate, and put cost and seconds in the same table so
 the trade-off is read in one place. For a large set, `asset_analyze` (catalog, cost-bearing, and
 write-class: `scenario_tools_search` then `scenario_tool_execute_write`, see `scenario`) can score a
-batch: the criteria list verbatim as its `instruction`, the outputs as `images`, one verdict per
-criterion per image, and a criterion the image cannot settle at output resolution (small lettering,
-a fine edge) recorded as unverified, never as a pass; pre-register that instruction with the
-criteria.
+batch of up to 10 images per call: the criteria list verbatim as its `instruction`, the outputs as
+`images`, one verdict per criterion per image, and a criterion the image cannot settle at output
+resolution (small lettering, a fine edge) recorded as unverified, never as a pass; pre-register that
+instruction with the criteria.
 
 ## Worked example: three image models on one prop brief
 

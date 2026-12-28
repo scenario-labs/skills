@@ -3351,16 +3351,24 @@ def key_action(rig, name, poses, frames=(1, 10)):
 
 
 def action_drive(rig, bones, action, control, channel="LOCATION_Y", vmin=0.0, vmax=1.0,
-                 frames=(1, 10), space="LOCAL"):
+                 frames=(1, 10), space="LOCAL", slot=None):
     """Action constraints on `bones`: the control's channel scrubs `action` between
-    frames (5.x: the action slot is picked automatically when there is one). The
-    driven bones stay animatable (CGDive: 'feels like cheating')."""
+    frames. Without `slot`, takes the slot carrying the rig's name, else the only one that
+    fits a rig; with several, raises instead of guessing: pass slot=action.slots["OBName"].
+    The driven bones stay animatable (CGDive: 'feels like cheating')."""
     out = []
     for b in bones:
         c = con(rig, b, "ACTION", subtarget=control, transform_channel=channel, target_space=space,
                 action=action, frame_start=frames[0], frame_end=frames[1], min=vmin, max=vmax)
-        if c.action_slot is None and len(c.action_suitable_slots):
-            c.action_slot = c.action_suitable_slots[0]
+        # Blender picks no slot by itself when the action also holds shape key or material slots
+        fits = list(c.action_suitable_slots)
+        pick = slot or c.action_slot or (fits[0] if len(fits) == 1 else None)
+        if pick not in fits:
+            rig.pose.bones[b].constraints.remove(c)
+            names = [s.identifier for s in fits]
+            raise ValueError(f"{action.name}: pass slot=action.slots[name], name one of {names}"
+                             if names else f"{action.name}: no slot fits a rig, key one first")
+        c.action_slot = pick
         out.append(c)
     return out
 

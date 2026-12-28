@@ -1,7 +1,8 @@
 # HappyWan limits, evidence, and a review checklist
 
-All figures and behaviors are from authoring time, the family's first days on Scenario. Read caps
-off `model_schema_get` and prices off `dry_run` before relying on any number here.
+All figures and behaviors are from authoring time, the family's first days on Scenario; prices and
+limits were refreshed later. Read caps off `model_schema_get` and prices off `dry_run` before
+relying on any number here.
 
 ## Contents
 
@@ -13,26 +14,27 @@ off `model_schema_get` and prices off `dry_run` before relying on any number her
 
 ## 1. Contract at authoring time
 
-Both members shared one schema.
+Both members share these fields, except where Prime is named.
 
-| Parameter         | Limit                                                  |
-| ----------------- | ------------------------------------------------------ |
-| `prompt`          | 25,000 characters                                      |
-| `image`           | first frame, 30 MB; not with any reference input       |
-| `endImage`        | last frame, 30 MB; not with any reference input        |
-| `referenceImages` | 50, 30 MB each                                         |
-| `referenceVideos` | 10, 200 MB each, 2 to 45 s each, 45 s combined; billed |
-| `referenceAudios` | 10, 15 MB each, 2 to 45 s each, 45 s combined          |
-| `taskType`        | `auto` (default), `reference`, `edit`, `extend`        |
-| `resolution`      | `480P`, `720P` (default), `1080P`                      |
-| `aspectRatio`     | `adaptive` (default), 21:9, 16:9, 4:3, 1:1, 3:4, 9:16  |
-| `duration`        | 2 to 45 whole seconds, or `-1` for Smart; default 5    |
-| `audio`           | default `true`; the price was the same on or off       |
+| Parameter         | Limit                                                                                |
+| ----------------- | ------------------------------------------------------------------------------------ |
+| `prompt`          | 25,000 characters                                                                    |
+| `image`           | first frame, 30 MB; not with any reference input                                     |
+| `endImage`        | last frame, 30 MB; not with any reference input                                      |
+| `referenceImages` | 50, 30 MB each; not with `extend`                                                    |
+| `referenceVideos` | 10, 200 MB each, 2 to 45 s each, 45 s combined; billed                               |
+| `referenceAudios` | 10, 15 MB each, 2 to 45 s each, 45 s combined; not with `extend`                     |
+| `taskType`        | `auto` (default), `reference`, `edit`, `extend`                                      |
+| `resolution`      | `480P`, `720P` (default), `1080P`; Prime adds `4K`                                   |
+| `aspectRatio`     | `adaptive` (default), 21:9, 16:9, 4:3, 1:1, 3:4, 9:16; Prime at 4K adds `UHD`, `DCI` |
+| `dynamicRange`    | Prime at 4K only: `sdr` (default), `hdr` at extra cost                               |
+| `duration`        | 2 to 45 whole seconds, or `-1` for Smart; default 5                                  |
+| `audio`           | default `true`; the price was the same on or off                                     |
 
 - Billed seconds were output seconds plus the seconds of every reference or source video.
-- On the standard member, 1080P cost four times 480P and twice 720P per second. Prime cost about 1.4
+- On the standard member, 1080P cost four times 480P and twice 720P per second. Prime cost about 1.6
   times the standard member at the same resolution. A 10 second 480P clip with two images was quoted
-  100 CU on the standard member and 140 CU on Prime, and Prime billed the quote.
+  80 CU on the standard member and 125 CU on Prime.
 - A Smart duration was quoted as a 10 second clip. The real bill is unknown.
 - `dry_run` quoted a payload that mixed `image` with `referenceImages`, so it does not validate.
 - Outputs were H.264 at 24 fps with stereo AAC. "1080P" meant about the pixel count of 1920 by 1080:
@@ -99,8 +101,8 @@ Two more Prime films, reviewed the same way, supplied the facing, setup, and add
 
 ## 3. Limits to plan around
 
-- **Object permanence past 30 seconds.** No missing or doubled characters in eight clips of 20
-  seconds or the one of 30; both problems in both clips of 45.
+- **Object permanence past 30 seconds.** No missing or doubled characters in the clips of 20 and 30
+  seconds; both problems in both clips of 45.
 - **Short clips run fast.** At 10 seconds, beats came early and left a hold at the end.
 - **Actions win over the design lock.** A part the action needs is added, however the prompt forbids
   it.
@@ -153,7 +155,8 @@ ffmpeg -i ref.png -i out.mp4 -filter_complex "[1:v]trim=start=9,scale=-2:480[f];
 ## 5. Not tested
 
 - `auto`, text-only generation, first and last frame, `extend`, Smart duration.
-- 480P beyond flat shapes, 3:4, more than ten images, more than one reference video.
+- 480P beyond flat shapes, 4K and HDR on Prime, 3:4, more than ten images, more than one reference
+  video.
 - Voice references with one speaker, on either member. A song on Prime.
 - Rule 3 of [prompting.md](prompting.md); rules 1 and 2 ran once, in the paper-cut test.
 - The same prompt on both members, or against another video family.
