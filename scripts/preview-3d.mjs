@@ -1,9 +1,13 @@
 // Builds the 3D preview a validation report needs (docs/validation-evidence.md):
 //   node scripts/preview-3d.mjs <model.glb|model.gltf> <new-output-dir>
+//     [--size 480] [--frames 72] [--samples 16] [--stl-triangles 6000]
+//   node scripts/preview-3d.mjs --report <bundle-dir>
 // The output directory gets views.png, turntable.mp4, preview.md, a report section with the
 // orbitable mesh, both previews and the counts, and turn.html, the textured model turned by hand,
 // for an HTML artifact of its own. The directory must not exist yet, and the report that includes
 // preview.md must sit beside it. The model is only read.
+// --report writes <bundle-dir>/report.md: draft.md with each "3D-PREVIEW <folder>" line replaced by
+// that folder's preview.md. It fails unless every preview folder is used once.
 // Needs Blender (BLENDER, then PATH, then the macOS application) and ffmpeg.
 import { spawnSync } from "node:child_process";
 import {
@@ -15,6 +19,7 @@ import {
   readdirSync,
   readFileSync,
   readSync,
+  realpathSync,
   rmSync,
   writeFileSync,
 } from "node:fs";
@@ -51,7 +56,8 @@ export function readGltf(path) {
   }
 }
 
-const cell = (text) => String(text).replace(/[|\r\n`]/g, " ");
+// Names come from the model: a code span keeps any Markdown, link or mention in them literal.
+const literal = (text) => `\`${String(text).replace(/[|\r\n`]/g, " ")}\``;
 
 /** `folder` is the output folder's name: the report sits beside it. */
 export function report(name, folder, gltf, counts, stl) {
@@ -60,11 +66,11 @@ export function report(name, folder, gltf, counts, stl) {
     (a, i) => a.name || `animation ${i}`,
   );
   const decimated = counts.stlTriangles < counts.triangles;
-  return `### 3D preview: ${cell(name)}
+  return `### 3D preview: ${literal(name)}
 
 Drag to orbit. Geometry only, ${
     decimated
-      ? `decimated from ${number(counts.triangles)} to ${number(counts.stlTriangles)} triangles`
+      ? `reduced from ${number(counts.triangles)} to ${number(counts.stlTriangles)} triangles`
       : `all ${number(counts.stlTriangles)} triangles`
   }: judge surface and texture on the renders below.
 
@@ -80,14 +86,14 @@ Turntable, 360 degrees:
 
 | Mesh | Value |
 | --- | --- |
-| Import check | pass, Blender ${cell(counts.blender)} |
+| Import check | pass, Blender ${counts.blender} |
 | Mesh objects | ${number(counts.objects)} |
 | Vertices | ${number(counts.vertices)} |
 | Faces (triangles) | ${number(counts.triangles)} |
 | Materials | ${(gltf.materials ?? []).length} |
 | Textures | ${(gltf.textures ?? []).length} |
 | Skins | ${(gltf.skins ?? []).length} |
-| Animations | ${animations.length}${animations.length ? `: ${animations.map(cell).join(", ")}` : ""} |
+| Animations | ${animations.length}${animations.length ? `: ${animations.map(literal).join(", ")}` : ""} |
 | Size, X x Y x Z, Z up | ${counts.size.join(" x ")} m |
 `;
 }
@@ -95,11 +101,11 @@ Turntable, 360 degrees:
 const html = (text) =>
   String(text).replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
 
-/** One strip per angle; CSS alone shows the one under the pointer, so the page needs no script. */
-export function turnPage(name, jpegs) {
+/** One strip per picture, `step` degrees apart; CSS alone shows the one under the pointer, so the page needs no script. */
+export function turnPage(name, jpegs, step) {
   const title = html(name);
   const strips = jpegs.map((jpeg, i) => {
-    const angle = Math.round((360 * i) / jpegs.length);
+    const angle = Math.round(i * step);
     return `<label><input type="radio" name="angle" aria-label="${angle} degrees"${i ? "" : " checked"}><img alt="${title}, ${angle} degrees" src="data:image/jpeg;base64,${jpeg.toString("base64")}"></label>`;
   });
   return `<!doctype html>
@@ -152,6 +158,7 @@ export function preview(model, out, options) {
       "Name the output folder with letters, digits, - and _: the report links to it",
     );
   const gltf = readGltf(model);
+  run("ffmpeg", ["-version"]); // before the minutes a render can take
   const work = mkdtempSync(join(tmpdir(), "preview-3d-"));
   try {
     const job = { model: resolve(model), out: work, ...options };
@@ -190,7 +197,10 @@ export function preview(model, out, options) {
       .filter((file) => file.startsWith("angle-"))
       .sort()
       .map((file) => readFileSync(join(work, file)));
-    writeFileSync(join(done, "turn.html"), turnPage(basename(model), jpegs));
+    writeFileSync(
+      join(done, "turn.html"),
+      turnPage(basename(model), jpegs, (360 * step) / options.frames),
+    );
     const stl = readFileSync(join(work, "mesh.stl"), "utf8");
     writeFileSync(
       join(done, "preview.md"),
@@ -206,6 +216,34 @@ export function preview(model, out, options) {
   }
 }
 
+export function buildReport(dir) {
+  const out = join(dir, "report.md");
+  if (existsSync(out)) {
+    if (!/^solid model$/m.test(readFileSync(out, "utf8")))
+      throw new Error(`${out} was not built from a draft: rename it draft.md`);
+    // A failure below must not leave the previous report ready to publish.
+    rmSync(out);
+  }
+  const used = new Set();
+  const lines = readFileSync(join(dir, "draft.md"), "utf8").split(/\r?\n/);
+  const text = lines.map((line) => {
+    if (!line.includes("3D-PREVIEW")) return line;
+    const folder = /^3D-PREVIEW ([\w-]+)\s*$/.exec(line)?.[1];
+    if (!folder || used.has(folder))
+      throw new Error(`draft.md: bad or repeated marker: ${line}`);
+    used.add(folder);
+    return readFileSync(join(dir, folder, "preview.md"), "utf8").trimEnd();
+  });
+  if (!used.size) throw new Error("draft.md has no 3D-PREVIEW line");
+  const unused = readdirSync(dir).filter(
+    (name) => !used.has(name) && existsSync(join(dir, name, "preview.md")),
+  );
+  if (unused.length)
+    throw new Error(`draft.md has no 3D-PREVIEW line for ${unused.join(", ")}`);
+  writeFileSync(out, text.join("\n"), { flag: "wx" });
+  return out;
+}
+
 function main() {
   const { values, positionals } = parseArgs({
     allowPositionals: true,
@@ -214,11 +252,16 @@ function main() {
       frames: { type: "string", default: "72" },
       samples: { type: "string", default: "16" },
       "stl-triangles": { type: "string", default: "6000" },
+      report: { type: "string" },
     },
   });
-  if (positionals.length !== 2)
+  if (values.report !== undefined && !positionals.length) {
+    console.log(buildReport(values.report));
+    return;
+  }
+  if (positionals.length !== 2 || values.report !== undefined)
     throw new Error(
-      "Usage: node scripts/preview-3d.mjs <model.glb|model.gltf> <new-output-dir>",
+      "Usage: node scripts/preview-3d.mjs <model.glb|model.gltf> <new-output-dir>, or --report <bundle-dir>",
     );
   const count = (name) => {
     const value = Number(values[name]);
@@ -237,7 +280,11 @@ function main() {
   console.log(`${out}: preview.md, views.png, turntable.mp4, turn.html`);
 }
 
-if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {
+// Node resolves symlinks in import.meta.url but not in argv.
+if (
+  process.argv[1] &&
+  import.meta.url === pathToFileURL(realpathSync(process.argv[1])).href
+) {
   try {
     main();
   } catch (error) {

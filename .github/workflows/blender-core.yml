@@ -70,6 +70,14 @@ jobs:
           python -B -m unittest discover -s tests/scenario-blender-2d-animation -p test_build_scene.py -v 2>&1 | tee build.log
           # A skip here means Blender did not start: fail instead.
           if grep -q "skipped 'Blender not found" build.log; then exit 1; fi
+      - name: orbit-views render_grounded.py
+        env:
+          BLENDER: ${{ steps.blender.outputs.path }}
+        run: |
+          set -o pipefail
+          python -B -m unittest discover -s tests/scenario-orbit-views -p test_render_grounded_blender.py -v 2>&1 | tee orbit.log
+          if grep -q "skipped 'Blender not found" orbit.log; then exit 1; fi
+      # Last: its Node and ffmpeg setup must not hold back the checks above.
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: .nvmrc
@@ -102,13 +110,6 @@ jobs:
           set -o pipefail
           node --test scripts/preview-3d.test.mjs 2>&1 | tee preview.log
           if grep -q "Blender not found" preview.log; then exit 1; fi
-      - name: orbit-views render_grounded.py
-        env:
-          BLENDER: ${{ steps.blender.outputs.path }}
-        run: |
-          set -o pipefail
-          python -B -m unittest discover -s tests/scenario-orbit-views -p test_render_grounded_blender.py -v 2>&1 | tee orbit.log
-          if grep -q "skipped 'Blender not found" orbit.log; then exit 1; fi
 
   module:
     name: bpy module on Linux

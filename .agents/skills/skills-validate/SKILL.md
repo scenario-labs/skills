@@ -154,7 +154,8 @@ names for the version the skill targets, the correct flow is the lead's loop (ch
 gates, review renders or captures, audits), and the model-id and MCP bullets below do not apply.
 
 - **Objective met.** The artifacts exist and satisfy the criteria from step 2. Open them; do not
-  take the tester's word for it. For a mesh, build and look at the 3D preview from step 6.
+  take the tester's word for it. For a mesh, create `$BUNDLE` (step 6) first, then build the 3D
+  preview and look at it.
 - **Real names only.** Every tool and parameter the tester used exists. One invented name is a fail.
 - **Correct flow.** The loop the skill under test teaches. For a generation task that is discovery
   (none for a model the skill names), `model_schema_get`, `model_run`, then `jobs_wait` re-called
@@ -183,9 +184,10 @@ its own mistake.
 ## 6. Prepare the evidence
 
 After the tester exits, create `BUNDLE=$(mktemp -d "${TMPDIR:-/tmp}/skill-evidence-XXXXXX")` outside
-the run. Write `$BUNDLE/report.md` from the template below. Copy only reviewed evidence beside it.
-Follow [Validation evidence](../../../docs/validation-evidence.md) for media, benchmarks, redaction
-and upload commands. Only the grader publishes. Never give GitHub credentials to the tester.
+the run. Write `$BUNDLE/report.md` from the template below (`draft.md` for a 3D report). Copy only
+reviewed evidence beside it. Follow [Validation evidence](../../../docs/validation-evidence.md) for
+media, benchmarks, redaction and upload commands. Only the grader publishes. Never give GitHub
+credentials to the tester.
 
 - Keep only public content (AGENTS.md). Omit signed URLs, private paths, team and project details.
 - Use filenames and public identifiers. For local-only work, say so and omit the three id columns.
@@ -194,13 +196,14 @@ and upload commands. Only the grader publishes. Never give GitHub credentials to
 - **3D gate.** When the verdict rests on a mesh, including one from an earlier run, the report shows
   it: orbitable mesh, matched views, turntable, counts and import check. Without them the verdict is
   not publishable. Build them with `node scripts/preview-3d.mjs <model.glb> "$BUNDLE/<name>"` from
-  the repository, then insert its `preview.md` with `sed`, never through your context
+  the repository, then `report.md` with `node scripts/preview-3d.mjs --report "$BUNDLE"`
   ([3D: show the object](../../../docs/validation-evidence.md#3d-show-the-object)).
 - For a rerun, state the earlier verdict, change and fresh result. Distinguish a fix from a retest.
 
 ## 7. Publish and verify
 
-- **`--no-post`** overrides every destination. Print the report and local path. Upload nothing.
+- **`--no-post`** overrides every destination. Print the report (for 3D, its `draft.md`) and local
+  path. Upload nothing.
 - **Selected issue**. Follow `scenario-report` for deduplication and redaction. Publish an issue
   artifact only after approval of the exact text and files. Return its verified URL.
 - **PR**. Publish the report and its evidence together as `validation-<skill>-<live|plan>`. Return
@@ -241,7 +244,7 @@ Objective met: yes/no. <one sentence on what the agent produced>
 | ----- | -------- | ------ | -------- | ---- |
 
 <Caption and Markdown reference for each selected file, or benchmark table>
-<3D: a "3D-PREVIEW <name>" line for each mesh, or "No mesh involved">
+<3D: a "3D-PREVIEW <name>" line for each mesh, or "No mesh involved" (plans too)>
 
 ### Defects
 

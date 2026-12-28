@@ -75,23 +75,28 @@ node scripts/preview-3d.mjs "$RUN/assets/well.glb" "$BUNDLE/well"
 ```
 
 It needs Blender (set `BLENDER` when it is not on `PATH`) and ffmpeg. It never changes the model,
-and refuses an output folder that exists. The folder holds:
+and refuses an output folder that exists. It fails on an import error, a missing or unreadable
+texture, or an empty mesh. The folder holds:
 
 - `preview.md`: the report section, about 900 KB. It carries the orbitable mesh, both previews, the
   counts and the import check.
 - `views.png`: front, side, back, top and three-quarter at one scale, plus one without texture.
-- `turntable.mp4`: 360 degrees in three seconds. An imported animation plays while it turns.
+- `turntable.mp4`: 360 degrees in three seconds. An animated model plays the first three seconds of
+  one clip while it turns.
 - `turn.html`: the textured model at 36 angles, turned with the pointer or the arrow keys. It is
   static HTML with no script.
 
-Look at both media files before publishing: the script proves the import, never the quality. Then
-put a line reading `3D-PREVIEW well` in `draft.md` and let `sed` replace it. Never print or paste
-`preview.md`: the mesh would fill the agent's context.
+Look at both media files before publishing: the script proves the import, never the quality.
+
+Write the report text to `draft.md` in `$BUNDLE`. Give each mesh its own line, `3D-PREVIEW well`,
+where its preview goes. Then build `report.md`, and again after each edit of the draft:
 
 ```bash
-cd "$BUNDLE"
-sed -e '/^3D-PREVIEW well$/r well/preview.md' -e '/^3D-PREVIEW well$/d' draft.md >report.md
+node scripts/preview-3d.mjs --report "$BUNDLE"
 ```
+
+It fails, and leaves no `report.md`, when a preview folder has no line or a line has no preview.
+Never print or paste `preview.md` or the built report: the mesh would fill the agent's context.
 
 A viewer never replaces the pictures: every 3D report carries the views and the turntable.
 
@@ -99,10 +104,13 @@ A viewer never replaces the pictures: every 3D report carries the views and the 
 then link it from `draft.md` and tell the reader to select Preview.
 
 Publish the report from `$BUNDLE` with `--attach ./well/views.png --attach ./well/turntable.mp4`.
-Read a 3D report back with `--jq '.body | length'` and in the browser, not as text.
+Read a 3D report back with `--json name,commitOid,body,url` and
+`--jq '{name, commitOid, url, length: (.body | length)}'` (an issue artifact has no `commitOid`).
+Check the verdict in the browser.
 
 The orbitable mesh is an ASCII STL in a fenced `stl` block, which GitHub renders as a 3D viewer. It
-shows geometry only, decimated to 6,000 triangles. `--stl-triangles` changes the limit.
+shows geometry only, reduced to about 6,000 triangles. A mesh of many separate parts can stay above
+that. `--stl-triangles` changes the target.
 
 What GitHub renders, tested on 2026-12-28:
 
@@ -207,9 +215,10 @@ After either write, check the saved report:
 gh issue artifact view "$ISSUE_URL" "$NUMBER" --json name,body,url
 ```
 
-**REST for text reports.** With older clients, set `REPO=owner/repo` and use the numeric PR or
-issue. List before writing. Run only the matching write. Use its `number` for `NUMBER` and read back
-the result. PR links take the form `$PR_URL/artifacts/<number>`. Issue responses include `html_url`.
+**REST for text reports.** It uploads no attachments, so it cannot carry a 3D report. With older
+clients, set `REPO=owner/repo` and use the numeric PR or issue. List before writing. Run only the
+matching write. Use its `number` for `NUMBER` and read back the result. PR links take the form
+`$PR_URL/artifacts/<number>`. Issue responses include `html_url`.
 
 ```bash
 gh api --paginate "repos/$REPO/pulls/$PR/artifacts?commit_oid=all"
