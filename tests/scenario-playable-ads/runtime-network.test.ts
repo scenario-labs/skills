@@ -455,6 +455,44 @@ describe("store button on release", () => {
     expect(env.win.open).toHaveBeenCalledTimes(1);
   });
 
+  it("a second finger that slides off the button leaves the first one's press alone", async () => {
+    const { env } = await withPill("web");
+    env.pointer("pointerdown", ...PILL, 7);
+    env.pointer("pointerdown", ...PILL, 8);
+    env.pointer("pointerup", ...PLAY, 8);
+    expect(env.win.open).not.toHaveBeenCalled();
+    env.pointer("pointerup", ...PILL, 7);
+    expect(env.win.open).toHaveBeenCalledTimes(1);
+  });
+
+  it("a hide between press and release drops the press, even when the ad shows again", async () => {
+    const mraid = fakeMraid();
+    const { env } = await withPill("mraid", { mraid });
+    env.tap(...PLAY);
+    env.pointer("pointerdown", ...PILL);
+    mraid.fire("viewableChange", false);
+    mraid.fire("viewableChange", true);
+    env.pointer("pointerup", ...PILL);
+    env.pointer("pointerdown", ...PILL);
+    for (const hidden of [true, false]) {
+      env.doc.hidden = hidden;
+      env.doc.fire("visibilitychange");
+    }
+    env.pointer("pointerup", ...PILL);
+    expect(mraid.open).not.toHaveBeenCalled();
+    env.tap(...PILL);
+    expect(mraid.open).toHaveBeenCalledTimes(1);
+  });
+
+  it("Replay drops a press held on the old end card", async () => {
+    const { env } = await withPill("web");
+    env.PA.emit("endcard");
+    env.pointer("pointerdown", ...PILL, 7);
+    env.PA.emit("replay"); // another finger's tap on Replay
+    env.pointer("pointerup", ...PILL, 7);
+    expect(env.win.open).not.toHaveBeenCalled();
+  });
+
   it("the end card and a game's own CTA wait for the release too", async () => {
     const env = await loadRuntime({ network: "web" });
     env.win.open.mockReturnValue({});

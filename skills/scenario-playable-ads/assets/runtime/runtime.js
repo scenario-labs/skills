@@ -78,6 +78,7 @@
       else if (name === "replay") PA.net.gameRetry();
     }
     if (name === "replay" && PA.input) PA.input.roundTouched = false; // the next tap is this round's first touch
+    if (name === "replay") armed = {}; // a finger still down on the old end card opens nothing in the new round
     if (PA.analytics) PA.analytics.observe(name, data);
   };
 
@@ -129,9 +130,9 @@
   let storeOpens = 0;
   // A touch grants user activation on pointerup, not on pointerdown, and a popup blocker refuses a store tab
   // opened without it. So a cta() called while a pointerdown is handled (a button, onDown, onTap) waits in
-  // `armed` until that pointer is released.
+  // `armed` until that pointer is released. A hide or a Replay in between drops it.
   let press = null, // the pointerdown being handled: { id, box }, box = the pressed button in client px
-    armed = null; // { id, box, source }
+    armed = {}; // by pointer id: { box, source }
   const SLIDE_OFF = 16; // client px a finger may roll past the button's edge and still count
   function ctaPolicy() {
     return (PA.cfg && PA.cfg.ctaPolicy) || {};
@@ -141,6 +142,7 @@
   function netPause(on) {
     if (netHold === on) return;
     netHold = on;
+    armed = {};
     PA.emit(on ? "netHold" : "netResume");
     syncAudio();
   }
@@ -177,7 +179,7 @@
         return;
       }
       if (press) {
-        armed = { id: press.id, box: press.box, source: source };
+        armed[press.id] = { box: press.box, source: source };
         return;
       }
       storeOpens++;
@@ -896,10 +898,9 @@
   }
   // the release of a press on a store button: every store rule is checked again, at this moment
   function releaseCta(e) {
-    const a = armed;
-    if (!a || a.id !== e.pointerId) return;
-    armed = null;
-    if (netHold || paused) return;
+    const a = armed[e.pointerId];
+    if (!a) return;
+    dropCta(e);
     const b = a.box;
     if (
       b &&
@@ -912,7 +913,7 @@
     PA.net.cta(a.source);
   }
   function dropCta(e) {
-    if (armed && armed.id === e.pointerId) armed = null;
+    delete armed[e.pointerId];
   }
   function handleDown(e) {
     e.preventDefault();
@@ -2409,6 +2410,7 @@
   }
   document.addEventListener("visibilitychange", function () {
     paused = document.hidden;
+    armed = {};
     syncAudio();
   });
 
