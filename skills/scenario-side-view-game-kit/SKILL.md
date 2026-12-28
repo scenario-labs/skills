@@ -61,7 +61,7 @@ Payload names below (`startImage`, `endImage`, `referenceImages`, `background`, 
 transparent-background option and the template's 1536x1024; if its schema lacks one (a pixel-art
 specialty pick can cap far below that size), drop that pick for the next ranked one that fits. When
 `recommend` returns `ask_user`, offer the user only the options that fit (unattended: the task's
-choice, else the first ranked one that fits).
+choice, else the `scenario` skill's `proceed` rule, applied to those that fit).
 
 ## Worked example
 
