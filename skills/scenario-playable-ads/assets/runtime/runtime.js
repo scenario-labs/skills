@@ -41,8 +41,9 @@
  *                                  token like fontData's, which build.py inlines
  *
  * v7: PA.net.ctaReady(source) says whether a CTA tap would open the store now. On the strict networks (below) the
- * pill, the side panel and any in-game CTA wait for the viewer's first real move (PA.input.plays), and the pill is
- * drawn dimmed until then; the end card keeps the first-tap rule only. draw.text takes maxW (fit to width).
+ * pill, the side panel and any in-game CTA wait for the viewer's first real move (PA.input.plays); the end card
+ * keeps the first-tap rule only. The runtime draws its store buttons dimmed and still while ctaReady is false, the
+ * storeOpenCap included; a game that draws its own does the same. draw.text takes maxW (fit to width).
  * PA.draw.spotlight(c, shapes, o) dims the screen around the hinted move with soft edges, a hole shaped like the object
  * (rounded rect, ellipse or polygon) and a slowly moving dashed outline; never a hard-edged circle (v7).
  *
@@ -120,9 +121,10 @@
   // is a deceptive redirect. On the same networks every CTA except the end card's waits for one real move: a tap
   // that reached the game (PA.input.plays), not the pill, the mute button or the side panel. The end card's
   // exception holds only while the end card is up (netEnded), whatever source a caller names.
-  function ctaReady(source) {
+  // taps counts the tap being judged.
+  function ctaReady(source, taps) {
     if (!FIRST_TAP_NO_STORE[NET]) return true;
-    if (PA.input.taps < 2) return false;
+    if (taps < 2) return false;
     return (source === "endcard" && netEnded) || PA.input.plays > 0;
   }
   // v4 CTA policy, from cfg.ctaPolicy (all optional): { storeOpenCap: n } stops store opens after n (0 = no cap);
@@ -137,6 +139,15 @@
   function ctaPolicy() {
     return (PA.cfg && PA.cfg.ctaPolicy) || {};
   }
+  function capReached() {
+    const cap = ctaPolicy().storeOpenCap || 0;
+    return !!cap && storeOpens >= cap;
+  }
+  // What a store button shows: would a tap on it open the store? Between taps this judges the next one, which
+  // PA.input.taps does not count yet; while a pointerdown is handled, it judges that one.
+  function ctaOpens(source) {
+    return !capReached() && ctaReady(source, PA.input.taps + (press ? 0 : 1));
+  }
   let netEnded = false,
     netHold = false;
   function netPause(on) {
@@ -149,7 +160,7 @@
   PA.net = {
     name: NET,
     ctaReady: function (source) {
-      return ctaReady(source || "ingame");
+      return ctaOpens(source || "ingame");
     },
     store: function () {
       const ua = navigator.userAgent;
@@ -161,7 +172,7 @@
     // source: "pill" (in-play pill), "endcard", "side" (letterbox panel) or a game's own name ("ingame")
     cta: function (source) {
       source = source || "ingame";
-      if (!ctaReady(source)) {
+      if (!ctaReady(source, PA.input.taps)) {
         PA.emit("ctaHeld", {
           network: NET,
           source: source,
@@ -169,8 +180,7 @@
         });
         return;
       }
-      const cap = ctaPolicy().storeOpenCap || 0;
-      if (cap && storeOpens >= cap) {
+      if (capReached()) {
         PA.emit("ctaCapped", {
           network: NET,
           source: source,
@@ -940,14 +950,7 @@
         return;
       }
     }
-    if (PA.cfg.music) audio.startMusic(); // any first tap starts the music, buttons included
-    input.taps++; // the mute button never counts
-    input.touched = true;
-    if (!input.roundTouched) {
-      input.roundTouched = true;
-      PA.emit("firstTouch");
-    }
-    input.idle = input.idleT = 0;
+    countTap();
     if (
       view.letterbox &&
       (e.clientX < view.gx || e.clientX > view.gx + view.gw)
@@ -984,6 +987,16 @@
     input.x = input.sx = p.x;
     input.y = input.sy = p.y;
     if (PA.game.onDown) PA.game.onDown(p.x, p.y);
+  }
+  function countTap() {
+    if (PA.cfg.music) audio.startMusic(); // any first tap starts the music, buttons included
+    input.taps++; // the mute button never counts
+    input.touched = true;
+    if (!input.roundTouched) {
+      input.roundTouched = true;
+      PA.emit("firstTouch");
+    }
+    input.idle = input.idleT = 0;
   }
   // a tap counts as a move only in play: one on the end card, outside its buttons, reaches no game
   function credit() {
@@ -2017,31 +2030,39 @@
       PA.pillRect = null; // v4 CTA policy: no in-play pill (the end card keeps its button)
       return;
     }
-    // v7: dimmed and still until a tap on it may open the store (strict networks: after the first real move)
-    const ready = ctaReady("pill");
-    const pulse = ready ? 1 + Math.sin(PA.realTime * 5) * 0.04 : 1;
     PA.pillRect = {
       x: view.gx + (x + w / 2) * view.s,
       y: view.gy + (y + h / 2) * view.s,
     };
-    if (!ready) {
-      c.save();
-      c.globalAlpha *= 0.55;
-    }
+    storeButton(c, "pill", x, y, w, h, label || PA.ctaLabel(), {
+      scale: 1 + Math.sin(PA.realTime * 5) * 0.04,
+      size: h * 0.5,
+    });
+  };
+  // every store button the runtime draws: dimmed and still while a tap on it would not open the store
+  let storeShown = {}; // the ones drawn in this frame, by source, for assistive technology
+  function storeButton(c, source, x, y, w, h, label, o) {
+    const ready = ctaOpens(source);
+    storeShown[source] = { label: label, ready: ready };
+    c.save();
+    if (!ready) c.globalAlpha *= 0.55;
     draw.button(
       c,
       x,
       y,
       w,
       h,
-      label || PA.ctaLabel(),
-      function () {
-        PA.net.cta("pill");
-      },
-      { scale: pulse, size: h * 0.5, cta: true },
+      label,
+      // the side panel lies outside the play area, so it is hit-tested on its own (sideCtaHit)
+      source === "side"
+        ? null
+        : function () {
+            PA.net.cta(source);
+          },
+      { scale: ready ? o.scale : 1, size: o.size, cta: true },
     );
-    if (!ready) c.restore();
-  };
+    c.restore();
+  }
 
   // ---------- end card ----------
   // o: { logo, hero, title, titleColor, tagline, stats: [{label, value}], replay: fn,
@@ -2159,19 +2180,10 @@
         });
       });
     }
-    const pulse = 1 + Math.sin(t * 6) * 0.05;
-    draw.button(
-      c,
-      w / 2 - 210,
-      h * 0.76,
-      420,
-      116,
-      PA.ctaLabel(),
-      function () {
-        PA.net.cta("endcard");
-      },
-      { scale: pulse, size: 52, cta: true },
-    );
+    storeButton(c, "endcard", w / 2 - 210, h * 0.76, 420, 116, PA.ctaLabel(), {
+      scale: 1 + Math.sin(t * 6) * 0.05,
+      size: 52,
+    });
     // the logo and hero are part of the CTA too: most taps on an end card are meant as installs
     PA.hit(
       0,
@@ -2335,10 +2347,47 @@
         bx = W - pw / 2 - bw / 2,
         by = H / 2 - bh / 2;
       sideBtn = { x: bx, y: by, w: bw, h: bh };
-      draw.button(ctx, bx, by, bw, bh, PA.ctaLabel(), null, {
+      storeButton(ctx, "side", bx, by, bw, bh, PA.ctaLabel(), {
         scale: 1 + Math.sin(PA.realTime * 5) * 0.04,
       });
     }
+  }
+
+  // ---------- assistive technology ----------
+  // A screen reader sees nothing of a canvas but its fallback content, which is never painted. A <button> there,
+  // one per store button on screen, carries its label and state. aria-disabled, not disabled: on a strict network
+  // the viewer's first press must still count as a tap. tabIndex -1: a keyboard's focus would land on it unseen.
+  const storeEls = {}; // by source: { el, said }
+  function announceStore() {
+    for (const source in storeShown)
+      if (!storeEls[source]) {
+        const el = document.createElement("button");
+        el.type = "button";
+        el.tabIndex = -1;
+        el.addEventListener("click", function () {
+          pressStore(source);
+        });
+        canvas.appendChild(el);
+        storeEls[source] = { el: el, said: null };
+      }
+    for (const source in storeEls) {
+      const b = storeEls[source],
+        s = storeShown[source],
+        say = s ? s.ready + s.label : "";
+      if (say === b.said) continue; // the page changes only when the button does
+      b.said = say;
+      b.el.hidden = !s;
+      if (!s) continue;
+      b.el.textContent = s.label;
+      b.el.setAttribute("aria-disabled", String(!s.ready));
+    }
+  }
+  // a press sends a click and no pointer event: it is a tap on that store button, under every store rule
+  function pressStore(source) {
+    if (!live || netHold || paused || !storeShown[source]) return;
+    audio.unlock();
+    countTap();
+    PA.net.cta(source);
   }
 
   // ---------- main loop ----------
@@ -2373,6 +2422,7 @@
     ctx.direction = PA.rtl ? "rtl" : "ltr";
     ctx.fillStyle = PA.cfg.clearColor || "#000";
     ctx.fillRect(0, 0, canvas.width, canvas.height);
+    storeShown = {};
     drawSides();
     ctx.save();
     const d = view.dpr;
@@ -2401,6 +2451,7 @@
     }
     hits = hitsNext;
     ctx.restore();
+    announceStore();
   }
   // a hidden page and a container hold are separate flags: sound resumes only when both are clear
   function syncAudio() {
