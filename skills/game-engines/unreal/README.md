@@ -28,10 +28,10 @@ them. Start with the lead skill, `scenario-unreal-expert`.
 
 ## Status
 
-- 10 of the 12 skills (the lead `scenario-unreal-expert` and 9 specialists) were written from 115
-  expert videos (77 h) and 82 official documentation pages, each with references and a
-  `ue_<domain>.py` module. The lead carries the shared toolkit (`ue_env`, `ue_run`, `ue_remote`,
-  `ue_review`, `ue_audit`, `ue_stat`, `ue_mcp`).
+- Ten skills (the lead `scenario-unreal-expert` and 9 specialists) were written from 115 expert
+  videos (77 h) and 82 official documentation pages, each with references and a `ue_<domain>.py`
+  module. The lead carries the shared toolkit (`ue_env`, `ue_run`, `ue_remote`, `ue_review`,
+  `ue_audit`, `ue_stat`, `ue_mcp`).
 - **Unreal Engine 5.9.0 pass (2026-12-28)**, launcher build, macOS on Apple Silicon. The toolset
   catalog was regenerated from the live server (119 toolsets, 2,354 tools), and the skills' code was
   run again in the engine. Each skill's Status line names what ran and what did not.
@@ -40,7 +40,7 @@ them. Start with the lead skill, `scenario-unreal-expert`.
   `[not yet run]` and `[verify]` were run on neither.
 - **5.8 pages:** Epic renamed most MCP toolsets and tools in 5.9, so each area keeps two pages.
   `mcp-<area>.md` is for 5.9 and `mcp-<area>-5.8.md` holds the calls that ran on 5.8.3.
-- **Not run anywhere:** Windows and Linux editors, and consoles.
+- **Not run for these ten skills:** Windows and Linux editors, and consoles.
 - **Python Remote Execution** is the 5.8 route; on 5.9 the MCP server's `execute_python` replaces
   it. On macOS and Linux it has to bind `0.0.0.0` (socket tests on both), and any host on the local
   network can then run code in the editor. Its live runs are on 5.8.3 only.
