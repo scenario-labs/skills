@@ -24,10 +24,15 @@ them.
 editor keeps the map that was open, often `/Engine/Maps/Entry`. `save_current_level` then writes
 your stones over that map, in the engine every project shares.
 
-- Open the level with `open_own` before the first actor. Never ignore what it raises.
-- Save it with `save_own` only. `save_all_dirty_levels` and `save_dirty_packages` have the same
-  trap: call `check_open` first.
-- A level that existed still holds the last run's actors: remove yours, by their tag, before laying.
+- Open the level with `open_own` before the first actor, and save it with `save_own`. Never ignore
+  what they raise.
+- **An existing level is not yours by its path.** Pass `rebuild=True` only when your own run made it
+  or the task names it to be changed. Else take a new name.
+- **Opening a level drops unsaved work.** `open_own` stops on any unsaved map: the user decides
+  whether to save it. Unattended, stop and report.
+- Never call `save_all_dirty_levels` or `save_dirty_packages`: they also write maps and assets that
+  are not yours. Save each asset you made by itself.
+- A level you rebuild still holds the last run's actors: remove yours, by their tag, before laying.
 
 ```python
 import unreal
@@ -41,8 +46,13 @@ def check_open(level):
     if not name.startswith("/Game/") or name != level:
         raise RuntimeError(f"{name} is open, not {level}: nothing saved")
 
-def open_own(level):  # "/Game/Gate/L_Gate"
+def open_own(level, rebuild=False):  # "/Game/Gate/L_Gate"
+    unsaved = unreal.EditorLoadingAndSavingUtils.get_dirty_map_packages()
+    if unsaved:
+        raise RuntimeError(f"unsaved maps: {[p.get_name() for p in unsaved]}")
     there = unreal.EditorAssetLibrary.does_asset_exist(level)
+    if there and not rebuild:
+        raise RuntimeError(f"{level} exists: take a new name, or prove it is yours")
     done = LES.load_level(level) if there else LES.new_level(level)
     if not done:
         raise RuntimeError(f"{level} did not open: stop, lay nothing")
