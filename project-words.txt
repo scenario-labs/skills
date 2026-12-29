@@ -625,6 +625,7 @@ Manesh
 Manny
 Marko
 Markowski
+Marmion
 Martelo
 Matsumoto
 Mauna
@@ -1405,6 +1406,7 @@ mscorlib
 mtex
 mtoa
 mult
+muqarnas
 mux
 muxed
 muxes
@@ -1763,6 +1765,7 @@ vsplat
 vsync
 washi
 wdth
+weatherings
 webgl
 webrtc
 webtoon

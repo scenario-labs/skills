@@ -25,6 +25,7 @@ them. Start with the lead skill, `scenario-unreal-expert`.
 | `scenario-unreal-pipeline-automation` | importing FBX, USD, OBJ, glTF or GLB from Maya, ZBrush, Blender or an AI generator (Scenario MCP) into Unreal Engine 5.9 or 5.8, in bulk or as...        |
 | `scenario-unreal-ruins`               | a building made for Unreal Engine must show its years, in any style, matter or climate: lived in, worn, abandoned, or a ruin nature takes back...        |
 | `scenario-unreal-sites`               | a place of several buildings must be composed for Unreal Engine before anything is built: a village, a town with its streets and wall, a camp, a ruin... |
+| `scenario-unreal-stone`               | anything of stone must be built for Unreal Engine as real pieces, in any style: a rubble house, wall or bridge, a church or tower, vaults, glass...      |
 | `scenario-unreal-timber`              | anything of wood, or any roof, must be built for Unreal Engine as real pieces, in any style: a timber house from one sentence, a barn, camp, roof...     |
 | `scenario-unreal-vfx`                 | an Unreal Engine 5.9 (or 5.8) task involves Niagara or Chaos destruction: a Niagara fireball, projectile trail, impact explosion, muzzle flash...        |
 | `scenario-unreal-world-building`      | building or fixing an Unreal Engine 5.9 or 5.8 level or open world: World Partition, OFPA, Data Layers, Level Instances, Packed Level Actors...          |
@@ -71,6 +72,12 @@ them. Start with the lead skill, `scenario-unreal-expert`.
 - `scenario-unreal-sites`, added later, ships a method and one sample site, no script. Its sites
   were walked in gray volumes in Unreal Engine 5.9 in one project. The 5.9.0 pass above does not
   cover it.
+- `scenario-unreal-stone`, added later, ships a method, no script. Testers with these skills alone
+  laid two gates in saved Unreal Engine 5.9.0 levels on macOS, one of squared stone and one of
+  rubble with dressed corners, each with a vaulted passage that was walked in the engine. Those
+  tests ran on earlier drafts of the skill. They did not cover ribbed vaults, tracery, colored
+  glass, generated statues, cut rock, sea works or frame time; the other engine proof is the
+  author's own. The 5.9.0 pass above does not cover it.
 - `scenario-unreal-timber`, added later, ships a method and one sample house as numbers, no script.
   A tester with these skills alone laid a log hut of 5 by 4 m in a saved Unreal Engine 5.9.0 level
   (369 pieces). That test did not cover framed walls, the other roof coverings or frame time; the
@@ -91,7 +98,7 @@ console commands, commandlets and UAT.
 ## Install
 
 ```bash
-npx skills add scenario-labs/skills --skill scenario-unreal-expert scenario-unreal-animation scenario-unreal-buildings scenario-unreal-cartography scenario-unreal-cinematics scenario-unreal-fantasy-trees scenario-unreal-gameplay scenario-unreal-lighting-rendering scenario-unreal-materials scenario-unreal-performance scenario-unreal-pipeline-automation scenario-unreal-ruins scenario-unreal-sites scenario-unreal-timber scenario-unreal-vfx scenario-unreal-world-building
+npx skills add scenario-labs/skills --skill scenario-unreal-expert scenario-unreal-animation scenario-unreal-buildings scenario-unreal-cartography scenario-unreal-cinematics scenario-unreal-fantasy-trees scenario-unreal-gameplay scenario-unreal-lighting-rendering scenario-unreal-materials scenario-unreal-performance scenario-unreal-pipeline-automation scenario-unreal-ruins scenario-unreal-sites scenario-unreal-stone scenario-unreal-timber scenario-unreal-vfx scenario-unreal-world-building
 ```
 
 The installer puts the skills side by side, which the specialists need: they import the lead skill's

@@ -39,21 +39,127 @@
   <br />
 </div>
 
-Agent Skills that teach AI coding agents (Claude Code, Cursor, Codex, Copilot, and 70+ others) how
-to create production-ready content with [Scenario](https://scenario.com) through the
+<p align="center">
+  <img src="./resources/readme/banner.webp" alt="Five results: a lake turning from day to dusk, a ruined stone chapel, a pixel art knight, paper-craft mountains and a kite logo" />
+</p>
+
+Skills that teach AI coding agents (Claude Code, Cursor, Codex, Copilot, and 70+ others) to create
+production-ready content with [Scenario](https://scenario.com) through the
 [Scenario MCP server](https://mcp.scenario.com): images, video, audio, textures, skyboxes, 3D
-assets, and custom-trained models, for games, entertainment, and any creative vertical.
+assets, and custom-trained models. The [expert tools](#expert-tools) work differently: they drive
+creative software and game engines installed on your machine.
 
-The expert tools at the bottom of the list work differently: teams of skills that drive DCC (digital
-content creation) software and game engines installed on your machine (ZBrush, Blender, Maya, 3ds
-Max, Unreal Engine, Unity, Godot, Roblox Studio, After Effects, Photoshop), distilled from expert
-tutorials, conference talks, and official documentation. Most need only the application; the
-Photoshop family and the Blender blockout skill also use the Scenario MCP server for their
-generative steps. Each family folder's README records how it was built and how far it was verified.
+[Install](#install) · [Install by role or goal](INSTALL.md) · [All skills](#skills) ·
+[Example prompts](#example-prompts) · [Contributing](#contributing)
 
-Skills follow the [Agent Skills](https://agentskills.io) format.
+## Made with these skills
+
+<table>
+  <tr>
+    <td width="33%" valign="top">
+      <img src="./resources/readme/foxrun.webp" alt="A fox in a blue scarf running and jumping through a painted autumn level" /><br />
+      <a href="skills/scenario-blender-2d-animation/SKILL.md"><b>Side-scroller animation</b></a><br />
+      <sub>A fox runs a painted level, animated in Blender ·&nbsp;<a href="https://github.com/scenario-labs/skills/pull/248">PR</a></sub>
+    </td>
+    <td width="33%" valign="top">
+      <img src="./resources/readme/moonwood.webp" alt="A moonlit forest whose layers slide at different speeds" /><br />
+      <a href="skills/scenario-game-assets/SKILL.md"><b>Parallax backgrounds</b></a><br />
+      <sub>A forest in four planes that scroll ·&nbsp;<a href="https://github.com/scenario-labs/skills/pull/146">PR</a></sub>
+    </td>
+    <td width="33%" valign="top">
+      <img src="./resources/readme/map.jpg" alt="An illustrated map of a volcanic game region with a town, roads and rivers" /><br />
+      <a href="skills/game-engines/unreal/scenario-unreal-cartography/SKILL.md"><b>Game maps</b></a><br />
+      <sub>A region map that matches its level ·&nbsp;<a href="https://github.com/scenario-labs/skills/pull/576/artifacts/2">report</a></sub>
+    </td>
+  </tr>
+  <tr>
+    <td width="33%" valign="top">
+      <img src="./resources/readme/ruins.jpg" alt="Inside a roofless stone chapel with ivy and fallen blocks" /><br />
+      <a href="skills/game-engines/unreal/scenario-unreal-ruins/SKILL.md"><b>Unreal ruins</b></a><br />
+      <sub>A stone chapel, aged 160 years ·&nbsp;<a href="https://github.com/scenario-labs/skills/pull/581/artifacts/2">report</a></sub>
+    </td>
+    <td width="33%" valign="top">
+      <img src="./resources/readme/wellturn.webp" alt="A stone well with a wooden roof and a bucket, turning" /><br />
+      <a href="skills/scenario-3d/SKILL.md"><b>3D props</b></a><br />
+      <sub>A stone well, generated as a mesh ·&nbsp;<a href="https://github.com/scenario-labs/skills/pull/627/artifacts/31">report</a></sub>
+    </td>
+    <td width="33%" valign="top">
+      <img src="./resources/readme/fan.webp" alt="A white desk fan with green blades, turning" /><br />
+      <a href="skills/scenario-3d-builder/SKILL.md"><b>Editable 3D parts</b></a><br />
+      <sub>A desk fan built from five named parts ·&nbsp;<a href="https://github.com/scenario-labs/skills/pull/637/artifacts/4">report</a></sub>
+    </td>
+  </tr>
+  <tr>
+    <td width="33%" valign="top">
+      <img src="./resources/readme/knight.webp" alt="A pixel art knight in a red cape beside four small walking versions" /><br />
+      <a href="skills/scenario-retro-diffusion/SKILL.md"><b>Pixel art</b></a><br />
+      <sub>A knight and its four-direction walk sheet ·&nbsp;<a href="https://github.com/scenario-labs/skills/pull/628/artifacts/6">report</a></sub>
+    </td>
+    <td width="33%" valign="top">
+      <img src="./resources/readme/sort.jpg" alt="Three screens of a mobile game that sorts colored balls into tubes" /><br />
+      <a href="skills/scenario-playable-ads/SKILL.md"><b>Playable ads</b></a><br />
+      <sub>A sorting game built from a written idea ·&nbsp;<a href="https://github.com/scenario-labs/skills/pull/605/artifacts/2">report</a></sub>
+    </td>
+    <td width="33%" valign="top">
+      <img src="./resources/readme/walk.webp" alt="A 3D man in a blue sweater walking in place, turning" /><br />
+      <a href="skills/scenario-cartwheel/SKILL.md"><b>Character animation</b></a><br />
+      <sub>A walk loop on a rigged character ·&nbsp;<a href="https://github.com/scenario-labs/skills/pull/637/artifacts/11">report</a></sub>
+    </td>
+  </tr>
+  <tr>
+    <td width="33%" valign="top">
+      <img src="./resources/readme/arena.jpg" alt="A painted stone arena at dusk with lit braziers" /><br />
+      <a href="skills/scenario-model-training/SKILL.md"><b>Custom models</b></a><br />
+      <sub>A stone arena in a trained style ·&nbsp;<a href="https://github.com/scenario-labs/skills/pull/561/artifacts/2">report</a></sub>
+    </td>
+    <td width="33%" valign="top">
+      <img src="./resources/readme/lamplit.jpg" alt="A living room at night, lit by two lamps" /><br />
+      <a href="skills/scenario-z-image/SKILL.md"><b>Relighting</b></a><br />
+      <sub>A daytime room, repainted at night ·&nbsp;<a href="https://github.com/scenario-labs/skills/pull/628/artifacts/15">report</a></sub>
+    </td>
+    <td width="33%" valign="top">
+      <img src="./resources/readme/lake.webp" alt="A rowing boat at a jetty while the light turns from day to dusk" /><br />
+      <a href="skills/scenario-mischief/SKILL.md"><b>Day to dusk</b></a><br />
+      <sub>Two stills of one lake, joined into a clip ·&nbsp;<a href="https://github.com/scenario-labs/skills/pull/573/artifacts/2">report</a></sub>
+    </td>
+  </tr>
+  <tr>
+    <td width="33%" valign="top">
+      <img src="./resources/readme/harbor.jpg" alt="A dropper bottle labeled Harbor, Sea Salt Oil" /><br />
+      <a href="skills/scenario-riverflow/SKILL.md"><b>Label design</b></a><br />
+      <sub>A product label in the brand's own lettering ·&nbsp;<a href="https://github.com/scenario-labs/skills/pull/628/artifacts/9">report</a></sub>
+    </td>
+    <td width="33%" valign="top">
+      <img src="./resources/readme/cup.webp" alt="A hand placing a cup next to a green teapot on a workbench" /><br />
+      <a href="skills/scenario-heygen-video/SKILL.md"><b>Directed video</b></a><br />
+      <sub>A hand sets a cup beside the teapot ·&nbsp;<a href="https://github.com/scenario-labs/skills/pull/629/artifacts/8">report</a></sub>
+    </td>
+    <td width="33%" valign="top">
+      <img src="./resources/readme/cafe.webp" alt="The camera moving toward a coffee cup on a terrace table" /><br />
+      <a href="skills/scenario-video/SKILL.md"><b>Slow push-in</b></a><br />
+      <sub>A terrace photo, turned into a camera move ·&nbsp;<a href="https://github.com/scenario-labs/skills/pull/627/artifacts/33">report</a></sub>
+    </td>
+  </tr>
+</table>
+
+Most of these come from the live tests we run before merging a change. Each report shows the task,
+the steps, and what went wrong.
+
+> [!TIP]
+>
+> **A report link opens the pull request instead of the report?** Reports are GitHub pull request
+> artifacts, a public preview you turn on once per account:
+>
+> 1. Sign in to GitHub, click your profile picture, then **Feature preview**.
+> 2. Select **Pull Request Artifacts**, then **Enable**.
+> 3. Open the **Artifacts** tab of any pull request.
+>
+> More in
+> [GitHub's reference](https://docs.github.com/en/pull-requests/reference/pull-request-artifacts).
 
 ## Install
+
+Skills follow the [Agent Skills](https://agentskills.io) format.
 
 **Everything for Scenario.** Every Scenario skill, without the expert tools: the default for working
 through the Scenario MCP.
@@ -79,9 +185,15 @@ Each group but the expert tools brings the `scenario` skill and the Scenario con
 Enterprise plan, an Owner adds the connector for the organization. Skip the expert tools there: they
 drive software on your computer.
 
-**Expert tools.** A family installs as one set, since its specialists import the lead skill's
-scripts: select its "Expert tools" group in the installer menu, or run the command in its family
-README ([ZBrush](skills/dcc/zbrush/README.md), [Blender](skills/dcc/blender/README.md),
+<a id="expert-tools"></a>**Expert tools.** Teams of skills that drive DCC (digital content creation)
+software and game engines installed on your machine, distilled from expert tutorials, conference
+talks, and official documentation. Most need only the application; the Photoshop family and the
+Blender blockout skill also use the Scenario MCP server for their generative steps. Each family
+folder's README records how it was built and how far it was verified.
+
+A family installs as one set, since its specialists import the lead skill's scripts: select its
+"Expert tools" group in the installer menu, or run the command in its family README
+([ZBrush](skills/dcc/zbrush/README.md), [Blender](skills/dcc/blender/README.md),
 [Maya](skills/dcc/maya/README.md), [Unreal Engine](skills/game-engines/unreal/README.md),
 [Unity](skills/game-engines/unity/README.md), [Godot](skills/game-engines/godot/README.md),
 [Roblox Studio](skills/game-engines/roblox/README.md), [3ds Max](skills/dcc/3dsmax/README.md),
@@ -494,6 +606,7 @@ rendering, gameplay, animation, cinematics, VFX, pipeline automation, performanc
 | [scenario-unreal-pipeline-automation](skills/game-engines/unreal/scenario-unreal-pipeline-automation/SKILL.md) | Unreal pipeline: bulk FBX, USD, OBJ, or glTF import from Maya, ZBrush, or Blender, Editor Python tools, Interchange, naming and validation, cook and package |
 | [scenario-unreal-ruins](skills/game-engines/unreal/scenario-unreal-ruins/SKILL.md)                             | Age and ruin on Unreal buildings: wear as one dial, broken walls and vaults, falls and heaps, aged roofs, moss, ivy and trees with a cause                   |
 | [scenario-unreal-sites](skills/game-engines/unreal/scenario-unreal-sites/SKILL.md)                             | Places of several buildings: reason and history, composition, ways and views, streets and plots, a walk in gray volumes before anything is built             |
+| [scenario-unreal-stone](skills/game-engines/unreal/scenario-unreal-stone/SKILL.md)                             | Stone as real pieces for Unreal: rubble and squared walls, arches, vaults, tracery, stained glass, statues, rock-cut halls, quays and sea walls              |
 | [scenario-unreal-timber](skills/game-engines/unreal/scenario-unreal-timber/SKILL.md)                           | Timber and roofs as real pieces for Unreal: log, frame and board walls, trusses, slate to thatch, doors and windows, hearths, ships, a house from a sentence |
 | [scenario-unreal-vfx](skills/game-engines/unreal/scenario-unreal-vfx/SKILL.md)                                 | Unreal VFX: Niagara systems (fireballs, trails, impacts, smoke, sparks), Niagara fluids, scalability and pooling, Chaos destruction                          |
 | [scenario-unreal-world-building](skills/game-engines/unreal/scenario-unreal-world-building/SKILL.md)           | Unreal levels and open worlds: World Partition, Data Layers, Level Instances, HLOD, landscape, foliage, PCG scatter, Nanite                                  |
