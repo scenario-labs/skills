@@ -22,7 +22,9 @@ others are Epic doc pages listed in `sources.md`.
   `snake_case`. A 5.8 name fails with "Toolset '...' not found" and the closest matches. Table:
   `mcp-toolsets.md`, section "Renamed since 5.8.3".
 - **`describe_toolset` is gone [5.9]**: `describe_toolsets` (no schemas unless `include_schemas`)
-  and `describe_tools` (full schema of named tools).
+  and `describe_tools` (full schema of named tools). The old name fails as a protocol error, HTTP
+  400 `Unknown tool`, not as a tool result: `ue_mcp` raises `McpError`. An old toolset or tool name
+  inside `call_tool` comes back as a result with `ok` false.
 - **`ProgrammaticToolset` is gone [5.9]**: `PythonScriptingTools.execute_python` runs real editor
   Python and replaces it, the project-local `run_python`, and most uses of Python Remote Execution.
 - **The MCP server starts with the editor [5.9 read]**, plugins on by default. It was opt-in on 5.8.

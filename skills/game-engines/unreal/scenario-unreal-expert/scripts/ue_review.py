@@ -841,7 +841,7 @@ def screenshot_views(views, out_dir, width=1920, height=1080, settle_ticks=60):
 
 
 def camera_views_from_actors(tag="AgentView"):
-    """Views from CameraActors carrying an actor tag, so bookmarks live in the level."""
+    """Views, lens included, from CameraActors carrying an actor tag, so bookmarks live in the level."""
     import unreal
     eas = unreal.get_editor_subsystem(unreal.EditorActorSubsystem)
     views = []
@@ -849,7 +849,8 @@ def camera_views_from_actors(tag="AgentView"):
         if isinstance(a, unreal.CameraActor) and tag in [str(t) for t in a.tags]:
             loc, rot = a.get_actor_location(), a.get_actor_rotation()
             views.append({"name": a.get_actor_label(), "location": [loc.x, loc.y, loc.z],
-                          "rotation": [rot.pitch, rot.yaw, rot.roll]})
+                          "rotation": [rot.pitch, rot.yaw, rot.roll],
+                          "fov": a.camera_component.get_editor_property("field_of_view")})
     return views
 
 

@@ -199,5 +199,19 @@ class StillSampling(unittest.TestCase):
         self.assertNotIn(unreal.MoviePipelineAntiAliasingSetting, found)     # a preset keeps its own
 
 
+class CameraBookmarks(unittest.TestCase):
+    def test_a_bookmark_keeps_its_lens(self):
+        class CameraActor(mock.Mock):
+            pass
+
+        camera = CameraActor(tags=["AgentView"])
+        camera.camera_component.get_editor_property.side_effect = {"field_of_view": 35.0}.__getitem__
+        untagged = CameraActor(tags=[])
+        unreal = mock.Mock(CameraActor=CameraActor)
+        unreal.get_editor_subsystem.return_value.get_all_level_actors.return_value = [camera, untagged]
+        with mock.patch.dict(sys.modules, unreal=unreal):
+            self.assertEqual([v["fov"] for v in ue_review.camera_views_from_actors()], [35.0])
+
+
 if __name__ == "__main__":
     unittest.main()
