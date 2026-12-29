@@ -40,7 +40,7 @@
 </div>
 
 <p align="center">
-  <img src="./resources/readme/banner.webp" alt="Five results: a lake turning from day to dusk, a ruined stone chapel, a pixel art knight, paper-craft mountains and a kite logo" />
+  <img src="./resources/readme/banner.webp" alt="Five results: two otters at sunset, a rider on a dragon, three playable ads, a raccoon at a ramen stall and a fantasy party walking" />
 </p>
 
 Skills that teach AI coding agents (Claude Code, Cursor, Codex, Copilot, and 70+ others) to create
@@ -52,41 +52,46 @@ creative software and game engines installed on your machine.
 [Install](#install) · [Install by role or goal](INSTALL.md) · [All skills](#skills) ·
 [Example prompts](#example-prompts) · [Contributing](#contributing)
 
+```bash
+# Opens a menu with nothing preselected: select skills before pressing enter
+npx skills add scenario-labs/skills
+```
+
 ## Made with these skills
 
 <table>
   <tr>
+    <td width="33%" valign="top">
+      <img src="./resources/readme/playables.webp" alt="Three playable ads running side by side on phone screens" /><br />
+      <a href="skills/scenario-playable-ads/SKILL.md"><b>Playable ads</b></a><br />
+      <sub>Sky Stacker, Scoop Yeti and Reefhold, playing ·&nbsp;<a href="https://www.scenario.com/explorations/playable-ads/">exploration</a></sub>
+    </td>
     <td width="33%" valign="top">
       <img src="./resources/readme/foxrun.webp" alt="A fox in a blue scarf running and jumping through a painted autumn level" /><br />
       <a href="skills/scenario-blender-2d-animation/SKILL.md"><b>Side-scroller animation</b></a><br />
       <sub>A fox runs a painted level, animated in Blender ·&nbsp;<a href="https://github.com/scenario-labs/skills/pull/248">PR</a></sub>
     </td>
     <td width="33%" valign="top">
-      <img src="./resources/readme/moonwood.webp" alt="A moonlit forest whose layers slide at different speeds" /><br />
-      <a href="skills/scenario-game-assets/SKILL.md"><b>Parallax backgrounds</b></a><br />
-      <sub>A forest in four planes that scroll ·&nbsp;<a href="https://github.com/scenario-labs/skills/pull/146">PR</a></sub>
-    </td>
-    <td width="33%" valign="top">
-      <img src="./resources/readme/map.jpg" alt="An illustrated map of a volcanic game region with a town, roads and rivers" /><br />
-      <a href="skills/game-engines/unreal/scenario-unreal-cartography/SKILL.md"><b>Game maps</b></a><br />
-      <sub>A region map that matches its level ·&nbsp;<a href="https://github.com/scenario-labs/skills/pull/576/artifacts/2">report</a></sub>
+      <img src="./resources/readme/pup.webp" alt="An otter floats beside its pup and cracks open a shell at sunset" /><br />
+      <a href="skills/scenario-video-assembly/SKILL.md"><b>Film assembly</b></a><br />
+      <sub>Hold On: two otters on the water ·&nbsp;<a href="https://www.scenario.com/explorations/hold-on/">exploration</a></sub>
     </td>
   </tr>
   <tr>
+    <td width="33%" valign="top">
+      <img src="./resources/readme/whale.webp" alt="A golden mechanical whale with green patina wings, turning" /><br />
+      <a href="skills/scenario-3d/SKILL.md"><b>3D models</b></a><br />
+      <sub>A golden mechanical whale with patina wings ·&nbsp;<a href="https://www.scenario.com/explorations/fable-3d/">exploration</a></sub>
+    </td>
     <td width="33%" valign="top">
       <img src="./resources/readme/ruins.jpg" alt="Inside a roofless stone chapel with ivy and fallen blocks" /><br />
       <a href="skills/game-engines/unreal/scenario-unreal-ruins/SKILL.md"><b>Unreal ruins</b></a><br />
       <sub>A stone chapel, aged 160 years ·&nbsp;<a href="https://github.com/scenario-labs/skills/pull/581/artifacts/2">report</a></sub>
     </td>
     <td width="33%" valign="top">
-      <img src="./resources/readme/wellturn.webp" alt="A stone well with a wooden roof and a bucket, turning" /><br />
-      <a href="skills/scenario-3d/SKILL.md"><b>3D props</b></a><br />
-      <sub>A stone well, generated as a mesh ·&nbsp;<a href="https://github.com/scenario-labs/skills/pull/627/artifacts/31">report</a></sub>
-    </td>
-    <td width="33%" valign="top">
-      <img src="./resources/readme/fan.webp" alt="A white desk fan with green blades, turning" /><br />
-      <a href="skills/scenario-3d-builder/SKILL.md"><b>Editable 3D parts</b></a><br />
-      <sub>A desk fan built from five named parts ·&nbsp;<a href="https://github.com/scenario-labs/skills/pull/637/artifacts/4">report</a></sub>
+      <img src="./resources/readme/dragon.webp" alt="An actor on a blue-screen rig, then the same shot riding a dragon" /><br />
+      <a href="skills/scenario-video-editing/SKILL.md"><b>Video editing</b></a><br />
+      <sub>A blue-screen rig becomes a dragon ·&nbsp;<a href="https://www.scenario.com/explorations/from-set-to-screen/">exploration</a></sub>
     </td>
   </tr>
   <tr>
@@ -96,54 +101,23 @@ creative software and game engines installed on your machine.
       <sub>A knight and its four-direction walk sheet ·&nbsp;<a href="https://github.com/scenario-labs/skills/pull/628/artifacts/6">report</a></sub>
     </td>
     <td width="33%" valign="top">
-      <img src="./resources/readme/sort.jpg" alt="Three screens of a mobile game that sorts colored balls into tubes" /><br />
-      <a href="skills/scenario-playable-ads/SKILL.md"><b>Playable ads</b></a><br />
-      <sub>A sorting game built from a written idea ·&nbsp;<a href="https://github.com/scenario-labs/skills/pull/605/artifacts/2">report</a></sub>
+      <img src="./resources/readme/hero.webp" alt="A woman in a red cape in front of a huge glowing ring, seen in several shots" /><br />
+      <a href="skills/scenario-heygen-video/SKILL.md"><b>HeyGen Video</b></a><br />
+      <sub>A caped hero and a ring of light, cut like a film ·&nbsp;<a href="https://www.scenario.com/explorations/one-take-many-angles/">exploration</a></sub>
     </td>
     <td width="33%" valign="top">
-      <img src="./resources/readme/walk.webp" alt="A 3D man in a blue sweater walking in place, turning" /><br />
-      <a href="skills/scenario-cartwheel/SKILL.md"><b>Character animation</b></a><br />
-      <sub>A walk loop on a rigged character ·&nbsp;<a href="https://github.com/scenario-labs/skills/pull/637/artifacts/11">report</a></sub>
-    </td>
-  </tr>
-  <tr>
-    <td width="33%" valign="top">
-      <img src="./resources/readme/arena.jpg" alt="A painted stone arena at dusk with lit braziers" /><br />
-      <a href="skills/scenario-model-training/SKILL.md"><b>Custom models</b></a><br />
-      <sub>A stone arena in a trained style ·&nbsp;<a href="https://github.com/scenario-labs/skills/pull/561/artifacts/2">report</a></sub>
-    </td>
-    <td width="33%" valign="top">
-      <img src="./resources/readme/lamplit.jpg" alt="A living room at night, lit by two lamps" /><br />
-      <a href="skills/scenario-z-image/SKILL.md"><b>Relighting</b></a><br />
-      <sub>A daytime room, repainted at night ·&nbsp;<a href="https://github.com/scenario-labs/skills/pull/628/artifacts/15">report</a></sub>
-    </td>
-    <td width="33%" valign="top">
-      <img src="./resources/readme/lake.webp" alt="A rowing boat at a jetty while the light turns from day to dusk" /><br />
-      <a href="skills/scenario-mischief/SKILL.md"><b>Day to dusk</b></a><br />
-      <sub>Two stills of one lake, joined into a clip ·&nbsp;<a href="https://github.com/scenario-labs/skills/pull/573/artifacts/2">report</a></sub>
-    </td>
-  </tr>
-  <tr>
-    <td width="33%" valign="top">
-      <img src="./resources/readme/harbor.jpg" alt="A dropper bottle labeled Harbor, Sea Salt Oil" /><br />
-      <a href="skills/scenario-riverflow/SKILL.md"><b>Label design</b></a><br />
-      <sub>A product label in the brand's own lettering ·&nbsp;<a href="https://github.com/scenario-labs/skills/pull/628/artifacts/9">report</a></sub>
-    </td>
-    <td width="33%" valign="top">
-      <img src="./resources/readme/cup.webp" alt="A hand placing a cup next to a green teapot on a workbench" /><br />
-      <a href="skills/scenario-heygen-video/SKILL.md"><b>Directed video</b></a><br />
-      <sub>A hand sets a cup beside the teapot ·&nbsp;<a href="https://github.com/scenario-labs/skills/pull/629/artifacts/8">report</a></sub>
-    </td>
-    <td width="33%" valign="top">
-      <img src="./resources/readme/cafe.webp" alt="The camera moving toward a coffee cup on a terrace table" /><br />
-      <a href="skills/scenario-video/SKILL.md"><b>Slow push-in</b></a><br />
-      <sub>A terrace photo, turned into a camera move ·&nbsp;<a href="https://github.com/scenario-labs/skills/pull/627/artifacts/33">report</a></sub>
+      <img src="./resources/readme/submarine.webp" alt="A brass submarine cabin with jellyfish glowing behind a round window" /><br />
+      <a href="skills/scenario-skyboxes/SKILL.md"><b>Skyboxes</b></a><br />
+      <sub>Inside a submarine, jellyfish outside</sub>
     </td>
   </tr>
 </table>
 
-Most of these come from the live tests we run before merging a change. Each report shows the task,
-the steps, and what went wrong.
+See more results in the [gallery](GALLERY.md), and finished projects with their method in
+[Scenario explorations](https://www.scenario.com/explorations/).
+
+A report comes from a live test we ran before merging a change. It shows the task, the steps, and
+what went wrong.
 
 > [!TIP]
 >
