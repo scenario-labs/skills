@@ -142,7 +142,7 @@ creative software and game engines installed on your machine.
   </tr>
 </table>
 
-See all 27 results in the [gallery](GALLERY.md).
+See more results in the [gallery](GALLERY.md).
 
 Most of these come from the live tests we run before merging a change. Each report shows the task,
 the steps, and what went wrong.
