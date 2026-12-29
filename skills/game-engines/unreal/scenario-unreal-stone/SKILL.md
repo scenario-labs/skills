@@ -50,7 +50,10 @@ def open_own(level, rebuild=False):  # "/Game/Gate/L_Gate"
     unsaved = unreal.EditorLoadingAndSavingUtils.get_dirty_map_packages()
     if unsaved:
         raise RuntimeError(f"unsaved maps: {[p.get_name() for p in unsaved]}")
-    there = unreal.EditorAssetLibrary.does_asset_exist(level)
+    if not level.startswith("/Game/"):
+        raise RuntimeError(f"{level} is not in the project")
+    umap = f"{unreal.Paths.project_content_dir()}{level[len('/Game/'):]}.umap"
+    there = unreal.Paths.file_exists(umap)  # does_asset_exist is not documented for levels
     if there and not rebuild:
         raise RuntimeError(f"{level} exists: take a new name, or prove it is yours")
     done = LES.load_level(level) if there else LES.new_level(level)
