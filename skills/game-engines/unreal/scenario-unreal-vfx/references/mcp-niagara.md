@@ -142,8 +142,8 @@ async def call(tool, **args):
             result = await call_tool(tool, **args)
             break
         except Exception as exc:
-            if "slow task" not in str(exc):
-                raise
+            if "slow task" not in str(exc) and "in flight" not in str(exc):
+                raise                          # "in flight": the compile started again after compiled()
             await asyncio.sleep(1)
     else:
         raise RuntimeError("the editor stayed busy: " + tool)
@@ -239,7 +239,29 @@ Refusals seen: "Refusing to set input 'Lifetime': input is hidden by static-swit
 logic" before the switch; "Type mismatch for input 'Lifetime': expected 'NiagaraFloat' but got
 'NiagaraInt32'".
 
-The recipe ran on 5.9.0 before `put` waited for the compile; with the wait it is **[not yet run]**.
+**A looping effect: modules and renderers.** Calls of a campfire built on 5.9.0, on R1's system:
+
+```python
+# script: R2b
+await put({"system": NS, "scriptName": "SystemUpdateScript", "moduleName": "SystemState",
+           "inputNameStack": ["Loop Behavior"]},             # RadialBurst runs Once: Infinite here
+          "/Script/NiagaraEditor.NiagaraExt_StackInputData_Enum",
+          {"enum": {"refPath": "/Niagara/Enums/ENiagara_EmitterStateOptions.ENiagara_EmitterStateOptions"},
+           "enumName": "ENiagara_EmitterStateOptions::NewEnumerator0"})
+await call(SYSTEM + "AddModule", moduleLocationRef=at("Sparks", scriptName="ParticleUpdateScript"),
+           moduleAsset={"refPath": "/Niagara/Modules/Update/Forces/V2/CurlNoiseForce.CurlNoiseForce"})
+await call(SYSTEM + "SetRendererData", rendererRef=at("Sparks", rendererIndex=0),
+           rendererData={"propertyValues": json.dumps(
+               {"Material": "/Game/VFX/MI_Spark.MI_Spark", "Alignment": "VelocityAligned"})})
+```
+
+- `AddModule` appends to the stack. A force then lands after the solver: "The module has unmet
+  dependencies." Apply the fix that `GetStackIssues` offers, as in R1.
+- A `ScaleSpriteSize` module added this way starts in Uniform Curve mode, which hides
+  `Scale Factor`: set `Scale Sprite Size Mode` first.
+- Random speed in an expression: `lerp(200.0, 600.0, rand(1.0))`.
+- Stack issues of severity Info named "Version upgrade note" come with Epic's template modules and
+  offer no fix. Errors and warnings are what must be 0.
 
 **R3. System properties, then an Effect Type with caps.**
 
@@ -269,6 +291,9 @@ data = json.loads((await call(SYSTEM + "GetSystemData", system=NS))["propertyVal
 - Epic ships four in `/NiagaraToolsets/Templates/EffectType/`. `NET_Environment_Burst` and
   `NET_Gameplay_Burst`: SpawnOnly, DeactivateImmediate. `NET_Environment_Looping`: High,
   PauseResume. `NET_Gameplay_Looping`: Continuous, PauseResume.
+- `NET_Environment_Looping` and `NET_Gameplay_Burst` scale the spawn count by 1, 0.8, 0.6 and 0.3 at
+  `sg.EffectsQuality` 3, 2, 1 and 0 (5.9.0: a burst of 90 sparks gave 90, 72, 54 and 27). They set
+  no instance cap.
 - That plugin is Experimental and off by default. Copy the type into the project with
   `AssetToolset.Duplicate(path, newPath)` and assign the copy, so the shipped system does not depend
   on the plugin.

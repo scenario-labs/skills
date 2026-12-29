@@ -124,6 +124,10 @@ others are Epic doc pages listed in `sources.md`.
   falls back to `UnrealEditor.app/Contents/MacOS/UnrealEditor` with `-run=` when it is missing. Add
   `-nosound` to every unattended run; a full editor with `-RenderOffscreen` shows no window and
   takes no focus on macOS (checked), a plain `UnrealEditor ... -ExecCmds=` launch opens a window.
+- **A project copied with its `Saved` folder can ignore the map on the command line [5.9].** The
+  editor remembers where each map file was (`CommandLineMapCache` in
+  `EditorPerProjectUserSettings.ini`), still finds the original, and opens an empty `Untitled` level
+  without an error. Copy a project without `Saved`, and read the open world's path before working.
 - `-ExecCmds="py script.py"` at startup is discouraged: it can run before the editor is ready. Use
   `-run=pythonscript -script=` (headless, loads NO level) or `-ExecutePythonScript=` (full editor,
   shuts down right after the script) (py-ed § The Command Line). `ue_run` mode `latent` still uses

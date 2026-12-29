@@ -58,6 +58,8 @@ Each channel: what it is for, then its rules.
   - Full `unreal` module, Python 3.13. Top-level `await` works, and
     `await call_tool("Toolset.Tool", arg=value)` calls any toolset tool. A failed call raises an
     exception that `try` catches.
+  - A reference comes back as `{"refPath": path}`. `unreal.find_object(None, ref["refPath"])` turns
+    it into the `unreal` object; `obj.get_path_name()` goes the other way.
   - It returns the value of the last expression. `print` goes to the log only. Each call starts with
     an empty namespace, while imported modules stay loaded.
   - Refused before running: `time.sleep`, `subprocess.run`, blocking network calls, star imports,

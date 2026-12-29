@@ -82,6 +82,8 @@ Sam Deiter `k0tgmrBuIJc`.
   `with unreal.ScopedEditorTransaction("Agent: retint props"):` (Python doc; Matt: "the first thing
   you want to do with your editor utilities is undo them", [00:05:10]). Imports are not undoable,
   force deletes may clear the undo buffer: never put them inside a transaction you expect to undo.
+  Inside `execute_python` the edits still undo in one step, but the Undo History names that step
+  "Execute Python script", not your label (5.9.0).
 - To undo from an agent on 5.9, call `Engine.ConsoleSubsystem` `RunConsoleCommand` with
   `TRANSACTION UNDO`. Sent from inside `execute_python` it did nothing (5.9.0): the tool wraps a
   script without a top-level `await` in a transaction of its own. An edit made in one MCP call can

@@ -51,6 +51,28 @@ hand = A.anim_clip_facts(CLIP, bones=("hand_r",))["samples"]["hand_r"]
 print("hand rises %.1f cm, loop gap %.4f cm" % (hand[FRAMES // 2][2] - hand[0][2], math.dist(hand[0], hand[-1])))
 ```
 
+Loop flag and a notify of your own, on the clip (run on 5.9.0 in a commandlet):
+
+```python
+clip = unreal.load_asset(CLIP)
+clip.set_editor_property("loop", True)
+factory = unreal.BlueprintFactory()
+factory.set_editor_property("parent_class", unreal.AnimNotify)
+notify = unreal.AssetToolsHelpers.get_asset_tools().create_asset("AN_ArmUp", "/Game/Anim", unreal.Blueprint, factory)
+unreal.BlueprintEditorLibrary.compile_blueprint(notify)
+A.save(notify)
+unreal.AnimationLibrary.add_animation_notify_track(clip, "Gameplay")
+unreal.AnimationLibrary.add_animation_notify_event(clip, "Gameplay", 18 / FPS, notify.generated_class())   # seconds
+A.save(clip)
+```
+
+- The new notify class has no logic: add it in its graph.
+- A notify on the clip is not listed on the montage made from it. Whether it fires when the montage
+  plays was not tested: check in play, or give `create_montage` its own `notifies`.
+- The montage starts to blend out 0.25 s before its end, so the last pose of the clip is not held.
+- An Animation Blueprint plays the montage only through a slot node with the montage's slot name
+  (`DefaultSlot`).
+
 ## Play, hold or scrub it on a level actor
 
 Run this as a latent job (`ue_run.run_python(..., mode="latent")`): poses change only on editor
@@ -129,4 +151,8 @@ def main(args):
   every character in a game.
 - Scrub: run the inner hold loop again with another time. After one pass of 50 ticks the actor still
   held the previous pose, so check `error_cm` before `ue_review.screenshot`.
+- Pictures: the level of F2 has no light, floor or exposure. Add them first
+  (`scenario-unreal-lighting-rendering`). At each held time call `ue_review.set_camera(...)`, then
+  `yield from ue_review.wait_screenshot(ue_review.screenshot(path, 900, 900))`, and join the files
+  with `ue_review.contact_sheet`. Say that the pose was held: these are not frames of play.
 - Montage in play: `live.play_animation(montage, False)`.

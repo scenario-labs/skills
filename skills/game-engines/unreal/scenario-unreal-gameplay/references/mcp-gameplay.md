@@ -131,6 +131,11 @@ A component template comes back as `/Game/X/BP.BP_C:Trigger_GEN_VARIABLE`. In PI
 from 0 to 1 coin and the coin is gone (B9). The cast makes the coin keep the collector's class
 loaded: for optional content use an interface or a C++ base.
 
+- `AddComponent` hangs components under an automatic `DefaultSceneRoot`: add no root of your own.
+- Child Blueprint with one changed component: create it with `/Game/X/BP_Coin.BP_Coin_C` as parent,
+  take `G.blueprint_components(child)["Trigger"].get_path_name()`, check that the path names the
+  child, then `SetProperties` on it, compile and save. The parent's file stayed identical (5.9.0).
+
 ### B3. Enhanced Input events in a Blueprint, pressed in PIE
 
 ```python
@@ -215,6 +220,32 @@ await call_tool("EditorToolset.AssetToolset.SaveAsset", assetPath=P)
   not a panel.
 - A widget is a variable of the graph only after `ToggleWidgetAsVariable` and a compile.
 - In a slot of a point anchor, `right` and `bottom` are the width and the height.
+
+**From asset to screen: mapping context, 2D move, HUD, a door that slides.** Graph text of a coin
+and door loop that ran in PIE on 5.9.0. `HUDWidget` is a variable of type
+`/Game/Gameplay/WBP_HUD Object Reference`, `Slab` a component of the door:
+
+```text
+(event `self.ReceiveBeginPlay`
+  (bind _pc (`GameplayStatics.GetPlayerController` 0))
+  (`EnhancedInputSubsystemInterface.AddMappingContext` :`self` (pcsubsystem `EnhancedInputLocalPlayerSubsystem` _pc)
+    :`MappingContext` "/Game/Input/IMC_Default.IMC_Default" :`Priority` 0)
+  (bind _hud (`|CreateWidget` :`Class` "/Game/Gameplay/WBP_HUD.WBP_HUD_C" :`OwningPlayer` _pc))
+  (set `self.HUDWidget` _hud)
+  (`UserWidget.AddToViewport` :`self` _hud))
+(event `EnhancedInput|/Game/Input/IA_Move`
+  (params (ActionValue))
+  (:`Triggered`
+    (bind (_x _y) (`KismetMathLibrary.BreakVector2D` ActionValue))
+    (`self.AddMovementInput` :`WorldDirection` (`Actor.GetActorForwardVector` self) :`ScaleValue` _y)
+    (`self.AddMovementInput` :`WorldDirection` (`Actor.GetActorRightVector` self) :`ScaleValue` _x)))
+(event `OpenDoor`
+  (`KismetSystemLibrary.MoveComponentTo` :`Component` (`self.Slab`) :`TargetRelativeLocation` (0 0 460)
+    :`bEaseOut` true :`bEaseIn` true :`OverTime` 0.8))
+```
+
+- A picture of the HUD needs an editor with a window. Offscreen, `CaptureGameViewport` answered "the
+  viewport has no drawable area yet" and `Shot showui` wrote no file. Read the live text instead.
 
 ### B5. Data table and gameplay tags
 
@@ -517,6 +548,9 @@ run = await call_tool(AT + "RunTests", testNames=names)
   one.
 - Another Blueprint's member takes the target first: ``(set `/Game/X/BP_Y.Coins` _hero 3)`` with
   `_hero` from a `cast`.
+- "connect-failed" on a call to another object: name the target with ``:`self` ``, as in
+  ``(`UserWidget.AddToViewport` :`self` _hud)``. Passed first without the keyword, it went to the
+  next pin for `AddToViewport` and `AddMappingContext`, not for `TextBlock.SetText`.
 - Two Blueprints with a function of the same name keep their own: `self.Twin` stays local. The 5.8
   mix-up did not come back, and `FindNodeReferences` lists members made in the same session.
 - `Write` adds or replaces. Entries you leave out stay, and `warnings` lists them, the disabled
