@@ -2154,9 +2154,19 @@ def _asset_tag(asset_data, names):
     return None
 
 
+def _texture_size(tex):
+    """[width, height] of the built texture. The plain getters answer with the 32x32 placeholder while the
+    texture compiles, so a wrong size passed right after an editor started (5.9.0)."""
+    built = getattr(tex, "blueprint_get_built_texture_size", None)   # from the source and the settings: no wait
+    size = built() if built else None
+    if size is not None and int(size.x) and int(size.y):
+        return [int(size.x), int(size.y)]
+    return [int(tex.blueprint_get_size_x()), int(tex.blueprint_get_size_y())]
+
+
 def texture_props(tex, asset_data=None):
     """Dict for check_texture() from a loaded Texture2D (sizes from the 'Dimensions' asset tag when
-    available, else blueprint_get_size_x/y)."""
+    available, else the built size)."""
     p = {"name": _name(tex), "path": _path(tex)}
     for k in ("compression_settings", "srgb", "lod_group", "compression_no_alpha", "lod_bias", "max_texture_size",
               "mip_gen_settings", "never_stream", "virtual_texture_streaming", "flip_green_channel"):
@@ -2172,7 +2182,7 @@ def texture_props(tex, asset_data=None):
         p["width"], p["height"] = int(float(a)), int(float(b))
     else:
         try:
-            p["width"], p["height"] = int(tex.blueprint_get_size_x()), int(tex.blueprint_get_size_y())
+            p["width"], p["height"] = _texture_size(tex)
         except Exception:
             pass
     alpha = _asset_tag(asset_data, ["HasAlphaChannel", "bHasAlphaChannel"]) if asset_data is not None else None

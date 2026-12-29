@@ -384,6 +384,10 @@ The owner skills carry the procedures; these are the ones an agent hits before i
   `Engine/Binaries/Mac`); keep log and boot paths free of spaces, since quoting of `-abslog=` with
   spaces is still **[not yet run]**.
 
+- **A texture that is still compiling reads as 32x32 [5.9].** `blueprint_get_size_x` and `_y` answer
+  with the placeholder's size right after an editor starts, so a size check passes a wrong texture.
+  Read `blueprint_get_built_texture_size()`: it works the size out from the source and the settings.
+
 ## 10. Epic MCP tool traps (run on 5.8.3 unless marked)
 
 Signatures are in `mcp-toolsets.md` and each domain's `mcp-<domain>.md`; these are the surprises

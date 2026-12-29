@@ -18,6 +18,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import types
 import unittest
 import unittest.mock as mock
 import warnings
@@ -30,6 +31,31 @@ for skill in ("scenario-unreal-animation", "scenario-unreal-lighting-rendering",
 import ue_anim  # noqa: E402
 import ue_light  # noqa: E402
 import ue_world  # noqa: E402
+
+
+class TextureSizeWhileCompiling(unittest.TestCase):
+    """The plain getters answer with the 32x32 placeholder until the texture is built (5.9.0)."""
+
+    @staticmethod
+    def texture(built):
+        tex = types.SimpleNamespace(
+            blueprint_get_size_x=lambda: 32, blueprint_get_size_y=lambda: 32, get_name=lambda: "T_Plate_D",
+            get_path_name=lambda: "/Game/P/T_Plate_D.T_Plate_D", get_editor_property=lambda _name: "x")
+        if built:
+            tex.blueprint_get_built_texture_size = lambda: types.SimpleNamespace(x=500.0, y=300.0, z=1.0)
+        return tex
+
+    def test_every_reader_uses_the_built_size(self):
+        import ue_audit
+        import ue_materials
+        import ue_pipeline
+        import ue_vfx
+        for built, size in ((True, [500, 300]), (False, [32, 32])):
+            tex = self.texture(built)
+            self.assertEqual(ue_audit._texture_size(tex), size)
+            for read in (ue_pipeline.texture_facts, ue_materials.texture_props, ue_vfx.texture_facts):
+                facts = read(tex)
+                self.assertEqual([facts["width"], facts["height"]], size, read.__module__)
 
 
 class TempDirCase(unittest.TestCase):

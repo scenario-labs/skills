@@ -1854,6 +1854,8 @@ def apply_mesh_rules(mesh, decision):
     else:
         mesh.set_editor_property("nanite_settings", ns)
     done["nanite"] = bool(nd["nanite"])
+    if nd.get("set_fallback"):
+        done["nanite_fallback"] = "engine default kept: set the fallback triangles by hand where it is seen"
     lods = decision["lods"]
     if lods["mode"] == "lod_group":
         # StaticMesh.set_lod_group is not exposed to Python (api_presence, 5.8.3 and 5.9.0):
@@ -1968,12 +1970,22 @@ def mesh_facts(mesh, category=None, asset_class=None):
     return facts
 
 
+def _texture_size(tex):
+    """[width, height] of the built texture. The plain getters answer with the 32x32 placeholder while the
+    texture compiles, so a wrong size passed right after an editor started (5.9.0)."""
+    built = getattr(tex, "blueprint_get_built_texture_size", None)   # from the source and the settings: no wait
+    size = built() if built else None
+    if size is not None and int(size.x) and int(size.y):
+        return [int(size.x), int(size.y)]
+    return [int(tex.blueprint_get_size_x()), int(tex.blueprint_get_size_y())]
+
+
 def texture_facts(tex):
-    """IN-EDITOR (run on 5.8.3 and 5.9.0). Size getters blueprint_get_size_x / _y (run on 5.8.3)."""
+    """IN-EDITOR (run on 5.8.3 and 5.9.0). Name, size, sRGB, compression, group and role."""
     pkg = _pkg(tex.get_path_name())
     f = {"name": tex.get_name(), "path": pkg, "folder": pkg.rsplit("/", 1)[0]}
     try:
-        f["width"], f["height"] = int(tex.blueprint_get_size_x()), int(tex.blueprint_get_size_y())
+        f["width"], f["height"] = _texture_size(tex)
     except Exception:
         f["width"] = f["height"] = None
     f["srgb"] = bool(tex.get_editor_property("srgb"))

@@ -138,8 +138,10 @@ print(P.pipeline_stack_problems(stack))            # P02 Graph Inspector, P03 or
 ```
 
 `kept` true means the preset already existed and nothing was changed. To change it, ask, then pass
-`"overwrite": True`. Unattended, use a new `dest` or report it. Keeping a preset and the
-`file_materials` route ran on 5.9.0; `overwrite` was tested offline only.
+`"overwrite": True`. Unattended, use a new `dest` or report it. An overwrite writes the route's rows
+again, then your own `settings`, a map of property path to value:
+`{"mesh_pipeline.generate_lightmap_u_vs": True}`. Keeping, overwriting, `settings` and the
+`file_materials` route ran on 5.9.0.
 
 The policy (`P.PROP_PIPELINE_SETTINGS`, returned by `P.pipeline_settings()`):
 

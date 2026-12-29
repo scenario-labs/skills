@@ -13,6 +13,7 @@ Actions (args["action"]):
     import    plan (abs path), out_dir, chunk (25), pipeline, rules    -> run_import_plan
     preset    dest (content path), route (post_import | file_materials | interchange_mi), master, vertex_color (False),
               source (engine pipeline to copy; for glTF /Interchange/Pipelines/DefaultGLTFAssetsPipeline),
+              settings ({"mesh_pipeline.generate_lightmap_u_vs": true}: your own values, on top of the route's),
               overwrite (False: an existing preset is left as it is, "kept": true) -> ensure_pipeline_preset
     describe  path (default engine generic assets pipeline)            -> describe_pipeline
     validate  paths (packages or folders), rules                       -> validate_paths
@@ -76,6 +77,7 @@ def main(args):
     if act == "preset":
         rows = P.pipeline_settings(a.get("route", "post_import"), a.get("master"),
                                    _truthy(a.get("vertex_color", False)))
+        rows += [([path], value, "project setting") for path, value in (a.get("settings") or {}).items()]
         return P.ensure_pipeline_preset(a["dest"], settings=rows, source=a.get("source") or P.DEFAULT_PIPELINE,
                                         overwrite=_truthy(a.get("overwrite", False)))
     if act == "describe":

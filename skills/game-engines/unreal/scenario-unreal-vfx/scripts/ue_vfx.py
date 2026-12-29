@@ -2797,7 +2797,12 @@ def texture_facts(tex, path: str = "", role: Optional[str] = None, needed_size: 
     given (texture_role_from_name). Works on any object with get_editor_property. Run on 5.9.0."""
     name = path.rsplit("/", 1)[-1] if path else (tex.get_name() if hasattr(tex, "get_name") else "")
     w = h = 0
-    for gx, gy in (("blueprint_get_size_x", "blueprint_get_size_y"), ("get_size_x", "get_size_y")):
+    try:   # the plain getters answer 32x32 while the texture compiles (5.9.0)
+        built = tex.blueprint_get_built_texture_size()
+        w, h = int(built.x), int(built.y)
+    except Exception:  # noqa: BLE001
+        pass
+    for gx, gy in () if w and h else (("blueprint_get_size_x", "blueprint_get_size_y"), ("get_size_x", "get_size_y")):
         fx, fy = getattr(tex, gx, None), getattr(tex, gy, None)
         if fx and fy:
             try:

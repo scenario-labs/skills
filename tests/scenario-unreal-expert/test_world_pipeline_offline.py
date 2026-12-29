@@ -150,6 +150,13 @@ class PipelineRows(unittest.TestCase):
             self.assertEqual(made.call_args.kwargs["source"], expected)
 
 
+    def test_job_preset_adds_the_project_settings_last(self):
+        path = "mesh_pipeline.generate_lightmap_u_vs"
+        with mock.patch.object(ue_pipeline, "ensure_pipeline_preset", return_value={}) as made:
+            ue_pipeline_job.main({"action": "preset", "dest": "/Game/P/PL", "settings": {path: True}})
+        self.assertEqual(made.call_args.kwargs["settings"][-1][:2], ([path], True))
+
+
 class EnsurePreset(unittest.TestCase):
     ROWS = [(["import_offset_uniform_scale"], 100.0, "meters")]
 

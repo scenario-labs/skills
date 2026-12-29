@@ -323,6 +323,16 @@ def _slot_facts(mat_list, slot_attr):
     return slots
 
 
+def _texture_size(tex):
+    """[width, height] of the built texture. The plain getters answer with the 32x32 placeholder while the
+    texture compiles, so a wrong size passed right after an editor started (5.9.0)."""
+    built = getattr(tex, "blueprint_get_built_texture_size", None)   # from the source and the settings: no wait
+    size = built() if built else None
+    if size is not None and int(size.x) and int(size.y):
+        return [int(size.x), int(size.y)]
+    return [int(tex.blueprint_get_size_x()), int(tex.blueprint_get_size_y())]
+
+
 def collect_facts(asset, path=None, referencers=False):
     """One loaded asset -> plain facts dict. Every read is guarded ."""
     import unreal
@@ -336,7 +346,7 @@ def collect_facts(asset, path=None, referencers=False):
         f["is_redirector"] = True
         return f
     if isinstance(asset, unreal.Texture2D):
-        _try(f, "size", lambda: [asset.blueprint_get_size_x(), asset.blueprint_get_size_y()])
+        _try(f, "size", lambda: _texture_size(asset))
         _try(f, "compression", lambda: _enum_name(asset.get_editor_property("compression_settings")))
         _try(f, "srgb", lambda: bool(asset.get_editor_property("srgb")))
         _try(f, "lod_group", lambda: _enum_name(asset.get_editor_property("lod_group")))
