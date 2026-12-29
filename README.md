@@ -53,6 +53,7 @@ creative software and game engines installed on your machine.
 [Example prompts](#example-prompts) · [Contributing](#contributing)
 
 ```bash
+# Opens a menu with nothing preselected: select skills before pressing enter
 npx skills add scenario-labs/skills
 ```
 
