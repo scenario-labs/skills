@@ -32,6 +32,7 @@ the gap. scenario-unreal-expert installs locally, so `skill_get` cannot fetch it
    sockets. A tree of 25 m or more has its own [engine rules](references/giant-in-engine.md).
 2. Fit the stock once in centimeters, +Z up. Set the origin where the trunk center meets the
    planting plane, allowing enough root below grade to anchor it. Apply transforms before measuring.
+   When the height counts from the root tips, measure the tips: a bole can hang lower than they do.
    Save this fitted shape, its source, orientation and transform. An OBJ carries no reliable units
    or up-axis metadata. Import both parts with the same axis conventions, pivot and scale. Do not
    recenter their bounds separately.
@@ -128,6 +129,9 @@ in the other. The palettes carry whole meshes. A native graft node expects plant
 [The Python route](references/pve-assembly.md) holds the graph as working code for UE 5.9, with the
 project settings it needs.
 
+Give the stock file smooth normals or none before the import. With flat normals `Voxelize` tears
+holes in solid wood.
+
 Set both distributors the same way, because their defaults scatter leaves:
 
 - parametric mode, spacing basis `Branch`, density 1, relative start 0 and end 0.05
@@ -192,7 +196,9 @@ flexible tree, test deformation and shared weights at the forks before relying o
   preservation `Voxelize` and `None` with Nanite enabled in both cases. In UE 5.8.4 the assembly can
   override child Nanite shape preservation. Rebuild the parent and verify the applied setting before
   judging the images. A stock-only edit may have no effect. Check both solid bark coverage and twig
-  continuity. Thin tips can still fragment in either mode.
+  continuity, at the nearest and at the farthest distance that matters. Thin tips can still fragment
+  in either mode. On one bare crown in UE 5.9, `None` drew cleaner lines at 60 m and lost more twigs
+  than `Voxelize` at 190 m.
 - Before distribution verify collision, wind, the whole plant under tilt or removal when applicable,
   and actual frame cost. Report any unchecked behavior. Keep the prototype isolated until the visual
   issues are resolved.

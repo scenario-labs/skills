@@ -15,6 +15,9 @@ another version.
   first export that both names are free, because `overwrite_existing=False` does not protect them.
   PVE rebuilds a copy only when the file of the static mesh is newer, so an unsaved change exports
   the old shape.
+- Turn on `used_with_nanite`, `used_with_skeletal_mesh`, `used_with_voxels` and
+  `used_with_nanite_assemblies` on both parent materials, then save them. A game build shows the
+  default material when a flag is missing.
 - Execution and export finish on later editor ticks. Run the script with `ue_run.py --mode latent`
   and `yield` while waiting. A commandlet never finishes them.
 
@@ -25,7 +28,7 @@ Both parts flip together, so the grafts still meet. Flip Y on any socket or root
 take from the OBJ into the map.
 
 ```python
-# First script: import. Runs in any mode of ue_run.py.
+# First script: import. Run it with --mode latent too: a commandlet cannot compile materials.
 import unreal
 
 SOURCE = "<folder that holds SM_Stock.obj and SM_Crown.obj>"
@@ -51,12 +54,17 @@ def import_part(path, folder, keep_normals):
 
 
 def main(args=None):
+    # The stock file must hold smooth normals or none, never flat ones. See below.
     import_part(f"{SOURCE}/SM_Stock.obj", "/Game/Tree", keep_normals=False)
     import_part(f"{SOURCE}/SM_Crown.obj", "/Game/Tree", keep_normals=True)
 ```
 
-Pass `keep_normals=True` for the crown, and for a stock whose OBJ carries normals. The asset takes
-the name of the file.
+The asset takes the name of the file. Pass `keep_normals=True` for the crown.
+
+Check the normals of the stock **before** the import. A sculpt is often flat shaded, and `Voxelize`
+then tears holes in solid wood. `recompute_normals` does not repair it, because it keeps the hard
+edges of the file. Write one smooth normal per point, or remove the `vn` lines and let the import
+compute them. Both gave a solid trunk from the same points in UE 5.9.0.
 
 ## Build, execute and export
 
