@@ -63,8 +63,9 @@ The asset takes the name of the file. Pass `keep_normals=True` for the crown.
 
 Check the normals of the stock **before** the import. A sculpt is often flat shaded, and `Voxelize`
 then tears holes in solid wood. `recompute_normals` does not repair it, because it keeps the hard
-edges of the file. Write one smooth normal per point, or remove the `vn` lines and let the import
-compute them. Both gave a solid trunk from the same points in UE 5.9.0.
+edges of the file. Write one smooth normal per point, or export the file without normals (no `vn`
+lines, and faces as `v/vt`) and let the import compute them. Both gave a solid trunk from the same
+points in UE 5.9.0.
 
 ## Build, execute and export
 
