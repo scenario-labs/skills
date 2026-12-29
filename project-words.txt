@@ -274,6 +274,7 @@ Bramwell
 Brejon
 Brejon's
 Brändström
+Buddleja
 Burchett
 Bystedt
 Bystedt's
@@ -471,6 +472,7 @@ Habib
 Hadi
 Hamorei
 Harmonix
+Hedera
 Helan
 Henning
 Henning's
@@ -921,6 +923,7 @@ Spannule's
 Speculars
 Sperid
 Sphynx
+Spolia
 Sponza
 Sprt
 Squircle
@@ -1116,6 +1119,7 @@ applovin
 archs
 areaa
 areab
+arrises
 artic
 asetpts
 asyncio
@@ -1173,6 +1177,7 @@ cycs
 dapi
 dargelos
 davide
+davidii
 debuff
 decompacting
 defocus
@@ -1495,6 +1500,7 @@ refr
 refsr
 regenerable
 reimports
+religiosa
 relocators
 remesh
 remeshed
