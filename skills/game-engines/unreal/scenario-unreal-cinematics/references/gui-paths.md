@@ -1,9 +1,9 @@
 # GUI paths (computer-use agent or human)
 
 The same procedures as `procedures.md`, through the editor UI. Menu names come from the 5.8 docs and
-the talks; items marked [verify] were not confirmed on screen for 5.8 (the 5.8 Simple View for
-Sequencer can change the layout). Mac: documented Ctrl shortcuts usually map to Cmd [verify].
-Hotkeys can be customized per user.
+the talks, and were not checked on screen on 5.9; [verify] marks the doubtful ones (the Simple View
+for Sequencer, 5.8+, can change the layout). Mac: documented Ctrl shortcuts usually map to Cmd
+[verify]. Hotkeys can be customized per user.
 
 ## Production setup (P2)
 
@@ -94,7 +94,7 @@ Hotkeys can be customized per user.
 
 ## Render (P8, P9)
 
-- Queue: Window > Cinematics > Movie Render Queue (opens on the 5.8 Basic config: resolution,
+- Queue: Window > Cinematics > Movie Render Queue (opens on the Basic config, 5.8+: resolution,
   format, path tracer toggle; "save as graph") (5SJA1FfRPWs [00:34:41]).
 - Graph: Content Browser > Cinematics > Movie Render Graph Config; in the queue, Settings column
   dropdown > Movie Render Graph; Tab or right-click for nodes; Members panel for Outputs and
@@ -102,13 +102,13 @@ Hotkeys can be customized per user.
   Evaluate Graph under Active Render Settings (mrg doc; 8o2yaZzfHCA [00:28:03]).
 - Nodes for the template (procedures P8): Global Output Settings, Sampling Method, Warm Up Settings,
   Camera Settings, Global Game Overrides, Render Layer, Deferred Renderer (Disable Tone Curve,
-  anti-aliasing override), EXR Sequence (compression incl. DWAA/DWAB in 5.8), Set Metadata
-  Attributes, Accumulation DOF modifier (camera default), Execute Script (Editor Only mode for
+  anti-aliasing override), EXR Sequence (compression incl. DWAA/DWAB), Set Metadata Attributes,
+  Accumulation DOF modifier (camera default), Execute Script (the editor-only script slot for
   Python).
 - Execute Script: select the node, Script class `CineWrittenFiles` (listed only once
-  `Content/Python/init_unreal.py` imports `cine_render_callbacks`), mode Editor Only. Per-shot
-  callbacks: Global Output Settings > Flush Disk Writes Per Shot on (stalls at every shot end)
-  (mrq-cli; 5.8 notes) [verify labels].
+  `Content/Python/init_unreal.py` imports `cine_render_callbacks` from the same folder), in the
+  editor-only slot on 5.9 (Editor Only mode on 5.8). Per-shot callbacks: Global Output Settings >
+  Flush Disk Writes Per Shot on (stalls at every shot end) (mrq-cli; 5.8 notes) [verify labels].
 - Slow render diagnosis: add a Debug Settings node (Unreal Insights trace; its RenderDoc capture
   does not apply to Metal on Mac, version deltas) to a copy of the graph, not the shared template
   (mrq-cli, MRQ to MRG mapping).

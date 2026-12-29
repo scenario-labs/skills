@@ -455,6 +455,7 @@ Gwizz
 HDRI
 HDRP
 HFOV
+HISM
 HKLM
 HLOD
 HLODs
@@ -741,6 +742,7 @@ Oztalay
 Oztalay's
 Ozzi
 PBAKE
+PCSS
 PHLEARN
 PRNG
 PROJEKT
@@ -793,6 +795,7 @@ Québec
 Qwen
 RAYC
 RETO
+RGBE
 RHIT
 RISO
 RMSE
@@ -1391,6 +1394,7 @@ naoki
 nasojugal
 nasolabial
 nativization
+nativize
 nexrender
 ngons
 nihei
@@ -1425,6 +1429,7 @@ pangle
 pano
 pcall
 pdftoppm
+pgrep
 pheomelanin
 phonk
 phota

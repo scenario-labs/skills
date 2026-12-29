@@ -1,21 +1,18 @@
-# Procedures: pipeline automation for Unreal Engine 5.8
+# Procedures: pipeline automation for Unreal Engine 5.9
 
-**Status: not yet run in Unreal.** UE 5.8 was not installed when this was written (2026-09-24). What
-ran: the pure layer of `scripts/ue_pipeline.py` (naming, intake, plan, staging, rules, validation,
-reports, command builders, log parsers, ini patch, CLI) under python3 in
-`tests/code/unreal-pipeline-automation/test_offline_pure.py`; the in-editor layer and both job files
-against a fake `unreal` module in `test_offline_fake_unreal.py` (control flow only: ordering, error
-isolation, save per chunk, validator passes/fails contract, report); every Python block of this file
-compiled by `test_snippets_compile.py`. Once 5.8 is installed:
-`python3 tests/code/unreal-pipeline-automation/in_engine/run_in_unreal.py --project /abs/NoSpaces/MyGame.uproject`,
-then replace each "not yet run" below with the version it ran on.
+**Status (2026-12-28, UE 5.9.0, macOS 27.3, Apple silicon).** Run on 5.9.0: P2 (presets, FBX flags),
+P3 and the calls behind P3b, P5 (validators, `validate` job, DataValidation), P6 (headless run and
+report), P7, P8 (query and ResavePackages with nothing to fix), P9 (cook, BuildCookRun). Run on
+5.8.3 only: `describe` and the 10-file import trial. Still **[not yet run]**: P4 in a loop, the
+Python pipeline filter in P2, the raw P3b sketch as written, screenshot comparison in P6, Gauntlet,
+P10 to P14. MCP side: [`mcp-pipeline.md`](mcp-pipeline.md). Generated assets: `generated-assets.md`.
 
 Layers, same as the lead skill: `scripts/ue_pipeline.py` (import as `P`) plus the lead's
 `<skills>/scenario-unreal-expert/scripts` (`ue_env`, `ue_run`, `ue_remote`, `ue_audit`,
-`ue_review`). `P` finds the lead's folder itself. [verify] marks a name no saved 5.8 page confirms;
-[added] marks this skill's own rule. Toolkit calls are thin: **P3b shows the engine calls under the
-import, P5 the raw validator, P7 the raw screenshot loop, P8 the raw redirector query**, so a run
-can be checked, or rebuilt, without the toolkit.
+`ue_review`). `P` finds the lead's folder itself. [not yet run] marks a name or behavior no run has
+confirmed yet; [added] marks this skill's own rule. Toolkit calls are thin: **P3b shows the engine
+calls under the import, P5 the raw validator, P7 the raw screenshot loop, P8 the raw redirector
+query**, so a run can be checked, or rebuilt, without the toolkit.
 
 The procedures are written for any batch, from one reimported asset to thousands: a new batch runs
 P0 to P9; changed sources run P1 with `previous=` and `policy=` then P3 (P11); a live project
@@ -35,19 +32,19 @@ import ue_run
 
 ## P0. Preflight: Mac, engine, project, channel
 
-Not yet run in Unreal. Tests: `ue_env` offline tests (lead), `test_offline_pure.py`
-(`project_path_problems`).
+Run on 5.8.3 and 5.9.0 (`ue_env.preflight`, `project_path_problems`, the pgrep check,
+`P.api_presence`).
 
 ```python
 import subprocess, json
 UPROJECT = "/abs/Dev/MyGame/MyGame.uproject"
 pf = ue_env.preflight()                       # macOS >= 14.5, Apple Silicon, RAM, Xcode window
-print("\n".join(pf["lines"]))                 # Xcode 26.6 here: 'unlisted' warning (26.4 incompatible)
+print("\n".join(pf["lines"]))                 # Xcode inside the engine's range
 eng = ue_env.find_engine()                    # None until the launcher install exists
 prj = ue_env.find_project(UPROJECT)
 problems = P.project_path_problems(UPROJECT)  # spaces, non-ASCII (Allar 2.1)
 need = ["PythonScriptPlugin", "EditorScriptingUtilities", "DataValidation", "PythonAutomationTest"]
-plan_plugins = ue_env.plan_plugins(UPROJECT, need)   # what enable_plugins would change [verify ids]
+plan_plugins = ue_env.plan_plugins(UPROJECT, need)   # what enable_plugins would change
 # Write-lock rule (Jamie Dale [01:17:18]): is an editor holding this project?
 ps = subprocess.run(["pgrep", "-fl", "UnrealEditor"], capture_output=True, text=True).stdout
 editor_open = UPROJECT in ps or prj and prj.get("root", "~") in ps
@@ -69,8 +66,7 @@ restart.
 
 ## P1. Plan and stage the DCC exports (offline)
 
-Tested offline: `test_offline_pure.py` (IntakeAndPlan, Cli), fixtures from `make_fixtures.py`. Pure
-Python, no Unreal.
+Pure Python, no Unreal.
 
 ```python
 EXPORTS = "/abs/Exports/Props"                 # scenario-maya-pipeline-scripting <out>/fbx, or ZBrush/Blender exports
@@ -79,7 +75,7 @@ plan = P.plan_imports(
     "/Game/MyGame/Art/Props",
     convention="epic",                         # or "allar", once per project
     dcc_manifest=P.read_dcc_manifest("/abs/maya_out/summary.json"),   # presets: skeletal -> handoff
-    previous=None,                             # after the first run: P.read_json(".../manifest.json") -> skip / reimport
+    previous=None,                             # after the first run: P.read_json(".../manifest.json") (P11)
     policy="PL_PropsImport@1",                 # bump when the preset changes: unchanged files then reimport
     project_root="/Game/MyGame",
     master="/Game/MyGame/MaterialLibrary/M_PropMaster",               # from scenario-unreal-materials
@@ -100,24 +96,19 @@ for it in plan["items"]:
 CLI equivalent:
 `python3 ue_pipeline.py plan --src /abs/Exports/Props --dest /Game/MyGame/Art/Props --out /abs/Staging/plan.json --master /Game/MyGame/MaterialLibrary/M_PropMaster --param-map '{"base_color":"BaseColor","normal":"Normal","pack":"ORM"}' --dcc-manifest /abs/maya_out/summary.json --project-root /Game/MyGame --pipeline /Game/MyGame/Pipelines/PL_PropsImport --stage /abs/Staging/Props`.
 
-Why stage: Interchange ignores `AssetImportTask.destination_name` (5.8 API); the preset sets "use
-source name for asset", so a file named `SM_CrateWood_03.fbx` should become `SM_CrateWood_03` with
-no rename and no redirector [verify with Interchange on install]. The material sidecar
-`<stem>.materials.json` carries what FBX cannot (Bardoux, MjjkWH0eT3U [00:06:30]):
+Why stage: Interchange ignores `AssetImportTask.destination_name` for meshes (5.8 API; run on 5.8.3
+for FBX and glTF, while a single PNG did take the name); the preset sets "use source name for
+asset", and a file staged as `SM_CrateWood_03.obj` became `SM_CrateWood_03` with no rename and no
+redirector (run on 5.8.3). The material sidecar `<stem>.materials.json` carries what FBX cannot
+(Bardoux, MjjkWH0eT3U [00:06:30]):
 
 ```json
 {
   "asset_class": "architecture",
   "normal_convention": "opengl",
   "slots": {
-    "Frame": {
-      "base_color": "tex/wall_Frame_BC.png",
-      "normal": "tex/wall_Frame_N.png"
-    },
-    "Panel": {
-      "BaseColor": "tex/wall_Panel_BC.png",
-      "pack:ORM": "tex/wall_Panel_ORM.png"
-    }
+    "Frame": { "base_color": "tex/wall_Frame_BC.png", "normal": "tex/wall_Frame_N.png" },
+    "Panel": { "BaseColor": "tex/wall_Panel_BC.png", "pack:ORM": "tex/wall_Panel_ORM.png" }
   }
 }
 ```
@@ -129,35 +120,79 @@ left the sources byte-identical (the test checks sha1 before and after).
 
 ## P2. Import policy: a project pipeline preset, and a Python pipeline only when filtering is needed
 
-Not yet run in Unreal. Tests: `test_offline_fake_unreal.py` (Preset: set and failed lists, enum
-rows, the Interchange MI route), `test_offline_pure.py` (`pipeline_stack_problems`,
-PolicyAndRoutes).
+Run on 5.9.0 (actions `preset` and `flags` as commandlet jobs; every `post_import` row set, `failed`
+empty; both FBX flags on) and on 5.8.3 (`describe` too). The Python pipeline filter below is [not
+yet run].
 
 ```python
 job = SK + "/scenario-unreal-pipeline-automation/scripts/ue_pipeline_job.py"
-d = ue_run.run_python(UPROJECT, job, args={"action": "describe"})        # real property names on 5.8
+d = ue_run.run_python(UPROJECT, job, args={"action": "describe"})        # real property names on this build
 p = ue_run.run_python(UPROJECT, job, args={"action": "preset", "dest": "/Game/MyGame/Pipelines/PL_PropsImport",
-                                           "route": "post_import",      # or "interchange_mi" (below)
+                                           "route": "post_import",      # or "file_materials", "interchange_mi" (below)
                                            "master": "/Game/MyGame/MaterialLibrary/M_PropMaster",
                                            "vertex_color": False})      # True only if the master reads vertex color
-print(p["result"]["set"], p["result"]["failed"])   # failed: fix the row names from `describe`
+print(p["result"]["kept"], p["result"]["set"], p["result"]["failed"])   # failed: fix the row names from `describe`
 f = ue_run.run_python(UPROJECT, job, args={"action": "flags"})           # Interchange FBX cvars, API presence
 stack = ["/Interchange/Pipelines/DefaultAssetsPipeline", "/Game/MyGame/Pipelines/PL_FolderRouting"]
 print(P.pipeline_stack_problems(stack))            # P02 Graph Inspector, P03 order (Oq6KbrqkGnw [00:20:22])
 ```
 
-The policy (`P.PROP_PIPELINE_SETTINGS`, returned by `P.pipeline_settings()`): use source name for
-asset; static meshes only; combine static meshes; collision by DCC name (`UCX_` `UBX_` `UCP_`
-`USP_`, Interchange doc) and no generated collision (the class rule adds it after import [added]);
-Build Nanite off at import (decided per mesh, P3); Generate Lightmap UVs off for Lumen (Nanite doc);
-**Vertex Color Import Option = Ignore** unless the master reads vertex color (pipeline digest P2
-preset; the Interchange reference lists Replace, Ignore, Override); materials not imported (Maya's
-`lambert1` never becomes an asset; instances come from the plan); textures imported separately from
-staged files with explicit roles. Enum values are `P.EnumRef` rows resolved inside Unreal
-(`InterchangeVertexColorImportOption.IVCIO_IGNORE`, `InterchangeMaterialImportOption.DO_NOT_IMPORT`
-[verify both]); a row whose names do not exist lands in `failed`, never silently.
+`kept` true means the preset already existed and nothing was changed. To change it, ask, then pass
+`"overwrite": True`. Unattended, use a new `dest` or report it. An overwrite writes the route's rows
+again, then your own `settings`, a map of property path to value:
+`{"mesh_pipeline.generate_lightmap_u_vs": True}`. Keeping, overwriting, `settings` and the
+`file_materials` route ran on 5.9.0.
 
-Two material routes, chosen per project:
+The policy (`P.PROP_PIPELINE_SETTINGS`, returned by `P.pipeline_settings()`):
+
+- use source name for asset; static meshes only; combine static meshes;
+- collision by DCC name (`UCX_` `UBX_` `UCP_` `USP_`, Interchange doc) and no generated collision:
+  `fallback_collision_type` NONE keeps custom collision and builds no hull (run on 5.9.0), and the
+  class rule adds collision after import, in an editor (a commandlet reports `needs_editor`);
+- Build Nanite off at import (decided per mesh, P3); Generate Lightmap UVs off for Lumen (Nanite
+  doc);
+- **Vertex Color Import Option = Ignore** unless the master reads vertex color (pipeline digest P2
+  preset; the Interchange reference lists Replace, Ignore, Override);
+- materials not imported (Maya's `lambert1` never becomes an asset; instances come from the plan);
+- textures imported separately from staged files with explicit roles.
+
+Enum values are `P.EnumRef` rows resolved inside Unreal; a row whose names do not exist lands in
+`failed`, never silently. Run on 5.8.3:
+
+- `InterchangeVertexColorImportOption.IVCIO_IGNORE` exists. `InterchangeMaterialImportOption` has
+  only `IMPORT_AS_MATERIALS` (the default) and `IMPORT_AS_MATERIAL_INSTANCES`: "no materials" is
+  `material_pipeline.import_materials = False`.
+- `common_meshes_properties.recompute_normals` is on by default: Unreal then ignores the normals of
+  the file, and a smooth barrel hoop looks faceted [5.9]. The preset rows turn it off; missing
+  normals are still computed. `mesh_facts` reads `recompute_normals` in an editor only: in a
+  commandlet the engine answers with the default.
+- The texture pipeline sits under the material pipeline:
+  `material_pipeline.texture_pipeline.import_textures`, `.detect_normal_map_texture` (default on),
+  `.flip_normal_map_green_channel`, `.detect_long_lat_cubemap` (default off),
+  `.file_extensions_to_import_as_long_lat_cubemap` (default `{"hdr"}`).
+- `mesh_pipeline.combine_static_meshes` is deprecated and setting it raises a DeprecationWarning;
+  use `combine_static_meshes_behavior = InterchangeCombineStaticMeshesBehavior.ALL`
+  (`DO_NOT_COMBINE`, `VISIBLE_ONLY`).
+- The engine ships two generic presets, `/Interchange/Pipelines/DefaultAssetsPipeline` and
+  `/Interchange/Pipelines/DefaultGLTFAssetsPipeline`. A preset duplicated from the first turned glTF
+  materials into `Material` assets in a flat folder; duplicated from the glTF one, it kept material
+  instances (parent `/InterchangeAssets/Materials/PBRSurfaceMaterial_MR`) in
+  `<file>/StaticMeshes|Materials|Textures` folders. Duplicate the glTF one for glTF sources
+  (`ensure_pipeline_preset(..., source=P.GLTF_PIPELINE)`), with the `file_materials` route: the
+  default rows import no material.
+- The default stack differs per format (`P.default_stack(path)`, run on 5.9.0): glTF gets
+  `DefaultGLTFAssetsPipeline` then `DefaultGLTFPipeline`; FBX and OBJ get
+  `DefaultFBXOBJAssetsPipeline`; images get `DefaultTexturePipeline`. `override_pipelines` replaces
+  all of it. A glTF preset alone gave instances of `PBRSurfaceMaterial_MR`; passing
+  `/Interchange/Pipelines/DefaultGLTFPipeline` after it kept the stock glTF parents
+  (`MI_Default_Opaque_DS`, or `M_GLTF` with textures imported too).
+- In a commandlet, `EditorAssetSubsystem.duplicate_asset` cannot find plugin content
+  (`/Interchange/...` is not in that registry) and logs an Error;
+  `AssetTools.duplicate_asset(name, folder, unreal.load_asset(source))` works in both channels, and
+  `ensure_pipeline_preset` uses it first.
+
+Two material routes for production, chosen per project (`file_materials` keeps the file's own
+materials and textures, for a quick look):
 
 | Route                   | Pipeline rows                                                                                                                                      | Use when                                                                                 | Caveat                                                                                                                                                                                                                                         |
 | ----------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -172,7 +207,7 @@ scripted imports read the preset's defaults [00:39:28].
 
 When unwanted content must never be created (hidden helper meshes, a name filter), add a Python
 pipeline after the default one and disable factory nodes plus their dependencies (Interchange PM
-[00:31:33], [00:32:39]). Sketch, every Interchange Python name [verify] (the doc's sample is
+[00:31:33], [00:32:39]). Sketch, every Interchange Python name [not yet run] (the doc's sample is
 truncated):
 
 ```python
@@ -185,15 +220,15 @@ class PipelineFilterByName(unreal.InterchangePythonPipelineBase):
     exclude_substring = unreal.uproperty(str, meta=dict(Category="Filter"))
 
     @unreal.ufunction(override=True)
-    def scripted_execute_pipeline(self, base_node_container, source_datas, content_base_path):  # [verify name, args]
+    def scripted_execute_pipeline(self, base_node_container, source_datas, content_base_path):  # [not yet run: name, args]
         needle = (self.get_editor_property("exclude_substring") or "").lower()
         if not needle:
             return True
-        for uid in base_node_container.get_nodes(unreal.InterchangeStaticMeshFactoryNode):    # [verify]
+        for uid in base_node_container.get_nodes(unreal.InterchangeStaticMeshFactoryNode):    # [not yet run]
             node = base_node_container.get_node(uid)
             if needle in str(node.get_display_label()).lower():
-                node.set_enabled(False)                                                       # [verify]
-                for dep in node.get_factory_dependencies():                                   # [verify]
+                node.set_enabled(False)                                                       # [not yet run]
+                for dep in node.get_factory_dependencies():                                   # [not yet run]
                     base_node_container.get_node(dep).set_enabled(False)
         return True
 ```
@@ -205,9 +240,10 @@ automated stack ([00:40:00]).
 
 ## P3. Headless import job (any batch size)
 
-Not yet run in Unreal. Tests: `test_offline_fake_unreal.py` (ImportPlan, Unstaged, Jobs, Hardening:
-LOD fallback, checkout stop, bool-returning import, duplicate guard), `test_offline_pure.py`
-(ExitCodesAndLauncher: `job_verdict`).
+Run on 5.9.0 as a commandlet job: two FBX, one GLB and one broken file in 16 s. The two-node GLB
+became one mesh, the `UCX_` hull was kept, the broken file gave I01 and the others went on. Run on
+5.8.3 with 10 fixture files: I03-style name collision, S01 on a meter-scaled OBJ, T01 on a 100 x 60
+texture, the skeletal handoff. Checkout under Perforce (SC01) is [not yet run].
 
 ```python
 res = ue_run.run_python(UPROJECT, job, args={"action": "import", "plan": "/abs/Staging/plan.json",
@@ -217,35 +253,65 @@ if not res["ok"]:
 else:
     r = res["result"]
     print(r["summary"])            # status counts, issue ids, Nanite count, collision kinds, classes
-    print(r["report"], r["csv"], r["manifest"], "redirectors left:", r["redirectors_left"])
+    print(r["report"], r["csv"], r["manifest"], "redirectors:", r["redirectors_found"])
 ```
 
-What `run_import_plan` does (`scripts/ue_pipeline.py`; raw engine calls in P3b): waits for the asset
-registry, then per item an Interchange import with `is_automated` and the preset in
-`override_pipelines` (reimport for a changed sha1 or policy, with the preset passed again because
-reimport otherwise reuses the stack stored on the asset, Interchange doc); rename to the planned
-name only if the importer disagreed (I02), refused when the name is already taken (I03); textures
-imported, then compression, sRGB and texture group set from the role, and the green channel flipped
-for `opengl` normals; one instance per slot from the master, texture parameters set only if the
-master has them (M04 otherwise); facts, then `P.mesh_rules` (class, Nanite, collision, LODs),
-applied in one pass, with the LOD count checked after the LOD group and an explicit chain when it is
-short; facts again and `validate_mesh_facts` / `validate_texture_facts` (L01 count, L02 screen sizes
-decreasing). Per chunk: checkout when `rules["require_checkout"]` (stop on failure, SC01),
-`save_loaded_assets`, `unreal.collect_garbage()` (commandlet-safe since 5.6). After all:
-`engine_validate` (every registered validator), the lead's
-`ue_audit.audit_assets(folders, rules, profile="game")`, and `redirectors_under(folders)` from the
-registry. One exception fails one record (E01), never the run.
+What `run_import_plan` does (`scripts/ue_pipeline.py`; raw engine calls in P3b):
+
+- It waits for the asset registry.
+- Per item, an Interchange import with `is_automated` and the preset in `override_pipelines`. A
+  changed source or policy reimports with the preset passed again: reimport otherwise reuses the
+  stack stored on the asset (Interchange doc).
+- It renames to the planned name only if the importer disagreed (I02), and refuses when the name is
+  already taken (I03). I02 is usual for glTF, which lands in `<file>/StaticMeshes`; a run of three
+  GLB files left no redirector (5.9.0).
+- With Nanite on, the master needs `used_with_nanite`: the masters of scenario-unreal-materials turn
+  the automatic usage flags off, so set the flag before the batch.
+- Textures are imported, then compression, sRGB and texture group are set from the role, and the
+  green channel is flipped for `opengl` normals.
+- One instance per slot from the master; texture parameters are set only if the master has them (M04
+  otherwise).
+- Facts, then `P.mesh_rules` (class, Nanite, collision, LODs), applied in one pass. The LOD count is
+  checked after the LOD group, with an explicit chain when it is short.
+- When the pipeline builds a fallback hull (`P.pipeline_builds_hull`, always without a preset),
+  existing collision may be that hull, not `UCX_`: it is kept and flagged C02. With the preset
+  (`fallback_collision_type` NONE) no hull is built and `UCX_` survives (run on 5.9.0).
+- Facts again, then `validate_mesh_facts` / `validate_texture_facts` (L01 count, L02 screen sizes
+  decreasing).
+- Per chunk: checkout when `rules["require_checkout"]` (stop on failure, SC01),
+  `save_loaded_assets(..., only_if_is_dirty=False)`, `unreal.collect_garbage()` (commandlet-safe
+  since 5.6). With `True`, 5.9.0 returns True and writes nothing for a saved instance that was only
+  re-parented: `set_material_instance_parent` does not mark the package dirty.
+- After all: `engine_validate` (every registered validator), the lead's
+  `ue_audit.audit_assets(folders, rules, profile="game")`, and `redirectors_under(folders)` from the
+  registry.
+
+One exception fails one record (E01), never the run.
+
+**The exit code follows the log.** A commandlet that logged an Error exits 1 although the job itself
+finished and returned its result (run on 5.9.0: one broken FBX in the batch, `ok` true, exit 1).
+
+Commandlet facts behind the toolkit (run on 5.8.3; the first three checked again on 5.9.0):
+`StaticMeshEditorSubsystem` is None, and the deprecated `EditorStaticMeshLibrary` refuses
+(`get_lod_count`, `set_lods`, `add_simple_collisions` return -1, `get_lod_screen_sizes` returns []).
+`StaticMesh.get_num_lods()` works, setting the `lod_group` property rebuilds the chain (1 to 4 LODs
+for `LargeProp`), and simple collision is counted from `body_setup.agg_geom`
+(`get_simple_collision_count` read -1 there and 0 in an editor for a mesh that had a convex hull).
+So `apply_mesh_rules` records `needs_editor` when a class needs an explicit LOD chain or added
+collision in a commandlet: run those meshes again in an editor. An OBJ without `vt` lines raised a
+handled ensure in the Interchange OBJ translator (`UVs.IsValidIndex`), logged as errors, and still
+imported.
 
 Numbers to expect: the first run is DDC-heavy (Nanite builds, distance fields, shaders) [added];
 measure seconds per file on the 5 to 10 file trial and set the timeout from it. The ScopedSlowTask
-dialog is a no-op headless [verify].
+dialog is a no-op headless [not yet run].
 
 Verdict: the envelope, not the exit code (a Python failure only logs an error unless
 `-ScriptErrorsAreFatal`, 5.5 notes). `ue_run.py` exits 1 when the job is not ok; in Python:
 `v = P.job_verdict(res, require_summary_ok=True)`, CLI
 `python3 ue_pipeline.py verdict import.json --require-summary-ok`. A raw call without `ue_run`
-(`P.python_job_command`) adds `-ScriptErrorsAreFatal` [verify it applies to `-run=pythonscript`;
-documented for `-ExecutePythonScript`] and must still print a result line.
+(`P.python_job_command`) adds `-ScriptErrorsAreFatal`; under `-run=pythonscript` 5.9.0 exits 255 on
+an exception with or without it. It must still print a result line.
 
 Gate: `len(records) == items + rejected`; `summary["ok"]` or every failure explained by an issue id;
 `job_verdict` exit 0; `stopped` is None (SC01 means a checkout failed and nothing of that chunk was
@@ -254,22 +320,23 @@ the item should have been a reimport.
 
 ### P3b. The engine calls under `run_import_plan` (no toolkit)
 
-Not yet run in Unreal. Tests: the same calls run against the fake `unreal` in
-`test_offline_fake_unreal.py` (ImportPlan, Hardening); the names are checked on the real build by
-`in_engine/first_run_checks.py`.
+The calls ran on 5.8.3 through the toolkit (P3); this sketch as written is [not yet run].
+`P.api_presence()` checks the names on your build.
 
 What each file goes through, written against `unreal` only, so a reviewer can check the engine calls
 behind `P.*` and a run can be rebuilt without the toolkit. Confirmed by the saved 5.8 API page:
 `InterchangeManager.get_interchange_manager_scripted`, `create_source_data`, `import_asset` and
 `reimport_asset` (both return the imported objects, or None on failure),
 `AssetTools.create_asset(..., overwrite_existing)`, `EditorAssetSubsystem` load, save, rename and
-checkout calls. Everything else is [verify].
+checkout calls; `ImportAssetParameters.is_automated` and `override_pipelines`,
+`MaterialEditingLibrary` instance calls and the `lod_group` property ran on 5.8.3 through the
+toolkit. The sketch uses the editor subsystem: in a commandlet see the facts under P3.
 
 ```python
 import unreal
 
 eas = unreal.get_editor_subsystem(unreal.EditorAssetSubsystem)
-sms = unreal.get_editor_subsystem(unreal.StaticMeshEditorSubsystem)
+sms = unreal.get_editor_subsystem(unreal.StaticMeshEditorSubsystem)        # None in a commandlet (P3)
 mel = unreal.MaterialEditingLibrary
 tools = unreal.AssetToolsHelpers.get_asset_tools()
 mgr = unreal.InterchangeManager.get_interchange_manager_scripted()
@@ -282,9 +349,10 @@ PARAMS = {"base_color": "BaseColor", "normal": "Normal", "pack": "ORM"}      # f
 
 def interchange(path, folder, existing=None):
     params = unreal.ImportAssetParameters()
-    params.set_editor_property("is_automated", True)                        # no dialog [verify field]
+    params.set_editor_property("is_automated", True)                        # no dialog (run on 5.8.3)
     params.set_editor_property("override_pipelines", [unreal.SoftObjectPath(PIPELINE)])  # also on reimport
-    if existing is not None:
+    if existing is not None:                                                # reads the file named on the asset
+        existing.get_editor_property("asset_import_data").scripted_add_filename(path, 0, "")
         return list(mgr.reimport_asset(existing, params) or [])             # stored stack unless overridden
     src = unreal.InterchangeManager.create_source_data(path)
     return list(mgr.import_asset(folder, src, params) or [])
@@ -328,11 +396,12 @@ def import_one(staged_mesh, textures, folder, mesh_name, existing=None):
     ns = mesh.get_editor_property("nanite_settings")
     ns.set_editor_property("enabled", nanite)
     sms.set_nanite_settings(mesh, ns, apply_changes=True)
-    if sms.get_simple_collision_count(mesh) == 0:                            # UCX_ from the DCC wins
+    ag = mesh.get_editor_property("body_setup").get_editor_property("agg_geom")
+    if not (len(ag.convex_elems) + len(ag.box_elems) + len(ag.sphyl_elems) + len(ag.sphere_elems)):  # UCX_ wins
         sms.add_simple_collisions(mesh, unreal.ScriptCollisionShapeType.NDOP26)
     if not nanite:
-        mesh.set_editor_property("lod_group", "SmallProp")                  # or StaticMesh.set_lod_group [verify]
-        if sms.get_lod_count(mesh) < 3:                                      # a group may build no LODs: count
+        mesh.set_editor_property("lod_group", "SmallProp")                  # rebuilds the chain (run on 5.8.3)
+        if mesh.get_num_lods() < 3:                                          # count anyway
             opts = unreal.EditorScriptingMeshReductionOptions()
             opts.set_editor_property("auto_compute_lod_screen_size", False)
             opts.set_editor_property("reduction_settings", [
@@ -348,7 +417,7 @@ def import_one(staged_mesh, textures, folder, mesh_name, existing=None):
 def save_chunk(dirty, require_checkout=False):
     if require_checkout and not eas.checkout_loaded_assets(dirty):          # Bardoux: stop, save nothing
         raise RuntimeError("SC01: checkout failed")
-    eas.save_loaded_assets(dirty, only_if_is_dirty=True)
+    eas.save_loaded_assets(dirty, only_if_is_dirty=False)                   # False: a re-parent is not marked dirty
     unreal.collect_garbage()                                                 # commandlet-safe since 5.6
 ```
 
@@ -360,10 +429,40 @@ isolation per file, reports and manifests.
 
 ## P4. The same job inside an open editor (write lock)
 
-Not yet run in Unreal. Tests: none offline beyond P3's fake run (same function).
+Run on 5.9.0 through `execute_python`: the same plan imported in the open editor, preset and
+explicit LODs included, and the broken file was reported as I01.
 
-Option A, Python remote execution through the lead's client (Project Settings > Plugins > Python >
-Enable Remote Execution, off by default, keep it on loopback):
+A second run of a plan is refused with I04, because its assets exist. To replace them on purpose,
+build the plan with `previous=` (a reimport), or pass `rules={"replace_existing": True}` after the
+user agreed. Unattended, leave them and report the list.
+
+Option A, 5.9: Epic's MCP server, `execute_python` (full editor Python, the last expression is the
+answer):
+
+```python
+import sys
+sys.path.insert(0, "/abs/skills/scenario-unreal-pipeline-automation/scripts")
+import ue_pipeline as P
+r = P.run_import_plan("/abs/Staging/plan.json", chunk=25)
+{"report": r["report"], "summary": r["summary"]}
+```
+
+One call blocks the editor until it returns: slice a long plan into chunks (`plan["items"]`). Each
+call starts with empty names, but an imported module stays loaded: after editing the script,
+`importlib.reload(P)`.
+
+Option A without MCP, or on 5.8: Python Remote Execution through the lead's client (run on 5.8.3,
+not yet on 5.9). It is off by default. `ue_env.enable_remote_execution(project)` turns it on with
+the bind address the OS needs, then the editor must restart:
+
+- Windows: `127.0.0.1`.
+- macOS and Linux: `0.0.0.0`, since a socket bound to `127.0.0.1` never receives the discovery
+  pings. **Any host on the local network can then run code in the editor**: say so first. Use a
+  trusted network, or a firewall that drops inbound UDP 6766 from other hosts.
+
+On every OS, any local process can run code in that editor. Set `bRemoteExecution` back to False
+when done. Unattended, do not turn it on: use the headless job (P3) if no editor holds the project,
+else stop and report.
 
 ```python
 import ue_remote
@@ -384,10 +483,11 @@ pr.close()
 
 The same call is how scenario-maya-pipeline-scripting can trigger an import right after an export
 (Epic used remote execution from Maya for exactly this, Jamie Dale [01:16:47]). Remote Control is
-the wrong tool here: 5.8 blocks remote UFUNCTION calls by default (5.8 notes).
+the wrong tool here: it blocks remote UFUNCTION calls by default since 5.8 (release notes).
 
-Option B, a project MCP toolset (Unreal MCP doc: Python toolsets under a plugin's `Content/Python`,
-tools serialized on the game thread, so keep calls short: one chunk per call):
+Option B, a project MCP toolset, for tools a team shares or a client that may not run free Python
+(Unreal MCP doc: Python toolsets under a plugin's `Content/Python`, tools serialized on the game
+thread, so keep calls short: one chunk per call):
 
 ```python
 # <Project>/Plugins/AgentPipeline/Content/Python/pipeline_toolset.py  (.uplugin "CanContainContent": true)
@@ -438,16 +538,18 @@ class PipelineTools(unreal.ToolsetDefinition):
 ```
 
 Decorator order copied from the doc excerpt; check the shipped
-`toolset_registry/toolsets/core/actor.py` [verify]. After editing:
+`toolset_registry/toolsets/core/actor.py` [not yet run]. After editing:
 `ModelContextProtocol.RefreshTools`, reconnect the client. Await each `call_tool` before the next.
 
 ---
 
 ## P5. Validators: register, prove, allow-list, run in CI and in the cook
 
-Not yet run in Unreal. Tests: `test_offline_pure.py` (Validation: every issue id fires on a crafted
-fact dict, allow list), `test_offline_fake_unreal.py` (Validators: passes exactly once, fails with
-ids, a crash becomes a failure).
+Run on 5.9.0 in a commandlet job: `register_validators` then `engine_validate` (our
+`PipelineMeshValidator` and `PipelineTextureValidator` appear in `validator_statistics` with their
+durations, beside the C++ validators; two meshes without collision failed with C01). On 5.8.3 the
+DataValidation commandlet once failed on an unrelated `LogGameFeatures` error, so read its error
+lines before blaming a validator.
 
 ```python
 # <Project>/Content/Python/init_unreal.py   (runs at editor start, from any Content/Python path)
@@ -472,8 +574,8 @@ The validators (`PipelineMeshValidator`, `PipelineTextureValidator`) filter by c
 `k2_validate_loaded_asset`, calling `asset_passes` whenever no error was found (a path without
 passes or fails is reported "not checked", data validation doc). They run on save (on by default),
 from Content Browser > Validate Assets, and in our jobs. The same thing without the toolkit (5.8
-override names from the saved API page; `add_validator` and keeping a module-level reference
-[verify]):
+override names from the saved API page; `add_validator` and keeping a module-level reference [not
+yet run]):
 
 ```python
 import unreal
@@ -500,14 +602,14 @@ unreal.get_editor_subsystem(unreal.EditorValidatorSubsystem).add_validator(_KEEP
 
 Cost: 5.8 reports each validator's duration during cook (`DataValidation.ReportCookValidationStats`,
 on by default; data validation note, cross-source). Read the stats block of the cook log
-(`grep -i validat <cook log>`; exact wording [verify]) and keep ours from dominating. Locally,
+(`grep -i validat <cook log>`; exact wording [not yet run]) and keep ours from dominating. Locally,
 `validate_paths(...)["cost"]` gives our rules' own seconds per asset (load plus facts plus rules): a
 validator that needs more than a class test in `k2_can_validate_asset`, or loads other assets, is
 the usual culprit.
 
-Prove each rule before trusting it (Fray [01:46:04]): the fixtures of `make_fixtures.py` break one
-rule each (S01 unit error, T01 non-power-of-two, name collision, broken file). A new rule gets a new
-fixture, and the run must show it failing for the right reason before the fix.
+Prove each rule before trusting it (Fray [01:46:04]): make one small fixture file per rule (S01 unit
+error, T01 non-power-of-two, name collision, broken file). A new rule gets a new fixture, and the
+run must show it failing for the right reason before the fix.
 
 CI, three layers, because none covers the others:
 
@@ -517,55 +619,81 @@ v = ue_run.run_python(UPROJECT, job, args={"action": "validate", "paths": ["/Gam
 recs = v["result"]["records"] if v["ok"] else []
 allow = set(P.read_json(ALLOW)) if __import__("os").path.isfile(ALLOW) else P.allow_list_from(recs)
 new = P.new_issues(recs, allow)              # red must mean new (Fray [00:38:07])
-dv = ue_run.run_commandlet(UPROJECT, "DataValidation")   # C++ and engine-gathered rules only
+dv = ue_run.run_commandlet(UPROJECT, "DataValidation")   # C++ rules, plus ours if init_unreal.py registers them
 print(len(new), "new errors;", "DataValidation ok" if dv["ok"] else dv["log"]["errors"][:5])
 # third layer: the cook in P9 carries -RunAssetValidation -RunMapValidation -ValidationErrorsAreFatal
 ```
 
-Whether Python validators exist inside the DataValidation or cook commandlets depends on Python
-being initialized there (lazy init since 5.6) and on `init_unreal.py` running: treat it as [verify]
-and keep the explicit `validate` job as the Python-rules gate [added]. On a live project, write the
-first run's errors to the allow list, then burn it down (Fray: "faster than you think"). The
-`validate` job waits for the asset registry before listing (`wait_for_completion()`, 5.8 batch
-example) because headless it may still be scanning.
+Where Python validators run (run on 5.9.0):
+
+- **DataValidation**: yes, when `Content/Python/init_unreal.py` registers them. Both of ours
+  reported C01 there and the commandlet exited 1. Without that file only C++ rules ran.
+- **Cook**: never. `BaseEditor.ini` lists `Cook` under `DisablePythonForCommandlet`, and the log
+  says "Python disabled via config setting". A fatal-validation cook passes with C01 meshes in it.
+- So keep the `validate` job or DataValidation in front of the cook [added].
+
+`P.validation_messages(log)` turns the `[AssetLog]` lines into asset and message pairs. On a live
+project, write the first run's errors to the allow list, then burn it down (Fray: "faster than you
+think"). The `validate` job waits for the asset registry before listing (`wait_for_completion()`,
+5.8 batch example) because headless it may still be scanning.
 
 ---
 
 ## P6. Automation tests: Python editor tests, headless run, report
 
-Not yet run in Unreal. Tests: `test_offline_pure.py` (`automation_command`,
-`parse_automation_report` on a synthetic report).
+Run on 5.9.0 with the PythonAutomationTest plugin enabled (off by default; without it
+`unreal.AutomationScheduler` is absent, on 5.8.3 too). What the runs showed:
+
+- One file `test_*.py` under `Content/Python` is one test, named by its path:
+  `Editor.Python.<Project>.Tests.test_pipeline_rules`.
+- **Unreal runs the file, not its functions.** A file that only defines `test_*` functions, one of
+  them failing on purpose, passed. Call them under `__main__`, or through Epic's `TestRunner`.
+- A raised exception fails the test, in a plain function, a `TestRunner` test and a latent command.
+- **The process exited 0 with three tests failed**, although the log said `EXIT CODE: -1`. Judge by
+  the report: `P.parse_automation_report`.
+- `Automation RunTest` and `RunTests` both ran the matching tests.
 
 ```python
-# <Project>/Content/Python/Tests/test_pipeline_rules.py   (plugin PythonAutomationTest; discovered as
-# Editor > Python > <Project> > Tests > test_pipeline_rules [verify path]). Fixture assets come from P3 on make_fixtures.
+# <Project>/Content/Python/Tests/test_pipeline_rules.py    Import the P5 fixture files with P3 first.
 import unreal
-import ue_pipeline as P
+import ue_pipeline as P                                     # on sys.path through init_unreal.py (P5)
+from automation_test.unittest_utilities import TestRunner, expect
 
 FIXTURES = "/Game/MyGame/Tests/Pipeline"
+runner = TestRunner()
 
 
+@runner.add_test
 def test_unit_error_is_flagged():
     mesh = unreal.load_asset(FIXTURES + "/Crates/CrateMeters/SM_CrateMeters")
-    assert mesh is not None, "fixture missing: run the pipeline on make_fixtures first"
-    ids = [i["id"] for i in P.validate_mesh_facts(P.mesh_facts(mesh))]
-    assert "S01" in ids, "expected S01 (size), got %s" % ids
+    expect(mesh is not None).to_be(True)                    # fixture missing: import it with P3 first
+    expect("S01" in [i["id"] for i in P.validate_mesh_facts(P.mesh_facts(mesh))]).to_be(True)
 
 
+@runner.add_test
 def test_clean_crate_passes():
     mesh = unreal.load_asset(FIXTURES + "/Crates/CrateWood_03/SM_CrateWood_03")
-    errors = [i for i in P.validate_mesh_facts(P.mesh_facts(mesh), {"project_root": "/Game/MyGame"})
-              if i["severity"] == "error"]
-    assert not errors, errors
+    issues = P.validate_mesh_facts(P.mesh_facts(mesh), {"project_root": "/Game/MyGame"})
+    expect([i for i in issues if i["severity"] == "error"]).to_be([])
+
+
+if __name__ == "__main__":                                  # without this line nothing above runs
+    runner.run_all()
+```
+
+A latent test lives in its own file: the decorator schedules it when the file runs, so it needs no
+`__main__` block. A screenshot comparison needs a rendering editor and is [not yet run]:
+
+```python
+import unreal
 
 
 @unreal.AutomationScheduler.add_latent_command
 def screenshot_matches_reference():
-    """Screenshot comparison (automation doc): latent, needs a rendering editor."""
-    task = unreal.AutomationLibrary.take_high_res_screenshot(1280, 720, "PipelineCrate")   # [verify args]
+    task = unreal.AutomationLibrary.take_high_res_screenshot(1280, 720, "PipelineCrate")
     while not task.is_task_done():
         yield
-    unreal.AutomationLibrary.compare_image_against_reference("PipelineCrate", "PipelineCrate", 0.02)  # [verify]
+    unreal.AutomationLibrary.compare_image_against_reference("PipelineCrate", "PipelineCrate", 0.02)
 ```
 
 Run and read:
@@ -589,15 +717,14 @@ any AI-written test: it must fail when the bug is put back (Fray [02:02:02]).
 Gauntlet from the terminal:
 `P.gauntlet_command(UPROJECT, test="UE.EditorAutomation", build="editor", runtest="Editor.Python")`
 for editor tests, `test="UE.TargetAutomation", build=<staged build>` for packaged ones (Gauntlet
-doc) [verify on Mac].
+doc) [not yet run: on Mac].
 
 ---
 
 ## P7. Contact sheet review
 
-Not yet run in Unreal. Tests: `test_offline_fake_unreal.py` (Jobs: contact sheet through the
-fallback path and through the lead's `ue_review`), `test_offline_pure.py` (`frame_camera`,
-`contact_sheet_html`).
+Run on 5.9.0: three meshes, 36 s, no blank frame. Read the picture as well as the checks: a two-node
+GLB showed its small second part beside the body, which no number flagged.
 
 ```python
 import glob, os
@@ -633,7 +760,7 @@ def contact_sheet(meshes=("/Game/MyGame/Art/Props/Crates/CrateWood_03/SM_CrateWo
     ues = unreal.get_editor_subsystem(unreal.UnrealEditorSubsystem)
     actors = unreal.get_editor_subsystem(unreal.EditorActorSubsystem)
     les.load_level("/Game/MyGame/Dev/L_Lookdev")        # closes the current level without saving
-    les.set_level_viewport_fov(40.0)                     # 5.8, clamped 5 to 170 [verify signature]
+    les.set_level_viewport_fov(40.0, les.get_active_viewport_config_key())   # horizontal, clamped 5 to 170
     for path in meshes:
         mesh = unreal.load_asset(path)
         actor = actors.spawn_actor_from_object(mesh, unreal.Vector(0, 0, 0))
@@ -656,15 +783,15 @@ human or model, judges the look.
 What to look for (pipeline digest): scale next to a mannequin, pivot, normal map green channel
 (bumps inverted means the convention was wrong), texture on the right slot, no default grid
 material; on a sample, collision in the collision view mode and LOD transitions with `r.ForceLOD 1`
-to `3` on non-Nanite meshes. This Mac (M5 Max) can show Nanite and VSM; an M1 could not (macOS doc).
+to `3` on non-Nanite meshes. An M2 or later can show Nanite and VSM; an M1 could not (macOS doc).
 
 ---
 
 ## P8. Redirectors and resave
 
-Not yet run in Unreal. Tests: `test_offline_pure.py` (`resave_command`),
-`test_offline_fake_unreal.py` (Unstaged: `redirectors_left` and the registry-measured
-`redirectors_found`).
+Run on 5.9.0: the registry query (empty after a staged import) and the ResavePackages commandlet (15
+s, exit 0). `EditorAssetSubsystem.rename_asset` on a master with instances left no redirector there:
+the instances were updated and saved in the same job. Fixing a real redirector is [not yet run].
 
 ```python
 if r["redirectors_found"]:                        # from the registry, not from our rename count
@@ -674,7 +801,8 @@ if r["redirectors_found"]:                        # from the registry, not from 
     print(out["ok"], out["log"]["summary"])
 ```
 
-The measurement, raw (AssetData field names [verify]); `P.redirectors_under(folders)` wraps it:
+The measurement, raw (AssetData fields `package_name`, `asset_class_path.asset_name`, run on 5.8.3);
+`P.redirectors_under(folders)` wraps it:
 
 ```python
 import unreal
@@ -686,16 +814,19 @@ print(len(left), left[:10])
 ```
 
 Spelling: the naming doc's prose says `-FixupRedirectors`, its example `-fixupredirects`; use the
-example [verify]. Fix redirectors before deleting anything renamed, and before cooking (the Zen
-loader ignores core redirects). After an engine upgrade, resave the whole project once so loads stop
-paying the PostLoad upgrade path (Ari [00:10:13]): same commandlet without `-fixupredirects`.
+example (accepted on 5.9.0). Fix redirectors before deleting anything renamed, and before cooking
+(the Zen loader ignores core redirects). After an engine upgrade, resave the whole project once so
+loads stop paying the PostLoad upgrade path (Ari [00:10:13]): same commandlet without
+`-fixupredirects`.
 
 ---
 
 ## P9. Cook, package, boot
 
-Not yet run in Unreal. Tests: `test_offline_pure.py` (Commands, Logs, ini, ExitCodesAndLauncher:
-launcher diff, `-archive` without `-package`), lead's `build_buildcookrun` tests.
+Run on 5.9.0 with a content-only project: `P.cook_command` cooked 619 packages in 36 s, and
+`P.package_command` built, cooked, staged, packaged and archived a 958 MB Development `.app` in 122
+s with Xcode 27.3 (ad hoc signature, "Sign to Run Locally"). The app was not launched; Gauntlet is
+[not yet run].
 
 ```python
 import os
@@ -716,9 +847,9 @@ print(b["ok"], u["ok"], apps, boot["ok"])
 The command (lead's builder plus `-nop4`):
 `RunUAT.sh BuildCookRun -project=... -platform=Mac -clientconfig=Development -unattended -utf8output -build -cook -stage -pak -package -iostore -archive -archivedirectory=... -additionalcookeroptions="-RunAssetValidation -RunMapValidation -ValidationErrorsAreFatal" -nop4`.
 Flags from the batch sources:
-`-project -platform -clientconfig -build -cook -stage -pak -package -archive`; the rest [added]
-[verify]. Package is its own stage: without `-package` the archive holds staged files, not a
-finished `.app` (UAT doc; Josh Adams [00:19:48]); `buildcookrun_problems` warns.
+`-project -platform -clientconfig -build -cook -stage -pak -package -archive`; the rest [added],
+accepted on 5.9.0. Package is its own stage: without `-package` the archive holds staged files, not
+a finished `.app` (UAT doc; Josh Adams [00:19:48]); `buildcookrun_problems` warns.
 
 Reference line, never hand-typed (UAT doc, Command Line): in the editor, Platforms > Project
 Launcher > add a custom profile for Mac, Development, by-the-book cook, package and archive; run it
@@ -737,17 +868,17 @@ CLI:
 
 Iterating on content, not shipping: `P.cook_command(UPROJECT)` cooks only
 (`-run=cook -targetplatform=Mac` with fatal validation) and catches cook errors without packaging;
-against Zen, `package_command(..., incremental=True)` adds `-cookincremental` (5.6, Beta in 5.8; the
-packaging page only knows `-iterate`).
+against Zen, `package_command(..., incremental=True)` adds `-cookincremental` (Beta; off by default,
+so every cook above was a full one).
 
 Mac specifics (Josh Adams, uxdEt9XXKb8): Xcode assembles and signs the app "whether or not you edit
-in Xcode" [00:03:33]; that a content-only project therefore needs full Xcode too is an inference
-[verify with a content-only BuildCookRun]; 5.8 wants 26.0 to 26.1.x and 26.4 is incompatible (macOS
-doc), this Mac has 26.6 (unlisted); command-line builds regenerate the Xcode project each time
-[00:28:26]; `-distribution` makes an `.xcarchive` with dSYMs; build machines sign with an App Store
-Connect `.p8` key of the smallest sufficient role [00:13:34]; a received zip gets the quarantine
-attribute: `xattr -dr com.apple.quarantine MyGame.app` [added exact command]. Incremental cook
-against Zen: `package_command(..., incremental=True)` adds `-cookincremental` (Beta).
+in Xcode" [00:03:33]; a content-only BuildCookRun called `xcodebuild` too (run on 5.9.0); 5.9
+accepts 15.2 to 27.9 (`Engine/Config/Apple/Apple_SDK.json`), 5.8 wanted 26.0 to 26.1.x (macOS doc);
+command-line builds regenerate the Xcode project each time [00:28:26]; `-distribution` makes an
+`.xcarchive` with dSYMs; build machines sign with an App Store Connect `.p8` key of the smallest
+sufficient role [00:13:34]; a received zip gets the quarantine attribute:
+`xattr -dr com.apple.quarantine MyGame.app` [added exact command]. Incremental cook against Zen:
+`package_command(..., incremental=True)` adds `-cookincremental` (Beta).
 
 Gate: UAT exit 0, `.app` in the archive, BootTest passes, no error lines; then hand the archive
 path, UAT verdict, BootTest result and changelist to QA and scenario-unreal-performance.
@@ -756,7 +887,7 @@ path, UAT verdict, BootTest result and changelist to QA and scenario-unreal-perf
 
 ## P10. Batch processor for thousands of assets (5.8)
 
-Not yet run in Unreal. Tests: `test_offline_pure.py` (`batch_job`, `parse_batch_results`).
+[not yet run].
 
 ```python
 # <Project>/Content/Python/pipeline_batch.py   imported from init_unreal.py so the uclass is registered
@@ -778,8 +909,8 @@ class PipelineBatch(unreal.Object):
 if __name__ == "__main__":        # critical: init_unreal imports this module (5.8 notes: fork bomb)
     reg = unreal.AssetRegistryHelpers.get_asset_registry()
     reg.wait_for_completion()
-    assets = [str(d.package_name) for d in reg.get_assets_by_path("/Game/MyGame", recursive=True)]   # [verify]
-    job = {"function": "/Game/Python/pipeline_batch_PY.PipelineBatch:audit_one",               # [verify path format]
+    assets = [str(d.package_name) for d in reg.get_assets_by_path("/Game/MyGame", recursive=True)]   # [not yet run]
+    job = {"function": "/Game/Python/pipeline_batch_PY.PipelineBatch:audit_one",               # [not yet run: path format]
            "arguments": [{"asset": a} for a in assets]}
     print(unreal.BatchProcessLibrary.run_batch(json.dumps(job), num_workers=8))
 ```
@@ -792,33 +923,57 @@ over tens of thousands of assets; a few hundred do not need it.
 
 ## P11. Reimport only what changed
 
-Tested offline: `test_offline_pure.py` (`publish_diff`, previous-manifest actions, policy change),
-`test_offline_fake_unreal.py` (Hardening: reimport passes the preset).
+Planned offline against the last manifest; the reimport passes the preset.
 
 ```python
 old = P.read_json("/abs/runs/2026-09-20/manifest.json")          # written by every run_import_plan
 plan = P.plan_imports(P.scan_sources(EXPORTS), "/Game/MyGame/Art/Props", previous=old,
                       master="/Game/MyGame/MaterialLibrary/M_PropMaster")
+print([(i["mesh_name"], i["action"], i["reason"]) for i in plan["items"]])
 new = {__import__("os").path.basename(i["source"]): {"sha1": i["sha1"]} for i in plan["items"]}
-print(P.publish_diff(old, new))    # added / modified / removed / unchanged (same shape as scenario-maya-pipeline-scripting)
+print(P.publish_diff(old, new)["removed"])    # sources that are gone; it compares mesh files only
 bumped = P.plan_imports(P.scan_sources(EXPORTS), "/Game/MyGame/Art/Props", previous=old, policy="PL_PropsImport@2")
 print([(i["mesh_name"], i["reason"]) for i in bumped["items"] if i["action"] == "reimport"])
 ```
 
-`reimport` items go through `InterchangeManager.reimport_asset`. Each asset stores the stack it was
-imported with and reimport reuses it (Interchange doc), so `import_source` passes the preset in
-`override_pipelines` on reimport too; and a preset change with unchanged sources is still a
-reimport: bump `policy=` and the plan marks those items `reimport` with the reason
-`import policy <old> -> <new>` (the manifest stores the policy per source). The reimport conflict
-window can no longer keep material assignments: change the source or reassign by script. Removed
-sources are reported, never deleted automatically (check `find_package_referencers_for_asset` and
-ask before any delete; `delete_asset` is a force delete that may clear undo, 5.8 API).
+The manifest holds a hash of the mesh file, of each texture and of the material sidecar, so the plan
+knows what changed (four runs over three GLB props on 5.9.0 rewrote only the changed packages):
+
+- `skip`: nothing changed. An asset that is gone from the project fails with I05.
+- `reimport` with `changed` names: only those assets are imported and saved. A new material sidecar,
+  a new set of textures or a new policy redoes the whole prop.
+- `recheck`: nothing changed, but the last run ended with errors. The assets are validated again and
+  not rewritten, so a known fault stays red until it is fixed.
+- A prop whose last import broke off is imported again.
+- An older manifest without texture hashes reimports every prop once.
+
+Mesh `reimport` items go through `InterchangeManager.reimport_asset`, which takes no path: it reads
+the file named on the asset. After a move to another staging folder it read the old copy again and
+the batch passed (5.9.0). `import_source` therefore writes the new path on the asset first
+(`asset_import_data.scripted_add_filename`), and fails when the asset names another file afterwards.
+In a script of your own, do the same, then compare the size in the engine with the source.
+
+Each asset also stores the stack it was imported with and reimport reuses it (Interchange doc), so
+`import_source` passes the preset in `override_pipelines` on reimport too; and a preset change with
+unchanged sources is still a reimport: bump `policy=` and the plan marks those items `reimport` with
+the reason `import policy <old> -> <new>` (the manifest stores the policy per source). The reimport
+conflict window can no longer keep material assignments: change the source or reassign by script.
+
+Passing the preset is not enough: with its default `reimport_strategy`, `APPLY_NO_PROPERTIES`, a
+reimport changes the source data and no setting [5.9]. A new policy left `recompute_normals` as it
+was on three props. `import_source(..., apply_settings=True)` applies the preset's settings; the
+import job passes it whenever the whole prop is redone, and leaves settings alone when only a source
+changed.
+
+Removed sources are reported, never deleted automatically (check
+`find_package_referencers_for_asset` and ask before any delete; `delete_asset` is a force delete
+that may clear undo, 5.8 API).
 
 ---
 
 ## P12. A button for humans (Editor Utility)
 
-Not yet run in Unreal. No offline test (Blueprint asset).
+[not yet run]. No offline test (Blueprint asset).
 
 The agent needs no button; artists do. Build an Asset Action Utility (Content Browser > Editor
 Utilities > Editor Utility Blueprint > Asset Action Utility), set Supported Classes first
@@ -842,7 +997,7 @@ jobs use an Editor Utility Task that always calls Finish Executing Task [00:22:0
 
 ## P13. Datasmith (CAD, archviz) import
 
-Not yet run in Unreal. No offline test.
+[not yet run]. No offline test.
 
 ```python
 import unreal
@@ -850,7 +1005,7 @@ scene = unreal.DatasmithSceneElement.construct_datasmith_scene_from_file("/abs/c
 if scene is None:
     raise RuntimeError("Datasmith could not read the file")
 opts = scene.get_options(unreal.DatasmithImportOptions)
-opts.base_options.scene_handling = unreal.DatasmithImportScene.NEW_LEVEL   # headless: load or create a level first [verify]
+opts.base_options.scene_handling = unreal.DatasmithImportScene.NEW_LEVEL   # headless: load or create a level first [not yet run]
 tess = scene.get_options(unreal.DatasmithCommonTessellationOptions)
 if tess:
     tess.options.chord_tolerance, tess.options.max_edge_length, tess.options.normal_tolerance = 0.1, 0, 30
@@ -867,8 +1022,8 @@ unlike Interchange pipelines, which are stored on the asset.
 
 ## P14. CI script (tiers)
 
-Not yet run. The shell calls the tested CLI (`plan`, `verdict`, `compare-launcher`, `package`,
-`parse-uat`; tests in `test_offline_pure.py`) and the lead's `ue_run.py`.
+[not yet run]. The shell calls the CLI (`plan`, `verdict`, `compare-launcher`, `package`,
+`parse-uat`) and the lead's `ue_run.py`.
 
 ```bash
 #!/bin/bash
@@ -898,7 +1053,8 @@ python3 "$P/ue_pipeline.py" compare-launcher --project "$PROJ" --archive "$OUT/b
 CMD=$(python3 "$P/ue_pipeline.py" package --project "$PROJ" --archive "$OUT/build" | head -1)
 eval "$CMD" >"$OUT/uat.log" 2>&1
 python3 "$P/ue_pipeline.py" parse-uat "$OUT/uat.log"
-[ "$TIER" = WEEKEND ] && "/Users/Shared/Epic Games/UE_5.8/Engine/Build/BatchFiles/RunUAT.sh" RunUnreal \
+UE_ROOT="${UE_ROOT:-/Users/Shared/Epic Games/UE_5.9}"
+[ "$TIER" = WEEKEND ] && "$UE_ROOT/Engine/Build/BatchFiles/RunUAT.sh" RunUnreal \
   -project="$PROJ" -platform=Mac -configuration=Development -build=local -test=UE.BootTest
 cp "$OUT/import/manifest.json" /abs/ci/last/manifest.json 2>/dev/null || true
 ```

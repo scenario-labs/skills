@@ -1,5 +1,5 @@
 """
-ue_world.py: toolkit of the scenario-unreal-world-building skill (UE 5.8, macOS Apple Silicon).
+ue_world.py: toolkit of the scenario-unreal-world-building skill (UE 5.9 and 5.8, macOS Apple silicon).
 
 Two layers in one file.
 
@@ -19,16 +19,20 @@ Two layers in one file.
    PCG Data Layer / HLOD Layer inheritance, teleport generation sources, PCG graph lint,
    runtime grass input checks, recursive village path planning, world rules for validators,
    changelist and project-setting checks.
-   Tested by tests/code/unreal-world-building/test_world_offline.py (passed offline).
 
-2. IN-EDITOR layer (Editor Python inside UnrealEditor 5.8, `import unreal`).
+2. IN-EDITOR layer (Editor Python inside the editor, `import unreal`).
    Map creation, world and landscape fact dumps, actor streaming properties, Data Layer and
    HLOD Layer assets, Nanite batch edits, PCG volume spawn and parameters, assembly tags,
    region-by-region batch edits, viewpoint tours, console helpers, an API probe, a PCG graph
    dump, a world census and a world-rules EditorValidatorBase.
-   STATUS: NOT YET RUN IN UNREAL (the engine is not installed on 2026-09-24). Every name
-   marked [verify] is resolved at run time by trying candidates; misses are recorded in
-   MISSING and returned by probe(). The plumbing ran offline against a fake `unreal` module.
+   STATUS (2026-12-28): run on 5.9.0 in an offscreen editor: probe, new_open_world_map, world_facts,
+   runtime_partitions, create_landscape, landscape_facts, create_hlod_layer,
+   create_data_layer_asset, assign_data_layer, set_streaming, spawn_pcg_volume, dump_pcg_graph,
+   add_instanced_mesh, instance_positions, level_counts, nav_ready, region_batch (read-only
+   process), world_census, register_world_validator, batch_nanite (dry run), load_matching, the PCG builder arguments. Not yet run: tour,
+   set_graph_params, tag_actors, assign_landscape_material, a saving region_batch or batch_nanite.
+   create_landscape and runtime_partitions need 5.9. Misses are recorded in MISSING and returned
+   by probe().
 
 Shared toolkit (<skills>/scenario-unreal-expert/scripts, lead agent): ue_run.run_python / result /
 run_commandlet for jobs and builders, ue_review.screenshot / image_checks for captures,
@@ -36,9 +40,9 @@ ue_audit for generic asset rules, ue_stat for stat, CSV and TraceQuery parsing. 
 does not reimplement them.
 
 Source keys used in findings (full list in references/sources.md):
-  WPdoc   World Partition, OFPA, Data Layers, Level Instancing, HLOD docs (UE 5.8)
-  LANDdoc Landscape technical guide, materials, edit layers docs (UE 5.8)
-  NANdoc  Nanite overview doc (UE 5.8); PCGdoc / PCGnodes: PCG overview and node reference
+  WPdoc   World Partition, OFPA, Data Layers, Level Instancing, HLOD docs (UE 5.8 pages)
+  LANDdoc Landscape technical guide, materials, edit layers docs (UE 5.8 pages)
+  NANdoc  Nanite overview doc (UE 5.8 pages); PCGdoc / PCGnodes: PCG overview and node reference
   EEf07   Sam Deiter, Building Open Worlds in UE5 (Epic, 2022)
   ic      Max (CDPR) and Hugh (Epic), Runtime PCG in The Witcher 4 tech demo (2025)
   Tb      Matt Oztalay (Epic), PCG introduction and production best practices (2025)
@@ -64,7 +68,7 @@ import zlib
 from pathlib import Path
 from typing import Any, Dict, Iterable, List, Optional, Sequence, Tuple
 
-__version__ = "0.1"  # Unreal Engine Expert Skills v0.1 (2026-09-24; includes the refactor pass)
+__version__ = "0.3.0"  # 2026-12-28, Unreal Engine 5.9
 
 # =============================================================================================
 # 0. Findings helper
@@ -179,7 +183,7 @@ def z_scale_for_range(total_range_m: float) -> float:
 
 
 def height_range_m(z_scale: float) -> Tuple[float, float]:
-    """(min, max) height in metres relative to the landscape actor for a Z scale (LANDdoc)."""
+    """(min, max) height in meters relative to the landscape actor for a Z scale (LANDdoc)."""
     return (-256.0 * z_scale / 100.0, 255.9921875 * z_scale / 100.0)
 
 
@@ -190,7 +194,7 @@ def vertical_step_cm(z_scale: float) -> float:
 
 def fit_heightmap_z(min_m: float, max_m: float, headroom: float = 0.02, mode: str = "tight") -> Dict[str, Any]:
     """Z scale and landscape actor Z derived from the REAL height range of the terrain
-    (metres, world space), so the 16-bit import cannot clip (LANDdoc Calculating Heightmap
+    (meters, world space), so the 16-bit import cannot clip (LANDdoc Calculating Heightmap
     Z Scale: Z = range_cm / 512, heights stored relative to the actor Z).
 
     Always call this on the heights you are about to export (valley_heightmap min_m/max_m,
@@ -263,7 +267,7 @@ def plan_landscape(size_m: float, quad_m: float = 1.0, relief_m: Optional[float]
             "error", "landscape.too_many_components",
             "no single-landscape layout covers %.0f m at %.2f m per quad within %d components"
             % (size_m, quad_m, LANDSCAPE_MAX_COMPONENTS), "LANDdoc Performance Considerations",
-            "coarser quad size, several landscapes, or Mesh Terrain (Experimental in 5.8, QJw)"))
+            "coarser quad size, several landscapes, or Mesh Terrain (Experimental, QJw)"))
         return {"ok": False, "best": None, "alternatives": [], "findings": findings}
     best = dict(cands[0])
     z = 100.0
@@ -326,7 +330,7 @@ def valid_heightmap_size(pixels: int) -> bool:
 
 
 def heights_to_u16(heights_m: Iterable[float], z_scale: float = 100.0) -> Tuple[List[int], int]:
-    """Metres relative to the actor Z -> uint16 samples (32768 = actor Z). One step is
+    """Meters relative to the actor Z -> uint16 samples (32768 = actor Z). One step is
     z_scale / 12800 m [added arithmetic from LANDdoc]. Returns (values, clipped_count)."""
     k = 12800.0 / float(z_scale)
     vals, clipped = [], 0
@@ -401,7 +405,7 @@ def read_png16(path: str) -> Tuple[int, int, List[int]]:
 def write_r16(path: str, values: Sequence[int], width: int, height: int, sidecar: bool = True) -> Dict[str, str]:
     """Little-endian 16-bit raw heightmap, plus the same-named JSON with width, height and
     bbp that the importer reads for .raw files (LANDdoc, Importing RAW; key name bbp as the
-    doc prints it [verify]). The file is written as .r16 when path has no .raw extension."""
+    doc prints it; [not yet run] in an import). The file is written as .r16 when path has no .raw extension."""
     if len(values) != width * height:
         raise ValueError("expected %d values" % (width * height))
     os.makedirs(os.path.dirname(os.path.abspath(path)), exist_ok=True)
@@ -422,12 +426,12 @@ def valley_heightmap(vertices: int, size_m: float, relief_m: float = 250.0,
                      seed: int = 7, pads: Sequence[Dict[str, float]] = ()) -> Dict[str, Any]:
     """Blockout heightfield for a river valley: U-shaped cross profile, a meandering river
     along Y carved into the floor, value-noise breakup, and flat pads (village plots).
-    Needs numpy. Heights are metres relative to the landscape actor. All shape values are
+    Needs numpy. Heights are meters relative to the landscape actor. All shape values are
     [added] blockout defaults, to be replaced by the art direction or a DCC heightmap
     (World Machine, Gaea). This is the substitute for sculpting without a mouse.
 
     pads: [{"x_m":..., "y_m":..., "radius_m":..., "falloff_m":...}] flattened to the local
-    mean. Returns heights (2D numpy array, rows = Y), river centreline points (x_m, y_m,
+    mean. Returns heights (2D numpy array, rows = Y), river centerline points (x_m, y_m,
     z_m) every ~25 m for a river spline or Water Body River, and a river mask 0..1.
 
     relief_m is the valley-side height at the half-width, NOT the maximum: the profile keeps
@@ -490,7 +494,7 @@ def valley_heightmap(vertices: int, size_m: float, relief_m: float = 250.0,
 
 def export_heightmap(path: str, heights_2d, z_scale: Any = "fit", raw: bool = False,
                      actor_z_m: Optional[float] = None, headroom: float = 0.02) -> Dict[str, Any]:
-    """Write a 2D height array (metres, world space) as PNG16 (default) or r16 + JSON.
+    """Write a 2D height array (meters, world space) as PNG16 (default) or r16 + JSON.
 
     z_scale "fit" (default) derives Z scale and actor Z from the array's own min and max
     (fit_heightmap_z); a number keeps that Z scale, with actor_z_m (default 0) subtracted
@@ -620,14 +624,18 @@ def landscape_material_check(layers: Sequence[Dict[str, Any]], layer_infos: Sequ
 # 2. World Partition: grids, streaming, Data Layers, HLOD
 # =============================================================================================
 
-TEMPLATE_CELL_CM = 25600.0      # Open World template runtime grid (EEf07 [00:15:32]; WPdoc example)
-TEMPLATE_RANGE_CM = 76800.0
+TEMPLATE_CELL_CM = 25200.0      # run on 5.9.0 and 5.8.3: OpenWorld template, RuntimeHashSet "MainGrid" (RuntimePartitionLHGrid,
+TEMPLATE_RANGE_CM = 76800.0     # 3D, not 2D). v0.1 had 25,600 from the 2022 talk (EEf07 [00:15:32]).
+TEMPLATE_GRID_583 = {"hash": "WorldPartitionRuntimeHashSet", "partition": "MainGrid", "class": "RuntimePartitionLHGrid",
+                     "cell_size_cm": 25200.0, "loading_range_cm": 76800.0, "is_2d": False,
+                     "hlod_layer": "<map>_HLOD0_Instancing", "landscape_proxies": 64, "hlod_actors": 64,
+                     "ofpa_files_after_save": 138}  # all run on 5.8.3, new_level_from_template(OpenWorld)
 
 
 def wp_grid_check(grids: Sequence[Dict[str, float]], world_extent_m: float,
                   max_speed_mps: Optional[float] = None,
                   measured_cell_load_s: Optional[float] = None) -> List[Dict[str, str]]:
-    """grids: [{"name", "cell_size_cm", "loading_range_cm"}]. Values are centimetres."""
+    """grids: [{"name", "cell_size_cm", "loading_range_cm"}]. Values are centimeters."""
     out = []
     if len(grids) == 0:
         out.append(finding("error", "wp.no_grid", "no runtime grid", "WPdoc Runtime Grid Settings"))
@@ -640,7 +648,7 @@ def wp_grid_check(grids: Sequence[Dict[str, float]], world_extent_m: float,
         cell, rng = float(g["cell_size_cm"]), float(g["loading_range_cm"])
         if cell < 1000.0:
             out.append(finding("error", "wp.units",
-                               "cell size %.0f looks like metres; grid values are centimetres (25600 = 256 m)"
+                               "cell size %.0f looks like meters; grid values are centimeters (25200 = 252 m)"
                                % cell, "EEf07 [00:14:57]"))
         if rng < cell:
             out.append(finding("warn", "wp.range_below_cell",
@@ -708,8 +716,9 @@ def wp_facts_check(facts: Dict[str, Any]) -> List[Dict[str, str]]:
     if facts.get("runtime_hash_class") and "SpatialHash" not in str(facts["runtime_hash_class"]):
         out.append(finding("info", "wp.runtime_hash",
                            "runtime hash %s: since 5.4 new maps use the runtime hash with partitions"
-                           " (loose hierarchical grid); grid properties live on the partition objects [verify]"
-                           % facts["runtime_hash_class"], "rn54 World Partition Runtime Hash with 3D Grid"))
+                           " (loose hierarchical grid); %s"
+                           % (facts["runtime_hash_class"], "cell sizes and ranges are in `grids`" if grids else
+                              "on 5.8 read runtimePartitions[0].mainLayer cellSize and loadingRange with ObjectTools.get_properties"), "rn54 World Partition Runtime Hash with 3D Grid"))
     return out
 
 
@@ -783,7 +792,7 @@ def hlod_plan(families: Sequence[str], far_parent: bool = True) -> List[Dict[str
                 l["parent"] = "HLOD_Far"
         out.append(far)
     for l in out:
-        l["notes"].append("5.8: bForceRayTracingFarField and editor loading behavior per layer (rn58 World Partition HLOD)")
+        l["notes"].append("since 5.8: bForceRayTracingFarField and editor loading behavior per layer (rn58 World Partition HLOD)")
         l["notes"].append("review in View Mode > Level of Detail Coloration > Hierarchical LOD Coloration: sources green,"
                           " proxies blue as the camera leaves (WPdoc Visualizing HLODs)")
     return out
@@ -808,7 +817,7 @@ def changelist_check(entries: Sequence[Dict[str, Any]], builders_own_generation:
                      submitted_from_editor: bool = True) -> List[Dict[str, str]]:
     """entries: [{"path", "actor_class"}] of a pending changelist (OFPA external actor files map
     to actor descriptors in the editor's View Changelists). PCG partition actor class name
-    (APCGPartitionActor) is [verify]."""
+    (APCGPartitionActor) is [not yet run]."""
     out = []
     gen = [e for e in entries if "pcgpartitionactor" in str(e.get("actor_class", "")).lower()]
     if builders_own_generation and gen:
@@ -868,7 +877,7 @@ def expected_points(area_m2: float, points_per_m2: float) -> float:
 
 def surface_sampler_cell_cm(point_extents_cm: float, looseness: float) -> float:
     """Cell size = Point Extents x (1 + Looseness), as the node reference words it
-    (PCGnodes Surface Sampler). Whether extents are half-sizes here is [verify]."""
+    (PCGnodes Surface Sampler). Whether extents are half-sizes here is [not yet run]."""
     return float(point_extents_cm) * (1.0 + float(looseness))
 
 
@@ -886,8 +895,8 @@ def instances_per_cell(points_per_m2: float, cell_m: float) -> float:
 
 
 def check_hier_grids(grids: Sequence[Any], landscape_read_grid: Any = None) -> List[Dict[str, str]]:
-    """grids: e.g. ["unbounded", 128, 32] in metres. Grid enum values are powers of two in the
-    editor [verify]; the Witcher 4 split is unbounded (params, CPU, one-off), 128 m (landscape
+    """grids: e.g. ["unbounded", 128, 32] in meters. Grid enum values are powers of two in the
+    editor [not yet run]; the Witcher 4 split is unbounded (params, CPU, one-off), 128 m (landscape
     reads, overhead), 32 m (scatter) (ic [00:08:04]-[00:11:17])."""
     out = []
     nums = [g for g in grids if not (isinstance(g, str) and g.lower() == "unbounded")]
@@ -919,7 +928,7 @@ def grass_rings(dense_radius_m: float = 128.0, sparse_radius_m: float = 256.0,
     recolor far instances toward the ground color. The talk hands over with min and max draw
     distances; those do not apply to Nanite instances (NANdoc Rendering: no distance culling;
     Looman), so with nanite=True the ring edges are the generation radii of each grid and the
-    handover must be checked on the first run [verify]. Densities are the project's."""
+    handover must be checked on the first run [not yet run]. Densities are the project's."""
     out: Dict[str, Any] = {"rings": [], "findings": []}
     if nanite:
         out["findings"].append(finding(
@@ -980,7 +989,7 @@ def generation_lead_check(camera_speed_mps: float, generation_radius_m: float, c
 
 GPU_FIX_HINTS = {
     "static mesh spawner": "enable its GPU backend so it consumes GPU output (ic [00:21:37])",
-    "surface sampler": "no GPU backend yet in the talk: sample in a custom HLSL Point Generator (ic [00:22:10]) [verify 5.8]",
+    "surface sampler": "no GPU backend yet in the talk: sample in a custom HLSL Point Generator (ic [00:22:10]) [verify]",
     "get texture data": "Skip Readback to CPU when no CPU node reads it (ic [00:22:43])",
     "generate grass maps": "Skip Readback to CPU when no CPU node reads it (ic [00:22:43])",
     "graph parameters": "upload once on the unbounded grid (Attribute Set Processor, 5.7) (ic [00:23:16])",
@@ -989,7 +998,7 @@ GPU_FIX_HINTS = {
 
 
 def find_gpu_transfers(nodes: Dict[str, Dict[str, Any]], edges: Sequence[Tuple[str, str]]) -> List[Dict[str, Any]]:
-    """nodes: {id: {"title", "gpu": bool, "grid": "unbounded"|metres, "skip_readback": bool}}
+    """nodes: {id: {"title", "gpu": bool, "grid": "unbounded"|meters, "skip_readback": bool}}
     edges: [(from_id, to_id)]. Every CPU->GPU edge is an upload and every GPU->CPU edge a
     readback: measurable costs even for small data (ic [00:21:03]-[00:23:50]). Returns one
     record per transfer with a fix hint."""
@@ -1118,7 +1127,7 @@ def grammar_string(start: str, modules: Dict[str, float], end: str, repeat: str 
     """Shape grammar for Subdivide Spline or Segment (j3 [00:10:31]-[00:15:14]):
     [ ] sequences, { } stochastic choice with optional :weight, * or + repetition.
     grammar_string("NA", {"Straight": 3, "DoorLeft": 1}, "NB") -> "NA [{Straight:3, DoorLeft:1}]* NB"
-    Exact weight syntax [verify] in 5.8."""
+    Exact weight syntax [not yet run]."""
     if repeat not in ("*", "+"):
         raise ValueError("repeat must be * or +")
     parts = []
@@ -1221,7 +1230,7 @@ def runtime_grass_check(setup: Dict[str, Any]) -> List[Dict[str, str]]:
     """Runtime GPU grass inputs (ic [00:09:35]-[00:14:11], [00:24:12]). setup keys:
     mask_source ("grass_maps" | "layer_weights" | ...), grass_types_have_meshes (bool),
     asset_arrays {name: [items]}, placeholder_entries (bool), params_upload_grid
-    ("unbounded" | metres), landscape_read ("height_only" | "full" | "height_rvt" |
+    ("unbounded" | meters), landscape_read ("height_only" | "full" | "height_rvt" |
     "landscape_textures"), nanite_instances (bool), ring_handover ("draw_distance" |
     "generation_radius")."""
     out = []
@@ -1259,7 +1268,7 @@ def village_paths(heights_m, cell_m: float, doors_m: Sequence[Sequence[float]], 
     """Offline substitute for the recursive pathfinding subgraph (Tb [00:20:01]-[00:21:09]):
     each door gets the cheapest path to the existing network (roads), and every found path
     joins the network, so the next house connects to the nearest path already built.
-    heights_m: 2D grid (rows = Y) sampled every cell_m metres, origin at (0, 0), e.g. the
+    heights_m: 2D grid (rows = Y) sampled every cell_m meters, origin at (0, 0), e.g. the
     blockout heightmap downsampled; doors_m and network_m: (x_m, y_m) points. Cost per step
     = length x (1 + slope_weight x grade); steps steeper than max_slope_deg are refused.
     Doors are served nearest-first [added order]; weights and slope limit are [added]
@@ -1583,7 +1592,7 @@ def kit_piece_check(name: str, bounds_min: Sequence[float], bounds_max: Sequence
                     min_inset_cm: float = 0.0) -> List[Dict[str, str]]:
     """Fallout 4 kit rules (QBA [00:06:14]-[00:07:51]): the footprint is the maximum extent;
     build to the edge only on tiling edges, inset non-tiling edges; pivots fixed early
-    (bottom centre most common). Bounds in cm relative to the pivot. min_inset_cm is the
+    (bottom center most common). Bounds in cm relative to the pivot. min_inset_cm is the
     project's buffer; the talk gives no number [added]."""
     out = []
     fx, fy, fz = [float(v) for v in footprint_cm]
@@ -1596,7 +1605,7 @@ def kit_piece_check(name: str, bounds_min: Sequence[float], bounds_max: Sequence
             out.append(finding("error", "kit.pivot_z", "%s min Z %.2f cm: pivot must sit at the base" % (name, mn["z"]), "QBA [00:06:46]"))
         cxy = ((mn["x"] + mx["x"]) / 2.0, (mn["y"] + mx["y"]) / 2.0)
         if not tiling and (abs(cxy[0]) > tol_cm or abs(cxy[1]) > tol_cm):
-            out.append(finding("warn", "kit.pivot_xy", "%s is off-centre (%.1f, %.1f) cm" % (name, cxy[0], cxy[1]), "QBA [00:06:46]"))
+            out.append(finding("warn", "kit.pivot_xy", "%s is off-center (%.1f, %.1f) cm" % (name, cxy[0], cxy[1]), "QBA [00:06:46]"))
     if mx["z"] > fz + tol_cm:
         out.append(finding("error", "kit.height", "%s is %.1f cm tall, footprint %.1f" % (name, mx["z"], fz), "QBA [00:06:14]"))
     for axis in ("x", "y"):
@@ -1611,7 +1620,7 @@ def kit_piece_check(name: str, bounds_min: Sequence[float], bounds_max: Sequence
                                    % (name, edge, val, limit), "QBA [00:06:14]"))
             elif edge not in tiling and val > limit - min_inset_cm - tol_cm and min_inset_cm > 0:
                 out.append(finding("warn", "kit.no_inset", "%s non-tiling edge %s is not inset by %.1f cm: coplanar walls"
-                                   " and z-fighting with neighbours" % (name, edge, min_inset_cm), "QBA [00:06:14]"))
+                                   " and z-fighting with neighbors" % (name, edge, min_inset_cm), "QBA [00:06:14]"))
     return out
 
 
@@ -1627,13 +1636,114 @@ def door_width_check(openings_cm: Dict[str, float], standards_cm: Sequence[float
 
 
 # =============================================================================================
+# 5b. Layout and count audit (pure, v0.2): build from numbers, then read the level back
+# =============================================================================================
+
+def ring_layout(n: int, radius_cm: float, center_cm: Sequence[float] = (0.0, 0.0, 0.0),
+                start_deg: float = 0.0) -> List[Tuple[float, float, float]]:
+    """n positions evenly spaced on a circle (cm). The first sits at start_deg from +X."""
+    cx, cy, cz = (list(center_cm) + [0.0, 0.0, 0.0])[:3]
+    return [(cx + radius_cm * math.cos(math.radians(start_deg + 360.0 * i / n)),
+             cy + radius_cm * math.sin(math.radians(start_deg + 360.0 * i / n)), cz) for i in range(int(n))]
+
+
+def line_layout(n: int, start_cm: Sequence[float], end_cm: Sequence[float]) -> List[Tuple[float, float, float]]:
+    """n positions from start to end inclusive (n >= 2), or the midpoint for n == 1. A colonnade of
+    12 columns over 44 m: line_layout(12, (0,0,0), (4400,0,0)) puts them 400 cm apart."""
+    a, b = (list(start_cm) + [0.0] * 3)[:3], (list(end_cm) + [0.0] * 3)[:3]
+    if n == 1:
+        return [tuple((a[k] + b[k]) / 2.0 for k in range(3))]
+    return [tuple(a[k] + (b[k] - a[k]) * i / (n - 1) for k in range(3)) for i in range(int(n))]
+
+
+def wall_with_gate(length_cm: float, gate_width_cm: float, gate_center_cm: float = 0.0,
+                   axis: str = "x", origin_cm: Sequence[float] = (0.0, 0.0, 0.0)) -> List[Dict[str, Any]]:
+    """Two wall segments along `axis` around a gate: [{"center_cm", "length_cm"}]. gate_center_cm is
+    the gate center measured from the wall center. Raises if the gate does not fit. Totals are
+    checkable: the segment lengths plus the gate width equal the wall length."""
+    half = length_cm / 2.0
+    g0, g1 = gate_center_cm - gate_width_cm / 2.0, gate_center_cm + gate_width_cm / 2.0
+    if g0 < -half or g1 > half or gate_width_cm <= 0:
+        raise ValueError("gate %.0f cm at %.0f does not fit a %.0f cm wall" % (gate_width_cm, gate_center_cm, length_cm))
+    i = {"x": 0, "y": 1}[axis]
+    out = []
+    for a, b in ((-half, g0), (g1, half)):
+        if b - a > 1e-6:                               # every real segment, however short
+            c = list((list(origin_cm) + [0.0] * 3)[:3])
+            c[i] += (a + b) / 2.0
+            out.append({"center_cm": tuple(c), "length_cm": b - a})
+    return out
+
+
+def ism_matrix(location_cm: Sequence[float], scale: Sequence[float] = (1.0, 1.0, 1.0), yaw_deg: float = 0.0) -> Dict[str, Any]:
+    """One PerInstanceSMData entry for the MCP object toolset on an InstancedStaticMeshComponent:
+    the field is an FMatrix (row planes, translation in wPlane), local to the component. A
+    {"Translation", "Rotation", "Scale3D"} transform changes nothing. A write that GROWS the array puts new
+    entries at identity (the actor origin) while the count is right: all of them on 5.9.0, the last one on
+    5.8.3. Write the same array a second time, then read the positions back."""
+    c, s_ = math.cos(math.radians(yaw_deg)), math.sin(math.radians(yaw_deg))
+    sx, sy, sz = scale
+    x, y, z = location_cm
+    return {"transform": {"xPlane": {"x": c * sx, "y": s_ * sx, "z": 0.0, "w": 0.0},
+                          "yPlane": {"x": -s_ * sy, "y": c * sy, "z": 0.0, "w": 0.0},
+                          "zPlane": {"x": 0.0, "y": 0.0, "z": float(sz), "w": 0.0},
+                          "wPlane": {"x": float(x), "y": float(y), "z": float(z), "w": 1.0}}}
+
+
+def count_audit(expected: Dict[str, int], actual: Dict[str, int]) -> List[Dict[str, str]]:
+    """Compare what the brief asked for with what the level holds, per key (a label prefix, a tag or
+    an instanced component). Missing and extra items are errors: 11 pillars for 12 is a failed build."""
+    out = []
+    for k, n in expected.items():
+        got = int(actual.get(k, 0))
+        if got != int(n):
+            out.append(finding("error", "count.mismatch", "%s: %d in the level, %d asked" % (k, got, n), "[added]",
+                               "list the level again after fixing; do not trust the build log"))
+    return out
+
+
+def position_audit(expected_cm: Sequence[Sequence[float]], actual_cm: Sequence[Sequence[float]],
+                   tol_cm: float = 5.0, label: str = "items") -> List[Dict[str, str]]:
+    """Match each expected position to the nearest actual one (greedy). Reports missing, extra and
+    misplaced items beyond tol_cm."""
+    out, left = [], [tuple(a) for a in actual_cm]
+    for e in expected_cm:
+        if not left:
+            out.append(finding("error", "position.missing", "%s: nothing near %s" % (label, tuple(round(v) for v in e))))
+            continue
+        d = [math.dist(e[:3], a[:3]) for a in left]
+        j = min(range(len(d)), key=d.__getitem__)
+        if d[j] > tol_cm:
+            out.append(finding("error", "position.off", "%s: nearest to %s is %.0f cm away" % (
+                label, tuple(round(v) for v in e), d[j]), "[added]"))
+        left.pop(j)
+    for a in left:
+        out.append(finding("error", "position.extra", "%s: unexpected item at %s" % (label, tuple(round(v) for v in a))))
+    return out
+
+
+def extent_audit(name: str, bounds_min_cm: Sequence[float], bounds_max_cm: Sequence[float],
+                 expected_size_cm: Sequence[Optional[float]], tol_cm: float = 10.0) -> List[Dict[str, str]]:
+    """Check a built piece's size from its bounds (a wall asked 40 m long that measures 18 m)."""
+    out = []
+    for i, ax in enumerate("xyz"):
+        want = expected_size_cm[i] if i < len(expected_size_cm) else None
+        if want is None:
+            continue
+        got = float(bounds_max_cm[i]) - float(bounds_min_cm[i])
+        if abs(got - want) > tol_cm:
+            out.append(finding("error", "extent.mismatch", "%s size %s %.0f cm, asked %.0f cm" % (name, ax, got, want), "[added]"))
+    return out
+
+
+# =============================================================================================
 # 6. Regions for batch edits
 # =============================================================================================
 
 def region_tiles(bounds_min_m: Sequence[float], bounds_max_m: Sequence[float], tile_m: float,
                  overlap_m: float = 0.0, serpentine: bool = True) -> List[Dict[str, Any]]:
-    """Split world bounds (x, y in metres) into tiles for region-by-region jobs: load,
-    process, save, unload, next (Aal [00:20:55]). Serpentine order keeps neighbours
+    """Split world bounds (x, y in meters) into tiles for region-by-region jobs: load,
+    process, save, unload, next (Aal [00:20:55]). Serpentine order keeps neighbors
     consecutive so shared actors stay warm [added]."""
     x0, y0 = float(bounds_min_m[0]), float(bounds_min_m[1])
     x1, y1 = float(bounds_max_m[0]), float(bounds_max_m[1])
@@ -1657,8 +1767,8 @@ def tour_viewpoints(bounds_min_m: Sequence[float], bounds_max_m: Sequence[float]
                     eye_height_m: float = 1.7, named: Optional[Dict[str, Sequence[float]]] = None) -> List[Dict[str, Any]]:
     """Fixed viewpoints for the daily screenshot and stat tour (Aal [00:23:36]): named
     places first (village square, river bank, forest edge, ridge overlook), then the four
-    quadrant centres at eye height looking at the centre, then one overview. Locations in
-    metres; convert to cm for Unreal. Eye height is [added]."""
+    quadrant centers at eye height looking at the center, then one overview. Locations in
+    meters; convert to cm for Unreal. Eye height is [added]."""
     x0, y0 = bounds_min_m[0], bounds_min_m[1]
     x1, y1 = bounds_max_m[0], bounds_max_m[1]
     cx, cy = (x0 + x1) / 2.0, (y0 + y1) / 2.0
@@ -1740,7 +1850,7 @@ def check_world_spec(spec: Dict[str, Any]) -> Dict[str, Any]:
     terrain = spec.get("terrain", {}) or {}
     if terrain.get("type", "landscape") == "mesh_terrain":
         f.append(finding("warn", "terrain.mesh_terrain_experimental",
-                         "Mesh Terrain is Experimental in 5.8 (production target late 2027, no RVT, APIs may break in 5.9)",
+                         "Mesh Terrain is Experimental (production target late 2027, no RVT, APIs may break between versions)",
                          "QJw [00:43:54] [00:45:46]; rn58", "ship on Landscape unless overhangs, tunnels or 3D terrain are required"))
     elif terrain.get("needs_overhangs"):
         f.append(finding("info", "terrain.overhangs", "overhangs or tunnels are not possible on a heightfield; Mesh Terrain"
@@ -1823,7 +1933,7 @@ def check_world_spec(spec: Dict[str, Any]) -> Dict[str, Any]:
         t = str(l.get("layer_type", "")).lower()
         if t in ("approximatemesh", "approximatedmesh", "meshapproximate"):
             f.append(finding("info", "hlod.approximate", "%s uses Approximate Mesh: not listed in the saved 5.8 HLOD doc"
-                             " (Instancing, Merged, Simplified) [verify]" % l.get("name"), "WPdoc; EEf07 [00:41:46]"))
+                             " (Instancing, Merged, Simplified); HLODLayerType.MESH_APPROXIMATE exists on 5.9 and 5.8" % l.get("name"), "WPdoc; EEf07 [00:41:46]"))
         if "tree" in str(l.get("families", l.get("name", ""))).lower() and t != "instancing":
             f.append(finding("warn", "hlod.trees_not_instancing", "%s holds trees but is %s" % (l.get("name"), l.get("layer_type")),
                              "WPdoc Choosing a Layer Type"))
@@ -1994,21 +2104,29 @@ def landscape_builder_args(map_path: str, scc: Optional[str] = None, iterative_c
     return WP_BUILDER, args
 
 
-def pcg_builder_args(map_path: str, graph_names: Sequence[str] = (), settings_asset: Optional[str] = None) -> Tuple[str, List[str]]:
+def pcg_builder_args(map_path: str, graph_names: Sequence[str] = (), settings_asset: Optional[str] = None,
+                     normal_components: bool = True) -> Tuple[str, List[str]]:
     """PCG offline builder (rn54 PCG Offline Builder; -PCGBuilderSettings= from rn55). 5.8
-    adds a PCG Builder commandlet and PCG Builder Volume (rn58); its name and arguments are
-    [verify], so this keeps the documented 5.4 form."""
+    added a PCG Builder commandlet and PCG Builder Volume (rn58) [not yet run], so this keeps the
+    documented 5.4 form.
+
+    By default the builder only generates components in Load As Preview mode: a volume in the Normal
+    mode, as spawn_pcg_volume makes it, gave 'No components found to generate' with exit code 0 (run
+    on 5.9.0). normal_components adds the switch that includes them (run on 5.9.0: 388 points saved).
+    Only with graph_names: without names it would regenerate every graph of the map."""
     args = [map_path, "-Unattended", "-AllowCommandletRendering", "-Builder=PCGWorldPartitionBuilder"]
     if graph_names:
         args.append("-IncludeGraphNames=%s" % ";".join(graph_names))
+        if normal_components:
+            args.append("-GenerateComponentEditingModeNormal")
     if settings_asset:
         args.append("-PCGBuilderSettings=%s" % settings_asset)
     return WP_BUILDER, args
 
 
 def minimap_builder_args(map_path: str) -> Tuple[str, List[str]]:
-    """Minimap builder; class name [verify] (WPdoc names the Minimap Builder commandlet;
-    minimap display needs virtual texture support)."""
+    """Minimap builder: UWorldPartitionMiniMapBuilder (C++ API); the run is [not yet run]
+    (WPdoc names the Minimap Builder commandlet; minimap display needs virtual texture support)."""
     return WP_BUILDER, [map_path, "-Builder=WorldPartitionMiniMapBuilder", "-AllowCommandletRendering"]
 
 
@@ -2036,54 +2154,69 @@ REVIEW_CONSOLE = {
     "hlod_coloration": (["viewmode hlodcoloration"], "sources green, proxies blue as the camera leaves [verify command;"
                         " GUI: View Mode > Level of Detail Coloration > Hierarchical LOD Coloration]",
                         "WPdoc Visualizing HLODs"),
-    "data_layers": (["wp.DumpDatalayers", "wp.Runtime.ToggleDrawDataLayers"], "runtime states as expected", "WPdoc Data Layers"),
+    "data_layers": (["wp.Runtime.DumpDataLayers", "wp.Runtime.ToggleDrawDataLayers"], "runtime states as expected", "WPdoc Data Layers"),
     "nanite_overdraw": (["r.Nanite.Visualize Overdraw"], "canopy line: 'the nuclear explosion' is failure [verify mode name]",
                         "6ig [00:32:00]; NANdoc"),
     "nanite_triangles": (["r.Nanite.Visualize Triangles"], "density responds to distance [verify mode name]", "6ig [00:05:52]"),
     "frame": (["stat unit", "stat gpu"], "game, render, GPU against the budget", "ic; profiling doc"),
-    "landscape_merge": (["landscape.ForceLayersFullUpdate"], "one full edit layer merge (5.7+); ForceLayersUpdate is deprecated",
-                        "rn57; rn58"),
+    "landscape_merge": (["landscape.ForceLayersFullUpdate"], "one full edit layer merge (5.7+); 5.9 has no ForceLayersUpdate",
+                        "rn57"),
 }
 
 
 # =============================================================================================
-# 9. IN-EDITOR LAYER (Editor Python in UnrealEditor 5.8). NOT YET RUN IN UNREAL.
+# 9. IN-EDITOR LAYER (Editor Python). Run on 5.9.0 where the header says so.
 # =============================================================================================
 
 MISSING: Dict[str, str] = {}      # name -> where it was needed; returned by probe()
 
 API_CANDIDATES = {
-    # what we need: candidate names in order (first that exists wins). All [verify].
-    "LevelEditorSubsystem.new_level": "doc (py-ref)",
-    "LevelEditorSubsystem.new_level_from_template": "doc (py-ref)",
-    "EditorActorSubsystem.spawn_actor_from_class": "doc (py-ref)",
-    "UnrealEditorSubsystem.get_editor_world": "doc (py-ref)",
-    "UnrealEditorSubsystem.set_level_viewport_camera_info": "[verify]",
-    "WorldPartitionBlueprintLibrary.get_editor_world_bounds": "[verify]",
-    "WorldPartitionBlueprintLibrary.get_intersecting_actor_descs": "[verify]",
-    "WorldPartitionBlueprintLibrary.load_actors": "[verify]",
-    "WorldPartitionBlueprintLibrary.unload_actors": "[verify]",
-    "DataLayerEditorSubsystem.create_data_layer_instance": "[verify]",
-    "DataLayerEditorSubsystem.add_actors_to_data_layer": "[verify]",
-    "DataLayerFactory": "[verify]",
-    "HLODLayerFactory": "[verify]",
-    "HLODLayer": "[verify]",
-    "PCGVolume": "[verify]",
-    "PCGComponent": "[verify]",
-    "PCGGraphInstance": "[verify]",
-    "PCGGraphInstanceFactory": "[verify]",
-    "PCGGraphParametersHelpers": "[verify]",
-    "PCGWorldActor": "[verify]",
-    "LandscapeProxy": "[verify]",
-    "LandscapeComponent": "[verify]",
-    "LevelInstanceSubsystem": "[verify]",
-    "SystemLibrary.execute_console_command": "[added] deltas helpers",
-    "AutomationLibrary.take_high_res_screenshot": "[verify]",
+    # name -> last run. Every name exists on 5.9.0 (probe run 2026-12-28) and on 5.8.3, unless its line says otherwise.
+    "LevelEditorSubsystem.new_level": "run on 5.8.3 (is_partitioned_world=True makes a WP map)",
+    "LevelEditorSubsystem.new_level_from_template": "run on 5.9.0",
+    "LevelEditorSubsystem.save_current_level": "run on 5.9.0",
+    "LevelEditorSubsystem.load_level": "run on 5.8.3",
+    "EditorActorSubsystem.spawn_actor_from_class": "run on 5.9.0",
+    "UnrealEditorSubsystem.get_editor_world": "run on 5.9.0",
+    "UnrealEditorSubsystem.set_level_viewport_camera_info": "run on 5.9.0",
+    "SubobjectDataSubsystem.add_new_subobject": "run on 5.9.0 (Actor.add_component_by_class is not exposed)",
+    "InstancedStaticMeshComponent.add_instances": "run on 5.9.0",
+    "WorldPartitionBlueprintLibrary.get_editor_world_bounds": "run on 5.9.0",
+    "WorldPartitionBlueprintLibrary.get_intersecting_actor_descs": "run on 5.9.0",
+    "WorldPartitionBlueprintLibrary.get_actor_descs": "run on 5.9.0",
+    "WorldPartitionBlueprintLibrary.load_actors": "run on 5.9.0",
+    "WorldPartitionBlueprintLibrary.unload_actors": "run on 5.9.0",
+    "DataLayerEditorSubsystem.create_data_layer_instance": "run on 5.9.0",
+    "DataLayerEditorSubsystem.add_actors_to_data_layer": "run on 5.9.0",
+    "DataLayerFactory": "run on 5.9.0",
+    "HLODLayerFactory": "run on 5.9.0",
+    "HLODLayer": "run on 5.9.0",
+    "HLODLayerType": "exists on 5.9.0: INSTANCING, MESH_MERGE, MESH_SIMPLIFY, MESH_APPROXIMATE, CUSTOM, CUSTOM_HLOD_ACTOR",
+    "PCGVolume": "run on 5.9.0",
+    "PCGComponent": "run on 5.9.0",
+    "PCGGraphInstance": "exists on 5.9.0",
+    "PCGGraphInstanceFactory": "exists on 5.9.0",
+    "PCGGraphParametersHelpers": "exists on 5.9.0",
+    "PCGWorldActor": "run on 5.9.0",
+    "PCGGenSourceComponent": "exists on 5.9.0 (v0.1 guessed PCGGenerationSourceComponent, absent)",
+    "LandscapeProxy": "exists on 5.9.0",
+    "LandscapeComponent": "exists on 5.9.0",
+    "NavMeshBoundsVolume": "run on 5.9.0",
+    "NavigationSystemV1.project_point_to_navigation": "run on 5.9.0 (None until the build finishes)",
+    "SystemLibrary.execute_console_command": "run on 5.9.0",
+    "AutomationLibrary.take_high_res_screenshot": "run on 5.9.0 (latent: one per call)",
     "ScopedEditorTransaction": "doc (py-ed)",
-    "PCGGraph.get_nodes": "[verify]",
-    "EditorValidatorBase": "doc (py-ref, k2_* overrides in 5.8)",
-    "EditorValidatorSubsystem.add_validator": "[verify]",
-    "PCGGenerationSourceComponent": "[verify] (rn54 names PCG Generation Source components)",
+    "EditorValidatorBase": "run on 5.9.0 (k2_* overrides)",
+    "EditorValidatorSubsystem.add_validator": "run on 5.9.0",
+}
+API_ABSENT = {  # do not call these; checked on 5.9.0 and 5.8.3 unless a line says otherwise
+    "LevelInstanceSubsystem": "absent on 5.8.3 only (use SceneTools.create_level_instance, MCP); 5.9 exposes it",
+    "Actor.add_component_by_class": "not exposed: SubobjectDataSubsystem.add_new_subobject, or the MCP actor toolset",
+    "NavigationSystemV1.build": "absent: the editor builds the navmesh after a NavMeshBoundsVolume appears; poll is_navigation_being_built",
+    "PCGGraph.get_nodes": "absent: read the `nodes` property",
+    "WorldPartition.runtime_hash": "not readable: runtime_partitions() on 5.9; on 5.8 read <world partition>.WorldPartitionRuntimeHashSet_0 through ObjectTools (MCP)",
+    "PCGComponent.generate": "absent on 5.9.0: PCGEditorSubsystem.execute_graph_instance(component)",
+    "PCGGenerationSourceComponent": "the class is PCGGenSourceComponent",
 }
 
 
@@ -2122,7 +2255,7 @@ def _sub(name: str):
     cls = getattr(u, name, None)
     if cls is None:
         MISSING[name] = "subsystem"
-        raise RuntimeError("unreal.%s missing [verify]" % name)
+        raise RuntimeError("unreal.%s missing in this engine build" % name)
     return u.get_editor_subsystem(cls)
 
 
@@ -2169,13 +2302,22 @@ def console(cmd: str) -> None:
 
 
 def template_candidates(root: str = "/Engine/Maps/Templates") -> List[str]:
-    """List template maps; the Open World template path is [verify], so list, then pick."""
+    """List template maps. /Engine/Maps/Templates/OpenWorld.OpenWorld plus a Thumbnails copy (run on 5.9.0 and 5.8.3)."""
     u = _ue()
     try:
         return [p for p in u.EditorAssetLibrary.list_assets(root, recursive=True) if "open" in p.lower()]
     except Exception:
         MISSING["EditorAssetLibrary.list_assets(%s)" % root] = "template_candidates"
         return []
+
+
+def _require_open_map(asset_path: Optional[str] = None) -> str:
+    """Package path of the open map; raises unless it is under /Game/ (and is asset_path, when given). A save goes
+    to whatever map is open: after a failed new_level that can be a map of the engine install."""
+    path = _world().get_path_name().split(".")[0]
+    if not path.startswith("/Game/") or (asset_path and path != asset_path.split(".")[0]):
+        raise RuntimeError("not saved: the open map is %s, expected %s" % (path, asset_path or "one under /Game/"))
+    return path
 
 
 def new_open_world_map(asset_path: str, template: Optional[str] = None) -> Dict[str, Any]:
@@ -2193,14 +2335,43 @@ def new_open_world_map(asset_path: str, template: Optional[str] = None) -> Dict[
     else:
         ok = bool(les.new_level(asset_path, is_partitioned_world=True))
         how = "new_level(is_partitioned_world=True): add sky, lights, landscape yourself; check Enable Streaming"
-    if ok:
-        les.save_current_level()
+    if ok:                                    # False when the map exists: the old map is still open
+        _require_open_map(asset_path)
+        ok = bool(les.save_current_level())
     return {"ok": ok, "how": how, "map": asset_path}
 
 
+def _wp_subsystem():
+    """unreal.WorldPartitionSubsystem of the editor world (new in 5.9), or None on 5.8 or an unpartitioned map."""
+    u = _ue()
+    getter, cls = getattr(u, "get_world_subsystem", None), getattr(u, "WorldPartitionSubsystem", None)
+    if getter is None or cls is None or not hasattr(cls, "get_runtime_partition_names"):
+        return None
+    sub = getter(_world(), cls)
+    return sub if sub is not None and sub.get_runtime_hash() is not None else None
+
+
+def runtime_partitions() -> List[Dict[str, Any]]:
+    """Name, cell size, loading range and HLOD setups of each runtime partition (5.9
+    WorldPartitionSubsystem). [] when the engine has no such API: read the hash object through MCP."""
+    sub = _wp_subsystem()
+    out = []
+    for n in (sub.get_runtime_partition_names() if sub else []):
+        p = sub.get_runtime_partition(n)
+        setups = []
+        for s in sub.get_hlod_setup_names(n):
+            hp = sub.get_hlod_setup_partition(n, s)
+            setups.append({"name": str(s), "layers": [x.get_path_name() for x in sub.get_hlod_setup_layers(n, s) if x],
+                           "cell_size_cm": _try_get(hp, ["cell_size"]), "loading_range_cm": _try_get(hp, ["loading_range"])})
+        out.append({"name": str(n), "class": type(p).__name__, "cell_size_cm": _try_get(p, ["cell_size"]),
+                    "loading_range_cm": _try_get(p, ["loading_range"]), "hlod_setups": setups})
+    return out
+
+
 def world_facts() -> Dict[str, Any]:
-    """Dump what wp_facts_check needs. Property names are candidates [verify]."""
-    _ue()
+    """Dump what wp_facts_check needs. 5.9 reads streaming and runtime partitions through
+    WorldPartitionSubsystem. 5.8.3 could not: there the hash object path is returned for an MCP read."""
+    u = _ue()
     world = _world()
     facts: Dict[str, Any] = {"world": world.get_name() if world else None}
     ws = None
@@ -2215,13 +2386,34 @@ def world_facts() -> Dict[str, Any]:
     facts["is_partitioned"] = wp is not None if ws else None
     facts["enable_streaming"] = _try_get(wp, ["enable_streaming", "b_enable_streaming"]) if wp else None
     rh = _try_get(wp, ["runtime_hash"]) if wp else None
+    if rh is None and wp is not None:  # 5.8.3: runtime_hash is not exposed; the subobject can be found
+        for n in ("WorldPartitionRuntimeHashSet_0", "WorldPartitionRuntimeSpatialHash_0"):
+            try:
+                obj = u.find_object(None, wp.get_path_name() + "." + n)
+            except Exception:
+                obj = None
+            if obj is not None:
+                facts["runtime_hash_path"] = obj.get_path_name()
+                facts["grids_note"] = ("Python cannot read its partitions on 5.8.3: ObjectTools.get_properties(%s, "
+                                       "[\"runtimePartitions\"]), then the mainLayer's cellSize and loadingRange" % obj.get_path_name())
+                break
     facts["runtime_hash_class"] = type(rh).__name__ if rh is not None else None
+    sub = _wp_subsystem()
+    if sub is not None:
+        facts["enable_streaming"] = bool(sub.is_streaming_enabled())
+        facts["runtime_hash_class"] = type(sub.get_runtime_hash()).__name__
+        facts.pop("grids_note", None)
     grids = _try_get(rh, ["grids", "runtime_partitions"], []) if rh is not None else []
     facts["grids"] = []
     for g in grids or []:
         facts["grids"].append({"name": str(_try_get(g, ["grid_name", "name"], "?")),
                                "cell_size_cm": _try_get(g, ["cell_size"]),
                                "loading_range_cm": _try_get(g, ["loading_range"])})
+    if sub is not None:
+        try:
+            facts["grids"] = runtime_partitions()
+        except RuntimeError:                       # a spatial hash has grids, not runtime partitions
+            pass
     actors = _sub("EditorActorSubsystem").get_all_level_actors()  # loaded actors only in a WP map
     facts["loaded_actor_count"] = len(actors)
     ns = []
@@ -2235,7 +2427,8 @@ def world_facts() -> Dict[str, Any]:
 
 
 def landscape_facts() -> List[Dict[str, Any]]:
-    """Per landscape: components, section layout, material, Nanite flag. [verify] names."""
+    """Per landscape actor: components, section layout, edit layers, material, Nanite flag. On a World
+    Partition map the parent holds 0 components and its streaming proxies hold them: sum the rows."""
     u = _ue()
     out = []
     for a in _sub("EditorActorSubsystem").get_all_level_actors():
@@ -2245,9 +2438,10 @@ def landscape_facts() -> List[Dict[str, Any]]:
         c0 = comps[0] if comps else None
         out.append({
             "name": a.get_name(), "class": type(a).__name__, "components": len(comps),
-            "component_size_quads": _try_get(c0, ["component_size_quads"]) if c0 else None,
-            "subsection_size_quads": _try_get(c0, ["subsection_size_quads"]) if c0 else None,
-            "num_subsections": _try_get(c0, ["num_subsections"]) if c0 else None,
+            "component_size_quads": _try_get(a, ["component_size_quads"]) or _try_get(c0, ["component_size_quads"]),
+            "subsection_size_quads": _try_get(a, ["subsection_size_quads"]) or _try_get(c0, ["subsection_size_quads"]),
+            "num_subsections": _try_get(a, ["num_subsections"]) or _try_get(c0, ["num_subsections"]),
+            "edit_layers": [str(x.get_layer_name()) for x in a.get_edit_layers()] if hasattr(a, "get_edit_layers") else None,
             "material": str(_try_get(a, ["landscape_material"])),
             "nanite": _try_get(a, ["enable_nanite", "b_enable_nanite"]),
             "scale": [a.get_actor_scale3d().x, a.get_actor_scale3d().y, a.get_actor_scale3d().z],
@@ -2256,9 +2450,29 @@ def landscape_facts() -> List[Dict[str, Any]]:
     return out
 
 
+def create_landscape(components: int, quads_per_section: int, sections: int, xy_scale_cm: float, z_scale: float,
+                     actor_z_cm: float, center_cm: Sequence[float] = (0.0, 0.0), heightmap: Optional[str] = None,
+                     layers: Sequence[str] = ("Sculpt Details", "Paint", "Splines"), material: Optional[str] = None):
+    """New landscape from plan_landscape and export_heightmap numbers through LandscapeEditorSubsystem
+    (5.9, Experimental). The heightmap goes on the bottom edit layer; `layers` are added above it.
+    Raises RuntimeError on 5.8, which has no such API: use Landscape mode there."""
+    u = _ue()
+    les = _sub("LandscapeEditorSubsystem")
+    mi = u.load_asset(material) if material else None
+    land = les.create_landscape(u.Vector(center_cm[0], center_cm[1], actor_z_cm), u.Rotator(),
+                                u.Vector(xy_scale_cm, xy_scale_cm, z_scale), u.IntPoint(components, components),
+                                sections, quads_per_section, mi)
+    if heightmap:
+        les.import_heightmap_from_file(land, land.get_edit_layers()[0].get_layer_name(), heightmap)
+    for name in layers:
+        land.create_edit_layer(name)
+    return land
+
+
 def set_streaming(actor, spatially_loaded: Optional[bool] = None, runtime_grid: Optional[str] = None,
                   hlod_layer=None) -> Dict[str, Optional[str]]:
-    """Actor-level World Partition properties. Names are candidates [verify]."""
+    """Actor-level World Partition properties. Run on 5.9.0 (all three) and 5.8.3
+    (not runtime_grid)."""
     used = {}
     if spatially_loaded is not None:
         used["spatially_loaded"] = _try_set(actor, ["set_is_spatially_loaded", "is_spatially_loaded",
@@ -2275,8 +2489,8 @@ def _asset_tools():
 
 
 def create_hlod_layer(name: str, folder: str, layer_type: str = "Instancing", parent=None) -> Dict[str, Any]:
-    """HLOD Layer asset. Enum member names [verify]: INSTANCING, MESH_MERGE, MESH_SIMPLIFY
-    (Merged Mesh, Simplified Mesh in the UI)."""
+    """HLOD Layer asset. HLODLayerType: INSTANCING, MESH_MERGE, MESH_SIMPLIFY,
+    MESH_APPROXIMATE, CUSTOM, CUSTOM_HLOD_ACTOR; factory and layer_type set ran on 5.9.0 and 5.8.3."""
     u = _ue()
     fac = getattr(u, "HLODLayerFactory", None)
     cls = getattr(u, "HLODLayer", None)
@@ -2295,7 +2509,7 @@ def create_hlod_layer(name: str, folder: str, layer_type: str = "Instancing", pa
 
 
 def create_data_layer_asset(name: str, folder: str, runtime: bool = False) -> Dict[str, Any]:
-    """Data Layer Asset (Editor or Runtime). Factory and enum names [verify]."""
+    """Data Layer Asset (Editor or Runtime). DataLayerFactory and DataLayerType EDITOR / RUNTIME (run on 5.9.0 and 5.8.3)."""
     u = _ue()
     fac, cls = getattr(u, "DataLayerFactory", None), getattr(u, "DataLayerAsset", None)
     if fac is None or cls is None:
@@ -2327,7 +2541,7 @@ def assign_data_layer(actors, data_layer_asset) -> Dict[str, Any]:
         params_cls = getattr(u, "DataLayerCreationParameters", None)
         if params_cls is None:
             MISSING["DataLayerCreationParameters"] = "assign_data_layer"
-            return {"ok": False, "why": "no creation params class [verify]"}
+            return {"ok": False, "why": "no DataLayerCreationParameters class in this engine build"}
         p = params_cls()
         _try_set(p, ["data_layer_asset"], data_layer_asset)
         inst = dles.create_data_layer_instance(p)
@@ -2339,7 +2553,7 @@ def batch_nanite(paths: Sequence[str], enable: bool = True, dry_run: bool = True
                  voxelize_foliage: bool = False, foliage_hint: str = "foliage") -> Dict[str, Any]:
     """Nanite on for static meshes under paths, skipping translucent materials (NANdoc).
     dry_run lists the plan. voxelize_foliage sets Shape Preservation to Voxelize on meshes
-    whose path contains foliage_hint (Nanite Foliage, Experimental; enum [verify])."""
+    whose path contains foliage_hint (Nanite Foliage, Experimental; NaniteShapePreservation NONE, PRESERVE_AREA, VOXELIZE)."""
     u = _ue()
     lib = u.EditorAssetLibrary
     changed, skipped, errors = [], [], []
@@ -2371,7 +2585,7 @@ def batch_nanite(paths: Sequence[str], enable: bool = True, dry_run: bool = True
             plan = {"asset": p, "enabled": enable}
             if voxelize_foliage and foliage_hint in p.lower():
                 enum = getattr(u, "NaniteShapePreservation", None)
-                plan["shape_preservation"] = "VOXELIZE" if enum and hasattr(enum, "VOXELIZE") else "missing [verify]"
+                plan["shape_preservation"] = "VOXELIZE" if enum and hasattr(enum, "VOXELIZE") else "missing in this engine build"
             if not dry_run:
                 ns.set_editor_property("enabled", enable)
                 if plan.get("shape_preservation") == "VOXELIZE":
@@ -2382,11 +2596,17 @@ def batch_nanite(paths: Sequence[str], enable: bool = True, dry_run: bool = True
     return {"dry_run": dry_run, "changed": changed, "skipped": skipped, "errors": errors}
 
 
+PCG_VOLUME_UNIT_CM = 200.0       # a PCGVolume at scale 1 is 200 cm wide (bounds read on 5.9.0)
+_RUNNING: List[Any] = []
+
+
 def spawn_pcg_volume(graph, location_cm, size_cm, partitioned: bool = True, trigger: str = "OnDemand",
                      seed: Optional[int] = None, generate: bool = True, label: Optional[str] = None,
                      hlod_layer=None, data_layer=None) -> Dict[str, Any]:
-    """PCG Volume with a graph or Graph Instance. The volume is a unit box scaled to size
-    (the forest tutorial scales it 8 x 8 x 8, PCGdoc); unit size 100 cm is [verify].
+    """PCG Volume with a graph or Graph Instance. The volume is a unit box scaled to the full size_cm
+    (the forest tutorial scales it 8 x 8 x 8, PCGdoc); the unit box is 200 cm wide (run on
+    5.9.0). A Create Points Grid in LocalComponent space ignored the volume scale (cell 500 cm stayed
+    500 cm at scale 20: run on 5.9.0). Generation is asynchronous: count the points in a later call.
     trigger: OnLoad (means cook, Tb [00:25:17]) | OnDemand | AtRuntime.
     hlod_layer / data_layer (loaded assets) are set BEFORE generation: spawned output inherits
     the PCG actor's HLOD Layer and Data Layer (PCGdoc World Partition Support)."""
@@ -2404,10 +2624,10 @@ def spawn_pcg_volume(graph, location_cm, size_cm, partitioned: bool = True, trig
         except RuntimeError as e:
             MISSING["DataLayerEditorSubsystem"] = "spawn_pcg_volume"
             layers["data_layer"] = "failed: %s" % e
-    vol.set_actor_scale3d(u.Vector(size_cm[0] / 100.0, size_cm[1] / 100.0, size_cm[2] / 100.0))
+    vol.set_actor_scale3d(u.Vector(*[v / PCG_VOLUME_UNIT_CM for v in size_cm]))
     comp = vol.get_component_by_class(u.PCGComponent)
     used = {"set_graph": _try_set(comp, ["set_graph", "graph_instance"], graph)}
-    used["partitioned"] = _try_set(comp, ["set_is_partitioned", "is_partitioned", "b_is_partitioned"], bool(partitioned))
+    used["partitioned"] = _try_set(comp, ["is_component_partitioned", "set_is_partitioned", "is_partitioned"], bool(partitioned))
     enum = getattr(u, "PCGComponentGenerationTrigger", None)
     member = {"onload": "GENERATE_ON_LOAD", "ondemand": "GENERATE_ON_DEMAND", "atruntime": "GENERATE_AT_RUNTIME"}[trigger.lower()]
     if enum is not None and hasattr(enum, member):
@@ -2422,15 +2642,21 @@ def spawn_pcg_volume(graph, location_cm, size_cm, partitioned: bool = True, trig
                 getattr(comp, fn)(True)
                 used["generate"] = fn
                 break
-        else:
-            MISSING["PCGComponent.generate"] = "spawn_pcg_volume"
+        else:   # 5.9 exposes no generate() on the component; the editor subsystem runs it
+            sub = _sub("PCGEditorSubsystem") if hasattr(u, "PCGEditorSubsystem") else None
+            if sub is not None and hasattr(sub, "execute_graph_instance"):
+                _RUNNING.append(sub.execute_graph_instance(comp))   # async: keep a reference until it ends
+                used["generate"] = "PCGEditorSubsystem.execute_graph_instance"
+            else:
+                MISSING["PCGComponent.generate"] = "spawn_pcg_volume"
     used.update(layers)
     return {"actor": vol.get_name(), "used": used, "missing": dict(MISSING)}
 
 
 def set_graph_params(target, params: Dict[str, Any]) -> Dict[str, Any]:
     """Override graph parameters on a Graph Instance or a component's instance through
-    PCGGraphParametersHelpers set_<type>_parameter [verify]. Types by Python value:
+    PCGGraphParametersHelpers set_<type>_parameter (set_double_parameter and set_float_parameter exist on
+    5.9.0; behavior [not yet run]). Types by Python value:
     bool, int, float, str (as name or string), unreal objects (as object parameter)."""
     u = _ue()
     helpers = getattr(u, "PCGGraphParametersHelpers", None)
@@ -2481,8 +2707,9 @@ def region_batch(process, tile_m: float = 256.0, bounds_m=None, save: bool = Tru
                  overlap_m: float = 0.0, dry_run: bool = False) -> Dict[str, Any]:
     """Region-by-region edit of a World Partition map (Aal [00:20:55]): per tile, load the
     actors whose descriptors intersect it, call process(actors, tile) -> list of changed
-    actor names, save dirty packages, unload, next. Never select-all in the Outliner for
-    world-scale edits (Aal [00:20:23]). WorldPartitionBlueprintLibrary names [verify];
+    actor names, save dirty packages, unload, next. An actor that crosses a tile edge, or is
+    always loaded, is passed again in each tile: keep process safe to repeat. Never select-all in the Outliner for
+    world-scale edits (Aal [00:20:23]). The loop ran on 5.9.0 with a read-only process;
     for whole-map jobs that need C++ use a UWorldPartitionBuilder subclass (WPdoc)."""
     u = _ue()
     lib = getattr(u, "WorldPartitionBlueprintLibrary", None)
@@ -2504,9 +2731,11 @@ def region_batch(process, tile_m: float = 256.0, bounds_m=None, save: bool = Tru
             log.append({"tile": t["index"], "actors": len(guids)})
             continue
         lib.load_actors(guids)
-        loaded = [a for a in _sub("EditorActorSubsystem").get_all_level_actors()]
+        paths = {str(d.actor_path) for d in descs}     # only this tile's actors, not everything loaded
+        loaded = [a for a in _sub("EditorActorSubsystem").get_all_level_actors() if a.get_path_name() in paths]
         changed = process(loaded, t) or []
         if save and changed:
+            _require_open_map()
             _sub("LevelEditorSubsystem").save_all_dirty_levels()
         lib.unload_actors(guids)
         try:
@@ -2518,15 +2747,16 @@ def region_batch(process, tile_m: float = 256.0, bounds_m=None, save: bool = Tru
 
 
 def set_viewpoint(location_cm, rotation) -> bool:
-    """Move the level viewport camera (UnrealEditorSubsystem.set_level_viewport_camera_info
-    [verify])."""
+    """Move the level viewport camera (UnrealEditorSubsystem.set_level_viewport_camera_info, run on
+    5.8.3). rotation is (pitch, yaw, roll) in degrees."""
     u = _ue()
     ues = _sub("UnrealEditorSubsystem")
     fn = getattr(ues, "set_level_viewport_camera_info", None)
     if not callable(fn):
         MISSING["UnrealEditorSubsystem.set_level_viewport_camera_info"] = "set_viewpoint"
         return False
-    fn(u.Vector(*location_cm), u.Rotator(*rotation))
+    r = rotation  # keywords: the positional order of unreal.Rotator is roll, pitch, yaw
+    fn(u.Vector(*location_cm), u.Rotator(pitch=float(r[0]), yaw=float(r[1]), roll=float(r[2])))
     return True
 
 
@@ -2534,7 +2764,7 @@ def tour(viewpoints: Sequence[Dict[str, Any]], out_dir: str, width: int = 1920, 
          console_per_view: Sequence[str] = ()):
     """Generator job for ue_run latent mode: one screenshot per viewpoint (daily tour, Aal
     [00:23:36]). Uses ue_review.screenshot when importable, else
-    AutomationLibrary.take_high_res_screenshot [verify]. yield gives the editor ticks."""
+    AutomationLibrary.take_high_res_screenshot (latent: the file lands after the call). yield gives the editor ticks."""
     os.makedirs(out_dir, exist_ok=True)
     try:
         import ue_review  # lead toolkit
@@ -2578,11 +2808,11 @@ def _prop(obj, names: Sequence[str]):
 
 def dump_pcg_graph(graph) -> Dict[str, Any]:
     """Dump a PCG graph's nodes for pcg_graph_lint and find_gpu_transfers:
-    {id: {"title", "gpu", "settings": {...}}}. Node and settings accessors are candidates
-    [verify]; misses land in MISSING and the dump says what it could not read. The fallback
+    {id: {"title", "gpu", "settings": {...}}}. The `nodes` property and the
+    node types read on 5.9.0 and 5.8.3; settings keys are candidates; misses land in MISSING and the dump says what it could not read. The fallback
     is a graph editor screenshot read by eye."""
     nodes_out: Dict[str, Dict[str, Any]] = {}
-    nodes = _try_get(graph, ["get_nodes", "nodes"], None)
+    nodes = _try_get(graph, ["nodes", "get_nodes"], None)   # a `nodes` property, no get_nodes()
     if nodes is None:
         MISSING["PCGGraph.get_nodes"] = "dump_pcg_graph"
         return {"ok": False, "nodes": {}, "why": "no node accessor: lint from a graph screenshot"}
@@ -2592,7 +2822,9 @@ def dump_pcg_graph(graph) -> Dict[str, Any]:
             "b_get_height_only"], "collision": ["collision_enabled"], "gpu": ["execute_on_gpu", "b_execute_on_gpu"]}
     for i, n in enumerate(nodes):
         st = _try_get(n, ["get_settings", "settings"], None)
-        title = _try_get(n, ["get_node_title", "node_title"], None) or (type(st).__name__ if st is not None else "?")
+        title = _try_get(n, ["get_node_title", "node_title"], None)
+        if str(title) in ("None", ""):                 # node_title is only set for renamed nodes
+            title = type(st).__name__ if st is not None else "?"
         rec = {"title": str(title).replace("PCG", "").replace("Settings", "").strip(), "settings": {}}
         if st is not None:
             for k, names in keys.items():
@@ -2606,7 +2838,7 @@ def dump_pcg_graph(graph) -> Dict[str, Any]:
 
 def world_census(tags_vocabulary: Sequence[str] = ()) -> List[Dict[str, Any]]:
     """Facts per loaded actor for world_rules_check (load a region first in WP maps).
-    Tick and collision getters are candidates [verify]; construction-script spawning cannot
+    Tick and collision getters are candidates [not yet run]; construction-script spawning cannot
     be read from Python, so it stays None unless a component count grows after a rerun
     [added]."""
     out = []
@@ -2621,6 +2853,102 @@ def world_census(tags_vocabulary: Sequence[str] = ()) -> List[Dict[str, Any]]:
     return out
 
 
+def add_instanced_mesh(actor, mesh_path: str, transforms_cm: Sequence[Dict[str, Any]], hierarchical: bool = False,
+                       world_space: bool = True):
+    """Add an (H)ISM component to an existing actor through SubobjectDataSubsystem (run on 5.9.0 and 5.8.3;
+    Actor.add_component_by_class is not exposed) and fill it. transforms_cm: [{"location": (x,y,z),
+    "rotation": (pitch, yaw, roll), "scale": (sx, sy, sz)}]. Returns the component and its count.
+    The instances persist after save and reload, and add_instances places every entry (no growing-write
+    trap as with MCP property writes). get_actor_bounds can stay stale until
+    the level reloads: audit with instance_positions, not with the actor bounds."""
+    u = _ue()
+    sds = u.get_engine_subsystem(u.SubobjectDataSubsystem)
+    handles = sds.k2_gather_subobject_data_for_instance(actor)
+    cls = u.HierarchicalInstancedStaticMeshComponent if hierarchical else u.InstancedStaticMeshComponent
+    before = set(c.get_name() for c in actor.get_components_by_class(cls))
+    params = u.AddNewSubobjectParams(parent_handle=handles[0], new_class=cls, blueprint_context=None)
+    sds.add_new_subobject(params)
+    comp = [c for c in actor.get_components_by_class(cls) if c.get_name() not in before and type(c) is cls][0]
+    comp.set_static_mesh(u.load_asset(mesh_path))
+    xs = []
+    for t in transforms_cm:
+        r = t.get("rotation", (0.0, 0.0, 0.0))
+        xs.append(u.Transform(location=u.Vector(*t["location"]),
+                              rotation=u.Rotator(pitch=float(r[0]), yaw=float(r[1]), roll=float(r[2])),
+                              scale=u.Vector(*t.get("scale", (1.0, 1.0, 1.0)))))
+    comp.add_instances(xs, False, world_space)
+    return {"component": comp.get_name(), "count": comp.get_instance_count()}
+
+
+def instance_positions(actor, world_space: bool = True) -> Dict[str, List[Tuple[float, float, float]]]:
+    """{component name: [(x, y, z) cm]} for every instanced component on the actor (run on 5.9.0 and 5.8.3)."""
+    u = _ue()
+    out = {}
+    for c in actor.get_components_by_class(u.InstancedStaticMeshComponent):
+        pts = []
+        for i in range(c.get_instance_count()):
+            t = c.get_instance_transform(i, world_space)
+            t = t[1] if isinstance(t, tuple) else t
+            pts.append((round(t.translation.x, 1), round(t.translation.y, 1), round(t.translation.z, 1)))
+        out[c.get_name()] = pts
+    return out
+
+
+def load_matching(prefixes: Sequence[str] = (), folders: Sequence[str] = ()) -> Dict[str, List[str]]:
+    """Load the World Partition actors whose label starts with a prefix, or that sit in or under a
+    folder, so level_counts sees all of them. The descriptors list saved actors, loaded or not; an
+    unsaved actor is always loaded. Actors inside Level Instances are left out. Returns labels:
+    {"loaded": now loaded, "missing": still unloaded, so any count is incomplete}. Both are empty on a
+    map without World Partition. load_matching([""]) loads every actor of the map. Run on 5.9.0 with
+    prefixes and folders. Collision of the loaded instances exists only after the world ticks."""
+    lib = _ue().WorldPartitionBlueprintLibrary
+
+    def present():
+        return {a.get_path_name() for a in _sub("EditorActorSubsystem").get_all_level_actors()}
+
+    here, todo = present(), []
+    for d in lib.get_actor_descs() or []:
+        guid = d.get_editor_property("guid")
+        label, folder = str(d.get_editor_property("label")), str(d.get_editor_property("folder_path"))
+        if _try_get(d, ["instance_guid"], guid) != guid or str(d.get_editor_property("actor_path")) in here:
+            continue
+        if any(label.startswith(p) for p in prefixes) or any((folder + "/").startswith(f + "/") for f in folders):
+            todo.append((guid, label, str(d.get_editor_property("actor_path"))))
+    if todo:
+        lib.load_actors([guid for guid, _label, _path in todo])
+        here = present()
+    return {"loaded": [label for _guid, label, path in todo if path in here],
+            "missing": [label for _guid, label, path in todo if path not in here]}
+
+
+def level_counts(prefixes: Sequence[str] = ()) -> Dict[str, int]:
+    """Counts to feed count_audit: actors per label prefix, plus 'instances:<label>', summed over the
+    actors that share the label (run on 5.9.0 and 5.8.3). Loaded actors only: on a World Partition map
+    call load_matching(prefixes) first."""
+    u = _ue()
+    out: Dict[str, int] = {}
+    for a in _sub("EditorActorSubsystem").get_all_level_actors():
+        lab = a.get_actor_label()
+        for p in prefixes:
+            if lab.startswith(p):
+                out[p] = out.get(p, 0) + 1
+        n = sum(c.get_instance_count() for c in a.get_components_by_class(u.InstancedStaticMeshComponent))
+        if n:
+            out["instances:" + lab] = out.get("instances:" + lab, 0) + n   # two actors can share a label
+    return out
+
+
+def nav_ready(point_cm=(0.0, 0.0, 0.0), extent_cm=(200.0, 200.0, 500.0)) -> Dict[str, Any]:
+    """Is there navmesh under this point? project_point_to_navigation returns None while the editor is
+    still building after a NavMeshBoundsVolume was added (run on 5.9.0 and 5.8.3); call again in a later turn."""
+    u = _ue()
+    w = _world()
+    building = bool(u.NavigationSystemV1.is_navigation_being_built(w))
+    p = u.NavigationSystemV1.project_point_to_navigation(w, u.Vector(*point_cm), None, None, u.Vector(*extent_cm))
+    return {"building": building, "on_navmesh": p is not None,
+            "projected_cm": (p.x, p.y, p.z) if p is not None else None}
+
+
 _WORLD_VALIDATORS: List[Any] = []
 
 
@@ -2628,8 +2956,8 @@ def register_world_validator(vocabulary: Sequence[str], tick_limit: int = TICK_A
     """IN-EDITOR, NOT YET RUN IN UNREAL. Register a Python EditorValidatorBase subclass that
     runs the per-actor world rules (tag vocabulary, clutter collision) on actors being saved
     or validated. Same pattern as scenario-unreal-pipeline-automation (ue_pipeline.register_validators,
-    k2_* overrides in 5.8; Python validators self-register every session). Whether OFPA actor
-    packages reach asset validators on save is [verify]; the census path (world_census +
+    k2_* overrides; Python validators self-register every session). Whether OFPA actor
+    packages reach asset validators on save is [not yet run]; the census path (world_census +
     world_rules_check) covers the class-level rules in any case. Idempotent."""
     u = _ue()
     if _WORLD_VALIDATORS:

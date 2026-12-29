@@ -1,41 +1,51 @@
 # scenario-unreal-vfx procedures (full code)
 
-Every in-editor snippet here is **not yet run in Unreal** (engine not installed on 2026-09-24).
-"Offline" procedures ran with system python3 (numpy, Pillow) through
-`python3 tests/code/unreal-vfx/run_all.py --offline`. Names marked [verify] are answered by
-`tests/code/unreal-vfx/job_00_vfx_probe.py`; after its first run, replace each [verify] here with
-what `archive/tests/unreal-vfx/<stamp>/probe.json` recorded.
+**Status (2026-12-28, Unreal 5.9.0):** each block says in its Test line what ran: "run on 5.9.0",
+"run on 5.8.3", "offline" (system python3 with numpy and Pillow, no Unreal) or "not yet run". A
+`[verify]` marks a name no run has touched. With an editor and Epic's MCP, most V2 and V3 steps are
+a few toolset calls: `mcp-niagara.md` has them as scripts.
 
-Channels (owned by scenario-unreal-expert): headless jobs through
+Channels (owned by scenario-unreal-expert): live work through Epic's MCP server (`execute_python`
+for the snippets below, or the toolset calls); headless jobs through
 `ue_run.run_python(uproject, script)` (`UnrealEditor-Cmd <uproject> -run=pythonscript -script=...`,
-no level loaded, no rendering); live work through Epic's 5.8 MCP server (a Python toolset, V14),
-`ue_remote.PythonRemote().exec(code)` or `ue_remote.RemoteControl().call(...)`; captures through
-`ue_review.screenshot` in a rendering editor (never under `-nullrhi`).
+no level loaded, no rendering); captures through `ue_review.screenshot` in a rendering editor (never
+under `-nullrhi`).
 
 Setup for every in-editor snippet:
 
 ```python
 import sys
-sys.path.insert(0, "<project>/skills/scenario-unreal-vfx/scripts")
-sys.path.insert(0, "<project>/skills/scenario-unreal-expert/scripts")
+sys.path.insert(0, "<skills>/scenario-unreal-vfx/scripts")
+sys.path.insert(0, "<skills>/scenario-unreal-expert/scripts")
 import unreal
 import ue_vfx as V
 ```
 
-The strategy in one paragraph: Python cannot add or edit emitters, modules, renderers, simulation
-stages or scratchpads (5.8 API, audited classes). So every effect is a **duplicate of a template**
-whose structure is final and whose variable parts are **User parameters** under a written contract
-(`V.TEMPLATE_CONTRACTS`), its look comes from **Material Instances and textures** swapped by
-parameter, its cost class from an **Effect Type** asset and system properties, and its variation per
-placement from **component overrides** set at spawn by gameplay. Anything the template does not
-expose becomes one precise GUI request (module input to bind to which User parameter), made once,
-then verified by script.
+The strategy in one paragraph: Epic's Niagara toolsets add emitters, modules and renderers, set
+stack inputs and User parameters and read stack errors, through MCP or from Python with
+`V.niagara_tool`; the plain Python API cannot. The craft is unchanged: every effect is a **duplicate
+of a template** whose structure is final and whose variable parts are **User parameters** under a
+written contract (`V.TEMPLATE_CONTRACTS`), its look comes from **Material Instances and textures**
+swapped by parameter, its cost class from an **Effect Type** asset and system properties, and its
+variation per placement from **component overrides** set at spawn by gameplay. Anything the template
+does not expose is added with `AddUserVariables` plus a Linked stack input (`mcp-niagara.md` R2),
+or, without the toolsets, one precise GUI request, then verified by script.
 
 ---
 
 ## V0. Probe the engine (run first)
 
-Test: `tests/code/unreal-vfx/job_00_vfx_probe.py`. Status: not yet run in Unreal.
+Test: run on 5.9.0 (editor) and 5.8.3 (commandlet), same names. Answers: NCPoolMethod AUTO_RELEASE,
+MANUAL_RELEASE, NONE; NiagaraAgeUpdateMode DESIRED_AGE, DESIRED_AGE_NO_SEEK, TICK_DELTA_TIME;
+NiagaraCullReaction DEACTIVATE, DEACTIVATE_IMMEDIATE, DEACTIVATE_IMMEDIATE_RESUME,
+DEACTIVATE_RESUME, PAUSE_RESUME; NiagaraScalabilityUpdateFrequency CONTINUOUS, HIGH, LOW, MEDIUM,
+SPAWN_ONLY; ClusterConnectionTypeEnum CHAOS_BOUNDS_OVERLAP_FILTERED_DELAUNAY_TRIANGULATION,
+CHAOS_MINIMAL_SPANNING_SUBSET_DELAUNAY_TRIANGULATION, CHAOS_POINT_IMPLICIT,
+CHAOS_POINT_IMPLICIT_AUGMENTED_WITH_MINIMAL_DELAUNAY; DamageModelTypeEnum
+CHAOS_DAMAGE_MODEL_MATERIAL_STRENGTH_AND_CONNECTIVITY_DAMAGE_THRESHOLD,
+CHAOS_DAMAGE_MODEL_USER_DEFINED_DAMAGE_THRESHOLD; NiagaraEffectTypeFactoryNew present; no
+`GeometryCollectionRootProxyRenderer` or `NiagaraSignificanceHandlerDistance` type in Python (load
+them by class path).
 
 ```python
 rep = V.probe()        # classes with Niagara/GeometryCollection/Dataflow/Fracture/FieldSystem/ChaosCache/FXConverter,
@@ -45,17 +55,14 @@ rep = V.probe()        # classes with Niagara/GeometryCollection/Dataflow/Fractu
 V.console("DumpConsoleCommands")   # then grep the project log for fx., Niagara, p.Chaos, GeometryCollection, ChaosVD, Removal
 ```
 
-The job also lists `/Niagara`, `/NiagaraFluids` and `/Engine/EditorResources/FieldNodes` assets
-whose path matches Template, Fountain, Minimal, SpriteBurst, Gas or FS_. Two discovery routes stay
-open and are only used once the probe proves them: helper classes of the Cascade to Niagara
-converter plugin (Python-driven emitter merging works in commandlets since 5.7, deltas) and
-community MCP bridges that advertise Niagara stack authoring (db-lyon/ue-mcp) [verify both]. A
-Developer Mode `unreal.py` stub (Project Settings > Plugins > Python) is the most complete list of
-what the installed engine exposes.
+In a commandlet, `/Niagara/...` lists empty until `V.scan_paths(["/Niagara"])` runs (run on 5.9.0: 0
+assets before, 7 systems after). Check cvar names with `Engine.ConsoleSubsystem.SearchCVars` and
+commands with `SearchConsoleCommands` (`mcp-niagara.md` R7). Look up a class or function with
+`PythonScriptingTools.search_symbols` and `get_symbol`.
 
 ## V1. Classify elements and write the plan (offline)
 
-Test: `test_vfx_offline.py::TestPlanning::test_classify_fireball_elements`. Status: offline, passed.
+Test: offline, passed.
 
 ```python
 plan = V.plan_table([
@@ -83,13 +90,11 @@ and `gpu_min_particles=1000` are [added] starting points: validate with V10.
 
 ## V1b. Group elements into systems: one Effect Type per SYSTEM (offline)
 
-Test: `test_vfx_offline.py::TestRefactorV2::test_effect_type_is_per_system`. Status: offline,
-passed.
+Test: offline, passed.
 
 `classify_element` gives each element the Effect Type its class would want, but an Effect Type is
-assigned in each System's properties (Kiraly [00:20:16]): one system cannot carry two. v0.1 of this
-skill listed per-emitter Effect Types in one system, which the blind grade flagged as an error (the
-embers would have inherited the uncullable critical type). Group first:
+assigned in each System's properties (Kiraly [00:20:16]): one system cannot carry two, so embers in
+a critical system would inherit the uncullable type. Group first:
 
 ```python
 plan = V.system_plan(rows, {                       # rows from V1
@@ -121,7 +126,8 @@ interior motes on Scalability Mode Self), rain or leaves (NET_Ambient, all emitt
 
 ## V2. Duplicate a template, set system properties, verify the contract (headless)
 
-Test: `tests/code/unreal-vfx/job_niagara_template_pass.py`. Status: not yet run in Unreal.
+Test: run on 5.9.0 (editor) and 5.8.3 (commandlet), from the engine template
+`/Niagara/DefaultAssets/Templates/Systems/RadialBurst`. MCP equivalent: `mcp-niagara.md` R1 and R3.
 
 ```python
 sysA = V.duplicate_template("/Game/VFX/Templates/NS_T_Projectile",          # project template built once (V2b)
@@ -133,19 +139,19 @@ log = V.set_system_properties(sysA, {
     "warmup_time": 0.0,                    # warmup evaluates frames in sequence and hitches (scalability doc)
     "require_current_frame_data": True,    # the head follows a moving projectile this frame; False for static FX
 })
-params = V.user_parameters(sysA)           # NiagaraUserParameterInfo field names [verify]
+params = V.user_parameters(sysA)           # NiagaraUserParameterInfo.parameter_name / type_name
 check = V.contract_verdict(V.TEMPLATE_CONTRACTS["projectile"], params)
 print(log, check)                          # missing -> one GUI binding request (gui-paths.md, "Expose a User parameter")
 V.asset_subsystem().save_loaded_asset(sysA, only_if_is_dirty=False)
 ```
 
-`fixed_bounds` appears twice in the 5.8 Python doc (a Box and a bool): `V.niagara_facts` reads it by
-type; set the bool and the box through the Niagara Editor until the probe shows which one Python
-writes [verify]. Per-placement bounds can be set at runtime with
+`fixed_bounds` in Python reads the same box as `GetSystemData` (run on 5.9.0); the `bFixedBounds`
+flag has no Python property, so `V.niagara_facts` reads it through the toolset. Write both with
+`SetSystemData`, the flag first and the box in a second call (`mcp-niagara.md` R3). On 5.8.3 one
+call took both. Per-placement bounds can be set at runtime with
 `NiagaraComponent.set_system_fixed_bounds(local_box)` (doc-listed).
 
-Size fixed bounds for what the system leaves behind, not for the head (test
-`TestRefactorV2::test_fixed_bounds_for_travelling_effects`, offline, passed):
+Size fixed bounds for what the system leaves behind, not for the head (offline, passed):
 
 ```python
 print(V.fixed_bounds_check(speed_cm_s=2000, max_lifetime_s=1.2, effect_radius_cm=50, box_half_extent_cm=300))
@@ -177,26 +183,28 @@ Keyser's (#1 [00:09:44]).
 
 ## V3. Effect Types: create from presets or build once, then assign
 
-Test: `job_niagara_template_pass.py` (creation attempt is logged as soft). Status: not yet run in
-Unreal.
+Test: run on 5.9.0: the factory, `update_frequency`, `cull_reaction`, the significance handler
+(loaded by class path) and the caps, which `create_effect_type` writes through Epic's ObjectToolset.
+On 5.8 the caps log FAILED: use `mcp-niagara-5.8.md` R8. Effect Types are shared: list existing ones
+and ask before creating (unattended: assign an existing one, or report). Epic's own four, and why to
+copy them into the project first: `mcp-niagara.md` R3.
 
 ```python
 for name in ("NET_OneShot", "NET_OneShotCritical", "NET_PersistentCritical", "NET_Ambient"):
-    eft, log = V.create_effect_type("/Game/VFX/EffectTypes/" + name, name)   # factory and fields [verify]
+    eft, log = V.create_effect_type("/Game/VFX/EffectTypes/" + name, name)
     print(name, log)                                                        # each field "ok" or "FAILED: ..."
 res = V.assign_effect_type(["/Game/VFX/Fireball/NS_Fireball", "/Game/VFX/Fireball/NS_FireballImpact"],
                            "/Game/VFX/EffectTypes/NET_OneShotCritical")
 ```
 
-If creation fails (the audited 5.8 Python doc does not cover `NiagaraEffectType`), a human or GUI
-agent builds the four assets from the preset table (`V.EFFECT_TYPE_PRESETS`, gui-paths.md "Effect
-Type asset") and the agent only assigns them. Preset values (Kiraly): NET_OneShot Spawn Only, Kill
-and Clear, Distance significance, 15 per system and about 30 per type, pre-cull on, 0.0 s outside
-frustum and without render; NET_PickupPersistent Continuous, Asleep, 5 per system, 1.0 s delayed
-cull, pre-cull off. Per-quality example: High and up 30 / 15, Medium 5000 cm with 30 / 15, Low 2000
-cm with 20 / 8. Warnings: keep gameplay-critical feedback out of the aggressive type (player-hit
-sparks, [00:22:58]); thousands of live systems on one type spike the significance refresh (about 30
-ms, [00:19:44]).
+If creation fails, a human or GUI agent builds the four assets from the preset table
+(`V.EFFECT_TYPE_PRESETS`, gui-paths.md "Effect Type asset") and the agent only assigns them. Preset
+values (Kiraly): NET_OneShot Spawn Only, Kill and Clear, Distance significance, 15 per system and
+about 30 per type, pre-cull on, 0.0 s outside frustum and without render; NET_PickupPersistent
+Continuous, Asleep, 5 per system, 1.0 s delayed cull, pre-cull off. Per-quality example: High and up
+30 / 15, Medium 5000 cm with 30 / 15, Low 2000 cm with 20 / 8. Warnings: keep gameplay-critical
+feedback out of the aggressive type (player-hit sparks, [00:22:58]); thousands of live systems on
+one type spike the significance refresh (about 30 ms, [00:19:44]).
 
 Check the caps offline:
 
@@ -211,12 +219,11 @@ choosing survivors [00:17:29]-[00:18:02]; Cull Proxy renders copies of an alread
 instance, which saves the tick and still costs the RT [00:18:02]. So a render-thread problem is not
 solved by distance culling (V10 `lever_check`).
 
-FX budgets (test `TestRefactorV2::test_budget_guard_and_oscillation`, offline, passed). Budget
-scaling is for non-critical types in high-intensity moments only [00:34:39]; it does nothing until
-`fx.Budget.Enabled 1`, which lives in INI files [00:35:12]; too tight a budget oscillates (cull,
-cost drops, spawns return, cost rises), damped by `fx.Budget.AdjustedUsageDecayRate`
-[00:36:50]-[00:37:21]; Max Global Budget Usage is the nuclear option (footsteps in heavy combat)
-[00:36:18].
+FX budgets (offline, passed). Budget scaling is for non-critical types in high-intensity moments
+only [00:34:39]; it does nothing until `fx.Budget.Enabled 1`, which lives in INI files [00:35:12];
+too tight a budget oscillates (cull, cost drops, spawns return, cost rises), damped by
+`fx.Budget.AdjustedUsageDecayRate` [00:36:50]-[00:37:21]; Max Global Budget Usage is the nuclear
+option (footsteps in heavy combat) [00:36:18].
 
 ```python
 cvars = {"fx.Budget.Enabled": 1, "fx.Budget.AdjustedUsageDecayRate": 0.5}   # decay value [added]: tune on the stress run
@@ -231,9 +238,9 @@ Put the `fx.Budget.*` lines in `Config/DefaultEngine.ini` (or the device profile
 scenario-unreal-performance; the Effect Type's Budget Scaling curves are in the preset
 (`NET_Ambient`, frame 00:34:38).
 
-## V4. Audit every Niagara system (headless)
+## V4. Audit every Niagara system
 
-Test: `job_niagara_template_pass.py` runs the verdict on one system. Status: not yet run in Unreal.
+Test: run on 5.9.0 in the editor.
 
 ```python
 rows = V.audit_niagara("/Game")                      # systems without an Effect Type sort first: the first fix list
@@ -250,8 +257,7 @@ lead's `ue_audit.verdict(report, profile)` if the project has a shared profile.
 
 ## V5. Textures: reuse first, generate the rest, import with the right settings
 
-Test: `test_vfx_offline.py::TestImageMetrics::test_procedural_textures` (generation, offline,
-passed); import and settings not yet run in Unreal.
+Test: generation offline, passed; import, settings and audit run on 5.9.0.
 
 Trümpler's decision tree first (KaNDezgsg4M [00:16:33]): do I need a texture; is there one in the
 project, engine or a licensed pack; is there a simple tool; only then paint or simulate. Search
@@ -269,7 +275,7 @@ Generate what is missing (offline, system python3):
 import ue_vfx as V
 V.save_png(V.make_glow_dot(256), "<out>/T_GlowDot.png")                # dot, blur, blur more, artifacts (Shishido [00:14:22])
 V.save_png(V.make_gradient_lut(V.FIRE_RAMP), "<out>/T_LUT_Fire.png")   # grayscale flipbook + LUT beats color variants
-V.save_png(V.make_erosion_noise(512), "<out>/T_Erosion_Noise.png")     # tileable erosion mask (Trümpler [00:39:52])
+V.save_png(V.make_erosion_noise(512), "<out>/T_Erosion_Noise.png")     # tileable erosion mask (Trumpler [00:39:52])
 ```
 
 Import and set (in editor):
@@ -278,13 +284,11 @@ Import and set (in editor):
 tex = V.import_textures(["<out>/T_GlowDot.png", "<out>/T_Erosion_Noise.png", "<out>/T_LUT_Fire.png"], "/Game/VFX/Textures")
 for t in tex:
     role = "lut" if "LUT" in t.get_name() else ("erosion" if "Erosion" in t.get_name() else "mask")
-    print(t.get_name(), V.apply_texture_settings(t, role, max_size=256))   # enum member names [verify]
+    print(t.get_name(), V.apply_texture_settings(t, role, max_size=256))
 ```
 
 Author sources large and cap in engine with Maximum Texture Size (a 32 x 32 ash sprite is a blurry
-blob near camera, Trümpler [00:19:32]). Audit every VFX texture after import, headless (test
-`TestRefactorV2::test_texture_import_rules` runs the facts and verdict on a stand-in object offline;
-the engine call is not yet run in Unreal):
+blob near camera, Trümpler [00:19:32]). Audit every VFX texture after import:
 
 ```python
 for row in V.audit_vfx_textures("/Game/VFX"):          # role guessed from the name: mask, erosion, lut, flipbook, color
@@ -303,11 +307,11 @@ impractical in large productions; the ArtStation standard license covers one pro
 
 ## V6. Spawn with pooling, route spam to a Data Channel (PIE)
 
-Test: none automated yet; run in a live editor after V2. Status: not yet run in Unreal.
+Test: not yet run in PIE. On 5.9.0 the call returned None in an editor that was not playing.
 
 ```python
 impact = V.load("/Game/VFX/Fireball/NS_FireballImpact")
-comp = V.spawn_pooled(impact, (0, 0, 100), method="AUTO_RELEASE", pie=True)   # NCPoolMethod member names [verify]
+comp = V.spawn_pooled(impact, (0, 0, 100), method="AUTO_RELEASE", pie=True)   # NCPoolMethod names from the probe; PIE spawn not yet run
 V.set_user_params(comp, {"User.Radius": 300.0,                                # the gameplay damage radius, same number
                          "User.SurfaceColor": unreal.LinearColor(0.35, 0.33, 0.30, 1.0),
                          "User.ImpactNormal": unreal.Vector(-1, 0, 0)})
@@ -323,8 +327,8 @@ V.set_user_params(comp, {"User.Radius": 300.0,                                # 
   Niagara collision events are payload types (NDC doc). Asset values the agent may set with
   `set_editor_property` [verify]: see `V.NDC_ISLANDS_EXAMPLE` (Islands, Aligned Static, extents 1000
   / 5000 / 250, island pool 4).
-- Remote Control route (live editor, 5.8 disables remote UFUNCTION calls by default: enable in
-  Remote Control project settings and allow-list the function):
+- Remote Control route (live editor; since 5.8 the engine disables remote UFUNCTION calls by
+  default: enable in Remote Control project settings and allow-list the function):
 
 ```python
 import ue_remote
@@ -335,81 +339,98 @@ rc.call("/Game/Maps/VFX_Review.VFX_Review:PersistentLevel.NiagaraActor_0.Niagara
 
 ## V7. Deterministic capture series (live editor)
 
-Test: `tests/code/unreal-vfx/live_capture_series.py`. Status: not yet run in Unreal.
+Test: run on 5.9.0 in an offscreen editor through `execute_python` (`mcp-niagara.md` R8), frames
+opened and checked, with and without `restart=False`. On 5.8.3 the "seek" method ran as a latent
+job.
 
 1. Review level: the game's own lighting or a neutral but textured background (never a flat color:
    `ue_review.image_checks` flags a uniform frame as blank, and value is judged over the game
    background, Keyser #3 [00:02:54]), a Post Process Volume with Manual exposure (fixed EV100) so
    values do not drift [added; exposure belongs to scenario-unreal-lighting-rendering], the gameplay
-   camera distance (not a close-up).
-2. Place, parameterize, capture at fixed ages, then the same ages with the component's rendering off
-   (clean plates for effect masks). `V.capture_ages` is a generator: one editor tick per yield,
-   screenshots through `ue_review.screenshot` + `wait_screenshot`. Headless-launched, as a latent
-   job:
+   camera distance (not a close-up), and a CameraActor.
+2. Place, parameterize, capture at fixed ages, then the same ages with `hide=True` (clean plates for
+   effect masks). `set_rendering_enabled(False)` is not enough: each age restarts the system, which
+   draws again (seen on 5.9.0). `V.capture_ages` is a generator, one editor tick per yield. It
+   restarts the component, steps it with `advance_simulation`, counts the particles, pauses it and
+   shoots through the camera. A difference between two ages does not prove motion, because each
+   restart draws new random particles: use `restart=False` or determinism (`mcp-niagara.md` R8). In
+   a running editor (`execute_python`):
 
 ```python
-import ue_run
-res = ue_run.run_python(uproject, "<project>/tests/code/unreal-vfx/live_capture_series.py",
-                        map="/Game/Maps/VFX_Review", mode="latent",
-                        args={"system": "/Game/VFX/Fireball/NS_FireballImpact", "params": {"User.Radius": 300.0},
-                              "camera_location": [-600, 0, 250], "camera_rotation": [-12, 0, 0]})
-print(res["ok"], res["result"]["fx"]["series"], res["result"]["center_px"], res["result"]["radius_edge_px"])
-```
-
-The job's core, usable in a running editor (MCP Python tool call or
-`ue_remote.PythonRemote().exec`), driven by `V.run_on_ticker`:
-
-```python
-def review(system_path, ages, out):
+def review(system_path, ages, out, camera):
     actor, comp = V.place_system(V.load(system_path), (0, 0, 100))
-    V.set_user_params(comp, {"User.Radius": 300.0})
-    ue_review.set_camera((-600, 0, 250), (-12, 0, 0))
-    fx = yield from V.capture_ages(comp, ages, out, 1280, 720, prefix="fx")
-    comp.set_rendering_enabled(False)
-    plates = yield from V.capture_ages(comp, ages, out, 1280, 720, prefix="plate")
+    print(V.set_user_params(comp, {"User.Radius": 300.0}))
+    fx = yield from V.capture_ages(comp, ages, out, 1280, 720, prefix="fx", camera=camera)
+    plates = yield from V.capture_ages(comp, ages, out, 1280, 720, prefix="plate", camera=camera, hide=True)
     return fx, plates
+done = []
 V.run_on_ticker(review("/Game/VFX/Fireball/NS_FireballImpact",
-                       [0.0, 0.033, 0.066, 0.1, 0.15, 0.25, 0.5, 0.75, 1.0, 1.5, 2.0], "<out>/capture"), print)
+                       [0.0, 0.033, 0.066, 0.1, 0.15, 0.25, 0.5, 0.75, 1.0, 1.5, 2.0], "<out>/capture", camera), done.append)
+while not done:
+    await asyncio.sleep(0.3)      # import asyncio at the top; done[0] is the result or the exception
 ```
+
+Headless instead: the same generator as the `main` of a latent job
+(`ue_run.run_python(..., map=..., mode="latent")`).
 
 3. Project the intended points for scoring:
-   `UnrealEditorSubsystem.world_to_screen(unreal.Vector(0, 0, 100))` for the center and a point at
-   the radius for `radius_px` (doc-listed; returns None off screen); the latent job returns both.
-   Alternatives: `comp.reset_system()` then `comp.advance_simulation_by_time(t, 1/60)` (doc-listed)
-   before a screenshot; `fixed_tick_delta` on the system for repeatable steps during reviews only
-   (it forces game-thread ticking). For motion review in real time, render a short Sequencer shot
-   through scenario-unreal-cinematics (Movie Render Graph). Then repeat the look in PIE with the
-   gameplay camera (`LevelEditorSubsystem.editor_request_begin_play`, doc-listed): "the viewport
-   lies" (Shishido [00:05:05]).
+   `V.project_to_screen(camera location, rotation, point, 1280, 720, hfov_deg=camera.camera_component.field_of_view)`
+   for the center and for a point at the radius (`radius_px`). Without `hfov_deg` it assumes 90
+   degrees, and any other camera gets a wrong radius in pixels. `world_to_screen` projects through
+   the editor viewport, not the camera.
+4. GPU emitters: this capture is **[not yet run]** on GPU emitters. An emitter that generates events
+   (DirectionalBurst with its location event) does not compile on GPU on 5.9.0, and the system then
+   recompiles in a loop: check `GetStackIssues` after a Sim Target change.
+5. For motion review in real time, render a short Sequencer shot through scenario-unreal-cinematics
+   (Movie Render Graph). Then repeat the look in PIE with the gameplay camera
+   (`LevelEditorSubsystem.editor_request_begin_play`): "the viewport lies" (Shishido [00:05:05]).
 
 ## V8. Score the captures (offline)
 
-Test: `run_all.py` self test (synthetic impact series, offline, passed 2026-09-24). Status: offline.
+Test: run on real 5.9.0 frames and plates (a weak effect, rightly not deliverable).
 
-```bash
-python3 tests/code/unreal-vfx/score_captures.py --series \
-  --plates --event-time 0.0 --window-end 1.0 --kind impact \
-  --center 640,360 --radius-px 180 --key-age 0.1 --fps 30 <out >/capture/fx_series.json <out >/capture/plate_series.json
+Check the masks first: `V.effect_mask(frames[0], clean[0]).sum()` at age 0 must be near 0. On a
+level opened seconds earlier it covered 37% of the frame, because an idle offscreen editor draws no
+frames and the lighting was still settling: call `ue_review.redraw(150, done_file)` first, wait for
+the file, then capture in the next call. Moving clouds and foliage also leak into the mask.
+
+```python
+import json, sys
+sys.path[:0] = ["<skills>/scenario-unreal-vfx/scripts", "<skills>/scenario-unreal-expert/scripts"]
+import ue_review, ue_vfx as V
+def read(name):
+    with open("<out>/capture/%s_series.json" % name, encoding="utf-8") as fh:
+        return json.load(fh)
+fx, plate = read("fx"), read("plate")
+print([ue_review.image_checks(p) for p in fx["files"]])       # a blank frame voids the series
+frames, clean = [V.load_image(p) for p in fx["files"]], [V.load_image(p) for p in plate["files"]]
+masks = [V.effect_mask(a, b) for a, b in zip(frames, clean)]
+key = min(range(len(frames)), key=lambda i: abs(fx["ages"][i] - 0.1))   # the frame that must read
+img, mask, center, radius_px = frames[key], masks[key], (640, 360), 180
+focal = V.focal_point(img, mask)
+rows = V.score_rubric({
+    "footprint": V.footprint_vs_radius(img, mask, center, radius_px),
+    "timing": V.timing_verdict(fx["ages"], V.intensity_curve(frames, clean), 0.0, 1.0, "impact", fps=30),
+    "value_bands": V.value_bands(img, mask), "blowout": V.blowout_share(img, mask),
+    "saturation": V.saturation_stats(img, mask), "saturation_under_values": V.saturation_under_values(img, mask),
+    "core_fringe": V.core_fringe_verdict(V.radial_profile(img, center, radius_px, mask=mask)),
+    "focal_error": V.focal_error(img, center, mask), "accent": V.accent_focal_distance(img, mask, focal),
+    "palette": V.palette_shares(img, mask), "size_classes_series": V.size_classes_series(masks),
+    "cvd": V.cvd_contrast(img, mask)})
+print(V.rubric_summary(rows))
+V.contact_sheet(frames, "<out>/color.png"); V.contact_sheet(frames, "<out>/gray.png", gray=True)
 ```
 
-It runs `ue_review.image_checks` on every frame when the lead toolkit is present (any blank frame,
-all white, all black or uniform, makes the series not deliverable: the self test includes that
-negative control), computes the intensity curve (peak mode: "intensity is not size"), timing, value
-bands, blowout, saturation, core and fringe, focal error, footprint against the radius, palette,
-size classes, color-blind contrast, strobing, then `V.score_rubric` and writes `vfx_report.json`
-plus color, L* grayscale and squint contact sheets. The agent must open and look at the three sheets
-and score the judgment rows of `critique.md` in writing. A projectile adds
-`--head x,y --tail x,y --velocity 1,0 --kind projectile --event-time <hit>`.
-
-v0.2 adds, on the same run: `saturation_under_values` (C2: good values can hide bad saturation,
-Keyser #4 [00:15:36]), `accent_focal_distance` (C4: the 10 % accent near the focal point, Firsova
-[00:14:39]-[00:15:14]), `size_classes_series` (S2: few big, more medium, many small, held over time,
-Firsova [00:04:31]-[00:05:05]) and, with `--schedule <file>.json` (the V15 schedule), rubric T7. See
-V16 for what to do when one fails.
+Open and look at the sheets and the key frame, then score the judgment rows of `critique.md` in
+writing. The intensity curve is in peak mode: "intensity is not size". For a projectile add
+`axis_contrast_profile`, `elongation` and `strobe_overlap`; for the V15 schedule add `schedule`
+(rubric T7). C2 catches good values that hide bad saturation (Keyser #4 [00:15:36]), C4 the 10 %
+accent near the focal point (Firsova [00:14:39]-[00:15:14]), S2 few big, more medium, many small,
+held over time (Firsova [00:04:31]-[00:05:05]). V16 says what to do when one fails.
 
 ## V9. Crowd and stress tests
 
-Test: none automated yet. Status: not yet run in Unreal.
+Test: not yet run in Unreal.
 
 ```python
 actors = V.stress_grid_place(V.load("/Game/VFX/Fireball/NS_FireballImpact"), n=20, spacing=300.0)   # the doc's 20 x 20
@@ -426,8 +447,7 @@ still dominate (critique G4, V5)?
 
 ## V10. Fixed-scenario measurement (Kiraly's method)
 
-Test: offline verdicts in `test_vfx_offline.py::TestPlanning::test_budgets`; the capture itself is
-not yet run.
+Test: the verdicts offline, passed; the capture itself is not yet run.
 
 1. A deterministic worst realistic fight (N casters firing, M walls breaking), driven by a Blueprint
    timer or a Sequencer shot so it repeats [added].
@@ -437,12 +457,13 @@ not yet run.
    `stat NiagaraEmitters` (raise `stats.MaxPerGroup` if rows are truncated). Stat overlays are
    on-screen text: screenshot and read them, or better record Insights: launch with
    `-trace=default -statnamedevents` (or `trace.file default,statnamedevents`, then `trace.stop`);
-   without named events Niagara does not appear (Kiraly [00:10:52]). Parse the `.utrace` with the
-   lead's `ue_stat` (TraceQuery JSONL, 5.8) and summarize:
+   without named events Niagara does not appear (Kiraly [00:10:52]). Export the `.utrace` to JSONL
+   with scenario-unreal-performance (its `insights_export`, or `UnrealInsightsMCP` on 5.9), then
+   summarize with the lead's `ue_stat`:
 
 ```python
 import ue_stat, ue_vfx as V
-recs = ue_stat.parse_jsonl("<out>/fight.jsonl")               # TraceQuery JSONL (5.8); schema [verify]
+recs = ue_stat.parse_jsonl("<out>/fight.jsonl")               # one object per line
 print(ue_stat.sniff_schema(recs)["types"])                    # first real file: correct the schema
 frames = ue_stat.trace_frames(recs)
 print(ue_stat.budget_check(frames, 16.67))                    # frame budget, p95/p99, hitches
@@ -456,8 +477,7 @@ table = V.before_after(before_rows, after_rows)                # keep Kiraly's b
 4. Worst-case single instance: `comp.init_for_performance_baseline()` (doc-listed: no distance
    culling, LOD distance 0).
 5. Pick the lever for the thread that is over budget, then change one lever, repeat, keep the table;
-   accept only with visual parity at the same moments (Kiraly [00:21:21]). Test
-   `TestRefactorV2::test_lever_check` (offline, passed):
+   accept only with visual parity at the same moments (Kiraly [00:21:21]). (offline, passed):
 
 ```python
 print(V.lever_check("RT", "max_distance_cull"))   # ok False: stops ticking, not rendering; try caps, CPU, stateless
@@ -478,12 +498,12 @@ print(V.lever_check("RT", "max_distance_cull"))   # ok False: stops ticking, not
 
 ## V11. Scalability sweep
 
-Test: none automated yet. Status: not yet run in Unreal.
+Test: not yet run in Unreal.
 
 ```python
 for q in (0, 1, 2, 3):
     V.console("sg.EffectsQuality %d" % q, pie=True)
-    # check fx.Niagara.QualityLevel follows (Kiraly [00:27:17]) [verify]
+    # check fx.Niagara.QualityLevel follows (Kiraly [00:27:17]); the cvar exists, default 3, settable: run on 5.9.0
     # run the V10 scenario; capture the same frames (V7 in PIE); record active and culled counts from the Debug HUD
 ```
 
@@ -496,11 +516,11 @@ edits (gui-paths.md).
 
 ## V12. Niagara Fluids template tuning without opening the solver
 
-Test: none. Status: not yet run in Unreal.
+Test: not yet run in Unreal.
 
-Use only for hero smoke or for baking: Fluids are Beta (5.8 doc); 2D gas is the documented choice
-for game fire and torches, 3D gas for hero or cinematic shots. Create from a template once
-(gui-paths.md), place it, list its User parameters and set the Emitter Summary values it exposes:
+Use only for hero smoke or for baking: Fluids are Beta; 2D gas is the documented choice for game
+fire and torches, 3D gas for hero or cinematic shots. Create from a template once (gui-paths.md),
+place it, list its User parameters and set the Emitter Summary values it exposes:
 
 ```python
 actor, comp = V.place_system(V.load("/Game/VFX/Smoke/NS_Dust_Gas3D"), (0, 0, 0))
@@ -516,17 +536,33 @@ Pick the cheapest setting that keeps swirl and volume; Cubic advection keeps det
 cheaper; shape the look in the source (directional burst, temperature off and density buoyancy down
 for heavy dust), not with solver turbulence ("energy coming from nowhere", [00:11:14]). For
 cinematics set the Scalability overrides at Cinematic so Movie Render Queue's game overrides switch
-quality at render time (fluids doc). Heterogeneous Volumes: `r.HeterogeneousVolumes.Allow` (5.8);
-the particle volume-domain renderer is the fallback on lower end ([00:32:28]).
+quality at render time (fluids doc). Heterogeneous Volumes: `r.HeterogeneousVolumes.Allowed` (read
+on 5.9.0; `.Allow` does not exist); the particle volume-domain renderer is the fallback on lower end
+([00:32:28]).
 
 ## V13. Flipbook bake and validation
 
-Test: `test_vfx_offline.py::TestPlanning::test_flipbook` (math, offline, passed); the bake is GUI.
+Test: the math offline, passed. The bake by script ran on 5.9.0, its atlas was not looked at. The
+GUI bake is not yet run.
 
 Bake in the Niagara Editor (Baker > Open Baker Tab): Timeline Frames Per Second 30 (the editor's
 authoring rate), Frames Per Dimension 8 x 8, Texture Size 1024 or 2048, Source Binding None, Bake;
-**Clear** before a variation or the previous texture is overwritten (Flipbook Baker doc). Whether
-the baker is scriptable in 5.8 is [verify]. Then validate by script:
+**Clear** before a variation or the previous texture is overwritten (Flipbook Baker doc). By script
+on 5.9 (`unreal.NiagaraBakerFunctionLibrary`, no MCP tool):
+
+```python
+import unreal
+baker = unreal.NiagaraBakerFunctionLibrary
+settings = baker.get_niagara_baker_settings(system)          # defaults: 4 s, 60 fps, 8 x 8, atlas 1024
+settings.set_editor_property("duration_seconds", 1.0)
+result = baker.bake_niagara_system(system)                   # (errors, warnings), or None on failure
+```
+
+It wrote a 1024 px `<System>_BakedAtlas_Texture2D_0` next to the system in 0.5 s, with no error
+returned, while the log said "Error initializing data interfaces". So open the texture before using
+it.
+
+Then validate by script:
 
 ```python
 print(V.flipbook_check(1024, 1024, 8, 8, sub_uv_end_frame=63, baker_fps=30))
@@ -534,8 +570,7 @@ print(V.flipbook_check(1024, 1024, 8, 8, sub_uv_end_frame=63, baker_fps=30))
 
 Material (scenario-unreal-materials builds the master): Translucent, RGB divided by A into Emissive
 (the bake is premultiplied with black), A into Opacity; playback fast then slow like smoke slowed by
-air (Trümpler [00:13:08]). Check both offline (test `TestRefactorV2::test_premultiplied_bake` and
-`test_fade_and_playback_curves`, passed):
+air (Trümpler [00:13:08]). Check both offline (passed):
 
 ```python
 print(V.premultiplied_check("<out>/T_Smoke_SubUV_8x8.png"))   # True -> the material must divide RGB by A
@@ -548,12 +583,12 @@ curve the template exposes [verify module option]); write it into the GUI reques
 capture (V8 timing). Frame blending is on by default since 5.4. For stock flipbooks Trümpler also
 adds color and size curves ([00:12:36]-[00:13:40]).
 
-## V14. A Niagara toolset for Epic's MCP server
+## V14. This skill's checks as an MCP toolset
 
-Test: none. Status: not yet run in Unreal.
+Test: not yet run in Unreal.
 
-Epic's 5.8 MCP ships no Niagara toolset in the saved doc; a Python toolset wraps this skill's calls
-so an MCP client can use them live. Save as `<Plugin>/Content/Python/vfx_tools.py` and run
+Epic's Niagara toolsets cover authoring. A Python toolset adds this skill's audits, so an MCP client
+can call them without a script. Save as `<Plugin>/Content/Python/vfx_tools.py` and run
 `ModelContextProtocol.RefreshTools`:
 
 ```python
@@ -602,8 +637,7 @@ Tool calls run serially on the game thread (MCP doc); keep each small.
 
 ## V15. Timing plan: spawn schedule, wind-up, strobing (offline, before any template work)
 
-Test: `TestRefactorV2::test_spawn_schedule`, `test_strobe_risk`. Status: offline, passed; the
-capture check (V8 `--schedule`) is not yet run on real frames.
+Test: offline, passed; the capture check is not yet run on real frames.
 
 Write the ability's beats on one clock (cast input = 0) before building, hand the times to the
 template builder and to scenario-unreal-gameplay, and re-check them on the capture:
@@ -653,9 +687,7 @@ Rules (with the check codes):
 
 ## V16. Look diagnostics when a rubric row fails (offline plus live counts)
 
-Test: `TestRefactorV2::test_duplicate_spawn_blowout`, `test_fade_and_playback_curves`,
-`test_saturation_under_values`, `test_accent_and_size_classes_over_time`. Status: offline, passed;
-the Debugger counts are not yet read from a real editor.
+Test: offline, passed; the Debugger counts are not yet read from a real editor.
 
 | Failing row                | Diagnose                                                                                                                                                                         | Fix                                                                                                                                                                                                                   | Source                                     |
 | -------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------ |
@@ -673,15 +705,15 @@ grayscale filter, which exaggerates (Keyser #3 [00:13:32]; Firsova [00:12:58]-[0
 
 ## D0. Source mesh audit before any Geometry Collection
 
-Test: `TestRefactorV2::test_source_mesh_watertight` (offline, passed); the export is not yet run in
-Unreal.
+Test: the check offline, passed; the export run on 5.9.0 (it also writes `_Internal.obj` and
+`_UV1.obj` files).
 
 Source meshes must be watertight and non-intersecting: open faces simulate worse and unpredictably,
 intersecting parts are pushed apart at simulation start (Chaos docs, Geometry Collections: Best
 practices). Fix them in the DCC (scenario-maya-expert, scenario-blender-expert) before fracturing.
 
 ```python
-V.export_static_mesh_obj(V.load("/Game/Destruction/SM_Wall"), "<out>/SM_Wall.obj")   # AssetExportTask [verify]
+V.export_static_mesh_obj(V.load("/Game/Destruction/SM_Wall"), "<out>/SM_Wall.obj")   # AssetExportTask
 rep = V.mesh_watertight_check(V.read_obj_faces("<out>/SM_Wall.obj"))                  # offline part
 print(rep["watertight"], rep["boundary_edges"], rep["nonmanifold_edges"], rep["shells"], rep["action"])
 ```
@@ -691,11 +723,11 @@ is not computed here).
 
 ## D1. Harden a Geometry Collection (headless)
 
-Test: `tests/code/unreal-vfx/job_gc_harden.py`. Status: not yet run in Unreal.
+Test: every key below run on 5.9.0 on a GC made from the StaticMesh Dataflow template
+(`mcp-niagara.md` R5), then read back.
 
 **Choose ONE damage model first; it decides which number you tune** (Xiao Yue
-[00:19:54]-[00:20:27]). v0.1 of this skill showed Material Strength and Connectivity in the workflow
-and then tuned a per-level threshold array here; the blind grade flagged the inconsistency.
+[00:19:54]-[00:20:27]).
 
 | Model                                     | Threshold comes from                                                                     | What you tune                                                                                  | Pick when                                                                                           |
 | ----------------------------------------- | ---------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
@@ -714,14 +746,14 @@ common = {
     "strip_on_cook": True,                  # stripping non-Nanite geometry cut about 95 % of asset size [00:05:28]
     "enable_nanite_fallback": False,        # True only if a non-Nanite platform ships
     "root_proxy_meshes": ["/Game/Destruction/SM_Wall"],             # renders until the first break; collision stays on the GC
-    "custom_renderer_class": "GeometryCollectionRootProxyRenderer", # ISM batching of proxies (5.5 notes) [verify class]
+    "custom_renderer_class": "GeometryCollectionRootProxyRenderer", # ISM batching (5.5 notes); no Python type, loaded by class path (run on 5.9.0)
     "remove_on_max_sleep": True, "maximum_sleep_time": (3.0, 5.0), "removal_duration": (1.0, 2.0),
     "automatic_crumble_partial_clusters": True,   # asset-level crumbling for Remove on Sleep (GeometryCollection doc)
     "slow_moving_as_sleeping": True,
     "physics_material": "/Game/Destruction/PM_Concrete",   # D3: density, friction, restitution, tensile strength
 }
 if MSC:
-    model = {"damage_model": "<DamageModelTypeEnum member for Material Strength and Connectivity>"}  # probe lists it [verify]
+    model = {"damage_model": "CHAOS_DAMAGE_MODEL_MATERIAL_STRENGTH_AND_CONNECTIVITY_DAMAGE_THRESHOLD"}
 else:
     model = {"damage_threshold": [5000.0, 500.0, 50.0],   # per level, decreasing (quickstart); tune in the gym
              "use_material_damage_modifiers": True}       # physical material multipliers steer every destructible
@@ -733,11 +765,10 @@ print(V.gc_verdict(V.gc_facts(gc), placements=12))   # MSC_TENSILE if the physic
 Not on this class (use Dataflow or Fracture Mode): fracture, anchors, per-bone Remove on Break with
 random min and max timers and Cluster Crumbling, one-way interaction for debris levels, Tiny Geo,
 per-region convex generation. `cluster_connection_type` and `damage_model` are settable enums here
-(Bounds Overlap Filtered or Proximity; Material Strength and Connectivity) [enum member names
-verify]. Use a duplicate while testing (the job does): never overwrite a delivered asset.
+(names in V0). Use a duplicate while testing: never overwrite a delivered asset.
 
-Judge the whole recipe, not only the asset (test `TestRefactorV2::test_gc_recipe`, offline, passed);
-the keys describe any destructible (wall, pillar, crate, bridge, glass pane):
+Judge the whole recipe, not only the asset (offline, passed); the keys describe any destructible
+(wall, pillar, crate, bridge, glass pane):
 
 ```python
 print(V.gc_recipe_verdict(dict(
@@ -752,15 +783,15 @@ print(V.gc_recipe_verdict(dict(
 
 ## D2. Batch meshes into destructibles through a Dataflow template
 
-Test: `job_gc_harden.py` records the Dataflow classes; the batch is not yet run. Status: not yet run
-in Unreal.
+Test: creating a GC from a template and setting its mesh variable run on 5.9.0 (`mcp-niagara.md`
+R5); the batch below is not yet run. Prefer R5 per mesh.
 
 Prerequisite: one template Dataflow per material, built by a human in the Dataflow editor or copied
 from Content Examples 5.6 (Caillaud's barrier: variables InputMesh, NumPieces, AnchorHeight,
 InteriorMaterial; Static Mesh To Collection, Uniform Fracture, internal-face selection with UV and a
 distance-to-surface bake, anchoring subgraph with Set Anchor State from a bottom box, Proximity,
 leaf and root convex generation and simplification, Geometry Collection Terminal; t_jyTILDYo8
-[00:24:31]-[00:34:05]). 5.8 also offers a default Dataflow template at asset creation.
+[00:24:31]-[00:34:05]). The engine also offers Dataflow templates at asset creation (since 5.8).
 
 ```python
 import math
@@ -793,17 +824,17 @@ rework ([00:05:24]). GC To Collection chains a crude low-end GC into a finer hig
 
 ## D3. Physical materials as the control surface
 
-Test: `test_vfx_offline.py::TestPlanning::test_destruction` (`physmat_check`, offline, passed).
-Creation not yet run.
+Test: `physmat_check` offline, passed; creation, assignment and tensile strength read-back run on
+5.9.0.
 
 Create three to six `PhysicalMaterial` assets (stone, concrete, wood, glass, metal) and tune the
 whole game's destructibles through them (Lego Fortnite practice, Van Allen [00:27:58]):
 
 ```python
 tools = unreal.AssetToolsHelpers.get_asset_tools()
-pm = tools.create_asset("PM_Concrete", "/Game/Destruction", unreal.PhysicalMaterial, unreal.PhysicalMaterialFactoryNew())  # factory [verify]
+pm = tools.create_asset("PM_Concrete", "/Game/Destruction", unreal.PhysicalMaterial, unreal.PhysicalMaterialFactoryNew())
 log = {}
-for k, v in {"density": 2.3, "friction": 1.0, "restitution": 0.02}.items():   # g/cm3; property names [verify]
+for k, v in {"density": 2.3, "friction": 1.0, "restitution": 0.02}.items():   # g/cm3
     V._set(pm, k, v, log)
 # friction combine Max and the destruction damage threshold multiplier / tensile strength: names [verify with dir(pm)]
 print(log, V.physmat_check(2.3, 1.0, 0.02, "Max"))
@@ -812,23 +843,23 @@ print(log, V.physmat_check(2.3, 1.0, 0.02, "Max"))
 Density is g/cm3: stone 2, not 2000; when a sim "goes crazy", check the density first ([00:26:11]).
 "Your eyes will lie to you": check the numbers ([00:28:32]). With Material Strength and Connectivity
 (D1), the physical material's tensile strength sets every threshold (contact area x tensile
-strength, Xiao Yue [00:20:27]); set it here (`strength.tensile_strength` on the asset [verify with
-dir(pm)]) and `gc_facts` reads it back for `gc_verdict`.
+strength, Xiao Yue [00:20:27]); set it here (`strength.tensile_strength` on the asset, 2.0 by
+default) and `gc_facts` reads it back for `gc_verdict`.
 
 ## D4. Break test gym with a scripted hit (PIE)
 
-Test: none automated yet. Status: not yet run in Unreal.
+Test: not yet run in Unreal.
 
 Gym level: the wall on a floor, a fixed camera, a turret Blueprint or the call below.
 
 ```python
 plan = V.strain_plan([500000.0, 50000.0, 5000.0], projectile_speed=2000.0, reference_speed=2000.0)
-V.console("t.OverrideFPS 60", pie=True)          # fixed 60 fps review in PIE (McAdams and Monson [00:29:57]) [verify]
+V.console("t.OverrideFPS 60", pie=True)          # fixed 60 fps review in PIE (McAdams and Monson [00:29:57]); the cvar exists, default 0
 V.console("stat unit", pie=True)
 gc_actor = [a for a in unreal.GameplayStatics.get_all_actors_of_class(V.world(True), unreal.GeometryCollectionActor)][0]
 gc_comp = gc_actor.get_component_by_class(unreal.GeometryCollectionComponent)
 print(V.apply_strain(gc_comp, (0, 0, 150), plan["strain"], radius=plan["radius"],
-                     breaking_velocity=(-plan["breaking_linear_velocity"], 0, 0)))    # names and order [verify]
+                     breaking_velocity=(-plan["breaking_linear_velocity"], 0, 0)))    # both calls accepted on 5.9.0; the break itself not yet run
 # as a latent job (ue_run mode="latent"): LevelEditorSubsystem.editor_request_begin_play(), yield until
 # V.world(True) is not None, apply the strain, then for t in (0, 0.1, 0.5, 2, 10): yield the wait in seconds,
 # req = ue_review.screenshot(path, 1280, 720); yield from ue_review.wait_screenshot(req)
@@ -845,7 +876,7 @@ the exact leaf a trace hits, for decals or strain on the right piece.
 
 ## D5. Density soak and piece-count gym
 
-Test: none automated yet. Status: not yet run in Unreal.
+Test: not yet run in Unreal.
 
 Place N copies (the level designer's real count, Caillaud's 32 [00:02:24]) with
 `V.actor_subsystem().spawn_actor_from_object(gc, loc)`, break them all, record frame time. Repeat
@@ -857,7 +888,7 @@ becomes a ripple.
 
 ## D6. Per-platform debris lifetime and throttles
 
-Test: none. Status: not yet run in Unreal.
+Test: not yet run in Unreal.
 
 Find the removal-timer multiplier and throttle cvars in the probe's console names (filter Removal,
 Chaos, GeometryCollection) rather than trusting remembered names; since 5.6 several are Project
@@ -877,7 +908,7 @@ debris listener (D7; Van Allen [00:37:03]).
 
 ## D7. Debris VFX through a Data Channel
 
-Test: none. Status: not yet run in Unreal.
+Test: not yet run in Unreal.
 
 Van Allen's pattern [00:33:43]-[00:38:41]: gather piece data (ID, volume, mass, transform) in the
 destructible's construction script; on the break or removal event remove the piece at once (Remove
@@ -896,7 +927,7 @@ verify]) **and** event notification (breaks, optionally collisions and removals)
 component that should report:
 
 ```python
-print(V.enable_break_events(gc_comp, breaks=True))      # set_notify_breaks / notify_breaks [verify]; not yet run in Unreal
+print(V.enable_break_events(gc_comp, breaks=True))      # set_notify_breaks, run on 5.9.0
 ```
 
 Without both, the listener and the Chaos data interface receive nothing and the effect silently

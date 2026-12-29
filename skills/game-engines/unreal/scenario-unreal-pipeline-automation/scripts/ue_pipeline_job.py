@@ -1,7 +1,6 @@
 """
 ue_pipeline_job: the job file ue_run.run_python executes inside Unreal for this skill.
-NOT YET RUN IN UNREAL (written 2026-09-24, engine not installed). Offline: exercised against
-a fake `unreal` module in tests/code/unreal-pipeline-automation/test_offline_fake_unreal.py.
+Run on UE 5.9.0 in a commandlet (all five actions) and on 5.8.3 (import, preset, describe, flags).
 
 Parent side (system python3):
     import sys; sys.path.insert(0, "<skills>/scenario-unreal-expert/scripts"); import ue_run
@@ -12,8 +11,10 @@ Parent side (system python3):
 
 Actions (args["action"]):
     import    plan (abs path), out_dir, chunk (25), pipeline, rules    -> run_import_plan
-    preset    dest (content path), overwrite (False), route (post_import |
-              interchange_mi), master, vertex_color (False)            -> ensure_pipeline_preset
+    preset    dest (content path), route (post_import | file_materials | interchange_mi), master, vertex_color (False),
+              source (engine pipeline to copy; for glTF /Interchange/Pipelines/DefaultGLTFAssetsPipeline),
+              settings ({"mesh_pipeline.generate_lightmap_u_vs": true}: your own values, on top of the route's),
+              overwrite (False: an existing preset is left as it is, "kept": true) -> ensure_pipeline_preset
     describe  path (default engine generic assets pipeline)            -> describe_pipeline
     validate  paths (packages or folders), rules                       -> validate_paths
     flags                                                              -> Interchange FBX cvars + API presence
@@ -21,7 +22,7 @@ Never point a saving job at a project an open editor has loaded (write lock): ru
 action in that editor through the MCP toolset or ue_remote.PythonRemote instead.
 """
 
-__version__ = "0.1"  # Unreal Engine Expert Skills v0.1 (2026-09-24)
+__version__ = "0.3.0"  # 2026-12-28, Unreal Engine 5.9
 
 import json
 import os
@@ -55,10 +56,19 @@ def _truthy(v):
     return str(v).strip().lower() not in ("0", "false", "no", "off", "")
 
 
-def main(args):
-    if _HERE not in sys.path:
+def _own_toolkit():
+    """ue_pipeline from this folder. A project's init_unreal.py may already have loaded an older copy (5.9.0)."""
+    loaded = sys.modules.get("ue_pipeline")
+    if loaded is not None and os.path.realpath(os.path.dirname(loaded.__file__)) != os.path.realpath(_HERE):
+        del sys.modules["ue_pipeline"]
+    if sys.path[:1] != [_HERE]:
         sys.path.insert(0, _HERE)
-    import ue_pipeline as P
+    import ue_pipeline
+    return ue_pipeline
+
+
+def main(args):
+    P = _own_toolkit()
     a = parse_args(args)
     act = a.get("action", "import")
     if act == "import":
@@ -67,7 +77,9 @@ def main(args):
     if act == "preset":
         rows = P.pipeline_settings(a.get("route", "post_import"), a.get("master"),
                                    _truthy(a.get("vertex_color", False)))
-        return P.ensure_pipeline_preset(a["dest"], settings=rows, overwrite=_truthy(a.get("overwrite", False)))
+        rows += [([path], value, "project setting") for path, value in (a.get("settings") or {}).items()]
+        return P.ensure_pipeline_preset(a["dest"], settings=rows, source=a.get("source") or P.DEFAULT_PIPELINE,
+                                        overwrite=_truthy(a.get("overwrite", False)))
     if act == "describe":
         return P.describe_pipeline(a.get("path", P.DEFAULT_PIPELINE))
     if act == "validate":
