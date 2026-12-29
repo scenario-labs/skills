@@ -162,6 +162,15 @@ Bindings that bite later (Sir Wade, yOcgYMcxr3Q):
   shot [00:10:34]; `audit_sequence` reports it as `bind.override`. Key it in every shot that needs
   the new state, change the level for a permanent change, or make an object that exists in one shot
   a spawnable [00:11:46].
+- That jump back also smears: with motion blur on, the object was a streak over the first frame of
+  the next shot, although it was keyed there (5.9.0). Keep State on its sections removed it (code
+  below). `audit_sequence` cannot see this. `first_frame_pop` on frames 0 to 3 of each shot can, on
+  PNG frames of the master too (pass `small_luma` an RGB array): its ratio was 67 with the streak
+  and 0.6 without.
+- A spawnable camera also smears its first frame when its template and its first key differ, which
+  happens after a reframe. Give the template the aim, position and lens of the first key. Its
+  component loads by path: `<template path>.CameraComponent` (`get_cine_camera_component()` returned
+  None on the template).
 - Visibility: Outliner eye toggles are not saved; Levels panel (sub-level) visibility is [00:02:23].
   Per shot, hide or show with a Level Visibility track in the shot or discipline subsequence (Glitch
   keys level visibility per subsequence, GLITCH [00:37:33]) (`MovieSceneLevelVisibilityTrack` exists
@@ -169,6 +178,26 @@ Bindings that bite later (Sir Wade, yOcgYMcxr3Q):
 - A character Blueprint made of several skeletal meshes animates only the mesh the animation track
   binds; Set Leader Pose Component in its construction script makes the others follow (GLITCH
   [00:18:46]); `check_characters` asks for `"leader_pose": true`.
+
+The builder's performers are Blueprints or skeletal meshes. Bind and key a plain level mesh
+yourself:
+
+```python
+# test: P3_set_piece
+# status: these calls ran on 5.9.0 (a sphere keyed in three shots, clean first frames); not yet run in this short form
+row = [r for r in C.layout(plan) if r["name"] == "sh020"][0]
+seq = unreal.load_asset(C.shot_asset_path(plan, "sh020"))
+ball.static_mesh_component.set_editor_property("mobility", unreal.ComponentMobility.MOVABLE)
+b = seq.add_possessable(ball)                  # ball: the actor in the level
+sec = C.key_transform(b, [(4, (-150, 10, 22), (0, 0, 0)), (43, (-50, 10, 22), (0, 0, 0))],
+                      (row["cut_start"], row["local_end"]))        # (frame, position, rotation)
+sec.set_completion_mode(unreal.MovieSceneCompletionMode.KEEP_STATE)
+scale = C._channels(sec)
+for axis in "XYZ":                             # the track also drives scale: key the actor's own
+    C.key(scale["Scale." + axis], 4, getattr(ball.get_actor_scale3d(), axis.lower()))
+```
+
+Do the same in every other shot that shows the object, with its resting place there.
 
 Then the empty-level test (Sir Wade, yOcgYMcxr3Q [00:13:50]): what no longer resolves in a blank
 level is a world dependency.
@@ -236,6 +265,10 @@ plan_shot["frames"] = 84                  # keep the plan the source of truth
 plan["target_frames"] = sum(s["frames"] for s in plan["shots"])
 ```
 
+Keys inside the shot do not move. After a cut of 12 frames the camera stopped 41 cm short of its end
+and the prop 11 cm short, so both jumped at the cut (5.9.0). Re-time the keys that ended at the old
+out point, then play the master and compare positions around the cut with the plan.
+
 `retime_shot` refuses when a master-level subsequence covers frames after the edit point: chop it
 per shot and give each half its own asset first (SPI chop and split, [00:20:45] [00:24:19]). For a
 risky asset experiment in 5.8, work inside a Sandbox (GUI, gui-paths.md) and persist only what
@@ -248,7 +281,8 @@ running Python codes, they look really similar to a frozen engine" and a user wh
 froze kills it mid-write (SPI [00:16:16]).
 
 Lock the timing once the board and the retimes are judged with the music; the gate refuses without
-audio or without the lock, and repeats stinger offsets:
+audio or without the lock, and repeats stinger offsets. For a piece that is silent on purpose, skip
+the gate and say so in the report:
 
 ```python
 # test: P5_lock
@@ -394,6 +428,7 @@ render: fades belong to the edit [added].
 # status: run on 5.9.0 (offscreen editor, PIE executor): 6 EXR + 6 PNG for frames 40 to 46 (end exclusive), half float, PIZ. On 5.8.3: 48 + 48 for a 48-frame shot, about 32 s
 active = C.active_shot_paths(master, plan)   # the takes the edit plays, not the plan's names
 specs = C.render_jobs(plan, sequences=active)  # one job per shot, variables from motion, flags
+# A quick previs of the whole cut: C.render_jobs(plan, graph=graph, per_shot=False) renders the master in one job.
 for f in C.render_orchestration(specs, unattended=False):
     print(f["status"], f["check"], f["message"])   # unattended=True without a farm: warn
 missing = C.queue_render_jobs(specs)      # variables the graph does not expose are listed

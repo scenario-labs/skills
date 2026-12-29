@@ -447,6 +447,15 @@ class EmptyLevelTest(unittest.TestCase):
             self.run_test(False, "/Game/Maps/L_Street.L_Street", opened=False)
 
 
+class WarmUpInGraphSnapshot(unittest.TestCase):
+    def test_the_layer_value_does_not_hide_the_warm_up_count(self):
+        for order in (("num_warm_up_frames", "layer_warm_up_frames"), ("layer_warm_up_frames", "num_warm_up_frames")):
+            values = {"num_warm_up_frames": 32, "layer_warm_up_frames": 0}
+            nodes = [{"class": "MovieGraphWarmUpSettingNode", "properties": {k: values[k] for k in order}}]
+            settings = ue_cine.normalize_graph_snapshot({"nodes": nodes})
+            self.assertEqual((settings["warmup_frames"], settings["layer_warmup_frames"]), (32, 0))
+
+
 class OcioInGraphSnapshot(unittest.TestCase):
     def mode(self, **properties):
         nodes = [{"class": "MovieGraphDeferredRenderPassNode",

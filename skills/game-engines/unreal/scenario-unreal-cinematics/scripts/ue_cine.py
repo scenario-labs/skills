@@ -1124,6 +1124,8 @@ def normalize_graph_snapshot(snapshot):
                 s["compression"] = str(v).split(".")[-1].lower()
             elif "use_lod_zero" in k:
                 s["use_lod_zero"] = bool(v)
+            elif k == "layer_warm_up_frames":        # beside num_warm_up_frames on the same node, 0 by default
+                s["layer_warmup_frames"] = int(v)
             elif "warm_up" in k and "frame" in k and isinstance(v, (int, float)):
                 s["warmup_frames"] = int(v)
             elif "camera_cut" in k and "warm" in k:
@@ -2284,7 +2286,8 @@ def audit_sequence(master, plan=None, world=None, bias_policy="bottom_up"):
                 pass
             if p.get_tracks():
                 out.append(_f("info", "bind.override", "possessable %s is animated here: it "
-                              "snaps back to its level state after this shot; key it in every "
+                              "snaps back to its level state after this shot, and motion blur "
+                              "can smear that jump over the next shot's first frame; key it in every "
                               "shot that needs the change, change the level for a permanent "
                               "one, or make a one-shot object spawnable" % p.get_display_name(),
                               short, "SW yOcgYMcxr3Q [00:10:34] [00:11:46]"))
@@ -2684,7 +2687,8 @@ def retime_shot(master, shot_seq_name, new_frames):
     that ended at the old out point follow it, and a shorter shot trims the cut it now ends in.
     A cut that would start at or after the new out point is refused before anything changes.
     Other sections that ended at the old out point (animation, audio, a lighting subsequence)
-    come back in "ends_at_old_out", to extend by hand. Master-level keys after
+    come back in "ends_at_old_out", to extend by hand. Keys inside the shot stay where they are:
+    a move that ended at the old out point is cut short, so re-time it. Master-level keys after
     the edit point are reported, not moved (the music drives the cut). Spanning subsequences
     must be chopped per shot (SPI [00:19:36]); this tool refuses when it finds one."""
     u = _u()
