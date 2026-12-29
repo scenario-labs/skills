@@ -65,7 +65,7 @@ notes; spoken names that captions garbled are marked.
 ## Revision history
 
 - 2026-09-24, v0.1: first version (snapshot in
-  `skills/_versions/unreal-pipeline-automation v1 2026-09-24/`).
+  `skills/_versions/scenario-unreal-pipeline-automation v1 2026-09-24/`).
 - 2026-09-24, v0.2: refactor after the blind grade `tests/grading/U8_grade.md`. Added from the
   notes: reimport reuses the stored pipeline stack, so the plan versions the policy and reimports
   with the preset (Interchange doc); Interchange's own material instance route and its
@@ -79,3 +79,37 @@ notes; spoken names that captions garbled are marked.
   with `buildcookrun_diff`, cook-only iteration and `-cookincremental` (UAT doc, deltas); duplicate
   guard on re-runs (naming doc). Corrected: the Xcode content-only statement is now marked as an
   inference. Scripts and offline tests extended (not yet run in Unreal).
+- 2026-10-21, v0.2 (release): first runs on UE 5.8.3. Added `references/mcp-pipeline.md` (Epic's
+  toolsets, eight recipes run live) and `references/generated-assets.md` (intake of generated
+  meshes, maps, skies and audio). Fixed from live runs: pipeline preset duplication in a commandlet,
+  5.8.3 pipeline property layout (texture pipeline under the material pipeline, combine behavior
+  enum, no DO_NOT_IMPORT), commandlet-safe LOD and collision reads, OBJ and glTF scale facts. Every
+  open name check resolved or marked [not yet run].
+
+- 2026-12-28: moved to UE 5.9. `references/mcp-pipeline.md` is new, the 5.8 page is
+  `mcp-pipeline-5.8.md`. Scripts: a new import refuses to replace assets (I04), skipped mesh edits
+  fail a headless job (E02), the material instance route imports materials, chunk saves no longer
+  skip re-parented instances.
+
+## Verification status (2026-12-28, run on 5.9.0)
+
+macOS 27.3, Apple silicon, Xcode 27.3, offscreen or headless. Ran:
+
+- the seven MCP recipes, as printed, with the `file_materials` route and an existing preset kept;
+- master, preset, import, validation and contact sheet jobs (P2, P3, P5, P7), and P4 in an open
+  editor;
+- the default Interchange stacks for glTF, FBX, OBJ, PNG and WAV, and the collision fallback types;
+- Python validators through `init_unreal.py`, `DataValidation`, `ResavePackages`, a rename;
+- automation tests (P6): engine tests, a test runner file, a raise, a latent test;
+- a cook, and `BuildCookRun` for Mac Development. The app was not launched.
+
+**[not yet run]**: overwriting an existing preset, Python Remote Execution, Gauntlet, P10 to P14,
+source control paths.
+
+## Verification status (2026-10-21, run on 5.8.3)
+
+Ran: the MCP recipes (8 of 8), the end-to-end import job (preset, import, textures, instances, class
+rules, validators, report; every fixture expectation held), the generated-asset probes in a
+commandlet and a headless editor. **[not yet run]**: the in-editor channel for the full job (P4),
+automation tests (P6), contact sheet (P7), resave, cook, package and boot (P8 commandlet, P9), P10
+to P14.

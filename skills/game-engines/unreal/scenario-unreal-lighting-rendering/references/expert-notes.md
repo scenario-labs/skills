@@ -83,9 +83,9 @@ UE5 Early Access, Argyriou and Campbell shipped on 5.3; every 5.8 correction is 
   blue subtle (HSV 214, 0.34, 1.0) [00:18:17]; warm practicals against cool fog [00:19:33]; tight
   dim fills (0.2 to 2.5, 300 to 500 cm radius) and rims isolated with lighting channels: light
   Channel 0 off and 1 on, hero mesh Channel 1 on [00:21:24] [00:24:02]. 5.8: direct light and
-  MegaLights honor channels; Lumen GI bounce probably does not [verify], so the cheat's Indirect
-  Lighting Intensity goes to 0 [added]; the path tracer's behavior with channels is not in the notes
-  [verify]. "It's all faked anyway" for a shot, not for a game [00:26:13] [00:25:40].
+  MegaLights honor channels; Lumen GI bounce probably does not [not yet run], so the cheat's
+  Indirect Lighting Intensity goes to 0 [added]; the path tracer's behavior with channels is not in
+  the notes [not yet run]. "It's all faked anyway" for a shot, not for a game [00:26:13] [00:25:40].
 
 **Demystifying the Skylight (BGoaPyfZlYg, 4.26)**: chrome ball before any light [00:01:34]; hiding a
 skylight in the Outliner does not stop it, Affects World does [00:04:46]; Sky Distance Threshold 1
@@ -154,8 +154,10 @@ Blur Amount 1.0 [00:07:59].
 - Hidden emissive meshes as area lights: GI cannot converge [00:04:06]. PS5 demo: 900+ lights at
   1080p, about 5.5 ms total [00:39:13].
 - 5.8 changes: Production Ready, lighting channels, cloud shadows, IES for volumetrics, light finder
-  and ray visualizer, early culling by power (`r.MegaLights.LightAttenuationFalloff 0` disables),
-  samples per pixel 1/2/4.
+  and ray visualizer, early culling by power, samples per pixel 1/2/4. 5.9: the culling moved to a
+  shared pass that Lumen hit lighting uses too, so `r.LightCulling.LightAttenuationFalloff 0`
+  disables it; the `r.MegaLights.` names of it and of `MinSampleWeight` are gone (5.9 release
+  notes).
 
 ## Matthew Campbell (Obsidian), Avowed GPU retrospective (Unreal Fest 2025, UE 5.3.2)
 
@@ -187,19 +189,22 @@ Blur Amount 1.0 [00:07:59].
   0 jump, camera-cut pre-roll); Game Overrides act invisibly in legacy configs (in MRG only while
   connected).
 
-## Epic docs (5.8), what an agent keeps
+## Epic docs (5.8 pages, corrected for 5.9), what an agent keeps
 
 - **Lumen**: High = 60 fps console, Epic = 30, Medium = Lumen Lite (5.8 Beta), Low = off; about 4 ms
   and 8 ms at 1080p internal; walls 10 cm or thicker; 12 cards per mesh; foliage in the surface
   cache only if Nanite; HWRT under 100,000 instances;
-  `r.Lumen.Reflections.MaxRoughnessToTraceForFoliage 0`; hit lighting for cinematics; Emissive Light
-  Source flag for small emissives.
+  `r.Lumen.Reflections.MaxRoughnessToTraceForFoliage 0` (5.9 defaults: 0.2 at High, 0.4 at Epic and
+  Cinematic, unset below); hit lighting for cinematics; Emissive Light Source flag for small
+  emissives.
 - **MegaLights**: enable in Project Settings > Rendering > Direct Lighting (prompts for HWRT); Allow
   MegaLights and Shadow Method per light; directional excluded by default (keep the sun on
   deferred + VSM); front-layer translucency can double cost; alpha masks off in RT by default; Light
   Complexity view and dump.
-- **VSM**: designed for Nanite; cost is invalidation; stats with `r.ShaderPrintEnable 1`; Source
-  Radius or Angle before SMRT counts; Apple Silicon M2 or newer.
+- **VSM**: designed for Nanite; cost is invalidation; stats with `r.ShaderPrint 1` and
+  `r.Shadow.Virtual.Stats.Visible 1`; Source Radius or Angle before SMRT counts
+  (`r.Shadow.Virtual.SMRT.RayCountDirectional`, `.RayCountLocal`), which do nothing for the sun at
+  Shadow Quality Low and Medium on 5.9 (Stochastic PCSS there); Apple Silicon M2 or newer.
 - **Sky and fog**: sun 120,000 lux above the atmosphere, moon 0.26 lux; Mie is already a height fog;
   shadowed local lights cost about 3x in volumetric fog; fast lights trail; cinematic cvars for
   clouds and atmosphere.
@@ -211,11 +216,12 @@ Blur Amount 1.0 [00:07:59].
   Reference Motion Blur; NNE default denoiser, NFOR for sequences; HDRIBackdrop incompatible
   (replace with a Sky Light specified cubemap plus `r.PathTracing.VisibleLights 2`); Reference
   Atmosphere ignores any Sky Light, so that cvar does nothing there; an emissive fixture with its
-  own light double counts: A/B `r.PathTracing.EnableEmissive 0`, turn off Indirect Emissive in
-  Lighting Components; Ray Tracing Quality Switch ignored (Normal input), PathTracingQualitySwitch
-  instead; glass recipe with IOR refraction (other methods fall back to transparency, no bounce, no
-  roughness); albedo under 0.8; Max Path Intensity default and exposure-relative; height fog only
-  with Volumetric Fog on the component; Mac support in 5.8 (macOS 26.4+).
+  own light double counts: A/B `r.PathTracing.EnableEmissive 0` (the doc's Indirect Emissive
+  component is not in the engine, 5.9.0); Ray Tracing Quality Switch ignored (Normal input),
+  PathTracingQualitySwitch instead; glass recipe with IOR refraction (other methods fall back to
+  transparency, no bounce, no roughness); albedo under 0.8; Max Path Intensity default and
+  exposure-relative; height fog only with Volumetric Fog on the component; Mac support in 5.8 (macOS
+  26.4+).
 - **MRG**: Production Ready in 5.8, Basic queue config by default, Light Modifier, layer warm-ups,
   DWAA/DWAB EXR, Quick Render; High Resolution tiling drops TAA and screen-space effects; Use
   LODZero can hit the foliage triangle cap and render no foliage; when a render differs from the
@@ -224,17 +230,61 @@ Blur Amount 1.0 [00:07:59].
 
 ## Disagreements and the deciding condition
 
-| Topic                                | Position A                                                                                  | Position B                                                             | Decide by                                                                                                                                                         |
-| ------------------------------------ | ------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Physical vs art-directed values      | Gobey: real lux, lumens, EV                                                                 | Faucher: tuned by eye, graded after                                    | a game or shared pipeline (physical) vs one graded shot (art-directed, checked against the path tracer); U3-type briefs: physical base, cheats only for the still |
-| Where to lift shadows                | camera side: toe, local exposure (Gobey)                                                    | light side: indirect intensity, Diffuse Color Boost (Faucher)          | path-tracer parity and camera freedom (camera side) vs a fixed art-directed view                                                                                  |
-| Physical vs film moon                | 0.26 lux, local exposure for readability                                                    | brighter, cooler, directional (Faucher; readability: Argyriou, Oakley) | simulation vs storytelling or PvP readability                                                                                                                     |
-| Sun elevation                        | physical time of day                                                                        | locked at 15 degrees or more (Oakley)                                  | stylized tactical readability vs realism                                                                                                                          |
-| Indirect Lighting Intensity above 1  | free fill (Argyriou)                                                                        | view-dependent GI (Lumen doc)                                          | enclosed arenas with bounce surfaces on screen vs open views and cinematics                                                                                       |
-| HWRT vs SWRT Lumen                   | HWRT default on consoles, required for mirror reflections, hit lighting, MegaLights sharing | SWRT global tracing for heavy overlap (kitbash)                        | overlap density, reflections needed, MegaLights, platform (Mac HWRT Experimental on M2+)                                                                          |
-| Path tracer denoiser                 | off for finals, denoise in comp (Faucher)                                                   | NNE default, NFOR for animation (5.8 doc)                              | comp pipeline with render time vs direct delivery                                                                                                                 |
-| AA at high sample counts             | None with 9 to 15 samples (Faucher)                                                         | keep TSR unless a visual reason (Comly)                                | thin bright geometry (neon, power lines) and more than about 8 samples favor None                                                                                 |
-| Local-light shadows                  | ray-traced (MegaLights, Avowed)                                                             | VSM for hero lights                                                    | many moving objects and soft sources (RT) vs dense alpha foliage, animated instancing, the sun (VSM)                                                              |
-| Emissive as light                    | Avowed: Lumen-only emissive boost                                                           | Epic and Faucher: real lights                                          | real-time with Lumen (the boost can replace fill) vs path-traced stills (real lights; the boost is invisible there)                                               |
-| Contact shadows                      | Avowed: cheap, for small ground objects and dialogue close-ups [00:37:32]                   | VSM doc: not needed for sharp contact, less accurate than VSM          | VSM on Nanite content (skip them) vs grass that only takes contact shadows, or RT local lights missing small detail (add them)                                    |
-| Indirect Emissive in the path tracer | keep: emissives without a light keep their bounce                                           | off: fixtures with a real light stop double counting (path tracer doc) | whether every visible emissive has a real light at it (`emissive_fixture_pairs`); it is one global switch                                                         |
+| Topic                                 | Position A                                                                                  | Position B                                                             | Decide by                                                                                                                                                         |
+| ------------------------------------- | ------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Physical vs art-directed values       | Gobey: real lux, lumens, EV                                                                 | Faucher: tuned by eye, graded after                                    | a game or shared pipeline (physical) vs one graded shot (art-directed, checked against the path tracer); U3-type briefs: physical base, cheats only for the still |
+| Where to lift shadows                 | camera side: toe, local exposure (Gobey)                                                    | light side: indirect intensity, Diffuse Color Boost (Faucher)          | path-tracer parity and camera freedom (camera side) vs a fixed art-directed view                                                                                  |
+| Physical vs film moon                 | 0.26 lux, local exposure for readability                                                    | brighter, cooler, directional (Faucher; readability: Argyriou, Oakley) | simulation vs storytelling or PvP readability                                                                                                                     |
+| Sun elevation                         | physical time of day                                                                        | locked at 15 degrees or more (Oakley)                                  | stylized tactical readability vs realism                                                                                                                          |
+| Indirect Lighting Intensity above 1   | free fill (Argyriou)                                                                        | view-dependent GI (Lumen doc)                                          | enclosed arenas with bounce surfaces on screen vs open views and cinematics                                                                                       |
+| HWRT vs SWRT Lumen                    | HWRT default on consoles, required for mirror reflections, hit lighting, MegaLights sharing | SWRT global tracing for heavy overlap (kitbash)                        | overlap density, reflections needed, MegaLights, platform (Mac HWRT Experimental on M2+)                                                                          |
+| Path tracer denoiser                  | off for finals, denoise in comp (Faucher)                                                   | NNE default, NFOR for animation (5.8 doc)                              | comp pipeline with render time vs direct delivery                                                                                                                 |
+| AA at high sample counts              | None with 9 to 15 samples (Faucher)                                                         | keep TSR unless a visual reason (Comly)                                | thin bright geometry (neon, power lines) and more than about 8 samples favor None                                                                                 |
+| Local-light shadows                   | ray-traced (MegaLights, Avowed)                                                             | VSM for hero lights                                                    | many moving objects and soft sources (RT) vs dense alpha foliage, animated instancing, the sun (VSM)                                                              |
+| Emissive as light                     | Avowed: Lumen-only emissive boost                                                           | Epic and Faucher: real lights                                          | real-time with Lumen (the boost can replace fill) vs path-traced stills (real lights; the boost is invisible there)                                               |
+| Contact shadows                       | Avowed: cheap, for small ground objects and dialogue close-ups [00:37:32]                   | VSM doc: not needed for sharp contact, less accurate than VSM          | VSM on Nanite content (skip them) vs grass that only takes contact shadows, or RT local lights missing small detail (add them)                                    |
+| Emissive Materials in the path tracer | keep: emissives without a light keep their bounce                                           | off: fixtures with a real light stop double counting (path tracer doc) | whether every visible emissive has a real light at it (`emissive_fixture_pairs`); it is one global switch                                                         |
+
+## UE 5.9 notes (5.9 source, config and release notes)
+
+- **Lumen:** `r.Lumen.HardwareRayTracing` is the only software or hardware switch; the per-subsystem
+  ones (`r.Lumen.Reflections.HardwareRayTracing` and the others) are removed, as is
+  `r.LumenScene.GPUDrivenUpdate`. Lumen reflection screen traces can include translucency depth.
+- **VSM:** `r.Shadow.Virtual.ProjectionMethodDirectional` picks the sun's soft shadows. Shadow
+  Quality Low and Medium use Stochastic PCSS (1): faster, lower quality. High, Epic and Cinematic
+  use SMRT (0). Judge the sun's penumbra at the shipped level. New and off by default:
+  `r.Shadow.Virtual.ProjectionResolutionScale` (1), `r.Shadow.Virtual.AsyncProjection` (0).
+- **MegaLights alpha masks:** `r.MegaLights.HardwareRayTracing.EvaluateMaterialMode` 0 ignores masks
+  (default), 1 evaluates the material while tracing, 2 evaluates it in a separate pass, which may be
+  faster without dedicated ray tracing hardware. It needs ray tracing shaders, else it is ignored
+  with a warning.
+- **Tone curve:** Project Settings > Rendering > Default Settings has a Tone Curve
+  (`r.DefaultFeature.TonemappingMethod`: Filmic by default, or Standard ACES). Post process volumes
+  and cameras default to Project Default; existing content keeps Filmic.
+- **Legacy ray tracing passes:** ambient occlusion, translucency and sky light do nothing unless the
+  project sets `r.RayTracing.AmbientOcclusion.Supported`, `.Translucency.Supported` or
+  `.SkyLight.Supported` to 1. Use Lumen.
+- **New projects:** the New Project dialog writes extended luminance range, Lumen, mesh distance
+  fields, VSM, ray tracing, and Local Exposure Highlight and Shadow Contrast Scale 0.8. A
+  `.uproject` written by hand or upgraded gets none of them.
+
+## UE 5.8 notes (still true on 5.9 unless a line above says otherwise)
+
+- MegaLights Production Ready (lighting channels, cloud shadows, mismatch views); directional lights
+  excluded unless `r.MegaLights.DirectionalLights 1`; `r.MegaLights.Debug`,
+  `r.MegaLights.DownsampleMode`.
+- Lumen Lite at Medium (Beta); SSGI deprecated; RTGI gone since 5.4; detail tracing deprecated;
+  `r.Lumen.HeightFog 1` default.
+- `r.EyeAdaptation.CachedLightingPreExposure` (default 4) unifies pre-exposure, with an on-screen
+  warning when exposure leaves the supported range.
+- ACES 2.0 is the SDR path; OCIO 2.5.1; grading scopes `ShowFlag.VisualizeColorGrading`.
+- Path tracer on Mac (macOS 26.4+); back-face culling always on; HDRIBackdrop incompatible;
+  Reference Atmosphere ignores Sky Lights.
+- Movie Render Graph Production Ready: Basic config by default, Light Modifier, layer warm-ups,
+  DWAA/DWAB EXR.
+- Python: the Rotator's positional order is roll, pitch, yaw (run on 5.8.3), so `ue_light` passes
+  keywords.
+- Scripted captures: `viewmode <x>` did nothing in a `take_high_res_screenshot`; ShowFlag overrides
+  did (`VIEW_MODES`, off is `2`). `r.BufferVisualizationDumpFrames 1` writes BaseColor (linear),
+  PreTonemapHDRColor and a dozen G-buffer files beside the shot. ProfileGPU prints a box table to
+  LogRHI (`profilegpu_passes` reads it).

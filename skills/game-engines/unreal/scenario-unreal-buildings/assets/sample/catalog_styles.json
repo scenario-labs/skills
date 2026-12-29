@@ -1,0 +1,113 @@
+{
+  "vernacular": {
+    "what": "the building of a place by its own people, from what lies at hand: mass walls, small openings under lintels, a plain roof",
+    "built": true,
+    "walls": {
+      "v": [
+        "rubble_stone",
+        "cob",
+        "stone_and_cob",
+        "timber_frame_daub",
+        "stone_and_frame",
+        "logs",
+        "planks",
+        "canvas_on_poles",
+        "dressed_stone"
+      ],
+      "source": "https://heritagecalling.com/2016/09/20/a-brief-introduction-to-vernacular-houses",
+      "says": "mass walls of stone, brick and mud, and timber frames; boards and cloth are usual of sheds and stalls"
+    },
+    "floors": {
+      "v": ["flagstones", "beaten_earth", "planks_on_joists"],
+      "usual": true
+    },
+    "coverings": {
+      "v": [
+        "thatch",
+        "slate",
+        "stone_slate",
+        "plain_tile",
+        "barrel_tile",
+        "wood_shingle"
+      ],
+      "usual": true
+    },
+    "heads": {
+      "v": ["stone_lintel", "timber_lintel", "frame_rail", "flap", "arch"],
+      "source": "https://www.communities-ni.gov.uk/articles/technical-note-masonry-walls",
+      "says": "lintels were either single large stones or a series of timbers; arching is very rare"
+    },
+    "window_height_to_width": {
+      "v": [1.0, 1.6],
+      "usual": true
+    },
+    "window": {
+      "v": "mullioned lights under a lintel or a dripstone",
+      "source": "https://knowledge.ullswaterheritage.org/heritage-knowledge-bank/history-contents/history-by-theme/buildings/i-spy-traditional-buildings",
+      "says": "mullions are the stone uprights which divide a window into lights; look for dripstones above the window"
+    },
+    "bay_m": {
+      "v": [1.8, 4.5],
+      "usual": true
+    },
+    "regular": {
+      "v": false,
+      "usual": true
+    },
+    "bay_jitter": {
+      "v": 0.15,
+      "usual": true
+    },
+    "window_bay_share": {
+      "v": [0.28, 0.4],
+      "usual": true
+    },
+    "sill_m": {
+      "v": [0.9, 1.1],
+      "usual": true
+    },
+    "back_blank": {
+      "v": 0.35,
+      "usual": true
+    },
+    "entrance": {
+      "v": {
+        "window_to_door_height": 1.0,
+        "heads_over_m": 0.0,
+        "window_to_door_area": 1.0,
+        "off_corner_m": 0.75
+      },
+      "source": "https://www.essexdesignguide.co.uk/design-details/architectural-details/placing-of-openings",
+      "says": "the front door remains the most important element and should form the basis of the pattern",
+      "note": "the four numbers are usual (off_corner_m: the wall left between a jamb of the entrance and the inside of the corner of its front, so that a door never stands on a corner): the page states the door's dominance, and chestofbooks.com/architecture/Building-Trades-Pocketbook/Windows.html keeps the window and door heads at one level"
+    },
+    "arch": {
+      "shape": {
+        "v": "segmental",
+        "usual": true
+      },
+      "rise_share": {
+        "v": 0.2,
+        "usual": true
+      },
+      "tracery": {
+        "v": "none",
+        "usual": true
+      },
+      "vault": {
+        "v": "barrel",
+        "usual": true
+      }
+    },
+    "symmetric": {
+      "v": false,
+      "usual": true
+    },
+    "roof_forms": {
+      "v": ["gable", "hipped", "half_hipped", "lean_to"],
+      "source": "https://heritagecalling.com/2022/08/25/a-guide-to-traditional-english-buildings",
+      "says": "the roof line continuous over all the elements of the house"
+    },
+    "ornament": "none but the work itself: a dripstone, a date stone, a chamfer on a lintel"
+  }
+}

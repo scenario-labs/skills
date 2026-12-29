@@ -1,15 +1,15 @@
 #!/usr/bin/env python3
 """
-ue_perf: the scenario-unreal-performance skill's toolkit (UE 5.8, agent on macOS Apple Silicon).
+ue_perf: the scenario-unreal-performance skill's toolkit (UE 5.9, also run on 5.8.3; agent on macOS Apple Silicon).
 
-STATUS: not yet run in Unreal (UE 5.8 not installed on this Mac on 2026-09-24).
-The pure layers (A plans and A/B plans, B frames and diagnosis, C trace analysis, C2
-suspect trees, D log parsers, E config writers, F proof) ran offline with system python3 on synthetic captures in
-tests/code/unreal-performance/test_ue_perf_offline.py. Layer G (in-editor, needs the
-`unreal` module) is untested; every UE name in it is [verify].
+STATUS (2026-12-28): run on 5.9.0 (macOS, Apple silicon): capture plans through -game, CSV readers, ProfileGPU
+parser, Insights export and trace analysis, hitch snapshots, the audits, change requests as a dry run.
+Not yet run: packaged and console captures, PIE routes, apply_change_requests(apply=True).
 
 Shared toolkit (<skills>/scenario-unreal-expert/scripts, owned by the lead): ue_stat parses stat unit
-logs, CSV profiler files and TraceQuery JSONL and owns budget_check(frames, target_ms);
+logs, CSV profiler files and trace JSONL and owns budget_check(frames, target_ms).
+Launcher installs ship no TraceQuery binary: read .utrace files with the Insights command
+line (insights_export, load_insights_events below; UnrealInsightsMCP is the 5.9 alternative);
 ue_review takes screenshots and runs image_checks; ue_audit audits assets; ue_run runs
 headless jobs; ue_remote reaches a running editor; ue_env finds the engine (its dict has
 "trace_query" and "insights" paths). ue_perf never re-parses a UE file format when ue_stat
@@ -27,8 +27,10 @@ Library use (python3, agent side):
   P.budget_table("console", 60)                 # per-thread and sourced feature budgets
   P.capture_plan("gpu", platform="console", build="Test", tracefile="/abs/gpu.utrace")
   d = P.diagnose_bound(P.load_frames("/abs/unit.csv"), target_ms=16.67)
-  t = P.analyze_trace(P.load_trace("/abs/trace.jsonl"), target_ms=16.67)
-  g = P.gpu_pass_table(open("/abs/Game.log").read())
+  P.csv_step_table([("before", "/abs/before.csv"), ("after", "/abs/after.csv")], tail=250)
+  x = P.insights_export(P.insights_binary("/abs/UE_5.9"), "/abs/t.utrace", "/abs/out")
+  t = P.analyze_trace(P.load_insights_events(x["outputs"]["events"]), target_ms=16.67)
+  g = P.gpu_pass_table(open("/abs/Game.log", encoding="utf-8").read())
   c = P.compare_runs(before_runs, after_runs, target_ms=16.67)
   P.write_proof_report(c, "/abs/out", changes=P.ChangeLog("/abs/changes.jsonl").entries())
   P.feature_budget_check({"lumen_delta_ms": 6.1, "rt_active_instances": 140000}, fps=60)
@@ -41,7 +43,9 @@ Shell:
   python3 ue_perf.py budgets --platform console --fps 60
   python3 ue_perf.py plan --purpose hitch --platform mac --build Test --tracefile /abs/h.utrace
   python3 ue_perf.py diagnose --frames unit.csv [--target 16.67] [--vsync]
-  python3 ue_perf.py trace --jsonl trace.jsonl [--target 16.67] [--out dir]
+  python3 ue_perf.py trace --utrace /abs/t.utrace [--out dir]   (Insights CLI export first)
+  python3 ue_perf.py trace --events events.csv | --jsonl trace.jsonl [--target 16.67]
+  python3 ue_perf.py steps --csv before=/abs/b.csv after=/abs/a.csv [--tail 250]
   python3 ue_perf.py schema --jsonl trace.jsonl
   python3 ue_perf.py gpu --log Game.log
   python3 ue_perf.py resolution --output 2160 --secondary 1440 --min 800 --max 1080
@@ -61,7 +65,7 @@ ARG Argyriou lighting at scale. [added] = this skill's own addition.
 
 from __future__ import annotations
 
-__version__ = "0.1"  # Unreal Engine Expert Skills v0.1 (2026-09-24; includes the refactor pass)
+__version__ = "0.3.0"  # 2026-12-28, UE 5.9.0
 
 import bisect
 import csv
@@ -92,10 +96,9 @@ def toolkit(name):
         return None
 
 
-# ue_stat (the lead's module, v0.1): parse_csv_profile(path) + csv_frames(parsed) for CSV
+# ue_stat (the lead's module): parse_csv_profile(path) + csv_frames(parsed) for CSV
 # profiler files, parse_stat_unit(text or path) for stat unit text, parse_jsonl(path) for
-# TraceQuery records, budget_check(frames, target_ms). Checked against its source on
-# 2026-09-24; both modules are not yet run on real engine output.
+# trace records, budget_check(frames, target_ms).
 def _ue_stat_frames(path):
     st = toolkit("ue_stat")
     if st is None:
@@ -140,7 +143,8 @@ PLATFORMS = {
             "Epic scalability is the 30 fps level, High (2) the 60 fps level (OZ26 [00:11:00]; LVP).",
             "No runtime PSO hitches: one GPU, shaders compiled at cook (PSO blog).",
             "Profile with dynamic resolution locked, for example 75 percent (NORSE [00:44:40]).",
-            "r.GTSyncType 2 on Gen9 consoles (OZ26 [00:09:27]) [verify].",
+            "r.GTSyncType 2 on Gen9 consoles (OZ26 [00:09:27]); the cvar exists, "
+            "default 0 (read on 5.9.0).",
             "Deploying to a devkit needs the platform SDK and a source build (PKG): this Mac "
             "cannot; captures come from CI or a person at the devkit [added].",
         ],
@@ -157,13 +161,13 @@ PLATFORMS = {
             "and a consumer core count (-corelimit=8 -processaffinity=8) (PSO; HITCH [00:35:50]).",
             "Mid-spec GPU triage at native resolution without upscaling shows raw cost "
             "(FFW [00:01:03]).",
-            "5.8 adds dynamic resolution on PC (DX12, Vulkan) (TL part 2).",
+            "Dynamic resolution on PC since 5.8 (DX12, Vulkan) (TL part 2).",
         ],
     },
     "handheld": {
         "label": "current-gen handheld or low PC", "fps": 60, "sg_level": 1,
         "notes": [
-            "Lumen Lite (Medium GI and reflections, Beta in 5.8) is the default on current-gen "
+            "Lumen Lite (Medium GI and reflections, Beta) is the default on current-gen "
             "handhelds at 60 fps, about twice as fast as High (TL part 2; rn58).",
             "Emulate the core count before judging worker cost (NIA [00:05:15]).",
         ],
@@ -172,7 +176,7 @@ PLATFORMS = {
         "label": "iOS or Android", "fps": 60, "sg_level": 1,
         "notes": [
             "Leave leeway for thermal throttling and battery (ARI22 [00:05:53]).",
-            "Know the thermal state during every capture; `stat thermals` exists in 5.8 "
+            "Know the thermal state during every capture; `stat thermals` exists since 5.8 "
             "(MOB [00:16:44]; TL part 2).",
             "PSO precaching on mobile is not conservative and has a map-load timeout (PSO blog).",
         ],
@@ -304,7 +308,7 @@ TRACE_RECIPES = {
                 "question": "Niagara cost per system (no named events, no Niagara in Insights)",
                 "source": "NIA [00:10:52]"},
     "streaming": {"channels": "default,loadtime,assetloadtime", "named_events": True,
-                  "question": "World Partition streaming (add WorldStreaming if the 5.8 "
+                  "question": "World Partition streaming (add WorldStreaming if the "
                               "World Streaming Insights plugin is enabled) [verify]",
                   "source": "W4S [00:33:26]; TL part 2"},
 }
@@ -319,7 +323,8 @@ def _fmt_dpcvars(d):
 
 def capture_plan(purpose="budget", platform="console", build="Test", tracefile=None,
                  dynres_lock=None, attribution=False, headroom=True, cold=None, cores=None,
-                 csv_profile=False, extra_dpcvars=None, extra_exec=None, gc_log=False):
+                 csv_profile=False, extra_dpcvars=None, extra_exec=None, gc_log=False,
+                 csv_frames=None, gpu_csv_stats=None, trace=True, settings_ini=None):
     """Launch arguments for one capture, plus the hygiene record to attach to the run.
 
     purpose: a TRACE_RECIPES key. platform: a PLATFORMS key. build: Test or Development
@@ -328,7 +333,11 @@ def capture_plan(purpose="budget", platform="console", build="Test", tracefile=N
     compute onto the graphics pipe (r.RDG.AsyncCompute=0) to read true per-pass costs; never
     for the final proof (NORSE [00:45:12]; LVP). headroom=True turns VSync and frame caps off
     for measurement (TL part 3). cold=True clears the PSO driver cache (PC, Mac, mobile).
-    Every flag is [verify] on 5.8."""
+    csv_frames=N adds a boot CSV capture of N frames that exits the run when done; trace=False
+    leaves the Insights trace out (a CSV-only run).
+    settings_ini: absolute path of a user settings file for this run alone; an empty file will do.
+    Without it, sg.* levels set in the run are saved for the user and start the next run.
+    Run on 5.9.0 with purpose budget, gpu and hitch, editor binary with -game on a Mac."""
     if purpose not in TRACE_RECIPES:
         raise ValueError("unknown purpose %r (choose from %s)" % (purpose, sorted(TRACE_RECIPES)))
     if platform not in PLATFORMS:
@@ -353,12 +362,12 @@ def capture_plan(purpose="budget", platform="console", build="Test", tracefile=N
         channels = "default,memory_light"
         notes.append("Mac: MemAlloc and Callstack are not listed for Mac; memory_light gives "
                      "allocations and tags without callstacks (INS; rn55) [verify].")
-    args = ["-trace=" + channels]
-    if tracefile:
+    args = ["-trace=" + channels] if trace else []
+    if tracefile and trace:
         if not os.path.isabs(tracefile):
             problems.append("tracefile must be an absolute path")
         args.append("-tracefile=" + tracefile)
-    if r["named_events"]:
+    if r["named_events"] and trace:
         args.append("-statnamedevents")
     if build in ("Development", "Test"):
         args += DEV_NOISE_FLAGS
@@ -370,26 +379,49 @@ def capture_plan(purpose="budget", platform="console", build="Test", tracefile=N
     if dynres_lock:
         dp["r.DynamicRes.TestScreenPercentage"] = dynres_lock
         notes.append("Dynamic resolution locked at %s%% so cost shows in ms, not in buffer "
-                     "size (NORSE [00:44:40]) [verify cvar spelling]." % dynres_lock)
+                     "size (NORSE [00:44:40])." % dynres_lock)
     if attribution:
         dp["r.RDG.AsyncCompute"] = 0
         notes.append("Async compute off: per-pass attribution only, re-measure with it on "
                      "for any proof (NORSE [00:45:12]; LVP).")
-        if purpose in ("gpu", "why"):
-            dp["r.RHISetGPUCaptureOptions"] = 1
+    if gpu_csv_stats is None:
+        gpu_csv_stats = bool(csv_frames or csv_profile) and purpose in ("gpu", "why", "budget")
+    if gpu_csv_stats:
+        dp["r.GPUCsvStatsEnabled"] = 1
+        notes.append("r.GPUCsvStatsEnabled=1 adds GPU/<pass> columns to the CSV (default 0; "
+                     "run on 5.9.0) [added].")
     if extra_dpcvars:
         dp.update(extra_dpcvars)
     if dp:
         args.append('-DPCVars=' + _fmt_dpcvars(dp))
     exec_cmds = []
+    if attribution and purpose in ("gpu", "why"):
+        # a console command, not a cvar (SearchConsoleCommands, 5.9.0): it cannot go in -DPCVars
+        exec_cmds.append("r.RHISetGPUCaptureOptions 1")
     if purpose == "hitch":
         exec_cmds += ["stat default", "snapshothitches -start"]
-        notes.append("snapshothitches needs a stat group active and writes a trace snapshot "
-                     "plus a screenshot per hitch to Saved/Profiling/Hitches (rn58).")
+        notes.append("snapshothitches needs a stat group active (rn58): `stat default` or "
+                     "`stat game` worked, `stat unit` alone gave no snapshot (run on 5.8.3; `stat default` rerun on 5.9.0). A "
+                     "frame counts when its game or render thread time exceeds "
+                     "t.HitchFrameTimeThreshold (default 60 ms); each hitch writes "
+                     "Frame-<N>.utrace (the trace tail, about 4.5 MB) and Frame-<N>.png under "
+                     "Saved/Profiling/Hitches/<instance id>/, then 10 frames are skipped. With the "
+                     "editor binary and -game on a Mac the folder is the engine's per-user "
+                     "Saved, not the project's.")
+    if csv_frames:
+        args += ["-csvCaptureFrames=%d" % int(csv_frames), "-ExitAfterCsvProfiling"]
+        notes.append("Boot CSV capture of %d frames, then exit; skip the first frames (level "
+                     "load) when reading it." % int(csv_frames))
     if csv_profile:
         exec_cmds.append("csvprofile start")
-        notes.append("CSV profiler output under Saved/Profiling/CSV [verify]; stop with "
-                     "`csvprofile stop` before exit.")
+        notes.append("Stop with `csvprofile stop` before exit.")
+    if csv_frames or csv_profile:
+        notes.append("The log line 'Writing CSV to file :' names the .csv. With the launcher "
+                     "editor binary and -game on a Mac it was under the engine's per-user "
+                     "Saved/Profiling/CSV, not the project's (run on 5.9.0 and 5.8.3); csv_path_from_log() "
+                     "reads it.")
+    if settings_ini:
+        args.append("-GameUserSettingsINI=%s" % settings_ini)
     if extra_exec:
         exec_cmds += list(extra_exec)
     if exec_cmds:
@@ -411,7 +443,8 @@ def capture_plan(purpose="budget", platform="console", build="Test", tracefile=N
         notes.append("GC phases and UObject count in the log; verbose logging costs time "
                      "itself (NORSE [00:15:18] [00:15:51]).")
     hygiene = {"purpose": purpose, "build": build, "platform": platform,
-               "channels": channels, "named_events": bool(r["named_events"]),
+               "channels": channels if trace else "none",
+               "named_events": bool(r["named_events"]) and bool(trace),
                "dynres": ("locked %s" % dynres_lock) if dynres_lock else "as shipped",
                "async_compute": "off" if attribution else "on",
                "vsync": "off" if headroom else "on", "pso_cache": "cold" if cold else "warm"}
@@ -441,10 +474,12 @@ def packaged_binary(app_path):
     return os.path.join(app_path, "Contents", "MacOS", name)
 
 
-# Console sequences per stage: (command, what to read). All [verify] on 5.8.
+# Console sequences per stage: (command, what to read). Cvar names and values were read with
+# Engine.ConsoleSubsystem GetCVarValue on 5.9.0; stat groups and view mode names come from the
+# source where noted. On-screen output was not read (the live runs had no window).
 STAT_SEQUENCES = {
     "triage": [("stat fps", "fps and ms"),
-               ("stat unit", "Frame, Game, Draw, GPU, RHIT, DynRes; 5.8 adds VRAM used and budget "
+               ("stat unit", "Frame, Game, Draw, GPU, RHIT, DynRes; since 5.8 VRAM used and budget "
                 "on discrete GPUs only (TL part 2)"),
                ("stat unitgraph", "recent history, spikes without reading numbers (NORSE [00:13:01])")],
     "bound_split": [("r.ScreenPercentage 20", "GPU time falling a lot = resolution-bound work (TL part 3)"),
@@ -453,62 +488,71 @@ STAT_SEQUENCES = {
                     ("pause", "resume")],
     "gpu": [("r.RDG.AsyncCompute 0", "attribution only (NORSE [00:45:12])"),
             ("stat gpu", "per pass, live"),
-            ("ProfileGPU", "one frame to the log; 5.8 includes graphics pipe waits (TL part 2)"),
+            ("ProfileGPU", "one frame to the log: a table per queue by default, text with "
+             "r.ProfileGPU.TableFormatting 0, which also prints graphics pipe waits"),
             ("r.RDG.AsyncCompute 1", "restore before any proof")],
-    "lumen_delta": [("r.DynamicGlobalIlluminationMethod 0", "Lumen GI off"),
+    # Restore what was printed, not 1: a project without Lumen (the test project had GI 0,
+    # reflections 2) would be switched on. lumen_delta_sequence(gi, refl) writes the restore.
+    "lumen_delta": [("r.DynamicGlobalIlluminationMethod", "print: value to restore (1 = Lumen)"),
+                    ("r.ReflectionMethod", "print: value to restore (1 = Lumen)"),
+                    ("r.DynamicGlobalIlluminationMethod 0", "Lumen GI off"),
                     ("r.ReflectionMethod 0", "Lumen reflections off: frame should be about 4 ms "
-                     "faster at 60 fps if on budget (OZ24 [00:37:55])"),
-                    ("r.DynamicGlobalIlluminationMethod 1", "restore"),
-                    ("r.ReflectionMethod 1", "restore")],
+                     "faster at 60 fps if on budget (OZ24 [00:37:55])")],
     "lumen_views": [("r.Lumen.Visualize 2", "Performance Overview: pixels tracing dedicated "
-                     "reflection rays (OZ24 [00:39:00]; 5.4 notes) [verify mode number]")],
+                     "reflection rays (OZ24 [00:39:00]; 5.4 notes); mode 2 is Performance "
+                     "Overview in the source")],
     "ray_tracing": [("stat SceneRendering", "Ray tracing active instances under about 100,000 (LVP)"),
-                    ("r.RayTracing.Culling.Radius", "print: near-field radius; about 150 m in the "
-                     "Witcher demo (W4R [00:29:30]) [verify units]"),
+                    ("r.RayTracing.Culling.Radius", "print: centimeters, default 30000 "
+                     "(300 m), culls instances behind the camera beyond it; about 150 m in the "
+                     "Witcher demo (W4R [00:29:30])"),
                     ("r.LumenScene.FarField", "print: static far-field TLAS (5.6 notes)"),
                     ("r.LumenScene.FarField.OcclusionOnly", "print: 1 = occlusion-only far field, "
                      "about 50 percent faster (5.6 notes via W4R)")],
-    "vsm": [("r.ShaderPrintEnable 1", "on-screen stats (OZ24 [00:48:59])"),
-            ("r.Shadow.Virtual.ShowStats 2", "pages, non-Nanite geometry, static vs dynamic "
-             "invalidations: chase the bigger one; spelling vs r.Shadow.Virtual.Stats conflicts "
-             "in the docs [verify]"),
+    # r.ShaderPrintEnable is gone (r.ShaderPrint). r.Shadow.Virtual.ShowStats was deprecated on
+    # 5.8.3 (typing it fired an ensure, about a 5 s stall): use r.Shadow.Virtual.Stats.Visible.
+    "vsm": [("r.ShaderPrint 1", "on-screen shader print (OZ24 [00:48:59]; renamed since the talk)"),
+            ("r.Shadow.Virtual.Stats.Visible 1", "pages, non-Nanite geometry, static vs dynamic "
+             "invalidations: chase the bigger one (OZ24 [00:48:59]; replaces ShowStats)"),
             ("r.Shadow.Virtual.UseReceiverMaskDirectional", "print: default on for directional "
              "lights since 5.7 (W4R [00:37:50]; rn57)"),
             ("r.Shadow.Virtual.Clipmap.WPODisableDistance.LodBias", "print: half a long shadow "
              "animating = too low; 2 to 4 typical (OZ24 [00:46:49])"),
-            ("r.Shadow.Virtual.DeferredInvalidationBudget", "print: 5.8 throttle for Nanite "
+            ("r.Shadow.Virtual.DeferredInvalidationBudget", "print: throttle for Nanite "
              "LOD-delta invalidations, default infinite (TL part 2)"),
             ("r.Shadow.Virtual.SMRT.RayCountDirectional", "print: projection cost lever with "
              "SamplesPerRay*, per profile (OZ26 [00:42:56]; VSM doc)")],
     "vsm_cache_view": [("ShowFlag.VisualizeVirtualShadowMap 1", "VSM visualization"),
                        ("r.Shadow.Virtual.Visualize cache", "red = invalidated pages; camera still")],
     # Oztalay's Nanite decision tree, in order (OZ24 [00:29:18] to [00:36:46]); run nanite_triage()
-    # on the numbers. View mode names after r.Nanite.Visualize are [verify] on 5.8.
-    "nanite": [("r.Nanite.ShowMeshDrawEvents 1", "split fixed-function and programmable raster "
-                "bins in ProfileGPU; needed only up to 5.4 (OZ24 [00:29:52])"),
+    # on the numbers. Mode names Overview, EvaluateWPO, PixelProgrammable and Overdraw are in
+    # the mode list; r.Nanite.ShowMeshDrawEvents (needed up to 5.4, OZ24 [00:29:52]) no longer
+    # exists.
+    "nanite": [
                ("ProfileGPU", "Nanite VisBuffer and base pass against their budgets (OZ24 [00:29:18])"),
                ("r.Nanite.Visualize EvaluateWPO", "vertex-programmable content (OZ24 [00:31:00]; "
-                "FFW [00:16:14]) [verify mode name and colours]"),
+                "FFW [00:16:14]); colors not yet read on screen"),
                ("r.Nanite.Visualize PixelProgrammable", "masked, PDO, dynamic displacement "
-                "(OZ24 [00:31:34]) [verify mode name]"),
+                "(OZ24 [00:31:34])"),
                ("r.Nanite.Visualize.PixelProgrammableVisMode 1", "split masked from PDO "
-                "(FFW [00:18:38]) [verify values]"),
+                "(FFW [00:18:38]); values 0 all, 1 masked, 2 PDO, 3 dynamic displacement"),
                ("NaniteStats", "helper lanes near zero; shading bins total minus empty = draw "
-                "calls (W4R [00:28:20]; OZ24 [00:36:14])"),
-               ("r.Nanite.Visualize Overdraw", "last, as a locator only (OZ24 [00:32:13]) "
-                "[verify mode name]"),
-               ("r.Nanite.Visualize 0", "restore [verify]")],
+                "calls (W4R [00:28:20]; OZ24 [00:36:14]); a console command"),
+               ("r.Nanite.Visualize Overdraw", "last, as a locator only (OZ24 [00:32:13])"),
+               ("r.Nanite.Visualize 0", "restore: a name that is not a mode leaves none active "
+                "(NaniteVisualizationData.cpp); not yet run on screen")],
     # Async compute is an optimization to A/B per feature (W4R [00:20:42] [00:21:48]); the
-    # per-feature cvars come from the Lumen performance doc (LVP) and W4R's agent notes [verify].
+    # per-feature cvars come from the Lumen performance doc (LVP) and W4R's agent notes; all
+    # six exist on 5.9.0.
     "async_ab": [("r.RDG.AsyncCompute", "print: global switch; 0 only to attribute passes"),
                  ("r.Lumen.AsyncCompute", "print"), ("r.LumenScene.Lighting.AsyncCompute", "print"),
                  ("r.Lumen.DiffuseIndirect.AsyncCompute", "print"),
                  ("r.Lumen.Reflections.AsyncCompute", "print: moving reflections back to graphics "
                   "saved time in the Witcher demo (W4R [00:21:48])"),
-                 ("r.SkinCache.AsyncCompute", "print [verify]")],
-    "camera_cut": [("r.Nanite.PrimeHZB", "print: 5.7 experimental HZB priming after cuts [verify]"),
+                 ("r.SkinCache.AsyncCompute", "print")],
+    "camera_cut": [("r.Nanite.PrimeHZB", "print: HZB priming after cuts (5.7); values 0 "
+                    "off (default), 1 only when no HZB exists, 2 always"),
                    ("r.Nanite.Visualize Overdraw", "screenshot the frame after the cut "
-                    "(W4R [00:44:44] [00:45:16]) [verify mode name]")],
+                    "(W4R [00:44:44] [00:45:16])")],
     "foliage": [("sg.FoliageQuality", "print: drives the density cvars below (FFW [00:33:18])"),
                 ("foliage.DensityScale", "print: only foliage types with Enable Density Scaling, "
                  "non-colliding types only (FFW [00:32:48] [00:35:58])"),
@@ -523,11 +567,14 @@ STAT_SEQUENCES = {
     # ABA: a.Budget.Enabled is on by default and throttles only skeletal mesh components that
     # are registered with the budgeter (Enable Animation Budget node, Auto Register); Epic's
     # anim docs say use it instead of URO (animbp-architecture-performance doc).
+    # a.Budget.* exist only with the Animation Budget Allocator plugin enabled: a Blank project has
+    # neither name (5.8.3 and 5.9.0).
     "animation": [("a.Budget.Enabled", "print: on by default; does nothing without budgeted "
-                   "components (anim docs)"),
+                   "components (anim docs); needs the Animation Budget Allocator plugin"),
                   ("a.Budget.Debug.Enabled 1", "ABA debug overlay, not the switch (anim docs)")],
     "niagara": [("stat NiagaraOverview", "GT Concurrent, GT, RT totals (NIA [00:04:41])"),
-                ("fx.Niagara.Debug.Hud Enabled=1 OverviewEnabled=1", "debug HUD, GPU compute")],
+                ("fx.Niagara.Debug.Hud Enabled=1 OverviewEnabled=1", "debug HUD, GPU compute; "
+                 "a console command, so SearchCVars does not list it")],
     "streaming": [("stat levels", "level states and load times (STAT)"),
                   ("stat streaming", "texture pool vs required (OZ24 [00:06:55])"),
                   ("s.UseUnifiedTimeBudgetForStreaming", "print: 5.6 Experimental, off by "
@@ -537,8 +584,11 @@ STAT_SEQUENCES = {
     "hitch": [("stat default", "a stat group must be active (rn58)"),
               ("snapshothitches -start", "trace snapshot + screenshot per hitch"),
               ("snapshothitches -stop", "at the end of the route")],
-    "pso": [("stat PSOPrecache", "Missed and Too late near zero (PSO doc)")],
-    "memory": [("memreport -full", "text snapshot for diffs [verify output folder]")],
+    # PSO precache validation (stat group and r.PSOPrecache.Validation) is compiled out of editor
+    # builds (PSO_PRECACHING_VALIDATE needs !WITH_EDITOR): packaged builds only.
+    "pso": [("stat PSOPrecache", "Missed and Too late near zero (PSO doc); packaged builds")],
+    "memory": [("memreport -full", "text snapshot for diffs; written under "
+                "Saved/Profiling/MemReports/ (source)")],
     "scalability_readback": [(n, "prints value and LastSetBy (SCAL)") for n in (
         "sg.ViewDistanceQuality", "sg.ShadowQuality", "sg.GlobalIlluminationQuality",
         "sg.ReflectionQuality", "sg.EffectsQuality", "sg.FoliageQuality",
@@ -554,12 +604,37 @@ def stat_sequence(stage):
     return [c for c, _ in STAT_SEQUENCES[stage]]
 
 
+def lumen_delta_sequence(gi_before, reflections_before):
+    """The lumen_delta stage with restore commands for the values printed first (never a
+    hard-coded 1: that would switch Lumen on in a project that had it off)."""
+    return ["r.DynamicGlobalIlluminationMethod 0", "r.ReflectionMethod 0",
+            "r.DynamicGlobalIlluminationMethod %s" % gi_before,
+            "r.ReflectionMethod %s" % reflections_before]
+
+
+_CSV_LOG_RE = re.compile(r"Writing CSV to file\s*:\s*(.+?\.csv(?:\.gz)?)\s*$", re.M)
+
+
+def csv_path_from_log(log_text, binary_dir=None):
+    """The CSV profiler file named in a run log ('Writing CSV to file : <path>'). The
+    path can be relative to the binary's folder (Engine/Binaries/Mac for the editor binary):
+    pass binary_dir to resolve it. Returns the last one, or None."""
+    found = _CSV_LOG_RE.findall(log_text or "")
+    if not found:
+        return None
+    p = found[-1].strip().strip('"')
+    if binary_dir and not os.path.isabs(p):
+        p = os.path.normpath(os.path.join(binary_dir, p))
+    return p
+
+
 # ---------------------------------------------------------------- A/B plans (one variant a run)
 # Async compute is an optimization to A/B per content, not a switch: about 1.5 ms saved overall
 # in the Witcher 4 demo, yet moving Lumen reflections back to graphics saved more, because a
 # queue with nothing to overlap only adds cost (W4R [00:20:42] [00:21:48] [00:22:21]; LVP says
 # run all of Lumen async when Screen Probe Gather cannot overlap reflections). Cvar names from
-# LVP and W4R's agent notes [verify on 5.8]. Baseline = the engine's current state.
+# LVP and W4R's agent notes; all exist on 5.9.0. Baseline = the engine's current
+# state.
 ASYNC_AB_VARIANTS = {
     "global_off": {"r.RDG.AsyncCompute": 0},
     "lumen_all_off": {"r.Lumen.AsyncCompute": 0},
@@ -571,7 +646,8 @@ ASYNC_AB_VARIANTS = {
 
 # Experimental 5.6 streaming helpers: off by default, A/B only, never the shipped fix while
 # Experimental (HITCH [00:12:30] [00:22:56]); async physics state pays only when workers have
-# spare cycles (W4S [00:18:16]). Names from the 5.6 release notes via W4S [verify on 5.8].
+# spare cycles (W4S [00:18:16]). Names from the 5.6 release notes via W4S; all exist on 5.9.0,
+# default off.
 STREAMING_AB_VARIANTS = {
     "unified_budget": {"s.UseUnifiedTimeBudgetForStreaming": 1},
     "async_physics_state": {"p.Chaos.EnableAsyncInitBody": 1,
@@ -758,6 +834,78 @@ def load_frames(path):
     return normalize_frames(list(csv.DictReader(io.StringIO(text))))
 
 
+# CSV profiler counters that explain a change better than frame time on a noisy machine (all
+# present in -game captures on a Mac, 5.9.0 and 5.8.3). GPU/<pass> columns appear only with
+# r.GPUCsvStatsEnabled=1 (default 0). RHI/DrawCalls, RHI/PrimitivesDrawn and DrawCall/* read 0
+# on Metal in that run, even with GPU CSV stats on: count primitives with GPUSceneInstanceCount.
+CSV_COUNTERS = ("FrameTime", "GameThreadTime", "RenderThreadTime", "RHIThreadTime", "GPUTime",
+                "GPUSceneInstanceCount", "LightCount/All", "LightCount/UpdatedShadowMaps",
+                "TextureStreaming/NonStreamingMips", "TextureStreaming/StreamingPool",
+                "MemoryFreeMB", "RHI/DrawCalls", "RHI/PrimitivesDrawn")
+CSV_BREAKDOWN_PREFIXES = ("GPU/", "Exclusive/RenderThread/", "Exclusive/GameThread/")
+
+
+def _csv_parsed(path_or_parsed):
+    if isinstance(path_or_parsed, dict) and "rows" in path_or_parsed:
+        return path_or_parsed
+    st = toolkit("ue_stat")
+    if st is None:
+        raise RuntimeError("ue_stat (<skills>/scenario-unreal-expert/scripts) is needed for CSV profiler files")
+    # parse_csv_profile reads a string that names no file as CSV text: a mistyped path would give an
+    # all-null table instead of an error.
+    is_text = isinstance(path_or_parsed, str) and "\n" in path_or_parsed
+    if not is_text and not os.path.isfile(path_or_parsed):
+        raise OSError("no such file: %s" % path_or_parsed)
+    return st.parse_csv_profile(path_or_parsed)
+
+
+def _median(vals):
+    vals = sorted(v for v in vals if isinstance(v, (int, float)))
+    if not vals:
+        return None
+    m = len(vals) // 2
+    return vals[m] if len(vals) % 2 else (vals[m - 1] + vals[m]) / 2.0
+
+
+def csv_counters(path_or_parsed, columns=CSV_COUNTERS, tail=None):
+    """Median of each CSV profiler column over the last `tail` frames (all when None);
+    None for a column the file lacks or that holds no number there. Skip boot frames with tail
+    (the first frames after a -csvCaptureFrames boot capture include level load)."""
+    p = _csv_parsed(path_or_parsed)
+    rows = p["rows"][-tail:] if tail else p["rows"]
+    medians = {c: _median(r.get(c) for r in rows) if c in p["columns"] else None for c in columns}
+    return {c: None if m is None else round(m, 3) for c, m in medians.items()}
+
+
+def csv_breakdown(path_or_parsed, prefixes=CSV_BREAKDOWN_PREFIXES, tail=None, n=15, min_ms=0.15):
+    """The n largest per-frame medians among columns starting with `prefixes` (GPU passes,
+    render and game thread exclusive scopes, including EventWait/* waits)."""
+    p = _csv_parsed(path_or_parsed)
+    rows = p["rows"][-tail:] if tail else p["rows"]
+    out = []
+    for c in p["columns"]:
+        if c.startswith(tuple(prefixes)):
+            m = _median(r.get(c) for r in rows)
+            if m is not None and m >= min_ms:
+                out.append((c, round(m, 3)))
+    out.sort(key=lambda x: -x[1])
+    return out[:n]
+
+
+def csv_step_table(steps, columns=CSV_COUNTERS, tail=None):
+    """[(label, csv path or parsed)] to rows of csv_counters plus each step's ratio to the
+    first step, for a before/after table built from counters and ratios."""
+    rows, base = [], None
+    for label, src in steps:
+        c = csv_counters(src, columns, tail)
+        if base is None:
+            base = c
+        ratio = {k: (round(v / base[k], 3) if isinstance(v, (int, float)) and base.get(k)
+                     else None) for k, v in c.items()}
+        rows.append({"label": label, "values": c, "ratio_to_first": ratio})
+    return rows
+
+
 def percentile(values, q):
     """Linear-interpolated percentile (q in 0..100) of a list of numbers; None when empty."""
     vals = sorted(v for v in values if v is not None)
@@ -812,6 +960,8 @@ def diagnose_bound(frames, target_ms=16.67, vsync=None, context=None):
       * Every stage well under Frame means waits or unattributed time: open a trace (KEN).
       * VSync on quantizes Frame to 16.7/33.3: the gap is read from the stages, and the
         measurement should be redone with r.VSync 0 (STAT: display-bound; TL part 3).
+      * A thread whose value never changes over 10 frames or more is listed in "stale"; with a
+        stale game thread the bound stays "unknown".
     context: {"dynres_locked": bool, "editor": bool, "mac_proxy": bool, "async_compute": str}
     """
     context = context or {}
@@ -834,6 +984,21 @@ def diagnose_bound(frames, target_ms=16.67, vsync=None, context=None):
             b = max(vals, key=vals.get)
             counts[b] = counts.get(b, 0) + 1
     res["per_frame_bound"] = counts
+    # Outside PIE a 5.9.0 editor repeats one GameThreadTime on every CSV row (0 on 361 rows in one
+    # capture): the reading is not a measurement, and a verdict without that thread is a guess.
+    stale = []
+    for t in THREADS:
+        vals = [f[t] for f in frames if f[t] is not None]
+        if len(vals) >= 10 and len(set(vals)) == 1:
+            stale.append(t)
+    if stale:
+        res["stale"] = stale
+        res["caveats"].append("%s never changes over %d frames: stale. Capture in PIE, or in a "
+                              "-game or packaged run" % (", ".join(stale), len(frames)))
+    if "game" in stale:
+        res["gap_ms"] = round(fmed - target_ms, 3)
+        res["next"] = {"capture": "budget", "stat_sequence": "triage"}
+        return res
     if not meds:
         res["caveats"].append("frame times only: capture stat unit threads (CSV profiler or "
                               "a lean trace) before choosing a direction")
@@ -870,6 +1035,14 @@ def diagnose_bound(frames, target_ms=16.67, vsync=None, context=None):
                            and bound in ("gpu", "rhit")):
         res["caveats"].append("GPU and RHIT follow Frame and can look alike in stat unit: "
                               "confirm on the RHI and GPU tracks in Insights (STAT; KEN)")
+    if (bound == "draw" and "gpu" in meds and meds["gpu"] > target_ms
+            and meds["gpu"] >= 0.85 * meds["draw"]):
+        res["caveats"].append(
+            "render thread and GPU within 15%% (%.1f vs %.1f ms): the render thread can be "
+            "waiting on the GPU or on its own tasks. Read the CSV columns Exclusive/RenderThread/* "
+            "and Exclusive/RenderThread/EventWait/* (or an Insights trace) before calling it "
+            "render-bound; on a 5.8.3 run the 42 ms render thread was 26 ms of "
+            "EventWait/Shadows while GPU/ShadowDepths took 32 ms [added]" % (meds["draw"], meds["gpu"]))
     if res["also_over"]:
         res["caveats"].append("more than one stage over budget: each needs its own 16.6 ms "
                               "(W4R [00:05:17]); fix the bound first, then re-classify")
@@ -944,8 +1117,7 @@ def camera_cut_spikes(frames, cut_frames, target_ms=16.67, key="gpu", window=2, 
 
 # =========================================================================== C. traces
 WAIT_MARKERS = ("idle", "wait", "frame sync", "framesync", "stall", "sleep")
-# Names seen on KEN's slides; the substring rule above catches their variants [verify in a
-# 5.8 trace]: "Game thread idle time", "Frame Sync Time", "GameThreadWaitForTask",
+# Names seen on KEN's slides; the substring rule above catches their variants: "Game thread idle time", "Frame Sync Time", "GameThreadWaitForTask",
 # "WaitForTasks", "WaitUntilTasksComplete", "Tasks::Wait", "FTaskBase::WaitImpl_StateChange".
 CONTAINER_TIMERS = ("FEngineLoop::Tick", "EngineLoop", "Frame", "GameThread", "RenderingFrame",
                     "RenderThread", "UGameEngine::Tick", "UWorld_Tick", "World Tick Time",
@@ -976,7 +1148,7 @@ def thread_kind(name):
 
 # Hitch signatures, checked in this order (a blocking load outranks what it triggers).
 # Names on screen in the talks carry the source; [added] names are engine knowledge to
-# confirm in a 5.8 trace.
+# confirm in a trace.
 HITCH_SIGNATURES = [
     {"id": "blocking_load", "match": ("FlushAsyncLoading", "LoadPackageInternal",
                                       "StaticLoadObjectInternal", "LoadClassAsset_Blocking",
@@ -1054,9 +1226,9 @@ def _pick(norm, field, conv=_num):
 
 
 def normalize_trace(records, time_unit="s", duration_unit="ms"):
-    """TraceQuery-like records to {"timers", "frames", "bookmarks", "counters"}.
+    """Trace JSONL records to {"timers", "frames", "bookmarks", "counters"}.
 
-    The 5.8 TraceQuery JSONL schema is not documented in the saved sources [verify]: run
+    The JSONL schema varies by exporter [verify]: run
     `schema_probe()` on real output first, then set time_unit / duration_unit ("s", "ms",
     "us", "ns"). Records are classified by a type/kind field (frame, bookmark, counter,
     anything else = timer) or by their keys."""
@@ -1124,7 +1296,7 @@ def _assign_frames(timers, frames, bookmarks):
 
 
 def load_trace(path, time_unit="s", duration_unit="ms"):
-    """TraceQuery JSONL records through ue_stat.parse_jsonl if present, else line by line;
+    """Trace JSONL records through ue_stat.parse_jsonl if present, else line by line;
     then normalize_trace (this module's schema aliases and units)."""
     records = _ue_stat_records(path)
     if records is None:
@@ -1147,7 +1319,7 @@ def load_trace(path, time_unit="s", duration_unit="ms"):
 
 def schema_probe(path, n=200):
     """Keys, value types and examples in the first n JSONL records, with a guess of which
-    alias each key maps to. Run this on real 5.8 TraceQuery output before trusting
+    alias each key maps to. Run this on a new exporter's output before trusting
     load_trace (schema [verify])."""
     keys, kinds = {}, {}
     count = 0
@@ -1180,6 +1352,148 @@ def schema_probe(path, n=200):
             "keys": {k: {"count": v["count"], "types": sorted(v["types"]),
                          "example": v["example"], "maps_to": alias_of.get(k)}
                      for k, v in keys.items()}}
+
+
+# --------------------------------------------------------------- Unreal Insights CLI exports
+# Export run on 5.9.0 and 5.8.3. Launcher installs ship UnrealInsights and no TraceQuery binary, so .utrace files
+# are read by Insights itself with no window (-NoUI -AutoQuit) and its TimingInsights.Export*
+# console commands, several per run through a response file (-ExecOnAnalysisCompleteCmd="@=<file>",
+# one command per line). A .csv output name gives comma-separated text, anything else
+# tab-separated. Times are in seconds.
+INSIGHTS_EVENT_COLUMNS = ("ThreadName", "TimerName", "StartTime", "EndTime", "Duration", "Depth")
+INSIGHTS_FRAME_TIMER = "FEngineLoop::Tick"  # GameThread depth 0, one per game frame
+
+
+def insights_binary(engine_dir):
+    """Path of the Unreal Insights executable inside an engine install (Mac app bundle, or
+    the Windows/Linux binary)."""
+    base = os.path.join(engine_dir, "Engine", "Binaries")
+    for p in (os.path.join(base, "Mac", "UnrealInsights.app", "Contents", "MacOS",
+                           "UnrealInsights"),
+              os.path.join(base, "Win64", "UnrealInsights.exe"),
+              os.path.join(base, "Linux", "UnrealInsights")):
+        if os.path.isfile(p):
+            return p
+    return None
+
+
+def insights_export_plan(utrace, out_dir, threads=("GameThread", "RenderThread"),
+                         columns=INSIGHTS_EVENT_COLUMNS, statistics=True, counters=True):
+    """Response-file text, argument list and output paths for one silent Insights export of
+    a .utrace: threads list, timing events of `threads`, optional per-timer statistics and
+    counter list. Run with insights_export(), or pass `args` to the Insights binary."""
+    out = {"threads": os.path.join(out_dir, "threads.csv"),
+           "events": os.path.join(out_dir, "events.csv")}
+    # Run on 5.9.0: these commands cut an unquoted path at the first space, write to the cut name and
+    # still exit with 0. ExportCounters differs: it takes the rest of the line, quotes included.
+    lines = ['TimingInsights.ExportThreads "%s"' % out["threads"],
+             'TimingInsights.ExportTimingEvents "%s" -columns=%s -threads=%s'
+             % (out["events"], ",".join(columns), ",".join(threads))]
+    if statistics:
+        out["timers"] = os.path.join(out_dir, "timer_stats.csv")
+        lines.append('TimingInsights.ExportTimerStatistics "%s" -threads=%s'
+                     % (out["timers"], ",".join(threads)))
+    if counters:
+        out["counters"] = os.path.join(out_dir, "counters.csv")
+        lines.append("TimingInsights.ExportCounters " + out["counters"])
+    rsp = os.path.join(out_dir, "insights_export.rsp")
+    log = os.path.join(out_dir, "insights_export.log")
+    args = ['-OpenTraceFile=%s' % utrace, '-ABSLOG=%s' % log, "-AutoQuit", "-NoUI",
+            '-ExecOnAnalysisCompleteCmd=@=%s' % rsp, "-log"]
+    return {"rsp": rsp, "rsp_text": "\n".join(lines) + "\n", "args": args, "log": log,
+            "outputs": out}
+
+
+def insights_export(insights_bin, utrace, out_dir, timeout_s=900, **kw):
+    """Run insights_export_plan() with no window and wait (agent side). Each run writes to a new
+    folder export_* under out_dir, so it replaces no file, never reads an earlier export as this one
+    and can run beside another. Returns the plan with "dir" (that folder), "rc" and "exported" (the
+    'Exported N ...' log lines): take the paths from "outputs". Raises OSError when the run fails
+    or an output is missing. Only the counter list may be absent: "counters" is then None."""
+    import subprocess
+    import tempfile
+    if not os.path.isfile(utrace):
+        raise OSError("no such file: %s" % utrace)
+    os.makedirs(out_dir, exist_ok=True)
+    run_dir = tempfile.mkdtemp(prefix="export_", dir=os.path.abspath(out_dir))
+    plan = insights_export_plan(utrace, run_dir, **kw)
+    plan["dir"] = run_dir
+    with open(plan["rsp"], "x", encoding="utf-8") as f:
+        f.write(plan["rsp_text"])
+    p = subprocess.run([insights_bin] + plan["args"], stdout=subprocess.DEVNULL,
+                       stderr=subprocess.DEVNULL, timeout=timeout_s)
+    plan["rc"] = p.returncode
+    try:
+        with open(plan["log"], "r", encoding="utf-8", errors="replace") as f:
+            plan["exported"] = [ln.split("]", 2)[-1].strip() for ln in f if "Exported " in ln]
+    except OSError:
+        plan["exported"] = []
+    missing = [k for k, p in plan["outputs"].items() if not os.path.isfile(p)]
+    if "counters" in missing:
+        missing.remove("counters")
+        plan["outputs"]["counters"] = None
+    if plan["rc"] != 0 or missing:
+        raise OSError("Insights export failed (exit code %s, not written: %s): read %s"
+                      % (plan["rc"], ", ".join(missing) or "none", plan["log"]))
+    return plan
+
+
+def _delimited_rows(path):
+    import csv
+    with open(path, "r", encoding="utf-8", errors="replace", newline="") as f:
+        head = f.readline()
+        f.seek(0)
+        delim = "\t" if head.count("\t") > head.count(",") else ","
+        for row in csv.DictReader(f, delimiter=delim):
+            yield row
+
+
+def load_insights_events(path, frame_timer=INSIGHTS_FRAME_TIMER, frame_thread="GameThread"):
+    """Insights ExportTimingEvents output (columns INSIGHTS_EVENT_COLUMNS, seconds) to the
+    same {"timers", "frames", "bookmarks", "counters"} shape as normalize_trace(), so
+    analyze_trace() reads it. Game frames are the depth-0 `frame_timer` scopes on
+    `frame_thread`. Raises ValueError on another export (timer statistics, say) and on a file with
+    no game frame: an empty analysis reads like a clean one."""
+    timers, frames = [], []
+    for r in _delimited_rows(path):
+        if not timers and not ({"TimerName", "Timer"} & set(r)
+                               and ({"Duration"} <= set(r) or {"StartTime", "EndTime"} <= set(r))):
+            raise ValueError("%s is not an ExportTimingEvents file: columns %s" % (path, list(r)))
+        name = r.get("TimerName") or r.get("Timer") or ""
+        thread = r.get("ThreadName") or r.get("Thread") or "GameThread"
+        start, end = _num(r.get("StartTime")), _num(r.get("EndTime"))
+        dur = _num(r.get("Duration"))
+        if dur is None and start is not None and end is not None:
+            dur = end - start
+        depth = _num(r.get("Depth"))
+        depth = int(depth) if depth is not None else None
+        if name == frame_timer and thread == frame_thread and depth in (0, None):
+            frames.append({"index": len(frames), "start": start, "end": end,
+                           "ms": (dur or 0.0) * 1000.0, "type": "game"})
+        timers.append({"name": name, "thread": thread, "kind": thread_kind(thread),
+                       "frame": None, "start": start, "end": end,
+                       "ms": (dur or 0.0) * 1000.0, "depth": depth, "excl": None})
+    if not frames:
+        raise ValueError("%s has no %s scope on %s: export the GameThread timing events"
+                         % (path, frame_timer, frame_thread))
+    _assign_frames(timers, frames, [])
+    return {"timers": timers, "frames": frames, "bookmarks": [], "counters": []}
+
+
+def load_timer_statistics(path):
+    """Insights ExportTimerStatistics output to rows {name, count, incl_ms, excl_ms, incl_max_ms,
+    incl_avg_ms, incl_med_ms}, sorted by inclusive total. Columns: Name, Count,
+    C.Avg, Incl, I.Min, I.Max, I.Avg, I.Med, Excl, E.Min, E.Max, E.Avg, E.Med (seconds)."""
+    rows = []
+    for r in _delimited_rows(path):
+        def ms(k):
+            v = _num(r.get(k))
+            return v * 1000.0 if v is not None else None
+        rows.append({"name": r.get("Name"), "count": int(_num(r.get("Count")) or 0),
+                     "incl_ms": ms("Incl"), "excl_ms": ms("Excl"), "incl_max_ms": ms("I.Max"),
+                     "incl_avg_ms": ms("I.Avg"), "incl_med_ms": ms("I.Med")})
+    rows.sort(key=lambda x: -(x["incl_ms"] or 0.0))
+    return rows
 
 
 def _exclusive_times(tlist):
@@ -1398,7 +1712,7 @@ def analyze_trace(trace, target_ms=16.67, hitch_ms=None, count_names=("LineTrace
     if uncl:
         advice.append("%d over-budget frame(s) match no signature (first: %s): run a sampling "
                       "profiler alongside Insights (Superluminal or PIX on Windows, Instruments "
-                      "Time Profiler on a Mac, the platform tools on consoles; the 5.8 Insights "
+                      "Time Profiler on a Mac, the platform tools on consoles; the Insights "
                       "StackSampling channel is Windows only) (NORSE [00:17:30]; MOB [00:07:05]; "
                       "INS)" % (len(uncl), uncl[:5]))
     if game_wait and game_wait["median_ms"] > 0:
@@ -1413,7 +1727,7 @@ def analyze_trace(trace, target_ms=16.67, hitch_ms=None, count_names=("LineTrace
             "render_over_frames": r_over, "game_wait": game_wait, "advice": advice}
 
 
-# Spawn timers (HITCH [00:24:36] [00:25:29]; names [added], confirm in a 5.8 trace).
+# Spawn timers (HITCH [00:24:36] [00:25:29]; names [added], confirm in a trace).
 SPAWN_TIMERS = ("SpawnActor", "FinishSpawning", "PostSpawnInitialize")
 
 
@@ -1591,7 +1905,7 @@ FEATURE_CHECKS = [
          "unified budget and async physics state as A/B only: ab_plan(STREAMING_AB_VARIANTS) "
          "(W4S [00:15:29] [00:23:55]; HITCH [00:12:30] [00:22:56])",
          "Simple Streamable Asset Manager, worth it even without FastGeo (W4S [00:40:11])",
-         "per-cell cost in World Partition Insights (Spatial Profiler, 5.8) (TL part 2)"]},
+         "per-cell cost in World Partition Insights (Spatial Profiler) (TL part 2)"]},
     {"key": "streaming_latency_frames", "budget": None, "unit": "frames request to visible",
      "measure": "streaming source request to cell visible, on a top-speed traversal with the "
                 "source blocking on slow loading (W4S [00:33:26] [00:35:08])",
@@ -1613,7 +1927,7 @@ FEATURE_CHECKS = [
                 "incremental reachability spreads cost and hides growth: A/B only "
                 "(HITCH [00:41:56])"]},
     {"key": "uobjects", "budget": 500000, "unit": "objects",
-     "measure": "obj list -countsort or the 5.8 UObject Count trace counter",
+     "measure": "obj list -countsort or the UObject Count trace counter",
      "owner": "scenario-unreal-gameplay", "source": "HITCH [00:39:06]; NORSE [00:15:51]",
      "levers": ["static mesh actors into ISM, Packed Level Actors or FastGeo; stream only what "
                 "is around the player (HITCH [00:38:31])"]},
@@ -1700,7 +2014,7 @@ def nanite_triage(m):
                   "OZ24 [00:31:00]; OZ26 [00:37:47] [00:38:17]", "scenario-unreal-materials")
             _step(steps, "pixel_programmable_view", "Pixel Programmable view, then "
                   "PixelProgrammableVisMode to split masked from PDO: masked to opaque where the "
-                  "mesh follows the leaf, remove PDO, Pixel Programmable Distance (5.8 foliage "
+                  "mesh follows the leaf, remove PDO, Pixel Programmable Distance (since 5.8 foliage "
                   "types; pops on loose silhouettes)",
                   "OZ24 [00:31:34]; FFW [00:18:38] [00:21:43] [00:25:31] [00:30:49]",
                   "scenario-unreal-materials")
@@ -1718,7 +2032,7 @@ def nanite_triage(m):
         n = (sb - eb) if (sb is not None and eb is not None) else None
         _step(steps, "shading_bins", "NaniteStats non-empty shading bins%s are the draw calls: "
               "vary with Custom Primitive Data and per-instance custom data, globals through an "
-              "MPC, 5.8 per-instance usage flags; if bins are few, the materials are expensive"
+              "MPC, per-instance usage flags; if bins are few, the materials are expensive"
               % ((" (%d)" % n) if n is not None else ""),
               "OZ24 [00:36:14] [00:36:46]; OZ26 [00:38:48] [00:39:20]", "scenario-unreal-materials")
     if m.get("helper_lanes"):
@@ -1759,7 +2073,7 @@ def vsm_triage(s):
         if si >= di:
             _step(steps, "static_invalidation", "static pages invalidated: content cached as "
                   "static keeps changing: WPO foliage without a WPO disable distance (past it, "
-                  "objects return to static caching), Nanite LOD-delta invalidations (5.8 "
+                  "objects return to static caching), Nanite LOD-delta invalidations (since 5.8 "
                   "r.Shadow.Virtual.DeferredInvalidationBudget, default infinite)",
                   "OZ24 [00:43:59] [00:44:33] [00:48:59]; TL part 2", "scenario-unreal-world-building")
         else:
@@ -1806,8 +2120,11 @@ def vsm_triage(s):
 # space after each colon, so the indentation that follows (tree depth) survives.
 _LOG_PREFIX = re.compile(r"^(?:\[[^\]]*\]\[\s*\d+\])?(?:Log\w+: (?:(?:VeryVerbose|Verbose|Log|"
                          r"Display|Warning|Error): )?)?")
-_PGPU_LINE = re.compile(r"^(?P<indent>\s*)(?:(?P<pct>\d+(?:\.\d+)?)%\s*)?(?P<ms>\d+(?:\.\d+)?)\s*ms\s+"
-                        r"(?P<name>.+?)\s*$")
+_PGPU_LINE = re.compile(r"^(?P<indent>\s*)(?:(?P<pct>\d+(?:\.\d+)?)%\s*)?(?P<ms>\d+(?:\.\d+)?)\s*ms"
+                        r"(?: \+ (?P<wait>\d+(?:\.\d+)?) Wait)?\s+(?P<name>.+?)\s*$")
+_PGPU_QUEUE = re.compile(r"^(?:GPU Profile for Frame (?P<frame>\d+) - )?(?P<queue>\w[\w ]*?) pipeline "
+                         r"(?P<index>\d+) - GPU (?P<gpu>\d+)\s*$")
+_PGPU_OTHER = re.compile(r"^\d+ Other Child(?:ren)?$")
 _DRAWS = re.compile(r"\s+(\d+)\s+draws?\b.*$")
 
 # (bucket, name substrings, sticky). A sticky bucket keeps its children (Nanite raster inside
@@ -1836,23 +2153,58 @@ GPU_BUCKETS = [
 _STICKY = {b for b, _, s in GPU_BUCKETS if s}
 
 
-def parse_profilegpu(text):
-    """ProfileGPU output from a log into [{"name", "ms", "pct", "depth", "draws"}] in order.
+def _pgpu_table_row(line):
+    """One value row of the ProfileGPU table (the default format): the last cell is the event
+    name (three spaces per level), the last time cell is the inclusive time."""
+    cells = re.split("[|\u2503\u2502]", line.strip())
+    if len(cells) < 4:
+        return None
+    cells, name = cells[1:-2], cells[-2]
+    times = [i for i, c in enumerate(cells) if re.match(r"^\s*\d+(?:\.\d+)?\s*ms\s*$", c)]
+    if not times or not name.strip():
+        return None
+    group = cells[times[-2] + 1 if len(times) > 1 else 0:times[-1] + 1]
+    pct = next((m.group(1) for m in (re.match(r"^\s*(\d+(?:\.\d+)?)%", c) for c in group) if m), None)
+    ints = [int(c) for c in group if re.match(r"^\s*\d+\s*$", c)]
+    return {"name": name.strip(), "ms": float(group[-1].strip()[:-2]),
+            "pct": float(pct) if pct else None, "wait_ms": None,
+            "indent": len(name) - len(name.lstrip()), "draws": ints[0] if len(ints) == 4 else None}
 
-    Tolerant of the classic hierarchy dump ('LogRHI: Warning:    9.8% 1.49ms   Name 12 draws
-    ...', depth = left padding, corrected for the 4-wide percent field) and of the 5.8
-    `r.ProfileGPU.TableFormatting 0` indentation output (TL part 2). The 5.8 layout is
-    [verify] against a real log; only the last dump in the text is returned."""
-    dumps, cur = [], []
+
+def parse_profilegpu(text, queue="Graphics"):
+    """The last ProfileGPU dump of a log as [{"name", "ms", "pct", "wait_ms", "depth", "draws"}],
+    in order, for one queue ("Graphics", "Compute").
+
+    Reads the three layouts: the table 5.9 prints by default, the indented text of
+    `r.ProfileGPU.TableFormatting 0` (only this one prints the graphics pipe waits, on the root
+    and the leaves), and the older 'LogRHI: Warning: 9.8% 1.49ms Name 12 draws' hierarchy.
+    Run on real 5.9.0 logs in the first two layouts."""
+    dumps, cur, cur_queue = [], [], "Graphics"
+
+    def close():
+        if cur:
+            dumps.append((cur_queue, list(cur)))
+            del cur[:]
+
     for raw in (text or "").splitlines():
         line = _LOG_PREFIX.sub("", raw.rstrip("\n"))
         if not line.strip():
             continue
+        head = _PGPU_QUEUE.match(line.strip())
+        if head:
+            close()
+            cur_queue = head.group("queue")
+            continue
+        if line.lstrip()[:1] in "|\u2503":
+            row = _pgpu_table_row(line)
+            if row:
+                cur.append(row)
+            continue
         m = _PGPU_LINE.match(line)
         if not m:
-            if cur and ("Perf marker hierarchy" in raw or "ProfileGPU" in raw):
-                dumps.append(cur)
-                cur = []
+            if "Perf marker hierarchy" in raw or "ProfileGPU" in raw:
+                close()
+                cur_queue = "Graphics"
             continue
         name = _DRAWS.sub("", m.group("name")).strip()
         dm = re.search(r"(\d+)\s+draws?", m.group("name"))
@@ -1860,19 +2212,17 @@ def parse_profilegpu(text):
         pct = m.group("pct")
         if pct and len(pct) < 4:           # "%4.1f" pads 9.8 to " 9.8": not depth
             indent = max(0, indent - (4 - len(pct)))
-        entry = {"name": name, "ms": float(m.group("ms")),
-                 "pct": float(pct) if pct else None, "indent": indent,
-                 "draws": int(dm.group(1)) if dm else None}
+        if _PGPU_OTHER.match(name):        # printed at its parent's indentation
+            indent += 3
+        entry = {"name": name, "ms": float(m.group("ms")), "pct": float(pct) if pct else None,
+                 "wait_ms": float(m.group("wait")) if m.group("wait") else None,
+                 "indent": indent, "draws": int(dm.group(1)) if dm else None}
         if cur and entry["indent"] <= min(e["indent"] for e in cur) and \
                 re.match(r"(?i)^frame\b", name) and any(re.match(r"(?i)^frame\b", e["name"]) for e in cur):
-            dumps.append(cur)
-            cur = []
+            close()
         cur.append(entry)
-    if cur:
-        dumps.append(cur)
-    if not dumps:
-        return []
-    last = dumps[-1]
+    close()
+    last = next((rows for q, rows in reversed(dumps) if q.lower() == queue.lower()), [])
     levels = sorted({e["indent"] for e in last})
     for e in last:
         e["depth"] = levels.index(e["indent"])
@@ -2054,8 +2404,9 @@ def parse_pso_misses(text):
 
 
 def hitch_snapshots(folder):
-    """Files written by `snapshothitches` under Saved/Profiling/Hitches/<process>/, grouped by
-    stem: [{"stem", "trace", "image", "files"}] sorted by name (rn58) [verify naming]."""
+    """Files written by `snapshothitches` under Saved/Profiling/Hitches/<instance id>/, grouped
+    by stem: [{"stem", "trace", "image", "files"}] sorted by name. Run on 5.9.0 and 5.8.3: Frame-<N>.utrace
+    plus Frame-<N>.png per hitch; read each trace with insights_export()."""
     groups = {}
     if not folder or not os.path.isdir(folder):
         return []
@@ -2125,7 +2476,7 @@ def resolution_chain(output_h=2160, secondary_h=1440, primary_min_h=800, primary
 
 def day_one_60fps_cvars(output_h=2160, gen9=True, frame_budget_ms=16.0):
     """The Oztalay day-one 60 fps device profile lines with their sources (OZ26 [00:12:32] to
-    [00:16:18]; W4S; LVP; FFW). Values are the talks'; every key is [verify] on 5.8.
+    [00:16:18]; W4S; LVP; FFW). Values are the talks'; every key exists on 5.9.0.
     Returns [(cvar, value, source)] for `device_profile_block`."""
     chain = resolution_chain(output_h)
     rows = [(g, 2, "OZ26 [00:11:00]: High is the 60 fps level") for g in SG_LEVEL_GROUPS]
@@ -2230,13 +2581,13 @@ def ini_set_key(text, section, key, value):
 
 def day_one_engine_ini():
     """Day-one project defaults for Config/DefaultEngine.ini as [(section, key, value, source)]
-    (OZ26 [00:06:52] [00:07:23] [00:37:15]; HITCH [00:15:58] [00:18:56]). Keys [verify] on 5.8.
+    (OZ26 [00:06:52] [00:07:23] [00:37:15]; HITCH [00:15:58] [00:18:56]). Property names read on 5.9.0.
     The collision default applies to meshes imported after it: batch-update existing meshes to
     Use Simple as Complex and set Nanite fallback settings so complex collision is never built
     from the full Nanite mesh (HITCH [00:15:58]; NORSE [00:38:20]); perf_audit_assets lists them."""
     return [
         ("/Script/Engine.PhysicsSettings", "DefaultShapeComplexity", "CTF_UseSimpleAsComplex",
-         "OZ26 [00:06:52] [00:07:23]: simple by default, complex opted in per asset; key [verify]"),
+         "OZ26 [00:06:52] [00:07:23]: simple by default, complex opted in per asset"),
         ("/Script/Engine.Actor", "DefaultUpdateOverlapsMethodDuringLevelStreaming", "NeverUpdate",
          "HITCH slide [00:18:56]: default OnlyUpdateMovable; opt volumes back in per actor"),
     ]
@@ -2327,7 +2678,7 @@ def compare_runs(before, after, target_ms=16.67, hitch_ms=None, parity=None, cha
                  require_zero_over=True):
     """Before/after proof on the same route, build and hardware, several runs each (NORSE
     [00:29:51]: every bar under the line; W4R: hitches judged apart; OZ26 [00:45:55]: VSync
-    miss percentage). Gates on the AFTER side:
+    miss percentage). Gates on the AFTER side; G1 and G2 judge the worst run, the table the median run:
       G1 every frame at or under target (strict, Ari's 'every line green') or, with
          require_zero_over=False, p99 at or under target [added]
       G2 no hitch frame (> hitch_ms, default two budgets) and zero hitch snapshots if counted
@@ -2355,8 +2706,9 @@ def compare_runs(before, after, target_ms=16.67, hitch_ms=None, parity=None, cha
                       "after_spread": as_, "delta": d, "within_noise": noise})
     row = {r["metric"]: r for r in table}
     gates = []
-    after_max = row["max"]["after"]
-    after_p99 = row["p99"]["after"]
+    worst = {k: max((s[k] for s in sa if s.get(k) is not None), default=None)
+             for k in ("max", "p99", "hitches")}
+    after_max, after_p99 = worst["max"], worst["p99"]
     if require_zero_over:
         g1 = after_max is not None and after_max <= target_ms
         gates.append({"id": "G1", "name": "every frame under budget", "pass": g1,
@@ -2365,7 +2717,7 @@ def compare_runs(before, after, target_ms=16.67, hitch_ms=None, parity=None, cha
         g1 = after_p99 is not None and after_p99 <= target_ms
         gates.append({"id": "G1", "name": "p99 under budget [added]", "pass": g1, "value": after_p99})
     snaps = [s["snapshots"] for s in sa if s.get("snapshots") is not None]
-    hitches = row["hitches"]["after"] or 0
+    hitches = worst["hitches"] or 0
     g2 = hitches == 0 and all(s == 0 for s in snaps)
     gates.append({"id": "G2", "name": "no hitches (frames > %.1f ms, snapshots)" % hitch_ms,
                   "pass": g2, "value": {"hitch_frames": hitches, "snapshots": snaps},
@@ -2546,9 +2898,7 @@ def write_proof_report(comparison, out_dir, title="Performance proof", notes=Non
 
 
 # =========================================================================== G. in-editor
-# Everything below needs the `unreal` module (editor Python). NOT YET RUN IN UNREAL: every
-# class, property and enum name is [verify]; the probe job
-# tests/code/unreal-performance/job_probe_perf.py checks them first.
+# Everything below needs the `unreal` module (editor Python). The audits ran on 5.9.0.
 def _u():
     import unreal  # noqa: F401  (editor only)
     return unreal
@@ -2679,7 +3029,7 @@ def _assets_of(class_path, root="/Game"):
 
 
 def perf_audit_assets(root="/Game"):
-    """Asset settings with a known frame cost (all names [verify]):
+    """Asset settings with a known frame cost (names run on 5.9.0):
       translucent_after_dof: translucency renders after DOF at full output resolution even
         under dynamic resolution (NORSE [00:48:38] [00:49:03])
       default_complex_collision: CTF_USE_DEFAULT keeps per-poly collision from LOD0 or the
@@ -2694,9 +3044,11 @@ def perf_audit_assets(root="/Game"):
         Nanite cluster bounds stay conservative (OZ26 [00:37:47]; W4R [00:23:59])
       tessellation_no_displacement_fade: tessellated materials without Displacement Fade
         (OZ26 [00:38:17])
-    Property names below are candidates [verify]; a row "property_unknown" names the ones the
-    installed engine did not expose, so the probe (P0) can fix them. Generic rules (naming,
-    Nanite on, LODs) belong to ue_audit.audit_assets."""
+      texture_oversized, texture_uncompressed, texture_no_mips, texture_never_streamed: from
+        texture_facts(); a 4096 px uncompressed, unmipped, never-streamed texture added 64 MB
+        of non-streaming memory in a capture, and the lead's ue_audit did not flag it
+    A row "property_unknown" names a property the installed engine did not expose. Generic
+    rules (naming, Nanite on, LODs) belong to ue_audit.audit_assets."""
     u = _u()
     rows = []
     for ad in _assets_of("/Script/Engine.Material", root):
@@ -2751,12 +3103,111 @@ def perf_audit_assets(root="/Game"):
         ns = ad.get_asset()
         if ns.get_editor_property("effect_type") is None:
             rows.append({"rule": "niagara_no_effect_type", "asset": str(ad.package_name)})
+    for t in texture_facts(root):
+        for f in t["findings"]:
+            rows.append({"rule": f, "asset": t["asset"], "size": [t["width"], t["height"]],
+                         "compression": t["compression"], "mip_gen": t["mip_gen"],
+                         "est_bytes": t.get("est_bytes")})
+    return rows
+
+
+# Bytes per pixel of the top mip by compression setting on desktop (BC formats; Mac uses BC
+# like PC). Engine knowledge of the pixel formats behind each setting [added]; estimates, read
+# the real size in the texture editor or `ListTextures` when it matters.
+TEXTURE_BPP = {"TC_DEFAULT": 0.5, "TC_NORMALMAP": 1.0, "TC_MASKS": 0.5, "TC_GRAYSCALE": 1.0,
+               "TC_DISPLACEMENTMAP": 1.0, "TC_VECTOR_DISPLACEMENTMAP": 4.0, "TC_HDR": 8.0,
+               "TC_EDITOR_ICON": 4.0, "TC_ALPHA": 0.5, "TC_DISTANCE_FIELD_FONT": 1.0,
+               "TC_HDR_COMPRESSED": 1.0, "TC_BC7": 1.0, "TC_HALF_FLOAT": 2.0,
+               "TC_LQ": 2.0, "TC_SINGLE_FLOAT": 4.0, "TC_HDR_F32": 16.0}
+UNCOMPRESSED = ("TC_VECTOR_DISPLACEMENTMAP", "TC_HDR", "TC_EDITOR_ICON", "TC_HDR_F32",
+                "TC_SINGLE_FLOAT", "TC_HALF_FLOAT")
+
+
+def _enum_tail(v):
+    s = str(v)
+    m = re.search(r"\.([A-Z0-9_]+):", s) or re.search(r"([A-Z][A-Z0-9_]+)", s)
+    return m.group(1) if m else s
+
+
+def texture_estimate(width, height, compression, mips=True, has_alpha=False):
+    """Estimated resident bytes of a 2D texture: top mip times bytes per pixel, times 4/3 with
+    a mip chain. TC_DEFAULT with alpha is DXT5 (1 byte per pixel)."""
+    bpp = TEXTURE_BPP.get(compression, 4.0)
+    if compression == "TC_DEFAULT" and has_alpha:
+        bpp = 1.0
+    b = width * height * bpp
+    return int(b * 4 / 3 if mips else b)
+
+
+def texture_findings(t, max_size=2048):
+    """Rules for one texture_facts() row: oversized (largest built side, so after Maximum Texture Size
+    and LOD bias, over max_size, the project's choice; 2048 is a common game default [added]), uncompressed format, no mips (no
+    streaming and aliasing at distance), never_stream on a large texture."""
+    out = []
+    side = max(t.get("width") or 0, t.get("height") or 0)
+    built = max(t.get("built_size") or [0])
+    if not built:
+        built = min(side, t.get("max_texture_size") or side)        # 0 = no cap
+    side = max(side, built)
+    if built > max_size:
+        out.append("texture_oversized")
+    if t.get("compression") in UNCOMPRESSED and t.get("lod_group") not in ("TEXTUREGROUP_UI",):
+        out.append("texture_uncompressed")
+    if t.get("mip_gen") == "TMGS_NO_MIPMAPS" and t.get("lod_group") not in ("TEXTUREGROUP_UI",):
+        out.append("texture_no_mips")
+    if t.get("never_stream") and side > 512:
+        out.append("texture_never_streamed")
+    return out
+
+
+def texture_facts(root="/Game", max_size=2048):
+    """Per Texture2D under root: size, compression, mip generation, streaming, LOD group, max
+    texture size, estimated bytes and findings (texture_findings). Run on 5.9.0: the property
+    names below exist on Texture2D (compression_settings, mip_gen_settings, never_stream,
+    lod_group, srgb, max_texture_size; blueprint_get_size_x/y)."""
+    rows = []
+    for ad in _assets_of("/Script/Engine.Texture2D", root):
+        t = ad.get_asset()
+        r = {"asset": str(ad.package_name)}
+        try:
+            r["width"], r["height"] = t.blueprint_get_size_x(), t.blueprint_get_size_y()
+        except Exception:
+            r["width"] = r["height"] = None
+        # Built size: worked out from the source and the settings (engine source, 5.9), so it is right
+        # while the texture rebuilds, when the size above is the one of the default texture.
+        try:
+            bs = t.blueprint_get_built_texture_size()
+            r["built_size"] = [int(bs.x), int(bs.y)]
+        except Exception:
+            r["built_size"] = None
+        for key, prop in (("compression", "compression_settings"), ("mip_gen", "mip_gen_settings"),
+                          ("lod_group", "lod_group")):
+            _, v = _first_prop(t, (prop,))
+            r[key] = _enum_tail(v) if v is not None else None
+        for key, prop in (("never_stream", "never_stream"), ("srgb", "srgb"),
+                          ("max_texture_size", "max_texture_size")):
+            r[key] = _first_prop(t, (prop,))[1]
+        _, alpha = _first_prop(t, ("compression_no_alpha",))
+        if r["built_size"] and all(r["built_size"]):
+            w, h = r["built_size"]
+        else:
+            w, h = r["width"], r["height"]
+            if w and r["max_texture_size"]:
+                f = max(w, h) / float(r["max_texture_size"])
+                if f > 1:
+                    w, h = int(w / f), int(h / f)
+        if w:
+            r["est_bytes"] = texture_estimate(w, h, r["compression"],
+                                              mips=r["mip_gen"] != "TMGS_NO_MIPMAPS",
+                                              has_alpha=alpha is False)
+        r["findings"] = texture_findings(r, max_size)
+        rows.append(r)
     return rows
 
 
 def _first_prop(obj, names):
     """(name, value) of the first readable editor property among candidate names, else
-    (None, None). Candidates exist because several 5.8 Python names are [verify]."""
+    (None, None). Candidates cover names that differ between engine versions."""
     for n in names:
         try:
             return n, obj.get_editor_property(n)
@@ -2796,6 +3247,14 @@ REVIEW_ONLY = {
                                 "(OZ26 [00:37:47])"),
     "tessellation_no_displacement_fade": ("scenario-unreal-materials", "enable Displacement Fade "
                                           "(OZ26 [00:38:17])"),
+    "texture_oversized": ("scenario-unreal-pipeline-automation", "Max Texture Size or a smaller source; "
+                          "check the texture still reads at its largest on-screen size [added]"),
+    "texture_uncompressed": ("scenario-unreal-pipeline-automation", "a compressed setting (Default, "
+                             "Normalmap, Masks) unless the texture needs exact values [added]"),
+    "texture_no_mips": ("scenario-unreal-pipeline-automation", "mips from the texture group, so the "
+                        "texture can stream and does not alias at distance [added]"),
+    "texture_never_streamed": ("scenario-unreal-pipeline-automation", "allow streaming unless it is UI "
+                               "or must stay resident [added]"),
     "shadowed_local_light": ("scenario-unreal-lighting-rendering", "tighter radius, shadows off where "
                              "invisible, ray-traced shadows where characters move "
                              "(ARI22 [00:17:33]; AVW [00:26:25])"),
@@ -2918,7 +3377,11 @@ def _main(argv):
     d.add_argument("--target", type=float, default=16.67)
     d.add_argument("--vsync", action="store_true")
     t = sub.add_parser("trace")
-    t.add_argument("--jsonl", required=True)
+    src = t.add_mutually_exclusive_group(required=True)
+    src.add_argument("--jsonl")
+    src.add_argument("--events", help="Insights ExportTimingEvents .csv")
+    src.add_argument("--utrace", help=".utrace: exported first with the Insights command line")
+    t.add_argument("--engine", help="engine root; default: the newest one ue_env finds")
     t.add_argument("--target", type=float, default=16.67)
     t.add_argument("--time-unit", default="s")
     t.add_argument("--duration-unit", default="ms")
@@ -2938,6 +3401,9 @@ def _main(argv):
     rp.add_argument("--target", type=float, default=16.67)
     rp.add_argument("--changes")
     rp.add_argument("--out", required=True)
+    stp = sub.add_parser("steps")
+    stp.add_argument("--csv", nargs="+", required=True, help="label=path.csv, in order")
+    stp.add_argument("--tail", type=int)
     ck = sub.add_parser("check")
     ck.add_argument("--measured", required=True)
     ck.add_argument("--fps", type=int, default=60)
@@ -2951,7 +3417,24 @@ def _main(argv):
         elif a.cmd == "diagnose":
             out = diagnose_bound(load_frames(a.frames), a.target, vsync=a.vsync)
         elif a.cmd == "trace":
-            an = analyze_trace(load_trace(a.jsonl, a.time_unit, a.duration_unit), a.target)
+            if a.jsonl:
+                tr = load_trace(a.jsonl, a.time_unit, a.duration_unit)
+            elif a.events:
+                tr = load_insights_events(a.events)
+            else:
+                root = a.engine
+                if not root:
+                    ue_env = toolkit("ue_env")
+                    root = ((ue_env.find_engine() if ue_env else None) or {}).get("root")
+                ib = insights_binary(root) if root else None
+                if not ib:
+                    raise OSError("no Unreal Insights binary under %s: pass --engine" % root)
+                x = insights_export(ib, os.path.abspath(a.utrace), os.path.abspath(
+                    a.out or os.path.splitext(a.utrace)[0] + "_export"))
+                tr = load_insights_events(x["outputs"]["events"])
+            an = analyze_trace(tr, a.target)
+            if not an["frames"]:
+                raise ValueError("no usable frame in the trace: nothing to report")
             if a.out:
                 os.makedirs(a.out, exist_ok=True)
                 with open(os.path.join(a.out, "trace_report.md"), "w", encoding="utf-8") as f:
@@ -2975,6 +3458,10 @@ def _main(argv):
             out["verdict"] = c["verdict"]
             print(json.dumps(out, indent=1, default=str))
             return 0 if c["verdict"] == "stable_at_target" else 2
+        elif a.cmd == "steps":
+            pairs = [tuple(x.split("=", 1)) if "=" in x else (os.path.basename(x), x)
+                     for x in a.csv]
+            out = csv_step_table(pairs, tail=a.tail)
         elif a.cmd == "check":
             with open(a.measured, "r", encoding="utf-8") as f:
                 m = json.load(f)

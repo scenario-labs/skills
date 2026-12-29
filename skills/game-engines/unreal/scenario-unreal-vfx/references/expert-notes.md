@@ -1,15 +1,15 @@
 # scenario-unreal-vfx expert notes
 
 Principles and judgment by expert, each with its source id and timestamp (video `[hh:mm:ss]`, doc
-section, or slide frame). Distilled notes live in `notes/niagara/`, `notes/destruction/`,
-`notes/physics/`; full source list in `sources.md`. Items marked [added] are this skill's synthesis,
-not the expert's words. Nothing here has been checked in an installed engine yet.
+section, or slide frame). Full source list in `sources.md`. Items marked [added] are this skill's
+synthesis, not the expert's words. These are the experts' claims: what was run in an engine, and on
+which version, is stated in `procedures.md` and `mcp-niagara.md`.
 
-## Where a strong generalist goes wrong (from the U7 baseline)
+## Where a strong generalist goes wrong (a baseline answer without this skill)
 
-The no-skill answer to U7 (tests/baseline/answers.md) was competent but missed or got wrong: Effect
-Type specifics (Spawn Only, Kill and Clear, instant cull; cap equal to pool size; type cap about 2x
-system cap); reading `stat NiagaraOverview` per thread and on the target core count;
+The no-skill answer to a fireball and destruction brief was competent but missed or got wrong:
+Effect Type specifics (Spawn Only, Kill and Clear, instant cull; cap equal to pool size; type cap
+about 2x system cap); reading `stat NiagaraOverview` per thread and on the target core count;
 `statnamedevents` for Insights; lightweight emitters; Data Channels for repeated impacts and debris;
 the RT dispatch cost of GPU sims (it put a tiny trail on GPU); any value, color or timing rubric
 beyond taste; tying the ring to the gameplay radius. On Chaos it missed Nanite on the GC and
@@ -20,39 +20,37 @@ physical-material heft and the density unit trap, Apply Breaking Linear Velocity
 scriptable. It also stated invented specifics ("capped at 20 events per frame", "stat chaos"). This
 skill carries those deltas.
 
-## What the with-skill answer still missed (U7 blind grade, 2026-09-24)
+## Points an earlier version of this skill missed
 
-`tests/grading/U7_grade.md` scored the v0.1 answer 14/15 and listed 17 expert points it never raised
-plus two internal errors. v0.2 teaches each where the agent meets it (SKILL.md stance, workflow gate
-or mistake row; the procedure named; a check in `scripts/ue_vfx.py`):
+A blind review listed 17 expert points. Each is now taught where the agent meets it (SKILL.md
+stance, step gate or mistake row; the procedure named; a check in `scripts/ue_vfx.py`):
 
-| Missed point                                                                            | Source                                                    | Now taught in                                                             |
-| --------------------------------------------------------------------------------------- | --------------------------------------------------------- | ------------------------------------------------------------------------- |
-| Distance culling stops ticking, not rendering; cull proxies save the tick, not the RT   | Kiraly [00:16:57], [00:18:02]                             | stance; V3, V10 lever table; `lever_check`                                |
-| Budget oscillation and its damping; budgets only on non-critical types                  | Kiraly [00:36:18]-[00:37:21]                              | stance; V3, D7; `budget_verdict`, `budget_oscillation`                    |
-| Anti-strobing: stretch along velocity, motion blur in the head texture                  | Keyser #5 [00:08:13]-[00:08:47]; #2 [00:03:31]-[00:04:04] | stance; V15; `strobe_risk`                                                |
-| Build-up stops at the hit; cause-ordered spawns                                         | Shishido [00:30:00], [00:37:02]                           | stance; V15; `spawn_schedule_verdict`, rubric T7                          |
-| Cluster Crumbling; per-platform removal multiplier                                      | Caillaud [00:10:17], [00:11:56]                           | stance; D1, D6; `gc_recipe_verdict`, `gc_verdict` CRUMBLE                 |
-| Blowout from stacked duplicates; alpha-blended saturated layer behind the additive core | Shishido [00:17:42]-[00:18:14]                            | stance; V16; `duplicate_spawn_check`                                      |
-| Popcorning: opacity fade from mid-life                                                  | Shishido [00:11:24], [00:39:23]-[00:40:00]                | workflow 4; V16; `fade_curve_verdict`                                     |
-| Big, medium, small held over time; 60 / 30 / 10 with the accent at the focal point      | Firsova [00:04:31]-[00:05:05], [00:14:39]-[00:15:14]      | quality gates; V16; `size_classes_series`, `accent_focal_distance`        |
-| Saturation under a correct grayscale                                                    | Keyser #4 [00:15:36]-[00:16:44]; #3 [00:13:32]            | quality gates; V16; `saturation_under_values`, rubric C2                  |
-| Flipbook divides RGB by A; playback fast then slow                                      | Flipbook Baker doc; Trümpler [00:13:08]                   | workflow 4 and 5; V13; `premultiplied_check`, `flipbook_playback_verdict` |
-| Texture import: masks sRGB off, Effects group, size caps                                | Trümpler [00:18:14]-[00:20:05]                            | workflow 5; V5; `audit_vfx_textures`                                      |
-| Interior distance-to-surface bake                                                       | Caillaud t_jy [00:29:14], [00:34:05]                      | workflow 8; D2; recipe `INTERIOR`                                         |
-| Watertight, non-intersecting source mesh                                                | Chaos docs, Best practices                                | workflow 8; D0; `mesh_watertight_check`                                   |
-| Chaos data generation plus component notification before Niagara reads breaks           | Xiao Yue [00:08:42]                                       | workflow 8; D7; `enable_break_events`, recipe `EVENTS_OFF`                |
-| Disable, not sleep, for debris that never wakes                                         | Xiao Yue [00:27:36]-[00:28:45]; Chaos docs                | workflow 8; D8; recipe `DISABLE_NOT_SLEEP`                                |
-| Color-blind value check over green environments                                         | Keyser #3 [00:10:54]-[00:12:03]                           | workflow 9; V16; rubric V6                                                |
-| Anticipation tied to the cast animation                                                 | Keyser #5 [00:08:47]-[00:09:54]; Firsova [00:06:45]       | stance; V15; `WINDUP_NOT_SYNCED`                                          |
+| Missed point                                                                            | Source                                                    | Now taught in                                                          |
+| --------------------------------------------------------------------------------------- | --------------------------------------------------------- | ---------------------------------------------------------------------- |
+| Distance culling stops ticking, not rendering; cull proxies save the tick, not the RT   | Kiraly [00:16:57], [00:18:02]                             | stance; V3, V10 lever table; `lever_check`                             |
+| Budget oscillation and its damping; budgets only on non-critical types                  | Kiraly [00:36:18]-[00:37:21]                              | stance; V3, D7; `budget_verdict`, `budget_oscillation`                 |
+| Anti-strobing: stretch along velocity, motion blur in the head texture                  | Keyser #5 [00:08:13]-[00:08:47]; #2 [00:03:31]-[00:04:04] | stance; V15; `strobe_risk`                                             |
+| Build-up stops at the hit; cause-ordered spawns                                         | Shishido [00:30:00], [00:37:02]                           | stance; V15; `spawn_schedule_verdict`, rubric T7                       |
+| Cluster Crumbling; per-platform removal multiplier                                      | Caillaud [00:10:17], [00:11:56]                           | stance; D1, D6; `gc_recipe_verdict`, `gc_verdict` CRUMBLE              |
+| Blowout from stacked duplicates; alpha-blended saturated layer behind the additive core | Shishido [00:17:42]-[00:18:14]                            | stance; V16; `duplicate_spawn_check`                                   |
+| Popcorning: opacity fade from mid-life                                                  | Shishido [00:11:24], [00:39:23]-[00:40:00]                | step 4; V16; `fade_curve_verdict`                                      |
+| Big, medium, small held over time; 60 / 30 / 10 with the accent at the focal point      | Firsova [00:04:31]-[00:05:05], [00:14:39]-[00:15:14]      | quality gates; V16; `size_classes_series`, `accent_focal_distance`     |
+| Saturation under a correct grayscale                                                    | Keyser #4 [00:15:36]-[00:16:44]; #3 [00:13:32]            | quality gates; V16; `saturation_under_values`, rubric C2               |
+| Flipbook divides RGB by A; playback fast then slow                                      | Flipbook Baker doc; Trümpler [00:13:08]                   | steps 4 and 5; V13; `premultiplied_check`, `flipbook_playback_verdict` |
+| Texture import: masks sRGB off, Effects group, size caps                                | Trümpler [00:18:14]-[00:20:05]                            | step 5; V5; `audit_vfx_textures`                                       |
+| Interior distance-to-surface bake                                                       | Caillaud t_jy [00:29:14], [00:34:05]                      | step 8; D2; recipe `INTERIOR`                                          |
+| Watertight, non-intersecting source mesh                                                | Chaos docs, Best practices                                | step 8; D0; `mesh_watertight_check`                                    |
+| Chaos data generation plus component notification before Niagara reads breaks           | Xiao Yue [00:08:42]                                       | step 8; D7; `enable_break_events`, recipe `EVENTS_OFF`                 |
+| Disable, not sleep, for debris that never wakes                                         | Xiao Yue [00:27:36]-[00:28:45]; Chaos docs                | step 8; D8; recipe `DISABLE_NOT_SLEEP`                                 |
+| Color-blind value check over green environments                                         | Keyser #3 [00:10:54]-[00:12:03]                           | step 9; V16; rubric V6                                                 |
+| Anticipation tied to the cast animation                                                 | Keyser #5 [00:08:47]-[00:09:54]; Firsova [00:06:45]       | stance; V15; `WINDUP_NOT_SYNCED`                                       |
 
-Errors fixed: the v0.1 SKILL.md plan table gave emitters of one system different Effect Types (an
-Effect Type is per system, Kiraly [00:20:16]; now `system_plan` and V1b); procedure D1 tuned a
-threshold array while the workflow chose Material Strength and Connectivity (now one explicit model
-per asset, D1). From the no-skill answer's errors: fixed bounds smaller than a traveling trail
-(`fixed_bounds_check`), strain falloff (avoid, Chaos docs), destroying the projectile under live
-particles (deactivate and let them finish [added]), size-specific called a damage model (it is a
-flag), a debris profile on the whole GC.
+Errors to avoid: giving emitters of one system different Effect Types (an Effect Type is per system,
+Kiraly [00:20:16]; `system_plan`, V1b); tuning a threshold array on an asset that uses Material
+Strength and Connectivity (one explicit model per asset, D1). From the no-skill answer: fixed bounds
+smaller than a traveling trail (`fixed_bounds_check`), strain falloff (avoid, Chaos docs),
+destroying the projectile under live particles (deactivate and let them finish [added]),
+size-specific called a damage model (it is a flag), a debris profile on the whole GC.
 
 ## Adam Kiraly (Senior Technical Artist, Tanglewood Games): Optimizing Niagara, Unreal Fest Orlando 2025 (71c5yv-XeY8)
 
@@ -345,7 +343,7 @@ Names from garbled captions; treat spelling as unverified.
 ## Cedric Caillaud [?]: Non-Destructive Workflows for Chaos Physics, Unreal Fest Orlando 2025 (t_jyTILDYo8)
 
 - Physics setup must be a recipe: hand setup did not survive the Matrix Awakens bridge art update
-  [00:02:12]-[00:02:46]; non-destructive workflows scale quality and make a late "halve the rigid
+  [00:02:12]-[00:02:46]; non-destructive setups scale quality and make a late "halve the rigid
   bodies" a parameter change [00:04:16]-[00:05:24].
 - Dataflow: pull-based, cached per node, variables read-only in the graph and overridable per asset
   [00:08:48]-[00:17:02]; procedural selections over painted ones [00:18:41]-[00:19:47].
@@ -364,10 +362,10 @@ here for handoffs and the review tools they share.
 
 - Game cloth 200 to 600 sim vertices (about 350, 0.5 to 1 ms current gen), PBD, solver from 1 x 1
   (Ciri 2 x 2, under 1 ms on PS5) [00:02:07]-[00:12:33]; `t.OverrideFPS` 60 in PIE for accurate
-  review, 5 to fast-forward [00:29:57] [verify in 5.8]; teleport, then reset, then a one-frame
-  damping spike for pops [00:40:27].
+  review, 5 to fast-forward [00:29:57] (the cvar exists on 5.9.0, default 0); teleport, then reset,
+  then a one-frame damping spike for pops [00:40:27].
 - Eternal Strands: move physical characters with 6-DOF constraint drives (spring:damping about 10:1,
-  a force limit as strength), not forces ("a small rocket in our back") [00:06:19]-[00:15:13]; in
+  a force limit as strength), not forces ("a small rocket in our back") [00:06:19]-[00:15:13]; since
   5.8 evaluate ChaosMover first [added].
 
 ## Disagreements and deciding conditions
