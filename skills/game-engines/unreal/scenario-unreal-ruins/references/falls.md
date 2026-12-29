@@ -65,9 +65,10 @@ forgot a kind.
   dressed blocks make a heap too high at once: one tester's four came out at 0.30 to 0.77 of their
   reach. Bodies of what stood above (lengths of arch, drums, a block of vault, heads of tracery,
   half sunk, no two one way), then blocks, chips, earth. A cone of cubes is the usual failure.
-- **Fewer stones than were lost**: a third by volume at most, people carried off the rest. The
-  height wins over the share. Less on a robbed building: 2 to 9% beside the road and 13 to 23% on
-  its other sides still read true (one chapel, in the engine).
+- **Fewer stones than were lost**: a third by volume at most once years or people have carried off
+  the rest. A fresh fall nobody touched keeps its stone: spread it wider. The height wins over the
+  share. Less on a robbed building: 2 to 9% beside the road and 13 to 23% on its other sides still
+  read true (one chapel, in the engine).
 - **It has its hole in line above it, and its direction.** It lies on the floor where it stopped,
   never on the earth under that floor, and on the ground **as it will be** when earth is to be
   moved: two rows of heaps lay 5 to 9 m under it. Under a stair or a street two heights stand at one

@@ -11,7 +11,8 @@ chapel: two torn gables, never more than two like steps in a row. One tester's t
 sagging clay at 1.5 m: follow page `core` of scenario-unreal-stone, 3. Not made: a sheet of facing
 lost round a corner. Earth, brick and frame in section 6: from sources and reasoning, never built.
 All figures are one project's, for courses of 22 cm (rubble) and 36 to 63 cm (squared): **keep the
-ratio to the course** where yours differ.
+ratio to the course** where yours differ. What a body sets (a robber's 3 m, a free lane, a parapet)
+stays in meters.
 
 ## 1. The plan says where, the trade says how
 

@@ -68,7 +68,7 @@ otherwise, nobody there, years of your choice, a rainy temperate climate. Say so
 11. Look from 20, 40 and 80 m, then at 1.5; lay and walk (trunk page `unreal-runs`).
 
 A building `lived_in` or `worn` takes steps 1, 2, 7 to 9, a little of 10, and 11, and for `worn` the
-bay states of 4. An `abandoned` one takes them all, one leak as its event.
+bay states of 4. An `abandoned` one takes them all; its event is the brief's, else one leak.
 
 ## Pages
 
