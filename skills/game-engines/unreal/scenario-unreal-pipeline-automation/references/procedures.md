@@ -75,7 +75,7 @@ plan = P.plan_imports(
     "/Game/MyGame/Art/Props",
     convention="epic",                         # or "allar", once per project
     dcc_manifest=P.read_dcc_manifest("/abs/maya_out/summary.json"),   # presets: skeletal -> handoff
-    previous=None,                             # after the first run: P.read_json(".../manifest.json") -> skip / reimport
+    previous=None,                             # after the first run: P.read_json(".../manifest.json") (P11)
     policy="PL_PropsImport@1",                 # bump when the preset changes: unchanged files then reimport
     project_root="/Game/MyGame",
     master="/Game/MyGame/MaterialLibrary/M_PropMaster",               # from scenario-unreal-materials
@@ -247,17 +247,20 @@ if not res["ok"]:
 else:
     r = res["result"]
     print(r["summary"])            # status counts, issue ids, Nanite count, collision kinds, classes
-    print(r["report"], r["csv"], r["manifest"], "redirectors left:", r["redirectors_left"])
+    print(r["report"], r["csv"], r["manifest"], "redirectors:", r["redirectors_found"])
 ```
 
 What `run_import_plan` does (`scripts/ue_pipeline.py`; raw engine calls in P3b):
 
 - It waits for the asset registry.
 - Per item, an Interchange import with `is_automated` and the preset in `override_pipelines`. A
-  changed sha1 or policy reimports with the preset passed again: reimport otherwise reuses the stack
-  stored on the asset (Interchange doc).
+  changed source or policy reimports with the preset passed again: reimport otherwise reuses the
+  stack stored on the asset (Interchange doc).
 - It renames to the planned name only if the importer disagreed (I02), and refuses when the name is
-  already taken (I03).
+  already taken (I03). I02 is usual for glTF, which lands in `<file>/StaticMeshes`; a run of three
+  GLB files left no redirector (5.9.0).
+- With Nanite on, the master needs `used_with_nanite`: the masters of scenario-unreal-materials turn
+  the automatic usage flags off, so set the flag before the batch.
 - Textures are imported, then compression, sRGB and texture group are set from the role, and the
   green channel is flipped for `opengl` normals.
 - One instance per slot from the master; texture parameters are set only if the master has them (M04
@@ -913,20 +916,32 @@ over tens of thousands of assets; a few hundred do not need it.
 
 ## P11. Reimport only what changed
 
-Planned offline with `publish_diff`; the reimport passes the preset.
+Planned offline against the last manifest; the reimport passes the preset.
 
 ```python
 old = P.read_json("/abs/runs/2026-09-20/manifest.json")          # written by every run_import_plan
 plan = P.plan_imports(P.scan_sources(EXPORTS), "/Game/MyGame/Art/Props", previous=old,
                       master="/Game/MyGame/MaterialLibrary/M_PropMaster")
+print([(i["mesh_name"], i["action"], i["reason"]) for i in plan["items"]])
 new = {__import__("os").path.basename(i["source"]): {"sha1": i["sha1"]} for i in plan["items"]}
-print(P.publish_diff(old, new))    # added / modified / removed / unchanged (same shape as scenario-maya-pipeline-scripting)
+print(P.publish_diff(old, new)["removed"])    # sources that are gone; it compares mesh files only
 bumped = P.plan_imports(P.scan_sources(EXPORTS), "/Game/MyGame/Art/Props", previous=old, policy="PL_PropsImport@2")
 print([(i["mesh_name"], i["reason"]) for i in bumped["items"] if i["action"] == "reimport"])
 ```
 
-`reimport` items go through `InterchangeManager.reimport_asset`. Each asset stores the stack it was
-imported with and reimport reuses it (Interchange doc), so `import_source` passes the preset in
+The manifest holds a hash of the mesh file, of each texture and of the material sidecar, so the plan
+knows what changed (four runs over three GLB props on 5.9.0 rewrote only the changed packages):
+
+- `skip`: nothing changed. An asset that is gone from the project fails with I05.
+- `reimport` with `changed` names: only those assets are imported and saved. A new material sidecar,
+  a new set of textures or a new policy redoes the whole prop.
+- `recheck`: nothing changed, but the last run ended with errors. The assets are validated again and
+  not rewritten, so a known fault stays red until it is fixed.
+- A prop whose last import broke off is imported again.
+- An older manifest without texture hashes reimports every prop once.
+
+Mesh `reimport` items go through `InterchangeManager.reimport_asset`. Each asset stores the stack it
+was imported with and reimport reuses it (Interchange doc), so `import_source` passes the preset in
 `override_pipelines` on reimport too; and a preset change with unchanged sources is still a
 reimport: bump `policy=` and the plan marks those items `reimport` with the reason
 `import policy <old> -> <new>` (the manifest stores the policy per source). The reimport conflict

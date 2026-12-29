@@ -68,6 +68,7 @@ import sys
 import time
 import traceback
 import unicodedata
+from urllib.parse import unquote
 
 _HERE = os.path.dirname(os.path.abspath(__file__))
 _LEAD = os.path.join(os.path.dirname(os.path.dirname(_HERE)), "scenario-unreal-expert", "scripts")
@@ -298,6 +299,48 @@ def file_sha1(path, block=1 << 20):
     return h.hexdigest()
 
 
+def gltf_files(path):
+    """Files a .gltf or .glb names beside itself: {"buffers": [relative path], "images": [...]}.
+    Embedded data, URLs, missing files and paths outside its folder are left out. Pure."""
+    out = {"buffers": [], "images": []}
+    try:
+        with open(path, "rb") as f:
+            head = f.read(20)
+            if head[:4] == b"glTF":
+                data = f.read(int.from_bytes(head[12:16], "little"))
+            else:
+                data = head + f.read()
+        doc = json.loads(data.decode("utf-8-sig"))
+    except (OSError, ValueError):
+        return out
+    base = os.path.dirname(os.path.abspath(path))
+    for group in out:
+        for entry in (doc.get(group) or []) if isinstance(doc, dict) else []:
+            uri = (entry or {}).get("uri") or ""
+            if not uri or re.match(r"[A-Za-z][A-Za-z0-9+.-]*:", uri):
+                continue
+            rel = os.path.normpath(unquote(uri))
+            if os.path.isabs(rel) or rel.split(os.sep)[0] == os.pardir or not os.path.isfile(os.path.join(base, rel)):
+                continue
+            if rel not in out[group]:
+                out[group].append(rel)
+    return out
+
+
+def _mesh_sha1(path, own_textures=()):
+    """sha1 of a mesh file; for glTF, of the file and the files it names, without own_textures (the
+    ones the plan imports and hashes by themselves)."""
+    own = file_sha1(path)
+    named = gltf_files(path) if path.lower().endswith((".gltf", ".glb")) else {}
+    d = os.path.dirname(os.path.abspath(path))
+    skip = {os.path.normcase(os.path.abspath(t)) for t in own_textures}
+    files = [os.path.join(d, rel) for group in named.values() for rel in group]
+    files = [f for f in files if os.path.normcase(f) not in skip]
+    if not files:
+        return own
+    return hashlib.sha1("|".join([own] + [file_sha1(f) for f in files]).encode()).hexdigest()
+
+
 MESH_EXTS = (".fbx", ".usd", ".usda", ".usdc", ".usdz", ".glb", ".gltf", ".obj", ".abc")
 SKIP_DIRS = ("archive", "versions", "fixed", "__pycache__", ".git")
 
@@ -306,7 +349,7 @@ def scan_sources(root, exts=MESH_EXTS, skip_dirs=SKIP_DIRS, hash_files=True):
     """Mesh files under root with their textures, sidecars and sha1. Pure file work.
 
     Each entry: {path, stem, ext, rel_dir, category, sha1, bytes, textures: {role: path},
-    material_sidecar, dcc_settings}. category = first folder under root ('' at the top).
+    material_sidecar, sidecar_sha1, dcc_settings}. category = first folder under root ('' at the top).
     Textures: files next to the mesh named <stem>_<ROLE>.<ext>. Sidecars: <stem>.materials.json
     (slots and channels, Bardoux MjjkWH0eT3U [00:06:30]) and Maya's <file>.settings.json."""
     out = []
@@ -333,9 +376,10 @@ def scan_sources(root, exts=MESH_EXTS, skip_dirs=SKIP_DIRS, hash_files=True):
             out.append({
                 "path": p, "stem": stem, "ext": ext.lower(), "rel_dir": rel,
                 "category": rel.split(os.sep)[0] if rel else "",
-                "sha1": file_sha1(p) if hash_files else None, "bytes": os.path.getsize(p),
+                "sha1": _mesh_sha1(p, tex.values()) if hash_files else None, "bytes": os.path.getsize(p),
                 "textures": tex,
                 "material_sidecar": os.path.join(d, side) if side else None,
+                "sidecar_sha1": file_sha1(os.path.join(d, side)) if (side and hash_files) else None,
                 "dcc_settings": os.path.join(d, dcc) if dcc else None,
             })
     return out
@@ -419,8 +463,10 @@ def plan_imports(sources, dest_root, convention="epic", category_map=None, previ
     AssetImportTask.destination_name, 5.8 API). One folder per asset under
     dest_root/<Category>/<Base>[_NN] (Allar: no type folders). Returns
     {"items": [...], "rejected": [...], "meta": {...}}. Item action: import (new), reimport
-    (sha1 changed, or import policy changed), skip (unchanged), handoff (skeletal or
-    animation: scenario-unreal-animation).
+    (a source or the import policy changed, or the last import broke off), recheck (unchanged, but
+    its last run ended with errors: validated again, nothing rewritten), skip (unchanged), handoff
+    (skeletal or animation: scenario-unreal-animation). "changed" on a reimport names the assets
+    whose source changed; None means all of them.
 
     policy: a version string for the import policy (for example "PL_PropsImport@3"). An asset
     keeps the pipeline stack it was imported with and reimport reuses it (Interchange doc,
@@ -469,7 +515,8 @@ def plan_imports(sources, dest_root, convention="epic", category_map=None, previ
             name = asset_name("Texture2D", base, variant, suffix, convention)
             if name not in tex_names:
                 tex_names.add(name)
-                textures.append({"source": path, "role": role, "slot": slot, "name": name})
+                textures.append({"source": path, "role": role, "slot": slot, "name": name,
+                                 "sha1": file_sha1(path) if s.get("sha1") and os.path.isfile(path) else None})
         for slot, ch in sorted(side_slots.items()):
             for role, p in sorted(ch.items()):
                 add_tex(p, role, slot)
@@ -479,18 +526,12 @@ def plan_imports(sources, dest_root, convention="epic", category_map=None, previ
         mi = {slot: asset_name("MaterialInstanceConstant", base, variant,
                                (base_name(slot, strip=())[0] if multi else None), convention)
               for slot in slots} or {"*": asset_name("MaterialInstanceConstant", base, variant, convention=convention)}
-        old = prev.get(os.path.basename(s["path"])) or prev.get(key) or {}
-        reason = None
+        old = prev.get(key) or prev.get(os.path.basename(s["path"])) or {}
+        if old.get("mesh_path") not in (None, key):
+            old = {}                                   # same file name in another folder, or a new destination
+        action, reason, changed = _diff_action(old, mesh, s.get("sha1"), s.get("sidecar_sha1"), textures, policy)
         if kind != "static":
-            action = "handoff"
-        elif not old:
-            action = "import"
-        elif old.get("sha1") != s.get("sha1"):
-            action, reason = "reimport", "source changed"
-        elif policy is not None and old.get("policy") != policy:
-            action, reason = "reimport", "import policy %s -> %s" % (old.get("policy"), policy)
-        else:
-            action = "skip"
+            action, reason, changed = "handoff", None, None
         issues = check_name(mesh, cls, convention, folder, project_root)
         if settings is not None:
             issues += sidecar_issues(settings)
@@ -499,11 +540,11 @@ def plan_imports(sources, dest_root, convention="epic", category_map=None, previ
         if dcc.get("status") in ("fail", "error", "crash", "timeout"):
             issues.append(_issue("D07", "error", "the DCC batch reported %s for this export" % dcc["status"]))
         items.append({
-            "source": s["path"], "sha1": s.get("sha1"), "kind": kind, "category": category,
+            "source": s["path"], "sha1": s.get("sha1"), "sidecar_sha1": s.get("sidecar_sha1"), "kind": kind, "category": category,
             "base": base, "variant": variant, "folder": folder, "mesh_name": mesh,
             "mesh_path": folder + "/" + mesh, "textures": textures, "material_instances": mi,
             "slots": side.get("slots") or {}, "normal_convention": side.get("normal_convention", "directx"),
-            "asset_class": side.get("asset_class"), "action": action, "reason": reason,
+            "asset_class": side.get("asset_class"), "action": action, "reason": reason, "changed": changed,
             "policy": policy, "issues": issues,
         })
     return {"items": items, "rejected": rejected,
@@ -512,17 +553,44 @@ def plan_imports(sources, dest_root, convention="epic", category_map=None, previ
                      "created": time.strftime("%Y-%m-%dT%H:%M:%S"), "count": len(items)}}
 
 
+def _diff_action(old, mesh_name, sha1, sidecar_sha1, textures, policy):
+    """(action, reason, changed) of one source against its manifest entry. Pure. An entry that
+    failed before anything was imported (I04) stays an import, which never replaces an asset."""
+    failed = old.get("status") == "fail"
+    if not old or (failed and not old.get("imported")):
+        return "import", ("the last run imported nothing" if old else None), None
+    if failed and not old.get("complete"):
+        return "reimport", "the last import broke off", None
+    if policy is not None and old.get("policy") != policy:
+        return "reimport", "import policy %s -> %s" % (old.get("policy"), policy), None
+    if "textures" not in old:
+        return "reimport", "the manifest has no texture hashes", None
+    now = {t["name"]: t["sha1"] for t in textures}
+    if old.get("sidecar_sha1") != sidecar_sha1 or set(now) != set(old["textures"]):
+        return "reimport", "material sidecar or texture set changed", None
+    changed = ([mesh_name] if old.get("sha1") != sha1 else []) + sorted(n for n in now if now[n] != old["textures"][n])
+    if changed:
+        return "reimport", "source changed: " + ", ".join(changed), changed
+    return ("recheck", "the last run ended with errors", []) if failed else ("skip", None, [])
+
+
 def stage_plan(plan, staging_dir):
     """Copy each source to staging_dir/<Base>/<target name><ext> so the importer's
     "use source name" gives the planned asset name and no rename (redirector) is needed [added,
     verify with Interchange]. Sources are never written. Returns the plan with item['staged']
-    and texture['staged']. Pure file work."""
+    and texture['staged']. Files a glTF names beside itself are copied under their own names.
+    Pure file work."""
     for it in plan["items"]:
         if it["action"] in ("skip", "handoff"):
             continue
         d = os.path.join(staging_dir, it["base"] + ("_" + it["variant"] if it["variant"] else ""))
         os.makedirs(d, exist_ok=True)
         it["staged"] = _copy_if_changed(it["source"], os.path.join(d, it["mesh_name"] + os.path.splitext(it["source"])[1]))
+        if it["source"].lower().endswith((".gltf", ".glb")):
+            for rel in sum(gltf_files(it["source"]).values(), []):
+                dst = os.path.join(d, rel)
+                os.makedirs(os.path.dirname(dst), exist_ok=True)
+                _copy_if_changed(os.path.join(os.path.dirname(os.path.abspath(it["source"])), rel), dst)
         for t in it["textures"]:
             if os.path.isfile(t["source"]):
                 t["staged"] = _copy_if_changed(t["source"], os.path.join(d, t["name"] + os.path.splitext(t["source"])[1]))
@@ -538,18 +606,23 @@ def _copy_if_changed(src, dst):
 
 
 def manifest_from_records(records):
-    """{source file name: {sha1, mesh_path, status, policy}} for the next run's reimport diff."""
+    """What the next run's plan compares with: {source file name: {sha1, sidecar_sha1, textures:
+    {asset name: sha1}, mesh_path, status, policy, imported, complete}}. A second source with the
+    same file name is stored under its mesh path."""
     man = {}
+    keys = ("sha1", "sidecar_sha1", "textures", "mesh_path", "status", "policy", "imported", "complete")
     for r in records:
         if r.get("source"):
-            man[os.path.basename(r["source"])] = {"sha1": r.get("sha1"), "mesh_path": r.get("mesh_path"),
-                                                  "status": r.get("status"), "policy": r.get("policy")}
+            name = os.path.basename(r["source"])
+            entry = {k: r.get(k) for k in keys if k != "textures" or r.get(k) is not None}
+            man[r.get("mesh_path") or r["source"] if name in man else name] = entry
     return man
 
 
 def publish_diff(old, new, hash_key="sha1"):
     """added / modified / removed / unchanged between two manifests (same semantics as
-    scenario-maya-pipeline-scripting's publish_diff, Borderlands lfWkJrkhd2U [00:24:23])."""
+    scenario-maya-pipeline-scripting's publish_diff, Borderlands lfWkJrkhd2U [00:24:23]). It compares
+    one hash per source: a texture-only change shows in plan_imports, not here."""
     o, n = old or {}, new or {}
     both = set(o) & set(n)
     return {"added": sorted(set(n) - set(o)), "removed": sorted(set(o) - set(n)),
@@ -688,7 +761,8 @@ def pipeline_stack_problems(stack):
         if default_idx is not None and i < default_idx and not re.search(r"Default|Generic", n, re.I):
             out.append(_issue("P03", "error", "%s runs before %s and will see no factory nodes" % (n, names[default_idx])))
     if default_idx is None:
-        out.append(_issue("P04", "warning", "no default or generic assets pipeline in the stack"))
+        out.append(_issue("P04", "info", "no pipeline here is named like a default or generic assets pipeline: "
+                          "fine for a renamed copy of one, else no mesh or texture is imported"))
     return out
 
 
@@ -716,17 +790,19 @@ ISSUES = {
     "X02": "eligible mesh left without Nanite on a Nanite target", "S01": "size outside the plausible range",
     "S02": "pivot is not where the project wants it", "T01": "texture size not a power of two",
     "T02": "texture larger than the maximum", "T03": "normal map with sRGB on or non-normal compression",
-    "T04": "linear data texture with sRGB on", "I01": "import produced no mesh or several",
-    "I02": "importer name differed from the plan (renamed, redirector left)", "R01": "redirectors left",
+    "T04": "linear data texture with sRGB on", "I01": "import produced no mesh, several, or no texture",
+    "I02": "importer name differed from the plan (renamed)", "R01": "redirectors left",
     "V01": "engine or team validator failed", "D01": "DCC export not in cm", "D02": "DCC export scale not 1",
     "D03": "FBX version not 2020", "D04": "FBX exporter errors", "D05": "no FBX log",
     "D06": "unreadable DCC sidecar", "D07": "DCC batch failure", "P01": "empty pipeline stack",
     "P02": "Graph Inspector in an automated stack", "P03": "pipeline above the default one",
-    "P04": "no default assets pipeline", "E01": "exception during import",
+    "P04": "no pipeline named like a default assets pipeline", "E01": "exception during import",
     "E02": "requested mesh work skipped in a commandlet",
     "I04": "a new import would replace an existing asset",
     "I03": "planned name already held by another asset (duplicate left)",
+    "I05": "imported by an earlier run, no longer in the project",
     "SC01": "files not checked out: run stopped before saving",
+    "SC02": "item not reached: the run stopped before it", "SC03": "chunk not saved completely",
     "C02": "collision may be the importer's fallback hull, not DCC collision",
 }
 
@@ -2096,6 +2172,7 @@ def run_import_plan(plan_path, out_dir=None, chunk=25, rules=None, pipeline=None
             task.make_dialog(True)
             for it in batch:
                 if task.should_cancel():
+                    stopped = "canceled after %d of %d items" % (len(records), len(items))
                     break
                 task.enter_progress_frame(1)
                 records.append(_import_item(it, meta, rules, pipeline, dirty, touched, made))
@@ -2104,14 +2181,21 @@ def run_import_plan(plan_path, out_dir=None, chunk=25, rules=None, pipeline=None
             # and stop if not. 5.8's PythonScript commandlet enables source control first.
             if not eas.checkout_loaded_assets(dirty):
                 stopped = "checkout failed for chunk %d-%d: nothing saved, run stopped" % (start + 1, start + len(batch))
-                records.append({"source": None, "status": "fail",
-                                "issues": [_issue("SC01", "error", stopped)]})
+                _not_saved(records[start:], _issue("SC01", "error", stopped))
                 break
         if dirty:
             # False: re-parenting a saved instance does not mark its package dirty (5.9.0), so True
             # returns True and writes nothing. Every asset in the list was changed by this run.
-            eas.save_loaded_assets(dirty, only_if_is_dirty=False)
+            if not eas.save_loaded_assets(dirty, only_if_is_dirty=False):
+                _not_saved(records[start:], _issue("SC03", "error", "the chunk was not saved completely: see the log"), True)
         u.collect_garbage()
+        if stopped:
+            break
+    for it in items[len(records):]:                            # say so, for the next plan
+        rec = _new_record(it)
+        rec["issues"].append(_issue("SC02", "error", "not reached: %s" % stopped))
+        rec["status"] = "fail"
+        records.append(rec)
     for r in plan.get("rejected", []):
         records.append({"source": r["source"], "status": "fail", "issues": [_issue("I01", "error", r["reason"])]})
     extra = {"validators": registered}
@@ -2130,7 +2214,6 @@ def run_import_plan(plan_path, out_dir=None, chunk=25, rules=None, pipeline=None
                 extra["audit"] = {"error": "%s: %s" % (type(e).__name__, e)}
         else:
             extra["audit"] = {"error": "ue_audit not available"}
-    extra["redirectors_left"] = sum(len(r.get("redirectors") or []) for r in records)
     try:
         extra["redirectors_found"] = redirectors_under(sorted(touched)) if touched else []
     except Exception as e:
@@ -2139,14 +2222,32 @@ def run_import_plan(plan_path, out_dir=None, chunk=25, rules=None, pipeline=None
         extra["stopped"] = stopped
     rep = write_report(records, out_dir, meta=dict(meta, plan=plan_path, pipeline=pipeline), extra=extra)
     return {"report": rep["json"], "csv": rep["csv"], "manifest": rep["manifest"], "summary": rep["summary"],
-            "validators": registered, "out_dir": out_dir, "redirectors_left": extra["redirectors_left"],
+            "validators": registered, "out_dir": out_dir,
             "redirectors_found": extra["redirectors_found"], "stopped": stopped}
+
+
+def _new_record(it):
+    """Report record of one plan item before anything ran: what the manifest needs, and what is known."""
+    return {"source": it["source"], "sha1": it.get("sha1"), "mesh_path": it["mesh_path"], "action": it["action"],
+            "sidecar_sha1": it.get("sidecar_sha1"), "textures": {t["name"]: t.get("sha1") for t in it["textures"]},
+            "policy": it.get("policy"), "issues": list(it.get("issues") or []), "status": "pass",
+            "imported": it["action"] not in ("import", "handoff"), "complete": it["action"] in ("skip", "recheck")}
+
+
+def _not_saved(records, issue, some_saved=False):
+    """Assets changed in memory only: the manifest must not call them done. some_saved: part of a
+    new item may be on disk, and it is ours, so the next run may replace it."""
+    for rec in records:
+        if rec.get("written"):
+            rec["issues"].append(issue)
+            rec.update(status="fail", imported=some_saved or rec["action"] != "import", complete=False)
 
 
 def _rename_to_plan(obj, want, rec):
     """Rename an imported asset to its planned package when the importer chose another name
-    (I02: a redirector is left; fix up redirectors before cooking, the Zen loader ignores
-    core redirects). A rename onto a path a real asset already holds fails (naming doc), which
+    (I02: usual with glTF, which lands in <file>/StaticMeshes). A rename can leave a redirector:
+    the report's redirectors_found lists the real ones; fix them up before cooking, the Zen loader
+    ignores core redirects. A rename onto a path a real asset already holds fails (naming doc), which
     is how a re-run silently leaves a duplicate: refuse it (I03) and report both paths.
     Returns the object that holds the planned name, or None."""
     have = _pkg(obj.get_path_name())
@@ -2158,9 +2259,9 @@ def _rename_to_plan(obj, want, rec):
                                     "reimport the existing asset instead of importing again" % (have, want)))
         rec.setdefault("duplicates", []).append(have)
         return None
-    rec["issues"].append(_issue("I02", "warning", "imported as %s, renamed to %s (redirector left)" % (have, want)))
+    rec["issues"].append(_issue("I02", "warning", "imported as %s, renamed to %s" % (have, want)))
     eas.rename_loaded_asset(obj, want)
-    rec.setdefault("redirectors", []).append(have)
+    rec.setdefault("renamed_from", []).append(have)
     return obj
 
 
@@ -2181,16 +2282,20 @@ def _planned_paths(it, with_instances):
 
 def _import_item(it, meta, rules, pipeline, dirty, touched, made):
     """One plan item. An item planned as a new import never replaces an asset this run did not make
-    (I04), unless rules["replace_existing"] is True. `made` collects the paths written so far."""
+    (I04), unless rules["replace_existing"] is True. `made` collects the paths written so far. A
+    reimport writes only the assets named in it["changed"] (None: all); a recheck writes none."""
     u = _u()
     eas = _eas()
     t0 = time.time()
-    rec = {"source": it["source"], "sha1": it.get("sha1"), "mesh_path": it["mesh_path"], "action": it["action"],
-           "policy": it.get("policy"), "issues": list(it.get("issues") or []), "status": "pass"}
+    rec = _new_record(it)
     if it["action"] in ("skip", "handoff"):
         rec["status"] = it["action"]
+        if it["action"] == "skip" and not eas.does_asset_exist(it["mesh_path"]):
+            rec["issues"].append(_issue("I05", "error", "imported by an earlier run and no longer in the project"))
+            rec["status"], rec["complete"] = "fail", False
         return rec
-    replace = it["action"] == "reimport" or rules.get("replace_existing") is True
+    again = it["action"] in ("reimport", "recheck")
+    replace = again or rules.get("replace_existing") is True
     planned = _planned_paths(it, bool(meta.get("master")))
     held = [] if replace else [p for p in planned if p not in made and eas.does_asset_exist(p)]
     if held:
@@ -2198,18 +2303,31 @@ def _import_item(it, meta, rules, pipeline, dirty, touched, made):
                                     "the run that made it, or set rules replace_existing" % ", ".join(held)))
         rec["status"] = "fail"
         return rec
+    changed = it.get("changed")
+    planned_issues = len(rec["issues"])
+
+    def kept(path):
+        """The asset itself when its source did not change, else None: import it."""
+        if again and changed is not None and path.rsplit("/", 1)[-1] not in changed and eas.does_asset_exist(path):
+            return eas.load_asset(path)
+        return None
+    rec["imported"], rec["complete"], rec["written"] = True, False, []
     try:
         eas.make_directory(it["folder"])
-        existing = eas.load_asset(it["mesh_path"]) if (it["action"] == "reimport" and eas.does_asset_exist(it["mesh_path"])) else None
-        objs = import_source(it.get("staged") or it["source"], it["folder"], pipeline, reimport_of=existing,
-                             expect_name=it["mesh_name"], replace_existing=replace)
+        mesh = kept(it["mesh_path"])
+        keep_mesh = mesh is not None
+        if keep_mesh:
+            objs = [mesh]
+        else:
+            existing = eas.load_asset(it["mesh_path"]) if (again and eas.does_asset_exist(it["mesh_path"])) else None
+            objs = import_source(it.get("staged") or it["source"], it["folder"], pipeline, reimport_of=existing,
+                                 expect_name=it["mesh_name"], replace_existing=replace)
         meshes = [o for o in objs if isinstance(o, u.StaticMesh)]
         if len(meshes) != 1:
             rec["issues"].append(_issue("I01", "error", "expected 1 static mesh, got %d" % len(meshes)))
             rec["status"] = "fail"
             return rec
         mesh = meshes[0]
-        rec["redirectors"] = []
         if _rename_to_plan(mesh, it["mesh_path"], rec) is None:
             rec["status"] = "fail"
             return rec
@@ -2219,6 +2337,9 @@ def _import_item(it, meta, rules, pipeline, dirty, touched, made):
             tpath = it["folder"] + "/" + t["name"]
             if tpath in made:                          # shared with an earlier item of this run
                 textures[t["name"]] = eas.load_asset(tpath)
+                continue
+            if kept(tpath) is not None:
+                textures[t["name"]] = kept(tpath)
                 continue
             tobjs = [o for o in import_source(src, it["folder"], meta.get("texture_pipeline"), expect_name=t["name"],
                                               replace_existing=replace)
@@ -2230,26 +2351,36 @@ def _import_item(it, meta, rules, pipeline, dirty, touched, made):
                 apply_texture_role(tex, t["role"], it.get("normal_convention", "directx"))
                 textures[t["name"]] = tex
                 dirty.append(tex)
+                rec["written"].append(tpath)
+            else:
+                rec["issues"].append(_issue("I01", "error", "no texture imported from %s" % src))
         mis = {}
         if meta.get("master"):
             for slot, mi_name in it["material_instances"].items():
+                if kept(it["folder"] + "/" + mi_name) is not None:
+                    mis[slot] = kept(it["folder"] + "/" + mi_name)
+                    continue
                 params = texture_params(it, textures, meta.get("param_map") or {}, slot)
                 mi, status, iss = create_material_instance(mi_name, it["folder"], meta["master"], params)
                 rec["issues"] += iss
                 mis[slot] = mi
                 dirty.append(mi)
-        rec["materials"] = assign_materials(mesh, mis) if mis else []
+                rec["written"].append(it["folder"] + "/" + mi_name)
+        rec["materials"] = assign_materials(mesh, mis) if mis and not keep_mesh else []
         facts = mesh_facts(mesh, it.get("category"), it.get("asset_class"))
         facts["fallback_hull"] = pipeline_builds_hull(pipeline)
         decision = mesh_rules(facts, meta, it.get("asset_class"))
         rec["decision"] = decision
         if decision["collision"].get("unsure"):
             rec["issues"].append(_issue("C02", "warning", decision["collision"]["reason"]))
-        rec["applied"] = apply_mesh_rules(mesh, decision)
+        rec["applied"] = {} if keep_mesh else apply_mesh_rules(mesh, decision)
         if rec["applied"].get("needs_editor"):
             rec["issues"].append(_issue("E02", "error", "not applied in a commandlet: %s. Run this item in an open editor"
                                         % ", ".join(rec["applied"]["needs_editor"])))
-        dirty.append(mesh)
+        if not keep_mesh:
+            dirty.append(mesh)
+            rec["written"].append(it["mesh_path"])
+        rec["complete"] = not any(i["severity"] == "error" for i in rec["issues"][planned_issues:])
         facts = mesh_facts(mesh, it.get("category"), decision["asset_class"])
         facts["expected_nanite"] = decision["nanite"]["nanite"]
         rec["facts"] = facts

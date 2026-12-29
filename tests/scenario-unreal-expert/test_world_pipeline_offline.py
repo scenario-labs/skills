@@ -7,8 +7,11 @@ re-parented instances. It needs no Unreal Editor.
 """
 
 import inspect
+import json
+import os
 import pathlib
 import sys
+import tempfile
 import types
 import unittest
 import unittest.mock as mock
@@ -228,6 +231,162 @@ class ImportItem(unittest.TestCase):
     def test_skipped_mesh_work_fails_the_item(self):
         rec, _ = self.run_item(applied={"needs_editor": ["LOD chain"]})
         self.assertEqual((rec["status"], self.ids(rec)), ("fail", ["E02"]))
+
+
+class PlanDiff(unittest.TestCase):
+    """The next plan compares every file a prop is made of with the manifest of the last run."""
+
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.root = os.path.join(tmp.name, "src")
+        for name in ("crate.fbx", "crate_D.png", "crate_N.png", "crate.materials.json"):
+            self.write("Boxes/" + name, "{}" if name.endswith("json") else name)
+
+    def write(self, rel, text):
+        path = os.path.join(self.root, *rel.split("/"))
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        with open(path, "w", encoding="utf-8") as fh:
+            fh.write(text)
+
+    def plan(self, previous=None, policy="P@1", dest="/Game/Props"):
+        return ue_pipeline.plan_imports(ue_pipeline.scan_sources(self.root), dest, previous=previous,
+                                        policy=policy)["items"]
+
+    def manifest(self, **state):
+        records = [ue_pipeline._new_record(it) for it in self.plan()]
+        for rec in records:
+            rec.update(dict({"status": "pass", "imported": True, "complete": True}, **state))
+        return json.loads(json.dumps(ue_pipeline.manifest_from_records(records)))
+
+    def diff(self, previous, **kw):
+        item, = self.plan(previous, **kw)
+        return item["action"], item["changed"]
+
+    def test_unchanged_sources_are_skipped(self):
+        self.assertEqual(self.diff(self.manifest()), ("skip", []))
+
+    def test_only_the_changed_asset_is_named(self):
+        man = self.manifest()
+        self.write("Boxes/crate_D.png", "new color")
+        self.assertEqual(self.diff(man), ("reimport", ["T_Crate_D"]))
+        self.write("Boxes/crate.fbx", "new shape")
+        self.assertEqual(self.diff(man), ("reimport", ["SM_Crate", "T_Crate_D"]))
+
+    def test_a_new_texture_sidecar_or_policy_redoes_the_prop(self):
+        man = self.manifest()
+        self.assertEqual(self.diff(man, policy="P@2"), ("reimport", None))
+        self.write("Boxes/crate_ORM.png", "x")
+        self.assertEqual(self.diff(man), ("reimport", None))
+        man = self.manifest()
+        self.write("Boxes/crate.materials.json", '{"normal_convention": "opengl"}')
+        self.assertEqual(self.diff(man), ("reimport", None))
+
+    def test_a_failed_prop_is_never_skipped(self):
+        self.assertEqual(self.diff(self.manifest(status="fail")), ("recheck", []))
+        self.assertEqual(self.diff(self.manifest(status="fail", complete=False)), ("reimport", None))
+        self.assertEqual(self.diff(self.manifest(status="fail", imported=False)), ("import", None))
+
+    def test_a_manifest_without_texture_hashes_reimports_once(self):
+        man = self.manifest()
+        del man["crate.fbx"]["textures"]
+        self.assertEqual(self.diff(man), ("reimport", None))
+
+    def test_the_same_file_name_in_two_folders_keeps_two_entries(self):
+        self.write("Crates/crate.fbx", "another crate")
+        man = self.manifest()
+        self.assertEqual(len(man), 2)
+        self.assertEqual([it["action"] for it in self.plan(man)], ["skip", "skip"])
+
+    def test_a_new_destination_is_a_new_import(self):
+        self.assertEqual(self.diff(self.manifest(), dest="/Game/Other"), ("import", None))
+
+    def test_gltf_buffers_count_and_travel_with_the_file(self):
+        self.write("Boxes/pot.gltf", json.dumps({"buffers": [{"uri": "pot%20data.bin"}, {"uri": "../secret.bin"}],
+                                                "images": [{"uri": "data:image/png;base64,AA"}, {"uri": "pot_D.png"}]}))
+        for name in ("Boxes/pot data.bin", "Boxes/pot_D.png", "secret.bin"):
+            self.write(name, name)
+        pot = os.path.join(self.root, "Boxes", "pot.gltf")
+        self.assertEqual(ue_pipeline.gltf_files(pot), {"buffers": ["pot data.bin"], "images": ["pot_D.png"]})
+        before = ue_pipeline._mesh_sha1(pot)
+        self.write("Boxes/pot data.bin", "new geometry")
+        after = ue_pipeline._mesh_sha1(pot)
+        self.assertNotEqual(after, before)
+        self.write("Boxes/pot_D.png", "new color")
+        self.assertNotEqual(ue_pipeline._mesh_sha1(pot), after)
+        color = [os.path.join(self.root, "Boxes", "pot_D.png")]
+        alone = ue_pipeline._mesh_sha1(pot, color)
+        self.write("Boxes/pot_D.png", "another color")
+        self.assertEqual(ue_pipeline._mesh_sha1(pot, color), alone)
+        stage = os.path.join(self.root, "..", "stage")
+        ue_pipeline.stage_plan({"items": self.plan()}, stage)
+        self.assertTrue({"SM_Pot.gltf", "pot data.bin", "pot_D.png"} <= set(os.listdir(os.path.join(stage, "Pot"))))
+
+
+class ReimportParts(unittest.TestCase):
+    """A reimport writes the changed assets only; a recheck writes none and keeps the fault."""
+
+    ITEM = dict(ImportItem.ITEM, action="reimport", material_instances={"*": "MI_Box"},
+                textures=[{"source": "/in/a.png", "role": "base_color", "name": "T_Box_D", "sha1": "1"},
+                          {"source": "/in/b.png", "role": "normal", "name": "T_Box_N", "sha1": "2"}])
+    PATHS = ("/Game/A/SM_Box", "/Game/A/T_Box_D", "/Game/A/T_Box_N", "/Game/A/MI_Box")
+
+    def run_item(self, texture_issues=(), existing=PATHS, **changes):
+        classes = {n: type(n, (), {}) for n in ("StaticMesh", "Texture2D")}
+        eas = mock.Mock(**{"does_asset_exist.side_effect": lambda path: path in existing,
+                           "load_asset.side_effect": lambda path: classes["StaticMesh" if "SM_" in path else "Texture2D"]()})
+        imported = []
+
+        def importer(_src, _folder, _pipe, expect_name=None, **_kw):
+            imported.append(expect_name)
+            return [classes["StaticMesh" if expect_name.startswith("SM_") else "Texture2D"]()]
+
+        decision = {"collision": {}, "asset_class": "prop", "nanite": {"nanite": True}}
+        patches = {"_u": mock.Mock(return_value=types.SimpleNamespace(**classes)), "_eas": mock.Mock(return_value=eas),
+                   "import_source": importer, "_rename_to_plan": lambda obj, *_: obj, "mesh_facts": lambda *_: {},
+                   "pipeline_builds_hull": lambda *_: False, "mesh_rules": lambda *_: decision,
+                   "apply_mesh_rules": mock.Mock(return_value={}), "validate_mesh_facts": lambda *_: [],
+                   "apply_texture_role": mock.Mock(), "texture_facts": lambda *_: {}, "assign_materials": mock.Mock(),
+                   "validate_texture_facts": lambda *_: list(texture_issues),
+                   "create_material_instance": mock.Mock(return_value=(object(), "existed", []))}
+        dirty = []
+        with mock.patch.multiple(ue_pipeline, **patches):
+            rec = ue_pipeline._import_item(dict(self.ITEM, **changes), {"master": "/Game/M"}, {}, None, dirty, set(), set())
+        return rec, imported, dirty
+
+    def test_one_texture(self):
+        rec, imported, dirty = self.run_item(changed=["T_Box_D"])
+        self.assertEqual((imported, rec["written"], len(dirty)), (["T_Box_D"], ["/Game/A/T_Box_D"], 1))
+        self.assertEqual((rec["status"], rec["complete"]), ("pass", True))
+
+    def test_the_mesh_alone(self):
+        rec, imported, dirty = self.run_item(changed=["SM_Box"])
+        self.assertEqual((imported, rec["written"], len(dirty)), (["SM_Box"], ["/Game/A/SM_Box"], 1))
+
+    def test_everything(self):
+        _, imported, dirty = self.run_item(changed=None)
+        self.assertEqual((imported, len(dirty)), (["SM_Box", "T_Box_D", "T_Box_N"], 4))
+
+    def test_a_deleted_asset_comes_back(self):
+        _, imported, _ = self.run_item(changed=[], existing=self.PATHS[:2] + self.PATHS[3:])
+        self.assertEqual(imported, ["T_Box_N"])
+
+    def test_a_recheck_keeps_the_fault_and_writes_nothing(self):
+        fault = {"id": "T01", "severity": "error", "msg": "size"}
+        rec, imported, dirty = self.run_item(texture_issues=[fault], action="recheck", changed=[])
+        self.assertEqual((imported, dirty, rec["written"]), ([], [], []))
+        self.assertEqual((rec["status"], rec["imported"], rec["complete"]), ("fail", True, True))
+
+    def test_a_skipped_prop_that_is_gone_fails(self):
+        rec, imported, _ = self.run_item(action="skip", changed=[], existing=())
+        self.assertEqual((rec["status"], [i["id"] for i in rec["issues"]], imported), ("fail", ["I05"], []))
+        self.assertFalse(rec["complete"])                  # so the next plan reimports the whole prop
+
+    def test_unsaved_work_is_not_called_done(self):
+        rec, _, _ = self.run_item(changed=["T_Box_D"])
+        idle, _, _ = self.run_item(action="recheck", changed=[])
+        ue_pipeline._not_saved([rec, idle], {"id": "SC01", "severity": "error", "msg": "x"})
+        self.assertEqual((rec["status"], rec["complete"], idle["status"]), ("fail", False, "pass"))
 
 
 class ChunkSave(unittest.TestCase):

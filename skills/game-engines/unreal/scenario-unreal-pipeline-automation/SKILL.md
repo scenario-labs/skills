@@ -205,8 +205,8 @@ feet at 0, maps; from Blender, FBX or glTF with DirectX normals or an `opengl` f
 (scenario-blender-uv-baking); from scenario-unreal-materials, master paths, parameter map, whether
 the master reads vertex color; from scenario-unreal-lighting-rendering, a lookdev level.
 
-**Delivers:** assets plus `report.json`, `report.csv`, `manifest.json` (sha1 and policy per source)
-and the not-verified list. Skeletal items to scenario-unreal-animation, M04 gaps to
+**Delivers:** assets plus `report.json`, `report.csv`, `manifest.json` (hashes and policy per
+source) and the not-verified list. Skeletal items to scenario-unreal-animation, M04 gaps to
 scenario-unreal-materials, props to scenario-unreal-world-building. Issues go back by id (D01, D02,
 S01 to scenario-maya-pipeline-scripting; T01 to the texturer). Builds go to QA and
 scenario-unreal-performance as archive path, UAT verdict, BootTest result and changelist.
