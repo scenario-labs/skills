@@ -1,4 +1,4 @@
-"""Write a bare crown in stock space, in centimetres, +Z up. Python 3.9+, no packages."""
+"""Write a bare crown in stock space, in centimeters, +Z up. Python 3.9+, no packages."""
 
 import argparse
 import json
@@ -17,6 +17,10 @@ def sub(a, b):
 
 def mul(a, k):
     return tuple(x * k for x in a)
+
+
+def dot(a, b):
+    return a[0]*b[0] + a[1]*b[1] + a[2]*b[2]
 
 
 def cross(a, b):
@@ -61,7 +65,7 @@ class Mesh:
 
     def branch(self, faces, path, radii, sides, rng, collar):
         ridges = [rng.uniform(.89, 1.09) for _ in range(sides)]
-        # Keep shape draws independent of whether the destination imports vertex colours.
+        # Keep shape draws independent of whether the destination imports vertex colors.
         shades = [rng.uniform(.72, 1.18) for _ in range(sides)]
         # Set the repeat before the buried collar adjustment. Offset the pattern
         # per shoot using its position without advancing the growth RNG.
@@ -70,18 +74,18 @@ class Mesh:
         distance = 0.
         u = None
         previous = None
-        for i, centre in enumerate(path):
+        for i, center in enumerate(path):
             axis = unit(sub(path[min(i+1, len(path)-1)], path[max(i-1, 0)]))
             if u is not None:
                 # Parallel transport prevents a sudden seam flip near vertical.
                 u = unit(cross(cross(axis, u), axis))
-                distance += math.dist(centre, path[i-1])
+                distance += math.dist(center, path[i-1])
             else:
                 u = side_of(axis)
                 # Move the buried cap only, leaving the transported frame intact.
                 if collar:
                     offset, scale = collar
-                    centre = add(centre, offset)
+                    center = add(center, offset)
                     radii[0] *= scale
             v = cross(axis, u)
             ring = []
@@ -89,7 +93,7 @@ class Mesh:
             for j in range(sides):
                 a = math.tau*j/sides + .06*i
                 out = add(mul(u, math.cos(a)), mul(v, math.sin(a)))
-                point = add(centre, mul(out, radii[i]*ridges[j]))
+                point = add(center, mul(out, radii[i]*ridges[j]))
                 self.vertices.append((point, shades[j]))
                 self.normals.append(out)
                 ring.append(len(self.vertices))
@@ -150,12 +154,12 @@ class Mesh:
         grow(socket["base_cm"], unit(socket["axis"]), socket["radius_cm"],
              socket["length_cm"], socket["orders"], collar_fit(socket))
 
-    def write(self, path, vertex_colour):
+    def write(self, path, vertex_color):
         with path.open("x", encoding="ascii", newline="\n") as out:
-            repeat = "per shoot circumference (minimum 12 cm)" if self.bark_uv else "per metre"
-            out.write(f"# Centimetres, Z up, stock origin. UV V repeats {repeat}.\n")
+            repeat = "per shoot circumference (minimum 12 cm)" if self.bark_uv else "per meter"
+            out.write(f"# Centimeters, Z up, stock origin. UV V repeats {repeat}.\n")
             for p, shade in self.vertices:
-                rgb = (shade,) * 3 if vertex_colour else ()
+                rgb = (shade,) * 3 if vertex_color else ()
                 out.write("v " + " ".join(f"{n:.12g}" for n in p + rgb) + "\n")
             for uv in self.uv:
                 out.write("vt %.10g %.10g\n" % uv)
@@ -196,8 +200,14 @@ def validate(spec):
 
 
 def stock_faces(path):
-    """Yield triangular OBJ faces with stock-space coordinates."""
+    """Yield triangular OBJ faces in stock space, then raise if the mesh has open edges.
+
+    A cap can leave through a hole without touching any face, so an open stock proves nothing.
+    Edges are matched by position: exporters split vertices at UV seams.
+    """
     points = []
+    welded = {}
+    unpaired = set()
     with path.open(encoding="utf-8-sig") as file:
         for line in file:
             row = line.split("#", 1)[0].split()
@@ -215,7 +225,15 @@ def stock_faces(path):
             ids = [int(field.split("/")[0]) for field in row[1:]]
             if any(not idx or abs(idx) > len(points) for idx in ids):
                 raise ValueError("Invalid stock vertex index")
-            yield tuple(points[i-1 if i > 0 else i] for i in ids)
+            face = tuple(points[i-1 if i > 0 else i] for i in ids)
+            corners = [welded.setdefault(p, len(welded)) for p in face]
+            for i, first in enumerate(corners):
+                second = corners[i-1]
+                if first != second:
+                    unpaired ^= {(min(first, second), max(first, second))}
+            yield face
+    if unpaired or not welded:
+        raise ValueError(f"The stock is not closed: {len(unpaired)} open edges. Close it before fitting")
 
 
 def inside(hits):
@@ -226,13 +244,24 @@ def inside(hits):
             and all(sum(h*sign > 0 for h in distinct) % 2 for sign in (-1, 1)))
 
 
+def on_face(point, a, b, c):
+    """Whether the point lies on the triangle, within 1e-6 cm of its plane."""
+    normal = cross(sub(b, a), sub(c, a))
+    size = math.hypot(*normal)
+    if size < 1e-12 or abs(dot(normal, sub(point, a))) > 1e-6*size:
+        return False
+    return all(dot(normal, cross(sub(q, p), sub(point, p))) >= -1e-6*size
+               for p, q in ((a, b), (b, c), (c, a)))
+
+
 def ray_hit(point, a, b, c):
     """Signed X distance from point to the triangle, or None for a miss."""
     x, y, z = point
     v, w = sub(b, a), sub(c, a)
     det = v[1]*w[2] - w[1]*v[2]
     if abs(det) < 1e-12:
-        return None
+        # The ray can run along a flat face with odd parity at both ends.
+        return 0. if on_face(point, a, b, c) else None
     t = ((y-a[1])*w[2] - (z-a[2])*w[1]) / det
     u = ((z-a[2])*v[1] - (y-a[1])*v[2]) / det
     if t >= -1e-10 and u >= -1e-10 and t+u <= 1+1e-10:
@@ -241,14 +270,14 @@ def ray_hit(point, a, b, c):
 
 
 def check_stock(path, sockets):
-    """Test fitted collar centres with +/- X rays through a closed triangular OBJ."""
+    """Test fitted collar centers with +/- X rays through a closed triangular OBJ."""
     probes = [(add(s["base_cm"], collar_fit(s)[0]), s["seed"], []) for s in sockets]
     for a, b, c in stock_faces(path):
         low, high = min(a[2], b[2], c[2]), max(a[2], b[2], c[2])
-        for centre, _, hits in probes:
-            if not low <= centre[2] <= high:
+        for center, _, hits in probes:
+            if not low <= center[2] <= high:
                 continue
-            hit = ray_hit(centre, a, b, c)
+            hit = ray_hit(center, a, b, c)
             if hit is not None:
                 hits.append(hit)
     for _, seed, hits in probes:
@@ -260,8 +289,8 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("spec", type=Path)
     parser.add_argument("output", type=Path)
-    parser.add_argument("--stock", type=Path, help="check centres against a closed triangular stock OBJ")
-    parser.add_argument("--vertex-colour", action="store_true", help="append RGB shading to OBJ vertices")
+    parser.add_argument("--stock", type=Path, help="check centers against a closed triangular stock OBJ")
+    parser.add_argument("--vertex-color", action="store_true", help="append RGB shading to OBJ vertices")
     parser.add_argument("--bark-uv", action="store_true",
                         help="tile bark along each shoot by its initial circumference (minimum 12 cm)")
     args = parser.parse_args()
@@ -273,7 +302,7 @@ def main():
         mesh = Mesh(bark_uv=args.bark_uv)
         for socket in spec["sockets"]:
             mesh.graft(socket, spec["seed"])
-        mesh.write(args.output, args.vertex_colour)
+        mesh.write(args.output, args.vertex_color)
     except (OSError, KeyError, ValueError, TypeError, OverflowError) as exc:
         parser.error(str(exc))
     axes = list(zip(*(p for p, _ in mesh.vertices)))

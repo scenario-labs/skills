@@ -28,9 +28,10 @@ Start with the lead skill, `scenario-unreal-expert`.
 
 ## Status
 
-The separate fantasy tree workflow extends the Procedural Vegetation Editor (PVE). It was tried with
-UE 5.8.4 on Windows. Its offline helpers need Python 3.9+ and the standard library. Verify wind
-response and rendering cost on the target platform. The results below cover the original suite.
+`scenario-unreal-fantasy-trees` extends the Procedural Vegetation Editor (PVE). It was tried with UE
+5.8.4 on Windows. Its import and PVE assembly code ran in UE 5.9.0 on macOS. Its offline helpers
+need Python 3.9+ and the standard library. Verify wind response and rendering cost on the target
+platform. The results below cover the original suite.
 
 - 10 skills (the lead `scenario-unreal-expert` and nine specialists) written from 115 expert videos
   (77 h) and 82 official documentation pages, each with references and an offline-tested

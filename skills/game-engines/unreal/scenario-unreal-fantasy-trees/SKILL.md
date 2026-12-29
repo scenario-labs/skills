@@ -15,14 +15,21 @@ mesh, a reproducible socket list, a crown mesh and one assembled test plant. Rec
 version and save the graph. Use the project's own import and export route. The bundled script
 generates ordinary OBJ geometry offline. It needs no Unreal installation or asset service.
 
+**REQUIRED BACKGROUND:** scenario-unreal-expert (channels, review loop). Its `ue_run.py` runs the
+engine steps. If a sibling skill named here is missing from your available skills, load it with
+`skill_get` (Scenario MCP) or ask the user to install it
+(https://github.com/scenario-labs/skills#install); unattended, proceed from tool schemas and flag
+the gap. scenario-unreal-expert installs locally, so `skill_get` cannot fetch it.
+
 ## Establish a shared frame
 
 1. Decide the tree's scale, silhouette, root exposure, pedestrian clearance and wind response. A
    gnarled bole can end in several irregular, tapering primary limbs. Reserve thin forks for the
-   generator. Preserve intentional broken stubs. Start from an existing mesh when available.
-   External generation needs its own authorization. A generated mesh gives the mass, never the near
-   surface: [refine it](references/generated-stock.md) before fitting sockets. A tree of 25 m or
-   more has its own [engine rules](references/giant-in-engine.md).
+   generator. Preserve intentional broken stubs. Start from an existing mesh when available. Ask
+   before generating a stock with an external service. Unattended, generate only when the task
+   allows it and gives a budget. Otherwise report the missing stock and stop. A generated mesh gives
+   the mass, never the near surface: [refine it](references/generated-stock.md) before fitting
+   sockets. A tree of 25 m or more has its own [engine rules](references/giant-in-engine.md).
 2. Fit the stock once in centimeters, +Z up. Set the origin where the trunk center meets the
    planting plane, allowing enough root below grade to anchor it. Apply transforms before measuring.
    Save this fitted shape, its source, orientation and transform. An OBJ carries no reliable units
@@ -34,15 +41,20 @@ generates ordinary OBJ geometry offline. It needs no Unreal installation or asse
 
 ## Grow the crown
 
-From this skill folder, copy [the example](assets/branch-pair.json) to `sockets.json` and substitute
-measurements for the new stock. Run [crown.py](scripts/crown.py) with Python 3.9 or newer. Use a
-fresh output name each time.
+Work in the project's own folder, never in this skill folder. Copy
+[the example](assets/branch-pair.json) there as `sockets.json` and substitute measurements for the
+new stock. Run [crown.py](scripts/crown.py) with Python 3.9 or newer. Use a fresh output name each
+time: the script refuses to overwrite a file.
 
 ```sh
-python scripts/crown.py assets/branch-pair.json example.obj
-python scripts/check_collars.py sockets.json fitted-triangles.obj
-python scripts/crown.py sockets.json crown.obj --stock fitted-triangles.obj --bark-uv
+SKILL=<path of this skill folder>
+python3 "$SKILL/scripts/crown.py" "$SKILL/assets/branch-pair.json" example.obj
+python3 "$SKILL/scripts/check_collars.py" sockets.json fitted-triangles.obj
+python3 "$SKILL/scripts/crown.py" sockets.json crown.obj --stock fitted-triangles.obj --bark-uv
 ```
+
+On Windows run this in Git Bash, or write the full path in place of `$SKILL`. Use `python` when
+`python3` is not found.
 
 The first command produces two shoots with 4,040 triangles in total. The last two commands require
 your own closed, triangulated stock mesh and the fitted sockets.
@@ -55,10 +67,10 @@ your own closed, triangulated stock mesh and the fitted sockets.
 - `length_cm` measures the main curved segment before its continuation. The script expects at least
   seven radii. `orders` controls recursive forks from 1 to 5. Start low, inspect projected thickness
   and the printed triangle count, then increase only where the silhouette needs it.
-- `--stock` checks both directions of an X ray through each **adjusted** center in a closed
-  triangular OBJ. Open bark, intersecting shells and tangencies can make parity ambiguous. A ray
-  along a flat face can miss contact.
-- The output has one group per seed. Import groups as a single mesh. Optional `--vertex-colour` adds
+- `--stock` checks both directions of an X ray through each **adjusted** center in a triangular OBJ.
+  Both scripts refuse a stock with open edges, since a cap can leave through a hole unseen.
+  Intersecting shells and tangencies can still make parity ambiguous.
+- The output has one group per seed. Import groups as a single mesh. Optional `--vertex-color` adds
   nonstandard RGB shading for compatible importers.
 
 ## Match bark across the graft
@@ -98,14 +110,14 @@ center and rim vertices are all in wood.
 
 1. Inspect the listed socket seeds in section. `outside_or_ambiguous` flags a center check failure.
    `cap_contact` flags any cap touching or crossing the bark. The command exits with code 1 if
-   either list has entries.
+   either list has entries, and with code 2 when it cannot check, for example an open stock.
 2. Fit only the buried ring. Optional `collar_scale` is a positive factor about `base_cm` (default
    1). Then `collar_offset_cm` translates the ring in stock XYZ (default `[0, 0, 0]`). Start with a
    small shift into thicker wood. Preserve the flare where possible. Neither setting moves the next
    ring or changes later forks.
 3. Rerun until both lists are empty. Inspect the exit for pinching, folded sides or a visible gap.
    Large offsets can carry the cap past the next ring. This check covers the first cap of each
-   socket only, assumes a closed stock and does not weld the meshes.
+   socket only and does not weld the meshes.
 
 ## Assemble in PVE
 
@@ -113,10 +125,20 @@ For a rigid tree, grow a very short upright carrier and route it through Mesh Bu
 Reduction. Chain two Foliage Distributors along its output into Export. Connect a separate
 single-entry Foliage Palette to each distributor's foliage input. Put the stock in one and the crown
 in the other. The palettes carry whole meshes. A native graft node expects plant structures.
+[The Python route](references/pve-assembly.md) holds the graph as working code for UE 5.9, with the
+project settings it needs.
 
-Use matching parametric placement, one instance each near the base of the first generation, unit
-scale, constant ramps and no independent random rotations. Verify the two exported transforms and
-their attachment to the same low bone. A duplicate part or an offset pivot can mimic bad geometry.
+Set both distributors the same way, because their defaults scatter leaves:
+
+- parametric mode, spacing basis `Branch`, density 1, relative start 0 and end 0.05
+- one bud per node, unit scale, no random rotation
+- axil angle **90**, with the axil and scale ramps constant at 1
+
+Two mistakes give no error. The default `Plant` basis with start 0 places nothing: the export
+succeeds and holds the bare carrier. An axil angle of 0 lays the tree on its side. So count the
+parts of the export and read their transforms: the stock once and the crown once, at one transform,
+with +Z up, on the same low bone. A duplicate part or an offset pivot can mimic bad geometry.
+
 Check that the carrier stays hidden and the root remains planted. Export one skeletal plant with a
 Nanite assembly when supported. A rigid two-part attachment gives no independent twig wind. For a
 flexible tree, test deformation and shared weights at the forks before relying on wind.

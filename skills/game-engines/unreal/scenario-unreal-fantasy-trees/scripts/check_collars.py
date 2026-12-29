@@ -10,10 +10,6 @@ import crown
 EPS = 1.e-6  # cm. Count grazing contact as a failure.
 
 
-def dot(a, b):
-    return a[0]*b[0] + a[1]*b[1] + a[2]*b[2]
-
-
 def edges(triangle):
     a, b, c = triangle
     return crown.sub(b, a), crown.sub(c, b), crown.sub(a, c)
@@ -35,8 +31,8 @@ def axes(first, second):
 def touches(first, second):
     for axis in axes(first, second):
         margin = EPS * math.hypot(*axis)
-        a = [dot(axis, p) for p in first]
-        b = [dot(axis, p) for p in second]
+        a = [crown.dot(axis, p) for p in first]
+        b = [crown.dot(axis, p) for p in second]
         if max(a) + margin < min(b) or max(b) + margin < min(a):
             return False
     return True
@@ -56,7 +52,7 @@ class Probe:
         mesh = FirstCap()
         mesh.graft(socket, seed)
         self.seed = socket["seed"]
-        self.centre = crown.add(socket["base_cm"], crown.collar_fit(socket)[0])
+        self.center = crown.add(socket["base_cm"], crown.collar_fit(socket)[0])
         self.faces = mesh.triangles
         points = [p for f in self.faces for p in f]
         self.low = [min(coords) - EPS for coords in zip(*points)]
@@ -76,13 +72,10 @@ def check(spec, path):
             if z1 < p.low[2] or z0 > p.high[2] or y1 < p.low[1] or y0 > p.high[1]:
                 continue
             # Keep both X rays even when the bark is far outside the cap bounds.
-            if y0 <= p.centre[1] <= y1 and z0 <= p.centre[2] <= z1:
-                hit = crown.ray_hit(p.centre, a, b, c)
+            if y0 <= p.center[1] <= y1 and z0 <= p.center[2] <= z1:
+                hit = crown.ray_hit(p.center, a, b, c)
                 if hit is not None:
                     p.hits.append(hit)
-                elif touches((p.centre,) * 3, face):
-                    # The ray can run along a flat face with odd parity at both ends.
-                    p.hits.append(0.)
             if p.contact or max(a[0], b[0], c[0]) < p.low[0] or min(a[0], b[0], c[0]) > p.high[0]:
                 continue
             p.contact = any(touches(cap, face) for cap in p.faces)
