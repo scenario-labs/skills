@@ -186,6 +186,10 @@ def run():
     return {"pitch": rot["pitch"], "floats": floats, "bytes_written": bytes_, "restored": restored, "counts": counts}
 ```
 
+The script puts the sun back only when every call succeeds: a failing tool aborts it before the
+restore. So read the sun's transform and `LightColor` first with single calls, and set them back
+yourself after a failure.
+
 Expected on 5.8.3: pitch -5, floats g 0.2000, the 0-255 write reads (1, 1, 1, 1), counts one of
 each. Write a tint as floats in 0..1, then read it back; for a temperature tint keep LightColor
 white and set `bUseTemperature` and `Temperature`.

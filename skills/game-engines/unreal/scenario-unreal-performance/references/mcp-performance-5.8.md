@@ -7,7 +7,8 @@ Read this before calling a toolset for performance work: it gives the argument s
 against an editor started with `ue_run.launch_editor(..., mcp_port=N)` on a level built to be slow
 (1,600 movable cubes, 60 movable 261k-triangle spheres with one LOD, 48 shadowed point lights with a
 30 m radius, a 4096 px uncompressed texture with no mips that never streams). Every script block ran
-as written in a headless editor, with a CSV capture before and after.
+in a headless editor, with a CSV capture before and after. Parts changed since carry **[not yet
+run]**.
 
 **Batch.** Four or more toolset calls in a row go through one
 `ProgrammaticToolset.execute_tool_script`: define `run()`, call
@@ -93,7 +94,7 @@ which does not exist, and the call fails). `get_properties` returns a JSON strin
 names (`Mobility`, `CastShadows`, `CompressionSettings`); `set_properties` takes the same names in a
 JSON string.
 
-## Recipes (each one execute_tool_script call, run on 5.8.3)
+## Recipes (each one execute_tool_script call, run on 5.8.3 unless marked)
 
 Paths are the test level's; change `LEVEL`, tags and folders for your project. Fix scripts save what
 they changed; take the before capture first.

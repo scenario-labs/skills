@@ -358,7 +358,7 @@ def _same_name_elsewhere(name, cmd, target):
                 if os.path.samefile(head[i:], target):
                     return True
             except OSError:
-                pass
+                pass  # this start is not an existing file: try the next one
         if not (m.group(1) + name).startswith("/") and not any(os.path.exists(head[i:]) for i in starts):
             return True
     return False

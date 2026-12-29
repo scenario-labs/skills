@@ -110,6 +110,7 @@ class Mcp(object):
         self.server_info = None
         self._top = None  # names of tools/list, read once per connection
         self._python = None  # toolset that runs Python, "" when there is none
+        self._deadline = None  # set by wait_ready: no request outlasts it
 
     def _post(self, msg, retry=True):
         headers = {"Content-Type": "application/json",
@@ -120,8 +121,9 @@ class Mcp(object):
         req = urllib.request.Request(self.url, data=json.dumps(msg).encode("utf-8"),
                                      headers=headers, method="POST")
         started = time.time()
+        limit = self.timeout if self._deadline is None else min(self.timeout, max(0.25, self._deadline - started))
         try:
-            with urllib.request.urlopen(req, timeout=self.timeout) as resp:
+            with urllib.request.urlopen(req, timeout=limit) as resp:
                 sid = resp.headers.get("Mcp-Session-Id")
                 if sid:
                     self.session = sid
@@ -286,7 +288,8 @@ def wait_ready(m, timeout=180.0, every=2.0, handle=None):
             raise McpError("the editor exited with code %s before the server answered; read %s"
                            % (proc.returncode, (handle or {}).get("log_path") or "its log"))
         try:  # a server that accepts and never answers must not hold one request past the deadline
-            m.timeout = min(own_timeout, 30.0, max(1.0, started + timeout - time.time()))
+            m.timeout = min(own_timeout, 30.0)
+            m._deadline = started + timeout  # connect() sends two requests: each gets only the time left
             if m.session is None:
                 m.connect()
             res = m.call_top("list_toolsets", busy_wait=0)
@@ -297,6 +300,7 @@ def wait_ready(m, timeout=180.0, every=2.0, handle=None):
             why = str(exc)[:200]
         finally:
             m.timeout = own_timeout
+            m._deadline = None
         left = started + timeout - time.time()
         if left <= 0:
             raise McpError("editor not ready after %.0f s: %s" % (timeout, why))

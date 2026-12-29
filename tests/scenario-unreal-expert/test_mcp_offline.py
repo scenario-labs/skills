@@ -265,6 +265,21 @@ class WaitReady(McpCase):
             self.assertLess(time.time() - started, 5)
             self.assertEqual(m.timeout, 60)
 
+    def test_every_request_gets_only_the_time_left(self):
+        _, m = self.editor("5.9")
+        limits, real = [], ue_mcp.urllib.request.urlopen
+
+        def slow(req, timeout):
+            limits.append(timeout)
+            time.sleep(0.1)
+            return real(req, timeout=timeout)
+
+        with unittest.mock.patch.object(ue_mcp.urllib.request, "urlopen", side_effect=slow):
+            ue_mcp.wait_ready(m, timeout=5)
+        self.assertGreaterEqual(len(limits), 3)            # initialize, initialized, list_toolsets
+        self.assertTrue(all(b < a - 0.05 for a, b in zip(limits, limits[1:])), limits)
+        self.assertIsNone(m._deadline)
+
     def test_stops_at_once_when_the_editor_exited(self):
         proc = types.SimpleNamespace(poll=lambda: 1, returncode=1)
         with self.assertRaisesRegex(ue_mcp.McpError, "exited with code 1.*editor.log"):
