@@ -199,6 +199,7 @@ Agnieszka
 Aguiar
 Aguilera
 Aidan
+Akademisk
 Alessandro
 Alexa
 Alexandrov
@@ -238,6 +239,7 @@ BFECC
 BOTW
 BPOLY
 BPTC
+BRANZ
 BRDF
 BRNG
 BSDF
@@ -289,6 +291,7 @@ COEP
 CPJKU
 CTEO
 CUDA
+Cadw
 Caillaud
 Caillaud's
 Cappiello
@@ -320,6 +323,7 @@ Cristiana
 Crytek
 Csolver
 Csound
+Cupa
 Cura
 Cyanilux
 Cycore
@@ -456,6 +460,7 @@ Gwizz
 HDRI
 HDRP
 HFOV
+HISM
 HKLM
 HLOD
 HLODs
@@ -504,6 +509,7 @@ Insta
 Instancer
 Interp
 Ioan
+Izba
 JHILL
 JNLM
 JOUER
@@ -663,6 +669,7 @@ Mykaiju
 Myzta
 NFOR
 NGSP
+NHBC
 NPOT
 NURBS
 Nace
@@ -743,6 +750,7 @@ Oztalay
 Oztalay's
 Ozzi
 PBAKE
+PCSS
 PHLEARN
 PRNG
 PROJEKT
@@ -764,6 +772,7 @@ Piktiv
 Pitela
 Pixezy
 Pixologic
+Pizarras
 PlayableBehaviour
 Playz
 Plemya
@@ -795,6 +804,7 @@ Québec
 Qwen
 RAYC
 RETO
+RGBE
 RHIT
 RISO
 RMSE
@@ -864,6 +874,7 @@ SDFGI
 SKYL
 SMAA
 SMRT
+SPAB
 SPIR
 SRGB
 SSAO
@@ -893,6 +904,7 @@ Seumas
 Shao
 Sharma
 Shdw
+Shieling
 Shikong
 Shoota
 Shuriken
@@ -1140,6 +1152,7 @@ bluu
 bmap
 bmesh
 bokeh
+bressummer
 bria
 byref
 camo
@@ -1158,6 +1171,7 @@ coordsys
 coveragerc
 creatify
 criss
+crucks
 csound
 cycs
 dapi
@@ -1225,6 +1239,7 @@ fcurve
 fcurves
 ffprobe
 fibo
+flaunches
 fleurs
 floreo
 fourcc
@@ -1306,6 +1321,7 @@ kbps
 kenzo
 ketsu
 keyer
+khata
 kimi
 kimodo
 kling
@@ -1315,8 +1331,10 @@ krea
 kuaishou
 lacunarity
 laggy
+laminations
 lanczos
 layerize
+layings
 leanhooved
 legalizer
 lerp
@@ -1332,6 +1350,8 @@ libraqm
 libvorbis
 libvpx
 libx264
+ligger
+liggers
 ligne
 limboai
 lkfs
@@ -1394,6 +1414,7 @@ naoki
 nasojugal
 nasolabial
 nativization
+nativize
 nexrender
 ngons
 nihei
@@ -1428,6 +1449,7 @@ pangle
 pano
 pcall
 pdftoppm
+pgrep
 pheomelanin
 phonk
 phota
@@ -1544,6 +1566,7 @@ rmbg
 roas
 rodentia
 rrect
+sarking
 sbegrenzungen
 sbsar
 scipy
@@ -1558,6 +1581,7 @@ sfar
 shengshu
 shfmt
 shiboken
+shippon
 shmup
 shojo
 shonen
@@ -1709,6 +1733,7 @@ unweld
 unwired
 upgrader
 upscales
+upstand
 upvalue
 urasawa
 ustwo

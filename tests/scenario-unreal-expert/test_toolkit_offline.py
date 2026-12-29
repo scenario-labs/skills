@@ -5,7 +5,9 @@ thread. A real child process stands in for the editor. POSIX only: `_spawn` stop
 through its process group.
 """
 
+import json
 import os
+import subprocess
 import sys
 import tempfile
 import threading
@@ -13,12 +15,16 @@ import time
 import unittest
 import unittest.mock
 from pathlib import Path
+from unittest import mock
 
 HERE = Path(__file__).parent
 EXPERT = HERE.parents[1] / "skills" / "game-engines" / "unreal" / "scenario-unreal-expert" / "scripts"
 sys.path.insert(0, str(EXPERT))
 
+import ue_env  # noqa: E402
+import ue_review  # noqa: E402
 import ue_run  # noqa: E402
+import ue_stat  # noqa: E402
 
 # Prints its pid, then floods stdout well past a pipe buffer, then leaves a marker.
 CHATTY = """
@@ -99,6 +105,112 @@ class Spawn(unittest.TestCase):
         self.assertFalse(alive(pid), "the editor's process group was left running")
         self.assertEqual(errors, [], "the log pump died on a closed file")
         self.assertGreaterEqual(text.count("x" * 1023), 1024)
+
+
+class NewProject(unittest.TestCase):
+    ENGINE = {"version": {"major": 5, "minor": 9, "patch": 0, "string": "5.9.0"}}
+
+    def test_a_blank_project_has_the_renderer_lines_of_the_dialog(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            got = ue_env.new_project(tmp, "Demo", engine=self.ENGINE, ray_tracing=False)
+            data = json.loads(Path(got["uproject"]).read_text(encoding="utf-8"))
+            ini = Path(got["ini"]).read_text(encoding="utf-8")
+            self.assertEqual(data["EngineAssociation"], "5.9")
+            self.assertIn("r.DefaultFeature.AutoExposure.ExtendDefaultLuminanceRange=True", ini)
+            self.assertIn("r.Substrate.ProjectGBufferFormat=0", ini)
+            self.assertNotIn("r.RayTracing", ini)
+            with self.assertRaises(FileExistsError):
+                ue_env.new_project(tmp, "Demo", engine=self.ENGINE)
+            with self.assertRaises(ValueError):
+                ue_env.new_project(tmp, "My Game", engine=self.ENGINE)
+
+
+@unittest.skipUnless(hasattr(os, "killpg"), "process groups")
+class StopFromAnotherProcess(unittest.TestCase):
+    def handle(self, uproject="/p/Demo.uproject"):
+        proc = subprocess.Popen([sys.executable, "-c", "import time; time.sleep(60)"], start_new_session=True)
+        self.addCleanup(lambda: (proc.poll() is None and proc.kill(), proc.wait()))
+        return proc, {"pid": proc.pid, "command": ["UnrealEditor", uproject]}
+
+    def test_a_pid_that_still_has_the_project_open_is_stopped(self):
+        proc, handle = self.handle()
+        ps = "%d /E/UnrealEditor /p/Demo.uproject" % proc.pid
+        with mock.patch.object(ue_run, "_ps_text", return_value=ps):
+            self.assertTrue(ue_run.stop_editor(handle, timeout=10)["stopped"])
+        self.assertIsNotNone(proc.poll())
+
+    def test_a_pid_that_is_no_longer_that_editor_is_left_alone(self):
+        proc, handle = self.handle()
+        with mock.patch.object(ue_run, "_ps_text", return_value="%d /bin/sleep 60" % proc.pid):
+            self.assertTrue(ue_run.stop_editor(handle)["already_exited"])
+        self.assertIsNone(proc.poll())
+        with mock.patch.object(ue_run, "_ps_text", return_value=None), self.assertRaises(RuntimeError):
+            ue_run.stop_editor(handle)
+
+
+@unittest.skipUnless(os.name == "posix", "symlinks")
+class SameProject(unittest.TestCase):
+    def test_another_path_to_the_same_project_counts_and_a_namesake_does_not(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            for folder in ("my game", "other"):
+                Path(tmp, folder).mkdir()
+                Path(tmp, folder, "Arena.uproject").write_text("{}")
+            Path(tmp, "alias dir").symlink_to(Path(tmp, "my game"))
+            target = str(Path(tmp, "my game", "Arena.uproject"))
+            row = "7 /E/Epic Games/UnrealEditor %s/Arena.uproject -game"
+            self.assertTrue(ue_run.parse_ps(row % Path(tmp, "alias dir"), target))
+            self.assertFalse(ue_run.parse_ps(row % Path(tmp, "other"), target))
+            self.assertTrue(ue_run.parse_ps("7 UnrealEditor Arena.uproject", target))
+
+
+class StatFiles(unittest.TestCase):
+    def test_a_missing_file_is_not_read_as_text(self):
+        for name in ("no/such/Profile.csv", "missing.log"):
+            with self.subTest(name), self.assertRaises(FileNotFoundError):
+                ue_stat.parse_csv_profile(name)
+
+    def test_text_is_still_accepted(self):
+        self.assertEqual(ue_stat.parse_csv_profile("FrameTime\n16.6\n")["columns"], ["FrameTime"])
+        self.assertEqual(len(ue_stat.parse_stat_unit("Frame: 26.31 ms")), 1)
+
+
+class StillSampling(unittest.TestCase):
+    def test_a_still_without_a_preset_replaces_tsr_with_temporal_samples(self):
+        unreal = mock.MagicMock()
+        found = {}
+
+        def add(cls):
+            return found.setdefault(cls, mock.MagicMock())
+
+        job = unreal.new_object.return_value.allocate_new_job.return_value
+        job.get_configuration.return_value.find_or_add_setting_by_class.side_effect = add
+        unreal.CameraActor, unreal.LevelSequence, unreal.MovieGraphConfig = (
+            type(n, (), {"get_path_name": lambda self: "/Game/LS"}) for n in ("Cam", "Seq", "Graph"))
+        with tempfile.TemporaryDirectory() as out, mock.patch.dict(sys.modules, {"unreal": unreal}):
+            ue_review.render_still(unreal.LevelSequence(), out)
+            preset = dict(found)
+            found.clear()
+            ue_review.render_still(unreal.LevelSequence(), out, preset=object())
+        aa = preset[unreal.MoviePipelineAntiAliasingSetting]
+        values = dict(c.args for c in aa.set_editor_property.call_args_list)
+        self.assertEqual(values["temporal_sample_count"], 32)
+        self.assertIs(values["override_anti_aliasing"], True)
+        self.assertIs(values["anti_aliasing_method"], unreal.AntiAliasingMethod.AAM_NONE)
+        self.assertNotIn(unreal.MoviePipelineAntiAliasingSetting, found)     # a preset keeps its own
+
+
+class CameraBookmarks(unittest.TestCase):
+    def test_a_bookmark_keeps_its_lens(self):
+        class CameraActor(mock.Mock):
+            pass
+
+        camera = CameraActor(tags=["AgentView"])
+        camera.camera_component.get_editor_property.side_effect = {"field_of_view": 35.0}.__getitem__
+        untagged = CameraActor(tags=[])
+        unreal = mock.Mock(CameraActor=CameraActor)
+        unreal.get_editor_subsystem.return_value.get_all_level_actors.return_value = [camera, untagged]
+        with mock.patch.dict(sys.modules, unreal=unreal):
+            self.assertEqual([v["fov"] for v in ue_review.camera_views_from_actors()], [35.0])
 
 
 if __name__ == "__main__":

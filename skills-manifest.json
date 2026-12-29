@@ -1469,7 +1469,7 @@
     },
     {
       "name": "scenario-unreal-expert",
-      "description": "Use when an agent drives Unreal Engine 5.8 on a Mac for any task: Editor Python (the unreal module), headless UnrealEditor-Cmd -run=pythonscript jobs, Epic's Unreal MCP server, the Remote Control API, console commands and cvars; when a script breaks on 5.8 (EditorLevelLibrary, Remote Control calls refused, Substrate materials black, MRQ presets); when a level, material, shot or build must be judged by numbers and a screenshot before it is called done; or when a brief must go to the right scenario-unreal-* specialist.",
+      "description": "Use when an agent drives Unreal Engine 5.9 (or 5.8) on a Mac for any task: editing a project through Epic's Unreal MCP toolsets (list_toolsets, describe_toolsets, describe_tools, call_tool, execute_python), Editor Python in a headless or open editor, Remote Control, console commands and cvars; when a call or script written for 5.8 breaks on 5.9 (Toolset not found, describe_toolset or ProgrammaticToolset gone, renamed tools, slowTaskInProgress), or a 5.8 script fails (execute_tool_script has no unreal module, EditorLevelLibrary, Substrate materials black); when an offscreen editor exits at launch (missing Metal Toolchain); when work must be judged by numbers and a screenshot before it is called done; when generated assets must land in a project; or when a brief must go to the right scenario-unreal-* specialist. Works with Epic's own skills.",
       "group": "Expert tools: Unreal Engine",
       "path": "skills/game-engines/unreal/scenario-unreal-expert",
       "expert": true,
@@ -1477,9 +1477,17 @@
     },
     {
       "name": "scenario-unreal-animation",
-      "description": "Use when a UE5 task involves characters in motion: \"import FBX from Maya\" with a skeleton, \"retarget animations\", IK Rig, IK Retargeter, feet sinking or floating after retarget, mocap cleanup, Motion Matching, Pose Search, Choosers, GASP, state machine vs motion matching, root motion, offset root bone, foot IK, Control Rig, Animation Blueprint cost, \"animation is expensive\", budget allocator, URO, MetaHuman LODs, ML Deformer, cloth.",
+      "description": "Use when an Unreal Engine 5.9 task (5.8 too) involves characters in motion: \"import FBX from Maya\" with a skeleton, \"retarget animations\", IK Rig, IK Retargeter, batch retarget, feet sinking or floating after retarget, mocap cleanup, sockets, physics assets and ragdoll bodies, Control Rig assets, keying a Control Rig in Sequencer or editing an AnimGraph through Epic's Unreal MCP, hand-keyed AnimSequences, montages and notifies from Python, Motion Matching, Pose Search, Choosers, GASP, state machine vs motion matching, root motion, offset root bone, foot IK, Animation Blueprint cost, \"animation is expensive\", budget allocator, URO, MetaHuman LODs, ML Deformer, cloth.",
       "group": "Expert tools: Unreal Engine",
       "path": "skills/game-engines/unreal/scenario-unreal-animation",
+      "expert": true,
+      "scenarioAgent": false
+    },
+    {
+      "name": "scenario-unreal-buildings",
+      "description": "Use when a building for Unreal Engine must be made from data instead of placed by hand, in any style: a house to enter and furnish, a church, tower, bridge, mill, harbor, crypt or ruin. Builds the style sheet from one sentence (Gothic, Tunisian, Japanese) and the project's profile (body, camera, fights or none), draws the plan and rooms, says what bears, checks, keys and lays the pieces, lights the rooms. Also when a room renders black or is lit from nowhere, pieces float, a building is inside out, a player falls at the head of a stair or is trapped, a camera hits every wall, neighbors look copied or do not match, or layings and renders take hours. For stone, vaults, glass, statues use scenario-unreal-stone; for wood, roofs, doors, windows, hearths, ships scenario-unreal-timber; for age, breaks, ruin and growth scenario-unreal-ruins; for streets, plots and a whole site scenario-unreal-sites; for terrain scenario-unreal-cartography.",
+      "group": "Expert tools: Unreal Engine",
+      "path": "skills/game-engines/unreal/scenario-unreal-buildings",
       "expert": true,
       "scenarioAgent": false
     },
@@ -1493,7 +1501,7 @@
     },
     {
       "name": "scenario-unreal-cinematics",
-      "description": "Use when making a trailer, cutscene, cinematic or short film in Unreal Engine 5.8 with Sequencer: shot lists, master and shot sequences, cameras, lenses, depth of field, camera cuts, spawnables, character animation in shots, per-shot lighting, Movie Render Graph or Movie Render Queue EXR renders, \"render darker than the viewport\", \"first frames pop\", \"last frame missing\", ACES or OCIO to DaVinci Resolve, the 180-degree rule, Sequencer Python, or reviewing a cut.",
+      "description": "Use when making a trailer, cutscene, cinematic or short film in Unreal Engine 5.9 (5.8 too) with Sequencer: shot lists, master and shot sequences, cameras, lenses, depth of field, camera cuts, spawnables, character animation in shots, per-shot lighting, Movie Render Graph or Movie Render Queue EXR renders, \"render darker than the viewport\", \"first frames pop\", \"last frame missing\", ACES or OCIO to DaVinci Resolve, the 180-degree rule, Sequencer Python or Epic's Unreal MCP (AddActors with no open sequence, a camera path that plays only half the keyed distance, a camera cut with no camera, eased camera moves that keep facing a point), or reviewing a cut.",
       "group": "Expert tools: Unreal Engine",
       "path": "skills/game-engines/unreal/scenario-unreal-cinematics",
       "expert": true,
@@ -1501,7 +1509,7 @@
     },
     {
       "name": "scenario-unreal-gameplay",
-      "description": "Use when building or debugging UE5 gameplay: a character with double jump or dash, abilities with cooldowns, enemy AI that patrols, chases and attacks, a health bar or HUD; choosing Blueprint vs C++, GAS or not, StateTree vs Behavior Tree, EQS or Mass; setting up Enhanced Input, Common UI or UMG; replication, RepNotify, save games, World Partition state; \"Blueprints are slow\", Tick, casts and hard references; \"ability won't activate\", \"enemy ignores the player\"; or writing automated gameplay tests with injected input.",
+      "description": "Use when building or debugging Unreal Engine 5.9 (or 5.8) gameplay: a character with double jump or dash, abilities with cooldowns, enemy AI that patrols, chases and attacks, a health bar or HUD; Blueprint graphs as text through Epic's MCP server, UMG widgets, data tables, gameplay tags, Gameplay Effects, building a StateTree or Behavior Tree, PIE and automation tests from an agent; choosing Blueprint vs C++, GAS or not, StateTree vs Behavior Tree; Enhanced Input, replication, save games; \"Blueprints are slow\", Tick, casts and hard references; \"ability won't activate\", \"enemy ignores the player\"; or gameplay tests with injected input.",
       "group": "Expert tools: Unreal Engine",
       "path": "skills/game-engines/unreal/scenario-unreal-gameplay",
       "expert": true,
@@ -1509,7 +1517,7 @@
     },
     {
       "name": "scenario-unreal-lighting-rendering",
-      "description": "Use when lighting or rendering in Unreal Engine 5.8: physical light units and exposure (EV100, lux, lumens), Lumen GI and reflections, MegaLights, virtual shadow maps, sky, fog and clouds, post process and color grading, the path tracer, or Movie Render Graph stills. Triggers: \"Lumen is noisy\", \"MegaLights noise\", \"the interior is too dark\", \"light leaks\", neon signs, a night or dusk scene, \"fireflies\", \"path tracer vs Lumen\", \"render a still\", EXR settings.",
+      "description": "Use when lighting or rendering in Unreal Engine 5.9 (or 5.8): physical light units and exposure (EV100, lux, lumens), a sun, sunset or dusk rig, Lumen GI and reflections, MegaLights, virtual shadow maps, sky, fog and clouds, a generated or HDRI sky as sky light cubemap, post process and color grading, the path tracer, or Movie Render Graph stills, by Python or through Epic's MCP toolsets. Triggers: \"the frame is white\" or black, \"exposure does not match the sun\", \"Lumen is noisy\", \"MegaLights noise\", \"the interior is too dark\", \"light leaks\", neon signs, \"fireflies\", \"path tracer vs Lumen\", \"render a still\", EXR settings. Also when a light property set through MCP fails or reads back wrong, a cvar name is unsure, or a frame must be measured rather than eyeballed.",
       "group": "Expert tools: Unreal Engine",
       "path": "skills/game-engines/unreal/scenario-unreal-lighting-rendering",
       "expert": true,
@@ -1517,7 +1525,7 @@
     },
     {
       "name": "scenario-unreal-materials",
-      "description": "Use when a UE5 task involves materials or textures: a master material and instances for a kit, Substrate or legacy, Blendable vs Adaptive GBuffer, glass, emissive screens, decals, edge wear and dirt, landscape layers and RVT, toon or cel shading, \"too many shaders\" or shader permutations, static switches, usage flags, texture compression (BC7, normal maps, ORM packing, sRGB), texture memory, or \"is this material expensive\".",
+      "description": "Use when an Unreal Engine 5.9 (or 5.8) task involves materials or textures: a master material and instances for a kit, Substrate or legacy, Blendable vs Adaptive GBuffer, glass, emissive screens, decals, edge wear and dirt, landscape layers and RVT, toon or cel shading, \"too many shaders\" or shader permutations, static switches, usage flags, texture compression (BC7, normal maps, ORM packing, sRGB), texture memory, or \"is this material expensive\". Also when a material compiles headless but renders the default material, a texture parameter breaks the compile, a Substrate material renders black, or a MaterialToolset, MaterialInstanceToolset, MaterialTools or MaterialInstanceTools call needs its exact arguments.",
       "group": "Expert tools: Unreal Engine",
       "path": "skills/game-engines/unreal/scenario-unreal-materials",
       "expert": true,
@@ -1525,7 +1533,7 @@
     },
     {
       "name": "scenario-unreal-performance",
-      "description": "Use when an Unreal Engine 5.8 project misses its frame rate or stutters: \"optimize to 60 fps\", \"we run at 38 fps\", CPU or GPU bound, game or render thread too long, hitches, traversal or shader stutter (PSO), GC spikes, camera-cut spikes, Lumen, Nanite, VSM, ray tracing, foliage, crowds or Niagara too expensive, async compute, stat unit, ProfileGPU, Unreal Insights, TraceQuery, snapshothitches, scalability and device profiles, dynamic resolution and TSR, streaming budgets, or proving a fix with before and after captures.",
+      "description": "Use when an Unreal Engine 5.9 (or 5.8) project misses its frame rate or stutters: \"optimize to 60 fps\", \"we run at 38 fps\", CPU or GPU bound, game or render thread too long, hitches, traversal or shader stutter (PSO), GC spikes, camera-cut spikes, Lumen, Nanite, VSM, ray tracing, shadowed lights, foliage, crowds or Niagara too expensive, too many actors or draw calls, oversized or uncompressed textures, missing LODs, async compute, stat unit, CSV profiler, ProfileGPU, Unreal Insights traces read from the command line, snapshothitches, scalability and device profiles, dynamic resolution and TSR, streaming budgets, performance audits and fixes through Epic's MCP toolsets, or proving a fix with before and after captures.",
       "group": "Expert tools: Unreal Engine",
       "path": "skills/game-engines/unreal/scenario-unreal-performance",
       "expert": true,
@@ -1533,7 +1541,7 @@
     },
     {
       "name": "scenario-unreal-pipeline-automation",
-      "description": "Use when importing FBX, USD, OBJ or glTF from Maya, ZBrush or Blender into Unreal Engine 5.8 in bulk or reimporting changed files, writing Editor Python tools, Interchange pipelines or import presets, enforcing naming conventions, assigning material instances by script, setting Nanite, collision and LODs per asset class, writing data validators or automation tests, fixing redirectors, or cooking and packaging from the command line (BuildCookRun, RunUAT, CI, Perforce). Also when a scripted import ignores its settings or names, a Python validator never runs, or a Mac build will not package.",
+      "description": "Use when importing FBX, USD, OBJ, glTF or GLB from Maya, ZBrush, Blender or an AI generator (Scenario MCP) into Unreal Engine 5.9 or 5.8, in bulk or as changed files; importing generated PNG maps, HDR or EXR skies and audio; writing Editor Python tools, Interchange pipelines or import presets; naming conventions; material instances by script; Nanite, collision and LODs per asset class; data validators or automation tests; redirectors; cooking and packaging from the command line (BuildCookRun, RunUAT, CI, Perforce). Also when a scripted import ignores its settings or names, a GLB splits into several meshes, a sky imports as a normal map or a normal map as color, a .glb is refused, a commandlet returns -1 for LODs or collision, a Python validator never runs, a failing Python test passes, or a Mac build will not package.",
       "group": "Expert tools: Unreal Engine",
       "path": "skills/game-engines/unreal/scenario-unreal-pipeline-automation",
       "expert": true,
@@ -1556,8 +1564,16 @@
       "scenarioAgent": false
     },
     {
+      "name": "scenario-unreal-timber",
+      "description": "Use when anything of wood, or any roof, must be built for Unreal Engine as real pieces, in any style: a timber house from one sentence, a log or half-timbered house, stave or board walls, a barn, camp or palisade; floors, trusses, joints; a roof of slate, stone, shingle, thatch, tile, boards or turf with its eaves, ridge, valleys, gutters, snow; doors, windows, stairs; hearth, stove, smoke; a wooden ship, winding drum, trestle or log crib. Also when wood looks like wax or plastic, beams float, end in the air or poke through, a roof reads as a slab or a ruled drawing, dots of sun show under slates, a line of light runs under the eave, patches or stripes show from afar, broken boards look like cut paper, a room is dark behind its panes, or one more house costs as much as the first. For the plan, style sheet, checks and laying use scenario-unreal-buildings; walls, arches and stacks of stone scenario-unreal-stone; streets and plots scenario-unreal-sites; decay and ruins scenario-unreal-ruins.",
+      "group": "Expert tools: Unreal Engine",
+      "path": "skills/game-engines/unreal/scenario-unreal-timber",
+      "expert": true,
+      "scenarioAgent": false
+    },
+    {
       "name": "scenario-unreal-vfx",
-      "description": "Use when a UE5 task involves Niagara or Chaos destruction: a Niagara fireball, projectile trail, impact explosion, muzzle flash, spell, smoke, sparks, debris, Niagara fluids or flipbooks; \"Niagara is too expensive\", stat NiagaraOverview, Effect Types, pooling, Data Channels, lightweight emitters, VFX scalability; judging an effect's readability, value, color, timing, white blowout or strobing; or a wall that shatters, geometry collection fracture, Dataflow, damage thresholds, floating chunks, debris cost, Chaos Visual Debugger.",
+      "description": "Use when an Unreal Engine 5.9 (or 5.8) task involves Niagara or Chaos destruction: a Niagara fireball, projectile trail, impact explosion, muzzle flash, spell, smoke, sparks, debris, Niagara fluids or flipbooks; building or editing a Niagara system through Epic's Unreal MCP (NiagaraToolset_System, SetStackInputData, user parameters, stack issues) or Python; \"Niagara is too expensive\", stat NiagaraOverview, Effect Types, pooling, Data Channels, lightweight emitters, VFX scalability; judging an effect's readability, value, color, timing, white blowout or strobing; capturing an effect at fixed ages; or a wall that shatters, geometry collection fracture, Dataflow, damage thresholds, floating chunks, debris cost, Chaos Visual Debugger.",
       "group": "Expert tools: Unreal Engine",
       "path": "skills/game-engines/unreal/scenario-unreal-vfx",
       "expert": true,
@@ -1565,7 +1581,7 @@
     },
     {
       "name": "scenario-unreal-world-building",
-      "description": "Use when building or fixing an Unreal Engine 5 level or open world: World Partition, OFPA, Data Layers, Level Instances, Packed Level Actors, HLOD, landscape size, heightmap import or clipping, edit layers, terrain material rules, foliage and grass, a PCG forest or rock scatter, runtime GPU grass, Nanite and tessellation choices, modular kits, a river or village, streaming pop-in, cells not loading, landscape black spots, \"PCG shows nothing in the editor\", or a world too heavy to hand to lighting.",
+      "description": "Use when building or fixing an Unreal Engine 5.9 or 5.8 level or open world: World Partition, OFPA, Data Layers, Level Instances, Packed Level Actors, HLOD, landscape size, heightmap import or clipping, edit layers, terrain material rules, foliage and grass, a PCG forest or rock scatter, runtime GPU grass, Nanite and tessellation choices, modular kits, a river or village, streaming pop-in, cells not loading, landscape black spots, \"PCG shows nothing in the editor\", a world too heavy to hand to lighting, or repeated geometry (pillars, posts, fences, walls with gates) that must come out with the right count and positions, built as instanced meshes and audited from the level, by Python or through Epic's MCP scene, actor, primitive and PCG toolsets.",
       "group": "Expert tools: Unreal Engine",
       "path": "skills/game-engines/unreal/scenario-unreal-world-building",
       "expert": true,

@@ -46,8 +46,8 @@ an agent once approved an all-white frame (scenario-unreal-expert).
       transcendentals split into independent (hidden in fetch latency) and dependent (paid in full);
       dependent ones moved to vertex or Customized UVs when possible [00:20:57, 00:39:34, 00:46:03,
       00:22:31].
-- [ ] No node deleted "to strip shaders" without `shader_count` before and after: 5.8 compiles only
-      connected, non-zero outputs (Nadro [wobQ8ZKQpbc 00:13:13]).
+- [ ] No node deleted "to strip shaders" without `shader_count` before and after: since 5.8 the
+      engine compiles only connected, non-zero outputs (Nadro [wobQ8ZKQpbc 00:13:13]).
 - [ ] GPU A/B on a fixed camera: frame GPU and the relevant pass (BasePass, Translucency, DBuffer
       decals) per preset against the baseline; instruction counts reported as context only (P9).
 - [ ] Shader count per root from `shader_count` (ListShaders, upper bound) within the project budget

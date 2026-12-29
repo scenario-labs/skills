@@ -26,7 +26,7 @@ source predates 5.8 the translation is given.
   experimental in 5.6; 5.7 timeline templates; 5.8 nested schemas, full timeline templates with
   spawnables, a level per assembly (VP [00:19:07] [00:20:44]). Python metadata calls shown:
   `get_full_metadata_string()`, `get_metadata_as_integer`, `set_metadata_as_string` [00:37:26]
-  [verify names in 5.8].
+  [verify names in the editor].
 
 ## Sony Pictures Imageworks (Daniel Orozco Garcia; moQTQzAOFVA, KPop Demon Hunters layout tools)
 
@@ -82,7 +82,7 @@ source predates 5.8 the translation is given.
   separate from creative notes [00:32:37] [00:33:40]; screenshots or GIFs for small notes, rendered
   media for directorial reviews [00:39:08].
 - Deadline for Unreal: plain MRQ needs babysitting and a crash loses the queue [00:40:14] [verify
-  5.8 support].
+  engine support].
 - Approving lighting shot by shot without masters brings late creative changes with "massive
   repercussions"; once masters are approved, agreement is a series of yeses and contradicting notes
   become an easy conversation [00:29:23] [00:29:56]. For a short piece the same method means one or

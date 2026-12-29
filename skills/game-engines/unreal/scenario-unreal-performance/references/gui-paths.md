@@ -1,9 +1,9 @@
 # GUI paths (for a computer-use agent or a person at the machine)
 
 The same procedures as `procedures.md`, where the work lives in a window rather than in code. Menu
-names come from the 5.6 to 5.8 sources; UE 5.6 redesigned the viewport toolbars and hid the level
-editor Settings menu (version deltas), so expect small differences and mark what you confirm. On
-macOS, Ctrl shortcuts in the docs usually map to Cmd [verify].
+names come from the 5.6 to 5.8 sources, not reread on 5.9; UE 5.6 redesigned the viewport toolbars
+and hid the level editor Settings menu (version deltas), so expect small differences and mark what
+you confirm. On macOS, Ctrl shortcuts in the docs usually map to Cmd [verify].
 
 ## Capture from the editor
 
@@ -46,7 +46,7 @@ macOS, Ctrl shortcuts in the docs usually map to Cmd [verify].
     start): Investigation panel, Memory Leaks query with markers A, B, C, group by Callstack, R
     expands the critical path (ARI22 [00:36:47]; INS). On a Mac, callstack channels are not listed:
     use Instruments Allocations instead.
-11. **World Partition Insights (5.8):** Spatial Profiler tab; export a minimap background with
+11. **World Partition Insights (since 5.8):** Spatial Profiler tab; export a minimap background with
     `wp.Editor.ExportMinimapForInsights` (TL part 2). World Streaming Insights is Experimental:
     enable its plugin in `Engine/Programs/UnrealInsights/Config/DefaultEngine.ini` and trace
     `WorldStreaming` (INS; rn58).
@@ -73,8 +73,7 @@ macOS, Ctrl shortcuts in the docs usually map to Cmd [verify].
 - **Engine Scalability Settings:** viewport Performance and Scalability menu, or the toolbar
   Settings menu where visible (SCAL; rn56 hid Settings by default, `LevelEditorToolbarSettings 1`
   shows it).
-- **Device Profiles window:** Window > Developer Tools > Device Profiles [verify location in 5.8]
-  (SCAL).
+- **Device Profiles window:** Window > Developer Tools > Device Profiles [verify location] (SCAL).
 - **Project Settings:** Engine > Physics (default collision complexity, "Use Simple as Complex"
   [verify label]); Editor > UMG Editor (property binding rule); Engine > Rendering (Lumen, HWRT,
   Virtual Textures, Shadow Map Method, Allow Static Lighting); Maps & Modes (Editor Startup Map,
@@ -85,8 +84,8 @@ macOS, Ctrl shortcuts in the docs usually map to Cmd [verify].
 - **Packed Level Actor:** select actors > right-click > Level > Create Level Instance, then Create
   Packed Level Actor (HITCH [00:08:40]).
 - **Foliage mode:** select a foliage type > Details > Enable Density Scaling, Nanite Pixel
-  Programmable Distance (5.8), WPO disable distance; Foliage mode > Select to tell foliage from
-  landscape grass (FFW [00:19:42] [00:35:58]).
+  Programmable Distance (since 5.8), WPO disable distance; Foliage mode > Select to tell foliage
+  from landscape grass (FFW [00:19:42] [00:35:58]).
 - **Mobility audit:** select props in the Outliner (filter StaticMeshActor) > Details > Transform >
   Mobility; Static unless something moves them (ARG [00:11:54]).
 - **Water:** the Single Layer Water opaque-depth cutoff that culls Lumen under deep water (W4R
@@ -100,7 +99,7 @@ macOS, Ctrl shortcuts in the docs usually map to Cmd [verify].
 - **Materials:** Material Editor Details > Translucency Pass (Before DOF), Blend Mode; Alt-click the
   Pixel Depth Offset pin to disconnect it, Apply (NORSE [00:48:38]; FFW [00:21:13]).
 - **Chaos Visual Debugger:** Tools > Debug > Chaos Visual Debugger; toggle simple and complex
-  geometry flags; 5.8 adds a triangle mesh complexity view (NORSE [00:34:34]; TL part 2).
+  geometry flags; since 5.8 also a triangle mesh complexity view (NORSE [00:34:34]; TL part 2).
 - **Niagara:** Tools > Debug > Niagara Debugger (Debug HUD with Show Overview, FX Outliner); Effect
   Type assets from Content Browser > FX (menu naming differs between sources) (NIA [00:07:44]
   [00:20:16]).

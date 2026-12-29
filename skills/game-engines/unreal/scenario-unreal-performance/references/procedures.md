@@ -1,13 +1,9 @@
 # Procedures (ue_perf and the shared toolkit, full code)
 
-**Status of every Python block below: not yet run in Unreal** (UE 5.8 not installed on 2026-09-24).
-Each block starts with `# test: <id>` and `# status: ...`.
-`tests/code/unreal-performance/test_ue_perf_offline.py` extracts every block from this file and
-parses it (syntax only), and runs the pure functions the blocks call on synthetic captures (stat
-unit style frames, a CSV-profiler-like file, TraceQuery-like JSONL, a classic ProfileGPU dump, cvar
-read-back, `obj list`, PSO miss blocks, a snapshothitches folder). That proves the analysis and
-proof logic, not any UE name, file layout, cvar or flag: those stay [verify] until
-`job_probe_perf.py` (P0) and a first real capture confirm them.
+**Status (2026-12-28, UE 5.9.0 on an Apple silicon Mac).** Each block starts with `# test: <id>` and
+`# status: ...`. Run on 5.9.0: P0, P4 (offline part), P6 (GPU dump), P7, P8, P9 (warm). Captures ran
+from the editor binary with `-game` in an offscreen window, not from a packaged build: packaging
+(P3), devkit runs, PIE routes (P2), P10 proof on a packaged build and P11 are **[not yet run]**.
 
 Conventions. Agent side is system `python3`. Editor side runs through scenario-unreal-expert's
 channels: `ue_remote.PythonRemote().exec(code)` (or the MCP server) into a running editor,
@@ -22,11 +18,11 @@ ARG, PSO, SCAL, LVP, INS, STAT, PKG).
 
 ```python
 # test: P_setup
-# status: not yet run in Unreal (pure Python); test: test_ue_perf_offline.py (syntax)
+# status: not yet run in Unreal (pure Python)
 import datetime, glob, json, os, subprocess, sys
-PROJ = "/abs/path/to/2026-09-24 Unreal Engine Expert Skills"   # this repository
-SCRIPTS = [os.path.join(PROJ, "skills", "scenario-unreal-performance", "scripts"),
-           os.path.join(PROJ, "skills", "scenario-unreal-expert", "scripts")]
+SKILLS = "/abs/path/to/skills"        # the folder that holds the scenario-unreal-* skills
+SCRIPTS = [os.path.join(SKILLS, "scenario-unreal-performance", "scripts"),
+           os.path.join(SKILLS, "scenario-unreal-expert", "scripts")]
 sys.path[:0] = SCRIPTS
 import ue_perf as P
 import ue_env
@@ -49,41 +45,39 @@ def in_editor(code):
     return out
 ```
 
-## P0. Probe the tools, the API names and the cvars
+## P0. Probe the API names and the cvars
 
-Why: every flag, cvar and Python name here comes from talks and docs, not the installed engine; the
-TraceQuery schema is undocumented (rn58 says only "JSONL to stdout"). Probe once per engine install
-and write the answers into this section.
+Why: cvar and Python names come from talks and docs, and change between versions. Probe once per
+engine install, before a plan uses them. A name that does not exist is silently ignored in
+`-DPCVars`.
 
 ```python
 # test: P0_probe
-# status: not yet run in Unreal; in-editor part: tests/code/unreal-performance/job_probe_perf.py
-import importlib.util
-import ue_run
-job = os.path.join(PROJ, "tests", "code", "scenario-unreal-performance", "job_probe_perf.py")
-env = ue_run.run_python(GAME["uproject"], job, timeout=900)   # envelope: ok, result, log_path...
-assert env["ok"], (env.get("error"), env.get("log_tail"))
-res = env["result"]
-print("missing API:", [k for k, ok in res["api"].items() if not ok])   # fix ue_perf section G
-print("props:", json.dumps(res["props"], indent=1))
-# The job typed each cvar with no value; the engine prints value and LastSetBy (SCAL)
-rb = P.parse_cvar_readback(open(env["log_path"], errors="replace").read())
-spec = importlib.util.spec_from_file_location("probe", job)
-probe = importlib.util.module_from_spec(spec)
-spec.loader.exec_module(probe)               # offline import: `unreal` absent, nothing runs
-print("cvars that printed nothing:", [c for c in probe.CVARS if c not in rb])
-# TraceQuery: a UBT program new in 5.8; a Launcher install may not ship it [verify]
-tq = ENG["trace_query"] if ENG else None
-if tq and os.path.exists(tq):
-    print(subprocess.run([tq, "--help"], capture_output=True, text=True).stdout[:3000])
-else:
-    print("TraceQuery missing. Source engine: RunUBT.sh TraceQuery Mac Development [verify]. "
-          "Fallback: CSV profiler for frame series, Insights GUI for timers (gui-paths.md).")
+# status: run on 5.9.0 (the same calls as mcp-performance.md R1); a running editor with MCP
+import re
+import ue_mcp
+text = open(P.__file__, encoding="utf-8").read()
+names = sorted(set(re.findall(r'["\'( ]((?:r|s|t|p|a|fx|sg|foliage|grass|LevelStreaming)\.[A-Z][\w.]*\w)', text)))
+m = ue_mcp.Mcp("http://127.0.0.1:8000/mcp")
+values = m.python("""
+out = {}
+for name in %r:
+    try:
+        out[name] = await call_tool("Engine.ConsoleSubsystem.GetCVarValue", name=name)
+    except Exception as error:
+        if "variable not found" not in str(error):
+            raise               # a busy editor or a lost connection says nothing about the name
+        out[name] = None        # unknown name, a prefix, or a console command
+out""" % names)
+print(values.text)
+print("insights:", P.insights_binary(ENG["root"]))
 ```
 
-On the first real JSONL (P7), run `P.schema_probe(jsonl)` and set `time_unit` and `duration_unit`
-for `P.load_trace`. Record here: TraceQuery path, arguments, record kinds, key names, units; the
-packaged Mac game's Saved folder; which cvars printed nothing.
+If a name has no value here, look it up with `SearchCVars` before it goes into a capture command.
+
+On 5.8 this probe does not work: `Engine.ConsoleSubsystem` and `call_tool` in Python are 5.9. Put
+the same `names` in R1 of [`mcp-performance-5.8.md`](mcp-performance-5.8.md)
+(`EditorAppToolset.SearchCVars`, exact match).
 
 ## P1. Frame the gap and write the budget table
 
@@ -93,14 +87,14 @@ project's decision.
 
 ```python
 # test: P1_budgets
-# status: not yet run in Unreal (pure Python); test: test_ue_perf_offline.py TestPlans.test_budgets
+# status: not yet run in Unreal (pure Python)
 b = P.budget_table("console", 60, pass_budgets={
     # written with the lighting and art leads; None = still open
     "nanite_visbuffer": None, "basepass": None, "vsm_shadow_depths": None, "vsm_projection": None,
     "translucency": None, "decals": None, "post_and_tsr": None, "fog_volumetrics": None,
     "niagara_gpu": None, "other": None})
 gap_ms = 1000.0 / 38 - b["stage_ms"]
-json.dump(b, open(os.path.join(OUT, "budgets.json"), "w"), indent=1)
+json.dump(b, open(os.path.join(OUT, "budgets.json"), "w", encoding="utf-8"), indent=1)
 print("gap %.1f ms, problems %s" % (gap_ms, b["problems"]))
 for n in b["notes"]:
     print(" -", n)
@@ -114,13 +108,13 @@ timings back to places (KEN slide [00:06:59]; INS).
 
 ```python
 # test: P2_route
-# status: not yet run in Unreal; test: test_ue_perf_offline.py TestPlans.test_stat_sequences_and_route
+# status: not yet run in Unreal
 # 1. In PIE, stand at each hot spot (busiest market, crowd fight, fastest traversal, a camera
 #    cut) and run `BugIt`. Read the BugItGo lines back from the editor log:
 editor_log = os.path.join(GAME["root"], "Saved", "Logs", GAME["name"] + ".log")
-route = P.route_from_bugit(open(editor_log, errors="replace").read(), name="market_busiest",
+route = P.route_from_bugit(open(editor_log, encoding="utf-8", errors="replace").read(), name="market_busiest",
                            dwell_s=5.0, map_path="/Game/Maps/OpenWorld")
-json.dump(route, open(os.path.join(OUT, "route.json"), "w"), indent=1)
+json.dump(route, open(os.path.join(OUT, "route.json"), "w", encoding="utf-8"), indent=1)
 # 2a. Editor triage (never proof, NORSE [00:41:39]): start PIE, then walk the route with
 #     markers and screenshots. BugItGo needs the PIE player's cheat manager [verify].
 in_editor("import unreal\n"
@@ -130,12 +124,12 @@ in_editor("import json\nr = json.load(open(%r))\nRR = P.RouteRunner(r, %r, extra
 # 2b. Packaged builds: the camera comes from a Level Sequence (owner scenario-unreal-cinematics) whose
 #     event track issues these commands, then "csvprofile stop" and "quit" at the end [added].
 events = P.route_event_track(route, start_s=3.0)
-json.dump(events, open(os.path.join(OUT, "route_event_track.json"), "w"), indent=1)
+json.dump(events, open(os.path.join(OUT, "route_event_track.json"), "w", encoding="utf-8"), indent=1)
 ```
 
-Alternative for packaged runs [verify for 5.8]: the Automated Performance Testing plugin
-(Experimental in 5.5) runs static-camera and sequence tests from Gauntlet with Insights and CSV
-output (rn55). GUI path for the event track in `gui-paths.md`.
+Alternative for packaged runs [verify]: the Automated Performance Testing plugin (Experimental in
+5.5) runs static-camera and sequence tests from Gauntlet with Insights and CSV output (rn55). GUI
+path for the event track in `gui-paths.md`.
 
 ## P3. Lean capture runs on the target
 
@@ -146,7 +140,8 @@ engine (PKG build table).
 
 ```python
 # test: P3_capture
-# status: not yet run in Unreal; test: test_ue_perf_offline.py TestPlans.test_capture_plans
+# status: [not yet run] (packaging and the packaged run); the editor -game CSV capture ran on
+#   5.9.0: mcp-performance.md "Measure"
 # Package (handoff to scenario-unreal-pipeline-automation; flags [verify]):
 #   RunUAT.sh BuildCookRun -project=<abs uproject> -platform=Mac -clientconfig=Test
 #     -build -cook -stage -pak -iostore -archive -archivedirectory=<abs> -utf8output
@@ -162,8 +157,8 @@ for i in range(3):
     print(" ".join(argv))
     subprocess.run(argv, timeout=900)                  # the route's last event quits the game
     runs.append({"trace": plan["args"][1].split("=", 1)[1], "log": argv[-1].split("=", 1)[1],
-                 "hygiene": dict(plan["hygiene"], route=route["name"], device="M5 Max, macOS 26.5")})
-json.dump(runs, open(os.path.join(OUT, "lean_runs.json"), "w"), indent=1)
+                 "hygiene": dict(plan["hygiene"], route=route["name"], device="Apple silicon, macOS 27.3")})
+json.dump(runs, open(os.path.join(OUT, "lean_runs.json"), "w", encoding="utf-8"), indent=1)
 # Console devkit: the same plan["args"] go into the devkit launch by CI or a person; the agent
 # reads the .utrace, CSV and log they return. A Mac number never proves a console target.
 ```
@@ -176,19 +171,24 @@ target is the first finding (OZ26 [00:11:00]).
 
 ```python
 # test: P4_classify
-# status: not yet run in Unreal; test: test_ue_perf_offline.py TestFramesAndDiagnosis
-csvs = sorted(glob.glob(os.path.join(GAME_SAVED, "Profiling", "CSV", "*.csv")))   # folder [verify]
-frames = P.load_frames(csvs[-1])            # through ue_stat's CSV profiler parser when present
+# status: run on 5.9.0 and 5.8.3 on real CSV captures (load_frames, diagnose_bound, csv_breakdown);
+#   the scalability read-back in a running editor is [not yet run]
+# The log names the CSV ("Writing CSV to file : ..."), relative to the binary's folder.
+csv = P.csv_path_from_log(open(os.path.join(OUT, "lean_0.log"), encoding="utf-8", errors="replace").read(),
+                          os.path.dirname(EXE))
+frames = P.load_frames(csv)[250:]           # skip boot frames (level load) of a boot capture
 d = P.diagnose_bound(frames, target_ms=16.67,
                      context={"dynres_locked": False, "editor": False, "mac_proxy": True})
 print(d["bound"], d["gap_ms"], d["also_over"], d["per_frame_bound"])
 for c in d["caveats"]:
     print(" caveat:", c)
 print(" next capture:", d["next"])
+print(P.csv_breakdown(csv, tail=250, n=8))   # which GPU pass or render-thread scope (or wait)
+print(P.csv_counters(csv, tail=250))         # instances, lights, non-streaming texture MB
 # Which scalability is really active (value and LastSetBy), in a running editor or PIE:
 in_editor("P.console_many(%r)\n" % P.stat_sequence("scalability_readback"))
 rb = P.parse_cvar_readback(open(os.path.join(GAME["root"], "Saved", "Logs",
-                                             GAME["name"] + ".log"), errors="replace").read())
+                                             GAME["name"] + ".log"), encoding="utf-8", errors="replace").read())
 # In a packaged run, pass the same names as capture_plan(..., extra_exec=...) and read its log.
 print({k: v for k, v in rb.items() if k.startswith("sg.")})   # any 3 on a 60 fps target: fix first
 ```
@@ -202,7 +202,7 @@ contents in `*Scalability.ini`, choose levels in device profiles (SCAL). One cha
 
 ```python
 # test: P5_device_profile
-# status: not yet run in Unreal; test: test_ue_perf_offline.py TestConfig.test_device_profile_and_ini
+# status: not yet run in Unreal
 rows = P.day_one_60fps_cvars(output_h=2160, gen9=False)    # Mac or PC; gen9=True adds r.GTSyncType 2
 chain = P.resolution_chain(2160, 1440, 800, 1080)
 print(chain)                                               # 66.67, 55.6, 75.0; TSR factor 1.33 to 1.8
@@ -222,6 +222,19 @@ expected = {"sg.GlobalIlluminationQuality": 2, "sg.ShadowQuality": 2,
 print("read-back mismatches:", P.check_readback(rb, expected))
 ```
 
+The editor binary, `-game` included, applies its own profile (`MacEditor` on a Mac, named in the
+log), then the `sg.*` levels saved for the user on top [5.9]:
+
+- The saved levels win over the profile: a run with level 2 in `[MacEditor DeviceProfile]` still
+  rendered at 3. A packaged game reads its own saved settings: not yet run.
+- The files are `EditorSettings.ini` for the editor and `GameUserSettings.ini` for `-game`. With a
+  launcher build they sit in the per-user engine folder, so every project shares them.
+- An `sg.*` typed in a `-game` run is saved there: the next `-game` run of any project starts with
+  it. Pass `capture_plan(..., settings_ini="/abs/run.ini")`: the run reads and writes that file
+  instead, and with no level saved in it the device profile decides [5.9].
+- Name the level of both sides of a comparison. The last `ShadowQuality@N` line of the log is the
+  level that ran.
+
 Which profile a device boots with is not a text edit: Lyra's local settings logic, the example
 selector plugin, or the platform selector modules (OZ26 [00:16:50] [00:17:21]); a code task for
 scenario-unreal-gameplay or a human.
@@ -232,9 +245,9 @@ on streamed-in actors (OZ26 [00:06:52] [00:07:23]; HITCH slide [00:18:56]).
 
 ```python
 # test: P5b_engine_ini
-# status: not yet run in Unreal (pure Python); test: test_ue_perf_offline.py TestSuspectTrees.test_ini_set_key_and_day_one
+# status: not yet run in Unreal (pure Python)
 eng_ini = os.path.join(GAME["root"], "Config", "DefaultEngine.ini")
-rows = P.day_one_engine_ini()        # [(section, key, value, source)]; keys [verify] (P0 reads the CDOs)
+rows = P.day_one_engine_ini()        # [(section, key, value, source)]
 print(P.apply_ini_keys(eng_ini, rows, backup_dir=os.path.join(OUT, "config_backup")))
 log.add("Use Simple as Complex default + NeverUpdate overlaps", "scenario-unreal-performance", "config",
         eng_ini, visual="invisible", note="gameplay check with scenario-unreal-gameplay: volumes that need overlaps opt back in")
@@ -255,20 +268,23 @@ Nanite content pays in VisBuffer, shadow depths and custom depth (NORSE [00:53:4
 
 ```python
 # test: P6_gpu
-# status: not yet run in Unreal; test: test_ue_perf_offline.py TestLogParsers.test_profilegpu, test_lumen_delta
+# status: the ProfileGPU dump and its parser ran on 5.9.0 (-game, both layouts); the views loop and
+#   the console path are [not yet run]
 plan = P.capture_plan("gpu", platform="console", build="Test", attribution=True,
                       tracefile=os.path.join(OUT, "gpu_attr.utrace"),
                       extra_exec=["r.ProfileGPU.TableFormatting 0"])
 # At each waypoint (event track, or RouteRunner(extra=("ProfileGPU",)) in PIE): ProfileGPU
-# writes one frame's pass tree to the log; 5.8 adds pipe waits (TL part 2).
-game_log = open("/abs/devkit_capture/MyGame.log", errors="replace").read()
+# writes one frame's pass tree to the log. TableFormatting 0 is the only layout with pipe waits.
+# In an editor it needs a level that is being drawn (mcp-performance.md section 4), and expect the
+# profiler panel: it opened with r.ProfileGPU.ShowUI 0 too, and its cost is in the next dump.
+game_log = open("/abs/devkit_capture/MyGame.log", encoding="utf-8", errors="replace").read()
 t = P.gpu_pass_table(game_log, budgets={"lumen": 4.0})
 print(t["total_ms"], t["buckets"], t["unattributed_ms"], t["same_name"], t["over"])
 # Lumen by delta at the same waypoint: stat_sequence("lumen_delta") turns GI and reflections
 # off, then restores them; frame ms comes from the CSV of each state.
 print(P.lumen_delta(frame_ms_on=26.3, frame_ms_off=21.4, fps=60))
 # Views that locate the cause, one screenshot each from the same BugItGo view (editor):
-views = {"lumen_perf_overview": ["r.Lumen.Visualize 2"],      # mode number [verify]
+views = {"lumen_perf_overview": ["r.Lumen.Visualize 2"],      # 2 = Performance Overview
          "vsm_cache": P.stat_sequence("vsm_cache_view"),
          "vsm_stats": P.stat_sequence("vsm"),
          "nanite_pixel_programmable": ["r.Nanite.Visualize.PixelProgrammableVisMode 0"],
@@ -279,6 +295,9 @@ os.makedirs(vdir, exist_ok=True)
 for name, cmds in views.items():
     png = os.path.join(vdir, name + ".png")
     in_editor("P.console_many(%r)\n" % cmds)             # one call: set the mode
+    done = os.path.join(vdir, name + ".drawn")            # an idle editor draws no frames by itself
+    in_editor("import ue_review\nue_review.redraw(150, %r)\n" % done)
+    ue_review.wait_for_file(done)
     in_editor("import ue_review\nue_review.screenshot(%r, 1920, 1080)\n" % png)   # next call: request
     if not ue_review.wait_for_file(png, timeout=60):     # the file appears after editor ticks
         print(name, "no screenshot")
@@ -286,7 +305,7 @@ for name, cmds in views.items():
     chk = ue_review.image_checks(png)
     print(name, ue_review.image_verdict(chk))            # rejects all-white or all-black frames
     in_editor("P.console_many(['r.Lumen.Visualize 0', 'ShowFlag.VisualizeVirtualShadowMap 0', "
-              "'r.ShaderPrintEnable 0'])\n")             # restore [verify values]
+              "'r.ShaderPrint 0', 'r.Shadow.Virtual.Stats.Visible 0'])\n")   # restore
 ```
 
 Reading order (OZ24 decision tree; NORSE triage): the one big number, then many small ones, then
@@ -307,10 +326,10 @@ Witcher demo while Lumen reflections back on graphics saved more (W4R [00:20:42]
 
 ```python
 # test: P6b_trees
-# status: not yet run in Unreal; test: test_ue_perf_offline.py TestSuspectTrees
+# status: not yet run in Unreal
 # Numbers from P6 (ProfileGPU buckets, lumen_delta), stat SceneRendering, NaniteStats and
-# r.ShaderPrintEnable 1 + r.Shadow.Virtual.ShowStats 2 read off the screenshot or log [verify
-# formats]; budgets for Nanite and VSM passes are the project's (P1).
+# r.ShaderPrint 1 + r.Shadow.Virtual.Stats.Visible 1 read off the screenshot (on-screen formats
+# [not yet run]); budgets for Nanite and VSM passes are the project's (P1).
 feat = P.feature_budget_check({"lumen_delta_ms": 4.9, "rt_active_instances": 131000,
                                "rt_scene_update_ms": 0.9, "gt_wait_ms": 1.8}, fps=60)
 for f in feat["findings"]:
@@ -344,8 +363,8 @@ Programmable Distance, shading bins through Custom Primitive Data and MPCs
 (scenario-unreal-materials; OZ26 [00:37:47] to [00:39:20]; FFW [00:21:43] [00:25:31]); far field
 occlusion-only, near field about 150 m, foliage RT proxies, lower landscape LOD in RT, staggered
 dynamic RT updates (scenario-unreal-lighting-rendering and scenario-unreal-world-building; W4R
-[00:29:30] to [00:32:11]); receiver masks, WPO clipmap LOD bias, 5.8 deferred invalidation budget,
-SMRT ray counts, ray-traced shadows for local lights that characters cross
+[00:29:30] to [00:32:11]); receiver masks, WPO clipmap LOD bias, deferred invalidation budget, SMRT
+ray counts, ray-traced shadows for local lights that characters cross
 (scenario-unreal-lighting-rendering; OZ24 [00:46:49]; AVW [00:26:25] [00:31:42]; TL part 2). Foliage
 density through `foliage.DensityScale` and `grass.DensityScale` driven by `sg.FoliageQuality`, only
 on non-colliding types with Enable Density Scaling (FFW [00:32:48] [00:33:18]).
@@ -353,27 +372,30 @@ on non-colliding types with Enable Density Scaling (FFW [00:32:48] [00:33:18]).
 ## P7. CPU deep pass from a rich trace
 
 Why: read the worst frame thread by thread, drop the waits, count instances against what is on
-screen (KEN [00:09:24]; NORSE [00:24:20] [00:25:24]). TraceQuery (5.8) turns a `.utrace` into JSONL,
-so the agent does not need the Insights GUI.
+screen (KEN [00:09:24]; NORSE [00:24:20] [00:25:24]). The Insights command line turns a `.utrace`
+into CSV with no window (`-NoUI -AutoQuit`, commands in a response file), so the agent does not need
+the Insights GUI. `UnrealInsightsMCP`, new in 5.9, answers the same questions over stdio
+(`mcp-performance.md` section 5).
 
 ```python
 # test: P7_cpu_trace
-# status: not yet run in Unreal; test: test_ue_perf_offline.py TestTrace
+# status: export, load_insights_events, load_timer_statistics and analyze_trace ran on 5.9.0 on a
+#   300-frame trace; objects, spawn_bursts on real spawns and the console path are [not yet run]
 plan = P.capture_plan("gt", platform="console", build="Test",
                       tracefile=os.path.join(OUT, "gt_rich.utrace"))
 utrace = "/abs/devkit_capture/gt_rich.utrace"
-jsonl = os.path.join(OUT, "gt_rich.jsonl")
-with open(jsonl, "w") as f:                    # arguments [verify] from P0's --help output
-    subprocess.run([ENG["trace_query"], utrace], stdout=f, check=True, timeout=1800)
-print(P.schema_probe(jsonl)["keys"].keys())    # confirm the mapping before trusting numbers
-tr = P.load_trace(jsonl, time_unit="s", duration_unit="ms")      # units from P0
+x = P.insights_export(P.insights_binary(ENG["root"]), utrace, os.path.join(OUT, "gt_rich"),
+                      threads=("GameThread", "RenderThread"))
+print(x["rc"], x["exported"])                 # "Exported N timing events to file ..."
+tr = P.load_insights_events(x["outputs"]["events"])   # frames = GameThread FEngineLoop::Tick
+stats = P.load_timer_statistics(x["outputs"]["timers"])[:15]   # count, inclusive, exclusive ms
 an = P.analyze_trace(tr, target_ms=16.67,
                      count_names=("LineTrace", "Sweep", "CharacterMovement", "SkeletalMesh", "SpawnActor"))
-open(os.path.join(OUT, "gt_trace_report.md"), "w").write(P.trace_report_md(an, "Game thread, market route"))
+open(os.path.join(OUT, "gt_trace_report.md"), "w", encoding="utf-8").write(P.trace_report_md(an, "Game thread, market route"))
 print(an["categories"], an["counts"], an["niagara"], an["render_over_frames"][:10])
 # Runtime counts at a waypoint: stat_sequence("cpu_game") (dumpticks grouped, listtimers,
 # obj list -countsort) through the event track or in PIE, then parse the log:
-objs = P.parse_obj_list(open("/abs/devkit_capture/MyGame.log", errors="replace").read())
+objs = P.parse_obj_list(open("/abs/devkit_capture/MyGame.log", encoding="utf-8", errors="replace").read())
 print(objs["total"], objs["verdict"], objs["classes"][:10])
 # Waits are budget: analyze_trace reports game-thread waits per frame and names them.
 print(an["game_wait"], an["advice"])          # advice names the sampling profiler when needed
@@ -397,7 +419,7 @@ spawns per frame (one character per frame on low-end targets), defer skeletal in
 Animation On Skeletal Mesh Init" project setting and hide the first frame, one pool per actor type
 (HITCH [00:25:08] to [00:27:26]). When a slow frame matches no signature, instrumentation has run
 out: run a sampling profiler alongside Insights (Superluminal or PIX on Windows, Instruments Time
-Profiler on a Mac, the platform tools on consoles; the 5.8 `StackSampling` channel is Windows only)
+Profiler on a Mac, the platform tools on consoles; the `StackSampling` channel is Windows only)
 (NORSE [00:17:30] to [00:18:58]; MOB [00:07:05]; INS).
 
 ## P7b. Streaming: per-cell cost, latency in frames, top-speed traversal
@@ -408,13 +430,13 @@ async helpers as A/B only (W4S; HITCH [00:12:30] [00:22:56]).
 
 ```python
 # test: P7b_streaming
-# status: not yet run in Unreal; test: test_ue_perf_offline.py TestSuspectTrees.test_feature_budget_check, test_ab_plan_and_verdict
+# status: not yet run in Unreal
 plan = P.capture_plan("streaming", platform="console", build="Test",
                       tracefile=os.path.join(OUT, "traverse.utrace"))
 # Route: the fastest gameplay traversal (vehicle, mount, flying camera) with the streaming
 # source blocking on slow loading; pass = no pause while streaming catches up (W4S [00:33:26]
 # [00:35:08]). Read AddToWorld, RemoveFromWorld, ProcessAsyncLoading and GC per frame, and
-# per-cell cost in World Partition Insights (Spatial Profiler, 5.8; gui-paths.md).
+# per-cell cost in World Partition Insights (Spatial Profiler; gui-paths.md).
 feat = P.feature_budget_check({"streaming_gt_ms": 2.6, "streaming_latency_frames": 51},
                               budgets={"streaming_latency_frames": 30})   # latency: project-set
 ab = P.ab_plan(P.STREAMING_AB_VARIANTS, base_dpcvars={"s.LevelStreamingActorsUpdateTimeLimit": 1})
@@ -436,7 +458,8 @@ performance agent finds and measures them; the owner applies or approves.
 
 ```python
 # test: P8_audit
-# status: not yet run in Unreal (all property and enum names [verify], see P0); offline syntax only
+# status: run on 5.9.0 in an editor (execute_python) and on 5.8.3 in a commandlet, on the heavy test
+#   level; apply_change_requests ran as a dry run only
 audit_json = os.path.join(OUT, "audit.json")
 in_editor(r'''
 import json
@@ -446,13 +469,13 @@ ast = P.perf_audit_assets("/Game")
 generic = ue_audit.audit_assets(["/Game"], profile="game")   # the lead's rules: Nanite, LODs, collision...
 json.dump({"level": lvl, "assets": ast, "requests": P.change_requests(lvl + ast),
            "generic_verdict": generic.get("verdict")},
-          open(%r, "w"), indent=1, default=str)
+          open(%r, "w", encoding="utf-8"), indent=1, default=str)
 ''' % audit_json)
 audit = json.load(open(audit_json))
 by_owner = {}
 for r in audit["requests"]:
     by_owner.setdefault(r["owner"], []).append(r)
-json.dump(by_owner, open(os.path.join(OUT, "change_requests_by_owner.json"), "w"), indent=1)
+json.dump(by_owner, open(os.path.join(OUT, "change_requests_by_owner.json"), "w", encoding="utf-8"), indent=1)
 # After the owner agrees: in_editor("P.apply_change_requests(%r, apply=True)" % reqs), then
 # parity screenshots from the same BugItGo views before and after (P10).
 ```
@@ -461,10 +484,15 @@ World Partition maps expose only loaded actors to `perf_audit_level`: load the r
 (scenario-unreal-world-building's region procedure). Content lives in source control; a change
 request is the unit of review.
 
-Rules added in the refactor pass: `non_static_mesh` (props left Movable or Stationary; about 1,000
-of them caused a 20 percent drop in a shipped 5.3 shooter, ARG [00:11:54]; mobility must be correct
-both ways, since a Static actor that moves invalidates the Global Distance Field static cache under
-software Lumen, LVP), `nanite_complex_collision`, `wpo_no_max_displacement` and
+On the heavy test level the audit found 1,660 `non_static_mesh`, 48 `shadowed_local_light`,
+`default_complex_collision` on the imported sphere and the four texture rules on the 4K texture. On
+5.8.3 the lead's `ue_audit.audit_assets(profile="game")` passed the same content, so keep both. The
+same audit and the fixes run through MCP as one script each (`mcp-performance.md` R3 to R8).
+
+Rules worth knowing: `non_static_mesh` (props left Movable or Stationary; about 1,000 of them caused
+a 20 percent drop in a shipped 5.3 shooter, ARG [00:11:54]; mobility must be correct both ways,
+since a Static actor that moves invalidates the Global Distance Field static cache under software
+Lumen, LVP), `nanite_complex_collision`, `wpo_no_max_displacement` and
 `tessellation_no_displacement_fade` (OZ26 [00:07:23] [00:37:15] to [00:38:17]; NORSE [00:38:20]).
 These come back as review-only requests (`set` is None, `action` says what to decide): the owner
 confirms nothing moves a prop before it goes Static. A `property_unknown` row means the candidate
@@ -478,26 +506,26 @@ mobile runs start cold (HITCH [00:35:50]; PSO doc); consoles compile PSOs at coo
 
 ```python
 # test: P9_hitch
-# status: not yet run in Unreal; test: test_ue_perf_offline.py TestLogParsers.test_hitch_snapshots, TestTrace.test_categories
+# status: warm run on 5.9.0 with t.HitchFrameTimeThreshold=5 (30 snapshots in 300 frames, one read
+#   with insights_export and analyze_trace); the cold and packaged runs are [not yet run]
 for label, cold in (("cold", True), ("warm", False)):
     plan = P.capture_plan("hitch", platform="mac", build="Test", cold=cold, gc_log=True,
                           tracefile=os.path.join(OUT, "hitch_%s.utrace" % label),
                           extra_dpcvars={"r.PSOPrecache.Validation": 2})
     argv = P.launch_command(EXE, plan) + ["-abslog=" + os.path.join(OUT, "hitch_%s.log" % label)]
     subprocess.run(argv, timeout=1200)
-snaps = P.hitch_snapshots(os.path.join(GAME_SAVED, "Profiling", "Hitches"))    # [verify]
+snaps = P.hitch_snapshots(os.path.join(GAME_SAVED, "Profiling", "Hitches"))    # <instance id>/Frame-<N>.*
 rows = []
 for s in snaps:
     if not s["trace"]:
         continue
-    j = s["trace"] + ".jsonl"
-    with open(j, "w") as f:
-        subprocess.run([ENG["trace_query"], s["trace"]], stdout=f, timeout=600)
-    an = P.analyze_trace(P.load_trace(j), 16.67)
+    x = P.insights_export(P.insights_binary(ENG["root"]), s["trace"], s["trace"] + "_export",
+                          statistics=False, counters=False)
+    an = P.analyze_trace(P.load_insights_events(x["outputs"]["events"]), 16.67)
     rows.append({"snapshot": s["stem"], "image": s["image"], "categories": an["categories"],
                  "worst": an["worst"]})
-json.dump(rows, open(os.path.join(OUT, "hitches.json"), "w"), indent=1, default=str)
-cold_log = open(os.path.join(OUT, "hitch_cold.log"), errors="replace").read()
+json.dump(rows, open(os.path.join(OUT, "hitches.json"), "w", encoding="utf-8"), indent=1, default=str)
+cold_log = open(os.path.join(OUT, "hitch_cold.log"), encoding="utf-8", errors="replace").read()
 print(P.parse_pso_misses(cold_log)["by_material"])        # PC and Mac only; nothing on consoles
 print(P.log_ms_lines(cold_log, r"LogGarbage"))            # GC phases, line format [verify]
 # Open every snapshot image: what was on screen (cell boundary, spawn wave, first effect).
@@ -512,18 +540,18 @@ GPU hitches after camera cuts: the frames after a cut lose occlusion history and
 
 ```python
 # test: P9b_camera_cuts
-# status: not yet run in Unreal; test: test_ue_perf_offline.py TestSuspectTrees.test_camera_cut_spikes
+# status: not yet run in Unreal
 frames = P.load_frames(sorted(glob.glob(os.path.join(GAME_SAVED, "Profiling", "CSV", "*.csv")))[-1])
 cuts = [412, 1290]            # frame indices of the cuts (bookmarks or the sequence's cut list)
 for c in P.camera_cut_spikes(frames, cuts, target_ms=16.67):
-    print(c)                   # spike -> r.Nanite.PrimeHZB (5.7) [verify], Overdraw view on the frame after
+    print(c)                   # spike -> r.Nanite.PrimeHZB (0 off, 1 when no HZB, 2 always), Overdraw view
 ```
 
 Prevent blocking loads at authoring time, not only in traces: a validator that rejects Load Asset
 Blocking and Load Class Asset Blocking nodes in gameplay Blueprints (Ari's CommonValidators plugin,
 github.com/Flassari/CommonValidators, or removing the nodes from the engine), run by
-scenario-unreal-pipeline-automation through the data validation step [verify the 5.8 Python entry
-point] (HITCH [00:44:44] [00:45:16]).
+scenario-unreal-pipeline-automation through the data validation step [verify the Python entry point]
+(HITCH [00:44:44] [00:45:16]).
 
 ## P10. Prove the result and guard it
 
@@ -534,7 +562,7 @@ every frame under the line (NORSE [00:29:51]); VSync-miss share as the budget me
 
 ```python
 # test: P10_proof
-# status: not yet run in Unreal; test: test_ue_perf_offline.py TestProof
+# status: not yet run in Unreal
 hyg = {"build": "Test", "platform": "console", "route": "market_busiest",
        "dynres": "locked 75", "async_compute": "on", "vsync": "off"}
 before = [{"label": "before_%d" % i, "frames": P.load_frames(p), "hygiene": dict(hyg), "snapshots": None}
@@ -558,7 +586,7 @@ print(cmp_["verdict"], paths)
 Repeat the after side with dynamic resolution as shipped and report the mean screen percentage
 (`dynres_mean`). Guard: scenario-unreal-pipeline-automation runs the route nightly (Gauntlet or
 Automated Performance Testing) and fails the build when `compare_runs` against the last accepted run
-says `regressed` [added wiring]; 5.8 Horde shows these trends (rn58 pipeline notes).
+says `regressed` [added wiring]; Horde shows these trends (rn58 pipeline notes).
 
 ## P11. Apple hardware: the native "why" and the thermal state
 
@@ -576,6 +604,6 @@ cmd = ["xcrun", "xctrace", "record", "--template", "Metal System Trace",
       P.capture_plan("budget", platform="mac")["args"]
 subprocess.run(cmd, timeout=300)
 therm = subprocess.run(["pmset", "-g", "therm"], capture_output=True, text=True).stdout
-open(os.path.join(OUT, "thermal.txt"), "w").write(therm)
+open(os.path.join(OUT, "thermal.txt"), "w", encoding="utf-8").write(therm)
 # Reading the .trace and a Metal frame capture is GUI work in Instruments and Xcode (gui-paths.md).
 ```

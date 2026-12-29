@@ -1,12 +1,13 @@
 # GUI paths (for a computer-use agent or a human doing the graph residue)
 
-Menus as the saved 5.8 docs and talks describe them; macOS uses Cmd where the docs write Ctrl
-`[verify]`. Each block names the procedure it replaces or completes.
+Menus as Epic's 5.8 docs and talks describe them, with the 5.9 changes noted; macOS uses Cmd where
+the docs write Ctrl `[verify]`. Each block names the procedure it replaces or completes.
 
 ## Project and plugins (P2)
 
 - Edit > Plugins: Gameplay Abilities; StateTree and Gameplay StateTree; Python Automation Test
-  (Testing filter); Common UI; Unreal MCP, All Toolsets, Editor Toolset (MCP). Restart when asked.
+  (Testing filter); Common UI. 5.8 also needs Unreal MCP, All Toolsets and Editor Toolset for MCP.
+  Restart when asked.
 - Edit > Project Settings > Maps and Modes: Default GameMode, Editor Startup Map, Game Default Map.
 - Edit > Project Settings > GameplayTags: add tags (writes `Config/DefaultGameplayTags.ini`).
 - Edit > Project Settings > Engine > Enhanced Input: default classes, Platform Settings > Input
@@ -17,8 +18,9 @@ Menus as the saved 5.8 docs and talks describe them; macOS uses Cmd where the do
   data per platform).
 - Edit > Project Settings > Game > Asset Manager > Primary Asset Types to Scan: Map rule Cook Rule
   Always Cook, Is Editor Only off.
-- Edit > Editor Preferences > General > Model Context Protocol > Auto Start Server (after the plugin
-  restart).
+- MCP server: 5.9 starts it by itself; the setting is Edit > Editor Preferences > Agentic
+  Workflows > Model Context Protocol. 5.8: Editor Preferences > General > Model Context Protocol >
+  Auto Start Server, after the plugin restart.
 - World Settings > GameMode Override (per level).
 
 ## C++ (P3)
@@ -40,8 +42,7 @@ Menus as the saved 5.8 docs and talks describe them; macOS uses Cmd where the do
 - BP_GameMode > Class Defaults: Player Controller Class = GameplayPlayerController (owning-client
   ASC init), HUD Class = HUD.
 - Blueprint editor > Class Settings > Parent Class (reparent).
-- Blueprint editor > Components panel: add components (the Python route needs SubobjectDataSubsystem
-  [verify]).
+- Blueprint editor > Components panel: add components (the Python route is SubobjectDataSubsystem).
 - Replication: Class Defaults > Replication (Replicates, Net Update Frequency); variable Details >
   Replication (Replicated, RepNotify) and Replication Condition; Custom Event Details > Graph >
   Replicates.
@@ -84,6 +85,9 @@ Menus as the saved 5.8 docs and talks describe them; macOS uses Cmd where the do
 
 ## StateTree (P7)
 
+On 5.9 Python builds the tree (mcp-gameplay.md B7); the editor stays the route for property
+bindings, and for states and transitions on 5.8.
+
 - Content Browser > Add (+) > Artificial Intelligence > State Tree > schema State Tree AI Component.
 - State Tree editor: build from `G.statetree_outline(G.U4_ENEMY_TREE)`: + State under Root (Combat >
   Attack, Chase; Patrol > Walk, Wait); per state: + Task (Set Debug State, Find Patrol Point, Move
@@ -99,13 +103,14 @@ Menus as the saved 5.8 docs and talks describe them; macOS uses Cmd where the do
 - 5.6+: state Details > Task Completion (Task Control Flow): Set Debug State and Find Patrol Point
   do not count.
 - Window > Debugger (StateTree debugger); Tools > Debug > Rewind Debugger (5.7 track); 5.6 Binding
-  Viewer; 5.8 State Centric View behind `StateTree.Editor.Experimental.EnableStateCentricView`.
+  Viewer; State Centric View (5.8, 5.9) behind
+  `StateTree.Editor.Experimental.EnableStateCentricView`, off by default.
 - Controller Blueprint (BP_EnemyController) > StateTree component > State Tree = ST_Enemy.
 - Level: Place Actors > Volumes > Nav Mesh Bounds Volume, scale over the play space; press P (or
   `show Navigation`) to see coverage.
-- Behavior Tree route: Artificial Intelligence > Blackboard, Behavior Tree; AI Controller Run
-  Behavior Tree on possess; decorators with Observer Aborts; EQS: Artificial Intelligence >
-  Environment Query, EQS Testing Pawn.
+- Behavior Tree route (5.9: `BehaviorTreeToolset`, mcp-gameplay.md B8): Artificial Intelligence >
+  Blackboard, Behavior Tree; AI Controller Run Behavior Tree on possess; decorators with Observer
+  Aborts; EQS: Artificial Intelligence > Environment Query, EQS Testing Pawn.
 
 ## UMG (P8)
 

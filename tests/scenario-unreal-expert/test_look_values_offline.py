@@ -3,10 +3,13 @@
 - ue_light: the sun conditions pair an illuminance with an EV100 that exposes for it.
 - ue_materials: worn coatings reveal what the piece is made of, on the Substrate and the legacy path.
   A recording stand-in replaces the material graph, so this proves the wiring, never engine names.
+- ue_light: cvar removals follow the engine version, and log parsers read prefixed and mixed logs.
+- ue_materials: compile_check fails when it has nothing to read.
 """
 
 import pathlib
 import sys
+import tempfile
 import unittest
 import unittest.mock as mock
 
@@ -50,7 +53,7 @@ class ConditionFinding(unittest.TestCase):
         return ue_light.condition_finding("wall", ue_light.ev100_for_illuminance(lux), condition)
 
     def test_sunlit_ground_and_wall_both_pass(self):
-        for condition, ground, wall in (("late_afternoon", 28000, 82000), ("low_sun", 7000, 52000)):
+        for condition, ground, wall in (("late_afternoon", 32000, 84000), ("low_sun", 11700, 52000)):
             for lux in (ground, wall):
                 with self.subTest(condition=condition, lux=lux):
                     self.assertEqual(self.finding(lux, condition)["status"], "pass")
@@ -65,6 +68,81 @@ class ConditionFinding(unittest.TestCase):
             self.assertEqual(ue_light.condition_finding("street", reads, "blue_hour")["status"], status)
         self.assertIsNone(ue_light.condition_finding("street", 5.0))
         self.assertEqual(ue_light.condition_finding("street", 5.0, target_ev100=5.5)["status"], "pass")
+
+
+class CvarLint(unittest.TestCase):
+    HWRT = "r.Lumen.Reflections.HardwareRayTracing"
+
+    def failed(self, names, **kwargs):
+        plan = {"cvars": {n: ("1", "a reason") for n in names}}
+        return {f["subject"] for f in ue_light.mrg_lint(plan, **kwargs) if f["id"] == "cvar_deprecated"}
+
+    def test_a_name_removed_in_5_9_stays_valid_on_5_8(self):
+        names = [self.HWRT, "r.MegaLights.MinSampleWeight", "r.MegaLights.Allow"]
+        self.assertEqual(self.failed(names, engine="5.8"), {"r.MegaLights.Allow"})
+        self.assertEqual(self.failed(names, engine="5.9"), set(names))
+        self.assertEqual(self.failed(names, engine="5.10"), set(names))
+
+    def test_the_version_comes_from_the_editor_and_is_5_9_outside_one(self):
+        self.assertEqual(self.failed([self.HWRT]), {self.HWRT})
+        editor = mock.MagicMock()
+        for reported, expected in (("5.8.3-46000000+++UE5+Release-5.8", set()), ("5.9.0-1+++UE5+Release-5.9", {self.HWRT})):
+            editor.SystemLibrary.get_engine_version.return_value = reported
+            with self.subTest(reported), mock.patch.dict(sys.modules, unreal=editor):
+                self.assertEqual(self.failed([self.HWRT]), expected)
+
+
+class LogParsers(unittest.TestCase):
+    PREFIX = "[2026.12.28-10.00.00:000][ 12]"
+
+    def test_a_table_does_not_hide_the_one_line_timings(self):
+        table = "LogRHI: Display: \u2503 1.00ms \u2503 2.50ms \u2503     ShadowDepths \u2503"
+        for lines in (["3.0ms LumenSceneLighting", table], [table, "LogRHI: Display:    40.0%  3.0ms   LumenSceneLighting"]):
+            with self.subTest(lines):
+                rows = ue_light.profilegpu_passes("\n".join(self.PREFIX + x for x in lines))
+                self.assertEqual({(n, ms) for _, n, ms in rows}, {("LumenSceneLighting", 3.0), ("ShadowDepths", 2.5)})
+
+    def test_light_names_carry_no_log_prefix(self):
+        for prefix in ("", "LogRenderer: ", self.PREFIX + "LogRenderer: ", self.PREFIX + "LogRenderer: Display: "):
+            text = "".join(prefix + row + "\n" for row in (" L_Key , 0.750 (3.000) , 1.000 , Point , (1.0, 2.0, 3.0)",
+                                                          "L_Fill , 0.250 (1.000) , 1.000 ,  Spot , (1.0, 2.0, 3.0)"))
+            with self.subTest(prefix):
+                self.assertEqual(ue_light.rank_lights_in_dump(text), [("L_Key", 0.75), ("L_Fill", 0.25)])
+
+
+class CompileCheck(unittest.TestCase):
+    def check(self, returned, log_path, compile_writes=None):
+        """compile_check on a decal, whose statistics are 0 even when it compiles."""
+        def recompile(_material):
+            if compile_writes:
+                pathlib.Path(log_path).write_text(compile_writes, encoding="utf-8")
+            return returned
+
+        editor = mock.MagicMock()
+        editor.MaterialEditingLibrary.recompile_material.side_effect = recompile
+        editor.SystemLibrary.get_command_line.return_value = "Game.uproject -RenderOffscreen"
+        with mock.patch.multiple(um, _u=lambda: editor, _path=lambda m: "/Game/M_Decal",
+                                 _get=lambda o, name, default=None: "MD_DEFERRED_DECAL" if name == "material_domain" else 0):
+            return um.compile_check("material", log_path=log_path)
+
+    def setUp(self):
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.log = str(pathlib.Path(folder.name) / "editor.log")
+
+    def test_no_messages_and_no_log_is_not_a_pass(self):
+        r = self.check(None, self.log)
+        self.assertFalse(r["ok"])
+        self.assertIn(self.log, r["errors"][0])
+
+    def test_an_empty_error_list_passes_without_a_log(self):
+        self.assertTrue(self.check([], self.log)["ok"])
+
+    def test_the_log_is_read_when_there_are_no_messages(self):
+        failure = "LogMaterial: Failed to compile Material /Game/M_Decal.M_Decal for platform SF_METAL_SM6\n"
+        self.assertFalse(self.check(None, self.log, failure)["ok"])   # a log this recompile created
+        pathlib.Path(self.log).write_text(failure, encoding="utf-8")  # an older failure does not count
+        self.assertTrue(self.check(None, self.log)["ok"])
 
 
 class RecordingGraph:
@@ -144,6 +222,29 @@ class WearReveal(unittest.TestCase):
         for prop, name in (("MP_BASE_COLOR", "RevealColor"), ("MP_METALLIC", "RevealMetallic"), ("MP_ROUGHNESS", "RevealRoughness")):
             self.assertEqual(g.outputs[prop]["pins"]["B"][0]["name"], name)
 
+    def test_tint_and_metalness_scale_the_base_only(self):
+        for substrate in (True, False):
+            with self.subTest(substrate=substrate):
+                g = self.build(substrate=substrate)
+                p = self.params(g)
+                self.assertEqual((p["BaseTint"], p["MetallicScale"]), ((1.0, 1.0, 1.0), 1.0))  # neutral: the look stays
+                if substrate:
+                    helper = g.outputs["MP_FRONT_MATERIAL"]["pins"]["Background"][0]["pins"]["Diffuse Albedo"][0]["pins"]["A"][0]
+                    color, metal = helper["pins"]["Base Color"][0], helper["pins"]["Metallic"][0]
+                else:
+                    color = g.outputs["MP_BASE_COLOR"]["pins"]["A"][0]["pins"]["A"][0]
+                    metal = g.outputs["MP_METALLIC"]["pins"]["A"][0]
+                for node, texture, out, param in ((color, "BaseColor", "RGB", "BaseTint"), (metal, "ORM", "B", "MetallicScale")):
+                    self.assertEqual(node["key"], "mul")
+                    self.assertEqual((node["pins"]["A"][0]["name"], node["pins"]["A"][1]), (texture, out))
+                    self.assertEqual(node["pins"]["B"][0]["name"], param)
+
+    def test_audit_reports_a_half_metal_scale(self):
+        def rules(value):
+            return {f["rule"] for f in um.audit_instance_values({"/Game/MI": {"scalars": {"MetallicScale": value}}})}
+
+        self.assertEqual((rules(1.0), rules(0.0), rules(0.5)), (set(), set(), {"metallic_not_binary"}))
+
     def test_unknown_material_is_refused_before_an_asset_exists(self):
         with self.assertRaises(ValueError):
             um.wear_reveal("glass")
@@ -174,6 +275,12 @@ class WearReveal(unittest.TestCase):
         self.assertEqual(rules({"RevealMetallic": 1.0}, {"RevealColor": (0.9, 0.2, 0.1)}), {"metal_f0_low"})
         # masters built before the reveal parameters keep their metal check
         self.assertEqual(rules({}, {"BareMetalF0": (0.2, 0.2, 0.2)}), {"metal_f0_low"})
+
+
+class KitTextureNames(unittest.TestCase):
+    def test_a_grunge_texture_fits_the_masks_sampler_of_the_kit_master(self):
+        self.assertEqual(um.role_for("T_Kit_Grunge"), "masks")
+        self.assertEqual(um.role_for("T_Kit_Rough"), "single")
 
 
 if __name__ == "__main__":
