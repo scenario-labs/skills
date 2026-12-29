@@ -345,7 +345,8 @@ def interchange(path, folder, existing=None):
     params = unreal.ImportAssetParameters()
     params.set_editor_property("is_automated", True)                        # no dialog (run on 5.8.3)
     params.set_editor_property("override_pipelines", [unreal.SoftObjectPath(PIPELINE)])  # also on reimport
-    if existing is not None:
+    if existing is not None:                                                # reads the file named on the asset
+        existing.get_editor_property("asset_import_data").scripted_add_filename(path, 0, "")
         return list(mgr.reimport_asset(existing, params) or [])             # stored stack unless overridden
     src = unreal.InterchangeManager.create_source_data(path)
     return list(mgr.import_asset(folder, src, params) or [])
@@ -753,7 +754,7 @@ def contact_sheet(meshes=("/Game/MyGame/Art/Props/Crates/CrateWood_03/SM_CrateWo
     ues = unreal.get_editor_subsystem(unreal.UnrealEditorSubsystem)
     actors = unreal.get_editor_subsystem(unreal.EditorActorSubsystem)
     les.load_level("/Game/MyGame/Dev/L_Lookdev")        # closes the current level without saving
-    les.set_level_viewport_fov(40.0)                     # 5.8, clamped 5 to 170 [not yet run: signature]
+    les.set_level_viewport_fov(40.0, les.get_active_viewport_config_key())   # horizontal, clamped 5 to 170
     for path in meshes:
         mesh = unreal.load_asset(path)
         actor = actors.spawn_actor_from_object(mesh, unreal.Vector(0, 0, 0))
@@ -940,14 +941,20 @@ knows what changed (four runs over three GLB props on 5.9.0 rewrote only the cha
 - A prop whose last import broke off is imported again.
 - An older manifest without texture hashes reimports every prop once.
 
-Mesh `reimport` items go through `InterchangeManager.reimport_asset`. Each asset stores the stack it
-was imported with and reimport reuses it (Interchange doc), so `import_source` passes the preset in
-`override_pipelines` on reimport too; and a preset change with unchanged sources is still a
-reimport: bump `policy=` and the plan marks those items `reimport` with the reason
-`import policy <old> -> <new>` (the manifest stores the policy per source). The reimport conflict
-window can no longer keep material assignments: change the source or reassign by script. Removed
-sources are reported, never deleted automatically (check `find_package_referencers_for_asset` and
-ask before any delete; `delete_asset` is a force delete that may clear undo, 5.8 API).
+Mesh `reimport` items go through `InterchangeManager.reimport_asset`, which takes no path: it reads
+the file named on the asset. After a move to another staging folder it read the old copy again and
+the batch passed (5.9.0). `import_source` therefore writes the new path on the asset first
+(`asset_import_data.scripted_add_filename`), and fails when the asset names another file afterwards.
+In a script of your own, do the same, then compare the size in the engine with the source.
+
+Each asset also stores the stack it was imported with and reimport reuses it (Interchange doc), so
+`import_source` passes the preset in `override_pipelines` on reimport too; and a preset change with
+unchanged sources is still a reimport: bump `policy=` and the plan marks those items `reimport` with
+the reason `import policy <old> -> <new>` (the manifest stores the policy per source). The reimport
+conflict window can no longer keep material assignments: change the source or reassign by script.
+Removed sources are reported, never deleted automatically (check
+`find_package_referencers_for_asset` and ask before any delete; `delete_asset` is a force delete
+that may clear undo, 5.8 API).
 
 ---
 

@@ -44,11 +44,20 @@ def parse_args(args):
     return {}
 
 
-def main(args):
-    if _HERE not in sys.path:
+def _own_toolkit():
+    """ue_pipeline from this folder. A project's init_unreal.py may already have loaded an older copy (5.9.0)."""
+    loaded = sys.modules.get("ue_pipeline")
+    if loaded is not None and os.path.realpath(os.path.dirname(loaded.__file__)) != os.path.realpath(_HERE):
+        del sys.modules["ue_pipeline"]
+    if sys.path[:1] != [_HERE]:
         sys.path.insert(0, _HERE)
+    import ue_pipeline
+    return ue_pipeline
+
+
+def main(args):
     import unreal
-    import ue_pipeline as P
+    P = _own_toolkit()
     review = P._lead("ue_review")
     a = parse_args(args)
     out_dir = a["out_dir"]
@@ -61,10 +70,7 @@ def main(args):
     if a.get("level"):
         les.load_level(a["level"])   # closes the current level WITHOUT saving (our own session)
         yield 1.0
-    try:
-        les.set_level_viewport_fov(fov)   # 5.8, clamped 5 to 170
-    except Exception:
-        pass
+    les.set_level_viewport_fov(fov, les.get_active_viewport_config_key())   # horizontal, clamped 5 to 170
     shots = []
     for path in a.get("meshes", []):
         mesh = unreal.load_asset(path)
@@ -74,7 +80,7 @@ def main(args):
         actor = eas.spawn_actor_from_object(mesh, unreal.Vector(0, 0, 0))
         box = mesh.get_bounding_box()
         mn, mx = box.get_editor_property("min"), box.get_editor_property("max")
-        cam = P.frame_camera([mn.x, mn.y, mn.z], [mx.x, mx.y, mx.z], fov_deg=fov)
+        cam = P.frame_camera([mn.x, mn.y, mn.z], [mx.x, mx.y, mx.z], fov_deg=fov, aspect=w / float(h))
         ues.set_level_viewport_camera_info(unreal.Vector(*cam["location"]),
                                            unreal.Rotator(pitch=cam["rotation"][0], yaw=cam["rotation"][1], roll=0.0))
         yield settle

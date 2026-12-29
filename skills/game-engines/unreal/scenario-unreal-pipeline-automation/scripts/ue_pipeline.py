@@ -766,12 +766,14 @@ def pipeline_stack_problems(stack):
     return out
 
 
-def frame_camera(bmin, bmax, fov_deg=40.0, margin=1.25, yaw_deg=45.0, pitch_deg=-20.0):
+def frame_camera(bmin, bmax, fov_deg=40.0, margin=1.25, yaw_deg=45.0, pitch_deg=-20.0, aspect=16.0 / 9.0):
     """Camera location and rotation that frame a bounding box (Unreal axes: X forward, Z up).
+    fov_deg is horizontal, as in Unreal; aspect is width over height, and the narrower angle decides.
     Returns {"location": [x,y,z], "rotation": [pitch, yaw, roll], "distance"}. Pure."""
     c = [(a + b) / 2.0 for a, b in zip(bmin, bmax)]
     r = max(1e-3, 0.5 * math.sqrt(sum((b - a) ** 2 for a, b in zip(bmin, bmax))))
-    d = margin * r / math.sin(math.radians(max(5.0, min(170.0, fov_deg))) / 2.0)
+    half = math.radians(max(5.0, min(170.0, fov_deg))) / 2.0
+    d = margin * r / math.sin(min(half, math.atan(math.tan(half) / aspect)))
     p, y = math.radians(pitch_deg), math.radians(yaw_deg)
     fwd = (math.cos(p) * math.cos(y), math.cos(p) * math.sin(y), math.sin(p))
     loc = [c[i] - fwd[i] * d for i in range(3)]
@@ -1708,7 +1710,8 @@ def import_source(path, folder, pipeline=None, reimport_of=None, use_interchange
 
     The saved 5.8 API page gives import_asset and reimport_asset as "Array[Object] or None"
     (None when the import fails). Reimport reuses the stack stored on the asset unless
-    override_pipelines is passed, so the preset goes in on reimport too. If a build returns a
+    override_pipelines is passed, so the preset goes in on reimport too. It also reads the file
+    named on the asset, so path is written there first, and checked after. If a build returns a
     bool instead, the new or expected-name assets of the folder are returned (folder diff)."""
     u = _u()
     replace = (reimport_of is not None) if replace_existing is None else bool(replace_existing)
@@ -1728,7 +1731,12 @@ def import_source(path, folder, pipeline=None, reimport_of=None, use_interchange
             pipes += [u.SoftObjectPath(str(p)) for p in ([pipeline] if isinstance(pipeline, str) else pipeline)]
             params.set_editor_property("override_pipelines", pipes)
         if reimport_of is not None:
+            # reimport_asset has no path argument: it reads the file named on the asset, often an older staging copy
+            _get(reimport_of, "asset_import_data").scripted_add_filename(path, 0, "")
             objs = mgr.reimport_asset(reimport_of, params)
+            read = str(_get(reimport_of, "asset_import_data").get_first_filename())
+            if os.path.realpath(read) != os.path.realpath(path):
+                raise RuntimeError("the reimport read %s, not %s" % (read, path))
         else:
             objs = mgr.import_asset(folder, u.InterchangeManager.create_source_data(path), params)
         if isinstance(objs, bool):

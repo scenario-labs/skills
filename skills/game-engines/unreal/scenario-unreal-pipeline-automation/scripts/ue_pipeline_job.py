@@ -55,10 +55,19 @@ def _truthy(v):
     return str(v).strip().lower() not in ("0", "false", "no", "off", "")
 
 
-def main(args):
-    if _HERE not in sys.path:
+def _own_toolkit():
+    """ue_pipeline from this folder. A project's init_unreal.py may already have loaded an older copy (5.9.0)."""
+    loaded = sys.modules.get("ue_pipeline")
+    if loaded is not None and os.path.realpath(os.path.dirname(loaded.__file__)) != os.path.realpath(_HERE):
+        del sys.modules["ue_pipeline"]
+    if sys.path[:1] != [_HERE]:
         sys.path.insert(0, _HERE)
-    import ue_pipeline as P
+    import ue_pipeline
+    return ue_pipeline
+
+
+def main(args):
+    P = _own_toolkit()
     a = parse_args(args)
     act = a.get("action", "import")
     if act == "import":

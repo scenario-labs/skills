@@ -8,6 +8,7 @@ re-parented instances. It needs no Unreal Editor.
 
 import inspect
 import json
+import math
 import os
 import pathlib
 import sys
@@ -21,6 +22,7 @@ FAMILY = REPO / "skills" / "game-engines" / "unreal"
 for skill in ("scenario-unreal-world-building", "scenario-unreal-pipeline-automation"):
     sys.path.insert(0, str(FAMILY / skill / "scripts"))
 
+import ue_contact_sheet_job  # noqa: E402
 import ue_pipeline  # noqa: E402
 import ue_pipeline_job  # noqa: E402
 import ue_world  # noqa: E402
@@ -387,6 +389,51 @@ class ReimportParts(unittest.TestCase):
         idle, _, _ = self.run_item(action="recheck", changed=[])
         ue_pipeline._not_saved([rec, idle], {"id": "SC01", "severity": "error", "msg": "x"})
         self.assertEqual((rec["status"], rec["complete"], idle["status"]), ("fail", False, "pass"))
+
+
+class ReimportReadsTheNewFile(unittest.TestCase):
+    """reimport_asset takes no path: it reads the file named on the asset."""
+
+    def reimport(self, obeys=True):
+        names, read = ["/old/SM_Box.glb"], []
+        data = mock.Mock(**{"get_first_filename.side_effect": lambda: names[0]})
+        if obeys:
+            data.scripted_add_filename.side_effect = lambda path, index, _label: names.__setitem__(index, path)
+        asset = mock.Mock(**{"get_editor_property.return_value": data})
+        manager = mock.Mock(**{"reimport_asset.side_effect": lambda obj, _params: read.append(names[0]) or [obj]})
+        unreal = mock.Mock(**{"InterchangeManager.get_interchange_manager_scripted.return_value": manager})
+        with mock.patch.multiple(ue_pipeline, _u=lambda: unreal,
+                                 _eas=lambda: mock.Mock(**{"list_assets.return_value": []})):
+            return ue_pipeline.import_source("/new/SM_Box.glb", "/Game/A", reimport_of=asset), asset, read
+
+    def test_the_path_goes_on_the_asset_first(self):
+        objs, asset, read = self.reimport()
+        self.assertEqual((objs, read), ([asset], ["/new/SM_Box.glb"]))
+
+    def test_an_old_file_is_an_error(self):
+        with self.assertRaisesRegex(RuntimeError, "read /old/SM_Box.glb"):
+            self.reimport(obeys=False)
+
+
+class ContactSheetCamera(unittest.TestCase):
+    def test_a_tall_prop_fits_a_wide_picture(self):
+        low, high = [-35, -35, 0], [35, 35, 104]
+        for aspect in (16 / 9, 1.0, 9 / 16):
+            distance = ue_pipeline.frame_camera(low, high, fov_deg=40, aspect=aspect)["distance"]
+            half = math.radians(20)
+            narrow = min(half, math.atan(math.tan(half) / aspect))
+            self.assertGreater(distance * math.sin(narrow), 0.5 * math.dist(low, high))
+
+
+class JobsUseTheirOwnToolkit(unittest.TestCase):
+    def test_an_older_copy_loaded_first_is_replaced(self):
+        for job in (ue_pipeline_job, ue_contact_sheet_job):
+            older = types.ModuleType("ue_pipeline")
+            older.__file__ = "/old/skills/scripts/ue_pipeline.py"
+            with mock.patch.dict(sys.modules, ue_pipeline=older), mock.patch.object(sys, "path", list(sys.path)):
+                self.assertEqual(os.path.dirname(job._own_toolkit().__file__), job._HERE)
+            with mock.patch.dict(sys.modules, ue_pipeline=ue_pipeline), mock.patch.object(sys, "path", list(sys.path)):
+                self.assertIs(job._own_toolkit(), ue_pipeline)
 
 
 class ChunkSave(unittest.TestCase):
