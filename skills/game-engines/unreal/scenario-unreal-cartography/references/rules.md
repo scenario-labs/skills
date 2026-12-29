@@ -11,7 +11,8 @@ sample's data ([`../assets/sample/`](../assets/sample/)).
 
 Read the section that covers the decision. This sheet holds [method](#method), [relief](#relief) as
 a whole and [heights](#heights) (M, R1 to R12, H). [Landforms](rules-forms.md) one by one (tall
-walls, pockets, massifs, shelves, faults) are R13 to R23. See [water](rules-water.md#water) and
+walls, pockets, massifs, shelves, faults) are R13 to R24. [The rock](rules-rock.md), its forms and
+the ways back up are R25 to R27. See [water](rules-water.md#water) and
 [coast and borders](rules-water.md#coast-and-borders) for W and C. Use
 [places](rules-places.md#places), [views](rules-places.md#what-a-player-sees),
 [pictures](rules-places.md#pictures) and [growth](rules-places.md#growing) for P, S, I and G.
@@ -152,7 +153,7 @@ lifts the plot. And the leveling of a town's plot acts on the level the town sta
 reaching past its block's edge, it lifted the channel under the face, and the river there climbed
 1.8 m.
 
-**R13 to R23**, the landforms one by one: [`rules-forms.md`](rules-forms.md).
+**R13 to R24**, the landforms one by one: [`rules-forms.md`](rules-forms.md).
 
 ## Heights
 

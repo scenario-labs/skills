@@ -59,18 +59,21 @@ not prove a specific platform's shader compilation.
 
 ## Agreements, for every layer
 
-| Agreement         | Value                                                                                                                                                                                                                          | Why                                                                                                     |
-| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------- |
-| The frame         | the world's: meters, a point is `[east, north]`, a height is meters above the sea, the sea is 0                                                                                                                                | one ruler for every region and the engine; a region's layers are in the world's frame, never in its own |
-| What `[0, 0]` is  | said in words by the brief (`frame.origin`), repeated by the manifest                                                                                                                                                          | the engine's side places the origin once, for the world                                                 |
-| A raster          | covers `frame.box` (`[west, south, east, north]`) at `frame.cell_m`; row 0 is the north, column 0 the west; a cell's value is read at its center: east = west + (column + 0.5) x cell, north = north edge - (row + 0.5) x cell | the half cell is where two tools drift apart by a pixel                                                 |
-| A raster's size   | `rows` and `cols` of the manifest; any size. The manifest's box is the region's frame, kept at its north-west corner and grown east and south to a whole number of cells                                                       | the engine's terrain wants its own sizes: resampling is the reader's work `[stage 2]`                   |
-| A raster's format | PNG, one channel, 8 or 16 bits, never compressed with loss                                                                                                                                                                     | a class is a number, never a color                                                                      |
-| A vector          | JSON; a line is a list of points; a box is `[west, south, east, north]`                                                                                                                                                        | read by a script without a geometry library                                                             |
-| An id             | lower case, words joined by `_`, unique in its region; the world-wide name of a thing is `<region>/<id>`                                                                                                                       | G3: the game places by id                                                                               |
-| Off the region    | a raster says 0 outside the region's own land (but the height, which goes on under the sea and over a neighbor's ground, and `water.png`, which marks the sea 1 wherever it lies in the frame)                                 | a ground has one owner (C4)                                                                             |
-| The cell          | 4 m for a trial (the tool's default), 1 m for the hand-over                                                                                                                                                                    | the model is anchored in the world's meters (M2): the same ground at any cell                           |
-| The sums          | the manifest carries the sha256 of every layer, and of the region's data it was made from (a JSON file is summed with its line ends as LF)                                                                                     | a reader knows what it read and whether the map moved since                                             |
+| Agreement         | Value                                                                                                                                                                                          | Why                                                                                                     |
+| ----------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
+| The frame         | the world's: meters, a point is `[east, north]`, a height is meters above the sea, the sea is 0                                                                                                | one ruler for every region and the engine; a region's layers are in the world's frame, never in its own |
+| What `[0, 0]` is  | said in words by the brief (`frame.origin`), repeated by the manifest                                                                                                                          | the engine's side places the origin once, for the world                                                 |
+| A raster          | covers `frame.box` (`[west, south, east, north]`) at `frame.cell_m`; row 0 is the north, column 0 the west; a cell is read at its center                                                       | the half cell is where two tools drift apart by a pixel                                                 |
+| A raster's size   | `rows` and `cols` of the manifest; any size. The manifest's box is the region's frame, kept at its north-west corner and grown east and south to a whole number of cells                       | the engine's terrain wants its own sizes: resampling is the reader's work `[stage 2]`                   |
+| A raster's format | PNG, one channel, 8 or 16 bits, never compressed with loss                                                                                                                                     | a class is a number, never a color                                                                      |
+| A vector          | JSON; a line is a list of points; a box is `[west, south, east, north]`                                                                                                                        | read by a script without a geometry library                                                             |
+| An id             | lower case, words joined by `_`, unique in its region; the world-wide name of a thing is `<region>/<id>`                                                                                       | G3: the game places by id                                                                               |
+| Off the region    | a raster says 0 outside the region's own land (but the height, which goes on under the sea and over a neighbor's ground, and `water.png`, which marks the sea 1 wherever it lies in the frame) | a ground has one owner (C4)                                                                             |
+| The cell          | 4 m for a trial (the tool's default), 1 m for the hand-over                                                                                                                                    | the model is anchored in the world's meters (M2): the same ground at any cell                           |
+| The sums          | the manifest carries the sha256 of every layer, and of the region's data it was made from (a JSON file is summed with its line ends as LF)                                                     | a reader knows what it read and whether the map moved since                                             |
+
+The center of a cell: east = west edge + (column + 0.5) x cell, north = north edge - (row + 0.5) x
+cell.
 
 ## The manifest
 
@@ -115,39 +118,21 @@ Compare every exported layer and every place file byte for byte.
 - **Agreements:** the field is the truth of a height; `levels.json` is why it has that height. A
   face is a place for real pieces of rock, never a stretched slope of the terrain.
 - **Meant reader:** the engine's terrain (a heightmap import, or the project's own terrain generator
-  fed block by block: an outline, a top, a breach a ramp); the rule that lays cliff pieces along
-  `faces.png`.
-- **A face of any height is dressed whole:** the rule that lays pieces along `faces.png` holds for
-  the shortest riser the heights write (a step of a tall wall is often half a tier of the rock) as
-  for the tallest, from its foot to its brow and along its whole length. A rule tuned on a tall face
-  fails on a short one for one reason: its seeds are counted on the slope, so a tall face holds
-  several staggered rows of them and a short riser ONE row, and whatever one row leaves is bare. So
-  the rule has, beside its tiers, a course for that one row: (1) no two seeds of it stand further
-  apart than its narrowest piece is wide, counted with the spacing the engine truly gives (a seed's
-  room turned with the slope is wider than the number asked: measure it with a layer that lays its
-  seeds as they are); (2) a piece of it is as tall as the riser or taller, and is seated with its
-  top at the brow, what is too much of it in the ground at the riser's foot, never over the brow;
-  (3) a piece is narrow enough to follow the face's wandering line: a straight front several times
-  longer than the line's wander leaves the wall at both ends; (4) what a piece reads of the ground
-  to be seated is its own outline as it is laid (a piece drawn in or out along the face is read at
-  that width); (5) the tiers of the tall faces keep their seeds and their places: the course is one
-  rule more, never a change of theirs. Measured on a sample, before and after: the steep cells of
-  the faces from which a look along the ground's normal meets no piece, then the short riser seen
-  from its ledge at a walker's height. A face that runs into the end of a sample's ground is bare
-  there for the sample's own reason (a piece that reads the ground past its end is not laid): a rule
-  is judged a piece's width from the edge, or on a sample whose faces end before it.
-- **Repeated crowns on layered rock.** Where a narrow course follows the same brow as a massive
-  tier, a distinctive upper fracture can appear twice. Register only centered pieces whose two long
-  sides are usable. The seat already samples eight underside points and its center. Measure the
-  highest support at the center, sides and back minus the lowest outline ground. At or above the
-  local height of one complete lower stratum, keep the full choice on the primary tier and use a
-  plain fracture for infill. Short shelves keep both choices. When the left rear shoulder is higher
-  than the right, turn the centered rock half a turn about its own up after seating. Keep equal
-  heights facing forward. This follows the ledge without shifting the seat. Compare nearby repeated
-  motifs, unchanged seats and normal-ray coverage before checking the placed rock at the brow.
-  Reject one-sided meshes.
+  fed block by block: an outline, a top, a breach a ramp); the reader of the walls.
+- **What stands on a face** is not this layer's: scenario-unreal-cliffs reads the faces, finds the
+  forms they allow and lays the rock.
 - **Open:** the terrain's own sizes and its vertical step differ from this file's: the reader
   resamples, and proves the result against `levels.json` (a block's top is its `top_m`).
+
+### Rock
+
+- **What:** which rock each country stands in, how its beds and joints lie, the forms asked with
+  their cause, the ways back up ([R25 to R27](rules-rock.md)).
+- **Form:** vector, in the region's own data. No file of the sample carries it
+  `[stage 2, not built]`.
+- **Agreements:** a weak bed is at the height of the ledge it makes in the height; the thickness and
+  order of the beds are the rock's own file's.
+- **Meant reader:** the tool that draws the ground, then scenario-unreal-cliffs.
 
 ### Ground
 

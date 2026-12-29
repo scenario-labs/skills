@@ -68,6 +68,9 @@ them. Start with the lead skill, `scenario-unreal-expert`.
   (369 pieces). That test did not cover framed walls, the other roof coverings or frame time; the
   other engine proof is the author's own trial levels and sites. The 5.9.0 pass above does not cover
   it.
+- `scenario-unreal-cartography` ships a method and one sample world as data, no script. Its maps,
+  checks and layers ran offline in one project; the engine reading its layers is marked as not
+  built.
 
 ## Requirements
 

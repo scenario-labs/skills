@@ -140,7 +140,7 @@ the matching basin, then move the valley over the rim. Each case lists the requi
 ### Ordinary bank contact
 
 **W12. Trace an ordinary river bank to contact.** A window sized from the center depth can stop
-inside the adjoining slope. On the final terrain grid project each cell to the nearest centerline
+inside the adjoining slope. On the final terrain grid project each cell to the nearest centreline
 segment. At its arc length read water h, varied half-width w, positive grade s and horizontal
 distance r. With reach R and z the ground before this river's cut, the uncut excess above the
 straight bank is e = z - h - s (r - w). Never read z after the cut: e is then 0 on every bank.
@@ -205,7 +205,7 @@ of the written design separate from predictions about the ground.
   each projected dale along its distance and across its full flat floor no farther apart than the
   final grid spacing. Use the same signed lake outline, world noise, islands and exterior band as
   the generator. Report the largest floor shortfall under the required rim in that band. A
-  centerline alone misses a floor that clips a lake on one side.
+  centreline alone misses a floor that clips a lake on one side.
 
 Run [the portable cases](../assets/sample/water.json) W14 with W12 and W13. The open valley passes
 14 m east of a 10 m lake radius. The 3 m half-floor reaches a radius of 11 m, below the required
@@ -216,11 +216,12 @@ or joins. Always apply W12 and W13 to the final grid.
 ## Coast and borders
 
 **C1. A coast has coves, recesses, cliffs and islands; a shore is never a drawn line.** The outline
-is read through a warp of long swells and short teeth, then coves are bitten out, capes pushed in,
-islets and islands added. Straightness is measured on the outline itself, not on the picture: no run
-stays within 15 m of a straight line for more than 300 m. The noise makes a polygon's side look
-alive at a meter a pixel and leaves it a straight strip on the world's picture: move a point of the
-outline, never raise the noise.
+is read through a warp of long swells and short teeth, for its small wander alone. Coves are then
+bitten out where a bed is soft or joints cross, capes left where the rock is hard, islets set in
+line with a head: each with its cause ([R26](rules-rock.md)). Straightness is measured on the
+outline itself, not on the picture: no run stays within 15 m of a straight line for more than 300 m.
+The noise makes a polygon's side look alive at a meter a pixel and leaves it a straight strip on the
+world's picture: move a point of the outline, never raise the noise.
 
 **C2. The border of two regions is never a straight line**, and an arm of the sea follows the broad
 shape the world's plan gives it: an arm that runs on a diagonal is not a straight strip. An arm is

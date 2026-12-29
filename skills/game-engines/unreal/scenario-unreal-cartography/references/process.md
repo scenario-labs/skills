@@ -62,6 +62,10 @@ go on. The gate of step 9 stays open: report the pictures as awaiting a person's
   unit: [`model.md`](model.md).
 - **Check:** the open-ground measure (R10); every plateau has a way up (R7); the heights differ and
   each has its cause (R4); a face is drawn only where the ground drops; no land under the sea.
+- **The rock** (R25): name it in each country, with the dip of its beds, the heights of the weak
+  ones and the headings of its joints, before any edge is drawn. A cove, a stack or an arch is
+  written with its cause, or not at all (R26). Once the waters are in, find the ways back up each
+  wall (R27): [`rules-rock.md`](rules-rock.md).
 - **How:** write the reason first; then the list of heights with the cause of each (a bed gives one
   height to all its remnants; a fault adds its throw; a terrace has its river's or its sea's level);
   only then the outlines. Run the check with its open-ground picture: where the red dots lie the

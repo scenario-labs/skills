@@ -3,6 +3,10 @@
 Use [M, R and H](rules.md) for the method, relief and heights. The following links keep the original
 section addresses and point to the rules in their working sheets.
 
+## Rooms, sight, ways and density
+
+[N1 to N9](rules-rooms.md)
+
 ## Water
 
 [W1 to W10](rules-water.md#water) / [W11 fords](rules-water.md#ford-approaches) /
