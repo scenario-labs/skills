@@ -85,6 +85,16 @@ class StaleThread(unittest.TestCase):
         self.assertEqual(ue_perf.diagnose_bound(frames)["bound"], "gpu")
 
 
+class CompareRuns(unittest.TestCase):
+    def test_one_bad_run_fails_the_gates(self):
+        good, spike = [{"frame": 14.0, "gpu": 13.0}] * 50, [{"frame": 40.0, "gpu": 13.0}]
+        before = [[{"frame": 20.0, "gpu": 19.0}] * 50] * 3
+        self.assertEqual(ue_perf.compare_runs(before, [good] * 3)["verdict"], "stable_at_target")
+        res = ue_perf.compare_runs(before, [good, good + spike, good])
+        self.assertEqual({g["id"] for g in res["gates"] if not g["pass"]}, {"G1", "G2"})
+        self.assertEqual(res["verdict"], "improved_not_stable")
+
+
 class InsightsExport(TempDirCase):
     def setUp(self):
         super().setUp()

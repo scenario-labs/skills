@@ -409,8 +409,9 @@ behind them.
 - **Never duplicate `/Engine/Maps/Entry` with AssetTools.** Loading a level afterwards crashed the
   editor twice ("World Memory Leaks", because the copy still references the engine map) [5.9]; on
   5.8.3 the copy could not be saved. For an empty map use `LevelEditorSubsystem.new_level(path)`
-  [5.9] and check its return value (`python-reliability.md`, section 5). Duplicating a project map,
-  then loading levels, works [5.9].
+  [5.9] and check its return value (`python-reliability.md`, section 5). After duplicating a project
+  map, other levels load, but the copy does not: "has unsaved changes" [5.9]. For a variant of a map
+  use `LevelEditorSubsystem.new_level_from_template(new, source)` [5.9].
 - The cvar is `r.HeterogeneousVolumes.Allowed`; the `fx.Niagara.Debug.*` names are console commands,
   not cvars. Search cvars with `Engine.ConsoleSubsystem.SearchCVars` (5.8:
   `EditorAppToolset.SearchCVars`) rather than scanning the console log.

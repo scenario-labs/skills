@@ -222,6 +222,18 @@ expected = {"sg.GlobalIlluminationQuality": 2, "sg.ShadowQuality": 2,
 print("read-back mismatches:", P.check_readback(rb, expected))
 ```
 
+The editor binary, `-game` included, applies its own profile (`MacEditor` on a Mac, named in the
+log), then the `sg.*` levels saved for the user on top [5.9]:
+
+- The saved levels win over the profile: a run with level 2 in `[MacEditor DeviceProfile]` still
+  rendered at 3. A packaged game reads its own saved settings: not yet run.
+- The files are `EditorSettings.ini` for the editor and `GameUserSettings.ini` for `-game`. With a
+  launcher build they sit in the per-user engine folder, so every project shares them.
+- An `sg.*` typed in a `-game` run is saved there: the next `-game` run of any project starts with
+  it. Set every `sg.*` level explicitly on both sides of a comparison, and end with a run that sets
+  the levels you found.
+- The last `ShadowQuality@N` line of the log is the level that ran.
+
 Which profile a device boots with is not a text edit: Lyra's local settings logic, the example
 selector plugin, or the platform selector modules (OZ26 [00:16:50] [00:17:21]); a code task for
 scenario-unreal-gameplay or a human.

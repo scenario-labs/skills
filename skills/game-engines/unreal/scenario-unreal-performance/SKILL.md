@@ -54,7 +54,8 @@ counters, not the third digit.
   on load, translucency After DOF, DF shadows next to VSM, PDO or WPO foliage paying three times,
   overlapping shadowed local lights, props left Movable (NORSE [00:38:53] [00:49:03] [00:53:48]
   [00:49:35]; FFW [00:52:59]; ARG [00:11:54]). Run on 5.9.0: setting 1,660 movable props to Static
-  took a test level from 18.7 to 11.3 ms.
+  took a test level from 18.7 to 11.3 ms, all of it `GPU/ShadowDepths` (6.9 to 0). On a level where
+  that pass was 1.2 ms, it gained nothing: read the pass first.
 - **Hitches are their own pass.** Hundreds of ms is almost certainly a blocking load; GC cost
   follows the UObject count; spawns are not incremental; camera cuts lose occlusion history;
   consoles have no runtime PSO hitches, PC and Mac are tested cold (HITCH [00:43:07] [00:38:31]

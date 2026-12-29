@@ -2674,7 +2674,7 @@ def compare_runs(before, after, target_ms=16.67, hitch_ms=None, parity=None, cha
                  require_zero_over=True):
     """Before/after proof on the same route, build and hardware, several runs each (NORSE
     [00:29:51]: every bar under the line; W4R: hitches judged apart; OZ26 [00:45:55]: VSync
-    miss percentage). Gates on the AFTER side:
+    miss percentage). Gates on the AFTER side; G1 and G2 judge the worst run, the table the median run:
       G1 every frame at or under target (strict, Ari's 'every line green') or, with
          require_zero_over=False, p99 at or under target [added]
       G2 no hitch frame (> hitch_ms, default two budgets) and zero hitch snapshots if counted
@@ -2702,8 +2702,9 @@ def compare_runs(before, after, target_ms=16.67, hitch_ms=None, parity=None, cha
                       "after_spread": as_, "delta": d, "within_noise": noise})
     row = {r["metric"]: r for r in table}
     gates = []
-    after_max = row["max"]["after"]
-    after_p99 = row["p99"]["after"]
+    worst = {k: max((s[k] for s in sa if s.get(k) is not None), default=None)
+             for k in ("max", "p99", "hitches")}
+    after_max, after_p99 = worst["max"], worst["p99"]
     if require_zero_over:
         g1 = after_max is not None and after_max <= target_ms
         gates.append({"id": "G1", "name": "every frame under budget", "pass": g1,
@@ -2712,7 +2713,7 @@ def compare_runs(before, after, target_ms=16.67, hitch_ms=None, parity=None, cha
         g1 = after_p99 is not None and after_p99 <= target_ms
         gates.append({"id": "G1", "name": "p99 under budget [added]", "pass": g1, "value": after_p99})
     snaps = [s["snapshots"] for s in sa if s.get("snapshots") is not None]
-    hitches = row["hitches"]["after"] or 0
+    hitches = worst["hitches"] or 0
     g2 = hitches == 0 and all(s == 0 for s in snaps)
     gates.append({"id": "G2", "name": "no hitches (frames > %.1f ms, snapshots)" % hitch_ms,
                   "pass": g2, "value": {"hitch_frames": hitches, "snapshots": snaps},
