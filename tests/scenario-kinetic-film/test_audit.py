@@ -8,6 +8,7 @@ from pathlib import Path
 
 import numpy as np
 
+# media.write_video runs ffmpeg.
 import media
 
 
