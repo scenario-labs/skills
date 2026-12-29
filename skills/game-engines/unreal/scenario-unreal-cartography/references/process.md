@@ -1,11 +1,12 @@
 # The process, in its order
 
 Eleven steps after the brief. Each says what it reads, what it writes, its check and the traps met
-there. Find [M, R and H](rules.md) ([R13 to R23](rules-forms.md)), [W and C](rules-water.md) and
-[P, S, I and G](rules-places.md) by their rule numbers. See the checks in [`checks.md`](checks.md).
-The file names are the sample's ([`../assets/sample/world/`](../assets/sample/world/): `<world>` is
-its folder `sample/`, a region its folder `terrace_coast/` or `back_country/`): a project keeps them
-or says its own in its side of the skill.
+there. Find [M, R and H](rules.md) ([R13 to R24](rules-forms.md), [R25 to R27](rules-rock.md)),
+[W and C](rules-water.md) and [P, S, I and G](rules-places.md) by their rule numbers. See the checks
+in [`checks.md`](checks.md). The file names are the sample's
+([`../assets/sample/world/`](../assets/sample/world/): `<world>` is its folder `sample/`, a region
+its folder `terrace_coast/` or `back_country/`): a project keeps them or says its own in its side of
+the skill.
 
 A step is not finished by its check passing. It is finished when its picture, drawn at a coarse
 scale, is judged against the words of the brief. Unattended, an agent judges the coarse pictures to

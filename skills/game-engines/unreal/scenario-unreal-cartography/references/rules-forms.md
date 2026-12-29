@@ -222,7 +222,7 @@ and both captions. Use meters, rise over run and a common world origin. See the
    separation from ways. Pick the longest qualifying reach in source order. The higher end plus 2 m
    less the floor, divided by the grade and rounded up, gives each ramp's run. Reserve at least the
    central third for the deep floor. Refuse an unsupported request.
-2. Share a centreline in world meters. Thin to every fifth survey point and both ends, then measure
+2. Share a centerline in world meters. Thin to every fifth survey point and both ends, then measure
    the thinned line: under the minimum length, keep more points or refuse. Evaluate nearest segment
    distance d and cumulative station s on the entire line, including across tile boundaries. For
    length L, run A and half width B use `width = B * (1 + 0.21 sin(s/16) + 0.08 sin(s/4.7))` on each

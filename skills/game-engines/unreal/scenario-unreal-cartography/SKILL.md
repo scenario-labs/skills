@@ -105,8 +105,8 @@ the **brief**. GATE: it has no fault, and every side of every region names what 
 1. **The world in broad shapes.** Order the regions, say what closes each side of the world, draw
    the barriers and name one or two ways through each. GATE: every pair of regions that touch has a
    barrier and a way through; no window of 300 m sees four regions. Then compose each region in
-   **rooms** ([`references/rules-rooms.md`](references/rules-rooms.md), `[not run yet]`). GATE: no
-   cell of 128 m a player enters is without a purpose; no dead end that pays nothing.
+   **rooms** ([`references/rules-rooms.md`](references/rules-rooms.md), `[drawn, not walked]`).
+   GATE: no cell of 128 m a player enters is without a purpose; no dead end that pays nothing.
 2. **A region laid beside its neighbors.** Its outline in meters, each side ending on a water or a
    ground that exists. GATE: its land is the size asked; no run of its outline is straight; it takes
    no ground an earlier or frozen region holds.
