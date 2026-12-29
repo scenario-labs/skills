@@ -195,7 +195,7 @@ in-editor Niagara skills to read, and where the engine disagrees. No editor: `ue
 | Setting a typo'd or wrong-type User parameter | no error, effect unchanged           | read `GetUserVariables` back; `set_user_params` refuses                          |
 | Writing an input a switch hides               | refused                              | set the switch first                                                             |
 | A value and its toggle in one call            | call fails, other keys applied       | toggle first, then the value                                                     |
-| Editing right after an enum switch            | broken expression saved as UpToDate  | wait for the compile after the switch, before the next edit                      |
+| Two edits without a wait between them         | broken expression saved as UpToDate  | wait for the compile after every edit                                            |
 
 ## Handoffs
 

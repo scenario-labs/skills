@@ -413,5 +413,14 @@ class Capture(unittest.TestCase):
             self.assertEqual(comp.log, [])
 
 
+class ExistingEffectType(unittest.TestCase):
+    def test_an_asset_the_engine_did_not_create_is_an_error(self):
+        unreal = mock.MagicMock()
+        unreal.AssetToolsHelpers.get_asset_tools.return_value.create_asset.return_value = None
+        with mock.patch.object(ue_vfx, "_ue", return_value=unreal):
+            with self.assertRaisesRegex(RuntimeError, "NET_A was not created"):
+                ue_vfx.create_effect_type("/Game/VFX/NET_A", "NET_OneShot")
+
+
 if __name__ == "__main__":
     unittest.main()

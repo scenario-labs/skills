@@ -2255,6 +2255,8 @@ def create_effect_type(path: str, preset_name: str) -> Tuple[Any, Dict[str, str]
             factory = getattr(u, fname)()
             break
     eft = tools.create_asset(name, pkg, u.NiagaraEffectType, factory)
+    if eft is None:
+        raise RuntimeError("%s was not created: it may exist already, then load it instead" % path)
     log: Dict[str, str] = {"factory": type(factory).__name__ if factory else "None"}
     try:
         _set(eft, "update_frequency", _enum(u.NiagaraScalabilityUpdateFrequency,
@@ -2478,8 +2480,8 @@ def live_particles(comp):
     NiagaraSimCache. Count before set_paused(True): a paused component gives an empty cache, so this
     raises RuntimeError there instead of reporting none. {} means the component is not active: it
     has finished, or it was spawned in this same tick and has no simulation data yet (yield first).
-    It counts particles that have a Position. The same engine calls ran on 5.9.0; this function and
-    GPU emitters are not yet run there."""
+    It counts particles that have a Position. Run on 5.9.0 with CPU
+    emitters; GPU emitters are not yet run."""
     u = _ue()
     if comp.is_paused():
         raise RuntimeError("the component is paused, its cache would be empty: count before the pause")
@@ -2501,8 +2503,7 @@ def capture_ages(comp, ages: Sequence[float], out_dir: str, width: int = 1280, h
     run_on_ticker(). Needs a rendering editor (never a commandlet or -nullrhi).
 
     method "advance" (default): wait settle_ticks, restart, advance_simulation by round(age / step)
-    steps, count, pause, shoot. A restart per age ran on 5.9.0 with advance_simulation_by_time; the
-    rounded steps, the count and restart=False are not yet run there. In an offscreen 5.9 editor a
+    steps, count, pause, shoot. Run on 5.9.0 with and without a restart per age. In an offscreen 5.9 editor a
     Niagara component does not tick by itself, and the older "seek" method (DesiredAge plus seek,
     run on 5.8.3) gave frames without particles there. GPU emitters not yet run: check them in PIE.
     Then ue_review.screenshot + wait_screenshot (lead toolkit). Writes

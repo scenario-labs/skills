@@ -340,8 +340,8 @@ rc.call("/Game/Maps/VFX_Review.VFX_Review:PersistentLevel.NiagaraActor_0.Niagara
 ## V7. Deterministic capture series (live editor)
 
 Test: run on 5.9.0 in an offscreen editor through `execute_python` (`mcp-niagara.md` R8), frames
-opened and checked. Added since and **[not yet run]**: the rounded steps, `particles` and
-`restart=False`. On 5.8.3 the "seek" method ran as a latent job.
+opened and checked, with and without `restart=False`. On 5.8.3 the "seek" method ran as a latent
+job.
 
 1. Review level: the game's own lighting or a neutral but textured background (never a flat color:
    `ue_review.image_checks` flags a uniform frame as blank, and value is judged over the game

@@ -139,12 +139,17 @@ FLOAT = {"refPath": "/Script/Niagara.NiagaraFloat"}
 async def call(tool, **args):
     for _ in range(120):                       # section 4: a slow task refuses the call, unchanged
         try:
-            return await call_tool(tool, **args)
+            result = await call_tool(tool, **args)
+            break
         except Exception as exc:
             if "slow task" not in str(exc):
                 raise
             await asyncio.sleep(1)
-    raise RuntimeError("the editor stayed busy: " + tool)
+    else:
+        raise RuntimeError("the editor stayed busy: " + tool)
+    if tool.startswith(tuple(SYSTEM + verb for verb in ("Add", "Apply", "Remove", "Set"))):
+        await compiled()                       # an edit made during a compile may never compile (section 6)
+    return result
 
 async def compiled():
     while (await call(SYSTEM + "GetSystemCompileState", system=NS))["bIsCompiling"]:
@@ -169,11 +174,8 @@ def at(emitter, script=None, module=None, *names, **extra):
     return ref
 
 async def put(ref, struct, value):
-    result = await call(SYSTEM + "SetStackInputData", stackInputRef=ref,
-                        inputData={"struct": {"refPath": struct}, "value": value})
-    if struct.endswith(("_Enum", "NiagaraBool")):
-        await compiled()                       # a switch: without this wait the next edits may never compile
-    return result
+    return await call(SYSTEM + "SetStackInputData", stackInputRef=ref,
+                      inputData={"struct": {"refPath": struct}, "value": value})
 ```
 
 **R1. System from a template, an emitter, a Light renderer; GPU breaks it; fix from the stack.**
@@ -361,14 +363,13 @@ str(done[0])
 system, and an emitter without determinism draws new random particles at each restart. A difference
 between two frames then does not prove motion. Two ways to prove it:
 
-- `capture_ages(..., restart=False)`: one run stepped forward through rising ages (this option is
-  **[not yet run]**; the same steps written by hand ran on 5.9.0).
+- `capture_ages(..., restart=False)`: one run stepped forward through rising ages (run on 5.9.0: the
+  particle counts follow the ages, and a seeded system gives the same counts as with restarts).
 - `SetEmitterData` with `{"bDeterminism": true, "RandomSeed": 7}` on every emitter, then the ages.
 
-`particles` in the result counts live particles per emitter and age (`ue_vfx.live_particles`, also
-**[not yet run]**; its engine calls ran on 5.9.0). It reads a NiagaraSimCache, which is empty while
-the component is paused and in the tick that spawned it: count before the pause, one tick after the
-spawn.
+`particles` in the result counts live particles per emitter and age (`ue_vfx.live_particles`, run on
+5.9.0). It reads a NiagaraSimCache, which is empty while the component is paused and in the tick
+that spawned it: count before the pause, one tick after the spawn.
 
 Then open the frames and run `ue_review.image_checks`: it flags sparks over an empty black level as
 blank, so light the review level and give it a background. After opening the level or changing a
@@ -407,12 +408,13 @@ Open the sheet and look. Read `coverage` first: near 0 means nothing was visible
 - `GetStackIssues` during a compile fails: wait for `bIsCompiling` false. It works in an editor with
   no window. In a commandlet both `GetSystemCompileState` and `GetStackIssues` returned a pending
   object and no result (run on 5.9.0).
-- UpToDate does not prove the edit compiled. After an enum switch with no wait, the next edits did
-  not compile at all: a broken expression stayed UpToDate and was saved (8 of 8, 5.9.0). `save()`
-  cannot see that case.
-  - Wait with `compiled()` right after a switch, before the next edit: the same expression then gave
-    Error (3 of 3). The prelude's `put` does this for enum and bool inputs (this version of `put` is
-    **[not yet run]**).
+- **Wait for the compile after every edit, before the next one.** An edit made while the system
+  still compiles may never compile itself: a broken expression then stays UpToDate and is saved
+  (5.9.0). `save()` cannot see that case.
+  - Seen after a plain value, an expression, an enum or bool switch, `AddModule` and
+    `SetEmitterData`. Not after a link, `AddUserVariables`, `AddEmitter` or `RemoveEmitter`.
+  - The prelude's `call` waits after every tool of the System toolset that edits. An edit through
+    `call_tool` directly has no such wait.
   - Already stuck: write a plain value, wait, write the edit again (Error, 3 of 3).
 - Right after an edit that does compile, the first read still says UpToDate, with `bIsCompiling`
   true. Never read `aggregateStatus` alone.

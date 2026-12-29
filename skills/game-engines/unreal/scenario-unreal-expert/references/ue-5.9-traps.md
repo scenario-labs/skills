@@ -432,12 +432,12 @@ behind them.
   read positions back, not just the count. Actor bounds include a phantom 256 cm box around an empty
   root, so audit placement from instance transforms. A duplicated map cannot be saved with
   `save_assets`.
-- Niagara: a broken HLSL expression written right after a switch-enum change was seen once never to
-  compile and to save as UpToDate. After an edit, confirm `bIsCompiling` went true before saving,
-  then read the compile state. Editor Python sees no emitter handles or scripts of a Niagara system,
-  only names and renderer materials; no Niagara tool creates a level. On 5.8.3 the MCP
-  `SceneTools.load_level` refuses while the open level has unsaved changes. A refused toolset call
-  inside `execute_tool_script` fails the script even in try/except.
+- Niagara: an edit made while the system still compiles may never compile, and a broken expression
+  then saves as UpToDate [5.9]. After every edit, wait until `bIsCompiling` is false, then read the
+  compile state. Editor Python sees no emitter handles or scripts of a Niagara system, only names
+  and renderer materials; no Niagara tool creates a level. On 5.8.3 the MCP `SceneTools.load_level`
+  refuses while the open level has unsaved changes. A refused toolset call inside
+  `execute_tool_script` fails the script even in try/except.
 
 ## 11. Performance, gameplay and animation traps (run on 5.8.3 unless marked)
 

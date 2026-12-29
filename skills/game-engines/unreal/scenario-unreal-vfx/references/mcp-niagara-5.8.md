@@ -210,7 +210,7 @@ CPUSim.
 ```json
 SetStackInputData {"stackInputRef": ref(emitterName="OmnidirectionalBurst", scriptName="EmitterUpdateScript", moduleName="SpawnBurst_Instantaneous", inputNameStack=["Spawn Count"]), "inputData": <NiagaraInt32 40>}
 SetStackInputData {"stackInputRef": ref("Sparks", "ParticleSpawnScript", "InitializeParticle", ["Lifetime Mode"]), "inputData": <Enum NewEnumerator0>}
-GetSystemCompileState {"system": SYS}            (repeat until bIsCompiling is false, before the next edit) [not yet run]
+GetSystemCompileState {"system": SYS}            (repeat until bIsCompiling is false, after every edit) [not yet run]
 SetStackInputData {"stackInputRef": ref("Sparks", "ParticleSpawnScript", "InitializeParticle", ["Lifetime"]), "inputData": <NiagaraFloat 0.6>}
 SetStackInputData {"stackInputRef": ref("Sparks", "ParticleSpawnScript", "InitializeParticle", ["Color"]), "inputData": <LinearColor>}
 GetModuleInputValues {"moduleRef": ref("Sparks", "ParticleSpawnScript", "InitializeParticle")}
@@ -314,10 +314,10 @@ so SearchCVars does not list them.
   UpToDate does not prove the edit compiled: a broken HLSL expression written right after switching
   the controlling enum left the system UpToDate for 120 s with no compile, and it saved and reloaded
   UpToDate; writing a plain value first, waiting, then the expression gave Error within 2.4 s (seen
-  once each, offscreen, `live_niagara_disk_facts.py`). Wait for the compile right after a switch,
-  before the next edit; already stuck, write a plain value, wait, then write the edit again. On
-  5.9.0 the wait made the broken expression show (3 of 3); on 5.8 it is **[not yet run]**. The
-  change in `GetModuleInputValues` proves only the value.
+  once each, offscreen, `live_niagara_disk_facts.py`). Wait for the compile after every edit, before
+  the next one: 5.9.0 lost the second of two quick edits after plain values and `AddModule` too. On
+  5.8 the wait is **[not yet run]**. Already stuck, write a plain value, wait, then write the edit
+  again. The change in `GetModuleInputValues` proves only the value.
 - A system saved with a compile error reloads with it: in a new editor session the loaded asset
   answered `aggregateStatus` Error, `bHasErrors` true at once. On loaded systems
   `GetSystemCompileState` and `GetStackIssues` answered in 0.1 to 0.8 s, offscreen and headless (no
@@ -442,8 +442,10 @@ def inp(emitter, script, module, *names):
             "inputNameStack": list(names)}
 
 def put(ref, struct, value):
-    return t(NS + "SetStackInputData", {"stackInputRef": ref,
+    result = t(NS + "SetStackInputData", {"stackInputRef": ref,
         "inputData": {"struct": {"refPath": struct}, "value": value}})
+    settle()                                       # an edit made during a compile may never compile
+    return result
 
 def settle(timeout=120):
     t0 = time.time()
@@ -460,7 +462,6 @@ def run():
     enum = t(NS + "GetStackInputData", {"stackInputRef": mode})["value"]["enum"]
     put(mode, "/Script/NiagaraEditor.NiagaraExt_StackInputData_Enum",
         {"enum": enum, "enumName": "ENiagara_LifetimeMode::NewEnumerator0"})     # Direct Set
-    settle()                                       # without it the next edits may never compile
     put(life, F32["refPath"], {"value": 0.6})      # hidden (refused) until the switch above
     put(inp("Sparks", "ParticleSpawnScript", "InitializeParticle", "Color"),
         "/Script/CoreUObject.LinearColor", {"r": 4.0, "g": 1.2, "b": 0.2, "a": 1.0})
