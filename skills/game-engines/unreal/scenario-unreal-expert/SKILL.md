@@ -213,7 +213,9 @@ function: `references/toolkit-map.md`.
   `unreal.get_editor_subsystem`. `unreal.ObjectRedirector` does not exist (match the asset class
   name `ObjectRedirector`). `set_level_viewport_fov` needs the key from
   `get_active_viewport_config_key()`. `unreal.Rotator(1, 2, 3)` is roll, pitch, yaw. `load_level`
-  discards unsaved changes; `delete_asset` force-deletes and may clear undo; `destination_name` is
+  discards unsaved changes. `new_level` returns False when the level exists and the old map stays
+  open, often one of the engine's: check that the open map is yours, under `/Game/`, before
+  `save_current_level`. `delete_asset` force-deletes and may clear undo; `destination_name` is
   ignored under Interchange.
 - **Substrate defaults depend on project age**: on for projects created in 5.7+, legacy for upgraded
   ones until opted in; Substrate materials render black with it off; no Metallic pin. Read

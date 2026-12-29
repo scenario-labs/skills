@@ -34,7 +34,8 @@ UPROJECT = "/Users/Shared/UEProjects/Valley/Valley.uproject"  # a path without s
 without the toolkit can still execute it. Run on 5.9.0 unless marked.
 
 - `new_open_world_map`: `LevelEditorSubsystem.new_level_from_template(path, template)` or
-  `new_level(path, is_partitioned_world=True)`, then `save_current_level()`.
+  `new_level(path, is_partitioned_world=True)`, then `save_current_level()`. `"ok": False` when the
+  map exists: nothing is saved and the old map stays open, so stop there.
 - `world_facts`, `runtime_partitions`: `UnrealEditorSubsystem.get_editor_world()`,
   `unreal.get_world_subsystem(world, unreal.WorldPartitionSubsystem)`, then
   `get_runtime_partition_names()` and `get_runtime_partition(name)` (`cell_size`, `loading_range`).
@@ -136,7 +137,7 @@ World Partition map and a landscape that fits (run on 5.9.0):
 
 ```python
 import unreal, ue_world as W
-unreal.get_editor_subsystem(unreal.LevelEditorSubsystem).new_level("/Game/Maps/L_Village", is_partitioned_world=True)
+assert unreal.get_editor_subsystem(unreal.LevelEditorSubsystem).new_level("/Game/Maps/L_Village", is_partitioned_world=True)
 land = W.create_landscape(components=4, quads_per_section=63, sections=2, xy_scale_cm=100.0,
                           z_scale=meta["z_scale"], actor_z_cm=meta["actor_z_cm"], center_cm=(0.0, 0.0),
                           heightmap="/abs/out/HM_Village.png")      # 505 x 505 pixels, meta: its import.json

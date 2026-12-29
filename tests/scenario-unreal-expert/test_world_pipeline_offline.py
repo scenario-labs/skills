@@ -238,5 +238,36 @@ class ChunkSave(unittest.TestCase):
         self.assertNotIn("only_if_is_dirty=True", source)
 
 
+class SaveOnlyTheProjectMap(unittest.TestCase):
+    MAP = "/Game/Maps/L_New"
+
+    def create(self, created, open_map):
+        subsystem = mock.Mock()
+        subsystem.new_level_from_template.return_value = created
+        subsystem.get_editor_world.return_value.get_path_name.return_value = open_map
+        with mock.patch.object(ue_world, "_sub", return_value=subsystem):
+            try:
+                return ue_world.new_open_world_map(self.MAP, "/Engine/T"), subsystem.save_current_level
+            except RuntimeError as exc:
+                return str(exc), subsystem.save_current_level
+
+    def test_the_new_map_is_saved(self):
+        out, save = self.create(True, self.MAP + ".L_New")
+        self.assertTrue(out["ok"])
+        save.assert_called_once_with()
+
+    def test_a_failed_creation_saves_nothing(self):
+        out, save = self.create(False, "/Engine/Maps/Entry.Entry")
+        self.assertFalse(out["ok"])
+        save.assert_not_called()
+
+    def test_another_open_map_is_never_saved(self):
+        for open_map in ("/Engine/Maps/Entry.Entry", "/Game/Maps/L_Old.L_Old"):
+            with self.subTest(open_map=open_map):
+                out, save = self.create(True, open_map)
+                self.assertIn("not saved", out)
+                save.assert_not_called()
+
+
 if __name__ == "__main__":
     unittest.main()

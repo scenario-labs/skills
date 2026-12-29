@@ -421,6 +421,32 @@ class RetimeShot(unittest.TestCase):
         self.assertEqual(self.retime(100)["ends_at_old_out"], [])
 
 
+class EmptyLevelTest(unittest.TestCase):
+    TEMP = "/Game/_Temp/L_EmptyTest"
+
+    def run_test(self, exists, open_map, opened=True):
+        unreal, levels, editor = mock.MagicMock(), mock.Mock(), mock.Mock()
+        levels.new_level.return_value = opened and not exists   # the engine refuses a path that exists
+        levels.load_level.return_value = opened
+        editor.get_editor_world.return_value.get_path_name.return_value = open_map
+        unreal.get_editor_subsystem.side_effect = {unreal.LevelEditorSubsystem: levels,
+                                                   unreal.UnrealEditorSubsystem: editor}.__getitem__
+        unreal.EditorAssetLibrary.does_asset_exist.return_value = exists
+        with mock.patch.multiple(ue_cine, _u=lambda: unreal, _sections=lambda *a: []):
+            return ue_cine.empty_level_test("master"), levels
+
+    def test_the_second_call_opens_the_level_it_left(self):
+        for exists in (False, True):
+            with self.subTest(exists=exists):
+                deps, levels = self.run_test(exists, self.TEMP + ".L_EmptyTest")
+                self.assertEqual(deps, {})
+                self.assertEqual(levels.load_level.called, exists)
+
+    def test_the_old_map_is_not_taken_for_the_empty_one(self):
+        with self.assertRaisesRegex(RuntimeError, "L_Street"):
+            self.run_test(False, "/Game/Maps/L_Street.L_Street", opened=False)
+
+
 class OcioInGraphSnapshot(unittest.TestCase):
     def mode(self, **properties):
         nodes = [{"class": "MovieGraphDeferredRenderPassNode",

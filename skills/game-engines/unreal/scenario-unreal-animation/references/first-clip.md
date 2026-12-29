@@ -82,7 +82,8 @@ def main(args):
     levels = unreal.get_editor_subsystem(unreal.LevelEditorSubsystem)
     if unreal.EditorAssetLibrary.does_asset_exist(LEVEL):
         raise RuntimeError("%s exists: choose another LEVEL" % LEVEL)
-    levels.new_level(LEVEL)
+    if not levels.new_level(LEVEL):         # on failure the old map stays open, and the save below would hit it
+        raise RuntimeError("%s was not created" % LEVEL)
     actor = unreal.get_editor_subsystem(unreal.EditorActorSubsystem).spawn_actor_from_class(
         unreal.SkeletalMeshActor, unreal.Vector(0, 0, 0))
     actor.set_editor_property("tags", ["ClipReview"])

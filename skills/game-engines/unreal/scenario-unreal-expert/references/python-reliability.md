@@ -112,6 +112,21 @@ Sam Deiter `k0tgmrBuIJc`.
 - **Save before `load_level` or `new_level`**: they close the current level without saving. On 5.9
   pass `unsaved_changes_policy=unreal.LevelEditorUnsavedChangesPolicy.FAIL` to `load_level` to stop
   instead; the default is DISCARD.
+- **Check which map is open before you save it.** `new_level` returns False when the level exists or
+  the path is refused, and the previous map stays open. That map can belong to the engine install
+  (`/Engine/Maps/Templates/OpenWorld` or `/Engine/Maps/Entry` at startup).
+  `LevelEditorSubsystem.save_current_level()` and MCP `SaveCurrentLevel` do not check the path, so
+  they write there, for every project on the machine. MCP `CreateLevel` raises instead of returning
+  False (5.9 source).
+
+  ```python
+  les = unreal.get_editor_subsystem(unreal.LevelEditorSubsystem)
+  assert les.new_level(LEVEL), "not created: the old map is still open"
+  world = unreal.get_editor_subsystem(unreal.UnrealEditorSubsystem).get_editor_world()
+  assert world.get_path_name().split(".")[0] == LEVEL and LEVEL.startswith("/Game/")
+  les.save_current_level()
+  ```
+
 - **The open editor holds a write lock on every asset it has loaded** (Jamie, [01:17:18]). A
   commandlet started on the same project may fail to save them. Rule: editor open means work inside
   it (MCP, PythonRemote); a headless job that saves runs only when no editor has the project open,

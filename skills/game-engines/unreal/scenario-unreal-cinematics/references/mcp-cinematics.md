@@ -156,6 +156,8 @@ for f in (0, 15, 33, 60, 87, 110, LAST):
     worst = max(worst, err)
     rows.append([f] + [round(x["translation"][a], 1) for a in "xyz"] + [round(err, 3)])
 await call_tool("EditorToolset.AssetToolset.SaveAsset", assetPath="/Game/Cine/Recipes/" + NAME)
+level = await call_tool("EditorToolset.LevelToolset.GetCurrentLevel")
+assert level.startswith("/Game/"), "not saved: %s is not a map of this project" % level
 await call_tool("EditorToolset.LevelToolset.SaveCurrentLevel")       # the camera is an actor of the open level
 ys = [r[2] for r in rows]
 assert abs(ys[0] - START[1]) < 1 and abs(ys[-1] - END[1]) < 1 and ys == sorted(set(ys)), "the camera did not travel: %s" % ys

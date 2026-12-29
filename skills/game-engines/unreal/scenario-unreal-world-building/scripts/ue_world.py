@@ -2311,6 +2311,15 @@ def template_candidates(root: str = "/Engine/Maps/Templates") -> List[str]:
         return []
 
 
+def _require_open_map(asset_path: Optional[str] = None) -> str:
+    """Package path of the open map; raises unless it is under /Game/ (and is asset_path, when given). A save goes
+    to whatever map is open: after a failed new_level that can be a map of the engine install."""
+    path = _world().get_path_name().split(".")[0]
+    if not path.startswith("/Game/") or (asset_path and path != asset_path.split(".")[0]):
+        raise RuntimeError("not saved: the open map is %s, expected %s" % (path, asset_path or "one under /Game/"))
+    return path
+
+
 def new_open_world_map(asset_path: str, template: Optional[str] = None) -> Dict[str, Any]:
     """New map from the Open World template (WP, OFPA, Data Layers, HLOD, 2 km landscape,
     outdoor lighting: 'use the template', EEf07 [00:20:40]); else a partitioned empty map.
@@ -2326,8 +2335,9 @@ def new_open_world_map(asset_path: str, template: Optional[str] = None) -> Dict[
     else:
         ok = bool(les.new_level(asset_path, is_partitioned_world=True))
         how = "new_level(is_partitioned_world=True): add sky, lights, landscape yourself; check Enable Streaming"
-    if ok:
-        les.save_current_level()
+    if ok:                                    # False when the map exists: the old map is still open
+        _require_open_map(asset_path)
+        ok = bool(les.save_current_level())
     return {"ok": ok, "how": how, "map": asset_path}
 
 
@@ -2725,6 +2735,7 @@ def region_batch(process, tile_m: float = 256.0, bounds_m=None, save: bool = Tru
         loaded = [a for a in _sub("EditorActorSubsystem").get_all_level_actors() if a.get_path_name() in paths]
         changed = process(loaded, t) or []
         if save and changed:
+            _require_open_map()
             _sub("LevelEditorSubsystem").save_all_dirty_levels()
         lib.unload_actors(guids)
         try:

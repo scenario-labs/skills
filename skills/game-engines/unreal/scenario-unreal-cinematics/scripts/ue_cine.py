@@ -2337,11 +2337,15 @@ def active_shot_paths(master, plan):
 def empty_level_test(master, temp_level="/Game/_Temp/L_EmptyTest", return_level=None):
     """Sir Wade's test (yOcgYMcxr3Q [00:13:50]): in an empty level, every possessable that no
     longer resolves is a world dependency of the cinematic. Returns the list per shot and
-    reopens return_level. The temp level is left in /Game/_Temp (never deleted)."""
+    reopens return_level. The temp level is left in /Game/_Temp (never deleted), and a later call
+    opens it again."""
     u = _u()
     les = u.get_editor_subsystem(u.LevelEditorSubsystem)
-    les.new_level(temp_level)
+    # new_level fails when the level exists and leaves the old map open: its actors would resolve everything
+    opened = les.load_level(temp_level) if u.EditorAssetLibrary.does_asset_exist(temp_level) else les.new_level(temp_level)
     world = u.get_editor_subsystem(u.UnrealEditorSubsystem).get_editor_world()
+    if not opened or world.get_path_name().split(".")[0] != temp_level:
+        raise RuntimeError("%s did not open; %s is open" % (temp_level, world.get_path_name()))
     deps = {}
     for sec in _sections(master, u.MovieSceneCinematicShotTrack):
         seq = sec.get_sequence()
