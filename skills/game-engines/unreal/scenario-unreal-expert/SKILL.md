@@ -144,6 +144,7 @@ or `scenario-unreal-world-building` (placement).
 | Brief                      | Chain                                                                                                                                       | Deliverable                            |
 | -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------- |
 | Open world or level        | scenario-unreal-world-building, scenario-unreal-materials (landscape, RVT), scenario-unreal-lighting-rendering, scenario-unreal-performance | streamed level, HLODs, budget report   |
+| Building from a plan       | scenario-unreal-buildings                                                                                                                   | style sheet, plan, checked building    |
 | Regional map or world plan | scenario-unreal-cartography                                                                                                                 | region sheets, checked map, layers     |
 | Village, town or site plan | scenario-unreal-sites                                                                                                                       | site plan walked in gray volumes       |
 | Material kit               | scenario-unreal-materials, then scenario-unreal-lighting-rendering (test bench), scenario-unreal-performance (shader cost)                  | masters, instances, permutation audit  |

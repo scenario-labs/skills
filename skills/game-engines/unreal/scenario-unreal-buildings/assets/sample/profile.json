@@ -1,0 +1,64 @@
+{
+  "id": "third_person_action",
+  "what": "a third-person action game with fights in and out of buildings; one project's figures, an example and never a rule",
+  "body": {
+    "radius_m": 0.34,
+    "tall_m": 1.8,
+    "step_m": 0.45,
+    "jump_m": 1.1,
+    "leap_m": 11.0,
+    "slope_deg": null,
+    "swims": false
+  },
+  "camera": {
+    "kind": "third",
+    "arm_length_m": 3.2,
+    "shoulder_offset_m": null,
+    "pivot_height_m": null,
+    "probe_m": 0.14,
+    "yaws": 24,
+    "pitches_deg": [-35, -10, 15],
+    "cut_m": 2.2,
+    "shut_m": 1.2,
+    "inside": null,
+    "read": "the project's own character file holds what is null here"
+  },
+  "fight": {
+    "circles_m": { "group": 8.0, "elite": 11.0 },
+    "hang_m": 4.0,
+    "most_cut": 0.1
+  },
+  "way": {
+    "wide_m": 5.0,
+    "narrow_wide_m": 2.2,
+    "high_m": 4.5,
+    "stair_wide_m": 5.0,
+    "door_wide_m": 3.6,
+    "door_high_m": 4.0,
+    "door_deep_m": 2.0,
+    "most_cut": 0.3
+  },
+  "entered": "named",
+  "eyes_m": [1.5, 10, 20, 40, 80],
+  "engine": {
+    "name": "Unreal Engine",
+    "version": "5.9",
+    "geometry": "nanite",
+    "light": "lumen",
+    "off": ["baked lightmaps"]
+  },
+  "frame": {
+    "target_ms": null,
+    "resolution": [1920, 1080],
+    "machine": null,
+    "buildings_ms": null,
+    "shadowed_lights_a_room": 3
+  },
+  "worn": {
+    "state": "abandoned",
+    "years": 200,
+    "nature": "taking_back",
+    "people_now": false
+  },
+  "language": { "units": "metric", "names": "en" }
+}
