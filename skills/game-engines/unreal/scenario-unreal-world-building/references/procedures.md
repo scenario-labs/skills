@@ -429,6 +429,8 @@ after: wait before calling it a defect.
 
 - In a job use `mode="latent"` and `yield` after loading. A commandlet has no ticking world.
 - Through MCP, load in one call and trace in the next.
+- `line_trace_single` and `capsule_trace_single` return None without a hit. In `hit.to_tuple()`,
+  index 5 is the impact point and index 9 the actor (run on 5.9.0).
 - **Always run the control:** the same sweep against a wall must hit. If it does not, the check
   proves nothing.
 

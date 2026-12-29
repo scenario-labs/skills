@@ -154,6 +154,11 @@ class McpCase(unittest.TestCase):
 
 
 class Client(McpCase):
+    def test_the_first_request_connects(self):
+        _, m = self.editor("5.9")
+        self.assertEqual(m.toolsets()[0], ("EditorToolset.ActorToolset", "Actors"))
+        self.assertIsNotNone(m.server_info)
+
     def test_lists_toolsets_with_and_without_a_description(self):
         _, m = self.editor("5.9")
         m.connect()

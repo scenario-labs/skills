@@ -164,7 +164,9 @@ class Mcp(object):
 
     def rpc(self, method, params=None, busy_wait=0.0):
         """One JSON-RPC request. A request 5.9 refuses with HTTP 400 slowTaskInProgress had no
-        effect: it is sent again for up to `busy_wait` seconds."""
+        effect: it is sent again for up to `busy_wait` seconds. The first request connects."""
+        if self.server_info is None and method != "initialize":
+            self.connect()
         end = time.time() + busy_wait
         while True:
             self._id += 1

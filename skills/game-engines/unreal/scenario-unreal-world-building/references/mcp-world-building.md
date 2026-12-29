@@ -339,9 +339,11 @@ The same nodes and values ran on 5.9.0 with project meshes. This shorter script 
 printed. Save the level once the user agreed, close the editor, then generate with the PCG builder
 (procedures P11). Seen: 388 points, `BlockAll` on both components.
 
-- **Jitter leaves a margin.** The rocks span 59.19 x 39.25 m, not 60 x 40: a cell center sits 125 cm
-  inside the edge and moves 100 cm at most. The corner stakes make the whole output exactly 60 x 40
-  m. Without them, report the measured span.
+- **Jitter leaves a margin.** The rocks span about 59.2 x 39.3 m (59.4 x 39.5 m in another run), not
+  60 x 40: a cell center sits 125 cm inside the edge and moves 100 cm at most. The corner stakes
+  make the whole output exactly 60 x 40 m. Without them, report the measured span.
+- **The grid is flat.** The points do not follow a landscape: flatten the ground under the volume,
+  or the rocks float.
 - **`bAbsoluteScale`** sets the scale. Off, it multiplies the point's own scale.
 - **Collision is off by default** on a spawner. `bUseDefaultCollision` takes the mesh's own.
 - **Measure the volume on its brush,** never on actor bounds. Here `get_actor_bounds` gave 140 x 130
