@@ -6,8 +6,9 @@ The event before the shape, then the chain, then the heap. The line left on the 
 **Status.** The chain of section 2 held on a church and a stable yard in the engine (Unreal Engine
 5.9), after pictures had shown a stub of vault alone, ribs ending in the air, an arch over its lost
 shaft. The heaps there are older than section 3, whose cure for cones is checked offline on samples.
-Section 1 is reasoning and usual knowledge; its rows of quake and sea were never built. Of snow, one
-camp stood in the engine: a hall's fallen end, lodges crushed.
+A tester's chapel, burned then robbed, stood in the engine by sections 1 to 3, its heaps steeper
+than the rule. Section 1 is reasoning and usual knowledge; its rows of quake and sea were never
+built. Of snow, one camp stood in the engine: a hall's fallen end, lodges crushed.
 
 ## 1. Say what failed first
 
@@ -59,10 +60,14 @@ forgot a kind.
 
 ## 3. The heap
 
-- **It lies low**: a quarter of its reach high, the reach being from the wall to its toe. Bodies of
-  what stood above (lengths of arch, drums, a block of vault, heads of tracery, half sunk, no two
-  one way), then blocks, chips, earth. A cone of cubes is the usual failure.
-- **Fewer stones than were lost**: a third is enough, people carried off the rest.
+- **It lies low**: a quarter of its reach high, the reach being from the wall to its toe. Measure
+  both, heap by heap. Too high: take stones away or break them smaller, never pile them. Great
+  dressed blocks make a heap too high at once: one tester's four came out at 0.30 to 0.77 of their
+  reach. Bodies of what stood above (lengths of arch, drums, a block of vault, heads of tracery,
+  half sunk, no two one way), then blocks, chips, earth. A cone of cubes is the usual failure.
+- **Fewer stones than were lost**: a third by volume at most, people carried off the rest. The
+  height wins over the share. Less on a robbed building: 2 to 9% beside the road and 13 to 23% on
+  its other sides still read true (one chapel, in the engine).
 - **It has its hole in line above it, and its direction.** It lies on the floor where it stopped,
   never on the earth under that floor, and on the ground **as it will be** when earth is to be
   moved: two rows of heaps lay 5 to 9 m under it. Under a stair or a street two heights stand at one

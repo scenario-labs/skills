@@ -6,8 +6,8 @@ out by place.
 **Status.** Section 3 comes from one church whose plan gives a state to each buttress and window;
 its drawings offline showed no two alike. The five steps of section 1 have not run as one setting,
 and section 2 and the settings of section 4 are readings from the pages of [sources](sources.md) and
-usual practice: **never built**, but for the cold dry plateau, once, offline, and one camp of logs
-under snow, in the engine.
+usual practice: **never built**, but for the cold dry plateau, once, offline, and in the engine one
+camp of logs under snow and one chapel with an end slept in.
 
 ## 1. The dial
 

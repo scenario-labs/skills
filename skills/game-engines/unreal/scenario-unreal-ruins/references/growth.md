@@ -6,9 +6,10 @@ On a great ruin, a humble wall, a house one lives in. The ground round it: pages
 **Status.** Sections 2 to 5 (of 3, `taking_back` alone) were seen in Unreal Engine 5.9 on a whole
 church, 30,668 plants, 205 ivies standing: feet hold, no moss in the air, no grass through sound
 paving but at the heaps. A burial ground of eleven buildings is chosen and checked offline, 15,693
-plants. Growth from the measured hollows of rubble was laid on a village. The climates of section 1
-but the first are readings, never built, save the trees of one snowy camp; the cold dry plateau was
-made once, offline, by one tester. **Awaited**: the frame it costs.
+plants. Growth from the measured hollows of rubble was laid on a village, and a tester's chapel wore
+ivy on its two shaded sides. The climates of section 1 but the first are readings, never built, save
+the trees of one snowy camp; the cold dry plateau was made once, offline, by one tester.
+**Awaited**: the frame it costs.
 
 ## 1. Three questions before a plant
 
@@ -122,8 +123,8 @@ foot, and take off what they do not hold: 446 hanging and 231 buried of 30,449 o
 - A tuft: five rays 4 cm apart, the best one counts; a single ray falls in the joint and says it
   hangs.
 - A climber: 35 rays into its wall, six in ten within 25 cm of its back. A plant whose bearer went
-  goes too: about half of what is chosen holds, so choose twice, and run the proof after **every**
-  choosing.
+  goes too: about half of what is chosen holds, so choose twice as many, and run the proof after
+  **every** choosing.
 - The shafts of a pier turn the slope of its mass: look for its face among square ways, or an ivy
   stands across the corner.
 - Stones made again: seats chosen again. The laying refuses seats of other stones.

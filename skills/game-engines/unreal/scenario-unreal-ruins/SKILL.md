@@ -19,9 +19,11 @@ the gap. A skill not published yet is a gap to say, not to hide.
 **Without the trunk**, make the sound building first as separate pieces, each with a name, a solid
 and a place. Its law of bearing, short: a piece is carried when its lower part touches the ground or
 a **carried** piece. A neighbor of its course carries nothing. A facing stone needs a bed under a
-third of its length, or its whole tail in the core.
+third of its length, or its whole tail in the core. Daylight: no line of sight goes through a wall
+but by an opening or a true breach.
 
-**The engine** (import, level, pictures): scenario-unreal-expert.
+**The engine**: scenario-unreal-expert. To walk the level and take its pictures from a script: page
+`grey-walk` of scenario-unreal-sites.
 
 **This skill is the method, not its code**: the tools are written in the project, in plain Python,
 from the pages.
@@ -41,8 +43,8 @@ of the trunk**, then from one short file a place, its wear.
 | The place's wear | Events, who came back, a state for each bay                    | [`assets/sample/wear.json`](assets/sample/wear.json): four settings, from a swept farm to a wooden hall under snow |
 
 No profile or sheet: ask how worn and which climate. Unattended, take the task's own words ("a ruin"
-is `ruin`). Where they are silent, take state `worn`, nature `edges` and a rainy temperate climate,
-and say so in the report.
+is `ruin`). Where they are silent, take state `worn`, nature `taking_back` for a ruin and `edges`
+otherwise, nobody there, years of your choice, a rainy temperate climate. Say so in the report.
 
 ## The order of the work
 
@@ -60,18 +62,20 @@ and say so in the report.
 7. **Bearing and daylight** to 0 fault again (trunk page `checks`), on the pieces as made.
 8. **Years on what stands**: stains and tones; lines out of true for wood and shells, then step 7
    again ([age](references/age.md)).
-9. **What people do there today**: swept, mended, stored, blocked ([worn](references/worn.md), 2).
+9. **What people do there today**: swept, mended, stored, blocked ([worn](references/worn.md), 2),
+   then step 7 again on what was added.
 10. **Growth last**, once the pieces are final ([growth](references/growth.md)).
 11. Look from 20, 40 and 80 m, then at 1.5; lay and walk (trunk page `unreal-runs`).
 
-A building `lived_in` or `worn` takes steps 1, 2, 7 to 9, a little of 10, and 11. An `abandoned` one
-takes them all, one leak as its event.
+A building `lived_in` or `worn` takes steps 1, 2, 7 to 9, a little of 10, and 11, and for `worn` the
+bay states of 4. An `abandoned` one takes them all, one leak as its event.
 
 ## Pages
 
-**First ruin**: worn 1 and 3, falls 1 to 3, breaks, roofs 3, age 1, growth 1 to 3 and 5 (6 for
-rubble). For laid stone, age 3 as well: its table and its last paragraph. The rest of age 3 and
-growth 4, 7 and 8 are for a second visit.
+**First ruin**: worn 1 and 3 (2 if people are there, 4 for the climate), falls 1 to 3, breaks, roofs
+3, age 1, growth 1 to 3 and 5 (6 for rubble). For laid stone, age 3 as well: its table, the limit of
+the credible, what never moves, its last paragraph. The rest of age 3 and growth 4, 7 and 8 are for
+a second visit.
 
 | To do                                                                                            | Read                             |
 | ------------------------------------------------------------------------------------------------ | -------------------------------- |
@@ -94,6 +98,9 @@ scenario-unreal-sites.
 
 - Stone, on a church and a stable yard: level heads of squared stone, lost facings, core and lips.
 - Growth on that church, 30,668 plants, and on a village of rubble.
+- A chapel of 6,079 pieces, by a tester with these skills alone: burned, robbed, one end slept in.
+  Two torn gables with no stairs, a breach, heaps, a robbed foot, ivy in shade. Its heaps came out
+  too steep.
 - Wood: a mill abandoned for fifty years (a leaning story, a bay of roof down in one piece), a camp
   under snow (a hall's fallen end, lodges burned and crushed, trees in clumps).
 
@@ -101,7 +108,7 @@ scenario-unreal-sites.
 
 **Offline only**:
 
-- Gables with no stairs, long heads, heaps with no cones: 67 of 68 gables, and samples.
+- Gables with no stairs as a series, 67 of 68; long heads and heaps with no cones, on samples.
 - Growth of a burial ground, 15,693 plants.
 - One gatehouse of a cold dry plateau, by a tester with these skills alone: breaks and falls held,
   its torn core did not.
