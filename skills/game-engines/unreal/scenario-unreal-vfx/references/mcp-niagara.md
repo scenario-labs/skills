@@ -255,10 +255,23 @@ await call(SYSTEM + "SetRendererData", rendererRef=at("Sparks", rendererIndex=0)
                {"Material": "/Game/VFX/MI_Spark.MI_Spark", "Alignment": "VelocityAligned"})})
 ```
 
+- **A one-shot needs two loop settings.** An emitter from the Fountain template loops by itself: a
+  burst with `SystemState` on Once fired again after 2.2 s. Set `Loop Behavior` on the module
+  `EmitterState` (`EmitterUpdateScript`) of every emitter to `NewEnumerator1`, "Once". A capture at
+  4 to 5 s shows whether it ended.
+- A particle light takes its brightness from the particle color. In a dark level a campfire light
+  lit the ground only with the color multiplied by about 1,500, in an expression that also reads a
+  User parameter: `float4(User.FlameColor.rgb * 1500.0, 1.0)`.
 - `AddModule` appends to the stack. A force then lands after the solver: "The module has unmet
   dependencies." Apply the fix that `GetStackIssues` offers, as in R1.
-- A `ScaleSpriteSize` module added this way starts in Uniform Curve mode, which hides
-  `Scale Factor`: set `Scale Sprite Size Mode` first.
+- A `ScaleSpriteSize` module added this way starts in Uniform Curve mode, which hides the constant
+  inputs: set `Scale Sprite Size Mode` first. Uniform mode (`NewEnumerator0`) takes
+  `Uniform Scale Factor`.
+- An enum's names: `NiagaraToolsets.NiagaraToolset_Info.UEnum_Info` with
+  `enum={"refPath": "/Niagara/Enums/ENiagara_SizeScaleMode.ENiagara_SizeScaleMode"}`. For an input
+  already in the stack, read the path from `GetStackInputData`.
+- `ApplyStackIssueFix` can refuse an id that `GetStackIssues` has just listed ("No stack issue with
+  IssueId"). Read the issues again: the fix before it may have cleared that one.
 - Random speed in an expression: `lerp(200.0, 600.0, rand(1.0))`.
 - Stack issues of severity Info named "Version upgrade note" come with Epic's template modules and
   offer no fix. Errors and warnings are what must be 0.
