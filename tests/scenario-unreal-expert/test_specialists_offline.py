@@ -25,11 +25,17 @@ import warnings
 
 REPO = pathlib.Path(__file__).resolve().parents[2]
 FAMILY = REPO / "skills" / "game-engines" / "unreal"
-for skill in ("scenario-unreal-animation", "scenario-unreal-lighting-rendering", "scenario-unreal-world-building"):
+for skill in ("scenario-unreal-animation", "scenario-unreal-lighting-rendering", "scenario-unreal-world-building",
+              "scenario-unreal-expert", "scenario-unreal-materials", "scenario-unreal-pipeline-automation",
+              "scenario-unreal-vfx"):
     sys.path.insert(0, str(FAMILY / skill / "scripts"))
 
 import ue_anim  # noqa: E402
+import ue_audit  # noqa: E402
 import ue_light  # noqa: E402
+import ue_materials  # noqa: E402
+import ue_pipeline  # noqa: E402
+import ue_vfx  # noqa: E402
 import ue_world  # noqa: E402
 
 
@@ -46,10 +52,6 @@ class TextureSizeWhileCompiling(unittest.TestCase):
         return tex
 
     def test_every_reader_uses_the_built_size(self):
-        import ue_audit
-        import ue_materials
-        import ue_pipeline
-        import ue_vfx
         for built, size in ((True, [500, 300]), (False, [32, 32])):
             tex = self.texture(built)
             self.assertEqual(ue_audit._texture_size(tex), size)
