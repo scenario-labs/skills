@@ -2512,6 +2512,9 @@ def capture_ages(comp, ages: Sequence[float], out_dir: str, width: int = 1280, h
     is explained; "particles" holds live_particles() per age (None with "seek", or when unreadable).
     restart=False steps one run forward through rising ages. Use it to prove motion: with a restart
     per age, an emitter without bDeterminism draws new random particles at each age.
+    The first picture is taken twice and the first take dropped: after a level opens it shows no
+    sprites. Keep settle_ticks at 2 or more: a restart in the same tick as an sg.EffectsQuality change
+    also gives an empty picture (both on 5.9.0).
     Pass camera= a CameraActor: the shot renders through it at width x height; without it the shot
     follows the editor viewport, whose size and view the job does not control.
     hide=True hides the component for the whole series: the clean plates. set_rendering_enabled(False)
@@ -2560,6 +2563,12 @@ def capture_ages(comp, ages: Sequence[float], out_dir: str, width: int = 1280, h
                 yield
             if not comp.is_active():
                 inactive.append(float(age))
+            if i == 0:
+                # 5.9.0: the first picture after a level opens shows no sprites, whatever the wait
+                warm = os.path.join(out_dir, prefix + "_warmup.png")
+                yield from ue_review.wait_screenshot(ue_review.screenshot(warm, width, height, camera=camera))
+                if os.path.isfile(warm):
+                    os.remove(warm)
             path = os.path.join(out_dir, "%s_%02d_%0.3fs.png" % (prefix, i, float(age)))
             req = ue_review.screenshot(path, width, height, camera=camera)
             got = yield from ue_review.wait_screenshot(req)

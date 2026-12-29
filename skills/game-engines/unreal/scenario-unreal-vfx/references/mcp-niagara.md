@@ -396,6 +396,17 @@ between two frames then does not prove motion. Two ways to prove it:
 5.9.0). It reads a NiagaraSimCache, which is empty while the component is paused and in the tick
 that spawned it: count before the pause, one tick after the spawn.
 
+Two ways to get an empty picture while the particles are there (5.9.0). `capture_ages` handles both;
+a capture of your own has to:
+
+- **The first picture after a level opens shows no sprites.** More ticks, a shader wait or a
+  pipeline wait before it did not help. Take one picture, drop it, take it again.
+- **A quality change and a restart in the same tick.** The picture is empty. Let two ticks pass
+  after `sg.EffectsQuality`, then call `reinitialize_system`.
+
+So compare each picture with `particles`: a count above 0 and no sprite is a failed capture, not a
+broken effect.
+
 Then open the frames and run `ue_review.image_checks`: it flags sparks over an empty black level as
 blank, so light the review level and give it a background. After opening the level or changing a
 light, run `ue_review.redraw(150, done_file)` and wait for the file before this recipe: an idle

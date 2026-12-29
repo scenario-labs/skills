@@ -356,7 +356,15 @@ class Capture(unittest.TestCase):
             return path
             yield
 
-        review = types.SimpleNamespace(screenshot=lambda path, *_, **__: path, wait_screenshot=wait)
+        self.shots = []
+
+        def shoot(path, *_, **__):
+            self.shots.append(os.path.basename(path))
+            with open(path, "wb") as fh:
+                fh.write(b"png")
+            return path
+
+        review = types.SimpleNamespace(screenshot=shoot, wait_screenshot=wait)
         for patch in (mock.patch.object(ue_vfx, "_ue", lambda: unreal),
                       mock.patch.dict(sys.modules, {"ue_review": review})):
             patch.start()
@@ -387,6 +395,12 @@ class Capture(unittest.TestCase):
         got = self.run_series(comp, [0.1, 0.3])
         self.assertEqual(comp.log, ["restart", (1, 0.1), "restart", (3, 0.1)])
         self.assertEqual([p["Sparks"] for p in got["particles"]], [10, 30])
+
+    def test_first_picture_is_taken_twice_and_the_blank_one_is_dropped(self):
+        got = self.run_series(Effect(), [0.1, 0.3])
+        kept = [os.path.basename(f) for f in got["files"]]
+        self.assertEqual(self.shots, ["fx_warmup.png"] + kept)      # 5.9.0: the first one shows no sprites
+        self.assertEqual(sorted(f for f in os.listdir(self.out) if f.endswith(".png")), sorted(kept))
 
     def test_continuous_series_restarts_once(self):
         comp = Effect()
