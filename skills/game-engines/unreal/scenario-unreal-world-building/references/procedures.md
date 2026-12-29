@@ -1,15 +1,10 @@
 # Procedures: scenario-unreal-world-building (Editor Python, commandlets, ue_world)
 
-**Status of every Unreal call below: not yet run in Unreal** (UE 5.8 was not installed when this was
-written, 2026-09-24). "In editor" lines read **pending** until the first run replaces them with the
-engine version from the job result. What did run: the offline layer of `scripts/ue_world.py`
-(landscape sizing, Z scale fit and clipping gate, PNG16 and r16 writers, valley generator, terrain
-material contract, World Partition, Data Layer, HLOD, PCG component, graph and grass checks, village
-paths, Nanite construction and tessellation, kit, region, world-rule and spec checks, handoff
-sheets, builder arguments, CLI) and the in-editor plumbing against a fake `unreal` module, in
-`tests/code/unreal-world-building/test_world_offline.py` with python3 3.14 (passed 2026-09-24,
-refactor pass). Names marked [verify] are listed in `W.API_CANDIDATES`; `W.probe()` records which
-exist, and every editor function records misses in `W.MISSING` instead of guessing silently.
+**Status (2026-12-28).** Run on 5.9.0 in an offscreen editor: P0 probe, P2 (template map, grid read,
+the empty 500 m map), P4 landscape creation, edit layers and heightmap import, P5, P6 (HLOD layers,
+`set_streaming`), P7b, the P7c checks, the P8 dry run, P9 volume and graph dump, the P11 builders,
+P12, the P14 census and validator registration. Blocks marked **[not yet run]** have not run in the
+engine. The same steps through Epic's MCP server: `mcp-world-building.md`.
 
 Rules from scenario-unreal-expert apply to all of it: one job per stage, results as `UE_RESULT`
 JSON, never point a saving commandlet at a project an open editor has loaded, save a new map version
@@ -32,30 +27,61 @@ UPROJECT = "/Users/Shared/UEProjects/Valley/Valley.uproject"  # a path without s
 - Builders: `ue_run.run_commandlet(UPROJECT, name, args)` with the tuples from `W.*_args` (P11).
 - Live editor: Epic's MCP server first, else Python remote execution. `PythonRemote.call` only
   imports from scenario-unreal-expert's scripts folder, so pass this skill's folder:
-  `rx = ue_remote.PythonRemote(); rx.open(); rx.exec(ue_remote.call_code("ue_world", "world_facts", scripts_dir=SKILLS + "/scenario-unreal-world-building/scripts"))`.
-  Test: `TestBuilders`, `TestInEditorFake`. In editor: pending.
+  `rx = ue_remote.PythonRemote(); rx.open(); rx.exec(ue_remote.call_code("ue_world", "world_facts", scripts_dir=SKILLS + "/scenario-unreal-world-building/scripts"))`
+  [not yet run].
 
 **Engine calls behind the toolkit.** A written plan names these next to each `W.*` step, so a reader
-without the toolkit can still execute it (all not yet run in Unreal; [verify] names are probed).
+without the toolkit can still execute it. Run on 5.9.0 unless marked.
 
-| Toolkit call                                   | Engine call or command line                                                                                                                                                                                                                                                                                          |
-| ---------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `new_open_world_map`                           | `LevelEditorSubsystem.new_level_from_template(path, template)` or `new_level(path, is_partitioned_world=True)`, then `save_current_level()` (Python reference)                                                                                                                                                       |
-| `world_facts`, `landscape_facts`               | `UnrealEditorSubsystem.get_editor_world()`, World Settings `world_partition` > `runtime_hash` [verify]; `EditorActorSubsystem.get_all_level_actors()`, `LandscapeProxy.get_components_by_class(LandscapeComponent)`, `get_actor_location()`                                                                          |
-| `console(cmd)`                                 | `SystemLibrary.execute_console_command(world, cmd)`                                                                                                                                                                                                                                                                  |
-| `create_data_layer_asset`, `assign_data_layer` | `AssetToolsHelpers.get_asset_tools().create_asset(name, folder, DataLayerAsset, DataLayerFactory())` [verify]; `DataLayerEditorSubsystem.create_data_layer_instance(params)`, `add_actors_to_data_layer(actors, instance)` [verify]                                                                                  |
-| `create_hlod_layer`                            | `create_asset(name, folder, HLODLayer, HLODLayerFactory())`, `set_editor_property("layer_type", ...)`, `("parent_layer", ...)` [verify]                                                                                                                                                                              |
-| `set_streaming`                                | actor `set_editor_property("hlod_layer" / "runtime_grid" / "is_spatially_loaded", value)` [verify]                                                                                                                                                                                                                   |
-| `batch_nanite`                                 | `EditorAssetLibrary.list_assets`, `load_asset`, `StaticMesh.get_editor_property("nanite_settings")`, `set_editor_property("enabled", True)`, `save_loaded_asset`                                                                                                                                                     |
-| `spawn_pcg_volume`, `set_graph_params`         | `EditorActorSubsystem.spawn_actor_from_class(PCGVolume, location)`, `get_component_by_class(PCGComponent)`, `set_graph(gi)`, `set_editor_property("generation_trigger", PCGComponentGenerationTrigger.GENERATE_ON_DEMAND)`, `generate(True)`; `PCGGraphParametersHelpers.set_double_parameter(gi, name, v)` [verify] |
-| `dump_pcg_graph`                               | `PCGGraph.get_nodes()`, `node.get_settings()`, `settings.get_editor_property(...)` [verify]                                                                                                                                                                                                                          |
-| `region_batch`                                 | `WorldPartitionBlueprintLibrary.get_intersecting_actor_descs(box)`, `load_actors(guids)`, `LevelEditorSubsystem.save_all_dirty_levels()`, `unload_actors(guids)` [verify]                                                                                                                                            |
-| `tour`                                         | `UnrealEditorSubsystem.set_level_viewport_camera_info(loc, rot)` [verify], `AutomationLibrary.take_high_res_screenshot(w, h, path)` or `HighResShot`                                                                                                                                                                 |
-| `register_world_validator`                     | `@unreal.uclass()` subclass of `EditorValidatorBase` with `k2_can_validate_asset` / `k2_validate_loaded_asset`, `EditorValidatorSubsystem.add_validator(v)` [verify]                                                                                                                                                 |
-| `landscape_builder_args`                       | `UnrealEditor-Cmd <uproject> <Map> -run=WorldPartitionBuilderCommandlet -Builder=WorldPartitionLandscapeBuilder -AllowCommandletRendering` (5.7)                                                                                                                                                                     |
-| `pcg_builder_args`                             | `... -run=WorldPartitionBuilderCommandlet -Unattended -AllowCommandletRendering -Builder=PCGWorldPartitionBuilder -IncludeGraphNames=PCG_Forest;PCG_Rocks` (5.4 form)                                                                                                                                                |
-| `hlod_builder_args`                            | `... -run=WorldPartitionBuilderCommandlet -Builder=WorldPartitionHLODsBuilder -AllowCommandletRendering [-SetupHLODs / -BuildHLODs]` (WP doc)                                                                                                                                                                        |
-| `convert_args`                                 | `... -run=WorldPartitionConvertCommandlet <Map>.umap -AllowCommandletRendering -ReportOnly`, then `-ConversionSuffix`                                                                                                                                                                                                |
+- `new_open_world_map`: `LevelEditorSubsystem.new_level_from_template(path, template)` or
+  `new_level(path, is_partitioned_world=True)`, then `save_current_level()`. `"ok": False` when the
+  map exists: nothing is saved and the old map stays open, so stop there.
+- `world_facts`, `runtime_partitions`: `UnrealEditorSubsystem.get_editor_world()`,
+  `unreal.get_world_subsystem(world, unreal.WorldPartitionSubsystem)`, then
+  `get_runtime_partition_names()` and `get_runtime_partition(name)` (`cell_size`, `loading_range`).
+  On 5.8 the hash is not readable from Python: read its object path with MCP
+  `ObjectTools.get_properties`.
+- `create_landscape`: `LandscapeEditorSubsystem.create_landscape(...)`,
+  `import_heightmap_from_file(landscape, layer, path)`, `Landscape.create_edit_layer(name)` (5.9
+  only, Experimental).
+- `landscape_facts`: `get_components_by_class(LandscapeComponent)` per `LandscapeProxy`,
+  `get_edit_layers()`.
+- `console(cmd)`: `SystemLibrary.execute_console_command(world, cmd)`.
+- `create_data_layer_asset`:
+  `AssetTools.create_asset(name, folder, DataLayerAsset, DataLayerFactory())`.
+- `assign_data_layer`: `DataLayerEditorSubsystem.create_data_layer_instance(params)`,
+  `add_actors_to_data_layer(actors, instance)`.
+- `create_hlod_layer`: `create_asset(name, folder, HLODLayer, HLODLayerFactory())`, then the
+  `layer_type` property (`HLODLayerType.INSTANCING`, `MESH_MERGE`, `MESH_SIMPLIFY`,
+  `MESH_APPROXIMATE`). `parent_layer` is [not yet run].
+- `set_streaming`: the actor properties `hlod_layer`, `runtime_grid`, `is_spatially_loaded`.
+- `batch_nanite`: `EditorAssetLibrary.list_assets`, `load_asset`, the mesh's `nanite_settings`
+  property, `save_loaded_asset` (dry run only).
+- `spawn_pcg_volume`: `EditorActorSubsystem.spawn_actor_from_class(PCGVolume, location)`, the
+  component's `set_graph(graph)`, `generation_trigger`, `is_component_partitioned`, `seed`, then
+  `PCGEditorSubsystem.execute_graph_instance(component)`. The component has no `generate()` in 5.9
+  Python, and the points appear a few ticks later: count them in the next call.
+- `set_graph_params`: `PCGGraphParametersHelpers.set_double_parameter(gi, name, v)` [not yet run].
+- `dump_pcg_graph`: the `PCGGraph.nodes` property, `node.get_settings()`,
+  `settings.get_editor_property(...)`.
+- `load_matching`: `WorldPartitionBlueprintLibrary.get_actor_descs()` (saved actors, loaded or not),
+  `load_actors(guids)`.
+- `region_batch`: `WorldPartitionBlueprintLibrary.get_intersecting_actor_descs(box)`,
+  `load_actors(guids)`, `LevelEditorSubsystem.save_all_dirty_levels()`, `unload_actors(guids)`.
+- `tour`: `UnrealEditorSubsystem.set_level_viewport_camera_info(loc, rot)`,
+  `AutomationLibrary.take_high_res_screenshot(w, h, path)` (the loop is [not yet run]).
+- `register_world_validator`: an `@unreal.uclass()` subclass of `EditorValidatorBase` with
+  `k2_can_validate_asset` and `k2_validate_loaded_asset`,
+  `EditorValidatorSubsystem.add_validator(v)`.
+- `landscape_builder_args`:
+  `UnrealEditor-Cmd <uproject> -run=WorldPartitionBuilderCommandlet <Map> -Builder=WorldPartitionLandscapeBuilder -AllowCommandletRendering`.
+- `pcg_builder_args`: the same commandlet with
+  `-Unattended -AllowCommandletRendering -Builder=PCGWorldPartitionBuilder -IncludeGraphNames=PCG_Forest;PCG_Rocks -GenerateComponentEditingModeNormal`.
+- `hlod_builder_args`: the same with `-Builder=WorldPartitionHLODsBuilder` and optionally
+  `-SetupHLODs` or `-BuildHLODs`.
+- `convert_args`:
+  `-run=WorldPartitionConvertCommandlet <Map>.umap -AllowCommandletRendering -ReportOnly`, then
+  `-ConversionSuffix` [not yet run].
 
 ## P1. World spec, probe, brief
 
@@ -70,8 +96,7 @@ Job `job_probe.py`: `def main(args): import ue_world as W; return W.probe()`. Ru
 install and paste the misses into the facts-to-verify list of scenario-unreal-expert. Answer every
 `info` finding (speed unknown, frame time unset, streaming margin unmeasured) or write it into the
 report as an assumption. CLI: `python3 ue_world.py check-spec valley_spec.json` exits 1 on errors.
-Test: `TestRegionsSpec.test_u1_spec_clean`, `test_broken_spec`, `TestBuilders.test_cli` (passed). In
-editor (probe): pending.
+The probe found every name on 5.9.0.
 
 ## P2. Map: template or conversion
 
@@ -79,17 +104,16 @@ editor (probe): pending.
 # job_map.py, run with mode="editor"
 import ue_world as W
 def main(args):
-    print(W.template_candidates())               # the Open World template path is [verify]
+    print(W.template_candidates())               # /Engine/Maps/Templates/OpenWorld.OpenWorld
     out = W.new_open_world_map(args["map"], args.get("template"))
     out["facts"] = W.world_facts()
     out["findings"] = W.wp_facts_check(out["facts"])
     return out
 ```
 
-`new_level_from_template` and `new_level(asset_path, is_partitioned_world=True)` are in the 5.8
-Python reference. Without the template, add sky atmosphere, sky light, directional light, height
-fog, volumetric clouds and set Enable Streaming (games templates ship it off, WP doc). Converting a
-UE4-era level, dry run first, keep the source:
+Without the template, add sky atmosphere, sky light, directional light, height fog, volumetric
+clouds and set Enable Streaming (games templates ship it off, WP doc). Converting a UE4-era level,
+dry run first, keep the source:
 
 ```python
 name, args = W.convert_args("/Game/Maps/L_Old.umap", report_only=True)
@@ -98,8 +122,35 @@ name, args = W.convert_args("/Game/Maps/L_Old.umap", report_only=False)   # writ
 ```
 
 GATE: `wp_facts_check` returns no error; one grid; PIE screenshot with
-`wp.Runtime.ToggleDrawRuntimeHash2D` (P13). Test: `TestWorldPartition.test_facts`,
-`TestBuilders.test_args` (passed). In editor: pending.
+`wp.Runtime.ToggleDrawRuntimeHash2D` (P13).
+
+Two different defaults, both read on 5.9.0:
+
+- The Open World template has one partition, `MainGrid`: cell 25,200 cm, range 76,800 cm, 138 loaded
+  actors.
+- A blank partitioned map (`new_level` or MCP `CreateLevel`) has `MainPartition`: cell 12,800 cm,
+  range 25,600 cm, with an Instanced and a Merged HLOD layer already created beside the map. It has
+  no light and no sky.
+
+**An area of about 500 m.** Do not use the template: it brings its own 2 km landscape. Make an empty
+World Partition map and a landscape that fits (run on 5.9.0):
+
+```python
+import unreal, ue_world as W
+assert unreal.get_editor_subsystem(unreal.LevelEditorSubsystem).new_level("/Game/Maps/L_Village", is_partitioned_world=True)
+land = W.create_landscape(components=4, quads_per_section=63, sections=2, xy_scale_cm=100.0,
+                          z_scale=meta["z_scale"], actor_z_cm=meta["actor_z_cm"], center_cm=(0.0, 0.0),
+                          heightmap="/abs/out/HM_Village.png")      # 505 x 505 pixels, meta: its import.json
+```
+
+- `W.plan_landscape(size_m=500, quad_m=1.0)` gives this size: 505 pixels, 504 m, 16 components. It
+  landed on 4 streaming proxies.
+- Add the sun, sky and fog yourself.
+- A level without World Partition also holds 500 m. Keep World Partition when the area may grow,
+  several people edit it, or the landscape and HLOD builders are needed. The PCG builder also
+  accepts a level without it (5.9 source).
+
+Conversion: [not yet run].
 
 ## P3. Landscape plan and heightmap (offline)
 
@@ -128,22 +179,36 @@ actor Z, so world heights, river points and later placement stay in world meters
 own range: `fit_heightmap_z(dcc_min_m, dcc_max_m, headroom=0)`, and
 `heightmap_clip_gate(res, values)` counts samples stuck at 0 or 65535. The generator is a blockout
 [added]; a DCC heightmap (World Machine, Gaea) replaces it when art direction exists. For RAW:
-`raw=True` writes r16 plus the JSON sidecar the importer reads (key `bbp` as the doc prints it
-[verify]). Spec level: give `terrain.height_min_m`, `height_max_m`, `actor_z_cm`; `check_world_spec`
+`raw=True` writes r16 plus the JSON sidecar the importer reads (key `bbp` as the doc prints it; [not
+yet run]). Spec level: give `terrain.height_min_m`, `height_max_m`, `actor_z_cm`; `check_world_spec`
 errors with `landscape.heightmap_clips` and prints the fitted values. CLI:
 `python3 ue_world.py plan-landscape --size-m 2000`; `python3 ue_world.py heightmap out.png` (fits Z,
-exits 1 when the gate fails). Test: `TestLandscape`, `TestHeightmapFit` (reproduces 123,356 clipped
-at Z 100 and 0 after the fit; passed). In editor: import pending.
+exits 1 when the gate fails). A 505 pixel PNG imported on 5.9.0 with the expected heights (P4).
 
 ## P4. Landscape creation, material, edit layers, river, build
 
-1. **Create.** Landscape mode > Manage > New > Import from File with the plan's numbers (Section
-   Size 63x63 quads, Sections Per Component 2x2, Number of Components 16 x 16, Overall Resolution
-   2017, Location Z = `actor_z_cm`, Scale 100, 100, `z_scale` from `HM_Valley.import.json`), because
-   no documented Python call creates a landscape with this layout. If the MCP toolset or `W.probe()`
-   shows a landscape creation tool, use it [verify]. Scripted re-import later:
-   `landscape.landscape_import_heightmap_from_render_target(rt, False)` [verify] (landscape note
-   candidates).
+1. **Create.** On 5.9 a script creates it (Experimental API, run on 5.9.0):
+
+```python
+land = W.create_landscape(components=16, quads_per_section=63, sections=2, xy_scale_cm=100.0,
+                          z_scale=meta["z_scale"], actor_z_cm=meta["actor_z_cm"], center_cm=(100800.0, 100800.0),
+                          heightmap="/abs/out/HM_Valley.png")        # meta: HM_Valley.import.json
+```
+
+- `center_cm` is the middle of the landscape. The actor itself sits at its corner. P3 counts river,
+  pad and path meters from that corner, so the corner goes at the world origin: center = half the
+  extent, 2016 m / 2 = 100,800 cm. Centered on the origin, the river and the PCG volume (P9) miss
+  the terrain by 1,008 m on each axis. On 5.9.0 this call put the actor at (0, 0, 0). The river and
+  the forest have not been run on it.
+- On a World Partition map one call makes at most 16 x 16 components. More raises an error and needs
+  landscape regions, or Landscape mode.
+- `quads_per_section` must be 7, 15, 31, 63, 127 or 255.
+- Stored height = 32768 + (height - actor Z) * 128 / Z scale, the P3 formula.
+- On 5.8, or by hand: Landscape mode > Manage > New > Import from File, with the plan's numbers
+  (Section Size 63x63 quads, Sections Per Component 2x2, Number of Components 16 x 16, Overall
+  Resolution 2017, Location 100800, 100800, `actor_z_cm`, Scale 100, 100, `z_scale`). Location is
+  the middle there too.
+
 2. **Check.**
 
 ```python
@@ -152,15 +217,29 @@ import ue_world as W
 def main(args):
     facts = W.landscape_facts()
     want = args["plan"]                       # plan best + the import json (z_scale, actor_z_cm)
-    ok = (facts and facts[0]["components"] == want["components"]
+    # on a World Partition map the parent holds 0 components: the streaming proxies carry them
+    ok = (facts and sum(f["components"] for f in facts) == want["components"]
           and abs(facts[0]["scale"][2] - want["z_scale"]) < 0.01
           and abs(facts[0]["location_z_cm"] - want["actor_z_cm"]) < 1.0)
     return {"facts": facts, "ok": bool(ok)}
 ```
 
-3. **Edit layers** (doc hierarchy): Base, Sculpt Details, Paint, Splines, Patches. 5.8 exposes edit
-   layers and names to Blueprint, so Python likely follows [verify]; patches can target a layer by
-   name through the LandscapePatchComponent function added in 5.8.
+3. **Edit layers** (doc hierarchy): Base, Sculpt Details, Paint, Splines, Patches. On 5.9 a script
+   adds and sculpts them, run on 5.9.0:
+
+```python
+les = unreal.get_editor_subsystem(unreal.LandscapeEditorSubsystem)
+land.create_edit_layer("Sculpt Details")                       # create_landscape adds this one already
+n = les.get_landscape_resolution(land).x
+heights = [land.get_actor_location().z] * (n * n)              # actor Z = no change on an additive layer
+heights[(n // 2) * n + n // 2] -= 300.0                        # index = y * n + x, world cm
+les.set_heightmap_data(land, "Sculpt Details", heights)
+merged = les.get_heightmap_data(land, "")                      # "" = all layers merged; needs a rendering editor
+```
+
+Each write is one undo step. The first layer of a new landscape is named `Layer`. Weightmaps have
+the same get, set, import and export calls [not yet run]. On 5.8, edit layers are edited by hand.
+
 4. **Material.** `W.assign_landscape_material(landscape_actor, "/Game/Env/Landscape/MI_Valley")`
    with the instance from scenario-unreal-materials, then:
 
@@ -180,29 +259,32 @@ anti-tiling on large layers, Distance Blend or Cell Bombing (costlier, not on ev
 [00:11:12], Cloward keeps 0.5 as a ceiling driven by a cavity map and warns that 0 kills sky
 reflections (0L5Azq6ugyo [00:01:19] [00:01:53]). The materials owner builds it; the world artist
 decides on the sun capture of grass. Layer Info assets: Paint tab > + per layer (5.5+: target layers
-are added explicitly, "Add" or "Populate from materials"). 5. **River.** Hand-placed course
-(placement tier "hand"). Water plugin: spawn a Water Body River and set its spline from
-`river_points_m` (cm = m x 100):
+are added explicitly, "Add" or "Populate from materials").
+
+5. **River.** Hand-placed course (placement tier "hand"). The Water plugin is off by default. With
+   it on, spawn a Water Body River and set its spline from `river_points_m` (cm = m x 100):
 
 ```python
 import unreal
 eas = unreal.get_editor_subsystem(unreal.EditorActorSubsystem)
-river = eas.spawn_actor_from_class(unreal.WaterBodyRiver, unreal.Vector(0, 0, 0))        # class name [verify]
+river = eas.spawn_actor_from_class(unreal.WaterBodyRiver, unreal.Vector(0, 0, 0))
 spline = river.get_component_by_class(unreal.SplineComponent)
 pts = [unreal.Vector(x * 100, y * 100, z * 100) for x, y, z in river_points]
-spline.set_spline_points(pts, unreal.SplineCoordinateSpace.WORLD)                       # [verify]
+spline.set_spline_points(pts, unreal.SplineCoordinateSpace.WORLD)                       # block [not yet run]
 ```
 
-Width, depth and velocity per point live in the water spline metadata [verify]. Rivers carve the
-landscape only with edit layers, and water brushes force a global merge (5.6 notes), so edit the
+Width, depth and velocity per point live in the water spline metadata [not yet run]. Rivers carve
+the landscape only with edit layers, and water brushes force a global merge (5.6 notes), so edit the
 river before heavy painting. Without the Water plugin: a spline on the Splines edit layer carves the
-bed, the surface is a spline mesh (water: scenario-unreal-materials P4). 6. **Build.**
-`ue_run.run_commandlet(UPROJECT, *W.landscape_builder_args("/Game/Maps/L_Valley"))`. Force a merge
-in a live editor with `W.console("landscape.ForceLayersFullUpdate")`. GATE: components, Scale Z and
-Location Z equal the plan; Layer Debug view screenshot (View > Landscape Visualizers); mannequin
-shots at 2, 10, 100 m (tiling); cliff close-up (no stretching); grass in sun (no plastic sheen); no
-black spots. Test: `TestLandscape.test_landscape_material`,
-`TestMaterialTessNanite.test_material_contract` (passed). In editor: pending.
+bed, the surface is a spline mesh (water: scenario-unreal-materials P4).
+
+6. **Build.** `ue_run.run_commandlet(UPROJECT, *W.landscape_builder_args("/Game/Maps/L_Valley"))`.
+   Force a merge in a live editor with `land.force_layers_full_update()`, or the console command
+   `landscape.ForceLayersFullUpdate`.
+
+GATE: components, Scale Z and Location Z equal the plan; Layer Debug view screenshot (View >
+Landscape Visualizers); mannequin shots at 2, 10, 100 m (tiling); cliff close-up (no stretching);
+grass in sun (no plastic sheen); no black spots. The river and the material are [not yet run].
 
 ## P5. Data Layers
 
@@ -220,8 +302,7 @@ Assign: `W.assign_data_layer(actors, asset)` (creates the instance in the world 
 layers only for gameplay state (quests, destruction states); check with
 `W.data_layer_check(layers)`. Make Current Data Layer before scripted spawns so new actors
 auto-assign (doc). PCG actors on a Data Layer and HLOD Layer pass both to what they spawn (PCG doc).
-Test: `TestWorldPartition.test_data_layers` (passed). In editor: pending (factory names [verify];
-GUI fallback in gui-paths).
+Run on 5.9.0: asset, instance and assignment.
 
 ## P6. HLOD layers and streaming sources
 
@@ -242,33 +323,36 @@ World Settings default; PCG volumes get their layer before generating (P9). Acto
 layers; no Merge Equivalent Materials with world-position color; Simplified Merge Distance closes
 doors and windows (Unresolved Geometry Color shows what closed); Allow Distance Fields off on
 far-only proxies saves memory, once the lighter confirms Lumen far field does not need it; Override
-Spatial Sampling Distance small on large geometry costs a lot of memory. 5.8 per-layer options:
-editor loading behavior, `bForceRayTracingFarField` (decide with the lighter). Review: View Mode >
-Level of Detail Coloration > Hierarchical LOD Coloration (sources green, proxies blue as the camera
-leaves), then the `wp.Runtime.HLOD 0/1` A/B (P13). Streaming sources: add a World Partition
+Spatial Sampling Distance small on large geometry costs a lot of memory. Per-layer options since
+5.8: editor loading behavior, `bForceRayTracingFarField` (decide with the lighter). Review: View
+Mode > Level of Detail Coloration > Hierarchical LOD Coloration (sources green, proxies blue as the
+camera leaves), then the `wp.Runtime.HLOD 0/1` A/B (P13). Streaming sources: add a World Partition
 Streaming Source component where the game teleports, wait for Is Streaming Completed, then disable
 it (doc; Deiter [00:16:39]). Runtime PCG needs its own PCG Generation Source at the target (P10).
-Test: `TestWorldPartition.test_hlod_plan`, `test_hlod_actors`,
-`TestWorldRules.test_changelist_and_settings` (passed). In editor: pending.
+Run on 5.9.0: layers and `set_streaming`. Streaming sources are [not yet run].
 
 ## P7. Village: kits, Level Instances, assemblies
 
 1. Audit the kit from scenario-unreal-pipeline-automation:
 
 ```python
-bmin, bmax = mesh_bounds_cm   # from ue_audit or StaticMesh bounds [verify]
+bmin, bmax = mesh_bounds_cm   # from ue_audit or StaticMesh bounds [not yet run]
 W.kit_piece_check("SM_Wall_Plain", bmin, bmax, footprint_cm=(400, 400, 300), tiling_edges=("+x", "-x"), min_inset_cm=1)
 W.door_width_check({"SM_Wall_Door": 120}, standards_cm=[120, 240])   # the project's two standards
 ```
 
-Footprint and door values are the project's (the talk fixes the rule, not the numbers). 2. Houses:
-gameplay content in Level Instances, static dressing in Packed Level Actors (Deiter [00:30:59]).
-Programmatic creation through `unreal.LevelInstanceSubsystem` is [verify]; probe it, else the GUI
-step (select > right-click > Level > Create ...; pivot Center Min Z). Copy the map to `versions/`
-before any Break. 3. Assemblies for yard clutter: spawn a cluster, tag it from a fixed vocabulary,
-make a Level Instance, export a PCG Data Asset (native exporter since 5.4; Python entry point
-unknown, GUI: right-click > asset action), then Load PCG Data Asset > Copy Points > Attribute Filter
-on the tag > Static Mesh Spawner (Oztalay [00:15:00]-[00:17:12]).
+Footprint and door values are the project's (the talk fixes the rule, not the numbers).
+
+2. Houses: gameplay content in Level Instances, static dressing in Packed Level Actors (Deiter
+   [00:30:59]). On 5.9 place an existing level with MCP `LevelToolset.CreateLevelInstance` (run on
+   5.9.0). `unreal.LevelInstanceSubsystem` also makes one from actors, edits, commits and breaks it
+   [not yet run]. On 5.8 it is absent: use the GUI step (select > right-click > Level > Create ...;
+   pivot Center Min Z). Copy the map to `versions/` before any Break. A placed level brings its own
+   landscape along: look at the frame.
+3. Assemblies for yard clutter: spawn a cluster, tag it from a fixed vocabulary, make a Level
+   Instance, export a PCG Data Asset (native exporter since 5.4; Python entry point unknown, GUI:
+   right-click > asset action), then Load PCG Data Asset > Copy Points > Attribute Filter on the
+   tag > Static Mesh Spawner (Oztalay [00:15:00]-[00:17:12]).
 
 ```python
 VOCAB = ["ASM", "STL", "Clutter", "ClutterLow", "ClutterMed", "ClutterHigh", "Pick1", "Pick2", "RandScale", "HLOD", "CULL", "intensity"]
@@ -290,20 +374,100 @@ for p in net["paths"]:
 
 Then carve with landscape splines on the Splines edit layer or a patch. In the graph editor the same
 pattern is the Recursive Pathfinding subgraph (Search Grid, Start Positions, Goals; frame 00:20:55).
-Hand-placed splines are fine for a few houses: decide what stays manual (Oztalay [00:32:26]). 5.
-**Fences and walls along splines** by shape grammar, not hand placement: a module table (end,
-straight, gate) and a grammar string as a graph parameter, e.g.
-`W.grammar_string("End", {"Straight": 3, "Gate": 1}, "End")` checked by `W.grammar_check` (Oztalay
-[00:18:51]; Epic PCG team j3ke6MmcaeY [00:10:31], syntax `[ ]`, `{A:w, B}`, `*`, `+`; weight syntax
-[verify]). 90-degree corners need extra handling [00:15:14]. 6. **Gameplay on scenery** (harvestable
-plants, interactive props): static meshes with Asset User Data read in the order component, root
-component, root mesh, not thousands of Blueprints; aggregate ticks for any type with more than 10 to
-15 instances (Dark [00:23:04] [00:27:49]); `W.world_rules_check(W.world_census(), VOCAB)` flags both
-(P14). The data classes are C++ (hand to scenario-unreal-gameplay). GATE: no kit errors; village
-screenshots show no z-fighting, repetition not obvious from the main paths; paths join the nearest
-path, not all the road. Test: `TestNaniteTiersKits.test_kit`, `TestPCG.test_tags_and_grammar`,
-`TestPCGRefactor.test_village_paths`, `TestInEditorFake.test_tags_region_probe_tour` (passed). In
-editor: pending.
+Hand-placed splines are fine for a few houses: decide what stays manual (Oztalay [00:32:26]).
+
+5. **Fences and walls along splines** by shape grammar, not hand placement: a module table (end,
+   straight, gate) and a grammar string as a graph parameter, e.g.
+   `W.grammar_string("End", {"Straight": 3, "Gate": 1}, "End")` checked by `W.grammar_check`
+   (Oztalay [00:18:51]; Epic PCG team j3ke6MmcaeY [00:10:31], syntax `[ ]`, `{A:w, B}`, `*`, `+`;
+   weight syntax [not yet run]). 90-degree corners need extra handling [00:15:14].
+6. **Gameplay on scenery** (harvestable plants, interactive props): static meshes with Asset User
+   Data read in the order component, root component, root mesh, not thousands of Blueprints;
+   aggregate ticks for any type with more than 10 to 15 instances (Dark [00:23:04] [00:27:49]);
+   `W.world_rules_check(W.world_census(), VOCAB)` flags both (P14). The data classes are C++ (hand
+   to scenario-unreal-gameplay).
+
+GATE: no kit errors; village screenshots show no z-fighting, repetition not obvious from the main
+paths; paths join the nearest path, not all the road. Not run in the editor, except the level
+instance.
+
+## P7b. Repeated geometry and the count audit (run on 5.9.0)
+
+Plan the numbers on the host, build one instanced component, read the level back, compare. MCP form:
+`mcp-world-building.md` W2 to W4 (one `execute_python` call each). Python form:
+
+```python
+import unreal, ue_world as W
+pts = W.ring_layout(12, 1000.0, (0, 0, 150))                 # or line_layout(n, start, end), wall_with_gate(...)
+eas = unreal.get_editor_subsystem(unreal.EditorActorSubsystem)
+a = eas.spawn_actor_from_class(unreal.Actor, unreal.Vector(0, 0, 0))
+a.set_actor_label("Colonnade")
+W.add_instanced_mesh(a, "/Engine/BasicShapes/Cylinder.Cylinder", [{"location": p, "scale": (0.6, 0.6, 3.0)} for p in pts])
+got = list(W.instance_positions(a).values())[0]
+issues = W.position_audit(pts, got, 1.0, "pillars") + W.count_audit({"instances:Colonnade": 12}, W.level_counts(["Colonnade"]))
+```
+
+On a World Partition map, `level_counts` sees loaded actors only: call
+`W.load_matching(["Colonnade"])` first (run on 5.9.0), and call the count incomplete while `missing`
+is not empty. **To load every actor of the map** in a new process, pass an empty prefix:
+`W.load_matching([""])`, since every label starts with it. Level Instances load their own content.
+On 5.9.0 a whole map of 42 actors loaded through the same `load_actors` call; the empty prefix
+itself was tested offline only.
+
+GATE: `issues == []`. A count alone is not the audit: through MCP `SetProperties`, a first
+`PerInstanceSMData` write reports 12 instances and leaves all 12 at the origin (W2). Walls:
+`wall_with_gate` gives the segments; check spans and the gap from component location and scale, not
+actor bounds.
+
+## P7c. Can a player walk it? Doors, slopes, collision (run on 5.9.0)
+
+**Instanced meshes have no collision until the world ticks.** A trace or sweep right after the map
+or its actors load passes through every instance, and a door check then passes for the wrong reason.
+On 5.9.0 ten walls out of ten let the capsule through before ticks, and ten out of ten stopped it 5
+seconds later. Before ticks, the components a PCG volume saved read `NoCollision`, and `BlockAll`
+after: wait before calling it a defect.
+
+- In a job use `mode="latent"` and `yield` after loading. A commandlet has no ticking world.
+- Through MCP, load in one call and trace in the next.
+- `line_trace_single` and `capsule_trace_single` return None without a hit. In `hit.to_tuple()`,
+  index 5 is the impact point and index 9 the actor (run on 5.9.0).
+- **Always run the control:** the same sweep against a wall must hit. If it does not, the check
+  proves nothing.
+
+```python
+# job_walk.py, mode="latent", map loaded. doors: [{"out": [x, y, z], "in": [x, y, z], "side": [dx, dy]}] in cm
+import unreal, ue_world as W
+def main(args):
+    W.load_matching([""])
+    yield 5.0                                                    # collision exists only after ticks
+    world = unreal.get_editor_subsystem(unreal.UnrealEditorSubsystem).get_editor_world()
+    def hits(a, b):                                              # capsule center: floor + half height + 5
+        return unreal.SystemLibrary.capsule_trace_single(
+            world, unreal.Vector(*a), unreal.Vector(*b), args["radius"], args["half_height"],
+            unreal.TraceTypeQuery.TRACE_TYPE_QUERY1, False, [], unreal.DrawDebugTrace.NONE, True) is not None
+    out = []
+    for d in args["doors"]:
+        dx, dy = d["side"]                                       # 2 m along the wall, away from the opening
+        beside = [[p[0] + dx, p[1] + dy, p[2]] for p in (d["out"], d["in"])]
+        out.append({"passes": not hits(d["out"], d["in"]), "control_hits": hits(*beside)})
+    return {"doors": out}
+```
+
+The calls and the wait ran on 5.9.0; this job as printed has not. GATE: every door has `passes` and
+`control_hits` true.
+
+Take the numbers from the project's own Character first. Without one:
+
+- **Engine defaults** (`ACharacter` and its movement component, 5.9 source): capsule radius 34 cm,
+  half height 88 cm (176 cm tall), step height 45 cm, walkable floor Z 0.71, a slope of 44.8
+  degrees.
+- **Epic's Third Person template:** radius 42 cm, half height 96 cm (192 cm tall). A door sized for
+  the engine default can be tight for it.
+- **Choices, not engine values** [added]: a 180 cm player (half height 90 cm, radius 34 cm), a slope
+  limit of 44 degrees, doors of 120 x 220 cm, a path 4 m wide. State them in the report.
+
+Slopes: trace the ground on a grid with complex collision, compare neighbors 1 m apart, and count
+the samples over the limit. Sweeps are not a play test: say so in the report.
 
 ## P8. Nanite and tessellation
 
@@ -317,11 +481,12 @@ def main(args):
 
 Run dry, read `skipped`, then `dry_run=False`. Per exception use `W.nanite_decision(mesh_info)`
 (platform, blend modes, morph targets, foliage, lightmap UVs, WPO). Turn off Generate Lightmap UVs
-on import in Lumen projects (doc). **Construction before import** (Epic tech artist, 6igUsOp8FdA
-[00:02:46]-[00:10:06]): the same look was 250 MB built one way and 12 MB another. Disconnected
-triangle groups (kitbashed rock walls with hidden interiors, tile-soup roofs), hard-edge splits, UV
-seams and noisy vertex colors all stop Nanite from simplifying. Audit the DCC export of every rock,
-cliff and kit piece:
+on import in Lumen projects (doc).
+
+**Construction before import** (Epic tech artist, 6igUsOp8FdA [00:02:46]-[00:10:06]): the same look
+was 250 MB built one way and 12 MB another. Disconnected triangle groups (kitbashed rock walls with
+hidden interiors, tile-soup roofs), hard-edge splits, UV seams and noisy vertex colors all stop
+Nanite from simplifying. Audit the DCC export of every rock, cliff and kit piece:
 
 ```python
 stats = W.obj_construction_stats(open("/abs/export/SM_CliffWall.obj").read())
@@ -334,27 +499,32 @@ support loops. Thresholds (8 islands, 30% split positions, 5x disk size) are pro
 [added]; send failures back to scenario-unreal-pipeline-automation and the DCC team
 (scenario-maya-expert, scenario-blender-expert). In the editor, the Triangles and Clusters views
 while dollying show the same fault: a good asset swaps clusters with distance, a bad one barely
-changes [00:05:52]. **Distance culling does not thin Nanite.** Minimum Screen Radius, distance
-culling, min/max draw distance and Cull Distance Volumes do not apply to Nanite meshes (Nanite doc
-Rendering; Looman). Distance is handled by Nanite itself and by HLOD; never plan "cull distance on
-the tree ISM" as a Nanite budget lever. **Tessellation per layer** (6igUsOp8FdA
-[00:20:46]-[00:26:52]): no collision, so center each walkable layer at 0.5 on the collision surface
-and vertical rock faces at 1; magnitudes per layer (grass small, rock large), heights normalized
-0..1 and remapped with `W.displacement_layer_value(h, magnitude, center)` in the landscape master
-(materials owner). Check with
-`W.tessellation_check({"layers": [...], "feet_tolerance_cm": t, "dicing_rate": 2, ...})`;
+changes [00:05:52].
+
+**Distance culling does not thin Nanite.** Minimum Screen Radius, distance culling, min/max draw
+distance and Cull Distance Volumes do not apply to Nanite meshes (Nanite doc Rendering; Looman).
+Distance is handled by Nanite itself and by HLOD; never plan "cull distance on the tree ISM" as a
+Nanite budget lever.
+
+**Tessellation per layer** (6igUsOp8FdA [00:20:46]-[00:26:52]): no collision, so center each
+walkable layer at 0.5 on the collision surface and vertical rock faces at 1; magnitudes per layer
+(grass small, rock large), heights normalized 0..1 and remapped with
+`W.displacement_layer_value(h, magnitude, center)` in the landscape master (materials owner). Check
+with `W.tessellation_check({"layers": [...], "feet_tolerance_cm": t, "dicing_rate": 2, ...})`;
 `W.displacement_feet_error_cm(magnitude, center)` gives how far feet sink or float (tolerance: the
-project's). Dicing rate stays 2; Height textures HDR Compressed (Sensei [00:31:32]). **Nanite
-Foliage (Experimental), as an informed option** (Quixel team, aZr-mWAzoTg): Nanite Assemblies of
-instanced branch parts cut asset size to about 5 to 10% [00:07:13]; wind moves to a skeleton of a
-few hundred to 1,000 bones driven by Dynamic Wind instead of WPO, with tighter bounds [00:09:17]
-[00:09:51]; Shape Preservation Voxelize keeps volume from every side where impostors do not
-[00:12:16]; build more branch variants per zone of the tree, since instances store only transforms
-[00:05:35]. Accept it only with the lead's Experimental sign-off; otherwise opaque modeled leaves
-plus canopy blockers three or four trees deep [00:35:17]. GATE: no translucent Nanite mesh;
-construction check clean or waived; Overdraw and Triangles views (P13) over the canopy; a character
-walking on displaced ground and rocks (feet neither sink nor float). Test: `TestNaniteTiersKits`,
-`TestMaterialTessNanite`, `TestInEditorFake.test_nanite_batch` (passed). In editor: pending.
+project's). Dicing rate stays 2; Height textures HDR Compressed (Sensei [00:31:32]).
+
+**Nanite Foliage (Experimental), as an informed option** (Quixel team, aZr-mWAzoTg): Nanite
+Assemblies of instanced branch parts cut asset size to about 5 to 10% [00:07:13]; wind moves to a
+skeleton of a few hundred to 1,000 bones driven by Dynamic Wind instead of WPO, with tighter bounds
+[00:09:17] [00:09:51]; Shape Preservation Voxelize keeps volume from every side where impostors do
+not [00:12:16]; build more branch variants per zone of the tree, since instances store only
+transforms [00:05:35]. Accept it only with the lead's Experimental sign-off; otherwise opaque
+modeled leaves plus canopy blockers three or four trees deep [00:35:17].
+
+GATE: no translucent Nanite mesh; construction check clean or waived; Overdraw and Triangles views
+(P13) over the canopy; a character walking on displaced ground and rocks (feet neither sink nor
+float). Run on 5.9.0: the dry run only.
 
 ## P9. Baked PCG: forest and rocks
 
@@ -369,14 +539,14 @@ walking on displaced ground and rocks (feet neither sink nor float). Test: `Test
    (Oztalay frames 00:10:47, 00:11:58, 00:14:55; node reference). Prefer Branch over Select (Select
    does not cull), Density Filter over Attribute Filter where it fits, collision off for clutter.
    Lint the template once it exists:
-   `W.pcg_graph_lint(W.dump_pcg_graph(graph)["nodes"], role="forest")` (dump accessors [verify];
-   else write the node dict from a graph screenshot). It flags a layer-weight filter with Warn on
-   Data Missing Attribute off (a renamed layer then empties the forest silently, Oztalay frame
-   00:10:47 [00:32:26]), no Distance node for bank and edge thinning (node reference: Distance is
-   the tool for trees "too close to a stream"), understory not differenced against tree locations
-   (frame 00:14:55), Select where Branch should cull, superseded Distance to Density, costly Mesh or
-   Volume Samplers, clutter spawned with collision, trunks and boulders spawned without it (spawner
-   collision is off by default, j3ke6MmcaeY [00:17:30]).
+   `W.pcg_graph_lint(W.dump_pcg_graph(graph)["nodes"], role="forest")` (run on 5.9.0: node types;
+   settings keys only when set; else write the node dict from a graph screenshot). It flags a
+   layer-weight filter with Warn on Data Missing Attribute off (a renamed layer then empties the
+   forest silently, Oztalay frame 00:10:47 [00:32:26]), no Distance node for bank and edge thinning
+   (node reference: Distance is the tool for trees "too close to a stream"), understory not
+   differenced against tree locations (frame 00:14:55), Select where Branch should cull, superseded
+   Distance to Density, costly Mesh or Volume Samplers, clutter spawned with collision, trunks and
+   boulders spawned without it (spawner collision is off by default, j3ke6MmcaeY [00:17:30]).
 2. **Instances and volumes, on their layers first:** PCG output inherits the PCG actor's Data Layer
    and HLOD Layer (PCG overview, World Partition Support), so a forest volume without them bakes
    thousands of trees outside the HLOD plan.
@@ -398,18 +568,21 @@ def main(args):
 `r["used"]` reports whether both layers were set; if not, Make Current Data Layer before spawning so
 the new volume auto-assigns (WP doc), and set the HLOD layer in the volume's Details. Parameter
 names are the template's; densities are the project's (expected count:
-`W.expected_points(area_m2, ppm2)`). Species weights: `W.mesh_probabilities`. 3. **Debug small
-first:** a 256 m volume, D on the filter node, screenshot top-down; then the valley. 4.
-**Generate:** in editor (`generate=True`) for a solo project and commit the partition actors, or on
-the build machine (P11) where builders own generation and artists do not check in generated actors
-(Oztalay [00:26:23]): `W.changelist_check(entries)` flags generated partition actors in a changelist
-and OFPA files submitted outside the editor. GATE: `W.pcg_component_check(components, world_actor)`
-clean (no `pcg.no_hlod_layer`); graph lint clean; instance counts in range; no trees on paths, river
-or village; banks thinned; nothing on curated compositions; after the HLOD build, forest proxies
-visible in Hierarchical LOD Coloration. Test: `TestPCG`,
-`TestPCGRefactor.test_inheritance_and_teleports`, `test_graph_lint`,
-`TestInEditorFake.test_spawn_pcg`, `test_params`, `test_dump_graph_and_lint` (passed). In editor:
-pending.
+`W.expected_points(area_m2, ppm2)`). Species weights: `W.mesh_probabilities`.
+
+3. **Debug small first:** a 256 m volume, D on the filter node, screenshot top-down; then the
+   valley.
+4. **Generate:** in editor (`generate=True`) for a solo project and commit the partition actors, or
+   on the build machine (P11) where builders own generation and artists do not check in generated
+   actors (Oztalay [00:26:23]): `W.changelist_check(entries)` flags generated partition actors in a
+   changelist and OFPA files submitted outside the editor.
+
+GATE: `W.pcg_component_check(components, world_actor)` clean (no `pcg.no_hlod_layer`); graph lint
+clean; instance counts in range; no trees on paths, river or village; banks thinned; nothing on
+curated compositions; after the HLOD build, forest proxies visible in Hierarchical LOD Coloration.
+Run on 5.9.0: a volume with a small grid graph (16 points), its layers and the dump, and a jittered
+rock field of 388 points in a 60 x 40 m volume (`mcp-world-building.md` W8). The forest graph is
+[not yet run].
 
 ## P10. Runtime grass
 
@@ -440,27 +613,27 @@ W.runtime_grass_check({"mask_source": "grass_maps", "grass_types_have_meshes": F
 **Nanite grass and the ring handover:** the talk hands rings over with min and max draw distances;
 those do not apply to Nanite instances (Nanite doc; Looman), so with Nanite grass the ring edges are
 each grid's generation radius, `W.grass_rings(nanite=True)`, and the handover is checked frame by
-frame on the first run [verify]. Component:
+frame on the first run [not yet run]. Component:
 `W.spawn_pcg_volume(gi_grass, center, size, trigger="AtRuntime", generate=False)`. PCG World Actor
-(select it in the Outliner; property names [verify]): Treat Editor Viewport as Generation Source on,
-Enable World Partition Generation Sources on, landscape cache on. Budget:
+(select it in the Outliner; Python names: treat_editor_viewport_as_generation_source,
+enable_world_partition_generation_sources, partition_grid_size): Treat Editor Viewport as Generation
+Source on, Enable World Partition Generation Sources on, landscape cache on. Budget:
 `W.console("pcg.FrameTime 2")` style per area, with `pcg.RuntimeGeneration.NumGeneratingComponents`
 as the concurrency cap. FastGeo option: PCG FastGeo Interop plugin plus
 `pcg.RuntimeGeneration.ISM.ComponentlessPrimitives 1` (Experimental). **Teleports:** latency is
 worse after a teleport than along a continuous path (icIFFlOyob4 [00:36:44]). Place a PCG Generation
-Source component (class [verify], rn54) at the target before the teleport, alongside the World
-Partition Streaming Source (P6), wait for both, and cap concurrent generation with
-`pcg.RuntimeGeneration.NumGeneratingComponents`. `W.pcg_component_check(..., teleports=True)` warns
-while no generation source is planned; CDPR had not used generation sources much in production yet,
-so measure the result. Transfers: dump nodes as `{id: {"title", "gpu", "grid", "skip_readback"}}`
-and edges (graph node access from Python is [verify]; else read the yellow arrows on a graph
-screenshot) and run `W.find_gpu_transfers(nodes, edges)`. Latency:
+Source component (`unreal.PCGGenSourceComponent`; rn54) at the target before the teleport [not yet
+run], alongside the World Partition Streaming Source (P6), wait for both, and cap concurrent
+generation with `pcg.RuntimeGeneration.NumGeneratingComponents`.
+`W.pcg_component_check(..., teleports=True)` warns while no generation source is planned; CDPR had
+not used generation sources much in production yet, so measure the result. Transfers: dump nodes as
+`{id: {"title", "gpu", "grid", "skip_readback"}}` and edges (graph nodes read from Python through
+`nodes`; else read the yellow arrows on a graph screenshot) and run
+`W.find_gpu_transfers(nodes, edges)`. Latency:
 `W.generation_lead_check(camera_speed_mps, 256, cull_distance_m, measured_latency_s, build="Test")`,
 latency read from a Test build video, frame by frame, with the generation debug draw. For Nanite
 grass, `cull_distance_m` is the distance at which a newly generated cell becomes noticeable (inside
-the recolored edge), since Nanite ignores cull distances [added]. Test: `TestPCG.test_rings`,
-`test_grids`, `test_gpu_transfers`, `test_latency`, `TestPCGRefactor.test_runtime_grass`,
-`test_inheritance_and_teleports` (passed). In editor: pending.
+the recolored edge), since Nanite ignores cull distances [added]. In editor: [not yet run].
 
 ## P11. Headless builds
 
@@ -475,17 +648,26 @@ for name, args in W.build_pipeline(MAP, pcg_graphs=["PCG_Forest", "PCG_Rocks"], 
 
 Order: `WorldPartitionLandscapeBuilder` (grass maps, physical materials, Nanite, 5.7),
 `PCGWorldPartitionBuilder -IncludeGraphNames=...` (5.4 form; the 5.8 PCG Builder commandlet and PCG
-Builder Volume are [verify]), `WorldPartitionHLODsBuilder` (HLODs after generated content). A
+Builder Volume are [not yet run]), `WorldPartitionHLODsBuilder` (HLODs after generated content). A
 minimap (`minimap=True`) builds but displays only with Project Settings > Rendering > Enable virtual
 texture support (WP doc); `W.project_settings_check` flags it, and RVT blending needs the same
 setting (Sensei [00:47:11]). Submitting the results: OFPA changelists are validated and submitted
 from inside the editor (View Changelists), since partial submits leave dangling references (WP doc;
 source control doc). Split HLOD steps with `W.hlod_builder_args(MAP, "setup")` then `"build"`;
 `-DeleteHLODs` needs `allow_delete=True`. Close the editor on this project first (write locks). Map
-argument position after `-run=` is [verify]. In-editor region builds: Build HLOD for Selection or
-Region, or `BuildHLODForActors` / `BuildHLODForVolume` from an Editor Utility (5.8). GATE: exit 0
-for each step, no fatal lines, HLOD actors per layer counted in a census. Test:
-`TestBuilders.test_args` (passed). In Unreal: pending.
+argument position after `-run=` is [not yet run]. In-editor region builds: Build HLOD for Selection
+or Region, or `BuildHLODForActors` / `BuildHLODForVolume` from an Editor Utility (5.8). GATE: exit 0
+for each step, no fatal lines, HLOD actors per layer counted in a census.
+
+Run on 5.9.0, on a small map: all three steps exit 0, in 76, 121 and 36 seconds. The landscape
+builder saved 16 proxies and the HLOD builder built 22 actors.
+
+**PCG builder.** Without `-GenerateComponentEditingModeNormal` it takes only components in Load As
+Preview mode: it generated nothing, logged "No components found to generate" and still exited 0.
+`W.pcg_builder_args` adds the switch. With it, on 5.9.0, one volume that held no instance was
+generated: exit 0 in 186 seconds, "Generation complete, 2 packages dirtied", the volume and a new
+PCG World Actor saved. A separate process then read 388 points (384 rocks, 4 corner stakes). Search
+the log for the "No components" line, and count the instances after the build.
 
 ## P12. Region-by-region batch edits
 
@@ -506,8 +688,10 @@ def main(args):
 Dry run first (actor counts per tile). Tiles come from `W.region_tiles` in serpentine order. Save a
 map version first; log every changed actor; re-run the validators after. When a job needs the whole
 world or C++, write a `UWorldPartitionBuilder` subclass and run it through
-`WorldPartitionBuilderCommandlet` (WP doc). Test: `TestRegionsSpec.test_tiles`,
-`TestInEditorFake.test_tags_region_probe_tour` (passed). In editor: pending.
+`WorldPartitionBuilderCommandlet` (WP doc). Run on 5.9.0 with a read-only `process`: `actors` holds
+the tile's actors only, but an actor that crosses a tile edge comes back in each tile it touches,
+and actors that are never unloaded (landscape parent, lights) in every tile. Keep the edit safe to
+repeat.
 
 ## P13. Review tour, stats, handoffs
 
@@ -522,9 +706,9 @@ def main(args):
 Named viewpoints for the valley: village square, river bank, forest edge, ridge overlook, plus
 quadrants and an overview (Dark [00:23:36]; viewpoint list [added]). Passes from `W.REVIEW_CONSOLE`:
 `frame` (stat unit, stat gpu), `streaming` in PIE, `hlod_off` / `hlod_on`, `hlod_coloration`
-(Hierarchical LOD Coloration; command [verify], GUI path in gui-paths), `nanite_overdraw`,
-`nanite_triangles` (mode names [verify]). Add the terrain captures: cliff close-up, grass in direct
-sun, a character on displaced rock. Every capture goes through `ue_review.image_checks(path)`
+(Hierarchical LOD Coloration; command [not yet run], GUI path in gui-paths), `nanite_overdraw`,
+`nanite_triangles` (mode names [not yet run]). Add the terrain captures: cliff close-up, grass in
+direct sun, a character on displaced rock. Every capture goes through `ue_review.image_checks(path)`
 (all-white or all-black flag) before it is looked at. PIE for streaming:
 `LevelEditorSubsystem.editor_request_begin_play()` / `editor_request_end_play()` (doc). Numbers:
 `stat unit` per viewpoint, PCG subsystem time from an Insights trace of a Test build (parse with
@@ -537,9 +721,15 @@ json.dump(sheet, open("handoff/performance_budget.json", "w"), indent=1)
 json.dump(W.lighting_handoff(spec, "/Game/Maps/L_Valley", vps), open("handoff/lighting.json", "w"), indent=1)
 ```
 
-GATE: critique rubric passes; every claim in the report has its capture or number. Test:
-`TestRegionsSpec.test_viewpoints`, `test_handoffs`, `TestInEditorFake.test_tags_region_probe_tour`
-(passed). In editor: pending.
+GATE: critique rubric passes; every claim in the report has its capture or number. The tour loop is
+[not yet run]. An idle offscreen editor on 5.9.0 may keep an old picture after a light or camera
+change: call `ue_review.redraw(150, done_file)`, wait for the file, then shoot in a later call
+(`ue_review.screenshot_views` does it).
+
+`redraw` does not wait for texture streaming. On 5.9.0 a painted path on the ground came out as soft
+blocks in one session and sharp in another. Look at the ground in every picture. If it is blurred,
+set `never_stream` on that texture and shoot again: the path was sharp after that. The flag is saved
+with the asset and keeps the full texture in memory, so set it on your own textures, or ask first.
 
 ## P14. World rules as validators and a census
 
@@ -561,10 +751,27 @@ def main(args):
 ```
 
 `register_world_validator` follows the scenario-unreal-pipeline-automation pattern
-(`EditorValidatorBase` subclass, `k2_can_validate_asset` / `k2_validate_loaded_asset` in 5.8,
+(`EditorValidatorBase` subclass, `k2_can_validate_asset` / `k2_validate_loaded_asset`,
 self-registration each session through `init_unreal.py`); that skill owns the validator framework
 and the headless `-run=DataValidation` run, this one delivers the world rules. Construction-script
 spawning cannot be read from Python; flag it from a code review or a component count before and
 after a rerun [added]. GATE: no `error` findings; warnings answered or handed to
-scenario-unreal-gameplay (tick aggregation, Asset User Data classes in C++). Test: `TestWorldRules`,
-`TestInEditorFake.test_census_and_validator` (passed). In editor: pending.
+scenario-unreal-gameplay (tick aggregation, Asset User Data classes in C++). Run on 5.9.0: the
+census, its check and the registration, not a validation of a real asset.
+
+## Handoffs (moved from SKILL.md in v0.2)
+
+- **Receives from scenario-unreal-pipeline-automation:** meshes passed by `ue_audit`, standard kit
+  pieces, DCC heightmaps with their height range; construction failures go back (and to
+  scenario-maya-expert, scenario-blender-expert).
+- **Receives from scenario-unreal-materials:** the landscape instance and layer list (blend types,
+  steep layer, anti-tiling), RVTs with bounds, grass type names, the rock RVT blend, opaque foliage,
+  the water surface. Specular is theirs; the world artist reports sheen from the sun capture.
+- **Delivers to scenario-unreal-lighting-rendering:** the map, World Bookmarks or `tour_viewpoints`,
+  `W.lighting_handoff` (template lights, GPU-only roles outside the Lumen scene, HLOD far-field and
+  distance-field flags, Data Layer states).
+- **Delivers to scenario-unreal-performance:** `W.budget_sheet` and the tour path.
+- **Also:** scenario-unreal-gameplay (streaming and generation sources, Asset User Data, tick
+  aggregation); scenario-unreal-pipeline-automation (world rules for its validators);
+  scenario-unreal-cinematics (`pcg.FrameTime` pauses, icIFFlOyob4 [00:28:51]); scenario-unreal-vfx
+  (destructible placements).

@@ -1,5 +1,5 @@
 """
-ue_vfx.py: toolkit of the scenario-unreal-vfx skill (UE 5.8, macOS Apple Silicon).
+ue_vfx.py: toolkit of the scenario-unreal-vfx skill (UE 5.9; works on 5.8).
 
 Two layers in one file:
 
@@ -9,22 +9,23 @@ Two layers in one file:
    material verdicts, strain planning, budget checks, and the VFX critique metrics that
    run on captured frames (value bands, blowout, saturation, focal contrast, footprint
    against the gameplay radius, intensity over time, linger, strobing, size classes,
-   palette shares, colour-blind contrast) plus rubric scoring.
-   v0.2 adds (section 2b and the metrics): Effect Type per system (system_plan), lever per
-   thread (lever_check), FX budget guard and oscillation, strobe risk, fixed bounds for travelling
+   palette shares, color-blind contrast) plus rubric scoring.
+   Section 2b and the metrics: Effect Type per system (system_plan), lever per
+   thread (lever_check), FX budget guard and oscillation, strobe risk, fixed bounds for traveling
    effects, spawn schedule (build-up stops at the hit, cause order, wind-up sync), duplicate-spawn
    blowout diagnosis, opacity fade and flipbook playback curves, saturation under values, accent at
    the focal point, size classes over time, premultiplied bake, source mesh watertightness and a
    destructible recipe verdict (damage model, removal, crumbling, interior bake, events, settling).
-   Tested by tests/code/unreal-vfx/test_vfx_offline.py (passed offline, see the skill).
 
-2. IN-EDITOR layer (Editor Python inside UnrealEditor 5.8, `import unreal`).
+2. IN-EDITOR layer (Editor Python inside the Unreal editor, `import unreal`).
    Template duplication, User parameters, system properties, Effect Type creation and
    assignment, asset audits, pooled spawning, deterministic capture series, Geometry
    Collection hardening and strain calls, and an API probe.
-   STATUS: NOT YET RUN IN UNREAL (the engine is not installed on 2026-09-24). Names marked
-   [verify] are resolved at run time by trying candidates and logging what was missing;
-   job_00_vfx_probe.py records the real names.
+   STATUS (2026-12-28): run on Unreal 5.9.0 in an offscreen editor, except spawn_pooled (needs a
+   PIE world), stress_grid_place and the effect of apply_strain in PIE; each docstring says so.
+   The 5.8.3 runs of October 2026 cover the functions whose docstring names 5.8.3.
+   Names still marked [verify] were not touched by a run; those calls try candidates and log
+   what was missing.
 
 Shared toolkit (<skills>/scenario-unreal-expert/scripts, written by the lead agent): ue_run.run_python
 (modes commandlet, editor, latent) and ue_run.result for jobs, ue_review.screenshot /
@@ -42,7 +43,7 @@ import math
 import os
 from typing import Any, Dict, Iterable, List, Optional, Sequence, Tuple
 
-__version__ = "0.1"  # Unreal Engine Expert Skills v0.1 (2026-09-24; includes the checks from the U7 blind grade, section 2b)
+__version__ = "0.3.0"  # 2026-12-28, run on 5.9.0
 
 # =============================================================================================
 # 1. OFFLINE LAYER: constants
@@ -136,7 +137,7 @@ EFFECT_TYPE_PRESETS: Dict[str, Dict[str, Any]] = {
     },
 }
 
-# Display label to C++ / Python enum candidates [verify with job_00_vfx_probe.py].
+# Display label to C++ / Python enum candidates [read them with probe()].
 CULL_REACTION_ENUM = {
     "Kill": ("DEACTIVATE",),
     "KillAndClear": ("DEACTIVATE_IMMEDIATE",),
@@ -177,7 +178,7 @@ NDC_ISLANDS_EXAMPLE = {
 TEMPLATE_CONTRACTS: Dict[str, Dict[str, Tuple[str, str]]] = {
     "projectile": {
         "User.CoreColor": ("LinearColor", "near-white warm core, never pure white (rubric C3)"),
-        "User.FringeColor": ("LinearColor", "most saturated colour lives in the fringe (C3)"),
+        "User.FringeColor": ("LinearColor", "most saturated color lives in the fringe (C3)"),
         "User.CoreIntensity": ("float", "emissive multiplier; the blowout control (V2)"),
         "User.HeadSize": ("float", "cm; head diameter = 2 x gameplay collision radius (G1)"),
         "User.TrailLifetime": ("float", "s; trail dimmer and shorter than the head's read (V3, T3)"),
@@ -394,8 +395,11 @@ def niagara_system_verdict(f: Dict[str, Any], element_class: Optional[str] = Non
 
     Keys: path, effect_type, max_pool_size, pool_prime_size, warmup_time, fixed_tick_delta,
     require_current_frame_data, fixed_bounds_enabled, gpu_emitters, emitters, moves (bool),
-    loaded_mid_play (bool), spawned_frequently (bool)."""
+    loaded_mid_play (bool), spawned_frequently (bool), errors (failed reads)."""
     out: List[Dict[str, str]] = []
+    if f.get("errors"):
+        out.append(_problem("warn", "FACTS_INCOMPLETE", "failed reads, so checks on them say nothing: %s"
+                            % "; ".join(f["errors"]), "niagara_facts [added]"))
     if not f.get("effect_type"):
         out.append(_problem("error", "NO_EFFECT_TYPE",
                             "no Effect Type: the first fix for existing content (227 to 103 active systems, "
@@ -510,7 +514,7 @@ def gc_verdict(f: Dict[str, Any], placements: int = 1, concave_or_modular: bool 
                             "[threshold %d added]" % (placements, root_proxy_placement_threshold), gdc + " [00:05:58]"))
     if f.get("root_proxy_count") and "RootProxy" not in str(f.get("custom_renderer_type", "")):
         out.append(_problem("note", "RENDERER", "root proxy set but custom renderer is not the root proxy "
-                            "renderer (GeometryCollectionRootProxyRenderer, 5.5 notes) [verify]", gdc + " [00:07:05]"))
+                            "renderer (5.5 notes; harden_gc custom_renderer_class or the Details panel)", gdc + " [00:07:05]"))
     if not f.get("remove_on_max_sleep"):
         out.append(_problem("note", "REMOVAL", "no asset-level Remove on Sleep; confirm per-bone Remove on Break "
                             "exists (Fracture Mode or Dataflow; not readable from the Python class)",
@@ -522,7 +526,7 @@ def gc_verdict(f: Dict[str, Any], placements: int = 1, concave_or_modular: bool 
     thr = list(f.get("damage_threshold") or [])
     levels = f.get("levels")
     model = str(f.get("damage_model", "")).upper()
-    msc = "STRENGTH" in model or "CONNECTIVITY" in model          # enum member names [verify]
+    msc = "STRENGTH" in model or "CONNECTIVITY" in model          # CHAOS_DAMAGE_MODEL_MATERIAL_STRENGTH_AND_CONNECTIVITY_DAMAGE_THRESHOLD
     if msc:
         if f.get("tensile_strength") in (None, 0, 0.0):
             out.append(_problem("warn", "MSC_TENSILE", "Material Strength and Connectivity: thresholds are contact area "
@@ -544,7 +548,7 @@ def gc_verdict(f: Dict[str, Any], placements: int = 1, concave_or_modular: bool 
     if concave_or_modular and conn and ("PROXIMITY" not in conn.upper() and "OVERLAP" not in conn.upper()):
         out.append(_problem("warn", "CONNECTION_GRAPH",
                             "connection type %s on a concave or modular asset: floating chunks and corner hinges; "
-                            "use Bounds Overlap Filtered or Proximity with an area threshold [enum names verify]"
+                            "use Bounds Overlap Filtered (CHAOS_BOUNDS_OVERLAP_FILTERED_DELAUNAY_TRIANGULATION) or Proximity with an area threshold"
                             % conn, xiao + " [00:17:14]-[00:18:56]"))
     if not f.get("physics_material"):
         out.append(_problem("warn", "NO_PHYSMAT", "no physics material: heft and damage multipliers come from it",
@@ -637,7 +641,7 @@ def _is_niagara_timer(name: str) -> bool:
 
 
 def niagara_trace_summary(rows: Any, top: int = 15) -> List[Dict[str, Any]]:
-    """Summarise Niagara timers (Kiraly: search NS_ timers; Niagara only appears with
+    """Summarize Niagara timers (Kiraly: search NS_ timers; Niagara only appears with
     statnamedevents, [00:10:52], [00:12:30]).
 
     rows: either the dict returned by ue_stat.timer_totals(records) (keys total_ms, count,
@@ -707,8 +711,7 @@ def stress_grid(n: int, spacing: float = 300.0, origin: Tuple[float, float, floa
 
 
 # =============================================================================================
-# 2b. OFFLINE LAYER: checks added by the v0.2 refactor (2026-09-24), from the U7 blind grade
-#     (tests/grading/U7_grade.md: expert points the notes contain that v0.1 failed to teach).
+# 2b. OFFLINE LAYER: expert points of the talks that need their own check
 # =============================================================================================
 
 _ET_RANK = {"NET_OneShot": 0, "NET_Ambient": 0, "NET_OneShotCritical": 2, "NET_PersistentCritical": 2}
@@ -805,7 +808,7 @@ _THREAD_ALIASES = {"GTCONCURRENT": "GTC", "GAMETHREADCONCURRENT": "GTC", "GAMETH
 
 
 def lever_check(bottleneck: str, lever: str) -> Dict[str, Any]:
-    """Does this optimisation lever reduce the thread that is over budget? (Kiraly reads GT, GT
+    """Does this optimization lever reduce the thread that is over budget? (Kiraly reads GT, GT
     Concurrent and RT separately [00:04:41]-[00:05:15]; distance culling and cull proxies do not
     touch the RT [00:16:57], [00:18:02].) bottleneck: GT, GTC ('GT Concurrent'), RT, GPU, MEMORY."""
     if lever not in LEVER_SAVES:
@@ -923,7 +926,7 @@ def fixed_bounds_check(speed_cm_s: float, max_lifetime_s: float, effect_radius_c
                                  % (box_half_extent_cm, need), "scalability doc, Fixed vs Dynamic Bounds [derived]"))
     if need > prefer_dynamic_above_cm:
         problems.append(_problem("note", "PREFER_DYNAMIC",
-                                 "a %.0f cm box for a small travelling effect: the doc's exception, keep dynamic "
+                                 "a %.0f cm box for a small traveling effect: the doc's exception, keep dynamic "
                                  "bounds or shorten world-space lifetimes" % need, "scalability doc [threshold added]"))
     return {"needed_half_extent_cm": need, "problems": problems,
             "ok": not [p for p in problems if p["level"] == "error"]}
@@ -998,7 +1001,7 @@ def spawn_schedule_verdict(schedule: Sequence[Dict[str, Any]], hit_time: float, 
 
 def duplicate_spawn_check(expected: Dict[str, float], observed: Dict[str, float],
                           factor: float = 2.0) -> List[Dict[str, str]]:
-    """Blowout diagnosis before touching colour: stacked additive duplicates. Shishido's white-out
+    """Blowout diagnosis before touching color: stacked additive duplicates. Shishido's white-out
     came from six glow dots spawning instead of one (W8A7KgGQjrg [00:17:42]); counts come from the
     Niagara Debugger or FX Outliner. Keys: emitter names, plus 'systems_per_event' (1 expected; 2
     means the event spawned the system twice, e.g. gameplay and an animation notify [added])."""
@@ -1032,7 +1035,7 @@ def fade_curve_verdict(alpha: Sequence[Tuple[float, float]],
                        fade_start_max: float = 0.7) -> Dict[str, Any]:
     """Popcorning guard for smoke, clouds and debris cards: fade by opacity from about mid-life, not
     by shrinking only (Shishido W8A7KgGQjrg [00:11:24], [00:39:23]-[00:40:00]: opacity 1 to 0 from
-    about halfway). Curves are (normalised age 0..1, value) as written in the Scale Color / Scale
+    about halfway). Curves are (normalized age 0..1, value) as written in the Scale Color / Scale
     Sprite Size spec handed to the template builder. fade_start_max 0.7 is [added]."""
     probs: List[Dict[str, str]] = []
     a_max = max(v for _t, v in alpha) or 1.0
@@ -1052,7 +1055,7 @@ def fade_curve_verdict(alpha: Sequence[Tuple[float, float]],
 def flipbook_playback_verdict(frame_curve: Sequence[Tuple[float, float]], frames: int,
                               min_ratio: float = 1.2) -> Dict[str, Any]:
     """Flipbook timing: fast at the start, slow at the end, like smoke slowed by air (Trumpler
-    KaNDezgsg4M [00:13:08]). frame_curve: (normalised age, frame index). min_ratio [added]."""
+    KaNDezgsg4M [00:13:08]). frame_curve: (normalized age, frame index). min_ratio [added]."""
     first = _interp(frame_curve, 0.5) - _interp(frame_curve, 0.0)
     second = _interp(frame_curve, 1.0) - _interp(frame_curve, 0.5)
     probs: List[Dict[str, str]] = []
@@ -1122,7 +1125,7 @@ def read_obj_faces(path: str) -> List[List[int]]:
     """Face index lists from an OBJ file (v, v/vt, v/vt/vn, negative indices), for mesh_watertight_check."""
     faces: List[List[int]] = []
     nverts = 0
-    with open(path) as fh:
+    with open(path, encoding="utf-8", errors="replace") as fh:
         for line in fh:
             if line.startswith("v "):
                 nverts += 1
@@ -1376,7 +1379,7 @@ def blowout_share(img, mask=None, l_threshold: float = 97.0) -> float:
 
 
 def saturation_stats(img, mask=None) -> Dict[str, float]:
-    """Share of fully blown colour (S and V above 0.95; Keyser #4 [00:06:29], thresholds added)."""
+    """Share of fully blown color (S and V above 0.95; Keyser #4 [00:06:29], thresholds added)."""
     np = _np()
     hsv = rgb_to_hsv(load_image(img))
     s, v = hsv[..., 1], hsv[..., 2]
@@ -1389,7 +1392,7 @@ def saturation_stats(img, mask=None) -> Dict[str, float]:
 
 
 def radial_profile(img, center_xy: Tuple[float, float], max_radius: float, rings: int = 8, mask=None) -> List[Dict[str, float]]:
-    """Mean L* and saturation per ring from a centre (projectile head or impact point)."""
+    """Mean L* and saturation per ring from a center (projectile head or impact point)."""
     np = _np()
     a = load_image(img)
     L = lstar(a)
@@ -1587,7 +1590,7 @@ def elongation(mask, velocity_xy: Optional[Tuple[float, float]] = None) -> Dict[
 
 def intensity_curve(frames_with: Sequence[Any], frames_without: Optional[Sequence[Any]] = None,
                     mode: str = "peak") -> List[float]:
-    """Intensity over time (Keyser #5 [00:12:11]-[00:14:34]), normalised to 0..1.
+    """Intensity over time (Keyser #5 [00:12:11]-[00:14:34]), normalized to 0..1.
 
     mode 'peak' (default): peak added luminance (slightly blurred max), because "intensity is not
     size": an explosion is most intense at its first, smallest frames [00:14:34].
@@ -1669,7 +1672,7 @@ def strobe_overlap(mask_a, mask_b) -> float:
 
 
 def palette_shares(img, mask=None, k: int = 3, iters: int = 20, max_pixels: int = 20000) -> Dict[str, Any]:
-    """Colour clusters of the effect pixels (deterministic k-means). Firsova: about 60/30/10 with
+    """Color clusters of the effect pixels (deterministic k-means). Firsova: about 60/30/10 with
     the accent near the focal point ([00:14:39]); tolerance in the verdict is [added]."""
     np = _np()
     a = load_image(img)
@@ -1704,7 +1707,7 @@ _CVD = {  # Machado, Oliveira, Fernandes 2009, severity 1.0, linear RGB [added]
 
 
 def simulate_cvd(img, kind: str = "deuteranopia"):
-    """Colour-vision-deficiency simulation for Keyser's red-on-green check (3DaBs-7oFhM [00:10:54])."""
+    """Color-vision-deficiency simulation for Keyser's red-on-green check (3DaBs-7oFhM [00:10:54])."""
     np = _np()
     lin = srgb_to_linear(load_image(img))
     m = np.array(_CVD[kind], dtype=np.float32)
@@ -1773,7 +1776,7 @@ def saturation_under_values(img, mask=None, s_vivid: float = 0.85, l_min: float 
 def accent_focal_distance(img, mask, focal_xy: Tuple[float, float], k: int = 3,
                           max_frac: float = 0.10) -> Dict[str, Any]:
     """60 / 30 / 10 with the accent NEAR THE FOCAL POINT (Firsova zPl0oVanDV0 [00:14:39]-[00:15:14]):
-    the smallest colour cluster's centroid against the intended focal point (world_to_screen of the
+    the smallest color cluster's centroid against the intended focal point (world_to_screen of the
     head or impact), as a fraction of the image diagonal. max_frac [added]."""
     np = _np()
     a = load_image(img)
@@ -1875,7 +1878,7 @@ FIRE_RAMP = ((0.00, (0.10, 0.07, 0.06)), (0.25, (0.45, 0.10, 0.03)), (0.50, (0.9
 
 def make_glow_dot(size: int = 256, falloff: float = 2.2, artifacts: float = 0.06, seed: int = 1):
     """Soft glow dot: 'a dot, blurred, blurred more, plus messed up artifacts' (Shishido [00:14:22]).
-    Returns an HxW float array 0..1 (grayscale; use as alpha or colourise with a LUT)."""
+    Returns an HxW float array 0..1 (grayscale; use as alpha or colorize with a LUT)."""
     np = _np()
     yy, xx = np.mgrid[0:size, 0:size]
     c = (size - 1) / 2.0
@@ -1889,7 +1892,7 @@ def make_glow_dot(size: int = 256, falloff: float = 2.2, artifacts: float = 0.06
 
 
 def make_gradient_lut(stops=FIRE_RAMP, width: int = 256, height: int = 4):
-    """Gradient LUT strip for gradient-map colouring of grayscale flipbooks (Trumpler
+    """Gradient LUT strip for gradient-map coloring of grayscale flipbooks (Trumpler
     [00:38:47]-[00:39:50]; Firsova's gradient maps [00:15:14]). Returns HxWx3 0..1."""
     np = _np()
     xs = np.linspace(0.0, 1.0, width)
@@ -1954,7 +1957,7 @@ RUBRIC_METRICS = {
     "V4": ("focal", "focal point within 5% of the diagonal from the intended point", "Firsova [00:12:25]"),
     "V5": ("hotspots", "<=2 competing hotspots in the crowd capture", "Keyser #3 [00:01:06]"),
     "V6": ("cvd", ">=70% of effect-surround L* contrast retained under deuteranopia", "Keyser #3 [00:10:54]"),
-    "C1": ("saturation", "<=1% fully blown colour (S,V > 0.95)", "Keyser #4 [00:06:29]"),
+    "C1": ("saturation", "<=1% fully blown color (S,V > 0.95)", "Keyser #4 [00:06:29]"),
     "C2": ("saturation_under_values", "<=35% vivid (S > 0.85) among high-value pixels (L* >= 70)",
            "Keyser #4 [00:15:36]-[00:16:49]"),
     "C3": ("core_fringe", "near-white core, fringe more saturated, core brightest", "Keyser #4 [00:19:55]"),
@@ -1978,7 +1981,7 @@ def score_rubric(m: Dict[str, Any]) -> List[Dict[str, Any]]:
     head_contrast (axis_contrast_profile), focal_error (float), hotspots (int), cvd
     (cvd_contrast), saturation (saturation_stats), core_fringe (core_fringe_verdict),
     palette (palette_shares), direction (elongation), size_classes, strobe_iou (float),
-    correlation (float); v0.2: saturation_under_values, accent (accent_focal_distance),
+    correlation (float); saturation_under_values, accent (accent_focal_distance),
     size_classes_series, schedule (spawn_schedule_verdict), budget_oscillation.
     Missing metrics are reported as 'not measured'."""
     rows: List[Dict[str, Any]] = []
@@ -2072,7 +2075,7 @@ def rubric_summary(rows: List[Dict[str, Any]]) -> Dict[str, Any]:
 
 
 # =============================================================================================
-# 4. IN-EDITOR LAYER (UE 5.8 Editor Python). NOT YET RUN IN UNREAL.
+# 4. IN-EDITOR LAYER (Editor Python). Run on 5.9.0 unless the docstring says otherwise.
 # =============================================================================================
 
 def _ue():
@@ -2084,7 +2087,7 @@ def _enum(enum_cls, candidates: Sequence[str]):
     for c in candidates:
         if hasattr(enum_cls, c):
             return getattr(enum_cls, c)
-    raise AttributeError("none of %s on %s [verify with job_00_vfx_probe]" % (list(candidates), enum_cls))
+    raise AttributeError("none of %s on %s [run probe()]" % (list(candidates), enum_cls))
 
 
 def _set(obj, prop: str, value, log: Dict[str, str]):
@@ -2118,23 +2121,65 @@ def load(path: str):
     return _ue().load_asset(path)
 
 
+def niagara_tool(tool: str, *args, toolset: str = "NiagaraToolset_System"):
+    """Call one of Epic's Niagara toolset functions from Editor Python, without the MCP server.
+
+    The toolset classes are Python-visible (unreal.NiagaraToolset_System, _Component, _Assets,
+    _Blueprint, _Info); their functions are AICallable statics reached with call_method on the
+    class default object. Run on 5.9.0 in the editor (GetSystemSummary, GetSystemData) and on 5.8.3
+    in a commandlet (also CreateNiagaraSystem). Arguments are positional in the C++ order; struct results are read with get_editor_property(snake_case)."""
+    u = _ue()
+    return u.get_default_object(getattr(u, toolset)).call_method(tool, tuple(args))
+
+
+def system_data(system) -> Dict[str, Any]:
+    """System properties as the toolset's GetSystemData JSON (EffectType, MaxPoolSize, PoolPrimeSize,
+    bFixedBounds, FixedBounds, WarmupTime, bRequireCurrentFrameData, ...). Run on 5.9.0. The Python
+    class hides bFixedBounds (get_editor_property("fixed_bounds") returns the Box only)."""
+    import json as _json
+    return _json.loads(niagara_tool("GetSystemData", system).get_editor_property("property_values"))
+
+
+def emitter_sim_targets(system) -> Dict[str, str]:
+    """{emitter name: "CPU_SIM" | "GPU_COMPUTE_SIM"} through GetSystemSummary (run on 5.9.0).
+    NiagaraFunctionLibrary.get_all_emitters returns NiagaraMinimalEmitterInfo without a sim target."""
+    out = {}
+    for e in niagara_tool("GetSystemSummary", system).get_editor_property("emitters"):
+        out[str(e.get_editor_property("emitter_name"))] = str(e.get_editor_property("sim_target")).split(".")[-1].split(":")[0]
+    return out
+
+
+def scan_paths(paths: Sequence[str]) -> None:
+    """Make the Asset Registry see plugin or engine content. A -run=pythonscript commandlet does not
+    list /Niagara/... (EditorAssetSubsystem.duplicate_asset: "could not be found in the Asset
+    Registry", list_assets returns [], run on 5.8.3) until the folder is scanned synchronously."""
+    u = _ue()
+    u.AssetRegistryHelpers.get_asset_registry().scan_paths_synchronous(list(paths), True)
+
+
 def duplicate_template(src: str, dst: str, overwrite: bool = False):
-    """Duplicate a template NiagaraSystem (or any asset). Python cannot author emitters or modules
-    (py-nia doc), so every effect starts as a duplicate. Not yet run in Unreal."""
+    """Duplicate a template NiagaraSystem (or any asset) into the project. Templates live under
+    /Niagara/DefaultAssets/Templates/Systems (RadialBurst, DirectionalBurst, SimpleExplosion,
+    AttributeReaderTrails, *Lightweight) and .../Emitters (Fountain, SimpleSpriteBurst, Minimal, ...).
+    Run on 5.9.0; in a commandlet (5.8.3) the source folder is scanned first (see scan_paths)."""
     eas = asset_subsystem()
     if eas.does_asset_exist(dst):
         if not overwrite:
             raise RuntimeError("%s exists; version it (never overwrite a deliverable) or pass overwrite" % dst)
         return load(dst)
-    asset = eas.duplicate_asset(src, dst)
+    src_pkg = src.split(".")[0]
+    if src_pkg.startswith(("/Niagara", "/Engine", "/NiagaraFluids")) or not eas.does_asset_exist(src_pkg):
+        scan_paths([src_pkg.rsplit("/", 1)[0]])
+    asset = eas.duplicate_asset(src_pkg, dst)
     if asset is None:
         raise RuntimeError("duplicate_asset failed: %s -> %s" % (src, dst))
     return asset
 
 
 def user_parameters(system) -> List[Dict[str, str]]:
-    """get_all_user_parameters -> [{'name','type','raw'}]. NiagaraUserParameterInfo field names are
-    [verify]; the function tries common ones and keeps the repr."""
+    """get_all_user_parameters -> [{'name','type','raw'}]. NiagaraUserParameterInfo carries
+    parameter_name (without "User.") and type_name (NiagaraFloat, NiagaraInt32, LinearColor, ...)
+    (run on 5.9.0)."""
     u = _ue()
     out = []
     for p in u.NiagaraFunctionLibrary.get_all_user_parameters(system):
@@ -2165,7 +2210,7 @@ def set_system_properties(system, props: Dict[str, Any]) -> Dict[str, str]:
 
 
 def assign_effect_type(system_paths: Sequence[str], effect_type_path: str, save: bool = True) -> Dict[str, str]:
-    """Assign one Effect Type to many systems (doc-listed `effect_type`). Not yet run in Unreal."""
+    """Assign one Effect Type to many systems (`effect_type`). Run on 5.9.0."""
     eft = load(effect_type_path)
     eas = asset_subsystem()
     log: Dict[str, str] = {}
@@ -2179,10 +2224,27 @@ def assign_effect_type(system_paths: Sequence[str], effect_type_path: str, save:
     return log
 
 
+def _effect_type_caps(preset: Dict[str, Any]) -> Dict[str, Any]:
+    """One SystemScalabilitySettings entry (all quality levels) from a preset, in property names."""
+    entry: Dict[str, Any] = {}
+    for key, flag, field in (("max_effect_type_instances", "bCullMaxInstanceCount", "maxInstances"),
+                             ("max_system_instances", "bCullPerSystemMaxInstanceCount", "maxSystemInstances")):
+        if preset.get(key):
+            entry[flag] = True
+            entry[field] = int(preset[key])
+    if entry:
+        entry["platforms"] = {"qualityLevelMask": -1}
+    return entry
+
+
 def create_effect_type(path: str, preset_name: str) -> Tuple[Any, Dict[str, str]]:
-    """Create a NiagaraEffectType from EFFECT_TYPE_PRESETS [verify: factory class and field names;
-    the 5.8 Python doc audited for this project does not cover NiagaraEffectType]. If this fails,
-    a human or GUI agent builds the asset once from gui-paths.md and the agent only assigns it."""
+    """Create a NiagaraEffectType from EFFECT_TYPE_PRESETS. Run on 5.9.0 and 5.8.3: the factory,
+    update_frequency, cull_reaction and allow_culling_for_local_players. The distance significance
+    handler is no Python type, so it is loaded by class path. The caps
+    (SystemScalabilitySettings) are not readable field by field in Python: on 5.9 they go through
+    Epic's ObjectToolset (SetProperties); on 5.8 they log FAILED, set them over MCP with
+    ObjectTools.set_properties (references/mcp-niagara-5.8.md R8).
+    Effect Types are shared: list the existing ones and ask before creating a new one."""
     u = _ue()
     preset = EFFECT_TYPE_PRESETS[preset_name]
     pkg, name = path.rsplit("/", 1)
@@ -2193,6 +2255,8 @@ def create_effect_type(path: str, preset_name: str) -> Tuple[Any, Dict[str, str]
             factory = getattr(u, fname)()
             break
     eft = tools.create_asset(name, pkg, u.NiagaraEffectType, factory)
+    if eft is None:
+        raise RuntimeError("%s was not created: it may exist already, then load it instead" % path)
     log: Dict[str, str] = {"factory": type(factory).__name__ if factory else "None"}
     try:
         _set(eft, "update_frequency", _enum(u.NiagaraScalabilityUpdateFrequency,
@@ -2207,46 +2271,48 @@ def create_effect_type(path: str, preset_name: str) -> Tuple[Any, Dict[str, str]
         _set(eft, "allow_culling_for_local_players", preset["allow_culling_for_local_players"], log)
     if preset.get("significance") == "Distance":
         try:
-            handler = u.new_object(u.NiagaraSignificanceHandlerDistance, eft)
+            cls = getattr(u, "NiagaraSignificanceHandlerDistance", None) or u.load_class(
+                None, "/Script/Niagara.NiagaraSignificanceHandlerDistance")
+            handler = u.new_object(cls, eft)
             _set(eft, "significance_handler", handler, log)
         except Exception as exc:  # noqa: BLE001
             log["significance_handler"] = "FAILED: %s" % exc
-    # Scalability array entries: struct field names [verify]; applied field by field and logged.
-    try:
-        arr = eft.get_editor_property("system_scalability_settings")
-        settings = list(arr.get_editor_property("settings"))
-        if settings:
-            st = settings[0]
-            for fld, key in (("max_system_instances", "max_system_instances"),
-                             ("max_instances", "max_effect_type_instances")):
-                if preset.get(key):
-                    _set(st, fld, int(preset[key]), log)
-            settings[0] = st
-            arr.set_editor_property("settings", settings)
-            _set(eft, "system_scalability_settings", arr, log)
-    except Exception as exc:  # noqa: BLE001
-        log["system_scalability_settings"] = "FAILED: %s" % exc
+    caps = _effect_type_caps(preset)
+    if caps:
+        try:
+            values = json.dumps({"SystemScalabilitySettings": {"settings": [caps]}})
+            ok = u.get_default_object(u.ObjectToolset).call_method("SetProperties", (eft, values))
+            log["system_scalability_settings"] = "ok" if ok else "FAILED: SetProperties returned %s" % ok
+        except Exception as exc:  # noqa: BLE001
+            log["system_scalability_settings"] = "FAILED: %s" % exc
     asset_subsystem().save_loaded_asset(eft, only_if_is_dirty=False)
     return eft, log
 
 
 def niagara_facts(system, path: str = "") -> Dict[str, Any]:
-    """Facts for niagara_system_verdict. Handles the two `fixed_bounds` properties the doc lists
-    (a Box and a bool) by type [verify which one Python returns]."""
+    """Facts for niagara_system_verdict. Python returns `fixed_bounds` as the Box; the bFixedBounds
+    flag and the sim targets come from the Niagara toolset (system_data, emitter_sim_targets). Run on 5.9.0."""
     u = _ue()
     eft = _get(system, "effect_type")
     fb = _get(system, "fixed_bounds")
     fixed_enabled = bool(fb) if isinstance(fb, bool) else None
-    emitters = []
-    gpu = 0
+    emitters: List[str] = []
+    errors: List[str] = []
+    gpu = None                          # None: the sim targets could not be read
     try:
-        for e in u.NiagaraFunctionLibrary.get_all_emitters(system):
-            s = str(e)
-            emitters.append(s)
-            if "GPU" in s.upper():
-                gpu += 1
+        targets = emitter_sim_targets(system)
+        emitters = sorted(targets)
+        gpu = sum(1 for t in targets.values() if "GPU" in t)
+    except Exception as exc:  # noqa: BLE001  (toolset plugin off: names without sim targets)
+        errors.append("emitter_sim_targets: %s" % exc)
+        try:
+            emitters = [str(e.get_editor_property("emitter_name")) for e in u.NiagaraFunctionLibrary.get_all_emitters(system)]
+        except Exception as exc2:  # noqa: BLE001
+            errors.append("get_all_emitters: %s" % exc2)
+    try:
+        fixed_enabled = bool(system_data(system).get("bFixedBounds"))
     except Exception as exc:  # noqa: BLE001
-        emitters.append("get_all_emitters FAILED: %s" % exc)
+        errors.append("system_data: %s" % exc)
     return {
         "path": path or system.get_path_name(),
         "effect_type": eft.get_name() if eft else None,
@@ -2258,14 +2324,15 @@ def niagara_facts(system, path: str = "") -> Dict[str, Any]:
         "fixed_bounds_enabled": fixed_enabled,
         "fixed_bounds_raw": str(fb),
         "emitters": emitters,
-        "gpu_emitters": gpu,          # from NiagaraMinimalEmitterInfo repr [verify fields]
+        "gpu_emitters": gpu,          # GetSystemSummary sim targets
         "user_parameters": [p.get("name", p["raw"]) for p in user_parameters(system)],
+        "errors": errors,             # reads that failed: the facts above are then incomplete
     }
 
 
 def audit_niagara(root: str = "/Game", recursive: bool = True) -> List[Dict[str, Any]]:
     """Every NiagaraSystem under root: facts plus verdict, systems without an Effect Type first
-    (Kiraly's first fix list, [00:14:14]). Headless-capable. Not yet run in Unreal."""
+    (Kiraly's first fix list, [00:14:14]). Run on 5.9.0."""
     u = _ue()
     eas = asset_subsystem()
     rows = []
@@ -2284,45 +2351,76 @@ def place_system(system, location=(0.0, 0.0, 100.0)):
     """Place a NiagaraActor in the editor level and return (actor, component)."""
     u = _ue()
     actor = actor_subsystem().spawn_actor_from_object(system, u.Vector(*location))
+    if actor is None:
+        # spawn_actor_from_object returns None for a NiagaraSystem in a -run=pythonscript commandlet
+        # (run on 5.8.3, level loaded): spawn the actor class and assign the asset instead.
+        actor = actor_subsystem().spawn_actor_from_class(u.NiagaraActor, u.Vector(*location))
+        comp = actor.get_component_by_class(u.NiagaraComponent)
+        comp.set_asset(system)
+        return actor, comp
     comp = actor.get_component_by_class(u.NiagaraComponent)
     return actor, comp
 
 
 def set_user_params(comp, params: Dict[str, Any]) -> Dict[str, str]:
-    """Set User parameters on a NiagaraComponent by value type (doc-listed set_variable_*).
-    Names are passed as given; the User redirection store should accept both 'User.X' and 'X'
-    [verify]. Verifies floats/ints/bools with get_variable_* when that returns a value."""
+    """Set User parameters on a NiagaraComponent, typed by the SYSTEM's declared parameters.
+
+    Run on 5.8.3 and 5.9.0: "X" and "User.X" both address the same parameter; a setter of the wrong type
+    (set_variable_int on a float) or an unknown name does not fail, it adds a stray override that the
+    effect never reads, and get_variable_* returns (value, found) tuples. So the DECLARED type
+    (user_parameters) picks the setter, never the Python type of the value: tuples are converted, an
+    unknown name or a type without a setter is refused, and the value is read back. When the
+    declarations cannot be read the whole call is refused."""
     u = _ue()
     log: Dict[str, str] = {}
+    try:
+        declared = {p.get("name"): p.get("type") for p in user_parameters(comp.get_asset())}
+    except Exception as exc:  # noqa: BLE001
+        return {n: "REFUSED: cannot read the declared parameters (%s)" % exc for n in params}
+
+    def as_a(cls):
+        return lambda v: v if isinstance(v, cls) else cls(*v)
+
+    # declared type: (setter, getter, conversion)
+    vec3 = (comp.set_variable_vec3, comp.get_variable_vec3, as_a(u.Vector))
+    vec2 = (comp.set_variable_vec2, comp.get_variable_vec2, as_a(u.Vector2D))
+    vec4 = (comp.set_variable_vec4, comp.get_variable_vec4, as_a(u.Vector4))
+    quat = (comp.set_variable_quat, comp.get_variable_quat, as_a(u.Quat))
+    by_type = {
+        "NiagaraFloat": (comp.set_variable_float, comp.get_variable_float, float),
+        "NiagaraInt32": (comp.set_variable_int, comp.get_variable_int, int),
+        "NiagaraBool": (comp.set_variable_bool, comp.get_variable_bool, bool),
+        "LinearColor": (comp.set_variable_linear_color, comp.get_variable_color, as_a(u.LinearColor)),
+        "NiagaraPosition": (comp.set_variable_position, comp.get_variable_position, as_a(u.Vector)),
+        "Vector3f": vec3, "Vector": vec3, "Vector2f": vec2, "Vector2D": vec2,
+        "Vector4f": vec4, "Vector4": vec4, "Quat4f": quat, "Quat": quat,
+    }
     for name, v in params.items():
+        bare = name[5:] if name.startswith("User.") else name
+        if bare not in declared:
+            log[name] = "REFUSED: no User parameter %s on the system (declared: %s)" % (bare, sorted(declared, key=str))
+            continue
+        typ = declared[bare]
         try:
             if isinstance(v, str) and v.startswith("/"):
                 v = load(v)
-            if isinstance(v, bool):
-                comp.set_variable_bool(name, v)
-            elif isinstance(v, int):
-                comp.set_variable_int(name, v)
-            elif isinstance(v, float):
-                comp.set_variable_float(name, v)
-            elif isinstance(v, u.LinearColor):
-                comp.set_variable_linear_color(name, v)
-            elif isinstance(v, u.Vector):
-                (comp.set_variable_position if "position" in name.lower() else comp.set_variable_vec3)(name, v)
-            elif isinstance(v, u.MaterialInterface):
-                comp.set_variable_material(name, v)
-            elif isinstance(v, u.StaticMesh):
-                comp.set_variable_static_mesh(name, v)
-            elif isinstance(v, u.Texture):
-                comp.set_variable_texture(name, v)
-            elif isinstance(v, u.Actor):
-                comp.set_variable_actor(name, v)
+            if typ in by_type:
+                setter, getter, convert = by_type[typ]
+                setter(bare, convert(v))
+                got = getter(bare)
+                log[name] = "set, read back %s" % (got[0] if isinstance(got, tuple) else got,)
+                continue
+            for cls, setter in ((u.MaterialInterface, comp.set_variable_material),
+                                (u.StaticMesh, comp.set_variable_static_mesh),
+                                (u.Texture, comp.set_variable_texture),
+                                (u.Actor, comp.set_variable_actor),
+                                (u.Object, comp.set_variable_object)):
+                if isinstance(v, cls):
+                    setter(bare, v)
+                    log[name] = "set (%s, no read back)" % typ
+                    break
             else:
-                comp.set_variable_object(name, v)
-            log[name] = "set"
-            if isinstance(v, (float, int)) and not isinstance(v, bool):
-                getter = comp.get_variable_float if isinstance(v, float) else comp.get_variable_int
-                got = getter(name)
-                log[name] = "set, read back %s" % (got,)
+                log[name] = "REFUSED: no setter here for a %s from a %s" % (typ, type(v).__name__)
         except Exception as exc:  # noqa: BLE001
             log[name] = "FAILED: %s" % exc
     return log
@@ -2341,7 +2439,8 @@ def console(cmd: str, pie: bool = False) -> None:
 
 
 def spawn_pooled(system, location=(0.0, 0.0, 100.0), method: str = "AUTO_RELEASE", pie: bool = True):
-    """Spawn with a pooling method chosen at spawn time (Kiraly [00:32:18]); PIE world by default."""
+    """Spawn with a pooling method chosen at spawn time (Kiraly [00:32:18]); PIE world by default.
+    Needs a PIE world: on 5.9.0 it returned None in an editor that was not playing."""
     u = _ue()
     pm = _enum(u.NCPoolMethod, POOL_METHOD_ENUM[method])
     return u.NiagaraFunctionLibrary.spawn_system_at_location(world(pie), system, u.Vector(*location),
@@ -2349,48 +2448,149 @@ def spawn_pooled(system, location=(0.0, 0.0, 100.0), method: str = "AUTO_RELEASE
 
 
 def stress_grid_place(system, n: int = 20, spacing: float = 300.0, origin=(0.0, 0.0, 100.0)) -> list:
-    """Place n x n copies (the doc's 20 x 20 test) in the editor level; returns actors."""
+    """Place n x n copies (the doc's 20 x 20 test) in the editor level; returns actors.
+    Not yet run in Unreal."""
     u = _ue()
     eas = actor_subsystem()
     return [eas.spawn_actor_from_object(system, u.Vector(*p)) for p in stress_grid(n, spacing, origin)]
 
 
+def project_to_screen(cam_loc: Sequence[float], cam_rot: Sequence[float], point: Sequence[float],
+                      width: int, height: int, hfov_deg: float = 90.0) -> Optional[Tuple[float, float]]:
+    """Pixel position of a world point for a camera (Unreal axes: X forward, Y right, Z up; rotation
+    (pitch, yaw, roll) in degrees, roll ignored; horizontal FOV as on CameraComponent). None when
+    behind the camera. Use it instead of UnrealEditorSubsystem.world_to_screen, which projects
+    through the editor viewport, whose size in an offscreen editor is not the capture's (424 x 40 on
+    5.8.3, 2038 x 1265 on 5.9.0). Run on 5.9.0."""
+    p, y = math.radians(cam_rot[0]), math.radians(cam_rot[1])
+    fwd = (math.cos(p) * math.cos(y), math.cos(p) * math.sin(y), math.sin(p))
+    right = (-math.sin(y), math.cos(y), 0.0)
+    up = (-math.sin(p) * math.cos(y), -math.sin(p) * math.sin(y), math.cos(p))
+    d = [point[i] - cam_loc[i] for i in range(3)]
+    z = sum(d[i] * fwd[i] for i in range(3))
+    if z <= 1e-6:
+        return None
+    k = (width / 2.0) / math.tan(math.radians(hfov_deg) / 2.0)
+    return (width / 2.0 + k * sum(d[i] * right[i] for i in range(3)) / z,
+            height / 2.0 - k * sum(d[i] * up[i] for i in range(3)) / z)
+
+
+def live_particles(comp):
+    """{emitter: live particle count} of a running Niagara component, read from an immediate
+    NiagaraSimCache. Count before set_paused(True): a paused component gives an empty cache, so this
+    raises RuntimeError there instead of reporting none. {} means the component is not active: it
+    has finished, or it was spawned in this same tick and has no simulation data yet (yield first).
+    It counts particles that have a Position. Run on 5.9.0 with CPU
+    emitters; GPU emitters are not yet run."""
+    u = _ue()
+    if comp.is_paused():
+        raise RuntimeError("the component is paused, its cache would be empty: count before the pause")
+    lib = u.NiagaraSimCacheFunctionLibrary
+    cache = lib.capture_niagara_sim_cache_immediate(
+        lib.create_niagara_sim_cache(comp), u.NiagaraSimCacheCreateParameters(), comp)
+    if cache is None:
+        if comp.is_active():
+            raise RuntimeError("the engine captured no NiagaraSimCache of an active component")
+        return {}
+    return {str(e): len(cache.read_position_attribute("Position", e, 0)) for e in cache.get_emitter_names()}
+
+
 def capture_ages(comp, ages: Sequence[float], out_dir: str, width: int = 1280, height: int = 720,
-                 prefix: str = "fx", settle_ticks: int = 3):
+                 prefix: str = "fx", settle_ticks: int = 2, camera=None, method: str = "advance",
+                 step: float = 1.0 / 60.0, hide: bool = False, restart: bool = True):
     """GENERATOR: deterministic capture of a Niagara component at fixed ages. Run it as a latent
     job (ue_run.run_python(..., mode="latent"): one editor tick per yield) or in a live editor with
     run_on_ticker(). Needs a rendering editor (never a commandlet or -nullrhi).
 
-    DesiredAge mode + seek, a few settle ticks, then ue_review.screenshot + wait_screenshot
-    (lead toolkit). Writes <out_dir>/<prefix>_series.json and returns {"ages", "files", "series"}.
-    Seeks longer than set_max_sim_time spill over frames; settle_ticks may need raising [verify].
-    Not yet run in Unreal."""
+    method "advance" (default): wait settle_ticks, restart, advance_simulation by round(age / step)
+    steps, count, pause, shoot. Run on 5.9.0 with and without a restart per age. In an offscreen 5.9 editor a
+    Niagara component does not tick by itself, and the older "seek" method (DesiredAge plus seek,
+    run on 5.8.3) gave frames without particles there. GPU emitters not yet run: check them in PIE.
+    Then ue_review.screenshot + wait_screenshot (lead toolkit). Writes
+    <out_dir>/<prefix>_series.json and returns {"ages", "files", "series", "inactive", "particles",
+    "continuous"}: "inactive" lists the ages at which the component was not active, so an empty frame
+    is explained; "particles" holds live_particles() per age (None with "seek", or when unreadable).
+    restart=False steps one run forward through rising ages. Use it to prove motion: with a restart
+    per age, an emitter without bDeterminism draws new random particles at each age.
+    The first picture is taken twice and the first take dropped: after a level opens it shows no
+    sprites. Keep settle_ticks at 2 or more: a restart in the same tick as an sg.EffectsQuality change
+    also gives an empty picture (both on 5.9.0).
+    Pass camera= a CameraActor: the shot renders through it at width x height; without it the shot
+    follows the editor viewport, whose size and view the job does not control.
+    hide=True hides the component for the whole series: the clean plates. set_rendering_enabled(False)
+    does not do that here, because each age restarts the system and the restart draws again."""
     import ue_review  # <skills>/scenario-unreal-expert/scripts
     u = _ue()
+    if not restart and (method != "advance" or list(ages) != sorted(ages)):
+        raise ValueError("restart=False needs method 'advance' and rising ages")
     os.makedirs(out_dir, exist_ok=True)
-    comp.set_age_update_mode(_enum(u.NiagaraAgeUpdateMode, ("DESIRED_AGE",)))
-    comp.set_can_render_while_seeking(False)
-    comp.reset_system()
-    files = []
-    for i, age in enumerate(ages):
-        comp.seek_to_desired_age(float(age))
+    if method == "seek":
+        comp.set_age_update_mode(_enum(u.NiagaraAgeUpdateMode, ("DESIRED_AGE",)))
+        comp.set_can_render_while_seeking(False)
+        comp.reset_system()
+    elif method == "advance":
+        comp.set_age_update_mode(_enum(u.NiagaraAgeUpdateMode, ("TICK_DELTA_TIME",)))
+    else:
+        raise ValueError("method is 'advance' or 'seek', not %r" % method)
+    files, inactive, particles, done = [], [], [], 0
+    was_visible = comp.is_visible()
+    if hide:
+        comp.set_visibility(False)
+    try:
         for _ in range(int(settle_ticks)):
-            yield
-        path = os.path.join(out_dir, "%s_%02d_%0.3fs.png" % (prefix, i, float(age)))
-        req = ue_review.screenshot(path, width, height)
-        got = yield from ue_review.wait_screenshot(req)
-        files.append(got)
+            yield                           # a component spawned in this tick has nothing to step yet
+        for i, age in enumerate(ages):
+            count = None
+            if method == "seek":
+                comp.seek_to_desired_age(float(age))
+            else:
+                comp.set_paused(False)
+                if restart or i == 0:
+                    comp.reinitialize_system()
+                    comp.activate(True)
+                    done = 0
+                ticks = int(float(age) / float(step) + 0.5)
+                if ticks > done:
+                    comp.advance_simulation(ticks - done, float(step))
+                    done = ticks
+                try:
+                    count = live_particles(comp)
+                except Exception:
+                    pass                    # the frame is still good: None says "not counted"
+                comp.set_paused(True)
+            particles.append(count)
+            for _ in range(int(settle_ticks)):
+                yield
+            if not comp.is_active():
+                inactive.append(float(age))
+            if i == 0:
+                # 5.9.0: the first picture after a level opens shows no sprites, whatever the wait
+                warm = os.path.join(out_dir, prefix + "_warmup.png")
+                yield from ue_review.wait_screenshot(ue_review.screenshot(warm, width, height, camera=camera))
+                if os.path.isfile(warm):
+                    os.remove(warm)
+            path = os.path.join(out_dir, "%s_%02d_%0.3fs.png" % (prefix, i, float(age)))
+            req = ue_review.screenshot(path, width, height, camera=camera)
+            got = yield from ue_review.wait_screenshot(req)
+            files.append(got)
+    finally:
+        if hide:
+            comp.set_visibility(was_visible)
+        if method == "advance":
+            comp.set_paused(False)
     series = os.path.join(out_dir, prefix + "_series.json")
-    with open(series, "w") as fh:
-        json.dump({"ages": list(ages), "files": files}, fh, indent=1)
-    return {"ages": list(ages), "files": files, "series": series}
+    with open(series, "w", encoding="utf-8") as fh:
+        json.dump({"ages": list(ages), "files": files, "inactive": inactive, "particles": particles,
+                   "continuous": not restart}, fh, indent=1)
+    return {"ages": list(ages), "files": files, "series": series, "inactive": inactive,
+            "particles": particles, "continuous": not restart}
 
 
 def run_on_ticker(gen, on_done=None):
     """Drive a latent generator (capture_ages, a latent job's main) in a LIVE editor reached through
     Epic's MCP server or ue_remote.PythonRemote, one tick per yield; a number yielded means seconds
     to wait. on_done(value or exception) is called at the end. Returns the ticker handle.
-    ue_run's latent mode does the same for headless-launched editors. Not yet run in Unreal."""
+    ue_run's latent mode does the same for headless-launched editors. Run on 5.9.0 from execute_python."""
     import time as _time
     u = _ue()
     st = {"wake": 0.0, "handle": None}
@@ -2418,7 +2618,7 @@ def run_on_ticker(gen, on_done=None):
 
 
 TEXTURE_ROLE_SETTINGS = {
-    # role: (srgb, compression candidates, lod group candidates). Enum member names [verify].
+    # role: (srgb, compression candidates, lod group candidates). Names run on 5.9.0.
     "mask": (False, ("TC_MASKS",), ("TEXTUREGROUP_EFFECTS",)),
     "erosion": (False, ("TC_GRAYSCALE", "TC_MASKS"), ("TEXTUREGROUP_EFFECTS",)),
     "color": (True, ("TC_DEFAULT",), ("TEXTUREGROUP_EFFECTS",)),
@@ -2429,7 +2629,7 @@ TEXTURE_ROLE_SETTINGS = {
 
 def import_textures(files: Sequence[str], dest: str) -> list:
     """Headless import with AssetImportTask + AssetTools.import_asset_tasks (doc-listed); returns
-    imported objects (AssetImportTask.get_objects, since `result` is deprecated). Not yet run."""
+    imported objects (AssetImportTask.get_objects, since `result` is deprecated). Run on 5.9.0."""
     u = _ue()
     tasks = []
     for f in files:
@@ -2452,7 +2652,7 @@ def import_textures(files: Sequence[str], dest: str) -> list:
 
 def apply_texture_settings(tex, role: str, max_size: int = 0) -> Dict[str, str]:
     """Big source, small in engine: sRGB off for masks, Effects group, compression by role, and a
-    Maximum Texture Size cap (Trumpler [00:18:14]; 5.8 texture doc). Not yet run in Unreal."""
+    Maximum Texture Size cap (Trumpler [00:18:14]). Run on 5.9.0."""
     u = _ue()
     srgb, comp, group = TEXTURE_ROLE_SETTINGS[role]
     log: Dict[str, str] = {}
@@ -2474,17 +2674,17 @@ def apply_texture_settings(tex, role: str, max_size: int = 0) -> Dict[str, str]:
 # ---------------------------------------------------------------- Chaos (in editor)
 
 def gc_facts(gc, path: str = "") -> Dict[str, Any]:
-    """Facts for gc_verdict from a GeometryCollection asset (doc-listed editor properties)."""
+    """Facts for gc_verdict from a GeometryCollection asset. Run on 5.9.0."""
     thr = _get(gc, "damage_threshold") or []
     rp = _get(gc, "root_proxy_data")
-    rp_meshes = _get(rp, "proxy_meshes") if rp is not None else None   # struct field [verify]
+    rp_meshes = _get(rp, "proxy_meshes") if rp is not None else None
     pm = _get(gc, "physics_material")
     density = None
     tensile = None
     if pm is not None:
         d = _get(pm, "density")
         density = float(d) if d is not None else None
-        st = _get(pm, "strength")                          # FPhysicalMaterialStrength [verify]
+        st = _get(pm, "strength")                          # FPhysicalMaterialStrength
         ts = _get(st, "tensile_strength") if st is not None else None
         tensile = float(ts) if ts is not None else None
     df = None
@@ -2504,7 +2704,11 @@ def gc_facts(gc, path: str = "") -> Dict[str, Any]:
         "maximum_sleep_time": str(_get(gc, "maximum_sleep_time")),
         "removal_duration": str(_get(gc, "removal_duration")),
         "damage_threshold": [float(x) for x in thr],
-        "levels": _get(gc, "max_cluster_level"),
+        # max_cluster_level is the CAP on damage levels (default 100), not the fracture depth;
+        # the real level count is not readable from the Python class, so levels stays
+        # None unless the caller knows it (Fracture Mode outliner or the Dataflow graph).
+        "max_cluster_level": _get(gc, "max_cluster_level"),
+        "levels": None,
         "use_size_specific_damage_threshold": _get(gc, "use_size_specific_damage_threshold"),
         "damage_model": str(_get(gc, "damage_model")),
         "cluster_connection_type": str(_get(gc, "cluster_connection_type")),
@@ -2523,9 +2727,9 @@ def harden_gc(gc, settings: Dict[str, Any], save: bool = True) -> Dict[str, str]
     enable_nanite_fallback, strip_on_cook, damage_threshold (list), use_size_specific_damage_threshold,
     use_material_damage_modifiers, remove_on_max_sleep, maximum_sleep_time (min, max),
     removal_duration (min, max), slow_moving_as_sleeping, slow_moving_velocity_threshold,
-    physics_material (path), root_proxy_meshes (paths), custom_renderer_class (name) [verify].
+    physics_material (path), root_proxy_meshes (paths), custom_renderer_class (name, or a /Script/ path).
     Per-bone data (anchors, Remove on Break, one-way debris levels) is NOT on this class: Dataflow
-    or Fracture Mode. Not yet run in Unreal."""
+    or Fracture Mode. Every key above run on 5.9.0."""
     u = _ue()
     log: Dict[str, str] = {}
     s = dict(settings)
@@ -2547,15 +2751,22 @@ def harden_gc(gc, settings: Dict[str, Any], save: bool = True) -> Dict[str, str]
     if meshes:
         try:
             proxy = u.GeometryCollectionProxyMeshData()
-            _set(proxy, "proxy_meshes", [load(m) for m in meshes], log)   # field name [verify]
+            _set(proxy, "proxy_meshes", [load(m) for m in meshes], log)
             _set(gc, "root_proxy_data", proxy, log)
         except Exception as exc:  # noqa: BLE001
             log["root_proxy_data"] = "FAILED: %s" % exc
     rclass = s.pop("custom_renderer_class", None)
     if rclass:
         cls = getattr(u, rclass, None)
+        if cls is None and hasattr(u, "load_class"):
+            # GeometryCollectionRootProxyRenderer is no Python type (5.8.3, 5.9.0): load it by class path
+            path = rclass if rclass.startswith("/") else "/Script/GeometryCollectionEngine." + rclass
+            try:
+                cls = u.load_class(None, path)
+            except Exception:  # noqa: BLE001  # unknown path: reported below
+                cls = None
         if cls is None:
-            log["custom_renderer_type"] = "FAILED: unreal.%s not found [verify]" % rclass
+            log["custom_renderer_type"] = "FAILED: class %s not found [verify]" % rclass
         else:
             _set(gc, "custom_renderer_type", cls, log)
     for k, v in s.items():
@@ -2566,7 +2777,7 @@ def harden_gc(gc, settings: Dict[str, Any], save: bool = True) -> Dict[str, str]
 
 
 def audit_gc(root: str = "/Game", recursive: bool = True, placements: Optional[Dict[str, int]] = None) -> List[Dict[str, Any]]:
-    """Every GeometryCollection under root with facts and verdict. Headless-capable. Not yet run."""
+    """Every GeometryCollection under root with facts and verdict. Run on 5.9.0."""
     u = _ue()
     eas = asset_subsystem()
     rows = []
@@ -2582,11 +2793,16 @@ def audit_gc(root: str = "/Game", recursive: bool = True, placements: Optional[D
 
 def texture_facts(tex, path: str = "", role: Optional[str] = None, needed_size: Optional[int] = None) -> Dict[str, Any]:
     """Facts for texture_verdict from a Texture2D (editor properties srgb, lod_group,
-    compression_settings, max_texture_size; size getters [verify]). Role from the name when not
-    given (texture_role_from_name). Works on any object with get_editor_property. Not yet run in Unreal."""
+    compression_settings, max_texture_size; size getters). Role from the name when not
+    given (texture_role_from_name). Works on any object with get_editor_property. Run on 5.9.0."""
     name = path.rsplit("/", 1)[-1] if path else (tex.get_name() if hasattr(tex, "get_name") else "")
     w = h = 0
-    for gx, gy in (("blueprint_get_size_x", "blueprint_get_size_y"), ("get_size_x", "get_size_y")):
+    try:   # the plain getters answer 32x32 while the texture compiles (5.9.0)
+        built = tex.blueprint_get_built_texture_size()
+        w, h = int(built.x), int(built.y)
+    except Exception:  # noqa: BLE001
+        pass
+    for gx, gy in () if w and h else (("blueprint_get_size_x", "blueprint_get_size_y"), ("get_size_x", "get_size_y")):
         fx, fy = getattr(tex, gx, None), getattr(tex, gy, None)
         if fx and fy:
             try:
@@ -2602,8 +2818,8 @@ def texture_facts(tex, path: str = "", role: Optional[str] = None, needed_size: 
 
 def audit_vfx_textures(root: str = "/Game/VFX", recursive: bool = True) -> List[Dict[str, Any]]:
     """Every Texture2D under root: facts plus texture_verdict (masks sRGB off, TEXTUREGROUP_Effects,
-    power of two, big sources capped in engine; Trumpler [00:18:14]-[00:20:05]). Headless-capable.
-    Not yet run in Unreal."""
+    power of two, big sources capped in engine; Trumpler [00:18:14]-[00:20:05]).
+    Run on 5.9.0."""
     u = _ue()
     eas = asset_subsystem()
     rows = []
@@ -2621,12 +2837,14 @@ def enable_break_events(gc_comp, breaks: bool = True, collisions: bool = False, 
     """Component half of the event wiring Niagara needs to read Chaos breaks (Xiao Yue zFiHDRREv7E
     [00:08:42]): break (and optional collision, removal) notification on the GC component. The
     project half, Chaos data generation in Project Settings, is a GUI or DefaultEngine.ini edit
-    [setting name verify]. Setter and property names [verify]. Not yet run in Unreal."""
+    [setting name verify]. Setters run on 5.9.0 on a placed component; the event itself needs PIE."""
     log: Dict[str, str] = {}
     for flag, on in (("breaks", breaks), ("collisions", collisions), ("removals", removals)):
         if not on:
             continue
-        setter = getattr(gc_comp, "set_notify_" + flag, None)
+        # the collision setter is the primitive component's own
+        setter = getattr(gc_comp, "set_notify_" + flag, None) or (
+            getattr(gc_comp, "set_notify_rigid_body_collision", None) if flag == "collisions" else None)
         if setter is not None:
             try:
                 setter(True)
@@ -2639,8 +2857,8 @@ def enable_break_events(gc_comp, breaks: bool = True, collisions: bool = False, 
 
 
 def export_static_mesh_obj(mesh, out_path: str) -> str:
-    """Export a Static Mesh to OBJ for mesh_watertight_check (AssetExportTask [verify exporter
-    selection in 5.8]). Not yet run in Unreal."""
+    """Export a Static Mesh to OBJ for mesh_watertight_check (AssetExportTask). Run on 5.9.0: the
+    exporter also writes <name>_Internal.obj and <name>_UV1.obj next to it."""
     u = _ue()
     task = u.AssetExportTask()
     task.set_editor_property("object", mesh)
@@ -2657,8 +2875,8 @@ def export_static_mesh_obj(mesh, out_path: str) -> str:
 def apply_strain(gc_comp, location, strain: float, radius: float = 100.0, item_index: int = -1,
                  breaking_velocity=None, propagation_depth: int = 1, propagation_factor: float = 1.0) -> Dict[str, str]:
     """PIE test hit without a projectile: Apply External Strain then Apply Breaking Linear Velocity
-    (Van Allen [00:29:29]; quickstart Radius 100, depth 1, factor 1). Python method names and argument
-    order are [verify]; the function tries candidates and logs. Not yet run in Unreal."""
+    (Van Allen [00:29:29]; quickstart Radius 100, depth 1, factor 1). The calls were
+    accepted on 5.9.0 on a component placed in the editor level; a break in PIE is not yet run."""
     u = _ue()
     log: Dict[str, str] = {}
     loc = u.Vector(*location) if isinstance(location, (tuple, list)) else location
@@ -2689,7 +2907,7 @@ def apply_strain(gc_comp, location, strain: float, radius: float = 100.0, item_i
 # ---------------------------------------------------------------- probe
 
 def probe() -> Dict[str, Any]:
-    """Record the names this skill marks [verify]. Run first (job_00_vfx_probe.py)."""
+    """Record the names this skill marks [verify]. Run first. Run on 5.9.0."""
     u = _ue()
     rep: Dict[str, Any] = {"engine": u.SystemLibrary.get_engine_version()}
     rep["classes"] = sorted(n for n in dir(u) if any(k in n for k in (

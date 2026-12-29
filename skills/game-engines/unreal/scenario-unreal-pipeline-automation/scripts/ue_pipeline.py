@@ -1,15 +1,18 @@
 #!/usr/bin/env python3
 """
-ue_pipeline: the pipeline TD layer of the Unreal Engine 5.8 agent team
+ue_pipeline: the pipeline TD layer of the Unreal Engine agent team (5.9 first, 5.8 supported)
 (skill scenario-unreal-pipeline-automation). Import policy, naming, asset-class rules (Nanite,
 collision, LODs), material instance assignment, Python EditorValidators, reports, test and
 build command lines, log parsing.
 
-STATUS (2026-09-24): the PURE layer ran offline under python3 (tests in
-tests/code/unreal-pipeline-automation/). Every IN-EDITOR function is NOT YET RUN IN UNREAL:
-Unreal Engine was not installed when this was written. Names marked [verify] come from notes,
-older versions or inference; UNREAL_API lists every engine name this module touches, and
-tests/code/unreal-pipeline-automation/in_engine/first_run_checks.py checks them in the editor.
+STATUS (2026-12-28): the PURE layer runs offline under python3. Run on UE 5.9.0 as commandlet jobs:
+preset, import (FBX, GLB, a broken file), textures, instances, class rules, facts, validators,
+validate_paths, redirector query, the contact sheet, DataValidation, cook, BuildCookRun for Mac,
+Python automation tests. Run on 5.9.0 in an open editor: the file_materials route, an existing preset
+kept. Run on 5.8.3 too: the import path. [not yet run]: overwriting an existing preset, Gauntlet, the
+batch processor, checkout under Perforce. UNREAL_API lists every engine name this module touches;
+api_presence() checks them. Absent on 5.8.3 and 5.9.0: AutomationScheduler until the
+PythonAutomationTest plugin is on, StaticMeshEditorSubsystem in a commandlet.
 
 Builds on the lead skill's toolkit (<skills>/scenario-unreal-expert/scripts): ue_env.find_engine,
 ue_run.run_python / run_commandlet / run_uat / build_buildcookrun / scan_log / result, and,
@@ -24,8 +27,8 @@ PURE (python3 anywhere, and inside Unreal)
               read_material_sidecar(), project_path_problems()
   plan        plan_imports() (sha1 and import-policy changes -> reimport), stage_plan(),
               publish_diff(), manifest_from_records()
-  policy      PROP_PIPELINE_SETTINGS, pipeline_settings() (post-import MI route or Interchange's
-              own MI route, vertex colour), EnumRef, PathRef
+  policy      PROP_PIPELINE_SETTINGS, pipeline_settings() (post-import MI route, Interchange's own
+              MI route or the file's own materials; vertex color), EnumRef, PathRef
   rules       ASSET_CLASSES, classify(), nanite_decision(), collision_decision(),
               lod_decision(), mesh_rules(), pipeline_stack_problems(), frame_camera()
   validation  ISSUES, DEFAULT_RULES, validate_mesh_facts(), validate_texture_facts(),
@@ -39,20 +42,21 @@ PURE (python3 anywhere, and inside Unreal)
               validation_messages(), job_verdict()
   config      ini_set(), zen_ci_patch()
   (also pure) normalize_role(), texture_params(), role_settings(), prefix_for()
-IN-EDITOR (need the `unreal` module; NOT YET RUN IN UNREAL)
-  api_presence(), ensure_pipeline_preset(), describe_pipeline(), interchange_fbx_flags(),
-  import_source(), apply_texture_role(), create_material_instance(), assign_materials(),
-  apply_mesh_rules(), mesh_facts(), texture_facts(), register_validators(), engine_validate(),
-  validate_paths(), redirectors_under(), run_import_plan()
+IN-EDITOR (need the `unreal` module; run on 5.9.0)
+  api_presence(), ensure_pipeline_preset(), describe_pipeline(), default_stack(),
+  pipeline_builds_hull(), interchange_fbx_flags(), import_source(), apply_texture_role(),
+  create_material_instance(), assign_materials(), apply_mesh_rules(), mesh_facts(), texture_facts(),
+  register_validators(), engine_validate(), validate_paths(), redirectors_under(), run_import_plan()
 CLI (python3): plan | diff | package | problems | compare-launcher | parse-uat |
                automation-report | verdict
 Jobs inside Unreal: scripts/ue_pipeline_job.py (through ue_run.run_python) and
 scripts/ue_contact_sheet_job.py (mode="latent").
 """
 
-__version__ = "0.1"  # Unreal Engine Expert Skills v0.1 (2026-09-24; includes the refactor after the U8 grade)
+__version__ = "0.3.0"  # 2026-12-28, Unreal Engine 5.9
 
 import csv
+import glob
 import hashlib
 import json
 import math
@@ -64,6 +68,7 @@ import sys
 import time
 import traceback
 import unicodedata
+from urllib.parse import unquote
 
 _HERE = os.path.dirname(os.path.abspath(__file__))
 _LEAD = os.path.join(os.path.dirname(os.path.dirname(_HERE)), "scenario-unreal-expert", "scripts")
@@ -97,7 +102,7 @@ def read_json(path):
 # =================================================================================== naming
 # Epic: "Recommended Asset Naming Conventions" (5.8 doc). Allar: Gamemakin UE style guide.
 # Values are tuples of accepted prefixes. Keys are Unreal class names as get_class().get_name()
-# returns them [verify for Blueprint subclasses]. "(added)" entries extend a table by analogy.
+# returns them [not yet run: for Blueprint subclasses]. "(added)" entries extend a table by analogy.
 CONVENTIONS = {
     "epic": {
         "source": "Epic, Recommended Asset Naming Conventions (5.8)",
@@ -158,7 +163,7 @@ PACK_ALIASES = {"ARM": "ORM"}
 TEXTURE_EXTS = (".png", ".tga", ".tif", ".tiff", ".exr", ".jpg", ".jpeg", ".psd", ".hdr")
 
 # (compression, srgb, lod_group) per role; enum member names on unreal.TextureCompressionSettings
-# and unreal.TextureGroup [verify]. Base color and emissive sRGB on, everything else linear.
+# and unreal.TextureGroup [not yet run]. Base color and emissive sRGB on, everything else linear.
 ROLE_SETTINGS = {
     "base_color": ("TC_DEFAULT", True, "TEXTUREGROUP_WORLD"),
     "emissive": ("TC_DEFAULT", True, "TEXTUREGROUP_WORLD"),
@@ -264,17 +269,17 @@ def check_name(name, class_name, convention="epic", folder=None, project_root=No
     if last.isdigit() and len(last) != 2:
         out.append(_issue("N03", "warning", "%s: numeric variants are two digits from 01 (Allar 1.1)" % name))
     if class_name == "Texture2D" and texture_role(name) is None:
-        out.append(_issue("N04", "warning", "%s has no recognised texture suffix (_D _N _ORM ...)" % name))
+        out.append(_issue("N04", "warning", "%s has no recognized texture suffix (_D _N _ORM ...)" % name))
     if project_root and folder and not (folder + "/").startswith(project_root.rstrip("/") + "/"):
         out.append(_issue("F01", "error", "%s is outside the project folder %s (Allar 2.2)" % (folder, project_root)))
     return out
 
 
 def project_path_problems(path):
-    """Spaces or non-ASCII in the project path (Allar 2.1; the deltas list it as [verify] for UAT)."""
+    """Spaces or non-ASCII in the project path (Allar 2.1; the deltas list it as [not yet run] for UAT)."""
     out = []
     if " " in path:
-        out.append("project path contains spaces: keep the .uproject in a path without spaces [verify impact]")
+        out.append("project path contains spaces: keep the .uproject in a path without spaces [not yet run: impact]")
     try:
         path.encode("ascii")
     except UnicodeEncodeError:
@@ -294,6 +299,48 @@ def file_sha1(path, block=1 << 20):
     return h.hexdigest()
 
 
+def gltf_files(path):
+    """Files a .gltf or .glb names beside itself: {"buffers": [relative path], "images": [...]}.
+    Embedded data, URLs, missing files and paths outside its folder are left out. Pure."""
+    out = {"buffers": [], "images": []}
+    try:
+        with open(path, "rb") as f:
+            head = f.read(20)
+            if head[:4] == b"glTF":
+                data = f.read(int.from_bytes(head[12:16], "little"))
+            else:
+                data = head + f.read()
+        doc = json.loads(data.decode("utf-8-sig"))
+    except (OSError, ValueError):
+        return out
+    base = os.path.dirname(os.path.abspath(path))
+    for group in out:
+        for entry in (doc.get(group) or []) if isinstance(doc, dict) else []:
+            uri = (entry or {}).get("uri") or ""
+            if not uri or re.match(r"[A-Za-z][A-Za-z0-9+.-]*:", uri):
+                continue
+            rel = os.path.normpath(unquote(uri))
+            if os.path.isabs(rel) or rel.split(os.sep)[0] == os.pardir or not os.path.isfile(os.path.join(base, rel)):
+                continue
+            if rel not in out[group]:
+                out[group].append(rel)
+    return out
+
+
+def _mesh_sha1(path, own_textures=()):
+    """sha1 of a mesh file; for glTF, of the file and the files it names, without own_textures (the
+    ones the plan imports and hashes by themselves)."""
+    own = file_sha1(path)
+    named = gltf_files(path) if path.lower().endswith((".gltf", ".glb")) else {}
+    d = os.path.dirname(os.path.abspath(path))
+    skip = {os.path.normcase(os.path.abspath(t)) for t in own_textures}
+    files = [os.path.join(d, rel) for group in named.values() for rel in group]
+    files = [f for f in files if os.path.normcase(f) not in skip]
+    if not files:
+        return own
+    return hashlib.sha1("|".join([own] + [file_sha1(f) for f in files]).encode()).hexdigest()
+
+
 MESH_EXTS = (".fbx", ".usd", ".usda", ".usdc", ".usdz", ".glb", ".gltf", ".obj", ".abc")
 SKIP_DIRS = ("archive", "versions", "fixed", "__pycache__", ".git")
 
@@ -302,7 +349,7 @@ def scan_sources(root, exts=MESH_EXTS, skip_dirs=SKIP_DIRS, hash_files=True):
     """Mesh files under root with their textures, sidecars and sha1. Pure file work.
 
     Each entry: {path, stem, ext, rel_dir, category, sha1, bytes, textures: {role: path},
-    material_sidecar, dcc_settings}. category = first folder under root ('' at the top).
+    material_sidecar, sidecar_sha1, dcc_settings}. category = first folder under root ('' at the top).
     Textures: files next to the mesh named <stem>_<ROLE>.<ext>. Sidecars: <stem>.materials.json
     (slots and channels, Bardoux MjjkWH0eT3U [00:06:30]) and Maya's <file>.settings.json."""
     out = []
@@ -329,9 +376,10 @@ def scan_sources(root, exts=MESH_EXTS, skip_dirs=SKIP_DIRS, hash_files=True):
             out.append({
                 "path": p, "stem": stem, "ext": ext.lower(), "rel_dir": rel,
                 "category": rel.split(os.sep)[0] if rel else "",
-                "sha1": file_sha1(p) if hash_files else None, "bytes": os.path.getsize(p),
+                "sha1": _mesh_sha1(p, tex.values()) if hash_files else None, "bytes": os.path.getsize(p),
                 "textures": tex,
                 "material_sidecar": os.path.join(d, side) if side else None,
+                "sidecar_sha1": file_sha1(os.path.join(d, side)) if (side and hash_files) else None,
                 "dcc_settings": os.path.join(d, dcc) if dcc else None,
             })
     return out
@@ -415,8 +463,10 @@ def plan_imports(sources, dest_root, convention="epic", category_map=None, previ
     AssetImportTask.destination_name, 5.8 API). One folder per asset under
     dest_root/<Category>/<Base>[_NN] (Allar: no type folders). Returns
     {"items": [...], "rejected": [...], "meta": {...}}. Item action: import (new), reimport
-    (sha1 changed, or import policy changed), skip (unchanged), handoff (skeletal or
-    animation: scenario-unreal-animation).
+    (a source or the import policy changed, or the last import broke off), recheck (unchanged, but
+    its last run ended with errors: validated again, nothing rewritten), skip (unchanged), handoff
+    (skeletal or animation: scenario-unreal-animation). "changed" on a reimport names the assets
+    whose source changed; None means all of them.
 
     policy: a version string for the import policy (for example "PL_PropsImport@3"). An asset
     keeps the pipeline stack it was imported with and reimport reuses it (Interchange doc,
@@ -465,7 +515,8 @@ def plan_imports(sources, dest_root, convention="epic", category_map=None, previ
             name = asset_name("Texture2D", base, variant, suffix, convention)
             if name not in tex_names:
                 tex_names.add(name)
-                textures.append({"source": path, "role": role, "slot": slot, "name": name})
+                textures.append({"source": path, "role": role, "slot": slot, "name": name,
+                                 "sha1": file_sha1(path) if s.get("sha1") and os.path.isfile(path) else None})
         for slot, ch in sorted(side_slots.items()):
             for role, p in sorted(ch.items()):
                 add_tex(p, role, slot)
@@ -475,18 +526,12 @@ def plan_imports(sources, dest_root, convention="epic", category_map=None, previ
         mi = {slot: asset_name("MaterialInstanceConstant", base, variant,
                                (base_name(slot, strip=())[0] if multi else None), convention)
               for slot in slots} or {"*": asset_name("MaterialInstanceConstant", base, variant, convention=convention)}
-        old = prev.get(os.path.basename(s["path"])) or prev.get(key) or {}
-        reason = None
+        old = prev.get(key) or prev.get(os.path.basename(s["path"])) or {}
+        if old.get("mesh_path") not in (None, key):
+            old = {}                                   # same file name in another folder, or a new destination
+        action, reason, changed = _diff_action(old, mesh, s.get("sha1"), s.get("sidecar_sha1"), textures, policy)
         if kind != "static":
-            action = "handoff"
-        elif not old:
-            action = "import"
-        elif old.get("sha1") != s.get("sha1"):
-            action, reason = "reimport", "source changed"
-        elif policy is not None and old.get("policy") != policy:
-            action, reason = "reimport", "import policy %s -> %s" % (old.get("policy"), policy)
-        else:
-            action = "skip"
+            action, reason, changed = "handoff", None, None
         issues = check_name(mesh, cls, convention, folder, project_root)
         if settings is not None:
             issues += sidecar_issues(settings)
@@ -495,11 +540,11 @@ def plan_imports(sources, dest_root, convention="epic", category_map=None, previ
         if dcc.get("status") in ("fail", "error", "crash", "timeout"):
             issues.append(_issue("D07", "error", "the DCC batch reported %s for this export" % dcc["status"]))
         items.append({
-            "source": s["path"], "sha1": s.get("sha1"), "kind": kind, "category": category,
+            "source": s["path"], "sha1": s.get("sha1"), "sidecar_sha1": s.get("sidecar_sha1"), "kind": kind, "category": category,
             "base": base, "variant": variant, "folder": folder, "mesh_name": mesh,
             "mesh_path": folder + "/" + mesh, "textures": textures, "material_instances": mi,
             "slots": side.get("slots") or {}, "normal_convention": side.get("normal_convention", "directx"),
-            "asset_class": side.get("asset_class"), "action": action, "reason": reason,
+            "asset_class": side.get("asset_class"), "action": action, "reason": reason, "changed": changed,
             "policy": policy, "issues": issues,
         })
     return {"items": items, "rejected": rejected,
@@ -508,17 +553,44 @@ def plan_imports(sources, dest_root, convention="epic", category_map=None, previ
                      "created": time.strftime("%Y-%m-%dT%H:%M:%S"), "count": len(items)}}
 
 
+def _diff_action(old, mesh_name, sha1, sidecar_sha1, textures, policy):
+    """(action, reason, changed) of one source against its manifest entry. Pure. An entry that
+    failed before anything was imported (I04) stays an import, which never replaces an asset."""
+    failed = old.get("status") == "fail"
+    if not old or (failed and not old.get("imported")):
+        return "import", ("the last run imported nothing" if old else None), None
+    if failed and not old.get("complete"):
+        return "reimport", "the last import broke off", None
+    if policy is not None and old.get("policy") != policy:
+        return "reimport", "import policy %s -> %s" % (old.get("policy"), policy), None
+    if "textures" not in old:
+        return "reimport", "the manifest has no texture hashes", None
+    now = {t["name"]: t["sha1"] for t in textures}
+    if old.get("sidecar_sha1") != sidecar_sha1 or set(now) != set(old["textures"]):
+        return "reimport", "material sidecar or texture set changed", None
+    changed = ([mesh_name] if old.get("sha1") != sha1 else []) + sorted(n for n in now if now[n] != old["textures"][n])
+    if changed:
+        return "reimport", "source changed: " + ", ".join(changed), changed
+    return ("recheck", "the last run ended with errors", []) if failed else ("skip", None, [])
+
+
 def stage_plan(plan, staging_dir):
     """Copy each source to staging_dir/<Base>/<target name><ext> so the importer's
     "use source name" gives the planned asset name and no rename (redirector) is needed [added,
     verify with Interchange]. Sources are never written. Returns the plan with item['staged']
-    and texture['staged']. Pure file work."""
+    and texture['staged']. Files a glTF names beside itself are copied under their own names.
+    Pure file work."""
     for it in plan["items"]:
         if it["action"] in ("skip", "handoff"):
             continue
         d = os.path.join(staging_dir, it["base"] + ("_" + it["variant"] if it["variant"] else ""))
         os.makedirs(d, exist_ok=True)
         it["staged"] = _copy_if_changed(it["source"], os.path.join(d, it["mesh_name"] + os.path.splitext(it["source"])[1]))
+        if it["source"].lower().endswith((".gltf", ".glb")):
+            for rel in sum(gltf_files(it["source"]).values(), []):
+                dst = os.path.join(d, rel)
+                os.makedirs(os.path.dirname(dst), exist_ok=True)
+                _copy_if_changed(os.path.join(os.path.dirname(os.path.abspath(it["source"])), rel), dst)
         for t in it["textures"]:
             if os.path.isfile(t["source"]):
                 t["staged"] = _copy_if_changed(t["source"], os.path.join(d, t["name"] + os.path.splitext(t["source"])[1]))
@@ -534,18 +606,23 @@ def _copy_if_changed(src, dst):
 
 
 def manifest_from_records(records):
-    """{source file name: {sha1, mesh_path, status, policy}} for the next run's reimport diff."""
+    """What the next run's plan compares with: {source file name: {sha1, sidecar_sha1, textures:
+    {asset name: sha1}, mesh_path, status, policy, imported, complete}}. A second source with the
+    same file name is stored under its mesh path."""
     man = {}
+    keys = ("sha1", "sidecar_sha1", "textures", "mesh_path", "status", "policy", "imported", "complete")
     for r in records:
         if r.get("source"):
-            man[os.path.basename(r["source"])] = {"sha1": r.get("sha1"), "mesh_path": r.get("mesh_path"),
-                                                  "status": r.get("status"), "policy": r.get("policy")}
+            name = os.path.basename(r["source"])
+            entry = {k: r.get(k) for k in keys if k != "textures" or r.get(k) is not None}
+            man[r.get("mesh_path") or r["source"] if name in man else name] = entry
     return man
 
 
 def publish_diff(old, new, hash_key="sha1"):
     """added / modified / removed / unchanged between two manifests (same semantics as
-    scenario-maya-pipeline-scripting's publish_diff, Borderlands lfWkJrkhd2U [00:24:23])."""
+    scenario-maya-pipeline-scripting's publish_diff, Borderlands lfWkJrkhd2U [00:24:23]). It compares
+    one hash per source: a texture-only change shows in plan_imports, not here."""
     o, n = old or {}, new or {}
     both = set(o) & set(n)
     return {"added": sorted(set(n) - set(o)), "removed": sorted(set(o) - set(n)),
@@ -556,7 +633,7 @@ def publish_diff(old, new, hash_key="sha1"):
 # =================================================================================== rules
 # Asset classes. lod_group values are the engine LOD groups listed by the Interchange import
 # reference (Small Prop, Large Prop, Level Architecture, Foliage, Deco, High Detail, Vista);
-# their FName spellings are [verify]. Collision kinds and every threshold are project defaults
+# their FName spellings are [not yet run]. Collision kinds and every threshold are project defaults
 # [added]: change them in the plan, not in code.
 ASSET_CLASSES = {
     "prop_small": {"lod_group": "SmallProp", "collision": "kdop26", "min_lods": 3},
@@ -568,7 +645,7 @@ ASSET_CLASSES = {
     "vista": {"lod_group": "Vista", "collision": "none", "min_lods": 2},
 }
 SMALL_PROP_MAX_CM = 150.0      # [added] project default: largest extent of a "small" prop
-DECOMPOSITION = {"hull_count": 4, "max_hull_verts": 16, "hull_precision": 100000}  # editor dialog defaults [verify]
+DECOMPOSITION = {"hull_count": 4, "max_hull_verts": 16, "hull_precision": 100000}  # editor dialog defaults [not yet run]
 NANITE_BLEND_MODES = ("BLEND_OPAQUE", "BLEND_MASKED")  # Nanite doc: Opaque and Masked only
 
 
@@ -623,11 +700,18 @@ def nanite_decision(info, target=None, min_tris=None):
     return {"nanite": True, "reasons": reasons, "warnings": warnings, "set_fallback": True}
 
 
-def collision_decision(asset_class, custom_collision_count=0, extent_cm=None):
+def collision_decision(asset_class, custom_collision_count=0, extent_cm=None, fallback_hull=False):
     """Which simple collision to keep or create. DCC collision (UCX_/UBX_/UCP_/USP_ named meshes,
     Interchange "Import Collision According to Mesh Name") always wins. Pure.
+    fallback_hull: the import pipeline builds a hull when the file has no UCX_ meshes
+    (pipeline_builds_hull; None = unknown). Then a count above 0 cannot tell DCC collision from
+    that hull: the shapes are kept and flagged "unsure" (C02), never replaced.
     Returns {"action": keep|box|kdop26|decomposition|none, "reason"}."""
     if custom_collision_count and custom_collision_count > 0:
+        if fallback_hull is not False:
+            return {"action": "keep", "unsure": True,
+                    "reason": "%d primitive(s): DCC collision or the importer's fallback hull; import with "
+                              "fallback_collision_type NONE to apply the %s rule" % (custom_collision_count, asset_class)}
         return {"action": "keep", "reason": "%d DCC collision primitive(s) from UCX_/UBX_/UCP_/USP_ meshes"
                 % custom_collision_count}
     kind = ASSET_CLASSES.get(asset_class, ASSET_CLASSES["prop_small"])["collision"]
@@ -657,7 +741,7 @@ def mesh_rules(facts, plan_meta=None, asset_class=None):
                           "has_morph_targets": facts.get("has_morph_targets"), "uses_wpo": facts.get("uses_wpo"),
                           "tris": facts.get("tris")}, meta.get("target"), meta.get("nanite_min_tris"))
     return {"asset_class": cls, "nanite": nd,
-            "collision": collision_decision(cls, facts.get("simple_collision_count", 0), ext),
+            "collision": collision_decision(cls, facts.get("simple_collision_count", 0), ext, facts.get("fallback_hull")),
             "lods": lod_decision(cls, nd["nanite"], meta.get("lod_reduction"))}
 
 
@@ -677,16 +761,19 @@ def pipeline_stack_problems(stack):
         if default_idx is not None and i < default_idx and not re.search(r"Default|Generic", n, re.I):
             out.append(_issue("P03", "error", "%s runs before %s and will see no factory nodes" % (n, names[default_idx])))
     if default_idx is None:
-        out.append(_issue("P04", "warning", "no default or generic assets pipeline in the stack"))
+        out.append(_issue("P04", "info", "no pipeline here is named like a default or generic assets pipeline: "
+                          "fine for a renamed copy of one, else no mesh or texture is imported"))
     return out
 
 
-def frame_camera(bmin, bmax, fov_deg=40.0, margin=1.25, yaw_deg=45.0, pitch_deg=-20.0):
+def frame_camera(bmin, bmax, fov_deg=40.0, margin=1.25, yaw_deg=45.0, pitch_deg=-20.0, aspect=16.0 / 9.0):
     """Camera location and rotation that frame a bounding box (Unreal axes: X forward, Z up).
+    fov_deg is horizontal, as in Unreal; aspect is width over height, and the narrower angle decides.
     Returns {"location": [x,y,z], "rotation": [pitch, yaw, roll], "distance"}. Pure."""
     c = [(a + b) / 2.0 for a, b in zip(bmin, bmax)]
     r = max(1e-3, 0.5 * math.sqrt(sum((b - a) ** 2 for a, b in zip(bmin, bmax))))
-    d = margin * r / math.sin(math.radians(max(5.0, min(170.0, fov_deg))) / 2.0)
+    half = math.radians(max(5.0, min(170.0, fov_deg))) / 2.0
+    d = margin * r / math.sin(min(half, math.atan(math.tan(half) / aspect)))
     p, y = math.radians(pitch_deg), math.radians(yaw_deg)
     fwd = (math.cos(p) * math.cos(y), math.cos(p) * math.sin(y), math.sin(p))
     loc = [c[i] - fwd[i] * d for i in range(3)]
@@ -696,7 +783,7 @@ def frame_camera(bmin, bmax, fov_deg=40.0, margin=1.25, yaw_deg=45.0, pitch_deg=
 # =================================================================================== validation
 ISSUES = {
     "N01": "name prefix does not match the class", "N02": "characters outside [A-Za-z0-9_]",
-    "N03": "empty name part or variant not two digits", "N04": "texture suffix not recognised",
+    "N03": "empty name part or variant not two digits", "N04": "texture suffix not recognized",
     "F01": "asset outside the project folder", "F02": "package path too long for cooking",
     "M01": "empty slot or engine default material", "M02": "material instance parent is not an approved master",
     "M03": "slot uses a base material, not an instance", "M04": "texture parameter missing on the master",
@@ -705,15 +792,20 @@ ISSUES = {
     "X02": "eligible mesh left without Nanite on a Nanite target", "S01": "size outside the plausible range",
     "S02": "pivot is not where the project wants it", "T01": "texture size not a power of two",
     "T02": "texture larger than the maximum", "T03": "normal map with sRGB on or non-normal compression",
-    "T04": "linear data texture with sRGB on", "I01": "import produced no mesh or several",
-    "I02": "importer name differed from the plan (renamed, redirector left)", "R01": "redirectors left",
+    "T04": "linear data texture with sRGB on", "I01": "import produced no mesh, several, or no texture",
+    "I02": "importer name differed from the plan (renamed)", "R01": "redirectors left",
     "V01": "engine or team validator failed", "D01": "DCC export not in cm", "D02": "DCC export scale not 1",
     "D03": "FBX version not 2020", "D04": "FBX exporter errors", "D05": "no FBX log",
     "D06": "unreadable DCC sidecar", "D07": "DCC batch failure", "P01": "empty pipeline stack",
     "P02": "Graph Inspector in an automated stack", "P03": "pipeline above the default one",
-    "P04": "no default assets pipeline", "E01": "exception during import",
+    "P04": "no pipeline named like a default assets pipeline", "E01": "exception during import",
+    "E02": "requested mesh work skipped in a commandlet",
+    "I04": "a new import would replace an existing asset",
     "I03": "planned name already held by another asset (duplicate left)",
+    "I05": "imported by an earlier run, no longer in the project",
     "SC01": "files not checked out: run stopped before saving",
+    "SC02": "item not reached: the run stopped before it", "SC03": "chunk not saved completely",
+    "C02": "collision may be the importer's fallback hull, not DCC collision",
 }
 
 DEFAULT_RULES = {
@@ -787,7 +879,7 @@ def validate_mesh_facts(facts, rules=None):
         bmin, bmax, tol = facts["bounds_min"], facts["bounds_max"], r.get("pivot_tolerance_cm", 1.0)
         cx, cy = (bmin[0] + bmax[0]) / 2.0, (bmin[1] + bmax[1]) / 2.0
         if abs(bmin[2]) > tol or abs(cx) > tol or abs(cy) > tol:
-            out.append(_issue("S02", "warning", "pivot not at bottom centre (min z %.2f, centre %.2f, %.2f)" % (bmin[2], cx, cy)))
+            out.append(_issue("S02", "warning", "pivot not at bottom center (min z %.2f, center %.2f, %.2f)" % (bmin[2], cx, cy)))
     if r.get("max_cook_path") and facts.get("cook_path_length") and facts["cook_path_length"] > r["max_cook_path"]:
         out.append(_issue("F02", "error", "cook path length %d > %d" % (facts["cook_path_length"], r["max_cook_path"])))
     return out
@@ -843,7 +935,7 @@ def new_issues(records, allow):
 NOT_VERIFIED_DEFAULT = [
     "visual review of the contact sheet (pivot, scale, normals, texture assignment, LOD pops)",
     "collision fit in the collision view mode",
-    "in-editor API names marked [verify] (first_run_checks.py)",
+    "engine names marked [not yet run] (check them with api_presence())",
 ]
 
 
@@ -927,7 +1019,9 @@ def _engine(engine=None):
     env = _lead("ue_env")
     eng = env.find_engine() if env else None
     if not eng:
-        root = os.environ.get("UE_ROOT", "/Users/Shared/Epic Games/UE_5.8")
+        found = sorted(glob.glob("/Users/Shared/Epic Games/UE_5.*"),
+                       key=lambda p: [int(x) for x in re.findall(r"\d+", os.path.basename(p))])
+        root = os.environ.get("UE_ROOT") or (found[-1] if found else "/Users/Shared/Epic Games/UE_5.9")
         b = os.path.join(root, "Engine", "Binaries", "Mac")
         eng = {"root": root, "editor": os.path.join(b, "UnrealEditor.app", "Contents", "MacOS", "UnrealEditor"),
                "editor_cmd": os.path.join(b, "UnrealEditor-Cmd"),
@@ -935,7 +1029,7 @@ def _engine(engine=None):
     return eng
 
 
-COMMON = ("-unattended", "-nosplash", "-stdout", "-FullStdOutLogOutput")  # [verify] on Mac
+COMMON = ("-unattended", "-nosplash", "-stdout", "-FullStdOutLogOutput")  # accepted by 5.9.0 on Mac
 
 
 def shell_line(argv):
@@ -947,8 +1041,9 @@ def python_job_command(uproject, script, engine=None, fatal_script_errors=True):
     space-free folder: -script= is split on spaces).
 
     Exit code rule: a Python failure only logs an error unless -ScriptErrorsAreFatal (5.5
-    release notes; documented for -ExecutePythonScript, [verify] under -run=pythonscript), so
-    exit code 0 alone never proves the job worked. Add the flag, and still require the job's
+    release notes, about -ExecutePythonScript). Under -run=pythonscript 5.9.0 exits 255 on an
+    exception with or without the flag, and 1 when a job that finished logged an Error, so the
+    exit code alone never tells which. Add the flag, and still require the job's
     own result line (ue_run's UE_RESULT, read with job_verdict())."""
     if " " in script:
         raise ValueError("-script path must not contain spaces; use ue_run.run_python: %s" % script)
@@ -961,13 +1056,15 @@ def python_job_command(uproject, script, engine=None, fatal_script_errors=True):
 
 def datavalidation_command(uproject, engine=None):
     """-run=DataValidation: C++ and (engine-gathered) Blueprint rules only by default (data
-    validation doc); Python validators run in our own job after add_validator."""
+    validation doc), plus Python validators that Content/Python/init_unreal.py registers (run on
+    5.9.0: both of ours reported C01 and the commandlet exited 1)."""
     e = _engine(engine)
     return [e["editor_cmd"], uproject, "-run=DataValidation"] + list(COMMON)
 
 
 def resave_command(uproject, fixup_redirects=True, autocheckout=False, autocheckin=False, engine=None):
-    """ResavePackages (naming doc; spelling -fixupredirects from its example, [verify])."""
+    """ResavePackages (naming doc; spelling -fixupredirects from its example). Ran on 5.9.0, exit 0
+    in 15 s, on a project that had no redirector left to fix."""
     e = _engine(engine)
     a = [e["editor_cmd"], uproject, "-run=ResavePackages", "-projectonly"]
     if fixup_redirects:
@@ -981,7 +1078,8 @@ def resave_command(uproject, fixup_redirects=True, autocheckout=False, autocheck
 
 def cook_command(uproject, platform="Mac", validation=True, engine=None, extra=()):
     """Cook only, with 5.4+ cook-time validation (without -ValidationErrorsAreFatal errors are
-    downgraded to warnings). Cook platform 'Mac' (MacNoEditor is UE4)."""
+    downgraded to warnings). BaseEditor.ini turns Python off in the Cook commandlet
+    (DisablePythonForCommandlet), so Python validators never run there. Cook platform 'Mac'."""
     e = _engine(engine)
     a = [e["editor_cmd"], uproject, "-run=cook", "-targetplatform=" + platform]
     if validation:
@@ -991,7 +1089,7 @@ def cook_command(uproject, platform="Mac", validation=True, engine=None, extra=(
 
 def automation_command(uproject, tests, report_dir, rendering=False, engine=None):
     """`Automation RunTest A+B;Quit` with -ReportExportPath (automation doc). rendering=True uses
-    the GUI binary without -nullrhi (screenshot tests); otherwise -Cmd with -nullrhi [verify]."""
+    the GUI binary without -nullrhi (screenshot tests) [not yet run]; -Cmd with -nullrhi ran on 5.9.0."""
     e = _engine(engine)
     names = tests if isinstance(tests, str) else "+".join(tests)
     a = [e["editor"] if rendering else e["editor_cmd"], uproject,
@@ -1005,7 +1103,7 @@ def gauntlet_command(uproject, test="UE.BootTest", build="local", platform="Mac"
                      configuration="Development", runtest=None, engine=None, extra=()):
     """RunUAT RunUnreal: -build is WHERE the build is (editor, local, a path), not what to build
     (Zack Hamilton, 3ftOkc-cA7U [00:13:16]). Built-ins: UE.BootTest, UE.EditorAutomation,
-    UE.TargetAutomation (Gauntlet doc) [verify on Mac]."""
+    UE.TargetAutomation (Gauntlet doc) [not yet run: on Mac]."""
     e = _engine(engine)
     a = [e["uat"], "RunUnreal", "-project=" + uproject, "-platform=" + platform,
          "-configuration=" + configuration, "-build=" + build, "-test=" + test]
@@ -1018,7 +1116,7 @@ def package_command(uproject, archive_dir, platform="Mac", config="Development",
                     nop4=True, distribution=False, incremental=False, extra=()):
     """BuildCookRun argv through the lead's ue_run.build_buildcookrun (cook validation on),
     plus -nop4, -distribution (.xcarchive and dSYMs on Apple, Josh Adams uxdEt9XXKb8 [00:19:48])
-    and -cookincremental (5.6, Beta in 5.8) when asked. All added flags [verify]."""
+    and -cookincremental (5.6, Beta) when asked. The default line ran on 5.9.0; -cookincremental did not."""
     e = _engine(engine)
     x = list(extra)
     if nop4:
@@ -1117,14 +1215,15 @@ def buildcookrun_diff(ours, launcher):
 
 def batch_job(function_path, arguments):
     """JSON for the 5.8 batch processor (BatchProcessLibrary.run_batch / -run=BatchProcessCommandlet).
-    function_path format from the 5.8 notes: '/Game/Python/<module>_PY.<Class>:<func>' [verify]."""
+    function_path format from the 5.8 notes: '/Game/Python/<module>_PY.<Class>:<func>' [not yet run]."""
     return json.dumps({"function": function_path, "arguments": list(arguments)})
 
 
 # =================================================================================== logs
 def parse_uat_log(text):
-    """{ok, exit_code, success_line, failure_line, errors[:40], archive_hint}. Wording of the UAT
-    summary lines is [verify] on 5.8; exit code wins when present."""
+    """{ok, exit_code, success_line, failure_line, errors[:40], archive_hint}. Read on a real
+    5.9.0 log (ok, exit 0); the exit code wins when present. `errors` also holds harmless xcodebuild
+    plug-in lines, so judge by `ok`. Apps inside /Applications are dropped."""
     code = None
     for m in re.finditer(r"ExitCode[=:\s]+(-?\d+)", text or ""):
         code = int(m.group(1))
@@ -1135,12 +1234,14 @@ def parse_uat_log(text):
     app = re.findall(r"(/[^\s'\"]+\.app)\b", text or "")
     ok = (code == 0) if code is not None else bool(succ and not fail)
     return {"ok": ok, "exit_code": code, "success_line": bool(succ), "failure_line": bool(fail),
-            "errors": errs, "apps": sorted(set(app))[:10]}
+            "errors": errs,
+            "apps": sorted(a for a in set(app) if not a.startswith("/Applications/"))[:10]}
 
 
 def parse_automation_report(report_dir):
     """Totals and failures from -ReportExportPath/index.json. The key names follow the report UE
-    writes (succeeded, failed, notRun, tests[].state, entries[].event) [verify on 5.8]."""
+    writes (succeeded, failed, notRun, tests[].state, entries[].event); read on 5.9.0. Use it
+    instead of the exit code: 5.9.0 exited 0 with three failed tests."""
     p = os.path.join(report_dir, "index.json")
     if not os.path.isfile(p):
         return {"ok": False, "error": "no index.json in %s" % report_dir}
@@ -1166,7 +1267,7 @@ def parse_automation_report(report_dir):
 
 def parse_batch_results(path):
     """Rows of Saved/MultiprocessResults/results.txt (5.8 batch processor: Passed, ArgumentSummary,
-    Output per call) [verify exact layout]. Accepts a JSON list, a {"Results": [...]} object or JSON lines."""
+    Output per call) [not yet run: exact layout]. Accepts a JSON list, a {"Results": [...]} object or JSON lines."""
     with open(path, "r", encoding="utf-8-sig") as f:
         text = f.read()
     try:
@@ -1208,12 +1309,28 @@ def job_verdict(envelope, require_summary_ok=False):
 
 def validation_messages(text):
     """(asset, message) pairs from DataValidation or cook validation log lines, for allow-listing
-    legacy errors. Heuristic: an error line naming a /Game/ path [verify message format]."""
-    out = []
+    legacy errors. 5.9.0 prints "AssetCheck: Error: [AssetLog] /abs/.../Content/C/SM_X.uasset: msg"
+    (run) and repeats each line in the closing summary; a /Game/ path in the line works too. A
+    project file maps to /Game/..., a plugin file keeps its path."""
+    out, seen = [], set()
     for ln in (text or "").splitlines():
-        if re.search(r"Error", ln) and "/Game/" in ln and re.search(r"Validat|AssetCheck|DataValidation", ln):
-            m = re.search(r"(/Game/[A-Za-z0-9_/.\-]+)", ln)
-            out.append((m.group(1).split(".")[0] if m else None, ln.strip()))
+        if not re.search(r"Error", ln) or not re.search(r"Validat|AssetCheck", ln):
+            continue
+        f = re.search(r"\[AssetLog\]\s+(.+?\.(?:uasset|umap)):\s*(.*)", ln)
+        g = re.search(r"(/Game/[A-Za-z0-9_/.\-]+)", ln)
+        if f:
+            path, msg = f.group(1).replace("\\", "/"), f.group(2).strip()
+            cut = path.rfind("/Content/")
+            asset = path.rsplit(".", 1)[0]
+            if cut >= 0 and "/Plugins/" not in path:
+                asset = "/Game/" + asset[cut + len("/Content/"):]
+        elif g:   # an unsaved asset prints "/Game/X  (no disk path found): msg"
+            asset, msg = g.group(1).split(".")[0], ln.split("(no disk path found):")[-1].strip()
+        else:
+            continue
+        if (asset, msg) not in seen:
+            seen.add((asset, msg))
+            out.append((asset, msg))
     return out
 
 
@@ -1256,7 +1373,7 @@ def zen_ci_patch(text):
 
 
 # =================================================================================== in-editor
-# Every name below is touched inside Unreal. first_run_checks.py reports which exist on 5.8.
+# Every name below is touched inside Unreal; api_presence() reports which exist on your build.
 UNREAL_API = [
     "get_editor_subsystem", "EditorAssetSubsystem", "StaticMeshEditorSubsystem", "EditorValidatorSubsystem",
     "EditorValidatorBase", "DataValidationResult", "InterchangeManager", "ImportAssetParameters",
@@ -1268,19 +1385,23 @@ UNREAL_API = [
     "uclass", "ufunction", "load_asset", "log", "log_warning", "log_error",
     "InterchangeVertexColorImportOption", "InterchangeMaterialImportOption", "ValidateAssetsSettings",
     "AutomationLibrary", "AutomationScheduler", "LevelEditorSubsystem", "UnrealEditorSubsystem",
-    "EditorActorSubsystem",
+    "EditorActorSubsystem", "InterchangeMeshCollision", "InterchangeProjectSettingsScript",
 ]
-DEFAULT_PIPELINE = "/Interchange/Pipelines/DefaultAssetsPipeline"  # engine plugin content [verify path]
+# The generic assets pipeline (run on 5.8.3), not every format's default stack: the default stack
+# differs per translator, and override_pipelines replaces all of it (default_stack() reads it).
+# 5.9.0: glTF = DefaultGLTFAssetsPipeline + DefaultGLTFPipeline; FBX and OBJ = DefaultFBXOBJAssetsPipeline.
+DEFAULT_PIPELINE = "/Interchange/Pipelines/DefaultAssetsPipeline"
+GLTF_PIPELINE = "/Interchange/Pipelines/DefaultGLTFAssetsPipeline"  # keeps glTF material instances (run)
 DEFAULT_MATERIAL_HINTS = ("WorldGridMaterial", "DefaultMaterial")
 
 # Import policy for static props. Each row: candidates, value, why. A candidate is a dotted
 # property path on the duplicated generic assets pipeline, or (path, value) when spellings need
 # different values; the first that exists wins. Values may be EnumRef or PathRef, resolved
-# inside Unreal. Property and enum names are [verify]: describe_pipeline() dumps the real ones
-# on the first run, and ensure_pipeline_preset() lists every row it could not set.
+# inside Unreal. Names checked with describe_pipeline() on 5.9.0 and 5.8.3 (the texture pipeline sits under
+# material_pipeline); ensure_pipeline_preset() still lists every row it could not set.
 class EnumRef(tuple):
     """An unreal enum member resolved at set time: EnumRef("InterchangeMaterialImportOption",
-    ("DO_NOT_IMPORT", ...)) tries unreal.<enum>.<member> for each spelling. Pure container."""
+    ("IMPORT_AS_MATERIAL_INSTANCES", ...)) tries unreal.<enum>.<member> for each spelling. Pure container."""
     def __new__(cls, enum_name, members):
         return tuple.__new__(cls, (enum_name, tuple(members)))
 
@@ -1293,9 +1414,16 @@ PROP_PIPELINE_SETTINGS = [
     (["use_source_name_for_asset"], True, "asset name from the staged file name (plan names)"),
     (["mesh_pipeline.import_static_meshes"], True, "static props"),
     (["mesh_pipeline.import_skeletal_meshes"], False, "skeletal goes to scenario-unreal-animation's preset"),
-    (["mesh_pipeline.combine_static_meshes"], True, "one static mesh per file [added]"),
+    ([("mesh_pipeline.combine_static_meshes_behavior",
+       EnumRef("InterchangeCombineStaticMeshesBehavior", ("ALL",))),
+      "mesh_pipeline.combine_static_meshes"], True,
+     "one static mesh per file; 5.8 deprecates the bool (DeprecationWarning) for the enum"),
     (["mesh_pipeline.import_collision_according_to_mesh_name"], True, "UCX_/UBX_/UCP_/USP_ from the DCC"),
-    (["mesh_pipeline.import_collision"], False, "class rule adds collision after import [added]"),
+    # Python reference: import_collision is deprecated for collision, and collision False drops
+    # UCX_ meshes too; fallback_collision_type NONE builds no hull but keeps them.
+    ([("mesh_pipeline.fallback_collision_type", EnumRef("InterchangeMeshCollision", ("NONE",))),
+      ("mesh_pipeline.import_collision", False)], None,
+     "no generated hull, UCX_ kept (run on 5.9.0); the class rule adds collision after import"),
     (["mesh_pipeline.build_nanite"], False, "decided per mesh after import (nanite_decision)"),
     (["mesh_pipeline.generate_lightmap_u_vs", "mesh_pipeline.generate_lightmap_uvs"], False,
      "Nanite doc: off unless Lightmass bakes"),
@@ -1303,14 +1431,18 @@ PROP_PIPELINE_SETTINGS = [
        EnumRef("InterchangeVertexColorImportOption", ("IVCIO_IGNORE", "IGNORE"))),
       ("mesh_pipeline.vertex_color_import_option",
        EnumRef("InterchangeVertexColorImportOption", ("IVCIO_IGNORE", "IGNORE")))], None,
-     "Vertex Color Import Option = Ignore unless the master reads vertex colour (pipeline digest P2 preset)"),
+     "Vertex Color Import Option = Ignore unless the master reads vertex color (pipeline digest P2 preset)"),
+    # The engine default is True: it drops the file's smooth and hard edges. Missing normals are still computed.
+    (["common_meshes_properties.recompute_normals"], False, "keep the normals of the file"),
     (["animation_pipeline.import_animations"], False, "static props"),
-    ([("material_pipeline.material_import",
-       EnumRef("InterchangeMaterialImportOption", ("DO_NOT_IMPORT", "IMPORT_NONE"))),
-      "material_pipeline.import_materials", "material_pipeline.b_import_materials"], False,
+    # 5.8.3: InterchangeMaterialImportOption has only IMPORT_AS_MATERIALS and IMPORT_AS_MATERIAL_INSTANCES;
+    # "no materials" is import_materials False. The texture pipeline sits under the material pipeline.
+    (["material_pipeline.import_materials"], False,
      "DCC shaders (lambert1) never become assets; instances come from the plan"),
-    (["texture_pipeline.import_textures"], False, "textures import from staged files with explicit roles"),
-    (["texture_pipeline.detect_normal_map_texture"], True, "safety net if textures are imported"),
+    (["material_pipeline.texture_pipeline.import_textures", "texture_pipeline.import_textures"], False,
+     "textures import from staged files with explicit roles"),
+    (["material_pipeline.texture_pipeline.detect_normal_map_texture", "texture_pipeline.detect_normal_map_texture"], True,
+     "safety net if textures are imported"),
 ]
 
 
@@ -1326,18 +1458,24 @@ def pipeline_settings(route="post_import", master=None, master_uses_vertex_color
     Interchange knows, by the parent's parameter names (Interchange note, agent translation): use
     it when the master's parameter names match, or map textures afterwards and still run
     validate_mesh_facts (M02 parent, M04 parameters).
-    master_uses_vertex_color: keep the file's vertex colours (Replace) instead of Ignore."""
+    route "file_materials": the file's own materials and textures come in with the mesh, for a quick
+    look at a generated asset. With a glTF source pipeline they are material instances.
+    master_uses_vertex_color: keep the file's vertex colors (Replace) instead of Ignore."""
     rows = [list(r) for r in PROP_PIPELINE_SETTINGS]
     if master_uses_vertex_color:
         for r in rows:
             if "vertex_color" in str(r[0]):
                 r[0] = [(c[0], EnumRef("InterchangeVertexColorImportOption", ("IVCIO_REPLACE", "REPLACE")))
                         for c in r[0]]
-                r[2] = "the master reads vertex colour: keep the file's colours"
+                r[2] = "the master reads vertex color: keep the file's colors"
     if route == "post_import":
         return [tuple(r) for r in rows]
+    if route == "file_materials":
+        return [(r[0], True, "the file's own materials and textures")
+                if "import_materials" in str(r[0]) or "texture_pipeline.import_textures" in str(r[0]) else tuple(r)
+                for r in rows]
     if route != "interchange_mi":
-        raise ValueError("route must be post_import or interchange_mi: %r" % route)
+        raise ValueError("route must be post_import, file_materials or interchange_mi: %r" % route)
     if not master:
         raise ValueError("interchange_mi needs the master material path (Parent Material)")
     out = []
@@ -1348,6 +1486,8 @@ def pipeline_settings(route="post_import", master=None, master_uses_vertex_color
                           EnumRef("InterchangeMaterialImportOption",
                                   ("IMPORT_AS_MATERIAL_INSTANCES", "IMPORT_AS_MATERIAL_INSTANCE")))], None,
                         "Interchange doc: Material Import = Import as Material Instance"))
+            out.append((["material_pipeline.import_materials"], True,
+                        "a preset made for post_import had it off, and instances need it on"))
             out.append((["material_pipeline.parent_material"], PathRef(master),
                         "Interchange doc: Parent Material = the project master (else /Interchange/Materials parents)"))
         elif "texture_pipeline.import_textures" in key:
@@ -1368,8 +1508,44 @@ def _eas():
 
 
 def _sms():
+    """StaticMeshEditorSubsystem, or EditorStaticMeshLibrary where the subsystem is None (a
+    commandlet). Run on 5.8.3 in a commandlet: the library's get_lod_count, set_lods and
+    add_simple_collisions return -1 and get_lod_screen_sizes returns [] (they refuse to run
+    outside the editor); use _mesh_lod_count and _simple_collision_count for reads, and run
+    LOD chains and added collision in an editor (MCP or the latent mode)."""
     u = _u()
-    return u.get_editor_subsystem(u.StaticMeshEditorSubsystem)
+    return u.get_editor_subsystem(u.StaticMeshEditorSubsystem) or u.EditorStaticMeshLibrary
+
+
+def _in_editor_mesh_tools():
+    u = _u()
+    return u.get_editor_subsystem(u.StaticMeshEditorSubsystem) is not None
+
+
+def _mesh_lod_count(mesh):
+    """StaticMesh.get_num_lods works in both channels (run on 5.8.3)."""
+    if hasattr(mesh, "get_num_lods"):
+        try:
+            return int(mesh.get_num_lods())
+        except Exception:
+            pass
+    return _sms().get_lod_count(mesh)
+
+
+def _simple_collision_count(mesh):
+    """Simple shapes in the body setup. Run on 5.8.3: get_simple_collision_count read 0 (editor)
+    and -1 (commandlet) for the convex hull Interchange builds, while agg_geom held it."""
+    try:
+        ag = mesh.get_editor_property("body_setup").get_editor_property("agg_geom")
+    except Exception:
+        return _sms().get_simple_collision_count(mesh)
+    n = 0
+    for k in ("convex_elems", "box_elems", "sphyl_elems", "sphere_elems", "tapered_capsule_elems"):
+        try:
+            n += len(ag.get_editor_property(k))
+        except Exception:
+            pass
+    return n
 
 
 def _enum(enum_name, *members):
@@ -1378,7 +1554,7 @@ def _enum(enum_name, *members):
     for m in members:
         if e is not None and hasattr(e, m):
             return getattr(e, m)
-    raise AttributeError("unreal.%s has none of %s [verify]" % (enum_name, members))
+    raise AttributeError("unreal.%s has none of %s [not yet run]" % (enum_name, members))
 
 
 def _get(obj, name):
@@ -1406,19 +1582,41 @@ def _set_path(root, dotted, value):
 
 
 def ensure_pipeline_preset(dest_path, settings=None, source=DEFAULT_PIPELINE, overwrite=False):
-    """IN-EDITOR, NOT YET RUN IN UNREAL. Duplicate the engine's generic assets pipeline into the
+    """IN-EDITOR (run on 5.8.3 and 5.9.0). Duplicate the engine's generic assets pipeline into the
     project and set the import policy (Interchange PM, Oq6KbrqkGnw [00:10:59]: presets are team
     policy; [00:39:28]: scripted imports use the pipeline's defaults, not the dialog memory).
-    Returns {path, created, set: [...], failed: [...]}; `failed` lists names to fix on 5.8."""
+    An existing preset is project policy: it is left as it is and reported with kept True. Pass
+    overwrite=True, once the user agreed, to apply the rows to it and save it. To start from another
+    source, use a new dest_path. Returns {path, created, kept, set: [...], failed: [...]}; `failed`
+    lists property paths the engine refused.
+
+    5.8.3: EditorAssetSubsystem.duplicate_asset returned None for /Interchange/Pipelines/... in a
+    commandlet (the registry there misses plugin and engine content, and it logs an Error);
+    AssetTools.duplicate_asset on the object from unreal.load_asset works in both channels.
+    For glTF sources pass source="/Interchange/Pipelines/DefaultGLTFAssetsPipeline". The default rows
+    import no material: with pipeline_settings("file_materials"), a preset duplicated from the
+    generic DefaultAssetsPipeline imports glTF materials as Material assets in a flat folder, the
+    glTF one keeps material instances (run on 5.8.3). Their parent was
+    PBRSurfaceMaterial_MR, not the default stack's MI_Default_Opaque (run on 5.8.3). The override
+    replaces the whole default stack (5.8 Python reference): compare it with default_stack(path)."""
+    u = _u()
     eas = _eas()
-    rec = {"path": dest_path, "created": False, "set": [], "failed": []}
-    if eas.does_asset_exist(dest_path) and not overwrite:
-        asset = eas.load_asset(dest_path)
-    else:
-        asset = eas.duplicate_asset(source, dest_path)
+    rec = {"path": dest_path, "created": False, "kept": False, "set": [], "failed": []}
+    exists = eas.does_asset_exist(dest_path)
+    if exists and not overwrite:
+        rec["kept"] = True
+        return rec
+    asset = eas.load_asset(dest_path) if exists else None
+    if asset is None:
+        src = u.load_asset(source)
+        if src is not None:   # AssetTools first: the subsystem logs an Error in a commandlet
+            folder, name = dest_path.rsplit("/", 1)
+            asset = u.AssetToolsHelpers.get_asset_tools().duplicate_asset(name, folder, src)
+        if asset is None:
+            asset = eas.duplicate_asset(source, dest_path)
         rec["created"] = asset is not None
         if asset is None:
-            raise RuntimeError("could not duplicate %s to %s [verify source path]" % (source, dest_path))
+            raise RuntimeError("could not duplicate %s to %s" % (source, dest_path))
     for candidates, value, why in (settings or PROP_PIPELINE_SETTINGS):
         last = None
         for c in candidates:
@@ -1437,7 +1635,7 @@ def ensure_pipeline_preset(dest_path, settings=None, source=DEFAULT_PIPELINE, ov
 
 
 def describe_pipeline(path=DEFAULT_PIPELINE, depth=1):
-    """IN-EDITOR, NOT YET RUN. Property names of a pipeline asset and its sub-objects, from dir():
+    """IN-EDITOR (run on 5.8.3 and 5.9.0). Property names of a pipeline asset and its sub-objects, from dir():
     the first-run source of truth for PROP_PIPELINE_SETTINGS."""
     asset = _u().load_asset(path)
     out = {"path": path, "class": type(asset).__name__, "properties": [n for n in dir(asset) if not n.startswith("_")]}
@@ -1454,8 +1652,42 @@ def describe_pipeline(path=DEFAULT_PIPELINE, depth=1):
     return out
 
 
+def default_stack(path):
+    """IN-EDITOR (run on 5.9.0). Class names of the default pipeline stack Interchange picks for one
+    source file (InterchangeProjectSettingsScript.get_pipeline_stack_from_source_data, 5.8 Python
+    reference). Stacks list per_translator_pipelines: glTF gives [InterchangeGenericAssetsPipeline,
+    InterchangeGLTFPipeline]; override_pipelines replaces all of it. Asset paths: Project Settings > Engine >
+    Interchange > Pipeline Stacks."""
+    u = _u()
+    src = u.InterchangeManager.create_source_data(path)
+    stack = u.InterchangeProjectSettingsScript.get_pipeline_stack_from_source_data(False, src)
+    return [type(p).__name__ for p in (stack or [])]
+
+
+def pipeline_builds_hull(pipeline=None):
+    """IN-EDITOR (run on 5.9.0). Whether an import builds a collision hull for a file without UCX_
+    meshes: True, False, or None when unreadable. 5.8 Python reference: collision False creates
+    nothing; fallback_collision_type NONE "generates no collisions" but keeps custom ones. No
+    pipeline (the default stack): True, one convex hull for glTF, FBX and OBJ (run on 5.8.3)."""
+    if not pipeline:
+        return True
+    u = _u()
+    for p in ([pipeline] if isinstance(pipeline, str) else pipeline):
+        try:
+            mp = _get(u.load_asset(str(p)), "mesh_pipeline")
+        except Exception:
+            continue
+        try:
+            if not _get(mp, "collision"):
+                return False
+            return _get(mp, "fallback_collision_type") != _enum("InterchangeMeshCollision", "NONE")
+        except Exception:
+            return None
+    return None
+
+
 def interchange_fbx_flags():
-    """IN-EDITOR, NOT YET RUN. Values of the FBX feature-flag cvars the 5.8 doc still lists
+    """IN-EDITOR (run on 5.9.0: both True). Values of the FBX feature-flag cvars
     (Interchange.FeatureFlags.Import.FBX, .FBX.ToLevel) to know which importer handles FBX."""
     u = _u()
     out = {}
@@ -1467,35 +1699,56 @@ def interchange_fbx_flags():
     return out
 
 
-def import_source(path, folder, pipeline=None, reimport_of=None, use_interchange=True, expect_name=None):
-    """IN-EDITOR, NOT YET RUN IN UNREAL. Import one file into folder with an explicit pipeline
+def import_source(path, folder, pipeline=None, reimport_of=None, use_interchange=True, expect_name=None,
+                  replace_existing=None, apply_settings=False):
+    """IN-EDITOR (run on 5.8.3 and 5.9.0). Import one file into folder with an explicit pipeline
     (never the dialog's remembered settings). Interchange first (InterchangeManager.import_asset
-    with ImportAssetParameters: is_automated, override_pipelines [verify field names]); legacy
-    AssetImportTask as fallback (automated, replace_existing; destination_name is ignored by
-    Interchange). Imports are not undoable: the caller snapshots first. Returns [objects].
+    with ImportAssetParameters: is_automated, override_pipelines; run on 5.8.3); legacy
+    AssetImportTask as fallback (automated; destination_name is ignored by Interchange).
+    replace_existing: None means only on a reimport. With False, 5.9.0 returns no object and leaves
+    the asset of the same name as it was. Imports are not undoable: the caller snapshots first. Returns [objects].
+    pipeline: one asset path, or a list run in order (the preset, then pipelines of the default
+    stack it should keep, read in Project Settings).
 
     The saved 5.8 API page gives import_asset and reimport_asset as "Array[Object] or None"
     (None when the import fails). Reimport reuses the stack stored on the asset unless
-    override_pipelines is passed, so the preset goes in on reimport too. If a build returns a
+    override_pipelines is passed, so the preset goes in on reimport too. It also reads the file
+    named on the asset, so path is written there first, and checked after. By default a reimport
+    changes the source data and no setting (reimport_strategy APPLY_NO_PROPERTIES):
+    apply_settings=True applies the preset's settings too, and changes no preset on disk. If a build returns a
     bool instead, the new or expected-name assets of the folder are returned (folder diff)."""
     u = _u()
+    replace = (reimport_of is not None) if replace_existing is None else bool(replace_existing)
     if use_interchange and hasattr(u, "InterchangeManager"):
         eas = _eas()
         before = set(_pkg(x) for x in (eas.list_assets(folder, recursive=False, include_folder=False)
                                         if eas.does_directory_exist(folder) else []))
         mgr = u.InterchangeManager.get_interchange_manager_scripted()
         params = u.ImportAssetParameters()
-        for name, val in (("is_automated", True), ("replace_existing", True)):
+        for name, val in (("is_automated", True), ("replace_existing", replace)):
             try:
                 params.set_editor_property(name, val)
             except Exception:
                 pass
         if pipeline:
             pipes = list(_get(params, "override_pipelines") or [])
-            pipes.append(u.SoftObjectPath(pipeline))
+            pipes += [u.SoftObjectPath(str(p)) for p in ([pipeline] if isinstance(pipeline, str) else pipeline)]
             params.set_editor_property("override_pipelines", pipes)
         if reimport_of is not None:
-            objs = mgr.reimport_asset(reimport_of, params)
+            # reimport_asset has no path argument: it reads the file named on the asset, often an older staging copy
+            _get(reimport_of, "asset_import_data").scripted_add_filename(path, 0, "")
+            preset = u.load_asset(pipeline if isinstance(pipeline, str) else pipeline[0]) if apply_settings and pipeline else None
+            if preset is not None:
+                strategy = _get(preset, "reimport_strategy")
+                preset.set_editor_property("reimport_strategy", _enum("ReimportStrategyFlags", "APPLY_PIPELINE_PROPERTIES"))
+            try:
+                objs = mgr.reimport_asset(reimport_of, params)
+            finally:
+                if preset is not None:
+                    preset.set_editor_property("reimport_strategy", strategy)
+            read = str(_get(reimport_of, "asset_import_data").get_first_filename())
+            if os.path.realpath(read) != os.path.realpath(path):
+                raise RuntimeError("the reimport read %s, not %s" % (read, path))
         else:
             objs = mgr.import_asset(folder, u.InterchangeManager.create_source_data(path), params)
         if isinstance(objs, bool):
@@ -1509,16 +1762,16 @@ def import_source(path, folder, pipeline=None, reimport_of=None, use_interchange
         return [o for o in (objs or []) if o is not None]
     task = u.AssetImportTask()
     for name, val in (("filename", path), ("destination_path", folder), ("automated", True),
-                      ("replace_existing", True), ("save", False)):
+                      ("replace_existing", replace), ("save", False)):
         task.set_editor_property(name, val)
     u.AssetToolsHelpers.get_asset_tools().import_asset_tasks([task])
     return list(task.get_objects())
 
 
 def apply_texture_role(tex, role, normal_convention="directx"):
-    """IN-EDITOR, NOT YET RUN. Compression, sRGB and texture group by role (Allar 7; Interchange
+    """IN-EDITOR (run on 5.8.3 and 5.9.0). Compression, sRGB and texture group by role (Allar 7; Interchange
     Detect Normal Map is only a safety net). OpenGL normals (Blender, Unity, glTF bakes) get the
-    green channel flipped for Unreal's DirectX convention [verify property flip_green_channel]."""
+    green channel flipped for Unreal's DirectX convention (flip_green_channel, read on 5.8.3)."""
     comp, srgb, grp = role_settings(role)
     tex.set_editor_property("compression_settings", _enum("TextureCompressionSettings", comp))
     tex.set_editor_property("srgb", srgb)
@@ -1532,9 +1785,10 @@ def apply_texture_role(tex, role, normal_convention="directx"):
 
 
 def create_material_instance(name, folder, parent_path, textures_by_param, overwrite=False):
-    """IN-EDITOR, NOT YET RUN. Get or create MI_<name> under folder with the approved master as
+    """IN-EDITOR (run on 5.8.3 and 5.9.0). Get or create MI_<name> under folder with the approved master as
     parent, then set texture parameters by name. Parameters absent from the master are reported
-    (M04), never guessed. Returns (mi, "created"|"existed", issues)."""
+    (M04), never guessed. Returns (mi, "created"|"existed", issues). The caller saves with
+    only_if_is_dirty=False: set_material_instance_parent does not mark the package dirty."""
     u = _u()
     eas = _eas()
     mel = u.MaterialEditingLibrary
@@ -1575,7 +1829,7 @@ def create_material_instance(name, folder, parent_path, textures_by_param, overw
 
 
 def assign_materials(mesh, mi_by_slot):
-    """IN-EDITOR, NOT YET RUN. Put an instance on every slot: exact slot name, else '*'."""
+    """IN-EDITOR (run on 5.8.3 and 5.9.0). Put an instance on every slot: exact slot name, else '*'."""
     done = []
     for i, sm in enumerate(list(mesh.get_editor_property("static_materials"))):
         slot = str(sm.get_editor_property("material_slot_name"))
@@ -1587,7 +1841,7 @@ def assign_materials(mesh, mi_by_slot):
 
 
 def apply_mesh_rules(mesh, decision):
-    """IN-EDITOR, NOT YET RUN IN UNREAL. Nanite, LODs and collision in one pass (each change
+    """IN-EDITOR (run on 5.8.3 and 5.9.0). Nanite, LODs and collision in one pass (each change
     rebuilds the mesh; save once afterwards). Returns what was done."""
     _u()
     sms = _sms()
@@ -1600,33 +1854,43 @@ def apply_mesh_rules(mesh, decision):
     else:
         mesh.set_editor_property("nanite_settings", ns)
     done["nanite"] = bool(nd["nanite"])
+    if nd.get("set_fallback"):
+        done["nanite_fallback"] = "engine default kept: set the fallback triangles by hand where it is seen"
     lods = decision["lods"]
     if lods["mode"] == "lod_group":
-        # Whether assigning a LOD group regenerates LODs is not stated by any saved 5.8 page:
-        # set it (StaticMesh.set_lod_group with rebuild if exposed [verify], else the property),
-        # then COUNT, and build the chain explicitly when the count is short.
+        # StaticMesh.set_lod_group is not exposed to Python (api_presence, 5.8.3 and 5.9.0):
+        # set the property, then COUNT, and build the chain explicitly when the count is short.
         if hasattr(mesh, "set_lod_group"):
             try:
                 mesh.set_lod_group(lods["lod_group"], True)
             except TypeError:
                 mesh.set_lod_group(lods["lod_group"])
-        else:
+        else:   # run on 5.8.3, commandlet: setting the property rebuilt the chain (1 -> 4 LODs for LargeProp)
             mesh.set_editor_property("lod_group", lods["lod_group"])
         done["lod_group"] = lods["lod_group"]
-        if sms.get_lod_count(mesh) < lods.get("min_lods", 1):
+        if _mesh_lod_count(mesh) < lods.get("min_lods", 1):
             done["lods_set"] = _set_lods(mesh, DEFAULT_LOD_REDUCTION[:max(lods.get("min_lods", 1), 2)])
-            done["lod_fallback"] = "LOD group gave %d LOD(s); explicit reduction applied" % sms.get_lod_count(mesh)
+            done["lod_fallback"] = "LOD group gave %d LOD(s); explicit reduction applied" % _mesh_lod_count(mesh)
     elif lods["mode"] == "reduction":
         done["lods_set"] = _set_lods(mesh, lods["reduction"])
     col = decision["collision"]["action"]
-    if col in ("box", "kdop26") and sms.get_simple_collision_count(mesh) == 0:
+    needs_editor = []
+    if col in ("box", "kdop26") and _simple_collision_count(mesh) == 0:
         shape = _enum("ScriptCollisionShapeType", "BOX" if col == "box" else "NDOP26")
-        sms.add_simple_collisions(mesh, shape)
-    elif col == "decomposition" and sms.get_simple_collision_count(mesh) == 0:
-        sms.set_convex_decomposition_collisions(mesh, DECOMPOSITION["hull_count"],
-                                                DECOMPOSITION["max_hull_verts"], DECOMPOSITION["hull_precision"])
+        if sms.add_simple_collisions(mesh, shape) == -1:
+            needs_editor.append("collision " + col)
+    elif col == "decomposition" and _simple_collision_count(mesh) == 0:
+        if not _in_editor_mesh_tools():
+            needs_editor.append("collision decomposition")
+        else:
+            sms.set_convex_decomposition_collisions(mesh, DECOMPOSITION["hull_count"],
+                                                    DECOMPOSITION["max_hull_verts"], DECOMPOSITION["hull_precision"])
+    if done.get("lods_set") == -1:
+        needs_editor.append("LOD chain")
+    if needs_editor:   # the library refuses in a commandlet (run on 5.8.3): say so, never pass silently
+        done["needs_editor"] = needs_editor
     done["collision"] = col
-    done["simple_collision_count"] = sms.get_simple_collision_count(mesh)
+    done["simple_collision_count"] = _simple_collision_count(mesh)
     return done
 
 
@@ -1637,7 +1901,8 @@ DEFAULT_LOD_REDUCTION = [(1.0, 1.0), (0.5, 0.5), (0.25, 0.25), (0.125, 0.125)]
 
 
 def _set_lods(mesh, reduction):
-    """IN-EDITOR, NOT YET RUN. StaticMeshEditorSubsystem.set_lods with explicit settings."""
+    """IN-EDITOR. StaticMeshEditorSubsystem.set_lods with explicit settings (run in a
+    5.9.0 editor: 1 to 4 LODs); in a commandlet the library fallback returns -1 (run on 5.8.3) and apply_mesh_rules reports needs_editor."""
     u = _u()
     opts = u.EditorScriptingMeshReductionOptions()
     opts.set_editor_property("auto_compute_lod_screen_size", False)
@@ -1655,7 +1920,7 @@ def _blend_name(mat):
 
 
 def mesh_facts(mesh, category=None, asset_class=None):
-    """IN-EDITOR, NOT YET RUN. The facts validate_mesh_facts() and mesh_rules() read."""
+    """IN-EDITOR (run on 5.8.3 and 5.9.0). The facts validate_mesh_facts() and mesh_rules() read."""
     u = _u()
     sms = _sms()
     path = mesh.get_path_name()
@@ -1668,12 +1933,15 @@ def mesh_facts(mesh, category=None, asset_class=None):
         facts["tris"] = None
     ns = mesh.get_editor_property("nanite_settings")
     facts["nanite"] = bool(ns.get_editor_property("enabled"))
-    facts["lod_count"] = sms.get_lod_count(mesh)
+    facts["lod_count"] = _mesh_lod_count(mesh)
+    # None in a commandlet: the library answers with the defaults there (True on a mesh that has False)
+    facts["recompute_normals"] = (bool(sms.get_lod_build_settings(mesh, 0).get_editor_property("recompute_normals"))
+                                  if _in_editor_mesh_tools() else None)
     try:
         facts["lod_screen_sizes"] = [round(float(x), 4) for x in sms.get_lod_screen_sizes(mesh)]
     except Exception:
         facts["lod_screen_sizes"] = None
-    facts["simple_collision_count"] = sms.get_simple_collision_count(mesh)
+    facts["simple_collision_count"] = _simple_collision_count(mesh)
     box = mesh.get_bounding_box()
     mn, mx = box.get_editor_property("min"), box.get_editor_property("max")
     facts["bounds_min"] = [mn.x, mn.y, mn.z]
@@ -1702,12 +1970,22 @@ def mesh_facts(mesh, category=None, asset_class=None):
     return facts
 
 
+def _texture_size(tex):
+    """[width, height] of the built texture. The plain getters answer with the 32x32 placeholder while the
+    texture compiles, so a wrong size passed right after an editor started (5.9.0)."""
+    built = getattr(tex, "blueprint_get_built_texture_size", None)   # from the source and the settings: no wait
+    size = built() if built else None
+    if size is not None and int(size.x) and int(size.y):
+        return [int(size.x), int(size.y)]
+    return [int(tex.blueprint_get_size_x()), int(tex.blueprint_get_size_y())]
+
+
 def texture_facts(tex):
-    """IN-EDITOR, NOT YET RUN. Size getters are [verify] (blueprint_get_size_x / _y)."""
+    """IN-EDITOR (run on 5.8.3 and 5.9.0). Name, size, sRGB, compression, group and role."""
     pkg = _pkg(tex.get_path_name())
     f = {"name": tex.get_name(), "path": pkg, "folder": pkg.rsplit("/", 1)[0]}
     try:
-        f["width"], f["height"] = int(tex.blueprint_get_size_x()), int(tex.blueprint_get_size_y())
+        f["width"], f["height"] = _texture_size(tex)
     except Exception:
         f["width"] = f["height"] = None
     f["srgb"] = bool(tex.get_editor_property("srgb"))
@@ -1717,7 +1995,7 @@ def texture_facts(tex):
     return f
 
 
-_VALIDATORS = []   # module-level references keep registered validators alive [verify need]
+_VALIDATORS = []   # module-level references keep registered validators alive [not yet run: need]
 _VALIDATOR_RULES = {}
 
 
@@ -1778,7 +2056,7 @@ def _validator_classes():
 
 
 def register_validators(rules=None, only_under=None):
-    """IN-EDITOR, NOT YET RUN IN UNREAL. Register the Python validators with the editor's
+    """IN-EDITOR (run on 5.8.3 and 5.9.0). Register the Python validators with the editor's
     validator subsystem (Python validators are not gathered at startup: they register
     themselves, every session; call this from Content/Python/init_unreal.py and at the top of
     every job that validates). Idempotent. Returns the class names registered."""
@@ -1789,15 +2067,15 @@ def register_validators(rules=None, only_under=None):
     vs = u.get_editor_subsystem(u.EditorValidatorSubsystem)
     for cls in _validator_classes():
         v = cls()
-        vs.add_validator(v)   # [verify Python name of AddValidator]
+        vs.add_validator(v)   # run on 5.8.3: registered validators show in engine_validate's statistics
         _VALIDATORS.append(v)
     return [type(v).__name__ for v in _VALIDATORS]
 
 
 def engine_validate(asset_paths):
-    """IN-EDITOR, NOT YET RUN. Run every registered validator (C++, Blueprint, ours) on the given
-    packages through EditorValidatorSubsystem [verify validate_assets_with_settings signature and
-    return shape]. Returns {"raw": str(result), "ok": bool or None}."""
+    """IN-EDITOR (run on 5.8.3 and 5.9.0). Run every registered validator (C++, Blueprint, ours) on the given
+    packages through EditorValidatorSubsystem (validate_assets_with_settings ran on 5.8.3 and returned
+    (count, ValidateAssetsResults) with per-validator timings). Returns {"raw": str(result), "ok": bool or None}."""
     u = _u()
     vs = u.get_editor_subsystem(u.EditorValidatorSubsystem)
     eas = _eas()
@@ -1823,9 +2101,9 @@ def _wait_registry():
 
 
 def redirectors_under(paths):
-    """IN-EDITOR, NOT YET RUN. Package names of ObjectRedirector assets under the given folders,
+    """IN-EDITOR (run on 5.8.3 and 5.9.0). Package names of ObjectRedirector assets under the given folders,
     read from the asset registry (the measured gate for "zero redirectors", instead of counting
-    our own renames). AssetData field names (asset_class_path.asset_name, package_name) [verify]."""
+    our own renames). AssetData field names asset_class_path.asset_name, package_name (run on 5.8.3)."""
     u = _u()
     _wait_registry()
     reg = u.AssetRegistryHelpers.get_asset_registry()
@@ -1840,15 +2118,15 @@ def redirectors_under(paths):
 
 
 def api_presence(names=None):
-    """IN-EDITOR, NOT YET RUN. {name: bool} for every engine name this module uses."""
+    """IN-EDITOR (run on 5.8.3 and 5.9.0). {name: bool} for every engine name this module uses."""
     u = _u()
     return {n: hasattr(u, n) for n in (names or UNREAL_API)}
 
 
 def validate_paths(paths, rules=None):
-    """IN-EDITOR, NOT YET RUN. Register the validators, then facts and issues for each static
+    """IN-EDITOR (run on 5.9.0, commandlet). Register the validators, then facts and issues for each static
     mesh or texture under the given packages or folders, plus engine_validate() on them.
-    For CI: DataValidation (C++ rules) is a separate commandlet; this is the Python-rules pass."""
+    For CI: DataValidation is a separate commandlet; this pass needs no init_unreal.py."""
     u = _u()
     eas = _eas()
     rules = dict(DEFAULT_RULES, **(rules or {}))
@@ -1901,7 +2179,7 @@ def texture_params(item, textures, param_map, slot="*"):
 
 
 def run_import_plan(plan_path, out_dir=None, chunk=25, rules=None, pipeline=None, do_validate=True):
-    """IN-EDITOR JOB, NOT YET RUN IN UNREAL. Execute a plan from plan_imports()/stage_plan():
+    """IN-EDITOR JOB (run on 5.8.3 and 5.9.0). Execute a plan from plan_imports()/stage_plan():
     per item import (or reimport) with the explicit pipeline, textures with roles, one MI per
     slot from the master, class rules (Nanite, LODs, collision) in one pass, facts and issues;
     save per chunk and collect_garbage(); then registered validators and the lead's ue_audit on
@@ -1919,7 +2197,7 @@ def run_import_plan(plan_path, out_dir=None, chunk=25, rules=None, pipeline=None
         rules["masters"] = [meta["master"]]
     registered = register_validators(rules) if do_validate else []
     _wait_registry()
-    records, touched = [], set()
+    records, touched, made = [], set(), set()
     items = plan["items"]
     stopped = None
     for start in range(0, len(items), chunk):
@@ -1929,20 +2207,30 @@ def run_import_plan(plan_path, out_dir=None, chunk=25, rules=None, pipeline=None
             task.make_dialog(True)
             for it in batch:
                 if task.should_cancel():
+                    stopped = "canceled after %d of %d items" % (len(records), len(items))
                     break
                 task.enter_progress_frame(1)
-                records.append(_import_item(it, meta, rules, pipeline, dirty, touched))
+                records.append(_import_item(it, meta, rules, pipeline, dirty, touched, made))
         if dirty and rules.get("require_checkout"):
             # Bardoux (MjjkWH0eT3U [00:55:27]): scripts check the files they touch are checked out
             # and stop if not. 5.8's PythonScript commandlet enables source control first.
             if not eas.checkout_loaded_assets(dirty):
                 stopped = "checkout failed for chunk %d-%d: nothing saved, run stopped" % (start + 1, start + len(batch))
-                records.append({"source": None, "status": "fail",
-                                "issues": [_issue("SC01", "error", stopped)]})
+                _not_saved(records[start:], _issue("SC01", "error", stopped))
                 break
         if dirty:
-            eas.save_loaded_assets(dirty, only_if_is_dirty=True)
+            # False: re-parenting a saved instance does not mark its package dirty (5.9.0), so True
+            # returns True and writes nothing. Every asset in the list was changed by this run.
+            if not eas.save_loaded_assets(dirty, only_if_is_dirty=False):
+                _not_saved(records[start:], _issue("SC03", "error", "the chunk was not saved completely: see the log"), True)
         u.collect_garbage()
+        if stopped:
+            break
+    for it in items[len(records):]:                            # say so, for the next plan
+        rec = _new_record(it)
+        rec["issues"].append(_issue("SC02", "error", "not reached: %s" % stopped))
+        rec["status"] = "fail"
+        records.append(rec)
     for r in plan.get("rejected", []):
         records.append({"source": r["source"], "status": "fail", "issues": [_issue("I01", "error", r["reason"])]})
     extra = {"validators": registered}
@@ -1961,7 +2249,6 @@ def run_import_plan(plan_path, out_dir=None, chunk=25, rules=None, pipeline=None
                 extra["audit"] = {"error": "%s: %s" % (type(e).__name__, e)}
         else:
             extra["audit"] = {"error": "ue_audit not available"}
-    extra["redirectors_left"] = sum(len(r.get("redirectors") or []) for r in records)
     try:
         extra["redirectors_found"] = redirectors_under(sorted(touched)) if touched else []
     except Exception as e:
@@ -1970,14 +2257,32 @@ def run_import_plan(plan_path, out_dir=None, chunk=25, rules=None, pipeline=None
         extra["stopped"] = stopped
     rep = write_report(records, out_dir, meta=dict(meta, plan=plan_path, pipeline=pipeline), extra=extra)
     return {"report": rep["json"], "csv": rep["csv"], "manifest": rep["manifest"], "summary": rep["summary"],
-            "validators": registered, "out_dir": out_dir, "redirectors_left": extra["redirectors_left"],
+            "validators": registered, "out_dir": out_dir,
             "redirectors_found": extra["redirectors_found"], "stopped": stopped}
+
+
+def _new_record(it):
+    """Report record of one plan item before anything ran: what the manifest needs, and what is known."""
+    return {"source": it["source"], "sha1": it.get("sha1"), "mesh_path": it["mesh_path"], "action": it["action"],
+            "sidecar_sha1": it.get("sidecar_sha1"), "textures": {t["name"]: t.get("sha1") for t in it["textures"]},
+            "policy": it.get("policy"), "issues": list(it.get("issues") or []), "status": "pass",
+            "imported": it["action"] not in ("import", "handoff"), "complete": it["action"] in ("skip", "recheck")}
+
+
+def _not_saved(records, issue, some_saved=False):
+    """Assets changed in memory only: the manifest must not call them done. some_saved: part of a
+    new item may be on disk, and it is ours, so the next run may replace it."""
+    for rec in records:
+        if rec.get("written"):
+            rec["issues"].append(issue)
+            rec.update(status="fail", imported=some_saved or rec["action"] != "import", complete=False)
 
 
 def _rename_to_plan(obj, want, rec):
     """Rename an imported asset to its planned package when the importer chose another name
-    (I02: a redirector is left; fix up redirectors before cooking, the Zen loader ignores
-    core redirects). A rename onto a path a real asset already holds fails (naming doc), which
+    (I02: usual with glTF, which lands in <file>/StaticMeshes). A rename can leave a redirector:
+    the report's redirectors_found lists the real ones; fix them up before cooking, the Zen loader
+    ignores core redirects. A rename onto a path a real asset already holds fails (naming doc), which
     is how a re-run silently leaves a duplicate: refuse it (I03) and report both paths.
     Returns the object that holds the planned name, or None."""
     have = _pkg(obj.get_path_name())
@@ -1989,9 +2294,9 @@ def _rename_to_plan(obj, want, rec):
                                     "reimport the existing asset instead of importing again" % (have, want)))
         rec.setdefault("duplicates", []).append(have)
         return None
-    rec["issues"].append(_issue("I02", "warning", "imported as %s, renamed to %s (redirector left)" % (have, want)))
+    rec["issues"].append(_issue("I02", "warning", "imported as %s, renamed to %s" % (have, want)))
     eas.rename_loaded_asset(obj, want)
-    rec.setdefault("redirectors", []).append(have)
+    rec.setdefault("renamed_from", []).append(have)
     return obj
 
 
@@ -2004,34 +2309,75 @@ def _audit_rules(rules):
     return out
 
 
-def _import_item(it, meta, rules, pipeline, dirty, touched):
+def _planned_paths(it, with_instances):
+    """Every asset path one plan item writes: the mesh, its textures and its material instances."""
+    names = [t["name"] for t in it["textures"]] + (list(it["material_instances"].values()) if with_instances else [])
+    return [it["mesh_path"]] + [it["folder"] + "/" + n for n in names]
+
+
+def _import_item(it, meta, rules, pipeline, dirty, touched, made):
+    """One plan item. An item planned as a new import never replaces an asset this run did not make
+    (I04), unless rules["replace_existing"] is True. `made` collects the paths written so far. A
+    reimport writes only the assets named in it["changed"] (None: all); a recheck writes none."""
     u = _u()
     eas = _eas()
     t0 = time.time()
-    rec = {"source": it["source"], "sha1": it.get("sha1"), "mesh_path": it["mesh_path"], "action": it["action"],
-           "policy": it.get("policy"), "issues": list(it.get("issues") or []), "status": "pass"}
+    rec = _new_record(it)
     if it["action"] in ("skip", "handoff"):
         rec["status"] = it["action"]
+        if it["action"] == "skip" and not eas.does_asset_exist(it["mesh_path"]):
+            rec["issues"].append(_issue("I05", "error", "imported by an earlier run and no longer in the project"))
+            rec["status"], rec["complete"] = "fail", False
         return rec
+    again = it["action"] in ("reimport", "recheck")
+    replace = again or rules.get("replace_existing") is True
+    planned = _planned_paths(it, bool(meta.get("master")))
+    held = [] if replace else [p for p in planned if p not in made and eas.does_asset_exist(p)]
+    if held:
+        rec["issues"].append(_issue("I04", "error", "already in the project, not replaced: %s. Plan with the manifest of "
+                                    "the run that made it, or set rules replace_existing" % ", ".join(held)))
+        rec["status"] = "fail"
+        return rec
+    changed = it.get("changed")
+    planned_issues = len(rec["issues"])
+
+    def kept(path):
+        """The asset itself when its source did not change, else None: import it."""
+        if again and changed is not None and path.rsplit("/", 1)[-1] not in changed and eas.does_asset_exist(path):
+            return eas.load_asset(path)
+        return None
+    rec["imported"], rec["complete"], rec["written"] = True, False, []
     try:
         eas.make_directory(it["folder"])
-        existing = eas.load_asset(it["mesh_path"]) if (it["action"] == "reimport" and eas.does_asset_exist(it["mesh_path"])) else None
-        objs = import_source(it.get("staged") or it["source"], it["folder"], pipeline, reimport_of=existing,
-                             expect_name=it["mesh_name"])
+        mesh = kept(it["mesh_path"])
+        keep_mesh = mesh is not None
+        if keep_mesh:
+            objs = [mesh]
+        else:
+            existing = eas.load_asset(it["mesh_path"]) if (again and eas.does_asset_exist(it["mesh_path"])) else None
+            objs = import_source(it.get("staged") or it["source"], it["folder"], pipeline, reimport_of=existing,
+                                 expect_name=it["mesh_name"], replace_existing=replace, apply_settings=changed is None)
         meshes = [o for o in objs if isinstance(o, u.StaticMesh)]
         if len(meshes) != 1:
             rec["issues"].append(_issue("I01", "error", "expected 1 static mesh, got %d" % len(meshes)))
             rec["status"] = "fail"
             return rec
         mesh = meshes[0]
-        rec["redirectors"] = []
         if _rename_to_plan(mesh, it["mesh_path"], rec) is None:
             rec["status"] = "fail"
             return rec
         textures = {}
         for t in it["textures"]:
             src = t.get("staged") or t["source"]
-            tobjs = [o for o in import_source(src, it["folder"], meta.get("texture_pipeline"), expect_name=t["name"])
+            tpath = it["folder"] + "/" + t["name"]
+            if tpath in made:                          # shared with an earlier item of this run
+                textures[t["name"]] = eas.load_asset(tpath)
+                continue
+            if kept(tpath) is not None:
+                textures[t["name"]] = kept(tpath)
+                continue
+            tobjs = [o for o in import_source(src, it["folder"], meta.get("texture_pipeline"), expect_name=t["name"],
+                                              replace_existing=replace)
                      if isinstance(o, u.Texture2D)]
             if tobjs:
                 tex = _rename_to_plan(tobjs[0], it["folder"] + "/" + t["name"], rec)
@@ -2040,20 +2386,36 @@ def _import_item(it, meta, rules, pipeline, dirty, touched):
                 apply_texture_role(tex, t["role"], it.get("normal_convention", "directx"))
                 textures[t["name"]] = tex
                 dirty.append(tex)
+                rec["written"].append(tpath)
+            else:
+                rec["issues"].append(_issue("I01", "error", "no texture imported from %s" % src))
         mis = {}
         if meta.get("master"):
             for slot, mi_name in it["material_instances"].items():
+                if kept(it["folder"] + "/" + mi_name) is not None:
+                    mis[slot] = kept(it["folder"] + "/" + mi_name)
+                    continue
                 params = texture_params(it, textures, meta.get("param_map") or {}, slot)
                 mi, status, iss = create_material_instance(mi_name, it["folder"], meta["master"], params)
                 rec["issues"] += iss
                 mis[slot] = mi
                 dirty.append(mi)
-        rec["materials"] = assign_materials(mesh, mis) if mis else []
+                rec["written"].append(it["folder"] + "/" + mi_name)
+        rec["materials"] = assign_materials(mesh, mis) if mis and not keep_mesh else []
         facts = mesh_facts(mesh, it.get("category"), it.get("asset_class"))
+        facts["fallback_hull"] = pipeline_builds_hull(pipeline)
         decision = mesh_rules(facts, meta, it.get("asset_class"))
         rec["decision"] = decision
-        rec["applied"] = apply_mesh_rules(mesh, decision)
-        dirty.append(mesh)
+        if decision["collision"].get("unsure"):
+            rec["issues"].append(_issue("C02", "warning", decision["collision"]["reason"]))
+        rec["applied"] = {} if keep_mesh else apply_mesh_rules(mesh, decision)
+        if rec["applied"].get("needs_editor"):
+            rec["issues"].append(_issue("E02", "error", "not applied in a commandlet: %s. Run this item in an open editor"
+                                        % ", ".join(rec["applied"]["needs_editor"])))
+        if not keep_mesh:
+            dirty.append(mesh)
+            rec["written"].append(it["mesh_path"])
+        rec["complete"] = not any(i["severity"] == "error" for i in rec["issues"][planned_issues:])
         facts = mesh_facts(mesh, it.get("category"), decision["asset_class"])
         facts["expected_nanite"] = decision["nanite"]["nanite"]
         rec["facts"] = facts
@@ -2061,6 +2423,7 @@ def _import_item(it, meta, rules, pipeline, dirty, touched):
         for tex in textures.values():
             rec["issues"] += validate_texture_facts(texture_facts(tex), rules)
         touched.add(it["folder"])
+        made.update(planned)
         rec["status"] = "fail" if any(i["severity"] == "error" for i in rec["issues"]) else (
             "warn" if rec["issues"] else "pass")
     except Exception as e:
