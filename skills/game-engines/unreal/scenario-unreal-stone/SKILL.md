@@ -20,6 +20,40 @@ the gap. A skill not published yet is a gap to say, not to hide.
 channels and its toolkit. The scenario-unreal skills install locally, so `skill_get` cannot fetch
 them.
 
+**Save only your own level.** `new_level` returns `False` when the level already exists, and the
+editor keeps the map that was open, often `/Engine/Maps/Entry`. `save_current_level` then writes
+your stones over that map, in the engine every project shares.
+
+- Open the level with `open_own` before the first actor. Never ignore what it raises.
+- Save it with `save_own` only. `save_all_dirty_levels` and `save_dirty_packages` have the same
+  trap: call `check_open` first.
+- A level that existed still holds the last run's actors: remove yours, by their tag, before laying.
+
+```python
+import unreal
+
+LES = unreal.get_editor_subsystem(unreal.LevelEditorSubsystem)
+UES = unreal.get_editor_subsystem(unreal.UnrealEditorSubsystem)
+
+def check_open(level):
+    world = UES.get_editor_world()
+    name = world.get_path_name().split(".")[0] if world else "no level"
+    if not name.startswith("/Game/") or name != level:
+        raise RuntimeError(f"{name} is open, not {level}: nothing saved")
+
+def open_own(level):  # "/Game/Gate/L_Gate"
+    there = unreal.EditorAssetLibrary.does_asset_exist(level)
+    done = LES.load_level(level) if there else LES.new_level(level)
+    if not done:
+        raise RuntimeError(f"{level} did not open: stop, lay nothing")
+    check_open(level)
+
+def save_own(level):
+    check_open(level)
+    if not LES.save_current_level():
+        raise RuntimeError(f"{level} was not saved")
+```
+
 **This skill is the method, not its code**: the tools are written in the project, in plain Python,
 from the pages. Figures of cost are one machine's: orders of magnitude.
 
@@ -54,7 +88,7 @@ never replaced in silence.
 6. **Check, mend, close, hold** until 0 fault (trunk page `checks`). Then glass, plants and lamps,
    from the stones **as made**.
 7. **Look**: 20, 40 and 80 m as hard as 1.5 m, sun and shade.
-8. **Lay** (trunk page `unreal-runs`), walk, measure a frame.
+8. **Lay** (trunk page `unreal-runs`) in a level opened and saved as above, walk, measure a frame.
 
 ## Pages
 
