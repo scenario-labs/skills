@@ -193,6 +193,8 @@ DetailNormal, all Shared: Wrap.
     below and at WearAmount 0.6. The Metallic buffer read 1 on the metal piece's worn edges and 0
     everywhere on the plaster and timber pieces.
   - Not yet run: real kit meshes with baked masks, and Substrate Adaptive.
+- A shape without baked masks, such as a sphere, has no edges for the wear to follow. For a test,
+  give it a noise mask (R noise, G near 0, B 1): the wear then shows as patches, not as worn edges.
 
 ```python
 # test: P3_kit_master
@@ -222,10 +224,11 @@ print("stats (context, not the verdict):", um.material_stats(master), "| shaders
 ```
 
 Gate: no fail or warn in the lint (no `sampler_type_mismatch`); `substrate_closures` 1; samplers 6
-of 16, all Shared: Wrap; every `function_not_expanded` resolved by opening the function, summing its
-samples and transcendentals and recording `function_samples` on the export (Tech Art Aid
-[y0QASid1v8w 00:21:22]). If a pin name fails, `info["failed_links"]` carries the available input
-names: fix `CANDIDATES["pin"]`.
+of 16 counted in the graph, all Shared: Wrap (`num_samplers` from `material_stats` read 0 for every
+material on 5.9.0, so compare its texture samples instead); every `function_not_expanded` resolved
+by opening the function, summing its samples and transcendentals and recording `function_samples` on
+the export (Tech Art Aid [y0QASid1v8w 00:21:22]). If a pin name fails, `info["failed_links"]`
+carries the available input names: fix `CANDIDATES["pin"]`.
 
 Options (same master behind a texture-gating switch, or a sibling master):
 
@@ -265,6 +268,11 @@ for name, mat in built.items():
     print(name, um.summarize(f))
 glass, screen, grime = built["M_Kit_Glass"], built["M_Kit_Screen"], built["M_Kit_Decal_Grime"]
 ```
+
+A closed shape such as a sphere takes `flat=False`, which refracts by index. Objects seen through it
+can show holes on 5.9.0: it refracts what is already on the screen, so what a neighbor hides is
+missing. A sphere of it compiled to 2,262 pixel instructions, against 243 for the kit master.
+Measure it before it covers much of a screen.
 
 Frosted panels also need Project Settings > Rendering > Substrate > "Substrate translucent material
 rough refraction" (distortion pass costs more; ini key `r.Refraction.Blur` in
@@ -365,8 +373,10 @@ parameter that the new master lacks: that value would be lost, so give it a new 
 ```python
 # test: P5b_reparent
 # status: run on 5.9.0: the move, and the refusal (an instance still set BareMetalF0)
-OLD, NEW = KIT + "/M_Kit_Surface", KIT + "/M_Kit_Surface_v2"     # the new version exists at a new path
+OLD, NEW = KIT + "/M_Kit_Surface", KIT + "/M_Kit_Surface_v2"
 EAL, MEL = unreal.EditorAssetLibrary, unreal.MaterialEditingLibrary
+if not EAL.does_asset_exist(NEW):                        # a copy to change next; or build the new version first
+    assert EAL.duplicate_asset(OLD, NEW) and EAL.save_asset(NEW, only_if_is_dirty=False)
 old, new = EAL.load_asset(OLD), EAL.load_asset(NEW)
 assert old and new, "both masters must exist"
 mis = [a for a in (EAL.load_asset(p) for p in EAL.list_assets(KIT, recursive=True))
@@ -417,6 +427,10 @@ def main(args):
                 a, b = ([a], [b]) if kind == "scalars" else (list(a or ()), b)
                 if a == [None] or len(a) != len(b) or any(abs(x - y) > 1e-4 for x, y in zip(a, b)):
                     bad.append("%s.%s: %s, was %s" % (path, name, a, b))
+        for kind in ("switches", "textures"):
+            for name, b in before[kind].items():
+                if now[kind].get(name) != b:
+                    bad.append("%s.%s: %s, was %s" % (path, name, now[kind].get(name), b))
         if w["direct"]:                                          # the package on disk names its parent
             deps = {str(d) for d in reg.get_dependencies(path, opt) or []}
             if want["new"] not in deps or want["old"] in deps:
@@ -426,9 +440,10 @@ def main(args):
 ```
 
 On 5.9.0 the block moved three presets, their four children followed, and the check passed on all
-seven in a second process. The check compares the scalars and vectors an instance sets itself.
-Values it only inherits follow the new master's defaults, so read those too when the defaults
-changed.
+seven in a second process. The check compares the scalars and vectors an instance sets itself, and
+every switch and texture it ends up with. When the new master has another default for one of those
+on purpose, that difference is expected. Values it only inherits follow the new master's defaults,
+so read those too when the defaults changed.
 
 ### What proves that an instance compiled
 
@@ -460,6 +475,8 @@ print("switch ranking:", res["_ranking"].get(KIT + "/M_Kit_Surface"))
 with open(os.path.join(OUT, "census.json"), "w") as f:
     json.dump({k: v for k, v in res.items() if k != "_records"}, f, indent=1, default=str)
 ```
+
+`unique_keys` leaves out the master's own default set: one worn preset gives 1, and 2 permutations.
 
 Gate: `unique_keys` within the approved preset count; no `static_override_at_default`; every
 HSPR-tagged MI is a preset or has a written reason (an editable switch at default is still a
@@ -719,6 +736,13 @@ for s in shots:
 rep = ue_review.review_images(shots, sheet=os.path.join(OUT, "board_sheet.png"))
 print(rep)                  # all_white / all_black / uniform flags first, then open the sheet
 ```
+
+Whether two looks can be told apart is judged on the opened picture. An average color per sphere is
+not enough: bare metal and glass, both colorless, came out 9 dE76 apart, and 24 when the same two
+crops were compared pixel by pixel (the median). Report the numbers beside the picture.
+
+For one offscreen job (`ue_run.run_python(..., mode="latent")`), replace the redraw and the capture
+by `yield from ue_review.screenshot_views(views, OUT, 1920, 1080, settle_ticks=60)` (run on 5.9.0).
 
 For a view mode, ask Epic's capture tool:
 `SceneCaptureToolset.SceneCaptureToolset.Capture(world, camera, mode, options)` returns the image,

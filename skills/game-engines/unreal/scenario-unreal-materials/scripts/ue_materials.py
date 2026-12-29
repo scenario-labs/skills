@@ -165,9 +165,9 @@ for _role, _sfx in (
         ("color_rough", "CR"),
         ("normal", "N NRM NOR NORMAL"),
         ("normal_packed", "NOH NH NOHA"),
-        ("masks", "ORM ORMS MRA ARM RMA RMO ASMR M MASK MASKS MSK CID"),
+        ("masks", "ORM ORMS MRA ARM RMA RMO ASMR M MASK MASKS MSK CID GRUNGE"),
         ("height", "H HEIGHT DISP DISPLACEMENT"),
-        ("single", "R ROUGH ROUGHNESS AO OCC CAV CAVITY METAL METALLIC G GRUNGE"),
+        ("single", "R ROUGH ROUGHNESS AO OCC CAV CAVITY METAL METALLIC G"),
         ("emissive", "E EM EMISSIVE EMIT"),
         ("hdr", "HDR HDRI"),
         ("ui", "UI ICON"),
@@ -969,6 +969,7 @@ def census(records, root_defaults=None, shaders_per_key=None, budget_keys=None):
     'usage_overrides', 'hspr' (Has Static Permutation Resource tag, 5.7)}.
     root_defaults: {root: {switch: default}}; shaders_per_key: {root: int} from list_shaders on a
     representative MI (an upper bound, Nadro [wobQ8ZKQpbc 00:18:57]); budget_keys: {root: int}.
+    'unique_keys' leaves out the root's own default set: the root has one permutation more.
     MIs whose effective values equal the root's defaults and carry no override share the root's
     shader map, so they add no key. Returns {root: {...}} plus findings under '_findings'."""
     root_defaults = root_defaults or {}
@@ -3214,14 +3215,18 @@ def census_project(folder="/Game", roots=None, budget_keys=None, with_shaders=Tr
 
 
 def instance_values(mi):
-    """{'scalars': {name: float}, 'vectors': {name: (r, g, b)}} effective on one MI, for
-    audit_instance_values(). Names come from the root material [verify getter names in 5.8]."""
+    """Values effective on one MI: {'scalars': {name: float}, 'vectors': {name: (r, g, b)},
+    'switches': {name: bool}, 'textures': {name: path}}. audit_instance_values() reads the first
+    two. Names come from the root material."""
     u = _u()
     MEL = u.MaterialEditingLibrary
     root = _root_of(mi)
-    out = {"scalars": {}, "vectors": {}}
-    for kind, names_fn, get_fn in (("scalars", "get_scalar_parameter_names", "get_material_instance_scalar_parameter_value"),
-                                   ("vectors", "get_vector_parameter_names", "get_material_instance_vector_parameter_value")):
+    out = {"scalars": {}, "vectors": {}, "switches": {}, "textures": {}}
+    for kind, names_fn, get_fn in (
+            ("scalars", "get_scalar_parameter_names", "get_material_instance_scalar_parameter_value"),
+            ("vectors", "get_vector_parameter_names", "get_material_instance_vector_parameter_value"),
+            ("switches", "get_static_switch_parameter_names", "get_material_instance_static_switch_parameter_value"),
+            ("textures", "get_texture_parameter_names", "get_material_instance_texture_parameter_value")):
         if root is None or not hasattr(MEL, names_fn) or not hasattr(MEL, get_fn):
             continue
         try:
@@ -3235,7 +3240,11 @@ def instance_values(mi):
                 continue
             if kind == "vectors":
                 v = (float(getattr(v, "r", 0.0)), float(getattr(v, "g", 0.0)), float(getattr(v, "b", 0.0)))
-            out[kind][n] = v if kind == "vectors" else float(v)
+            elif kind == "textures":
+                v = _path(v) if v else None
+            else:
+                v = float(v) if kind == "scalars" else bool(v)
+            out[kind][n] = v
     return out
 
 

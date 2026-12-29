@@ -277,5 +277,11 @@ class WearReveal(unittest.TestCase):
         self.assertEqual(rules({}, {"BareMetalF0": (0.2, 0.2, 0.2)}), {"metal_f0_low"})
 
 
+class KitTextureNames(unittest.TestCase):
+    def test_a_grunge_texture_fits_the_masks_sampler_of_the_kit_master(self):
+        self.assertEqual(um.role_for("T_Kit_Grunge"), "masks")
+        self.assertEqual(um.role_for("T_Kit_Rough"), "single")
+
+
 if __name__ == "__main__":
     unittest.main()
