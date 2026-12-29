@@ -147,6 +147,7 @@ or `scenario-unreal-world-building` (placement).
 | Building from a plan               | scenario-unreal-buildings                                                                                                                   | style sheet, plan, checked building    |
 | Regional map or world plan         | scenario-unreal-cartography                                                                                                                 | region sheets, checked map, layers     |
 | Village, town or site plan         | scenario-unreal-sites                                                                                                                       | site plan walked in gray volumes       |
+| Stone, vaults, glass, statues      | scenario-unreal-stone                                                                                                                       | checked stone pieces, laid             |
 | Timber house, roof, joinery        | scenario-unreal-timber                                                                                                                      | checked timber pieces, laid            |
 | Aged, ruined or overgrown building | scenario-unreal-ruins                                                                                                                       | wear settings, checked ruin            |
 | Material kit                       | scenario-unreal-materials, then scenario-unreal-lighting-rendering (test bench), scenario-unreal-performance (shader cost)                  | masters, instances, permutation audit  |
@@ -252,7 +253,6 @@ function: `references/toolkit-map.md`.
   Outside Insights, the Mac sampling profiler is Instruments Time Profiler.
 - Docs show Ctrl shortcuts and Windows paths: translate to Cmd and POSIX paths. A MacBook has no
   numpad: rebind the Gameplay Debugger's numpad category keys.
-- Never kill an editor you did not launch; save before stopping one you did.
 
 ## References
 
