@@ -160,6 +160,10 @@ Enum values are `P.EnumRef` rows resolved inside Unreal; a row whose names do no
 - `InterchangeVertexColorImportOption.IVCIO_IGNORE` exists. `InterchangeMaterialImportOption` has
   only `IMPORT_AS_MATERIALS` (the default) and `IMPORT_AS_MATERIAL_INSTANCES`: "no materials" is
   `material_pipeline.import_materials = False`.
+- `common_meshes_properties.recompute_normals` is on by default: Unreal then ignores the normals of
+  the file, and a smooth barrel hoop looks faceted [5.9]. The preset rows turn it off; missing
+  normals are still computed. `mesh_facts` reads `recompute_normals` in an editor only: in a
+  commandlet the engine answers with the default.
 - The texture pipeline sits under the material pipeline:
   `material_pipeline.texture_pipeline.import_textures`, `.detect_normal_map_texture` (default on),
   `.flip_normal_map_green_channel`, `.detect_long_lat_cubemap` (default off),
@@ -952,6 +956,13 @@ Each asset also stores the stack it was imported with and reimport reuses it (In
 unchanged sources is still a reimport: bump `policy=` and the plan marks those items `reimport` with
 the reason `import policy <old> -> <new>` (the manifest stores the policy per source). The reimport
 conflict window can no longer keep material assignments: change the source or reassign by script.
+
+Passing the preset is not enough: with its default `reimport_strategy`, `APPLY_NO_PROPERTIES`, a
+reimport changes the source data and no setting [5.9]. A new policy left `recompute_normals` as it
+was on three props. `import_source(..., apply_settings=True)` applies the preset's settings; the
+import job passes it whenever the whole prop is redone, and leaves settings alone when only a source
+changed.
+
 Removed sources are reported, never deleted automatically (check
 `find_package_referencers_for_asset` and ask before any delete; `delete_asset` is a force delete
 that may clear undo, 5.8 API).

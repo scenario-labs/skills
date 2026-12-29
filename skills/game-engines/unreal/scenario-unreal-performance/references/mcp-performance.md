@@ -287,7 +287,8 @@ without a `Scene` node is void.
 
 ```python
 import ue_perf as P, ue_run
-plan = P.capture_plan("budget", platform="mac", build="Development", csv_frames=500, trace=False)
+plan = P.capture_plan("budget", platform="mac", build="Development", csv_frames=500, trace=False,
+                      settings_ini="/abs/run.ini")   # sg.* levels stay out of the user's saved settings
 h = ue_run.launch_editor("/abs/Game.uproject", map="/Game/Perf/L_Heavy", mode="offscreen",
                          log_path="/abs/game.log", extra=["-game", "-windowed", "-ResX=1280", "-ResY=720"] + plan["args"])
 h["process"].wait()

@@ -85,6 +85,13 @@ class StaleThread(unittest.TestCase):
         self.assertEqual(ue_perf.diagnose_bound(frames)["bound"], "gpu")
 
 
+class CapturePlan(unittest.TestCase):
+    def test_a_run_can_keep_its_settings_to_itself(self):
+        args = ue_perf.capture_plan("budget", platform="mac", settings_ini="/w/run.ini")["args"]
+        self.assertIn("-GameUserSettingsINI=/w/run.ini", args)
+        self.assertNotIn("GameUserSettingsINI", " ".join(ue_perf.capture_plan("budget", platform="mac")["args"]))
+
+
 class CompareRuns(unittest.TestCase):
     def test_one_bad_run_fails_the_gates(self):
         good, spike = [{"frame": 14.0, "gpu": 13.0}] * 50, [{"frame": 40.0, "gpu": 13.0}]

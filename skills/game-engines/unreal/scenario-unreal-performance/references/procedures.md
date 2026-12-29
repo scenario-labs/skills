@@ -230,9 +230,10 @@ log), then the `sg.*` levels saved for the user on top [5.9]:
 - The files are `EditorSettings.ini` for the editor and `GameUserSettings.ini` for `-game`. With a
   launcher build they sit in the per-user engine folder, so every project shares them.
 - An `sg.*` typed in a `-game` run is saved there: the next `-game` run of any project starts with
-  it. Set every `sg.*` level explicitly on both sides of a comparison, and end with a run that sets
-  the levels you found.
-- The last `ShadowQuality@N` line of the log is the level that ran.
+  it. Pass `capture_plan(..., settings_ini="/abs/run.ini")`: the run reads and writes that file
+  instead, and with no level saved in it the device profile decides [5.9].
+- Name the level of both sides of a comparison. The last `ShadowQuality@N` line of the log is the
+  level that ran.
 
 Which profile a device boots with is not a text edit: Lyra's local settings logic, the example
 selector plugin, or the platform selector modules (OZ26 [00:16:50] [00:17:21]); a code task for

@@ -1432,6 +1432,8 @@ PROP_PIPELINE_SETTINGS = [
       ("mesh_pipeline.vertex_color_import_option",
        EnumRef("InterchangeVertexColorImportOption", ("IVCIO_IGNORE", "IGNORE")))], None,
      "Vertex Color Import Option = Ignore unless the master reads vertex color (pipeline digest P2 preset)"),
+    # The engine default is True: it drops the file's smooth and hard edges. Missing normals are still computed.
+    (["common_meshes_properties.recompute_normals"], False, "keep the normals of the file"),
     (["animation_pipeline.import_animations"], False, "static props"),
     # 5.8.3: InterchangeMaterialImportOption has only IMPORT_AS_MATERIALS and IMPORT_AS_MATERIAL_INSTANCES;
     # "no materials" is import_materials False. The texture pipeline sits under the material pipeline.
@@ -1698,7 +1700,7 @@ def interchange_fbx_flags():
 
 
 def import_source(path, folder, pipeline=None, reimport_of=None, use_interchange=True, expect_name=None,
-                  replace_existing=None):
+                  replace_existing=None, apply_settings=False):
     """IN-EDITOR (run on 5.8.3 and 5.9.0). Import one file into folder with an explicit pipeline
     (never the dialog's remembered settings). Interchange first (InterchangeManager.import_asset
     with ImportAssetParameters: is_automated, override_pipelines; run on 5.8.3); legacy
@@ -1711,7 +1713,9 @@ def import_source(path, folder, pipeline=None, reimport_of=None, use_interchange
     The saved 5.8 API page gives import_asset and reimport_asset as "Array[Object] or None"
     (None when the import fails). Reimport reuses the stack stored on the asset unless
     override_pipelines is passed, so the preset goes in on reimport too. It also reads the file
-    named on the asset, so path is written there first, and checked after. If a build returns a
+    named on the asset, so path is written there first, and checked after. By default a reimport
+    changes the source data and no setting (reimport_strategy APPLY_NO_PROPERTIES):
+    apply_settings=True applies the preset's settings too, and changes no preset on disk. If a build returns a
     bool instead, the new or expected-name assets of the folder are returned (folder diff)."""
     u = _u()
     replace = (reimport_of is not None) if replace_existing is None else bool(replace_existing)
@@ -1733,7 +1737,15 @@ def import_source(path, folder, pipeline=None, reimport_of=None, use_interchange
         if reimport_of is not None:
             # reimport_asset has no path argument: it reads the file named on the asset, often an older staging copy
             _get(reimport_of, "asset_import_data").scripted_add_filename(path, 0, "")
-            objs = mgr.reimport_asset(reimport_of, params)
+            preset = u.load_asset(pipeline if isinstance(pipeline, str) else pipeline[0]) if apply_settings and pipeline else None
+            if preset is not None:
+                strategy = _get(preset, "reimport_strategy")
+                preset.set_editor_property("reimport_strategy", _enum("ReimportStrategyFlags", "APPLY_PIPELINE_PROPERTIES"))
+            try:
+                objs = mgr.reimport_asset(reimport_of, params)
+            finally:
+                if preset is not None:
+                    preset.set_editor_property("reimport_strategy", strategy)
             read = str(_get(reimport_of, "asset_import_data").get_first_filename())
             if os.path.realpath(read) != os.path.realpath(path):
                 raise RuntimeError("the reimport read %s, not %s" % (read, path))
@@ -1920,6 +1932,9 @@ def mesh_facts(mesh, category=None, asset_class=None):
     ns = mesh.get_editor_property("nanite_settings")
     facts["nanite"] = bool(ns.get_editor_property("enabled"))
     facts["lod_count"] = _mesh_lod_count(mesh)
+    # None in a commandlet: the library answers with the defaults there (True on a mesh that has False)
+    facts["recompute_normals"] = (bool(sms.get_lod_build_settings(mesh, 0).get_editor_property("recompute_normals"))
+                                  if _in_editor_mesh_tools() else None)
     try:
         facts["lod_screen_sizes"] = [round(float(x), 4) for x in sms.get_lod_screen_sizes(mesh)]
     except Exception:
@@ -2329,7 +2344,7 @@ def _import_item(it, meta, rules, pipeline, dirty, touched, made):
         else:
             existing = eas.load_asset(it["mesh_path"]) if (again and eas.does_asset_exist(it["mesh_path"])) else None
             objs = import_source(it.get("staged") or it["source"], it["folder"], pipeline, reimport_of=existing,
-                                 expect_name=it["mesh_name"], replace_existing=replace)
+                                 expect_name=it["mesh_name"], replace_existing=replace, apply_settings=changed is None)
         meshes = [o for o in objs if isinstance(o, u.StaticMesh)]
         if len(meshes) != 1:
             rec["issues"].append(_issue("I01", "error", "expected 1 static mesh, got %d" % len(meshes)))

@@ -410,6 +410,22 @@ class ReimportReadsTheNewFile(unittest.TestCase):
         objs, asset, read = self.reimport()
         self.assertEqual((objs, read), ([asset], ["/new/SM_Box.glb"]))
 
+    def test_a_new_policy_applies_its_settings_and_leaves_the_preset(self):
+        log, data = [], mock.Mock(**{"get_first_filename.return_value": "/new/SM_Box.glb"})
+        asset = mock.Mock(**{"get_editor_property.return_value": data})
+        preset = mock.Mock(**{"get_editor_property.return_value": "none",
+                              "set_editor_property.side_effect": lambda _name, value: log.append(value)})
+        manager = mock.Mock(**{"reimport_asset.side_effect": lambda obj, _params: log.append("reimport") or [obj]})
+        unreal = mock.Mock(**{"InterchangeManager.get_interchange_manager_scripted.return_value": manager,
+                              "ImportAssetParameters.return_value.get_editor_property.return_value": [],
+                              "load_asset.return_value": preset})
+        with mock.patch.multiple(ue_pipeline, _u=lambda: unreal, _enum=lambda _cls, name: name,
+                                 _eas=lambda: mock.Mock(**{"list_assets.return_value": []})):
+            ue_pipeline.import_source("/new/SM_Box.glb", "/Game/A", "/Game/PL", asset)
+            self.assertEqual(log, ["reimport"])
+            ue_pipeline.import_source("/new/SM_Box.glb", "/Game/A", "/Game/PL", asset, apply_settings=True)
+        self.assertEqual(log[1:], ["APPLY_PIPELINE_PROPERTIES", "reimport", "none"])
+
     def test_an_old_file_is_an_error(self):
         with self.assertRaisesRegex(RuntimeError, "read /old/SM_Box.glb"):
             self.reimport(obeys=False)

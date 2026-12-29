@@ -31,7 +31,8 @@ run, cook and BuildCookRun. Not run: Gauntlet, Perforce, the batch processor. De
   following Factory Dependencies, so orphan materials are never created [00:31:33]; a Graph
   Inspector left in the stack pops up mid-batch [00:40:00]. An asset keeps its stack and reimport
   reuses it (Interchange doc), so a policy change reaches existing assets only through a reimport
-  that passes the new preset (`plan_imports(..., policy=)`).
+  that passes the new preset (`plan_imports(..., policy=)`) and applies its settings: by default a
+  reimport changes no setting [5.9].
 - **Names come from the plan, not the importer.** Interchange ignores
   `AssetImportTask.destination_name` for meshes, and glTF splits into one mesh per node (run). Stage
   each file under its target name and rename only as a fallback: a rename leaves a redirector

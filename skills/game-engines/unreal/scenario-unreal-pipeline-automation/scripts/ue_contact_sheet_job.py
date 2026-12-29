@@ -4,7 +4,7 @@ and agent review pass after an import. Latent job (needs editor ticks and render
     ue_run.run_python(uproject, "<skills>/scenario-unreal-pipeline-automation/scripts/ue_contact_sheet_job.py",
                       args={"meshes": [...], "out_dir": "/abs/shots", "level": "/Game/Dev/L_Lookdev"},
                       mode="latent", timeout=3600)
-Run on 5.9.0: three meshes framed and written in 36 s, no level given (the default map). Screenshot call order of preference: the lead's ue_review.screenshot
+Run on 5.9.0: four meshes framed and written in 31 s. Each is shot twice, the second picture is kept. Screenshot call order of preference: the lead's ue_review.screenshot
 (if present), unreal.AutomationLibrary.take_high_res_screenshot plus waiting on the task
 (automation doc, Screenshot Support), else the HighResShot console
 command [not yet run]. Then, on the parent side: ue_review.review_images(paths, sheet=...) runs
@@ -71,6 +71,7 @@ def main(args):
         les.load_level(a["level"])   # closes the current level WITHOUT saving (our own session)
         yield 1.0
     les.set_level_viewport_fov(fov, les.get_active_viewport_config_key())   # horizontal, clamped 5 to 170
+    unreal.SystemLibrary.execute_console_command(ues.get_editor_world(), "r.Streaming.FullyLoadUsedTextures 1")
     shots = []
     for path in a.get("meshes", []):
         mesh = unreal.load_asset(path)
@@ -83,14 +84,17 @@ def main(args):
         cam = P.frame_camera([mn.x, mn.y, mn.z], [mx.x, mx.y, mx.z], fov_deg=fov, aspect=w / float(h))
         ues.set_level_viewport_camera_info(unreal.Vector(*cam["location"]),
                                            unreal.Rotator(pitch=cam["rotation"][0], yaw=cam["rotation"][1], roll=0.0))
-        yield settle
         name = path.rsplit("/", 1)[-1]
         target = os.path.join(out_dir, name + ".png")
         rec = {"mesh": path, "image": target, "camera": cam}
         try:
             if review is not None and hasattr(review, "screenshot") and hasattr(review, "wait_screenshot"):
-                req = review.screenshot(target, w, h)          # the lead's toolkit (ue_review)
-                target = yield from review.wait_screenshot(req)
+                # Nanite and textures stream in only once a real frame asks for them: the first picture showed
+                # a collapsed barrel with blurred wood (5.9.0). Shoot twice, the second replaces the first.
+                for _ in range(2):
+                    yield settle
+                    req = review.screenshot(target, w, h)          # the lead's toolkit (ue_review)
+                    target = yield from review.wait_screenshot(req)
                 rec["image"] = target
             elif hasattr(unreal, "AutomationLibrary"):
                 task = unreal.AutomationLibrary.take_high_res_screenshot(w, h, target)

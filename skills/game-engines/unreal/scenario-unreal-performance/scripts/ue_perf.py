@@ -324,7 +324,7 @@ def _fmt_dpcvars(d):
 def capture_plan(purpose="budget", platform="console", build="Test", tracefile=None,
                  dynres_lock=None, attribution=False, headroom=True, cold=None, cores=None,
                  csv_profile=False, extra_dpcvars=None, extra_exec=None, gc_log=False,
-                 csv_frames=None, gpu_csv_stats=None, trace=True):
+                 csv_frames=None, gpu_csv_stats=None, trace=True, settings_ini=None):
     """Launch arguments for one capture, plus the hygiene record to attach to the run.
 
     purpose: a TRACE_RECIPES key. platform: a PLATFORMS key. build: Test or Development
@@ -335,6 +335,8 @@ def capture_plan(purpose="budget", platform="console", build="Test", tracefile=N
     for measurement (TL part 3). cold=True clears the PSO driver cache (PC, Mac, mobile).
     csv_frames=N adds a boot CSV capture of N frames that exits the run when done; trace=False
     leaves the Insights trace out (a CSV-only run).
+    settings_ini: absolute path of a user settings file for this run alone; an empty file will do.
+    Without it, sg.* levels set in the run are saved for the user and start the next run.
     Run on 5.9.0 with purpose budget, gpu and hitch, editor binary with -game on a Mac."""
     if purpose not in TRACE_RECIPES:
         raise ValueError("unknown purpose %r (choose from %s)" % (purpose, sorted(TRACE_RECIPES)))
@@ -418,6 +420,8 @@ def capture_plan(purpose="budget", platform="console", build="Test", tracefile=N
                      "editor binary and -game on a Mac it was under the engine's per-user "
                      "Saved/Profiling/CSV, not the project's (run on 5.9.0 and 5.8.3); csv_path_from_log() "
                      "reads it.")
+    if settings_ini:
+        args.append("-GameUserSettingsINI=%s" % settings_ini)
     if extra_exec:
         exec_cmds += list(extra_exec)
     if exec_cmds:
