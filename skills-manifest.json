@@ -1508,6 +1508,14 @@
       "scenarioAgent": false
     },
     {
+      "name": "scenario-unreal-fantasy-trees",
+      "description": "Use when a fantasy tree in Unreal Engine needs sculpted roots, a trunk or a silhouette beyond native Procedural Vegetation Editor (PVE) growth, or when diagnosing branch grafts, bark seams or Nanite breakup in a hybrid tree. Excludes forest distribution and routine foliage placement.",
+      "group": "Expert tools: Unreal Engine",
+      "path": "skills/game-engines/unreal/scenario-unreal-fantasy-trees",
+      "expert": true,
+      "scenarioAgent": false
+    },
+    {
       "name": "scenario-unreal-gameplay",
       "description": "Use when building or debugging Unreal Engine 5.9 (or 5.8) gameplay: a character with double jump or dash, abilities with cooldowns, enemy AI that patrols, chases and attacks, a health bar or HUD; Blueprint graphs as text through Epic's MCP server, UMG widgets, data tables, gameplay tags, Gameplay Effects, building a StateTree or Behavior Tree, PIE and automation tests from an agent; choosing Blueprint vs C++, GAS or not, StateTree vs Behavior Tree; Enhanced Input, replication, save games; \"Blueprints are slow\", Tick, casts and hard references; \"ability won't activate\", \"enemy ignores the player\"; or gameplay tests with injected input.",
       "group": "Expert tools: Unreal Engine",

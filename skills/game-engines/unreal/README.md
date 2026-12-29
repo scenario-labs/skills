@@ -17,6 +17,7 @@ them. Start with the lead skill, `scenario-unreal-expert`.
 | `scenario-unreal-buildings`           | a building for Unreal Engine must be made from data instead of placed by hand, in any style: a house to enter and furnish, a church, tower, bridge...    |
 | `scenario-unreal-cartography`         | creating or revising maps and natural environments for Unreal Engine, from a single region to an open world: terrain, water, routes, biome borders...    |
 | `scenario-unreal-cinematics`          | making a trailer, cutscene, cinematic or short film in Unreal Engine 5.9 (5.8 too) with Sequencer: shot lists, master and shot sequences...              |
+| `scenario-unreal-fantasy-trees`       | native PVE growth cannot reproduce a sculpted tree or a graft shows gaps, mismatched bark or Nanite artifacts                                            |
 | `scenario-unreal-gameplay`            | building or debugging Unreal Engine 5.9 (or 5.8) gameplay: a character with double jump or dash, abilities with cooldowns, enemy AI that patrols...      |
 | `scenario-unreal-lighting-rendering`  | lighting or rendering in Unreal Engine 5.9 (or 5.8): physical light units and exposure (EV100, lux, lumens), a sun, sunset or dusk rig, Lumen GI...      |
 | `scenario-unreal-materials`           | an Unreal Engine 5.9 (or 5.8) task involves materials or textures: a master material and instances for a kit, Substrate or legacy, Blendable vs...       |
@@ -58,6 +59,13 @@ them. Start with the lead skill, `scenario-unreal-expert`.
 - `scenario-unreal-cartography`, added later, ships a method and one sample world as data, no
   script. Its maps, checks and layers ran offline in one project; the engine reading its layers is
   marked as not built. The 5.9.0 pass above does not cover it.
+- `scenario-unreal-fantasy-trees`, added later, ships a method, two offline Python scripts (3.9+,
+  standard library) and a two-socket example. The author tried it in Unreal Engine 5.8.4 on Windows.
+  A tester with these skills alone assembled one 5.6 m trunk and its crown in 5.9.0 on macOS: a
+  saved Procedural Vegetation Editor (PVE) graph, two skeletal exports compared at 60 m and 190 m, a
+  12 degree slope and the two felling halves in a still pose. That test did not cover the falling
+  motion, wind, collision on the standing plant, frame cost, a packaged build, glow or dusk lights,
+  or the generated-stock and giant references. The 5.9.0 pass above does not cover it.
 - `scenario-unreal-ruins`, added later, ships a method and four sample settings, no script. In
   Unreal Engine 5.9 breaks stood on a church, a stable yard and a tester's chapel, growth on that
   church and a village, fallen wood on a mill and a camp. The 5.9.0 pass above does not cover it.
@@ -90,7 +98,7 @@ console commands, commandlets and UAT.
 ## Install
 
 ```bash
-npx skills add scenario-labs/skills --skill scenario-unreal-expert scenario-unreal-animation scenario-unreal-buildings scenario-unreal-cartography scenario-unreal-cinematics scenario-unreal-gameplay scenario-unreal-lighting-rendering scenario-unreal-materials scenario-unreal-performance scenario-unreal-pipeline-automation scenario-unreal-ruins scenario-unreal-sites scenario-unreal-stone scenario-unreal-timber scenario-unreal-vfx scenario-unreal-world-building
+npx skills add scenario-labs/skills --skill scenario-unreal-expert scenario-unreal-animation scenario-unreal-buildings scenario-unreal-cartography scenario-unreal-cinematics scenario-unreal-fantasy-trees scenario-unreal-gameplay scenario-unreal-lighting-rendering scenario-unreal-materials scenario-unreal-performance scenario-unreal-pipeline-automation scenario-unreal-ruins scenario-unreal-sites scenario-unreal-stone scenario-unreal-timber scenario-unreal-vfx scenario-unreal-world-building
 ```
 
 The installer puts the skills side by side, which the specialists need: they import the lead skill's
