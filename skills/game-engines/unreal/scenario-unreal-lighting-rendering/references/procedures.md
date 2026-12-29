@@ -91,7 +91,7 @@ the doc's 70 to 80 and 80 to 95, Speed Up above Speed Down (3 and 1 on Gobey's f
 ```python
 # test: P2_exposure_first
 # status: run on 5.9.0 and 5.8.3
-probe_actor = L.spawn_calibrator(PENDANTS[0][1][:2] + (100.0,))   # chrome + grey balls at the subject, before any light
+probe_actor = L.spawn_calibrator(PENDANTS[0][1][:2] + (100.0,))   # chrome + gray balls at the subject, before any light
 ppv = L.get_or_spawn_ppv("PPV_Global", unbound=True, priority=0.0)
 gameplay = L.exposure_plan("gameplay", ("interior", "blue_hour"))       # EV100 4 to 6.5, comp 0; other sun heights: P3
 changes = L.apply_exposure(ppv, gameplay)
@@ -266,7 +266,7 @@ to it (Faucher 0GYyHDuaPcg [00:06:18]).
 ```python
 # test: P5_neon_and_opening
 # status: run on 5.9.0 and 5.8.3 (light_color is an FColor: ue_light writes it with set_light_color)
-tube_L = L.emissive_for_stops(EV_INTERIOR, stops=4.0)          # cd/m2, 4 stops over mid grey at EV100 4 [added default]
+tube_L = L.emissive_for_stops(EV_INTERIOR, stops=4.0)          # cd/m2, 4 stops over mid gray at EV100 4 [added default]
 sign = L.neon_sign_light(SIGN_FACE[0], SIGN_FACE[1], outward="+X", tube_length_cm=420, tube_diameter_cm=1.5,
                          tube_luminance=tube_L, color=(1.0, 0.1, 0.6), ev100=EV_INTERIOR)
 L.spawn_light("rect", sign["location"], sign["rotation"], label="L_Neon_Open", tags=sign["tags"] + ["room:bar", "flicker"],
@@ -570,7 +570,7 @@ refuses a table without a scene.
 
 ```python
 # test: P12_game agent-side
-# status: not yet run
+# status: run on 5.9.0, two cameras, about 25 s each; a screenshot in the same run showed the lit view
 import json, os
 import ue_light as L, ue_run                               # host python3, both scripts folders on its path
 UPROJECT, LEVEL = "/abs/Game.uproject", "/Game/Maps/L_Lit"  # OUT as in the other blocks
@@ -582,10 +582,18 @@ h = ue_run.launch_editor(UPROJECT, map=LEVEL, mode="offscreen", log_path=LOG, ex
     "-game", "-windowed", "-ResX=1920", "-ResY=1080", "-DPCVars=" + ",".join("%s=%s" % c for c in cvars.items()),
     "-csvCaptureFrames=600", "-ExitAfterCsvProfiling",     # the run ends by itself
     "-csvExecCmds=100:BugItGo %g %g %g %g %g %g,400:ProfileGPU" % VIEW])   # frame:command, once it has settled
-h["process"].wait(timeout=600)
+try:
+    h["process"].wait(timeout=600)
+finally:
+    ue_run.stop_editor(h)                                  # nothing to do when it ended by itself
 with open(LOG, encoding="utf-8", errors="replace") as f:
     text = f.read()
 ```
+
+Those two logs held 48 and 47 passes under a `Scene` node, with Lumen, MegaLights, shadow,
+translucency and post groups. Passes under 1% of the frame are left out: lower the threshold for a
+small one. To check the view, add `,500:HighResShot 1280x720 filename=/abs/view.png` to the frame
+commands and look at the picture.
 
 In a visible editor, use the blocks below instead.
 
@@ -613,7 +621,7 @@ L.redraw(10)
 
 ```python
 # test: P12b_read
-# status: run on 5.9.0 on a table without a scene; the check on `groups` came after that run
+# status: run on 5.9.0 from `rows =` on two -game logs; refuses the table of an offscreen editor
 text = L.log_since("gpu_" + CAM)     # a new call
 assert "UE_LIGHT_REDRAWN" in text, "still drawing, the table may be incomplete: send this block again"
 rows = L.profilegpu_passes(text)
@@ -679,7 +687,7 @@ R.screenshot(still_png, 1920, 1080)
 # status: run on 5.9.0 (albedo_check on the host: highest albedo 0.35 and 0.50 in two test scenes)
 for c in L.VIEW_MODES["buffer_dump"][1]:
     L.console(c)
-bc_png = L.buffer_dump_paths(still_png)["BaseColor"]  # still_lit_BaseColor.exr, linear base colour
+bc_png = L.buffer_dump_paths(still_png)["BaseColor"]  # still_lit_BaseColor.exr, linear base color
 pairs = L.emissive_fixture_pairs(L.collect_lights(), L.collect_emissive_meshes())
 print("host step (numpy): L.albedo_check(%r, renderer='path_traced')" % bc_png, os.path.exists(bc_png))
 ALBEDO_MAX = None                                     # put the host step's albedo_max here; None fails as albedo_unchecked

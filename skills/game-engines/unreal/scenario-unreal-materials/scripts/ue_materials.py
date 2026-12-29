@@ -532,7 +532,7 @@ def check_values(params, kind="legacy", material_class=None, style="realistic", 
         m = params.get("metallic")
         if m is not None and 0.05 < float(m) < 0.95:
             out.append(finding("metallic_not_binary", "warn",
-                               "%s: metallic %.2f (grey metal reads as plaster)" % (name, float(m)),
+                               "%s: metallic %.2f (gray metal reads as plaster)" % (name, float(m)),
                                "0 or 1; in Substrate blend two slabs with Horizontal Blend",
                                source="Ben fePsD_8p9vM 00:20:55; VrY_SSvWdQ4 00:05:39", asset=name))
         s = params.get("specular")
@@ -826,7 +826,7 @@ def albedo_stats(img, rough=True, metal_mask=None, tolerance=0.005, step=1):
 
 
 def metallic_binary_share(values, low=25, high=230):
-    """Share of mid-grey metallic texels (Ben: metallic is a switch, greys only in transition pixels)."""
+    """Share of mid-grey metallic texels (Ben: metallic is a switch, grays only in transition pixels)."""
     if not values:
         return 0.0
     return sum(1 for v in values if low < v < high) / float(len(values))
@@ -920,10 +920,10 @@ def pack_channels(out_path, sources, size=None):
 
 # Value-clamped ID masks (Sumo, Chris Pollitt [SAr7oPKsgLE 00:14:54, 00:15:27, 00:15:59]): one channel
 # split into value bands gives 4 masks per channel (16 from one RGB texture), 8 per channel at most
-# (32). Bands cannot overlap and each mask keeps sharp edges. Paint band centres so compression
+# (32). Bands cannot overlap and each mask keeps sharp edges. Paint band centers so compression
 # error stays inside the band [added margin reasoning]; the mask texture is linear (sRGB off).
 def id_band_value(band, bands=4):
-    """0..1 channel value that paints ID `band` (0..bands-1): the band centre, (band + 0.5) / bands."""
+    """0..1 channel value that paints ID `band` (0..bands-1): the band center, (band + 0.5) / bands."""
     band, bands = int(band), int(bands)
     if not 0 <= band < bands:
         raise ValueError("band %d outside 0..%d" % (band, bands - 1))

@@ -155,23 +155,23 @@ def luminance_from_pixel(pixel, ev100, comp=0.0):
 
 
 def ev100_for_luminance(luminance_cdm2, mid=MID_GREY):
-    """EV100 at which a surface of this luminance lands on mid grey under B = L / 2^EV100 [added]."""
+    """EV100 at which a surface of this luminance lands on mid gray under B = L / 2^EV100 [added]."""
     return math.log2(max(luminance_cdm2, 1e-12) / mid)
 
 
 def ev100_for_illuminance(lux, albedo=MID_GREY, mid=MID_GREY):
-    """EV100 that puts a diffuse surface of `albedo` lit by `lux` on mid grey (L = albedo*E/pi) [added]."""
+    """EV100 that puts a diffuse surface of `albedo` lit by `lux` on mid gray (L = albedo*E/pi) [added]."""
     return ev100_for_luminance(albedo * lux / math.pi, mid)
 
 
 # Measured on 5.8.3 (2026-10-21), and within 6 percent on 5.9.0 (2026-12-28: 0.863, 0.809, 0.565, 0.253,
-# 0.110): a DirectionalLight over a 0.18 grey floor, SkyAtmosphere at its
+# 0.110): a DirectionalLight over a 0.18 gray floor, SkyAtmosphere at its
 # defaults, tone mapper off (ShowFlag.Tonemapper 0), manual exposure, sky light off. Ground lux divided
 # by (sun lux * sin(elevation)) = the atmosphere's transmittance on the sun. The same fraction held for a
 # 1,000 lux and a 120,000 lux sun. 5.9.0 also read 0.637 at 20 degrees and 0.372 at 8 (interpolated here: 0.627, 0.323).
 # The sky adds light on top: 0.3 stop at 20 degrees and 0.9 at 8 on open ground in the P3 rig (5.9.0).
 SUN_TRANSMITTANCE = {90.0: 0.848, 45.0: 0.801, 15.0: 0.597, 5.0: 0.248, 2.0: 0.108}
-SUN_GROUND_RGB = {  # normalised color of the light reaching the ground, white sun, no temperature
+SUN_GROUND_RGB = {  # normalized color of the light reaching the ground, white sun, no temperature
     90.0: (0.38, 0.35, 0.30), 5.0: (0.24, 0.10, 0.026), 2.0: (0.18, 0.046, 0.005)}
 EXPOSURE_FACTS = {
     "pixel": "linear pixel before the tone mapper = L / 2^EV100 (times 0.985 to 0.99 on 5.8.3, exactly 1.0 on 5.9.0; tone mapper off, or the PreTonemapHDRColor dump); in the dump EV100 is the frame's, compensation included, physical camera on or off (run on 5.9.0)",
@@ -212,7 +212,7 @@ def ground_lux_from_sun(sun_lux, elevation_deg):
 
 
 def ev100_for_sun(sun_lux, elevation_deg, albedo=MID_GREY, sky_stops=0.0):
-    """EV100 that puts an `albedo` surface in direct sun on mid grey, from the measured transmittance.
+    """EV100 that puts an `albedo` surface in direct sun on mid gray, from the measured transmittance.
     Pitch -35 in Unreal is elevation 35. sky_stops: add the sky's share once measured (a frame read,
     not a guess). Examples: 120,000 lux at 45 degrees -> 14.4; at 5 degrees -> 9.7."""
     e = ground_lux_from_sun(sun_lux, elevation_deg)
@@ -238,7 +238,7 @@ def exposure_check(sun_lux, elevation_deg, pp, extended_range=True):
     """Lint an exposure setup against the sun before rendering: returns a list of problems.
     pp: PostProcessSettings values as set (Python names; missing = not overridden). Catches the
     combinations that blew out or blacked out frames on 5.8.3: a physical-camera EV plus a large
-    compensation, a manual EV far from the sun's grey-card EV, a compensation table applied to an
+    compensation, a manual EV far from the sun's gray-card EV, a compensation table applied to an
     auto exposure with no Min/Max in an extended-range project.
     The target is sun only, so manual and Min/Max both get 1.5 stops: at 8 degrees the sky adds about one."""
     out = []
@@ -252,7 +252,7 @@ def exposure_check(sun_lux, elevation_deg, pp, extended_range=True):
         else:
             ev = -(bias if bias is not None else 1.0)
         if abs(ev - target) > 1.5:
-            out.append("manual EV100 %.1f vs %.1f for the grey card in this sun: %s by %.1f stops" % (
+            out.append("manual EV100 %.1f vs %.1f for the gray card in this sun: %s by %.1f stops" % (
                 ev, target, "overexposed" if ev < target else "underexposed", abs(ev - target)))
         if pp.get("auto_exposure_apply_physical_camera_exposure", True) and bias not in (None, 0, 0.0) and abs(bias) > 2:
             out.append("compensation %.1f on a physical camera: it adds to the camera EV; keep it near 0" % bias)
@@ -262,7 +262,7 @@ def exposure_check(sun_lux, elevation_deg, pp, extended_range=True):
             out.append("compensation %.1f with no Min/Max: the frame goes black or white in an extended-range project (run on 5.8.3)" % bias)
         comp = bias or 0.0  # compensation brightens: a clamp at EV100 x exposes like EV100 x - comp
         if lo is not None and hi is not None and extended_range and not (lo - comp - 1.5 <= target <= hi - comp + 1.5):
-            out.append("Min/Max EV100 %.1f..%.1f with compensation %.1f excludes the sun's grey-card EV100 %.1f" % (lo, hi, comp, target))
+            out.append("Min/Max EV100 %.1f..%.1f with compensation %.1f excludes the sun's gray-card EV100 %.1f" % (lo, hi, comp, target))
         if pp.get("auto_exposure_speed_up", 3.0) < 10 and pp.get("auto_exposure_speed_down", 1.0) < 10:
             out.append("note: auto exposure adapts at 3 and 1 EV/s; settle or raise both speeds before a measurement capture")
     return out
@@ -287,11 +287,11 @@ def cvar_search_hit(search_json, name):
 
 
 # Generated equirect skies (references/generated-skies.md). Panorama convention used here: column
-# u = 0.5 + azimuth/360 (azimuth 0 at the image centre, increasing to the right), row v = 0.5 - el/180.
+# u = 0.5 + azimuth/360 (azimuth 0 at the image center, increasing to the right), row v = 0.5 - el/180.
 EQUIRECT_UE = {  # run on 5.8.3 with a synthetic panorama; import, HDRIBackdrop orientation and rotation rerun on 5.9.0
     "import": ".hdr imports as TextureCube; .exr and .png import as Texture2D (long-lat, not a cube)",
     "orientation": "SkyLight specified cubemap at Source Cubemap Angle 0, a cube sampled by world direction in a "
-                   "material, and HDRIBackdrop all show azimuth 90 (u = 0.75) at +X and the image centre at -Y; "
+                   "material, and HDRIBackdrop all show azimuth 90 (u = 0.75) at +X and the image center at -Y; "
                    "no mirror flip (turning right moves right in the panorama)",
     "cubemap_angle": "Source Cubemap Angle +90 brings azimuth 180 to +X: visible azimuth = yaw + 90 + angle",
     "hdribackdrop_rotation": "rotating the HDRIBackdrop actor (yaw 90) did not rotate the projected sky: rotate the image",
@@ -304,7 +304,7 @@ EQUIRECT_UE = {  # run on 5.8.3 with a synthetic panorama; import, HDRIBackdrop 
 
 def cubemap_angle_for_forward(azimuth_at_plus_x=0.0):
     """SkyLight Source Cubemap Angle that puts this panorama azimuth at world +X (run on 5.8.3:
-    visible azimuth = yaw + 90 + angle). 0 -> 270: the image centre faces +X."""
+    visible azimuth = yaw + 90 + angle). 0 -> 270: the image center faces +X."""
     return (float(azimuth_at_plus_x) - 90.0) % 360.0
 
 
@@ -395,8 +395,8 @@ def sky_mean_radiance(img):
 
 def sky_scale_for_ev100(ev100, sky_mean, stops_above_grey=1.5):
     """Multiplier for a generated sky (SkyLight Intensity and the backdrop's intensity, the same
-    number for both) so its mean luminance sits `stops_above_grey` over mid grey at this EV100.
-    A clear day sky reads about 1 to 2 stops over a grey card in sun [added: starting point,
+    number for both) so its mean luminance sits `stops_above_grey` over mid gray at this EV100.
+    A clear day sky reads about 1 to 2 stops over a gray card in sun [added: starting point,
     read the frame]. Pixel check: B = L / 2^EV100 (run on 5.9.0 and 5.8.3)."""
     target = MID_GREY * 2.0 ** (float(ev100) + float(stops_above_grey))
     return target / max(float(sky_mean), 1e-9)
@@ -423,7 +423,7 @@ def camera_for_ev100(ev100, shutter_s=1.0 / 48.0, iso=None, aperture=None, snap=
 
 
 def emissive_for_stops(ev100, stops=4.0, comp=0.0, mid=MID_GREY):
-    """Emissive luminance that reads `stops` above mid grey at this exposure [added]. Set emissive only
+    """Emissive luminance that reads `stops` above mid gray at this exposure [added]. Set emissive only
     after exposure is calibrated (Gobey nlbJwMoj1Dg [00:02:38]); probe P0b checks that emissive 1.0
     renders B = 1.0 at manual EV100 0 (run on 5.9.0 and 5.8.3: emissive 1.0 reads 1 cd/m2)."""
     return mid * 2.0 ** (ev100 - comp + stops)
@@ -443,7 +443,7 @@ def illuminance_at(candela, distance_cm, cos_incidence=1.0):
 
 def tight_attenuation_radius(candela, ev100, stops_below_mid=6.0, comp=0.0):
     """Radius (cm) beyond which the light lifts an 18 percent surface less than `stops_below_mid` under
-    mid grey at this exposure [added]. Argyriou: the smallest attenuation radius is the strongest
+    mid gray at this exposure [added]. Argyriou: the smallest attenuation radius is the strongest
     performance setting (Q1whHlGJB_o [00:26:32]); MegaLights: tight bounds cut noise (doc)."""
     e_min = math.pi * 2.0 ** (ev100 - comp - stops_below_mid)
     return 100.0 * math.sqrt(max(candela, 0.0) / e_min)
@@ -462,7 +462,7 @@ CONDITIONS = {
     "cloudy": {"ev100": 10.0, "lux": 20000.0, "src": "Gobey chart [00:12:02]; 5,000 to 20,000 lux [00:20:48]"},
     # late_afternoon and low_sun: lux is sun plus sky on LEVEL GROUND, never the light's Intensity, which is the
     # sunlight above the Sky Atmosphere (Epic Directional Lights doc) and stays 120,000. Metered on 5.9.0 (2026-12-28)
-    # in the exterior_rig_plan rig, open 0.18 grey ground. Sun alone: 26,100 and 6,200 lux. ev_range: level ground in
+    # in the exterior_rig_plan rig, open 0.18 gray ground. Sun alone: 26,100 and 6,200 lux. ev_range: level ground in
     # sun alone to a wall facing the sun, sky included; ev100: a look target inside it.
     "late_afternoon": {"ev100": 13.0, "ev_range": (13.0, 14.7), "lux": 32000.0,
                        "src": "[added] sun at 20 degrees, default Sky Atmosphere, metered on 5.9.0; confirm in your scene with the HDR meter"},
@@ -623,7 +623,7 @@ def illuminance_from_pretonemap(value, ev100, albedo=MID_GREY, gain=PRETONEMAP_G
 
 
 def meter_pretonemap(path, ev100, regions, albedo=MID_GREY, gain=PRETONEMAP_GAIN):
-    """Median luminance (cd/m2), lux for `albedo`, and the EV100 that would put each region on mid grey,
+    """Median luminance (cd/m2), lux for `albedo`, and the EV100 that would put each region on mid gray,
     from a <shot>_PreTonemapHDRColor.exr rendered under exposure_settings_for_ev100(ev100, "manual").
     regions: {name: region spec as in region_mask}. Host side (numpy)."""
     img, kind = load_image(path)
@@ -2929,11 +2929,11 @@ def set_mi_scalar(mi_path, param, value):
     return mi
 
 
-CALIBRATOR_MESH = "/Engine/EditorMeshes/ColorCalibrator/SM_ColorCalibrator"  # chrome, grey spheres, chart (path run on 5.9.0 and 5.8.3)
+CALIBRATOR_MESH = "/Engine/EditorMeshes/ColorCalibrator/SM_ColorCalibrator"  # chrome, gray spheres, chart (path run on 5.9.0 and 5.8.3)
 
 
 def spawn_calibrator(location, label="Probe_Calibrator", hidden_in_game=False):
-    """Chrome and grey probes at the subject, placed BEFORE any light (Faucher BGoaPyfZlYg [00:01:34]:
+    """Chrome and gray probes at the subject, placed BEFORE any light (Faucher BGoaPyfZlYg [00:01:34]:
     the chrome ball shows what the environment reflects; Gobey: Macbeth chart for albedo). Hide it in the editor or delete it before the final frame. An actor
     only hidden in game leaves a scripted screenshot (game view) but was seen casting its shadow there
     (5.9.0, ray traced local lights). Reuses an actor with the same label (moved to `location`), never

@@ -73,11 +73,10 @@ folder (one note per source plus four digests). Version facts: `sources/unreal-v
 ## Verification status (2026-12-28, run on 5.9.0)
 
 macOS 27.3, Apple silicon. Ran in an offscreen editor, in a legacy and a Substrate (Blendable)
-project: the MCP recipes, procedures P0 to P16 (P9, P10 and P15 in the Substrate one only; P5b's
-move not yet run), legacy and Substrate water, with ray tracing off and on. Boards, decals, the cel
-post process, the water and worn metal, plaster and timber side by side were looked at. A headless
-editor was asked to compile a sound and a broken graph: both raise. **[not yet run]**: P17 (cooked
-memory), Adaptive.
+project: the MCP recipes, procedures P0 to P16 (P9, P10 and P15 in the Substrate one only), legacy
+and Substrate water, with ray tracing off and on. Boards, decals, the cel post process, the water
+and worn metal, plaster and timber side by side were looked at. A headless editor was asked to
+compile a sound and a broken graph: both raise. **[not yet run]**: P17 (cooked memory), Adaptive.
 
 ## Verification status (2026-10-21, run on 5.8.3)
 

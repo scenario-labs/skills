@@ -106,7 +106,7 @@ Art Aid [y0QASid1v8w 00:56:35]); compression by role, sRGB only on color (Ben [h
 # status: run on 5.9.0 and 5.8.3
 orm = um.pack_channels(os.path.join(OUT, "T_Panel_ORM.png"),
                        {"R": (SAMPLE_PNGS[0], 0), "G": (SAMPLE_PNGS[1], 0), "B": (SAMPLE_PNGS[2], 0)})
-stats = um.albedo_stats(um.read_png(SAMPLE_PNGS[1]), rough=True)   # run on base colour sources
+stats = um.albedo_stats(um.read_png(SAMPLE_PNGS[1]), rough=True)   # run on base color sources
 print("albedo check (sRGB floor 50 rough / 20 smooth, ceiling 240, metals >= 180):", stats["pass"], stats)
 imported = um.import_textures([orm], "/Game/Kit/Textures")          # AssetImportTask, automated, saved
 report = um.audit_textures("/Game/Kit/Textures", apply=True, profile="console60")
@@ -351,8 +351,8 @@ for a in eas.get_all_level_actors():                       # CPD 0 WearOffset, 1
         um.set_cpd(comp, 1, random.uniform(-0.1, 0.2))
 ```
 
-Save the level afterwards (`LevelEditorSubsystem.save_current_level()`) when CPD values were set on
-placed actors.
+Save the level afterwards (`LevelEditorSubsystem.save_current_level()`, only when the open map is
+under `/Game/`) when CPD values were set on placed actors.
 
 ### P5b. Move saved instances to another master
 
@@ -364,7 +364,7 @@ parameter that the new master lacks: that value would be lost, so give it a new 
 
 ```python
 # test: P5b_reparent
-# status: the refusal ran on 5.9.0 (an instance still set BareMetalF0); the move is not yet run as written
+# status: run on 5.9.0: the move, and the refusal (an instance still set BareMetalF0)
 OLD, NEW = KIT + "/M_Kit_Surface", KIT + "/M_Kit_Surface_v2"     # the new version exists at a new path
 EAL, MEL = unreal.EditorAssetLibrary, unreal.MaterialEditingLibrary
 old, new = EAL.load_asset(OLD), EAL.load_asset(NEW)
@@ -394,7 +394,7 @@ its own: `ue_run.run_python(uproject, "reparent_check.py", args=[OUT + "/reparen
 
 ```python
 # test: P5b_reparent_check separate-process
-# status: not yet run as written; save it as reparent_check.py
+# status: run on 5.9.0; save it as reparent_check.py
 import json
 import unreal
 import ue_materials as um
@@ -425,10 +425,10 @@ def main(args):
     return {"checked": len(want["instances"])}
 ```
 
-The same steps with `set_material_instance_parent` and a forced save moved four instances on 5.9.0,
-and a second process read back the parent, the values and the dependencies. The check compares the
-scalars and vectors an instance sets itself. Values it only inherits follow the new master's
-defaults, so read those too when the defaults changed.
+On 5.9.0 the block moved three presets, their four children followed, and the check passed on all
+seven in a second process. The check compares the scalars and vectors an instance sets itself.
+Values it only inherits follow the new master's defaults, so read those too when the defaults
+changed.
 
 ### What proves that an instance compiled
 
@@ -619,9 +619,13 @@ Insights trace with the GPU channel gives the split by pass. An editor frame inc
 own work (3.0 ms with no level drawn, 6.9 and 7.1 ms on this board), so read the difference, not the
 total.
 
-**Check that the level was drawn.** Capture once with an empty view first. A later run of this block
-gave medians of 2.9 and 2.6 ms on a small board, the level of an empty editor frame: such numbers
-say nothing about the materials. Then measure in a `-game` run (scenario-unreal-performance).
+**Check that the level was drawn.** Capture once with an empty view first. Two later runs of this
+block gave medians of 2.9 and 2.6 ms, then 3.6 and 4.3 ms, on a small board: close to an empty
+editor frame, and the runs differ more than the two materials. Such numbers say nothing about the
+materials. Then measure in a `-game` run (scenario-unreal-performance).
+
+The block puts `r.ScreenPercentage` and `t.MaxFPS` back at the end, also after an error (both run on
+5.9.0).
 
 Record `material_stats()` and `um.cost_census(um.export_graph(mat))` next to the ms: samples,
 independent vs dependent transcendentals and dependent reads explain a delta that the instruction
@@ -649,7 +653,7 @@ les = unreal.get_editor_subsystem(unreal.LevelEditorSubsystem)
 eas = unreal.get_editor_subsystem(unreal.EditorActorSubsystem)
 assert not unreal.EditorAssetLibrary.does_asset_exist(LEVEL), "use a new level name"
 assert not unreal.EditorLoadingAndSavingUtils.get_dirty_map_packages(), "save the open level first: new_level drops its changes"
-assert les.new_level(LEVEL)
+assert les.new_level(LEVEL), "not created: the old map is still open"   # save_current_level below would write into it
 def stage(name, gray):
     p = "/Game/Board/" + name
     if unreal.EditorAssetLibrary.does_asset_exist(p):
