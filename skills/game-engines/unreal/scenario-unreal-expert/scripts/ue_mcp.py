@@ -121,7 +121,9 @@ class Mcp(object):
         req = urllib.request.Request(self.url, data=json.dumps(msg).encode("utf-8"),
                                      headers=headers, method="POST")
         started = time.time()
-        limit = self.timeout if self._deadline is None else min(self.timeout, max(0.25, self._deadline - started))
+        limit = self.timeout if self._deadline is None else min(self.timeout, self._deadline - started)
+        if limit <= 0:  # urlopen would read 0 as "do not wait" and refuse a negative number
+            raise McpError("no time left before the deadline")
         try:
             with urllib.request.urlopen(req, timeout=limit) as resp:
                 sid = resp.headers.get("Mcp-Session-Id")
@@ -299,7 +301,8 @@ def wait_ready(m, timeout=180.0, every=2.0, handle=None):
                 return round(time.time() - started, 1)
             why = res.text[:200]
         except McpError as exc:
-            why = str(exc)[:200]
+            if why == "no answer" or time.time() < started + timeout:  # keep the reason, not "no time left"
+                why = str(exc)[:200]
         finally:
             m.timeout = own_timeout
             m._deadline = None

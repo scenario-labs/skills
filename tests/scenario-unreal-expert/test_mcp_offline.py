@@ -270,6 +270,28 @@ class WaitReady(McpCase):
             self.assertLess(time.time() - started, 5)
             self.assertEqual(m.timeout, 60)
 
+    def test_no_request_starts_after_the_deadline(self):
+        _, m = self.editor("5.9")
+        m.connect()
+        m._deadline = time.time() - 0.01
+        with unittest.mock.patch.object(ue_mcp.urllib.request, "urlopen") as sent:
+            with self.assertRaisesRegex(ue_mcp.McpError, "no time left"):
+                m.call_top("list_toolsets", busy_wait=0)
+        sent.assert_not_called()
+
+    def test_a_short_deadline_is_not_rounded_up(self):
+        _, m = self.editor("5.9")
+        limits = []
+
+        def record(_req, timeout):
+            limits.append(timeout)
+            raise ue_mcp.urllib.error.URLError("down")
+
+        with unittest.mock.patch.object(ue_mcp.urllib.request, "urlopen", side_effect=record):
+            with self.assertRaises(ue_mcp.McpError):
+                ue_mcp.wait_ready(m, timeout=0.05, every=0.01)
+        self.assertLessEqual(max(limits), 0.05)
+
     def test_every_request_gets_only_the_time_left(self):
         _, m = self.editor("5.9")
         limits, real = [], ue_mcp.urllib.request.urlopen
