@@ -208,6 +208,7 @@ def stock_faces(path):
     points = []
     welded = {}
     unpaired = set()
+    seen = set()
     with path.open(encoding="utf-8-sig") as file:
         for line in file:
             row = line.split("#", 1)[0].split()
@@ -227,6 +228,10 @@ def stock_faces(path):
                 raise ValueError("Invalid stock vertex index")
             face = tuple(points[i-1 if i > 0 else i] for i in ids)
             corners = [welded.setdefault(p, len(welded)) for p in face]
+            key = tuple(sorted(corners))
+            if key in seen and len(set(key)) == 3:
+                raise ValueError("The stock holds a face twice. Remove duplicate faces first")
+            seen.add(key)
             for i, first in enumerate(corners):
                 second = corners[i-1]
                 if first != second:
@@ -238,14 +243,14 @@ def stock_faces(path):
 
 def inside(hits):
     """Require odd parity in both directions and reject points on the surface."""
-    hits.sort()
-    distinct = [h for i, h in enumerate(hits) if i == 0 or h-hits[i-1] > 1e-6]
-    return (not any(abs(h) <= 1e-6 for h in distinct)
-            and all(sum(h*sign > 0 for h in distinct) % 2 for sign in (-1, 1)))
+    return (not any(abs(h) <= 1e-6 for h in hits)
+            and all(sum(h*sign > 0 for h in hits) % 2 for sign in (-1, 1)))
 
 
 def on_face(point, a, b, c):
     """Whether the point lies on the triangle, within 1e-6 cm of its plane."""
+    if any(not min(axis)-1e-6 <= p <= max(axis)+1e-6 for p, axis in zip(point, zip(a, b, c))):
+        return False
     normal = cross(sub(b, a), sub(c, a))
     size = math.hypot(*normal)
     if size < 1e-12 or abs(dot(normal, sub(point, a))) > 1e-6*size:
@@ -254,19 +259,30 @@ def on_face(point, a, b, c):
                for p, q in ((a, b), (b, c), (c, a)))
 
 
+def side(point, a, b):
+    """Side of edge ab the point is on, seen along X. Faces sharing an edge must agree.
+
+    A point exactly on the edge counts as moved by (e, e*e) in YZ for a vanishing e. A crossing
+    through an edge or a vertex then counts once, and a tangency counts zero or two times.
+    """
+    if a[1:] > b[1:]:
+        return -side(point, b, a)
+    y, z = b[1]-a[1], b[2]-a[2]
+    return y*(point[2]-a[2]) - z*(point[1]-a[1]) or -z or y
+
+
 def ray_hit(point, a, b, c):
-    """Signed X distance from point to the triangle, or None for a miss."""
-    x, y, z = point
+    """Signed X distance from point to the triangle, 0 on the surface, or None for a miss."""
+    if on_face(point, a, b, c):
+        return 0.
+    signs = [side(point, p, q) > 0 for p, q in ((a, b), (b, c), (c, a))]
     v, w = sub(b, a), sub(c, a)
     det = v[1]*w[2] - w[1]*v[2]
-    if abs(det) < 1e-12:
-        # The ray can run along a flat face with odd parity at both ends.
-        return 0. if on_face(point, a, b, c) else None
-    t = ((y-a[1])*w[2] - (z-a[2])*w[1]) / det
-    u = ((z-a[2])*v[1] - (y-a[1])*v[2]) / det
-    if t >= -1e-10 and u >= -1e-10 and t+u <= 1+1e-10:
-        return a[0] + t*v[0] + u*w[0] - x
-    return None
+    if len(set(signs)) > 1 or not det:
+        return None
+    t = ((point[1]-a[1])*w[2] - (point[2]-a[2])*w[1]) / det
+    u = ((point[2]-a[2])*v[1] - (point[1]-a[1])*v[2]) / det
+    return a[0] + t*v[0] + u*w[0] - point[0]
 
 
 def check_stock(path, sockets):

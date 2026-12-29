@@ -62,7 +62,8 @@ field. Limit its depth to 30 % of the local thickness so it never leaves a thin 
 
 - Give the bark no collision. Use one hidden smooth body of 60,000 triangles made by inflating the
   skin 20 cm, taking its voxel union and deflating it, so gaps narrower than a person are closed.
-- Plant the pivot on the lowest ground sampled under the footprint, minus about 12 cm.
+- Plant the pivot below the lowest ground sampled under the footprint, by the height of the highest
+  exposed root tip above the pivot plus a small margin. On this oak about 12 cm was enough.
 - On a partitioned map load the landscape before tracing the ground, and exclude the giant from
   spatial streaming, or a landmark disappears at the range of a pebble.
 - UVs that run over many tiles need full precision. A half float at 34 tiles is 3 % of a tile off.

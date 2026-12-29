@@ -105,6 +105,10 @@ class FantasyTrees(unittest.TestCase):
             self.assertIn("4 open edges", run_tool("check_collars.py", box, status=2))
             self.assertIn("4 open edges", run_tool("crown.py", crown, "--stock", box, status=2))
             self.assertFalse(crown.exists())
+            # Doubled faces make every edge count even. The hole is still there.
+            rows = box.read_text(encoding="ascii").splitlines()
+            box.write_text("\n".join(rows + [r for r in rows if r[0] == "f"]), encoding="ascii")
+            self.assertIn("face twice", run_tool("check_collars.py", box, status=2))
             make_box(box, 220, split=True)
             self.assertEqual(run_tool("check_collars.py", box)["cap_contact"], [])
 
@@ -114,3 +118,17 @@ class FantasyTrees(unittest.TestCase):
             make_box(box, 206)
             self.assertEqual(run_tool("check_collars.py", box, status=1)["outside_or_ambiguous"], [102])
             self.assertIn("Socket 102", run_tool("crown.py", crown, "--stock", box, status=2))
+
+    def test_a_ray_that_only_touches_two_tips_is_not_inside(self):
+        with tempfile.TemporaryDirectory() as folder:
+            stock, spec = Path(folder) / "stock.obj", Path(folder) / "spec.json"
+            tips = [(10, 0, 0), (11, 1, 0), (11, 1, 1), (10, 1, 1)]
+            rows = [f"v {x*m} {y} {z}" for m in (1, -1) for x, y, z in tips]
+            rows += [f"f {a+n} {b+n} {c+n}" for n in (0, 4)
+                     for a, b, c in ((1, 2, 3), (1, 3, 4), (1, 4, 2), (2, 4, 3))]
+            stock.write_text("\n".join(rows), encoding="ascii")
+            socket = {"seed": 1, "base_cm": [0, 0, 0], "axis": [0, 0, 1], "radius_cm": 1,
+                      "length_cm": 10, "orders": 1}
+            spec.write_text(json.dumps({"seed": 1, "sockets": [socket]}), encoding="utf-8")
+            report = run_tool("check_collars.py", stock, status=1, spec=spec)
+            self.assertEqual(report["outside_or_ambiguous"], [1])

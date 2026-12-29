@@ -68,8 +68,8 @@ your own closed, triangulated stock mesh and the fitted sockets.
   seven radii. `orders` controls recursive forks from 1 to 5. Start low, inspect projected thickness
   and the printed triangle count, then increase only where the silhouette needs it.
 - `--stock` checks both directions of an X ray through each **adjusted** center in a triangular OBJ.
-  Both scripts refuse a stock with open edges, since a cap can leave through a hole unseen.
-  Intersecting shells and tangencies can still make parity ambiguous.
+  Both scripts refuse a stock with open edges or duplicate faces, since a cap can leave through a
+  hole unseen. A center where two shells overlap reads as outside.
 - The output has one group per seed. Import groups as a single mesh. Optional `--vertex-color` adds
   nonstandard RGB shading for compatible importers.
 

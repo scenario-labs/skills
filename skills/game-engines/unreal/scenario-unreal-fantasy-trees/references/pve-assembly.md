@@ -25,7 +25,10 @@ Both parts flip together, so the grafts still meet. Flip Y on any socket or root
 take from the OBJ into the map.
 
 ```python
+# First script: import. Runs in any mode of ue_run.py.
 import unreal
+
+SOURCE = "<folder that holds SM_Stock.obj and SM_Crown.obj>"
 
 
 def import_part(path, folder, keep_normals):
@@ -41,8 +44,15 @@ def import_part(path, folder, keep_normals):
     params.is_automated = True
     params.override_pipelines = [unreal.SoftObjectPath(pipeline.get_path_name())]
     manager = unreal.InterchangeManager.get_interchange_manager_scripted()
-    manager.import_asset(folder, manager.create_source_data(path), params)
-    unreal.EditorAssetLibrary.save_directory(folder)
+    if not manager.import_asset(folder, manager.create_source_data(path), params):
+        raise RuntimeError(f"Import failed: {path}")
+    if not unreal.EditorAssetLibrary.save_directory(folder):
+        raise RuntimeError(f"Could not save {folder}")
+
+
+def main(args=None):
+    import_part(f"{SOURCE}/SM_Stock.obj", "/Game/Tree", keep_normals=False)
+    import_part(f"{SOURCE}/SM_Crown.obj", "/Game/Tree", keep_normals=True)
 ```
 
 Pass `keep_normals=True` for the crown, and for a stock whose OBJ carries normals. The asset takes
