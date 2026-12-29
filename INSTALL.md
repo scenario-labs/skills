@@ -169,15 +169,17 @@ Working in Photoshop? Add the expert tools for it: [Photoshop](skills/dcc/photos
 
 ### Technical Director
 
-Repeatable pipelines the whole team can run. 5 skills.
+Repeatable pipelines and tools the whole team can run. 6 skills.
 
 - **Workflows Rebuilt From ComfyUI** (`scenario-workflow-authoring`). Try: "Rebuild this ComfyUI
   graph as a Scenario workflow and publish it as an app."
 - **Custom Pipelines** (`scenario-workflows`). Try: "Run our sketch-to-final workflow on these 20
   sketches and collect the results."
+- **Artifacts That Match the App** (`scenario-artifact-ui`). Try: "Write the build prompt for an
+  Artifact that turns one image into four views, on the Scenario app's layout."
 
 ```bash
-npx skills add scenario-labs/skills --skill scenario scenario-moderation scenario-report scenario-workflow-authoring scenario-workflows
+npx skills add scenario-labs/skills --skill scenario scenario-artifact-ui scenario-moderation scenario-report scenario-workflow-authoring scenario-workflows
 ```
 
 Working in Unreal Engine, Unity, or Godot? Add the expert tools for it:

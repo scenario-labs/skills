@@ -111,8 +111,12 @@
     },
     {
       "title": "Workflows and apps",
-      "description": "Discover, run, build, and publish Scenario workflows (apps), and migrate graphs from Weavy, ComfyUI, or other node editors.",
-      "skills": ["scenario-workflows", "scenario-workflow-authoring"]
+      "description": "Discover, run, build, and publish Scenario workflows (apps), migrate graphs from Weavy, ComfyUI, or other node editors, and build Artifacts that look like a page of the app.",
+      "skills": [
+        "scenario-workflows",
+        "scenario-workflow-authoring",
+        "scenario-artifact-ui"
+      ]
     },
     {
       "title": "Troubleshooting",
