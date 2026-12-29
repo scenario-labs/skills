@@ -892,7 +892,7 @@ def render_still(level_sequence_or_camera, out_dir, preset=None, frame=0, resolu
                  map_path=None):
     """Render one frame through Movie Render Graph (preset = MovieGraphConfig) or a legacy
     Movie Render Queue preset (MoviePipelinePrimaryConfig), with the PIE executor. Without a
-    preset: one deferred pass to PNG.
+    preset: one deferred pass to PNG, 32 temporal samples without TSR.
     Asynchronous: returns {"started", "done_file", ...}; the executor callback writes
     <out_dir>/render_done.json. Agent side: wait_for_file(done_file); latent job:
     `yield from wait_render(r)`.
@@ -941,10 +941,10 @@ def render_still(level_sequence_or_camera, out_dir, preset=None, frame=0, resolu
         cfg = job.get_configuration()
         if preset is None:
             # An empty configuration has no pass and no output: MRQ then "succeeds" with no file.
-            # The anti-aliasing setting brings its 32 render warm-up frames (Lumen, TSR history).
-            for cls in (unreal.MoviePipelineDeferredPassBase, unreal.MoviePipelineAntiAliasingSetting,
+            for cls in (unreal.MoviePipelineDeferredPassBase,
                         unreal.MoviePipelineImageSequenceOutput_PNG):
                 cfg.find_or_add_setting_by_class(cls)
+            _still_sampling(cfg.find_or_add_setting_by_class(unreal.MoviePipelineAntiAliasingSetting))
         out = cfg.find_or_add_setting_by_class(unreal.MoviePipelineOutputSetting)
         out.output_directory = unreal.DirectoryPath(out_dir)
         out.use_custom_playback_range = True
@@ -972,6 +972,16 @@ def render_still(level_sequence_or_camera, out_dir, preset=None, frame=0, resolu
     info["sequence"] = target.get_path_name()
     info["map"] = map_path
     return info
+
+
+def _still_sampling(aa):
+    """Sampling of a still without a preset: 32 temporal samples replace TSR, whose history left faint
+    copies of the props on empty floor (5.9.0). Up to 600 warm-up frames did not remove them."""
+    import unreal
+    aa.set_editor_property("render_warm_up_count", 150)          # Lumen settles
+    aa.set_editor_property("temporal_sample_count", 32)
+    aa.set_editor_property("override_anti_aliasing", True)       # without it the method is ignored
+    aa.set_editor_property("anti_aliasing_method", unreal.AntiAliasingMethod.AAM_NONE)
 
 
 def _set_graph_vars(overrides, values):

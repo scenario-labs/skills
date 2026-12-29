@@ -22,6 +22,7 @@ EXPERT = HERE.parents[1] / "skills" / "game-engines" / "unreal" / "scenario-unre
 sys.path.insert(0, str(EXPERT))
 
 import ue_env  # noqa: E402
+import ue_review  # noqa: E402
 import ue_run  # noqa: E402
 import ue_stat  # noqa: E402
 
@@ -171,6 +172,31 @@ class StatFiles(unittest.TestCase):
     def test_text_is_still_accepted(self):
         self.assertEqual(ue_stat.parse_csv_profile("FrameTime\n16.6\n")["columns"], ["FrameTime"])
         self.assertEqual(len(ue_stat.parse_stat_unit("Frame: 26.31 ms")), 1)
+
+
+class StillSampling(unittest.TestCase):
+    def test_a_still_without_a_preset_replaces_tsr_with_temporal_samples(self):
+        unreal = mock.MagicMock()
+        found = {}
+
+        def add(cls):
+            return found.setdefault(cls, mock.MagicMock())
+
+        job = unreal.new_object.return_value.allocate_new_job.return_value
+        job.get_configuration.return_value.find_or_add_setting_by_class.side_effect = add
+        unreal.CameraActor, unreal.LevelSequence, unreal.MovieGraphConfig = (
+            type(n, (), {"get_path_name": lambda self: "/Game/LS"}) for n in ("Cam", "Seq", "Graph"))
+        with tempfile.TemporaryDirectory() as out, mock.patch.dict(sys.modules, {"unreal": unreal}):
+            ue_review.render_still(unreal.LevelSequence(), out)
+            preset = dict(found)
+            found.clear()
+            ue_review.render_still(unreal.LevelSequence(), out, preset=object())
+        aa = preset[unreal.MoviePipelineAntiAliasingSetting]
+        values = dict(c.args for c in aa.set_editor_property.call_args_list)
+        self.assertEqual(values["temporal_sample_count"], 32)
+        self.assertIs(values["override_anti_aliasing"], True)
+        self.assertIs(values["anti_aliasing_method"], unreal.AntiAliasingMethod.AAM_NONE)
+        self.assertNotIn(unreal.MoviePipelineAntiAliasingSetting, found)     # a preset keeps its own
 
 
 if __name__ == "__main__":
