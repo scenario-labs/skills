@@ -133,6 +133,27 @@ class LightChecks(TempDirCase):
         self.assertEqual(problems(target, 0.0), [])
         self.assertEqual(len(problems(target + 2, 0.0)), 1)
 
+    def test_manual_exposure_is_a_fixed_exposure(self):
+        def ids(values):
+            volume = {"label": "PPV", "unbound": True, "values": dict(values, local_exposure_shadow_contrast_scale=0.8)}
+            return [f["id"] for f in ue_light.ppv_lint([volume])]
+        manual = ue_light.exposure_settings_for_ev100(12.0)
+        self.assertEqual(ids(manual), [])
+        self.assertEqual(ids({"auto_exposure_method": manual["auto_exposure_method"]}), ["exposure_clamped"])
+        self.assertEqual(ids({}), ["exposure_clamped", "exposure_comp_zero"])
+
+    def test_the_sky_share_of_a_low_sun(self):
+        def problems(elevation, above):
+            pp = ue_light.exposure_settings_for_ev100(ue_light.ev100_for_sun(120000, elevation) + above)
+            return len(ue_light.exposure_check(120000, elevation, pp))
+        self.assertEqual([problems(6, 1.9), problems(6, 2.7), problems(6, -1.6), problems(45, 1.9)], [0, 1, 1, 1])
+
+    def test_a_wide_sun_is_listed_as_a_cheat(self):
+        def whats(angle):
+            sun = {"cls": "DirectionalLightComponent", "label": "Sun", "light_source_angle": angle}
+            return [c["what"] for c in ue_light.cheat_inventory([sun])]
+        self.assertEqual((whats(0.545), whats(4.0)), ([], ["wide_sun"]))
+
     def test_an_albedo_that_was_not_read_fails_the_scene(self):
         def ids(scene):
             return [f["id"] for f in ue_light.scene_lint(scene, "path_traced") if f["id"].startswith("albedo")]

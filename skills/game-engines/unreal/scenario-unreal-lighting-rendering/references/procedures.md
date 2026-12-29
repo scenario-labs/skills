@@ -23,8 +23,10 @@ latent.** The frame renders after the call returns, with the state the call left
 the last change. Run on 5.9.0: one interior read mean luma 0.44 right after a sun change and 0.06
 after 150 drawn frames, stable from there. After any light, sun, camera or exposure change, call
 `L.redraw(150)`, wait about 5 s for `UE_LIGHT_REDRAWN` in the log, and shoot in the next call. Each
-redraw writes its own line, so wait for a new one. A block below that ends with `L.redraw` is one
-call, and the block after it is the next.
+redraw writes its own line, so wait for a new one. Shaded walls outdoors settle later: one still
+read 0.4 stop low after about 350 frames, and view B was still patchy (5.9.0). There, meter the
+shade twice and shoot once two readings agree within 0.1 stop. A block below that ends with
+`L.redraw` is one call, and the block after it is the next.
 
 ## P0. Probe the engine and the project before planning
 
@@ -143,6 +145,11 @@ Far planes (B11) take their haze from height fog density and falloff. Volumetric
 View Distance: read `volumetric_fog_distance` (cm) on the scene's fog component before blaming
 either one [added].
 
+Seen on 5.9.0 on a flat 4 km ground, cause not studied:
+
+- The rig's fog drew a dark band at the horizon under a clear sky. Hiding the fog removed it.
+- A polished metal ball reflected black ground. `r.Lumen.Reflections.ScreenTraces 0` corrected it.
+
 ```python
 # test: P3_exterior_rig
 # status: run on 5.9.0 ("blue_hour", "late_afternoon", "low_sun") and 5.8.3 ("blue_hour")
@@ -164,12 +171,13 @@ loop: predict EV100 from the sun's lux and elevation with the measured transmitt
 manual EV100 with the buffer dumps on, read the ground's luminance from
 `<shot>_PreTonemapHDRColor.exr` on the host (`meter_pretonemap`, calibrated with an emissive card),
 and correct by the difference. The prediction is sun only: with the sky, open ground metered 0.3
-stop above it at 20 degrees and 1.1 stops at 8 (5.9.0). The meter PPV is separate and switched off
-afterwards so the gameplay PPV keeps its own exposure. Sun color at sunset: a SkyAtmosphere already
-reddens a low sun (ground color at 5 degrees measured (0.24, 0.10, 0.026)), so leave Use Temperature
-off by default. Only when the brief asks for a warmer light than that frame shows, turn it on at
-5,500 K and stop at 4,500 K. Read the color back after setting it (`set_light_physical` uses
-`set_light_color`, the only write that converts linear to the stored FColor).
+stop above it at 20 degrees, 1.1 stops at 8 and 1.9 at 6 (5.9.0). The meter PPV is separate and
+switched off afterwards so the gameplay PPV keeps its own exposure. Sun color at sunset: a
+SkyAtmosphere already reddens a low sun (ground color at 5 degrees measured (0.24, 0.10, 0.026)), so
+leave Use Temperature off by default. Only when the brief asks for a warmer light than that frame
+shows, turn it on at 5,500 K and stop at 4,500 K. Read the color back after setting it
+(`set_light_physical` uses `set_light_color`, the only write that converts linear to the stored
+FColor).
 
 ```python
 # test: P3b_meter_sun
@@ -501,6 +509,16 @@ if DARK_INTERIOR:
     L.apply_look(ppv, L.look_values(dark_interior=True))
 L.apply_look(ppv, {"white_temp": 5000.0})              # candidate; keep only if the A/B screenshots show the intended warm/cool split
 ```
+
+**Sun shadows too hard, shaded side too dark** (outdoor sunset, sun at 6 degrees, 5.9.0):
+
+- Softness is the sun's Source Angle. From 0.545 to 4 degrees the median ground shadow edge went
+  from 20 to 62 cm. It is a cheat, so `cheat_inventory` lists it. A wide angle leaves speckle on
+  long shadow edges: look at them at full size.
+- Lift the shade with Shadow Contrast 0.8 to 0.6 and the toe. Toe 0.3 is the dark-interior value:
+  here it washed out the color, and 0.38 held. The shade rose 0.45 to 0.82 stop, and the sunlit
+  ground did not move.
+- Keep the sun's Intensity and the EV100, then meter the sunlit ground again to prove it.
 
 ## P11. Review loop: capture, measure, critique, change one thing
 

@@ -240,9 +240,11 @@ def exposure_check(sun_lux, elevation_deg, pp, extended_range=True):
     combinations that blew out or blacked out frames on 5.8.3: a physical-camera EV plus a large
     compensation, a manual EV far from the sun's gray-card EV, a compensation table applied to an
     auto exposure with no Min/Max in an extended-range project.
-    The target is sun only, so manual and Min/Max both get 1.5 stops: at 8 degrees the sky adds about one."""
+    The target is sun only, so both modes get 1.5 stops. Below 10 degrees the EV100 may sit 2.5 above it:
+    the sky added 1.1 stops at 8 degrees and 1.9 at 6 (5.9.0)."""
     out = []
     target = ev100_for_sun(sun_lux, elevation_deg)
+    above = 2.5 if elevation_deg < 10 else 1.5
     method = str(pp.get("auto_exposure_method", "AEM_HISTOGRAM")).upper()
     bias = pp.get("auto_exposure_bias")
     if "MANUAL" in method:
@@ -251,7 +253,7 @@ def exposure_check(sun_lux, elevation_deg, pp, extended_range=True):
                                    pp.get("camera_iso", 100.0)) - (bias if bias is not None else 1.0)
         else:
             ev = -(bias if bias is not None else 1.0)
-        if abs(ev - target) > 1.5:
+        if not -1.5 <= ev - target <= above:
             out.append("manual EV100 %.1f vs %.1f for the gray card in this sun: %s by %.1f stops" % (
                 ev, target, "overexposed" if ev < target else "underexposed", abs(ev - target)))
         if pp.get("auto_exposure_apply_physical_camera_exposure", True) and bias not in (None, 0, 0.0) and abs(bias) > 2:
@@ -261,7 +263,7 @@ def exposure_check(sun_lux, elevation_deg, pp, extended_range=True):
         if bias is not None and abs(bias) > 4 and lo is None and hi is None and extended_range:
             out.append("compensation %.1f with no Min/Max: the frame goes black or white in an extended-range project (run on 5.8.3)" % bias)
         comp = bias or 0.0  # compensation brightens: a clamp at EV100 x exposes like EV100 x - comp
-        if lo is not None and hi is not None and extended_range and not (lo - comp - 1.5 <= target <= hi - comp + 1.5):
+        if lo is not None and hi is not None and extended_range and not (lo - comp - above <= target <= hi - comp + 1.5):
             out.append("Min/Max EV100 %.1f..%.1f with compensation %.1f excludes the sun's gray-card EV100 %.1f" % (lo, hi, comp, target))
         if pp.get("auto_exposure_speed_up", 3.0) < 10 and pp.get("auto_exposure_speed_down", 1.0) < 10:
             out.append("note: auto exposure adapts at 3 and 1 EV/s; settle or raise both speeds before a measurement capture")
@@ -1416,7 +1418,11 @@ def ppv_lint(ppvs, context=None):
         v = p.get("values", {})
         name = p.get("label", "?")
         glob = bool(p.get("unbound"))
-        if glob:
+        if glob and "MANUAL" in str(v.get("auto_exposure_method", "")).upper():
+            if "auto_exposure_bias" not in v:    # Manual is a fixed exposure: EV100 is minus the compensation
+                out.append(_f("exposure_clamped", "fail", "Manual exposure with no compensation set: the engine default applies",
+                              "exposure_settings_for_ev100(ev100, \"manual\")", "run on 5.9.0", name))
+        elif glob:
             if "auto_exposure_min_brightness" not in v or "auto_exposure_max_brightness" not in v:
                 out.append(_f("exposure_clamped", "fail", "Min/Max EV100 not overridden: auto exposure rescues any light value",
                               "clamp to the condition (exposure_plan)", "Gobey nlbJwMoj1Dg [00:11:40] [00:12:14]", name))
@@ -1426,6 +1432,7 @@ def ppv_lint(ppvs, context=None):
             elif "auto_exposure_bias" not in v:
                 out.append(_f("exposure_comp_zero", "warn", "Exposure Compensation not overridden (engine default applies)",
                               "override it to 0", "Gobey [00:11:40]", name))
+        if glob:
             if ctx["lumen"] and not any(k.startswith("local_exposure_") for k in v):
                 out.append(_f("local_exposure_set", "warn", "Local Exposure not set up with Lumen GI", "set highlight and shadow contrast (0.6 to 1)",
                               "exposure doc, Local Exposure", name))
@@ -1633,6 +1640,8 @@ def cheat_inventory(lights, ppvs=(), materials=()):
             inv.append({"what": "lighting_channels", "subject": L.get("label"), "value": L["channels"]})
         if t.get("role") in ("fill", "rim", "bounce", "still_only"):
             inv.append({"what": "cheat_light:" + t["role"], "subject": L.get("label"), "value": L.get("intensity")})
+        if _kind(L) == "directional" and (L.get("light_source_angle") or 0) > 2 * SKY["sun_angle_deg"]:
+            inv.append({"what": "wide_sun", "subject": L.get("label"), "value": L["light_source_angle"]})
         if _kind(L) == "directional" and L.get("atmosphere_sun_light_index") == 1 and (L.get("intensity") or 0) > SKY["moon_zenith_lux"] * 1.5:
             inv.append({"what": "art_directed_moon", "subject": L.get("label"), "value": L.get("intensity")})
     for p in ppvs:
