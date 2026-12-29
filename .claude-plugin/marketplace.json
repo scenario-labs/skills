@@ -476,6 +476,7 @@
       "skills": [
         "./skills/game-engines/unreal/scenario-unreal-expert",
         "./skills/game-engines/unreal/scenario-unreal-animation",
+        "./skills/game-engines/unreal/scenario-unreal-buildings",
         "./skills/game-engines/unreal/scenario-unreal-cartography",
         "./skills/game-engines/unreal/scenario-unreal-cinematics",
         "./skills/game-engines/unreal/scenario-unreal-fantasy-trees",
@@ -484,7 +485,9 @@
         "./skills/game-engines/unreal/scenario-unreal-materials",
         "./skills/game-engines/unreal/scenario-unreal-performance",
         "./skills/game-engines/unreal/scenario-unreal-pipeline-automation",
+        "./skills/game-engines/unreal/scenario-unreal-ruins",
         "./skills/game-engines/unreal/scenario-unreal-sites",
+        "./skills/game-engines/unreal/scenario-unreal-timber",
         "./skills/game-engines/unreal/scenario-unreal-vfx",
         "./skills/game-engines/unreal/scenario-unreal-world-building"
       ]

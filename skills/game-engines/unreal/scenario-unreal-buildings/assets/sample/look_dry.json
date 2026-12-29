@@ -1,0 +1,493 @@
+{
+  "id": "dry_plateau",
+  "cell_m": 0.3,
+  "region": {
+    "climate": {
+      "kind": "dry_plateau",
+      "wind": "exposed"
+    },
+    "at_hand": {
+      "matters": ["stone", "lime", "timber", "earth", "iron", "fissile_stone"],
+      "walls": ["rubble_stone", "cob", "stone_and_cob"],
+      "floors": ["flagstones", "beaten_earth", "planks_on_joists"],
+      "coverings": ["stone_slate"]
+    },
+    "roofs": {
+      "common": {
+        "stone_slate": 1.0
+      },
+      "notable": {
+        "stone_slate": 1.0
+      },
+      "monumental": {
+        "stone_slate": 1.0
+      }
+    },
+    "imports": {
+      "slate": {
+        "from": "wet_hills",
+        "what": "roofing slate, carried up from the hills"
+      }
+    }
+  },
+  "matters": {
+    "wall": {
+      "base": "limestone_rubble",
+      "coat": "lime_render",
+      "tone_vary": 0.1,
+      "sharp": 5.0,
+      "ragged": 0.9
+    },
+    "dressing": {
+      "base": "limestone_dressed",
+      "coat": "limestone_dressed",
+      "tone_vary": 0.16,
+      "sharp": 2.0,
+      "ragged": 0.3
+    },
+    "timber": {
+      "base": "oak_beam",
+      "coat": "oak_beam",
+      "tone_vary": 0.22,
+      "sharp": 2.0,
+      "ragged": 0.3,
+      "tint": [0.82, 0.74, 0.66]
+    },
+    "boards": {
+      "base": "oak_boards",
+      "coat": "oak_boards",
+      "coat_tint": [1.3, 1.24, 1.16],
+      "coat_rough": 0.72,
+      "tone_vary": 0.08,
+      "sharp": 2.5,
+      "ragged": 0.8
+    },
+    "flags": {
+      "base": "limestone_flags",
+      "coat": "limestone_flags",
+      "coat_tint": [1.14, 1.12, 1.08],
+      "coat_rough": 0.62,
+      "tone_vary": 0.05,
+      "sharp": 2.5,
+      "ragged": 0.8
+    },
+    "slate": {
+      "base": "slate_riven",
+      "coat": "roof_moss",
+      "tone_vary": 0.3,
+      "sharp": 4.0,
+      "ragged": 0.9,
+      "macro": 0.1,
+      "north_grow": 0.6,
+      "fresh_tint": [0.8, 0.85, 0.96]
+    },
+    "stone_slate": {
+      "base": "stone_slate_riven",
+      "coat": "roof_moss",
+      "tone_vary": 0.3,
+      "sharp": 4.0,
+      "ragged": 0.9,
+      "macro": 0.1,
+      "north_grow": 0.6,
+      "fresh_tint": [1.07, 1.06, 1.07]
+    },
+    "shingle": {
+      "base": "oak_shingle",
+      "coat": "roof_moss",
+      "tone_vary": 0.3,
+      "sharp": 4.0,
+      "ragged": 0.9,
+      "macro": 0.1,
+      "north_grow": 0.6,
+      "fresh_tint": [1.2, 1.04, 0.84]
+    },
+    "mortar": {
+      "base": "lime_render",
+      "coat": "lime_render",
+      "tint": [0.62, 0.6, 0.55],
+      "coat_tint": [0.8, 0.8, 0.78],
+      "tone_vary": 0.1,
+      "sharp": 3.0,
+      "ragged": 0.9
+    },
+    "daub": {
+      "base": "daub_limewashed",
+      "coat": "daub_limewashed",
+      "tone_vary": 0.06,
+      "sharp": 3.0,
+      "ragged": 0.9
+    },
+    "cob": {
+      "base": "cob_limewashed",
+      "coat": "cob_limewashed",
+      "tone_vary": 0.05,
+      "sharp": 3.0,
+      "ragged": 0.9
+    },
+    "ashlar": {
+      "base": "limestone_ashlar",
+      "coat": "limestone_ashlar",
+      "tone_vary": 0.14,
+      "sharp": 2.0,
+      "ragged": 0.3
+    },
+    "weatherboard": {
+      "base": "weatherboard_grey",
+      "coat": "weatherboard_grey",
+      "tone_vary": 0.16,
+      "sharp": 2.0,
+      "ragged": 0.3
+    },
+    "log": {
+      "base": "pine_log",
+      "coat": "pine_log",
+      "tone_vary": 0.18,
+      "sharp": 2.0,
+      "ragged": 0.3
+    },
+    "iron": {
+      "base": "wrought_iron",
+      "coat": "wrought_iron",
+      "tint": [0.6, 0.6, 0.62],
+      "tone_vary": 0.05,
+      "sharp": 2.0,
+      "ragged": 0.0,
+      "metal": 1.0,
+      "rough": 0.7
+    },
+    "canvas": {
+      "base": "sailcloth",
+      "coat": "sailcloth",
+      "tone_vary": 0.05,
+      "sharp": 2.0,
+      "ragged": 0.3
+    },
+    "pole": {
+      "base": "larch_pole",
+      "coat": "larch_pole",
+      "tone_vary": 0.18,
+      "sharp": 2.0,
+      "ragged": 0.3
+    },
+    "earth_floor": {
+      "base": "earth_beaten",
+      "coat": "earth_beaten",
+      "coat_tint": [1.1, 1.08, 1.04],
+      "coat_rough": 0.6,
+      "tone_vary": 0.03,
+      "sharp": 2.5,
+      "ragged": 0.8
+    }
+  },
+  "wear": {
+    "damp_m": 0.5,
+    "damp_in_m": 0.2,
+    "render_out": 0.6,
+    "render_in": 0.86,
+    "render_foot_m": 0.45,
+    "render_wavelength_m": 1.7,
+    "soot_m": 1.5,
+    "soot": 0.85,
+    "way_m": 0.75,
+    "grime_m": 0.45,
+    "age": 0.18
+  },
+  "timber": {
+    "beam": [0.26, 0.3],
+    "post": [0.24, 0.24],
+    "brace": [0.12, 0.14],
+    "brace_m": 0.75,
+    "pad_m": [0.42, 0.08],
+    "joist": [0.1, 0.18],
+    "joist_every_m": 0.45,
+    "board_m": 0.04,
+    "tie": [0.24, 0.3],
+    "principal": [0.2, 0.22],
+    "king_post": [0.2, 0.2],
+    "strut": [0.14, 0.14],
+    "collar": [0.1, 0.14],
+    "purlin": [0.18, 0.2],
+    "ridge": [0.1, 0.22],
+    "rafter": [0.1, 0.14],
+    "rafter_every_m": 0.5,
+    "rafter_overhang_m": 0.2,
+    "hip": [0.12, 0.2],
+    "wall_plate": [0.22, 0.16],
+    "joint": {
+      "sink_m": 0.01,
+      "pocket_m": 0.1,
+      "stub_m": 0.04,
+      "housing_m": 0.015
+    }
+  },
+  "roof": {
+    "deflection": {
+      "sag_m": 0.06,
+      "wave_m": 0.03,
+      "wavelength_m": 2.8,
+      "stiff_m": [0.15, 0.7]
+    },
+    "coverings": {
+      "slate": {
+        "deck": {
+          "thick_m": 0.02,
+          "into_m": 0.12,
+          "lap_m": 0.03,
+          "cell_m": 0.3
+        },
+        "unit": {
+          "length_m": [0.56, 0.31],
+          "thick_m": [0.01, 0.006],
+          "head_lap_m": [0.075, 0.05],
+          "width": [0.5, 0.75],
+          "joint_m": 0.003
+        },
+        "eave": {
+          "overhang_m": 0.3,
+          "over_m": 0.06,
+          "tilt_m": 0.1
+        },
+        "verges": {
+          "coped": {
+            "upstand_m": 0.3,
+            "coping_m": [0.06, 0.14, 0.05],
+            "coping_stone_m": 0.8,
+            "joint_m": [0.014, 0.008],
+            "kneeler": {
+              "out_m": 0.34,
+              "land_m": 0.14,
+              "nose_m": 0.17,
+              "join_m": 0.1,
+              "below_m": 0.12,
+              "corbels_m": [
+                [0.18, 0.2],
+                [0.34, 0.2]
+              ]
+            },
+            "apex_m": [0.4, 0.1]
+          },
+          "overhung": {
+            "out_m": 0.2,
+            "over_m": 0.05,
+            "board_m": [0.03, 0.2]
+          }
+        },
+        "ridge": {
+          "stone_m": 0.45,
+          "wing_m": 0.17,
+          "thick_m": 0.045,
+          "bed_m": 0.012,
+          "joint_m": 0.01
+        },
+        "hip": {
+          "roll_m": [0.075, 0.045]
+        },
+        "junction": {
+          "size_m": [0.09, 0.12]
+        },
+        "stack": {
+          "drip_m": [0.08, 0.1, 0.14]
+        }
+      },
+      "stone_slate": {
+        "deck": {
+          "thick_m": 0.02,
+          "into_m": 0.12,
+          "lap_m": 0.03,
+          "cell_m": 0.3
+        },
+        "unit": {
+          "length_m": [0.6, 0.3],
+          "thick_m": [0.034, 0.014],
+          "head_lap_m": [0.1, 0.065],
+          "width": [0.65, 1.1],
+          "joint_m": 0.006
+        },
+        "eave": {
+          "overhang_m": 0.3,
+          "over_m": 0.07,
+          "tilt_m": 0.14
+        },
+        "verges": {
+          "coped": {
+            "upstand_m": 0.3,
+            "coping_m": [0.06, 0.14, 0.05],
+            "coping_stone_m": 0.8,
+            "joint_m": [0.014, 0.008],
+            "kneeler": {
+              "out_m": 0.34,
+              "land_m": 0.14,
+              "nose_m": 0.17,
+              "join_m": 0.1,
+              "below_m": 0.12,
+              "corbels_m": [
+                [0.18, 0.2],
+                [0.34, 0.2]
+              ]
+            },
+            "apex_m": [0.4, 0.1]
+          },
+          "overhung": {
+            "out_m": 0.2,
+            "over_m": 0.05,
+            "board_m": [0.04, 0.22]
+          }
+        },
+        "ridge": {
+          "stone_m": 0.6,
+          "wing_m": 0.19,
+          "thick_m": 0.04,
+          "bed_m": 0.015,
+          "joint_m": 0.012
+        },
+        "hip": {
+          "roll_m": [0.09, 0.05]
+        },
+        "junction": {
+          "size_m": [0.11, 0.14]
+        },
+        "stack": {
+          "drip_m": [0.08, 0.1, 0.14]
+        }
+      },
+      "wood_shingle": {
+        "deck": {
+          "thick_m": 0.02,
+          "into_m": 0.12,
+          "lap_m": 0.03,
+          "cell_m": 0.3
+        },
+        "unit": {
+          "length_m": [0.4, 0.4],
+          "thick_m": [0.014, 0.014],
+          "head_lap_m": [0.025, 0.025],
+          "width": [0.2, 0.5],
+          "joint_m": 0.006
+        },
+        "eave": {
+          "overhang_m": 0.3,
+          "over_m": 0.04
+        },
+        "verges": {
+          "overhung": {
+            "out_m": 0.2,
+            "over_m": 0.03,
+            "board_m": [0.03, 0.2]
+          }
+        },
+        "ridge": {
+          "wing_m": 0.13
+        },
+        "hip": {
+          "wing_m": 0.13
+        },
+        "junction": {
+          "size_m": [0.09, 0.12]
+        },
+        "stack": {
+          "drip_m": [0.08, 0.1, 0.14]
+        }
+      }
+    }
+  },
+  "dressing": {
+    "quoin_m": [0.62, 0.36, 0.34],
+    "proud_m": 0.025,
+    "lintel_m": [0.3, 0.2],
+    "sill_m": [0.14, 0.07],
+    "jamb_m": [0.42, 0.24, 0.36],
+    "joint_m": 0.008,
+    "threshold": {
+      "past_m": [0.1, 0.25],
+      "proud_m": [0.05, 0.08],
+      "thick_m": [0.15, 0.2]
+    },
+    "step": {
+      "rise_m": 0.2,
+      "going_m": [0.28, 0.35],
+      "past_m": 0.1,
+      "least_m": 0.03
+    },
+    "curb_m": 0.1
+  },
+  "window": {
+    "set_m": 0.22,
+    "frame_m": [0.09, 0.07],
+    "mullion_from_m": 0.9,
+    "transom_from_m": 1.3,
+    "transom_at": 0.62,
+    "lead_m": [0.012, 0.13],
+    "inner_lintel_m": [0.2, 0.2],
+    "board_m": 0.04
+  },
+  "door": {
+    "house_m": [1.0, 2.0],
+    "frame_m": [0.14, 0.1],
+    "lining_m": 0.06,
+    "leaf": {
+      "thick_m": 0.045,
+      "board_m": 0.24,
+      "ledge_m": [0.13, 0.03],
+      "strap_m": [0.62, 0.05, 0.008]
+    }
+  },
+  "stair": {
+    "tread_m": [0.045, 0.03],
+    "riser_m": 0.022,
+    "string_m": [0.05, 0.28],
+    "rail_m": 0.95,
+    "rail_section_m": [0.07, 0.08],
+    "newel_m": 0.12,
+    "baluster_m": 0.035,
+    "balusters_per_tread": 2,
+    "land_m": 0.08
+  },
+  "rail": {
+    "height_m": 1.0,
+    "post_m": [0.1, 1.6],
+    "baluster_m": [0.035, 0.13],
+    "bottom_m": 0.12,
+    "inset_m": 0.45
+  },
+  "hearth": {
+    "shoulder_m": 1.5,
+    "mantel_m": [0.3, 0.2, 0.28, 0.06],
+    "stone_m": 0.035,
+    "cap_m": [0.07, 0.14],
+    "flue_m": 0.5,
+    "stack_out_m": 0.04
+  },
+  "lights": {
+    "chandelier": {
+      "piece": "chandelier_a",
+      "hang": "top",
+      "at_m": 0.75,
+      "lumens": 2600.0,
+      "colour": [1.0, 0.62, 0.3],
+      "radius_m": 13.0,
+      "shadows": true
+    },
+    "lantern": {
+      "piece": "lantern_a",
+      "hang": "top",
+      "at_m": 0.3,
+      "lumens": 200.0,
+      "colour": [1.0, 0.58, 0.26],
+      "radius_m": 8.0,
+      "shadows": true,
+      "bracket_m": 0.32
+    },
+    "candle": {
+      "hang": "foot",
+      "at_m": 0.45,
+      "lumens": 110.0,
+      "colour": [1.0, 0.6, 0.28],
+      "radius_m": 4.0,
+      "shadows": false
+    }
+  },
+  "fires": {
+    "hall_hearth": "hall_hearth",
+    "chimney": "chimney"
+  }
+}

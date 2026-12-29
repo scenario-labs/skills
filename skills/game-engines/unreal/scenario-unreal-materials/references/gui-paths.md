@@ -1,9 +1,9 @@
 # GUI paths (for a computer-use agent or a human)
 
-The same procedures as `procedures.md`, by menu. Menu names come from the saved 5.8 docs and the
-expert notes; items marked [verify] were described in talks or older versions and must be confirmed
-in the installed editor. Graph editing is the part scripts reach least well: when a scripted link
-fails (`failed_links`), these are the clicks that replace it.
+The same procedures as `procedures.md`, by menu. Menu names come from the 5.8 docs and the expert
+notes and were not clicked through on 5.9; items marked [verify] were described in talks or older
+versions. Graph editing is the part scripts reach least well: when a scripted link fails
+(`failed_links`), these are the clicks that replace it.
 
 ## Project settings
 
@@ -69,7 +69,7 @@ fails (`failed_links`), these are the clicks that replace it.
 
 | Task                                    | Path                                                                                                                      |
 | --------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
-| Shader complexity (hint only)           | View Mode > Optimization Viewmodes > Shader Complexity; `viewmode shadercomplexity`                                       |
+| Shader complexity (hint only)           | View Mode > Optimization Viewmodes > Shader Complexity; by script `SetViewportViewMode("VMI_ShaderComplexity")`           |
 | Buffer visualization                    | View Mode > Buffer Visualization > Base Color, Specular, Roughness, Metallic, World Normal                                |
 | Substrate views                         | View Mode > Substrate > Material Properties, Material Count, Material Bytes Count, Substrate Info (console form [verify]) |
 | Decal cost                              | `stat gpu` with `ShowFlag.Decals 0` and `1`                                                                               |

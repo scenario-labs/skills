@@ -1,0 +1,402 @@
+{
+  "id": "wet_hills_common",
+  "about": "Taken out of this skill's catalogs, to show the form. It never drove a build as one file.",
+  "request": "a hill town of common people in a rainy country of hard stone and slate, before machines",
+  "read": {
+    "place": {
+      "v": "uplands of western Europe",
+      "from": "inferred",
+      "why": "hard stone, slate and rain together"
+    },
+    "age": {
+      "v": "about 1500 to 1700",
+      "from": "inferred",
+      "why": "before machines; sawn boards and glass are dear"
+    },
+    "standing": {
+      "v": "common",
+      "from": "said"
+    },
+    "climate": {
+      "v": {
+        "rain": "wet",
+        "snow": "light",
+        "wind": "exposed",
+        "sun": "low"
+      },
+      "from": "said"
+    },
+    "leans_on": ["British upland vernacular"]
+  },
+  "signs": [
+    "rough courses with a wide lime joint",
+    "cut stones long and short up each corner",
+    "slates that shrink toward the ridge",
+    "small windows under one stone, a deep reveal",
+    "a stack on the gable"
+  ],
+  "proportions": {
+    "storey_m": {
+      "common": {
+        "v": [2.4, 3.1],
+        "usual": true
+      },
+      "notable": {
+        "v": [3.0, 3.8],
+        "usual": true
+      }
+    },
+    "window_height_to_width": {
+      "v": [1.0, 1.6],
+      "usual": true
+    },
+    "bay_m": {
+      "v": [1.8, 4.5],
+      "usual": true
+    },
+    "window_share_of_bay": {
+      "v": [0.28, 0.4],
+      "usual": true
+    },
+    "symmetric_front": {
+      "v": false,
+      "usual": true
+    }
+  },
+  "plans": [
+    {
+      "id": "one_unit",
+      "use": "cottage",
+      "rooms": "one hall, a chamber over it",
+      "entered": "from the street into the hall",
+      "open_space": "yard behind",
+      "source": "https://www.phmc.state.pa.us/Portal/Communities/Architecture/types/traditional-house-forms.html",
+      "says": "a hall plan is a simple one-room cabin; a single door opens directly into the living space"
+    },
+    {
+      "id": "cross_passage",
+      "use": "farm",
+      "rooms": "an open hall, a service end, a byre in a lower range",
+      "entered": "by two doors that face each other",
+      "open_space": "farmyard",
+      "source": "https://en.wikipedia.org/wiki/Hall_house",
+      "says": "two outer doors face each other and form a cross passage"
+    }
+  ],
+  "settlement": {
+    "grouping": {
+      "v": "rows along one street, some shared walls; farms detached in yards",
+      "usual": true
+    },
+    "street_wide_m": {
+      "v": [4, 8],
+      "usual": true
+    },
+    "why_wide": "two carts pass at the widest",
+    "plot_front_m": {
+      "v": [8, 16],
+      "usual": true
+    },
+    "middle": {
+      "v": "where the street widens for the market",
+      "usual": true
+    },
+    "enclosure": {
+      "v": "low dry walls",
+      "usual": true
+    }
+  },
+  "openings": {
+    "heads": {
+      "v": ["stone_lintel", "timber_lintel", "arch"],
+      "source": "https://www.communities-ni.gov.uk/articles/technical-note-masonry-walls",
+      "says": "lintels were either single large stones or a series of timbers; attempts at arching are very rare in this type of construction"
+    },
+    "widest_m": {
+      "v": {
+        "stone_lintel": 1.5,
+        "timber_lintel": 2.4,
+        "arch": 4.0
+      },
+      "usual": true
+    },
+    "sill_m": {
+      "v": [0.9, 1.1],
+      "usual": true
+    },
+    "door": {
+      "v": "one leaf of boards on ledges",
+      "usual": true
+    },
+    "glass": {
+      "v": "small panes in lead, or shutters alone for the poor",
+      "usual": true
+    },
+    "entrance": {
+      "v": "the largest opening of the front",
+      "source": "https://www.essexdesignguide.co.uk/design-details/architectural-details/placing-of-openings",
+      "says": "the front door remains the most important element and should form the basis of the pattern"
+    }
+  },
+  "roofs": {
+    "forms": {
+      "v": ["gable", "hipped", "half_hipped", "lean_to"],
+      "source": "https://heritagecalling.com/2022/08/25/a-guide-to-traditional-english-buildings",
+      "says": "the roof line continuous over all the elements of the house"
+    },
+    "coverings": {
+      "common": {
+        "v": {
+          "slate": 0.7,
+          "thatch": 0.3
+        },
+        "usual": true
+      }
+    },
+    "pitch_deg": {
+      "slate": {
+        "v": [30, 60],
+        "usual": true
+      },
+      "slate_usual": {
+        "v": 40,
+        "usual": true
+      }
+    },
+    "eave_m": {
+      "v": [0.05, 0.45],
+      "usual": true
+    },
+    "ridge": {
+      "v": ["ridge_stones", "ridge_tiles", "lead_roll", "lapped"],
+      "source": "https://www.buildingconservation.com/articles/scottish-slate-roofs/scottish-slate-roofs.htm",
+      "says": "ridges may be terracotta, stone or zinc; on old ridges the windward slates overlap the leeward ones"
+    },
+    "verge": {
+      "v": ["coped", "overhung"],
+      "source": "https://buildingconservation.com/articles/vernacular-roofs/vernacular-roofs.htm",
+      "says": "slating is carried over the gable and bedded under a stone coping"
+    },
+    "curve": {
+      "v": "none",
+      "inferred": "slates of this kind lie on plane slopes; only a sag of age"
+    }
+  },
+  "structure": {
+    "carries": {
+      "v": "two leaves and a core",
+      "source": "https://cadw.gov.wales/walls",
+      "says": "two leaves of stonework with a rough inner core of lime mortar, dirt and small stones"
+    },
+    "thickness_by_storeys_m": {
+      "v": [0.41, 0.51, 0.51, 0.61],
+      "source": "https://chestofbooks.com/architecture/Building-Construction-V2/Thickness-Of-Walls.html",
+      "says": "stone walls of dwellings: two stories 20 inches, three stories 20, four stories 24 (a table of foundation walls)"
+    },
+    "most_storeys": {
+      "v": 4,
+      "source": "https://chestofbooks.com/architecture/Building-Construction-V2/Thickness-Of-Walls.html",
+      "says": "the table goes on to six stories; four is kept here as the usual most of a vernacular wall"
+    },
+    "roof_frame_span_m": {
+      "v": [4.0, 12.0],
+      "usual": true
+    }
+  },
+  "matters": [
+    {
+      "id": "rubble",
+      "at": "walls",
+      "unit_m": {
+        "v": [0.1, 0.76],
+        "measured": "the stock of stones one project cut"
+      },
+      "joint": {
+        "width": {
+          "v": "wide, uneven",
+          "usual": true
+        },
+        "of": "lime",
+        "finish": {
+          "v": "flush, washed back with age",
+          "usual": true
+        }
+      },
+      "finish": {
+        "v": "as split",
+        "usual": true
+      }
+    },
+    {
+      "id": "cut_stone",
+      "at": "corners, jambs, sills",
+      "joint": {
+        "width": {
+          "v": "a few millimetres",
+          "usual": true
+        },
+        "of": "lime",
+        "finish": {
+          "v": "flush",
+          "usual": true
+        }
+      },
+      "finish": {
+        "v": "tooled",
+        "usual": true
+      }
+    },
+    {
+      "id": "slate",
+      "at": "roofs",
+      "unit_m": {
+        "v": [0.305, 0.61],
+        "source": "https://www.spab.org.uk/sites/default/files/SPAB%20Technical%20advice%20note-Slating%20in%20South%20West%20England.pdf",
+        "says": "typically sorted into seven sets from 610 to 305 mm (24 to 12 inches) long"
+      },
+      "joint": {
+        "width": {
+          "v": 0,
+          "inferred": "laid dry, lapped"
+        },
+        "of": null,
+        "finish": null
+      }
+    }
+  ],
+  "colours": {
+    "stone": {
+      "v": "greys and warm browns of the place's own rock",
+      "usual": true
+    },
+    "lime": {
+      "v": "paler than the stone, never white once old",
+      "usual": true
+    },
+    "slate": {
+      "v": "blue grey to green grey, each its own",
+      "usual": true
+    },
+    "painted": {
+      "v": "doors alone, in one or two earth colours",
+      "usual": true
+    }
+  },
+  "ornament": {
+    "common": {
+      "v": "none but the work itself: a dripstone, a date stone, a chamfer on a lintel",
+      "usual": true
+    },
+    "notable": {
+      "v": "a coped gable, a dripstone over each window",
+      "usual": true
+    }
+  },
+  "ageing": {
+    "first": {
+      "v": "lime at the foot and under a broken eave",
+      "usual": true
+    },
+    "stains": {
+      "v": "threads under sills and ledges",
+      "usual": true
+    },
+    "grows": {
+      "v": "moss at the foot of the shaded slope, lichen on the rest",
+      "usual": true
+    },
+    "repairs": {
+      "v": "a few newer slates, a patch of fresher lime",
+      "usual": true
+    },
+    "kept_clean": {
+      "v": "the doorstep and the way to the well",
+      "usual": true
+    }
+  },
+  "ground": {
+    "foot": {
+      "v": "cobbles or trodden earth under the eave's drip",
+      "usual": true
+    },
+    "yard": {
+      "v": "earth and straw",
+      "usual": true
+    },
+    "paving": {
+      "v": "flags before the doors that can pay",
+      "usual": true
+    }
+  },
+  "never": [
+    {
+      "what": "white render on every wall",
+      "why": "it hides the stone that signs the place"
+    },
+    {
+      "what": "a wide shop window",
+      "why": "one stone bridges 1.5 m"
+    },
+    {
+      "what": "round roof tiles",
+      "why": "they want a low pitch, and it rains"
+    },
+    {
+      "what": "a timber porch on turned posts",
+      "why": "another country and a later age"
+    }
+  ],
+  "trades": [
+    {
+      "id": "rubble",
+      "for": "walls",
+      "state": "laid"
+    },
+    {
+      "id": "cut_stone",
+      "for": "corners and jambs",
+      "state": "laid"
+    },
+    {
+      "id": "slate_roof",
+      "for": "roofs",
+      "state": "laid",
+      "note": "on trial levels"
+    },
+    {
+      "id": "thatch",
+      "for": "three roofs in ten",
+      "state": "laid",
+      "note": "on trial levels"
+    },
+    {
+      "id": "joinery",
+      "for": "doors, windows",
+      "state": "laid",
+      "note": "on trial levels"
+    }
+  ],
+  "vary": {
+    "by_house": [
+      "storey_m",
+      "pitch_deg",
+      "bay_m",
+      "width",
+      "years",
+      "state",
+      "roof covering"
+    ],
+    "by_row": [
+      "floor line",
+      "pitch at a shared wall",
+      "thickness of the shared wall"
+    ],
+    "by_site": ["rock", "lime", "joint", "window heads", "colours"]
+  },
+  "proof": {
+    "grey_house": null,
+    "finished_bay": null,
+    "judged_by": null
+  },
+  "frozen": null
+}

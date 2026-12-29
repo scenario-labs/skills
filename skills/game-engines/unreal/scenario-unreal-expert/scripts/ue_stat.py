@@ -1,10 +1,9 @@
 """
 ue_stat: read performance numbers without a GUI and judge them against a frame budget.
 
-STATUS: offline parsers, ran on synthetic logs, CSV and JSONL with system python3 on
-2026-09-24 (tests/code/unreal-expert/test_ue_stat_offline.py). Real engine output has not
-been parsed yet: the CSV profiler column names and the TraceQuery JSONL schema (new in 5.8,
-undocumented in the saved pages) are [verify]; sniff_schema() shows what a real file holds.
+STATUS: parse_csv_profile, csv_frames and budget_check ran on a CSV profile captured in UE 5.9.0
+(2026-12-28). The TraceQuery JSONL schema is [verify]: neither launcher install (5.8.3, 5.9.0)
+ships that program; sniff_schema() shows what a real file holds.
 
 Budgets are in milliseconds, per thread and for the GPU: 16.67 ms at 60 fps, 33.3 ms at 30
 (Ari Arnbjornsson, GuIav71867E [00:03:53]). Classify first (stat unit: Frame, Game, Draw,
@@ -21,18 +20,18 @@ numbers are a convenience, and this Mac is a proxy for a console (profiling dige
                                               # hitches, pass flags, which thread bounds it
   S.bound_by(frames)                          # game | draw | gpu | rhit, from stat unit data
 
-Where the numbers come from (commands from the sources, flags [verify] on 5.8 Mac):
+Where the numbers come from (commands from the sources):
   stat unit / stat unitgraph   on-screen only; log the same numbers with the CSV profiler
                                (-csvprofile, or `csvprofile start` / `csvprofile stop`,
                                output under Saved/Profiling/CSV) or a trace
   -trace=default -tracefile=<abs>.utrace   lean capture (budget question)
   -trace=default,task -statnamedevents     rich capture (cause question; about 20% overhead,
                                            Profiling with Purpose, C-AjCqjKRSs [00:11:27])
-  TraceQuery (5.8 UBT program) reads .utrace and writes JSONL to stdout
-  snapshothitches -start / -stop (5.8, needs `stat default`): Saved/Profiling/Hitches
+  TraceQuery (UBT program since 5.8, build it from source) reads .utrace, writes JSONL to stdout
+  snapshothitches -start / -stop (needs `stat default`): Saved/Profiling/Hitches
 """
 
-__version__ = "0.1"  # Unreal Engine Expert Skills v0.1 (2026-09-24)
+__version__ = "0.3.0"  # 2026-12-28, Unreal Engine 5.9
 
 import csv
 import io
@@ -45,7 +44,7 @@ import sys
 UNIT_KEYS = ("frame", "game", "draw", "gpu", "rhit")
 STAT_TAG = "UE_STAT_UNIT "
 
-# CSV profiler columns -> stat unit keys [added from memory, verify on a real file]
+# CSV profiler columns -> stat unit keys (names read in a 5.9.0 capture)
 CSV_COLUMNS = {"frame": ("FrameTime",), "game": ("GameThreadTime", "GameThreadTime_CriticalPath"),
                "draw": ("RenderThreadTime", "RenderThreadTime_CriticalPath"),
                "gpu": ("GPUTime", "GPU/Total"), "rhit": ("RHIThreadTime",),
@@ -106,7 +105,11 @@ def summarize(frames, key="frame"):
 def bound_by(frames_or_frame):
     """Which thread bounds the frame: the stat unit rule 'if Frame is close to Game, the
     game thread is the bottleneck' (profiling fundamentals doc), applied to per-key means.
-    Returns {"bound", "means", "gap_ms"} where gap_ms is Frame minus the bounding value."""
+    Returns {"bound", "means", "gap_ms"} where gap_ms is Frame minus the bounding value.
+
+    A thread with one identical value over 10 frames or more was not measured and is listed in
+    "stale": outside PIE, a 5.9.0 editor repeats an old GameThreadTime on every CSV row. When the
+    game thread is stale, "bound" is None: capture in PIE or in a -game or packaged run."""
     frames = [frames_or_frame] if isinstance(frames_or_frame, dict) else list(frames_or_frame)
     means = {}
     for k in UNIT_KEYS:
@@ -114,11 +117,17 @@ def bound_by(frames_or_frame):
         if v:
             means[k] = round(sum(v) / len(v), 3)
     cands = {k: v for k, v in means.items() if k != "frame"}
-    if not cands:
-        return {"bound": None, "means": means, "gap_ms": None}
+    stale = [k for k in cands if len(_values(frames, k)) >= 10 and len(set(_values(frames, k))) == 1]
+    for k in stale:
+        del cands[k]
+    out = {"bound": None, "means": means, "gap_ms": None}
+    if stale:
+        out["stale"] = stale
+    if not cands or "game" in stale:  # without the game thread the verdict would be a guess
+        return out
     ref = means.get("frame", max(cands.values()))
     best = min(cands, key=lambda k: abs(ref - cands[k]))
-    return {"bound": best, "means": means, "gap_ms": round(ref - cands[best], 3)}
+    return dict(out, bound=best, gap_ms=round(ref - cands[best], 3))
 
 
 def budget_check(frames, target_ms, key="frame", hitch_ms=None, mode="all"):
@@ -157,9 +166,12 @@ def budget_check(frames, target_ms, key="frame", hitch_ms=None, mode="all"):
 
 
 def _read_text(path_or_text):
-    if isinstance(path_or_text, str) and "\n" not in path_or_text and os.path.isfile(path_or_text):
-        with open(path_or_text, "r", encoding="utf-8-sig", errors="replace") as f:
-            return f.read()
+    """The text, or the content of the file it names. A missing file raises FileNotFoundError: read
+    as text, its name would parse to an empty result."""
+    if isinstance(path_or_text, str) and "\n" not in path_or_text:
+        if os.path.isfile(path_or_text) or re.search(r"\.(csv|jsonl?|log|txt)$", path_or_text.strip(), re.I):
+            with open(path_or_text, "r", encoding="utf-8-sig", errors="replace") as f:
+                return f.read()
     return path_or_text or ""
 
 
@@ -216,8 +228,14 @@ def parse_csv_profile(path_or_text):
     Returns {"columns", "rows" (dicts of floats; non-numeric cells kept as text),
     "metadata", "events" ([(row index, text)])}."""
     text = _read_text(path_or_text)
+    # 5.8.3 files (run 2026-10-21): the EVENTS cell of the first row can exceed csv's default
+    # 128 KB field limit; the first line is an early header and, with [HasHeaderRowAtEnd],1,
+    # the complete header (more columns, stats that appeared mid-capture) is the last row
+    # before the metadata row. Rows grow in width as stats appear.
+    csv.field_size_limit(min(sys.maxsize, 2 ** 31 - 1))
     reader = csv.reader(io.StringIO(text))
     header, rows, meta, events = None, [], {}, []
+    table = []
     for cells in reader:
         if not cells or all(not c.strip() for c in cells):
             continue
@@ -227,10 +245,17 @@ def parse_csv_profile(path_or_text):
                 if k:
                     meta[k] = cells[j + 1].strip()
             continue
-        if header is None:
-            header = [c.strip() for c in cells]
-            continue
-        if [c.strip() for c in cells] == header:
+        table.append(cells)
+    if not table:
+        return {"columns": [], "rows": [], "metadata": meta, "events": []}
+    first = [c.strip() for c in table[0]]
+    last = [c.strip() for c in table[-1]]
+    if meta.get("HasHeaderRowAtEnd") == "1" and len(table) > 1 and last[:len(first)] == first:
+        header, body = last, table[1:-1]
+    else:
+        header, body = first, table[1:]
+    for cells in body:
+        if [c.strip() for c in cells] in (header, first):
             continue
         row = {}
         for name, cell in zip(header, cells):

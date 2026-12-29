@@ -1,11 +1,8 @@
-# Expert notes: pipeline automation in Unreal Engine 5.8
+# Expert notes: pipeline automation in Unreal Engine 5
 
 The judgment behind SKILL.md, by source, with timestamps into the videos ([hh:mm:ss]) or the doc
-section. [added] = this skill's own rule or inference; [verify] = a name or behavior no saved 5.8
-page states. Nothing here has been run in Unreal 5.8 yet (not installed on 2026-09-24). Per-source
-notes are in the project's `notes/pipeline/`, `notes/python/`, `notes/editor-tools/` and
-`notes/editor/` (never edited to fit this skill); digests `_digest_pipeline_testing_build.md` and
-`_digest_python_mcp_remote.md`; version facts from `sources/unreal-version-deltas.md`.
+section. [added] = this skill's own rule or inference; [not yet run] = a name or behavior no run has
+confirmed. Facts from a live run name the engine version they ran on.
 
 ## Where experts disagree, and what decides
 
@@ -83,7 +80,7 @@ notes are in the project's `notes/pipeline/`, `notes/python/`, `notes/editor-too
 - See each test fail for the right reason before fixing [01:46:04]; review AI-written tests ("put
   this in claude.md and code review what it produces") [02:02:02], [02:07:43].
 - Blueprint validators were broken in 5.4 to 5.6 with a fix promised for 5.7 [00:27:43]: Python
-  validators sidestep it [verify 5.8].
+  validators sidestep it [not yet run: 5.8].
 - Performance tests advisory, never pass or fail at 29.9 fps [01:29:38]; tier cadence push, build,
   weekend, parallelize long suites [01:31:46], [01:55:36]; push when you can watch for about an hour
   [01:56:41].
@@ -114,7 +111,7 @@ notes are in the project's `notes/pipeline/`, `notes/python/`, `notes/editor-too
 - "Xcode is responsible for making the final app" [00:04:22]; "whether or not you edit in Xcode, we
   still need to use Xcode to actually make the apps" [00:03:33]. That a content-only
   (Blueprint-only) project therefore needs full Xcode to package is the notes' inference, not his
-  words [verify with a content-only BuildCookRun].
+  words [not yet run: with a content-only BuildCookRun].
 - The editor's Cook command only cooks; staged data is what reaches the app [00:19:14]; "skipcook is
   not the same thing as not having cook" [00:20:20]; `-package` on Apple copies the finished `.app`,
   `-distribution` makes an `.xcarchive` and dSYMs, `-archive` copies the result elsewhere [00:19:48]
@@ -188,11 +185,11 @@ notes are in the project's `notes/pipeline/`, `notes/python/`, `notes/editor-too
   right-click Fixup or `-run=ResavePackages -fixupredirects -autocheckout -projectonly -unattended`
   (naming doc).
 
-## Epic documentation (5.8 pages)
+## Epic documentation (5.8 pages, 5.9 differences named)
 
 - **Data Validation:** two rule types (`IsDataValid`, `UEditorValidatorBase`); the commandlet runs
   C++ rules only by default; Python validators register with `AddValidator`; every path of
-  `ValidateLoadedAsset` must call passes or fails; rules run on save by default. 5.8 cvar
+  `ValidateLoadedAsset` must call passes or fails; rules run on save by default. Since 5.8 the cvar
   `DataValidation.ReportCookValidationStats` (on by default) reports each validator's duration
   during cook: the measured side of Fray's "keep CanValidateAsset cheap" (cross-source in the data
   validation note).
@@ -205,30 +202,38 @@ notes are in the project's `notes/pipeline/`, `notes/python/`, `notes/editor-too
   profile once and copy everything after `BuildCookRun` from the Output Log (`P.buildcookrun_diff`
   compares ours against it); `-CmdLineFile=` for long lists; cook on the fly needs `-filehostip`.
   Iteration: the cook commandlet alone (`-run=cook -targetplatform=Mac`) catches cook errors without
-  packaging; `-cookincremental` (5.6, Beta in 5.8) cooks incrementally against Zen (version deltas).
+  packaging; `-cookincremental` (5.6, Beta in 5.8) cooks incrementally against Zen. On 5.9 it is
+  still off by default and `-iterate` maps to it (5.9 source).
 - **Interchange:** option names (collision prefixes, Build Nanite, LOD groups, Material Import as
   instance with Parent Material, Detect Normal Map, Flip Green Channel, Vertex Color Import Option
   Replace, Ignore or Override); reimport remembers the stack; material reassignment on reimport
   conflicts removed; Python pipelines derive `InterchangePythonPipelineBase` (sample truncated). The
   pipeline digest's P2 preset sets Vertex Color Import Option to Ignore unless the master uses
   vertex color [added there].
-- **Python:** 3.11.8, editor only; `-run=pythonscript` loads no level; `init_unreal.py` and Startup
-  Scripts; never move assets with `os` or `shutil`; imports are not undoable. Headless the asset
-  registry may still be scanning: `wait_for_completion()` before queries (5.8 batch example). Since
-  5.5 a script failure only logs an error unless `-ScriptErrorsAreFatal` (version deltas, Headless
-  entry points): exit code 0 is not a verdict, the job's result line is (`P.job_verdict`).
+- **Python:** 3.13 on 5.9 (3.11.8 on 5.8), editor only; `-run=pythonscript` loads no level;
+  `init_unreal.py` and Startup Scripts; never move assets with `os` or `shutil`; imports are not
+  undoable. Headless the asset registry may still be scanning: `wait_for_completion()` before
+  queries (5.8 batch example). Since 5.5 a script failure only logs an error unless
+  `-ScriptErrorsAreFatal`: exit code 0 is not a verdict, the job's result line is (`P.job_verdict`).
 - **Python API 5.8:** `destination_name` ignored under Interchange; `result` deprecated for
   `get_objects()`; `delete_asset` is a force delete that may clear undo; `load_level` closes the
   current level without saving; `create_asset(..., overwrite_existing)`;
-  `InterchangeManager.import_asset` and `reimport_asset` return "Array[Object] or None" (saved API
-  page, `sources/docs/automation-pipeline__python-api-reference-key-classes.md`). Not stated
-  anywhere saved: whether assigning a static mesh LOD group regenerates LODs, and the LOD count per
-  group, so the skill counts LODs after setting the group and builds an explicit chain when short;
-  its class minimums (3 or 4) are [added] project defaults.
-- **Unreal MCP:** loopback `127.0.0.1:8000/mcp`, no authentication, tool calls serial on the game
-  thread, Python toolsets on `unreal.ToolsetDefinition`, `ModelContextProtocol.RefreshTools`.
-- **macOS requirements:** Xcode 26.0 minimum, 26.1.1 recommended, 26.4 incompatible; Nanite and VSM
-  on M2+ (Beta).
+  `InterchangeManager.import_asset` and `reimport_asset` return "Array[Object] or None" (5.8 API
+  page). Not stated anywhere saved: whether assigning a static mesh LOD group regenerates LODs, and
+  the LOD count per group, so the skill counts LODs after setting the group and builds an explicit
+  chain when short; its class minimums (3 or 4) are [added] project defaults.
+- **Unreal MCP:** loopback `127.0.0.1:8000/mcp`, no authentication, Python toolsets on
+  `unreal.ToolsetDefinition`, `ModelContextProtocol.RefreshTools`. Calls ran one at a time on 5.8;
+  on 5.9 calls from separate sessions run concurrently (run on 5.9.0).
+- **macOS requirements:** the 5.8 page says Xcode 26.0 minimum, 26.1.1 recommended, 26.4
+  incompatible. The 5.9.0 build tool accepts 15.2.0 to 27.9.0, main version 26.1.1
+  (`Engine/Config/Apple/Apple_SDK.json`): `ue_env.preflight()` reads that file. Nanite and VSM on
+  M2+ (Beta).
+- **5.9 changes (release notes, source and config, read not run):** cooking inside the editor is
+  deprecated and off by default (`bDisableCookInEditor=true`), not removed; `DDC.MountPak` and
+  `DDC.UnmountPak` are gone and the file system DDC is deprecated in favor of Zen; Interchange node
+  classes were renamed (`UInterchangeJointNode` to `BoneNode`, `MeshBundleNode` to
+  `LODContainerNode`), which breaks a custom pipeline that names them.
 - **5.8 release notes:** Zen cooked output store default and `LimitProcessLifetime=false`; batch
   processor; PythonScript commandlet enables source control; SupportedClasses mandatory; Interchange
   dialog rework, uFBX, USD asset import production ready.

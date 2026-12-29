@@ -280,6 +280,7 @@
       "skills": [
         "scenario-unreal-expert",
         "scenario-unreal-animation",
+        "scenario-unreal-buildings",
         "scenario-unreal-cartography",
         "scenario-unreal-cinematics",
         "scenario-unreal-fantasy-trees",
@@ -288,7 +289,9 @@
         "scenario-unreal-materials",
         "scenario-unreal-performance",
         "scenario-unreal-pipeline-automation",
+        "scenario-unreal-ruins",
         "scenario-unreal-sites",
+        "scenario-unreal-timber",
         "scenario-unreal-vfx",
         "scenario-unreal-world-building"
       ]
