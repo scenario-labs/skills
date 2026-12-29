@@ -11,8 +11,8 @@ first are partly built. The history of section 3 opened every site of this metho
   what lacked was not things to do, it was things built and high.
 - **The pace.** Time between two discoveries, times the traveler's speed, is a distance. Example:
   one point of interest every 40 s at 10 m/s is 400 m. Both numbers are the project's.
-- **The ground**: flats by size, edges, ways in and their slope, water, wind. Say what was read on
-  the ground and what was not.
+- **The ground**: flats by size, edges, rock (section 4), ways in and their slope, water, wind. Say
+  what was read on the ground and what was not.
 - **What is seen from where**: the share of the ways from which each place shows. On bare ground it
   flatters: trees hid a church from its own road.
 - **What stands or is on its way already**, or it is planned twice.
@@ -68,7 +68,29 @@ answers.
 text; then finer joints for the powerful, rough work for the mine. That family is the style sheet's
 (`matters`, `ornament`).
 
-## 4. Hold the region together
+## 4. Ask the ground what it offers
+
+**A place asks the ground what it offers before it asks for a form.** Go round it once and write
+what the rock already gives:
+
+- **Shelter**: a wall that stops the wind, a hollow where a fire was lit. Who used it first?
+- **View**: a brow one looks out from, and what is seen from its foot.
+- **Obstacle**: a wall that turns the road, and so says where the gate is.
+- **Way**: a gully, a bench, a fallen side. The stair of the place follows it, or guards it.
+- **An end seen from afar**: a stack, an arch, a head of rock on the skyline.
+
+When the ground has none of them, move the place first. If the form is still wanted, ask the map for
+its cause: a river moved, a headland narrowed (scenario-unreal-cartography). Which forms a wall
+allows is read by scenario-unreal-cliffs. A form set down to suit a building looks put down.
+
+**A great form is an event of its region**, one or two and no more. It is seen early and reached
+late. It has a name, a way to it, and something to gain there that no other place gives; or it is
+scenery, and says so.
+
+This order is reasoned from the faults of one project. No site was yet composed from its first line
+by it.
+
+## 5. Hold the region together
 
 - **Unlike silhouettes**: spire, wheel, sails, half a dome, a torn tower. A second circle of stones
   is dropped.

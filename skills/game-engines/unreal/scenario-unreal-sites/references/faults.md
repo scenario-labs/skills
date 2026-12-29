@@ -61,6 +61,8 @@ again before a hand-over.
   tall risers seen from the side, a wall that is only a row of ribs.
 - **A landmark is several walls in line.** From one eye a near rib closes the view while the wall
   behind it is gone: look again from the side.
+- **An arch or a hollow asked for a view, with no cause in the ground**, looks put down. Take what
+  the ground gives, or have the map give the cause ([purpose](purpose.md), 4).
 - **A rock that hides a landmark is taken off by data**: a ring drawn on the ground, with its
   reason, read by the rule that lays the rocks; never a rock deleted by hand. **Look at what stands
   behind it too**: with five rocks gone from a rim, three taller walls of the sea cliff showed at

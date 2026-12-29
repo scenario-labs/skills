@@ -74,20 +74,21 @@ scale; no light, no plant, no rock. Put a red person of the body's height in eac
 
 Start it only once every offline check passes: a run started on a failed offline walk was lost.
 Stand the volumes solid in an uncooked run with nothing saved, take the enemies off, 14 views at
-most. Then walk with the strict rule: a point taken within 65 cm in plan and on its own floor, no
-jump, stop on a snag, feet and camera written at each point. 60 cm in height told one floor from
-another on one walk; rubble may need more. **Near is not through**: a point behind a thin wall is
-taken from this side, and only the next one, out of reach, makes the snag. So a route never ends
-just behind its last door or wall: end it well over 65 cm past it. **Where the tool set the player
-down further on is a stop**, even when every point was taken: read the stops beside the count. **Fix
-the time step** (`-UseFixedTimeStep -FPS=25`): at 1.8 s a frame a walk stopped at its third point.
-Compare the points reached with those asked, and the feet's height with the plan's floor **under the
-character**, not at the point asked: one stair read 59 cm off by the point, 13 by the floor.
+most. Then comes the walk with the strict rule: a point taken within 65 cm in plan and on its own
+floor, no jump, stop on a snag, feet and camera written at each point. 60 cm in height told one
+floor from another on one walk; rubble may need more. **Near is not through**: a point behind a thin
+wall is taken from this side, and only the next one, out of reach, makes the snag. So a route never
+ends just behind its last door or wall: end it well over 65 cm past it. **Where the tool set the
+player down further on is a stop**, even when every point was taken: read the stops beside the
+count. **Fix the time step** (`-UseFixedTimeStep -FPS=25`): at 1.8 s a frame a walk stopped at its
+third point. Compare the points reached with those asked, and the feet's height with the plan's
+floor **under the character**, not at the point asked: one stair read 59 cm off by the point, 13 by
+the floor.
 
 **How it runs**, one way that worked in 5.9 on a Mac, with the Python plugin on:
 
 1. Start the full editor on the map:
-   `UnrealEditor <project> <map> -ExecCmds="py <script>" -nullrhi -UseFixedTimeStep -FPS=25 -unattended -saveddirsuffix=GrayWalk1`.
+   `UnrealEditor <project> <map> -ExecCmds="py <script>" -nullrhi -UseFixedTimeStep -FPS=25 -unattended -saveddirsuffix=Walk1`.
    The script only registers a tick callback (`unreal.register_slate_post_tick_callback`). The
    callback waits until the map is the editor's world, then does steps 2 to 5, a little each tick.
    `-nullrhi` draws nothing, which is enough for the walk.
@@ -101,15 +102,13 @@ character**, not at the point asked: one stair read 59 cm off by the point, 13 b
 5. `editor_request_end_play()`, then quit. No call that saves, anywhere in the script. Compare the
    checksums of the project's content and of `Saved/SaveGames` before and after.
 
-**Play can write a save by itself**, when the game autosaves. With `-saveddirsuffix=GrayWalk1` the
-run writes its saves to `Saved_GrayWalk1`, and the user's `Saved/SaveGames` stays as it was. Take a
-new suffix for each walk, or it loads the save of the last one. The editor may still add a settings
-file under `Saved/UnrealBuildTool`. Name what was added in the report and never commit it.
-
-The flag does not hold what the game writes elsewhere: a server, a cloud save, a path of its own.
-Before the walk, look for such writes in the project's code and plugins. If you find one, or cannot
-tell, ask. With nobody to ask, leave out the engine walk in that case only, and report it as not
-run.
+**Play can write a save by itself**, when the game autosaves. With `-saveddirsuffix=Walk1` the run
+writes its saves to `Saved_Walk1`, and the user's `Saved/SaveGames` stays as it was. Take a new
+suffix for each walk, or it loads the save of the last one. The editor may still add a settings file
+under `Saved/UnrealBuildTool`: name what was added in the report, never commit it. The flag does not
+hold what the game writes elsewhere: a server, a cloud save, a path of its own. Before the walk,
+look for such writes in the project's code and plugins. If you find one, or cannot tell, ask. With
+nobody to ask, leave out the engine walk in that case only, and report it as not run.
 
 **The views** come from a second run, with `-RenderOffscreen` in place of `-nullrhi`. Spawn the
 volumes, stay out of play, then for each view:
@@ -127,8 +126,8 @@ After the last view, quit without saving and compare the checksums as in step 5.
 **Start on the road, never inside the place.** A port walked 1,479 points of 1,479 from its own
 square, and nobody could come to it: the road met a river with no bridge, four stops. **The bridge
 on the road is made before the place it leads to.** With it, and one rock taken off the last bend,
-the walk held from the road and back to it: 2,159 of 2,159, the feet within 41 cm of the plan's
-floors, but 58 in the tower's stair and 71 on rubble.
+the walk held from the road and back to it: 2,159 of 2,159. The feet stood within 41 cm of the
+plan's floors, but 58 in the tower's stair and 71 on rubble.
 
 What only the engine showed, site after site:
 

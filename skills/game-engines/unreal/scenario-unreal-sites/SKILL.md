@@ -1,6 +1,6 @@
 ---
 name: scenario-unreal-sites
-description: "Use when a place of several buildings must be composed for Unreal Engine before anything is built: a village, a town with its streets, plots and wall, a camp, a ruin, a harbor, a mine, a temple precinct, an underground complex, or the ranked list of places a region needs. Covers why a place stands there, its history, levels, ways, views, one discovery, room for the body, the camera and a fight (a configuration, off for a film or a visit), and the walk in gray volumes, offline then in the engine. Also when a site reads as boxes on a lawn, streets are dead straight, a landmark looks small, every ruin tells the same story, the camera hits every wall, a fight has no room, a player is trapped or leaves by the way he came, a wall can be jumped, or a plan must be judged before money goes into stone. Terrain and rivers: scenario-unreal-cartography. The buildings: scenario-unreal-buildings. Breaks, heaps, plants: scenario-unreal-ruins."
+description: "Use when a place of several buildings must be composed for Unreal Engine before anything is built: a village, a town with its streets, plots and wall, a camp, a ruin, a harbor, a mine, a temple precinct, an underground complex, or the ranked list of places a region needs. Covers why a place stands there, its history, levels, ways, views, one discovery, room for the body, the camera and a fight (a configuration, off for a film or a visit), and the walk in gray volumes, offline then in the engine. Also when a site reads as boxes on a lawn, streets are dead straight, a landmark looks small, every ruin tells the same story, the camera hits every wall, a fight has no room, a player is trapped or leaves by the way he came, a wall can be jumped, or a plan must be judged before money goes into stone. Terrain and rivers: scenario-unreal-cartography. Cliffs: scenario-unreal-cliffs. The buildings: scenario-unreal-buildings. Breaks, heaps, plants: scenario-unreal-ruins."
 license: MIT
 ---
 
@@ -38,10 +38,10 @@ with no fight never hears of fight circles, a view from above never hears of a c
 
 ## The order
 
-1. **Why it stands there**, who built it, what ended it, who came back:
+1. **Why it stands there**, what the ground offers it, who built it, what ended it, who came back:
    [purpose](references/purpose.md). For a region, first the ranked list of what it must hold.
-2. **Survey** the ground with a body, in the engine when the map exists, before the first layout: a
-   height file holds no rock and no tree.
+2. **Survey** the ground with a body, rock and trees included, in the engine when the map exists,
+   before the first layout: a height file holds no rock and no tree.
 3. **Compose**: silhouette, levels, journey, one discovery, loops, views:
    [compose](references/compose.md). For a village or a town, streets and plots first:
    [streets-plots](references/streets-plots.md).
@@ -53,7 +53,8 @@ with no fight never hears of fight circles, a view from above never hears of a c
    [faults](references/faults.md). Mend the weakest view first.
 8. **Hand over** ([`grey-walk`](references/grey-walk.md), 6): to scenario-unreal-buildings one brief
    or plan a building, with its job, age, cause of ruin and years empty (scenario-unreal-ruins takes
-   them from there); to the ground's owner what is asked of the ground.
+   them from there). To the ground's owner goes what is asked of the ground, a form of rock with the
+   cause it would need.
 
 ## Rules that hold everywhere
 
@@ -69,7 +70,8 @@ with no fight never hears of fight circles, a view from above never hears of a c
   proves no walk.
 - What the person asked for by name is a requirement; what you invent is marked **proposal**.
 
-The matter of a building is its trade's: scenario-unreal-stone, scenario-unreal-timber.
+The matter of a building is its trade's: scenario-unreal-stone, scenario-unreal-timber. Living rock,
+a cliff, an arch, a heap at a wall's foot, is scenario-unreal-cliffs'.
 
 ## Pages
 
@@ -77,7 +79,7 @@ The matter of a building is its trade's: scenario-unreal-stone, scenario-unreal-
 
 | Subject                                                                                  | Page                                         |
 | ---------------------------------------------------------------------------------------- | -------------------------------------------- |
-| A region's list, ranking, history, who and why                                           | [purpose](references/purpose.md)             |
+| A region's list, ranking, what the ground offers, history, who and why                   | [purpose](references/purpose.md)             |
 | Silhouette, levels, journey, **one line of sight**, towers from below, the judging table | [compose](references/compose.md)             |
 | Body, ways, camera, fights as a configuration                                            | [room](references/room.md)                   |
 | Streets, plots, rings, a town as a list of briefs, growth by level                       | [streets-plots](references/streets-plots.md) |

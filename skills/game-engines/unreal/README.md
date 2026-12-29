@@ -68,6 +68,8 @@ them. Start with the lead skill, `scenario-unreal-expert`.
   (369 pieces). That test did not cover framed walls, the other roof coverings or frame time; the
   other engine proof is the author's own trial levels and sites. The 5.9.0 pass above does not cover
   it.
+- `scenario-unreal-sites` ships a method and one sample site, no script. Its sites were walked in
+  gray volumes in Unreal Engine 5.9 in one project.
 
 ## Requirements
 
