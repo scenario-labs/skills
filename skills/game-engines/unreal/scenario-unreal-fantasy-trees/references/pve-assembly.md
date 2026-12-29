@@ -176,7 +176,9 @@ def main(args=None):
     yield from finish(pve.execute_graph(graph))
     yield from export(pve, graph, "SK_Tree", unreal.NaniteShapePreservation.VOXELIZE)
     yield from export(pve, graph, "SK_Tree_None", unreal.NaniteShapePreservation.NONE)
-    unreal.EditorAssetLibrary.save_directory(FOLDER)
+    # The export saved the meshes, not the graph.
+    if not unreal.EditorAssetLibrary.save_directory(FOLDER):
+        raise RuntimeError(f"Could not save the graph in {FOLDER}: save it before closing the editor")
 ```
 
 `get_graph(asset)` returns the graph of a saved plant for later changes.
