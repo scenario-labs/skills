@@ -7,7 +7,7 @@
     "lines": "share of the matter's own figure (page age); 0: true lines",
     "free": "what stays clear of stone and plant; widths come from the profile's `way` and `body`",
     "chain": "what the bearing test then took down, written after it ran, never chosen by eye",
-    "roof": "`age` as in page roofs, null when nothing of it is left; `lost` and `hangs`: the parts gone, the parts left hanging on; `replaced`: share of units",
+    "roof": "`age` of what is left, as in page roofs, null when nothing is; `lost` and `hangs`: the parts gone, the parts left hanging on; `replaced`: share of units",
     "walls": "what each part of the walls shows, in words",
     "growth": "`where` plants stand, `never` what they keep off"
   },
@@ -165,7 +165,7 @@
       },
       "lines": 0,
       "roof": {
-        "age": null,
+        "age": "new",
         "lost": ["all but the chapel"]
       },
       "walls": {

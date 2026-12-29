@@ -40,7 +40,9 @@ of the trunk**, then from one short file a place, its wear.
 |                  | `read.climate`, `matters`, `structure`, `roofs`, `never`       | Frost, salt, sun or rain; how it breaks; what is refused                                                           |
 | The place's wear | Events, who came back, a state for each bay                    | [`assets/sample/wear.json`](assets/sample/wear.json): four settings, from a swept farm to a wooden hall under snow |
 
-No profile or sheet: ask how worn and which climate, or assume and say it.
+No profile or sheet: ask how worn and which climate. Unattended, take the task's own words ("a ruin"
+is `ruin`). Where they are silent, take state `worn`, nature `edges` and a rainy temperate climate,
+and say so in the report.
 
 ## The order of the work
 
@@ -68,7 +70,8 @@ takes them all, one leak as its event.
 ## Pages
 
 **First ruin**: worn 1 and 3, falls 1 to 3, breaks, roofs 3, age 1, growth 1 to 3 and 5 (6 for
-rubble). Growth 4, 7 and 8 and age 3 are for a second visit.
+rubble). For laid stone, age 3 as well: its table and its last paragraph. The rest of age 3 and
+growth 4, 7 and 8 are for a second visit.
 
 | To do                                                                                            | Read                             |
 | ------------------------------------------------------------------------------------------------ | -------------------------------- |
