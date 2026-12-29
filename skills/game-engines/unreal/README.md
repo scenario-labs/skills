@@ -60,8 +60,10 @@ them. Start with the lead skill, `scenario-unreal-expert`.
   were walked in gray volumes in Unreal Engine 5.9 in one project. The 5.9.0 pass above does not
   cover it.
 - `scenario-unreal-timber`, added later, ships a method and one sample house as numbers, no script.
-  A tester with these skills alone made its log house offline; the engine proof is the author's own
-  trial levels and sites. The 5.9.0 pass above does not cover it.
+  A tester with these skills alone laid a log hut of 5 by 4 m in a saved Unreal Engine 5.9.0 level
+  (369 pieces). That test did not cover framed walls, the other roof coverings or frame time; the
+  other engine proof is the author's own trial levels and sites. The 5.9.0 pass above does not cover
+  it.
 
 ## Requirements
 
