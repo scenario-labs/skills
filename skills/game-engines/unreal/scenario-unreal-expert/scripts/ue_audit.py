@@ -2,10 +2,9 @@
 ue_audit: audit assets like a lead would before a handoff: naming, texture sizes and
 compression, Nanite, collision, LODs, material slots and instance parents, references.
 
-STATUS: evaluate(), verdict(), naming and texture rules ran offline on synthetic facts
-(tests/code/unreal-expert/test_ue_audit_offline.py). The in-editor fact collection
-(audit_assets, collect_facts) is NOT YET RUN IN UNREAL; every property it reads is tried
-defensively and a failed read becomes an info line naming the API to [verify].
+STATUS: collect_facts ran on UE 5.9.0 on macOS (2026-12-28) on a material, instances, a static
+mesh, a skeletal mesh and a texture, and audit_assets on a small folder. Every property is read
+defensively: a failed read becomes an info line naming the API to [verify].
 
 Design: collect_facts(asset) turns one loaded asset into plain data (in the editor);
 evaluate(facts, rules) applies rules to that data (pure Python, anywhere). A domain skill
@@ -21,7 +20,7 @@ Headless: ue_run.run_python(uproject, job) with a job that calls audit_assets (n
 needed). Profiles: game (default), cinematic, mobile, prototype.
 """
 
-__version__ = "0.1"  # Unreal Engine Expert Skills v0.1 (2026-09-24)
+__version__ = "0.3.0"  # 2026-12-28, Unreal Engine 5.9
 
 import json
 import os
@@ -184,6 +183,9 @@ def evaluate(facts, rules=None):
 
     if cls == "MaterialInstanceConstant":
         root = facts.get("root_material")
+        if "parent" in facts and facts["parent"] is None:
+            out.append(_issue("error", "mi.no_parent", "the material instance has no parent material: it "
+                              "renders with the default material"))
         if r["allowed_parents"] and root not in r["allowed_parents"]:
             out.append(_issue("error", "mi.parent_not_allowed", "root %s is not an approved master"
                               % root))
@@ -277,12 +279,29 @@ def _try(facts, key, fn):
         facts.setdefault("collect_errors", []).append("%s (%s)" % (key, type(e).__name__))
 
 
+def _path_or_none(obj):
+    return obj.get_path_name() if obj else None
+
+
 def _root_material(mat):
     try:
         base = mat.get_base_material()
         return base.get_path_name().split(".")[0] if base else None
     except Exception:
         return None
+
+
+def _simple_collision_count(asset, sms=None):
+    """Simple collision shapes on a static mesh. Counts the aggregate geometry of the body setup,
+    which works in a commandlet and in the editor; get_simple_collision_count reads 0 in the editor
+    and -1 in a commandlet on 5.8.3."""
+    try:
+        geom = asset.get_editor_property("body_setup").get_editor_property("agg_geom")
+        return sum(len(geom.get_editor_property(n)) for n in ("box_elems", "sphere_elems", "sphyl_elems", "convex_elems"))
+    except Exception:
+        if sms is None:
+            raise
+        return sms.get_simple_collision_count(asset)
 
 
 def _slot_facts(mat_list, slot_attr):
@@ -304,8 +323,18 @@ def _slot_facts(mat_list, slot_attr):
     return slots
 
 
+def _texture_size(tex):
+    """[width, height] of the built texture. The plain getters answer with the 32x32 placeholder while the
+    texture compiles, so a wrong size passed right after an editor started (5.9.0)."""
+    built = getattr(tex, "blueprint_get_built_texture_size", None)   # from the source and the settings: no wait
+    size = built() if built else None
+    if size is not None and int(size.x) and int(size.y):
+        return [int(size.x), int(size.y)]
+    return [int(tex.blueprint_get_size_x()), int(tex.blueprint_get_size_y())]
+
+
 def collect_facts(asset, path=None, referencers=False):
-    """One loaded asset -> plain facts dict. Every read is guarded [verify names on 5.8]."""
+    """One loaded asset -> plain facts dict. Every read is guarded ."""
     import unreal
     eas = unreal.get_editor_subsystem(unreal.EditorAssetSubsystem)
     f = {"class": type(asset).__name__, "name": asset.get_name(),
@@ -313,11 +342,11 @@ def collect_facts(asset, path=None, referencers=False):
     _try(f, "cook_path_length", lambda: eas.get_asset_filename_length_for_cooking(f["path"]))
     if referencers:
         _try(f, "referencers", lambda: len(eas.find_package_referencers_for_asset(f["path"], False)))
-    if isinstance(asset, unreal.ObjectRedirector):
+    if f["class"] == "ObjectRedirector":  # no Python class for it in 5.8.3 and 5.9.0
         f["is_redirector"] = True
         return f
     if isinstance(asset, unreal.Texture2D):
-        _try(f, "size", lambda: [asset.blueprint_get_size_x(), asset.blueprint_get_size_y()])
+        _try(f, "size", lambda: _texture_size(asset))
         _try(f, "compression", lambda: _enum_name(asset.get_editor_property("compression_settings")))
         _try(f, "srgb", lambda: bool(asset.get_editor_property("srgb")))
         _try(f, "lod_group", lambda: _enum_name(asset.get_editor_property("lod_group")))
@@ -327,7 +356,7 @@ def collect_facts(asset, path=None, referencers=False):
         _try(f, "lods", lambda: asset.get_num_lods())
         _try(f, "triangles", lambda: asset.get_num_triangles(0))
         _try(f, "nanite", lambda: bool(asset.get_editor_property("nanite_settings").enabled))
-        _try(f, "simple_collisions", lambda: sms.get_simple_collision_count(asset))
+        _try(f, "simple_collisions", lambda: _simple_collision_count(asset, sms))
         _try(f, "collision_trace", lambda: _enum_name(
             asset.get_editor_property("body_setup").get_editor_property("collision_trace_flag")))
         _try(f, "materials", lambda: _slot_facts(asset.get_editor_property("static_materials"),
@@ -343,10 +372,8 @@ def collect_facts(asset, path=None, referencers=False):
                                                  "material_slot_name"))
     elif isinstance(asset, unreal.MaterialInstanceConstant):
         _try(f, "root_material", lambda: _root_material(asset))
-        _try(f, "parent", lambda: asset.get_editor_property("parent").get_path_name())
-        _try(f, "static_switch_overrides", lambda: len([
-            p for p in asset.get_editor_property("static_parameters").get_editor_property(
-                "static_switch_parameters") if p.get_editor_property("override")]))
+        _try(f, "parent", lambda: _path_or_none(asset.get_editor_property("parent")))
+        _try(f, "static_switch_overrides", lambda: _count_switch_overrides(asset))
     elif isinstance(asset, unreal.Material):
         _try(f, "blend_mode", lambda: _enum_name(asset.get_editor_property("blend_mode")))
         _try(f, "material_domain", lambda: _enum_name(asset.get_editor_property("material_domain")))
@@ -355,14 +382,24 @@ def collect_facts(asset, path=None, referencers=False):
     return f
 
 
+def _count_switch_overrides(mi):
+    """Static switches this instance overrides. The static_parameters property is not readable from
+    Python (5.9.0), so ask the material library by name."""
+    import unreal
+    mel = unreal.MaterialEditingLibrary
+    base = mi.get_base_material()
+    names = mel.get_static_switch_parameter_names(base) if base else []
+    return sum(1 for n in names if mel.is_material_instance_parameter_overridden(mi, n))
+
+
 def _extent(box):
     lo, hi = box.min, box.max
     return [round(hi.x - lo.x, 2), round(hi.y - lo.y, 2), round(hi.z - lo.z, 2)]
 
 
 def _count_custom(material):
-    """Count Custom (HLSL) expressions. 5.8 adds GetExpressions for material graphs; the
-    Python name is [verify], so two spellings are tried."""
+    """Count Custom (HLSL) expressions. The function name changed between
+    versions, so two spellings are tried."""
     import unreal
     mel = unreal.MaterialEditingLibrary
     for fn in ("get_expressions", "get_material_expressions"):
@@ -390,7 +427,7 @@ def resolve_paths(paths):
 def audit_assets(paths, rules=None, referencers=False, profile=None):
     """In the editor: load each asset under `paths`, collect facts, evaluate rules.
     Read-only: loads, never saves or modifies. Returns the report (and its verdict under
-    report["verdict"] when profile is given). NOT YET RUN IN UNREAL."""
+    report["verdict"] when profile is given)."""
     import unreal
     eas = unreal.get_editor_subsystem(unreal.EditorAssetSubsystem)
     facts = []

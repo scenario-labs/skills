@@ -1,0 +1,973 @@
+{
+  "weights": {
+    "order": ["cloth", "light", "medium", "heavy"],
+    "most_kg_m2": {
+      "v": {
+        "cloth": 5,
+        "light": 45,
+        "medium": 90,
+        "heavy": 200
+      },
+      "usual": true
+    }
+  },
+  "climate": {
+    "kinds": {
+      "continental": {
+        "what": "cold winters under lying snow, warm summers, rain in moderation: the climate of inland plains of crops and meadows",
+        "rain": "wet",
+        "snow": "heavy",
+        "source": "https://en.wikipedia.org/wiki/Roof",
+        "says": "those in areas of high rainfall and snow, have steep roofs",
+        "note": "the classes are usual: snow that lies asks the steep pitch"
+      },
+      "oceanic": {
+        "what": "mild and wet the year round, little snow, wind off the sea",
+        "rain": "wet",
+        "snow": "light",
+        "usual": true
+      },
+      "dry_plateau": {
+        "what": "hot dry summers, cold clear winters, little rain, snow that does not lie",
+        "rain": "dry",
+        "snow": "light",
+        "usual": true
+      }
+    },
+    "rain": {
+      "dry": {
+        "pitch_min_deg": {
+          "v": 10,
+          "usual": true
+        },
+        "overhang_min_m": {
+          "v": 0.0,
+          "usual": true
+        }
+      },
+      "wet": {
+        "pitch_min_deg": {
+          "v": 30,
+          "usual": true
+        },
+        "overhang_min_m": {
+          "v": 0.3,
+          "usual": true
+        }
+      }
+    },
+    "snow": {
+      "none": {
+        "pitch_min_deg": {
+          "v": 0,
+          "usual": true
+        }
+      },
+      "light": {
+        "pitch_min_deg": {
+          "v": 0,
+          "usual": true
+        }
+      },
+      "heavy": {
+        "pitch_min_deg": {
+          "v": 45,
+          "usual": true
+        }
+      }
+    },
+    "wind": {
+      "sheltered": {
+        "raised_gables": false
+      },
+      "exposed": {
+        "raised_gables": true,
+        "source": "https://www.communities-ni.gov.uk/articles/technical-note-roofs",
+        "says": "raised gables give the verge of the roof protection against high winds, especially valuable with thatch or pegged slates",
+        "overhung": {
+          "v": "an overhung verge does not hold",
+          "source": "https://thatchinginfo.com/thatching-straightwork-features/",
+          "says": "an overhanging turned gable is prone to wind damage in an exposed situation"
+        }
+      }
+    }
+  },
+  "heads": {
+    "stone_lintel": {
+      "what": "one long stone over the opening, a timber lintel behind it carrying the inner face",
+      "needs": "stone",
+      "built": true
+    }
+  },
+  "walls": {
+    "rubble_stone": {
+      "what": "two leaves of undressed stone laid in rough courses in lime mortar, with a core of mortar and small stones; cut stone at the corners and round the openings",
+      "built": true,
+      "study": "references/walls.md, Rubble stone",
+      "signs": [
+        {
+          "id": "rough_courses",
+          "says": "stones of many sizes in rough courses, a wide lime joint",
+          "layer": "mass"
+        },
+        {
+          "id": "quoins",
+          "says": "cut stones long and short up each corner and each jamb",
+          "layer": "mass"
+        },
+        {
+          "id": "one_stone_head",
+          "says": "one long stone or a timber over an opening, a deep reveal",
+          "layer": "mass"
+        }
+      ],
+      "layers": [
+        {
+          "layer": "mass",
+          "matter": "wall",
+          "corners": "quoins"
+        }
+      ],
+      "opening": {
+        "jambs": "stones",
+        "head": "lintel",
+        "sill": "stone"
+      },
+      "standing": ["humble", "notable"],
+      "needs": ["stone", "lime"],
+      "build": {
+        "v": "two leaves and a core",
+        "source": "https://cadw.gov.wales/walls",
+        "says": "two leaves of stonework with a rough inner core of lime mortar, dirt and small stones"
+      },
+      "thickness_m": {
+        "v": [0.41, 0.9],
+        "source": "https://chestofbooks.com/architecture/Building-Construction-V2/Thickness-Of-Walls.html",
+        "says": "when of stone, the wall should not be less than 16 inches thick; the most is usual"
+      },
+      "thickness_by_stories_m": {
+        "v": [0.41, 0.51, 0.51, 0.61],
+        "source": "https://chestofbooks.com/architecture/Building-Construction-V2/Thickness-Of-Walls.html",
+        "says": "stone walls of dwellings: two stories 20 inches, three stories 20, four stories 24 (a table of foundation walls)"
+      },
+      "stories": {
+        "v": 4,
+        "source": "https://chestofbooks.com/architecture/Building-Construction-V2/Thickness-Of-Walls.html",
+        "says": "the table goes on to six stories; four is kept here as the usual most of a vernacular wall"
+      },
+      "partition_m": {
+        "v": [0.3, 0.6],
+        "usual": true
+      },
+      "heads": {
+        "order": {
+          "v": ["stone_lintel", "timber_lintel", "arch"],
+          "source": "https://www.communities-ni.gov.uk/articles/technical-note-masonry-walls",
+          "says": "lintels were either single large stones or a series of timbers; attempts at arching are very rare in this type of construction"
+        },
+        "widest_m": {
+          "v": {
+            "stone_lintel": 1.5,
+            "timber_lintel": 2.4,
+            "arch": 4.0
+          },
+          "usual": true
+        }
+      },
+      "foot": {
+        "kind": "footing",
+        "what": {
+          "v": "large rough stones in a shallow trench, wider than the wall",
+          "source": "https://app-hes-pubs-prod-neu-01.azurewebsites.net/api/file/88d9e21a-23c3-457d-8e1b-a6c2010d7c8f",
+          "says": "large rough boulders were laid in shallow trenches, larger than the width of the wall"
+        }
+      },
+      "top": {
+        "kind": "wall_plate",
+        "overhang_min_m": {
+          "v": 0.0,
+          "usual": true
+        }
+      },
+      "carries": {
+        "v": "heavy",
+        "usual": true
+      },
+      "gables": ["raised", "plain"],
+      "slots": [
+        {
+          "kind": "surface",
+          "slot": "wall.base",
+          "what": "a wall of rubble stone laid in rough courses in lime mortar, weathered",
+          "matter": ["stone", "rubble"],
+          "size_m": [1.5, 3.0],
+          "needs": {
+            "px_per_cm": 10,
+            "maps": ["basecolor", "normal", "roughness", "height"]
+          },
+          "variants": 1
+        },
+        {
+          "kind": "surface",
+          "slot": "wall.coat",
+          "what": "old lime render, hand-floated, stained and cracked",
+          "matter": ["lime", "render"],
+          "size_m": [1.5, 3.0],
+          "needs": {
+            "px_per_cm": 10,
+            "maps": ["basecolor", "normal", "roughness", "height"]
+          },
+          "variants": 1
+        },
+        {
+          "kind": "surface",
+          "slot": "dressing.base",
+          "what": "dressed stone, punched and tooled by hand: quoins, lintels, sills, jambs, copings",
+          "matter": ["stone", "dressed"],
+          "size_m": [1.0, 2.0],
+          "needs": {
+            "px_per_cm": 10,
+            "maps": ["basecolor", "normal", "roughness", "height"]
+          },
+          "variants": 1
+        },
+        {
+          "kind": "surface",
+          "slot": "iron.base",
+          "what": "wrought iron, forged black: the straps and the pull of a door",
+          "matter": ["iron"],
+          "size_m": [0.5, 1.0],
+          "needs": {
+            "px_per_cm": 10,
+            "maps": ["basecolor", "normal", "roughness"]
+          },
+          "variants": 1
+        }
+      ]
+    }
+  },
+  "floors": {
+    "flagstones": {
+      "what": "irregular flags of stone bedded on rammed earth, sand or lime",
+      "built": true,
+      "standing": ["humble", "monumental"],
+      "needs": ["stone"],
+      "levels": {
+        "v": ["ground"],
+        "source": "https://www.spab.org.uk/node/540",
+        "says": "stone flags, especially at ground or cellar level, laid on well-rammed earth or chalk, sometimes with a bed of sand or lime mortar"
+      },
+      "thickness_m": {
+        "v": [0.025, 0.06],
+        "source": "https://pavingexpert.com/york01",
+        "says": "a modern trade figure: units of 25 to 60 mm are best suited to foot traffic; no historic figure found"
+      },
+      "matter": "flags",
+      "slots": [
+        {
+          "kind": "surface",
+          "slot": "flags.base",
+          "what": "a floor of worn irregular flagstones, their joints dark with earth",
+          "matter": ["stone", "flags"],
+          "size_m": [1.5, 3.0],
+          "needs": {
+            "px_per_cm": 10,
+            "maps": ["basecolor", "normal", "roughness", "height"]
+          },
+          "variants": 1
+        }
+      ]
+    },
+    "planks_on_joists": {
+      "what": "wide boards nailed across joists that rest on beams and walls; a boarded ground floor on sleepers is another entry, to come",
+      "built": true,
+      "standing": ["humble", "monumental"],
+      "needs": ["timber"],
+      "levels": {
+        "v": ["upper"],
+        "source": "https://www.newforestnpa.gov.uk/document/flooring/",
+        "says": "the vast majority of first floors were constructed from timber boards laid on timber joists"
+      },
+      "board_width_m": {
+        "v": [0.2, 0.25],
+        "source": "https://cadw.gov.wales/floors-and-ceilings",
+        "says": "boards of irregular widths of between 8 and 10 inches (200 to 250 mm)"
+      },
+      "thickness_m": {
+        "v": [0.025, 0.045],
+        "usual": true
+      },
+      "joist_every_m": {
+        "v": [0.35, 0.6],
+        "usual": true
+      },
+      "matter": "boards",
+      "slots": [
+        {
+          "kind": "surface",
+          "slot": "boards.base",
+          "what": "a floor of wide old boards with their joints and nails",
+          "matter": ["timber", "boards"],
+          "size_m": [1.5, 3.0],
+          "needs": {
+            "px_per_cm": 10,
+            "maps": ["basecolor", "normal", "roughness", "height"]
+          },
+          "variants": 1
+        },
+        {
+          "kind": "surface",
+          "slot": "timber.base",
+          "what": "hewn oak, adze-marked, weathered grey: joists and beams",
+          "matter": ["timber", "hewn"],
+          "size_m": [0.5, 1.5],
+          "needs": {
+            "px_per_cm": 10,
+            "maps": ["basecolor", "normal", "roughness", "height"]
+          },
+          "variants": 1
+        }
+      ]
+    }
+  },
+  "frames": {
+    "roof": {
+      "coupled_rafters": {
+        "what": "pairs of rafters tied by a collar, with no truss and no purlin",
+        "built": true,
+        "span_m": {
+          "v": [0.0, 4.0],
+          "source": "https://www.designingbuildings.co.uk/wiki/Domestic_roofs",
+          "says": "the couple roof has a very limited span - approximately 3.5 m; [the collar roof] decreasing the span to approximately 4 m"
+        },
+        "collar_at": {
+          "v": 0.4,
+          "usual": true
+        },
+        "carries": {
+          "v": "medium",
+          "usual": true
+        }
+      },
+      "king_post_truss": {
+        "what": "trusses of a tie beam, a king post, two principals and struts, carrying purlins, a ridge piece and common rafters",
+        "built": true,
+        "span_m": {
+          "v": [4.0, 12.0],
+          "usual": true
+        },
+        "carries": {
+          "v": "heavy",
+          "usual": true
+        },
+        "truss": "king_post",
+        "slots": [
+          {
+            "kind": "surface",
+            "slot": "timber.base",
+            "what": "hewn oak, adze-marked, weathered grey: trusses, purlins, rafters",
+            "matter": ["timber", "hewn"],
+            "size_m": [0.5, 1.5],
+            "needs": {
+              "px_per_cm": 10,
+              "maps": ["basecolor", "normal", "roughness", "height"]
+            },
+            "variants": 1
+          }
+        ]
+      }
+    },
+    "floor": {
+      "beams_and_joists": {
+        "what": "main beams on posts and walls, joists across them, boards on the joists",
+        "built": true
+      }
+    }
+  },
+  "coverings": {
+    "slate": {
+      "what": "split slates laid double lapped in courses that shrink toward the ridge",
+      "built": true,
+      "standing": ["humble", "monumental"],
+      "needs": ["slate"],
+      "family": "courses",
+      "study": "roofing-coverings.md, Slate",
+      "weight_kg_m2": {
+        "v": 35.5,
+        "source": "https://www.cupapizarras.com/uk/resource-centre/faqs/slate-coverage-weight/",
+        "says": "a 500 by 250 mm slate, 4 to 5 mm thick: 35.51 kg per square metre"
+      },
+      "pitch_deg": {
+        "v": [30, 60],
+        "usual": true
+      },
+      "pitch_usual_deg": {
+        "v": 40,
+        "usual": true
+      },
+      "signs": {
+        "courses": {
+          "what": "level lines across the slope, each a step one unit thick",
+          "layer": "courses",
+          "source": "https://www.spab.org.uk/sites/default/files/SPAB%20Technical%20advice%20note-Slating%20in%20South%20West%20England.pdf",
+          "says": "the tail of each slate rests on two thicknesses of slate in the courses below"
+        },
+        "diminishing": {
+          "what": "the largest units at the eave, the smallest at the ridge",
+          "layer": "courses",
+          "source": "https://www.buildingconservation.com/articles/scottish-slate-roofs/scottish-slate-roofs.htm",
+          "says": "diminishing courses: the largest slates at the base, smaller slates near the ridge"
+        },
+        "broken_joints": {
+          "what": "random widths, no joint running up from course to course",
+          "layer": "courses",
+          "source": "https://www.spab.org.uk/sites/default/files/SPAB%20Technical%20advice%20note-Slating%20in%20South%20West%20England.pdf",
+          "says": "the perpendicular joints are set about central over the slate below"
+        },
+        "eave": {
+          "what": "a thin doubled edge standing past the wall",
+          "layer": "eave_course",
+          "source": "https://www.spab.org.uk/sites/default/files/SPAB%20Technical%20advice%20note-Slating%20in%20South%20West%20England.pdf",
+          "says": "eaves are usually formed with one course of under-eaves slates; the slating overhangs to cast water well away from the wall"
+        },
+        "verge": {
+          "what": "a wide unit ends each course at an open edge, a thin edge over a board",
+          "layer": "verge",
+          "source": "https://www.buildingconservation.com/articles/scottish-slate-roofs/scottish-slate-roofs.htm",
+          "says": "one and a half slates are often used on the edges of the slopes"
+        },
+        "ridge": {
+          "what": "a row of ridge pieces bedded in mortar, jointed, on the sky",
+          "layer": "ridge",
+          "source": "https://www.buildingconservation.com/articles/scottish-slate-roofs/scottish-slate-roofs.htm",
+          "says": "ridges may be lead over a ridge roll, zinc, terracotta or stone"
+        },
+        "hip": {
+          "what": "cut units meeting on the hip under a roll of mortar",
+          "layer": "hip",
+          "source": "https://www.spab.org.uk/sites/default/files/SPAB%20Technical%20advice%20note-Slating%20in%20South%20West%20England.pdf",
+          "says": "hip slates were mitred and bedded with clay or mortar, sometimes with a mortar roll"
+        },
+        "fillet": {
+          "what": "a pale band of mortar wherever the covering meets masonry",
+          "layer": "junction",
+          "source": "https://www.spab.org.uk/sites/default/files/SPAB%20Technical%20advice%20note-Slating%20in%20South%20West%20England.pdf",
+          "says": "abutments relied on mortar fillets (flaunches)"
+        },
+        "settled": {
+          "what": "the ridge sunk between its supports, the slope uneven",
+          "layer": "rafters",
+          "source": "https://www.spab.org.uk/sites/default/files/SPAB%20Technical%20advice%20note-Slating%20in%20South%20West%20England.pdf",
+          "says": "the ridge will have settled; rafters may also have settled along their length; these features give roofs much of their character"
+        },
+        "hand_cut": {
+          "what": "no slate is a rectangle: rough beveled edges, corners off, tails out of line",
+          "layer": "courses",
+          "source": "https://www.spab.org.uk/sites/default/files/SPAB%20Technical%20advice%20note-Slating%20in%20South%20West%20England.pdf",
+          "says": "dressed, the tail and two sides roughly straight and square using a sax and break iron"
+        },
+        "weathered": {
+          "what": "what its age left on it: slates slipped, chipped, missing or replaced, tones apart, growth where water lingers",
+          "layer": "courses",
+          "source": "https://www.nps.gov/orgs/1739/upload/preservation-brief-29-slate-roofs.pdf",
+          "says": "weathered slates are more prone to breakage, loss of corners, and cracking"
+        }
+      },
+      "layers": {
+        "plate": {
+          "what": "a timber bedded in mortar on the head of the wall, under the rafters' feet",
+          "size_m": {
+            "v": [0.1, 0.075],
+            "source": "https://www.designingbuildings.co.uk/wiki/Domestic_roofs",
+            "says": "a length of timber usually 100 x 75 mm bedded on mortar on top of the wall"
+          }
+        },
+        "rafters": {
+          "what": "common rafters in couples from the plate to a ridge board; purlins on trusses over a wider span; a hip rafter and jack rafters under a hipped end",
+          "centres_m": {
+            "v": [0.4, 0.6],
+            "usual": true
+          }
+        },
+        "deck": {
+          "what": "sarking boards nailed across the rafters: one closed body a plane of the roof",
+          "matter": "boards",
+          "board_m": {
+            "v": 0.15,
+            "source": "https://www.designingbuildings.co.uk/wiki/Sarking_in_roof_constructions",
+            "says": "typically around 150 mm wide, with a gap of 2-3 mm between each one"
+          },
+          "thick_m": {
+            "v": [0.015, 0.022],
+            "usual": true
+          },
+          "common": {
+            "v": true,
+            "source": "https://www.spab.org.uk/sites/default/files/SPAB%20Technical%20advice%20note-Slating%20in%20South%20West%20England.pdf",
+            "says": "slating was commonly laid over sarking boards"
+          }
+        },
+        "tilt": {
+          "what": "a tilting fillet on the rafters' feet, which lifts the tail of the eave course by the thickness that is missing there",
+          "matter": "timber",
+          "lifts": {
+            "v": "one unit",
+            "source": "https://www.spab.org.uk/sites/default/files/SPAB%20Technical%20advice%20note-Slating%20in%20South%20West%20England.pdf",
+            "says": "at the eaves the first full course rests on one thickness less; the tilt replaces the missing thickness"
+          }
+        },
+        "eave_course": {
+          "what": "one course of short units under the first full one",
+          "length": {
+            "v": "gauge + head_lap",
+            "source": "https://www.spab.org.uk/sites/default/files/SPAB%20Technical%20advice%20note-Slating%20in%20South%20West%20England.pdf",
+            "says": "the length of the under eaves-slate is the gauge plus the head lap"
+          },
+          "over_m": {
+            "v": [0.05, 0.075],
+            "source": "https://www.spab.org.uk/sites/default/files/SPAB%20Technical%20advice%20note-Slating%20in%20South%20West%20England.pdf",
+            "says": "the required eaves overhang, usually 50 or 75 mm"
+          }
+        },
+        "courses": {
+          "what": "the units, hung by their heads, double lapped, in courses that shrink toward the ridge",
+          "reads": "unit"
+        },
+        "verge": {
+          "what": "over a barge board on an external rafter, or carried under a stone coping",
+          "over_m": {
+            "v": [0.03, 0.06],
+            "usual": true
+          },
+          "carried": {
+            "v": "an external rafter under the deck's edge, a barge board on its face",
+            "source": "https://www.spab.org.uk/sites/default/files/SPAB%20Technical%20advice%20note-Slating%20in%20South%20West%20England.pdf",
+            "says": "verge slating is finished with a slight overhang and a mortar fillet under the slates; over a barge board or an external rafter; or abutting a coping"
+          }
+        },
+        "ridge": {
+          "what": "the ridge the brief resolves (edges, ridges)"
+        },
+        "hip": {
+          "what": "the hip the brief resolves (edges, hips)"
+        },
+        "junction": {
+          "what": "the junction the brief resolves (edges, junctions); behind a stack that stands through a slope, a saddle on the deck"
+        }
+      },
+      "unit": {
+        "what": "a riven slate, holed near its head and hung on the deck by a single nail",
+        "matter": "slate",
+        "length_m": {
+          "v": [0.305, 0.61],
+          "source": "https://www.spab.org.uk/sites/default/files/SPAB%20Technical%20advice%20note-Slating%20in%20South%20West%20England.pdf",
+          "says": "typically sorted into seven sets from 610 to 305 mm (24 to 12 inches) long"
+        },
+        "set_step_m": {
+          "v": 0.05,
+          "source": "https://www.spab.org.uk/sites/default/files/SPAB%20Technical%20advice%20note-Slating%20in%20South%20West%20England.pdf",
+          "says": "in about 50 mm (two inch) steps"
+        },
+        "width": {
+          "v": [0.5, 0.75],
+          "usual": true,
+          "note": "of the unit's length"
+        },
+        "thick_m": {
+          "v": [0.005, 0.025],
+          "source": "https://www.slateassociation.org/types-slate-roofs/",
+          "says": "standard slate of 1/4 to 3/8 inch; on a graduated roof 1 inch thick or more at the eave and 3/16 inch at the top of the slope"
+        },
+        "thickest": {
+          "v": "eave",
+          "source": "https://www.spab.org.uk/sites/default/files/SPAB%20Technical%20advice%20note-Slating%20in%20South%20West%20England.pdf",
+          "says": "laying them with the thickest at the eaves grading down to the thinnest at the ridge"
+        },
+        "layers": {
+          "v": 2,
+          "source": "https://www.spab.org.uk/sites/default/files/SPAB%20Technical%20advice%20note-Slating%20in%20South%20West%20England.pdf",
+          "says": "double-lapped: each course is overlapped by the next but one course above"
+        },
+        "head_lap_m": {
+          "v": [0.05, 0.1],
+          "source": "https://www.buildingconservation.com/articles/scottish-slate-roofs/scottish-slate-roofs.htm",
+          "says": "the head lap is usually 50-75mm, decreasing to under 50mm at the top of the roof",
+          "note": "75 or 100 mm on another page; the range holds both"
+        },
+        "gauge": {
+          "v": "(length - head_lap) / layers",
+          "source": "https://buildingconservation.com/articles/vernacular-roofs/vernacular-roofs.htm",
+          "says": "gauge = (length of slate - lap) / 2",
+          "note": "the wording is the method's sheet's; the same rule gives a third of the length less the lap under three layers"
+        },
+        "side_lap_m": {
+          "v": 0.076,
+          "source": "https://www.spab.org.uk/sites/default/files/SPAB%20Technical%20advice%20note-Slating%20in%20South%20West%20England.pdf",
+          "says": "a generous side lap, a minimum of three inches (76.2 mm)"
+        },
+        "edge_unit": {
+          "v": 1.5,
+          "source": "https://www.buildingconservation.com/articles/scottish-slate-roofs/scottish-slate-roofs.htm",
+          "says": "one and a half slates are often used on the edges of the slopes"
+        },
+        "hang": {
+          "v": "nail",
+          "source": "https://engineshed.scot/building-advice/building-materials/slate/",
+          "says": "sarking boards let slates of different sizes each be secured to a roof using a single nail"
+        },
+        "hole_m": {
+          "v": 0.025,
+          "source": "https://www.spab.org.uk/sites/default/files/SPAB%20Technical%20advice%20note-Slating%20in%20South%20West%20England.pdf",
+          "says": "holed about 25 mm (one inch) from the top"
+        },
+        "cut": {
+          "v": {
+            "side_m": 0.005,
+            "tail_m": 0.007,
+            "bulge_m": 0.0,
+            "corner_m": [0.0, 0.015],
+            "bevel_m": 0.004,
+            "thick": 0.25,
+            "lift_m": 0.003
+          },
+          "usual": true,
+          "note": "how far a unit cut by hand departs from true (the method's sheet of the coverings, A unit cut by hand): the pages say the manner (the tail and two sides dressed roughly straight and square, a bevel that faces up), the measures are usual. side_m, tail_m: how far a side and a tail corner stray; bulge_m: how far the tail bulges; corner_m: what the dressing takes off a tail corner, [least, most]; bevel_m: the bevel of a dressed edge; thick: how far the thickness varies, a share; lift_m: how far a tail stands off the course below"
+        }
+      },
+      "age": {
+        "v": {
+          "new": {
+            "uneven": 0.7,
+            "slipped": 0.0,
+            "chipped": 0.01,
+            "broken": 0.0,
+            "missing": 0.0,
+            "replaced": 0.0,
+            "tone": 0.5,
+            "moss": 0.0,
+            "film": 0.0,
+            "lift_m": 0.0
+          },
+          "weathered": {
+            "uneven": 1.0,
+            "slipped": 0.01,
+            "chipped": 0.06,
+            "broken": 0.01,
+            "missing": 0.003,
+            "replaced": 0.03,
+            "tone": 0.8,
+            "moss": 0.25,
+            "film": 0.5,
+            "lift_m": 0.0
+          },
+          "old": {
+            "uneven": 1.3,
+            "slipped": 0.025,
+            "chipped": 0.12,
+            "broken": 0.025,
+            "missing": 0.008,
+            "replaced": 0.08,
+            "tone": 1.0,
+            "moss": 0.5,
+            "film": 0.9,
+            "lift_m": 0.002
+          },
+          "slip_m": [0.02, 0.05],
+          "turn_deg": 4.0,
+          "chip_m": [0.02, 0.05],
+          "break": [0.3, 0.6],
+          "breaks": "corner",
+          "grows": {
+            "foot": 0.2,
+            "valley_m": 0.5,
+            "abutment_m": 0.4,
+            "stack_m": 1.2,
+            "patch_m": 0.7
+          }
+        },
+        "usual": true,
+        "note": "what a roof's age did to it (the method's sheet of the coverings, What age does to a roof), a row an age: uneven, what the cut's departures are multiplied by; slipped, chipped, broken, missing, replaced: the shares of the units of a slope (the pages give the limits: a roof is laid again when 5 to 10 in a hundred of its units have slipped or gone); tone, how far the tone spreads from unit to unit; moss, film: how much grows where water lingers; lift_m, how far a tail curls. slip_m: how far a slipped unit slides, never past its head lap; turn_deg: how far it turns; chip_m: the corner a chip takes; break: the share of its width a broken unit loses; breaks: the line its matter breaks on (corner, grain). grows: where growth lies, from the roof's own geometry: foot, the share of a slope's run from its eave; valley_m, abutment_m, stack_m, how far from a valley, from the foot of an abutment and down the slope under a stack; patch_m, the size of its patches"
+      },
+      "ridges": {
+        "v": ["ridge_stones", "ridge_tiles", "lead_roll", "lapped"],
+        "source": "https://www.buildingconservation.com/articles/scottish-slate-roofs/scottish-slate-roofs.htm",
+        "says": "ridges may be terracotta, stone or zinc; on old ridges the windward slates overlap the leeward ones"
+      },
+      "hips": {
+        "v": ["mortar_roll", "hip_tiles", "lead_roll"],
+        "source": "https://www.spab.org.uk/sites/default/files/SPAB%20Technical%20advice%20note-Slating%20in%20South%20West%20England.pdf",
+        "says": "hip slates were mitred and bedded with clay or mortar, sometimes with a mortar roll; an alternative is clay or slate ridge tiles; today lead soakers"
+      },
+      "verges": {
+        "v": ["coped", "overhung"],
+        "source": "https://buildingconservation.com/articles/vernacular-roofs/vernacular-roofs.htm",
+        "says": "slating is carried over the gable and bedded under a stone coping"
+      },
+      "ends": {
+        "v": ["gable", "half_hip", "hip"],
+        "usual": true
+      },
+      "end_shares": {
+        "v": {
+          "gable": 0.6,
+          "half_hip": 0.2,
+          "hip": 0.2
+        },
+        "usual": true
+      },
+      "junctions": {
+        "v": ["flashing", "fillet"],
+        "source": "https://www.spab.org.uk/sites/default/files/SPAB%20Technical%20advice%20note-Slating%20in%20South%20West%20England.pdf",
+        "says": "abutments relied on mortar fillets (flaunches); lead soakers and cover flashings became common once lead became economical"
+      },
+      "eave": {
+        "kind": "eave_course",
+        "gutter": false,
+        "overhang_m": {
+          "v": [0.05, 0.45],
+          "usual": true,
+          "note": "the most is what a wall of earth asks of any covering laid on it (walls, cob, top): 0.4 m at least"
+        }
+      },
+      "slots": [
+        {
+          "kind": "surface",
+          "slot": "slate.base",
+          "what": "the riven face of one roofing slate, dark blue grey, with no joint and no course",
+          "matter": ["slate"],
+          "shows": "unit",
+          "size_m": [0.5, 1.5],
+          "needs": {
+            "px_per_cm": 10,
+            "maps": ["basecolor", "normal", "roughness", "height"]
+          },
+          "variants": 1
+        }
+      ]
+    }
+  },
+  "edges": {
+    "ridges": {
+      "wrap_over": {
+        "what": "a course of straw or sedge folded over the apex and pinned on both slopes under liggers and cross spars",
+        "needs": "straw",
+        "built": false
+      },
+      "ridge_stones": {
+        "what": "stone ridge pieces cut to the roof's angle, bedded in mortar",
+        "needs": "stone",
+        "built": true
+      },
+      "ridge_tiles": {
+        "what": "half-round fired clay ridge tiles bedded in mortar",
+        "needs": "fired_clay",
+        "built": false
+      },
+      "lead_roll": {
+        "what": "a lead sheet dressed over a timber roll",
+        "needs": "lead",
+        "built": false
+      },
+      "lapped": {
+        "what": "the windward slope's last course lapping over the leeward one",
+        "needs": null,
+        "built": false
+      },
+      "shingle_cap": {
+        "what": "a cap of the covering's own units lapped along the ridge at the slope's exposure, each pair overlapping at the peak the other way from the last (the alternating closed ridge)",
+        "needs": "timber",
+        "built": true
+      }
+    },
+    "hips": {
+      "mortar_roll": {
+        "what": "the units of the two slopes cut to the hip and bedded in mortar, under a roll of mortar along the joint",
+        "needs": "lime",
+        "built": true
+      },
+      "shingle_cap": {
+        "what": "the cap of a ridge of lapped units, down the hip, from the eave up",
+        "needs": "timber",
+        "built": true
+      },
+      "hip_tiles": {
+        "what": "ridge or bonnet tiles of fired clay bedded in mortar over the hip",
+        "needs": "fired_clay",
+        "built": false
+      },
+      "lead_roll": {
+        "what": "a lead sheet dressed over a timber roll along the hip",
+        "needs": "lead",
+        "built": false
+      }
+    },
+    "verges": {
+      "coped": {
+        "what": "the gable wall rises above the covering and is capped with coping stones, from a kneeler to an apex stone",
+        "needs": "stone",
+        "gable": "raised",
+        "built": true,
+        "ends": {
+          "v": ["gable"],
+          "usual": true
+        },
+        "reasons": {
+          "walls": {
+            "v": ["dressed_stone"],
+            "source": "https://www.thatchadvicecentre.co.uk/?p=7109",
+            "says": "on ashlar or dressed stone the thatch butts under coping or water-table stones"
+          },
+          "standing": {
+            "v": "notable",
+            "source": "https://www.westoxon.gov.uk/media/d3ohnpd1/9-design-guide-roofs-and-roofing-materials.pdf",
+            "says": "verges are generally plain; coped or tabled verges are occasionally found on higher status detached houses"
+          }
+        }
+      },
+      "overhung": {
+        "what": "the covering runs over the gable wall and past it, its edge cut or rolled; the wall stops under it",
+        "needs": null,
+        "gable": "plain",
+        "built": true,
+        "common": {
+          "v": true,
+          "source": "https://www.thatchadvicecentre.co.uk/?p=7109",
+          "says": "on rubble stone or cob the thatch overhangs the gable walls as cut verges"
+        },
+        "out_m": {
+          "v": [0.15, 0.3],
+          "source": "https://thatchinginfo.com/thatching-turning-features/",
+          "says": "the turned gable overhangs the wall by up to 12 inches (300 mm); the least is usual"
+        },
+        "laid": {
+          "v": "the coat is turned across the gable edge and cut like an eave",
+          "source": "https://thatchinginfo.com/thatching-turning-features/",
+          "says": "bundles are fixed across the gable edge at 45 to 50 degrees; the gable is treated as an eave"
+        },
+        "carried": {
+          "v": "by the coat itself, lifted by a gable board or a tilting fillet along the head of the wall",
+          "source": "https://thatchinginfo.com/preparing-a-roof-for-standard-thatching/",
+          "says": "a gable board proud of the wallplate by 25 to 50 mm, or a tilting fillet of 75 or 100 mm timber cut diagonally"
+        },
+        "held": {
+          "v": "liggers along the barge, as along the eave",
+          "source": "https://buildingconservation.com/articles/longstraw/longstraw.htm",
+          "says": "long straw is finished with external eave and barge liggers"
+        },
+        "flying_rafter": {
+          "v": false,
+          "usual": true
+        }
+      }
+    },
+    "ends": {
+      "gable": {
+        "what": "the end wall rises to the ridge between the two slopes",
+        "form": "gable",
+        "built": true
+      },
+      "hip": {
+        "what": "a third slope comes down from the end of the ridge to the eaves of the end wall, which stops there",
+        "form": "hipped",
+        "built": true,
+        "pitch": {
+          "v": "the pitch of the two other slopes",
+          "usual": true
+        },
+        "frame": {
+          "v": "a hip rafter from each corner of the walls to the end of the ridge, jack rafters from the wall up to them",
+          "source": "https://www.jlconline.com/?p=79682",
+          "says": "hips run from the corners to the end of the ridge; the ridge is set in from the end by the run of a common rafter; jack rafters fill in"
+        },
+        "swept": {
+          "v": "the coat is carried round the hip with no angle",
+          "source": "https://thatchinginfo.com/thatching-turning-features/",
+          "says": "round a hip the courses turn to 45 degrees and back; the hip is left sharp or rounded by local tradition"
+        }
+      },
+      "half_hip": {
+        "what": "a hip over the upper part of a gable: the wall rises part of the way, and a short slope comes down to it",
+        "form": "half_hipped",
+        "built": true,
+        "verge": {
+          "v": "overhung",
+          "usual": true
+        }
+      },
+      "rules": {
+        "at": {
+          "v": 0.5,
+          "source": "https://thatchinginfo.com/thatching-turning-features/",
+          "says": "a half hip: gable and hip in roughly equal proportions"
+        },
+        "ridge_keeps": {
+          "v": 0.4,
+          "usual": true
+        },
+        "stack": {
+          "v": {
+            "hip": "gable",
+            "half_hip": "half_hip"
+          },
+          "source": "https://engineshed.scot/building-advice/building-components/chimneys-and-flues",
+          "says": "flues are built within the thickness of the masonry walls, often on the gable ends"
+        },
+        "stack_in_hip": {
+          "v": "a stack comes up through a hipped end where the wall asks the hip",
+          "source": "https://thatchinginfo.com/thatched-features-introductioncopy-of-preparing-a-roof-for-standard-thatching/",
+          "says": "chimneys in hipped ends and turning gables are workable, and demanding"
+        },
+        "saddle": {
+          "v": "behind a stack that stands through a hipped end the coat is built up into a small ridge square to the stack, which sheds to both sides; where that ridge would stand within the reach of the roof's ridge course, the roof's ridge runs on to the stack",
+          "usual": true
+        },
+        "clear_m": {
+          "v": 0.3,
+          "usual": true
+        }
+      }
+    },
+    "junctions": {
+      "fillet": {
+        "what": "lime mortar thrown in the angle where the covering meets masonry",
+        "needs": "lime",
+        "built": true
+      },
+      "flashing": {
+        "what": "lead dressed over the meeting of covering and masonry",
+        "needs": "lead",
+        "built": false
+      }
+    }
+  },
+  "works": {
+    "hearth": {
+      "asks": [
+        {
+          "kind": "small_work",
+          "what": "firedogs",
+          "size_m": [
+            [0.6, 1.2],
+            [0.3, 0.7],
+            [0.3, 0.6]
+          ],
+          "variants": 1
+        }
+      ]
+    },
+    "wall_light": {
+      "asks": [
+        {
+          "kind": "small_work",
+          "what": "lantern",
+          "size_m": [
+            [0.15, 0.4],
+            [0.15, 0.4],
+            [0.3, 0.7]
+          ],
+          "variants": 1
+        }
+      ]
+    }
+  }
+}

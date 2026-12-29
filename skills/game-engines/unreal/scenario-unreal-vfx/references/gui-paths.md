@@ -1,25 +1,25 @@
 # scenario-unreal-vfx GUI paths (for a computer-use agent or a human)
 
 The same work as `procedures.md`, where it lives in the editor. Menu names come from the 5.8 docs
-and the talks' frames; items marked [verify] differ between sources or were seen only in older
-versions. On macOS, doc shortcuts written with Ctrl usually map to Cmd [verify]. After any GUI step,
-return to script to verify it (contract check, audit, capture).
+and the talks' frames, not reread on 5.9; items marked [verify] differ between sources or were seen
+only in older versions. On macOS, doc shortcuts written with Ctrl usually map to Cmd [verify]. After
+any GUI step, return to script to verify it (contract check, audit, capture).
 
 ## Niagara: creating and inspecting
 
 | Task                                        | Path                                                                                                                                                                                                      | Notes                                                                |
 | ------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------- |
 | New system from a template                  | Content Browser right-click > FX > Niagara System > Niagara Asset Browser (categories, filters, details show CPU or GPU, inheritance)                                                                     | Fluid templates only with the Niagara Fluids plugin (Edit > Plugins) |
-| Niagara Fluids template                     | Content Drawer > Niagara System > Niagara Fluids > 2D Gas / 3D Gas / 2D Liquid / 3D Liquid / Shallow Water (for example Grid 3D Gas Fire)                                                                 | Beta in 5.8                                                          |
+| Niagara Fluids template                     | Content Drawer > Niagara System > Niagara Fluids > 2D Gas / 3D Gas / 2D Liquid / 3D Liquid / Shallow Water (for example Grid 3D Gas Fire)                                                                 | Beta                                                                 |
 | Add an emitter                              | Niagara Editor > System Overview right-click > Add Emitter / Add minimal emitter (was "Empty" before 5.5) / Add stateless (lightweight) emitter                                                           | Kiraly's menu shows "Add lightweight emitter" (frame 00:38:43)       |
 | Turn off system state (stateless fast path) | System Overview, the system's System State node, disable                                                                                                                                                  | Kiraly slide 00:38:15 [verify exact control]                         |
 | Add a module                                | emitter group header "+" (Emitter Spawn, Emitter Update, Particle Spawn, Particle Update), search                                                                                                         | order is top to bottom                                               |
 | Add a simulation stage                      | stack header "+ Stage"; select the stage for Generic Simulation Stage Settings (Iteration Source, Num Iterations)                                                                                         | Xiao Yue frame 00:07:12                                              |
-| Sim Stage Loops                             | Emitter Properties > Sim Stage Loops (Num Loops, Stage Name Start / End)                                                                                                                                  | Experimental in 5.4 [verify 5.8]                                     |
+| Sim Stage Loops                             | Emitter Properties > Sim Stage Loops (Num Loops, Stage Name Start / End)                                                                                                                                  | Experimental in 5.4 [verify]                                         |
 | Timeline and preview                        | Niagara Editor Timeline panel; Preview viewport; 5.7 Niagara Editor Preview Actor for tuning without PIE                                                                                                  |                                                                      |
 | Tags for browsing                           | select assets, Ctrl + T or right-click > Manage Tags (User Asset Tags, 5.7); migrate old tags: right-click a Niagara Asset Tag Definition asset, or `fx.Niagara.MigrateInternalTagsToUserAssetTags` (5.8) | `asset_tags` Python property deprecated                              |
 
-## Exposing a User parameter (the one GUI request the agent makes)
+## Exposing a User parameter (GUI route; with the Niagara toolsets use `mcp-niagara.md` R2 instead)
 
 When `contract_verdict` reports a missing control, request exactly this, per parameter:
 
@@ -33,12 +33,12 @@ When `contract_verdict` reports a missing control, request exactly this, per par
    the audited Python API).
 4. Save (Ctrl + S). The agent re-runs `contract_verdict` and a capture.
 
-Curves and options to specify in the same request (v0.2, each checked by script afterwards): the
-head sprite's Sprite Renderer alignment set to velocity aligned plus Scale Sprite Size By Speed for
-the stretch `strobe_risk` asked for [alignment label verify]; Scale Color alpha going 1 to 0 from
-about mid-life on smoke and cloud cards, never size-only (`fade_curve_verdict`; Shishido
-[00:39:23]); Sub UV Animation frame playback fast then slow (`flipbook_playback_verdict`; Trümpler
-[00:13:08]) [curve option verify]; the flipbook material dividing RGB by A for baked textures.
+Curves and options to specify in the same request (each checked by script afterwards): the head
+sprite's Sprite Renderer alignment set to velocity aligned plus Scale Sprite Size By Speed for the
+stretch `strobe_risk` asked for [alignment label verify]; Scale Color alpha going 1 to 0 from about
+mid-life on smoke and cloud cards, never size-only (`fade_curve_verdict`; Shishido [00:39:23]); Sub
+UV Animation frame playback fast then slow (`flipbook_playback_verdict`; Trümpler [00:13:08]) [curve
+option verify]; the flipbook material dividing RGB by A for baked textures.
 
 Typical bindings for the contract: head size to Initialize Particle sprite size; core and fringe
 colors to Initialize Particle color or a dynamic material parameter; core intensity to a material
@@ -84,7 +84,7 @@ Instantaneous; flipbook texture to the sprite material parameter.
 | Gameplay write           | Blueprint: Write To Niagara Data Channel, or Write To Niagara Data Channel (Batch); flags Visible to Blueprint / Niagara CPU / Niagara GPU (frame 00:45:03). PCG has a Write to Niagara Data Channel node (5.5, Experimental)                                                                       |
 | Flipbook Baker           | Niagara Editor toolbar > Baker > Open Baker Tab: Camera, Timeline (Start Seconds, Duration Seconds, Frames Per Second 30), Texture (Frames Per Dimension 8 x 8, Texture Size), Source Binding None, Bake; Clear before a new variation                                                              |
 | Physics field Blueprints | Content Browser > Settings > Show Engine Content > Engine/Content/EditorResources/FieldNodes (FS_AnchorField_Generic, FS_SleepDisable_Generic, FS_MasterField; Niagara examples FS_RadialField, FS_UniformVectorField)                                                                              |
-| Heterogeneous Volumes    | Project Settings > Engine > Rendering > Heterogeneous Volumes; 5.8 cvar `r.HeterogeneousVolumes.Allow`                                                                                                                                                                                              |
+| Heterogeneous Volumes    | Project Settings > Engine > Rendering > Heterogeneous Volumes; cvar `r.HeterogeneousVolumes.Allowed` (name read on 5.9.0)                                                                                                                                                                           |
 
 ## Chaos destruction
 

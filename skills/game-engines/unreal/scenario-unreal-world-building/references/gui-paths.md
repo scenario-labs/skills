@@ -1,17 +1,18 @@
 # GUI paths: scenario-unreal-world-building (for a computer-use agent or a human)
 
-The same procedures as `procedures.md`, through the editor. UE 5.8 names; macOS uses Cmd where the
-docs say Ctrl [verify]. 5.6 redesigned the viewport toolbars (`ToolMenusViewportToolbars 0` restores
-the old ones) and hid the level editor Settings menu (`LevelEditorToolbarSettings 1`). Items marked
-[verify] come from older screenshots.
+The same procedures as `procedures.md`, through the editor. Menu names come from the 5.8 docs and
+were not clicked through on 5.9 (the 5.9.0 runs had no window); macOS uses Cmd where the docs say
+Ctrl [not yet run]. 5.6 redesigned the viewport toolbars (`ToolMenusViewportToolbars 0` restores the
+old ones) and hid the level editor Settings menu (`LevelEditorToolbarSettings 1`). Items marked [not
+yet run] come from older screenshots.
 
 ## Map and World Partition (P2)
 
 - New map: File > New Level > Open World (or Empty Open World).
 - Convert: Tools > Convert Level.
 - Grid: Window > World Settings > World Partition Setup (Grid Name, Cell Size, Loading Range,
-  Preview Grids). New 5.8 maps use the runtime hash with partitions, so the fields may sit under a
-  partition entry [verify].
+  Preview Grids). New maps use the runtime hash with partitions, so the fields may sit under a
+  partition entry [not yet run].
 - Regions: Window > World Partition > World Partition Editor; drag a box, right-click > Load Region
   from Selection; Shift+drag snaps to the grid, double-click moves the camera, Shift+double-click
   starts PIE there, Ctrl+double-click loads a region.
@@ -25,10 +26,10 @@ the old ones) and hid the level editor Settings menu (`LevelEditorToolbarSetting
 
 - Create: mode dropdown > Landscape (Shift+2) > Manage > New > Import from File: Section Size 63x63
   quads, Sections Per Component 2x2, Number of Components 16 x 16, Overall Resolution 2017 x 2017,
-  Location Z = `actor_z_cm` and Scale 100, 100, `z_scale` from the export's import JSON (P3; the
-  blockout valley gives about 15,443 cm and 63.68). Never type Scale Z 100 for a heightmap exported
-  with another Z. Component outline colors: yellow actor, light green component, medium green
-  section, dark green quad.
+  Location 100800, 100800, `actor_z_cm` (the middle, so the corner is at the origin) and Scale 100,
+  100, `z_scale` from the export's import JSON (P3; the blockout valley gives about 15,443 cm and
+  63.68). Never type Scale Z 100 for a heightmap exported with another Z. Component outline colors:
+  yellow actor, light green component, medium green section, dark green quad.
 - Material: select the Landscape > Details > Landscape Material. In the landscape material instance
   (materials owner): per-layer specular, anti-tiling (Distance Blend, Cell Bombing), triplanar on
   the steep layer; in the master, Landscape Layer Coords Mapping Type XZ or YZ for side projection.
@@ -73,7 +74,7 @@ the old ones) and hid the level editor Settings menu (`LevelEditorToolbarSetting
   Edit, then Commit (Esc twice discards). Break: right-click > Level > Break (save the map version
   first).
 - PCG Data Asset from a Level Instance: Content Browser > right-click the level > asset action
-  submenu (entry name unreadable in the talk [verify]).
+  submenu (entry name unreadable in the talk [not yet run]).
 - Tags: actor Details > Actor > Tags (use a tagging widget with a fixed vocabulary, never free
   typing).
 - Paths: landscape splines (Landscape mode > Manage > Splines, Ctrl+click to add points) on the
@@ -110,8 +111,8 @@ the old ones) and hid the level editor Settings menu (`LevelEditorToolbarSetting
   for trunks and boulders).
 - Grass mask: Landscape Grass Type assets with no meshes, painted through the landscape material;
   Generate Grass Maps node in the graph.
-- Teleports: add a PCG Generation Source component (class name [verify]) to the teleport target
-  actor, next to its World Partition Streaming Source.
+- Teleports: add a PCG Generation Source component (`PCGGenSourceComponent`, 5.8 Python reference)
+  to the teleport target actor, next to its World Partition Streaming Source.
 - Runtime and partition settings: select PCGWorldActor in the Outliner: Partition Grid Size, Treat
   Editor Viewport as Generation Source, Enable World Partition Generation Sources, landscape cache.
 - GPU: node Details > Execute on GPU, Skip Readback to CPU; Get Landscape Data > Get Height Only;
@@ -121,7 +122,7 @@ the old ones) and hid the level editor Settings menu (`LevelEditorToolbarSetting
 
 ## Review (P13)
 
-- Screenshots: console `HighResShot 1920x1080` [verify], or the viewport menu > High Resolution
+- Screenshots: console `HighResShot 1920x1080` [not yet run], or the viewport menu > High Resolution
   Screenshot.
 - Stats: console `stat unit`, `stat gpu`; Trace status-bar widget > start trace; Unreal Insights for
   the file.

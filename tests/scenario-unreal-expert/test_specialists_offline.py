@@ -18,18 +18,46 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import types
 import unittest
 import unittest.mock as mock
 import warnings
 
 REPO = pathlib.Path(__file__).resolve().parents[2]
 FAMILY = REPO / "skills" / "game-engines" / "unreal"
-for skill in ("scenario-unreal-animation", "scenario-unreal-lighting-rendering", "scenario-unreal-world-building"):
+for skill in ("scenario-unreal-animation", "scenario-unreal-lighting-rendering", "scenario-unreal-world-building",
+              "scenario-unreal-expert", "scenario-unreal-materials", "scenario-unreal-pipeline-automation",
+              "scenario-unreal-vfx"):
     sys.path.insert(0, str(FAMILY / skill / "scripts"))
 
 import ue_anim  # noqa: E402
+import ue_audit  # noqa: E402
 import ue_light  # noqa: E402
+import ue_materials  # noqa: E402
+import ue_pipeline  # noqa: E402
+import ue_vfx  # noqa: E402
 import ue_world  # noqa: E402
+
+
+class TextureSizeWhileCompiling(unittest.TestCase):
+    """The plain getters answer with the 32x32 placeholder until the texture is built (5.9.0)."""
+
+    @staticmethod
+    def texture(built):
+        tex = types.SimpleNamespace(
+            blueprint_get_size_x=lambda: 32, blueprint_get_size_y=lambda: 32, get_name=lambda: "T_Plate_D",
+            get_path_name=lambda: "/Game/P/T_Plate_D.T_Plate_D", get_editor_property=lambda _name: "x")
+        if built:
+            tex.blueprint_get_built_texture_size = lambda: types.SimpleNamespace(x=500.0, y=300.0, z=1.0)
+        return tex
+
+    def test_every_reader_uses_the_built_size(self):
+        for built, size in ((True, [500, 300]), (False, [32, 32])):
+            tex = self.texture(built)
+            self.assertEqual(ue_audit._texture_size(tex), size)
+            for read in (ue_pipeline.texture_facts, ue_materials.texture_props, ue_vfx.texture_facts):
+                facts = read(tex)
+                self.assertEqual([facts["width"], facts["height"]], size, read.__module__)
 
 
 class TempDirCase(unittest.TestCase):
@@ -119,6 +147,56 @@ class ApplyIniPlan(TempDirCase):
             ue_anim.apply_ini_plan(str(self.config), {"DefaultEngine.ini": [("S", "A", 2)]})
         self.assertEqual(self.engine.read_bytes(), bad)
         self.assertEqual([p.name for p in self.config.iterdir()], ["DefaultEngine.ini"])
+
+
+class LightChecks(TempDirCase):
+    def test_locked_auto_exposure_counts_its_compensation(self):
+        target = ue_light.ev100_for_sun(120000, 45)
+        locked = {"auto_exposure_method": "AEM_HISTOGRAM", "auto_exposure_speed_up": 20, "auto_exposure_speed_down": 20}
+
+        def problems(ev, bias):
+            pp = dict(locked, auto_exposure_min_brightness=ev, auto_exposure_max_brightness=ev, auto_exposure_bias=bias)
+            return ue_light.exposure_check(120000, 45, pp)
+        self.assertEqual(problems(target + 2, 2.0), [])
+        self.assertEqual(problems(target, 0.0), [])
+        self.assertEqual(len(problems(target + 2, 0.0)), 1)
+
+    def test_manual_exposure_is_a_fixed_exposure(self):
+        def ids(values):
+            volume = {"label": "PPV", "unbound": True, "values": dict(values, local_exposure_shadow_contrast_scale=0.8)}
+            return [f["id"] for f in ue_light.ppv_lint([volume])]
+        manual = ue_light.exposure_settings_for_ev100(12.0)
+        self.assertEqual(ids(manual), [])
+        self.assertEqual(ids({"auto_exposure_method": manual["auto_exposure_method"]}), ["exposure_clamped"])
+        self.assertEqual(ids({}), ["exposure_clamped", "exposure_comp_zero"])
+
+    def test_the_sky_share_of_a_low_sun(self):
+        def problems(elevation, above):
+            pp = ue_light.exposure_settings_for_ev100(ue_light.ev100_for_sun(120000, elevation) + above)
+            return len(ue_light.exposure_check(120000, elevation, pp))
+        self.assertEqual([problems(6, 1.9), problems(6, 2.7), problems(6, -1.6), problems(45, 1.9)], [0, 1, 1, 1])
+
+    def test_a_wide_sun_is_listed_as_a_cheat(self):
+        def whats(angle):
+            sun = {"cls": "DirectionalLightComponent", "label": "Sun", "light_source_angle": angle}
+            return [c["what"] for c in ue_light.cheat_inventory([sun])]
+        self.assertEqual((whats(0.545), whats(4.0)), ([], ["wide_sun"]))
+
+    def test_an_albedo_that_was_not_read_fails_the_scene(self):
+        def ids(scene):
+            return [f["id"] for f in ue_light.scene_lint(scene, "path_traced") if f["id"].startswith("albedo")]
+        self.assertEqual(ids({"albedo_max": None}), ["albedo_unchecked"])
+        self.assertEqual(ids({"albedo_max": 0.5}), [])
+        self.assertEqual(ids({"albedo_max": 0.95}), ["albedo_high"])
+
+    @unittest.skipIf(ue_light.np is None, "numpy not installed")
+    def test_a_panorama_is_not_overwritten_unless_asked(self):
+        path = os.path.join(self.tmp, "sky.hdr")
+        img = ue_light.np.ones((4, 8, 3))
+        ue_light.write_radiance_hdr(path, img)
+        with self.assertRaises(FileExistsError):
+            ue_light.write_radiance_hdr(path, img)
+        ue_light.write_radiance_hdr(path, img * 2, overwrite=True)
 
 
 class LightCli(TempDirCase):

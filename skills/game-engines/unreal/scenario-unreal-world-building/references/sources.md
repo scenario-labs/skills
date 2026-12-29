@@ -23,7 +23,7 @@ Nanite, macOS) and the release-note excerpts `sources/docs/versions__ue-5.4-rele
 | "Introducing Mesh Terrain: Craft Large Complex Worlds", Unreal Fest Chicago 2026, 47:40, https://www.youtube.com/watch?v=QJwTTmNez3k                                                                                                                          | Michael Balsa [?], Engineering Director, Epic (Mesh Terrain lead); Etienne [?], Senior Technical Artist, Epic                 | heightmap limits, Mesh Terrain status and pipeline, the Landscape vs Mesh Terrain decision (UE 5.8 Experimental)                                                                             | [00:03:21] 8K ceiling; [00:18:53] Shift+6; [00:21:45] modifier order; [00:38:50] build not at cook; [00:41:07] collision; [00:43:54] no RVT; [00:45:46] Experimental                                                                                                                                                                                           |
 | "Unreal Engine 5 Landscape Material", 59:49, https://www.youtube.com/watch?v=5ju7wyvZGBI                                                                                                                                                                      | Unreal Sensei, independent UE instructor and course author (credential unverified)                                            | practical landscape values, mannequin scale checks, landscape grass limits, RVT blend setup, patches (UE 5.3, some workarounds outdated)                                                     | [00:11:12] specular 0.02; [00:25:10] mannequin; [00:31:32] HDR Compressed; [00:43:52] patches; [00:47:11] RVT setup; [00:54:16] trees not landscape grass                                                                                                                                                                                                      |
 | "Fallout 4's Modular Level Design", GDC 2016, 1:01:52, https://www.youtube.com/watch?v=QBAM27YbKZg                                                                                                                                                            | Joel Burgess (level designer) and Nate Purkeypile (environment artist), Bethesda Game Studios                                 | kit footprint, pivots, standard doors, scheduling kits, plug and socket, destruction kits (engine-agnostic)                                                                                  | [00:06:14] footprint; [00:07:51] pivots and doors; [00:18:04] prefabs; [00:22:34]-[00:27:54] core first, hero last; [00:37:14] exteriors; [00:44:37] plug and socket                                                                                                                                                                                           |
-| "Setting up an Unreal Engine Studio the Epic Way", Unreal Fest 2024, 45:09, https://www.youtube.com/watch?v=102O0FOEzNY                                                                                                                                       | Ari Arnbjörnsson, Epic Games (developer relations)                                                                            | project structure, resave after upgrades, pre-commit validation of submitted assets, zero warnings                                                                                           | [00:10:13] ResavePackages; [00:14:08] folder structure; [00:19:59] zero warnings; [00:24:51] content validation                                                                                                                                                                                                                                                |
+| "Setting up an Unreal Engine Studio the Epic Way", Unreal Fest 2024, 45:09, https://www.youtube.com/watch?v=102O0FOEzNY                                                                                                                                       | Ari Arnbjornsson, Epic Games (developer relations)                                                                            | project structure, resave after upgrades, pre-commit validation of submitted assets, zero warnings                                                                                           | [00:10:13] ResavePackages; [00:14:08] folder structure; [00:19:59] zero warnings; [00:24:51] content validation                                                                                                                                                                                                                                                |
 | Terrain Shaders series, 2025-2026: Ep1 https://www.youtube.com/watch?v=-UZlUUQSGgQ, Ep3 https://www.youtube.com/watch?v=0L5Azq6ugyo, Ep6 https://www.youtube.com/watch?v=ucuSaiDuqiM, Ep16 https://www.youtube.com/watch?v=4q6EekzAUI0 (also Ep2 gjOO5g4cgng) | Ben Cloward, game technical artist (20+ years), co-creator of ShaderFX, former Cg Supervisor at BioWare Austin                | landscape material contract seen from the world side: layer plan per chunk, decals for local detail, Alpha base layer, names from the Paint tab, RVT caching sized to the area               | Ep1 [00:05:55]; Ep3 [00:12:33] [00:15:20] [00:20:30]; Ep6 [00:21:05] [00:31:52]; Ep16 [00:17:26] [00:43:29]                                                                                                                                                                                                                                                    |
 | "World-Aligned Textures", Materials 101 Ep22, https://www.youtube.com/watch?v=pXOknekvmwE                                                                                                                                                                     | Ben Cloward                                                                                                                   | modular rock and cave kits hiding seams with world-aligned materials (UE4 era, nodes still valid)                                                                                            | [00:05:03] [00:12:57]                                                                                                                                                                                                                                                                                                                                          |
 | "Runtime Virtual Textures: The Ultimate Starter Guide", https://www.youtube.com/watch?v=RLEPA16QDRw                                                                                                                                                           | PrismaticaDev, indie developer and UE materials educator (no shipped studio credits verified)                                 | RVT behavior the world artist must respect: static writers, volume bounds, write order, mesh-to-landscape height blend                                                                       | [00:11:59] page redraws; [00:35:24] height blend; [00:51:42] sort priority                                                                                                                                                                                                                                                                                     |
@@ -48,15 +48,59 @@ Nanite, macOS) and the release-note excerpts `sources/docs/versions__ue-5.4-rele
 ## Revision history
 
 - 2026-09-24, v0.2 refactor after the U1 blind grade (`tests/grading/U1_grade.md`) and the GREEN
-  heightmap bug (`tests/OPEN_ISSUES.md`): Z scale and actor Z now derived from the exported height
-  range with a 0-clipped-pixel gate (the v1 P3 settings clipped 123,356 pixels at Z 100); added from
-  the cited notes: Nanite construction audit, PCG Data Layer and HLOD Layer inheritance, terrain
-  specular, triplanar and anti-tiling, GPU grass mask from grass maps, Warn on Data Missing
-  Attribute, Distance bank thinning and understory Difference, PCG generation sources at teleports,
-  placeholder entries, recursive village paths and spline grammar fences, feet on displaced terrain
-  and per-layer displacement centers, HLOD coloration and proxy settings, Asset User Data and tick
+  heightmap bug: Z scale and actor Z now derived from the exported height range with a
+  0-clipped-pixel gate (the v1 P3 settings clipped 123,356 pixels at Z 100); added from the cited
+  notes: Nanite construction audit, PCG Data Layer and HLOD Layer inheritance, terrain specular,
+  triplanar and anti-tiling, GPU grass mask from grass maps, Warn on Data Missing Attribute,
+  Distance bank thinning and understory Difference, PCG generation sources at teleports, placeholder
+  entries, recursive village paths and spline grammar fences, feet on displaced terrain and
+  per-layer displacement centers, HLOD coloration and proxy settings, Asset User Data and tick
   aggregation, world-rule validators, generated PCG actors out of changelists, informed Nanite
   Foliage numbers, minimap virtual texture support, OFPA submits from the editor; corrected:
   displacement center per layer (1 on vertical rock), no distance culling or draw distance on Nanite
   (ring handover [verify]), Python remote call path. v0.1 kept in
-  `skills/_versions/unreal-world-building v1 2026-09-24/`.
+  `skills/_versions/scenario-unreal-world-building v1 2026-09-24/`.
+- 2026-10-21, release v0.2: first runs on UE 5.8.3 (offscreen editor, Epic's MCP toolsets and editor
+  Python). New `mcp-world-building.md` (W1 to W4 as `execute_tool_script` scripts), P7b (instancing
+  and count audit), layout and audit helpers; template grid corrected to 25,200 cm; the growing
+  `PerInstanceSMData` write trap; Epic's in-editor PCG and InstantLevelOperations skills checked
+  against the engine (PCGPrimitives plugin needed). Every former [verify] is now a 5.8.3 fact or
+  [not yet run].
+
+- 2026-12-28: moved to UE 5.9. `mcp-world-building.md` is new (W1 to W7), the 5.8 page is
+  `mcp-world-building-5.8.md`. Landscapes are created and sculpted by script; streaming cells are
+  read from Python. Fixed: PCG volume size (twice too large), PCG generation on 5.9, short wall
+  segments, instance counts of actors that share a label, region batches, the PCG builder's
+  component mode. Added: `load_matching`, W8 (jittered field), P7c (doors, slopes, collision), a map
+  of about 500 m (P2).
+
+## Verification status (2026-12-28, run on 5.9.0)
+
+macOS 27.3, Apple silicon, one offscreen editor session and one headless batch. Ran:
+
+- the MCP recipes W1 to W7, as printed, with `load_matching` after the map was reopened and on a map
+  without World Partition;
+- `create_landscape` with the P4 center (100800, 100800): the actor landed at (0, 0, 0);
+- the Open World template and a blank World Partition map, with their grids;
+- landscape creation, heightmap import, a sculpt layer (seen in a frame);
+- Data Layer and HLOD layer helpers, `set_streaming`, a level instance, a navmesh, a merged actor;
+- a PCG grid of 16 points through MCP and through `spawn_pcg_volume` (seen in a frame);
+- `region_batch` with a read-only process, the census, the validator registration, the
+  `batch_nanite` dry run;
+- the landscape, PCG and HLOD builders. The PCG builder generated a 60 x 40 m rock field of 388
+  points, with the corrected volume size and component mode switch;
+- a 504 m village map built by a separate agent from these pages: an empty World Partition map, its
+  landscape, instanced houses and trees, the rock field (W8), door sweeps with wall controls (P7c).
+
+**[not yet run]**: the W8 and P7c scripts as printed, `load_matching` with an empty prefix, the P3
+river and the P9 forest on the P4 landscape, map conversion, river, landscape material and
+weightmaps, forest and grass graphs, a saving `batch_nanite` or `region_batch`, the tour loop,
+streaming in a packaged build.
+
+## Verification status (2026-10-21, run on 5.8.3)
+
+Ran: the MCP recipes (10 of 10, now in `mcp-world-building-5.8.md`): instanced ring, wall with gate,
+level audit, PCG grid, the Python instancing and nav helpers, the Open World template with its grid
+read, HLOD and Data Layer helpers, PCGPrimitives; offline checks pass on Python 3.9 and 3.14. **[not
+yet run]**: landscape import and edit layers, river, Level Instances, runtime grass, builder
+commandlets, region batches, validators (statuses per block in procedures).

@@ -22,11 +22,11 @@ missing, graph not wired) is reported as "not checked" with the reason, never as
 
 | #   | Check                                             | How                                                                                                            | Pass                                                                                                | Source                                                      |
 | --- | ------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- | ----------------------------------------------------------- |
-| B1  | Tick census justified                             | `dumpticks` -> `G.parse_dumpticks` -> `G.tick_verdict`                                                         | no class above the per-class limit (default 200) without aggregation; every ticking class justified | Arnbjörnsson S2olUc9zcB8 [00:11:35]; mW0IlgjF-iw [00:16:42] |
-| B2  | No debug prints or world scans in per-frame paths | lint `DEBUG_IN_TICK`, `SCAN_IN_TICK`; `G.scan_blueprint_snapshot`                                              | zero                                                                                                | Arnbjörnsson slides 00:20:10, [00:38:56]                    |
-| B3  | Hard-reference closure of always-loaded classes   | `G.audit_gameplay(always_loaded=...)` -> `hard_ref_verdict`                                                    | no optional heavy Blueprint (boss, vehicle, level-specific) reachable                               | Arnbjörnsson [00:28:01]                                     |
-| B4  | ChildActorComponent use                           | asset read                                                                                                     | none nested, none replicated                                                                        | Arnbjörnsson [00:41:11]                                     |
-| B5  | Blueprint rewrites justified by profiles          | Insights trace of the scenario in a Development build, `G.rewrite_gate(ue_stat.timer_totals(...), candidates)` | every function moved to C++ is in the hot set; stat commands alone decided nothing                  | Forsythe [00:16:33], [00:17:06]; Arnbjörnsson [00:23:40]    |
+| B1  | Tick census justified                             | `dumpticks` -> `G.parse_dumpticks` -> `G.tick_verdict`                                                         | no class above the per-class limit (default 200) without aggregation; every ticking class justified | Arnbjornsson S2olUc9zcB8 [00:11:35]; mW0IlgjF-iw [00:16:42] |
+| B2  | No debug prints or world scans in per-frame paths | lint `DEBUG_IN_TICK`, `SCAN_IN_TICK`; `G.scan_blueprint_snapshot`                                              | zero                                                                                                | Arnbjornsson slides 00:20:10, [00:38:56]                    |
+| B3  | Hard-reference closure of always-loaded classes   | `G.audit_gameplay(always_loaded=...)` -> `hard_ref_verdict`                                                    | no optional heavy Blueprint (boss, vehicle, level-specific) reachable                               | Arnbjornsson [00:28:01]                                     |
+| B4  | ChildActorComponent use                           | asset read                                                                                                     | none nested, none replicated                                                                        | Arnbjornsson [00:41:11]                                     |
+| B5  | Blueprint rewrites justified by profiles          | Insights trace of the scenario in a Development build, `G.rewrite_gate(ue_stat.timer_totals(...), candidates)` | every function moved to C++ is in the hot set; stat commands alone decided nothing                  | Forsythe [00:16:33], [00:17:06]; Arnbjornsson [00:23:40]    |
 | B6  | Agent-generated Blueprint graphs                  | snapshot scan, visual read                                                                                     | no Delay chains for timing, no Event Tick without reason                                            | Deiter k0tgmrBuIJc [00:56:45]                               |
 
 ## C. GAS
@@ -46,12 +46,12 @@ missing, graph not wired) is reported as "not checked" with the reason, never as
 
 ## D. Input
 
-| #   | Check                        | How                                         | Pass                                         | Source                           |
-| --- | ---------------------------- | ------------------------------------------- | -------------------------------------------- | -------------------------------- |
-| D1  | Plan valid                   | `G.input_verdict(plan)`                     | no errors (WASD modifiers, no Combo, no PMI) | framework doc; 5.8 and 5.4 notes |
-| D2  | Contexts live in each state  | `showdebug enhancedinput` screenshot in PIE | expected contexts and actions only           | framework doc (Debug Commands)   |
-| D3  | Gamepad parity               | `input_verdict` warnings                    | every Boolean action has a gamepad key       | [added]                          |
-| D4  | No reliable RPC on raw input | lint `RELIABLE_ON_INPUT`                    | zero, or rate-limited                        | networking doc (Tips)            |
+| #   | Check                        | How                                         | Pass                                         | Source                               |
+| --- | ---------------------------- | ------------------------------------------- | -------------------------------------------- | ------------------------------------ |
+| D1  | Plan valid                   | `G.input_verdict(plan)`                     | no errors (WASD modifiers, no Combo, no PMI) | framework doc; 5.8 notes; 5.3 header |
+| D2  | Contexts live in each state  | `showdebug enhancedinput` screenshot in PIE | expected contexts and actions only           | framework doc (Debug Commands)       |
+| D3  | Gamepad parity               | `input_verdict` warnings                    | every Boolean action has a gamepad key       | [added]                              |
+| D4  | No reliable RPC on raw input | lint `RELIABLE_ON_INPUT`                    | zero, or rate-limited                        | networking doc (Tips)                |
 
 ## E. Movement feel (measured, then watched)
 
