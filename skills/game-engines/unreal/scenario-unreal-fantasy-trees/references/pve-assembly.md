@@ -178,10 +178,14 @@ def main(args=None):
     yield from export(pve, graph, "SK_Tree_None", unreal.NaniteShapePreservation.NONE)
     # The export saved the meshes, not the graph.
     if not unreal.EditorAssetLibrary.save_directory(FOLDER):
-        raise RuntimeError(f"Could not save the graph in {FOLDER}: save it before closing the editor")
+        raise RuntimeError("Graph not saved. Fix the cause in the log, then rerun with a new FOLDER")
 ```
 
 `get_graph(asset)` returns the graph of a saved plant for later changes.
+
+If the last save fails, the exported meshes stay on disk, but the graph is lost: the latent run
+closes the editor. The export never overwrites, so a rerun in the same folder fails. Use a new
+`FOLDER`, which rebuilds the graph and keeps the first meshes.
 
 ## Why these settings
 
