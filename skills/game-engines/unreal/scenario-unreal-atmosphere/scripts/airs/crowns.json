@@ -1,0 +1,28 @@
+{
+  "moment": "A gap opens in the crowns and one beam comes down to the litter; the next is thirty steps on",
+  "line": {
+    "height_m": 40,
+    "damp": 0.7,
+    "salt": 0,
+    "dust": 0,
+    "ash": 0,
+    "land_albedo": 0.2,
+    "crowns": {
+      "per_m": 0.003,
+      "half_m": 25
+    },
+    "mist": {
+      "per_m": 0.006,
+      "half_m": 6,
+      "over_m": 0.5
+    },
+    "stands_out": [["the hill over the wood", 2.5]],
+    "aloft_km": 0.6,
+    "wind": [
+      [0.0, 2.5],
+      [6.0, 1.5],
+      [13.0, 6.5],
+      [20.0, 3.5]
+    ]
+  }
+}

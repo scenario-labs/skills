@@ -1,0 +1,37 @@
+{
+  "moment": "A headland, then one behind it, then one that is only a paler sea",
+  "line": {
+    "height_m": 40,
+    "damp": 0.5,
+    "salt": 1,
+    "dust": 0,
+    "ash": 0,
+    "land_albedo": 0.2,
+    "stands_out": [
+      ["the sea stack", 2.5],
+      ["the far head", 5]
+    ],
+    "wind": [
+      [0.0, 4.0],
+      [6.0, 3.0],
+      [13.0, 8.0],
+      [20.0, 5.0]
+    ],
+    "own_sky": true
+  },
+  "held": {
+    "mie_scale": {
+      "keys": [
+        [0.0, 0.014],
+        [6.0, 0.0245],
+        [8.5, 0.0175],
+        [12.0, 0.014],
+        [18.0, 0.014],
+        [19.6, 0.0105],
+        [21.0, 0.0105],
+        [22.0, 0.014]
+      ],
+      "why": "accepted by eye; the rule alone gives it within 5 points of contrast"
+    }
+  }
+}

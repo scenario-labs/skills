@@ -1,0 +1,25 @@
+{
+  "moment": "At noon one blade of sun stands from the rim to the river, and everything round it is blue shade",
+  "line": {
+    "height_m": 40,
+    "damp": 0.6,
+    "salt": 0,
+    "dust": 0.2,
+    "ash": 0,
+    "land_albedo": 0.2,
+    "near": {
+      "per_m": 0.0008,
+      "half_m": 60
+    },
+    "colour": [1, 0.97, 0.92],
+    "closes_view": true,
+    "stands_out": [["the bridge overhead", 1]],
+    "aloft_km": 0.6,
+    "wind": [
+      [0.0, 2.5],
+      [6.0, 1.5],
+      [13.0, 6.5],
+      [20.0, 3.5]
+    ]
+  }
+}

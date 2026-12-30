@@ -1,0 +1,37 @@
+{
+  "moment": "White tables one behind the other, each a little bluer, the last one air",
+  "line": {
+    "height_m": 50,
+    "damp": 0.5,
+    "salt": 1,
+    "dust": 0,
+    "ash": 0,
+    "land_albedo": 0.2,
+    "stands_out": [
+      ["the next table", 2.5],
+      ["the far coast", 5]
+    ],
+    "wind": [
+      [0.0, 2.5],
+      [6.0, 1.5],
+      [13.0, 6.5],
+      [20.0, 3.5]
+    ],
+    "own_sky": true
+  },
+  "held": {
+    "mie_scale": {
+      "keys": [
+        [0.0, 0.0105],
+        [6.0, 0.021],
+        [8.5, 0.014],
+        [12.0, 0.0091],
+        [18.0, 0.0105],
+        [19.6, 0.0088],
+        [21.0, 0.0088],
+        [22.0, 0.0105]
+      ],
+      "why": "accepted by eye; the rule alone gives it within 5 points of contrast"
+    }
+  }
+}

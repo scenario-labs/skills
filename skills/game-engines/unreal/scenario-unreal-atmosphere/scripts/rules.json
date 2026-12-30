@@ -1,0 +1,101 @@
+{
+  "doc": "The laws' numbers, read by air.py. Scattering per km at sea level, in the engine's own unit (MieScatteringScale), before the distance scale of the world. Which are measured, calibrated or chosen: references/sources.md.",
+  "hours": [0.0, 6.0, 8.5, 12.0, 18.0, 19.6, 21.0, 22.0],
+  "near_hours": [
+    0.0, 3.0, 4.5, 6.0, 7.2, 8.5, 9.5, 10.5, 12.0, 16.0, 18.0, 19.6, 21.0, 22.0
+  ],
+  "seen_at": [6.7, 8.5, 12.5, 18.8],
+  "humidity": {
+    "by_hour": [
+      [0.0, 0.6244],
+      [6.0, 0.9061],
+      [8.5, 0.7888],
+      [12.0, 0.5],
+      [18.0, 0.6244],
+      [19.6, 0.4653],
+      [21.0, 0.4653],
+      [22.0, 0.6244]
+    ],
+    "reference": 0.5,
+    "exponent": 0.5,
+    "by_damp": 0.25,
+    "least": 0.3,
+    "most": 0.95
+  },
+  "matters": {
+    "haze": {
+      "per_km": 0.0091
+    },
+    "salt": {
+      "per_km": 0.00125,
+      "by_wind": 0.16
+    },
+    "dust": {
+      "per_km": 0.012,
+      "sent_back": [0.97, 0.955, 0.91]
+    },
+    "ash": {
+      "per_km": 0.027,
+      "forward": 0.6,
+      "sent_back": [0.915, 0.79, 0.65]
+    }
+  },
+  "overhead": {
+    "most_km": 24.0,
+    "clear_under": 0.02,
+    "glare": 7.0,
+    "glare_depth": 0.6
+  },
+  "near": {
+    "most_growth": 1.6,
+    "reach_m": 240.0
+  },
+  "mist": {
+    "none_under": 0.68,
+    "whole_over": 0.88,
+    "stops": 1.9
+  },
+  "mist_light": {
+    "leaves_the_lobe": 0.28,
+    "lobe_low_deg": 10,
+    "lobe_high_deg": 35,
+    "lobe_share": 0.5,
+    "least_slope": 0.1,
+    "daylight_power": 0.616
+  },
+  "eye": {
+    "reference_albedo": 0.2,
+    "stops_by_albedo": 0.35,
+    "by_day": [
+      [0.0, 0.0],
+      [6.0, 0.0],
+      [8.0, 1.0],
+      [18.0, 1.0],
+      [20.0, 0.0]
+    ],
+    "veil": {
+      "stops": 0.6,
+      "depth": 0.15,
+      "black_at": 0.15
+    },
+    "landmark_keeps": 0.05,
+    "near_keeps": 0.85,
+    "tall_m": 60
+  },
+  "beam": {
+    "wide_m": 2.0,
+    "off_the_sun_deg": 45.0,
+    "floor_lux": 1500.0,
+    "floor_albedo": 0.1
+  },
+  "ground": {
+    "read_m": 7.0,
+    "round_m": 240.0,
+    "floor_share": 8,
+    "soften_m": 40.0,
+    "flat_m": 6.0,
+    "deep_m": 24.0,
+    "crowns_soften_m": 25.0,
+    "said_m": 63.0
+  }
+}

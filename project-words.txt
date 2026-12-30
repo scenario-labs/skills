@@ -366,6 +366,7 @@ Doto
 Droste
 Drust
 Dubey
+Dubovik
 Duha
 Duik
 Dylearn
@@ -409,10 +410,12 @@ FeyNobg
 Filmakademie
 Flassari
 Flpv
+Folegandros
 Forsythe
 Fournier
 Fournier's
 Freckelton
+Frigiliana
 Fulla
 Fullà
 Fungeon
@@ -471,12 +474,14 @@ HWRT
 Habib
 Hadi
 Hamorei
+Hanel
 Harmonix
 Hedera
 Helan
 Henning
 Henning's
 Hexagod
+Hillaire
 Hipple
 Hipple's
 Hiragino
@@ -558,6 +563,7 @@ Konstantinos
 Kontext
 Korenman
 Korenman's
+Koschmieder
 Kost
 Kosta
 Krita
@@ -592,6 +598,7 @@ Lilita
 Lombardo
 Lookdev
 Loomis
+Lovett
 Ludius
 Luftrausers
 Lukky
@@ -667,6 +674,7 @@ Murch's
 Murzak
 Myhre
 Mykaiju
+Mykonos
 Myzta
 NFOR
 NGSP
@@ -813,6 +821,7 @@ RRGGBB
 RTBF
 RTGI
 RTPC
+Rabich
 Raffaele
 Rajdhani
 Rakan
@@ -850,6 +859,7 @@ Reza
 Ricey
 Rigify
 Rigify's
+Riordan
 Rizk
 Robux
 Rojo
@@ -872,6 +882,7 @@ SARKAMARI
 SARKAMARI's
 SCAL
 SDFGI
+SERI
 SKYL
 SMAA
 SMRT
@@ -1068,6 +1079,7 @@ Wojcie
 Worley
 Wuerttemberg
 Wwise
+Wyman
 XGIG
 XLCZ
 XPBD
@@ -1153,6 +1165,7 @@ bluu
 bmap
 bmesh
 bokeh
+boulay
 bressummer
 bria
 byref
@@ -1254,6 +1267,7 @@ gdshader
 gdshaderinc
 gdunit
 gekiga
+gildemax
 gltf
 godotneers
 gonial
@@ -1796,6 +1810,7 @@ zremesher
 zscript
 zscripts
 zstd
+zubitarra
 ÉCLATE
 Émile
 Černý
