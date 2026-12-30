@@ -1,0 +1,88 @@
+# Faults
+
+One line each: what is seen, its cause, its mend. Words in code are those of
+[the rock's file](rock-file.md) or of [the mass](mass.md).
+
+## Shape, near
+
+| Seen                                 | Cause                                                                                                                               | Mend                                          |
+| ------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------- |
+| Modeling clay                        | Points pushed to make edges                                                                                                         | Closed blocks cut by closed bodies            |
+| Crumpled paper                       | Facets from noise                                                                                                                   | Planes of the rock, `scatter_deg` 3 to 10     |
+| Bare and dead at 3 m                 | The last round missing, or `short_within_m` too short                                                                               | Give it back near where one stands            |
+| Corduroy: upright ribs all one width | PENDING. The width is the lattice's cell; a hard step of the field, aslant to it, was eased and the ribs stayed ([caves](caves.md)) | Not found                                     |
+| Soap                                 | Every edge old                                                                                                                      | `old` lower, `round_m` lower, dial `softness` |
+| Star of splinters at a lip           | A thin lip swollen after its cut                                                                                                    | Take it off in the masses: `sliver_m`         |
+| Blisters on a face                   | A scale warped by more than its depth                                                                                               | `warp` down                                   |
+| Teeth in a row                       | A step finer than the mesh                                                                                                          | Give the step a width, or a finer `edge`      |
+| A post alone between two hollows     | One leaf left standing                                                                                                              | `leaves.stands` down                          |
+| Square hole in an even face          | A body with a rim all round                                                                                                         | `rim` 3, `even` 0 for blocks                  |
+| A slit and a blade                   | A cutter's side leans into the rock                                                                                                 | Turn its normal away from the open side       |
+| Flicker between two blocks           | Two faces in one plane                                                                                                              | `set_back_m` 0.08; the one-plane test         |
+| Sky through a joint                  | No lap, or no back                                                                                                                  | `lap_m`, `core_m`                             |
+
+## Shape, far
+
+| Seen                            | Cause                                      | Mend                                                     |
+| ------------------------------- | ------------------------------------------ | -------------------------------------------------------- |
+| Even bands                      | Beds of one thickness, every ledge out     | Unequal rows, two blank ones, `beds.gone`                |
+| Brickwork                       | Seams and joints both many                 | Fewer of one; long beds; columns `through`               |
+| Paving on a heap                | Plates with clean square edges             | `edge_deg` wide, more breaks in `fallen`                 |
+| Organ pipes                     | Columns that never break, all of one width | `breaks` 0.55; widths from 0.7 to 14 m                   |
+| Dark windows at 60 m            | Hollows as high as deep                    | `slots`, `scar_deep`                                     |
+| A doorway                       | Two walls face to face with a flat back    | Break the back at several depths; wedge stones           |
+| A cellar in a cleft             | One flat mass at its back                  | Several masses, `flare`, `aside`                         |
+| A ruled skyline                 | Heads all at one height                    | `crown_gone_m`, heads gone in `cols` or `fins`           |
+| Limestone painted another color | The planes were not changed                | Back to the sheet, step 3 of [a new rock](a-new-rock.md) |
+| Masonry under a roof            | Small boxes for its beds                   | Soles of beds meters wide, their own joints              |
+
+## Forms
+
+| Seen                                                                       | Cause                                                                                                                                                                             | Mend                                                                                                                                                                                       |
+| -------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| An arch that looks put down                                                | An upside-down U with ends of its own                                                                                                                                             | Two anchors, the walls' beds, one structure; or none                                                                                                                                       |
+| A hollow with no reason                                                    | Chosen by chance                                                                                                                                                                  | Ask for its cause; calm wall instead                                                                                                                                                       |
+| A straight black line down a cleft, two of them side by side like rails    | The side of a mass that stands out, one plane from head to foot                                                                                                                   | `masses.rails`: the line, where it is too long, loses a wedge at a bed. A finished wall over 16 m is refused past 8 m of straight line (`ruled.py`)                                        |
+| Battlements: square teeth of one size down every edge, upright and level   | Each run of beds was set back between two levels, by a box: level head, level foot, upright back (O)                                                                              | A bed gives one side of what leaves, and one alone; the others are breaks aslant (K). Many small, few large; only where a line is past `asks_m`, so that other edges stay clean for meters |
+| A slope pecked with triangles from foot to brow; paper darts               | A line is told all across a side that opens to the front, and each was struck; two breaks run to one point; the same spot struck turn after turn (O)                              | Struck only where an arris is, one line of those side by side a turn, twice at most in one spot; the inner tip of a wedge is stopped by a steep break (`rock_rails.py`)                    |
+| Black upright slots at the back of a hollow, a wedge beside a cave's mouth | The hollow opened the joints between the masses; behind them nothing stood for 3 m (O)                                                                                            | One body more a forearm behind the hollow's back (`rock_steps.massed`)                                                                                                                     |
+| A hollow's lintel is a beam                                                | The sole of one bed, whole from end to end (O)                                                                                                                                    | Pieces of its edge fell, unequal, with lengths that held between them (`stone_shells.lintel`)                                                                                              |
+| A hollow whose cut stops on an empty block                                 | A slab leaning on the face stood wholly in the hollow: its last piece was taken whole, and nothing left was read as nothing taken                                                 | A block with nothing left is gone with the hollow (`stone_shells.lessened`) (O)                                                                                                            |
+| The same line, back after the fine cut when the draft held                 | A draft's skin is coarse (0.3 m): its edges waver and are told in two. Cut fine, the same planes meet in one true line, and small breaks are lower than what a line is asked over | The last test asks the fine piece too, and takes a wedge of its arris near the line's middle (`ruled.struck`): 9.1 m to 7.7, 9.3 to 7.2 (O)                                                |
+| A cave that is a doorway, a dome, a pipe of plaster; a wall round a hole   | No history told                                                                                                                                                                   | [Caves](caves.md)                                                                                                                                                                          |
+| A block across a cave's mouth, though every check of the ground passed     | Sown there by a layer that saw a steep face inside the hole                                                                                                                       | Keep the mouth from what is sown; stand a body along the way once all is laid ([caves](caves.md))                                                                                          |
+| A round vault in bedded rock                                               | A curve drawn by hand                                                                                                                                                             | The underside of beds                                                                                                                                                                      |
+| A clean foot inland                                                        | No heap was asked                                                                                                                                                                 | Heap for each scar                                                                                                                                                                         |
+| A round pile of boulders under a sharp wall                                | Another rock's stones                                                                                                                                                             | The rock's own `fallen`                                                                                                                                                                    |
+| A flat heap                                                                | Stones dealt by number                                                                                                                                                            | Feed it until it rests at its slope                                                                                                                                                        |
+| A heap that faces the wall                                                 | Laid at a random turn                                                                                                                                                             | Its back to the wall                                                                                                                                                                       |
+
+## Matter
+
+| Seen                              | Cause                                  | Mend                                             |
+| --------------------------------- | -------------------------------------- | ------------------------------------------------ |
+| Plaster                           | A gray photograph with a tint          | A photograph with water, iron and age in it      |
+| Beds that cross leaning sheets    | A photograph of level beds             | A blank face; bands told by the sheets           |
+| Violet and green stripes          | Bands of tone too short and strong     | Longer (26 m) and half as strong                 |
+| The same mark every two meters    | A form in the fracture picture         | Remove its wide hollows                          |
+| Smeared streaks on a side         | A photograph drawn out                 | Another window for that face; `stretch_most` 1.4 |
+| Black roofs                       | "Neutral" chosen in the file's numbers | Compare in linear light                          |
+| Navy shade                        | A bluish tint on the rock              | Remove it: the sky does it                       |
+| Brown fur under a lip             | Ochre told by points 12 cm apart       | `roof_ochre` down                                |
+| Dark gray heap under a white wall | The stones wear another material       | The wall's own                                   |
+| Soft light on sharp edges         | Normals computed again at import       | Keep the file's normals                          |
+
+## Wall and cost
+
+| Seen                                                                        | Cause                                                                              | Mend                                                           |
+| --------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- | -------------------------------------------------------------- |
+| Twins                                                                       | Pieces dealt one by one                                                            | Choose for the whole wall at once; more characters             |
+| Beds that jump at each piece                                                | Pieces scaled, or hung by their foot                                               | Hang by the head, scale 1                                      |
+| Sheets in a new way at each piece                                           | Pieces turned or mirrored                                                          | One cut a direction of wall                                    |
+| At the top of a wall, ground stretched into a curtain, holes with no ground | The land stands over the rock's head, or a digging ran on; the hole cuts that face | Section 2 of scenario-unreal-cartography, page `ground-engine` |
+| Bare ground between pieces                                                  | Cover counted by the plan                                                          | Count from the eyes, on the meshes                             |
+| A foot in the air                                                           | The piece laid by its box                                                          | Read the underside of each piece                               |
+| A wall that never changes                                                   | The key forgot a script or a mesh                                                  | Key on all that the plan reads                                 |
+| Ten minutes a piece                                                         | Every small break everywhere; one process                                          | `short_within_m`; blocks side by side; the draft first         |
+| Memory gone                                                                 | Blocks joined in one skin; two runs at once                                        | No union; one run; fewer `--cuts`                              |
+| A person stuck below                                                        | No way back up                                                                     | Ask the map for one, with its cause                            |

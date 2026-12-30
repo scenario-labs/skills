@@ -1,0 +1,254 @@
+{
+  "doc": "SLATE, IN STEEP SHEETS: every number of this rock, and nowhere else. It has no beds that count: a cleavage, steep, one direction for the whole country, governs everything; it splits in leaves, and comes off as plates and long shards. sky_m2: its blades stand apart at their heads, and so much air may be seen in one gap between them (rock_tests.faced; any other rock: none). Asked by: python hew.py slate <mass>.",
+  "none_past_deg": 45,
+  "sky_m2": 2.0,
+  "relief": "sheets",
+  "planes_doc": "The three ways it comes apart, each: how steep, and to which side it dips (degrees; 0: to the right of who faces the wall, -90: toward him). The cleavage first (68: rocks.json, the slate's arch); then the joint that ends the leaves, near upright; then the one that cuts them across, near level. rocks.json gives no direction and no joint's dip: these are this file's. THE CLEAVAGE KEEPS ITS WAY IN THE WORLD (it falls to the bearing 120, south-east), THE WALL TURNS: these numbers are of a wall that looks south; a mass says the bearing its own looks to (looks_deg) and hew.py turns them. A PIECE MAY BE TURNED AT THE LAYING by as much as leaves the lean of its sheets' edges within 8 degrees of what the country gives there, edge = atan(tan 68 x |sin(W - 120)|): cut for 0, 45, 180 or 225 it bears 21 on its worse side; for 90 or 270, 12 away from the sheets' own bearing and 7 toward it; for 135 or 315, 4. So a wall that looks within 20 degrees of 120 or of 300 takes a piece cut for it. Never mirrored",
+  "planes_deg": [
+    [68, -30],
+    [93, -120],
+    [22, 150]
+  ],
+  "joints_lean_deg": 0.0,
+  "blunt": 0.0,
+  "masses": {
+    "doc": "How its cliff is put together (rock_steps.sheeted). sheet_m: how thick a pack of leaves is that ends as one. end_m: how far one ends behind or before the next. part_m: how long it is between two breaks across it, part_out_m: how far back the part over a break stands. splay: how often an end is broken aslant. torn: how far its two ends are from square. tilt_deg: how far two planes of the cleavage are from parallel. THE FACE OF THE WALL FOLLOWS FROM THE PLANES (stone_sheets.stood): stands_deg, how far back from upright it stands where the sheets lean into the rock; slid_deg, how much flatter than the sheets it lies where they lean to the void (at most). stand_m: how far a length may leave that face before it breaks (never more than core_m, or what closes the wall is seen). slab_m: between two joints that part a slab along the wall. stray_m: how thick, across the wall, before the ends start again from the face. loose, loose_deg: how many thin slabs of a slope slid and lean, in their plane and out of it. back_m, core_m: the back of the piece, and what closes it behind the packs. core_gone_m: how far under the head that stops.",
+    "built": "sheets",
+    "sheet_m": [0.3, 2.4],
+    "end_m": [0.12, 1.1],
+    "stand_m": [0.5, 2.5],
+    "slab_m": [4.0, 12.0],
+    "stray_m": 3.4,
+    "stands_deg": 3.0,
+    "slid_deg": 5.0,
+    "loose": 0.2,
+    "loose_deg": [9.0, 3.0],
+    "part_m": [10.0, 30.0],
+    "part_out_m": [0.15, 1.5],
+    "head_m_gone": [0.0, 2.4],
+    "splay": 0.6,
+    "torn": 0.8,
+    "tilt_deg": 0.8,
+    "deep_m": 4.2,
+    "back_m": 13.0,
+    "core_m": 2.6,
+    "core_gone_m": 6.5,
+    "back_lean_deg": 9.0,
+    "lap_m": 0.15,
+    "side_m": 1.0,
+    "young": 0.2,
+    "cell_m": 0.7,
+    "head_m": 0.3
+  },
+  "fallen": {
+    "doc": "How it lies once fallen (rock_steps.fallen): rest_deg, the slope its heaps rest at; plates and shards of any outline, their broken edges torn aslant and thinning out.",
+    "rest_deg": 35.0,
+    "thick": [0.05, 0.14],
+    "packs": [0.1, 0.22],
+    "wide": [0.3, 0.85],
+    "skew_deg": 32.0,
+    "sides": [4, 7],
+    "edge_deg": [
+      [-8.0, 22.0],
+      [30.0, 74.0]
+    ],
+    "step": [-0.45, 0.45],
+    "breaks": {
+      "busy": [0.3, 0.5, 1.2],
+      "calm": 0.5,
+      "hidden_m": 9.0,
+      "least_m3": 0.0005,
+      "free_m": 0.05,
+      "round_m": 0.012,
+      "rounds": [
+        {
+          "size_m": [0.25, 0.8],
+          "per_100m2": 110,
+          "old": 0.5,
+          "apart": 0.7,
+          "even": 0.3,
+          "edges": 0.8,
+          "calm": 0.35,
+          "kinds": { "plate": 1.0 }
+        },
+        {
+          "size_m": [0.1, 0.3],
+          "per_100m2": 450,
+          "old": 0.3,
+          "apart": 0.55,
+          "even": 0.0,
+          "kinds": { "plate": 0.8, "chip": 0.2 }
+        }
+      ],
+      "plate": {
+        "thick_m": [0.008, 0.03],
+        "long": [1.2, 2.6],
+        "in": [0.2, 0.6],
+        "torn_deg": [15, 65]
+      },
+      "joints": { "per_100m2": 0 }
+    }
+  },
+  "breaks": {
+    "doc": "How it breaks (stone_cuts.py; the words of every rock are told in white_limestone.json). leaves: a face that crosses the cleavage is a book's edge: how thick each leaf, how long, how far back it is drawn, how many went back, how much more where it breaks, how many times its thickness one stands out alone, how torn its ends are. plate: what comes off along the leaves: how thick, how long and how deep for its size, how aslant its torn ends. leaf_steps: what the end of a break shows of the leaves in it: [how thick, by how much one ends before the next].",
+    "leaves": {
+      "thick_m": [0.08, 0.6],
+      "long_m": [2.0, 13.0],
+      "back_m": [0.03, 0.6],
+      "share": 0.52,
+      "busy": 0.8,
+      "stands": 3.0,
+      "torn": 0.9,
+      "old": 0.7
+    },
+    "plate": {
+      "thick_m": [0.02, 0.18],
+      "long": [1.4, 3.6],
+      "in": [0.25, 0.8],
+      "torn_deg": [15, 65]
+    },
+    "leaf_steps": [
+      [0.16, 0.03],
+      [0.06, 0.012]
+    ],
+    "rounds": [
+      {
+        "size_m": [1.2, 3.2],
+        "per_100m2": 9,
+        "old": 0.6,
+        "apart": 0.7,
+        "even": 1.0,
+        "edges": 0.5,
+        "calm": 0.3,
+        "kinds": { "plate": 1.0 }
+      },
+      {
+        "size_m": [0.4, 1.3],
+        "per_100m2": 22,
+        "old": 0.5,
+        "apart": 0.6,
+        "even": 0.3,
+        "edges": 0.8,
+        "calm": 0.25,
+        "kinds": { "plate": 1.0 }
+      },
+      {
+        "size_m": [0.35, 1.0],
+        "per_100m2": 2,
+        "old": 0.4,
+        "apart": 0.7,
+        "even": 0.0,
+        "kinds": { "chip": 1.0 }
+      },
+      {
+        "size_m": [0.12, 0.35],
+        "per_100m2": 45,
+        "old": 0.15,
+        "apart": 0.55,
+        "even": 0.0,
+        "kinds": { "plate": 0.85, "chip": 0.15 }
+      }
+    ],
+    "power": 2.0,
+    "busy": [0.5, 0.66, 5.0],
+    "calm": 0.15,
+    "deep": [0.1, 0.25],
+    "long": [1.0, 2.4],
+    "tilt_deg": 5.0,
+    "scatter_deg": 3.5,
+    "leaf_m": [0.01, 0.03],
+    "warp": 0.02,
+    "grain_m": 0.002,
+    "stairs_m": [0.002, 0.006],
+    "crease_m": [0.012, 0.006],
+    "fine_m": [0.018, 0.05],
+    "round_m": 0.02,
+    "set_back_m": 0.08,
+    "fresh": [0.4, 0.8],
+    "faded": [0.05, 0.3],
+    "scar_age": 0,
+    "relief": {},
+    "joints": {
+      "per_100m2": 7,
+      "long_m": [0.8, 5.0],
+      "deep_m": [0.08, 0.35],
+      "gape_m": [0.008, 0.035],
+      "level": 0.85
+    },
+    "edges": 0.9,
+    "tier_m": 0.0,
+    "square": 0.0,
+    "corner": [0.1, 0.4],
+    "rim": 3,
+    "free_m": 0.12,
+    "torn": 0.9,
+    "oblique": 0.05,
+    "foot": 0.2,
+    "behind_m": 9.0,
+    "hidden_m": 1.2,
+    "angle": 28,
+    "least_m3": 0.12,
+    "short_m": 0.35,
+    "short_within_m": [11.0, 15.0]
+  },
+  "weather": {
+    "doc": "What is on its skin (rock_steps.cleaved). bow_m: how a side of the cleavage swells over 4.5 and 1.1 m; sheet_m: the leaf it is stepped by. leaves: the ends of the leaves in an edge. veins: quartz in old cracks across the leaves: how many, where they cross, how wide, how far they stand out, slip_m by how much each leaf slid since. tones: ochre is its rust, along the leaves' ends and the joints.",
+    "bow_m": [0.32, 0.09],
+    "sheet_m": 0.045,
+    "leaves": [
+      { "thick_m": 0.75, "long_m": 3.6, "out_m": 0.05 },
+      { "thick_m": 0.34, "long_m": 2.4, "out_m": 0.06 },
+      { "thick_m": 0.15, "long_m": 1.1, "out_m": 0.035 },
+      { "thick_m": 0.04, "long_m": 0.6, "out_m": 0.012 }
+    ],
+    "veins": {
+      "many": 7,
+      "at_m": [-14.0, 34.0],
+      "wide_m": [0.012, 0.05],
+      "out_m": 0.008,
+      "slip_m": 0.05
+    },
+    "grain": [0.004],
+    "tones": { "ochre": 0.7, "dark": 0.5, "roof_ochre": 0.5, "roof_damp": 0.4 }
+  },
+  "broad": {
+    "doc": "The picture it wears (rock_steps.dressed). None is read for its form: \"plain\" is the calm spot of the riven face's picture, in shares of it, that an underside wears.",
+    "plain": [0.1796875, 0.2578125],
+    "tile_m": 1.3,
+    "deep_m": 0.0,
+    "mean": 0.3,
+    "stretch_most": 1.4,
+    "under": 0.5
+  },
+  "dials": {
+    "doc": "What a hand sets for another rock: 1 is this rock as it was tuned, 0 is none of it, 2 twice.",
+    "erosion": {
+      "is": 1.0,
+      "doc": "how deep water and frost have cut: runnels, pits, open cracks, broken arrises, and the scars of the broad picture"
+    },
+    "softness": {
+      "is": 1.0,
+      "doc": "how round the rock wears: its lips and arrises blunted (up), its faces breaking in sharp planes (down)"
+    },
+    "sharpness": {
+      "is": 1.0,
+      "doc": "how freshly the rock breaks: how flat its faces are between their edges, how many pieces of the edges fell"
+    },
+    "age": {
+      "is": 1.0,
+      "doc": "how old its matter is: 0 fresh, 1 as it stands, 2 old, under lichen (the points' share; the kit's surface says its tint and its lichen)"
+    },
+    "water_streaks": {
+      "is": 1.0,
+      "doc": "how many dark runs come down it, how dark and how long, and the grey of the faces rain goes over"
+    },
+    "stains": {
+      "is": 1.0,
+      "doc": "the ochre of iron, under the roofs and on a rare fallen stone"
+    },
+    "fallen_rock": {
+      "is": 1.0,
+      "doc": "no hollow of a slab is asked of it: its packs' own ends say what fell"
+    }
+  }
+}

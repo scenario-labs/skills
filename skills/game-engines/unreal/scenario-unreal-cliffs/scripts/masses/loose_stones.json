@@ -1,0 +1,88 @@
+{
+  "doc": "LOOSE STONES OF ANY ROCK, FROM ITS FILE ALONE: python hew.py <rock> loose_stones (or loose_stones.c). Each is one block as the rock parts (its \"fallen\": thick, wide, sides, edge_deg), broken all round as it breaks at a stone's size (fallen.breaks), named <rock>_stone_a... It is seen from every side and may be sown any way up; its foot is the middle of its lowest side. block_m: its length; old: how round rain or sand made it, 0 to 1; fresh: how lately it broke. weights: its lighter ones, triangles each, <name>_3000.glb and <name>_300.glb.",
+  "rock": "*",
+  "out": "cut/<rock>_stones",
+  "most_triangles": 30000,
+  "weights": [3000, 300],
+  "foot_m": 0.0,
+  "blunt": 0.35,
+  "joints_lean_deg": 0.0,
+  "edge": {
+    "reach": 0.03,
+    "reach_z": [-0.3, 4.0],
+    "fade_m": 6.0,
+    "far": 0.06,
+    "hidden": 0.35,
+    "step": 0.5
+  },
+  "pieces": [
+    {
+      "name": "stone_a",
+      "is": "a great block, its corners gone",
+      "seed": 4101,
+      "thrown": true,
+      "wide_m": 3.2,
+      "loose": [{ "block_m": 3.0, "old": 0.12 }]
+    },
+    {
+      "name": "stone_b",
+      "is": "a long one, fresh on a side",
+      "seed": 4113,
+      "thrown": true,
+      "wide_m": 2.4,
+      "loose": [{ "block_m": 2.2, "old": 0.05, "fresh": 0.5 }]
+    },
+    {
+      "name": "stone_c",
+      "is": "a worn one",
+      "seed": 4127,
+      "thrown": true,
+      "wide_m": 1.8,
+      "loose": [{ "block_m": 1.6, "old": 0.3 }]
+    },
+    {
+      "name": "stone_d",
+      "is": "a flat one",
+      "seed": 4139,
+      "thrown": true,
+      "wide_m": 1.3,
+      "loose": [{ "block_m": 1.15, "old": 0.1 }]
+    },
+    {
+      "name": "stone_e",
+      "is": "a block a man could not lift",
+      "seed": 4153,
+      "thrown": true,
+      "wide_m": 0.9,
+      "edge": { "reach": 0.018, "far": 0.03 },
+      "loose": [{ "block_m": 0.8, "old": 0.2 }]
+    },
+    {
+      "name": "stone_f",
+      "is": "a sharp one",
+      "seed": 4167,
+      "thrown": true,
+      "wide_m": 0.6,
+      "edge": { "reach": 0.012, "far": 0.02 },
+      "loose": [{ "block_m": 0.55, "fresh": 0.6 }]
+    },
+    {
+      "name": "stone_g",
+      "is": "a rounded one",
+      "seed": 4177,
+      "thrown": true,
+      "wide_m": 0.4,
+      "edge": { "reach": 0.009, "far": 0.015 },
+      "loose": [{ "block_m": 0.36, "old": 0.45 }]
+    },
+    {
+      "name": "stone_h",
+      "is": "one held in two hands",
+      "seed": 4189,
+      "thrown": true,
+      "wide_m": 0.3,
+      "edge": { "reach": 0.006, "far": 0.01 },
+      "loose": [{ "block_m": 0.22, "old": 0.15 }]
+    }
+  ]
+}

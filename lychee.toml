@@ -31,4 +31,8 @@ exclude = [
   # Conservation and building sources whose bot protection answers automated requests with 403.
   '^https://([a-z]+\.)?historicengland\.org\.uk/',
   '^https://(www\.)?nhbc-standards\.co\.uk/',
+  # The Royal Society's journals: bot protection answers automated requests with 403.
+  '^https://doi\.org/10\.1098/',
+  # A library of papers that answers automated requests with 403.
+  '^https://(www\.)?researchgate\.net/',
 ]

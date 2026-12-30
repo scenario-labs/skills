@@ -1,0 +1,67 @@
+{
+  "doc": "A grey granite with a pink cast, between its joints: coarse crystals that a hand feels, old faces grey under pale crusts and dark runs of water, fresh breaks nearly white. No bed, so bed_tone is nought. \"look\": sea_level_m far below is no sea at all.",
+  "name": "granite",
+  "photographs": {
+    "wall": "granite_blank",
+    "fracture": "granite_fracture",
+    "skin": "granite_grain"
+  },
+  "take_out": {
+    "fracture_px": 60
+  },
+  "life": {
+    "shells": false
+  },
+  "surface": {
+    "tile_m": 1.5,
+    "roughness": [0.6, 1.0],
+    "broad": {
+      "calm": 0.8,
+      "runs": 2.2,
+      "veil": 0.15,
+      "normal": 0.8
+    },
+    "living": {
+      "age": 0.6,
+      "age_spread": 0.9,
+      "bed_tone": 0.0,
+      "iron": 0.8,
+      "honey": 0.35,
+      "honey_tint": [1.5, 1.05, 0.7],
+      "film": 0.95,
+      "film_colour": [0.045, 0.043, 0.04],
+      "algae": 0.2,
+      "chroma": 0.8,
+      "fresh_colour": [0.37, 0.335, 0.31],
+      "washed_colour": [0.215, 0.204, 0.194],
+      "old_colour": [0.128, 0.126, 0.12],
+      "skin_contrast": 1.0,
+      "skin_normal": 0.6,
+      "fracture": 0.8,
+      "fracture_normal": 1.0,
+      "fracture_m": 2.5
+    }
+  },
+  "look": {
+    "sea_level_m": -100.0,
+    "tone_strength": 0.55,
+    "blotch_m": 7.0,
+    "blotch_wide": 3.3,
+    "lichen_gather": 1.5,
+    "lichen_grain": 0.3,
+    "band_ragged_m": 1.6,
+    "wet_tone": 0.42,
+    "wet_roughness": 0.4,
+    "strata_dip": [0.0, 0.0],
+    "top_from_m": 4.0,
+    "top_amount": 0.45,
+    "top_colour": [0.1, 0.12, 0.05],
+    "lichen_from_m": 2.0,
+    "lichen_to_m": 2000.0,
+    "lichen_amount": 0.03,
+    "lichen_colour": [0.42, 0.25, 0.03],
+    "pale_lichen_amount": 0.16,
+    "pale_lichen_colour": [0.3, 0.32, 0.27],
+    "pale_lichen_from_m": 2.0
+  }
+}

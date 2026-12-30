@@ -1,0 +1,228 @@
+{
+  "doc": "The broken rock of the white limestone, for every place where it lies loose: blocks of 0.8 to 4 m (fresh from a bed, or rounded by rain, one split, one slab leaning) and two outcrops where level beds come out of the ground. The matter, the picture and the skin are the cliff's (rock). Words of a stone: rock_steps.py, loose. old: how round rain has made it; moss: how much more of its head is green; grey: how far the rain has greyed it.",
+  "rock": "white_limestone",
+  "out": "cut/white_loose",
+  "most_triangles": 40000,
+  "blunt": 0.35,
+  "joints_lean_deg": 0.0,
+  "edge": {
+    "reach": 0.03,
+    "reach_z": [-0.3, 4.0],
+    "fade_m": 6.0,
+    "far": 0.06,
+    "hidden": 0.35,
+    "step": 0.5
+  },
+  "weather": {
+    "size_m": 1.6,
+    "facets": [
+      { "size": 1.1, "deep": 0.17, "least": 0.5 },
+      { "size": 0.42, "deep": 0.05, "least": 0.08 },
+      { "size": 0.16, "deep": 0.012, "least": 0.0 }
+    ],
+    "broken": [0.45, 0.62, 2.2],
+    "cracks": { "cell": [1.4, 2.4], "deep": 0.05, "wide": 0.012, "share": 0.5 },
+    "runnels": { "size": 0.22, "long": 0.12, "deep": 0.02 },
+    "pits": { "size": 0.22, "deep": 0.016, "crown": 0.2 },
+    "chips": { "size_m": 0.45, "deep": 0.08, "round_m": 0.008 },
+    "hollows": 0.02,
+    "swell": 0.0
+  },
+  "broad": { "deep_m": 0.05 },
+  "pieces": [
+    {
+      "name": "white_loose_a",
+      "seed": 311,
+      "wide_m": 2.4,
+      "most_triangles": 32000,
+      "loose": [
+        {
+          "size": [2.3, 1.7, 1.35],
+          "at": [0, 0, 0.42],
+          "turn": 12,
+          "tilt": 13,
+          "rises": -7,
+          "sides": 5,
+          "breaks": 5
+        }
+      ]
+    },
+    {
+      "name": "white_loose_b",
+      "seed": 322,
+      "wide_m": 1.2,
+      "most_triangles": 20000,
+      "loose": [
+        {
+          "size": [1.15, 0.9, 0.7],
+          "at": [0, 0, 0.2],
+          "turn": -20,
+          "tilt": -16,
+          "rises": 9,
+          "sides": 4,
+          "breaks": 4
+        }
+      ]
+    },
+    {
+      "name": "white_loose_c",
+      "seed": 333,
+      "wide_m": 3.0,
+      "most_triangles": 40000,
+      "moss": 0.16,
+      "grey": 0.45,
+      "carved": 0.6,
+      "loose": [
+        {
+          "size": [3.0, 2.3, 1.75],
+          "at": [0, 0, 0.45],
+          "turn": 30,
+          "tilt": 5,
+          "rises": 4,
+          "sides": 6,
+          "breaks": 7,
+          "old": 0.8
+        }
+      ]
+    },
+    {
+      "name": "white_loose_d",
+      "seed": 344,
+      "wide_m": 1.7,
+      "most_triangles": 24000,
+      "moss": 0.16,
+      "grey": 0.45,
+      "carved": 0.6,
+      "loose": [
+        {
+          "size": [1.7, 1.25, 1.0],
+          "at": [0, 0, 0.26],
+          "turn": -40,
+          "tilt": -6,
+          "rises": 6,
+          "sides": 6,
+          "breaks": 6,
+          "old": 0.9
+        }
+      ]
+    },
+    {
+      "name": "white_loose_split_a",
+      "seed": 355,
+      "wide_m": 4.0,
+      "most_triangles": 52000,
+      "moss": 0.1,
+      "grey": 0.4,
+      "loose": [
+        {
+          "size": [3.7, 2.5, 2.1],
+          "at": [0, 0, 0.62],
+          "turn": 8,
+          "tilt": 4,
+          "rises": -5,
+          "sides": 5,
+          "breaks": 6,
+          "old": 0.35,
+          "split": [0.08, 0.34, 9]
+        }
+      ]
+    },
+    {
+      "name": "white_loose_slab_a",
+      "seed": 366,
+      "wide_m": 3.6,
+      "most_triangles": 44000,
+      "loose": [
+        {
+          "size": [3.4, 2.5, 0.55],
+          "at": [0.1, 0, 0.75],
+          "turn": 6,
+          "tilt": 31,
+          "rises": 5,
+          "sides": 5,
+          "breaks": 3
+        },
+        {
+          "size": [1.5, 1.2, 1.1],
+          "at": [0.5, 0.95, 0.3],
+          "turn": 35,
+          "tilt": -5,
+          "rises": 8,
+          "sides": 5,
+          "breaks": 4
+        },
+        {
+          "size": [0.8, 0.6, 0.45],
+          "at": [-1.3, -1.35, 0.1],
+          "turn": 70,
+          "tilt": 12,
+          "sides": 4,
+          "breaks": 3
+        }
+      ]
+    },
+    {
+      "name": "white_outcrop_a",
+      "seed": 377,
+      "wide_m": 7.5,
+      "most_triangles": 60000,
+      "moss": 0.12,
+      "grey": 0.4,
+      "loose": [
+        {
+          "bed": [-1.4, 0.75],
+          "x": [-3.7, 3.7],
+          "y": [-2.3, 2.2],
+          "blocks": 3,
+          "old": 0.22
+        },
+        {
+          "bed": [0.7, 1.45],
+          "x": [-3.1, 2.7],
+          "y": [-1.1, 2.1],
+          "blocks": 3,
+          "old": 0.18
+        },
+        {
+          "bed": [1.4, 2.15],
+          "x": [-0.9, 2.2],
+          "y": [0.2, 2.0],
+          "blocks": 1,
+          "old": 0.3
+        }
+      ]
+    },
+    {
+      "name": "white_outcrop_b",
+      "seed": 388,
+      "wide_m": 4.8,
+      "most_triangles": 50000,
+      "moss": 0.12,
+      "grey": 0.4,
+      "loose": [
+        {
+          "bed": [-1.4, 0.55],
+          "x": [-2.4, 2.4],
+          "y": [-1.6, 1.7],
+          "blocks": 2,
+          "old": 0.25
+        },
+        {
+          "bed": [0.5, 1.4],
+          "x": [-1.9, 1.3],
+          "y": [-0.6, 1.6],
+          "blocks": 2,
+          "old": 0.2
+        },
+        {
+          "size": [1.1, 0.8, 0.6],
+          "at": [1.9, -1.9, 0.12],
+          "turn": 25,
+          "tilt": 14,
+          "sides": 5,
+          "breaks": 4
+        }
+      ]
+    }
+  ]
+}

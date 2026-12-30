@@ -1,0 +1,68 @@
+{
+  "doc": "AN ARCH AS MASSES, AN EXAMPLE TO FILL: an arch is read in its own ground, so its files are yours and none is here. 1. arch_body.py reads the place, the ground and the storeys laid beside it, and writes the mass. 2. arch_cut.py <rock> <this family> says its blocks and parts, in seconds. 3. hew.py <rock> <this family>.<part> cuts one part, as a storey. Paths start from places.py's DATA. body: place (it is said zone): a .json whose \"front\" holds bedding, joints and arches, the request; arch: its id there; ground: an .npz with height_cm, one height a metre, rows from south to north; corner: east and north of its first cell; storeys: the pieces laid there, [{id, piece, location, yaw, pitch, scale}]; laid: east and north of their origin; pieces, skins: the folder of their .glb; mass: what arch_body.py wrote; beside: the family of those storeys. parts: along the arch's line, up from the ground, on which side of it; a block goes whole to the first part that takes its middle, so a part ends on joints and beds. A part with foot is the heap at one of its legs. tris_m2: triangles a square metre, near where one stands and far. eyes, men: where body_views.py looks from and where a man stands, metres of the world.",
+  "rock": "white_limestone",
+  "out": "cut/arch",
+  "foot_m": 3.0,
+  "body": {
+    "zone": "arch/place.json",
+    "arch": "my_arch",
+    "ground": "arch/ground.npz",
+    "corner": [0, 0],
+    "storeys": "arch/laid.json",
+    "laid": [0, 0],
+    "pieces": "cut/white_storey",
+    "skins": "cut/white_storey",
+    "mass": "cut/arch/my_arch.json",
+    "beside": "white_storey"
+  },
+  "men": [[60, 40]],
+  "eyes": {
+    "foot_60": { "at": [60, 100, 1.75], "to": [60, 40, 20], "lens": 17 }
+  },
+  "tris_m2": { "near": 235, "far": 70 },
+  "parts": [
+    {
+      "name": "right_seam",
+      "side": "right",
+      "along": [-99, 22],
+      "up": [-99, 99]
+    },
+    { "name": "crown", "along": [38, 74], "up": [42, 99] },
+    {
+      "name": "left_seam",
+      "side": "left",
+      "along": [-99, 18],
+      "up": [-99, 99]
+    },
+    {
+      "name": "right_leg",
+      "side": "right",
+      "along": [22, 56],
+      "up": [-99, 99]
+    },
+    { "name": "left_leg", "side": "left", "along": [18, 56], "up": [-99, 99] },
+    { "name": "far", "along": [56, 999], "up": [-99, 99] },
+    {
+      "name": "foot_near",
+      "heap": true,
+      "foot": 0,
+      "seed": 2231,
+      "carved": 0.5,
+      "most_triangles": 480000,
+      "fallen": {
+        "cover_m": 0.8,
+        "sizes_m": [
+          [4.5, 7.0, 7, -1],
+          [2.4, 4.4, 46, -1],
+          [1.5, 2.6, 0, -1],
+          [3.4, 5.6, 16, 0.1],
+          [1.8, 3.2, 46, 0.35],
+          [0.9, 1.8, 90, 0.6],
+          [0.5, 1.0, 110, 0.85]
+        ],
+        "sink_m": 0.3,
+        "fresh": 0.2
+      }
+    }
+  ]
+}

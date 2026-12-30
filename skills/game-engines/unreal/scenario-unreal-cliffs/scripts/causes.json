@@ -1,0 +1,578 @@
+{
+  "doc": "WHERE A FORM HAS A CAUSE: each form of a wall, what makes it, what must be measured on the ground before it is allowed, how large it may be, the rocks it never stands in. True anywhere: no place and no rock's number is here (the rocks: cutter/rocks.json). Read by causes.py, which holds the measures and knows no form by name. at: what is asked, a stretch of wall (wall), a narrow of a high ground (neck), a mass alone in the water (isle), a river that leaves its bed for a lower one (fall): its cause also says its kind, and the first cause of the list that holds is the one told. causes: one is enough; needs: all of them, [measure, at least or at most, bound, what the place would need]. size: [measure, share of it, least, most, and a measure it never passes, if any]. strength: of two places nearer than apart_m the stronger stands, the other is calm wall. lip: a piece may stand out over the void there, its lip between these two heights, [measure, metres over it]; a form with none leans nowhere. follows: the measure that runs on along its stretch, and the step that ends it. The bounds are orders of size, each with its reason; none is measured on a true coast yet.",
+  "read": {
+    "doc": "How the ground is read. fetch_m: open water before a wave is one (a cove is closed at less); rays_deg: how often it is looked for; splash_m: how high the sea works on a foot; sun_deg: where the sun stands at noon, 0 north, 90 east (the table's own word rules); plan_m: over what length a wall is said to come forward or go back; high_ground: metres over which a ground is a mass and not a skerry; blade_m: a ground narrower than this is a blade; weak_out_m: a bed of the rock's ladder that stands back by this and more is weak; weak_least_m: from this thickness; step_m: a station of the wall each so many metres; fall_deg: a river's bed steeper than this falls and no longer runs, fall_m the least drop of a fall, step_least_m of one of its steps; clear_m: how far rock stands clear of falling water on each side (a flank nearer walls the water up); spray_up_m: how high over its basin a fall still eats a weak bed, the reach of a brow. All five are chosen.",
+    "fetch_m": 600,
+    "rays_deg": 10,
+    "splash_m": 3.0,
+    "sun_deg": 180,
+    "plan_m": 45,
+    "high_ground": 12,
+    "blade_m": 26,
+    "weak_out_m": -0.4,
+    "weak_least_m": 0.35,
+    "step_m": 4.0,
+    "fall_deg": 50,
+    "fall_m": 2.0,
+    "step_least_m": 1.0,
+    "clear_m": 1.5,
+    "spray_up_m": 12.0
+  },
+  "measures": {
+    "rise_m": "the wall's height, foot to head",
+    "strand_m": "ground between the water and the wall's splash line",
+    "open_deg": "degrees of open water before it",
+    "attack": "what the waves bring: the open water it faces, more on a nose (waves turn toward it), less in a hollow; 1 is a straight wall open on every side",
+    "nose_m": "how far the wall stands forward of the wall about it",
+    "hollow_m": "how far the wall goes back",
+    "river_m": "metres from the foot to the river's edge",
+    "river_rise_m": "the river's level over the foot",
+    "bend": "the river's width over the radius of its bend, over 0 on the outer bank",
+    "drain_m2": "ground whose rain comes down here",
+    "rim_low_m": "how far the rim goes down here, under the rim beside",
+    "joint_off_deg": "degrees between the nearest joint and the way into the wall",
+    "water_m": "the level of the water that works here",
+    "weak_m": "the height of that weak bed",
+    "weak_up_m": "the first weak bed that carries a hard one, metres over the foot's water",
+    "weak_on_wall": "a named weak bed with a hard one over it crosses this wall",
+    "hard_m": "the hard bed over it",
+    "vault_m": "seven tenths of the hard bed over it: the highest a hollow in it may be",
+    "roof_m": "what the rock left over an alcove bears: no deeper, the cutter refuses it",
+    "lean_m": "what that bed bears before it breaks",
+    "behind_m": "rock behind the wall, at half its height",
+    "shade": "1 with its back to the sun, 0 before it",
+    "heap_m": "height of the broken rock at its foot",
+    "heap_deg": "slope of that heap",
+    "reach_m": "how far it goes along the wall",
+    "neck_m": "width of the narrow",
+    "high_m": "height of its top over the water",
+    "void_sides": "sides that fall to the water within the wall's own spread",
+    "far_wide": "the far mass's width over the narrow's",
+    "far_share": "the far mass's least side over its height",
+    "heads_off_m": "metres its two heads differ by, more than the dip of the beds",
+    "off_m": "metres to the land it was part of",
+    "tall_share": "its height over that land's",
+    "wide_m": "its width",
+    "drop_m": "how far the water comes down, all its steps",
+    "flow_m3_s": "what the river carries",
+    "steps": "how many times it falls before it runs again",
+    "main_m": "metres from its foot to another river",
+    "main_share": "that river's width over its own",
+    "arms": "how many falls the river makes side by side",
+    "blade_m": "the rock between its two arms",
+    "start_under_m": "how far under the ground behind it the river comes to light",
+    "land_share": "land in the 80 m about that shore: half is a straight coast, less a point",
+    "line_off_deg": "degrees between its line and the point's own"
+  },
+  "forms": {
+    "notch": {
+      "is": "a level cut at the foot, a roof over it",
+      "at": "wall",
+      "lip": [
+        ["water_m", 0],
+        ["water_m", 6]
+      ],
+      "never": ["sand", "peat_mud"],
+      "causes": [
+        {
+          "by": "sea",
+          "says": "waves reach this foot over open water, and turn toward a nose",
+          "needs": [
+            [
+              "strand_m",
+              "at most",
+              4,
+              "water that touches the wall: a strand or a heap keeps the waves off"
+            ],
+            [
+              "open_deg",
+              "at least",
+              70,
+              "open water before it: this is a sheltered foot"
+            ],
+            [
+              "attack",
+              "at least",
+              0.85,
+              "the full force of the waves: a nose, not a straight wall or a hollow where they spread"
+            ],
+            [
+              "rise_m",
+              "at least",
+              15,
+              "a wall over it: a low bank falls before it is hollowed"
+            ],
+            [
+              "reach_m",
+              "at least",
+              12,
+              "a stretch the waves strike together, three great blocks long"
+            ]
+          ]
+        },
+        {
+          "by": "river",
+          "says": "the river throws its water against its outer bank",
+          "needs": [
+            ["river_m", "at most", 6, "the river at the wall's foot"],
+            [
+              "bend",
+              "at least",
+              0.12,
+              "the outer side of a bend tighter than eight widths of the river"
+            ],
+            [
+              "river_rise_m",
+              "at least",
+              -3,
+              "the river at the level of the foot"
+            ],
+            ["reach_m", "at least", 12, "a stretch the river strikes together"]
+          ]
+        }
+      ],
+      "not_read": [
+        "sand carried by wind (desert): no wind is written on the map"
+      ],
+      "size": {
+        "high_m": ["splash_m", 1.0, 2, 4],
+        "deep_m": ["attack", 3.0, 1.5, 5]
+      },
+      "strength": "attack",
+      "apart_m": 110,
+      "why_apart": "a notch takes the waves' force from the wall beside it: a nose has one, the bays between two have none",
+      "bounded_by": "it dies out where the wall turns from the open water"
+    },
+    "brow": {
+      "is": "a hard bed left out over a soft one that has gone",
+      "at": "wall",
+      "lip": [
+        ["weak_m", -3],
+        ["weak_m", 4]
+      ],
+      "follows": ["weak_m", 2.5],
+      "never": ["chalk", "clay_till", "sand", "peat_mud", "ash_tuff"],
+      "causes": [
+        {
+          "by": "sea under a weak bed",
+          "says": "the waves have brought down what was under this weak bed, and its hard bed still holds",
+          "needs": [
+            [
+              "weak_on_wall",
+              "at least",
+              1,
+              "a named weak bed under a hard one"
+            ],
+            [
+              "weak_up_m",
+              "at most",
+              12,
+              "that bed within the reach of a notch: what stands over 12 m of sound rock has nothing gone from under it"
+            ],
+            ["strand_m", "at most", 4, "water that touches the wall"],
+            [
+              "attack",
+              "at least",
+              1.0,
+              "more than a straight wall takes: the waves turned on a nose"
+            ],
+            ["lean_m", "at least", 1.5, "a hard bed thick enough to stand out"],
+            [
+              "reach_m",
+              "at least",
+              8,
+              "a stretch of that bed the waves strike together"
+            ]
+          ]
+        },
+        {
+          "by": "river under a weak bed",
+          "says": "the outer bank of the river has gone from under this weak bed",
+          "needs": [
+            [
+              "weak_on_wall",
+              "at least",
+              1,
+              "a named weak bed under a hard one"
+            ],
+            [
+              "weak_up_m",
+              "at most",
+              12,
+              "that bed within the reach of the notch"
+            ],
+            ["river_m", "at most", 6, "the river at the wall's foot"],
+            ["bend", "at least", 0.12, "the outer side of a bend"],
+            ["lean_m", "at least", 1.5, "a hard bed thick enough to stand out"],
+            [
+              "reach_m",
+              "at least",
+              8,
+              "a stretch of that bed the river strikes together"
+            ]
+          ]
+        }
+      ],
+      "not_read": [
+        "a weak bed eaten by frost or salt alone: nothing on the map says where"
+      ],
+      "size": {
+        "out_m": ["lean_m", 0.75, 1, 5],
+        "bed_m": ["hard_m", 1.0, 0.5, 12]
+      },
+      "strength": "attack",
+      "apart_m": 110,
+      "why_apart": "it stands over a notch, and there is one of those a nose",
+      "bounded_by": "it stops where that bed goes under or a joint ends it"
+    },
+    "alcove": {
+      "is": "a shallow cave under an arching roof, a spring in its back",
+      "at": "wall",
+      "lip": [
+        ["weak_m", -3],
+        ["weak_m", 20]
+      ],
+      "never": [
+        "slate",
+        "granite",
+        "basalt_columns",
+        "chalk",
+        "clay_till",
+        "sand",
+        "peat_mud",
+        "iron_rock"
+      ],
+      "causes": [
+        {
+          "by": "spring",
+          "says": "rain gathered over a tight bed comes out of the wall on it, in the shade, and unpicks the rock",
+          "needs": [
+            [
+              "weak_on_wall",
+              "at least",
+              1,
+              "a tight bed the water cannot cross"
+            ],
+            [
+              "drain_m2",
+              "at least",
+              40000,
+              "four hectares of ground whose rain comes this way"
+            ],
+            [
+              "shade",
+              "at least",
+              0.5,
+              "a side turned from the sun: elsewhere it dries before it works"
+            ],
+            [
+              "hollow_m",
+              "at least",
+              2,
+              "a wall that already goes back: on a nose no water gathers"
+            ],
+            ["rise_m", "at least", 22, "a great wall to be hollowed"]
+          ]
+        }
+      ],
+      "size": {
+        "high_m": ["rise_m", 0.3, 5, 25, "vault_m"],
+        "deep_m": ["rise_m", 0.15, 3, 15, "roof_m"]
+      },
+      "strength": "drain_m2",
+      "apart_m": 400,
+      "why_apart": "one great spring drains the bed for hundreds of metres, not ten small ones",
+      "bounded_by": "the wet stretch of its bed"
+    },
+    "cave": {
+      "is": "a room the water opened along a joint",
+      "at": "wall",
+      "never": ["clay_till", "sand", "peat_mud", "granite", "ash_tuff"],
+      "causes": [
+        {
+          "by": "sea in a joint",
+          "says": "the waves are driven into a joint that runs into the wall, where the wall already goes back on it",
+          "needs": [
+            ["strand_m", "at most", 4, "water that touches the wall"],
+            ["open_deg", "at least", 60, "open water before it"],
+            [
+              "joint_off_deg",
+              "at most",
+              15,
+              "a joint that leads into the wall"
+            ],
+            [
+              "behind_m",
+              "at least",
+              30,
+              "a mass deep enough to hold a room: through a blade it is an arch, and has an arch's needs"
+            ],
+            [
+              "hollow_m",
+              "at least",
+              5,
+              "an inlet begun on that joint: a joint nothing has opened yet is calm wall"
+            ],
+            ["rise_m", "at least", 22, "a wall over it"],
+            ["reach_m", "at least", 8, "a mouth, not one spot of a wall"]
+          ]
+        }
+      ],
+      "not_read": [
+        "water that dissolves limestone inland: no sink and no spring is written on the map",
+        "a tube of lava: the flows are not written"
+      ],
+      "size": {
+        "high_m": ["weak_up_m", 1.0, 3, 15],
+        "deep_m": ["weak_up_m", 1.8, 5, 30]
+      },
+      "strength": "hollow_m",
+      "apart_m": 200,
+      "why_apart": "the joint most open takes the water; the next one works once that one is a hall",
+      "bounded_by": "the joint, and the bed that roofs it"
+    },
+    "gully": {
+      "is": "a joint opened from the rim by the rain",
+      "at": "wall",
+      "never": ["sand"],
+      "causes": [
+        {
+          "by": "rain on a joint",
+          "says": "the rain of this ground leaves it by this low of the rim, down a joint",
+          "needs": [
+            [
+              "drain_m2",
+              "at least",
+              4000,
+              "near half a hectare of ground whose rain comes this way"
+            ],
+            [
+              "rim_low_m",
+              "at least",
+              1.5,
+              "a low in the rim: here the rim is level and the rain has no reason to choose this place"
+            ],
+            ["joint_off_deg", "at most", 30, "a joint that leads into the wall"]
+          ]
+        }
+      ],
+      "size": { "wide_m": ["rim_low_m", 1.5, 2, 12] },
+      "strength": "drain_m2",
+      "apart_m": 60,
+      "why_apart": "the larger water takes the smaller one's ground",
+      "bounded_by": "the ground it drains"
+    },
+    "scar": {
+      "is": "the hole a fall left, its heap under it",
+      "at": "wall",
+      "never": ["sand", "peat_mud"],
+      "causes": [
+        {
+          "by": "the heap that stands",
+          "says": "broken rock lies at the slope it falls at, against this wall: the wall over it has let go",
+          "needs": [
+            [
+              "heap_m",
+              "at least",
+              7,
+              "a heap at its foot: a scar with none is a lie, unless the sea took it"
+            ],
+            [
+              "heap_deg",
+              "at least",
+              24,
+              "a heap at the slope broken rock lies at"
+            ],
+            [
+              "heap_deg",
+              "at most",
+              42,
+              "a heap, and not the foot of the wall itself"
+            ],
+            ["rise_m", "at least", 22, "a wall over it"],
+            ["reach_m", "at least", 16, "a heap as long as a fall is wide"]
+          ]
+        }
+      ],
+      "size": {
+        "high_m": ["rise_m", 0.6, 8, 45],
+        "heap_m": ["heap_m", 1.0, 3, 40]
+      },
+      "strength": "heap_m",
+      "apart_m": 90,
+      "why_apart": "one fall unloads the wall beside it",
+      "bounded_by": "two joints, and the bed its head stops at"
+    },
+    "stack": {
+      "is": "what is left of a headland, alone in the water",
+      "at": "isle",
+      "never": ["clay_till", "sand", "peat_mud"],
+      "causes": [
+        {
+          "by": "the end of a headland",
+          "says": "it stands off the point of a land it was part of: the same beds, no higher",
+          "needs": [
+            ["off_m", "at most", 170, "a land it was part of, near enough"],
+            [
+              "land_share",
+              "at most",
+              0.48,
+              "a land that comes forward there: off a bay nothing says it went on this far"
+            ],
+            ["line_off_deg", "at most", 50, "the headland's own line"],
+            [
+              "tall_share",
+              "at most",
+              1.05,
+              "a top no higher than the land it came from"
+            ],
+            ["open_deg", "at least", 60, "open water: a stack is cut by waves"]
+          ]
+        }
+      ],
+      "size": {
+        "high_m": ["high_m", 1.0, 3, 120],
+        "wide_m": ["wide_m", 1.0, 3, 120]
+      },
+      "strength": "high_m",
+      "apart_m": 0,
+      "why_apart": "each stands already",
+      "bounded_by": "what is left of the blade"
+    },
+    "arch": {
+      "is": "what is left of a wall something went through",
+      "at": "neck",
+      "never": ["clay_till", "sand", "peat_mud", "chalk", "ash_tuff"],
+      "causes": [
+        {
+          "by": "sea through a headland",
+          "says": "a blade with the sea on both sides ends in a mass of the same table: the waves went through on its joint",
+          "needs": [
+            ["void_sides", "at least", 2, "the sea on both sides of a narrow"],
+            [
+              "neck_m",
+              "at most",
+              26,
+              "a blade: this is a table the waves have not worn through"
+            ],
+            ["neck_m", "at least", 6, "rock enough to carry a roof"],
+            ["high_m", "at least", 22, "height for an opening and its roof"],
+            ["open_deg", "at least", 70, "open water on one side at least"],
+            [
+              "far_wide",
+              "at least",
+              1.4,
+              "a second anchor: past the narrow there is only the blade's own end"
+            ],
+            [
+              "far_share",
+              "at least",
+              0.3,
+              "a far mass, not a leg: at least a third of its height each way"
+            ],
+            [
+              "heads_off_m",
+              "at most",
+              5,
+              "two heads of one height, but for the dip"
+            ],
+            ["joint_off_deg", "at most", 40, "a joint that crosses the narrow"]
+          ]
+        }
+      ],
+      "not_read": [
+        "a loop of a river that nearly meets itself: read once a river is written round a neck",
+        "a cave whose roof fell, an alcove that parted: no hollow is written on the map"
+      ],
+      "size": {
+        "high_m": ["high_m", 0.6, 8, 60],
+        "wide_m": ["neck_m", 1.6, 6, 45]
+      },
+      "strength": "high_m",
+      "apart_m": 600,
+      "why_apart": "it stays exceptional: one or two in a region, named on the map",
+      "bounded_by": "its two anchors, and what the rock bears"
+    },
+    "fall": {
+      "is": "a river that leaves its bed for a lower one: its lip, what is behind the water, its basin",
+      "at": "fall",
+      "never": ["sand", "peat_mud"],
+      "causes": [
+        {
+          "by": "spring in the wall",
+          "kind": "springs",
+          "says": "rain gathered over a tight bed comes to light in the face itself, and falls from there",
+          "needs": [
+            [
+              "start_under_m",
+              "at least",
+              5,
+              "a river that starts in the wall, well under its rim"
+            ]
+          ]
+        },
+        {
+          "by": "river parted by a blade",
+          "kind": "two arms",
+          "says": "the river meets a mass that holds, parts, and falls on both sides of it",
+          "needs": [
+            [
+              "arms",
+              "at least",
+              2,
+              "a river that parts over the brink: its two arms written as two lines that share their upper part"
+            ],
+            ["blade_m", "at most", 60, "arms near enough to be one fall"]
+          ]
+        },
+        {
+          "by": "beds in steps",
+          "kind": "stair",
+          "says": "each hard bed holds a lip, each soft one over it is worn back to a tread: a pool on each",
+          "needs": [["steps", "at least", 2, "treads between its drops"]]
+        },
+        {
+          "by": "deeper valley beside it",
+          "kind": "hanging valley",
+          "says": "the larger river, or its ice, cut its valley faster than this one could follow",
+          "needs": [
+            ["main_m", "at most", 60, "a larger river at its foot"],
+            ["main_share", "at least", 1.8, "a river much wider than itself"]
+          ]
+        },
+        {
+          "by": "hard bed over a soft one",
+          "kind": "veil over a brow",
+          "says": "the water and its spray eat the weak bed under the lip, and the hard bed is left out: the fall goes back by falls of rock",
+          "needs": [
+            [
+              "weak_on_wall",
+              "at least",
+              1,
+              "a named weak bed under a hard one, in the height of the fall"
+            ],
+            ["weak_up_m", "at most", 12, "that bed within reach of the spray"],
+            ["lean_m", "at least", 1.0, "a hard bed thick enough to stand out"]
+          ]
+        },
+        {
+          "by": "hard bed alone",
+          "kind": "veil",
+          "says": "the river has not worn this rock down as fast as what is below it: the water keeps to the face, and there is nothing behind it",
+          "needs": [["drop_m", "at least", 2, "a drop"]]
+        }
+      ],
+      "not_read": [
+        "what fell in a landslide and holds the river back; a fault; ice"
+      ],
+      "size": {
+        "high_m": ["drop_m", 1.0, 1, 400],
+        "wide_m": ["wide_m", 1.0, 0.3, 400]
+      },
+      "strength": "drop_m",
+      "apart_m": 12,
+      "why_apart": "nearer, they are the steps of one fall, or its two arms",
+      "bounded_by": "the river's own banks"
+    }
+  }
+}

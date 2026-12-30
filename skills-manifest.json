@@ -1508,6 +1508,14 @@
       "scenarioAgent": false
     },
     {
+      "name": "scenario-unreal-cliffs",
+      "description": "Use when a rock wall must be made for Unreal Engine, in any rock and any form: a sea cliff, a gorge or canyon wall, a crag, a brow, a hollow, a natural arch, the rock of a waterfall, a natural cave, its rooms and shaft, the heap at a wall's foot, loose stones. Also when rock looks like modeling clay, concrete, crumpled paper, brickwork or paving; when its beds are even bands; when the same piece is known again along a wall; when an arch looks put down or a hollow has no reason; when a cliff reads well far off and dies at 3 m; when a piece takes too long, too much memory or too many triangles. Covers the geology, the cause of each form, the rock's data, the cutting, the colors, the laying, the ledges a plant can take, the judging. For the map and its relief use scenario-unreal-cartography; for dressed stone scenario-unreal-stone; ruins scenario-unreal-ruins; the composition of a place scenario-unreal-sites.",
+      "group": "Expert tools: Unreal Engine",
+      "path": "skills/game-engines/unreal/scenario-unreal-cliffs",
+      "expert": true,
+      "scenarioAgent": false
+    },
+    {
       "name": "scenario-unreal-fantasy-trees",
       "description": "Use when a fantasy tree in Unreal Engine needs sculpted roots, a trunk or a silhouette beyond native Procedural Vegetation Editor (PVE) growth, or when diagnosing branch grafts, bark seams or Nanite breakup in a hybrid tree. Excludes forest distribution and routine foliage placement.",
       "group": "Expert tools: Unreal Engine",
