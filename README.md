@@ -143,6 +143,17 @@ through the Scenario MCP.
 npx skills add scenario-labs/skills --skill scenario scenario-inspiration scenario-image scenario-multi-reference scenario-product-shots scenario-brand-kit scenario-image-editing scenario-image-segmentation scenario-text-overlay scenario-storyboards scenario-comic-creator scenario-mangaka scenario-game-assets scenario-sprite-animation scenario-side-view-game-kit scenario-blender-2d-animation scenario-textures scenario-skyboxes scenario-3d scenario-video-to-motion scenario-patina-retexture scenario-orbit-views scenario-walkable-room scenario-playable-ads scenario-video scenario-video-editing scenario-video-segmentation scenario-video-color-grade scenario-seedance-music-video scenario-kinetic-music-video scenario-chatgpt-pet-create scenario-chatgpt-pet-update scenario-seedance-storyboard scenario-seedance-drafts scenario-happywan-films scenario-video-ads scenario-game-ua-ads scenario-ugc scenario-fan-cam scenario-reel-recast scenario-audio scenario-video-assembly scenario-motion-loops scenario-kinetic-film scenario-caption-studio scenario-consistency scenario-identity-library scenario-model-training scenario-asset-analysis scenario-quality-gate scenario-refine-loop scenario-model-comparison scenario-delete-restore scenario-formats scenario-workflows scenario-workflow-authoring scenario-moderation scenario-report scenario-team-admin scenario-admin-analytics scenario-task-tracking scenario-gpt-image scenario-mai-image scenario-seedream scenario-gemini-image scenario-reve scenario-ideogram scenario-grok-imagine-image scenario-luma-image scenario-minimax-video scenario-gemini-omni scenario-grok-imagine-video scenario-veo scenario-seedance scenario-kling scenario-vidu scenario-wan scenario-runway scenario-luma-video scenario-mischief scenario-magi scenario-minimax-music scenario-elevenlabs scenario-ace-step scenario-sonilo scenario-meshy scenario-rodin scenario-sparc3d scenario-3d-worlds scenario-ad-variants scenario-thumbnails scenario-audio-studio scenario-gemini-tts scenario-heygen-voice scenario-lyria scenario-minimax-speech scenario-qwen-tts scenario-seed-audio scenario-flux-video scenario-ltx scenario-ltx-editing scenario-pixverse scenario-pruna-video scenario-heygen-video scenario-sync-labs scenario-veed scenario-viggle-video scenario-muse-video scenario-flux-image scenario-bria scenario-kling-image scenario-krea scenario-minimax-image scenario-muse-image scenario-phota scenario-pruna-image scenario-qwen-image scenario-recraft scenario-retro-diffusion scenario-riverflow scenario-wan-image scenario-z-image scenario-patina scenario-rigging scenario-lipsync-avatars scenario-descript scenario-3d-builder scenario-hunyuan-3d scenario-tripo scenario-trellis scenario-sam-3d scenario-sperid scenario-cartwheel scenario-uthana scenario-viggle-3d
 ```
 
+**From an AI agent.** The installer shows agents no menu: without `--skill`, it installs every skill
+in this repository, expert tools included. Start with the `scenario` skill, then add the ones the
+task needs by name, or use a role command from [INSTALL.md](INSTALL.md).
+
+```bash
+npx skills add scenario-labs/skills --skill scenario
+```
+
+If the installer stops on a security audit, show the user the finding and let them decide. Do not
+add `--yes` or `--bypass-audit` on your own.
+
 **By role or goal.** [INSTALL.md](INSTALL.md) groups the skills by job, from 2D artist to producer,
 and by outcome, from game art to ChatGPT pets, with one command each.
 
@@ -205,6 +216,9 @@ The menu's topic groups cannot be selected from the command line: the CLI matche
 exact skill names only, and a group flag is an open request upstream
 ([vercel-labs/skills#992](https://github.com/vercel-labs/skills/issues/992)). From a script or CI,
 run the default command above or a role command from INSTALL.md with `-y`, which skips every prompt.
+`-y` also accepts skills that the security audits on
+[skills.sh](https://www.skills.sh/scenario-labs/skills) rate critical, so review those ratings
+first.
 
 The Scenario skills need the Scenario MCP server connected:
 
