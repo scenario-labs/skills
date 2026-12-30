@@ -1125,7 +1125,7 @@
     },
     {
       "name": "scenario-hunyuan-3d",
-      "description": "Use when turning images into 3D meshes or finishing a mesh with Tencent Hunyuan 3D models on Scenario via MCP: image-to-3D from one image or eight named views, low-poly meshes to a triangle budget, geometry-only or PBR output, 8K textures, retopology, UV unwrapping, splitting a mesh into parts, texturing a mesh from a reference image. Keywords: Hunyuan 3D, Hy3D 3.6, 3.1 Pro, Multiview, Polygen Flash 3.0, Hy Polygen, Hunyuan 3D Texture 3.6, UV 3.0, Hy3D Part, GLB.",
+      "description": "Use when turning images into 3D meshes or finishing a mesh with Tencent Hunyuan 3D models on Scenario via MCP: image-to-3D from one image or eight named views, low-poly meshes to a triangle budget, geometry-only or PBR output, 8K textures, retopology, UV unwrapping, splitting a mesh into parts, texturing a mesh from a reference image. Keywords: Hunyuan 3D, Hy3D 3.6, 3.1 Pro, Multiview, Polygen Flash 3.0, Polygen Mesh 3.0, Hunyuan 3D Texture 3.6, UV 3.0, Hy3D Part, GLB.",
       "group": "3D model families",
       "path": "skills/scenario-hunyuan-3d",
       "expert": false,

@@ -1,6 +1,6 @@
 ---
 name: scenario-hunyuan-3d
-description: "Use when turning images into 3D meshes or finishing a mesh with Tencent Hunyuan 3D models on Scenario via MCP: image-to-3D from one image or eight named views, low-poly meshes to a triangle budget, geometry-only or PBR output, 8K textures, retopology, UV unwrapping, splitting a mesh into parts, texturing a mesh from a reference image. Keywords: Hunyuan 3D, Hy3D 3.6, 3.1 Pro, Multiview, Polygen Flash 3.0, Hy Polygen, Hunyuan 3D Texture 3.6, UV 3.0, Hy3D Part, GLB."
+description: "Use when turning images into 3D meshes or finishing a mesh with Tencent Hunyuan 3D models on Scenario via MCP: image-to-3D from one image or eight named views, low-poly meshes to a triangle budget, geometry-only or PBR output, 8K textures, retopology, UV unwrapping, splitting a mesh into parts, texturing a mesh from a reference image. Keywords: Hunyuan 3D, Hy3D 3.6, 3.1 Pro, Multiview, Polygen Flash 3.0, Polygen Mesh 3.0, Hunyuan 3D Texture 3.6, UV 3.0, Hy3D Part, GLB."
 license: MIT
 ---
 
@@ -8,22 +8,22 @@ license: MIT
 
 ## Overview
 
-Hunyuan 3D on Scenario is a set of image-to-3D generators plus five mesh tools. Every generator
+Hunyuan 3D on Scenario is a set of image-to-3D generators plus four mesh tools. Every generator
 needs an image, and no member reads a prompt. No member rigs or animates. Each stage is its own
 `model_run`, and a tool takes the 3D asset id an earlier stage returned.
 
-| Job                          | Member                | Input that triggers it                  |
-| ---------------------------- | --------------------- | --------------------------------------- |
-| One image to a textured mesh | Hy3D 3.6              | `image`                                 |
-| Several views to one mesh    | Hy3D 3.6 (Multiview)  | `frontImage` plus any named view slot   |
-| One image to a low-poly mesh | Polygen Flash 3.0     | `image`, `faceCount`, `polygonType`     |
-| Dense mesh without texture   | Hy3D generators       | `generateType: "Geometry"`              |
-| PBR materials                | Hy3D generators       | `enablePbr: true`                       |
-| Flat albedo or lit texture   | Hy3D 3.6              | `bakeLighting` (off returns the albedo) |
-| Lighter version of a mesh    | Hy Polygen 1.5        | `file3d`, `faceLevel`, `polygonType`    |
-| New UV layout                | UV 3.0, UV Unwrapping | `file3d`                                |
-| One mesh to separate parts   | Part                  | `mesh`                                  |
-| New texture, geometry kept   | Texture 3.6           | `file3d` plus one reference `image`     |
+| Job                          | Member               | Input that triggers it                  |
+| ---------------------------- | -------------------- | --------------------------------------- |
+| One image to a textured mesh | Hy3D 3.6             | `image`                                 |
+| Several views to one mesh    | Hy3D 3.6 (Multiview) | `frontImage` plus any named view slot   |
+| One image to a low-poly mesh | Polygen Flash 3.0    | `image`, `faceCount`, `polygonType`     |
+| Dense mesh without texture   | Hy3D generators      | `generateType: "Geometry"`              |
+| PBR materials                | Hy3D generators      | `enablePbr: true`                       |
+| Flat albedo or lit texture   | Hy3D 3.6             | `bakeLighting` (off returns the albedo) |
+| Lighter version of a mesh    | Polygen Mesh 3.0     | `file3d`, `faceCount`, `polygonType`    |
+| New UV layout                | UV 3.0               | `file3d`                                |
+| One mesh to separate parts   | Part                 | `mesh`                                  |
+| New texture, geometry kept   | Texture 3.6          | `file3d` plus one reference `image`     |
 
 Members rotate: read them off `recommend` and `model_schema_get`, never from memory. Connection and
 the core loop: see the `scenario` skill; viewer, capture and engine import: the `scenario-3d` skill.
@@ -38,17 +38,16 @@ task's budget or count, else report the price and stop.
 
 Names from the live schema, caps at authoring time:
 
-| Member                        | Core input                      | Watch for                                                |
-| ----------------------------- | ------------------------------- | -------------------------------------------------------- |
-| Hy3D 3.6                      | `image`                         | `faceCount` 40,000 to 2,000,000, `faceStrictMode`        |
-| Hy3D 3.6 (Multiview)          | `frontImage` + 7 optional slots | same, plus `aoStrength`                                  |
-| Hy3D 3.1 Pro, and (Multiview) | same inputs                     | previous generation: no texture settings, no strict mode |
-| Hunyuan 3D Polygen Flash 3.0  | `image` (10 MB)                 | `faceCount` 100 to 60,000 triangles; no texture, no UVs  |
-| Hy Polygen 1.5                | `file3d` (GLB or OBJ, 200 MB)   | three `faceLevel` values, no numeric target              |
-| Hunyuan 3D UV 3.0             | `file3d` (FBX, OBJ, GLB)        | meshes up to about 20,000 faces; returns FBX and OBJ     |
-| Tencent UV Unwrapping         | `file3d`                        | 30,000 faces at most, no setting                         |
-| Hunyuan 3D Texture 3.6        | `file3d` (GLB or OBJ) + `image` | FBX refused; `textureResolution` 2k or 4k                |
-| Hy3D Part                     | `mesh` (GLB)                    | automatic split; `postprocessingThreshold`, `seed`       |
+| Member                        | Core input                       | Watch for                                                  |
+| ----------------------------- | -------------------------------- | ---------------------------------------------------------- |
+| Hy3D 3.6                      | `image`                          | `faceCount` 40,000 to 2,000,000, `faceStrictMode`          |
+| Hy3D 3.6 (Multiview)          | `frontImage` + 7 optional slots  | same, plus `aoStrength`                                    |
+| Hy3D 3.1 Pro, and (Multiview) | same inputs                      | previous generation: no texture settings, no strict mode   |
+| Hunyuan 3D Polygen Flash 3.0  | `image` (10 MB)                  | `faceCount` 100 to 60,000 triangles; no texture, no UVs    |
+| Hunyuan 3D Polygen Mesh 3.0   | `file3d` (GLB, OBJ, FBX, 200 MB) | `faceCount` 100 to 60,000 triangles; quads in the OBJ only |
+| Hunyuan 3D UV 3.0             | `file3d` (FBX, OBJ, GLB)         | meshes up to about 20,000 faces; returns FBX and OBJ       |
+| Hunyuan 3D Texture 3.6        | `file3d` (GLB or OBJ) + `image`  | FBX refused; `textureResolution` 2k or 4k                  |
+| Hy3D Part                     | `mesh` (GLB)                     | automatic split; `postprocessingThreshold`, `seed`         |
 
 - The view slots are `frontImage`, `leftImage`, `rightImage`, `backImage`, `topImage`,
   `bottomImage`, `leftFrontImage`, `rightFrontImage`. Only the front is required.
@@ -93,7 +92,7 @@ With no prompt and no seed, the picture decides the mesh. Prepare it before any 
   ceiling (seen on the previous generation). Props and buildings between 50,000 and 400,000 faces
   with PBR, reduced downstream, are a reasonable start (check the first output).
 - `generateType: "Geometry"` skips the texture. Use it to judge shape, to print, or when the mesh
-  goes to Polygen next. The texture settings below then do nothing.
+  goes to Polygen Mesh next. The texture settings below then do nothing.
 - `enablePbr` is off by default. With it on, check metallic under the destination's lighting: it can
   come back too high (seen on the previous generation).
 - Current generation only: `textureResolution` (`2k`, `4k`, `8k`), `textureFormat`,
@@ -108,25 +107,24 @@ For a textured low-poly prop, go straight from the low-poly mesh to Texture 3.6:
 UVs. The UV tools have face ceilings below the Hy3D floor, and serve when the layout itself is the
 deliverable.
 
-- From an image, start with Polygen Flash 3.0. From an existing dense mesh, reduce with Hy Polygen
-  1.5.
-- One Polygen Flash run asked for 8,000 triangles returned 6,776: one mesh with 97 loose parts, no
-  UVs, no material.
-- Hy Polygen 1.5 takes a GLB or OBJ from anywhere. `faceLevel` reads `high` for the least reduction
-  and `low` for the most. `polygonType: "quadrilateral"` returns a triangle and quad mix, not pure
-  quads.
-- One Polygen run at `medium` returned about 17,000 faces from a mesh of 1.4 million, with no UVs
-  and no material. A second run at `low` on a 389,890-face untextured dragon returned 21,349 faces
-  (GLB, plus the same mesh as OBJ), no UVs, no material, and the same size with the X and Z axes
-  swapped. It took about 21 minutes. Plan for a bare mesh: generate `Geometry` before it, texture
-  after it.
-- Polygen has no detail bake. The reduced mesh looks smoother than its source until normals are
-  baked in a 3D application.
-- UV 3.0 suits up to about 20,000 faces, and UV Unwrapping refuses a mesh above 30,000. Check
-  `properties.faceCount` first.
+- From an image, start with Polygen Flash 3.0. From an existing dense mesh, reduce with Polygen Mesh
+  3.0.
+- One Polygen Flash run asked for 8,000 triangles returned 6,776, no UVs, no material.
+- Polygen Mesh 3.0 returns a GLB plus an OBJ with no UVs, material or texture: generate `Geometry`
+  before it, texture after it. `keepPlacement` (on by default) keeps the source's size and position.
+- With `polygonType: "quadrilateral"`, take the OBJ: the GLB holds the same mesh in triangles. Some
+  triangles stay: quads were 39 to 96 percent of the OBJ faces over 11 runs.
+- `faceCount` is approximate, in triangles. Over 26 runs, targets of 12,000 and up landed 2 to 30
+  percent over, and 3,000 returned 1,766. Ask under a hard cap.
+- A low target can open holes in a dense organic shape: a golem at 3,000 did. Check every side.
+- Two sources of about 4.9 million faces failed with an internal error, under the size cap. Sources
+  up to 2 million worked: reduce a denser one first.
+- It has no detail bake: the mesh looks smoother than its source until normals are baked in a 3D
+  application.
+- UV 3.0 suits up to about 20,000 faces: check `properties.faceCount`. Above that, use Tripo Smart
+  UV (`scenario-tripo`), up to 80,000 triangles.
 - UV 3.0 can change the triangle count: 6,776 in, 6,764 out on one run. When the mesh must not
   change, compare triangles and bounding box with the source before delivery.
-- Pick UV 3.0 when the layout image is wanted. UV Unwrapping documents no layout image.
 - UV 3.0 returns an FBX, OBJ files and layout images, no GLB. Its OBJ failed twice in Texture 3.6
   with an error that named the image, while the low-poly GLB worked. Treat its output as final, or
   texture it in a 3D application.
@@ -161,7 +159,7 @@ Hard limits that send a job elsewhere:
 1. `recommend` with `capability="img23d"` and the need (one concept image of a prop, game budget).
    Stop and report on `no_match`; on `ask_user`, follow the `next_step`. For this family, find the
    member with `search` (`target="models"`, `query="polygen flash"`, `public=true`). Search by
-   member name: "hunyuan" alone misses the members named Hy3D and UV Unwrapping.
+   member name: "hunyuan" alone misses the members named Hy3D.
 2. `model_schema_get` with that id. `upload_asset` the cleaned concept image.
 3. `model_run` with `dry_run: true` and
    `parameters={"image": "asset_concept", "faceCount": 15000, "polygonType": "triangle"}`.
@@ -190,14 +188,19 @@ Use what the job returns, then one local look at the file.
   (`uv run --managed-python --with trimesh==5.2.6 --with pygltflib==1.16.5`): triangles against
   `faceCount` (a request: 39,285 back at the 40,000 floor; about 430,000 for 500,000 asked) and
   `len(gltf.images)` (a geometry-only run returned no UVs and no material).
-- After Polygen or UV unwrapping, in the same load, compare triangles and bounding box with the
-  input (389,890 in, 21,349 out; extents the same within 2 percent, X and Z swapped).
+- After Polygen Mesh or UV unwrapping, in the same load, compare triangles and bounding box with the
+  input (one run: 495,592 in, 20,891 out for 20,000 asked).
 
 ## Replaced members
 
-| Old name | Run instead |
-| -------- | ----------- |
-| Hy3D 2.1 | Hy3D 3.6    |
+| Old name              | Run instead                                   |
+| --------------------- | --------------------------------------------- |
+| Hy3D 2.1              | Hy3D 3.6                                      |
+| Hy Polygen 1.5        | Hunyuan 3D Polygen Mesh 3.0                   |
+| Tencent UV Unwrapping | Tripo Smart UV, in the `scenario-tripo` skill |
+
+Hy Polygen 1.5 and Tencent UV Unwrapping stop working on January 3, 2027: replace them in saved
+workflows and API calls. `faceLevel` becomes a `faceCount` number.
 
 A hit tagged `Deprecated` carries `deprecated:<successor id>`. Run the successor, and prefer the
 current generation when `recommend` returns it.
@@ -207,8 +210,8 @@ current generation when `recommend` returns it.
 - **The image and its views** (`image`; Multiview `frontImage` plus up to 7 named view slots): the
   pictures decide the shape, extra views the hidden sides instead of a guess; see "The image is the
   only steering".
-- **Face budget** (`faceCount`; `faceStrictMode` on Hy3D 3.6; `polygonType` on Polygen Flash and
-  Polygen 1.5): one triangle target across a set of props; see "Face budget and texture settings".
+- **Face budget** (`faceCount`; `faceStrictMode` on Hy3D 3.6; `polygonType` on both Polygen
+  members): one triangle target across a set of props; see "Face budget and texture settings".
 - **Texture look** (`generateType`, `textureResolution`, `bakeLighting`, `seamlessTexture`,
   `aoStrength`): mesh only, texture size, flat or lit color, the same across assets.
 - **Part split and retexture** (Part `postprocessingThreshold` and `seed`; Texture 3.6 `image`):
@@ -224,10 +227,9 @@ current generation when `recommend` returns it.
 - A prompt on any member: there is no such field, the image is the brief.
 - Hy3D 3.6 at its 40,000 floor for a mobile prop: Polygen Flash 3.0 reaches the budget directly.
 - A `Geometry` run, then a `Normal` run to "add the texture": the second run builds another mesh.
-- Texture settings or `enablePbr` on a mesh that goes to Polygen next: one run returned a bare mesh.
-- `faceLevel: "high"` to get the lightest mesh: `high` keeps the most faces.
-- A UV tool straight on a Hy3D mesh: the generators start at 40,000 faces, the tools stop at 20,000
-  to 30,000.
+- Texture settings or `enablePbr` on a mesh that goes to Polygen Mesh next: it returns a bare mesh.
+- A UV tool straight on a Hy3D mesh: the generators start at 40,000 faces, UV 3.0 stops at about
+  20,000.
 - A UV run before Texture 3.6: Texture 3.6 makes its own UVs, and the OBJ from UV 3.0 failed in it.
 - `aoStrength` with the front view alone: it needs a second view.
 - A whole character in one run when hands or the face matter: fingers fuse and faces drift from the
