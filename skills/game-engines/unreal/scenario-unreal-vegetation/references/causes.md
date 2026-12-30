@@ -23,25 +23,26 @@ How each rule is known: **E** seen in the engine, **O** seen offline, **S** from
 
 ## What lies where
 
-| Where                                             | What lies there                                                                | Why                                                            | Known                                           |
-| ------------------------------------------------- | ------------------------------------------------------------------------------ | -------------------------------------------------------------- | ----------------------------------------------- |
-| Flat or gentle, drained                           | Deep soil, closed grass                                                        | Nothing takes it away                                          | K, O                                            |
-| A slope that steepens                             | Grass opens by steps, scars and runnels down the slope, never as a uniform mix | Water and creep take the soil                                  | K, O                                            |
-| Steeper than loose matter rests                   | Rock; earth and grass on its ledges alone                                      | Loose stone rests near 35 degrees and is gone by 40            | S                                               |
-| A slope's foot, a hollow                          | Deep, fine, damp soil, taller grass                                            | What came down stopped there                                   | K, O                                            |
-| A brow, a crest                                   | Thin soil, stones, short grass                                                 | Wind and water leave from here                                 | K, O                                            |
-| Under a wall                                      | Its fall, coarser far out, clean between two gullies                           | Rock falls where the wall is weak                              | S for the sorting (not found on every slope), O |
-| Under a closed wood                               | Leaves with holes, bare dark soil, moss on the damp side                       | [litter](litter.md)                                            | S, O                                            |
-| Under an old tree in its wood                     | A deep black crumb, leaves, twigs, moss at the bole; no chip of the rock       | Two centuries of its own leaves                                | K; the fault is E, the mend O                   |
-| Under a lone tree, or two or three                | Grass to the trunk, a few leaves in it                                         | Too few trees to make a carpet                                 | C                                               |
-| Along a brook, a still water, the sea             | Gravel, bars, dug banks, silt, sand, shingle, lines of weed                    | [water's edges](water-edges.md)                                | S, O                                            |
-| A way, a yard, a door, a ford                     | Worn earth or worn rock; mud where it is wet and trodden                       | Feet: [built ground](built-ground.md)                          | E, O                                            |
-| Under a roof, under its eave, on a quarry's floor | Dry bare earth; a line of washed stones; broken stone and dust                 | No rain falls there; it all falls there; the soil was dug away | K, O                                            |
+| Where                                             | What lies there                                                                                                            | Why                                                                   | Known                                           |
+| ------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------- | ----------------------------------------------- |
+| Flat or gentle, drained                           | Deep soil, closed grass                                                                                                    | Nothing takes it away                                                 | K, O                                            |
+| A slope that steepens                             | Grass opens by steps, scars and runnels down the slope, never as a uniform mix                                             | Water and creep take the soil                                         | K, O                                            |
+| Steeper than loose matter rests                   | Rock; earth and grass on its ledges alone                                                                                  | Loose stone rests near 35 degrees and is gone by 40                   | S                                               |
+| A slope's foot, a hollow                          | Deep, fine, damp soil, taller grass                                                                                        | What came down stopped there                                          | K, O                                            |
+| A brow, a crest                                   | Thin soil, stones, short grass                                                                                             | Wind and water leave from here                                        | K, O                                            |
+| Under a wall                                      | Its fall, coarser far out, clean between two gullies                                                                       | Rock falls where the wall is weak                                     | S for the sorting (not found on every slope), O |
+| Under a closed wood                               | Leaves with holes, bare dark soil, moss on the damp side                                                                   | [litter](litter.md)                                                   | S, O                                            |
+| Under an old tree in its wood                     | A deep black crumb, leaves, twigs, moss at the bole; no chip of the rock                                                   | Two centuries of its own leaves                                       | K; the fault is E, the mend O                   |
+| Under a lone tree, or two or three                | Grass to the trunk, a few leaves in it. Under an old oak with a dense, low crown, that or a thin brown floor of old leaves | Too few trees to make a carpet; [litter](litter.md) has the exception | C; the oak S                                    |
+| Along a brook, a still water, the sea             | Gravel, bars, dug banks, silt, sand, shingle, lines of weed                                                                | [water's edges](water-edges.md)                                       | S, O                                            |
+| A way, a yard, a door, a ford                     | Worn earth or worn rock; mud where it is wet and trodden                                                                   | Feet: [built ground](built-ground.md)                                 | E, O                                            |
+| Under a roof, under its eave, on a quarry's floor | Dry bare earth; a line of washed stones; broken stone and dust                                                             | No rain falls there; it all falls there; the soil was dug away        | K, O                                            |
 
 ## The order in which causes answer
 
-The first that answers wins. The order is a choice (C); it was tried on six squares of country,
-offline.
+**1 to 6 choose the soil: the first that answers wins. 7 and 8 then work on that answer**: under a
+closed wood the crowns turn its sward to the wood's dark crumb, and the cover lies on top. The order
+is a choice (C); it was tried on six squares of country, offline.
 
 1. **Water**: bed, flood, dug side, still margin.
 2. **The sea**: swash, storm crest, blown sand.

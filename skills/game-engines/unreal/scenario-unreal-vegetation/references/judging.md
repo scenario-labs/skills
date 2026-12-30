@@ -24,28 +24,29 @@ it as open.
 The check measures the causes again on the finished pictures: it never asks the maker what it meant
 to do. Bounds are chosen (C) but where the reason is a [source](sources.md)'s.
 
-| Question                                                | Least      | Most       | Because                                   |
-| ------------------------------------------------------- | ---------- | ---------- | ----------------------------------------- |
-| Turf where it is level and drained                      | 0.75       |            | Nothing takes the soil                    |
-| Turf at 26 to 36 degrees; at 36 to 45                   |            | 0.45; 0.15 | Slopes show their earth                   |
-| Earth laid open at 24 to 36 degrees                     | 0.12       |            | Not stones alone                          |
-| Loose matter on faces over 42 degrees                   |            | 0.03       | Broken rock rests to 40 at the most       |
-| Rock on faces over 50 degrees                           | 0.8        |            | Nothing else stays                        |
-| Stones in the first 4 m under a wall                    | 0.2        | 0.85       | Never none, never an even ribbon          |
-| Stones in the first 3 m, on the side a brook lays       | 0.45       |            | Floods are wider than today's water       |
-| Earth or rock on the side it digs                       | 0.3        |            | The bank is laid open                     |
-| One bank unlike the other                               | 0.25       |            |                                           |
-| A bar's width, spread over mean                         | 0.35       |            | An even ribbon is drawn                   |
-| Silt in moving water; turf in it                        |            | 0.02; 0.01 |                                           |
-| Bare holes in the litter, leaves fallen; crowns in leaf | 0.02; 0.25 | 0.15; 0.7  | The carpet has holes; last year's is torn |
-| Litter under trees that stand apart                     |            | 0.06       |                                           |
-| Stones or thin ground under an old tree                 |            | 0.1        | It made its soil                          |
-| Half the width of the sea's weed                        |            | 1.6 m      | A line, never a patch                     |
-| Turf on which no plant layer may stand                  |            | 0.06       | A mown carpet                             |
-| Pairs of soils that never touch, of all limits          |            | 0.02       |                                           |
-| Straight limits of 20 m                                 |            | 0.03       | Only what is built is straight            |
-| Limits along the contour, on slopes                     |            | 0.5        | A third by chance                         |
-| Meters of limit a hectare, level ground                 |            | 900        | More is a patchwork                       |
+| Question                                                                           | Least     | Most       | Because                                                                      |
+| ---------------------------------------------------------------------------------- | --------- | ---------- | ---------------------------------------------------------------------------- |
+| Turf where it is level and drained                                                 | 0.75      |            | Nothing takes the soil                                                       |
+| Turf at 26 to 36 degrees; at 36 to 45                                              |           | 0.45; 0.15 | Slopes show their earth                                                      |
+| Earth laid open at 24 to 36 degrees                                                | 0.12      |            | Not stones alone                                                             |
+| Loose matter on faces over 42 degrees                                              |           | 0.03       | Broken rock rests to 40 at the most                                          |
+| Rock on faces over 50 degrees                                                      | 0.8       |            | Nothing else stays                                                           |
+| Stones in the first 4 m under a wall                                               | 0.2       | 0.85       | Never none, never an even ribbon                                             |
+| Stones in the first 3 m, on the side a brook lays                                  | 0.45      |            | Floods are wider than today's water                                          |
+| Earth or rock on the side it digs                                                  | 0.3       |            | The bank is laid open                                                        |
+| One bank unlike the other                                                          | 0.25      |            |                                                                              |
+| A bar's width, spread over mean                                                    | 0.35      |            | An even ribbon is drawn                                                      |
+| Silt in moving water; turf in it                                                   |           | 0.02; 0.01 |                                                                              |
+| Bare holes in the litter, leaves fallen                                            | 0.02      | 0.15       | The carpet has holes                                                         |
+| The same, crowns in leaf: rich soil; sour soil under oak                           | 0.25; 0.1 | 0.7; 0.4   | Last year's is torn; on sour soil it still lies ([litter](litter.md))        |
+| Litter under trees that stand apart; under an old lone oak with a dense, low crown |           | 0.06; 0.9  | Too few to make a carpet; that oak may keep a thin brown floor, or its grass |
+| Stones or thin ground under an old tree                                            |           | 0.1        | It made its soil                                                             |
+| Half the width of the sea's weed                                                   |           | 1.6 m      | A line, never a patch                                                        |
+| Turf on which no plant layer may stand                                             |           | 0.06       | A mown carpet                                                                |
+| Pairs of soils that never touch, of all limits                                     |           | 0.02       |                                                                              |
+| Straight limits of 20 m                                                            |           | 0.03       | Only what is built is straight                                               |
+| Limits along the contour, on slopes                                                |           | 0.5        | A third by chance                                                            |
+| Meters of limit a hectare, level ground                                            |           | 900        | More is a patchwork                                                          |
 
 On five squares of country, faults went from 14 or 15 of 30 on a trial plot to 1, and from 16 of 25
 to 0 on a vale. **A check that passes is not a ground that holds**: it only frees the eye for the

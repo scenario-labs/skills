@@ -83,8 +83,8 @@ claw, toes joined by a web. Three tries each. Do not promise them ([open](open.m
   the size of a leg, and a capsule wedged between two steep sides with nothing under it is held for
   good.
 - An ordinary tree and a foot of toes: one plain cylinder as wide as the trunk, high enough that
-  nobody lands on it. It has no gap, so no trap; the toes are walked through (0.7 m wide, 4 m high
-  on a trunk 1.2 m across).
+  nobody lands on it. It has no gap, so no trap; the toes are walked through (0.7 m of radius, 4 m
+  high, on a trunk 1.2 m across).
 - Roots tall enough to walk on want a body of their own, and then **the whole tree does**: who
   climbs the roots goes on to the bole and the limbs, and passes through what the body lacks. It is
   proved twice before it is laid: **solid**, every point of the wood that would stop a man in it or

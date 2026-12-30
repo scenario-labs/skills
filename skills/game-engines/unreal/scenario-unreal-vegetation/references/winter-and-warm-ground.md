@@ -50,8 +50,11 @@ Ask the depth `h` of the place's file, never a guess. Then each plant by its hei
 
 One number drives all: `q`, the watts a square meter the ground gives. At a hand's depth, 15 cm, the
 soil is about **q / 8** degrees over its surface (K: 1.2 W/m K, a moist soil). The snow left on it
-is about `0.15 x (surface - air) / (q - what melts the day's fall)` meters (K); 12 W/m² melts 3 mm
-of water a day. Measured fields that shed their snow give 19 to 230 W/m² (S).
+is about `0.15 x (surface - air) / (q - what melts the day's fall)` meters, and never more than the
+place's own depth (K). What melts the fall is 3.9 W/m² for each millimeter of water a day: 12 at 3
+mm, 39 at 10. **Where `q` is no more than that, the sum has no answer**: the heat cannot keep up,
+and the snow has the place's own depth. The belts below are for 3 mm a day; under a heavier fall the
+melting edge begins at its own number. Measured fields that shed their snow give 19 to 230 W/m² (S).
 
 | Belt                 | q, W/m²   | Under the hand | What grows and what lies                                                                                                                           |
 | -------------------- | --------- | -------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |

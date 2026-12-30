@@ -20,7 +20,8 @@ are pieces.
 - **The carpet comes from a closed canopy, never from one crown.** Ask how closed the roof is over
   12 m around: under half, no carpet; whole from 0.88 (C).
 - **Under a lone tree**, or two or three: grass to the trunk, a few leaves in it, never a ring (C).
-  Bare trodden earth there needs cattle in the place's record.
+  One exception, the old oak of the next line. Bare trodden earth there needs cattle in the place's
+  record.
 - **Under an old lone oak with a dense, low crown** the floor is brown all the same: last autumn's
   leaves, flat, half eaten, brown-gray, 1 to 3 cm, packed in the hollows and between the roots, thin
   where wind and feet pass. Of six photographs in full leaf, about half had grass to the trunk and

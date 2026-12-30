@@ -167,14 +167,20 @@ One file, one kind of growth, no name of a place in it:
       "seed": 1290
     }
   ],
-  "empty": {},
+  "empty": {
+    "under_storey": "cut from this example: thorn",
+    "floor": "cut from this example: dead branches, stumps",
+    "climbs": "cut from this example: ivy",
+    "edge": "cut from this example: low broad oaks, thorn, bramble"
+  },
   "missing": { "hazel": "thorn stands for it" },
   "keeps_out": { "wood": ["*"] }
 }
 ```
 
 - **Six kinds of layer**: `crown`, `under_storey`, `low`, `floor`, `climbs`, `edge`. Each is held,
-  or said `empty` with its reason; or the file is refused.
+  or said `empty` with its reason (in a true file the place's own: "under the snow till April"); or
+  the file is refused.
 - `keeps_out` says which other plants stay out of its ground. Forgotten, moor grows under the oaks
   (E).
 - `missing` says what stands in for a plant nobody has made. It is the shopping list.
