@@ -215,6 +215,7 @@ Anims
 Antro
 Antropus
 Apenyo
+Arapahu
 Archivo
 Argyriou
 Argyriou's
@@ -243,6 +244,7 @@ BRANZ
 BRDF
 BRNG
 BSDF
+Babin
 Badis
 Balatro
 Bammes
@@ -267,12 +269,15 @@ Bodymovin
 Boehm
 Bogner
 Bonkahe
+Bouard
 Bowker
 Brackeys
 Bram
 Bramwell
 Brejon
 Brejon's
+Brocchini
+Bruyn
 Brändström
 Buddleja
 Burchett
@@ -317,6 +322,7 @@ Comly's
 Continisio
 Corazza
 Coulthard
+Coutanceau
 Creauctopus
 Crigz
 Cristiana
@@ -362,6 +368,7 @@ Dondelinger
 Dont
 Donzallaz
 Dorenkamp
+Dorf
 Doto
 Droste
 Drust
@@ -388,6 +395,7 @@ Eloi
 Embree
 Emscripten
 Eran
+Ervine
 Etienne
 Evie
 Ewilan's
@@ -396,7 +404,9 @@ FACS
 FBIK
 FBXUE
 FCOO
+FHWA
 FKIK
+FLOWGO
 FMOD
 FXAA
 Falk
@@ -410,9 +420,11 @@ Filmakademie
 Flassari
 Flpv
 Forsythe
+Fouke
 Fournier
 Fournier's
 Freckelton
+Fujii
 Fulla
 Fullà
 Fungeon
@@ -436,6 +448,7 @@ Gambrell
 Gamemakin
 Gast
 Gaussians
+Gauthier
 Geert
 Gergely
 Geschwindigkeit
@@ -447,6 +460,7 @@ Gobey
 Gobey's
 Godotneers
 Goertzel
+Goldenfeld
 Goralczyk
 Grassetti
 Greal
@@ -469,14 +483,19 @@ HLSLPROGRAM
 HSPR
 HWRT
 Habib
+Haddi
 Hadi
 Hamorei
+Harleman
 Harmonix
+Hausken
+Hałun
 Hedera
 Helan
 Henning
 Henning's
 Hexagod
+Hinze
 Hipple
 Hipple's
 Hiragino
@@ -486,6 +505,7 @@ Hjalti's
 Holmér
 Honig
 Hoppe
+Horeni
 Hovl
 Håkan
 Hübschmann
@@ -494,6 +514,7 @@ ILPP
 IMAHIKA
 IMGUI
 Icaza
+Iglesias
 Ignatyev
 Ihor
 Ilett
@@ -511,13 +532,17 @@ Interp
 Ioan
 Izba
 JHILL
+JNCC
 JNLM
 JOUER
 Jafar
+Jakub
 Jarek
+Jeroencornelisse
 Jesús
 Jezixa
 Jixie
+Joli
 Jordy
 Jouez
 Julan
@@ -543,6 +568,7 @@ Kerstin
 Ketra
 Khamash
 Khronos
+Kielen
 Kimi
 Kimodo
 Kiraly
@@ -564,6 +590,7 @@ Krita
 Krivulya
 Krogh
 Krzysztof
+Kubelka
 Kurhan
 Kuwahara
 Kuwano
@@ -581,6 +608,7 @@ Lauf
 Lazare
 Lazov
 Leitnick
+Lekner
 Lemonsie
 Lendenfeld
 Lerp
@@ -618,6 +646,7 @@ Majikayo's
 Makaka
 Makauskas
 Makauskas's
+Makkonen
 Malo
 Maltbie
 Mandalorian
@@ -662,7 +691,9 @@ Morren
 Morten
 Mota
 Mrgb
+Mtaylor
 Mundfish
+Munk
 Murch's
 Murzak
 Myhre
@@ -672,6 +703,7 @@ NFOR
 NGSP
 NHBC
 NPOT
+NPTEL
 NURBS
 Nace
 Nachman
@@ -717,6 +749,7 @@ Nour
 Novak
 Nowak
 Nsight
+Nugent
 Nunk
 Nuno
 O'Didily
@@ -785,6 +818,7 @@ Poliigon
 Pollitt
 Ponch
 Popen
+Poppe
 Poppler
 Possobon
 Prefs
@@ -823,6 +857,7 @@ Reanticipate
 Rebreak
 Recalc
 Recreasing
+Redor
 Regenerability
 Remesher
 Remesher's
@@ -862,6 +897,7 @@ Roselle's
 Roug
 Rthro
 Rudis
+Rumi
 Ruud
 Ryse
 Ryuu
@@ -914,6 +950,7 @@ Sirhaian
 Sirota
 Skels
 Skia
+Skógafoss
 Slerp
 Snitsaruk
 Snopek
@@ -953,6 +990,7 @@ Szuflita
 TBDR
 TONDA
 Tamas
+Tanji
 Tanzillo
 Tanzillo's
 Tarodev
@@ -988,6 +1026,7 @@ Trümpler
 Trümpler's
 Tuffan
 Tunde
+Turcotte
 Turntabler
 Tweener
 Txtr
@@ -1002,6 +1041,7 @@ UPROPERTY
 URPS
 USDCMD
 USDZ
+USGS
 UVCS
 UVDOC
 UXML
@@ -1027,6 +1067,7 @@ Urellity
 Uthana
 VRML
 Valheim
+Valiadi
 Vazgriz
 Vecchio
 Veras
@@ -1039,6 +1080,7 @@ Vilem
 Vivien
 Vjeko
 Vlambeer
+Vollmer
 Volumetrics
 Volumize
 Vorbis
@@ -1064,6 +1106,7 @@ Willem
 Willenskomer
 Wisconsi
 Woelfel
+Wohl
 Wojcie
 Worley
 Wuerttemberg
@@ -1086,9 +1129,11 @@ ZSCRIPT
 Zack
 Zadd
 Zammit
+Zaouia
 Zarins
 Zbrush
 Zenva
+Zietlow
 Zollinger
 Zonito
 Zplugin
@@ -1175,6 +1220,7 @@ criss
 crucks
 csound
 cycs
+d'Ifrane
 dapi
 dargelos
 davide

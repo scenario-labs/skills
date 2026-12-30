@@ -1,0 +1,118 @@
+{
+  "about": "Filled in by hand to show the fields of a cold place. It was never laid. Numbers in the last digits are arithmetic from the page flow and the page ice.",
+  "axes": "[north, east, up]",
+  "plot": {
+    "cold": {
+      "air_c": -12,
+      "days": 40,
+      "snow_mm_day": 4,
+      "snow_cm": 35
+    },
+    "wind": {
+      "from_deg": 270,
+      "m_s": 3
+    }
+  },
+  "springs": [
+    {
+      "id": "warm_joint",
+      "at": [96, 38.0, 20.6],
+      "l_s": 6,
+      "at_c": 65,
+      "up_by": "the joint that also cut the gully",
+      "rock": "granite"
+    }
+  ],
+  "reaches": [
+    {
+      "id": "brook_above",
+      "cause": "from the upper valley",
+      "liquid": "clear",
+      "flow_m3_s": 0.12,
+      "line_is": ["north", "east", "level", "width", "depth", "speed"],
+      "line": [
+        [160, 36, 21.4, 2.0, 0.16, 0.38],
+        [130, 33, 20.8, 2.0, 0.16, 0.38],
+        [100, 35, 20.2, 2.0, 0.16, 0.38]
+      ]
+    },
+    {
+      "id": "brook_below",
+      "cause": "the brook and the spring together",
+      "liquid": "clear",
+      "flow_m3_s": 0.126,
+      "line_is": ["north", "east", "level", "width", "depth", "speed"],
+      "line": [
+        [98, 35, 20.16, 2.0, 0.163, 0.386],
+        [60, 31, 19.4, 2.0, 0.163, 0.386],
+        [0, 34, 18.2, 2.0, 0.163, 0.386]
+      ]
+    }
+  ],
+  "falls": [],
+  "still": [],
+  "wet": [
+    {
+      "of": "brook_below",
+      "side": "left",
+      "line": [
+        [98, 36.0],
+        [60, 32.0]
+      ],
+      "level_m": 20.16,
+      "regime": "river",
+      "bank": {
+        "kind": "bar",
+        "matter": "gravel",
+        "why": "inside of the bend; the spring's water runs along it"
+      },
+      "wet_up_m": 0.1,
+      "damp_up_m": 0.05,
+      "damp_m": 0.6,
+      "spray_m": 0,
+      "flood_up_m": 0.8
+    },
+    {
+      "of": "brook_below",
+      "side": "right",
+      "line": [
+        [98, 34.0],
+        [60, 30.0]
+      ],
+      "level_m": 20.16,
+      "regime": "river",
+      "bank": {
+        "kind": "cut",
+        "matter": "earth",
+        "why": "outside of the bend"
+      },
+      "wet_up_m": 0.1,
+      "damp_up_m": 0.6,
+      "damp_m": 0.9,
+      "spray_m": 0,
+      "flood_up_m": 0.8
+    }
+  ],
+  "cold_cells_are": [
+    "north",
+    "east",
+    "state",
+    "thick_m",
+    "heat_c",
+    "steam",
+    "warm_w_m2",
+    "bare"
+  ],
+  "cold_cells": [
+    [120, 34.0, "sheet", 0.22, 0.0, 0.0, 0, 0],
+    [90, 35.0, "open", 0.0, 9.0, 0.4, 0, 0],
+    [90, 33.4, "shelf", 0.22, 0.0, 0.0, 0, 0],
+    [96, 38.0, "open", 0.0, 65.0, 1.0, 900, 1],
+    [96, 40.5, "open", 0.0, 0.0, 0.0, 60, 1],
+    [96, 44.0, "open", 0.0, 0.0, 0.0, 8, 0]
+  ],
+  "notes": [
+    "the last two cells are ground, not water: no ice, no heat of water, the ground's warmth alone",
+    "below the join the warm water keeps to the left bank for hundreds of meters: the two sides differ"
+  ]
+}

@@ -1,0 +1,62 @@
+{
+  "id": "glacier_milk",
+  "about": "Meltwater full of rock ground to flour. Filled in by hand to show the fields. It was never laid.",
+  "look": {
+    "travel_cm": [200, 420, 300],
+    "scatter_cm": [60, 52, 46],
+    "roughness": 0.03,
+    "specular": 0.255,
+    "white": [0.84, 0.88, 0.88],
+    "thin": [0.52, 0.62, 0.63],
+    "ripple_m": [0.04, 0.7],
+    "ripple_slope": 0.045,
+    "ripple_m_s": 0.4
+  },
+  "body": {
+    "density_kg_m3": 1000.3,
+    "viscosity_pa_s": 0.0017,
+    "tension_n_m": 0.075,
+    "yield_pa": 0
+  },
+  "foam": {
+    "share": 0.8,
+    "life_s": 2.5,
+    "drift_share": 0.7
+  },
+  "heat": {
+    "at_c": 2,
+    "glow": 0,
+    "crust_s": 0
+  },
+  "glow": null,
+  "leaves": {
+    "kind": "silt_line",
+    "darkens": 0.4,
+    "line_m": 0.1
+  },
+  "person": {
+    "drag": 1,
+    "floats": 1,
+    "burns_s": 0
+  },
+  "from": {
+    "look.travel_cm": "chosen: clear water's, a little shorter in each color, green the farthest",
+    "look.scatter_cm": "chosen: half a meter, blue thrown a little more than red",
+    "look.roughness": "chosen",
+    "look.specular": "index 1.33: 2% face on, over 0.08",
+    "look.white": "chosen",
+    "look.thin": "chosen",
+    "look.ripple_m": "clear water's",
+    "look.ripple_slope": "clear water's",
+    "look.ripple_m_s": "clear water's",
+    "body.density_kg_m3": "tables near 2 C, with a little fine matter",
+    "body.viscosity_pa_s": "tables, water near 2 C",
+    "body.tension_n_m": "tables, near 2 C",
+    "body.yield_pa": "it has none",
+    "foam": "fresh water's",
+    "heat": "it left the ice an hour ago",
+    "glow": "none",
+    "leaves": "chosen: a gray line of dried flour",
+    "person": "water's; how cold it is belongs to the game"
+  }
+}

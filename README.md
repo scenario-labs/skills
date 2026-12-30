@@ -597,6 +597,7 @@ rendering, gameplay, animation, cinematics, VFX, pipeline automation, performanc
 | [scenario-unreal-stone](skills/game-engines/unreal/scenario-unreal-stone/SKILL.md)                             | Stone as real pieces for Unreal: rubble and squared walls, arches, vaults, tracery, stained glass, statues, rock-cut halls, quays and sea walls              |
 | [scenario-unreal-timber](skills/game-engines/unreal/scenario-unreal-timber/SKILL.md)                           | Timber and roofs as real pieces for Unreal: log, frame and board walls, trusses, slate to thatch, doors and windows, hearths, ships, a house from a sentence |
 | [scenario-unreal-vfx](skills/game-engines/unreal/scenario-unreal-vfx/SKILL.md)                                 | Unreal VFX: Niagara systems (fireballs, trails, impacts, smoke, sparks), Niagara fluids, scalability and pooling, Chaos destruction                          |
+| [scenario-unreal-water](skills/game-engines/unreal/scenario-unreal-water/SKILL.md)                             | Water for Unreal from its ground and flow: rivers round stones, falls with a body, foam, sea, ice and hot springs by heat, lava or tar as one file           |
 | [scenario-unreal-world-building](skills/game-engines/unreal/scenario-unreal-world-building/SKILL.md)           | Unreal levels and open worlds: World Partition, Data Layers, Level Instances, HLOD, landscape, foliage, PCG scatter, Nanite                                  |
 
 ### Expert tools: Unity
