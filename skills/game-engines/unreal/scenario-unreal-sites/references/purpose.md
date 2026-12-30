@@ -109,14 +109,14 @@ passed the checks, for each of its stones was held.
 
 Six answers, a line of data each, before any stone:
 
-| Ask                                      | It decides                                                                   | It is refused when                                                           |
-| ---------------------------------------- | ---------------------------------------------------------------------------- | ---------------------------------------------------------------------------- |
-| Who built it, for what traffic           | The size: two houses want a landing for a boat or two, a market wants a quay | It would serve ten times the people who live there                           |
-| What way comes to it, and goes on        | Its spot, its line, its width                                                | The way stops short of it, passes beside it, or has nothing beyond           |
-| At what level it meets the ground        | The deck, the threshold: flush with the way, or steps the plan names         | One must climb onto it with no step, or the ground was raised to reach it    |
-| What the water does there                | Calm reach, depth, flood, scour at the foot                                  | It stands on a rapid, its arch opens on dry sand, sand is heaped on its face |
-| Which stone, from where                  | The place's own rock; another only if a row says who paid the carriage       | Its stone is seen nowhere else in the view                                   |
-| How old, mended when, used by whom today | One part of another age, the wear on the line of feet and wheels             | It is all of one age, or worn where nobody passes                            |
+| Ask                                      | It decides                                                                                        | It is refused when                                                                                                                       |
+| ---------------------------------------- | ------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| Who built it, for what traffic           | The size: two houses want a landing for a boat or two, a market wants a quay                      | It would serve ten times the people who live there                                                                                       |
+| What way comes to it, and goes on        | Its spot, its line, its width                                                                     | The way stops short of it or passes beside it; or nothing lies beyond a work made to be crossed (a well, a landing may be the way's end) |
+| At what level it meets the ground        | The deck, the threshold: flush with the way, or steps the plan names                              | One must climb onto it with no step, or the ground was raised to reach it                                                                |
+| What the water does there                | Calm reach, depth, flood, scour at the foot                                                       | It stands on a rapid, its arch opens on dry sand, sand is heaped on its face                                                             |
+| Which stone, from where                  | The place's own rock; another only if a row says who paid the carriage                            | Its stone is seen nowhere else in the view                                                                                               |
+| How old, mended when, used by whom today | One part of another age where its years ask for a repair, the wear on the line of feet and wheels | It is old and all of one age, new and already mended, or worn where nobody passes                                                        |
 
 - **The work goes to the ground.** When they disagree move the work, then change its plan. Heap or
   cut the ground last, by a bank the plan names and something holds.

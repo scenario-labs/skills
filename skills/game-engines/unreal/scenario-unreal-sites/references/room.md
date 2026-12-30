@@ -104,8 +104,10 @@ later move of the shelter would have done it again.
 - **A shelter is sized by who sleeps in it.** One sold as 2.2 m wide had 1.7 m between its posts at
   the height of a bed of 1.9 m: nothing could lie in it at any angle. Laid a quarter larger, it
   holds the bed.
-- The sleeper lies along the ridge, on the shelter's own straw, the head at the closed side, where
-  the cloth is highest over the pillow; the open side looks at the fire, never away from it.
+- The sleeper lies along the ridge, on the shelter's own straw, the head at the closed side if the
+  cloth leaves it room: the height over the pillow is read on the mesh too, since a lean-to is
+  lowest there. Too low, the head goes where the cloth is higher; the open side looks at the fire,
+  never away from it.
 - **Check**: no two pieces of a yard one through the other, read on both meshes in cells of 4 cm.
   The body is filled, the shelter is a skin; straw in straw is allowed. A few seconds a yard,
   offline; it refuses.
