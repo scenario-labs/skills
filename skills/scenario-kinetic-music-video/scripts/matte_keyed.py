@@ -5,6 +5,7 @@ Keying a solid color works whether or not the container kept an alpha channel, w
 does not guarantee. Refuses to replace existing mattes unless --force is given, and stops before writing
 when the render holds no key color (a wrong --key would turn the whole frame into subject)."""
 import os, sys, glob, json, shutil, subprocess, tempfile, numpy as np, cv2
+from clip_paths import clip_dir
 
 KEYS = {'magenta': (255, 0, 255), 'green': (0, 255, 0), 'blue': (0, 0, 255)}  # RGB
 
@@ -22,7 +23,7 @@ def main(argv):
         i = argv.index('--key'); key = argv[i + 1] if i + 1 < len(argv) else ''; del argv[i:i + 2]
     if len(argv) < 2 or key not in KEYS: sys.exit(__doc__)
     clip, keyed = argv[0], argv[1]
-    d = f'assets/video/{clip}'
+    d = clip_dir(clip)
     with open(f'{d}/meta.json') as fh: meta = json.load(fh)
     if glob.glob(f'{d}/m_*.png') and not force: sys.exit(f'{d} already has mattes; pass --force to replace them')
     with tempfile.TemporaryDirectory() as tmp:
