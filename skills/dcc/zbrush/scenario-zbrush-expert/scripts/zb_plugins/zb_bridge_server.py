@@ -1,17 +1,23 @@
 """ZBrush agent bridge (server side). Loaded by ZBrush at startup when this folder is on
 ZBRUSH_PLUGIN_PATH. Listens on 127.0.0.1:$ZB_BRIDGE_PORT (default 7788) for one JSON
-line {"code": "...", "mode": "thread"|"main"} and answers one JSON line
+line {"token": "...", "code": "...", "mode": "thread"|"main"} and answers one JSON line
 {"ok": bool, "out": str, "result": repr, "error": str}.
+
+Each session writes a new random token to ~/.zb_bridge/token-<port>, readable by this user only.
+A request without it is answered with "refused": true and its code never runs. The token check has
+not yet run in ZBrush; an offline test covers it.
 
 mode "thread": code runs on the bridge thread (to be proven safe for zbrush.commands).
 mode "main": code is queued; it runs when the "ZScript:Agent Bridge:Serve" loop, running
 on ZBrush's main thread, picks it up (the loop keeps the UI alive with commands.update()).
 Experimental, 2026-09-24.
 """
+import hmac
 import json
 import os
 import queue
 import socket
+import tempfile
 import threading
 import time
 import traceback
@@ -21,6 +27,8 @@ from zbrush import commands as zbc
 PORT = int(os.environ.get("ZB_BRIDGE_PORT", "7788"))
 READ_TIMEOUT = 30.0  # seconds to receive one request line
 LOG = os.path.expanduser("~/Library/Logs/zb_bridge.log")
+TOKEN = os.urandom(32).hex()
+TOKEN_FILE = os.path.expanduser(f"~/.zb_bridge/token-{PORT}")  # same path in zb_bridge.token_path
 MAIN_Q: "queue.Queue" = queue.Queue()
 PALETTE = "ZScript:Agent Bridge"
 
@@ -28,6 +36,21 @@ PALETTE = "ZScript:Agent Bridge"
 def log(msg):
     with open(LOG, "a") as f:
         f.write(f"{time.strftime('%H:%M:%S')} {msg}\n")
+
+
+def write_token():
+    folder = os.path.dirname(TOKEN_FILE)
+    os.makedirs(folder, mode=0o700, exist_ok=True)
+    os.chmod(folder, 0o700)
+    fd, tmp = tempfile.mkstemp(dir=folder)  # created with mode 0600
+    with os.fdopen(fd, "w") as f:
+        f.write(TOKEN)
+    os.replace(tmp, TOKEN_FILE)
+
+
+def authorized(req):
+    token = req.get("token")
+    return isinstance(token, str) and hmac.compare_digest(token.encode(), TOKEN.encode())
 
 
 def run_code(code):
@@ -63,7 +86,10 @@ def handle(conn):
             data += chunk
         conn.settimeout(None)
         req = json.loads(data.decode() or "{}")
-        if req.get("mode") == "main":
+        if not authorized(req):
+            log("refused a request without the session token")
+            res = {"ok": False, "refused": True, "error": f"refused: send the session token from {TOKEN_FILE}"}
+        elif req.get("mode") == "main":
             box = queue.Queue(maxsize=1)
             MAIN_Q.put((req.get("code", ""), box))
             try:
@@ -79,6 +105,7 @@ def server():
     s = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
     s.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
     s.bind(("127.0.0.1", PORT))
+    write_token()  # after bind: a second instance fails above and leaves the live token alone
     s.listen(4)
     log(f"bridge listening on {PORT}")
     while True:

@@ -30,6 +30,9 @@ Rules for the bridge:
   polls (README).
 - **One driver.** Only one agent drives ZBrush at a time. ZBrush is single-instance: `start()`
   refuses a second instance and never kills a ZBrush it did not spawn.
+- **Session token.** The server runs code only for a request that carries the token it writes to
+  `~/.zb_bridge/token-<port>` at launch (readable by this user only). `zb_launch` and `zb_bridge`
+  read it. Never print or copy it. The check has not yet run in ZBrush.
 - **Short, measured calls.** Each call returns numbers (faces, volume, file bytes). Long operations
   such as ZRemesher, Decimation or Divide into millions get minute-scale timeouts. A timeout does
   not cancel queued code: it still runs when the main thread frees. Ping and read state before
