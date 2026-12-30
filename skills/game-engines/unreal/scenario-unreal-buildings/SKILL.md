@@ -1,6 +1,6 @@
 ---
 name: scenario-unreal-buildings
-description: "Use when a building for Unreal Engine must be made from data instead of placed by hand, in any style: a house to enter and furnish, a church, tower, bridge, mill, harbor, crypt or ruin. Builds the style sheet from one sentence (Gothic, Tunisian, Japanese) and the project's profile (body, camera, fights or none), draws the plan and rooms, says what bears, checks, keys and lays the pieces, lights the rooms. Also when a room renders black or is lit from nowhere, pieces float, a building is inside out, a player falls at the head of a stair or is trapped, a camera hits every wall, neighbors look copied or do not match, or layings and renders take hours. For stone, vaults, glass, statues use scenario-unreal-stone; for wood, roofs, doors, windows, hearths, ships scenario-unreal-timber; for age, breaks, ruin and growth scenario-unreal-ruins; for streets, plots and a whole site scenario-unreal-sites; for terrain scenario-unreal-cartography."
+description: "Use when a building for Unreal Engine must be made from data instead of placed by hand, in any style: a house to enter and furnish, a church, tower, bridge, mill, harbor, crypt or ruin. Builds the style sheet from one sentence (Gothic, Tunisian, Japanese) and the project's profile (body, camera, fights or none), draws the plan and rooms, says what bears, checks, keys and lays the pieces, lights the rooms. Also when a room renders black or is lit from nowhere, pieces float, a building is inside out, a player falls at the head of a stair or is trapped, a camera hits every wall, neighbors look copied or do not match, or layings and renders take hours. For stone, vaults, glass, statues use scenario-unreal-stone; for wood, roofs, doors, windows, hearths, ships scenario-unreal-timber; for age, breaks, ruin and growth scenario-unreal-ruins; for streets, plots and a whole site scenario-unreal-sites; for terrain scenario-unreal-cartography; for natural rock scenario-unreal-cliffs."
 license: MIT
 ---
 
@@ -51,6 +51,8 @@ Each step with its files, defaults and mistakes: [method](references/method.md).
 
 - **Bearing.** Whatever stands is carried down to the ground, by measure; what a lost member carried
   falls with it.
+- **For its place.** Its size, level, way and stone come from where it stands. No building is taken
+  whole from another place, and no piece has a level, a damp or a moss painted in its picture.
 - **As made.** Glass, plants, lamps **and the walk** read the pieces that were made, never the plan
   that asked for them.
 - **Light.** Day through the openings first; no light from nowhere; behind a lost stone there is
@@ -92,8 +94,11 @@ Each reads the same two files. Between skills a page is named, never linked.
 
 | For                                                                                                                                                                | Skill                       |
 | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------- |
-| The map: terrain, water, ways between places                                                                                                                       | scenario-unreal-cartography |
-| The ground round one building or ruin: its page `plot-edges`. **A place of several buildings**: why it stands there, streets, plots, room, the walk in gray        | scenario-unreal-sites       |
-| **Anything of stone** (a gatehouse: its page `town-wall`): rubble, squared stone, cob, arch, vault, tracery, stained glass, statue, rock, sea works                | scenario-unreal-stone       |
+| The map: terrain, where water runs, ways between places                                                                                                            | scenario-unreal-cartography |
+| **Natural rock**: a cliff, a gorge, an arch, a crag, the heap at its foot                                                                                          | scenario-unreal-cliffs      |
+| **Water, ice, any liquid**: how it looks, what it wets and how high, what it does at a pier                                                                        | scenario-unreal-water       |
+| **A place of several buildings**: why it stands there, streets, plots, room, the walk in gray; the edge of one plot: its page `plot-edges`                         | scenario-unreal-sites       |
+| **Soil and plants round it**: worn yards, paths, the foot of walls, turf, snow on the ground, trees                                                                | scenario-unreal-vegetation  |
+| **Anything of stone** (a gatehouse: its page `town-wall`): rubble, squared stone, cob, arch, vault, tracery, stained glass, statue, rooms cut in rock, sea works   | scenario-unreal-stone       |
 | **Anything of wood, and every roof**: a timber house from one sentence, frame, logs, boards, slate, shingle, thatch, doors, windows, stairs, hearth, machine, ship | scenario-unreal-timber      |
 | **Years, on any of them**: how worn, what an inhabited building shows, breaks, falls, heaps, lost roofs, growth                                                    | scenario-unreal-ruins       |

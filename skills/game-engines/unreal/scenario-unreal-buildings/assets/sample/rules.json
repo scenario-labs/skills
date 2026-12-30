@@ -2,7 +2,7 @@
   "player": {
     "radius_m": 0.34,
     "height_m": 1.8,
-    "step_m": 0.4
+    "step_m": 0.45
   },
   "door": {
     "min_width_m": 1.0,
