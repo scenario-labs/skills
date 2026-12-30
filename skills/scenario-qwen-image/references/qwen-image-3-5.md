@@ -15,10 +15,10 @@ a starting point, not a tested fix: check the first output.
 
 ## What to check, and how to prompt around it
 
-- **Many edits in a row**: on a run of eight with Consistent Edit, an untouched wall and hair
-  already looked sharper and shifted in color after three, and worse after eight. Write one prompt
-  with every change, as a numbered list, and end with what stays. After a miss, fix the prompt and
-  rerun from the original, not from the last output.
+- **Many edits in a row**: on a run of eight with Consistent Edit, an untouched wall already looked
+  sharper and shifted in color after three edits, and fur looked oversharpened later in the run.
+  Write one prompt with every change, as a numbered list, and end with what stays. After a miss, fix
+  the prompt and rerun from the original, not from the last output.
 - **Long made-up words on a tilted object**: letters can break. Quote the word, put it on a flat
   surface facing the camera when the picture allows, and read it back at full size.
 - **Exact counts**: can be off. State the number and the layout ("five candles in one row"), then
