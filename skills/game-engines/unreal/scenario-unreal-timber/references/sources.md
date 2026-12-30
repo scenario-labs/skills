@@ -73,6 +73,17 @@ words and orders; a survey or a trade body is better, and wins.
   [Log houses](https://hhogman.se/loghouses.htm)
 - **Footing.** Sill logs lay on stacked stone piers a foot high.
   [A one-room log house](https://shilohmuseum.org/?p=15314)
+- **Settling.** Logs shrink and the wall comes down; a space is left over each door and window,
+  hidden by a board that slides. (InterNACHI, Log home basics: a page read, whose site refuses a
+  link checker.) A gap of 20 to 30 mm over a frame in small cabins.
+  [Contraction](https://www.tuin.co.uk/blog/log-cabin-contraction/)
+- **A store on posts.** One of northern Norway stands 1 to 1.5 m over the ground. (The page of a
+  museum of northern Norway on its own store; no lasting link.) Its stair stands apart from it, with
+  a gap.
+  [A store as a shed](https://www.housedigest.com/2224222/moisture-pest-free-shed-build-norwegian-style-stabbur/).
+  The flat stone over a post, against mice:
+  [Stones under a granary](https://en.wikipedia.org/wiki/Staddle_stones). No page read says how
+  often a northern store had flat stones: seen in photographs of the Alps and of Norway.
 
 ## Boards and canvas
 

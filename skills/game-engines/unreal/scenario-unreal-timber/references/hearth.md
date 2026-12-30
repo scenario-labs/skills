@@ -100,6 +100,8 @@ glowing. The brightest thing is the flame, then the ember.
   down. One gradient of height over all timbers, broken by the timbers that shelter others.
 - With a chimney: soot round the mouth, twice as high as wide; the stack's lip dark; a stain on the
   slope under it; snow melted round it.
+- The mouth of a fire that burns today is `smoke_at` in `built.json`, a point `[east, north, up]`;
+  the air takes the smoke from there, to the side the wind goes. No fire, no line.
 - In the cold, a thread of smoke is the sign that somebody lives there. The flame in the fire has no
   smoke of its own; the smoke stands above the stack (page `lighting` of scenario-unreal-buildings).
 - Abandoned: the stack stands when the house has fallen, the hearth full of leaves, the clay hood

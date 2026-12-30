@@ -83,6 +83,8 @@ them. Start with the lead skill, `scenario-unreal-expert`.
   (369 pieces). That test did not cover framed walls, the other roof coverings or frame time; the
   other engine proof is the author's own trial levels and sites. The 5.9.0 pass above does not cover
   it.
+- `scenario-unreal-timber` ships a method and one sample house as numbers, no script. A tester with
+  these skills alone made its log house offline; the engine proof covers trial levels only.
 
 ## Requirements
 
