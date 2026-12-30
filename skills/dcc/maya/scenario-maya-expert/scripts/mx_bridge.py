@@ -2,8 +2,9 @@
 mx_bridge: client for mx_bridge_server (which runs inside a live GUI Maya). Runs in any
 Python 3 outside Maya (the agent's shell), no dependencies.
 
-STATUS: not yet run against Maya (written 2026-09-24). The protocol logic is exercised
-offline by tests/code/maya-expert/test_mx_bridge_offline.py with a fake command port.
+STATUS: not yet run against Maya (written 2026-09-24). The protocol runs offline against the
+real server in a stand-in Maya. Every request carries the session token that start() wrote to
+<root>/token-<port>.
 
   import sys; sys.path.insert(0, "<skill>/scripts"); import mx_bridge
   b = mx_bridge.Bridge()                        # 127.0.0.1:7001, /tmp/mx_bridge_<uid>
@@ -136,52 +137,41 @@ def lint(code, allow_modal=False, allow_scene_replace=False):
 
 
 class Bridge(object):
-    def __init__(self, port=DEFAULT_PORT, host="127.0.0.1", root=None, unix_socket=None,
-                 timeout=300.0, start_timeout=30.0, connect_timeout=5.0):
-        self.port, self.host, self.unix_socket = port, host, unix_socket
+    def __init__(self, port=DEFAULT_PORT, root=None, timeout=300.0, start_timeout=30.0, connect_timeout=5.0):
+        self.port = port
         self.root = root or default_root()
         self.timeout, self.start_timeout, self.connect_timeout = timeout, start_timeout, connect_timeout
 
     # ----------------------------------------------------------------- socket layer
-    def _connect(self):
-        if self.unix_socket:
-            s = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
-            s.settimeout(self.connect_timeout)
-            s.connect(self.unix_socket)
-            return s
-        return socket.create_connection((self.host, self.port), timeout=self.connect_timeout)
-
-    def send_line(self, line, read_reply=True, reply_timeout=5.0):
-        """Send one statement to the command port; return Maya's reply text or None.
-        The reply framing is not documented [verify]: read until newline, NUL, close or
-        timeout, and strip."""
-        if len(line) > 3900:
-            raise BridgeError("line too long for the default 4096-character port buffer")
+    def _token(self):
         try:
-            s = self._connect()
+            with open(os.path.join(self.root, "token-%d" % self.port)) as f:
+                return f.read()
         except OSError as exc:
-            raise BridgeError("cannot connect to Maya on %s: %s (is mx_bridge_server.start() "
-                              "running in the GUI session?)" % (self.unix_socket or
-                                                                "%s:%s" % (self.host, self.port), exc))
+            raise BridgeError("no session token (%s): run mx_bridge_server.stop(), then "
+                              "mx_bridge_server.start(), in the GUI session" % exc)
+
+    def request(self, op, reply_timeout=5.0, **fields):
+        """Send one request and return the server's reply, or None when Maya has not answered
+        within reply_timeout. Raises BridgeError when it cannot connect or is refused."""
         try:
-            s.sendall((line + "\n").encode("utf-8"))
-            if not read_reply:
-                return None
+            s = socket.create_connection(("127.0.0.1", self.port), timeout=self.connect_timeout)
+        except OSError as exc:
+            raise BridgeError("cannot connect to Maya on port %s: %s (is mx_bridge_server.start() "
+                              "running in the GUI session?)" % (self.port, exc))
+        with s, s.makefile("rb") as replies:
+            s.sendall((json.dumps(dict(fields, token=self._token(), op=op)) + "\n").encode())
             s.settimeout(reply_timeout)
-            buf = b""
             try:
-                while True:
-                    chunk = s.recv(65536)
-                    if not chunk:
-                        break
-                    buf += chunk
-                    if b"\n" in chunk or b"\x00" in chunk:
-                        break
+                line = replies.readline()
             except socket.timeout:
-                pass
-            return buf.replace(b"\x00", b"").decode("utf-8", "replace").strip()
-        finally:
-            s.close()
+                return None
+        if not line:
+            return None
+        answer = json.loads(line)
+        if not answer.get("ok"):
+            raise BridgeError(answer.get("error") or "request failed")
+        return answer.get("reply")
 
     # ----------------------------------------------------------------- file layer
     def _paths(self, job_id):
@@ -239,9 +229,8 @@ class Bridge(object):
             elapsed = time.time() - t0
             if not os.path.exists(running_path) and elapsed > self.start_timeout:
                 return complete({"id": job_id, "ok": False, "reply": reply,
-                                 "error": "Maya did not start the job within %.0fs: it is busy, a modal "
-                                          "dialog is open, or the reply (%r) shows the entry point is "
-                                          "missing (restart mx_bridge_server)" % (self.start_timeout, reply)})
+                                 "error": "Maya did not start the job within %.0fs: it is busy or a modal "
+                                          "dialog is open (reply: %r)" % (self.start_timeout, reply)})
             if elapsed > timeout:
                 return complete({"id": job_id, "ok": False, "reply": reply, "running": True,
                                  "error": "timeout after %.0fs; the job may still be running on Maya's "
@@ -258,9 +247,9 @@ class Bridge(object):
         if problems:
             return complete({"ok": False, "error": "refused by lint: " + "; ".join(problems)})
         job_id = self.write_job(code, undo=undo, name=name)
-        line = '_mx_bridge_run("%s", deferred=%s)' % (job_id, "True" if deferred else "False")
         try:
-            reply = self.send_line(line, reply_timeout=5.0 if deferred else (timeout or self.timeout))
+            reply = self.request("run", id=job_id, deferred=deferred,
+                                 reply_timeout=5.0 if deferred else (timeout or self.timeout))
         except BridgeError as exc:
             return complete({"id": job_id, "ok": False, "error": str(exc)})
         return self.wait(job_id, timeout=timeout, reply=reply)
@@ -294,12 +283,14 @@ class Bridge(object):
         return self.run(code, timeout=timeout, undo=False, name="ping")
 
     def info(self):
-        """Server info through the port reply only (no files)."""
-        text = self.send_line("_mx_bridge_info()")
+        """Server info through the port reply only (no job files)."""
         try:
-            return json.loads(text.strip("'\""))
-        except (ValueError, AttributeError):
-            return {"raw_reply": text}
+            info = self.request("info")
+        except BridgeError as exc:
+            return {"ok": False, "error": str(exc)}
+        if info is None:
+            return {"ok": False, "error": "no reply: Maya's main thread is busy or a modal dialog is open"}
+        return dict(info, ok=True)
 
 
 _DEFAULT = {}
@@ -341,7 +332,6 @@ def _cli(argv):
         rec = b.ping()
     elif cmd == "info":
         rec = b.info()
-        rec.setdefault("ok", True)
     elif cmd == "run" and len(rest) > 1:
         rec = b.run_file(rest[1])
     elif cmd == "exec" and len(rest) > 1:

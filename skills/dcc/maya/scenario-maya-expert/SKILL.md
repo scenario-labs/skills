@@ -37,13 +37,12 @@ ends in `Maya.app/Contents`), then the newest `/Applications/Autodesk/maya20*/`.
 `cmds.about(version=True)` at session start: Smart Bevel, MtoA and USD for Maya differ across
 2027.x.
 
-**Why files for the bridge:** a commandPort defaults to MEL, a 4096-character buffer (longer
-commands close the connection, longer results become an error) and returns the result of one
-statement only (Maya 2027 Help, commandPort; Python in Maya). `mx_bridge` sends one short line and
-exchanges code and results as files (GG_MayaMCP pre-installs a handler; Palmer uses two round
-trips). Security: the port is opened as `127.0.0.1:<port>` [verify with lsof] and has no
-authentication; Maya's help warns an INET port runs any command, including `system()`, as the user.
-Personal machine only, close it after the session.
+**Bridge security:** never open a commandPort for agent work. It has no authentication, and Maya's
+help warns that an INET port runs any command, including `system()`, as the user. The bridge listens
+on `127.0.0.1` only and takes no code: a request names a job file in a folder only this user can
+write, and carries the session token that `start()` writes there. `Bridge()` reads the token. Never
+print or copy it, never forward the port, and call `stop()` after the session: any process of the
+same user can still read the token. Not yet run in Maya; an offline test covers the protocol.
 
 **Capability matrix** (from the docs; the probe test confirms or corrects each row):
 
