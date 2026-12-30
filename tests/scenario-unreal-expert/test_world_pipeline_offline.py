@@ -504,7 +504,7 @@ class SaveOnlyTheProjectMap(unittest.TestCase):
 class PackageRun(unittest.TestCase):
     """`package --run` starts RunUAT itself, so no shell reads the project or archive path."""
 
-    def package(self, code, *flags):
+    def package(self, code, *flags, stderr=None):
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
         root = pathlib.Path(tmp.name).resolve()
@@ -513,7 +513,8 @@ class PackageRun(unittest.TestCase):
         uat.chmod(0o755)
         project, archive = root / "My Game.uproject", root / "a b; touch $HOME `x`"
         with mock.patch.object(ue_pipeline, "_engine", return_value={"uat": str(uat)}), \
-                contextlib.redirect_stdout(io.StringIO()) as out:
+                contextlib.redirect_stdout(io.StringIO()) as out, \
+                contextlib.redirect_stderr(stderr or io.StringIO()):
             exit_code = ue_pipeline._main(["package", "--project", str(project), "--archive", str(archive), *flags])
         argv = (root / "argv").read_text(encoding="utf-8").splitlines() if (root / "argv").exists() else None
         return exit_code, argv, project, archive, out.getvalue()
@@ -527,6 +528,13 @@ class PackageRun(unittest.TestCase):
 
     def test_exit_code_is_the_tool_s(self):
         self.assertEqual(self.package(6, "--run")[0], 6)
+
+    def test_a_command_with_an_error_never_starts(self):
+        err = io.StringIO()
+        exit_code, argv, *_ = self.package(0, "--run", "--platform", "MacNoEditor", stderr=err)
+        self.assertNotEqual(exit_code, 0)
+        self.assertIsNone(argv)
+        self.assertIn("error:", err.getvalue())
 
     def test_without_run_it_only_prints(self):
         exit_code, argv, _, _, out = self.package(6)
