@@ -122,11 +122,15 @@ can go to waiting, and a queue of long tasks leaves no slot to correct a mistake
   the foot. Read the foot and the facing on the imported mesh, on all three axes; never place a
   piece at the spot it was modeled round.
 - **The yaw follows how the points came in.** A place is laid with X = 100 x north and Y = 100 x
-  east (page `grey-walk` of scenario-unreal-sites, 1). A mesh whose own `(x, y)` were swapped to
-  `(y, x)` takes the yaw `-turn_deg`. One drawn with z up and written to glTF or OBJ by a usual
-  exporter comes in with its y negated instead: it takes `90 - turn_deg`. The two stand alike to the
-  centimeter (worked out on an L of two arms). Read which one yours is on that L, once for each
-  importer; the wrong one stands a quarter from its rock.
+  east (page `grey-walk` of scenario-unreal-sites, 1): east 10, north 20 is X 2000, Y 1000. Every
+  skill of this family lays so. A site laid with X = 100 x east and Y = -100 x north, where the same
+  spot is X 1000, Y -2000, is as true but stands a quarter from it. Never mix the two in one world:
+  turn that site to these axes (new X = -Y, new Y = X, yaw + 90) before a building is laid in it. A
+  mesh whose own `(x, y)` were swapped to `(y, x)` takes the yaw `-turn_deg`. One drawn with z up
+  and written to glTF or OBJ by a usual exporter comes in with its y negated instead: it takes
+  `90 - turn_deg`. The two stand alike to the centimeter (worked out on an L of two arms). Read
+  which one yours is on that L, once for each importer; the wrong one stands a quarter from its
+  rock.
 - **Say how much Nanite may simplify.** An import had halved the triangles of carved rock before
   anybody looked; the count after the import is read beside the count sent.
 - **One mesh a part.** Each wall, each deck, the stair, the hearth, the frame and each roof slope is
@@ -218,12 +222,12 @@ with points a hand apart and ask the columns over the ground (O: doors to 0.15 m
 | `piers`                   | `outline` where the water cuts it, `foot_m`, `nose_deg` (the bearing its point looks to)                                                                                                                                              | scenario-unreal-stone, scenario-unreal-timber  |
 | `paving`                  | `outline`, `top_m`, one line a tread of 6 cm where it climbs; `held` and `why` for a step, a curb, a quay's edge                                                                                                                      | scenario-unreal-stone                          |
 | `heaps`                   | `outline` of the last stones, `top_m`, `of`, `from`                                                                                                                                                                                   | scenario-unreal-ruins                          |
-| `smoke_at`                | The mouth of a fire that burns today; left out, none does                                                                                                                                                                             | scenario-unreal-timber                         |
+| `smoke_at`                | Where the smoke of a fire that burns today leaves the building: the top of its stack or, with no stack, the hole in the roof. Never the hearth inside. Left out, no fire burns                                                        | scenario-unreal-timber                         |
 
 - **From the plan's frame** (x along the front, y inward): the front looks to the bearing
   `180 - turn_deg`, and a direction `d` of the plan to `90 - d - turn_deg`.
-- From a piece as laid: north = X / 100, east = Y / 100. Read the pieces, or the poses given to
-  them.
+- From a piece as laid: north = X / 100, east = Y / 100 (X 2000, Y 1000 is east 10, north 20). Read
+  the pieces, or the poses given to them.
 - Hold it: the foot is under the ground at **every** corner, the floor over it at each door; a door
   of the plan that fell or was walled up is not in the file.
 

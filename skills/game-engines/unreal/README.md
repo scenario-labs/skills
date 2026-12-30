@@ -83,8 +83,6 @@ them. Start with the lead skill, `scenario-unreal-expert`.
   (369 pieces). That test did not cover framed walls, the other roof coverings or frame time; the
   other engine proof is the author's own trial levels and sites. The 5.9.0 pass above does not cover
   it.
-- `scenario-unreal-buildings` ships a method and one sample house as data, no script. Each page says
-  what ran in the engine (5.8.4 and 5.9, Windows), what ran offline only and what waits.
 
 ## Requirements
 
