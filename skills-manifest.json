@@ -1508,6 +1508,14 @@
       "scenarioAgent": false
     },
     {
+      "name": "scenario-unreal-environment",
+      "description": "Use when a whole outdoor place must be made in Unreal Engine 5.9, before any other skill: a plot, a valley, a coast, a region, with several of rock, water, ice, ground, plants, buildings, ruins, snow, light and air in one view; a new biome; a fantastic country that must be believed. Also when each part is good alone and the picture is false: rock set on a lawn, a bridge on air, a wall on a tray, snow on everything alike, a lamp-lit look at noon, a far view that stops, water that ignores its bank; when two skills answer the same question or none does; when what one part wrote is mirrored, turned a quarter or a hundred times too large in the next; when they must share a frame. Says which skill owns what, in which order, what data passes from one to the next, where joins fail, how the whole is judged, what it may cost. Holds no recipe: relief is scenario-unreal-cartography, rock scenario-unreal-cliffs, plants scenario-unreal-vegetation, light scenario-unreal-atmosphere, a place's plan scenario-unreal-sites.",
+      "group": "Expert tools: Unreal Engine",
+      "path": "skills/game-engines/unreal/scenario-unreal-environment",
+      "expert": true,
+      "scenarioAgent": false
+    },
+    {
       "name": "scenario-unreal-fantasy-trees",
       "description": "Use when a fantasy tree in Unreal Engine needs sculpted roots, a trunk or a silhouette beyond native Procedural Vegetation Editor (PVE) growth, or when diagnosing branch grafts, bark seams or Nanite breakup in a hybrid tree. Excludes forest distribution and routine foliage placement.",
       "group": "Expert tools: Unreal Engine",

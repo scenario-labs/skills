@@ -1,0 +1,470 @@
+{
+  "plot.json": {
+    "id": "ledge_brook",
+    "about": "Filled in by hand to show the fields. It was never laid.",
+    "size_m": [200, 200],
+    "relief_beyond_m": 600,
+    "axes": {
+      "files": "meters, up from the sea",
+      "engine": "X = 100 x north, Y = 100 x east, Z = 100 x up",
+      "origin": "the plot's south-west corner"
+    },
+    "sentence": "One comes out of the wood, hears the fall, and sees a roof smoking under a broken tower.",
+    "rock": "limestone",
+    "season": "late autumn",
+    "hour": 10.0,
+    "sun_noon_bearing_deg": 180,
+    "wind": { "from_deg": 240, "m_s": 3 },
+    "cold": null,
+    "states": { "wet": 0.3, "snow": 0.0, "ash": 0.0 },
+    "law": null,
+    "great_thing": {
+      "what": "the fall under the tower",
+      "first_seen_from": [76, 71],
+      "found_last": "the hollow behind the fall"
+    },
+    "eyes": [
+      {
+        "name": "arrival",
+        "at": [76, 71],
+        "bearing_deg": 5,
+        "fov_deg": 75,
+        "hour": 10.0,
+        "seams": [1, 9, 10, 11]
+      },
+      {
+        "name": "bridge_west",
+        "at": [88, 64],
+        "bearing_deg": 45,
+        "fov_deg": 75,
+        "hour": 10.0,
+        "seams": [2, 3, 4]
+      }
+    ],
+    "assumed": [
+      "wind from the south-west",
+      "a lived-in hut: the request said smoke"
+    ]
+  },
+  "map: rock": {
+    "axes": "[east, north]",
+    "rock": "limestone",
+    "bedding": { "levels": [31.2], "at": [100, 150], "dip": 0.02, "turn": 180 },
+    "joints": { "turn": 8 }
+  },
+  "map: water.json": {
+    "axes": "[east, north]",
+    "sea_level_m": 0,
+    "rivers": [
+      {
+        "id": "brook",
+        "width_m": 3.4,
+        "flow_m3_s": 1.05,
+        "ends": "goes_on_in:south",
+        "course": [
+          [104, 200, 31.3],
+          [101, 160, 31.05],
+          [96, 140, 17.74],
+          [99, 120, 17.52],
+          [93, 100, 17.31],
+          [90, 84, 17.14],
+          [96, 70, 16.99],
+          [103, 50, 16.78],
+          [101, 25, 16.51],
+          [98, 0, 16.24]
+        ],
+        "falls": [[97, 148, 13.3]]
+      }
+    ],
+    "springs": []
+  },
+  "map: ways.json": {
+    "axes": "[east, north]",
+    "ways": [
+      {
+        "id": "wood_path",
+        "kind": "path",
+        "line": [
+          [0, 66],
+          [40, 72],
+          [90, 70],
+          [102, 70],
+          [123, 75]
+        ]
+      },
+      {
+        "id": "up_to_tower",
+        "kind": "path",
+        "line": [
+          [118, 75],
+          [135, 140],
+          [175, 165],
+          [120, 172],
+          [70, 168]
+        ]
+      }
+    ]
+  },
+  "patches.json": {
+    "axes": "[east, north]",
+    "patches": [
+      {
+        "id": "west_wood",
+        "outline": [
+          [5, 20],
+          [70, 25],
+          [72, 120],
+          [8, 130]
+        ],
+        "soil": "clay",
+        "depth": "deep",
+        "sour": 0.2,
+        "damp": 0.5,
+        "light": "shade",
+        "wind": "sheltered",
+        "history": "left",
+        "years": 120,
+        "next_to": ["brook_meadow"],
+        "passage_m": 12
+      },
+      {
+        "id": "brook_meadow",
+        "outline": [
+          [72, 0],
+          [200, 0],
+          [200, 140],
+          [72, 140]
+        ],
+        "soil": "loam",
+        "depth": "deep",
+        "sour": 0.1,
+        "damp": 0.6,
+        "light": "sun",
+        "wind": "half",
+        "history": "grazed",
+        "years": 80,
+        "next_to": ["west_wood"],
+        "passage_m": 12
+      }
+    ]
+  },
+  "seats.json": {
+    "axes": "[north, east, up]",
+    "ledges": [
+      {
+        "line": [
+          [148.6, 70.0, 25.1],
+          [148.9, 76.5, 25.0]
+        ],
+        "width_m": 0.8,
+        "long_m": 6.5,
+        "slope": 9,
+        "looks_deg": 180,
+        "soil": 0.6,
+        "shade": 0.5
+      }
+    ],
+    "feet": [
+      {
+        "line": [
+          [147, 20, 19.6],
+          [147.5, 92, 19.4]
+        ],
+        "looks_deg": 180
+      }
+    ],
+    "falls": [
+      {
+        "id": "ledge_fall",
+        "lip": [
+          [149.0, 95.5, 31.4],
+          [149.0, 98.7, 31.4]
+        ],
+        "behind": { "high_m": 2.4, "deep_m": 2.2, "walk": true },
+        "pool": {
+          "outline": [
+            [147, 92],
+            [147, 102],
+            [139, 101],
+            [139, 91]
+          ],
+          "level_m": 18.1,
+          "deep_m": 1.4
+        }
+      }
+    ]
+  },
+  "reaches.json": {
+    "axes": "[north, east, up]",
+    "reaches": [
+      {
+        "id": "brook_low",
+        "cause": "from the pool",
+        "liquid": "clear",
+        "flow_m3_s": 1.05,
+        "line_is": ["north", "east", "level", "width", "depth", "speed"],
+        "line": [
+          [140, 96, 18.1, 3.4, 0.36, 0.86],
+          [120, 99, 17.88, 3.4, 0.36, 0.86],
+          [100, 93, 17.67, 3.4, 0.36, 0.86],
+          [84, 90, 17.5, 3.4, 0.36, 0.86],
+          [70, 96, 17.35, 3.4, 0.36, 0.86],
+          [50, 103, 17.14, 3.4, 0.36, 0.86],
+          [25, 101, 16.87, 3.4, 0.36, 0.86],
+          [0, 98, 16.6, 3.4, 0.36, 0.86]
+        ]
+      }
+    ],
+    "falls": [
+      {
+        "id": "ledge_fall",
+        "kind": "plunge",
+        "cause": "the hard bed ends",
+        "lip": [
+          [149.0, 95.5, 31.4],
+          [149.0, 98.7, 31.4]
+        ],
+        "drop_m": 13.3,
+        "flow_m3_s": 1.05,
+        "spray_m": 5.0
+      }
+    ],
+    "still": [{ "id": "fall_pool", "level_m": 18.1, "depth_m": 1.4 }],
+    "springs": []
+  },
+  "wet.json": {
+    "axes": "[north, east, up]",
+    "edges": [
+      {
+        "id": "brook_bend_left",
+        "of": "brook_low",
+        "side": "left",
+        "line": [
+          [84, 91.7],
+          [70, 97.7]
+        ],
+        "level_m": 17.35,
+        "regime": "river",
+        "bank": {
+          "kind": "bar",
+          "matter": "gravel",
+          "why": "inside of the bend"
+        },
+        "wet_up_m": 0.12,
+        "damp_up_m": 0.3,
+        "damp_m": 2.2,
+        "spray_m": 0,
+        "flood_up_m": 0.9
+      },
+      {
+        "id": "brook_bend_right",
+        "of": "brook_low",
+        "side": "right",
+        "line": [
+          [84, 88.3],
+          [70, 94.3]
+        ],
+        "level_m": 17.35,
+        "regime": "river",
+        "bank": {
+          "kind": "cut",
+          "matter": "earth",
+          "why": "outside of the bend"
+        },
+        "wet_up_m": 0.12,
+        "damp_up_m": 0.7,
+        "damp_m": 1.0,
+        "spray_m": 0,
+        "flood_up_m": 0.9
+      }
+    ]
+  },
+  "site.json": {
+    "axes": "[east, north, up], turn_deg counterclockwise from above",
+    "origin": [0, 0],
+    "datum_m": 0,
+    "buildings": [
+      {
+        "id": "hut",
+        "job": "a herder's, lived in",
+        "age_years": 40,
+        "ruined_by": null,
+        "empty_years": 0,
+        "at": [124, 80],
+        "turn_deg": 10,
+        "size_m": [7, 4.5],
+        "levels_m": [19.9]
+      },
+      {
+        "id": "tower",
+        "job": "watch over the ford",
+        "age_years": 400,
+        "ruined_by": "its west side was robbed for the bridge's feet",
+        "empty_years": 150,
+        "at": [60, 165],
+        "turn_deg": 4,
+        "size_m": [8, 8],
+        "levels_m": [32.5, 36.5]
+      }
+    ],
+    "works": [
+      {
+        "id": "bridge",
+        "carries": "people and beasts",
+        "of": "timber",
+        "ends": [
+          [90, 70, 19.0],
+          [102, 70, 19.0]
+        ],
+        "width_m": 2.4
+      },
+      {
+        "id": "upper_ford",
+        "carries": "whoever climbs to the tower",
+        "of": "stepping stones",
+        "at": [102, 170]
+      }
+    ],
+    "yards": [
+      {
+        "of": "hut",
+        "outline": [
+          [116, 72],
+          [132, 72],
+          [132, 78.6],
+          [116, 76.4]
+        ],
+        "traffic": 0.6
+      }
+    ],
+    "ways": [
+      {
+        "id": "to_the_bridge",
+        "kind": "path",
+        "line": [
+          [102, 70, 19.0],
+          [116, 73, 19.4],
+          [124.3, 77.8, 19.8]
+        ],
+        "width_m": 1.2,
+        "by": "feet",
+        "traffic": 0.5
+      }
+    ],
+    "ground_asked": [
+      {
+        "what": "bank",
+        "at": [90, 70],
+        "level_m": 18.95,
+        "held_by": "the bridge's foot, of stone or logs",
+        "why": "the deck lands level with the way"
+      },
+      {
+        "what": "bank",
+        "at": [102, 70],
+        "level_m": 18.95,
+        "held_by": "its own gravel",
+        "why": "the same"
+      }
+    ]
+  },
+  "built.json": {
+    "axes": "[east, north, up]",
+    "stand_in": "filled in by hand here: on a real plot it is written from the pieces as made",
+    "built": [
+      {
+        "id": "hut",
+        "footprint": [
+          [120.9, 77.2],
+          [127.8, 78.4],
+          [127.1, 82.8],
+          [120.2, 81.6]
+        ],
+        "floor_m": 19.9,
+        "foot_m": [19.1, 19.2],
+        "doors": [
+          { "at": [124.4, 77.8, 19.9], "looks_deg": 170, "width_m": 0.9 }
+        ],
+        "eaves": [
+          {
+            "line": [
+              [120.5, 76.5, 22.3],
+              [128.4, 77.9, 22.3]
+            ],
+            "out_m": 0.6,
+            "drips": true
+          }
+        ],
+        "covers": true,
+        "smoke_at": [126.0, 80.5, 24.6]
+      },
+      {
+        "id": "bridge",
+        "footprint": [
+          [90, 68.8],
+          [102, 68.8],
+          [102, 71.2],
+          [90, 71.2]
+        ],
+        "floor_m": 19.0,
+        "under_m": 18.6,
+        "foot_m": [16.8, 16.8],
+        "piers": [],
+        "covers": true
+      },
+      {
+        "id": "tower",
+        "footprint": [
+          [56.3, 160.7],
+          [64.3, 161.3],
+          [63.7, 169.3],
+          [55.7, 168.7]
+        ],
+        "floor_m": 32.5,
+        "foot_m": [31.6, 31.6],
+        "doors": [],
+        "eaves": [],
+        "covers": false,
+        "heaps": [
+          {
+            "outline": [
+              [50, 160],
+              [56.3, 160],
+              [55.8, 168],
+              [51, 168]
+            ],
+            "top_m": 33.6,
+            "of": "stone",
+            "from": "the west side"
+          }
+        ]
+      }
+    ]
+  },
+  "standing.json": {
+    "axes": "[east, north]",
+    "trees": [
+      {
+        "id": "edge_oak",
+        "of": "oak",
+        "at": [67, 79],
+        "crown_m": 11,
+        "years": 160
+      }
+    ]
+  },
+  "air: ledge_brook.json": {
+    "moment": "Smoke lies flat over the meadow and the fall smokes above it",
+    "line": {
+      "height_m": 20,
+      "damp": 0.6,
+      "salt": 0,
+      "dust": 0,
+      "ash": 0,
+      "aloft_km": 0.6,
+      "land_albedo": 0.2,
+      "wind": 3,
+      "stands_out": [["the tower", 0.1]]
+    }
+  }
+}
