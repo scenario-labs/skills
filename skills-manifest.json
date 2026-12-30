@@ -765,7 +765,7 @@
     },
     {
       "name": "scenario-qwen-image",
-      "description": "Use when generating or editing images with Alibaba's Qwen image models on Scenario via MCP: text-to-image, image to image, edit by instruction, combine or swap from numbered reference images, remove, add, recolor, relight, restyle, in-image text, character sheets, a new camera angle set by numbers, splitting a flat image into layers, or edits with a trained LoRA and a seed. Keywords: Qwen Image 3.0, 3.0 Pro, Qwen Edit 2511, Multiangle, Qwen Image Layered, Alibaba, txt2img, img2img.",
+      "description": "Use when generating or editing images with Alibaba's Qwen image models on Scenario via MCP: text-to-image, edit by instruction, combine up to 10 numbered reference images, transparent cutouts, remove, add, recolor, relight, restyle, in-image text, character sheets, a camera angle set by numbers, splitting a flat image into layers, or edits with a trained LoRA and a seed. Keywords: Qwen Image 3.5, 3.0, 3.0 Pro, Qwen Edit 2511, Multiangle, Qwen Image Layered, Alibaba, txt2img, img2img.",
       "group": "Image model families",
       "path": "skills/scenario-qwen-image",
       "expert": false,
