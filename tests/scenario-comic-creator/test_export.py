@@ -131,6 +131,55 @@ class CbzTests(unittest.TestCase):
                 self.assertEqual(archive.namelist(), ["001.png", "002.png", "003.png", "ComicInfo.xml"])
 
 
+class PagePathTests(unittest.TestCase):
+    """An export packs only images from the manifest's own folder, --no-verify or not."""
+
+    def refuse(self, page_file, prepare=None):
+        with tempfile.TemporaryDirectory() as tmp:
+            top = pathlib.Path(tmp)
+            (top / "secret.txt").write_text("private", encoding="utf-8")
+            root = top / "book"
+            root.mkdir()
+            manifest = make_book(root)
+            if prepare:
+                prepare(top, root)
+            data = json.loads(manifest.read_text(encoding="utf-8"))
+            data["pages"][1]["file"] = page_file(top) if callable(page_file) else page_file
+            manifest.write_text(json.dumps(data), encoding="utf-8")
+            outputs = [root / "book.cbz", root / "png", root / "strip"]
+            argv = ["export", str(manifest), "--cbz", str(outputs[0])]
+            argv += ["--png-dir", str(outputs[1]), "--webtoon-dir", str(outputs[2])]
+            results = [run(argv), run(argv + ["--no-verify"])]
+            for output in outputs:
+                self.assertFalse(output.exists(), output)
+            return results
+
+    def test_paths_out_of_the_folder_are_refused(self):
+        for page_file in ("../secret.txt", lambda top: str(top / "secret.txt")):
+            for code, _, err in self.refuse(page_file):
+                self.assertEqual(code, 2)
+                self.assertIn("outside the manifest's folder", err)
+
+    def test_link_out_of_the_folder_is_refused(self):
+        def link(top, root):
+            try:
+                (root / "pages" / "link.png").symlink_to(top / "secret.txt")
+            except OSError as error:
+                self.skipTest(f"links are not available here: {error}")
+
+        for code, _, err in self.refuse("pages/link.png", link):
+            self.assertEqual(code, 2)
+            self.assertIn("outside the manifest's folder", err)
+
+    def test_file_that_is_not_an_image_is_refused(self):
+        def note(_, root):
+            (root / "notes.png").write_text("private", encoding="utf-8")
+
+        for code, _, err in self.refuse("notes.png", note):
+            self.assertEqual(code, 1)
+            self.assertIn("does not open as an image", err)
+
+
 class PngTests(unittest.TestCase):
     def test_png_files_named_by_page(self):
         with tempfile.TemporaryDirectory() as tmp:

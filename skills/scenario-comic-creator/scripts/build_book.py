@@ -12,8 +12,10 @@ reading order:
     ]
   }
 
-`file` is relative to the manifest. Number the cover 0 and the back cover one
-past the last page. `sha256` is optional; when present it must match. `trim_mm` is optional; without it each PDF page takes the image's
+`file` is relative to the manifest and must stay inside the manifest's folder,
+links followed: every command refuses a page outside it, so an export never
+packs another file from the computer. A page that is not an image is refused
+too. Number the cover 0 and the back cover one past the last page. `sha256` is optional; when present it must match. `trim_mm` is optional; without it each PDF page takes the image's
 size at --dpi. Images are embedded without re-encoding, so the PDF carries the
 pixels the review accepted. An image with transparency is flattened onto
 white first and reported.
@@ -46,6 +48,7 @@ Usage:
   build_book.py sheet  --out sheet.png [--columns 4] image [image ...]
 
 Requires img2pdf (which brings pikepdf) and Pillow (build, export, sheet).
+`check` runs without Pillow and then says that it did not open the images.
 """
 
 import argparse
@@ -84,12 +87,46 @@ def load_manifest(path):
     for entry in pages:
         if not isinstance(entry, dict) or "page" not in entry or "file" not in entry:
             raise ManifestError("each page entry needs 'page' and 'file'")
+        if not isinstance(entry["file"], str):
+            raise ManifestError(f"page {entry['page']}: 'file' must be text")
     data["_base"] = path.parent
+    for entry in pages:
+        page_path(data, entry)
     return data
 
 
 def page_path(manifest, entry):
-    return (manifest["_base"] / entry["file"]).resolve()
+    """The page's real path. Raises ManifestError when it is outside the manifest's folder."""
+    base = manifest["_base"].resolve()
+    path = (base / entry["file"]).resolve()
+    if path != base and base not in path.parents:
+        raise ManifestError(
+            f"page {entry['page']} ({entry['file']}): the file is outside the manifest's folder; "
+            "copy the page into that folder"
+        )
+    return path
+
+
+def image_problem(path):
+    """Why the file cannot be used as a page image, or None when it opens as one."""
+    from PIL import Image
+
+    try:
+        with Image.open(path) as image:
+            image.verify()
+    except Exception as error:  # Pillow's decoders raise many types on a bad file
+        return f"does not open as an image ({type(error).__name__})"
+    return None
+
+
+def image_problems(manifest):
+    problems = []
+    for entry in manifest["pages"]:
+        path = page_path(manifest, entry)
+        problem = image_problem(path) if path.is_file() else "file is missing"
+        if problem:
+            problems.append(f"page {entry['page']} ({entry['file']}): {problem}")
+    return problems
 
 
 def file_sha256(path):
@@ -269,12 +306,12 @@ def build_light_pdf(manifest, pdf_path, max_edge, quality, grayscale=False, dpi=
 
 def write_missing_hashes(manifest_path):
     """Fill `sha256` for pages that have none. Existing values are never changed."""
+    manifest = load_manifest(manifest_path)
     raw = json.loads(Path(manifest_path).read_text(encoding="utf-8"))
-    base = Path(manifest_path).parent
     filled = 0
     for entry in raw["pages"]:
         if not entry.get("sha256"):
-            path = (base / entry["file"]).resolve()
+            path = page_path(manifest, entry)
             if path.is_file():
                 entry["sha256"] = file_sha256(path)
                 filled += 1
@@ -493,6 +530,12 @@ def main(argv=None):
         if missing:
             print(f"error: missing files: {', '.join(missing)}", file=sys.stderr)
             return 1
+        unreadable = [(name, image_problem(name)) for name in args.images]
+        unreadable = [f"{name}: {problem}" for name, problem in unreadable if problem]
+        if unreadable:
+            for problem in unreadable:
+                print(f"error: {problem}", file=sys.stderr)
+            return 1
         clashes = output_clashes([args.out], args.images)
         if clashes:
             for problem in clashes:
@@ -526,9 +569,22 @@ def main(argv=None):
             for problem in problems:
                 print(f"error: {problem}", file=sys.stderr)
             return 1
-        if args.command == "check":
-            print(f"ok: {len(manifest['pages'])} pages")
-            return 0
+
+    # Not part of the hash check, so --no-verify does not skip it.
+    try:
+        problems = image_problems(manifest)
+    except ImportError:
+        if args.command != "check":
+            raise
+        problems = []
+        print("note: Pillow is not installed, so the images were not opened")
+    if problems:
+        for problem in problems:
+            print(f"error: {problem}", file=sys.stderr)
+        return 1
+    if args.command == "check":
+        print(f"ok: {len(manifest['pages'])} pages")
+        return 0
 
     inputs = [args.manifest] + [page_path(manifest, entry) for entry in manifest["pages"]]
     if args.command == "export":

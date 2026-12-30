@@ -6,6 +6,7 @@ import sys
 import tempfile
 import unittest
 from contextlib import redirect_stderr, redirect_stdout
+from unittest import mock
 
 SCRIPTS = (
     pathlib.Path(__file__).resolve().parents[2] / "skills" / "scenario-comic-creator" / "scripts"
@@ -93,6 +94,99 @@ class CheckTests(unittest.TestCase):
             code, _, err = run(["check", str(path)])
             self.assertEqual(code, 2)
             self.assertIn("non-empty", err)
+
+
+def set_page_file(manifest_path, index, name):
+    """Point one page at another file, with no recorded hash."""
+    data = json.loads(manifest_path.read_text(encoding="utf-8"))
+    data["pages"][index]["file"] = name
+    data["pages"][index].pop("sha256", None)
+    manifest_path.write_text(json.dumps(data), encoding="utf-8")
+
+
+class PagePathTests(unittest.TestCase):
+    def setUp(self):
+        scratch = tempfile.TemporaryDirectory()
+        self.addCleanup(scratch.cleanup)
+        self.outside = pathlib.Path(scratch.name) / "outside.png"
+        Image.new("RGB", (200, 300), (9, 9, 9)).save(self.outside)
+        self.root = pathlib.Path(scratch.name) / "book"
+        self.root.mkdir()
+        self.manifest = make_book(self.root)
+
+    def assert_refused_everywhere(self):
+        before = self.manifest.read_bytes()
+        pdf = self.root / "book.pdf"
+        for argv in (
+            ["check", str(self.manifest)],
+            ["hash", str(self.manifest), "--write"],
+            ["build", str(self.manifest), "--pdf", str(pdf)],
+            ["build", str(self.manifest), "--pdf", str(pdf), "--no-verify"],
+        ):
+            with self.subTest(argv=argv):
+                code, out, err = run(argv)
+                self.assertEqual(code, 2)
+                self.assertIn("page 2", err)
+                self.assertIn("outside the manifest's folder", err)
+                self.assertEqual(out, "")
+        self.assertFalse(pdf.exists())
+        self.assertEqual(self.manifest.read_bytes(), before)
+
+    def test_parent_path_is_refused(self):
+        set_page_file(self.manifest, 1, "../outside.png")
+        self.assert_refused_everywhere()
+
+    def test_absolute_path_is_refused(self):
+        set_page_file(self.manifest, 1, str(self.outside))
+        self.assert_refused_everywhere()
+
+    def test_link_out_of_the_folder_is_refused(self):
+        try:
+            (self.root / "pages" / "link.png").symlink_to(self.outside)
+        except OSError as error:
+            self.skipTest(f"links are not available here: {error}")
+        set_page_file(self.manifest, 1, "pages/link.png")
+        self.assert_refused_everywhere()
+
+    def test_folder_with_the_same_prefix_is_refused(self):
+        sibling = self.root.parent / "book-two"
+        sibling.mkdir()
+        Image.new("RGB", (200, 300)).save(sibling / "001.png")
+        set_page_file(self.manifest, 1, "../book-two/001.png")
+        self.assert_refused_everywhere()
+
+    def test_dots_that_stay_inside_are_accepted(self):
+        set_page_file(self.manifest, 1, "pages/../pages/002.png")
+        code, out, err = run(["check", str(self.manifest)])
+        self.assertEqual(code, 0, err)
+        self.assertIn("ok: 3 pages", out)
+
+    def test_file_that_is_not_text_is_refused(self):
+        set_page_file(self.manifest, 1, 7)
+        code, _, err = run(["check", str(self.manifest)])
+        self.assertEqual(code, 2)
+        self.assertIn("'file' must be text", err)
+
+    def test_page_that_is_not_an_image_is_refused(self):
+        (self.root / "notes.png").write_text("private notes", encoding="utf-8")
+        set_page_file(self.manifest, 1, "notes.png")
+        pdf = self.root / "book.pdf"
+        for argv in (
+            ["check", str(self.manifest)],
+            ["build", str(self.manifest), "--pdf", str(pdf), "--no-verify"],
+        ):
+            with self.subTest(argv=argv):
+                code, _, err = run(argv)
+                self.assertEqual(code, 1)
+                self.assertIn("page 2 (notes.png): does not open as an image", err)
+        self.assertFalse(pdf.exists())
+
+    def test_check_without_pillow_says_images_were_not_opened(self):
+        with mock.patch.dict(sys.modules, {"PIL": None}):
+            code, out, err = run(["check", str(self.manifest)])
+        self.assertEqual(code, 0, err)
+        self.assertIn("Pillow is not installed", out)
+        self.assertIn("ok: 3 pages", out)
 
 
 class BuildTests(unittest.TestCase):
@@ -241,6 +335,15 @@ class SheetAndColumnsTests(unittest.TestCase):
         code, _, err = run(["sheet", "--out", "/tmp/never.png", "/no/such/file.png"])
         self.assertEqual(code, 1)
         self.assertIn("missing files", err)
+
+    def test_sheet_refuses_a_file_that_is_not_an_image(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = pathlib.Path(tmp)
+            (root / "notes.png").write_text("private notes", encoding="utf-8")
+            code, _, err = run(["sheet", "--out", str(root / "sheet.png"), str(root / "notes.png")])
+            self.assertEqual(code, 1)
+            self.assertIn("does not open as an image", err)
+            self.assertFalse((root / "sheet.png").exists())
 
     def test_columns_changes_the_grid(self):
         with tempfile.TemporaryDirectory() as tmp:
