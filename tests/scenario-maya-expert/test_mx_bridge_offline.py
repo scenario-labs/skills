@@ -1,8 +1,8 @@
 """The Maya bridge end to end, with no Maya installed.
 
 The real server runs in a child Python whose main thread plays Maya's: it executes what
-maya.utils defers, one call at a time. The `maya` package is a stand-in, and its commandPort
-raises, so the server cannot fall back to one. The client is the real one.
+maya.utils defers, one call at a time. The `maya` package is a stand-in whose commandPort only
+lists and closes ports, so the server cannot open one. The client is the real one.
 """
 
 import json
@@ -12,6 +12,7 @@ import socket
 import subprocess
 import sys
 import tempfile
+import threading
 import time
 import unittest
 from pathlib import Path
@@ -26,8 +27,14 @@ import importlib, pathlib, queue, sys, threading, types
 scripts, root, port = sys.argv[1], pathlib.Path(sys.argv[2]), int(sys.argv[3])
 calls = queue.Queue()
 
-def no_command_port(*a, **k):
-    raise RuntimeError("commandPort used")
+command_ports = []
+
+def command_port(q=False, listPorts=False, name=None, close=False):
+    if q:
+        return list(command_ports) or None
+    if not close:
+        raise RuntimeError("commandPort opened")
+    command_ports.remove(name)
 
 def in_main(fn, *args):
     box = queue.Queue()
@@ -39,7 +46,7 @@ cmds = types.ModuleType("maya.cmds")
 cmds.about = lambda version=False, batch=False: "2027" if version else False
 cmds.file = lambda q=True, sceneName=False, modified=False: "/abs/shot.ma" if sceneName else False
 cmds.undoInfo = lambda **k: None
-cmds.commandPort = no_command_port
+cmds.commandPort = command_port
 utils = types.ModuleType("maya.utils")
 utils.executeDeferred = calls.put
 utils.executeInMainThreadWithResult = in_main
@@ -53,7 +60,13 @@ import mx_bridge_server as server
 def script_editor():
     # What a user types in the Script Editor, one line per stdin line, on the main thread.
     for line in sys.stdin:
-        calls.put(lambda line=line: (exec(line, globals()), print("done", flush=True)))
+        def typed(line=line):
+            try:
+                exec(line, globals())
+            except Exception as exc:
+                print("raised", exc, flush=True)
+            print("done", flush=True)
+        calls.put(typed)
     calls.put(sys.exit)
 
 server.start(port=port, root=str(root))
@@ -91,15 +104,17 @@ class Bridge(unittest.TestCase):
         self.host.stdout.close()
 
     def wait_done(self):
+        printed = ""
         for line in self.host.stdout:
             if line == "done\n":
-                return
+                return printed
+            printed += line
         self.fail("the stand-in Maya exited")
 
     def script_editor(self, line):
         self.host.stdin.write(line + "\n")
         self.host.stdin.flush()
-        self.wait_done()
+        return self.wait_done()
 
     def raw(self, line):
         with socket.create_connection(("127.0.0.1", self.port), timeout=10) as s:
@@ -166,6 +181,63 @@ class Bridge(unittest.TestCase):
                 self.assertTrue(self.raw(json.dumps({"token": old, "op": "info"}))["refused"])
                 self.assertTrue(self.bridge.ping()["ok"])
                 old = self.token.read_text()
+
+    def test_reload_over_the_version_before_the_token_closes_its_command_port(self):
+        name = f"127.0.0.1:{self.port}"
+        for call in ("stop()", f"start(port={self.port}, root={str(self.root)!r})"):
+            with self.subTest(call=call):
+                printed = self.script_editor(
+                    f"server.stop(); command_ports.append({name!r}); "
+                    f"server._STATE = dict(name={name!r}, root={str(self.root)!r}, ns=None, started=None, jobs=0); "
+                    f"importlib.reload(server); server.{call}; print('left', command_ports)")
+                self.assertNotIn("raised", printed)
+                self.assertIn("left []", printed)
+        self.assertTrue(self.bridge.ping()["ok"])
+
+    def test_a_port_in_use_is_named(self):
+        with socket.socket() as other:
+            other.bind(("127.0.0.1", 0))
+            other.listen()
+            port = other.getsockname()[1]
+            printed = self.script_editor(f"server.start(port={port}, root={str(self.root)!r})")
+        self.assertIn(f"raised port {port} is in use", printed)
+        self.assertFalse((self.root / f"token-{port}").exists())
+
+    @unittest.skipUnless(os.name == "posix", "POSIX links and owners")
+    def test_a_linked_exchange_folder_is_refused_on_both_sides(self):
+        real, link = self.tmp / "real", self.tmp / "link"
+        real.mkdir()
+        link.symlink_to(real)
+        for root in (str(link), str(link) + "/"):
+            with self.subTest(root=root):
+                self.assertIn("raised bridge dir", self.script_editor(f"server.start(port={free_port()}, root={root!r})"))
+                rec = mx_bridge.Bridge(port=self.port, root=root).run("result = 1")
+                self.assertFalse(rec["ok"])
+                self.assertIn("bridge dir", rec["error"])
+        self.assertEqual(list(real.iterdir()), [])
+
+    def test_another_service_on_the_port_is_an_error_record(self):
+        for reply in (b"HTTP/1.1 400 Bad Request\r\n", b"[]\n", b""):
+            with self.subTest(reply=reply), socket.socket() as other:
+                other.bind(("127.0.0.1", 0))
+                other.listen()
+                port = other.getsockname()[1]
+                (self.root / f"token-{port}").write_text("stale")
+
+                def answer():
+                    conn, _ = other.accept()
+                    with conn:
+                        conn.recv(65536)
+                        conn.sendall(reply)
+
+                service = threading.Thread(target=answer)
+                service.start()
+                t0 = time.time()
+                rec = mx_bridge.Bridge(port=port, root=str(self.root), start_timeout=5).run("result = 1")
+                service.join(10)
+                self.assertFalse(rec["ok"])
+                self.assertIn("not the Maya bridge", rec["error"])
+                self.assertLess(time.time() - t0, 3)
 
     def test_stop_closes_the_port_and_removes_the_token(self):
         self.script_editor("server.stop()")

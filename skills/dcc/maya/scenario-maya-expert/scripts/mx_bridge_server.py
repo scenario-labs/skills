@@ -59,6 +59,7 @@ import linecache
 import os
 import re
 import socketserver
+import stat
 import sys
 import tempfile
 import threading
@@ -68,9 +69,10 @@ import traceback
 DEFAULT_PORT = 7001
 SCRIPTS_DIR = os.path.dirname(os.path.abspath(__file__))
 _ID_RE = re.compile(r"^[A-Za-z0-9_\-]{1,80}$")
-# Kept across importlib.reload, so start() and stop() still find a running server.
-_STATE = globals().get("_STATE") or {"name": None, "root": None, "ns": None, "started": None, "jobs": 0,
-                                     "server": None}
+# Kept across importlib.reload, so start() and stop() still find a running server. The state of the
+# version before the token has no "server".
+_STATE = dict({"name": None, "root": None, "ns": None, "started": None, "jobs": 0, "server": None},
+              **globals().get("_STATE", {}))
 MAX_REQUEST = 65536    # bytes of one request line
 READ_TIMEOUT = 30.0    # seconds to receive it
 MAX_CAPTURE = 200000   # characters of stdout/stderr kept per job
@@ -88,13 +90,14 @@ def default_root():
 
 
 def prepare_root(root):
+    """Create the exchange folder, or check that it is a real folder only this user can write."""
+    root = os.path.abspath(root)                # also drops a trailing slash, which lstat would follow
     os.makedirs(root, mode=0o700, exist_ok=True)
-    if hasattr(os, "getuid") and os.stat(root).st_uid != os.getuid():
-        raise RuntimeError("bridge dir %s is owned by another user; refusing" % root)
-    try:
+    if hasattr(os, "getuid"):
+        info = os.lstat(root)
+        if not stat.S_ISDIR(info.st_mode) or info.st_uid != os.getuid():
+            raise RuntimeError("bridge dir %s is a link or belongs to another user; refusing" % root)
         os.chmod(root, 0o700)
-    except OSError:
-        pass
     return root
 
 
@@ -377,11 +380,15 @@ def info():
 
 def start(port=DEFAULT_PORT, root=None):
     """Open the port and write the session token. Returns info()."""
-    _close()                                    # an earlier start in this session
     root = prepare_root(root or default_root())
+    _close()                                    # an earlier start in this session
     if SCRIPTS_DIR not in sys.path:
         sys.path.insert(0, SCRIPTS_DIR)     # so jobs can `import mx_review` etc.
-    server = _Server(("127.0.0.1", port), _Handler)
+    try:
+        server = _Server(("127.0.0.1", port), _Handler)
+    except OSError as exc:
+        raise RuntimeError("port %d is in use (%s): pass another one to start(port=...) and "
+                           "Bridge(port=...)" % (port, exc))
     server.token = os.urandom(32).hex()
     _write_token(root, port, server.token)
     _STATE.update(server=server, name="127.0.0.1:%d" % port, root=root,
@@ -394,9 +401,18 @@ def start(port=DEFAULT_PORT, root=None):
     return d
 
 
+def _close_command_port():
+    """Close the commandPort that the version before the token left open in this session."""
+    if _STATE["name"]:
+        import maya.cmds as cmds
+        if _STATE["name"] in (cmds.commandPort(q=True, listPorts=True) or []):
+            cmds.commandPort(name=_STATE["name"], close=True)
+
+
 def _close():
     server, _STATE["server"] = _STATE["server"], None
     if server is None:
+        _close_command_port()
         return
     server.shutdown()
     server.server_close()

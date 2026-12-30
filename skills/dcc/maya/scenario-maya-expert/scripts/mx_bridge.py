@@ -44,6 +44,8 @@ import sys
 import time
 import uuid
 
+from mx_bridge_server import default_root, prepare_root  # that module imports maya only when used
+
 DEFAULT_PORT = 7001
 
 _MODAL_PATTERNS = [
@@ -114,15 +116,6 @@ def format_record(rec, tail=60):
     return "\n".join(lines)
 
 
-def default_root():
-    env = os.environ.get("MX_BRIDGE_DIR")
-    if env:
-        return env
-    uid = str(os.getuid()) if hasattr(os, "getuid") else os.environ.get("USERNAME", "user")
-    base = "/tmp" if os.name != "nt" else os.environ.get("TEMP", ".")
-    return os.path.join(base, "mx_bridge_%s" % uid)
-
-
 def lint(code, allow_modal=False, allow_scene_replace=False):
     """Return a list of reasons this code must not run over the bridge."""
     problems = []
@@ -148,8 +141,8 @@ class Bridge(object):
             with open(os.path.join(self.root, "token-%d" % self.port)) as f:
                 return f.read()
         except OSError as exc:
-            raise BridgeError("no session token (%s): run mx_bridge_server.stop(), then "
-                              "mx_bridge_server.start(), in the GUI session" % exc)
+            raise BridgeError("no session token (%s): in the GUI session, run importlib.reload(mx_bridge_server), "
+                              "then mx_bridge_server.start(), or restart Maya" % exc)
 
     def request(self, op, reply_timeout=5.0, **fields):
         """Send one request and return the server's reply, or None when Maya has not answered
@@ -160,15 +153,17 @@ class Bridge(object):
             raise BridgeError("cannot connect to Maya on port %s: %s (is mx_bridge_server.start() "
                               "running in the GUI session?)" % (self.port, exc))
         with s, s.makefile("rb") as replies:
-            s.sendall((json.dumps(dict(fields, token=self._token(), op=op)) + "\n").encode())
-            s.settimeout(reply_timeout)
+            token = self._token()
             try:
-                line = replies.readline()
+                s.sendall((json.dumps(dict(fields, token=token, op=op)) + "\n").encode())
+                s.settimeout(reply_timeout)
+                answer = json.loads(replies.readline())
             except socket.timeout:
                 return None
-        if not line:
-            return None
-        answer = json.loads(line)
+            except (OSError, ValueError) as exc:
+                answer = exc
+        if not isinstance(answer, dict):
+            raise BridgeError("port %s is not the Maya bridge, or Maya closed it (%r)" % (self.port, answer))
         if not answer.get("ok"):
             raise BridgeError(answer.get("error") or "request failed")
         return answer.get("reply")
@@ -188,8 +183,10 @@ class Bridge(object):
 
     def write_job(self, code, undo=True, name=None):
         """Write a job file and return its id (used by run(); tests call it directly)."""
-        if not os.path.isdir(self.root):
-            os.makedirs(self.root, mode=0o700, exist_ok=True)
+        try:
+            prepare_root(self.root)
+        except (OSError, RuntimeError) as exc:
+            raise BridgeError(str(exc))
         job_id = "%s_%s" % (time.strftime("%Y%m%d_%H%M%S"), uuid.uuid4().hex[:8])
         if name:
             job_id += "_" + re.sub(r"[^A-Za-z0-9_\-]", "", name)[:24]
@@ -246,8 +243,9 @@ class Bridge(object):
         problems = lint(code, allow_modal, allow_scene_replace)
         if problems:
             return complete({"ok": False, "error": "refused by lint: " + "; ".join(problems)})
-        job_id = self.write_job(code, undo=undo, name=name)
+        job_id = None
         try:
+            job_id = self.write_job(code, undo=undo, name=name)
             reply = self.request("run", id=job_id, deferred=deferred,
                                  reply_timeout=5.0 if deferred else (timeout or self.timeout))
         except BridgeError as exc:
