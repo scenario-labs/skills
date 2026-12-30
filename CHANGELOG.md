@@ -1,5 +1,31 @@
 # Changelog
 
+## [0.68.0](https://github.com/scenario-labs/skills/compare/skills-v0.67.0...skills-v0.68.0) (2026-12-29)
+
+
+### Features
+
+* **scenario-unreal-buildings:** build Unreal buildings from data ([#578](https://github.com/scenario-labs/skills/issues/578)) ([49f20f7](https://github.com/scenario-labs/skills/commit/49f20f7ac82e9502f206a65ff184a21466abad04))
+* **scenario-unreal-cartography:** plan and check regional maps ([#576](https://github.com/scenario-labs/skills/issues/576)) ([adf59bb](https://github.com/scenario-labs/skills/commit/adf59bbce9ab7c97f6827e79a83797178489ee14))
+* **scenario-unreal-fantasy-trees:** fit crowns to sculpted trunks ([#531](https://github.com/scenario-labs/skills/issues/531)) ([8e59b46](https://github.com/scenario-labs/skills/commit/8e59b4619b260228a2e0480c51fdc55201633a1b))
+* **scenario-unreal-ruins:** age, break and overgrow buildings ([#581](https://github.com/scenario-labs/skills/issues/581)) ([de87ae2](https://github.com/scenario-labs/skills/commit/de87ae2398e719a18be7528d401d13d66b98dc32))
+* **scenario-unreal-sites:** compose a place before its buildings ([#577](https://github.com/scenario-labs/skills/issues/577)) ([c900671](https://github.com/scenario-labs/skills/commit/c9006719766142da89925fbad89a5b6dae03f1e2))
+* **scenario-unreal-stone:** lay stone, vaults and glass as pieces ([#579](https://github.com/scenario-labs/skills/issues/579)) ([56bdb11](https://github.com/scenario-labs/skills/commit/56bdb115b5bb480e86a90c8be3738a5f66c1cb6a))
+* **scenario-unreal-timber:** build timber houses and real roofs ([#580](https://github.com/scenario-labs/skills/issues/580)) ([26e09ed](https://github.com/scenario-labs/skills/commit/26e09edfb2ae69c0a43efa8ab248f1f157ae1209))
+* **skills:** move the Unreal expert tools to 5.9 and Epic MCP ([#303](https://github.com/scenario-labs/skills/issues/303)) ([89eb4b4](https://github.com/scenario-labs/skills/commit/89eb4b41d8b6fa4cc0e434303fbfbbefa8eee7f4))
+
+
+### Bug Fixes
+
+* **scenario-playable-ads:** open the store on release, not on press ([#649](https://github.com/scenario-labs/skills/issues/649)) ([86cac14](https://github.com/scenario-labs/skills/commit/86cac14332dd82cec668a4f354769fbd15c8dd0b))
+* **scenario-playable-ads:** pass QA with a store open cap of one ([#653](https://github.com/scenario-labs/skills/issues/653)) ([5506d88](https://github.com/scenario-labs/skills/commit/5506d8812f52de8b4f4e40b81800d1aa1512cfe8))
+* **scenario-playable-ads:** show store buttons live only when they work ([#650](https://github.com/scenario-labs/skills/issues/650)) ([469737c](https://github.com/scenario-labs/skills/commit/469737c634669c6f3f3a09c9f2b6c18bec049e3a))
+
+
+### Documentation
+
+* **docs:** show results and explain report links in the README ([#658](https://github.com/scenario-labs/skills/issues/658)) ([a91c2ce](https://github.com/scenario-labs/skills/commit/a91c2cec9f6fa707bf0b9c6a0c28266a2541056d))
+
 ## [0.67.0](https://github.com/scenario-labs/skills/compare/skills-v0.66.0...skills-v0.67.0) (2026-12-28)
 
 

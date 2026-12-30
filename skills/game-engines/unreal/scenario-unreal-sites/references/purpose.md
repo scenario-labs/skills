@@ -99,3 +99,31 @@ by it.
   its joints; in a marsh things stand in water. Never the same settlement in another texture.
 - Carry the reasoning to the next region, never the site.
 - What the map must change is a list for whoever owns the ground.
+
+## 6. One work alone: a bridge, a landing, a well, a stair to the water
+
+**A work is made for its ground. Carry the reasoning to another place, never the building.** A quay
+borrowed whole from one place and set down in another failed on every line below at once: other
+rock, a deck a high step over the land, no way onto it, earth heaped under it to make it fit. It
+passed the checks, for each of its stones was held.
+
+Six answers, a line of data each, before any stone:
+
+| Ask                                      | It decides                                                                   | It is refused when                                                           |
+| ---------------------------------------- | ---------------------------------------------------------------------------- | ---------------------------------------------------------------------------- |
+| Who built it, for what traffic           | The size: two houses want a landing for a boat or two, a market wants a quay | It would serve ten times the people who live there                           |
+| What way comes to it, and goes on        | Its spot, its line, its width                                                | The way stops short of it, passes beside it, or has nothing beyond           |
+| At what level it meets the ground        | The deck, the threshold: flush with the way, or steps the plan names         | One must climb onto it with no step, or the ground was raised to reach it    |
+| What the water does there                | Calm reach, depth, flood, scour at the foot                                  | It stands on a rapid, its arch opens on dry sand, sand is heaped on its face |
+| Which stone, from where                  | The place's own rock; another only if a row says who paid the carriage       | Its stone is seen nowhere else in the view                                   |
+| How old, mended when, used by whom today | One part of another age, the wear on the line of feet and wheels             | It is all of one age, or worn where nobody passes                            |
+
+- **The work goes to the ground.** When they disagree move the work, then change its plan. Heap or
+  cut the ground last, by a bank the plan names and something holds.
+- **It ends in the ground on every side where nobody embarks or falls**: its ends die in the bank,
+  its back is earth to the level of the deck.
+- **Two works that share a spot are settled together**: a bridge and a rapid, a landing and the
+  mouth of a stream.
+
+_Status: drawn from a bridge and a quay refused by eye. A bridge and a landing made from these
+answers stood on one plot in the engine and were accepted._

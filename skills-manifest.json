@@ -1508,6 +1508,14 @@
       "scenarioAgent": false
     },
     {
+      "name": "scenario-unreal-fantasy-trees",
+      "description": "Use when a fantasy tree in Unreal Engine needs sculpted roots, a trunk or a silhouette beyond native Procedural Vegetation Editor (PVE) growth, or when diagnosing branch grafts, bark seams or Nanite breakup in a hybrid tree. Excludes forest distribution and routine foliage placement.",
+      "group": "Expert tools: Unreal Engine",
+      "path": "skills/game-engines/unreal/scenario-unreal-fantasy-trees",
+      "expert": true,
+      "scenarioAgent": false
+    },
+    {
       "name": "scenario-unreal-gameplay",
       "description": "Use when building or debugging Unreal Engine 5.9 (or 5.8) gameplay: a character with double jump or dash, abilities with cooldowns, enemy AI that patrols, chases and attacks, a health bar or HUD; Blueprint graphs as text through Epic's MCP server, UMG widgets, data tables, gameplay tags, Gameplay Effects, building a StateTree or Behavior Tree, PIE and automation tests from an agent; choosing Blueprint vs C++, GAS or not, StateTree vs Behavior Tree; Enhanced Input, replication, save games; \"Blueprints are slow\", Tick, casts and hard references; \"ability won't activate\", \"enemy ignores the player\"; or gameplay tests with injected input.",
       "group": "Expert tools: Unreal Engine",
@@ -1557,9 +1565,17 @@
     },
     {
       "name": "scenario-unreal-sites",
-      "description": "Use when a place of several buildings must be composed for Unreal Engine before anything is built: a village, a town with its streets, plots and wall, a camp, a ruin, a harbor, a mine, a temple precinct, an underground complex, or the ranked list of places a region needs. Covers why a place stands there, its history, levels, ways, views, one discovery, room for the body, the camera and a fight (a configuration, off for a film or a visit), and the walk in gray volumes, offline then in the engine. Also when a site reads as boxes on a lawn, streets are dead straight, a landmark looks small, every ruin tells the same story, the camera hits every wall, a fight has no room, a player is trapped or leaves by the way he came, a wall can be jumped, or a plan must be judged before money goes into stone. Terrain and rivers: scenario-unreal-cartography. Cliffs: scenario-unreal-cliffs. The buildings: scenario-unreal-buildings. Breaks, heaps, plants: scenario-unreal-ruins.",
+      "description": "Use when a place of several buildings must be composed for Unreal Engine before anything is built: a village, a town with its streets, plots and wall, a camp, a ruin, a harbor, a mine, a temple precinct, an underground complex, or the ranked list of places a region needs. Covers why a place stands there, its history, levels, ways, views, one discovery, room for the body, the camera and a fight (a configuration, off for a film or a visit), and the walk in gray volumes, offline then in the engine. Also when a site reads as boxes on a lawn, streets are dead straight, a landmark looks small, every ruin tells the same story, the camera hits every wall, a fight has no room, a player is trapped or leaves by the way he came, a wall can be jumped, or a plan must be judged before money goes into stone. Terrain and rivers: scenario-unreal-cartography. Cliffs: scenario-unreal-cliffs. The buildings: scenario-unreal-buildings. Breaks, heaps: scenario-unreal-ruins. Soil and plants: scenario-unreal-vegetation.",
       "group": "Expert tools: Unreal Engine",
       "path": "skills/game-engines/unreal/scenario-unreal-sites",
+      "expert": true,
+      "scenarioAgent": false
+    },
+    {
+      "name": "scenario-unreal-stone",
+      "description": "Use when anything of stone must be built for Unreal Engine as real pieces, in any style: a rubble house, wall, bridge or paving, a church, tower or rampart of squared stone, arches, ribbed or barrel vaults, buttresses, tracery, a rose, stained glass and the light it throws, statues, tombs, a catacomb or hall cut in rock, a mole, quay or sea bridge, a wall of cob. Also when a wall is a grid from afar, stone looks like concrete, clay or a picture on a box, corners or arches read as fake, sun leaks through a vault as bright dashes, a wheel window has no spokes, glass floats or can be walked through, colored light is gray or thrown like a poster, a statue is wax, rock is modeling clay, or stones cost too much memory or frame. For the plan, the style sheet, the checks and the laying use scenario-unreal-buildings; frames, boards and roofs scenario-unreal-timber; how old walls break, fall and grow over scenario-unreal-ruins; a whole site scenario-unreal-sites.",
+      "group": "Expert tools: Unreal Engine",
+      "path": "skills/game-engines/unreal/scenario-unreal-stone",
       "expert": true,
       "scenarioAgent": false
     },

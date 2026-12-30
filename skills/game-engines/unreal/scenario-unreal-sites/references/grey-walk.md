@@ -16,10 +16,29 @@ under the ground were walked whole once laid.
 included; levels, rock (how many, how high), trees, water, ways, what is kept, in numbers. Notes had
 one site's middle and heights wrong. Harvested or kept things are read from the project's own data.
 
-**Say which way y runs.** Unreal is left-handed: with x east and z up, +y is south. A plan with y
-north, like the sample, is a mirror image of the map: negate y and every turn before comparing it
-with the engine or spawning from it. Put one known thing of the map (a rock, a bend) on the sheet to
-prove it.
+**One frame, one way to the engine.** Meters; a point is `[east, north, up]`; `turn_deg` is
+counterclockwise from above; `axes`, at the head of the file, says so. Unreal is left-handed: the
+first two are **swapped, and no sign changes**. The landscape and the rock are laid by the same
+line.
+
+    X = 100 x north    Y = 100 x east    Z = 100 x (datum_m + up)    yaw = -turn_deg
+
+- A site whose points are its own says `origin`, the map's `[east, north]` of its zero, added first.
+  In a whole plot it is `[0, 0]`, and `datum_m` 0.
+- **`at` is the middle of `size_m`**: the front's length, then the depth. At turn 0 the front looks
+  south, so it looks to the bearing `180 - turn_deg` (0 north, 90 east). A gray box takes its depth
+  on X and its length on Y.
+- **A bridge or a quay** has no front: it is a line of `works`, with `ends` (two points, the height
+  of its floor in each), `width_m`, `of`, `carries`. Its length runs from the first end to the
+  second, which gives its middle and its turn.
+- That yaw is for a mesh whose own points were swapped too. One the importer turned otherwise asks
+  another: page `unreal-runs` of scenario-unreal-buildings, "What a mesh must be".
+- X as east with y negated is a true picture as well, turned a quarter from the rock's and the
+  landscape's. Never both in one world.
+- **Prove it before the first volume**: an L of two boxes, its corner at east 10, north 20, one arm
+  of 4 m along the front, one of 2 m into the depth, turned 30. In the engine the long arm ends at
+  (2200, 1346), the short one at (2173, 900). Then one known thing of the map, a rock or a bend,
+  seen from above.
 
 One script holds the measures and what fell, and writes the plan the tools read: buildings, ways,
 walks, views, lights, fights, what is asked of the ground, what stays shut and why. Change a number
@@ -51,9 +70,11 @@ height, step, jump, steepest slope, and its camera arm if it has one.
 check must find the pen, and the body must fall. One walker crept up banks too steep to climb and
 never fell off a wall: its "nothing traps" proved little.
 
-**Ask the ground in data, before anything is laid.** The plan holds a list: each bed with its level,
-its edge and what holds its side, each bank, each yard kept clear, each way that moves, each view to
-open, all with a reason. The map's owner answers it, the ground is generated, and then:
+**Ask the ground in data, before anything is laid.** The plan holds a list, `ground_asked`: each bed
+with its level, its edge and what holds its side, each bank, each yard kept clear, each way that
+moves, each view to open, all with a reason. One line an ask: `what`, `at` or `outline`, `level_m`
+(from the plan's datum), `held_by`, `why`. A deck asks both its banks, 5 cm under its top. The map's
+owner answers it, the ground is generated, and then:
 
 1. **Cut the generated ground again** and hold the plan on it. It is not what was asked: a bank came
    out flat for 7 m each side of its crest.
@@ -93,8 +114,9 @@ the floor.
    callback waits until the map is the editor's world, then does steps 2 to 5, a little each tick.
    `-nullrhi` draws nothing, which is enough for the walk.
 2. Spawn the volumes in the editor's world: `EditorActorSubsystem.spawn_actor_from_class` with
-   `StaticMeshActor`, the mesh `/Engine/BasicShapes/Cube`, scaled. Unsaved, they are copied into
-   play. In a `-game` run Python has no spawn call, only the console's `summon`.
+   `StaticMeshActor`, the mesh `/Engine/BasicShapes/Cube`, scaled, each by the frame of part 1.
+   Unsaved, they are copied into play. In a `-game` run Python has no spawn call, only the console's
+   `summon`.
 3. `LevelEditorSubsystem.editor_request_begin_play()`. Wait for
    `UnrealEditorSubsystem.get_game_world()` and its pawn.
 4. Each tick, `pawn.add_movement_input(direction, 1.0)` toward the next point, and
@@ -150,10 +172,8 @@ What only the engine showed, site after site:
 **In stone, walk the heights and not the floor alone**: lofts, wall walks, tower stairs, the way
 down again. Checks of width and of hanging stones never ask whether a floor is there. Walk the route
 first offline on the very boxes the engine will lay (stones, solid timbers, ground, rocks): it names
-each hole in seconds. Two stairs of one tower ended 73 and 112 cm under the floor they should reach,
-where the gray stair had a landing: gray saw nothing, a player falls 1.6 m and cannot climb back. In
-another tower the well had turned one corner too many: 0 of 104 cm of floor stood before its high
-door. Ask each stair for the width of floor at its two doors.
+each hole in seconds. A stair can end a meter short of its floor where the gray one had a landing:
+ask each for the width of floor at its two doors (page `ways-stairs` of scenario-unreal-buildings).
 
 ## 4. Rooms under the ground
 

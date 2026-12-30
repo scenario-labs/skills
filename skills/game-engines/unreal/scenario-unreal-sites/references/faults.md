@@ -20,13 +20,22 @@ again before a hand-over.
    hole**: the wear is chosen by place, no two neighbors alike.
 8. **Light from nowhere** underground: each light is a flame, a glowing thing one sees, or true day
    by a true opening.
+9. **A work out of nowhere**: a stone quay in another country's rock, a high step over the ground,
+   with no way onto it. It had been borrowed whole ([purpose](purpose.md), 6).
+10. **Wear that changes on one ruled line**, from end to end of a bridge: it was painted in the
+    model.
+11. **What is built escapes the judge of something else.** Both had stood in the frame of pictures
+    judged for water and ground, and nobody named them. In each picture ask every built thing its
+    six questions, whatever the picture was taken for.
+12. **A bed through the tent.** Each had been placed in the yard, neither in the other
+    ([room](room.md), 5).
 
 ## The ground
 
 - **A level shelf on a slope leaves a lip.** Keep the original ground as the floor of a ruined
   court; raise a bed only where a machine or a deck needs it.
-- **An abandoned place has no sheet of bare earth**: turf over all, earth in patches and on one
-  broken path. Blotches of earth are for a place where people live.
+- **A sheet of bare earth in an abandoned place**, a house on a tray, a yard like mud: the plan gave
+  no years, or nobody read them. scenario-unreal-vegetation, page `built-ground`.
 - **An enclosed court can be a trap** though its edge passes every route: take a section through
   each closed bed once the walks are raised.
 - Natural pieces have a back and an intended burial: the same cube of undercut earth stood on the

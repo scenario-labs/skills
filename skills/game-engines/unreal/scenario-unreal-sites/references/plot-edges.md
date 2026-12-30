@@ -5,15 +5,20 @@ They tie a building to its ground. A building set on bare level ground reads as 
 **Status:** a reading. The ground round a ruin (last section) was made once, offline, by one tester,
 and its faults are said there. Of the works below only the threshold with its steps and the post of
 a hanging sign were built, by the page `walls-foot` of scenario-unreal-stone and the page `shell` of
-scenario-unreal-timber; worn ground, ruts, turf and chips at the foot of walls were laid in the
-engine on several sites, by the ground's own material with no height moved.
+scenario-unreal-timber; worn ground was laid in the engine on several sites, by the ground's own
+material with no height moved.
+
+**This page says what stands at an edge and why. What the soil becomes there** (worn earth, ruts,
+puddles, the drip line, moss, turf that comes back): scenario-unreal-vegetation, page
+`built-ground`.
 
 ## What they check
 
 - No bare foot of wall: something meets the wall where it meets the ground.
 - Water that leaves the roof has somewhere to fall.
 - A path leads to the door, and it is worn where feet go.
-- What grows is where it would grow: against the south wall, at the foot of a downpipe, in a joint.
+- What grows is where it would grow: what is planted, against the south wall; ivy, in shade; wild
+  plants at the foot of a downpipe, in a joint.
 - The lot has an edge one can see: a wall, a hedge, a fence, a change of ground.
 
 ## Works
@@ -32,9 +37,8 @@ engine on several sites, by the ground's own material with no height moved.
 
 - **What the style sheet says of a yard wins**: a swept earth yard, a raked gravel court, a tiled
   patio, a pavement with its curb. The works above are those of a rainy countryside.
-- **A sound town has clean lines at some feet and worn ones at others**: the street side is trodden,
-  the garden side grows.
-
+- **Say which side of a house is the street's and which the garden's**: the ground wears each its
+  own way.
 - **The lot is data.** Each work is an entry of the building's place, laid by PCG like the rest,
   never by hand.
 - **The lot is sized for the building's last stage** (page `plan-stages` of
@@ -44,28 +48,18 @@ engine on several sites, by the ground's own material with no height moved.
 
 ## The ground round one ruin
 
-Some 40 m of ground, for a ruin that stands alone, when no map gives it. In the engine it is the
-terrain's own; offline it is a sheet of heights.
+What lies there and how it is worn (silt at the walls' foot, stones round a heap, where growth
+gathers, a dry country) is scenario-unreal-vegetation's, page `built-ground`. The plan gives it the
+ways, the yards, the walls and the years empty, and composes some 40 m of ground when no map does.
+In the engine it is the terrain's own; offline it is a sheet of heights.
 
 1. **Heights, by cause.** The place's own slope first; then long low waves (7 m wide, 10 cm), short
    ones (1.7 m, 3), grain (0.35 m, 1). Flatter inside the walls and on the way.
-2. **The way** comes from somewhere and goes on: sunk 5 cm, 3 m wide, paler and barer than its
-   sides, bent once. It passes the gate at the gate's own middle.
-3. **The foot.** Two centuries of silt lie against the walls: a bank some 10 cm high and 70 wide,
-   higher to windward and in corners, none where feet pass. No wall meets a level sheet.
-4. **Under each heap** a low mound of its own earth, and stones thinning outward: thick within 2 m
-   of the walls, a few rolled to 6 or 8.
-5. **Growth in groups**, by the climate's row (page `growth` of scenario-unreal-ruins, 1): in the
-   lee, in the bank, in the heaps.
-6. **The far ground is part of the picture.** Past 45 m it carries folds that hide one another, the
-   line of the way, patches of scrub, a darker hollow, each larger with distance.
-
-**A dry case**: stony earth is the ground and plants the exception, a third covered; no moss, no
-green foot, no puddle; dust in the lee, a pale crust where water dried, small stones left proud by
-the wind.
-
-**What failed there**: a far country smooth and empty as a painted wash, and plants at one even
-step. Points 5 and 6 are the cure, by reasoning.
+2. **The way** comes from somewhere and goes on, bent once. It passes the gate at the gate's own
+   middle.
+3. **The far ground is part of the picture.** Past 45 m it carries folds that hide one another, the
+   line of the way, patches of scrub, a darker hollow, each larger with distance. A far country
+   smooth and empty as a painted wash is what failed there; this is the cure, by reasoning.
 
 ## Proof view
 

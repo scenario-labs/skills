@@ -6,6 +6,7 @@
 *.mp4 binary
 *.pdf binary
 *.png binary
+*.webp binary
 *.woff2 binary
 
 # Test evidence, kept as the skill's script wrote it (CRLF CSV included)

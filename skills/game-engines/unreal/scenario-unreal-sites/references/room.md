@@ -16,6 +16,7 @@ fields; **null means "not judged", never zero**.
 | Field                                                                                           | Meaning                                                                                                                                           | One project's figure                      |
 | ----------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------- |
 | `body.radius_m`, `tall_m`, `step_m`, `jump_m`, `slope_deg`                                      | Read on the project's character, never guessed. `slope_deg`: the steepest ground it walks; null until somebody has read it, never a value to copy | 0.34, 1.8, 0.45, 1.1, 46                  |
+| `body.fall_m`, `speed_m_s`                                                                      | The highest fall it survives, for the traps; its pace on foot, for the time between two things. Null until read                                   | none given                                |
 | `camera.kind`                                                                                   | `third`, `first`, `above`, `none`                                                                                                                 | `third`                                   |
 | `camera.arm_length_m`, `probe_m`, `cut_m`, `shut_m`                                             | The arm; the radius of its probe's ball; under what length a view counts as cut, as shut                                                          | 3.2, 0.14, 2.2, 1.2                       |
 | `way.wide_m`, `high_m`, `stair_wide_m`, `door_wide_m`, `door_high_m`, `door_deep_m`, `most_cut` | A main way and its share of cut views                                                                                                             | 5.0, 4.5, 5.0, 3.6, 4.0, 2.0, 30%         |
@@ -44,8 +45,8 @@ above, roofs must open or fade, and the free height means nothing.
   bare walls, body anywhere across it, arm 3.2, `cut_m` 2.2, probe 0.12, 24 yaws, pitches -35, -10
   and 15: 61% cut all round at 2.4 m, 46% at 3.0, 38% at 3.6, 31% at 4.2, 27% at 5; next to nothing
   behind a walker in the middle; computed; the engine's own arm gave these five shares within 1
-  point). Then the person chooses. Never widen it in silence, never carry over the 5 m of the
-  example.
+  point). The ball of 0.12 is that measure's; yours is the profile's `probe_m`. Then the person
+  chooses. Never widen it in silence, never carry over the 5 m of the example.
 - **A fight** is a disc (its **radius** is given) free of everything over the knee, chips and plants
   strewn later included, sight between fights, and an outer reserve on **every** side, the far side
   too. A loop that brings two groups together, or that ends behind the attacker, is not a retreat. A
@@ -90,3 +91,21 @@ the worst points by name.
 - **Every shut door has its reason** in the plan: a lamp and a voice, a seal, a stair that fell.
 - **Nothing traps**: flood from the way in, on foot and by any fall. Each cell reached must lead
   back.
+
+## 5. What lies under a shelter
+
+A tent, a lean-to, a cart's hood: **what it covers is written in the shelter's own frame, never in
+the yard's**. Written beside it, each with its own turn, a bed went through the cloth, and every
+later move of the shelter would have done it again.
+
+- **Read the shelter's free floor on its mesh** at the height of what lies there: the cells no
+  cloth, pole or post hangs into. The outline of its foot says nothing: a sloping back takes a third
+  of the floor at the height of a bed.
+- **A shelter is sized by who sleeps in it.** One sold as 2.2 m wide had 1.7 m between its posts at
+  the height of a bed of 1.9 m: nothing could lie in it at any angle. Laid a quarter larger, it
+  holds the bed.
+- The sleeper lies along the ridge, on the shelter's own straw, the head at the closed side, where
+  the cloth is highest over the pillow; the open side looks at the fire, never away from it.
+- **Check**: no two pieces of a yard one through the other, read on both meshes in cells of 4 cm.
+  The body is filled, the shelter is a skin; straw in straw is allowed. A few seconds a yard,
+  offline; it refuses.
