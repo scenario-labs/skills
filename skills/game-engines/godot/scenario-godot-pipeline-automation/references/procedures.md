@@ -322,7 +322,9 @@ r = gp.mcp_stdio(["node", "<_mcp>/godot-mcp/build/index.js"],
 ```
 
 `mcp_stdio` reads stdout and stderr on threads (a blocking `readline()` ignored the timeout), holds
-the project lock and a `GD_MAX` slot, and stops only the process it started.
+the project lock and a `GD_MAX` slot, and stops only the process it started. The server gets a
+minimal environment (`gp.MCP_ENV`) plus the variables named in `env`: name every other variable it
+needs there.
 
 Test: `test_mcp_live.py`. Evidence: `mcp_20261002-214045.json`. Run in Godot 4.7.2 on 2026-10-02:
 pass. 14 tools listed; version `4.7.2.stable.official.ed1daf0bf`; project info; the created scene
