@@ -243,7 +243,8 @@
           [84, 91.7],
           [70, 97.7]
         ],
-        "level_m": 17.35,
+        "level_m": 17.5,
+        "level_end_m": 17.35,
         "regime": "river",
         "bank": {
           "kind": "bar",
@@ -264,7 +265,8 @@
           [84, 88.3],
           [70, 94.3]
         ],
-        "level_m": 17.35,
+        "level_m": 17.5,
+        "level_end_m": 17.35,
         "regime": "river",
         "bank": {
           "kind": "cut",

@@ -44,9 +44,11 @@ For 16.7 ms at 2560 x 1440 (C, all of it). They are asked **of the worst eye**, 
   heart of the place.
 - **A second frame**: other target or card, scale the shares in proportion and read again. A slower
   card is not slower in every part alike.
-- **Memory is a second budget**, on a card of 12 GB: families of pieces and surfaces, once each,
-  however often they stand. Count _kinds_ over all skills together. The plot shows it late: ask for
-  the list of surfaces and meshes at stage 9.
+- **Memory is a second budget**, on a card of 12 GB: families of pieces and surfaces, once each, and
+  beside them a little for **every piece that stands**, whose place is kept on the card and again in
+  the scene of the rays (K). Count _kinds_ over all skills together, and say how many pieces stand.
+  The plot shows it late: ask for the list of surfaces and meshes at stage 9, and read the card's
+  memory in the running game. The list alone comes out too low.
 
 ## Reading it
 
@@ -55,8 +57,11 @@ it. For a whole place:
 
 1. The dearest eyes: the whole; in the wood; near the fall or the steam; at night by the lamps.
 2. Still, then moving, then with what falls from the sky.
-3. **A part's price is the frame with it less the frame without it**, between two equal readings.
-   Take parts away by tag.
+3. **A part's price is the time with it less the time without it, on what it loads**: the game's
+   thread, the drawing thread or the card (`stat unit` gives each), between two equal readings. The
+   frame follows the slowest of them: with the game's thread at 18 ms and the card at 12, a part
+   that takes 4 ms of the card moves the frame by nothing. It is what the part adds here, beside the
+   others, not a price for everywhere. Take parts away by tag.
 4. Write card, size, eye, hour, what moves.
 
 ## When it is passed
