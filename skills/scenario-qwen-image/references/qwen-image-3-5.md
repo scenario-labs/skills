@@ -1,9 +1,9 @@
 # Qwen Image 3.5: test notes
 
 Read after the main skill when the job runs on Qwen Image 3.5. Confirm its id with `search`, and
-take every field name from `model_schema_get`: settings here go by their app label. The results come
-from one round of testing at authoring time, not from the provider. The advice beside a weak spot is
-a starting point, not a tested fix: check the first output.
+read the current fields with `model_schema_get`. The results come from one round of testing at
+authoring time, not from the provider. The advice beside a weak spot is a starting point, not a
+tested fix: check the first output.
 
 ## What held up
 
@@ -15,7 +15,7 @@ a starting point, not a tested fix: check the first output.
 
 ## What to check, and how to prompt around it
 
-- **Many edits in a row**: on a run of eight with Consistent Edit, an untouched wall already looked
+- **Many edits in a row**: on a run of eight with `consistentEdit`, an untouched wall already looked
   sharper and shifted in color after three edits, and fur looked oversharpened later in the run.
   Write one prompt with every change, as a numbered list, and end with what stays. After a miss, fix
   the prompt and rerun from the original, not from the last output.
@@ -27,17 +27,18 @@ a starting point, not a tested fix: check the first output.
   that side when one exists, and check each view.
 - **Gaze when combining references**: in one three-reference test, the man looked at the camera
   instead of to the left as asked. Give the gaze its own sentence, then check it. If a rerun misses
-  too, 3.0 and 3.0 Pro both got it right in that test.
+  too, 3.0 and 3.0 Pro, legacy but still running, both got it right in that test.
 
 ## Against 3.0 and 3.0 Pro
 
-The three ran the same prompts at the same size, one image each: a cover full of text, a portrait,
-six changes in one prompt, and the three-reference picture above. 3.5 did as well or better on the
-first three, and missed the gaze on the last. One image per prompt is a small sample: when the
-output matters and the budget covers it, run your own input on two versions.
+Both are legacy: 3.5 supersedes them. The three ran the same prompts at the same size, one image
+each: a cover full of text, a portrait, six changes in one prompt, and the three-reference picture
+above. 3.5 did as well or better on the first three, and missed the gaze on the last. One image per
+prompt is a small sample: when the output matters and the budget covers it, run your own input on
+two versions.
 
 Price order moves with the inputs, so `dry_run` the exact payload. In testing, 3.5 cost less than
 3.0 from text alone, the same at 1K with three references, and more at 2K with three. It cost less
 than 3.0 Pro in all four cases.
 
-Turning Thinking off cut one 1K run from 43 to 27 seconds.
+Turning `thinking` off cut one 1K run from 43 to 27 seconds.
