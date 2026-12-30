@@ -80,12 +80,13 @@ Fields read from the schema at authoring time:
 - **Several edits**: put every change in one prompt, run on the original. Many edits in a row wear
   down untouched areas, even with Consistent Edit: textured walls and hair start to look
   oversharpened. For a further change, extend the list and rerun from the original.
-- **`consistentEdit`**: `true` keeps what the prompt does not mention. It excludes a transparent
-  background.
+- **`consistentEdit`**: off by default. `true` keeps what the prompt does not mention. It excludes a
+  transparent background.
 - **`background`**: `transparent` returns a PNG cutout for sprites, icons, and stickers, clean in
   testing. The default is `auto`.
 - **`size`**: the 3.0 presets plus `auto`, which keeps the reference's shape and is priced as 2K.
   The default is `1024*1024`.
+- **`promptExtendMode`**: `agent` by default, `direct` on 3.0. Set it when moving a 3.0 call.
 - **`thinking`**: on by default, used only with `promptExtend`. Off is faster, at the same price.
 - **`seed`**: with the same settings, gives a similar image again.
 - **No negative prompt**: write exclusions in `prompt`.
