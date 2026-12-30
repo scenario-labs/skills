@@ -230,9 +230,6 @@ function Probe.yields()
 	out.existingChildInIndex = (pcall(function()
 		return byName.Here
 	end))
-	out.taskWaitInsidePcall = (pcall(function()
-		task.wait()
-	end))
 	folder:Destroy()
 	return out
 end
