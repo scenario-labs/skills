@@ -114,9 +114,13 @@ asked.
 - **Across the bridge** a ring course is several stones, their joints broken from course to course;
   the ring runs the whole width. Solid masonry fills the haunches between the two rings, about 30
   degrees up (usual), then lighter fill under the road.
-- **What the river leaves**: dark and green to a little over still water, scoured and paler up to
-  the flood with broken lines of silt, dry stone and lichen above; joints washed deeper below the
-  flood. No ruled line. The bands of the sea are not a river's.
+- **What the river leaves**: its bands, page `river` of scenario-unreal-water, "The edge"; joints
+  washed deeper below the flood.
+- **Tell the water where it stands**, or the current runs through it: in `built.json` (page
+  `unreal-runs` of scenario-unreal-buildings), from the stones as laid, a line of `piers` for each:
+  `outline` at the water's level, nose and all, `foot_m`, `nose_deg`, the bearing the point looks
+  to, against the current; for the bridge `under_m`, the crown's underside, which stands over the
+  flood's level of `wet.json`. scenario-unreal-water solves the flow again after it.
 - **Not known here**: scour in loose ground, the blow of a floating tree, ice. Say so.
 
 ### A pointed arch of several orders, carried through its wall

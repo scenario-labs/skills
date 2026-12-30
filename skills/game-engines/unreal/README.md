@@ -83,6 +83,8 @@ them. Start with the lead skill, `scenario-unreal-expert`.
   (369 pieces). That test did not cover framed walls, the other roof coverings or frame time; the
   other engine proof is the author's own trial levels and sites. The 5.9.0 pass above does not cover
   it.
+- `scenario-unreal-stone` ships a method, no script. Its table of proof separates what stood in
+  Unreal Engine 5.9 from what ran offline only.
 
 ## Requirements
 

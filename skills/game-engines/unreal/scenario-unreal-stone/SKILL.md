@@ -17,8 +17,8 @@ load it with `skill_get` (Scenario MCP) or ask the user to install it
 the gap. A skill not published yet is a gap to say, not to hide.
 
 **To drive the engine** (import, headless jobs, pictures): scenario-unreal-expert, its execution
-channels and its toolkit. The scenario-unreal skills install locally, so `skill_get` cannot fetch
-them.
+channels and its toolkit. `skill_get` does not serve the Unreal skills today: they install from the
+address above.
 
 **Save only your own level.** `new_level` returns `False` when the level already exists, and the
 editor keeps the map that was open, often `/Engine/Maps/Entry`. `save_current_level` then writes
@@ -105,24 +105,29 @@ never replaced in silence.
 
 ## Pages
 
-| To make                                                                                                              | Read                                                                                           |
-| -------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
-| **First building**: the wall's page (rubble, or squared 1 to 5), then core, spans if anything spans, look            | The rest when its turn comes; squared 6 to 8 are for a great building                          |
-| Rubble: house, wall, bridge, chimney; the stock, the lime, the laying of every wall; **a paving that was walked on** | [rubble](references/rubble.md)                                                                 |
-| One worked block; a great building: panels, wings, campaigns, budget, what the eye finds                             | [squared](references/squared.md)                                                               |
-| The core behind the faces, a broken end, a robbed face; two stones in one wall                                       | [core](references/core.md)                                                                     |
-| The matter of a wall: stains, no grid, no concrete, stone with no photograph                                         | [look](references/look.md)                                                                     |
-| Arch, vault, buttress, traceried window, flying arch; **a bridge's pier in a river**                                 | [spans](references/spans.md)                                                                   |
-| Colored glass, its solid, its breakage, its light; glass held by its stone                                           | [glass](references/glass.md)                                                                   |
-| A rose or wheel, broken or whole                                                                                     | [wheels](references/wheels.md)                                                                 |
-| Statues, tombs, headstones                                                                                           | [statues](references/statues.md)                                                               |
-| Rooms and galleries in rock; **a front cut in a hill**                                                               | [cut-rock](references/cut-rock.md)                                                             |
-| Stone that ran under great heat                                                                                      | [melted](references/melted.md)                                                                 |
-| Mole, quay, light, sea bridge                                                                                        | [sea-works](references/sea-works.md)                                                           |
-| **A gatehouse**, its passage; a town wall, a ring of runs                                                            | [town-wall](references/town-wall.md)                                                           |
-| A wall as an entry of a catalog: plinth, mass, courses, cob, a wall of two                                           | [walls](references/walls.md)                                                                   |
-| Footing, floor line, threshold, steps, door frame                                                                    | [walls-foot](references/walls-foot.md)                                                         |
-| The pages behind the figures                                                                                         | [sources](references/sources.md) (blocks, spans), [sources-walls](references/sources-walls.md) |
+| To make                                                                                                                                           | Read                                                                                           |
+| ------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| **First building**: the wall's page (rubble, or squared 1 to 5), then core, spans if anything spans, look                                         | The rest when its turn comes; squared 6 to 8 are for a great building                          |
+| Rubble: house, wall, bridge, chimney; the stock, the lime, the laying of every wall; **a paving that was walked on; a cairn, the marks of a way** | [rubble](references/rubble.md)                                                                 |
+| **One stone, its faces, its edges, its bed, its matter; stone that looks like clay; joints drawn tighter; how many different stones**             | [one-stone](references/one-stone.md)                                                           |
+| One worked block; a great building: panels, wings, campaigns, budget, what the eye finds                                                          | [squared](references/squared.md)                                                               |
+| The core behind the faces, a broken end, a robbed face; two stones in one wall                                                                    | [core](references/core.md)                                                                     |
+| The matter of a wall: stains, no grid, no concrete, stone with no photograph                                                                      | [look](references/look.md)                                                                     |
+| Arch, vault, buttress, traceried window, flying arch; **a bridge's pier in a river**                                                              | [spans](references/spans.md)                                                                   |
+| Colored glass, its solid, its breakage, its light; glass held by its stone                                                                        | [glass](references/glass.md)                                                                   |
+| A rose or wheel, broken or whole                                                                                                                  | [wheels](references/wheels.md)                                                                 |
+| Statues, tombs, headstones                                                                                                                        | [statues](references/statues.md)                                                               |
+| Rooms and galleries in rock; **a front cut in a hill; a stair in living rock**                                                                    | [cut-rock](references/cut-rock.md)                                                             |
+| Stone that ran under great heat                                                                                                                   | [melted](references/melted.md)                                                                 |
+| Mole, quay, light, sea bridge                                                                                                                     | [sea-works](references/sea-works.md)                                                           |
+| **A gatehouse**, its passage, its guard stones; a town wall, a ring of runs                                                                       | [town-wall](references/town-wall.md)                                                           |
+| A wall as an entry of a catalog: plinth, mass, courses, cob, a wall of two                                                                        | [walls](references/walls.md)                                                                   |
+| Footing, floor line, threshold, steps, door frame                                                                                                 | [walls-foot](references/walls-foot.md)                                                         |
+| The pages behind the figures                                                                                                                      | [sources](references/sources.md) (blocks, spans), [sources-walls](references/sources-walls.md) |
+
+The ground at a wall's foot and beside a paving, its wear, puddles, moss and grass:
+scenario-unreal-vegetation, page `built-ground`; give it the paving's outline and top, and
+scenario-unreal-water each pier, through `built.json` (trunk page `unreal-runs`).
 
 ## What is proved
 
@@ -135,7 +140,7 @@ never replaced in silence.
 | Three statues, from below                                                                                                                    | Near views; tombs cut stone by stone                                                                                                                                                              |
 | Rock rooms as a carved field: **refused by eye**; made again by planes with dressed stone laid piece by piece: sixteen rooms, lit and walked |                                                                                                                                                                                                   |
 | A front cut in a hill, in the region's own rock; a town's paving; a bonded bridge; a tower of two stones; a gate half melted                 |                                                                                                                                                                                                   |
-| Drawn shells of ashlar and cob, in gray; works in the sea (mole, light, quay, bridge), walked whole                                          |                                                                                                                                                                                                   |
+| Drawn shells of ashlar and cob, in gray; works in the sea (mole, light, quay, bridge), walked whole                                          | A stair cut in living rock; a cairn; a guard stone cut at its true size                                                                                                                           |
 |                                                                                                                                              | **One ruined gatehouse of another people, from one sentence, by a tester with these skills alone**: arches, abutments and bond held; the matter at 1.5 m, the torn core and one bare face did not |
 
 In the engine stand a medieval European style and works of one invented people in black stone: no

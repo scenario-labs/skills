@@ -24,18 +24,11 @@ measured: its frame.
 
 ## 2. The sea's years are bands of height
 
-| Band, top over still water | What it is                                |
-| -------------------------- | ----------------------------------------- |
-| 0.4 m                      | Weed, dark and wet                        |
-| 0.8 m                      | Barnacles, a pale rough crust, by patches |
-| 1.6 m                      | Black lichen of the splash                |
-| 6.2 m                      | Salt, paler and duller stone              |
-| Over the black, by places  | Gold lichen                               |
-
-Their edges are thrown up and down by a noise of meters (one of about 1 m, one of about 1.3 m, one
-of 0.3): a ruled line is a bath's. They are data of the region and live in the shared stone's
-matter, so a sea wall needs no material of its own. Without a tide in the game they are painted, not
-moved. Nothing green grows within reach of the spray.
+From the water up: weed, dark and wet; barnacles, a pale rough crust, by patches; the black lichen
+of the splash; salt, a paler and duller stone, with gold lichen over the black by places. How high
+each goes and how ragged its edge: scenario-unreal-water, page `sea-and-shore`, "On rock". They live
+in the shared stone's matter, so a sea wall needs no material of its own. Nothing green grows within
+reach of the spray.
 
 ## 3. Fallen blocks: settle, then find the traps
 
@@ -58,10 +51,8 @@ walk ashore.
   not from the door.
 - Keep a data file out of the plans' names: a tool that reads every file of one pattern as a site
   stops on it, and every making with it.
-- Waves of open sea run through a sheltered basin unless the water's own layer is told to be calm
-  there. **One depth at which waves die cannot tell a basin from the sea**: raised until mid basin
-  kept half a wave instead of three quarters, it took as much from the open sea 300 m out. A
-  shallower bed inside the mole, or a water body of its own.
+- Waves of open sea run through a sheltered basin unless told not to: scenario-unreal-water, page
+  `sea-and-shore`, "Swell".
 - A quay that ends over sand ends on something: a paved slope where the carts go down, a curb of
   great blocks sunk in the earth along the rest.
 - A light meant to call the player must be seen: trees hid this one whole. Cut the line of sight in

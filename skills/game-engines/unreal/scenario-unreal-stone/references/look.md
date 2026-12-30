@@ -21,6 +21,22 @@ matter on other buildings was not looked at. The shared matter of rubble was acc
   layout: use a matter without pictured joints on single units, or derive relief and boundaries from
   one layout. Check diagonals in grazing light and in motion.
 - Write the matter once for the engine and once for the offline renderer, change both together.
+- **Snow, rain and ash come through one shared function** (page `weather` of
+  scenario-unreal-vegetation). Stone gives it its numbers and writes no white of its own.
+  `none_past_deg`, the slope past which no snow lies (all chosen, none seen but on one rubble wall
+  and one boulder on a bench): rubble and torn core 55, dressed stone and paving 45, a polished cap
+  or a tomb 35, glass and lead 30. A plumb face has none but in open joints and on what stands out
+  by 2 cm or more. A chimney that smokes is bare round its mouth.
+- **The head of a wall takes one cap of snow, whatever its stones do.** Seen in the engine: every
+  roof white and a dry wall's head bare beside them, though its face held white lines on each ledge.
+  The matter heard the snow; it judged stone by stone: a coping on edge, round-headed, a hand apart,
+  keeps an eighth. Snow bridges from stone to stone. So ask first whether the point is **near the
+  top there and the head is broad**, both read in the picture from above (a cross of 24 cm finds the
+  head still under it on two sides at least); then it takes what falls as a roof does, down the
+  upper hand of each stone's flanks too, thinning at the brink. A ledge of the face, a boulder, a
+  lone stone keep the old rule. Offline, on the real stones of that wall: 53% of the head white
+  before, 86 after, the face 0 and 3.5. A matter has no thickness: over a gap wider than a hand the
+  cap needs a piece of its own (not built). Not yet seen in the engine.
 
 ## 2. From afar the eye must read weather and mass
 
