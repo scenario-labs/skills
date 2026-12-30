@@ -48,7 +48,13 @@ run):
 
 ```json
 {
-  "bedding": { "levels": [7, 19, 31, 46, 61], "dip": 0.016, "turn": 70, "ledge_m": 5.5 },
+  "bedding": {
+    "levels": [7, 19, 31, 46, 61],
+    "dip": 0.016,
+    "turn": 70,
+    "at": [1000, 3500],
+    "ledge_m": 5.5
+  },
   "joints": { "butt": [74, 8], "joint": [17, 1.9], "turn": 24 },
   "calm": [[968, 2944, 34]]
 }
@@ -92,9 +98,9 @@ refuses is a fault of the map. It says what is lacking.
 
 ## R27. Who falls climbs back
 
-**A wall one can fall from has a way back up, and the map gives it.** _Reason:_ a pocket (R14)
-counts the sea as a way out, and nobody had asked how far one swims. On that project a fall in the
-sea cost four minutes at the middle of one coast, nine at the worst.
+**A wall of more than 8 m (_project_) one can fall from has a way back up, and the map gives it.**
+_Reason:_ a pocket (R14) counts the sea as a way out, and nobody had asked how far one swims. On
+that project a fall in the sea cost four minutes at the middle of one coast, nine at the worst.
 
 - **The bounds** (_project_, set by its author from a wish, not measured on a true game): the ground
   one fell from is regained in 120 s at most, and in 60 s from nine tenths of the feet. From the
@@ -103,6 +109,8 @@ sea cost four minutes at the middle of one coast, nine at the worst.
   Where he comes to rest is a _foot_; from a bench he may fall again. From each foot, count the time
   to walked ground about as high as what he left. There: 7 m/s on foot, 3 m/s swimming, 46 degrees
   at most.
+- **What is not timed**: a fall of 8 m or less. R14 alone holds it: there is a way out, however
+  long. A project whose lower walls send a player far round lowers the 8 m.
 - **What asks for nothing**: a stack, an isle, a summit no way reaches. Nobody falls from it.
 - **What it cannot see**: woods, houses, enemies, a wound.
 

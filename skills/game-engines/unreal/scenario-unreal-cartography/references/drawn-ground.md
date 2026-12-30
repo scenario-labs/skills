@@ -62,10 +62,11 @@ A walker then has something before him and something behind it.
 
 ## Judge from the ground, before any tile
 
-A shaded map flatters a flat land: hedges, colors and names make it look rich. Draw what an eye at
-1.7 m sees from the places that matter, with hedges and woods as plain heights, and look at it
-before the ground is made. Two faults show there and nowhere else: every room is a flat disc from
-which nothing is seen, and a way that should reveal a country arrives in the middle of a table.
+A shaded map flatters a flat land: hedges, colors and names make it look rich. Draw what the
+player's eye (its height is read from the game's character; 1.7 m there) sees from the places that
+matter, with hedges and woods as plain heights, and look at it before the ground is made. Two faults
+show there and nowhere else: every room is a flat disc from which nothing is seen, and a way that
+should reveal a country arrives in the middle of a table.
 
 - **The door between two regions opens on an edge.** Behind the pass, a short ledge, then a drop of
   30 to 50 m over 100 to 130 m, steep at the lip and hollow at the foot. The way goes down it

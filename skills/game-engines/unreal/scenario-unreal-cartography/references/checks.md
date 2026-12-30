@@ -56,7 +56,7 @@ regions; a region in use or in production is not frozen, or a frozen one is a dr
 | A cause for each height               | the relief has no `reason`; a plateau has no `cause`; one height holds more than half of the free blocks, where there are four or more                              | a share of 0.5                                                                                                                            | R4                                             |
 | The rock is said                      | a wall stands in a country with no named rock, or its ledges follow no weak bed                                                                                     | _project_, not in the sample                                                                                                              | [R25](rules-rock.md)                           |
 | A form has its cause                  | the reader of scenario-unreal-cliffs refuses, on the generated ground, a cove, stack, arch or heap the map asks                                                     | what is lacking, in a sentence                                                                                                            | [R26](rules-rock.md)                           |
-| Ways back up                          | who falls is too long in regaining the ground he fell from, or in swimming to a shore                                                                               | 120 s; 60 s for nine tenths; 90 s of swimming _project_                                                                                   | [R27](rules-rock.md)                           |
+| Ways back up                          | who falls from a wall of more than 8 m _project_ is too long in regaining the ground he fell from, or in swimming to a shore                                        | 120 s; 60 s for nine tenths; 90 s of swimming _project_                                                                                   | [R27](rules-rock.md)                           |
 | A cause for each water                | the water has no `reason`; a river has no `cause`                                                                                                                   | never a count                                                                                                                             | W3                                             |
 | A zone with no enemy                  | the brief asks one and the layout has none round that place; the place has less room in it than asked; a sign of enemies lies in it                                 | the brief's `radius_m`                                                                                                                    | P6                                             |
 
@@ -88,11 +88,11 @@ The measure behind "no large flat zone" (R10), in the terms a player would use.
 
 - **Where:** one standing point every 32 m of the region's land (never in water, never inside a
   town's ring).
-- **How:** from the eye (1.7 m over the ground), along 16 directions, by steps of 8 m, up to 600 m.
-  A direction stays open while a figure of 1.8 m standing on the ground there is seen over
-  everything before it, the ground there is within 8 m of the standing point's height, and the land
-  goes on. A slope, a step, a drop, a face, the sea, a lake wider than 24 m and a town's wall cut
-  it; a river and a marsh's pools are ground.
+- **How:** from the player's eye (its height read from the game's character, 1.7 m on the first
+  project), along 16 directions, by steps of 8 m, up to 600 m. A direction stays open while a figure
+  of 1.8 m standing on the ground there is seen over everything before it, the ground there is
+  within 8 m of the standing point's height, and the land goes on. A slope, a step, a drop, a face,
+  the sea, a lake wider than 24 m and a town's wall cut it; a river and a marsh's pools are ground.
 - **A point lies in a large flat zone** when half its directions are open over 200 m.
 - **The check:** 5% of the points at most. It also prints the mean stretch seen and how wide the
   widest level is (twice the longest stretch half the directions of one point pass).

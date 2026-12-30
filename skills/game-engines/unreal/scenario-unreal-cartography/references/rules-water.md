@@ -58,10 +58,11 @@ the source named. C: chosen here.
    own.
 
 2. **The size.** A whole wave is 10 to 14 widths (K, _River Meanders_, 1960), so 5 to 7 from one
-   bend to the next at the least; 8 to 20 widths of water between two bends that turn it by 20
-   degrees or more, straights included (C). Radius 2 to 3 widths (K), 3 to 5 at the middle (C). Its
-   height is held by the floor, on each side apart, and by the rock: where a wall stands on the bank
-   the bend dies there.
+   bend to the next in the middle of them all; a single gap may be as short as 2.8 widths (C), since
+   the spread below asks for short ones and long ones; 8 to 20 widths of water between two bends
+   that turn it by 20 degrees or more, straights included (C). Radius 2 to 3 widths (K), 3 to 5 at
+   the middle (C). Its height is held by the floor, on each side apart, and by the rock: where a
+   wall stands on the bank the bend dies there.
 3. **The spread is the law, not a grain on it.** Draw each gap and each height by itself (a
    logarithm's spread of 0.5), let a straight follow some bends, let two bends run to one side. The
    crossing lies past the half way: a bend leans downstream (K).
@@ -102,9 +103,9 @@ refused (K, the least of 2 to 4). A trough of one depth gives 1.0. Then the walk
 steep sides may keep a walker.
 
 _Born from (W6a):_ a stream 3.6 m wide that bent every 23 m over 500 m: right in length, in height
-and in radius, and read as a wave. Made again by this: 13 to 59 m, spread 0.47, 1.04 times its
-trough's length. Trap: the ground of a new bed raised a bank 1.5 m over the bridge's log; read the
-ground at both ends of each crossing before and after.
+and in radius, and read as a wave. Made again by this: gaps of 13 to 59 m (3.6 to 16 widths), spread
+0.47, 1.04 times its trough's length. Trap: the ground of a new bed raised a bank 1.5 m over the
+bridge's log; read the ground at both ends of each crossing before and after.
 
 **W7. No river runs through a field** (and none through a town's plot); fields may lie on either
 side.

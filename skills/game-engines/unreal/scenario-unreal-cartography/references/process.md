@@ -24,7 +24,11 @@ is enough. Never run as one road: put together from what a trial plot needed. An
   line.
 - Water enters by one edge and leaves by another, with its flow; springs and patches are written too
   ([`layers.md`](layers.md), "Water" and "Patches").
-- No closed hollow (R14), a way back up each wall (R27).
+- No closed hollow (R14), a way back up each wall over the height R27 counts from.
+- Step 8 without the lines that ask for a region. Of [`checks.md`](checks.md) leave out parts 2 and
+  4 and, in part 3, Size, Four regions, Town, Way in, Off the story, Resource corners and The
+  junction (C). One whose thing the brief asks for stays: a town that was asked is checked. The rest
+  holds. Name in the report what was left out.
 
 **A plot cut from a larger map adds what the map could not draw.** A map drawn for a region has an
 error of a few meters; at its scale a river is a ruler, a face a ramp, a brow one line. Seen at a
@@ -181,8 +185,8 @@ A plot made so in two countries by two files, with no line of code between them,
 
 - **Reads:** everything above, the model at 4 m a cell; the frozen regions' sums.
 - **Writes:** nothing but its report, and on demand the open-ground picture.
-- **Check:** every line of [`checks.md`](checks.md); the frozen regions unchanged
-  ([`growing.md`](growing.md)).
+- **Check:** every line of [`checks.md`](checks.md), or for a small plot those its section above
+  keeps; the frozen regions unchanged ([`growing.md`](growing.md)).
 - **Trap:** fixing a check by a number. Each fault found on the first project was fixed in the data
   or in the model, at its cause: the paths wind, a piedmont bench carries the pass road down, the
   earlier region's edge is carried on to the border.
