@@ -160,8 +160,10 @@ def check_manifest(manifest):
     return problems
 
 
-def _flatten_if_transparent(path, scratch, grayscale=False):
-    """Return (path_to_embed, flattened), alpha flattened onto white, gray if asked."""
+def _flatten_if_transparent(path, scratch, index, grayscale=False):
+    """Return (path_to_embed, flattened), alpha flattened onto white, gray if asked.
+
+    index names the converted file: pages in two folders can share a file name."""
     from PIL import Image
 
     with Image.open(path) as image:
@@ -175,7 +177,7 @@ def _flatten_if_transparent(path, scratch, grayscale=False):
         canvas.paste(rgba, mask=rgba.getchannel("A"))
         if grayscale:
             canvas = canvas.convert("L")
-        converted = Path(scratch) / f"{path.stem}-flat.png"
+        converted = Path(scratch) / f"{index:04d}-flat.png"
         canvas.save(converted)
         return converted, has_alpha
 
@@ -196,9 +198,9 @@ def build_pdf(manifest, pdf_path, dpi=300, grayscale=False):
     flattened = []
     with tempfile.TemporaryDirectory() as scratch:
         sources = []
-        for entry in manifest["pages"]:
+        for index, entry in enumerate(manifest["pages"]):
             source, was_flat = _flatten_if_transparent(
-                page_path(manifest, entry), scratch, grayscale
+                page_path(manifest, entry), scratch, index, grayscale
             )
             if was_flat:
                 flattened.append(entry["page"])

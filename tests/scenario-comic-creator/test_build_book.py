@@ -15,6 +15,7 @@ sys.path.insert(0, str(SCRIPTS))
 
 import build_book  # noqa: E402
 
+import pikepdf  # noqa: E402
 from PIL import Image  # noqa: E402
 
 
@@ -233,6 +234,34 @@ class BuildTests(unittest.TestCase):
             self.assertEqual(code, 0)
             self.assertIn("flattened transparency", out)
             self.assertIn("[2]", out)
+
+    def test_converted_pages_with_the_same_file_name_stay_apart(self):
+        for mode, colors, flags in (
+            ("RGB", ((20, 20, 20), (200, 200, 200)), ["--grayscale"]),
+            ("RGBA", ((20, 20, 20, 255), (200, 200, 200, 255)), []),
+        ):
+            with self.subTest(mode=mode), tempfile.TemporaryDirectory() as tmp:
+                root = pathlib.Path(tmp)
+                entries = []
+                for number, color in enumerate(colors, start=1):
+                    folder = root / f"chapter-{number}"
+                    folder.mkdir()
+                    Image.new(mode, (200, 300), color).save(folder / "001.png")
+                    entries.append({"page": number, "file": f"chapter-{number}/001.png"})
+                manifest = root / "manifest.json"
+                manifest.write_text(json.dumps({"pages": entries}), encoding="utf-8")
+                pdf = root / "book.pdf"
+                code, _, err = run(["build", str(manifest), "--pdf", str(pdf), *flags])
+                self.assertEqual(code, 0, err)
+                with pikepdf.open(pdf) as book:
+                    grays = [
+                        pikepdf.PdfImage(next(iter(page.images.values())))
+                        .as_pil_image()
+                        .convert("L")
+                        .getpixel((5, 5))
+                        for page in book.pages
+                    ]
+                self.assertEqual(grays, [20, 200])
 
     def test_contact_sheet_is_written_within_width(self):
         with tempfile.TemporaryDirectory() as tmp:
