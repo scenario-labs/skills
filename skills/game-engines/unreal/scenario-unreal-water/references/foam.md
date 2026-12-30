@@ -96,8 +96,9 @@ along the cloud's edge, where it should be a line. [open](open.md).
 
 ## Dies
 
-**In the water**: 0.3 s + half the depth the plunge reaches / 0.25 m/s (K, C). In 20 cm, 0.7 s; in a
-pool of 1 m, 1.8 s. Multiply by the current: that is the length of the white.
+**In the water**: 0.3 s + half the depth the plunge reaches / 0.25 m/s (K, C). The plunge of a low
+step reaches the bed, or 0.75 m where the pool is deeper. In 20 cm, 0.7 s; in a pool of 1 m, 1.8 s,
+for it goes no deeper than 0.75. Multiply by the current: that is the length of the white.
 
 **On the water**, a patch falls to a third in 2.5 s in fresh water, 3.9 in salt (S [26]): thick
 heaps in a tank, not the white of a brook. With peat, a minute and more: it gathers in rafts the

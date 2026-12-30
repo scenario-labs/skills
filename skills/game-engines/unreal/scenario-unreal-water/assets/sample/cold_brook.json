@@ -33,7 +33,7 @@
       "line": [
         [160, 36, 21.4, 2.0, 0.16, 0.38],
         [130, 33, 20.8, 2.0, 0.16, 0.38],
-        [100, 35, 20.2, 2.0, 0.16, 0.38]
+        [96, 35, 20.12, 2.0, 0.16, 0.38]
       ]
     },
     {
@@ -43,7 +43,7 @@
       "flow_m3_s": 0.126,
       "line_is": ["north", "east", "level", "width", "depth", "speed"],
       "line": [
-        [98, 35, 20.16, 2.0, 0.163, 0.386],
+        [96, 35, 20.12, 2.0, 0.163, 0.386],
         [60, 31, 19.4, 2.0, 0.163, 0.386],
         [0, 34, 18.2, 2.0, 0.163, 0.386]
       ]
@@ -53,13 +53,98 @@
   "still": [],
   "wet": [
     {
+      "of": "brook_above",
+      "side": "left",
+      "line": [
+        [160, 37.0],
+        [130, 34.0]
+      ],
+      "level_m": 21.4,
+      "level_end_m": 20.8,
+      "regime": "river",
+      "bank": {
+        "kind": "bar",
+        "matter": "gravel",
+        "why": "inside of the bend at its end"
+      },
+      "wet_up_m": 0.1,
+      "damp_up_m": 0.05,
+      "damp_m": 0.6,
+      "spray_m": 0,
+      "flood_up_m": 0.8
+    },
+    {
+      "of": "brook_above",
+      "side": "left",
+      "line": [
+        [130, 34.0],
+        [96, 36.0]
+      ],
+      "level_m": 20.8,
+      "level_end_m": 20.12,
+      "regime": "river",
+      "bank": {
+        "kind": "bar",
+        "matter": "gravel",
+        "why": "the tail of the bend's bar"
+      },
+      "wet_up_m": 0.1,
+      "damp_up_m": 0.05,
+      "damp_m": 0.6,
+      "spray_m": 0,
+      "flood_up_m": 0.8
+    },
+    {
+      "of": "brook_above",
+      "side": "right",
+      "line": [
+        [160, 35.0],
+        [130, 32.0]
+      ],
+      "level_m": 21.4,
+      "level_end_m": 20.8,
+      "regime": "river",
+      "bank": {
+        "kind": "cut",
+        "matter": "earth",
+        "why": "outside of the bend at its end"
+      },
+      "wet_up_m": 0.1,
+      "damp_up_m": 0.6,
+      "damp_m": 0.9,
+      "spray_m": 0,
+      "flood_up_m": 0.8
+    },
+    {
+      "of": "brook_above",
+      "side": "right",
+      "line": [
+        [130, 32.0],
+        [96, 34.0]
+      ],
+      "level_m": 20.8,
+      "level_end_m": 20.12,
+      "regime": "river",
+      "bank": {
+        "kind": "cut",
+        "matter": "earth",
+        "why": "the current still leans on the side the bend threw it to"
+      },
+      "wet_up_m": 0.1,
+      "damp_up_m": 0.6,
+      "damp_m": 0.9,
+      "spray_m": 0,
+      "flood_up_m": 0.8
+    },
+    {
       "of": "brook_below",
       "side": "left",
       "line": [
-        [98, 36.0],
+        [96, 36.0],
         [60, 32.0]
       ],
-      "level_m": 20.16,
+      "level_m": 20.12,
+      "level_end_m": 19.4,
       "regime": "river",
       "bank": {
         "kind": "bar",
@@ -74,17 +159,60 @@
     },
     {
       "of": "brook_below",
+      "side": "left",
+      "line": [
+        [60, 32.0],
+        [0, 35.0]
+      ],
+      "level_m": 19.4,
+      "level_end_m": 18.2,
+      "regime": "river",
+      "bank": {
+        "kind": "bar",
+        "matter": "gravel",
+        "why": "the tail of the bend's bar"
+      },
+      "wet_up_m": 0.1,
+      "damp_up_m": 0.05,
+      "damp_m": 0.6,
+      "spray_m": 0,
+      "flood_up_m": 0.8
+    },
+    {
+      "of": "brook_below",
       "side": "right",
       "line": [
-        [98, 34.0],
+        [96, 34.0],
         [60, 30.0]
       ],
-      "level_m": 20.16,
+      "level_m": 20.12,
+      "level_end_m": 19.4,
       "regime": "river",
       "bank": {
         "kind": "cut",
         "matter": "earth",
         "why": "outside of the bend"
+      },
+      "wet_up_m": 0.1,
+      "damp_up_m": 0.6,
+      "damp_m": 0.9,
+      "spray_m": 0,
+      "flood_up_m": 0.8
+    },
+    {
+      "of": "brook_below",
+      "side": "right",
+      "line": [
+        [60, 30.0],
+        [0, 33.0]
+      ],
+      "level_m": 19.4,
+      "level_end_m": 18.2,
+      "regime": "river",
+      "bank": {
+        "kind": "cut",
+        "matter": "earth",
+        "why": "the current still leans on the side the bend threw it to"
       },
       "wet_up_m": 0.1,
       "damp_up_m": 0.6,

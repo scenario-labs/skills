@@ -13,25 +13,26 @@ Offline: peat, mud. Milky and glowing waters: written, never laid.
 
 [glacier_milk.json](../assets/sample/glacier_milk.json) is one filled in, never laid.
 
-| Group    | Field                                    | Unit                    | It decides                                                          |
-| -------- | ---------------------------------------- | ----------------------- | ------------------------------------------------------------------- |
-| `look`   | `travel_cm`                              | cm for red, green, blue | How far light goes before a third is left: the color by depth       |
-|          | `scatter_cm`                             | the same                | How far before it is thrown aside: small is milky, great is clear   |
-|          | `roughness`, `specular`                  |                         | Mirror; specular = share reflected face on / 0.08: 0.255 for water  |
-|          | `white`, `thin`                          | color                   | Its foam, thick and thin                                            |
-|          | `ripple_m`, `ripple_slope`, `ripple_m_s` | m, slope, m/s           | Its small waves                                                     |
-| `body`   | `density_kg_m3`                          |                         | Weight: how it strikes, what floats                                 |
-|          | `viscosity_pa_s`                         | Pa s                    | Splash or creep: the great dial                                     |
-|          | `tension_n_m`                            | N/m                     | Size of drops                                                       |
-|          | `yield_pa`                               | Pa                      | The push under which it does not move                               |
-| `foam`   | `share`, `life_s`, `drift_share`         |                         | Air it takes; how long the white lasts                              |
-| `heat`   | `at_c`, `glow`, `crust_s`                |                         | Light by heat, a skin that darkens                                  |
-| `glow`   | below                                    |                         | A cold light                                                        |
-| `leaves` | `kind`, `darkens`, `line_m`              |                         | What it leaves on what it wets: film, salt line, silt, stain, crust |
-| `person` | `drag`, `floats`, `burns_s`              |                         | What it does to a body                                              |
-| `from`   | one line a field                         |                         | **Its source, or the word "chosen"**                                |
+| Group    | Field                                                                                                 | Unit                    | It decides                                                          |
+| -------- | ----------------------------------------------------------------------------------------------------- | ----------------------- | ------------------------------------------------------------------- |
+| `look`   | `travel_cm`                                                                                           | cm for red, green, blue | How far light goes before a third is left: the color by depth       |
+|          | `scatter_cm`                                                                                          | the same                | How far before it is thrown aside: small is milky, great is clear   |
+|          | `roughness`, `specular`                                                                               |                         | Mirror; specular = share reflected face on / 0.08: 0.255 for water  |
+|          | `white`, `thin`                                                                                       | color                   | Its foam, thick and thin                                            |
+|          | `ripple_m`, `ripple_slope`, `ripple_m_s`                                                              | m, slope, m/s           | Its small waves                                                     |
+| `body`   | `density_kg_m3`                                                                                       |                         | Weight: how it strikes, what floats                                 |
+|          | `viscosity_pa_s`                                                                                      | Pa s                    | Splash or creep: the great dial                                     |
+|          | `tension_n_m`                                                                                         | N/m                     | Size of drops                                                       |
+|          | `yield_pa`                                                                                            | Pa                      | The push under which it does not move                               |
+| `foam`   | `share`, `life_s`, `drift_share`                                                                      |                         | Air it takes; how long the white lasts                              |
+| `heat`   | `at_c`, `glow`, `crust_s`                                                                             |                         | Light by heat, a skin that darkens                                  |
+| `glow`   | below                                                                                                 |                         | A cold light                                                        |
+| `leaves` | `kind`, `darkens`, `line_m`                                                                           |                         | What it leaves on what it wets: film, salt line, silt, stain, crust |
+| `person` | `drag`, `floats`, `burns_s`                                                                           |                         | What it does to a body                                              |
+| `from`   | one line a field (`body.yield_pa`), or one for a whole group (`foam`) when one source gives all of it |                         | **Its source, or the word "chosen"**                                |
 
-A number with no `from` is refused. A check reads the file before anything is made.
+A number with no `from`, its own or its group's, is refused. A check reads the file before anything
+is made.
 
 ## Its travel, worked out before it is laid
 

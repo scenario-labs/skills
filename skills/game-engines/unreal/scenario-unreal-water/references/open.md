@@ -10,7 +10,7 @@ named is written.
 | -------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------- |
 | **The skyline under rain** | The near sea's edge is still the skyline, and bent. Dry it is one sea from 1.9 and 4.4 m                                                                                                                                                                                                                              | One sea at both, and from 10 m; the lean of 0.12 judged                                                                                                                 | [sea](sea-and-shore.md), "One sea" |
 | **Ice**                    | The lip is lit and seen through; pools shut, riffles open; snow packed on a river; icicles round and ringed. Written and not seen in the engine: the fall's columns and knobs, icicles rooted, the riffle's slit and its water, ice that thins out on rock, slush gray, grit in grains. Snow on a steep bank in teeth | The clear skin on real rock, well lit; milky and clear told apart at 1 m; ochre from one seep; slush gray and broken; deep snow that does not follow the ground's cells | [ice](ice.md); [price](price.md)   |
-| **Springs**                | The vent dark violet; flats green yellow; frost like thistles set apart                                                                                                                                                                                                                                               | Blue by depth; ochre; feathers                                                                                                                                          | [warm-springs](warm-springs.md)    |
+| **Springs**                | In a trial of their own: the vent blue, the brook ochre between its rims. Terraces are soft folds; the lip's beads do not stand out; the Vs of color across a brook are too even                                                                                                                                      | The same beside a place's plants and rock; terraces that read as steps; nested Vs                                                                                       | [warm-springs](warm-springs.md)    |
 
 ## Does not hold
 
@@ -56,7 +56,8 @@ named is written.
 
 ## Not made at all
 
-- **Waves that break on a beach**, a sheet that runs up and drains, waves on rock.
+- **Breaking waves along a coast of kilometers**: seen on two strands, each on its own pair of
+  pictures; the atlas for more is not made. A weather that turns their height was not played.
 - **A still water's own sheet** that laps and draws its line at the bank.
 - **Sound.** The files say a voice; nothing plays by the flow.
 - Slow lines that drift on deep water; a long wave in the sum; two colors at a mouth.

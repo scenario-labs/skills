@@ -59,8 +59,8 @@ surface". A pool that is still 4 m from its step is a plate: the waves of the fo
 ([foam](foam.md)).
 
 **What failed first was its lower edge**: an upright line across the white where the step's sheet
-meets the ribbon. The ribbon begins with the step's last row ([foam](foam.md), "Its form"). Look
-first there.
+meets the ribbon. The ribbon begins with the step's last row ([foam](foam.md), "Where two tools
+meet"). Look first there.
 
 **Before the lip, read the columns over four times as much of themselves.** They are few in deep
 slow water, each left its thread, and ruled lines fanned over the pool above; read so, one is left

@@ -12,8 +12,9 @@ is false**, and no still says so. Film every water before it is called done.
   second.
 - **From a camera that stands still.** Let the place settle first: streamed pictures, the exposure,
   the filter of time.
-- 1280 wide is enough. **6 s for a river or a fall, 12 s for a wave** from its rise to its last film
-  of water, 8 s for wind.
+- 1280 wide is enough. **10 s for a river or a fall**, for nothing may beat over ten
+  ([judging](judging.md)); **12 s for a wave** from its rise to its last film of water, 8 s for
+  wind.
 - Several eyes in one run: starting the game costs more than the film.
 - The pictures are heavy: make the strips and the slits, then remove them.
 

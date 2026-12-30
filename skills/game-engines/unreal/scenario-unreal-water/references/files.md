@@ -69,15 +69,16 @@ reed are measured from it.
 
 ### `wet.json`: what it wets, each side apart
 
-| Field                 | Unit                                                | Says                                                                                                                                       |
-| --------------------- | --------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
-| `of`, `side`, `line`  |                                                     | Which water, left or right, where                                                                                                          |
-| `level_m`, `regime`   | m; `still`, `river`, `sea`                          | How its line looks: level to a centimeter, torn, ragged by meters                                                                          |
-| `bank`                | `kind`: cut, bar, mud, shelf, turf; `matter`; `why` | Its form and its reason. **No `why`, no bank**                                                                                             |
-| `wet_up_m`            | m over the level                                    | Always wet                                                                                                                                 |
-| `damp_up_m`, `damp_m` | m up, m out                                         | How far it climbs in that soil: 0 in clean stones, 0.05 gravel, 0.25 sand, 0.4 peat, 0.6 earth, 1.0 silt, 1.2 mud (S for sand and silt, C) |
-| `spray_m`             | m                                                   | From a fall                                                                                                                                |
-| `flood_up_m`          | m over the level                                    | Where stones stop and plants last begin                                                                                                    |
+| Field                    | Unit                                                | Says                                                                                                                                                                                      |
+| ------------------------ | --------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `of`, `side`, `line`     |                                                     | Which water, left or right, where                                                                                                                                                         |
+| `level_m`, `level_end_m` | m                                                   | The water's level at the line's first point, and at its last. It goes down evenly from point to point: where the slope changes, begin another line. No `level_end_m`: one level all along |
+| `regime`                 | `still`, `river`, `sea`                             | How its line looks: level to a centimeter, torn, ragged by meters                                                                                                                         |
+| `bank`                   | `kind`: cut, bar, mud, shelf, turf; `matter`; `why` | Its form and its reason. **No `why`, no bank**                                                                                                                                            |
+| `wet_up_m`               | m over the level                                    | Always wet                                                                                                                                                                                |
+| `damp_up_m`, `damp_m`    | m up, m out                                         | How far it climbs in that soil: 0 in clean stones, 0.05 gravel, 0.25 sand, 0.4 peat, 0.6 earth, 1.0 silt, 1.2 mud (S for sand and silt, C)                                                |
+| `spray_m`                | m                                                   | From a fall                                                                                                                                                                               |
+| `flood_up_m`             | m over the level                                    | Where stones stop and plants last begin                                                                                                                                                   |
 
 Also `faults`: where the water cannot be what the map says, in the four words of a request (seen,
 at, cause, asks).
@@ -124,7 +125,10 @@ skill would:
 - Flow = width x depth x speed, within a fifth, at each point.
 - No level climbs downstream. Lip less pool is the drop. The lip here and in `seats.json` is one
   line, to 0.2 m.
-- Each side of each water has its line and its `why`.
+- Each side of each water has its line and its `why`. Both ends of a line stand at the level of the
+  water beside them.
+- Where one reach follows another with no fall and no pool between, one point ends the first and
+  begins the second: same place, same level.
 - Each pier was read, or is named as left out.
 - Ice only where `cold` is; none where `heat_c` is over 0.1.
 - Each point of the plot has at most one water.

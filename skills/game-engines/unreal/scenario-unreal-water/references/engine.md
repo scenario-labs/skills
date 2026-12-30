@@ -79,8 +79,11 @@ from drops, cloud and foam. A box wound the wrong way is lit from inside.
 1. **Read again what stands**: heights, rock as cut, piers as built. The flow is solved on _that_
    ground; a laying that finds another ground is refused, or the brook lies in the wrong bed.
 2. Remove what you laid before, **by tag**, with the actors of a partitioned map loaded first:
-   unloaded, they were not found and a second water lay on the first (E). A sheet has no body, said
-   by its profile: scenario-unreal-environment, `references/order.md`, "What has no body".
+   unloaded, they were not found and a second water lay on the first (E). The tag is on what the
+   laying made, and on nothing else. Keep a record of each actor as laid (place, mesh, material):
+   one that no longer matches it was changed by hand. Name it and ask before it goes; unattended,
+   stop there and say which. A sheet has no body, said by its profile: scenario-unreal-environment,
+   `references/order.md`, "What has no body".
 3. Falls first, then rivers, stones, white, springs, wet; clearing once.
 4. The plugin's bodies, their waves off on lakes, their colors.
 5. Look at each point: one water.

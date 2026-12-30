@@ -41,7 +41,7 @@ Noon and a low sun for all; from under for a fall; rain, for the sea and a pool.
 - One water at each of a hundred points. One lip in two files.
 - White with nothing upstream that slows it: none.
 - Each pier read. No ice over 0.1 C.
-- A liquid's file: every number with its `from`.
+- A liquid's file: every number with its `from`, its own or its group's.
 
 ## Three questions for a stranger
 

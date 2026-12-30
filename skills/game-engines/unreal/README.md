@@ -84,8 +84,8 @@ them. Start with the lead skill, `scenario-unreal-expert`.
   (369 pieces). That test did not cover framed walls, the other roof coverings or frame time; the
   other engine proof is the author's own trial levels and sites. The 5.9.0 pass above does not cover
   it.
-- `scenario-unreal-water` ships a method and two sample files, no script. Rivers, falls and lava
-  stood in the engine; ice on a bench; surf is not made.
+- `scenario-unreal-water` ships a method and two sample files, no script. Rivers, falls, lava and
+  waves that break on a strand stood in the engine; ice and a warm spring in a trial.
 
 ## Requirements
 

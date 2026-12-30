@@ -102,8 +102,10 @@ Compare the flow that the map says with what its bed can carry at its slope. Man
 for more than they hold (E). Then:
 
 1. Say it: river, point, flow asked, flow held. The cause goes to who draws the map.
-2. Until it is mended, hold **the whole river** to the least flow its beds carry. Never a stretch
-   alone: the eye sees water vanish.
+2. Until it is mended, hold **the whole river** to what its beds carry, by its head: at each bed,
+   what it carries less all that has joined above it; the least of these is the head's flow. Springs
+   and tributaries still add their own on the way. Never a stretch alone: the eye sees water vanish.
+   If what joins is by itself more than a bed carries, stop: the map must change.
 3. Never lift the banks to hide it: a river on a dike is worse.
 
 Also refused: water that climbs; a reach with under 5 cm of water; a level over its bank; a river
