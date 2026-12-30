@@ -145,8 +145,10 @@ or `scenario-unreal-world-building` (placement).
 | ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------- |
 | Open world or level                | scenario-unreal-world-building, scenario-unreal-materials (landscape, RVT), scenario-unreal-lighting-rendering, scenario-unreal-performance | streamed level, HLODs, budget report   |
 | Building from a plan               | scenario-unreal-buildings                                                                                                                   | style sheet, plan, checked building    |
+| Sculpted fantasy tree              | scenario-unreal-fantasy-trees (when native PVE growth falls short)                                                                          | fitted crown, test plant               |
 | Regional map or world plan         | scenario-unreal-cartography                                                                                                                 | region sheets, checked map, layers     |
 | Village, town or site plan         | scenario-unreal-sites                                                                                                                       | site plan walked in gray volumes       |
+| Stone, vaults, glass, statues      | scenario-unreal-stone                                                                                                                       | checked stone pieces, laid             |
 | Timber house, roof, joinery        | scenario-unreal-timber                                                                                                                      | checked timber pieces, laid            |
 | Aged, ruined or overgrown building | scenario-unreal-ruins                                                                                                                       | wear settings, checked ruin            |
 | Material kit                       | scenario-unreal-materials, then scenario-unreal-lighting-rendering (test bench), scenario-unreal-performance (shader cost)                  | masters, instances, permutation audit  |
@@ -201,8 +203,7 @@ folder in the editor for one call.
   `sniff_schema` + `trace_frames` + `timer_totals`, `budget_check(frames, target_ms)`, `bound_by`,
   `summarize`.
 
-Domain skills add `scripts/ue_<domain>.py`; they never copy these. The engine call behind each
-function: `references/toolkit-map.md`.
+Domain skills add `scripts/ue_<domain>.py`; they never copy these.
 
 ## 7. Top 5.9 traps (full list: [`references/ue-5.9-traps.md`](references/ue-5.9-traps.md))
 
@@ -252,7 +253,6 @@ function: `references/toolkit-map.md`.
   Outside Insights, the Mac sampling profiler is Instruments Time Profiler.
 - Docs show Ctrl shortcuts and Windows paths: translate to Cmd and POSIX paths. A MacBook has no
   numpad: rebind the Gameplay Debugger's numpad category keys.
-- Never kill an editor you did not launch; save before stopping one you did.
 
 ## References
 
@@ -264,7 +264,7 @@ function: `references/toolkit-map.md`.
 - `references/ue-5.9-traps.md`: what 5.9 changed, every older change that breaks remembered code or
   old tutorials, with sources, and the first-run checklist. Load before writing code from memory.
 - `references/toolkit-map.md`: the engine call, command or cvar behind every toolkit function, and
-  the report format (engine call per step, Verified and Assumed).
+  the report format.
 - [`references/python-reliability.md`](references/python-reliability.md): `unreal` module idioms and
   procedures (subsystems, paths, transactions, saving, get-or-create, marking what you create, the
   write lock and source control, latent work, imports, raw screenshot loop).

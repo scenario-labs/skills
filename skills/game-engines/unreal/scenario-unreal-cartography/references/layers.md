@@ -35,27 +35,9 @@ the original height sources even when the first paint record carries no height. 
 water bytes, include the full interpolation footprint in the dry check and price the extra weights
 and habitat branches before importing. A fixed search margin can miss a nearer island.
 
-On a Landscape import these binary masks independently of ordinary soil weights. Select the surface
-graph by owner, keeping its wetness, overlays, steep projections and relief units. For continuous
-shading sum the contributions of each owner after normalizing interpolated weights and converting
-displacement to a common scale. Normalize the resulting normal. For discrete seeds choose the
-largest sampled weight with the first stable name winning a tie. Skip an unsupported point. A
-separate half-weight test per owner can give two winners or none.
-
-For each region compare its positive weight to every other weight on the **same seed**. Require
-strictly greater than all earlier masks in sorted order and greater than or equal to all later
-masks. Use the same rule after reprojecting a rock hit or expanding a row, before pruning and
-spawning. Keep the region identity even when two regions share a biome. Each graph takes its own
-species, surface kit and original random seed. Bind optional grove and frost masks only to the
-region that supplied them. All competing weights enter the placement keys. Retire a withdrawn
-region's volumes and derived records, leaving other owners' seeds intact. Merge competing litter
-discs with the maximum of their individual falloff curves. Test equal two- and three-way shares, all
-zero and a shared kit.
-
-Prune unused owners and rock or ground surfaces per component with Landscape Layer Switch. Budget
-the busiest component including weightmaps and engine resources. Test one owner, a split, a
-three-way corner, a layer edit and a layer withdrawal. A budget estimate on the source masks does
-not prove a specific platform's shader compilation.
+What each owner's mask then does to shading, to a plant's seed and to the shader is not the map's:
+scenario-unreal-vegetation, page `engine`, "One owner a seed". Hand it the masks, the region ids and
+the stable order of names.
 
 ## Agreements, for every layer
 
@@ -142,7 +124,7 @@ Compare every exported layer and every place file byte for byte.
   manifest (each with `id`, its shares `heath`, `rock`, `forest`, `pools`; `blend_m`, the width two
   countries blend over). `cover.png`: 0 the country's own ground, 1 strand, 2 rock face, 3 snow, 4
   fissure, 5 a town's ring.
-- **As seen** (a grid, discs, a flat far lawn): [`ground-water-seen.md`](ground-water-seen.md).
+- **How each ground looks**, and what grows on it: scenario-unreal-vegetation.
 - **Agreements:** the raster gives the country that weighs most; the blend is the reader's, over
   `blend_m`. No ground is bare: a class names what the biome lays there, never a color.
 - **Meant reader:** the terrain's material layers, and the rules that scatter ground cover.
@@ -159,11 +141,21 @@ Compare every exported layer and every place file byte for byte.
   points; `falls`: `[east, north, drop]`); `lakes` (`id`, `level_m`, `level_from` data or model,
   `lobes`, `isles`, `ice`); `pools` (`[east, north, radius]`). `water.png` (raster, 8 bits): 0 land,
   1 sea, 2 lake, 3 pools and channels, 4 ice.
+- **For who makes the water**, written by a tool on one project's plots, not in the sample:
+  `flow_m3_s` at each point of a river's line, in cubic meters a second. What a spring adds is in it
+  from where it joins (`joins`: river, `at_m`), and in every river below. And `springs`, each `id`,
+  `at` (`[east, north, the mouth's level]`), `l_s` (liters a second), `at_c` (Celsius at the mouth:
+  the place's mean of the year, or more), `up_by` (the bed, joint or fault that brings it up). Only
+  a joint or fault that goes deep heats one. A river that heads at a spring carries at least its
+  liters. With nothing measured, a mild wet country gives 10 to 20 liters a second for each square
+  kilometer drained, on average (general knowledge): count the ground above, never the bed's width.
 - **Agreements:** a river's course never climbs (W1); a lake has one level (W5); the bed is in the
-  height layer already, the course says the water's line.
+  height layer already, and the course says **the bed's** level. The level of the water over it is
+  its maker's answer, from the flow, never typed here.
 - **Meant reader:** the engine's water bodies (a river as a spline with a width, a lake at a level,
   one sea), and the terrain, which must not carve the bed twice.
-- **Open:** a river's depth and flow, a fall's width: not in the data.
+- **Open:** a river's depth, a fall's width: not in the data. Its maker finds the first, the rock
+  gives the second.
 
 #### A still lake marked as ice
 
@@ -171,18 +163,27 @@ Carry the lake's phase by id all the way to placement. An altitude inferred from
 line goes stale when a region changes height. A high lake can be open and a spring can flow out of a
 frozen lake. Never propagate the phase into the stream.
 
-Use the fitted level and the very same bank outline, including its buried margin. For an outline
-sampled once per ray about the center, triangulate the rays in order with a narrow inner ring for
-drifting snow. Validate the winding. A convex hull bridges inlets. Keep the surface opaque and its
-collision on the same triangles at full precision. Use texture normals for cracks and a separate,
-much wider field for patchy snow. Anchor both to world coordinates. No second open-water lake under
-the surface.
+The sheet itself, its cracks, its snow, its edge and what stays open: scenario-unreal-water, page
+`ice`.
 
 Where tiles share a lake, require equal phase, level and world outline. Give the sheet to the tile
 containing the center, with half-open bounds and a stable tie break on the tile id for a clipped
-region. On a thaw remove the owned sheet and restore the lake. Test a boundary-centered lake in both
-orders, a thaw, a mismatched copy and a concave shore. Check every submerged basin sample for
-coverage before judging the river outlet, snow edge and foot contact in the engine.
+region. Test a boundary-centered lake in both orders, a thaw, a mismatched copy and a concave shore.
+
+### Patches
+
+- **What:** each piece of ground of one kind, and why it is so: what the soils and plants are chosen
+  by.
+- **Form:** `patches.json` (vector), drawn with the map by its author: no tool deduces it. On two
+  plots of one project the ground's masks and soils read it; the sample has none. `axes`, then
+  `patches`: `id`, `outline`, `soil`, `depth`, `sour`, `damp`, `salt`, `light`, `wind`, `height_m`,
+  `history`, `years`, `next_to`, `passage_m`. The words each may take: scenario-unreal-vegetation,
+  page `files`.
+- **From what:** soil and sourness from the rock (R25) and the slope; damp from the lows, springs
+  and banks; light and wind from the relief, the sun and the wind of the place; history and years
+  from who lives near. A field nobody can say is left out, never set to 0.
+- **Agreements:** patches cover the land with no gap and no overlap; water, faces and plots are not
+  patches. `ground.png` stays the raster of the countries: a patch is smaller, inside one of them.
 
 ### Vegetation
 
@@ -235,101 +236,30 @@ shared rows, dry land, channels and steep banks. In UE 5.8
 uses a camera-aligned grid. Measure thin layers and distant contrast at play settings, with lighting
 and motion, and record GPU cost. A mask measures coverage.
 
-#### Scattered stones and slab support
-
-One occupied cell per stone can leave rows in a clearing. Choose a smaller tile-dividing pitch with
-jitter bounded by the largest stone's clearance. Thin candidates against mapped openings and
-calibrate the draw rate by the eligible area left. Compare counts, minimum separation and the ratio
-of standard deviation to mean nearest-neighbor distance on identical ground. Recheck harvest
-clearance and dependent plants after the solids move.
-
-For a broad flat base, turn it in the slope plane and probe the perimeter after scaling and
-rotation. Lower by the largest gap plus the scaled embed depth. If the crown would disappear, use a
-compact companion with the same seed. Verify against independent underside and crown vertices on
-broken slopes, including tile edges, and check the replacement pieces separately.
-
-#### From a named wood to tree candidates (P12)
+#### From a named wood to its trees (P12)
 
 Use the exported raster for the share at a point. The outline records the reason for a stand but
 drawing it again would lose the edge, water and clearings. Check each stand's reason and its byte
 against the density table. A map with no named stands keeps its existing biome rules.
 
-1. Sample in world meters. For a box with west W and north N and cells of width d, read column
-   floor((east-W)/d) and row floor((N-north)/d). Outside the frame allow no trees. Sample both ends
-   of a terrain tile, including the edge shared with its neighbor. Transpose once for a landscape
-   with X north and Y east. Check every shared row and column for equality.
-2. Keep the biome's seed, spacing, habitat, species and age rules. For an eligible candidate inside
-   a stand, reject with probability (255 - density byte) / 255. Apply the stand share once. At 255
-   the full local cohort survives, at 128 about half. A dark patch may select a species inside a
-   stand but cannot create a stand. Leave grass and other ground cover alone.
-3. Outside stands, allow a single designated layer to seed isolated trees. With D candidates per 100
-   square meters, keep a fraction lone_per_ha / (100 D) on eligible open land. Reject invalid
-   fractions. Exclude water, snow, bare faces, settlement ground, clearings and ground at or above
-   the tree line. Count explicit landmarks and resource spots separately.
-4. Key the tree masks separately from relief. A changed mask should update the affected landscape
-   paint and scatter cells only. Compare the integrated raster share to the share resampled on the
-   tiles, accounting for land outside the tiles. On identical terrain before and after masking, sum
-   candidate rate times eligible area times local share. This predicts a change in candidates.
-   Measure actual instance counts separately after engine placement. A cap on equivalent area does
-   not imply the same reduction in trees.
-5. After clearance and burial, count one visible plant per tree, including retained layers. Exclude
-   duplicate collision proxies. Count a replacement crown once. Separate the region owning each
-   scatter branch from its host square, even where two regions share a biome. Report the active mask
-   and layer. A layer that also seeds isolated trees combines two habitats. Its total alone cannot
-   tell how many trees grew outside the stands. Compare counts only for matching footprints and
-   cohorts. A missing observation stays unknown.
+- **How it is read.** In world meters: for a box with west W and north N and cells of width d,
+  column floor((east-W)/d) and row floor((N-north)/d). Outside the frame there are no trees. Both
+  ends of a terrain tile are read, with the edge it shares with its neighbor. Transpose once for a
+  landscape with X north and Y east. Every shared row and column is equal.
+- **What it costs to change.** Key the tree masks apart from the relief: a changed mask updates the
+  landscape paint and the plants of its own cells alone. Compare the raster's integrated share with
+  the share resampled on the tiles, land outside them counted. Before and after, on the same
+  terrain, sum candidate rate times eligible area times local share: it predicts a change in
+  candidates, never a count of trees.
+- **What a plant does with the byte**, with the lone trees of open ground, and how trees are counted
+  once laid: scenario-unreal-vegetation, page `engine`, "Trees from the map's woods".
 
-#### Cold pockets under a snow line (P12)
+#### What the map gives for cold and snow
 
-The permanent snow cover and the pale residue of a cold spell are different fields. The second must
-never create or remove a plant by crossing a threshold used to select its habitat. Compute it once
-on the registered height layer of the region, before cutting the tiles.
-
-1. Use metric heights, dry land, vegetation share, a cold-season sun bearing and the wind's
-   **source** bearing clockwise from north. At near, geometric mean and far distances (example 8,
-   19.6 and 48 m), sample heights bilinearly in each direction without wrapping. Take the largest
-   positive rise divided by run. Map it through smoothstep between grades 0.025 and 0.22. Name these
-   two scores shade and lee. For windward exposure use the same ramp on the negative directional
-   derivative toward the wind source.
-2. Subtract the actual height from a Gaussian mean (sigma near) and divide by near. Use a smoothstep
-   between one quarter of the low grade and half of the high grade on this residual for hollows and
-   its negative for shoulders. Blur the vegetation fraction at half that sigma. An example recipe
-   takes the greater of 0.82 times hollow and `0.48 shade + 0.36 lee + 0.30 canopy`. Multiply by
-   `(1 - 0.90 shoulder)` and `(1 - 0.87 windward (1 - lee))`. The coefficients are art controls for
-   a static cover, not a weather simulation.
-3. Fade to zero from 22 to 36 degrees, exclude water and non-soil cover, clamp and round to bytes.
-   Project this **positive** weight at both copies of each tile edge by bilinear sampling in world
-   meters. Fade again against the actual surface normal from the cosine of the gentle angle to that
-   of the steep one. Keep the larger of this weight and the existing snow, breaking the edge with
-   the snow's material grain. Never sum both deposits.
-4. After the ordinary plant draw, one threshold can choose the same individual with loaded boughs.
-   Use mutually exclusive branches, preserve seed, transform, species, collision and harvest
-   identity. Check a flat, a basin and its inverse, opposite aspects, reversed wind, water and a
-   steep face. Require matching edge bytes, unchanged heights and candidate counts.
-
-#### Snow depth and foot contact
-
-Use the snow deposit above as the source of a visual layer. Leave the firm floor, collision,
-navigation and ice unchanged. Exclude paths, beds, bare rock and beaches. Modulate depth by the
-existing slow grain and blend in centimeters with the same coverage and normalized owner weights as
-the surface. Extend the centered displacement range on both sides and rescale every input so bare
-ground keeps its previous height.
-
-For temporary pressure, accept each animated foot only on a walkable ground hit. Reject other
-supports and airborne contacts. Project an oriented soft ellipse under each sole. Take the strongest
-overlapping pressure, release it after lift and apply it only to the added thickness. Carry its
-gradient into the normal. A
-[material parameter collection](https://dev.epicgames.com/documentation/unreal-engine/using-material-parameter-collections-in-unreal-engine?application_version=5.8)
-can share active and releasing contacts across tile materials for one local view. This supplies
-neither persistent tracks nor replicated footfalls.
-
-UE 5.8
-[Nanite tessellation](https://dev.epicgames.com/documentation/unreal-engine/working-with-naniteenabled-content?application_version=5.8)
-is experimental. Check
-[Landscape mesh freshness](https://dev.epicgames.com/documentation/unreal-engine/using-nanite-with-landscapes-in-unreal-engine?application_version=5.8),
-displacement scale and shader budget before judging depth. Compare bare and loaded heights, joint
-contact, shadows and cracks at ownership and proxy seams. Measure support query cost and GPU
-displacement separately.
+The snow line, the height layer whole (before any tile is cut), dry land, the share of wood, the
+bearing of the cold season's sun and the bearing the wind comes from. The pale rest of a cold spell,
+the thickness of snow and the prints in it are worked out from those by scenario-unreal-vegetation,
+page `weather`. It never moves a height nor the map's own snow.
 
 ### Ways
 
@@ -432,23 +362,25 @@ displacement separately.
 
 ## What is written today
 
-| Layer                 | Files                                                                  | Written `[stage 1]`                               | Checked                              |
-| --------------------- | ---------------------------------------------------------------------- | ------------------------------------------------- | ------------------------------------ |
-| Height                | `height.png`, `levels.json`, `blocks.png`, `faces.png`                 | yes                                               | the heights' checks                  |
-| Ground                | `ground.png`, `cover.png`                                              | yes                                               | none of its own                      |
-| Water                 | `water.json`, `water.png` (the manifest's `water` and `water_classes`) | yes                                               | rivers, lakes                        |
-| Vegetation            | `vegetation.png`, `woods.json` (a map that names its woods)            | the trees' density; a mask where no wood is named | the woods                            |
-| Ways                  | `ways.json`                                                            | yes                                               | the slopes, the way in               |
-| Places, a town's plot | `places.json`                                                          | yes                                               | places, plot                         |
-| Zones with no enemy   | `places.json`, `zones`                                                 | yes                                               | the zone's check                     |
-| Resource spots        | `resources.json`                                                       | yes                                               | the corners                          |
-| Borders               | `borders.json`                                                         | yes                                               | the junction                         |
-| Walkability           |                                                                        | no: the game's limits                             |                                      |
-| Enemies' zones        |                                                                        | no: polygons, levels, density                     |                                      |
-| Sight lines           |                                                                        | no: pairs and a cast                              |                                      |
-| Vegetation density    |                                                                        | no: the biome's layers                            |                                      |
-| A place's level       |                                                                        | no: its quests and enemies                        |                                      |
-| An id on every sign   | `places.json`                                                          | where the data give one                           | listed as not carried when one lacks |
+| Layer                 | Files                                                                  | Written `[stage 1]`                               | Checked                               |
+| --------------------- | ---------------------------------------------------------------------- | ------------------------------------------------- | ------------------------------------- |
+| Height                | `height.png`, `levels.json`, `blocks.png`, `faces.png`                 | yes                                               | the heights' checks                   |
+| Ground                | `ground.png`, `cover.png`                                              | yes                                               | none of its own                       |
+| Water                 | `water.json`, `water.png` (the manifest's `water` and `water_classes`) | yes                                               | rivers, lakes                         |
+| Vegetation            | `vegetation.png`, `woods.json` (a map that names its woods)            | the trees' density; a mask where no wood is named | the woods                             |
+| Ways                  | `ways.json`                                                            | yes                                               | the slopes, the way in                |
+| Places, a town's plot | `places.json`                                                          | yes                                               | places, plot                          |
+| Zones with no enemy   | `places.json`, `zones`                                                 | yes                                               | the zone's check                      |
+| Resource spots        | `resources.json`                                                       | yes                                               | the corners                           |
+| Borders               | `borders.json`                                                         | yes                                               | the junction                          |
+| Flow, springs         | `water.json`                                                           | on one project's plots, not in the sample         | the flow against the water's own file |
+| Patches               | `patches.json`                                                         | drawn by the map's author, no tool deduces them   |                                       |
+| Walkability           |                                                                        | no: the game's limits                             |                                       |
+| Enemies' zones        |                                                                        | no: polygons, levels, density                     |                                       |
+| Sight lines           |                                                                        | no: pairs and a cast                              |                                       |
+| Vegetation density    |                                                                        | no: the biome's layers                            |                                       |
+| A place's level       |                                                                        | no: its quests and enemies                        |                                       |
+| An id on every sign   | `places.json`                                                          | where the data give one                           | listed as not carried when one lacks  |
 
 A region read back from a built game has no export: its layers are the terrain generator's own
 answers. The proof of the export on the sample: the first region's layers written alone, then beside

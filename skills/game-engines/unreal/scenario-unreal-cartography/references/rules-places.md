@@ -304,32 +304,19 @@ Not made up; each is a question for whoever directs the project, or a layer to c
 - **How a valley floor goes down**: evenly, or by treads with a fall between them. The model blends
   it evenly between the heights written; no rule says where a floor steps.
 - **How a way's ground is laid in the engine.** A path walked in a build read as steps along its
-  ground: the map draws a way's line and its slope, nothing of its surface.
+  ground: the map draws a way's line and its slope. Its surface: scenario-unreal-vegetation, page
+  `built-ground`.
 - **Whether a frozen region's names are frozen.** The first project left names out of the freeze (a
   language may be added).
 - **A land border onto a frozen region** whose shore meets the new region's shore: see
   [`growing.md`](growing.md), "What is not proven".
 
-## The ground of a built place: lived in or abandoned
+## The ground of a built place: its heights
 
-- **A place says how long it is empty; one rule makes its ground.** The same plan of ways, yards and
-  rooms wears two grounds. Lived in: earth where feet go, in blotches, over a fringe a third as wide
-  as the way, wandering at two sizes. Abandoned: turf over all of it within decades. What men trod
-  for centuries stays thinner and stonier, never bare; earth is left in patches of a meter or two,
-  where a wall drips, and on the one path beasts and travelers keep to, a meter wide, wandering,
-  broken by grass. Shrubs and ferns gather in clumps at the feet of the walls.
-- **Know the weight at which a ground wins the blend and the weight at which grass stops.** A
-  surface asked at 0.6 to 1.0 is a sheet from edge to edge whatever its fringe; a stony ground kept
-  under the least weight of the rock layers thins the grass and calls no boulder.
-- **What keeps trees off never keeps grass off**: two masks, or grass that reads the ground alone.
-- **An outline traced from a building's volumes is not a wall's foot.** Its sides fall short, and
-  taken for a foot it is bare to its last edge. Its width says whether it is a room.
-- **Clear crowns, not trunks**: a tree whose trunk stands clear of a wall still puts its leaves
-  through a buttress.
-- **Earth stays inside the foot of stone** (0.3 m), so that no blade comes through and no bare halo
-  rings a wall.
-- **Turn the noise.** Value noise on the world's axes prints crenels round a town laid on the same
-  axes.
+What the soil becomes under feet, or once nobody comes, is scenario-unreal-vegetation's (page
+`built-ground`). The map says where ways, yards and rooms lie, since when the place is empty, and
+these heights.
+
 - **A step of the ground under two samples wide, on a line turned to the grid, has teeth.** Keep it
   for what a wall hides; give every free end of a terrace a bank of earth, one and a half times as
   long as it is high. **A bank left bare is a smooth gray face**: ask rock and shrubs for it in the
@@ -339,7 +326,3 @@ Not made up; each is a question for whoever directs the project, or a layer to c
 - **A bed says what holds its sides.** Until the wall that holds a cut is built, the side is a slope
   of earth; named as standing too early, it is a smooth band with nothing before it. The wall and
   the word go in the same laying.
-- **Measure it**: square meters over the blend's weight, those under stone apart, and the longest
-  straight run of the edge, before and after, from the masks alone. Seven sites: 5,799 m2 of earth
-  to 445 on the largest church's, 15,698 to 1,020 on a harbor's. Seen in the engine on three: the
-  turf is back, earth stays in paths and patches.

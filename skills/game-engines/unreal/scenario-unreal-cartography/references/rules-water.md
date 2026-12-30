@@ -41,6 +41,71 @@ would take its level from.
 it. Five points make a ruler. Its banks come down to a ford where a way crosses it, within 30 to 60
 m of the bed: softened further, they cut a swath through a table.
 
+**W6a. Seen near, a river's bends come from its ground, and no two are alike.** One wave with a
+little noise on its length reads as drawn, even when its length and height are right. K: known, from
+the source named. C: chosen here.
+
+1. **Read the slope first, reach by reach** (K, Montgomery and Buffington 1997): it says which river
+   it is.
+
+   | Slope of the bed | What the water does                                             | What is drawn                                                                                                      |
+   | ---------------- | --------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+   | over 3 %         | steps and pools among blocks, 1 to 4 widths apart; no true bend | a stair: nearly flat, then a drop of (slope x spacing); the line goes from block to block, up to a width aside (C) |
+   | 1.5 to 3 %       | a plain bed of stones, runs and weak bends                      | long gaps, low bends, straights between                                                                            |
+   | under 1.5 %      | pools, bars and true bends                                      | bends to the edge of the floor                                                                                     |
+
+   A cold torrent is often the three in one plot, and its median slope hides it: give each reach its
+   own.
+
+2. **The size.** A whole wave is 10 to 14 widths (K, _River Meanders_, 1960), so 5 to 7 from one
+   bend to the next at the least; 8 to 20 widths of water between two bends that turn it by 20
+   degrees or more, straights included (C). Radius 2 to 3 widths (K), 3 to 5 at the middle (C). Its
+   height is held by the floor, on each side apart, and by the rock: where a wall stands on the bank
+   the bend dies there.
+3. **The spread is the law, not a grain on it.** Draw each gap and each height by itself (a
+   logarithm's spread of 0.5), let a straight follow some bends, let two bends run to one side. The
+   crossing lies past the half way: a bend leans downstream (K).
+4. **Across the bed**: deeper under the outer bank, a bar on the inner one; the outer bank climbs at
+   once, the inner one lies long. A bank is cut, never raised: held under the ground that was there.
+5. **What is asked is held**: the two ends on the map's line; the middle of each bridge, crossed
+   square, its log lying on the bank and the way coming down to it; each brook's mouth. An eye's
+   spot, a spring, stay dry. Draw again with the next seed when one fails: same seed, same tries,
+   same river.
+
+**The check.** Take the gaps between the bends that count, along the water; their spread over their
+mean. A sine gives 0.03, and a wave of 10 to 14 widths with its noise 0.24 to 0.27: both read as
+drawn. **Under 0.33, on five bends or more, is refused** (C). A run of over 18 widths with no bend
+is a ruler (C), a meter of steps counting for half.
+
+**W6b. A river has no single depth.** Of one depth it reads as a painted strip, and clear cold water
+shows it at once.
+
+1. **Where** (K, _Fluvial Processes in Geomorphology_, 1964; Montgomery and Buffington 1997): a pool
+   under each step, and against the outer bank of each true bend; a shallow riffle between two. A
+   pool every 5 to 7 widths where it is gentle, every 1 to 4 down a stair.
+2. **How deep** (K): 2 to 4 times the riffle, more under a step of blocks. The pool was dug by the
+   flood, never by today's flow: a small winter flow in a formula of scour gives a hand of water.
+   Under blocks 0.7 to 1.15 m, under a riffle on a run 0.35 to 0.55, in a tight bend 0.7 to 1.1, for
+   a bed of 3.6 m (C). Its head is steep, its tail long.
+3. **The surface goes down by steps**: nearly flat over a pool, all the fall on the step or the
+   riffle. So a slope of 1.5 to 3 % is drawn as a stair of riffles too, one at each crossing from a
+   bend to the next: with a pool cut in an even slope the water would stand higher at one end than
+   its bank. No point climbs.
+4. **The riffle** is as deep as its stones hold it: Manning with n 0.1 to 0.2 among blocks at low
+   water (K, Jarrett 1984), not 0.035, which gives 5 cm. Coarse stones lie on it, fines in the slack
+   of the pool: from the speed there, never drawn apart.
+5. **What is asked is held**: no riffle and no step under a bridge or at a brook's mouth. The water
+   there still comes down with the reach: read its level before and after, a brook must reach it.
+
+**The check.** The depth of the deepest tenth of the line over the thinnest tenth: under 2 is
+refused (K, the least of 2 to 4). A trough of one depth gives 1.0. Then the walk again: a pool with
+steep sides may keep a walker.
+
+_Born from (W6a):_ a stream 3.6 m wide that bent every 23 m over 500 m: right in length, in height
+and in radius, and read as a wave. Made again by this: 13 to 59 m, spread 0.47, 1.04 times its
+trough's length. Trap: the ground of a new bed raised a bank 1.5 m over the bridge's log; read the
+ground at both ends of each crossing before and after.
+
 **W7. No river runs through a field** (and none through a town's plot); fields may lie on either
 side.
 
@@ -140,7 +205,7 @@ the matching basin, then move the valley over the rim. Each case lists the requi
 ### Ordinary bank contact
 
 **W12. Trace an ordinary river bank to contact.** A window sized from the center depth can stop
-inside the adjoining slope. On the final terrain grid project each cell to the nearest centreline
+inside the adjoining slope. On the final terrain grid project each cell to the nearest centerline
 segment. At its arc length read water h, varied half-width w, positive grade s and horizontal
 distance r. With reach R and z the ground before this river's cut, the uncut excess above the
 straight bank is e = z - h - s (r - w). Never read z after the cut: e is then 0 on every bank.
@@ -205,13 +270,41 @@ of the written design separate from predictions about the ground.
   each projected dale along its distance and across its full flat floor no farther apart than the
   final grid spacing. Use the same signed lake outline, world noise, islands and exterior band as
   the generator. Report the largest floor shortfall under the required rim in that band. A
-  centreline alone misses a floor that clips a lake on one side.
+  centerline alone misses a floor that clips a lake on one side.
 
 Run [the portable cases](../assets/sample/water.json) W14 with W12 and W13. The open valley passes
 14 m east of a 10 m lake radius. The 3 m half-floor reaches a radius of 11 m, below the required
 10.05 m level by 0.85 m. The 17 m offset clears the band. These transects predict risk. Neither a
 clean screen nor a coarse trial certifies cut heights, final widths, wall faces, field intersections
 or joins. Always apply W12 and W13 to the final grid.
+
+### A bank the earth holds
+
+**W15. A bank of earth is never steeper than what earth holds.** About 35 degrees (rise over run
+0.7; sand 32, clay 40). A bank slope of 2.2 is 66 degrees and 6.0 is 81: a wall one cell wide, its
+picture stretched down it. The slope asked says little, so judge the **face**: how high the finished
+ground climbs beside the bed, steeper than its soil holds, without a break.
+
+- Up to 0.6 m it may stand: roots hold it, grass covers it. The same 2.2 passed beside a brook a
+  hand under its meadow (3 m of 322) and a steeper one failed a meter under it (85 m of 170).
+- Higher, it is **real pieces**: a length of cut earth with its roots and its lip of turf, or rock;
+  blocks fallen at its foot. The relief only backs them.
+- **A cut length follows the water's line and never ends in the open**: its ends die into a bank or
+  behind a stone, its top lies a hand under the turf, its earth wears the country's soil. Else it
+  reads as a crate. A stretch shorter than a piece is not cut: lay it back.
+- **Beside the notch of a high fall it is rock**, laid as pieces of the wall's own rock. A rock
+  slope that fades into an earth slope over some meters is neither, and nothing is laid on it.
+- **A wall is written only where the relief was cut.** Written from the noise that chooses the cut
+  side, it stood pieces on a shelving bank.
+- **Laying a bank back takes no tree away.** An accepted wood is kept as a list and seated on the
+  new ground; drawn again whenever the ground changes, it is another wood.
+- **Two banks are never alike.** The bank on the bed's deep side is cut, the other shelves (a bar at
+  1 in 8, then grass at 1 in 3), and they change over from pool to pool. No ruled line.
+- Not read: the cheeks of a step, a few meters round a high fall, a mountain's rock. **A "steep"
+  zone is no proof of rock**: the generator paints it on anything steep, so a check that trusts it
+  says 0 m of a bank all bare. Excuse a face by the piece that covers it.
+- **Refuse the ground** when more than 2% of a river's banks fail, naming river, spot, height and
+  angle.
 
 ## Coast and borders
 

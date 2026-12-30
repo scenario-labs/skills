@@ -6,6 +6,7 @@ import tempfile
 import unittest
 import zipfile
 from contextlib import redirect_stderr, redirect_stdout
+from unittest import mock
 
 SCRIPTS = (
     pathlib.Path(__file__).resolve().parents[2] / "skills" / "scenario-comic-creator" / "scripts"
@@ -129,6 +130,80 @@ class CbzTests(unittest.TestCase):
             self.assertEqual(code, 0, err)
             with zipfile.ZipFile(cbz) as archive:
                 self.assertEqual(archive.namelist(), ["001.png", "002.png", "003.png", "ComicInfo.xml"])
+
+
+class PagePathTests(unittest.TestCase):
+    """An export packs only images from the manifest's own folder, --no-verify or not."""
+
+    def refuse(self, page_file, prepare=None):
+        with tempfile.TemporaryDirectory() as tmp:
+            top = pathlib.Path(tmp)
+            (top / "secret.txt").write_text("private", encoding="utf-8")
+            root = top / "book"
+            root.mkdir()
+            manifest = make_book(root)
+            if prepare:
+                prepare(top, root)
+            data = json.loads(manifest.read_text(encoding="utf-8"))
+            data["pages"][1]["file"] = page_file(top) if callable(page_file) else page_file
+            manifest.write_text(json.dumps(data), encoding="utf-8")
+            outputs = [root / "book.cbz", root / "png", root / "strip"]
+            argv = ["export", str(manifest), "--cbz", str(outputs[0])]
+            argv += ["--png-dir", str(outputs[1]), "--webtoon-dir", str(outputs[2])]
+            results = [run(argv), run(argv + ["--no-verify"])]
+            for output in outputs:
+                self.assertFalse(output.exists(), output)
+            return results
+
+    def test_paths_out_of_the_folder_are_refused(self):
+        for page_file in ("../secret.txt", lambda top: str(top / "secret.txt")):
+            for code, _, err in self.refuse(page_file):
+                self.assertEqual(code, 2)
+                self.assertIn("outside the manifest's folder", err)
+
+    def test_link_out_of_the_folder_is_refused(self):
+        def link(top, root):
+            try:
+                (root / "pages" / "link.png").symlink_to(top / "secret.txt")
+            except OSError as error:
+                self.skipTest(f"links are not available here: {error}")
+
+        for code, _, err in self.refuse("pages/link.png", link):
+            self.assertEqual(code, 2)
+            self.assertIn("outside the manifest's folder", err)
+
+    def test_file_that_is_not_an_image_is_refused(self):
+        def note(_, root):
+            (root / "notes.png").write_text("private", encoding="utf-8")
+
+        for code, _, err in self.refuse("notes.png", note):
+            self.assertEqual(code, 1)
+            self.assertIn("does not open as an image", err)
+
+    def test_export_without_pillow_stops_with_a_clear_message(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = pathlib.Path(tmp)
+            manifest = make_book(root)
+            cbz = root / "book.cbz"
+            with mock.patch.dict(sys.modules, {"PIL": None}):
+                code, _, err = run(["export", str(manifest), "--cbz", str(cbz)])
+            self.assertEqual(code, 1)
+            self.assertIn("Pillow is needed", err)
+            self.assertIn("--with img2pdf==0.6.3 --with pillow==13.0.0", err)
+            self.assertFalse(cbz.exists())
+
+    def test_image_cut_off_halfway_is_refused(self):
+        for suffix in (".png", ".jpg", ".bmp"):
+
+            def cut(_, root, suffix=suffix):
+                path = root / f"cut{suffix}"
+                Image.effect_noise((200, 300), 60).convert("RGB").save(path)
+                path.write_bytes(path.read_bytes()[: path.stat().st_size // 2])
+
+            with self.subTest(suffix=suffix):
+                for code, _, err in self.refuse(f"cut{suffix}", cut):
+                    self.assertEqual(code, 1)
+                    self.assertIn("does not open as an image", err)
 
 
 class PngTests(unittest.TestCase):

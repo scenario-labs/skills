@@ -31,8 +31,6 @@ anything. A block of 16 m on a step of 2 m is a slab; small ledges are laid ther
   picture burned (under 0.5 %), median of the low half (55 to 120 of 255), share near black.
 - Two countries walked in one breath take the same light numbers.
 - A haze that hides a bare cliff goes when the cliff is closed, not before: it was hiding a fault.
-- **A tint is judged beside its neighbor.** Dead grass that is right in a field is orange beside
-  snow, because the picture it tints has next to no blue. Change the picture, not the tint.
 
 ## Did the correction reach the picture?
 
@@ -50,14 +48,6 @@ produced.
   line) is asked for by its layers. Without it the room is a lawn with a name. List it as a line of
   the room and check that something grows or stands there.
 - An object to be noticed keeps the bushes at arm's length: a bare spot of its own.
-- **A lawn is the sign of a missing cause.** Grazing, treading, damp and shade each leave another
-  plant. One number for a whole meadow reads as a carpet.
-- **The most regular piece of a set is seen first.** One block nearly a cube, three in four along
-  every way, barely sunk: dice on a board, in every picture. Along a way lay the broken shapes
-  alone, leaning, and four times fewer than seems right; keep the regular one for heaps, where its
-  neighbors hide its edges.
-- **What thins along a way must thin for everything that stands**: hedge trees and boulders too, or
-  a trunk grows in the trodden line.
 
 ## Looking at a whole country in one run
 
@@ -73,10 +63,11 @@ produced.
 
 ## Edges between two countries
 
-Heights joined to 0.00 cm are half of the work. The ground's picture and the plants still change on
-the line, over its whole length. A rule must carry each country's turf into the other over a
-distance no eye measures (30 to 120 m, broken by relief), or the border must follow something that
-explains it: a stream, a wall, a lip of rock.
+Heights joined to 0.00 cm are half of the work: the ground's picture and the plants still change on
+the line, over its whole length. The map says who is next to whom and what may explain a sharp
+border (a stream, a wall, a lip of rock). The passage itself, its width and its islands:
+scenario-unreal-vegetation, page `communities`, which also answers a lawn and what thins along a
+way. Stones laid like dice: its page `matter`.
 
 ## What is measured after each zone
 

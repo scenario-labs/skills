@@ -39,21 +39,101 @@
   <br />
 </div>
 
-Agent Skills that teach AI coding agents (Claude Code, Cursor, Codex, Copilot, and 70+ others) how
-to create production-ready content with [Scenario](https://scenario.com) through the
+<p align="center">
+  <img src="./resources/readme/banner.webp" alt="Five results: two otters at sunset, a rider on a dragon, three playable ads, a raccoon at a ramen stall and a fantasy party walking" />
+</p>
+
+Skills that teach AI coding agents (Claude Code, Cursor, Codex, Copilot, and 70+ others) to create
+production-ready content with [Scenario](https://scenario.com) through the
 [Scenario MCP server](https://mcp.scenario.com): images, video, audio, textures, skyboxes, 3D
-assets, and custom-trained models, for games, entertainment, and any creative vertical.
+assets, and custom-trained models. The [expert tools](#expert-tools) work differently: they drive
+creative software and game engines installed on your machine.
 
-The expert tools at the bottom of the list work differently: teams of skills that drive DCC (digital
-content creation) software and game engines installed on your machine (ZBrush, Blender, Maya, 3ds
-Max, Unreal Engine, Unity, Godot, Roblox Studio, After Effects, Photoshop), distilled from expert
-tutorials, conference talks, and official documentation. Most need only the application; the
-Photoshop family and the Blender blockout skill also use the Scenario MCP server for their
-generative steps. Each family folder's README records how it was built and how far it was verified.
+[Install](#install) · [Install by role or goal](INSTALL.md) · [All skills](#skills) ·
+[Example prompts](#example-prompts) · [Contributing](#contributing)
 
-Skills follow the [Agent Skills](https://agentskills.io) format.
+```bash
+# Opens a menu with nothing preselected: select skills before pressing enter
+npx skills add scenario-labs/skills
+```
+
+## Made with these skills
+
+<table>
+  <tr>
+    <td width="33%" valign="top">
+      <img src="./resources/readme/playables.webp" alt="Three playable ads running side by side on phone screens" /><br />
+      <a href="skills/scenario-playable-ads/SKILL.md"><b>Playable ads</b></a><br />
+      <sub>Sky Stacker, Scoop Yeti and Reefhold, playing ·&nbsp;<a href="https://www.scenario.com/explorations/playable-ads/">exploration</a></sub>
+    </td>
+    <td width="33%" valign="top">
+      <img src="./resources/readme/foxrun.webp" alt="A fox in a blue scarf running and jumping through a painted autumn level" /><br />
+      <a href="skills/scenario-blender-2d-animation/SKILL.md"><b>Side-scroller animation</b></a><br />
+      <sub>A fox runs a painted level, animated in Blender ·&nbsp;<a href="https://github.com/scenario-labs/skills/pull/248">PR</a></sub>
+    </td>
+    <td width="33%" valign="top">
+      <img src="./resources/readme/pup.webp" alt="An otter floats beside its pup and cracks open a shell at sunset" /><br />
+      <a href="skills/scenario-video-assembly/SKILL.md"><b>Film assembly</b></a><br />
+      <sub>Hold On: two otters on the water ·&nbsp;<a href="https://www.scenario.com/explorations/hold-on/">exploration</a></sub>
+    </td>
+  </tr>
+  <tr>
+    <td width="33%" valign="top">
+      <img src="./resources/readme/whale.webp" alt="A golden mechanical whale with green patina wings, turning" /><br />
+      <a href="skills/scenario-3d/SKILL.md"><b>3D models</b></a><br />
+      <sub>A golden mechanical whale with patina wings ·&nbsp;<a href="https://www.scenario.com/explorations/fable-3d/">exploration</a></sub>
+    </td>
+    <td width="33%" valign="top">
+      <img src="./resources/readme/ruins.jpg" alt="Inside a roofless stone chapel with ivy and fallen blocks" /><br />
+      <a href="skills/game-engines/unreal/scenario-unreal-ruins/SKILL.md"><b>Unreal ruins</b></a><br />
+      <sub>A stone chapel, aged 160 years ·&nbsp;<a href="https://github.com/scenario-labs/skills/pull/581/artifacts/2">report</a></sub>
+    </td>
+    <td width="33%" valign="top">
+      <img src="./resources/readme/dragon.webp" alt="An actor on a blue-screen rig, then the same shot riding a dragon" /><br />
+      <a href="skills/scenario-video-editing/SKILL.md"><b>Video editing</b></a><br />
+      <sub>A blue-screen rig becomes a dragon ·&nbsp;<a href="https://www.scenario.com/explorations/from-set-to-screen/">exploration</a></sub>
+    </td>
+  </tr>
+  <tr>
+    <td width="33%" valign="top">
+      <img src="./resources/readme/knight.webp" alt="A pixel art knight in a red cape beside four small walking versions" /><br />
+      <a href="skills/scenario-retro-diffusion/SKILL.md"><b>Pixel art</b></a><br />
+      <sub>A knight and its four-direction walk sheet ·&nbsp;<a href="https://github.com/scenario-labs/skills/pull/628/artifacts/6">report</a></sub>
+    </td>
+    <td width="33%" valign="top">
+      <img src="./resources/readme/hero.webp" alt="A woman in a red cape in front of a huge glowing ring, seen in several shots" /><br />
+      <a href="skills/scenario-heygen-video/SKILL.md"><b>HeyGen Video</b></a><br />
+      <sub>A caped hero and a ring of light, cut like a film ·&nbsp;<a href="https://www.scenario.com/explorations/one-take-many-angles/">exploration</a></sub>
+    </td>
+    <td width="33%" valign="top">
+      <img src="./resources/readme/submarine.webp" alt="A brass submarine cabin with jellyfish glowing behind a round window" /><br />
+      <a href="skills/scenario-skyboxes/SKILL.md"><b>Skyboxes</b></a><br />
+      <sub>Inside a submarine, jellyfish outside</sub>
+    </td>
+  </tr>
+</table>
+
+See more results in the [gallery](GALLERY.md), and finished projects with their method in
+[Scenario explorations](https://www.scenario.com/explorations/).
+
+A report comes from a live test we ran before merging a change. It shows the task, the steps, and
+what went wrong.
+
+> [!TIP]
+>
+> **A report link opens the pull request instead of the report?** Reports are GitHub pull request
+> artifacts, a public preview you turn on once per account:
+>
+> 1. Sign in to GitHub, click your profile picture, then **Feature preview**.
+> 2. Select **Pull Request Artifacts**, then **Enable**.
+> 3. Open the **Artifacts** tab of any pull request.
+>
+> More in
+> [GitHub's reference](https://docs.github.com/en/pull-requests/reference/pull-request-artifacts).
 
 ## Install
+
+Skills follow the [Agent Skills](https://agentskills.io) format.
 
 **Everything for Scenario.** Every Scenario skill, without the expert tools: the default for working
 through the Scenario MCP.
@@ -62,6 +142,17 @@ through the Scenario MCP.
 # Every Scenario skill, without the expert tools
 npx skills add scenario-labs/skills --skill scenario scenario-inspiration scenario-image scenario-multi-reference scenario-product-shots scenario-brand-kit scenario-image-editing scenario-image-segmentation scenario-text-overlay scenario-storyboards scenario-comic-creator scenario-mangaka scenario-game-assets scenario-sprite-animation scenario-side-view-game-kit scenario-blender-2d-animation scenario-textures scenario-skyboxes scenario-3d scenario-video-to-motion scenario-patina-retexture scenario-orbit-views scenario-walkable-room scenario-playable-ads scenario-video scenario-video-editing scenario-video-segmentation scenario-video-color-grade scenario-seedance-music-video scenario-kinetic-music-video scenario-chatgpt-pet-create scenario-chatgpt-pet-update scenario-seedance-storyboard scenario-seedance-drafts scenario-happywan-films scenario-video-ads scenario-game-ua-ads scenario-ugc scenario-fan-cam scenario-reel-recast scenario-audio scenario-video-assembly scenario-motion-loops scenario-kinetic-film scenario-caption-studio scenario-consistency scenario-identity-library scenario-model-training scenario-asset-analysis scenario-quality-gate scenario-refine-loop scenario-model-comparison scenario-delete-restore scenario-formats scenario-workflows scenario-workflow-authoring scenario-moderation scenario-report scenario-team-admin scenario-admin-analytics scenario-task-tracking scenario-gpt-image scenario-mai-image scenario-seedream scenario-gemini-image scenario-reve scenario-ideogram scenario-grok-imagine-image scenario-luma-image scenario-minimax-video scenario-gemini-omni scenario-grok-imagine-video scenario-veo scenario-seedance scenario-kling scenario-vidu scenario-wan scenario-runway scenario-luma-video scenario-mischief scenario-magi scenario-minimax-music scenario-elevenlabs scenario-ace-step scenario-sonilo scenario-meshy scenario-rodin scenario-sparc3d scenario-3d-worlds scenario-ad-variants scenario-thumbnails scenario-audio-studio scenario-gemini-tts scenario-heygen-voice scenario-lyria scenario-minimax-speech scenario-qwen-tts scenario-seed-audio scenario-flux-video scenario-ltx scenario-ltx-editing scenario-pixverse scenario-pruna-video scenario-heygen-video scenario-sync-labs scenario-veed scenario-viggle-video scenario-muse-video scenario-flux-image scenario-bria scenario-kling-image scenario-krea scenario-minimax-image scenario-muse-image scenario-phota scenario-pruna-image scenario-qwen-image scenario-recraft scenario-retro-diffusion scenario-riverflow scenario-wan-image scenario-z-image scenario-patina scenario-rigging scenario-lipsync-avatars scenario-descript scenario-3d-builder scenario-hunyuan-3d scenario-tripo scenario-trellis scenario-sam-3d scenario-sperid scenario-cartwheel scenario-uthana scenario-viggle-3d
 ```
+
+**From an AI agent.** The installer shows agents no menu: without `--skill`, it installs every skill
+in this repository, expert tools included. Start with the `scenario` skill, then add the ones the
+task needs by name, or use a role command from [INSTALL.md](INSTALL.md).
+
+```bash
+npx skills add scenario-labs/skills --skill scenario
+```
+
+If the installer stops on a security audit, show the user the finding and let them decide. Do not
+add `--yes` or `--bypass-audit` on your own.
 
 **By role or goal.** [INSTALL.md](INSTALL.md) groups the skills by job, from 2D artist to producer,
 and by outcome, from game art to ChatGPT pets, with one command each.
@@ -79,9 +170,15 @@ Each group but the expert tools brings the `scenario` skill and the Scenario con
 Enterprise plan, an Owner adds the connector for the organization. Skip the expert tools there: they
 drive software on your computer.
 
-**Expert tools.** A family installs as one set, since its specialists import the lead skill's
-scripts: select its "Expert tools" group in the installer menu, or run the command in its family
-README ([ZBrush](skills/dcc/zbrush/README.md), [Blender](skills/dcc/blender/README.md),
+<a id="expert-tools"></a>**Expert tools.** Teams of skills that drive DCC (digital content creation)
+software and game engines installed on your machine, distilled from expert tutorials, conference
+talks, and official documentation. Most need only the application; the Photoshop family and the
+Blender blockout skill also use the Scenario MCP server for their generative steps. Each family
+folder's README records how it was built and how far it was verified.
+
+A family installs as one set, since its specialists import the lead skill's scripts: select its
+"Expert tools" group in the installer menu, or run the command in its family README
+([ZBrush](skills/dcc/zbrush/README.md), [Blender](skills/dcc/blender/README.md),
 [Maya](skills/dcc/maya/README.md), [Unreal Engine](skills/game-engines/unreal/README.md),
 [Unity](skills/game-engines/unity/README.md), [Godot](skills/game-engines/godot/README.md),
 [Roblox Studio](skills/game-engines/roblox/README.md), [3ds Max](skills/dcc/3dsmax/README.md),
@@ -119,6 +216,9 @@ The menu's topic groups cannot be selected from the command line: the CLI matche
 exact skill names only, and a group flag is an open request upstream
 ([vercel-labs/skills#992](https://github.com/vercel-labs/skills/issues/992)). From a script or CI,
 run the default command above or a role command from INSTALL.md with `-y`, which skips every prompt.
+`-y` also accepts skills that the security audits on
+[skills.sh](https://www.skills.sh/scenario-labs/skills) rate critical, so review those ratings
+first.
 
 The Scenario skills need the Scenario MCP server connected:
 
@@ -486,6 +586,7 @@ rendering, gameplay, animation, cinematics, VFX, pipeline automation, performanc
 | [scenario-unreal-buildings](skills/game-engines/unreal/scenario-unreal-buildings/SKILL.md)                     | Unreal buildings from data in any style: profile and style sheet, plan and rooms, bearing, checks, stairs, light, furniture, keyed laying                    |
 | [scenario-unreal-cartography](skills/game-engines/unreal/scenario-unreal-cartography/SKILL.md)                 | Unreal maps from a brief: relief, water, ways and places as data, with checks, frozen regions, joined borders, multilingual pictures and layer exports       |
 | [scenario-unreal-cinematics](skills/game-engines/unreal/scenario-unreal-cinematics/SKILL.md)                   | Unreal cinematics with Sequencer: shot lists, master and shot sequences, cameras and lenses, per-shot lighting, Movie Render Graph output                    |
+| [scenario-unreal-fantasy-trees](skills/game-engines/unreal/scenario-unreal-fantasy-trees/SKILL.md)             | Unreal fantasy trees with sculpted roots and procedural crowns, branch collar checks, bark UVs and Nanite diagnostics                                        |
 | [scenario-unreal-gameplay](skills/game-engines/unreal/scenario-unreal-gameplay/SKILL.md)                       | Unreal gameplay: characters and abilities, enemy AI, HUD, Blueprint vs C++, GAS, StateTree vs Behavior Tree, Enhanced Input, replication                     |
 | [scenario-unreal-lighting-rendering](skills/game-engines/unreal/scenario-unreal-lighting-rendering/SKILL.md)   | Unreal lighting and rendering: physical units and exposure, Lumen, MegaLights, virtual shadow maps, sky and fog, post process, path tracer                   |
 | [scenario-unreal-materials](skills/game-engines/unreal/scenario-unreal-materials/SKILL.md)                     | Unreal materials: master materials and instances, Substrate, glass and emissives, decals, landscape layers and RVT, toon shading, shader permutations        |
@@ -493,6 +594,7 @@ rendering, gameplay, animation, cinematics, VFX, pipeline automation, performanc
 | [scenario-unreal-pipeline-automation](skills/game-engines/unreal/scenario-unreal-pipeline-automation/SKILL.md) | Unreal pipeline: bulk FBX, USD, OBJ, or glTF import from Maya, ZBrush, or Blender, Editor Python tools, Interchange, naming and validation, cook and package |
 | [scenario-unreal-ruins](skills/game-engines/unreal/scenario-unreal-ruins/SKILL.md)                             | Age and ruin on Unreal buildings: wear as one dial, broken walls and vaults, falls and heaps, aged roofs, moss, ivy and trees with a cause                   |
 | [scenario-unreal-sites](skills/game-engines/unreal/scenario-unreal-sites/SKILL.md)                             | Places of several buildings: reason and history, composition, ways and views, streets and plots, a walk in gray volumes before anything is built             |
+| [scenario-unreal-stone](skills/game-engines/unreal/scenario-unreal-stone/SKILL.md)                             | Stone as real pieces for Unreal: rubble and squared walls, arches, vaults, tracery, stained glass, statues, rock-cut halls, quays and sea walls              |
 | [scenario-unreal-timber](skills/game-engines/unreal/scenario-unreal-timber/SKILL.md)                           | Timber and roofs as real pieces for Unreal: log, frame and board walls, trusses, slate to thatch, doors and windows, hearths, ships, a house from a sentence |
 | [scenario-unreal-vfx](skills/game-engines/unreal/scenario-unreal-vfx/SKILL.md)                                 | Unreal VFX: Niagara systems (fireballs, trails, impacts, smoke, sparks), Niagara fluids, scalability and pooling, Chaos destruction                          |
 | [scenario-unreal-world-building](skills/game-engines/unreal/scenario-unreal-world-building/SKILL.md)           | Unreal levels and open worlds: World Partition, Data Layers, Level Instances, HLOD, landscape, foliage, PCG scatter, Nanite                                  |

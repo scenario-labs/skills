@@ -54,6 +54,11 @@ run):
 }
 ```
 
+**`turn` is two things here.** In `bedding` it is the bearing the beds _rise_ toward (0 north, 90
+east), so they fall to the opposite one; `dip` is that rise a meter, `levels` the tops of the weak
+beds where `at`, `[east, north]`, is: say it. In `joints` it is a set's way in degrees from east
+toward north, no bearing. The reader of scenario-unreal-cliffs takes them so.
+
 `joints` gives each set the size of its blocks and how far they step; `calm` is a disc where the
 rock breaks little. The words are that project's: yours may differ, what they say may not.
 

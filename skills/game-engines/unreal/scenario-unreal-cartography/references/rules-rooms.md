@@ -4,24 +4,9 @@ How a large world is composed so that it is neither a field with hills on it nor
 places. Relief says how the land is made ([`rules.md`](rules.md)); this page says how it is lived
 in.
 
-**Where it comes from, and how far to trust it.** Measured on the ground of a shipped open world of
-about 77 km2 of land known for its exploration, read as kinds of ground at 4 m: principles and
-ratios, never its shapes. The meaning of three kinds (rock nobody crosses, water, ways) was deduced
-from the picture, and sight was measured flat, stopped by rock alone, so real sight is shorter.
+**How far to trust it.** Principles and ratios to start from, never shapes to copy.
 `[drawn, not walked]`: one world of about 80 km2 of land has been drawn whole with these rules and
 read by the check below; none has been walked. Treat each number as a starting point, then walk.
-
-| Measured there                                    | Value                                                                                       |
-| ------------------------------------------------- | ------------------------------------------------------------------------------------------- |
-| Land nobody crosses (rock, steep)                 | 32%                                                                                         |
-| Rock masses                                       | 24 a km2, of which 3.6 over 1 ha; the few over 10 ha hold 57% of the rock                   |
-| Open ground to the nearest rock                   | half within 40 m, nine tenths within 152 m                                                  |
-| Open ground to the nearest way                    | half within 56 m, nine tenths within 208 m                                                  |
-| Rooms, when a neck under 40 m is taken for a door | 5.5 a km2; 30% of the ground lies in rooms under 25 ha, the rest runs on into larger spaces |
-| Sight from open ground, to rock                   | median 148 m in any direction, yet the longest view from the same point is 892 m            |
-| Cells of 128 m with a way                         | 63%                                                                                         |
-| Kinds of ground in a cell of 128 m                | 4                                                                                           |
-| Built things kept as far copies                   | in most cells of 128 m inland (the cell is deduced)                                         |
 
 **N1. The unit of a map is the room.** A room is open ground of 150 to 500 m held by rock, height,
 water or wood, with one to three doors. Rooms make a domain (3 to 6, one mood, one people or one

@@ -1,6 +1,6 @@
 ---
 name: scenario-unreal-cartography
-description: "Use when creating or revising maps and natural environments for Unreal Engine, from a single region to an open world. Covers terrain, its rock and beds, water, routes, ways back up a cliff, biome boundaries, settlements, multilingual maps and layer exports. For a city map, use it for the overall setting, footprint and approaches. Streets, plots and the composition of a place: scenario-unreal-sites. Buildings: scenario-unreal-buildings. Making and laying a cliff or a rock wall: scenario-unreal-cliffs."
+description: "Use when creating or revising maps and natural environments for Unreal Engine, from a single region to an open world. Also when ground is stretched or holed atop a cliff. Covers terrain, its rock and beds, water, routes, ways back up a cliff, biome boundaries, settlements, multilingual maps and layer exports. A city: setting alone. Streets, plots and the composition of a place: scenario-unreal-sites. Buildings: scenario-unreal-buildings. Making a cliff: scenario-unreal-cliffs. The look of soil, snow and plants: scenario-unreal-vegetation."
 license: MIT
 ---
 
@@ -26,6 +26,8 @@ regions of 1.7 to 4 km2, two remade on paper, and the sample grown from one regi
 - `[stage 2, not built]`: the engine reading the layers. That project laid its regions with a
   terrain tool of its own, from the same data.
 - `[stage 3, not built]`: the web map and the in-game map.
+- A letter after a rule: E seen in the engine, O offline only, S from a source, K known law, M
+  measured on true lines, C chosen.
 
 **The sample.** [`assets/sample/`](assets/sample/) is one small world as files: its brief with one
 region, then `world/`, grown to two ([the frozen coast](assets/sample/world/terrace_coast.md),
@@ -105,8 +107,8 @@ the **brief**. GATE: it has no fault, and every side of every region names what 
 1. **The world in broad shapes.** Order the regions, say what closes each side of the world, draw
    the barriers and name one or two ways through each. GATE: every pair of regions that touch has a
    barrier and a way through; no window of 300 m sees four regions. Then compose each region in
-   **rooms** ([`references/rules-rooms.md`](references/rules-rooms.md), `[not run yet]`). GATE: no
-   cell of 128 m a player enters is without a purpose; no dead end that pays nothing.
+   **rooms** ([`references/rules-rooms.md`](references/rules-rooms.md), `[drawn, not walked]`).
+   GATE: no cell of 128 m a player enters is without a purpose; no dead end that pays nothing.
 2. **A region laid beside its neighbors.** Its outline in meters, each side ending on a water or a
    ground that exists. GATE: its land is the size asked; no run of its outline is straight; it takes
    no ground an earlier or frozen region holds.
@@ -174,30 +176,35 @@ The steps hold what is measured. By eye:
 - **Delivers to scenario-unreal-cliffs**: the ground, the rock's name, the lie of its beds and
   joints, the waters, the forms asked with their cause, the ways back up. It reads which forms are
   allowed, then makes and lays the wall. It gives back the forms refused, with what they lack.
+- **Delivers to scenario-unreal-water**: courses, the bed's levels, lakes, falls and their cause,
+  flow, springs. It says how water looks, moves and freezes, writes `reaches.json`, sends back what
+  cannot be.
+- **Delivers to scenario-unreal-vegetation**: heights, ways, the snow line, where each wood, field
+  and soil lies and why, the history of each patch, who is next to whom. It makes the ground and
+  plants.
 - **Delivers to scenario-unreal-sites and scenario-unreal-buildings** `[stage 2, not built]`: a
   town's plot (its box, its level, the side of each gate) and the plots that carry a building, in
   the layer of the places.
 
 ## References
 
-| Decision                                                                                                           | Read                                                                                                  |
-| ------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------- |
-| Write a brief, or read its faults                                                                                  | [`brief.md`](references/brief.md)                                                                     |
-| Follow a step: what it reads, writes, checks, its traps                                                            | [`process.md`](references/process.md)                                                                 |
-| Method, relief as a whole, heights (M, R1 to R12, H)                                                               | [`rules.md`](references/rules.md)                                                                     |
-| Compose a large world: rooms, sight, loops, no empty cell, mouths, far haze (N1 to N9)                             | [`rules-rooms.md`](references/rules-rooms.md)                                                         |
-| Landforms one by one: tall walls, pockets, massifs, shelves, faults, families of lines without a comb (R13 to R24) | [`rules-forms.md`](references/rules-forms.md); an [open fault](assets/sample/open_fault.json) for R20 |
-| The rock: beds, joints, forms with a cause, ways back up a wall (R25 to R27)                                       | [`rules-rock.md`](references/rules-rock.md)                                                           |
-| Water (W1 to W14), coast and borders (C1 to C10)                                                                   | [`rules-water.md`](references/rules-water.md); [test inputs](assets/sample/water.json)                |
-| Places (P), views (S), pictures (I), growth (G), open questions                                                    | [`rules-places.md`](references/rules-places.md); [cave mouths P13](references/caves.md)               |
-| Find a rule by its letter                                                                                          | [index](references/rules-water-places.md)                                                             |
-| Turn a region's data into heights, land, water and grounds                                                         | [`model.md`](references/model.md)                                                                     |
-| A layer's specification; seeds, woods, stones, fog, snow                                                           | [`layers.md`](references/layers.md)                                                                   |
-| Water that glows, a ground that reads as a grid, litter, the far ground                                            | [`ground-water-seen.md`](references/ground-water-seen.md)                                             |
-| Turn a drawn relief into terrain tiles; erosion, shelves, edges of tiles, costs                                    | [`drawn-ground.md`](references/drawn-ground.md)                                                       |
-| Dress terrain tiles and judge them: bare ground, plates, exposure, edges between two countries                     | [`laid-tiles.md`](references/laid-tiles.md)                                                           |
-| In the engine: openings, sweeps, memory, cost                                                                      | [`ground-engine.md`](references/ground-engine.md)                                                     |
-| A check, its number, the open-ground measure, features across tiles                                                | [`checks.md`](references/checks.md)                                                                   |
-| The painter, heights on a picture, names and languages, the legend                                                 | [`pictures.md`](references/pictures.md)                                                               |
-| States, freezing, adding or remaking a region, placing by id                                                       | [`growing.md`](references/growing.md)                                                                 |
-| Write the tool, prove an edit, join a land border                                                                  | [`standalone.md`](references/standalone.md)                                                           |
+| Decision                                                                                                                            | Read                                                                                                  |
+| ----------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| Write a brief, or read its faults                                                                                                   | [`brief.md`](references/brief.md)                                                                     |
+| Follow a step: what it reads, writes, checks, its traps; a plot under 500 m                                                         | [`process.md`](references/process.md)                                                                 |
+| Method, relief as a whole, heights (M, R1 to R12, H)                                                                                | [`rules.md`](references/rules.md)                                                                     |
+| Compose a large world: rooms, sight, loops, no empty cell, mouths, far haze (N1 to N9)                                              | [`rules-rooms.md`](references/rules-rooms.md)                                                         |
+| Landforms one by one: tall walls, pockets, massifs, shelves, faults, families of lines without a comb (R13 to R24)                  | [`rules-forms.md`](references/rules-forms.md); an [open fault](assets/sample/open_fault.json) for R20 |
+| The rock: beds, joints, forms with a cause, ways back up a wall (R25 to R27)                                                        | [`rules-rock.md`](references/rules-rock.md)                                                           |
+| Water (W1 to W15), coast and borders (C1 to C10)                                                                                    | [`rules-water.md`](references/rules-water.md); [test inputs](assets/sample/water.json)                |
+| Places (P), views (S), pictures (I), growth (G), open questions                                                                     | [`rules-places.md`](references/rules-places.md); [cave mouths P13](references/caves.md)               |
+| Find a rule by its letter                                                                                                           | [index](references/rules-water-places.md)                                                             |
+| Turn a region's data into heights, land, water and grounds                                                                          | [`model.md`](references/model.md)                                                                     |
+| A layer's specification; who owns a point, woods, fog                                                                               | [`layers.md`](references/layers.md)                                                                   |
+| Turn a drawn relief into terrain tiles; erosion, shelves, edges of tiles, costs                                                     | [`drawn-ground.md`](references/drawn-ground.md)                                                       |
+| Judge laid terrain tiles: bare ground, plates, exposure                                                                             | [`laid-tiles.md`](references/laid-tiles.md)                                                           |
+| **The ground stretched into a curtain at the top of a cliff, a hole with no ground**; in the engine: openings, sweeps, memory, cost | [`ground-engine.md`](references/ground-engine.md)                                                     |
+| A check, its number, the open-ground measure, features across tiles                                                                 | [`checks.md`](references/checks.md)                                                                   |
+| The painter, heights on a picture, names and languages, the legend                                                                  | [`pictures.md`](references/pictures.md)                                                               |
+| States, freezing, adding or remaking a region, placing by id                                                                        | [`growing.md`](references/growing.md)                                                                 |
+| Write the tool, prove an edit, join a land border                                                                                   | [`standalone.md`](references/standalone.md)                                                           |

@@ -30,6 +30,12 @@ square pit.
 - Look for it on the shaded relief at full size, along the top of every cliff. The walk's check does
   not see it: such a pit can be walked out of.
 
+## What digs for one work stops where it meets the land
+
+A bank told as a plane has no end: it comes out again on the next plateau and bites pits from its
+turf. Keep the patch that touches the work
+([no steep face is seen](ground-engine.md#2-no-steep-face-of-the-ground-is-seen-and-no-edge-of-a-hole-in-it)).
+
 ## Hills are worn, never told by a distance
 
 - Ground raised by the distance to the nearest road, room or stream is folded paper: a crease

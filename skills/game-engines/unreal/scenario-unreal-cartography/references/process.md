@@ -1,15 +1,61 @@
 # The process, in its order
 
 Eleven steps after the brief. Each says what it reads, what it writes, its check and the traps met
-there. Find [M, R and H](rules.md) ([R13 to R23](rules-forms.md)), [W and C](rules-water.md) and
-[P, S, I and G](rules-places.md) by their rule numbers. See the checks in [`checks.md`](checks.md).
-The file names are the sample's ([`../assets/sample/world/`](../assets/sample/world/): `<world>` is
-its folder `sample/`, a region its folder `terrace_coast/` or `back_country/`): a project keeps them
-or says its own in its side of the skill.
+there. Find [M, R and H](rules.md) ([R13 to R24](rules-forms.md), [R25 to R27](rules-rock.md)),
+[W and C](rules-water.md) and [P, S, I and G](rules-places.md) by their rule numbers. See the checks
+in [`checks.md`](checks.md). The file names are the sample's
+([`../assets/sample/world/`](../assets/sample/world/): `<world>` is its folder `sample/`, a region
+its folder `terrace_coast/` or `back_country/`): a project keeps them or says its own in its side of
+the skill.
 
 A step is not finished by its check passing. It is finished when its picture, drawn at a coarse
 scale, is judged against the words of the brief. Unattended, an agent judges the coarse pictures to
 go on. The gate of step 9 stays open: report the pictures as awaiting a person's look.
+
+## A small plot, under some 500 m
+
+One place to dress, no world round it. Take the brief in a few lines, then steps 3 to 6 (relief,
+water, ways, places), 8 (checks), 10 (the sheet of reasons) and 11 (the hand-over). Leave 1, 2, 7, 9
+and 12: no neighbors, names, languages, printed pictures or freezing; one shaded picture from above
+is enough. Never run as one road: put together from what a trial plot needed. And:
+
+- 1 m a cell or finer, in a grid of a size the engine's landscape takes.
+- Relief 600 m past the plot and as far as one sees, so that its brook has a source and its sky a
+  line.
+- Water enters by one edge and leaves by another, with its flow; springs and patches are written too
+  ([`layers.md`](layers.md), "Water" and "Patches").
+- No closed hollow (R14), a way back up each wall (R27).
+
+**A plot cut from a larger map adds what the map could not draw.** A map drawn for a region has an
+error of a few meters; at its scale a river is a ruler, a face a ramp, a brow one line. Seen at a
+man's height each is false. So the cut adds, **inside the map's own error and never past it**, by
+rules in one file, with a seed.
+
+- **The river** is found again at the bottom of its trough, then wanders: width 4 times the root of
+  the flow in m3/s, a bend every 10 to 14 widths (K); less where it is steep, in rock or in a
+  crushed zone, and say so: such a river is truly straighter. Dig the new bed and fill the old line,
+  or the ground keeps two.
+- **A face** breaks along the joints of its rock, read from the rock's own file: great masses 12 to
+  34 m wide well out or well in (C), then small blocks, far weaker. Even blocks read as paving.
+  Steep earth is no rock: begin at a slope of about 1 (C).
+- **A gully** opens at one great joint in three (C), **a heap** lies at its foot, at rest, larger
+  under the gully.
+- **A brow and a terrace** follow the masses under them: never one line, never one height.
+- **The ways keep what they had**: rock fades out 7 m to 2 m from a way (O), or the way's own
+  leveling digs a trap beside it.
+- **A threshold is said by the work, never guessed from the way** (measured offline). A way worn on
+  open ground takes the mean of the ground round it. Where it arrives at a quay or a bridge, that
+  mean reads the pit under the deck, which nobody sees: the arrival was dug 19 cm down where a
+  margin of 6 had been allowed by eye. Order: ways first, then each work gives its edge, its heading
+  and its level, and the land is cut and raised to 2 cm under it, 1.5 m out, and goes back to its
+  own over as much. No margin anywhere for what the way will take. A house levels its own foot, a
+  paving is cut to its slabs: the same rule.
+- **Hollows** are mended last, by a body that goes in as the player and must come out a little
+  weaker: filled when small, else a ramp (O).
+
+Check: how far each point went from the map (the most, the middle, the share past the error), the
+river's farthest from the map's line, the walk with no hollow, and both grounds shaded side by side.
+A plot made so in two countries by two files, with no line of code between them, held (O).
 
 ## 0. The brief
 

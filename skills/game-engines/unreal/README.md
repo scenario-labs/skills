@@ -17,6 +17,7 @@ them. Start with the lead skill, `scenario-unreal-expert`.
 | `scenario-unreal-buildings`           | a building for Unreal Engine must be made from data instead of placed by hand, in any style: a house to enter and furnish, a church, tower, bridge...    |
 | `scenario-unreal-cartography`         | creating or revising maps and natural environments for Unreal Engine, from a single region to an open world: terrain, water, routes, biome borders...    |
 | `scenario-unreal-cinematics`          | making a trailer, cutscene, cinematic or short film in Unreal Engine 5.9 (5.8 too) with Sequencer: shot lists, master and shot sequences...              |
+| `scenario-unreal-fantasy-trees`       | native PVE growth cannot reproduce a sculpted tree or a graft shows gaps, mismatched bark or Nanite artifacts                                            |
 | `scenario-unreal-gameplay`            | building or debugging Unreal Engine 5.9 (or 5.8) gameplay: a character with double jump or dash, abilities with cooldowns, enemy AI that patrols...      |
 | `scenario-unreal-lighting-rendering`  | lighting or rendering in Unreal Engine 5.9 (or 5.8): physical light units and exposure (EV100, lux, lumens), a sun, sunset or dusk rig, Lumen GI...      |
 | `scenario-unreal-materials`           | an Unreal Engine 5.9 (or 5.8) task involves materials or textures: a master material and instances for a kit, Substrate or legacy, Blendable vs...       |
@@ -24,6 +25,7 @@ them. Start with the lead skill, `scenario-unreal-expert`.
 | `scenario-unreal-pipeline-automation` | importing FBX, USD, OBJ, glTF or GLB from Maya, ZBrush, Blender or an AI generator (Scenario MCP) into Unreal Engine 5.9 or 5.8, in bulk or as...        |
 | `scenario-unreal-ruins`               | a building made for Unreal Engine must show its years, in any style, matter or climate: lived in, worn, abandoned, or a ruin nature takes back...        |
 | `scenario-unreal-sites`               | a place of several buildings must be composed for Unreal Engine before anything is built: a village, a town with its streets and wall, a camp, a ruin... |
+| `scenario-unreal-stone`               | anything of stone must be built for Unreal Engine as real pieces, in any style: a rubble house, wall or bridge, a church or tower, vaults, glass...      |
 | `scenario-unreal-timber`              | anything of wood, or any roof, must be built for Unreal Engine as real pieces, in any style: a timber house from one sentence, a barn, camp, roof...     |
 | `scenario-unreal-vfx`                 | an Unreal Engine 5.9 (or 5.8) task involves Niagara or Chaos destruction: a Niagara fireball, projectile trail, impact explosion, muzzle flash...        |
 | `scenario-unreal-world-building`      | building or fixing an Unreal Engine 5.9 or 5.8 level or open world: World Partition, OFPA, Data Layers, Level Instances, Packed Level Actors...          |
@@ -57,12 +59,25 @@ them. Start with the lead skill, `scenario-unreal-expert`.
 - `scenario-unreal-cartography`, added later, ships a method and one sample world as data, no
   script. Its maps, checks and layers ran offline in one project; the engine reading its layers is
   marked as not built. The 5.9.0 pass above does not cover it.
+- `scenario-unreal-fantasy-trees`, added later, ships a method, two offline Python scripts (3.9+,
+  standard library) and a two-socket example. The author tried it in Unreal Engine 5.8.4 on Windows.
+  A tester with these skills alone assembled one 5.6 m trunk and its crown in 5.9.0 on macOS: a
+  saved Procedural Vegetation Editor (PVE) graph, two skeletal exports compared at 60 m and 190 m, a
+  12 degree slope and the two felling halves in a still pose. That test did not cover the falling
+  motion, wind, collision on the standing plant, frame cost, a packaged build, glow or dusk lights,
+  or the generated-stock and giant references. The 5.9.0 pass above does not cover it.
 - `scenario-unreal-ruins`, added later, ships a method and four sample settings, no script. In
   Unreal Engine 5.9 breaks stood on a church, a stable yard and a tester's chapel, growth on that
   church and a village, fallen wood on a mill and a camp. The 5.9.0 pass above does not cover it.
 - `scenario-unreal-sites`, added later, ships a method and one sample site, no script. Its sites
   were walked in gray volumes in Unreal Engine 5.9 in one project. The 5.9.0 pass above does not
   cover it.
+- `scenario-unreal-stone`, added later, ships a method, no script. Testers with these skills alone
+  laid two gates in saved Unreal Engine 5.9.0 levels on macOS, one of squared stone and one of
+  rubble with dressed corners, each with a vaulted passage that was walked in the engine. Those
+  tests ran on earlier drafts of the skill. They did not cover ribbed vaults, tracery, colored
+  glass, generated statues, cut rock, sea works or frame time; the other engine proof is the
+  author's own. The 5.9.0 pass above does not cover it.
 - `scenario-unreal-timber`, added later, ships a method and one sample house as numbers, no script.
   A tester with these skills alone laid a log hut of 5 by 4 m in a saved Unreal Engine 5.9.0 level
   (369 pieces). That test did not cover framed walls, the other roof coverings or frame time; the
@@ -86,7 +101,7 @@ console commands, commandlets and UAT.
 ## Install
 
 ```bash
-npx skills add scenario-labs/skills --skill scenario-unreal-expert scenario-unreal-animation scenario-unreal-buildings scenario-unreal-cartography scenario-unreal-cinematics scenario-unreal-gameplay scenario-unreal-lighting-rendering scenario-unreal-materials scenario-unreal-performance scenario-unreal-pipeline-automation scenario-unreal-ruins scenario-unreal-sites scenario-unreal-timber scenario-unreal-vfx scenario-unreal-world-building
+npx skills add scenario-labs/skills --skill scenario-unreal-expert scenario-unreal-animation scenario-unreal-buildings scenario-unreal-cartography scenario-unreal-cinematics scenario-unreal-fantasy-trees scenario-unreal-gameplay scenario-unreal-lighting-rendering scenario-unreal-materials scenario-unreal-performance scenario-unreal-pipeline-automation scenario-unreal-ruins scenario-unreal-sites scenario-unreal-stone scenario-unreal-timber scenario-unreal-vfx scenario-unreal-world-building
 ```
 
 The installer puts the skills side by side, which the specialists need: they import the lead skill's
