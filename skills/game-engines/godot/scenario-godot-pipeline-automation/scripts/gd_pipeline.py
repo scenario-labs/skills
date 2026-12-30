@@ -317,29 +317,13 @@ def check_urls(urls, timeout: float = 30) -> dict:
 
 # ---------------------------------------------------------------- MCP over stdio (project-local)
 
-# What a server needs to start and to run Godot: program lookup, home, temp and data folders, locale, display.
-MCP_ENV = (
-    "PATH", "HOME", "USER", "LOGNAME", "SHELL", "TERM", "LANG", "LC_ALL", "LC_CTYPE", "TMPDIR",
-    "DISPLAY", "WAYLAND_DISPLAY", "XAUTHORITY",
-    "XDG_RUNTIME_DIR", "XDG_DATA_HOME", "XDG_CONFIG_HOME", "XDG_CACHE_HOME",
-    "SYSTEMROOT", "SYSTEMDRIVE", "WINDIR", "COMSPEC", "PATHEXT", "TEMP", "TMP", "USERNAME", "USERPROFILE",
-    "HOMEDRIVE", "HOMEPATH", "APPDATA", "LOCALAPPDATA", "PROGRAMDATA", "PROGRAMFILES", "PROCESSOR_ARCHITECTURE",
-)
-
-
-def mcp_env(extra: dict | None = None) -> dict:
-    """The environment an MCP server gets: the MCP_ENV names this process has, plus `extra`. The server is
-    third-party code, so nothing else from this process reaches it."""
-    return {**{k: os.environ[k] for k in MCP_ENV if k in os.environ}, **(extra or {})}
-
-
 def mcp_stdio(cmd: list[str], calls: list[tuple[str, dict]], env: dict | None = None, cwd=None, timeout: float = 120,
               hold_project=None) -> dict:
     """Start an MCP server over stdio, initialize, list tools, run `calls`, stop it (only the process this
-    started). env: every variable the server needs beyond MCP_ENV, such as GODOT_PATH.
+    started). env: every variable the server needs beyond gd_env.MCP_ENV, such as GODOT_PATH.
     hold_project: hold that project's gd_run lock and a GD_MAX slot while the server may run Godot."""
     import contextlib
-    full_env = mcp_env(env)
+    full_env = gd_env.mcp_env(env)
     ctx = gd_run.godot_slot(hold_project) if hold_project else contextlib.nullcontext()
     out: dict = {"cmd": cmd, "calls": []}
     t0 = time.time()

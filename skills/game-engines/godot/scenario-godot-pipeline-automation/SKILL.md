@@ -149,9 +149,9 @@ answers, no load errors.
 
 **12. Agent channels.** For live scene inspection, clone and build one MCP server in the project's
 tooling folder and call it through `gp.mcp_stdio(..., env={"GODOT_PATH": ...}, hold_project=P)`
-(shares the `GD_MAX` lock). The server gets a minimal environment plus what `env` names. Never call
-tools that launch the editor or game on a shared machine. GATE: tools listed, one headless edit
-verified by loading the result through `gd_run`.
+(shares the `GD_MAX` lock). The server inherits little else. Never call tools that launch the editor
+or game on a shared machine. GATE: tools listed, one headless edit verified by loading the result
+through `gd_run`.
 
 ## Numbers
 

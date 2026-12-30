@@ -159,12 +159,14 @@ def _read_until(proc, want_id: int, timeout: float) -> dict | None:
     return None
 
 
-def mcp_probe(server: str = "hybridindie", timeout: float = 120, clone: str | None = None, call: tuple[str, dict] | None = None) -> dict:
+def mcp_probe(server: str = "hybridindie", timeout: float = 120, clone: str | None = None, call: tuple[str, dict] | None = None,
+              env: dict | None = None) -> dict:
     """Start an MCP server over stdio (uvx or node, nothing installed globally), initialize, list its
-    tools, optionally call one tool, then stop the server this function started."""
+    tools, optionally call one tool, then stop the server this function started. The server gets
+    gd_env.MCP_ENV, its configured variables and the ones named in env."""
     cfg = mcp_config(server, None, clone)["mcpServers"][f"godot-{server}"]
-    env = dict(os.environ)
-    env.update(cfg.get("env", {}))
+    import gd_env
+    env = gd_env.mcp_env({**cfg.get("env", {}), **(env or {})})
     t0 = time.time()
     proc = subprocess.Popen([cfg["command"], *cfg["args"]], stdin=subprocess.PIPE, stdout=subprocess.PIPE,
                             stderr=subprocess.DEVNULL, text=True, env=env)

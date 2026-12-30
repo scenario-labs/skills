@@ -392,6 +392,9 @@ gd_live.mcp_probe("hybridindie", call=("godot_get_server_info", {}))   # uvx, st
 gd_live.write_mcp_config(P, "hybridindie")                              # <P>/.mcp.json only
 ```
 
+`mcp_probe` gives the server a minimal environment (`gd_env.MCP_ENV`). Name any other variable it
+needs in `env={...}`.
+
 Live editor bridge: install the addon zip from the hybridindie release into `addons/godot_mcp`,
 enable it, open the GUI editor (only when the user asks: it takes focus), then
 `godot_get_server_info` > `godot_list_toolsets` > inspection tools >

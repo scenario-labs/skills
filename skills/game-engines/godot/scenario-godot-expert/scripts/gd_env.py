@@ -473,6 +473,22 @@ def base_project(kind: str, dest=None, isolate_user: bool = True) -> Path:
     return dest
 
 
+# What an MCP server needs to start and to run Godot: program lookup, home, temp and data folders, locale, display.
+MCP_ENV = (
+    "PATH", "HOME", "USER", "LOGNAME", "SHELL", "TERM", "LANG", "LC_ALL", "LC_CTYPE", "TMPDIR",
+    "DISPLAY", "WAYLAND_DISPLAY", "XAUTHORITY",
+    "XDG_RUNTIME_DIR", "XDG_DATA_HOME", "XDG_CONFIG_HOME", "XDG_CACHE_HOME",
+    "SYSTEMROOT", "SYSTEMDRIVE", "WINDIR", "COMSPEC", "PATHEXT", "TEMP", "TMP", "USERNAME", "USERPROFILE",
+    "HOMEDRIVE", "HOMEPATH", "APPDATA", "LOCALAPPDATA", "PROGRAMDATA", "PROGRAMFILES", "PROCESSOR_ARCHITECTURE",
+)
+
+
+def mcp_env(extra: dict | None = None) -> dict:
+    """The environment a third-party MCP server inherits: the MCP_ENV names this process has, plus `extra`.
+    Not a sandbox: the server still runs as this user."""
+    return {**{k: os.environ[k] for k in MCP_ENV if k in os.environ}, **(extra or {})}
+
+
 if __name__ == "__main__":
     import json
     g = find_godot()
