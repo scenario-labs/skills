@@ -52,7 +52,7 @@ class ClipNames(unittest.TestCase):
                 self.assertEqual(clip_paths.clip_dir(clip), f"assets/video/{clip}")
 
     def test_anything_else_is_refused(self):
-        for clip in ("../other", "/abs", "a/b", "a\\b", "C:other", "..", ".", ""):
+        for clip in ("../other", "/abs", "a/b", "a\\b", "C:other", "..", ".", "", "*", "take?", "take[1]"):
             with self.subTest(clip=clip), self.assertRaisesRegex(SystemExit, "clip name"):
                 clip_paths.clip_dir(clip)
 
@@ -63,6 +63,17 @@ class ClipNames(unittest.TestCase):
                 self.assertNotEqual(r.returncode, 0)
                 self.assertIn("clip name", r.stderr)
                 self.assert_untouched()
+
+    def test_a_pattern_never_reaches_another_clip(self):
+        clip = self.cwd / "assets" / "video" / "take"
+        clip.mkdir()
+        for name in ("f_00001.jpg", "m_00001.png"):
+            (clip / name).write_bytes(b"keep")
+        r = self.run_tool("fixmatte.py", "*")
+        self.assertNotEqual(r.returncode, 0)
+        self.assertIn("clip name", r.stderr)
+        self.assertEqual({p.name: p.read_bytes() for p in clip.iterdir()},
+                         {"f_00001.jpg": b"keep", "m_00001.png": b"keep"})
 
     @unittest.skipUnless(os.name == "posix" and shutil.which("bash") and shutil.which("ffprobe"),
                          "needs bash and ffprobe")
@@ -81,6 +92,7 @@ class ClipNames(unittest.TestCase):
                            env=self.env)
         self.assertIn("clip name", r.stderr)
         self.assertIn("PREP_DONE", r.stdout)
+        self.assertNotEqual(r.returncode, 0)
         self.assertFalse((self.cwd / "matte.log").exists())
         self.assert_untouched()
 

@@ -242,7 +242,7 @@ Skip this for a graphics-only video, apart from any stills or 3D props. Otherwis
   showcase moments (logo, end card) get time.
 - **Photosensitivity.** At most 3 full-frame flashes per second, end card included (WCAG flashes:
   pairs of opposing luminance changes).
-- **Watch it yourself** before calling it done, then take a second look at the first 3 seconds.
+- **Watch it yourself** before calling it done, then watch the first 3 seconds again.
 
 ## Files in this skill
 

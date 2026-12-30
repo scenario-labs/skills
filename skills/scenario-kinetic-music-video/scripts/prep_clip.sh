@@ -8,8 +8,12 @@
 cd "$(dirname "$0")/.."
 names=("$@")
 if [ ${#names[@]} -eq 0 ]; then for f in assets/clips/*.mp4; do names+=("$(basename "$f" .mp4)"); done; fi
+refused=0
 for n in "${names[@]}"; do
-  d="$(.venv/bin/python tools/clip_paths.py "$n")" || continue
+  d="$(.venv/bin/python tools/clip_paths.py "$n")" || {
+    refused=1
+    continue
+  }
   f="assets/clips/$n.mp4"
   [ -f "$f" ] || {
     echo "missing $f"
@@ -26,3 +30,4 @@ PY
   .venv/bin/python tools/track.py "$n" 2>&1 | grep -v -E "objc|INFO|WARNING|W0000|I0000" | tail -1
 done
 echo PREP_DONE
+exit "$refused"
