@@ -8,6 +8,11 @@ Number the cover 0 and the back cover one past the last page. Download each acce
 derives from it: the reading PDF, the print file, the page folder, the collection. Rejected attempts
 stay filed and are excluded from the manifest.
 
+A download link expires, and `curl -L` then saves the error message under the page's `.png` name.
+List the pages in the manifest and run `build_book.py check` right after downloading, with Pillow as
+in the Reading PDF commands: it refuses a file that is not an image. Call `asset_download` again for
+that page.
+
 ## Pages around the story
 
 - **Cover**: generate it as its own page after the style and cast are approved. Title text follows
@@ -30,7 +35,9 @@ stay filed and are excluded from the manifest.
 
 - Keep a lossless PDF as the archive. Re-encoding a page into JPEG inside it changes pixels the
   review accepted. At 3,500 px a page, six pages weighed 120 MB.
-- Send the light PDF (`--light-pdf`): downsized JPEG pages, labeled as a proof copy.
+- Send the light PDF (`--light-pdf`): downsized JPEG pages, labeled as a proof copy. On flat color
+  art it can weigh more than the archive: compare the two sizes, then lower `--light-max-edge`
+  (default 2000 px) or `--light-quality` (default 88), or send the archive.
 - A black-and-white book embeds as gray (`--grayscale`), a third of the size.
 - Set the PDF page size to the trim size. With no trim, both PDFs use the art's own proportions at
   `--dpi` (default 300), so the archive and the light copy have the same page size.
@@ -52,6 +59,16 @@ stay filed and are excluded from the manifest.
     "trim_mm": [170, 240],
     "pages": [{ "page": 1, "file": "pages/001.png", "asset_id": "asset_...", "sha256": "..." }]
   }
+  ```
+
+- Fill the hashes, then build both PDFs and the contact sheet:
+
+  ```bash
+  uv run --with img2pdf==0.6.3 --with pillow==13.0.0 python3 scripts/build_book.py \
+    hash book/manifest.json --write
+  uv run --with img2pdf==0.6.3 --with pillow==13.0.0 python3 scripts/build_book.py \
+    build book/manifest.json --pdf out/book.pdf --light-pdf out/book-light.pdf \
+    --contact-sheet out/pages.png
   ```
 
 - Open the finished PDF page by page, or read a contact sheet, in order. A complete manifest is not
