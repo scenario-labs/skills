@@ -50,14 +50,15 @@ that page.
   `uv run --with pillow==13.0.0 python3 scripts/cells.py --help`.
 - The manifest is a JSON file. `trim_mm` is optional, `sha256` is filled by
   `build_book.py hash --write`, and page numbers run in order (0 is allowed for a cover). Keep the
-  pages in the manifest's folder or below it: the script refuses any other path, and any file that
-  is not an image:
+  pages in the manifest's folder or below it: the script refuses any other path. `check`, `build`
+  and `export` also refuse a file that is not an image; `hash` does not open the images. Leave
+  `sha256` out until `hash --write` fills it:
 
   ```json
   {
     "title": "The Shortcut",
     "trim_mm": [170, 240],
-    "pages": [{ "page": 1, "file": "pages/001.png", "asset_id": "asset_...", "sha256": "..." }]
+    "pages": [{ "page": 1, "file": "pages/001.png", "asset_id": "asset_..." }]
   }
   ```
 

@@ -14,8 +14,8 @@ reading order:
 
 `file` is relative to the manifest and must stay inside the manifest's folder,
 links followed: every command refuses a page outside it, so an export never
-packs another file from the computer. A page that is not an image is refused
-too. Number the cover 0 and the back cover one past the last page. `sha256` is optional; when present it must match. `trim_mm` is optional; without it each PDF page takes the image's
+packs another file from the computer. `check`, `build` and `export` also refuse
+a page that is not an image. Number the cover 0 and the back cover one past the last page. `sha256` is optional; when present it must match. `trim_mm` is optional; without it each PDF page takes the image's
 size at --dpi. Images are embedded without re-encoding, so the PDF carries the
 pixels the review accepted. An image with transparency is flattened onto
 white first and reported.
