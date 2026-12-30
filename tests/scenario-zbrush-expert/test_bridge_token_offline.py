@@ -112,6 +112,16 @@ class Token(unittest.TestCase):
         subprocess.run([sys.executable, "-B", "-c", code], env=env, stderr=subprocess.DEVNULL, timeout=20)
         self.assertEqual(zb_bridge.send("result = 1", "main", self.port, 10)["result"], "1")
 
+    def test_a_server_that_cannot_write_its_token_stays_closed_and_logs_why(self):
+        (self.home / ".zb_bridge").write_text("a file where the folder goes")
+        env = {**os.environ, "PYTHONPATH": str(self.home / "stub"), "ZB_BRIDGE_PORT": str(self.port)}
+        code = f"import runpy, time; runpy.run_path({str(SCRIPTS / 'zb_plugins' / 'zb_bridge_server.py')!r}); time.sleep(0.5)"
+        subprocess.run([sys.executable, "-B", "-c", code], env=env, stderr=subprocess.DEVNULL, timeout=20)
+        log = (self.home / "Library" / "Logs" / "zb_bridge.log").read_text()
+        self.assertIn("server stopped", log)
+        self.assertIn("FileExistsError", log)
+        self.assertNotIn("listening", log)
+
     def test_missing_or_wrong_token_is_explained(self):
         self.start_server()
         path = Path(zb_bridge.token_path(self.port))

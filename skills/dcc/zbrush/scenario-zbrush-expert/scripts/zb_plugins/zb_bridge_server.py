@@ -116,6 +116,13 @@ def server():
             log("handler error " + traceback.format_exc())
 
 
+def run_server():
+    try:
+        server()
+    except Exception:
+        log("server stopped " + traceback.format_exc())
+
+
 def serve_main(sender=None):
     """Main-thread loop: run queued code between UI updates until 'stop' is queued."""
     log("main-thread serve loop started")
@@ -138,7 +145,7 @@ if __name__ == "__main__" or True:
         zbc.add_button(f"{PALETTE}:Serve", "Run queued agent code on the main thread", serve_main)
     except Exception:
         log("palette error " + traceback.format_exc())
-    threading.Thread(target=server, daemon=True).start()
+    threading.Thread(target=run_server, daemon=True).start()
     log("plugin loaded")
     if os.environ.get("ZB_BRIDGE_AUTOSERVE") == "1":
         # The embedded VM keeps the GIL on the main thread between scripts, so the socket
