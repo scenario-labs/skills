@@ -113,7 +113,7 @@ def image_problem(path):
 
     try:
         with Image.open(path) as image:
-            image.verify()
+            image.load()  # decode the pixels: a cut-off file still opens
     except Exception as error:  # Pillow's decoders raise many types on a bad file
         return f"does not open as an image ({type(error).__name__})"
     return None

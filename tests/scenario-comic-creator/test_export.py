@@ -179,6 +179,19 @@ class PagePathTests(unittest.TestCase):
             self.assertEqual(code, 1)
             self.assertIn("does not open as an image", err)
 
+    def test_image_cut_off_halfway_is_refused(self):
+        for suffix in (".png", ".jpg", ".bmp"):
+
+            def cut(_, root, suffix=suffix):
+                path = root / f"cut{suffix}"
+                Image.effect_noise((200, 300), 60).convert("RGB").save(path)
+                path.write_bytes(path.read_bytes()[: path.stat().st_size // 2])
+
+            with self.subTest(suffix=suffix):
+                for code, _, err in self.refuse(f"cut{suffix}", cut):
+                    self.assertEqual(code, 1)
+                    self.assertIn("does not open as an image", err)
+
 
 class PngTests(unittest.TestCase):
     def test_png_files_named_by_page(self):
