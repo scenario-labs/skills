@@ -159,7 +159,7 @@ manifest, script and sheets, never from an edited page, and ends in a new manife
    px on its long side and upload it with `upload_asset`.
 4. Price a representative page with `dry_run: true` at the proof quality and again at the top: the
    uploaded asset id as reference, the real size, a prompt of realistic length. Write the brief card
-   with the estimate: pages, proofs, sheets, style round and a redraw margin.
+   with the estimate: pages, proofs, sheets, style round and one redraw per page.
 5. Story: five loglines cut to one that keeps every fact given (the bicycle, her grandfather,
    Sundays), six beats, the story in prose. A cold reader and the fact ledger pass it, and the user
    confirms it. Then six page scripts in her grandfather's voice with the exact French words,

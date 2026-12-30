@@ -182,12 +182,12 @@ class PagePathTests(unittest.TestCase):
                 self.assertIn("page 2 (notes.png): does not open as an image", err)
         self.assertFalse(pdf.exists())
 
-    def test_check_without_pillow_says_images_were_not_opened(self):
+    def test_check_without_pillow_fails(self):
         with mock.patch.dict(sys.modules, {"PIL": None}):
             code, out, err = run(["check", str(self.manifest)])
-        self.assertEqual(code, 0, err)
-        self.assertIn("Pillow is not installed", out)
-        self.assertIn("ok: 3 pages", out)
+        self.assertEqual(code, 1)
+        self.assertIn("Pillow is needed", err)
+        self.assertNotIn("ok:", out)
 
 
 class BuildTests(unittest.TestCase):

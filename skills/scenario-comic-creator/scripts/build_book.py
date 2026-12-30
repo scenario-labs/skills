@@ -47,8 +47,8 @@ Usage:
                        [--webtoon-dir strip/] [--slice-width 800] [--slice-height 1280] [--rtl]
   build_book.py sheet  --out sheet.png [--columns 4] image [image ...]
 
-Requires img2pdf (which brings pikepdf) and Pillow (build, export, sheet).
-`check` runs without Pillow and then says that it did not open the images.
+Requires img2pdf (which brings pikepdf) for build, and Pillow for check, build,
+export and sheet. `check` fails without Pillow: it could not open the pages.
 """
 
 import argparse
@@ -576,15 +576,12 @@ def main(argv=None):
     try:
         problems = image_problems(manifest)
     except ImportError:
-        if args.command != "check":
-            print(
-                "error: Pillow is needed to open the pages; run this with "
-                "uv run --with img2pdf==0.6.3 --with pillow==13.0.0",
-                file=sys.stderr,
-            )
-            return 1
-        problems = []
-        print("note: Pillow is not installed, so the images were not opened")
+        print(
+            "error: Pillow is needed to open the pages; run this with "
+            "uv run --with img2pdf==0.6.3 --with pillow==13.0.0",
+            file=sys.stderr,
+        )
+        return 1
     if problems:
         for problem in problems:
             print(f"error: {problem}", file=sys.stderr)
