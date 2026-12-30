@@ -189,6 +189,7 @@ class PagePathTests(unittest.TestCase):
                 code, _, err = run(["export", str(manifest), "--cbz", str(cbz)])
             self.assertEqual(code, 1)
             self.assertIn("Pillow is needed", err)
+            self.assertIn("--with img2pdf==0.6.3 --with pillow==13.0.0", err)
             self.assertFalse(cbz.exists())
 
     def test_image_cut_off_halfway_is_refused(self):

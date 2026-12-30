@@ -579,7 +579,7 @@ def main(argv=None):
         if args.command != "check":
             print(
                 "error: Pillow is needed to open the pages; run this with "
-                "uv run --with img2pdf --with pillow",
+                "uv run --with img2pdf==0.6.3 --with pillow==13.0.0",
                 file=sys.stderr,
             )
             return 1
