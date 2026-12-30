@@ -6,6 +6,7 @@ import tempfile
 import unittest
 import zipfile
 from contextlib import redirect_stderr, redirect_stdout
+from unittest import mock
 
 SCRIPTS = (
     pathlib.Path(__file__).resolve().parents[2] / "skills" / "scenario-comic-creator" / "scripts"
@@ -178,6 +179,17 @@ class PagePathTests(unittest.TestCase):
         for code, _, err in self.refuse("notes.png", note):
             self.assertEqual(code, 1)
             self.assertIn("does not open as an image", err)
+
+    def test_export_without_pillow_stops_with_a_clear_message(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = pathlib.Path(tmp)
+            manifest = make_book(root)
+            cbz = root / "book.cbz"
+            with mock.patch.dict(sys.modules, {"PIL": None}):
+                code, _, err = run(["export", str(manifest), "--cbz", str(cbz)])
+            self.assertEqual(code, 1)
+            self.assertIn("Pillow is needed", err)
+            self.assertFalse(cbz.exists())
 
     def test_image_cut_off_halfway_is_refused(self):
         for suffix in (".png", ".jpg", ".bmp"):

@@ -575,7 +575,12 @@ def main(argv=None):
         problems = image_problems(manifest)
     except ImportError:
         if args.command != "check":
-            raise
+            print(
+                "error: Pillow is needed to open the pages; run this with "
+                "uv run --with img2pdf --with pillow",
+                file=sys.stderr,
+            )
+            return 1
         problems = []
         print("note: Pillow is not installed, so the images were not opened")
     if problems:

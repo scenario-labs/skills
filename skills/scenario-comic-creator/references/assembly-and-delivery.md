@@ -107,7 +107,8 @@ that page.
 `scripts/build_book.py export` writes them from the accepted manifest, after `check` passes:
 
 ```bash
-python3 scripts/build_book.py export book/manifest.json --cbz out/book.cbz \
+uv run --with img2pdf==0.6.3 --with pillow==13.0.0 python3 scripts/build_book.py \
+  export book/manifest.json --cbz out/book.cbz \
   --png-dir out/png --webtoon-dir out/strip --slice-width 800 --slice-height 1280
 ```
 
