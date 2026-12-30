@@ -439,7 +439,7 @@ def falling(q, rock, said):
 		w = line[min(k + 6, len(line) - 1), :2] - line[max(k - 6, 0), :2]
 		w = w / max(np.hypot(*w), 1e-6)
 		return [round(float(v), 2) for v in (*(line[k, :2] + w * o + np.array((-w[1], w[0])) * a), z)]
-	steps, lips = [], []
+	steps = []
 	for n, (a, b) in enumerate(q["steps"]):
 		drop = float(bed[a] - bed[b])
 		over, throw, dug = sheet_of(flow, wide, drop)

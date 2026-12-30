@@ -92,7 +92,7 @@ def told(path, photographs, pictures, snow):
 	paint.layer_name = "matter"
 	each = n.new("ShaderNodeSeparateColor")
 	l.new(paint.outputs[0], each.inputs[0])
-	fresh, rust, soil, seep = *each.outputs[:3], paint.outputs[1]
+	fresh, rust, _soil, seep = *each.outputs[:3], paint.outputs[1]
 	over = lambda v, mean: mix(v, tuple(1 / max(q, 1e-3) for q in mean), 1.0, "MULTIPLY")		# (a picture over its own mean: what it says beside its colour)
 	age = step(noise(look["blotch_m"]), 0.62 - 0.4 * k["age"], 0.95 - 0.4 * k["age"])
 	base = mix(tuple(k["washed_colour"]), tuple(k["old_colour"]), age)
