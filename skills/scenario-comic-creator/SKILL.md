@@ -13,8 +13,7 @@ character invented on page 20, lettering proofread only at the end. Lock decisio
 direction, style, cast, script, pages, review, delivery. The size of the book changes how much is
 locked and recorded, never the order. A comic can pass every check and still be stock. Taste is a
 phase here, with a gate: [art-direction.md](references/art-direction.md). Every cell gets its own
-inspection: [cell-inspection.md](references/cell-inspection.md). A short comic takes under an hour,
-held there by gates: [budget-and-gates.md](references/budget-and-gates.md).
+inspection: [cell-inspection.md](references/cell-inspection.md).
 
 Connection and the core loop: `scenario` skill. Identity across pages: `scenario-consistency`.
 Reference roles: `scenario-multi-reference`. Exact text: `scenario-text-overlay`. Iteration:
@@ -158,9 +157,9 @@ manifest, script and sheets, never from an edited page, and ends in a new manife
    photo or the sheets: take the next entry.
 3. With the photo rights confirmed in intake (Ines's parent asks), resize the photo to about 2,000
    px on its long side and upload it with `upload_asset`.
-4. Price a representative page payload with `dry_run: true`, using the uploaded asset id as the
-   reference: the real size, a prompt of realistic length. Write the brief card with the estimate:
-   pages, sheets, style round and a redraw margin.
+4. Price a representative page with `dry_run: true` at the proof quality and again at the top: the
+   uploaded asset id as reference, the real size, a prompt of realistic length. Write the brief card
+   with the estimate: pages, proofs, sheets, style round and one redraw per page.
 5. Story: five loglines cut to one that keeps every fact given (the bicycle, her grandfather,
    Sundays), six beats, the story in prose. A cold reader and the fact ledger pass it, and the user
    confirms it. Then six page scripts in her grandfather's voice with the exact French words,
