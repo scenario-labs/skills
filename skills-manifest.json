@@ -1509,7 +1509,7 @@
     },
     {
       "name": "scenario-unreal-fantasy-trees",
-      "description": "Use when a fantasy tree in Unreal Engine needs sculpted roots, a trunk or a silhouette beyond native Procedural Vegetation Editor (PVE) growth, or when diagnosing branch grafts, bark seams or Nanite breakup in a hybrid tree. Excludes forest distribution and routine foliage placement.",
+      "description": "Use when something that grows and could not exist must be made for Unreal Engine and still be believed: a fantasy tree with sculpted roots or trunk, gel bulbs lit from within, a film that glows on wet rock, threads of light under a roof, a giant or impossible plant. Also when a glowing plant reads as neon or plastic; when the ground at its foot stays black; when branch grafts, bark seams or Nanite break up a hybrid tree; when one walks through a great tree's trunk or is stuck in its roots; when its leaves run, a wave goes through its crown, its foliage smears. Holds soft bodies, light inside flesh, ages, the lamp in the body, PVE crowns on sculpted stock. Every natural plant, of any size or age, and its ground: scenario-unreal-vegetation. The dark, the mist and the eye: scenario-unreal-atmosphere. Water or lava that glows: scenario-unreal-water.",
       "group": "Expert tools: Unreal Engine",
       "path": "skills/game-engines/unreal/scenario-unreal-fantasy-trees",
       "expert": true,

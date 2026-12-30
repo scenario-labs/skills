@@ -1,19 +1,39 @@
 ---
 name: scenario-unreal-fantasy-trees
-description: "Use when a fantasy tree in Unreal Engine needs sculpted roots, a trunk or a silhouette beyond native Procedural Vegetation Editor (PVE) growth, or when diagnosing branch grafts, bark seams or Nanite breakup in a hybrid tree. Excludes forest distribution and routine foliage placement."
+description: "Use when something that grows and could not exist must be made for Unreal Engine and still be believed: a fantasy tree with sculpted roots or trunk, gel bulbs lit from within, a film that glows on wet rock, threads of light under a roof, a giant or impossible plant. Also when a glowing plant reads as neon or plastic; when the ground at its foot stays black; when branch grafts, bark seams or Nanite break up a hybrid tree; when one walks through a great tree's trunk or is stuck in its roots; when its leaves run, a wave goes through its crown, its foliage smears. Holds soft bodies, light inside flesh, ages, the lamp in the body, PVE crowns on sculpted stock. Every natural plant, of any size or age, and its ground: scenario-unreal-vegetation. The dark, the mist and the eye: scenario-unreal-atmosphere. Water or lava that glows: scenario-unreal-water."
 license: MIT
 ---
 
-# Sculpted trees with procedural crowns
+# What grows and could not exist
 
-Start with native PVE growth. Use this extension only when the design needs forms that native growth
-cannot achieve. PVE still assembles and exports the plant. Sculpted parts preserve distinctive
-contours, but each graft needs a fit check and a rigid crown limits independent wind motion.
+**One cause, true growth, one thing changed.** Say in one line what feeds the thing. Take the growth
+of a true being, change one organ, leave all the rest ordinary: that is what makes it believed. A
+natural plant is scenario-unreal-vegetation's; a great natural tree takes its body and its wind from
+[Giants](references/giant-in-engine.md).
 
-Keep the trunk's sculptural detail and let individual shoots control the silhouette. Deliver a stock
-mesh, a reproducible socket list, a crown mesh and one assembled test plant. Record the engine
-version and save the graph. Use the project's own import and export route. The bundled script
-generates ordinary OBJ geometry offline. It needs no Unreal installation or asset service.
+| To make                                                      | Read                                             |
+| ------------------------------------------------------------ | ------------------------------------------------ |
+| Bulbs, films, threads: their true models, forms, clump, ages | [Soft bodies](references/soft-bodies.md)         |
+| Their flesh, the light inside, the lamp, the eye, the bench  | [Living light](references/living-light.md)       |
+| A tree with a sculpted stock and a grown crown               | This page, below                                 |
+| A stock from a generated mesh                                | [Generated stock](references/generated-stock.md) |
+| A tree of 25 m or more in the engine                         | [Giants](references/giant-in-engine.md)          |
+| The plant put together by script                             | [PVE assembly](references/pve-assembly.md)       |
+
+**Status.** In Unreal Engine 5.9 stood one small tree of two parts, made by a tester from these
+pages, and one oak of 27.5 m, by day, from 2 to 800 m. Bulbs, films and threads were seen on one
+bench, a closed room, never in a whole place. In a player's hands the oak failed twice: he walked
+through its trunk, and its crown rolled in waves. Both are mended and seen again in the running
+game. Not seen: a felling, several giants together. Each page says the rest.
+
+## Sculpted trees with procedural crowns
+
+Start with native growth (PVE, the engine's Procedural Vegetation Editor). Sculpt only the forms it
+cannot reach. PVE still assembles and exports the plant. Each graft needs a fit check and a rigid
+crown limits independent wind motion.
+
+Deliver a stock mesh, a reproducible socket list, a crown mesh and one assembled test plant. Record
+the engine version and save the graph. The bundled script writes plain OBJ offline.
 
 **REQUIRED BACKGROUND:** scenario-unreal-expert (channels, review loop). Its `ue_run.py` runs the
 engine steps. If a sibling skill named here is missing from your available skills, load it with
@@ -23,13 +43,12 @@ the gap. scenario-unreal-expert installs locally, so `skill_get` cannot fetch it
 
 ## Establish a shared frame
 
-1. Decide the tree's scale, silhouette, root exposure, pedestrian clearance and wind response. A
-   gnarled bole can end in several irregular, tapering primary limbs. Reserve thin forks for the
-   generator. Preserve intentional broken stubs. Start from an existing mesh when available. Ask
-   before generating a stock with an external service. Unattended, generate only when the task
-   allows it and gives a budget. Otherwise report the missing stock and stop. A generated mesh gives
-   the mass, never the near surface: [refine it](references/generated-stock.md) before fitting
-   sockets. A tree of 25 m or more has its own [engine rules](references/giant-in-engine.md).
+1. Decide the tree's scale, silhouette, root exposure, pedestrian clearance and wind response.
+   Reserve thin forks for the generator. Start from an existing mesh when available. Ask before
+   generating a stock with an external service. Unattended, generate only when the task allows it
+   and gives a budget. Otherwise report the missing stock and stop. A generated mesh gives the mass,
+   never the near surface: [refine it](references/generated-stock.md) before fitting sockets. A tree
+   of 25 m or more has its own [engine rules](references/giant-in-engine.md).
 2. Fit the stock once in centimeters, +Z up. Set the origin where the trunk center meets the
    planting plane, allowing enough root below grade to anchor it. Apply transforms before measuring.
    When the height counts from the root tips, measure the tips: a bole can hang lower than they do.
@@ -66,8 +85,8 @@ your own closed, triangulated stock mesh and the fitted sockets.
   length. `radius_cm` is the nominal starting radius. Allow space for a flared collar, up to 1.24
   times that radius.
 - `length_cm` measures the main curved segment before its continuation. The script expects at least
-  seven radii. `orders` controls recursive forks from 1 to 5. Start low, inspect projected thickness
-  and the printed triangle count, then increase only where the silhouette needs it.
+  seven radii. `orders` controls recursive forks from 1 to 5. Start low, read the printed triangle
+  count, then increase only where the silhouette needs it.
 - `--stock` checks both directions of an X ray through each **adjusted** center in a triangular OBJ.
   Both scripts refuse a stock with open edges or duplicate faces, since a cap can leave through a
   hole unseen. A center where two shells overlap reads as outside.
@@ -88,8 +107,7 @@ your own closed, triangulated stock mesh and the fitted sockets.
 3. Sample the stock near socket exits, weighting triangles by surface area. Exclude glowing inlays.
    Compare linear RGB means with those of the bark tile including any color multiplier from
    occlusion. Start with a per-channel tint of stock mean divided by tile mean for nonzero channels.
-   Check the lit and shaded sides for visible transitions. Keep tint on a material instance so
-   adjustments need no new geometry.
+   Keep tint on a material instance so adjustments need no new geometry.
 4. Test winding in the destination frame, after axis conversion. For every nondegenerate face
    including the caps, compare the geometric normal to the mean of its corner normals. UE 5.8.4
    Geometry Script uses `cross(C-A, B-A)` for vertices A, B and C. An OBJ importer may already
@@ -105,9 +123,9 @@ your own closed, triangulated stock mesh and the fitted sockets.
 ## Bury each graft
 
 Run [check_collars.py](scripts/check_collars.py) before export. Both scripts use Python 3.9+ with
-only the standard library. Keep them together. The checker regenerates the first cap of each shoot
-and tests its actual triangles against the fitted stock. A hollow can enter a cap even when its
-center and rim vertices are all in wood.
+only the standard library. Keep them together. The checker tests the first cap of each shoot,
+triangle by triangle, against the fitted stock. A hollow can enter a cap even when its center and
+rim vertices are all in wood.
 
 1. Inspect the listed socket seeds in section. `outside_or_ambiguous` flags a center check failure.
    `cap_contact` flags any cap touching or crossing the bark. The command exits with code 1 if
@@ -153,15 +171,17 @@ flexible tree, test deformation and shared weights at the forks before relying o
   dimensions. Short roots often end above longer ones on the same bearing. Sample ground height
   under the entire rotated footprint. For a conservative fit, place the pivot below the lowest
   sample by the highest exposed tip's height relative to the pivot plus a small margin. Reject a
-  slope if this hides the flare. Inspect from ground level on several sides.
+  slope if this hides the flare. Look from the ground on several sides.
+- **Tell the ground it stands there**: a line of `standing.json` (page `files` of
+  scenario-unreal-vegetation): `id`, `of`, `at` as `[east, north]` in meters, `crown_m` across,
+  `years`, and `roots_m`, how far its roots show. Litter, shade and grass read it. In a world laid
+  with X to the north, its place is X = 100 x north, Y = 100 x east.
 - Keep the mineral mask fixed. Inside it, move a lighter core through a darker pigment using
   overlapping waves of different speeds and a slower bend. Drive color and emission together. Use a
   continuous coordinate across UV seams. Compare frames at fixed exposure. Different stretches
   should brighten and dim at the same time while the wood stays still.
-- Check daylight and dusk. If nearby ground stays dark, try a short-range shadowless light near the
-  bright side. A small shared pulse can use game time in both the material and the light. Update
-  only the active light near the viewer. Fade with distance and remove it on felling. Check for
-  leaks, overlapping ranges and abrupt transitions. Measure cost before increasing density.
+- Check daylight and dusk. If nearby ground stays dark, give the glow its lamp by the rules of
+  [living light](references/living-light.md). Fade it with distance and remove it on felling.
 
 ## Keep the roots planted during felling
 
@@ -179,19 +199,25 @@ flexible tree, test deformation and shared weights at the forks before relying o
 
 ## Diagnose the specimen
 
+| Seen on a great tree                                                                | Go to                                                                                                                                      |
+| ----------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| One climbs its roots, then walks through the trunk, or falls through a limb         | [Its body is whole](references/giant-in-engine.md#one-climbs-the-roots-and-passes-through-the-trunk)                                       |
+| One is held between its roots or in a fork                                          | [No way in without a way out](references/giant-in-engine.md#no-way-in-without-a-way-out)                                                   |
+| Its leaves run, a wave goes through the crown, the foliage is blurred when it moves | [Its wind beside its neighbors](references/giant-in-engine.md#its-crown-rolls-in-waves-its-leaves-run-the-foliage-smears)                  |
+| Its crown is bare from afar, or lines of sky run along its cuts                     | [Leaves](references/giant-in-engine.md#keep-the-leaves-at-a-distance), [cuts](references/giant-in-engine.md#close-the-cuts-between-pieces) |
+
 - Before judging soft bark, move the persistent level viewport to the exact capture pose, invalidate
   it and let streaming settle there. A temporary capture camera can leave the streaming view far
   from the tree. Use `ListTextures -CSV` to compare current and maximum sizes of the color, normal
-  and mask textures at the time of the shot. Repeat for the reference plant. Inspect the playing
-  camera before changing material cost or streaming policy. Leave the normal streaming budget in
-  place.
+  and mask textures at the time of the shot. Inspect the playing camera before changing material
+  cost or streaming policy. Leave the normal streaming budget in place.
 - At player height, inspect the stock alone and in the assembly from about 2 m. Check UV seams,
   orientation, material slots, normal maps, channel packing and bark detail. For mineral inlays
   compare front and back before allowing random yaw. Hold the same side for each variant and inspect
   the mask, emissive surface and light on nearby objects separately.
 - At the intended discovery distance, keep camera, focal length, daylight, exposure, seed and
   streaming state fixed. Watch twig continuity against sky, crown outline, ground contact and
-  transitions as the viewer moves. Capture the settings with each comparison.
+  transitions as the viewer moves.
 - If bark speckles or branches break up only in the assembled plant, compare **parent export** shape
   preservation `Voxelize` and `None` with Nanite enabled in both cases. In UE 5.8.4 the assembly can
   override child Nanite shape preservation. Rebuild the parent and verify the applied setting before
@@ -199,6 +225,4 @@ flexible tree, test deformation and shared weights at the forks before relying o
   continuity, at the nearest and at the farthest distance that matters. Thin tips can still fragment
   in either mode. On one bare crown in UE 5.9, `None` drew cleaner lines at 60 m and lost more twigs
   than `Voxelize` at 190 m.
-- Before distribution verify collision, wind, the whole plant under tilt or removal when applicable,
-  and actual frame cost. Report any unchecked behavior. Keep the prototype isolated until the visual
-  issues are resolved.
+- Last, check the plant tilted or removed, and its frame cost. Report what was not checked.

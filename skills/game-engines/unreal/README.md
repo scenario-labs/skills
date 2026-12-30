@@ -10,25 +10,25 @@ them. Start with the lead skill, `scenario-unreal-expert`.
 
 ## Skills
 
-| Skill                                 | Use it when                                                                                                                                              |
-| ------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `scenario-unreal-expert`              | an agent drives Unreal Engine 5.9 (or 5.8) on a Mac for any task: editing a project through Epic's Unreal MCP toolsets (list_toolsets...                 |
-| `scenario-unreal-animation`           | an Unreal Engine 5.9 task (5.8 too) involves characters in motion: "import FBX from Maya" with a skeleton, "retarget animations", IK Rig, IK...          |
-| `scenario-unreal-buildings`           | a building for Unreal Engine must be made from data instead of placed by hand, in any style: a house to enter and furnish, a church, tower, bridge...    |
-| `scenario-unreal-cartography`         | creating or revising maps and natural environments for Unreal Engine, from a single region to an open world: terrain, water, routes, biome borders...    |
-| `scenario-unreal-cinematics`          | making a trailer, cutscene, cinematic or short film in Unreal Engine 5.9 (5.8 too) with Sequencer: shot lists, master and shot sequences...              |
-| `scenario-unreal-fantasy-trees`       | native PVE growth cannot reproduce a sculpted tree or a graft shows gaps, mismatched bark or Nanite artifacts                                            |
-| `scenario-unreal-gameplay`            | building or debugging Unreal Engine 5.9 (or 5.8) gameplay: a character with double jump or dash, abilities with cooldowns, enemy AI that patrols...      |
-| `scenario-unreal-lighting-rendering`  | lighting or rendering in Unreal Engine 5.9 (or 5.8): physical light units and exposure (EV100, lux, lumens), a sun, sunset or dusk rig, Lumen GI...      |
-| `scenario-unreal-materials`           | an Unreal Engine 5.9 (or 5.8) task involves materials or textures: a master material and instances for a kit, Substrate or legacy, Blendable vs...       |
-| `scenario-unreal-performance`         | an Unreal Engine 5.9 (or 5.8) project misses its frame rate or stutters: "optimize to 60 fps", "we run at 38 fps", CPU or GPU bound, game or...          |
-| `scenario-unreal-pipeline-automation` | importing FBX, USD, OBJ, glTF or GLB from Maya, ZBrush, Blender or an AI generator (Scenario MCP) into Unreal Engine 5.9 or 5.8, in bulk or as...        |
-| `scenario-unreal-ruins`               | a building made for Unreal Engine must show its years, in any style, matter or climate: lived in, worn, abandoned, or a ruin nature takes back...        |
-| `scenario-unreal-sites`               | a place of several buildings must be composed for Unreal Engine before anything is built: a village, a town with its streets and wall, a camp, a ruin... |
-| `scenario-unreal-stone`               | anything of stone must be built for Unreal Engine as real pieces, in any style: a rubble house, wall or bridge, a church or tower, vaults, glass...      |
-| `scenario-unreal-timber`              | anything of wood, or any roof, must be built for Unreal Engine as real pieces, in any style: a timber house from one sentence, a barn, camp, roof...     |
-| `scenario-unreal-vfx`                 | an Unreal Engine 5.9 (or 5.8) task involves Niagara or Chaos destruction: a Niagara fireball, projectile trail, impact explosion, muzzle flash...        |
-| `scenario-unreal-world-building`      | building or fixing an Unreal Engine 5.9 or 5.8 level or open world: World Partition, OFPA, Data Layers, Level Instances, Packed Level Actors...          |
+| Skill                                 | Use it when                                                                                                                                                                |
+| ------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `scenario-unreal-expert`              | an agent drives Unreal Engine 5.9 (or 5.8) on a Mac for any task: editing a project through Epic's Unreal MCP toolsets (list_toolsets...                                   |
+| `scenario-unreal-animation`           | an Unreal Engine 5.9 task (5.8 too) involves characters in motion: "import FBX from Maya" with a skeleton, "retarget animations", IK Rig, IK...                            |
+| `scenario-unreal-buildings`           | a building for Unreal Engine must be made from data instead of placed by hand, in any style: a house to enter and furnish, a church, tower, bridge...                      |
+| `scenario-unreal-cartography`         | creating or revising maps and natural environments for Unreal Engine, from a single region to an open world: terrain, water, routes, biome borders...                      |
+| `scenario-unreal-cinematics`          | making a trailer, cutscene, cinematic or short film in Unreal Engine 5.9 (5.8 too) with Sequencer: shot lists, master and shot sequences...                                |
+| `scenario-unreal-fantasy-trees`       | a plant or a tree that could not exist must be believed: sculpted or giant tree, glowing bulbs, films, threads; or a graft shows gaps, mismatched bark or Nanite artifacts |
+| `scenario-unreal-gameplay`            | building or debugging Unreal Engine 5.9 (or 5.8) gameplay: a character with double jump or dash, abilities with cooldowns, enemy AI that patrols...                        |
+| `scenario-unreal-lighting-rendering`  | lighting or rendering in Unreal Engine 5.9 (or 5.8): physical light units and exposure (EV100, lux, lumens), a sun, sunset or dusk rig, Lumen GI...                        |
+| `scenario-unreal-materials`           | an Unreal Engine 5.9 (or 5.8) task involves materials or textures: a master material and instances for a kit, Substrate or legacy, Blendable vs...                         |
+| `scenario-unreal-performance`         | an Unreal Engine 5.9 (or 5.8) project misses its frame rate or stutters: "optimize to 60 fps", "we run at 38 fps", CPU or GPU bound, game or...                            |
+| `scenario-unreal-pipeline-automation` | importing FBX, USD, OBJ, glTF or GLB from Maya, ZBrush, Blender or an AI generator (Scenario MCP) into Unreal Engine 5.9 or 5.8, in bulk or as...                          |
+| `scenario-unreal-ruins`               | a building made for Unreal Engine must show its years, in any style, matter or climate: lived in, worn, abandoned, or a ruin nature takes back...                          |
+| `scenario-unreal-sites`               | a place of several buildings must be composed for Unreal Engine before anything is built: a village, a town with its streets and wall, a camp, a ruin...                   |
+| `scenario-unreal-stone`               | anything of stone must be built for Unreal Engine as real pieces, in any style: a rubble house, wall or bridge, a church or tower, vaults, glass...                        |
+| `scenario-unreal-timber`              | anything of wood, or any roof, must be built for Unreal Engine as real pieces, in any style: a timber house from one sentence, a barn, camp, roof...                       |
+| `scenario-unreal-vfx`                 | an Unreal Engine 5.9 (or 5.8) task involves Niagara or Chaos destruction: a Niagara fireball, projectile trail, impact explosion, muzzle flash...                          |
+| `scenario-unreal-world-building`      | building or fixing an Unreal Engine 5.9 or 5.8 level or open world: World Partition, OFPA, Data Layers, Level Instances, Packed Level Actors...                            |
 
 ## Status
 

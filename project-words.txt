@@ -215,6 +215,7 @@ Anims
 Antro
 Antropus
 Apenyo
+Arachnocampa
 Archivo
 Argyriou
 Argyriou's
@@ -345,12 +346,14 @@ Dawnosaur
 Decollider
 Defringe
 Dehaze
+Delso
 Demeusy
 Demi
 Demucs
 Denoiser
 Denoisers
 Deoccluder
+Descouens
 Descript
 Develuper
 Dewis
@@ -665,6 +668,7 @@ Mrgb
 Mundfish
 Murch's
 Murzak
+Mycena
 Myhre
 Mykaiju
 Myzta
@@ -847,6 +851,7 @@ Returnal
 Revit
 Reynders
 Reza
+Ribes
 Ricey
 Rigify
 Rigify's
@@ -977,6 +982,7 @@ Topo
 Topps
 Toyful
 Trax
+Tremella
 Trezevant
 Trimesh
 Triplanar
@@ -1126,6 +1132,7 @@ asetpts
 asyncio
 atlased
 atrim
+aurita
 automator
 baborub
 basisu
@@ -1163,6 +1170,7 @@ cemmalvug
 chadrik
 chashu
 chibi
+chlorophos
 chongdashu
 civis
 classdb
@@ -1171,6 +1179,7 @@ contrapposto
 coordsys
 coveragerc
 creatify
+crispa
 criss
 crucks
 csound
@@ -1230,6 +1239,7 @@ equirect
 equirectangular
 esac
 escudero
+espinosa
 esser
 executability
 explants
@@ -1366,6 +1376,7 @@ loras
 lufs
 luhrmann
 luma
+luminosa
 luts
 lyria
 magick
@@ -1382,6 +1393,7 @@ mayapy
 mazlov
 mcpt
 mdat
+mesenterica
 mikk
 mincho
 mintegral
@@ -1462,6 +1474,7 @@ pluggnsb
 pocacola
 pointerup
 polies
+polycephalum
 polyop
 portra
 posey
