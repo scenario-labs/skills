@@ -252,8 +252,13 @@ class FullQaRunTests(unittest.TestCase):
 
     def test_each_run_network_and_viewport_gets_a_fresh_page(self):
         self.assertTrue(self.pages)
-        # one language probe and a page per language, then the four viewports (portrait, tall, landscape, tablet)
-        self.assertEqual(len(self.pages), 4 + 2 + len(API) + len(GATED) + 1 + len(fake_playwright.LANGS) + 4)
+        # one language probe and three pages per language (idle, active, fail), then the four viewports
+        self.assertEqual(len(self.pages), 4 + 2 + len(API) + len(GATED) + 1 + 3 * len(fake_playwright.LANGS) + 4)
+
+    def test_language_endcard_shots_are_written(self):
+        for lang in fake_playwright.LANGS:
+            for suffix in ("end", "active_end", "fail_end"):
+                self.assertTrue(self.shot(f"lang_{lang}_{suffix}.png")["paused"], f"{lang}_{suffix}")
 
 
 class DataMatchTests(unittest.TestCase):
@@ -446,6 +451,9 @@ class PartialRunTests(unittest.TestCase):
             ("hero_on_button", ("active",), {"endcard_hero_clear_of_stats_and_button"}),
             ("wrong_lang", ("lang",), {"lang_es_picked"}),
             ("leaked_default_text", ("lang",), {"lang_es_no_default_language_text"}),
+            ("leaked_win_text", ("lang",), {"lang_es_no_default_language_text"}),
+            ("leaked_fail_text", ("lang",), {"lang_es_no_default_language_text"}),
+            ("clipped_win_text", ("lang",), {"lang_en_text_inside_view", "lang_es_text_inside_view"}),
             ("clipped_text", ("lang",), {"lang_en_text_inside_view", "lang_es_text_inside_view"}),
             ("lang_no_endcard", ("lang",), {f"lang_{lg}_{c}" for lg in fake_playwright.LANGS
                                             for c in ("no_default_language_text", "text_inside_view")}),
@@ -490,6 +498,15 @@ class PartialRunTests(unittest.TestCase):
         self.assertIs(checks["story_h-best-never_payoff_on_screen"], False, out)
         self.assertIs(checks["story_j-payoff-never_payoff_on_screen"], False, out)  # scored on its payoff
         self.assertEqual(code, 1)
+
+    def test_lang_active_and_fail_runs_respect_speed_flag(self):
+        project = new_project(self.tmp)
+        _, code, out = run_qa(project, "--only", "lang", "--speed", "6")
+        self.assertEqual(code, 0, out)
+        # per language: idle stays at speed 2, active and fail inherit --speed (6)
+        played = [p for p in fake_playwright.PAGES if p.lang and p.result in ("win", "lose")]
+        self.assertEqual(len(played), 2 * len(fake_playwright.LANGS))
+        self.assertTrue(all(p.speed == 6.0 for p in played), [p.speed for p in played])
         # a run without storyboard shots plays no beat, so it judges none
         run_qa(project, "--only", "active")
         self.assertNotIn("story_h-best-never_payoff_on_screen", self.report(project, "active")["checks"])
