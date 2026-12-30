@@ -130,6 +130,11 @@ a texel, drawn again after 6 m of walk or 20 s:
   thin roofs.
 - If the water is drawn by Single Layer Water, that picture misses it: a third one, of the water
   alone, for the rings.
+- **The old pictures stand until the new ones are whole.** They are drawn one a frame, aside, then
+  take the place of the old together, with the point they were seen from. Said to be missing while
+  they were drawn, they put out the flakes and the snow on every wall for two frames, each time the
+  eye had walked 6 m (E). A still picture never shows it: film a walk of 15 m under snow and look at
+  it frame by frame.
 
 **Known lie**: it is seen from straight above. Rain that slants does not enter under an eave, and a
 wall gives no dry side. Not mended.
@@ -159,14 +164,15 @@ _shorter_ in rain, since a closed deck costs less than small clouds; in ash the 
 
 ## Refused
 
-| The eye sees                                         | Cause                               | Mend                      |
-| ---------------------------------------------------- | ----------------------------------- | ------------------------- |
-| A shower in front of the lens and a clear day behind | No veil, sun still whole            | `direct`, `sky`, the veil |
-| Blue sky with rain                                   | The deck did not close first        | The order above           |
-| Dusk at noon                                         | The eye was not opened              | `stops`                   |
-| Orange or gold under a deck                          | Too much straight sun               | `direct` down             |
-| Rain in the porch, a dry wood                        | No picture from above, or one alone | Two pictures              |
-| Rain leaning one way, smoke the other                | Two winds                           | The place's bearing       |
-| White lines on the sky                               | Opacity by hand                     | Rule 1                    |
+| The eye sees                                         | Cause                                                      | Mend                           |
+| ---------------------------------------------------- | ---------------------------------------------------------- | ------------------------------ |
+| A shower in front of the lens and a clear day behind | No veil, sun still whole                                   | `direct`, `sky`, the veil      |
+| Blue sky with rain                                   | The deck did not close first                               | The order above                |
+| Dusk at noon                                         | The eye was not opened                                     | `stops`                        |
+| Orange or gold under a deck                          | Too much straight sun                                      | `direct` down                  |
+| Rain in the porch, a dry wood                        | No picture from above, or one alone                        | Two pictures                   |
+| Walls bare of snow for a frame or two, as one walks  | The pictures from above emptied while they are drawn again | Draw aside, change all at once |
+| Rain leaning one way, smoke the other                | Two winds                                                  | The place's bearing            |
+| White lines on the sky                               | Opacity by hand                                            | Rule 1                         |
 
 What was changed and not seen again: [open](open.md).
