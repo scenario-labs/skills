@@ -1,6 +1,6 @@
 ---
 name: scenario-unreal-ruins
-description: "Use when a building made for Unreal Engine must show its years, in any style, matter or climate: from lived in and swept, through worn and abandoned, to a ruin nature takes back. Broken walls, gables and vaults, lost facings, fallen roofs, rubble heaps, sagging ridges, leaning walls, slipped slates, melted earth walls, gray wood, moss, ivy, saplings in the cracks. Also when a building looks too new or too clean, every wall is equally ruined, a broken wall steps like a staircase, a gable has battlements, heaps are cones of cubes, stones or ivy hang in the air, every buttress has the same hole, grass grows through a floor in use or closes a door, green is spread like a texture or cannot be seen from 20 m. For the sound building use scenario-unreal-buildings (plan, checks, laying), scenario-unreal-stone and scenario-unreal-timber (the pieces and how each breaks); for why a place was abandoned and its composition scenario-unreal-sites; for terrain scenario-unreal-cartography."
+description: "Use when a building made for Unreal Engine must show its years, in any style, matter or climate: from lived in and swept, through worn and abandoned, to a ruin nature takes back. Broken walls, gables and vaults, lost facings, fallen roofs, rubble heaps, sagging ridges, leaning walls, slipped slates, melted earth walls, gray wood, moss, ivy, saplings in the cracks. Also when a building looks too new or too clean, every wall is equally ruined, a broken wall steps like a staircase, a gable has battlements, heaps are cones of cubes, stones or ivy hang in the air, every buttress has the same hole, grass grows through a floor in use or closes a door, green is spread like a texture or cannot be seen from 20 m. For the sound building use scenario-unreal-buildings (plan, checks, laying), scenario-unreal-stone and scenario-unreal-timber (the pieces and how each breaks); for why a place was abandoned scenario-unreal-sites; for terrain scenario-unreal-cartography; for natural rock scenario-unreal-cliffs."
 license: MIT
 ---
 
@@ -65,7 +65,8 @@ otherwise, nobody there, years of your choice, a rainy temperate climate. Say so
 9. **What people do there today**: swept, mended, stored, blocked ([worn](references/worn.md), 2),
    then step 7 again on what was added.
 10. **Growth last**, once the pieces are final ([growth](references/growth.md)).
-11. Look from 20, 40 and 80 m, then at 1.5; lay and walk (trunk page `unreal-runs`).
+11. Look from 20, 40 and 80 m, then at 1.5; lay and walk (trunk page `unreal-runs`). Heaps, and what
+    is still dry, go into `built.json` ([falls](references/falls.md), before 5).
 
 A building `lived_in` or `worn` takes steps 1, 2, 7 to 9, a little of 10, and 11, and for `worn` the
 bay states of 4. An `abandoned` one takes them all; its event is the brief's, else one leak.
@@ -83,14 +84,15 @@ a second visit.
 | How stone, lime, earth, wood, iron age; walls and ridges out of true                             | [age](references/age.md)         |
 | A roof that ages, or is lost; slate at a door                                                    | [roofs](references/roofs.md)     |
 | The line of a broken wall, gable, facing, vault (its core: page `core` of scenario-unreal-stone) | [breaks](references/breaks.md)   |
-| What falls with what, heaps, a ruin one walks through                                            | [falls](references/falls.md)     |
+| What falls with what, heaps, small stones that float, a ruin one walks through                   | [falls](references/falls.md)     |
 | Where plants root, which, how many; what they never cross                                        | [growth](references/growth.md)   |
 | The pages behind the figures                                                                     | [sources](references/sources.md) |
 
 How one member of wood breaks and falls: page `timber` of scenario-unreal-timber, 4. How a squared
 block wears at its arrises: page `squared` of scenario-unreal-stone, 2; the stains of a wall: its
 page `look`; broken glass: its page `glass`. What the ground tells round a ruin: page `traces` of
-scenario-unreal-sites.
+scenario-unreal-sites. **What the ground becomes there** (turf, one path, silt, moss on soil) and
+every plant as a mesh: scenario-unreal-vegetation.
 
 ## What is proved
 

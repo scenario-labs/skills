@@ -1,7 +1,8 @@
 # What grows on a building, by rule
 
-On a great ruin, a humble wall, a house one lives in. The ground round it: pages `plot-edges` and
-`traces` of scenario-unreal-sites.
+On a great ruin, a humble wall, a house one lives in. The ground round it, its turf, its trees and
+the mesh of every plant: scenario-unreal-vegetation, pages `built-ground`, `communities` and
+`engine`.
 
 **Status.** Sections 2 to 5 (of 3, `taking_back` alone) were seen in Unreal Engine 5.9 on a whole
 church, 30,668 plants, 205 ivies standing: feet hold, no moss in the air, no grass through sound
@@ -70,9 +71,8 @@ distance to ways and glass. The buildings of a site are asked together, for they
   half grown, the others from a tenth to a third of it. In a built thing (seats, a floor, a wall) a
   tree stands only in a **gap found on the laid pieces**, nothing over its soil, the thing whole on
   both sides of it.
-- **What lies under a roof is a mask of its own**, read from the made pieces: the ground's grass,
-  ferns and snow came up through the floors of a mill's hall and house until the ground was told
-  what is covered.
+- **What lies under a roof is a mask of its own**, read from the made pieces: hand it to the ground
+  too, whose grass and snow come up through a floor until it is told what is covered.
 - **Great bare walls are part of it**: green everywhere reads as a texture. **Ivies few, and masses,
   never fringes.** A rule that wanted one whole plane under the whole mass left 29 ivies on a great
   church and bare walls: let each plant be borne by one that stands and go where stone is: wide at
@@ -139,7 +139,7 @@ eye. Moss needs a stone within 3 cm under it. The rule of section 2 finds half t
 there: no plane is plane, and there is no string course, so set-offs and the backs of arches should
 count as ledges.
 
-## 7. Cost, memory and the plant's own mesh
+## 7. Cost and memory
 
 - Only plants the region already draws, as instances: no new mesh, material or texture. No
   collision. Out of ray tracing where shadows come from shadow maps: their bounce is lost, not their
@@ -152,21 +152,11 @@ count as ledges.
   took 40 merged (trunk page `unreal-runs`).
 - Ray casts of the offline tool over 150,000 objects do not end: read the triangles near the feet
   yourself (18 cm round them: 6.2 GB; 40 cm: 11.5), one building a call.
-- **A leaf's outline** is traced from a photographed plate, its stalk seated in a notch, its blade
-  cupped along the midrib and rolled unlike its neighbors. Look at its edge in the small levels of
-  the texture: a white background turns a far mass pale. Check both faces under one sky, with the
-  light that goes through.
-- **A woody stem is one tapered tube** through its forks: crossed strips show square ends at each.
-  More points at eye level, bark along the bend.
-- When a creeper is replaced, count its stems and its leaves: thin runners stay behind in a lot of
-  wood. Keep the calls that move the random stream, and compare the same supports before and after.
+
+A leaf, a stem or a creeper as a mesh, and its look from afar: scenario-unreal-vegetation, page
+`engine`.
 
 ## 8. What a severe eye still sees
 
-In the engine, worst first: **an ivy's stems are cut square, bare and brown, and stand off the wall;
-its far levels break into threads of dots**. That is the plant's own mesh, not its place: mend it
-there. Then two great faces still rather bare; the crown of an oak through a buttress whose trunk
-stood clear (**clear crowns, not trunks**); red litter under each tree as a disc from afar.
-
-No plant yet for a curtain that hangs free from a torn vault, an ivy that turns round a pier, a wall
-fern, a sapling with leaves of its own size (a birch scaled down has leaves too small), dry stalks.
+In the engine: two great faces still rather bare, and ivy whose own mesh is poor (stems cut square,
+standing off the wall). That is mended in the plant, not in its place.

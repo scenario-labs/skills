@@ -38,19 +38,40 @@ Take the support away in the data, then ask bearing again until nothing changes 
 limits: trunk page `checks`, 1). Do not decide it by eye; use this table to see whether the tool
 forgot a kind.
 
-| Lost                        | Goes with it                                                                                                                    | May stay                                                                    |
-| --------------------------- | ------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------- |
-| A pier                      | Its arches on both sides back to a sound springing, the vault bays they bore, the wall over them, its shafts, plates and rakers | A springer and a few courses of a haunch, cantilevered from sound wall      |
-| One bay of a vault          | Its webs, then ribs that no longer meet at a boss                                                                               | The wall ribs; haunches with a torn edge that shows both faces and the core |
-| A flying arch or a buttress | In time the vault it held, outward head of that wall                                                                            | The buttress's own foot                                                     |
-| A stretch of wall           | Its coping, string, corbels, windows with bars and glass, the floor ends let into it, ivy and moss                              | A lintel only if both ends still bear                                       |
-| A window's mullion or bar   | Cusps, the glass it held                                                                                                        | Bars held at both ends                                                      |
-| A truss's foot              | The truss as one body, purlins of its two bays, their cover                                                                     | The next trusses, purlins broken a little past them                         |
-| A post                      | The beam's end, joists on it, boards on them, the wall panel                                                                    | A beam that is still borne at two places                                    |
-| The ridge or a wall plate   | Rafters it held, cover on them                                                                                                  | Stubs pegged in their sockets                                               |
-| A sill or lowest log        | Nothing at once: the corner sinks, doors jam, panels crack                                                                      | The wall, leaning                                                           |
-| A foot hollowed in earth    | The length over the hollow, whole, to that side                                                                                 | The next length to a corner or a cross wall                                 |
+| Lost                        | Goes with it                                                                                                                    | May stay                                                               |
+| --------------------------- | ------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------- |
+| A pier                      | Its arches on both sides back to a sound springing, the vault bays they bore, the wall over them, its shafts, plates and rakers | A springer and a few courses of a haunch, cantilevered from sound wall |
+| One bay of a vault          | Its webs, then ribs that no longer meet at a boss                                                                               | The wall ribs on a sound wall; the springers alone, torn (below)       |
+| A flying arch or a buttress | In time the vault it held, outward head of that wall                                                                            | The buttress's own foot                                                |
+| A stretch of wall           | Its coping, string, corbels, windows with bars and glass, the floor ends let into it, ivy and moss                              | A lintel only if both ends still bear                                  |
+| A window's mullion or bar   | Cusps, the glass it held                                                                                                        | Bars held at both ends                                                 |
+| A truss's foot              | The truss as one body, purlins of its two bays, their cover                                                                     | The next trusses, purlins broken a little past them                    |
+| A post                      | The beam's end, joists on it, boards on them, the wall panel                                                                    | A beam that is still borne at two places                               |
+| The ridge or a wall plate   | Rafters it held, cover on them                                                                                                  | Stubs pegged in their sockets                                          |
+| A sill or lowest log        | Nothing at once: the corner sinks, doors jam, panels crack                                                                      | The wall, leaning                                                      |
+| A foot hollowed in earth    | The length over the hollow, whole, to that side                                                                                 | The next length to a corner or a cross wall                            |
 
+- **No arch stands on one leg.** A rib, an arch or a flying arch is whole between two feet that both
+  reach the ground through sound masonry, or it is broken back to what one wall holds out alone: the
+  springer's courses, one body with the wall, beds still near level, up to about a third of the
+  haunch (built at 27 degrees of bed at most, for a stone that slides past some 35: reasoned from
+  friction, no page read gives the height at which real ones broke). Its last stone is short and
+  askew, never sawn. The webs stop with it. The rest lies below as lengths of rib, half sunk, no two
+  one way.
+- **Two half ribs do not hold each other.** Thrown from one wall they meet at a point and push the
+  same way, with nobody to push back. An arch must also be **over the lines between its own feet**.
+- **Ask it stone by stone, with two roads.** Take every ring and every vault away and see which
+  masonry is still carried: that alone is sound. Each stone of an arch then needs two roads to it
+  that share no stone. A test of one road down passed what follows, because the pier of the next
+  wing was counted as standing by.
+- **A wing laid alone is judged alone.** Seen: the front of a great church laid without its nave
+  kept a whole bay of vault, its far feet 10 m up in the air (261 stones refused by the two roads,
+  passed by the one). Write beside each wing what it leans on, and refuse to lay it without. The
+  same front, planned to stand alone, still kept two half ribs that met 4 m behind it (43 stones
+  refused).
+- **When the picture shows a fault the data does not have, count what stands in the level.** Here
+  two makings of the front stood one in the other: a laying narrowed to one building had not taken
+  off the wing its file no longer named. The narrowed run takes it off too.
 - **A standing piece behind a gap needs a support of its own.** Follow its load to a continuous
   pier, through each offset, to the footing.
 - **Tie each collapse to its missing bay**: volume, side, size of stone. Detail one opening and its
@@ -99,6 +120,14 @@ forgot a kind.
   the place its cause sent it, large first, no two touching at the start; some 130 frames, then
   frozen, and every body that left the site or stands on its end thrown out. **Then ask bearing of
   the heap as well**: 8 of its stones hung and had to go.
+- **"Small stones float round the ruin's door."** Two causes. The chips and splinters of the heap:
+  149 of 1,438 lay over 1 to 13 cm of air, left there by the drop itself (as many before their
+  stones were cut again as after). And the loose stones the _ground's_ layers sow round it, which
+  are not the ruin's. Ask both. Seat each by the one rule of loose stones: page `matter` of
+  scenario-unreal-vegetation, "How a loose stone is seated, whoever makes it": from the ground as
+  laid and what lies under it, by its own underside, the lowest first, again until none moves.
+  **Again each time its stones are cut again or its ground is made again.** The check: no fallen
+  stone over 1 cm of air. Only an eye judges the shadow under a rim.
 - **A long stone on its end** on top of a heap: refuse a height over 1.5 times its foot.
 - **No trap.** Great blocks dropped by rigid bodies leave hollows a walker falls into and cannot
   leave: find them on the blocks' own boxes and fill them (page `sea-works` of
@@ -138,6 +167,13 @@ forgot a kind.
   return.
 - Views: from afar, first opening, court, high walk, reverse, side.
 - Recheck plants and objects left from an earlier use of the land.
+
+**Tell the others**, once the last stone lies: in `built.json` (page `unreal-runs` of
+scenario-unreal-buildings) each heap is a line of `heaps`: `outline`, round the last stones and not
+the thick of it, `top_m`, `of` (stone, timber, earth, thatch), `from`, the part it fell from. And
+what the fall changed is said anew: `covers` is what is still dry, eaves, doors and `smoke_at` that
+are gone leave the file. Left as the sound building's, no grass grows in the open nave and rain
+drips from a roof that is down.
 
 ## 5. Checks
 
