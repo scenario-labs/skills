@@ -140,8 +140,10 @@ right otherwise) unless the user says otherwise.
    asset ids: the real size, a placeholder prompt of realistic length, and the uploaded id as the
    reference (repeated up to the real count where the schema allows it). A made-up id fails the dry
    run and prices nothing. With nothing uploaded yet, price the payload without references and price
-   it again once the first sheet exists. Real references change the price slightly.
-2. Estimate = pages x per-page price x (1 + redraw share), plus sheets and the style round.
+   it again once the first sheet exists. Real references change the price slightly. Repeat the dry
+   run at the proof's quality value ([page-production.md](page-production.md#proof-pass)).
+2. Estimate = pages x per-page price x (1 + redraw share), plus pages x proof price, sheets and the
+   style round. The ceiling is compared with this total, proofs included.
 3. Plan one extra attempt on about a third of the pages in a first book. A mature prompt template
    needs fewer.
 4. Tell the user the number and the page count it buys.
