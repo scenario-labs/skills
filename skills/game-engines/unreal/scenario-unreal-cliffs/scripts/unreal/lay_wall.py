@@ -154,7 +154,8 @@ def main():
 		raise RuntimeError("the level %s does not open" % said["--level"])
 	with open(files[0], encoding="utf-8") as f:
 		lay(json.load(f), said.get("--pieces", "/Game/Rocks/Pieces"), said.get("--material"), said.get("--stand"), os.path.dirname(os.path.abspath(files[0])))
-	levels.save_current_level()
+	if not levels.save_current_level():
+		raise RuntimeError("the wall stands in the open level, which is not saved: is its file read-only?")
 
 
 if __name__ == "__main__":

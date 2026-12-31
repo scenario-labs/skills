@@ -105,7 +105,8 @@ def make(file, level, rock=None, pictures=None, overwrite=False):
 	eye = _put(unreal.CameraActor, "Plot_Eye", (-6000.0, 0.0, 170.0))
 	eye.root_component.set_mobility(unreal.ComponentMobility.MOVABLE)
 	eye.camera_component.set_editor_property("constrain_aspect_ratio", False)
-	levels.save_current_level()
+	if not levels.save_current_level():
+		raise RuntimeError("the level %s is not saved: is its file read-only?" % level)
 	unreal.log("PLOT %s stands" % level)
 
 

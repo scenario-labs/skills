@@ -938,14 +938,12 @@ def told(p, cells, went, at, front, face, lost, turned, W, H, young):
 	last = [[i for i in went if at[i][1] > front[i] - 3.0 and at[i][2] < H and abs(at[i][0]) < W / 2]] + [[i for i in went if in_(i, l)] for l in lost]
 	out = []
 	for n, some in enumerate(last):
-		if not some:
-			continue
 		m3, x, w = float(sum(cells[i]["m3"] for i in some)), 0.0 if not n else lost[n - 1][0], W if not n else lost[n - 1][1]
 		some = sorted(some, key=lambda i: -cells[i]["m3"])
 		pick = some if len(some) < 90 else [some[j] for j in np.linspace(0, len(some) - 1, 90).astype(int)]
 		y = float(face(x, 1.0)[0])
 		out.append({"form": "cells", "at_m": x, "wide_m": round(w, 1), "high_m": H, "deep_m": 3.0, "face_y": [round(y, 2), 0.0], "m3": round(m3, 1), "asked_m3": round(m3, 1), "cells": len(some), "back": [x, round(y, 2), 0.0], "shapes": [np.round(shape(i) - shape(i).mean(0), 2).tolist() for i in pick]})
-	p["said_hollows"] = out
+	p["said_hollows"] = out if any(q["cells"] for q in out) else []		# (a place nothing fell from keeps its number: a heap asks by it)
 	p["said_fell"] = [{"m3": round(float(cells[i]["m3"]), 3), "at": np.round(at[i], 2).tolist(), "size_m": round(float(2 * cells[i]["half"].max()), 2), "of": "cell", "age": "fresh" if i in young else "old"} for i in last[0]]
 
 

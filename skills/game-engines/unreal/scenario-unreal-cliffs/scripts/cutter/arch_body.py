@@ -320,13 +320,14 @@ def runs(a, front, read, storeys, family):
 		for up in (False, True):
 			got = max((q for q in mine if q[0] == up), key=lambda q: q[1], default=None)
 			if got:
-				ends.append({"piece": got[2]["piece"], "id": got[2]["id"], "at": got[2]["at"], "head": got[2]["at"][2] - got[2].get("low_m", 0.0) + high[got[2]["piece"]]})
+				tall = got[2].get("tall", 1.0)		# (laid taller or lower than it was cut: its beds are so many times farther apart)
+				ends.append({"piece": got[2]["piece"], "id": got[2]["id"], "at": got[2]["at"], "head": got[2]["at"][2] - got[2].get("low_m", 0.0) + tall * high[got[2]["piece"]], **({"tall": tall} if tall != 1.0 else {})})
 		sides.append(ends)
 	if not all(len(q) == 2 for q in sides):
 		return None
 	def ladder(ends):
 		lower, upper = ends
-		rows = [(e["head"] - q[1], e["head"] - q[0], q[2]) for e in ends for q in family["ladder"]]
+		rows = [(e["head"] - e.get("tall", 1.0) * q[1], e["head"] - e.get("tall", 1.0) * q[0], q[2]) for e in ends for q in family["ladder"]]
 		cut_ = lower["head"] - 0.4
 		return sorted([(max(lo, NOTCH[0]), min(hi, cut_), o) for lo, hi, o in rows[:len(family["ladder"])] if min(hi, cut_) - max(lo, NOTCH[0]) > 0.15] + [(max(lo, cut_), min(hi, upper["head"]), o) for lo, hi, o in rows[len(family["ladder"]):] if min(hi, upper["head"]) - max(lo, cut_) > 0.15])
 	L = [ladder(q) for q in sides]
@@ -1053,7 +1054,7 @@ def laid(path, corner, sizes):
 	for p in raw:
 		n, e, z = (v / 100 for v in p["location"])
 		wide, high, low = sizes.get(p["piece"], (0, 0, 0))
-		out.append({"id": p["id"], "piece": p["piece"], "at": [e + corner[0], n + corner[1], z - high * abs(p["scale"][2]) / 2], "looks_deg": 90 - p["yaw"], "lean_deg": p.get("pitch", 0), "low_m": low * abs(p["scale"][2]), "wide_m": wide * abs(p["scale"][1]), "high_m": high * abs(p["scale"][2])})
+		out.append({"id": p["id"], "piece": p["piece"], "at": [e + corner[0], n + corner[1], z - high * abs(p["scale"][2]) / 2], "looks_deg": 90 - p["yaw"], "lean_deg": p.get("pitch", 0), "low_m": low * abs(p["scale"][2]), "wide_m": wide * abs(p["scale"][1]), "high_m": high * abs(p["scale"][2]), "tall": abs(p["scale"][2])})
 	return out
 
 

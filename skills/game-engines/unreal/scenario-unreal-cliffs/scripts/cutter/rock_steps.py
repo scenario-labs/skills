@@ -140,8 +140,8 @@ def hewn_true(planes, cuts, cell, fine_m, seed):
 			left &= ~on
 	true, best = left.mean() * whole if len(p) else whole, None
 	blur = 3 * whole * math.sqrt(max(left.mean() * (1 - left.mean()), 0.0) / len(p)) if len(p) else 0.0		# (three times what so few points can be wrong by)
-	if true < 0.02:
-		return None, kept, 0.0
+	if true < 0.02:		# (not a failure: the cuts take all of it)
+		return None, kept, None
 	def tried(some, cell, turn=0):
 		try:
 			return hewn(planes, some, cell, fine_m, "EXACT" if turn % 2 else "MANIFOLD")
@@ -304,7 +304,10 @@ def massed(p, c):
 	for _ in range(int(round(k["hollows_100m2"] * W * D / 100))):
 		w = float(np.clip(rng.lognormal(math.log(k["hollow_m"]), 0.45), 2.2, 8.0))		# (its back comes out to the face again at its foot: a slab that slid, never a niche)
 		x = xs[rng.integers(1, len(xs) - 1)] + rng.uniform(-1, 1) if len(xs) > 2 and rng.random() < 0.4 else rng.uniform(-0.48, 0.48) * W		# (at an arris more than elsewhere)
-		under, high, deep = rng.choice(joints[joints > r["under_m"] + 3.0] if r else joints), w * rng.uniform(0.5, 1.5), rng.uniform(*k["hollow_deep_m"]) * min(1.0, 0.3 + w / 6)
+		heads = joints[joints > r["under_m"] + 3.0] if r else joints
+		if not len(heads):		# (no joint so high in so low a mass: nothing fell from under one)
+			continue
+		under, high, deep = rng.choice(heads), w * rng.uniform(0.5, 1.5), rng.uniform(*k["hollow_deep_m"]) * min(1.0, 0.3 + w / 6)
 		if "slot_m" in k:		# (one deep hollow a piece, its own "scars": the others are a long low slot under a bed, or a scar too shallow to be dark. A hole as high as it is deep was a window at 60 m)
 			own = np.random.default_rng(int(w * 1000) + p["seed"] + 78)
 			if own.random() < k["slots"]:
@@ -407,7 +410,10 @@ def massed(p, c):
 			n += 1 if n + 1 < len(cols) else -1
 		w = min(w, xs[n + 1] - xs[n] - 0.6)		# (on one column's face: over the next, that stands farther in, it hung in the air like a box)
 		x = float(np.clip(x, xs[n] + 0.3 + w / 2, xs[n + 1] - 0.3 - w / 2))
-		top = rng.choice(joints[joints < D - 3.0])
+		heads = joints[joints < D - 3.0]
+		if not len(heads):
+			continue
+		top = rng.choice(heads)
 		under = joints[joints > top + 1.0]
 		foot = rng.choice(under[:4]) if len(under) and rng.random() < 0.7 else D + 1.0
 		mass(x - w / 2, x + w / 2, base(x, (top + foot) / 2) - rng.uniform(0.15, 0.8), D - top, D - foot, 0.0, deep=2.6, split=0.9)
@@ -502,7 +508,9 @@ def freed(blocks, k, turns=3, whole_=False):
 			got = hewn_whole(planes, cut + new, k["cell_m"], turn) if whole_ else hewn_true(planes, cut + new, k["cell_m"], 6.0, turn)[0]
 			if got is not None:
 				b.update(at=got[0] @ way.T + off, tri=got[1], fresh=np.maximum(got[2], young).astype(F))
-	return blocks
+			elif hewn_true(planes, cut + new, k["cell_m"], 6.0, turn)[2] is None:		# (all of it was too thin: it goes. A cut that failed leaves it as it was)
+				b.update(at=b["at"][:0], tri=b["tri"][:0], fresh=b["fresh"][:0])
+	return [b for b in blocks if len(b["tri"])]
 
 
 def loose(p, c):
@@ -1040,7 +1048,8 @@ def broad_of(c, at, seed, n_v, h):
 	b = c["broad"]
 	if not b.get("of"):		# (no picture is given: swells and hollows of a noise, the same size, no mark of a true face)
 		if "" not in HEIGHTS:
-			HEIGHTS[""] = tell("NO PICTURE of the wall (\"broad\": \"of\"): its middle relief is a plain noise")
+			HEIGHTS[""] = None
+			tell("NO PICTURE of the wall (\"broad\": \"of\"): its middle relief is a plain noise")
 		return np.clip(0.6 + 0.9 * noise3(at + np.outer(seed, (37.1, 11.7, 23.9)), b["tile_m"] / 5, 93, 5), -0.25, 1.3).astype(F)
 	levels = picture(b["of"], *b["levels"], b["lumps"], b["tile_m"])
 	level = np.clip(np.ceil(np.log2(np.maximum(1.4 * h / (b["tile_m"] / len(levels[0])), 1))), 0, len(levels) - 1).astype(int)

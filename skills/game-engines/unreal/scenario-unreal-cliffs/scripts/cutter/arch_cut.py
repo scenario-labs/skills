@@ -561,7 +561,7 @@ def composed(c, m):
 	hair = []
 	for side in (0, 1):
 		n = [(q[2 * side], z_(q[0])) for q in body.run["rows"]] + [(body.run["rows"][-1][2 * side + 1], z_(body.run["rows"][-1][1]))]
-		hair.append(sorted(float(np.interp(e["head"] - h, [v[0] for v in n], [v[1] for v in n])) for e in body.run["beside"][side] for h in c["weather"]["hair_m"] if e["head"] - h > 3))
+		hair.append(sorted(float(np.interp(e["head"] - e.get("tall", 1.0) * h, [v[0] for v in n], [v[1] for v in n])) for e in body.run["beside"][side] for h in c["weather"]["hair_m"] if e["head"] - e.get("tall", 1.0) * h > 3))
 	for number, q in enumerate(blocks):
 		q["number"] = number + 1
 		q["part"] = next((p["name"] for p in m["parts"] if "along" in p and p.get("side", "both") in ("both", q["side"]) and p["along"][0] <= q["s"] < p["along"][1] and p["up"][0] <= (q["z"][0] + q["z"][1]) / 2 < p["up"][1]), None)
@@ -667,7 +667,7 @@ def mass_of(c, m, stem):
 			shifted = lambda ps: [(co - off, no) for co, no in vec(ps)]
 			cuts = [S.deeper({"planes": shifted(j["taken"][str(n)]["planes"]), "fresh": 0.25 if j["taken"][str(n)]["calm"] else 0.0}, (np.array(q["lo"], float) - 0.1, np.array(q["hi"], float) + 0.1), had.setdefault(n, []), c["breaks"]["set_back_m"]) for n in q["cuts"]] + [{"planes": shifted(p), "fresh": 0.0} for p in q["cut_planes"]]
 			got, cuts, off_m3 = S.hewn_true(shifted(q["planes"]), cuts, k["cell_m"] if q["shown"] or q["last"] else 2.5, 60.0, q["number"])
-			missed.append((round(float(off_m3), 1), q["number"]))
+			missed.append((round(float(off_m3 or 0.0), 1), q["number"]))
 			if got is None or len(got[1]) < 4:
 				continue
 			at, tri, fresh = got
@@ -692,4 +692,4 @@ def mass_of(c, m, stem):
 
 
 if __name__ == "__main__":
-	sys.exit(main())
+	main()

@@ -27,6 +27,7 @@ import os
 import shutil
 import subprocess
 import sys
+import tempfile
 
 import numpy as np
 from PIL import Image
@@ -188,7 +189,8 @@ def brought_out(rgb, normal, out):
 		for k in (1, 2, 3, 4, 6, 8, 11):
 			for side in (-k // 2, 0, k // 2):
 				over += np.clip((np.roll(tall, (k, side), (0, 1)) - tall) / k - 0.12, 0, 1.2) / 21.0
-		over = np.clip(over / np.percentile(over, 99.5), 0, 1)
+		most = np.percentile(over, 99.5)
+		over = np.clip(over / most if most > 0 else over, 0, 1)		# (a flat wall has no lip: nothing over nothing was no number, and black)
 		print("wall: %.1f %% of it under a lip or in a crack" % (100 * float((over > 0.3).mean())))
 	lum = np.log(rgb @ np.array((0.3, 0.59, 0.11), np.float32) + 0.02)
 	band = soft(lum, 1.0) - soft(lum, out["to_px"])
@@ -306,17 +308,17 @@ def write(image, path):
 
 def skin(folder, out, name_="skin"):
 	"""The three textures of a surface, by prepare_surface.py, and its mean colour: a folder with a map missing is filled in a folder of its own first."""
+	work = tempfile.mkdtemp(prefix="_%s_" % name_, dir=out).replace("\\", "/")		# (its own, and the only one it removes)
 	if not all(os.path.exists("%s/%s.png" % (folder, name)) for name in ("height", "normal", "smoothness")):
-		made = out + "/_skin"
-		os.makedirs(made, exist_ok=True)
+		made = work + "/skin"
+		os.makedirs(made)
 		for name, image in zip(("basecolor", "height", "normal", "smoothness"), maps_of(folder)):
 			Image.fromarray((np.clip(image, 0, 1) * 255 + 0.5).astype(np.uint8)).save("%s/%s.png" % (made, name))
 		folder = made
-	subprocess.run([sys.executable, HERE + "/prepare_surface.py", folder, out + "/_out"], check=True)
+	subprocess.run([sys.executable, HERE + "/prepare_surface.py", folder, work + "/out"], check=True)
 	for name in ("basecolor", "normal", "rha"):
-		os.replace("%s/_out/%s.png" % (out, name), "%s/%s_%s.png" % (out, name_, name))
-	for name in ("_skin", "_out"):
-		shutil.rmtree(out + "/" + name, ignore_errors=True)
+		os.replace("%s/out/%s.png" % (work, name), "%s/%s_%s.png" % (out, name_, name))
+	shutil.rmtree(work, ignore_errors=True)
 	return [round(float(v), 5) for v in linear_mean(np.asarray(Image.open("%s/%s_basecolor.png" % (out, name_)).convert("RGB")) / 255.0)]
 
 

@@ -956,7 +956,7 @@ def main():
 		sys.exit(__doc__)
 	with open(sys.argv[3], encoding="utf-8") as f:
 		table = json.load(f)
-	unknown = set(table) - {"doc", "name", "cell_m", "at", "low_m", "high_m", "beds", "dip", "steep_deg", "least_m", "long_m", "family", "sea_m", "river", "weak", "joints_deg", "sun_deg", "made"}
+	unknown = set(table) - {"doc", "name", "cell_m", "at", "low_m", "high_m", "beds", "dip", "steep_deg", "least_m", "long_m", "levels_m", "family", "sea_m", "river", "weak", "joints_deg", "sun_deg", "made"}
 	if unknown:
 		sys.exit("table.json: unknown words %s" % sorted(unknown))
 	walls = read(load(sys.argv[2], table), table)

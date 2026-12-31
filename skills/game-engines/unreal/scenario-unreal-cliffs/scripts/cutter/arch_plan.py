@@ -221,6 +221,12 @@ def drawn(ask):
 		return {"stands": False, "why": "%s carries no arch %s" % (ask["rock"], "at all" if not a else "over 15 m")}
 	if ask["span"] > a["most_m"]:
 		return {"stands": False, "why": "%s: %.0f m at most" % (ask["rock"], a["most_m"])}
+	if a["kind"] == "bedded" and ask.get("beds"):		# (the roof is a joint of the wall: another height asked is that joint's, and what is left over it is told from there to the same head)
+		if len(ask["beds"]) < 2:
+			return {"stands": False, "why": "one joint alone: the roof is one and the bed over it ends at another"}
+		roof = min(ask["beds"][:-1], key=lambda b: abs(b - ask["rise"]))
+		if abs(roof - ask["rise"]) > 0.01:
+			ask = dict(ask, rise=roof, over=ask["rise"] + ask["over"] - roof)
 	crown = max(a["crown_least_m"], ask["span"] / a["crown"])
 	if ask["over"] < crown:
 		return {"stands": False, "why": "it wants %.1f m of rock over its key, not %.1f" % (crown, ask["over"])}
@@ -380,7 +386,8 @@ def heap(rock, ask, sections, fell):
 	"""What fell and was left, against ONE leg: big ones first, each set down where the heap is lowest, near the leg; the passage is left free."""
 	rng, (least, most), outline = random.Random(ask["seed"] * 23 + 9), rock["block_m"], sections[1]["outline"]
 	side = ask.get("heap_side", rng.choice((-1, 1)))
-	ends = [p[0] for p in outline if p[1] < 0.3 * ask["rise"]]
+	(x0, z0), (x1, z1) = outline[0], outline[-1]
+	ends = [x for x, z in outline if z < 0.3 * ask["rise"] + z0 + (z1 - z0) * min(max((x - x0) / (x1 - x0), 0.0), 1.0)]		# (over the ground between its two feet)
 	foot, wide = side * max(side * x for x in ends), max(ends) - min(ends)
 	most = min(most, 0.3 * ask["span"], 0.5 * ask["rise"])
 	sizes, left = [], fell
@@ -453,7 +460,8 @@ def main():
 	p.add_argument("--ground", default="0,0"); p.add_argument("--by", default="sea"); p.add_argument("--seed", type=int, default=1); p.add_argument("--dip", type=float); p.add_argument("--out"); p.add_argument("--cases"); p.add_argument("--joints", default="", help="the wall's own levels, metres over its foot")
 	o = p.parse_args()
 	if o.cases:
-		return picture(o.cases)
+		picture(o.cases)
+		return 0
 	got = plan({"rock": o.rock, "span": o.span, "rise": o.rise, "over": o.over, "deep": o.deep, "by": o.by, "ground": [float(v) for v in o.ground.split(",")], "seed": o.seed, "dip": o.dip, **({"beds": sorted(float(v) for v in o.joints.split(","))} if o.joints else {})})
 	if o.out:
 		with open(o.out, "w", encoding="utf-8", newline="\n") as f:

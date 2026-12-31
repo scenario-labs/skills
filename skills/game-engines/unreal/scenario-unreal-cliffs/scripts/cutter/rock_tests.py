@@ -86,7 +86,8 @@ def faced(at, tri, p, sky_m2=0.0):
 		floor, roof = q.get("floor_m", 0.0), q.get("floor_m", 0.0) + q["high_m"]
 		steps = q["high_m"] * (0.6 if q["form"] == "alcove" else 0.0)		# (over the steps that lead to it)
 		mid, in_, up = np.abs(xs - q["at_m"]) < 0.3 * q["wide_m"], (zs > floor) & (zs < roof - 0.1), (zs > roof + steps + 0.2) & (zs < roof + steps + 2.5)
-		if not mid.any() or not up.any() or not in_.any():
+		if not mid.any() or not up.any() or not in_.any():		# (a hollow that no sample meets is not one that passed)
+			cut.append({"form": q["form"], "at_m": q["at_m"], "asked_m": q["deep_m"], "cut_m": 0.0, "unread": "none of it, or nothing over its roof, stands in this mass"})
 			continue
 		deep = np.max(np.where(void, -99.0, y)[:, in_], 1) - np.min(np.where(void, 99.0, y)[:, up], 1)
 		cut.append({"form": q["form"], "at_m": q["at_m"], "asked_m": q["deep_m"], "cut_m": round(float(np.median(deep[mid])), 2)})
@@ -113,7 +114,8 @@ def torn(at, tri, p):
 		xs, zs = x0 + np.linspace(-wide - 1.0, wide + 1.0, 81), np.arange(tall + 0.2, tall + 2.2, 0.25)
 		over = first(at, tri, xs, zs)
 		over = np.where(np.isfinite(over), over, np.nan)
-		if np.isnan(over).all():
+		if np.isnan(over[np.abs(xs - x0) < half]).all():
+			out.append({"form": q["form"], "at_m": x0, "m2": 0.0, "unread": "no face over its roof to tell its mouth from"})
 			continue
 		over = np.nanmin(np.where(np.isnan(over), np.inf, over), 1)
 		mouth = float(np.median(over[np.isfinite(over) & (np.abs(xs - x0) < half)]))		# (the face over its roof)

@@ -100,7 +100,8 @@ def told(path, photographs, pictures, snow):
 	base = mix(base, tuple(k["fresh_colour"]), math_("MULTIPLY", step(fresh, 0.15, 0.75), 0.9))
 	base = mix(base, mix(base, (2.2, 1.05, 0.42), 1.0, "MULTIPLY"), math_("MULTIPLY", rust, k["iron"], clamp=True))
 	crust = math_("MULTIPLY", step(noise(0.35, 8.0), 0.60, 0.66), math_("MULTIPLY", step(noise(4.0), 0.45, 0.6), math_("SUBTRACT", 1.0, fresh)))
-	base = mix(base, tuple(look["pale_lichen_colour"]), math_("MULTIPLY", crust, min(1.0, 5 * look["pale_lichen_amount"])))
+	if look.get("pale_lichen_amount"):		# (a rock that has none says no colour for it)
+		base = mix(base, tuple(look["pale_lichen_colour"]), math_("MULTIPLY", crust, min(1.0, 5 * look["pale_lichen_amount"])))
 	grain, mean = picture(os.path.join(photographs, said["photographs"]["skin"], "basecolor.png"), said["surface"]["tile_m"], True)
 	base = mix(base, mix(base, over(grain, mean), 1.0, "MULTIPLY"), min(1.0, 0.9 * k["skin_contrast"]))
 	base = mix(base, tuple(k["film_colour"]), math_("MULTIPLY", step(seep, 0.15, 0.8), 0.9 * k["film"], clamp=True))
@@ -187,13 +188,7 @@ def main():
 	sun.rotation_euler = Vector((0.78 if sun_from == "left" else -0.78, 0.5, -0.55)).to_track_quat("-Z", "Y").to_euler()
 	sc.collection.objects.link(sun)
 	sc.render.engine, sc.cycles.samples, sc.cycles.use_denoising, sc.cycles.max_bounces = "CYCLES", samples, True, 4
-	if places.said("GPU"):
-		have = bpy.context.preferences.addons["cycles"].preferences
-		have.compute_device_type = "METAL" if sys.platform == "darwin" else "OPTIX"
-		have.get_devices()
-		for d in have.devices:
-			d.use = d.type != "CPU"
-		sc.cycles.device = "GPU"
+	places.on_card(sc)
 	sc.render.resolution_x, sc.render.resolution_y, sc.view_settings.view_transform = 1280, 720, "AgX"
 	sc.view_settings.look, sc.view_settings.exposure = look_, stops
 	os.makedirs(os.path.dirname(os.path.abspath(to)), exist_ok=True)

@@ -48,7 +48,8 @@ CONTENT = {}
 _CODE = {}
 # a code that was proven to make the very asset another made, under the key of that other: nothing is made again for it
 # (the quiet making of 22 December: ten materials made both ways, their text export and their shader counts equal)
-SAME_CODE = {"8b7cc02ecdd2ca3e606b": "310ebbd59e214ff638da"}
+# (then: the making reads what the compiler answers, and makes what it made)
+SAME_CODE = {"8b7cc02ecdd2ca3e606b": "310ebbd59e214ff638da", "0646c58069f370338172": "e2c3ee4500c38fc3d081"}
 # the nodes that hear nothing of a value set on them but "compile the material" (no PostEditChangeProperty of their own or
 # of a parent in MaterialExpressions.cpp, 5.9), and those whose own hearing is said in _set_quietly
 QUIET = frozenset("""Abs Add AppendVector CameraVectorWS ComponentMask Constant Constant2Vector Constant3Vector DepthFade Divide
@@ -223,6 +224,9 @@ def _set_quietly(node, cls, props):
 
 
 def _write(path, record):
+	"""The key of an asset just made: written only when it was saved, asked of the asset itself (what does not compile stopped before: Graph._make). This text is in no key."""
+	if not unreal.EditorAssetLibrary.save_loaded_asset(Ref(path).load()):		# (what is saved already is not written twice)
+		raise RuntimeError("%s is not saved: it has no key and is made again" % path)
 	file = key_file(path)
 	os.makedirs(os.path.dirname(file), exist_ok=True)
 	with open(file, "w", encoding="utf-8", newline="\n") as f:
@@ -590,7 +594,9 @@ class Graph:
 				if not MEL.connect_material_property(op[1].real, op[2], op[3]):
 					raise RuntimeError("%s: cannot connect %s to the material's %s" % (self.path, op[1].get_name(), op[3]))
 		MEL.layout_material_expressions(material)
-		MEL.recompile_material(material)
+		faults = MEL.recompile_material(material)		# (it waits for the shaders: a fault of the graph and one of a shader's text are both told)
+		if faults:
+			raise RuntimeError("%s does not compile: %s" % (self.path, "; ".join(str(one) for one in faults[:3])))
 		unreal.EditorAssetLibrary.save_loaded_asset(material)
 		return material
 

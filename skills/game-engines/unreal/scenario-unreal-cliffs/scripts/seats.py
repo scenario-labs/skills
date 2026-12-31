@@ -214,9 +214,9 @@ class World:
 	def bare(self, p):
 		"""Whether nothing covers these places: no rock they are in, no roof nearer than ROOF_M, no ground."""
 		column = self.column(p)
-		k = np.minimum(np.searchsorted(self.key, column * 10000.0 + p[:, 2] - self.base + 0.4), len(self.key) - 1)
-		over = self.key[k] - (column * 10000.0 + p[:, 2] - self.base)
-		out = (over > 5000) | ~self.up[k] & (over > ROOF_M)
+		k = np.searchsorted(self.key, column * 10000.0 + p[:, 2] - self.base + 0.4)
+		over = np.r_[self.key, np.inf][k] - (column * 10000.0 + p[:, 2] - self.base)		# (over the last of all there is nothing)
+		out = (over > 5000) | ~np.r_[self.up, False][k] & (over > ROOF_M)
 		return out & (self.ground.z(p[:, :2]) < p[:, 2] + 0.1) if self.ground is not None else out
 
 	def shade(self, p):

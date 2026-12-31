@@ -75,12 +75,14 @@ def _import(file, folder, pipeline):
 		raise RuntimeError("the importer refused %s" % file)
 
 
-def texture(file, folder, name, kind):
+def texture(file, folder, name, kind, overwrite=False):
 	"""An image as the texture folder/name, a Ref that carries its content. kind: "colour" (sRGB), "normal" (green down) or "masks" (data)."""
 	from material_graph import Ref
 	path, key = "%s/%s" % (folder, name), content(file)
 	if _stands(path, key + kind):
 		return Ref(path, key)
+	if LIB.does_asset_exist(path) and not overwrite and not _ours(path):
+		raise RuntimeError("%s stands and this script did not make it: another folder" % path)
 	pipeline = unreal.InterchangeGenericAssetsPipeline()
 	pipeline.set_editor_property("use_source_name_for_asset", False)
 	pipeline.set_editor_property("asset_name", name)
@@ -101,7 +103,8 @@ def texture(file, folder, name, kind):
 		raise RuntimeError("%s did not come in as %s" % (file, path))
 	made.set_editor_property("srgb", kind == "colour")
 	made.set_editor_property("compression_settings", {"colour": unreal.TextureCompressionSettings.TC_BC7, "normal": unreal.TextureCompressionSettings.TC_NORMALMAP, "masks": unreal.TextureCompressionSettings.TC_MASKS}[kind])
-	LIB.save_loaded_asset(made)
+	if not LIB.save_loaded_asset(made):		# (its key is written once it is on the disk, never before)
+		raise RuntimeError("%s is not saved: is its file read-only, or open elsewhere?" % path)
 	_note(path, key + kind)
 	return Ref(path, key, made)
 
@@ -194,7 +197,8 @@ def mesh(file, folder, name, material=None, fallback=2.0, piece=True, overwrite=
 	if wear:
 		made.set_material(0, wear)
 	made.get_editor_property("body_setup").set_editor_property("collision_trace_flag", unreal.CollisionTraceFlag.CTF_USE_COMPLEX_AS_SIMPLE)
-	LIB.save_loaded_asset(made)
+	if not LIB.save_loaded_asset(made):
+		raise RuntimeError("%s is not saved: is its file read-only, or open elsewhere?" % path)
 	_note(path, key)
 	unreal.log("ROCK %s: %.1f x %.1f x %.1f m, %d triangles, fallback %g %%%s" % (path, came[0] / 100, came[1] / 100, came[2] / 100, glb.said["accessors"][glb.parts[0]["indices"]]["count"] // 3, fallback,
 		"" if glb.colours or not piece else ": ITS POINTS HAVE NO COLOUR, the material reads fresh breaks everywhere"))

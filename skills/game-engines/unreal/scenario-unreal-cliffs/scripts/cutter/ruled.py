@@ -138,6 +138,8 @@ def struck(at, tri, found, levels, seed):
 def main():
 	sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 	bad = 0
+	if len(sys.argv) < 2:
+		sys.exit(__doc__)
 	for path in sys.argv[1:]:
 		got = ruled(*glb(path))
 		off = [q for q in got if q["long_m"] > RULED_M and not q["end"]]

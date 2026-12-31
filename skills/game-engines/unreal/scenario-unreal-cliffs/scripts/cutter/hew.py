@@ -2,7 +2,7 @@
 
 	python hew.py white_limestone white_storey.e		(one mass; several: white_storey.a,b,c or white_storey for all)
 	... white_loose.a | white_storey.heap_a; slate slate_wall.storey_a | slate_wall.heap_a; massive_sandstone sandstone_wall.storey_a; a part of an arch: <rock> <its family>.<part>
-	--draft		stops at the draft: the shape, its large breaks and the tests, seconds, its skin in <mass>.draft.npz (looked at by piece_views.py); --out <folder>: where it is written; --keep: its stages are kept beside when it passes (they always are when it fails); --cuts N: how many blocks at once (6), about 2 GB of memory each
+	--draft		stops at the draft: the shape, its large breaks and the tests, seconds, its skin in <mass>.draft.npz (looked at by piece_views.py); --out <folder>: where it is written; --keep: its stages are kept beside when it passes (they always are when it fails); --cuts N: how many blocks at once (6), about 2 GB of memory each; --overwrite: takes the place of files of the same names that it did not make (its own it always replaces)
 	--blender <its program>, --data <folder of rocks/ and masses/>, --work <folder>: where things are, when places.py does not already know
 
 It needs numpy and scipy, and Blender, which it starts itself.
@@ -28,6 +28,7 @@ import struct
 import subprocess
 import sys
 import time
+import zipfile
 
 import numpy as np
 
@@ -86,6 +87,8 @@ def fed(m, c, folders):
 	if not path:
 		raise Stopped("%s fell from %s, which is not cut: cut it first" % (p["name"], m["from"]))
 	q = read(path)["hollows"][p.get("hollow", 0)]
+	if not q["m3"]:
+		raise Stopped("%s fell from hollow %d of %s, and nothing fell from there" % (p["name"], p.get("hollow", 0), m["from"]))
 	m3, w = q["m3"] * c["fallen"].get("swell", 1.3) * (1 - p.get("took", 0.0)), q["wide_m"]
 	fans = p["fallen"].get("fans") or [[x * w, r * w] for x, r in ((-0.36, 0.18), (-0.17, 0.33), (0.04, 0.38), (0.22, 0.27), (0.37, 0.16))]
 	return {**m, "piece": {**p, "wide_m": p.get("wide_m", round(1.1 * w, 1)), "fallen": {**p["fallen"], "fans": fans, "m3": round(m3, 1), **({"thick_m": q["slabs_m"]} if q.get("slabs_m") else {}), **({"shapes": q["shapes"]} if q.get("shapes") else {})}}, "fell_from": {"mass": m["from"], "missing_m3": round(q["m3"], 1), "heap_m3": round(m3, 1), "stands_at": q["back"]}}
@@ -264,14 +267,42 @@ def weighed(got, w):
 	return np.round(want).astype(int)
 
 
+def ours(path):
+	"""Whether what stands under a name this writes is what a run of this wrote, by what is in it."""
+	end = path[path.rindex("."):]
+	try:
+		if end == ".glb":
+			with open(path, "rb") as f:
+				return b'"generator": "hew"' in f.read(65536)
+		if end == ".npz":
+			with np.load(path) as z:
+				return {"at", "tri"} <= set(z.files)
+		said = read(path)
+		return all("m3" in q for q in said) if isinstance(said, list) else "hollows" in said or {"rock", "tests"} <= set(said)
+	except (OSError, ValueError, zipfile.BadZipFile):
+		return False
+
+
+def standing(name, m, out, draft):
+	"""The files this mass will be written to that stand and are not a run's of this: they are nobody's to replace but who asks (--overwrite)."""
+	if not draft and os.path.exists(os.path.join(out, name + ".glb")) and ours(os.path.join(out, name + ".glb")):		# (what is told beside a piece of ours goes with it, whoever wrote in it since)
+		return []
+	some = [".draft.npz", ".draft.json"] if draft else [".glb", ".json", ".fallen.json", ".npz", *("_%s.glb" % q for q in m["piece"].get("weights", ()))]
+	return [q for q in (os.path.join(out, name + end) for end in some) if os.path.exists(q) and not ours(q)]
+
+
 def made(name, c, m, out, o):
 	t0, stages = time.time(), {}
+	theirs = [] if o.overwrite else standing(name, {"piece": {**m["piece"], "weights": m["piece"].get("weights", c.get("weights", ()))}}, out, o.draft)
+	if theirs:
+		raise Stopped("%s stands and was not made here: another --out, or --overwrite" % ", ".join(theirs))
 	os.makedirs(out, exist_ok=True)
 	folder = os.path.join(places.said("WORK"), name)
 	os.makedirs(folder, exist_ok=True)
 	stem = os.path.join(folder, name)
 	for old in glob.glob(os.path.join(out, name + ".draft.*")):		# (of another run: looked at after this one stopped, it was taken for its answer)
-		os.remove(old)
+		if o.overwrite or ours(old):
+			os.remove(old)
 	code = {}
 	for one in (*CODE, m["maker"] + ".py"):
 		with open(os.path.join(HERE, one), "rb") as f:
@@ -485,7 +516,7 @@ def levelled(at, head, over):
 
 def main():
 	p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-	p.add_argument("rock", nargs="?"); p.add_argument("mass", nargs="?"); p.add_argument("--draft", action="store_true"); p.add_argument("--keep", action="store_true"); p.add_argument("--out", default=""); p.add_argument("--cuts", type=int, default=6); p.add_argument("--blender", default=""); p.add_argument("--data", default=""); p.add_argument("--work", default=""); p.add_argument("--ask", default="", help=argparse.SUPPRESS)
+	p.add_argument("rock", nargs="?"); p.add_argument("mass", nargs="?"); p.add_argument("--draft", action="store_true"); p.add_argument("--keep", action="store_true"); p.add_argument("--overwrite", action="store_true"); p.add_argument("--out", default=""); p.add_argument("--cuts", type=int, default=6); p.add_argument("--blender", default=""); p.add_argument("--data", default=""); p.add_argument("--work", default=""); p.add_argument("--ask", default="", help=argparse.SUPPRESS)
 	o = p.parse_args()
 	os.environ.update({"STONE_" + w.upper(): os.path.abspath(getattr(o, w)) for w in ("blender", "data", "work") if getattr(o, w)})		# (what this starts is told the same)
 	if o.data:

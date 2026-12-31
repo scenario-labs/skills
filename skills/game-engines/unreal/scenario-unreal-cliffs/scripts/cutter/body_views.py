@@ -165,13 +165,7 @@ def main():
 	sun.data.energy, sun.data.angle, sun.data.color = 3.4, 0.02, (1, 0.95, 0.87)
 	sc.collection.objects.link(sun)
 	sc.render.engine, sc.cycles.samples, sc.cycles.use_denoising, sc.cycles.max_bounces = "CYCLES", int(opt("--samples", "32")), True, 4
-	if places.said("GPU"):
-		q = bpy.context.preferences.addons["cycles"].preferences
-		q.compute_device_type = "OPTIX"
-		q.get_devices()
-		for d in q.devices:
-			d.use = d.type != "CPU"
-		sc.cycles.device = "GPU"
+	places.on_card(sc)
 	sc.render.resolution_x, sc.render.resolution_y, sc.view_settings.view_transform = 1280, 720, "AgX"
 	for k, v in eyes.items():
 		sun.rotation_euler = Vector((0.62, 0.52, -0.6) if v.get("south") else (0.72, -0.50, -0.62)).to_track_quat("-Z", "Y").to_euler()

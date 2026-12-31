@@ -2,7 +2,7 @@
 
 One door: a rock, a mass. It knows no rock by name and no form. All of it is in `scripts/cutter/`;
 the rocks are in `scripts/rocks/`, the masses in `scripts/masses/`. It needs Python with numpy and
-scipy, and Blender 4.2 or later (proved with one version, on Windows), which it starts itself. An
+scipy, and Blender 4.5 or later (proved with one version, on Windows), which it starts itself. An
 arch also needs matplotlib. No engine, no network, no service.
 
 `<skill>` is the folder of this skill, its path whole. Run from the folder where the pieces must go:
