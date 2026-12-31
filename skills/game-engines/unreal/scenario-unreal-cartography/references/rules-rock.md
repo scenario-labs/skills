@@ -155,8 +155,9 @@ cut afterwards in a finished ground is lost at the next drawing.
 - **A dry bed that reaches the sea is sawn down to it.** The water that cut the bed cut its mouth
   too, and a swimmer sees where to go. _Gave_, with the form drawn round three such mouths: longest
   swim 98 s to 86, nine tenths back up 82 s to 56.
-- **Asked for across the face (a gully, a cove), never along it.** One along the face slides away
-  from the place that needs it when the ground is drawn again.
+- **An author who asks for one asks for it across the face** (a gully, a cove) where the cause
+  allows. One along the face (a bench, a ledge) follows its bed, and may slide away from the place
+  that needs it when the ground is drawn again.
 - **It is placed again at each drawing.** A view or a group of enemies set beside one is looked at
   again after every change of the ground.
 - The author may ask for one, move one or refuse one, each with its reason. The rule fills the rest.
