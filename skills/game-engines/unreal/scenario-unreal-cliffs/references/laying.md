@@ -406,4 +406,16 @@ and must be cut.
   filling, 1,023 s: it kept two.
 - Lay again only what changed: key the plan on the ground, the rule, the pieces **and the scripts**.
   A key that forgot the scripts and the meshes left an old wall standing.
+  - **Keep each great wall under its own sum of all it reads**: its ground, what the eyes find open,
+    the rule, the shapes, the code that places, its larger neighbors' pieces. Sum contents, never
+    dates. _Gave_, on one processor, over 202 walls: nothing moved, 1 s; one hill raised by 4 m, 110
+    s, 7 walls made and 195 read back, where it took 1,471 to 1,668 s before. Every wall made is
+    still 1,446 s: two walls that wait for each other set the floor.
+  - **Prove the sum.** On a ground made false everywhere the sum does not look, the wall comes out
+    the same. With the reach cut short on purpose the test must fail (it did, at 8 m).
+  - A plan made again gives back to **every** tile what it had, choking stones too, and not to the
+    asked one alone.
+  - If the corner that chances are drawn from is the country's own, a tile added west or south of
+    all others moves it: every wall is made again and its pieces change. Draw them from a spot fixed
+    in the world (not mended there).
 - Lay once, with everything that waits for it.
