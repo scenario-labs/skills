@@ -41,6 +41,16 @@ would take its level from.
 it. Five points make a ruler. Its banks come down to a ford where a way crosses it, within 30 to 60
 m of the bed: softened further, they cut a swath through a table.
 
+**A river's bed falls all the way, never level over a long reach.** _Reason:_ the generator gives
+the water a slope of its own, which then stands over a level bed. _Born from:_ a bed level for 1,270
+m, with the water 0.36 m over it, refused; accepted once it fell 0.7 in 1,000.
+
+**A wall beside a river stands back from the line as it is drawn**, bends included, and by the reach
+of its own buttresses as well. _Reason:_ the bends are added after the forms, so the plan's line is
+not the water's. _Born from:_ a drawn line up to 9.6 m from the plan's (nine tenths within 8.2) and
+buttresses 12 m before their wall: the ground stood 26 m over the bank the generator cuts, and it
+refused the river. Accepted once the form read the drawn line.
+
 **W6a. Seen near, a river's bends come from its ground, and no two are alike.** One wave with a
 little noise on its length reads as drawn, even when its length and height are right. K: known, from
 the source named. C: chosen here.

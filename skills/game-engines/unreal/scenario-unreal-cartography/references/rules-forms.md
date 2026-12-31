@@ -122,6 +122,11 @@ kept. _Reason:_ what it does not name brings the old ground back round it. _Born
 neighbor added later: closed pockets of 518, 317 and 274 m2, gone once it was named. Pockets under
 that relief went from 10 to 1. Ask it again each time a neighbor adds a room.
 
+**A room lower than its country has the country leveled to its floor first.** _Reason:_ else the
+road that serves it runs in a ditch. **A room cut on top of a rock does not raise the country round
+it.** _Reason:_ the cone it makes sends its own way down and up again, and leaves a pocket at the
+low.
+
 Where a bed meets a slope, keep true signed distance to its foot and a separate weight. A face fades
 from zero at 1.5 m of rise to one at 4.5 m by smoothstep (_project_), reduced by the fractions
 graded as fans or scree cones. Ignore absent faces before choosing the closest foot. Weight the

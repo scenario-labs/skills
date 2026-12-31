@@ -336,6 +336,15 @@ took under two. It is worth something only if it says what the whole would say.
   order, and prove two things apart. The number of processes changes nothing: the same bytes with 3
   and with 8 (done). The order changes no winner: two mends that overlap, made in both orders (to
   do, not yet run).
+- **While others write, the whole is made from a commit, beside, then put in place in one go or not
+  at all.** Map, forms and tools come from that commit. A file that cannot be replaced puts the
+  others back. _Run once:_ 498 s with five jobs writing meanwhile, nothing half written.
+- **A waiver for ground already laid ends when that ground is made again.** Held by the word "laid"
+  alone, it let new ground pass at 10,500 to 19,600 m of creases a km2 where 6,500 is the limit. Let
+  it hold only while the ground is older than the map's last laying.
+- **A check says which ground it read.** When the generator refuses the new one, the old one still
+  stands there, and a check that reads it in silence praises what is gone. Refuse, or say it in the
+  first line.
 
 ## Checks that do not exist
 
