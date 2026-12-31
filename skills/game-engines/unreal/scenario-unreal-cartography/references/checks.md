@@ -310,6 +310,31 @@ at each stage.
   shared row on the tile that supplied the paint and interior gradients with support on both sides.
   Apply the same fall rule, count each cell once and report any remaining unsupported area.
 
+## A part tried alone, and what a measure may lean on
+
+A world of 27 regions took ten minutes to judge whole. One region tried alone, in its own window,
+took under two. It is worth something only if it says what the whole would say.
+
+- **The same function, on the same window of the world.** A trial with a code of its own proves
+  nothing. Prove it once: six regions tried alone and in the whole gave the same verdicts, and nine
+  tenths of the ways back up within 4 s.
+- **Its neighbors are read as last committed, data and code from the same side.** Code at work asks
+  for words that older data has not, and one unfinished region then stops every other trial. The
+  first line of the report says which side each came from.
+- **A sampled measure takes its points from the world's own coordinates, and enough of them.**
+  Points taken from the window move with it. _Born from:_ 177 viewpoints said 136 m of sight where
+  all the ground said 164, for a limit of 150: a false fault. 1,500 at spots fixed in the world said
+  172 in the whole and 180 alone.
+- **The map is judged on the lines the ground is drawn with.** A way that a later step leads
+  elsewhere, left on its old line on the paper, gives false rock and false climbs. Told right, with
+  no ground moved: rock 18% became 21, nine tenths back up 61 s became 56.
+- **A thing counts for a rule once it shows what makes it one, by ids that exist**, never by its
+  name. _Born from:_ refuges with a name and nothing in them, which held the rule of distance. In 21
+  regions of 27, none counted any more.
+- **Mends made region after region do not depend on their order.** One made first, from a weaker
+  cause, takes nothing from a stronger one beside it. The proof is the file: the same bytes with 3
+  processes and with 8.
+
 ## Checks that do not exist
 
 Said as missing ([open questions](rules-places.md#rules-that-are-missing)): what must be seen from

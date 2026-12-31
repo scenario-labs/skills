@@ -332,6 +332,9 @@ arm of the sea sends the player through certain spots to get from one region to 
   deep. One had 3 closed pockets with a gorge, and 1 with a wall, whose broken brow hid a small
   trench behind its crest; none once a path out was asked there. A mass of rock laid over the trench
   changed nothing.
+- **A border the tool chose is held against the views.** Said by nobody, a border is walled or cut
+  by the tool's own draw: a wall closed the view of a cape named for its two seas. Say the kind of
+  each border beside a place whose name promises a view.
 - **A passage does not outlive its cause.** When a neighbor's border changes, the ways back up (R27)
   that were dug from it are judged again: one of them ended at the bottom of a hole.
 

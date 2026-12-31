@@ -111,6 +111,9 @@ moved coordinates to the grid, ties to even. Keep inputs separate from fitted ri
 check them. Only restore old sketches behind a proven result when the fit gives back every vertex.
 Recheck springs (W8), resource spacing (P5), ramps (P10) and the next real terrain.
 
+**The foot of a range is never told lower than the floor of the hung valley it closes.** _Reason:_ a
+moat stays between the two, and who falls in does not climb out (R14).
+
 Where a bed meets a slope, keep true signed distance to its foot and a separate weight. A face fades
 from zero at 1.5 m of rise to one at 4.5 m by smoothstep (_project_), reduced by the fractions
 graded as fans or scree cones. Ignore absent faces before choosing the closest foot. Weight the
