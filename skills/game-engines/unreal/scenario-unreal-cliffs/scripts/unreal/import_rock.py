@@ -1,10 +1,12 @@
 """A folder of GLBs into static meshes that a wall is laid with: Nanite, the colours of their points and their UVs kept, a collision a body and a camera meet, their material set.
 
-	-ExecutePythonScript="import_rock.py <folder or file.glb> ... [--only a,b] [--to /Game/Rocks/Pieces] [--material /Game/Rocks/slate/MI_slate] [--fallback 2] [--check]"
+	-ExecutePythonScript="import_rock.py <folder or file.glb> ... [--only a,b] [--to /Game/Rocks/Pieces] [--material /Game/Rocks/slate/MI_slate] [--fallback 2] [--check] [--overwrite]"
 
 TAKES		GLBs in metres, y up, the face to +z, one colour a point (four masks, data), plain (no Draco, no meshopt). --only: these names alone.
 WRITES		<to>/<name>, one mesh a file. It looks along +X; its pivot is under the middle of its box, wherever it was modelled: wall_line.py reads a piece the same way, and the two are held to each other (the
 			size that came in is compared with the file's, and a piece that differs stops the run). A file whose content is another is imported again, the others are kept.
+			Again is over the mesh that stands, never after its deletion: the walls that wear it keep it, and a file that does not come in leaves the saved one. With no --material it keeps the one it wore.
+			A mesh of that name that this script did not make (it notes its own in the project's Saved folder) is refused; --overwrite takes it, with the build settings it had.
 COSTS		8 to 15 s and 3 to 5 GB of memory a piece of 750,000 triangles.
 
 --fallback	the share, percent, of the triangles kept for what does not read Nanite: collision, ray tracing, distance fields. 2 was played on; more where a ray must be true to the centimetre.
@@ -33,6 +35,15 @@ def _stands(path, key):
 		return False
 	with open(file, encoding="utf-8") as f:
 		return json.load(f).get(path) == key
+
+
+def _ours(path):
+	"""Whether this script made the asset at path, whatever its content was."""
+	file = _known()
+	if not os.path.exists(file):
+		return False
+	with open(file, encoding="utf-8") as f:
+		return path in json.load(f)
 
 
 def _note(path, key):
@@ -127,15 +138,21 @@ class Glb:
 		return out
 
 
-def mesh(file, folder, name, material=None, fallback=2.0, piece=True):
+def mesh(file, folder, name, material=None, fallback=2.0, piece=True, overwrite=False):
 	"""A GLB as the static mesh folder/name. piece: turned to look along +X, its pivot under the middle of its box; otherwise (a ground) it stays where its file has it."""
 	path = "%s/%s" % (folder, name)
 	key = "%s %s %g %s" % (content(file), material, fallback, piece)
 	if _stands(path, key):
 		return LIB.load_asset(path)
 	glb = Glb(file)
+	wear = LIB.load_asset(material) if material else None
+	if material and not isinstance(wear, unreal.MaterialInterface):
+		raise RuntimeError("%s is no material: %s was left as it was" % (material, path))
 	if LIB.does_asset_exist(path):
-		LIB.delete_asset(path)
+		if not overwrite and not _ours(path):
+			raise RuntimeError("%s stands and this script did not make it: another --to, or --overwrite" % path)
+		if not isinstance(LIB.load_asset(path), unreal.StaticMesh):
+			raise RuntimeError("%s is no static mesh: another --to" % path)
 	pipeline = unreal.InterchangeGenericAssetsPipeline()
 	pipeline.set_editor_property("use_source_name_for_asset", False)
 	pipeline.set_editor_property("asset_name", name)
@@ -174,8 +191,8 @@ def mesh(file, folder, name, material=None, fallback=2.0, piece=True):
 	nanite.fallback_percent_triangles = fallback / 100.0
 	nanite.fallback_relative_error = 1.0
 	editor.set_nanite_settings(made, nanite, apply_changes=True)
-	if material:
-		made.set_material(0, LIB.load_asset(material))
+	if wear:
+		made.set_material(0, wear)
 	made.get_editor_property("body_setup").set_editor_property("collision_trace_flag", unreal.CollisionTraceFlag.CTF_USE_COMPLEX_AS_SIMPLE)
 	LIB.save_loaded_asset(made)
 	_note(path, key)
@@ -215,7 +232,7 @@ def main():
 	if not files:
 		raise SystemExit(__doc__)
 	for file in files:
-		made = mesh(file, said.get("--to", "/Game/Rocks/Pieces"), os.path.splitext(os.path.basename(file))[0], said.get("--material"), float(said.get("--fallback", 2.0)))
+		made = mesh(file, said.get("--to", "/Game/Rocks/Pieces"), os.path.splitext(os.path.basename(file))[0], said.get("--material"), float(said.get("--fallback", 2.0)), overwrite="--overwrite" in args)
 		if "--check" in args:
 			check(file, made)
 

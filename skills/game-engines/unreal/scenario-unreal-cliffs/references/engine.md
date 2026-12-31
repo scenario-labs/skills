@@ -5,18 +5,21 @@ the rocks are in `scripts/rocks/`, the masses in `scripts/masses/`. It needs Pyt
 scipy, and Blender 4.2 or later (proved with one version, on Windows), which it starts itself. An
 arch also needs matplotlib. No engine, no network, no service.
 
-| To do                           | Command, from any folder                                                                                             | Time, measured                |
-| ------------------------------- | -------------------------------------------------------------------------------------------------------------------- | ----------------------------- |
-| The first run: judge a shape    | `python scripts/cutter/hew.py white_limestone white_storey.e --draft --blender <its program>`                        | 15 to 45 s                    |
-| Cut one piece                   | the same without `--draft`                                                                                           | 100 to 250 s a story          |
-| Cut some, or a family           | `hew.py slate slate_wall.storey_a,storey_b`; `hew.py slate slate_wall`                                               | One after another             |
-| Loose stones of any rock        | `hew.py massive_sandstone loose_stones`                                                                              | 3 to 15 s each                |
-| Worn stones, one shape for all  | `hew.py massive_sandstone worn_stones`                                                                               | about a minute for the heap   |
-| A fall, a shelter               | `event_masses.py white_limestone <place>.json <family>.json`, then `hew.py white_limestone <family>.json`            | At once; then as a story      |
-| See a piece in gray             | `<blender> -b --factory-startup -P scripts/cutter/piece_views.py -- cut/white_storey/white_storey_e.glb --to eyes/e` | Seconds to a minute a picture |
-| See a draft, or a row of pieces | the same with `<mass>.draft.npz`, or with several files                                                              | The same                      |
-| See two stories of one bed      | the same with `<low>.glb+<high>.glb --storey 30` (meters the upper one stands over the lower)                        | The same                      |
-| The outline of an arch          | `python scripts/cutter/arch_plan.py --rock slate --span 12 --rise 9 --over 6 --deep 8`                               | Seconds                       |
+`<skill>` is the folder of this skill, its path whole. Run from the folder where the pieces must go:
+what is written goes to the current one.
+
+| To do                           | Command                                                                                                                      | Time, measured                |
+| ------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- | ----------------------------- |
+| The first run: judge a shape    | `python <skill>/scripts/cutter/hew.py white_limestone white_storey.e --draft --blender <its program>`                        | 15 to 45 s                    |
+| Cut one piece                   | the same without `--draft`                                                                                                   | 100 to 250 s a story          |
+| Cut some, or a family           | the same script: `hew.py slate slate_wall.storey_a,storey_b`; `hew.py slate slate_wall`                                      | One after another             |
+| Loose stones of any rock        | `hew.py massive_sandstone loose_stones`                                                                                      | 3 to 15 s each                |
+| Worn stones, one shape for all  | `hew.py massive_sandstone worn_stones`                                                                                       | about a minute for the heap   |
+| A fall, a shelter               | beside it: `event_masses.py white_limestone <place>.json <family>.json`, then `hew.py white_limestone <family>.json`         | At once; then as a story      |
+| See a piece in gray             | `<blender> -b --factory-startup -P <skill>/scripts/cutter/piece_views.py -- cut/white_storey/white_storey_e.glb --to eyes/e` | Seconds to a minute a picture |
+| See a draft, or a row of pieces | the same with `<mass>.draft.npz`, or with several files                                                                      | The same                      |
+| See two stories of one bed      | the same with `<low>.glb+<high>.glb --storey 30` (meters the upper one stands over the lower)                                | The same                      |
+| The outline of an arch          | `python <skill>/scripts/cutter/arch_plan.py --rock slate --span 12 --rise 9 --over 6 --deep 8`                               | Seconds                       |
 
 | Word                            | Does                                                                                                                                            |
 | ------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -54,7 +57,8 @@ read none: their shape is all in the cut.
 Written beside each other: `<mass>.glb`; `<mass>.json` (size, triangles, tests, seconds and memory
 of each stage); `<mass>.fallen.json` (what fell, body by body, with its volume and place). The
 `.glb` holds points, normals split at the breaks, one color a point (four masks), and one pair of
-coordinates for the wall's photograph. No picture is inside.
+coordinates: the window of the wall's height picture each face was cut from. The material shipped
+here reads none. No picture is inside.
 
 Each stage has a key made of the rock, the mass and the code. Asked again, what still holds is not
 made again. A failed run keeps its stages, so the mend starts from there.

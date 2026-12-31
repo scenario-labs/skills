@@ -5,11 +5,11 @@ over it stays plaster, whatever the shape under it.
 
 ## Three scales, each at its true size
 
-| Scale                | Carries                                  | Where it lives                                                   |
-| -------------------- | ---------------------------------------- | ---------------------------------------------------------------- |
-| Meters               | Masses, beds, breaks                     | The mesh                                                         |
-| 10 cm to 2 m         | Streaks, stains, old and fresh stone     | A photograph of a blank wall, laid on the mesh's own coordinates |
-| Millimeters to 10 cm | Grain, crystals, hairline cracks, shells | A skin and a fracture picture, projected                         |
+| Scale                | Carries                                  | Where it lives                                                |
+| -------------------- | ---------------------------------------- | ------------------------------------------------------------- |
+| Meters               | Masses, beds, breaks                     | The mesh                                                      |
+| 10 cm to 2 m         | Streaks, stains, old and fresh stone     | A photograph of a blank wall, laid on the planes of the world |
+| Millimeters to 10 cm | Grain, crystals, hairline cracks, shells | A skin and a fracture picture, projected                      |
 
 A picture never repeats what the mesh has. A photograph with beds, worn on a mesh with beds, draws
 beds on beds; with sheets that lean, its level beds cross them.
@@ -21,10 +21,11 @@ beds on beds; with sheets that lean, its level beds cross them.
 2. **A fracture** of 2 to 3 m: cracks, pits, the ochre held in them.
 3. **A skin** of 1.3 to 2 m, even, with no shape and no stain. It says what the stone is in the
    hand.
-4. **Lichens**, one picture for all rocks: where an orange one starts, where a pale crust starts.
 
-Prepare them with `scripts/living_rock_pictures.py <rock.json> <folder>`. A new rock is a file and
-no line of code. Four words of it speak of its pictures:
+Prepare them with `scripts/living_rock_pictures.py <rock.json> <folder>`. It draws the lichens
+itself, from `life`: one picture for all rocks, where an orange one starts, where a pale crust
+starts. No photograph of them is asked. A new rock is a file and no line of code. Four words of it
+speak of its pictures:
 
 | Word          | Says                                                                                                                                                                                                          |
 | ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -39,11 +40,12 @@ the spread of the log of its light. In marks of 8 to 64 px the canyon wall had 2
 limestone 6.1 to 6.6: a smear at 15 m. `bring_out` (6, 100, 2.6, 3.5, 0.55) mended it. For a red
 rock raise `ochre` (0.5, 0.9 held): every face of it is far from gray. For a rock whose bands the
 material draws itself, take them out of the photograph with `even_px` (500). A photograph alone has
-no relief: ask a model for its **normal map** and put it beside as `normal.png`. The height is then
-summed from it (0.03 with the color: no streak of water taken for a rib), the way its green looks is
-asked of the light, and `wall_height.png` with its depth is written for the cutter. With no normal
-map the height is read from the color, good for a grain alone. A photograph that does not tile is
-faded into itself.
+no relief: ask a model for its **normal map** and put it beside as `normal.png`. If that model is
+billed: unattended, run it only inside a budget or count the task states; otherwise go on without
+the map and report its price. The height is then summed from it (0.03 with the color: no streak of
+water taken for a rib), the way its green looks is asked of the light, and `wall_height.png` with
+its depth is written for the cutter. With no normal map the height is read from the color, good for
+a grain alone. A photograph that does not tile is faded into itself.
 
 - **Give every picture its true size.** Measure it by something known in it.
 - **A height read from a photograph is dough at a meter and more.** Remove its wide swellings: 0.7
@@ -73,10 +75,13 @@ One color a point, four masks. The meaning is the same for every rock:
 
 Points stand farther apart than that on a calm face ([the rock's file](rock-file.md)), and a thread
 of water is 2 to 5 cm wide. So the points say **where** water runs, and the photograph says what it
-looks like. The mesh's coordinates read the photograph of the wall: each mass, and each way it
-looks, reads its own window, one in two mirrored. A face is not drawn out past 1.4 times where that
-can be avoided; 5 to 7% of a wall was. An underside has no window: no rain ran there. It wears the
-skin, with ochre and damp.
+looks like. The photograph of the wall is read **in the world, on the plane a face looks to**, so it
+runs on from a piece to the next. Its size is `wall_m` (12 m); it fades here and there into itself,
+mirrored and a third larger, elsewhere. To change it, change these words: moving the mesh's
+coordinates changes nothing. Under a roof it is faint: no rain ran there. The skin shows, with
+ochre. **The mesh's coordinates are the cutter's**: the window of the height picture each face was
+cut from, one in two mirrored. A material of your own may read them; a face is not drawn out past
+1.4 times where that can be avoided (5 to 7% of a wall was), and an underside has no window.
 
 ## The material, cause by cause
 
@@ -164,7 +169,8 @@ of the ground's points: red a soft bed, green rubble, blue a gully, alpha nought
 ## In the engine
 
 `scripts/unreal/import_rock.py <folder> --material <instance>` does what follows; `--check` measures
-the collision.
+the collision. A piece made again is imported over the one that stands, and the walls that wear it
+keep it; a mesh it did not make is refused without `--overwrite`.
 
 - Import with the file's own normals: recompute none, or the split at the breaks is lost. Turn
   Nanite on. Keep the vertex colors and the coordinates.

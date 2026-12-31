@@ -43,7 +43,7 @@ THE RULES	A storey hangs by its head: beds told in metres under it run on from a
 			then the nearest twins as far apart as can be, a mirrored one counting for 0.6; no side over a side of the storey above. What rests past the last storey is a storey of its own from slack_m, below
 			it the blocks'. A piece cut for a bearing stands only where the wall, over the piece's own width, looks within what it bears; a stretch none answers is left bare to the blocks and said with its bearing. A line that turns by more than corner_deg takes a corner of the family outward, or the storeys of both sides cross their ends; inward they meet in a joint that gapes. In a wall of several storeys no two heads
 			of a lower row stand level (stagger_m), and what stands on a storey, of its wall or of another, is set back from its head by set_back_m, uneven; bite_share of a brow's storeys stand bite_m further back, their face lost. A storey whose foot hangs steps back until it stands. A heap has its back to the wall and stands at a joint, where rock falls.
-THE COUNTS	bare: share of the wall's face that eyes at 25, 60 and 200 m, 1.7 m over the ground, and to each side, see through the pieces; hole_m2: the largest such place. twins: neighbours of one mesh; the
+THE COUNTS	bare: share of the wall's face that eyes at 25, 60 and 200 m, 1.7 m over the ground, and to each side, see through its storeys and blocks as they are laid; hole_m2: the largest such place. twins: neighbours of one mesh; the
 			nearest twin and the nearest mirrored one, metres. hanging: storeys of the lowest row whose foot is over the ground. join: of the length where a storey stands on another, the share flush, hidden under
 			the rock above, or a ledge, and the longest run at one level, metres."""
 import hashlib
@@ -52,12 +52,11 @@ import math
 import os
 import pickle
 import random
-import shutil
 import struct
 import sys
 import tempfile
 import time
-from concurrent.futures import ProcessPoolExecutor, as_completed
+from concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor, as_completed
 
 import numpy as np
 from scipy.ndimage import gaussian_filter, gaussian_filter1d, label, maximum_filter1d, minimum_filter
@@ -469,6 +468,7 @@ def storeys(line, family, pieces, w, rng, others):
 					weight = [(1.0 if row or pieces[n].tall * k >= rise(min(at + pieces[n].wide * k / 2, line.long)) else 0.25) * (2.0 if abs(pieces[n].wide * k - left) < 5 else 1.0) for n, _ in choice]
 					n, m = rng.choices(choice, weight)[0]
 					chain.append((n, m, line.held(min(at + pieces[n].wide * k / 2, line.long), pieces[n].wide * k)))
+					no_wider(line, n, chain[-1][2], w)		# (on a sharp nose it covers less than its width)
 					at += chain[-1][2] - w["lap_m"]
 				if draw == 1:
 					draws = int(min(w["tries"], max(20, WORK_MOST / (len(chain) * (len(chain) + len(laid) + len(others))))))
@@ -669,7 +669,7 @@ def firm(lines, plan, families, pieces, ground, w, rounds=4, wedge=True):
 			if last and stood(p, p["mesh"], p["mirror"], heads)[0] < 0.05:
 				continue
 			for name in family["storey"]:
-				if name != p["mesh"] and not -3.0 < (pieces[name].wide - p["was"][4]) * p["was"][3] < 6.0:
+				if name != p["mesh"] and not -3.0 < (pieces[name].wide - p["was"][4]) * p["was"][3] < 6.0 or not answers(family, name, p["yaw"]):
 					continue
 				for mirror in looks(family, name):
 					left, one = stood(p, name, mirror, heads)
@@ -689,19 +689,20 @@ def firm(lines, plan, families, pieces, ground, w, rounds=4, wedge=True):
 		c, over = under_foot(p, pieces, ground, heads_of(p), w)
 		x, y, _, _, _ = facing(p, pieces)
 		c, over = c[over > 0.05], over[over > 0.05]
-		if wedge and len(c) > 2 and family.get("block"):
+		blocks = [n for n in family.get("block", []) if answers(family, n, p["yaw"])]
+		if wedge and len(c) > 2 and blocks:
 			run = c[:, :2] @ y
 			for a in np.arange(run.min(), run.max() + 0.1, 8.0):
 				on = (run >= a) & (run < a + 8.0)
 				if on.sum() < 2:
 					continue
 				head, low = float(c[on, 2].max()) + 1.5, float((c[on, 2] - over[on]).min())
-				q = pieces[family["block"][len(wedges) % len(family["block"])]]
+				q = pieces[blocks[len(wedges) % len(blocks)]]
 				scale = float(np.clip(max((head - low) / q.tall, (np.ptp(run[on]) + 2.0) / q.wide), *w["fill_scale"]))
 				face, mid = float(np.percentile(c[on, :2] @ x, 90)) + 0.4, float(run[on].mean())
 				xy = x * (face - q.face * scale) + y * mid
 				wedges.append({"mesh": q.name, "role": "block", "row": p["row"], "s": p["s"] + mid - float(np.array(p["at"][:2]) @ y), "wide": q.wide * scale, "at": [float(xy[0]), float(xy[1]), head - q.tall * scale], "yaw": p["yaw"], "pitch": 0.0, "roll": 0.0, "scale": scale,
-					"mirror": bool(len(wedges) % 2) and bool(family.get("mirror", True)), "off": p["off"] + face - p["was"][0], "wall": p["wall"], "wedge": "under %s, %.1f m over the ground there" % (p["mesh"], float(over[on].max()) - w["foot_in_m"])})
+					"mirror": bool(len(wedges) % 2) and True in looks(family, q.name), "off": p["off"] + face - p["was"][0], "wall": p["wall"], "wedge": "under %s, %.1f m over the ground there" % (p["mesh"], float(over[on].max()) - w["foot_in_m"])})
 		p.pop("was")
 	return len(changed), wedges
 
@@ -858,17 +859,17 @@ def on_its_foot(lines, results, pieces, ground, w):
 	return gone
 
 
-def unalike(plan, pieces, ground, w):
-	"""Two storeys at hand that still wear one mesh, when no other would stand: one takes another size and turns a little, its head and its face held (a rock with no level bed bears it: `other_size`, [1] forbids it). Returns how many."""
+def unalike(lines, plan, families, pieces, ground, w):
+	"""Two storeys at hand that still wear one mesh, when no other would stand: one takes another size and turns a little, its head and its face held (a rock with no level bed bears it: `other_size`, [1] forbids it); one cut for a bearing turns no further than it bears. Returns how many."""
 	rock, changed = [p for p in plan if p["role"] == "storey" and not p.get("event")], 0
 	alike = lambda a, b: a is not b and a["mesh"] == b["mesh"] and like_size(a, b) and (beside(a, b) or math.dist(a["at"], b["at"]) < w["twin_least_m"])
 	for p in rock:
 		if not any(alike(p, q) for q in rock):
 			continue
-		q_, a = pieces[p["mesh"]], math.radians(p["yaw"])
+		q_, a, cut = pieces[p["mesh"]], math.radians(p["yaw"]), families[lines[p["wall"]].bed]["cut"].get(p["mesh"])
 		for f in w["other_size"]:
 			for turn in (9.0, -9.0):
-				one = dict(p, scale=p["scale"] * f, wide=p["wide"] * f, yaw=p["yaw"] + turn, at=[p["at"][0] + math.cos(a) * q_.face * p["scale"] * (1 - f), p["at"][1] + math.sin(a) * q_.face * p["scale"] * (1 - f), p["at"][2] + q_.tall * p["scale"] * (1 - f)])
+				one = dict(p, scale=p["scale"] * f, wide=p["wide"] * f, yaw=bearings.held(cut, p["yaw"] + turn), at=[p["at"][0] + math.cos(a) * q_.face * p["scale"] * (1 - f), p["at"][1] + math.sin(a) * q_.face * p["scale"] * (1 - f), p["at"][2] + q_.tall * p["scale"] * (1 - f)])
 				if f != 1 and not any(alike(one, q) for q in rock if q is not p) and not in_ways(one, pieces, ground, True) and not in_built(turned(q_.cloud[::2], one), ground):
 					p.update(one)
 					changed += 1
@@ -887,7 +888,7 @@ def looked_at(lines, ground):
 
 def clothe(lines, plan, families, pieces, ground, w, storeys_too=True, only=None):
 	"""WHAT AN EYE STILL SEES OF THE TRUE GROUND IS CLAD, before a ground that stays. `seen` asks each wall's drawn line and never the hill: what stands out before the line, goes on over its head, or lies between two walls of one tor was counted as clad.
-	Eyes on the ways and before each wall meet the ground itself (wall_seen.py); each bare place gets a piece that looks the way the hill falls there, its face before the most forward of it and its head over the highest: a storey when it is as large as one, else a block.
+	Eyes on the ways and before each wall meet the ground itself (wall_seen.py); each bare place gets a piece that looks the way the hill falls there, its face before the most forward of it and its head over the highest: a storey when it is as large as one, else a block. Only a piece that bears that way (bearings.py): where none does, the place stays bare and is said.
 	Returns (the pieces, m2 bare before and after a round)."""
 	out, told = [], []
 	flat, walked = looked_at(lines, ground)
@@ -899,7 +900,7 @@ def clothe(lines, plan, families, pieces, ground, w, storeys_too=True, only=None
 	looks_on = wall_seen.Looks(flat, ground, walked, w["bare_deg"], True)
 	looks_on.add(*points(plan))
 	print("CLAD: %d eyes" % len(looks_on.eyes), flush=True)
-	refused = np.zeros((0, 3))
+	refused, lone = np.zeros((0, 3)), {}
 	for turn in range(w["clothe_rounds"]):
 		_, bare, spots, _ = looks_on.told()
 		told.append(round(float(bare.sum())))
@@ -936,20 +937,25 @@ def clothe(lines, plan, families, pieces, ground, w, storeys_too=True, only=None
 				wide, tall = float(np.ptp(run[on])) + 1.5, float(np.ptp(left[on, 2])) + 1.5
 				line = lines[int(of[near.query(top[:2])[1]])]
 				family = families[line.bed]
-				great = storeys_too and tall > 11.0 and wide > 9.0
+				yaw = math.degrees(math.atan2(x[1], x[0]))
+				great = storeys_too and tall > 11.0 and wide > 9.0 and any(answers(family, n, yaw) for n in family["storey"])
 				if not great:
 					on &= (np.abs(run - np.clip(np.median(run[on]), -5, 5)) < 7.0) & (left[:, 2] > top[2] - 15.0)
 					on[left[:, 2].argmax()] = True
 					wide, tall = float(np.ptp(run[on])) + 1.5, float(np.ptp(left[on, 2])) + 1.5
-				names = family["storey"] if great else family.get("block") or family["storey"]
+				names = [n for n in (family["storey"] if great else family.get("block") or family["storey"]) if answers(family, n, yaw)]
 				part, best = left[on], None
+				if not names:
+					lone[round(yaw / 10) * 10 % 360] = lone.get(round(yaw / 10) * 10 % 360, 0.0) + on.sum() * 0.25
+					refused, left = np.concatenate((refused, part)), left[~on]
+					continue
 				mid = float((run[on].min() + run[on].max()) / 2)
 				for name in names:
 					for mirror in looks(family, name):
 						q = pieces[name]
 						scale = 1.0 if great else float(np.clip(max(wide / q.wide, tall / q.tall) * 1.1, *w["fill_scale"]))
 						at = top[:2] + x * (float(np.percentile(ahead[on], 92)) + 0.4 - q.face * scale) + y * mid
-						one = {"mesh": name, "role": "storey" if great else "block", "row": 0, "s": float(line.s[np.linalg.norm(line.at - at, axis=1).argmin()]), "wide": q.wide * scale, "at": [float(at[0]), float(at[1]), float(part[:, 2].max()) + 0.5 - q.tall * scale], "yaw": math.degrees(math.atan2(x[1], x[0])),
+						one = {"mesh": name, "role": "storey" if great else "block", "row": 0, "s": float(line.s[np.linalg.norm(line.at - at, axis=1).argmin()]), "wide": q.wide * scale, "at": [float(at[0]), float(at[1]), float(part[:, 2].max()) + 0.5 - q.tall * scale], "yaw": yaw,
 							"pitch": 0.0, "roll": 0.0, "scale": scale, "mirror": mirror, "off": 0.0, "wall": line.n, "clothes": "%.0f m2 bare" % (on.sum() * 0.25)}
 						cost = sum(twins(one, two, w) for two in plan + out + more if two["mesh"] == name and math.dist(two["at"][:2], at) < w["apart_m"]) + (0.05 * max(0.0, tall - q.tall * scale) if great else 0.0)
 						if best is None or cost < best[0]:
@@ -969,6 +975,8 @@ def clothe(lines, plan, families, pieces, ground, w, storeys_too=True, only=None
 		out += more
 		looks_on.add(*points(more))
 		print("CLAD, round %d: %d m2 seen bare, %d pieces (%d storeys)" % (turn + 1, told[-1], len(more), sum(q["role"] == "storey" for q in more)), flush=True)
+	if lone:
+		print("CLAD: left bare, no piece looks to %s: cut one" % ", ".join("%d (%.0f m2)" % (k, lone[k]) for k in sorted(lone, key=lone.get, reverse=True)[:8]), flush=True)
 	return out, told
 
 
@@ -977,8 +985,10 @@ def shut(deep, lines, families, pieces, ground, w):
 	out = []
 	for t in deep:
 		line = min(lines, key=lambda l: float(np.hypot(*(l.at - t["at"][:2]).T).min()))
-		some = families[line.bed].get("block") or []
+		family = families[line.bed]
 		s = line.s[int(np.hypot(*(line.at - t["at"][:2]).T).argmin())]
+		yaw = line.way(s, 12.0)
+		some = [n for n in family.get("block", []) if answers(family, n, yaw)]
 		cells = np.array(t["spots"])
 		for key in {tuple(k) for k in np.floor(cells / 7.0).astype(int)} if some else ():
 			mine = cells[(np.floor(cells / 7.0).astype(int) == key).all(1)]
@@ -986,8 +996,7 @@ def shut(deep, lines, families, pieces, ground, w):
 				continue
 			q, mid = pieces[some[len(out) % len(some)]], mine.mean(0)
 			scale = float(np.clip((np.ptp(mine, 0).max() + 2.5) / min(q.size[:2]), *w["fill_scale"]))
-			yaw = line.way(s, 12.0)
-			one = {"mesh": q.name, "role": "block", "row": 9, "s": float(s), "wide": q.wide * scale, "at": [float(mid[0]), float(mid[1]), t["to_m"] + 1.0 - q.tall * scale], "yaw": yaw, "pitch": 0.0, "roll": 0.0, "scale": scale, "mirror": bool(len(out) % 2) and bool(families[line.bed].get("mirror", True)), "off": 0.0, "wall": line.n,
+			one = {"mesh": q.name, "role": "block", "row": 9, "s": float(s), "wide": q.wide * scale, "at": [float(mid[0]), float(mid[1]), t["to_m"] + 1.0 - q.tall * scale], "yaw": yaw, "pitch": 0.0, "roll": 0.0, "scale": scale, "mirror": bool(len(out) % 2) and True in looks(family, q.name), "off": 0.0, "wall": line.n,
 				"wedge": "in a hollow of %.0f m2 behind the rock, %.1f m deep" % (t["m2"], t["deep_m"])}
 			if not in_ways(one, pieces, ground):
 				out.append(one)
@@ -995,23 +1004,24 @@ def shut(deep, lines, families, pieces, ground, w):
 
 
 def leave_open(ways, plan, pieces, ground, falls=()):
-	"""No rock stands in a way, nor in the water of a fall: a storey that reaches into one is moved back or aside, by the least that clears it; a block or a heap is taken out. Returns what is left."""
-	out = []
+	"""No rock stands in a way, nor in the water of a fall: a storey that reaches into one is moved back or aside, by the least that clears it and puts it in no other way; a block or a heap is taken out. Returns what is left."""
+	def into(x, c, move):		# (how many points of a rock stand in a way, once it is moved)
+		if np.linalg.norm(x["path"] - p["at"][:2] - move, axis=1).min() > 32:
+			return 0
+		if id(x) not in read:
+			read[id(x)] = cKDTree(x["path"]), ground.z(x["path"])
+		tree, z = read[id(x)]
+		d, i = tree.query(c[:, :2] + move)
+		return int(((d < x.get("keep", 3.6)) & (i > 0) & (i < len(z) - 1) & (c[:, 2] > z[i] + 0.3) & (c[:, 2] < z[i] + x.get("high_m", 6.0))).sum())
+	out, read = [], {}
 	for p in plan:
 		if p["role"] in ("heap", "block", "stone") and in_built(turned(pieces[p["mesh"]].cloud, p), ground):
 			ground.taken = getattr(ground, "taken", 0) + 1
 			continue
 		keep = True
-		for x in ways:
-			if np.linalg.norm(x["path"] - p["at"][:2], axis=1).min() > 32:
-				continue
-			tree, z = cKDTree(x["path"]), ground.z(x["path"])
+		for n, x in enumerate(ways):
 			c = turned(pieces[p["mesh"]].cloud[::2], p)
-
-			def inside(move):
-				d, i = tree.query(c[:, :2] + move)
-				return int(((d < x.get("keep", 3.6)) & (i > 0) & (i < len(z) - 1) & (c[:, 2] > z[i] + 0.3) & (c[:, 2] < z[i] + x.get("high_m", 6.0))).sum())
-			if inside(np.zeros(2)) < 3:
+			if into(x, c, np.zeros(2)) < 3:
 				continue
 			if p["role"] != "storey":
 				keep = False
@@ -1019,7 +1029,7 @@ def leave_open(ways, plan, pieces, ground, falls=()):
 			a = math.radians(p["yaw"])
 			tries = [(k * f, np.array((math.cos(a + b), math.sin(a + b))) * k) for k in range(1, 15) for b, f in ((math.pi, 1.0), (math.pi / 2, 0.8), (-math.pi / 2, 0.8))]
 			for _, move in sorted(tries, key=lambda t: t[0]):
-				if inside(move) < 3:
+				if all(into(y, c, move) < 3 for y in (x, *ways[:n])):		# (those after it are asked in their turn)
 					p["at"] = [p["at"][0] + float(move[0]), p["at"][1] + float(move[1]), p["at"][2]]
 					break
 			else:
@@ -1031,7 +1041,7 @@ def leave_open(ways, plan, pieces, ground, falls=()):
 				continue
 			if p["role"] == "storey":		# (back into its wall, as far as the lip asks; past 14 m the face there is the fall's own, and is cut for it)
 				a = math.radians(p["yaw"])
-				back = next((k for k in np.arange(0.5, 14.5, 0.5) if wet((-k * math.cos(a), -k * math.sin(a))) < 3), None)
+				back = next((k for k in np.arange(0.5, 14.5, 0.5) if wet((-k * math.cos(a), -k * math.sin(a))) < 3 and all(into(x, c, np.array((-k * math.cos(a), -k * math.sin(a)))) < 3 for x in ways)), None)
 				if back is not None:
 					p["at"] = [p["at"][0] - float(back * math.cos(a)), p["at"][1] - float(back * math.sin(a)), p["at"][2]]
 					continue
@@ -1189,13 +1199,13 @@ def filled(job):
 	began, path = time.time(), os.path.join(kept, "%d.%s" % (line.n, made_from(line, family, home, laid, w)))
 	if os.path.exists(path):
 		with open(path, "rb") as f:
-			return line.n, pickle.load(f), 0.0
+			return line.n, pickle.load(f), 0.0, path
 	pieces = {n: PIECES.get((home, n)) or PIECES.setdefault((home, n), Piece(home, n, *family["parts"].get(n, ()))) for n in {p["mesh"] for p in laid} | set(family.get("block", []))}
 	out = fill(line, family, pieces, laid, w, random.Random(w["seed"] * 100 + line.n))
 	with open(path + ".part", "wb") as f:
 		pickle.dump(out, f)
 	os.replace(path + ".part", path)
-	return line.n, out, time.time() - began
+	return line.n, out, time.time() - began, path
 
 
 def made_from(line, family, home, laid, w):
@@ -1205,14 +1215,22 @@ def made_from(line, family, home, laid, w):
 	return hashlib.sha1(json.dumps(said, sort_keys=True, default=float).encode() + line.at.tobytes() + line.foot.tobytes() + line.head.tobytes()).hexdigest()[:16]
 
 
-def asked(lines, families, pieces):
+def no_wider(line, name, covers, w):
+	"""A storey that covers no more of its wall than it laps its neighbour is refused: its row would never come to the end of the wall."""
+	if covers <= w["lap_m"]:
+		sys.exit("%s: %s covers %.1f m of this wall and laps its neighbour by %.1f m (lap_m): a row of it never ends. Write its GLB at its true size in metres, name wider storeys, or give a smaller lap_m in words" % (line.name, name, covers, w["lap_m"]))
+
+
+def asked(lines, families, pieces, w):
 	"""How many storeys each wall asks, before one is drawn. A family whose files are not at their true size is refused here: pieces of 1.4 m on a wall of 100 by 30 m were drawn for ever, 1,500 of them each compared with all."""
 	out = {}
 	for line in lines:
 		names = families[line.bed]["storey"]
+		for n in names:
+			no_wider(line, n, pieces[n].wide, w)
 		wide, tall = (float(np.median([getattr(pieces[n], q) for n in names])) for q in ("wide", "tall"))
 		rise = line.head - line.foot
-		out[line.n] = math.ceil(line.long / max(wide - 1.5, 0.5 * wide)) * max(1, math.ceil(float(np.median(rise)) / tall - 0.2))
+		out[line.n] = math.ceil(line.long / max(wide - w["lap_m"], 0.1)) * max(1, math.ceil(float(np.median(rise)) / tall - 0.2))
 		if out[line.n] > STOREYS_MOST or float(rise.max()) > 12 * max(pieces[n].tall for n in names):
 			sys.exit("%s: %.0f m long and %.0f m high, it asks some %d storeys of %.1f by %.1f m. The files of this family (%s) are not at their true size in metres, or they are stones and no storeys: "
 				"write each GLB at its size (a storey is 8 m high or more), or name the pieces cut for this rock" % (line.name, line.long, rise.max(), out[line.n], wide, tall, ", ".join(names[:3])))
@@ -1254,7 +1272,9 @@ def heaps(line, family, pieces, laid, ground, w, rng):
 		names = [n for n in able if n != last] or able
 		h = pieces[rng.choice(names)]
 		scale = rng.uniform(*w["heap_scale"])
-		while before and abs(scale / before - 1) < 0.15:
+		for _ in range(60):		# (another size than the heap before it, where heap_scale leaves one to draw)
+			if not before or abs(scale / before - 1) >= 0.15:
+				break
 			scale = rng.uniform(*w["heap_scale"])
 		before = scale
 		yaw = bearings.held(family["cut"].get(h.name), line.way(s, h.wide * scale) + rng.uniform(-8, 8))
@@ -1449,7 +1469,7 @@ def gorge_eyes(ground, lines, laid, pieces, names):
 	river = ground.river
 	yaw = np.unwrap(np.arctan2(*np.gradient(river, axis=0).T[::-1]))
 	turn = np.abs(np.gradient(np.convolve(np.pad(yaw, 20, "edge"), np.ones(41) / 41, "valid")))
-	k = int(np.average(np.arange(len(river)), weights=turn ** 3))
+	k = int(np.average(np.arange(len(river)), weights=turn ** 3)) if turn.max() > 1e-6 else len(river) // 2		# (a straight river has no bend to look at: its middle)
 	base = [l for l in lines if l.bed == names[-1]]
 	t = river[min(k + 5, len(river) - 1)] - river[max(k - 5, 0)]
 	outer = np.array((t[1], -t[0])) / np.linalg.norm(t) * (1.0 if yaw[-1] > yaw[0] else -1.0)
@@ -1534,14 +1554,14 @@ def main():
 			w[word] = max(w[word], round(share * wide, 1))
 	times = {"pieces_s": time.time() - began}
 	# the ground, and the lines of its walls
-	table = said.get("table")
+	table, stack = said.get("table"), (len(beds) > 1 or "river" in said) and "walls" not in said		# (stack: the walls are read back from the ground that was shaped; a river has two, even in one bed)
 	if "walls" in said:
 		ground = wall_ground.load(os.path.join(home, said["ground"]), table)
 		walls = said["walls"]
 	else:
 		out = max((shelf(families[b["name"]]["storey"], known, w) for b in hard[:-1]), default=0.0)
 		ground = wall_ground.make(said, w, w["face_deg"], out, w["seed"])
-		if len(beds) > 1:
+		if stack:
 			top = float(said["top_m"]) if "top_m" in said else float(np.mean([p["head"] for p in said["line"]]))
 			table, down = {"beds": [], "dip": said.get("dip"), "least_m": w["least_m"]}, 0.0
 			river = float(said["floor_m"]) if "floor_m" in said else (0.0 if "river" in said else float(np.mean([p["foot"] for p in said["line"]])))
@@ -1554,13 +1574,13 @@ def main():
 		else:
 			walls = [{"name": said["name"], "bed": hard[0]["name"], "face_deg": w["face_deg"], "line": said["line"]}]
 	times["ground_s"] = time.time() - began - sum(times.values())
-	lines, plan, counts = [], [], []
+	lines, plan = [], []
 	dip = wall_ground.dip_of(table or {})
 	tops = {b["name"]: b["top_m"] for b in (table or {}).get("beds", [])}
 	for n, x in enumerate(walls):
-		line = Line(x["line"], None if "walls" in said or len(beds) > 1 else said["looks_deg"], x["face_deg"], x["bed"], x["name"])
+		line = Line(x["line"], None if "walls" in said or stack else said["looks_deg"], x["face_deg"], x["bed"], x["name"])
 		line.back, line.lone, line.asked, line.short = None, [], [], 0
-		line.n, line.dips, line.seats = n, bool((table or {}).get("dip")), len(beds) > 1 and "walls" not in said
+		line.n, line.dips, line.seats = n, bool((table or {}).get("dip")), stack
 		lines.append(line)
 	for one in said.get("forms", []):
 		able = [(float(np.hypot(*(l.at - one["at"][:2]).T).min()), l.n) for l in lines if one["name"] in families[l.bed].get("event", [])]
@@ -1575,7 +1595,7 @@ def main():
 		for two in said["forms"][:i]:
 			if one["name"] == two["name"] and math.dist(one["at"][:2], two["at"][:2]) < w["once_m"]:
 				sys.exit("forms: %s stands twice within %d m: seen again, it is known again" % (one["name"], w["once_m"]))
-	results, many = {}, asked(lines, families, known)
+	results, many = {}, asked(lines, families, known, w)
 	long_ = sum(l.long for l in lines)
 	print("%d walls, %.0f m, some %d storeys: about %.0f s, %.2f s a metre (measured with pieces of 700,000 triangles)" % (len(lines), long_, sum(many.values()), 30 + long_ * SECONDS_A_METRE, SECONDS_A_METRE), flush=True)
 	for line in sorted(lines, key=lambda l: -l.long):		# (the longest first: the short ones have the most to choose from)
@@ -1585,7 +1605,7 @@ def main():
 		plan += laid
 		print("STOREYS %s: %.0f m, %d in %d rows, %.1f s%s" % (line.name, line.long, len(laid), 1 + max((p["row"] for p in laid), default=-1), time.time() - since, ", fewer draws than asked: too many pieces to compare" if line.short else ""), flush=True)
 	print("CHOSEN AGAIN: %d storeys, for a twin too near" % chosen_again(lines, plan, families, known, w), flush=True)
-	if len(beds) > 1 and "walls" not in said:
+	if stack:
 		back = wall_ground.behind(ground, w)
 		for line in lines:
 			settle(line, families[line.bed], results[line.n], known, back, plan, w)
@@ -1595,7 +1615,7 @@ def main():
 		for line in lines:
 			settle(line, families[line.bed], results[line.n], known, ground, plan, w, 1)
 			plan = [p for one in results.values() for p in one]
-	ours = (len(beds) > 1 or "river" in said) and "walls" not in said
+	ours = stack
 	steps = bear(lines, plan, known, w, rng, ours)
 	ground.ways = ways = list(getattr(ground, "ways", [])) + of_map(said, w)
 	ground.built = of_built(said["built"], home, w) if said.get("built") else []
@@ -1620,10 +1640,11 @@ def main():
 	kept = "%s/%s.walls" % (sys.argv[2], said["name"])		# (one file a wall, there while the plan is not written)
 	os.makedirs(kept, exist_ok=True)
 	jobs = [(line, families[line.bed], os.path.normpath(os.path.join(home, families[line.bed]["folder"])), results[line.n], w, kept) for line in lines]
-	done = [None] * len(jobs)
+	done, own = [None] * len(jobs), []
 	def told_(one):
-		n, got, took = one
+		n, got, took, path = one
 		done[n] = got
+		own.append(path)
 		print("BLOCKS %s: %d, bare %.2f %%, %s" % (lines[n].name, sum(p["role"] == "block" for p in got[0]), 100 * got[1], "%.1f s" % took if took else "kept from the run before"), flush=True)
 	if len(jobs) == 1:
 		told_(filled(jobs[0]))
@@ -1631,6 +1652,8 @@ def main():
 		with ProcessPoolExecutor(min(len(jobs), 8, os.cpu_count() or 1)) as pool:
 			for one in as_completed([pool.submit(filled, job) for job in sorted(jobs, key=lambda j: -j[0].long)]):
 				told_(one.result())
+	stands = lambda some: [(p["mesh"], *p["at"], p["yaw"], p["roll"], p["scale"], p["mirror"]) for p in some if p["role"] in ("storey", "block")]
+	covered = [stands(one[0]) for one in done]		# (what the shares of bare wall were read from)
 	results = {line.n: (leave_open(ways, one[0], known, ground, air) if ways or air or ground.built else one[0], *one[1:]) for line, one in zip(lines, done)}
 	clad = []
 	if not ours and "walls" in said and w["clothe_rounds"]:
@@ -1646,7 +1669,7 @@ def main():
 			print("ON ITS FOOT, turn %d: %d storeys hung once the wall was clad, and went" % (again + 1, gone), flush=True)
 			if not gone:
 				break
-		print("UNALIKE: %d storeys of another size beside their twin" % unalike([p for one in results.values() for p in one[0]], known, ground, w), flush=True)
+		print("UNALIKE: %d storeys of another size beside their twin" % unalike(lines, [p for one in results.values() for p in one[0]], families, known, ground, w), flush=True)
 	plan = [p for one in results.values() for p in one[0]]
 	times["blocks_s"] = time.time() - began - sum(times.values())
 	made = wall_ground.dress(ground, lines, plan, known, turned, w, rng, lambda g: seat(lines, plan, known, g, w)) if len(beds) > 1 or "river" in said else {}
@@ -1655,14 +1678,17 @@ def main():
 		made["banks_m2"], made["pits_m2"] = wall_ground.no_bank(ground, ours, under_rock(ours, plan, known)), wall_ground.no_pit(ground, ours)
 	loose_ = falls(plan, known, ground)
 	if loose_:
+		if not hasattr(ground, "fall"):		# (a ground that was read has neither)
+			ground.fall = np.full(ground.h.shape, -1.0)
+		if not hasattr(ground, "rock"):
+			ground.rock = wall_ground.rock_top(ground, plan, known, turned)
 		made["falls"] = wall_ground.fallen(ground, loose_, np.concatenate([turned(known[p["mesh"]].cloud, p) for p in plan if p["role"] in ("storey", "block")]), bool(made))
 	names = [b["name"] for b in (table or {}).get("beds", [])]
 	eyes_, looks = [], said.get("looks_deg", 0.0)
 	for line in lines:
-		laid, share, mask = results[line.n]
+		laid = results[line.n][0]
 		more = heaps(line, families[line.bed], known, laid, ground, w, rng)
 		more = leave_open(ways, more, known, ground, air) if ways or air or ground.built else more
-		counts.append(dict(count(line, laid + more, known, share, mask, ground, plan, w), wall=line.name, bed=line.bed, long_m=round(line.long, 1), rise_m=round(float((line.head - line.foot).mean()), 1)))
 		plan += more
 		if "river" not in said and (len(lines) < 4 or line.long > 60):
 			eyes_ += eyes(line, laid + more, known, ground, "" if len(lines) == 1 else line.name + "_", 1e9 if line.bed == (names or [line.bed])[-1] else 16.0)
@@ -1749,6 +1775,11 @@ def main():
 		stones = (np.concatenate((stones[0], more)), np.concatenate((stones[1], size)), np.concatenate((stones[2], kind)), stones[3])
 	rows, groups, strewn = scree.grouped(*stones[:3], loose, w, stones[3]) if len(stones[0]) else (np.zeros((0, 10), "<f4"), [], {"stones": 0})
 	caught = {"found": len(found), "m2": round(sum(t["m2"] for t in found), 1), "stones": len(fill), "left": left if loose else len(found), "deep": [{k: v for k, v in t.items() if k not in ("cells", "deep")} for t in found if t["deep"]]}
+	def bare_now(line):		# (once no piece moves, comes or goes any more: asked again where they have since the wall was filled)
+		rock = [p for p in plan if p["wall"] == line.n and p["role"] in ("storey", "block")]
+		return results[line.n][1:] if stands(rock) == covered[line.n] else seen(line, rock, known, w)[:2]
+	with ThreadPoolExecutor(6) as pool:
+		counts = [dict(count(line, [p for p in plan if p["wall"] == line.n], known, *now, ground, plan, w), wall=line.name, bed=line.bed, long_m=round(line.long, 1), rise_m=round(float((line.head - line.foot).mean()), 1)) for line, now in zip(lines, pool.map(bare_now, lines))]
 	times["dress_s"] = time.time() - began - sum(times.values())
 	plan = apart(plan, known)
 	os.makedirs(sys.argv[2], exist_ok=True)
@@ -1763,6 +1794,8 @@ def main():
 		p.pop("loose", None)
 	stand_in = {"read": len({b["id"].split(", a door")[0] for b in ground.built}), "taken_out": getattr(ground, "taken", 0), "walls_in": []}
 	for p in plan if ground.built else ():
+		if p["mesh"] not in known:		# (a storey of a rock of several, or what fell from an event: a mesh of its own, on its own pivot)
+			known[p["mesh"]] = Piece(folders[p["of"]], p["mesh"])
 		one = in_built(turned(known[p["mesh"]].cloud, p), ground)
 		if one:
 			stand_in["walls_in"].append({"mesh": p["mesh"], "role": p["role"], "at": p["at"], "in": one})
@@ -1772,7 +1805,12 @@ def main():
 	with open(base + ".plan.json", "w", encoding="utf-8", newline="\n") as f:
 		json.dump({"axes": "[north, east, up]", "unit": "metres", "name": said["name"], "looks_deg": round(looks, 1), "sun": said.get("sun"), "ground": said["name"] + ".ground.glb", "wear": said.get("wear"), "table": table, "counts": counts, "ledges": ledge, "dressed": made, "bears": bears, "unanswered": alone, "clad": clad, "never_seen": unseen, "ways": ways, "traps": caught, "built": stand_in, "growth": w["growth"], "scree": dict(strewn, file=said["name"] + ".scree.bin", groups=groups), "times": times, "eyes": eyes_,
 			"walls": [{"name": l.name, "bed": l.bed, "line": [[round(float(v), 1) for v in (*l.at[i], l.foot[i], l.head[i])] for i in range(0, len(l.s), 6)]} for l in lines], "pieces": plan}, f, indent="\t")
-	shutil.rmtree(kept)
+	for path in own:		# (the walls this plan was made from, and nothing else that lies there)
+		os.remove(path)
+	if os.listdir(kept):
+		print("%s: %d files there are not of this run, and stay" % (kept, len(os.listdir(kept))))
+	else:
+		os.rmdir(kept)
 	for one in counts:
 		print("WALL %s: %s" % (said["name"], json.dumps(one)))
 	for one in ledge:

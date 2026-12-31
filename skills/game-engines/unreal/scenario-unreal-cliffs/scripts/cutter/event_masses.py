@@ -6,7 +6,9 @@ the pool from the place.
 TAKES	<place.json>: one line of <name>.causes.json, or several under "places". Metres of the world: [x north, y east, z up] in "lip", "outline" and "at". What is read of a line:
 		"fall"		lip (two points), wide_m, pool {outline, level_m}, blocks {stones}; and, if said: bank_m (the level of the ground beside the lip: how much rock goes over it on each side), looks_deg (the way the water falls; the line of the lip
 					says the way, the pool the side), clear_m (1.5), id, flank_m (how far the sides of the notch come out before the lip: 3.4)
-		"hollow"	at (its middle at the foot of the wall), looks_deg, head_m (the level of the wall's head there), wide_m, floor_m; deep_m if said (else a third of its width, or what its beds bear), and id. An alcove, a brow or a notch of the list is told so
+		"hollow"	at (its middle at the foot of the wall), looks_deg, head_m (the level of the wall's head there), wide_m, floor_m; deep_m if said (else a third of its width, or what its beds bear), and id.
+					An "alcove", a "brow" or a "notch" of the list is one of them: its depth is read in the list's own "size", and the floor of a notch in its "lip_m", the water it was cut at. The list does not know the rest:
+					write wide_m and head_m into the line, and floor_m for an alcove or a brow
 WRITES	the family's pieces, and "stands": {the event: {at: [x, y, z], turn_deg, parts, lip, behind, pool}}: the spot every part is modelled round (z the floor one walks on), and of a hollow "fallen": [{at, size_m, turn_deg}], the stones to lay on the ground before it, how far the whole is turned from looking south, and what the water and the plants read.
 
 THE RULE OF A FALL IN LEVEL BEDS
@@ -16,7 +18,7 @@ THE RULE OF A FALL IN LEVEL BEDS
 	the sides	the notch has walked back along a joint: two steps of rock on each side, unequal, each looking a little toward the water, clear of it by clear_m and more
 	the basin	never a ring: the floor behind the water, a worn shelf on each side with a lower one in the water, the blocks of the place's own list at the sill
 THE RULE OF A SHELTER IN LEVEL BEDS	two to four times as wide as it is high: the weak bed at its floor is eaten all along, and each bed over it falls only as far as the bed above bears, so its roof is a stair of soles that climbs to the middle, its ends are the roof come down, its back thin beds eaten to unequal depths (stone_shells.shelter). Its floor is the head of the bed under it, with the slabs of the roof under the steps they left. Cut to the sole of one thick bed it was a doorway: a level head and two jambs.
-REFUSED, with what is missing: a rock that is not built of level beds (its file says no ladder), a wall taller than one storey can be (40 m), a pool that is wider than its notch."""
+REFUSED, with what is missing: a hollow whose line lacks one of these words, a form of the list that is neither a fall nor a hollow, a rock that is not built of level beds (its file says no ladder), a wall taller than one storey can be (40 m), a pool that is wider than its notch."""
 import json
 import math
 import os
@@ -223,7 +225,28 @@ def fell(m3, front, wide, free, rng, frame, floor, took=0.7):
 	return out
 
 
+HOLLOWS = ("hollow", "alcove", "brow", "notch")
+
+
+def of_list(q, name):
+	"""A hollow in this file's words, from a line of causes.py: what the list says in its own way is read, what it does not know is asked for."""
+	q, size = dict(q), q.get("size", {})
+	if "deep_m" not in q and ("deep_m" in size or "out_m" in size):
+		q["deep_m"] = size.get("deep_m", size.get("out_m"))
+	lip = None
+	if q.get("lip_m"):
+		lip = q["lip_m"][min(range(len(q["lip_m"])), key=lambda k: math.dist(q["line"][k], q["at"][:2])) if len(q.get("line", [])) == len(q["lip_m"]) else 0]
+	if "floor_m" not in q and q["form"] == "notch" and lip:
+		q["floor_m"] = lip[0]
+	asked = {"at": "its middle at the foot of the wall", "looks_deg": "the way the wall looks", "head_m": "the level of the wall's head there", "wide_m": "how wide it opens", "floor_m": "the level one walks on in it" + (", under its lip, which the list puts between %g and %g m" % tuple(lip) if lip else "")}
+	lacks = [k for k in asked if k not in q]
+	if lacks:
+		sys.exit("REFUSED: %s: write into its line of the place's file: %s" % (name, "; ".join('"%s", %s' % (k, asked[k]) for k in lacks)))
+	return q
+
+
 def hollow(q, beds, name):
+	q = of_list(q, name)
 	seed = zlib.crc32(name.encode()) % 100000
 	rng = np.random.default_rng(seed)
 	floor, wide = float(q["floor_m"]), float(q["wide_m"])
@@ -284,6 +307,8 @@ def main():
 	pieces, stands = [], {}
 	for n, q in enumerate(said.get("places", [said])):
 		name = prefix + q.get("id", "%s_%d" % (q["form"], n + 1))
+		if q["form"] not in ("fall", *HOLLOWS):
+			sys.exit("REFUSED: %s: this rule makes a fall or a hollow (%s), not \"%s\": keep the lines you want under \"places\"" % (name, ", ".join(HOLLOWS), q["form"]))
 		some, stand = (fall if q["form"] == "fall" else hollow)(q, beds, name)
 		pieces, stands[name] = pieces + some, dict(stand, form=q["form"])
 		print("%s: %s" % (name, "; ".join("%s, %s" % (p["name"], p["is"]) for p in some)))

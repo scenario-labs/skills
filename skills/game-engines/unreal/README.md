@@ -85,7 +85,8 @@ them. Start with the lead skill, `scenario-unreal-expert`.
   other engine proof is the author's own trial levels and sites. The 5.9.0 pass above does not cover
   it.
 - `scenario-unreal-cliffs` ships its scripts and six rocks. Limestone stood in a game, the others on
-  trial plots; natural caves are a page, seen offline.
+  trial plots; one natural cave, in limestone, was walked in a running game, and its maker does not
+  ship.
 
 ## Requirements
 

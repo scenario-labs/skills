@@ -4,6 +4,7 @@
 
 TAKES		a plan, and the meshes import_rock.py made of the same GLBs under --pieces. --material: worn by these pieces alone, for another age or another rock (their mesh's own otherwise).
 WRITES		up to MANY pieces, an actor a piece; past it, one actor whose components each hold the instances of one mesh, at the same places: Nanite and the collision are the mesh's own either way, --stand says it instead. In the outliner's folder Wall/<name>, saved with the level. Laid again, what stands under that name goes first: a wall never stands twice.
+			It goes once every mesh, material and stone of the new one is in hand: a name that is not there stops the run, and the old wall stands.
 			An instance carries 29 numbers of its own: 28 of its past, nought here, and how much of it is under the foot of its wall, which the salt reads.
 			The stones of <name>.scree.bin (scree.py) stand as instances too, an actor of their own, its tag Scree_<name>: a component a group, not drawn past the distance the plan says. They wear a child of their
 			mesh's material with nothing grown on it, a little fresher than the wall ("STONES"), and count for the bounced light and for the walker only from half a metre.
@@ -42,28 +43,36 @@ def child(parent, name, shares):
 	return material_graph.instance(path, parent, {key: share * read(parent, key) for key, share in shares.items()})
 
 
-def strew(plan, folder, meshes, wear):
-	"""The loose stones of a plan."""
+def stones(plan, folder, meshes, wear):
+	"""What the loose stones of a plan are laid with, read before anything is taken away: (their rows, [(mesh, material) a group])."""
+	said, rows = plan.get("scree") or {}, array.array("f")
+	if not said.get("groups"):
+		return rows, []
+	with open(os.path.join(folder, said["file"]), "rb") as f:
+		rows.frombytes(f.read())
+	if len(rows) < 10 * max(g["first"] + g["count"] for g in said["groups"]):
+		raise RuntimeError("%s holds fewer stones than its plan says: scree.py again" % said["file"])
+	return rows, [(mesh, child(wear or mesh.get_material(0), "Stones", STONES)) for mesh in (meshes(g["mesh"]) for g in said["groups"])]
+
+
+def strew(plan, rows, worn):
+	"""The loose stones of a plan, with what stones() read."""
 	actors = unreal.get_editor_subsystem(unreal.EditorActorSubsystem)
 	said, tag = plan.get("scree") or {}, "Scree_" + plan["name"]
 	for actor in [a for a in actors.get_all_level_actors() if tag in [str(t) for t in a.tags]]:
 		actors.destroy_actor(actor)
 	if not said.get("groups"):
 		return 0
-	rows = array.array("f")
-	with open(os.path.join(folder, said["file"]), "rb") as f:
-		rows.frombytes(f.read())
 	holder = actors.spawn_actor_from_class(unreal.Actor, unreal.Vector())
 	holder.set_actor_label(tag)
 	holder.set_folder_path("Wall/" + plan["name"])
 	holder.tags = [tag]
-	for k, group in enumerate(said["groups"]):
-		mesh = meshes(group["mesh"])
+	for group, (mesh, matter) in zip(said["groups"], worn):
 		comp = component(holder, "%s_%g" % (group["mesh"], group["from_m"]))
 		comp.set_static_mesh(mesh)
 		comp.set_editor_property("mobility", unreal.ComponentMobility.STATIC)
 		comp.set_collision_profile_name("BlockAll" if group["solid"] else "NoCollision")
-		comp.set_material(0, child(wear or mesh.get_material(0), "Stones", STONES))
+		comp.set_material(0, matter)
 		if not group["solid"]:
 			comp.set_editor_property("affect_distance_field_lighting", False)
 			comp.set_editor_property("affect_dynamic_indirect_lighting", False)
@@ -83,20 +92,26 @@ def strew(plan, folder, meshes, wear):
 def lay(plan, pieces, material=None, stand=None, folder="."):
 	actors = unreal.get_editor_subsystem(unreal.EditorActorSubsystem)
 	tag = "Wall_" + plan["name"]
+	wear = unreal.EditorAssetLibrary.load_asset(material) if material else None
+	if material and not isinstance(wear, unreal.MaterialInterface):
+		raise RuntimeError("%s is no material: living_rock.py first" % material)
+	place = lambda p: (unreal.Vector(*(100.0 * v for v in p["at"])), unreal.Rotator(roll=p["roll"], pitch=p["pitch"], yaw=p["yaw"]), unreal.Vector(p["scale"], -p["scale"] if p["mirror"] else p["scale"], p["scale"]))
+
+	def brought(name):
+		mesh = unreal.EditorAssetLibrary.load_asset("%s/%s" % (pieces, name))
+		if not isinstance(mesh, unreal.StaticMesh):
+			raise RuntimeError("%s/%s is not there: import_rock.py first" % (pieces, name))
+		return mesh
+	meshes = {name: brought(name) for name in sorted({p["mesh"] for p in plan["pieces"]})}
+	grown = plan.get("growth", 1.0)
+	rows, worn = stones(plan, folder, lambda name: meshes.get(name) or brought(name), wear)
+	thin = {name: child(wear or mesh.get_material(0), "Grown", {"Growth": grown}) for name, mesh in meshes.items()} if grown != 1.0 else {name: wear for name in meshes}
+	together = stand == "instances" if stand else len(plan["pieces"]) > MANY
+	# (all is in hand: only now does the old wall go)
 	old = [a for a in actors.get_all_level_actors() if tag in [str(t) for t in a.tags]]
 	for actor in old:
 		actors.destroy_actor(actor)
-	meshes, wear = {}, unreal.EditorAssetLibrary.load_asset(material) if material else None
-	place = lambda p: (unreal.Vector(*(100.0 * v for v in p["at"])), unreal.Rotator(roll=p["roll"], pitch=p["pitch"], yaw=p["yaw"]), unreal.Vector(p["scale"], -p["scale"] if p["mirror"] else p["scale"], p["scale"]))
-	for name in sorted({p["mesh"] for p in plan["pieces"]}):
-		meshes[name] = unreal.EditorAssetLibrary.load_asset("%s/%s" % (pieces, name))
-		if meshes[name] is None:
-			raise RuntimeError("%s/%s is not there: import_rock.py first" % (pieces, name))
-	grown = plan.get("growth", 1.0)
-	loose = lambda name: meshes.get(name) or unreal.EditorAssetLibrary.load_asset("%s/%s" % (pieces, name))
-	strew(plan, folder, loose, wear)
-	thin = {name: child(wear or mesh.get_material(0), "Grown", {"Growth": grown}) for name, mesh in meshes.items()} if grown != 1.0 else {name: wear for name in meshes}
-	together = stand == "instances" if stand else len(plan["pieces"]) > MANY
+	strew(plan, rows, worn)
 
 	def told(actor, label):
 		actor.set_actor_label(label)

@@ -15,7 +15,7 @@ MEMORY: a mesh is read once, thinned to FINE_M at the size it is laid at, and le
 
 A plan's own count (`bare_percent` of wall_line.py) asks whether pieces stand before the wall's DRAWN LINE, a plane from its foot to its head. It knows nothing of ground that stands out before that plane, of relief that goes on over the last head, nor of a
 piece handed to the engine with another pivot. This asks the ground as it is meshed, two triangles a cell, against the pieces' own triangles, from EYES_M before each wall and from a walker's height.
-Bare is ground steeper than BARE_DEG that belongs to a face: a run of steep cells RISE_M high or more. One no line of the plan is near is said by itself: `no wall`. Exit 1 when a wall, or the faces no wall reads, is past the limit."""
+Bare is ground steeper than BARE_DEG that belongs to a face: a run of steep cells RISE_M high or more. One no line of the plan is near is said by itself: `no wall`. Exit 1 when a wall, or the faces no wall reads, is past the limit, or when a mesh the plan names is not in the folder: nothing is judged then."""
 import argparse
 import ctypes
 import json
@@ -353,10 +353,13 @@ def main():
 	plan, g = read(a.plan), wall_ground.load(a.height, read(a.table))
 	lines, names = [np.array(w["line"], float) for w in plan["walls"]], [w["name"] for w in plan["walls"]]
 	near_line, line_of = cKDTree(np.concatenate([l[:, :2] for l in lines])), np.concatenate([np.full(len(l), n) for n, l in enumerate(lines)])
-	pieces, known = [], {}
+	pieces, known, needed, lost, others = [], {}, {p["mesh"] for p in plan["pieces"]}, set(), 0
 	for one in read(a.marks) if a.marks else plan["pieces"]:
 		piece = seats.Laid(one, a.folder, tuple(m for m in a.middle.split(",") if m) if a.marks else ())
-		if not os.path.exists(piece.path):		# (a piece of another kit: a bridge's foot, a stone of the ground)
+		if not os.path.exists(piece.path):
+			if piece.name in needed:
+				lost.add(piece.name)
+			others += 1		# (in the marks, a piece of another kit: a bridge's foot, a stone of the ground)
 			continue
 		if piece.name not in known:		# (one mesh at a time: its skin is let go once it is thinned)
 			mesh = seats.mesh(piece.path, a.cache)
@@ -366,6 +369,11 @@ def main():
 		if grain > 0 and grain not in known[piece.name]:
 			known[piece.name][grain] = thin(known[piece.name][0], (), FINE_M / 1.7 * 2 ** (grain / 2))[0]
 		pieces.append((piece, max(grain, 0), ROCK + 2 * int(one["wall"] if "wall" in one else line_of[near_line.query(piece.at[:2])[1]]) + int(one.get("role", "storey") != "storey")))
+	if lost or not pieces:
+		print("NOT JUDGED: %s in %s: give the folder these pieces were written to" % ("no %s.glb" % ".glb, ".join(sorted(lost)) if lost else "none of the pieces laid is", a.folder))
+		return 1
+	if others:
+		print("SEEN: laid, but of another kit than the plan's, and not read: %d" % others)
 	walked = np.zeros((0, 2))
 	if a.ways:
 		walked = np.concatenate([np.array(w["line"], float)[:, :2] for w in read(a.ways)["ways"] if "river" not in w.get("name", "")] or [walked])
@@ -390,7 +398,7 @@ def main():
 				print("STOPPED at %.1f GB, %d pieces of %d placed: %.1f were given" % (peak_gb(), n + 1, len(pieces), a.gb))
 				return 3
 	seen, bare, spots, pictures = looks.told()
-	share = 100 * bare / np.maximum(np.append(seen, seen.sum()) + bare, 1e-9)
+	share = 100 * bare / np.maximum(np.append(seen + bare[:-1], seen.sum() + bare.sum()), 1e-9)		# (a wall, of what is seen of it; the faces no wall reads, of all that is seen)
 	cuts = sections(lines, g, np.concatenate(near), a.bare_deg)
 	bad, told = 0, []
 	for n, name in enumerate(names):

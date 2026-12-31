@@ -1,6 +1,6 @@
 """A small level to judge a wall in, near and far, in sun and in shade, always under the same light.
 
-	-ExecutePythonScript="rock_plot.py make <name>.plan.json [--level /Game/Rocks/L_Plot] [--rock <rock.json> --pictures <folder>]"
+	-ExecutePythonScript="rock_plot.py make <name>.plan.json [--level /Game/Rocks/L_Plot] [--rock <rock.json> --pictures <folder>] [--overwrite]"
 	<project> /Game/Rocks/L_Plot -game -windowed -ResX=1920 -ResY=1080 -RenderOffscreen -unattended -nosound
 		-ExecutePythonScript="rock_plot.py eyes <name>.plan.json <out folder> [--level ...] [--only d3,d60] [--size 1920x1080] [--sun 14.0] [--shade 9.8] [--frames 160]"
 		-ExecutePythonScript="rock_plot.py look <out folder> <name> <x,y,z> <x,y,z looked at> <fov> [--level ...] ..."		one eye of your own, metres
@@ -8,13 +8,15 @@
 
 make		WRITES a level: the ground of the plan (wall_line.py wrote it beside), a sun, a physical sky, thin air, an exposure that never moves. --rock, --pictures: the ground wears the slopes of that rock (slope_ground.py; pictures: a folder that holds one folder a rock, by its name); a plain ground when
 			they are not said. Then lay_wall.py --level stands the wall in it.
+			A level that stands is emptied only when all it holds is a plot's or a wall's (the outliner's folders Plot and Wall): any other is refused and left as it is. --overwrite: a ground mesh of that name import_rock.py did not make.
 eyes		WRITES <eye>_sun.png and <eye>_shade.png for each eye of the plan: 3, 15, 60 and 200 m from the rock, along the wall, a heap; a person's height. The sun of "sun" stands 50 degrees off the wall's look,
 			32 high; or as the plan's "sun" says ({"aside_deg", "up_deg"}: a gorge is lit to its foot only by a high one); for "shade" it goes behind the wall. --sun, --shade: the exposure of each, EV100, HELD: two pictures are compared by their rock, never by what the camera made of it.
 cost		(--hide Scree_<name>: without its stones) WRITES cost.json: for each eye the middle one of its frames, in milliseconds, on the card (gpu) as the engine's own profile of a run tells them, and by the clock (wall), at the whole of the pixels it says; with the last eye again at half the size a side, and
 			the empty sky: a number that does not fall there measures something else.
 COSTS		make some ten seconds. An eye 5 to 10 s once the shaders stand; --frames is how many are drawn before one is kept (light, streaming and the temporal filter settle meanwhile).
 The eyes are the GAME'S, run by the editor's own program on that level, and it ends with them. Pictures taken in the editor's world lie: its clock stands still, so the bounced light never settles, and
-a capture to a texture comes out twice as bright as it is."""
+a capture to a texture comes out twice as bright as it is.
+A word of --only that names no eye of the plan is refused. A run that fails says "PLOT: FAILED" in the log and ends the game, with an exit code that is still 0: read the log, count the files."""
 import json
 import math
 import os
@@ -51,12 +53,26 @@ def ground_material(path):
 	return g.finish({"BaseColor": g.mul(base, g.add(0.7, g.mul(g.mask(small, "b"), 0.6))), "Roughness": g.value(0.95), "Specular": g.value(0.3)}, lazy=True)
 
 
-def make(file, level, rock=None, pictures=None):
+def stranger(actor):
+	"""Whether an actor of a level is neither a plot's nor a wall's."""
+	return str(actor.get_folder_path()).split("/")[0] not in ("Plot", "Wall")
+
+
+def make(file, level, rock=None, pictures=None, overwrite=False):
+	if bool(rock) != bool(pictures):
+		raise RuntimeError("--rock and --pictures go together: the rock's file, and the folder that holds one folder of pictures a rock")
 	import import_rock
 	with open(file, encoding="utf-8") as f:
 		plan = json.load(f)
 	levels = unreal.get_editor_subsystem(unreal.LevelEditorSubsystem)
-	home = level.rsplit("/", 1)[0]
+	home, old = level.rsplit("/", 1)[0], None
+	if unreal.EditorAssetLibrary.does_asset_exist(level):		# (emptied, never deleted: a level that was open leaves its file, and no other can take its name)
+		if not levels.load_level(level):
+			raise RuntimeError("the level %s does not open" % level)
+		old = [a for a in unreal.get_editor_subsystem(unreal.EditorActorSubsystem).get_all_level_actors() if not isinstance(a, unreal.WorldSettings)]
+		others = [a.get_actor_label() for a in old if stranger(a)]
+		if others or not old:
+			raise RuntimeError("%s holds %s and was left as it is: another --level" % (level, "what no plot does (%s%s)" % (", ".join(others[:5]), " and %d more" % (len(others) - 5) if len(others) > 5 else "") if others else "no plot"))
 	if rock:
 		import slope_ground
 		with open(rock, encoding="utf-8") as f:
@@ -64,11 +80,9 @@ def make(file, level, rock=None, pictures=None):
 		wear = slope_ground.material("%s/%s/M_%s_slope" % (home, said["name"], said["name"]), said, "%s/%s" % (pictures, said["name"]), "%s/%s" % (home, said["name"]), plan.get("growth", 1.0)).path
 	else:
 		wear = ground_material(home + "/M_PlotGround").path
-	mesh = import_rock.mesh(os.path.join(os.path.dirname(os.path.abspath(file)), plan["ground"]), home + "/Grounds", "Ground_" + plan["name"], wear, 100.0, piece=False)
-	if unreal.EditorAssetLibrary.does_asset_exist(level):		# (emptied, never deleted: a level that was open leaves its file, and no other can take its name)
-		levels.load_level(level)
-		actors = unreal.get_editor_subsystem(unreal.EditorActorSubsystem)
-		actors.destroy_actors([a for a in actors.get_all_level_actors() if not isinstance(a, unreal.WorldSettings)])
+	mesh = import_rock.mesh(os.path.join(os.path.dirname(os.path.abspath(file)), plan["ground"]), home + "/Grounds", "Ground_" + plan["name"], wear, 100.0, piece=False, overwrite=overwrite)
+	if old is not None:
+		unreal.get_editor_subsystem(unreal.EditorActorSubsystem).destroy_actors(old)
 	elif not levels.new_level(level):
 		raise RuntimeError("the level %s was not made" % level)
 	stand = unreal.get_editor_subsystem(unreal.EditorActorSubsystem).spawn_actor_from_object(mesh, unreal.Vector())
@@ -111,11 +125,18 @@ def shoot(shots, out, size, looks, ev, frames, level, high=None, cost=False, hid
 	if world is None:
 		raise RuntimeError("%s is not the level that runs: it is named on the command line, before -game" % level)
 	command = lambda line: unreal.SystemLibrary.execute_console_command(world, line)
-	tagged = lambda label: unreal.GameplayStatics.get_all_actors_with_tag(world, label)[0]
+
+	def tagged(label):
+		found = unreal.GameplayStatics.get_all_actors_with_tag(world, label)
+		if not found:
+			raise RuntimeError("%s has no %s: rock_plot.py make writes it" % (level, label))
+		return found[0]
 	for line in ("DisableAllScreenMessages", "r.ScreenPercentage 100", "r.EyeAdaptation.CachedLightingPreExposure 8", *(c.replace("=", " ") for c in (more or "").split(";") if c)):		# (the light a project keeps clips above EV 12 at the engine's own 4: shade turns to black pools)
 		command(line)
 	yield
 	player = unreal.GameplayStatics.get_player_controller(world, 0)
+	if player is None:
+		raise RuntimeError("nobody plays %s: the eyes are the game's, -game on the command line" % level)
 	pawn = player.get_controlled_pawn()
 	if pawn:
 		pawn.destroy_actor()
@@ -192,7 +213,14 @@ def shoot(shots, out, size, looks, ev, frames, level, high=None, cost=False, hid
 	command("quit")
 
 
-def play(steps):
+def leave(level):
+	"""Ends the game after a fault; an open editor, where nobody plays, is left alone."""
+	world = unreal.find_object(None, "%s.%s" % (level, level.rsplit("/", 1)[1]))
+	if world is not None and unreal.GameplayStatics.get_player_controller(world, 0) is not None:
+		unreal.SystemLibrary.execute_console_command(world, "quit")
+
+
+def play(steps, level):
 	"""Plays a generator a frame at a time."""
 	unreal.EditorPythonScripting.set_keep_python_script_alive(True)
 	held = {}
@@ -204,7 +232,8 @@ def play(steps):
 		except StopIteration:
 			pass
 		except Exception as error:
-			unreal.log_error("PLOT: %s" % error)
+			unreal.log_error("PLOT: FAILED, %s: %s" % (type(error).__name__, error))
+			leave(level)
 		unreal.unregister_slate_post_tick_callback(held["tick"])
 		unreal.EditorPythonScripting.set_keep_python_script_alive(False)
 	held["tick"] = unreal.register_slate_post_tick_callback(tick)
@@ -213,10 +242,11 @@ def play(steps):
 def main():
 	args = sys.argv[1:]
 	said = {word: args.pop(args.index(word) + 1) for word in ("--level", "--only", "--size", "--sun", "--shade", "--frames", "--rock", "--pictures", "--hide", "--command") if word in args}
+	overwrite = "--overwrite" in args
 	args = [a for a in args if not a.startswith("--")]
 	level = said.get("--level", "/Game/Rocks/L_Plot")
 	if len(args) == 2 and args[0] == "make":
-		return make(args[1], level, said.get("--rock"), said.get("--pictures"))
+		return make(args[1], level, said.get("--rock"), said.get("--pictures"), overwrite)
 	if (len(args), args[:1]) not in ((3, ["eyes"]), (3, ["cost"]), (6, ["look"])):
 		raise SystemExit(__doc__)
 	high = None
@@ -224,13 +254,18 @@ def main():
 		with open(args[1], encoding="utf-8") as f:
 			plan = json.load(f)
 		high = plan.get("sun")
-		shots, out, looks = [e for e in plan["eyes"] if e["name"] in said.get("--only", e["name"]).split(",")], args[2], plan["looks_deg"]
+		names = [e["name"] for e in plan["eyes"]]
+		only = said["--only"].split(",") if "--only" in said else names
+		unknown = [name for name in only if name not in names]
+		if unknown or not only:
+			raise SystemExit("REFUSED: %s: the eyes of %s are %s" % ("no eye is called %s" % ", ".join(repr(name) for name in unknown) if unknown else "no eye to take", args[1], ", ".join(names) or "none"))
+		shots, out, looks = [e for e in plan["eyes"] if e["name"] in only], args[2], plan["looks_deg"]
 	else:
 		at, to = ([float(v) for v in a.split(",")] for a in args[3:5])
 		shots, out, looks = [{"name": args[2], "at": at, "to": to, "fov": float(args[5])}], args[1], math.degrees(math.atan2(at[1] - to[1], at[0] - to[0]))
 	out = os.path.abspath(out).replace("\\", "/")
 	os.makedirs(out, exist_ok=True)
-	play(shoot(shots, out, [int(v) for v in said.get("--size", "1920x1080").split("x")], looks, {"sun": float(said.get("--sun", 13.0)), "shade": float(said.get("--shade", 9.8))}, int(said.get("--frames", 160)), level, high, args[0] == "cost", said.get("--hide"), said.get("--command")))
+	play(shoot(shots, out, [int(v) for v in said.get("--size", "1920x1080").split("x")], looks, {"sun": float(said.get("--sun", 13.0)), "shade": float(said.get("--shade", 9.8))}, int(said.get("--frames", 160)), level, high, args[0] == "cost", said.get("--hide"), said.get("--command")), level)
 
 
 if __name__ == "__main__":

@@ -119,6 +119,10 @@ still lacks:
   of level beds does not yet, so its ladder starts again at each head.
 - **An arch from the first line.** The three arch scripts are here with a family to fill, and no
   example of a ground, of a place or of laid stories. They were played on one arch, in one ground.
+- **Guards read and tried outside the engine, not yet played in it**: `import_rock.py` over a mesh
+  that stands, and its refusal of one it did not make; `lay_wall.py`, whose old wall goes last;
+  `rock_plot.py`, which empties only a plot and ends the game after a fault. A texture that stands
+  at a picture's name is still imported over without asking.
 - **Another machine.** The cutter was played on Windows with one version of Blender. It holds
   nothing that asks for Windows, and nobody tried.
 - **Causes.** `causes.py` was tried on three made grounds and one project's coast, never on a

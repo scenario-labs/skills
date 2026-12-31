@@ -5,21 +5,21 @@ One line each: what is seen, its cause, its mend. Words in code are those of
 
 ## Shape, near
 
-| Seen                                 | Cause                                                                                                                               | Mend                                          |
-| ------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------- |
-| Modeling clay                        | Points pushed to make edges                                                                                                         | Closed blocks cut by closed bodies            |
-| Crumpled paper                       | Facets from noise                                                                                                                   | Planes of the rock, `scatter_deg` 3 to 10     |
-| Bare and dead at 3 m                 | The last round missing, or `short_within_m` too short                                                                               | Give it back near where one stands            |
-| Corduroy: upright ribs all one width | PENDING. The width is the lattice's cell; a hard step of the field, aslant to it, was eased and the ribs stayed ([caves](caves.md)) | Not found                                     |
-| Soap                                 | Every edge old                                                                                                                      | `old` lower, `round_m` lower, dial `softness` |
-| Star of splinters at a lip           | A thin lip swollen after its cut                                                                                                    | Take it off in the masses: `sliver_m`         |
-| Blisters on a face                   | A scale warped by more than its depth                                                                                               | `warp` down                                   |
-| Teeth in a row                       | A step finer than the mesh                                                                                                          | Give the step a width, or a finer `edge`      |
-| A post alone between two hollows     | One leaf left standing                                                                                                              | `leaves.stands` down                          |
-| Square hole in an even face          | A body with a rim all round                                                                                                         | `rim` 3, `even` 0 for blocks                  |
-| A slit and a blade                   | A cutter's side leans into the rock                                                                                                 | Turn its normal away from the open side       |
-| Flicker between two blocks           | Two faces in one plane                                                                                                              | `set_back_m` 0.08; the one-plane test         |
-| Sky through a joint                  | No lap, or no back                                                                                                                  | `lap_m`, `core_m`                             |
+| Seen                                  | Cause                                                                                                                                                                | Mend                                                                                                                                                 |
+| ------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Modeling clay                         | Points pushed to make edges                                                                                                                                          | Closed blocks cut by closed bodies                                                                                                                   |
+| Crumpled paper                        | Facets from noise                                                                                                                                                    | Planes of the rock, `scatter_deg` 3 to 10                                                                                                            |
+| Bare and dead at 3 m                  | The last round missing, or `short_within_m` too short                                                                                                                | Give it back near where one stands                                                                                                                   |
+| Corduroy: upright ribs at one spacing | The lattice reads a curved field as straight lines: a rib every cell / slope, 0.43 m on a cell of 0.22. A hard step of the field aslant of the lattice does the same | Bring each point of the skin on to the field itself before it is eased; bound the step ([caves](caves.md)). Gone offline (O), not seen in the engine |
+| Soap                                  | Every edge old                                                                                                                                                       | `old` lower, `round_m` lower, dial `softness`                                                                                                        |
+| Star of splinters at a lip            | A thin lip swollen after its cut                                                                                                                                     | Take it off in the masses: `sliver_m`                                                                                                                |
+| Blisters on a face                    | A scale warped by more than its depth                                                                                                                                | `warp` down                                                                                                                                          |
+| Teeth in a row                        | A step finer than the mesh                                                                                                                                           | Give the step a width, or a finer `edge`                                                                                                             |
+| A post alone between two hollows      | One leaf left standing                                                                                                                                               | `leaves.stands` down                                                                                                                                 |
+| Square hole in an even face           | A body with a rim all round                                                                                                                                          | `rim` 3, `even` 0 for blocks                                                                                                                         |
+| A slit and a blade                    | A cutter's side leans into the rock                                                                                                                                  | Turn its normal away from the open side                                                                                                              |
+| Flicker between two blocks            | Two faces in one plane                                                                                                                                               | `set_back_m` 0.08; the one-plane test                                                                                                                |
+| Sky through a joint                   | No lap, or no back                                                                                                                                                   | `lap_m`, `core_m`                                                                                                                                    |
 
 ## Shape, far
 
@@ -59,18 +59,18 @@ One line each: what is seen, its cause, its mend. Words in code are those of
 
 ## Matter
 
-| Seen                              | Cause                                  | Mend                                             |
-| --------------------------------- | -------------------------------------- | ------------------------------------------------ |
-| Plaster                           | A gray photograph with a tint          | A photograph with water, iron and age in it      |
-| Beds that cross leaning sheets    | A photograph of level beds             | A blank face; bands told by the sheets           |
-| Violet and green stripes          | Bands of tone too short and strong     | Longer (26 m) and half as strong                 |
-| The same mark every two meters    | A form in the fracture picture         | Remove its wide hollows                          |
-| Smeared streaks on a side         | A photograph drawn out                 | Another window for that face; `stretch_most` 1.4 |
-| Black roofs                       | "Neutral" chosen in the file's numbers | Compare in linear light                          |
-| Navy shade                        | A bluish tint on the rock              | Remove it: the sky does it                       |
-| Brown fur under a lip             | Ochre told by points 12 cm apart       | `roof_ochre` down                                |
-| Dark gray heap under a white wall | The stones wear another material       | The wall's own                                   |
-| Soft light on sharp edges         | Normals computed again at import       | Keep the file's normals                          |
+| Seen                                                                       | Cause                                  | Mend                                             |
+| -------------------------------------------------------------------------- | -------------------------------------- | ------------------------------------------------ |
+| Plaster                                                                    | A gray photograph with a tint          | A photograph with water, iron and age in it      |
+| Beds that cross leaning sheets                                             | A photograph of level beds             | A blank face; bands told by the sheets           |
+| Violet and green stripes                                                   | Bands of tone too short and strong     | Longer (26 m) and half as strong                 |
+| The same mark every two meters                                             | A form in the fracture picture         | Remove its wide hollows                          |
+| Smeared streaks on a side, by a material that reads the mesh's coordinates | A photograph drawn out                 | Another window for that face; `stretch_most` 1.4 |
+| Black roofs                                                                | "Neutral" chosen in the file's numbers | Compare in linear light                          |
+| Navy shade                                                                 | A bluish tint on the rock              | Remove it: the sky does it                       |
+| Brown fur under a lip                                                      | Ochre told by points 12 cm apart       | `roof_ochre` down                                |
+| Dark gray heap under a white wall                                          | The stones wear another material       | The wall's own                                   |
+| Soft light on sharp edges                                                  | Normals computed again at import       | Keep the file's normals                          |
 
 ## Wall and cost
 

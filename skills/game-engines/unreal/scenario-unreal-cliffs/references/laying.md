@@ -300,11 +300,13 @@ distance where the ground can be stood on.
 
 The planner then clads what those eyes see (`clothe_rounds`): a story where the bare place is as
 large as one, else a block, its face before the most forward of the ground, its head over the
-highest. Six rounds took two thirds of it away, the last three almost nothing (O, 190 walls: 3.1% of
-the whole still bare, 12 walls refused). More than half of what stays is within 4 m of a way, on the
-bank the way is cut in. Letting the pieces stand as near as the bank does changed 1% of it: that is
-not the cause, and the cause is not known. Seven stories still hang, though those that hung were to
-be taken away before the cladding: ask it again after.
+highest. It asks the bearing too: where no piece was cut for the way the hill falls, the place stays
+bare and the planner says which bearing to cut. Six rounds took two thirds of it away, the last
+three almost nothing (O, 190 walls: 3.1% of the whole still bare, 12 walls refused). More than half
+of what stays is within 4 m of a way, on the bank the way is cut in. Letting the pieces stand as
+near as the bank does changed 1% of it: that is not the cause, and the cause is not known. Seven
+stories still hang, though those that hung were to be taken away before the cladding: ask it again
+after.
 
 **What it takes** (O): 3.3 GB and 90 s for 33,600 pieces and 473 eyes. The first writing placed
 every skin in the world at once and took 63. It says what it will need before it starts and refuses

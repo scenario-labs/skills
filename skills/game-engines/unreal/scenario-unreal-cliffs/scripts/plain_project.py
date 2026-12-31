@@ -1,9 +1,10 @@
 """An empty Unreal 5.9 project, content only, to try a rock in before it enters a game.
 
-	python plain_project.py <folder> [<name>]		(system Python; then unreal/*.py are played in it: the line it prints)
+	python plain_project.py <folder> [<name>] [--overwrite]		(system Python; then unreal/*.py are played in it: the line it prints)
 
 WRITES		<name>.uproject, Config/DefaultEngine.ini (Lumen by ray tracing, virtual shadow maps, Nanite, shader model 6, a luminance range that holds the sun), an empty Content. 60 KB; the first start fills
-			some hundred MB of its own cache, and shaders take their minutes once a machine."""
+			some hundred MB of its own cache, and shaders take their minutes once a machine.
+REFUSED		a folder that holds a project, or a Config/DefaultEngine.ini: nothing is written there. --overwrite writes both files again, and what they said is lost."""
 import json
 import os
 import sys
@@ -39,10 +40,14 @@ r.EyeAdaptation.CachedLightingPreExposure=8
 
 
 def main():
-	if len(sys.argv) < 2:
+	args = [a for a in sys.argv[1:] if a != "--overwrite"]
+	if len(args) not in (1, 2) or any(a.startswith("--") for a in args):
 		sys.exit(__doc__)
-	folder = os.path.abspath(sys.argv[1]).replace("\\", "/")
-	name = sys.argv[2] if len(sys.argv) > 2 else "RockTrial"
+	folder = os.path.abspath(args[0]).replace("\\", "/")
+	name = args[1] if len(args) > 1 else "RockTrial"
+	there = [f for f in (os.listdir(folder) if os.path.isdir(folder) else []) if f.lower().endswith(".uproject")] + [f for f in ("Config/DefaultEngine.ini",) if os.path.exists(folder + "/" + f)]
+	if there and "--overwrite" not in sys.argv:
+		sys.exit("REFUSED: %s holds %s, and nothing was written: name an empty folder, or say --overwrite" % (folder, " and ".join(there)))
 	for part in ("Config", "Content"):
 		os.makedirs(folder + "/" + part, exist_ok=True)
 	with open("%s/%s.uproject" % (folder, name), "w", encoding="utf-8", newline="\n") as f:

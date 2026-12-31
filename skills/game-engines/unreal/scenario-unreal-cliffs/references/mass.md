@@ -170,7 +170,10 @@ was tried. The reader of causes asks within this bound, so a hollow it sized is 
 lip, the hollow and the pool for who lays, wets and plants. Nobody writes those masses by hand: two
 falls given to it came out as two different rocks of one kind. What the place gives: `lip`,
 `wide_m`, `pool`, `blocks`, and two words of its own: **`bank_m`**, the level of the ground beside
-the lip, and for a hollow **`head_m`**, the level of the wall's head. The beds are the rock's file.
+the lip, and for a hollow **`head_m`**, the level of the wall's head, **`wide_m`**, how wide it
+opens, and for an alcove or a brow **`floor_m`**, the level one walks on. What is missing is asked
+by its name; the depth, and the floor of a notch, are read in the list. The beds are the rock's
+file.
 
 | Part    | The rule                                                                                                                                                                                                                                                                                                                                                                                   |
 | ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
