@@ -373,7 +373,7 @@
     },
     {
       "name": "scenario-happywan-films",
-      "description": "Use when making a long single-pass video, short film, animation, or music video with Alibaba's HappyWan or HappyWan Prime on Scenario via MCP: 15 to 45 second multi-shot clips with native sound and dialogue, many reference images, a blockout or playblast as video reference, a song as audio reference, a person or vehicle swap by video edit, or reviewing a result for its known limits. Keywords: HappyWan, Happy Wan, long-form, R2V, V2V, timed shot script.",
+      "description": "Use when making a long single-pass video, short film, animation, or music video with Alibaba's HappyWan or HappyWan Prime on Scenario via MCP: one pass of up to 45 seconds, multi-shot, with native sound and dialogue, many reference images, a blockout or playblast as video reference, a song as audio reference, a person or vehicle swap by video edit, or reviewing a result for its known limits. Keywords: HappyWan, Happy Wan, long-form, R2V, V2V, timed shot script.",
       "group": "Video and audio",
       "path": "skills/scenario-happywan-films",
       "expert": false,

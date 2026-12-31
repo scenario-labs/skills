@@ -51,6 +51,7 @@ Render times, several jobs overlapping, so a range and not a benchmark:
 | 30 s, 10 images and a song        | standard | 64              |
 | 35 s, 10 images, a video, 3 audio | standard | failed after 83 |
 | 35 s, the same inputs             | Prime    | 22              |
+| 45 s, first frame only            | Prime    | 11              |
 | 30 s, 7 images                    | Prime    | 10              |
 | 10 s at 480P, 2 images            | Prime    | 3               |
 
@@ -99,10 +100,19 @@ Two more Prime films, reviewed the same way, supplied the facing, setup, and add
   leaving a 2.5 second hold. The fox gained a mouth, nose, arms, and legs for the actions it was
   given, and a door described only in words gained a knob.
 
+- **45 second comedy, Prime, 1080P, 3:4, one photo as `image`, no references.** It opened on the
+  photo. Ten timed beats and nine short lines of Japanese came back in order, and a transcription
+  matched the script. One man, one giant statue, and a small statue added at second 38 kept their
+  count and design to the last frame. One prop slip: a bag hung on the man's chest while both hands
+  were up.
+
 ## 3. Limits to plan around
 
-- **Object permanence past 30 seconds.** No missing or doubled characters in the clips of 20 and 30
-  seconds; both problems in both clips of 45.
+- **Continuity past 30 seconds may slip.** The first two 45 second stories lost or doubled a
+  character or a prop, and followed every beat. That is two films, one take each, on the standard
+  member, reviewed at one frame per second. One 45 second film on Prime kept its cast to the end.
+  Treat it as a risk to check, not a confirmed limit. No missing or doubled characters in the clips
+  of 20 and 30 seconds. The body's IF and THEN list says what to do when it happens.
 - **Short clips run fast.** At 10 seconds, beats came early and left a hold at the end.
 - **Actions win over the design lock.** A part the action needs is added, however the prompt forbids
   it.
@@ -154,9 +164,8 @@ ffmpeg -i ref.png -i out.mp4 -filter_complex "[1:v]trim=start=9,scale=-2:480[f];
 
 ## 5. Not tested
 
-- `auto`, text-only generation, first and last frame, `extend`, Smart duration.
-- 480P beyond flat shapes, 4K and HDR on Prime, 3:4, more than ten images, more than one reference
-  video.
+- Text-only generation, a last frame, `extend`, Smart duration.
+- 480P beyond flat shapes, 4K and HDR on Prime, more than ten images, more than one reference video.
 - Voice references with one speaker, on either member. A song on Prime.
 - Rule 3 of [prompting.md](prompting.md); rules 1 and 2 ran once, in the paper-cut test.
 - The same prompt on both members, or against another video family.

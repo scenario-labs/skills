@@ -1,6 +1,6 @@
 ---
 name: scenario-happywan-films
-description: "Use when making a long single-pass video, short film, animation, or music video with Alibaba's HappyWan or HappyWan Prime on Scenario via MCP: 15 to 45 second multi-shot clips with native sound and dialogue, many reference images, a blockout or playblast as video reference, a song as audio reference, a person or vehicle swap by video edit, or reviewing a result for its known limits. Keywords: HappyWan, Happy Wan, long-form, R2V, V2V, timed shot script."
+description: "Use when making a long single-pass video, short film, animation, or music video with Alibaba's HappyWan or HappyWan Prime on Scenario via MCP: one pass of up to 45 seconds, multi-shot, with native sound and dialogue, many reference images, a blockout or playblast as video reference, a song as audio reference, a person or vehicle swap by video edit, or reviewing a result for its known limits. Keywords: HappyWan, Happy Wan, long-form, R2V, V2V, timed shot script."
 license: MIT
 ---
 
@@ -8,15 +8,15 @@ license: MIT
 
 ## Overview
 
-HappyWan generates up to 45 seconds in one pass, with sound, from text plus up to 50 reference
+HappyWan generates 2 to 45 seconds in one pass, with sound, from text plus up to 50 reference
 images, 10 videos, and 10 audio clips (caps at authoring time: read them off `model_schema_get`).
 This skill is for long-format work on that family: short films, animation, and music videos written
 as one timed script. It teaches the prompt that works, what each reference type controls, and the
 limits to plan around. The other Wan members belong to the Wan skill.
 
-Every claim here comes from eleven films of 20 to 45 seconds, two later Prime films, and one 10
-second test, all from authoring time. [references/limitations.md](references/limitations.md) holds
-the evidence.
+Every claim here comes from eleven films of 20 to 45 seconds, two later Prime films, one 10 second
+test, and one 45 second Prime film, all from authoring time.
+[references/limitations.md](references/limitations.md) holds the evidence.
 
 Connection and the core generation loop: see the `scenario` skill in this repo. Assembly and
 lip-sync: `scenario-video`. Voices and music: `scenario-audio`. Reference images that hold a
@@ -61,21 +61,48 @@ standard member, cheaper and slower, and Prime, faster and dearer, with 4K and H
 
 ### How long, and with which member
 
-- Aim for 15 to 30 seconds per generation. Clips of 20 and 30 seconds held their cast and props.
+- **Range**: 2 to 45 seconds in one generation, on both members, as of December 31, 2026. Read the
+  current cap off `duration` in `model_schema_get`.
+- **Default**: one pass at the length the user asked for, up to 45 seconds. One prompt scripts all
+  the cuts, and the film gets one continuous soundtrack. Never split a request that fits the cap
+  because of its length alone.
+- **Shorter clips are a choice, not a limit.** Use 15 or 30 seconds, or any length in the range,
+  when:
+  - the user asks for that length, or wants separate cuts to edit;
+  - the film runs past 45 seconds;
+  - each part needs its own medium or its own references;
+  - a defect came back after a rerun (see the next section).
+- **Past second 30, continuity may slip.** This is a risk to check, not a confirmed limit. Two 45
+  second stories on the standard member lost or doubled a character or a prop. A 45 second story on
+  Prime kept its cast to the last frame. All three followed every beat, one take each. Lower the
+  risk with a small cast, few locations, and each prop's state named in the beat that shows it.
+- A blockout video can carry the staging of a long pass: a 35 second film held up that way.
 - A 10 second clip held its cast, but every beat landed 1 to 2 seconds early and left a 2.5 second
   hold. Under 15 seconds, give the last beat an action that fills it, or trim the hold afterwards.
-- Both 45 second stories followed every beat but lost object permanence: openings vanished and
-  returned, puppets changed places, copies of the heroine appeared.
-- For a longer story, write two or three clips of 15 to 20 seconds on the same references and join
-  them (`scenario-video`), or let a blockout video carry the staging: a 35 second film held up that
-  way.
-- Split into equal clips. Repeat the references block, the cast rule, and the light paragraph word
-  for word in each, and open each clip on the state the last one ended on. Joined clips are untested
-  here, so check the cut.
+- When you do split, use equal clips and join them (`scenario-video`). Repeat the references block,
+  the cast rule, and the light paragraph word for word in each, and open each clip on the state the
+  last one ended on. Joined clips are untested here, so check the cut.
 - A subject seen in more than one clip needs its own image: make one first (`scenario-consistency`).
   A subject described only in words is untested across clips.
 - Pick Prime when the job must finish or carries a video plus audio references. On release day the
   standard member dropped several long jobs after 80 minutes or more.
+
+### If a long pass comes back with a defect
+
+Check the whole pass, and the part after second 30 twice. No defect: keep the single take.
+Unattended, a rerun, edit, or extension is billed: start it only inside the budget or count, else
+report the defect and the price.
+
+- **If a character doubles, merges, or vanishes**, then write the exact cast count into that beat
+  and rerun at the same length.
+- **If a prop or an opening changes state**, then name its state in every beat that shows it and
+  rerun. On a reference job, also give it its own image.
+- **If one detail is wrong and the rest is good**, then try `taskType: "edit"` on the finished clip
+  instead of a new take. Untested here for this repair. The source seconds are billed too, so
+  `dry_run` it: it can cost more than a rerun.
+- **If only the ending is wrong**, then trim before the defect and continue with
+  `taskType: "extend"`. Untested here for this repair.
+- **If the same defect returns after a rerun**, then split the film at a scene change.
 
 ### What each reference controls
 
@@ -141,7 +168,9 @@ The full prompt pattern, the three lock rules, and five prompts that ran:
 
 ## Common mistakes
 
-- Writing a 45 second story as one generation and expecting the cast to hold past second 30.
+- Splitting a film of 45 seconds or less into short clips by default. The model takes the full
+  length in one pass.
+- Delivering a 45 second pass without checking the cast and props past second 30.
 - Expecting a character to change medium with the world: the reference image decides it.
 - Promising lip-sync to a supplied song, or exact voices from audio references.
 - Hanging the story on a number changing on screen. A counter ticked up, but lives never dropped and
