@@ -27,15 +27,14 @@ tested fix: check the first output.
   that side when one exists, and check each view.
 - **Gaze when combining references**: in one three-reference test, the man looked at the camera
   instead of to the left as asked. Give the gaze its own sentence, then check it. If a rerun misses
-  too, 3.0 and 3.0 Pro, legacy but still running, both got it right in that test.
+  too, 3.0 and 3.0 Pro both got it right in that test.
 
 ## Against 3.0 and 3.0 Pro
 
-Both are legacy: 3.5 supersedes them. The three ran the same prompts at the same size, one image
-each: a cover full of text, a portrait, six changes in one prompt, and the three-reference picture
-above. 3.5 did as well or better on the first three, and missed the gaze on the last. One image per
-prompt is a small sample: when the output matters and the budget covers it, run your own input on
-two versions.
+The three ran the same prompts at the same size, one image each: a cover full of text, a portrait,
+six changes in one prompt, and the three-reference picture above. 3.5 did as well or better on the
+first three, and missed the gaze on the last. One image per prompt is a small sample: when the
+output matters and the budget covers it, run your own input on two versions.
 
 Price order moves with the inputs, so `dry_run` the exact payload. In testing, 3.5 cost less than
 3.0 from text alone, the same at 1K with three references, and more at 2K with three. It cost less

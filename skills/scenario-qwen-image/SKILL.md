@@ -11,7 +11,7 @@ license: MIT
 Qwen is Alibaba's image family on Scenario. Four lines are in use, and each does a different job:
 
 - Qwen Image generates from a prompt and edits or combines reference images: up to 10 on 3.5, up to
-  three on 3.0 and 3.0 Pro, which are legacy.
+  three on 3.0 and 3.0 Pro.
 - Qwen Edit only edits. It takes one or several images, trained LoRAs, a seed, steps, and guidance.
 - Qwen Edit Multiangle re-renders one image from a camera position given as numbers. It has no
   prompt.
@@ -63,12 +63,13 @@ The input combination picks the job:
 | Repeatable take from a fixed seed      | Qwen Image 3.5 or Qwen Edit, `seed`                              |
 
 Start on Qwen Image 3.5: in side-by-side tests on text, a portrait, and editing, one image per
-prompt, it did as well as or better than 3.0 and 3.0 Pro. Those two share one schema and still run,
-for saved work that depends on them. Qwen Edit requires an image.
+prompt, it did as well as or better than 3.0 and 3.0 Pro. Those two share one schema, which does not
+state what Pro adds. When the output matters and the budget or count covers it, run two versions on
+the same input. Qwen Edit requires an image.
 
 | Replaced member                | Use instead        |
 | ------------------------------ | ------------------ |
-| Qwen Image, 2512, 3.0, 3.0 Pro | Qwen Image 3.5     |
+| Qwen Image, Qwen Image 2512    | current Qwen Image |
 | Qwen Edit Plus, Qwen Edit 2509 | current Qwen Edit  |
 | Qwen Edit Multi-Angle          | current Multiangle |
 
@@ -105,6 +106,8 @@ On any Qwen Image version, draft at a 1K size, then finish at the matching 2K si
 - `size` presets, 1K: `1024*1024`, `1344*768`, `1152*864`, `1216*832`, and their portrait twins. 2K:
   `2048*2048`, `2688*1536`, `2368*1728`, and twins. The 3:2 pair has no 2K twin. `2368*1728` is 1.37
   to 1: crop it to 2304 by 1728 for a true 4:3.
+- On 3.0 Pro, `size` carries `cost_impact`: up to about 1.5 MP bills as 1K, larger as 2K. On 3.0 it
+  does not. `images` and `numOutputs` carry it on both.
 - Raise the size first when hands, faces, held objects, or small text fail.
 
 `promptExtend` is on by default and rewrites the prompt. Leave it on for a short prompt. Turn it off
@@ -185,8 +188,9 @@ Unattended, only inside the task's budget or count; otherwise report both prices
 3. `upload_asset` the scene (4:3) and the product photo (see the `scenario` skill).
 4. `model_run` on the chosen id with `dry_run=true` and
    `parameters={"prompt": "Replace the kettle on the counter in image 1 with the teapot from image 2. Keep the teapot's shape, color, and pattern exactly as in image 2, at the size of the kettle. Match the light and shadows of image 1. Keep the counter, the window, the other objects, and the camera unchanged. No extra objects, no added text, no logo.", "images": ["asset_scene", "asset_product"], "consistentEdit": true, "size": "1152*864", "promptExtend": false, "numOutputs": 2}`.
-   Read `creativeUnitsCost`. Unattended, run only inside a budget or count the task states;
-   otherwise report the price and stop.
+   On 3.0 or 3.0 Pro, drop `consistentEdit` and rely on the keep list in the prompt. Read
+   `creativeUnitsCost`. Unattended, run only inside a budget or count the task states; otherwise
+   report the price and stop.
 5. Run it with `wait=false`, then `jobs_wait` on the job id, re-called with `pending_job_ids` on
    timeout. Never send a second `model_run` for the same take.
 6. `asset_display` the takes next to both sources. Check the product's pattern, its scale, and the
