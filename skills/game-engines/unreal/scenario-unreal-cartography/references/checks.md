@@ -354,8 +354,11 @@ took under two. It is worth something only if it says what the whole would say.
   clump of late feet may be the grain of a coarse drawing; one nobody leaves is not, and is told
   with its place.** _Born from:_ a judge at 4 m that left out clumps under 64 m2, the feet that
   never climb back with the merely late ones. It said "holds" over 64 m2 in all, in several small
-  clumps, that nobody could leave. That judge is not mended yet: read the longest way back beside
-  its verdict. The ground was, on paper: 100 s at worst, every cell counted.
+  clumps, that nobody could leave. Since, late is still forgiven under that size, never coming back
+  is not, at any size. Most of those clumps were cracks of the rock, where one comes to rest between
+  two walls. The tile's drawing fills such a crack with stones, so the paper fills it too: under 900
+  m2, no higher than its own way out, nothing built and no way or water touched. _Gave_, on paper,
+  over twelve zones: 73 cracks filled, 17,712 m2; 6 wider hollows stay, each with its reason.
 - **"Holds" lasts until a neighbor's form changes.** The ways of a whole front move with it: judge
   both sides again. _Born from:_ a zone that held at one hour, and broke in two places, 43 feet,
   once its other neighbor's form came in. Two neighbors judged so, each with the other's new form,
