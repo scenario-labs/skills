@@ -58,10 +58,12 @@ it. For a whole place:
 1. The dearest eyes: the whole; in the wood; near the fall or the steam; at night by the lamps.
 2. Still, then moving, then with what falls from the sky.
 3. **A part's price is the time with it less the time without it, on what it loads**: the game's
-   thread, the drawing thread or the card (`stat unit` gives each), between two equal readings. The
-   frame follows the slowest of them: with the game's thread at 18 ms and the card at 12, a part
-   that takes 4 ms of the card moves the frame by nothing. It is what the part adds here, beside the
-   others, not a price for everywhere. Take parts away by tag.
+   thread, the drawing thread or the card, between two equal readings. `stat unit` says which is the
+   slowest; the card's own work is read by pass (`stat gpu`, or a profile of the frame), for its
+   time in `stat unit` may hold a wait for the others. The frame follows the slowest of them: with
+   the game's thread at 18 ms and the card at 12, a part that takes 4 ms of the card moves the frame
+   by nothing. It is what the part adds here, beside the others, not a price for everywhere. Take
+   parts away by tag.
 4. Write card, size, eye, hour, what moves.
 
 ## When it is passed
