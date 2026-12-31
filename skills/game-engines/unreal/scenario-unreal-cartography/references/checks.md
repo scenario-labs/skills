@@ -331,9 +331,11 @@ took under two. It is worth something only if it says what the whole would say.
 - **A thing counts for a rule once it shows what makes it one, by ids that exist**, never by its
   name. _Born from:_ refuges with a name and nothing in them, which held the rule of distance. In 21
   regions of 27, none counted any more.
-- **Mends made region after region do not depend on their order.** One made first, from a weaker
-  cause, takes nothing from a stronger one beside it. The proof is the file: the same bytes with 3
-  processes and with 8.
+- **Of two mends that meet, the stronger cause stands, whichever is made first.** One made first,
+  from a weaker cause, takes nothing from a stronger one beside it. Make the regions in one fixed
+  order, and prove two things apart. The number of processes changes nothing: the same bytes with 3
+  and with 8 (done). The order changes no winner: two mends that overlap, made in both orders (to
+  do, not yet run).
 
 ## Checks that do not exist
 
