@@ -3,7 +3,7 @@
 E, O, S, K, C: as in the [entry page](../SKILL.md).
 
 Fields fixed with the other skills: scenario-unreal-environment, page `contracts`. When the two
-pages differ, that one is right.
+pages differ, that one is right; where it is not installed, this one holds.
 
 **Axes: `[north, east, up]` in all that water writes**, meters, said at the head of each file. The
 map writes `[east, north, up]`: turn it once, on reading. In the engine X = 100 x north, Y = 100 x
