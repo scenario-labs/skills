@@ -43,6 +43,12 @@ resource, a view, a way through that is a moment. The check lists the cells with
 a purpose, or ground nobody crosses, never a prop dropped in the middle. _Reason:_ what empties a
 large world is not the distance between great places but the nothing between them.
 
+- **A cell two regions share is asked of both, and served by each in its own part.** Left to the
+  other, it is judged empty twice and filled by nobody. _Born from:_ one region's cells along two
+  such borders, none served; seven small scenes made for that edge filled them, on paper.
+- **A scene that cannot be made says so.** Its kit lacks a piece, and it is left out: in silence, 14
+  scenes of 45 were missing and their cells stayed empty.
+
 **N5. A web of ways, of three ranks.** Road, lane, path. Nine tenths of the ground within about 200
 m of one. Ways turn round the masses and bend at them. One comes back by another way than one went;
 a dead end ends on something that pays. A great place has its own small web inside.

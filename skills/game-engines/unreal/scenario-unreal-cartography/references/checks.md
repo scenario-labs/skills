@@ -357,6 +357,13 @@ took under two. It is worth something only if it says what the whole would say.
   first line. The same for a ground **older than the form it judges**: enemies' groups held on it
   with no fault, and three stood on slopes too steep once the true heights were read. The pictures
   were new; the heights beside them were not.
+- **A drawing and the file that names it are put in place together.** One tile kept its old ground
+  without a word: its drawing alone had been put in, and the generator, which knows a tile by its
+  file, answered "the same" in 3 s. Refuse a pair that is not of one another, and let each
+  generation print its height map's sum before and after, and how far it stands from the drawing.
+- **A tile may be refused for its neighbor's old ground.** The message names the tile being made,
+  and the stale one lies beside it. Read the heights of all the tiles at that corner before this
+  one's own numbers.
 - **A judge that forgives a small share still gives the worst.** "Holds" for nine tenths says
   nothing of a few feet that never climb back: print the share, the worst, and its spot. **A small
   clump of late feet may be the grain of a coarse drawing; one nobody leaves is not, and is told
@@ -373,10 +380,14 @@ took under two. It is worth something only if it says what the whole would say.
   both sides again. _Born from:_ a zone that held at one hour, and broke in two places, 43 feet,
   once its other neighbor's form came in. Two neighbors judged so, each with the other's new form,
   went from over 300 s at worst to 39 and 108 s, on paper. Late feet at the edge of one window are
-  the neighbor's to confirm before they are mended.
+  the neighbor's to confirm before they are mended. **Each passage asked for is tried again too**:
+  one was asked for a hole the neighbor's new foot had filled, and that dead ask alone broke its
+  zone. The hole gone, the ask is taken out.
 - **After the last change of form, ask the slope under every group again**: 8 groups stood on slopes
-  once rocks had been added for a view. A scene placed on the map keeps its own radius and 8 m from
-  a tile's edge, or the laying refuses it.
+  once rocks had been added for a view. Ask it on the ground that holds **every** later stage, the
+  ways back up included: a finer picture of the form may have none of them. _Gave:_ four groups on
+  17 to 23 degrees, for 15 at most, moved before anything was laid. A scene placed on the map keeps
+  its own radius and 8 m from a tile's edge, or the laying refuses it.
 - **A mend is judged on the whole of both regions, never at its spot.** One gap closed may send the
   fall elsewhere.
 

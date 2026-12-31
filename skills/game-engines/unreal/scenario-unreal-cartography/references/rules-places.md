@@ -83,7 +83,9 @@ for a rim at 92 m that stood on a ledge at 37 m, with no fault reported.
 the room, never the room's name or its height. A view promised in a text is checked by a line of
 sight on the ground, from several spots where a player stands, and opened by a valley that has its
 own cause. _Born from:_ a landmark 1.1 km away, seen from two spots at a shelf's edge and hidden by
-2 m of that edge from two others a little further back.
+2 m of that edge from two others a little further back. Measure it again after each change of form,
+in meters over or under the line: one was 3 m short, and clears by 3.4 m since (on a trial's
+ground).
 
 **A view opened through rock leaves standing the rock beside it.** _Reason:_ cut down to the rock's
 foot, it leaves a ditch under the edge of the place one looks from, and who falls there stays. _Born

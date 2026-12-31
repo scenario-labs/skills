@@ -152,6 +152,17 @@ cut afterwards in a finished ground is lost at the next drawing.
 - **No even step, no two alike in sight of one another.**
 - **No cause near: no passage.** The place is said, and its map is mended: a bed named, a valley led
   to the rim.
+- **A long way back is first asked at the edge one falls from**, not where one lands: that ground
+  may take no walkable line at all. _Born from:_ 437 late feet that came from two short edges of one
+  ridge; a line of standing rock along each took them away. With one foot raised as well (next),
+  that zone went from 236 s at worst to 107, nine tenths from 153 to 34, on paper.
+- **The foot of a face and the stair beside it are one height.** _Born from:_ scree that lay 40 m
+  under the stair it touched, so that one walked down and round to reach it. Led up to it, 158 s
+  became 107, on paper.
+- **A gorge one leaves too slowly may be the water's own trench.** Read the river's section before a
+  way is asked for ([W16](rules-water.md#steps-where-the-bank-asks)). _Gave_, on one generated tile:
+  133 s to 60 by the brook's steps alone, and the gully already asked for there was then walked as
+  it stood.
 - **A dry bed that reaches the sea is sawn down to it.** The water that cut the bed cut its mouth
   too, and a swimmer sees where to go. _Gave_, with the form drawn round three such mouths: longest
   swim 98 s to 86, nine tenths back up 82 s to 56.
