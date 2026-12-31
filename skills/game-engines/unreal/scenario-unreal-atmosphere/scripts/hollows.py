@@ -38,6 +38,14 @@ def reach(rule, step):
 	return math.ceil(rule["round_m"] / step) + int(4 * rule["soften_m"] / step + 0.5) + 1
 
 
+def every_cells(wide, near):
+	"""Cells from a sample to the next: the number nearest to `near` that divides the square's width, so that both its edges are read."""
+	fits = [k for k in range(max(math.ceil(near / 2), 1), max(int(near * 2), 1) + 1) if wide > 0 and wide % k == 0]
+	if not fits:
+		raise SystemExit("the square is %d cells wide without its margins, and no step of %g to %g cells divides it: its far edge would not be read. Give squares of another width (a power of two is easy)" % (wide, max(math.ceil(near / 2), 1), max(int(near * 2), 1)))
+	return min(fits, key=lambda k: abs(k - near))
+
+
 def hollows(z, wood, step, margin, rule):
 	"""z, wood: samples every step metres, the margin's cells included."""
 	pad, far = reach(rule, step), math.ceil(rule["round_m"] / step)
@@ -79,15 +87,16 @@ def main():
 		raise SystemExit("%s exists: name another file, or say --overwrite" % a.out)
 	with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "rules.json"), encoding="utf-8") as f:
 		rule = json.load(f)["ground"]
-	k = max(round(rule["read_m"] / a.cell), 1)
-	beside, wanted = round(a.margin / a.cell), reach(rule, k * a.cell)
+	beside, high = round(a.margin / a.cell), picture(a.height, a.axes)
+	if high.ndim != 2 or high.shape[0] != high.shape[1]:
+		raise SystemExit("a square picture of one channel is wanted: cut the land in squares")
+	k = every_cells(high.shape[0] - 1 - 2 * beside, rule["read_m"] / a.cell)
+	wanted = reach(rule, k * a.cell)
 	if a.margin and beside // k < wanted:
 		raise SystemExit("--margin %g is too little: an edge reads %g m of the neighbours. Give the picture that much, or leave --margin out for a square alone" % (a.margin, wanted * k * a.cell))
 	# the samples are counted from the square's own edge, which its neighbour counts from too
 	first = beside % k
-	z = np.maximum(picture(a.height, a.axes)[first::k, first::k].astype(np.float32) * a.unit + a.zero, a.sea)
-	if z.shape[0] != z.shape[1]:
-		raise SystemExit("a square picture is wanted: cut the land in squares")
+	z = np.maximum(high[first::k, first::k].astype(np.float32) * a.unit + a.zero, a.sea)
 	wood = nd.uniform_filter(picture(a.wood, a.axes).astype(np.float32) / 255, k)[first::k, first::k] if a.wood else np.zeros_like(z)
 	out = hollows(z, wood, k * a.cell, beside // k, rule)
 	with open(a.out, "w" if a.overwrite else "x", encoding="utf-8", newline="\n") as f:
