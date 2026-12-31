@@ -381,8 +381,8 @@ took under two. It is worth something only if it says what the whole would say.
   once its other neighbor's form came in. Two neighbors judged so, each with the other's new form,
   went from over 300 s at worst to 39 and 108 s, on paper. Late feet at the edge of one window are
   the neighbor's to confirm before they are mended. **Each passage asked for is tried again too**:
-  one was asked for a hole the neighbor's new foot had filled, and that dead ask alone broke its
-  zone. The hole gone, the ask is taken out.
+  one was asked for a hole the neighbor's new foot had filled, and that dead ask broke its zone. The
+  hole gone, the ask is taken out.
 - **After the last change of form, ask the slope under every group again**: 8 groups stood on slopes
   once rocks had been added for a view. Ask it on the ground that holds **every** later stage, the
   ways back up included: a finer picture of the form may have none of them. _Gave:_ four groups on
