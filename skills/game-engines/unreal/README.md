@@ -83,8 +83,6 @@ them. Start with the lead skill, `scenario-unreal-expert`.
   (369 pieces). That test did not cover framed walls, the other roof coverings or frame time; the
   other engine proof is the author's own trial levels and sites. The 5.9.0 pass above does not cover
   it.
-- `scenario-unreal-ruins` ships a method and four sample settings, no script. Breaks and growth
-  stood in Unreal Engine 5.9 on a church and a stable yard.
 
 ## Requirements
 
