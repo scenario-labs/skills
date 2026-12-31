@@ -5,8 +5,9 @@ cut, colored, laid and judged is not here: scenario-unreal-cliffs. What _project
 [`rules.md`](rules.md).
 
 **Status.** One project keeps these words for two sea fronts, and drew their ground from them. Its
-ways back up were found by a tool for 27 zones, on paper: 206 of them, none yet walked in a game.
-The sample carries none of this.
+ways back up were found by a tool for 27 zones, on paper: 206 of them. Ten were drawn and generated
+in the tiles of one coast and walked there by the tool, offline; none yet in a game. The sample
+carries none of this.
 
 ## The line of the work
 
@@ -42,6 +43,10 @@ wall whose rock is chosen after its outline has beds that fit neither its ledges
   ledges the wall is one face (R13).
 - **The bed goes on across a valley**: both banks show it at one height, less the dip.
 - **Uneven, as R24 asks**: weak beds are never at even steps.
+- **A hard cap parts two rooms and closes the view only when its brow is whole all round.** One
+  ledge, one cleft is a stair: the whole top becomes walked ground, which must then be filled (9 ha
+  for one ledge). Take the face from foot to brow in one, then ask of the top one thing: is it
+  reached, or not.
 
 As one project writes it, for a front in level beds (meters of the world; the dip is a rise over a
 run):
@@ -130,16 +135,50 @@ cut afterwards in a finished ground is lost at the next drawing.
 | Col                                  | the lowest sill of a crest                                             |
 | Path cut by people                   | a place that needs what lies below: a quay, a quarry, a spring         |
 
-- **Drawn under 38 degrees**, where the walker holds 46: the ground's grain must not close it.
+- **Drawn at 35 degrees at most, under 38 over 4 m once generated**, where the walker holds 46: the
+  ground's grain must not close it.
 - **Seen from where one lands**: a low in the rim, a pale beach, a green slope.
 - **No even step, no two alike in sight of one another.**
 - **No cause near: no passage.** The place is said, and its map is mended: a bed named, a valley led
   to the rim.
 - The author may ask for one, move one or refuse one, each with its reason. The rule fills the rest.
 
-_Where it stands:_ spots past 120 s went from 23 to 10% on the paper map. Coasts nearly hold.
-Mountains do not: their beds, dip and joints were not written, so the tool found no cause for 124
-walls. Two zones of 27 pass whole.
+**How it is drawn at a meter.** The map gives the line; the drawing makes it true to the ground it
+finds.
+
+1. **Told before the beds, cut again after.** A broad passage is one of the valleys the rock is
+   drawn round. Then every floor is cut once more in the finished drawing, before hollows are looked
+   for and faces are read. _Reason:_ told only before, the beds roughen it; cut last of all, the
+   rock does not know it. Faces are read from the slope, so the rock stops at its sides by itself.
+2. **Both ends are led on**: the foot to the water or to walked ground, the head to the table.
+   _Reason:_ the foot of a coarse map may stand on a bench over the sea, which no swimmer climbs.
+3. **A path along a face goes to the face as drawn**, which the coarse map had meters away. Else it
+   is a trench on one hand and a rampart on the other.
+4. **Its sides are the country's rock**: scree at the foot, then beds and joints. Parallel steps of
+   one height read as a cake.
+5. **Its floor is a way for every later step**: one mask, one corridor. Else the dressing lays rock
+   and thicket on it. Over three floors, the way's mask went from 0 to 1, the rock's from 0.09 to
+   0.37 down to 0.
+6. **It is wider than the walker asks**: with a sample a meter, 2.2 m on each side of its line, 2.7
+   m between two walls (_project_). Sampling takes half a meter of each edge, and a slope is read a
+   meter to each side.
+7. **It leaves another way level**, at that way's height, for as far as that way is trodden flat (5
+   m there). Then it climbs, and runs on farther to make up the height.
+8. **It is checked on the generated ground, never on the drawing alone**: walked end to end, its
+   slope over 4 m, its foot on water or walked ground. Two narrow paths were walked as drawn and
+   shut once generated; after 6 and 7 they hold, at 24 and 34 degrees. The ten of that coast: 24 to
+   35 degrees, all walked.
+9. **At the edge of the tiles**, a foot whose way out leaves the last tile is counted apart and
+   said, then judged with the tiles beside. A narrow strip of tiles alone excuses too many.
+
+_What it gave:_ on four generated tiles the slowest way back went from 236 s and more to between 60
+and 105 s, inside the 120. Nine tenths of the feet: 39 to 77 s, one tile of four still over the 60.
+The swim, from 163 s and more to between 40 and 130 s: two tiles still over the 90, for want of a
+passage on the map.
+
+_Where it stands on paper:_ spots past 120 s went from 23 to 10% on the paper map. Coasts nearly
+hold. Mountains do not: their beds, dip and joints were not written, so the tool found no cause for
+124 walls. Two zones of 27 pass whole.
 
 ## What goes to the wall's maker, and what comes back
 

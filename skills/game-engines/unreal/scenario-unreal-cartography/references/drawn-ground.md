@@ -27,6 +27,11 @@ square pit.
   water has cut. Otherwise the slide takes the cliff for a slope and digs behind it: 26 m deep in
   the case that taught this.
 - Bring the change back to the fine grid with a smooth spline. A linear one leaves facets.
+- **Hard rock that stands in softer hills is taken off before the water wears the ground, and stood
+  in again after.** Worn with them, its walls are rounded into slopes one walks up.
+- **A hollow made on purpose (a quarry, a swallow hole) gets its floor after the wearing**, as a
+  flat under its walls. Before, it silts: about 3.7 m in two pits, and the ways to it ran in a
+  trench between two raised lawns.
 - Look for it on the shaded relief at full size, along the top of every cliff. The walk's check does
   not see it: such a pit can be walked out of.
 
@@ -35,6 +40,11 @@ square pit.
 A bank told as a plane has no end: it comes out again on the next plateau and bites pits from its
 turf. Keep the patch that touches the work
 ([no steep face is seen](ground-engine.md#2-no-steep-face-of-the-ground-is-seen-and-no-edge-of-a-hole-in-it)).
+
+## A built stair is told to the ground
+
+Tell the map each built stair as earth just under its steps. The walk's check reads the ground:
+without it, every court the stair serves counts as out of reach (one castle, two stairs).
 
 ## Hills are worn, never told by a distance
 
