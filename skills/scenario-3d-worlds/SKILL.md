@@ -1,6 +1,6 @@
 ---
 name: scenario-3d-worlds
-description: "Use when generating navigable 3D worlds or Gaussian splat scenes on Scenario via MCP: text-to-world, image-to-world, a 360 panorama or skybox turned into a walkable splat, multi-view photos or a video walkthrough reconstructed as a splat, or one object photo to splat. Keywords: World Labs Marble 1.1, 1.1 Plus, 1.0 Draft, Hunyuan World, HY World, image-to-skybox, skybox-to-splat, multiview-to-splat, TripoSplat, gaussian splatting, 3DGS, spz, world generation, explorable scene, VR."
+description: "Use when generating explorable 3D worlds, environments or Gaussian splat scenes on Scenario via MCP: text-to-world, image-to-world, a 360 panorama or skybox to splat, photos or a video walkthrough of a place to splat, or one object photo to splat. Keywords: Sperid Labs Mundus Pro, Dev, Dev Fast, World Labs Marble 1.1 and 1.1 Plus, Hunyuan World, HY World, TripoSplat, skybox-to-splat, multiview-to-splat, gaussian splatting, 3DGS, sog, spz, world generation, VR."
 license: MIT
 ---
 
@@ -9,11 +9,10 @@ license: MIT
 ## Overview
 
 These models build explorable environments as 3D Gaussian splats, not polygon meshes: volumetric
-scenes to walk through and render in real time, with no UVs or topology to edit (Marble splats also
-export to triangle or collider mesh). Three vendors sit side by side: World Labs Marble in three
-quality tiers, Hunyuan's HY World pipeline, and TripoSplat for single objects. Discover them with
-`search` and treat `model_schema_get` as the contract; HY World members carried a geo restriction
-tag at authoring time, so hits differ by team and region.
+scenes to look and move through in real time, with no UVs or topology to edit. The families: Sperid
+Labs Mundus in three tiers, World Labs Marble in two, Hunyuan's HY World pipeline, and TripoSplat
+for single objects. Discover them with `search` and treat `model_schema_get` as the contract; HY
+World members carried a geo restriction tag at authoring time, so hits differ by team and region.
 
 Connection and the core loop: see the `scenario` skill; polygon meshes, rigging, and the 3D viewer:
 the `scenario-3d` skill; skybox-only work with no splat stage: the `scenario-skyboxes` skill. If a
@@ -23,31 +22,62 @@ proceed from tool schemas and flag the gap.
 
 ## Quick reference
 
-Pick the member by what you already have (input names from the live schemas):
+Pick the member by what you already have (input names and caps from the live schemas, at authoring
+time):
 
-| You have                   | Member                                   | Inputs                                     |
-| -------------------------- | ---------------------------------------- | ------------------------------------------ |
-| A text idea                | Marble, any tier                         | `prompt` alone                             |
-| One image, flat or 360     | Marble                                   | `images`, one entry; `isPano: true` if 360 |
-| 2 to 8 photos of one scene | Marble                                   | `images`                                   |
-| A walkthrough video        | Marble or HY Multi-view to Splat         | `video`                                    |
-| Many overlapping photos    | HY Multi-view to Splat                   | `images`, 2 to 64 at authoring time        |
-| One photo of a place       | HY Image to Skybox, then Skybox to Splat | `image`, then `panorama`                   |
-| One photo of an object     | TripoSplat                               | `image`; background removal is automatic   |
+| You have                       | Member                  | Inputs                                     |
+| ------------------------------ | ----------------------- | ------------------------------------------ |
+| A text idea                    | Mundus Dev              | `prompt`                                   |
+| 1 to 4 images of one place     | Mundus Dev              | `referenceImages`, optional `prompt`       |
+| 5 to 10 images of one place    | Mundus Pro              | `referenceImages`, optional `prompt`       |
+| A 360 panorama, viewer moves   | Mundus Dev              | `panorama` and a `prompt` saying its scene |
+| A 360 panorama, seen in place  | Mundus Pro              | `panorama` alone, no `prompt`              |
+| A world plus a 4K or 8K skybox | Mundus Pro              | `prompt` or `referenceImages`, `width`     |
+| An idea to try fast            | Mundus Dev Fast         | same three starts as Dev                   |
+| A walkthrough video            | Marble or HY Multi-view | `video`                                    |
+| Many overlapping photos        | HY Multi-view to Splat  | `images`, 2 to 64                          |
+| A fixed splat count, or `.spz` | Marble                  | `images` or `prompt`, `splatResolution`    |
+| One photo of an object         | TripoSplat              | `image`; background removal is automatic   |
 
-`images` and `video` are mutually exclusive wherever both exist; `isPano` applies only when exactly
-one image is passed. TripoSplat wants one clean object and every other member wants a scene: aiming
-either at the other's subject is the main failure mode.
+A user who names a family gets that family. TripoSplat wants one clean object and every other member
+wants a scene: aiming either at the other's subject is the main failure mode.
 
-## Draft on Marble, then upgrade
+## Mundus: pick the tier by how far the viewer moves
 
-The three Marble tiers (1.0 Draft, 1.1, 1.1 Plus) take identical inputs, and the same inputs with
-the same `seed` reproduce the same world on every tier. Iterate on Draft, which returned in about a
-minute at authoring time, then rerun the identical parameters on 1.1 (balanced) or 1.1 Plus (highest
-fidelity, dynamically grows larger worlds when the scene allows). The cost spread across tiers was
-more than tenfold at authoring time, so `dry_run` before committing. `splatResolution` picks the
+- **Mundus Dev** steps through the scene and fills in what the starting point cannot see. Use it
+  whenever the viewer moves. `maxCameraMoves` (1 to 8, default 8) sets how much it completes: fewer
+  is faster and less complete.
+- **Mundus Dev Fast** builds only what the starting point sees. Use it to test an idea, or for a
+  view that turns in place.
+- **Mundus Pro** is the quality tier for the view from the start. It takes the most images and
+  returns the largest panorama. Its schema has no control for completing hidden areas: when the
+  viewer walks, choose Dev. `width` 8192 is the 4096 panorama upscaled.
+
+Rules the three share, and where they differ:
+
+- The first reference image is the view straight ahead. Send images of ONE place.
+- `referenceImages` and `panorama` are mutually exclusive.
+- With `panorama`, Dev requires a `prompt` that says what it shows, Dev Fast accepts one, and Pro
+  must get none.
+- A panorama is equirectangular, twice as wide as high. Dev and Dev Fast take 2048 to 8192 px wide.
+- Text and image runs also return the 360 panorama they built from. A panorama run may return the
+  splat alone. Tell the assets apart with `asset_get`, never by position or count.
+- `outputFormat` on Dev and Dev Fast: `sog` (default, compressed for the web) or `ply`. Pro has no
+  such field and returns SOG with the PLY as the original file.
+- The scene is static, with no collision mesh: an engine needs its own floor and walls to walk on.
+- Name neutral daylight in a text prompt unless a color cast is wanted: amber or green light tinted
+  whole scenes in authoring-time runs.
+
+## Marble: draft on 1.1, upgrade on 1.1 Plus
+
+Marble 1.1 and 1.1 Plus (higher fidelity, grows larger worlds when the scene allows) take identical
+inputs, and the same inputs with the same `seed` reproduce the same world on both. Draft on 1.1,
+then rerun the identical parameters on Plus, after a `dry_run` on both for the price gap. The older
+1.0 Draft is marked deprecated in favor of 1.1. `images` takes one entry or 2 to 8 photos of one
+scene and excludes `video`; a single 360 image needs `isPano: true`. `splatResolution` picks the
 stored density (`100k`, `500k`, `full`); `disableRecaption: true` stops Marble rewriting your
-prompt.
+prompt. Marble splats also export to triangle or collider mesh, the reason to choose it when the
+scene needs collision.
 
 ## The HY World pipeline runs long
 
@@ -60,24 +90,35 @@ median at authoring time: keep re-calling `jobs_wait` with `pending_job_ids`; a 
 failure and never justifies a second `model_run`. Multi-view to Splat is the opposite, fast and
 cheap: best when the camera moved through a static scene with parallax.
 
-## Worked example: graybox a level from a concept image
+## Worked example: a room to move through, drafted cheaply
 
-1. `search` with `target="models"`, `query="marble world"`, `public=true`. Tiers appear side by
-   side, e.g. `model_worldlabs-marble-1-0-draft` (a live hit at authoring time: re-discover each
-   session).
-2. `model_schema_get` with the Draft id: fields, caps, and defaults before anything else.
-3. `upload_asset` the concept image (see the `scenario` skill) for an asset id.
-4. `model_run` with `dry_run=true` and
-   `parameters={"images": ["asset_x"], "prompt": "abandoned observatory interior, dusk light through the dome slit", "seed": 1234, "splatResolution": "full"}`;
-   repeat the dry run on the 1.1 id to see the upgrade cost.
-5. `model_run` on Draft with `wait=false`, then `jobs_wait` with the job id, re-called with
-   `pending_job_ids` on timeout.
-6. `asset_display` the splat and walk it; adjust and repeat on Draft until the layout is right.
-7. Rerun the identical parameters, same `seed`, on the 1.1 or 1.1 Plus id from step 1, then
-   `asset_download` the final `.spz`.
+1. `search` with `target="models"`, `query="mundus"`, `public=true`. The tiers appear side by side,
+   e.g. `model_sperid-labs-mundus-dev-fast` and `model_sperid-labs-mundus-dev` (live hits at
+   authoring time: re-discover each session).
+2. `model_schema_get` on both ids: fields, caps and defaults before anything else.
+3. Draft: `model_run` on Dev Fast with `dry_run=true`, then for real, and
+   `parameters={"prompt": "Interior of a round mountain observatory in the morning, clear neutral daylight through the open dome slit. A white and brass telescope on a stone pier in the center, curved oak shelves, a chalkboard, an iron spiral stair, slate floor.", "seed": 1234}`.
+   For a concept image, `upload_asset` it first (see the `scenario` skill) and pass its id in
+   `referenceImages`, an array even for one image.
+4. `asset_display` the panorama and the splat. Fix the prompt and repeat on Dev Fast until the
+   layout is right. With no draft left in the budget, run Dev from the original prompt or images
+   instead of completing a bad panorama.
+5. Complete that same place: `model_run` on Dev with `dry_run=true`, then `wait=false`, and
+   `parameters={"panorama": "asset_x", "prompt": "a round mountain observatory with a white and brass telescope, oak shelves, a chalkboard and an iron spiral stair"}`,
+   where `asset_x` is the approved draft's panorama. Rerunning the text prompt on Dev instead builds
+   a different place.
+6. `jobs_wait` with the job id, re-called with `pending_job_ids` on timeout.
+7. `asset_display` the splat and move through it, then `asset_download`.
+
+Unattended, run steps 3 and 5 only inside the budget or count the task states; otherwise report the
+`dry_run` prices and stop.
 
 ## Common mistakes
 
+- Choosing Mundus Pro for a world the viewer walks through because its name sounds best: Dev is the
+  tier that fills in hidden areas.
+- Sending a panorama to Mundus Dev without a prompt, or to Pro with one.
+- Judging a splat by its panorama: the panorama can look clean while the splat has gaps.
 - Passing `images` and `video` together: mutually exclusive on Marble and Multi-view to Splat.
 - A single equirectangular input without `isPano: true`: Marble reads it as a flat photo.
 - Changing or omitting `seed` between the draft and the upgrade tier: a different world comes back.
