@@ -215,10 +215,9 @@ def shoot(shots, out, size, looks, ev, frames, level, high=None, cost=False, hid
 
 
 def leave(level):
-	"""Ends the game after a fault; an open editor, where nobody plays, is left alone."""
-	world = unreal.find_object(None, "%s.%s" % (level, level.rsplit("/", 1)[1]))
-	if world is not None and unreal.GameplayStatics.get_player_controller(world, 0) is not None:
-		unreal.SystemLibrary.execute_console_command(world, "quit")
+	"""Ends the game after a fault, whatever level it runs (the fault may be that --level names another); an open editor is left alone."""
+	if "-game" in unreal.SystemLibrary.get_command_line().lower().split():
+		unreal.SystemLibrary.execute_console_command(unreal.find_object(None, "%s.%s" % (level, level.rsplit("/", 1)[1])), "quit")
 
 
 def play(steps, level):

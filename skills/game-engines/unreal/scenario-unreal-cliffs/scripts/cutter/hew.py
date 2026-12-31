@@ -279,15 +279,13 @@ def ours(path):
 			with np.load(path) as z:
 				return {"at", "tri"} <= set(z.files)
 		said = read(path)
-		return all("m3" in q for q in said) if isinstance(said, list) else "hollows" in said or {"rock", "tests"} <= set(said)
+		return all("m3" in q for q in said) if isinstance(said, list) else "hollows" in said or {"rock", "tests"} <= set(said) or {"triangles", "glb_mb"} <= set(said)
 	except (OSError, ValueError, zipfile.BadZipFile):
 		return False
 
 
 def standing(name, m, out, draft):
 	"""The files this mass will be written to that stand and are not a run's of this: they are nobody's to replace but who asks (--overwrite)."""
-	if not draft and os.path.exists(os.path.join(out, name + ".glb")) and ours(os.path.join(out, name + ".glb")):		# (what is told beside a piece of ours goes with it, whoever wrote in it since)
-		return []
 	some = [".draft.npz", ".draft.json"] if draft else [".glb", ".json", ".fallen.json", ".npz", *("_%s.glb" % q for q in m["piece"].get("weights", ()))]
 	return [q for q in (os.path.join(out, name + end) for end in some) if os.path.exists(q) and not ours(q)]
 
