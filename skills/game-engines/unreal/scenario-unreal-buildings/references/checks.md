@@ -71,6 +71,9 @@ the openings ran offline alone; the camera's rule for thin timbers was proved in
   taken out as hanging. Run the two until both hold.
 - **The making stops there** on a building that fails, names the piece and keeps the old one laid:
   read the end of the report, for a refused building is easily taken for a made one.
+- **A check that takes a piece out says which, where and how big, and the making stops**, unless the
+  plan names that hole and why. _Born from:_ 33 great panels lost in 11 buildings with no refusal,
+  seen by eye alone.
 - **Daylight and openings are two questions**: the first with the stones taken away, the second with
   them in. One without the other passes a sieve, or a black room.
 - Each check has a **broken case** it must refuse, and says what it cannot see. A case that passes
@@ -119,6 +122,10 @@ the openings ran offline alone; the camera's rule for thin timbers was proved in
   stones "held" glass 8 cm away. Stay under 1 cm or ask inside the box.
 - **Ask a loose piece by its own points, never by its box**: two boxes' corners met, and stones hung
   off a broken end.
+- **What bears a piece is asked along its lower bed as it lies, never from points fixed to its
+  mesh.** Turned over, a panel had its foot's points at its head: 11 of 211 laid so were called
+  hanging, 0 of 295 upright. Read the bed itself every 4 cm, whatever its size: 90 test layings,
+  half of them lifted by 10 cm, none judged wrong; 10 by the points.
 - Boxes that only touch leave a slit a walker falls through: lap them.
 - A check that files a piece under the square of its middle calls sound feet bare: measure along the
   face.
