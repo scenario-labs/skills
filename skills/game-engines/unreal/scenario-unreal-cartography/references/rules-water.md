@@ -326,6 +326,15 @@ one (a far bank that mirrors every cove reads as a moat).
 sea, a gorge, a rock face, a crest. Ways through: a bridge, a ford, a causeway, a pass. _Reason:_ an
 arm of the sea sends the player through certain spots to get from one region to another.
 
+- **A gorge as a border is cut into closed pockets by every way and every rim that crosses it.**
+  Between two crossings its bed must come out lower somewhere; or the border is a wall; or it is
+  opened once both sides have a relief of their own. _Born from:_ three zones of three, one cut 26 m
+  deep. One had 3 closed pockets with a gorge, and 1 with a wall, whose broken brow hid a small
+  trench behind its crest; none once a path out was asked there. A mass of rock laid over the trench
+  changed nothing.
+- **A passage does not outlive its cause.** When a neighbor's border changes, the ways back up (R27)
+  that were dug from it are judged again: one of them ended at the bottom of a hole.
+
 **C4. A ground has one owner.** It belongs to the region opened first; a later one takes only ground
 nobody holds; a frozen region keeps its ground whatever the order ([`growing.md`](growing.md)). Two
 outlines that overlap make a land border; two that do not leave an arm of the sea. No window of 300

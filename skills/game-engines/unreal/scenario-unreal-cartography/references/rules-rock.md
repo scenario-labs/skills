@@ -114,6 +114,17 @@ that project a fall in the sea cost four minutes at the middle of one coast, nin
   Where he comes to rest is a _foot_; from a bench he may fall again. From each foot, count the time
   to walked ground about as high as what he left. There: 7 m/s on foot, 3 m/s swimming, 46 degrees
   at most.
+- **A bench is asked for its own way on, never for the highest wall over it.** Who falls off it is
+  asked for the _lowest_ walked ground he may have come onto it from. The highest fall is kept as a
+  second number, and says one thing alone: who counts as having fallen. _Born from:_ one cliff at
+  the end of a long flat, which had the whole flat asked for ground at 127 m where one walks onto it
+  at 60. That zone went from 195 to 140 s at the worst.
+  - _Trap:_ to take simply the lowest neighbor hides two real faults: a pit under the head of a
+    slope one walks onto from below, and a shelf over a step of 7 m. Cut the bench where nobody
+    climbs, and keep three small grounds as a test: the false alarm and these two.
+- **Falling water takes a swimmer down, never up.** Forbid it, and people are told stuck in the
+  fall. On a coarse grid (4 m) let him go straight down only: aslant, he slips between two rocks out
+  of a place that holds him. _Gave:_ four spots with no way out at all became 84 s at the longest.
 - **What is not timed**: a fall of 8 m or less. R14 alone holds it: there is a way out, however
   long. A project whose lower walls send a player far round lowers the 8 m.
 - **What asks for nothing**: a stack, an isle, a summit no way reaches. Nobody falls from it.
