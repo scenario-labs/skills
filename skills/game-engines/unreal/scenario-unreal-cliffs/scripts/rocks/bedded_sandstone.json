@@ -34,7 +34,7 @@
   "partings_doc": "The same rows: where its thick beds come apart in thin ones once weather is in them. A mass that says \"parted\" shows them, at these levels and no other.",
   "partings": [],
   "masses": {
-    "doc": "How deep and how wide it stands between its joints. tiers_m: the beds a column may break at, breaks: how often. joints_m: the levels a hollow or a flake may stop at. corners, slant: how the corners and the sides of a hollow stand. sliver_m: thinner than this, it fell. deep_m: how deep a mass goes behind its face. arris: a mass has lost its arris: turned by turn_deg, this share of its width in (of a width of of_m at most), its face nodding so; second: how often twice. fold: a face wider than over_m is two that meet on a line. shoulder: how often a head has lost its front. spread_m: from joint to joint, what falls from the sole of a bed.",
+    "doc": "How deep and how wide it stands between its joints. tiers_m: the beds a column may break at, breaks: how often. joints_m: the levels a hollow or a flake may stop at. corners, slant: how the corners and the sides of a hollow stand. sliver_m: thinner than this, it fell. deep_m: how deep a mass goes behind its face. arris: a mass has lost its arris: turned by turn_deg, this share of its width in (of a width of of_m at most), its face nodding so; second: how often twice. fold: a face wider than over_m is two that meet on a line. shoulder: how often a head has lost its front. spread_m: from joint to joint, what falls from the sole of a bed. faces, rails: how a face loses slabs run by run, and how a line past asks_m is broken (the limestone's words).",
     "tiers_m": [8.3, 21.4],
     "breaks": 0.6,
     "joints_m": [
@@ -73,6 +73,24 @@
       "of_m": 9.0,
       "nods": [-0.14, 0.22],
       "second": 0.5
+    },
+    "faces": {
+      "run_m": [1.2, 2.4, 4.2, 6.0],
+      "share": 0.4,
+      "in_m": [0.07, 0.42],
+      "turn_deg": 6.0,
+      "whole": 0.4,
+      "wide_m": 1.6,
+      "aslant": [0.35, 1.7]
+    },
+    "rails": {
+      "asks_m": 6.0,
+      "high_m": [0.9, 2.6],
+      "flake_m": [0.2, 0.9],
+      "beside": 2,
+      "in_m": 1.5,
+      "young": 0.35,
+      "rounds": 16
     },
     "fold": {
       "over_m": 5.0,

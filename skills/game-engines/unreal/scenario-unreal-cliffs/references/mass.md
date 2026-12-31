@@ -224,9 +224,16 @@ up. `weights` gives lighter ones beside, of 3,000 and 300 triangles.
 
 A stone is a solid under a few planes with its corners gone: `size`, `turn`, `tilt`, `sides`,
 `breaks`, `old` (0 to 1, how round rain made it), or `split` in two halves. An outcrop is `bed` with
-`x`, `y` and `blocks`: two or three level beds cut by their joints. They are broken by the rock's
-own `fallen.breaks`, all round. Made on one project: stones of 1.2 m and more at 19,000 to 52,000
-triangles, outcrops of 5.5 and 8.2 m at 50,000 and 60,000.
+`x`, `y` and `blocks`: two or three level beds cut by their joints. **A tor of a rock in beds, or a
+butte's cap, is stones by `size`, never by `bed`**: 7 `sides`, one break at most. Made of `bed`
+stones, a first cap and a first tor of red beds came out as a pile of boulders. That is less bad,
+not a cure: the tor kept still reads as drums, one on another. **Beds stacked by hand go into one
+another.** A tor passed every test of the cutter with a slab in the air, and the photograph alone
+showed it. The one kept has each stone 0.35 to 0.4 m into the one under it, by its own `at` and
+`size`. Look at a stack from the side, at a man's height.
+
+They are broken by the rock's own `fallen.breaks`, all round. Made on one project: stones of 1.2 m
+and more at 19,000 to 52,000 triangles, outcrops of 5.5 and 8.2 m at 50,000 and 60,000.
 
 ## Worn stones
 

@@ -22,6 +22,10 @@ beds on beds; with sheets that lean, its level beds cross them.
 3. **A skin** of 1.3 to 2 m, even, with no shape and no stain. It says what the stone is in the
    hand.
 
+**A rock in beds wears the photograph of a rock in beds, whatever its color.** A granite's wall,
+tinted to rust for an ore in beds, read as an animal's hide at 3 m: its mottle is the crystals'. A
+red sandstone's wall in its place held at 3, 15 and 60 m (offline pictures, never the engine).
+
 Prepare them with `scripts/living_rock_pictures.py <rock.json> <folder>`. It draws the lichens
 itself, from `life`: one picture for all rocks, where an orange one starts, where a pale crust
 starts. No photograph of them is asked. A new rock is a file and no line of code. Four words of it
@@ -45,7 +49,9 @@ billed: unattended, run it only inside a budget or count the task states; otherw
 the map and report its price. The height is then summed from it (0.03 with the color: no streak of
 water taken for a rib), the way its green looks is asked of the light, and `wall_height.png` with
 its depth is written for the cutter. With no normal map the height is read from the color, good for
-a grain alone. A photograph that does not tile is faded into itself.
+a grain alone. A photograph that does not tile is faded into itself. The smoothness it lacks is made
+too; `prepare_surface.py` run alone makes nothing and asks for all four, color, normal, height and
+smoothness.
 
 - **Give every picture its true size.** Measure it by something known in it.
 - **A height read from a photograph is dough at a meter and more.** Remove its wide swellings: 0.7
@@ -148,6 +154,8 @@ rock darker, in beds, its varnish shorter.
 
 - **Age**: a scar is fresh, its neighbors gray. A fresh patch painted on stone that is not broken is
   plaster.
+- **Rust**: `iron` 1.3 with `honey` 0.6 was orange paint on a red ore; 0.65 with 0.25 was rust
+  (offline pictures). The photograph was changed in the same step: try yours one word at a time.
 - **Bed**: a slow change of tone from a bed to the next, small. In slate, 11 m at full strength
   striped the wall at 60 m; 26 m at half strength held.
 - **Iron**: under roofs and in joints, never over a whole wall, unless the rock is red.
