@@ -83,7 +83,9 @@ owner answers it, the ground is generated, and then:
    end under 7 m of rock.
 4. **The views the plan keeps are asked again each time the ground is drawn again**, by a line of
    sight from where one stands. _Born from:_ a castle whose ways and feet all passed with a hill of
-   10 m before its ramp: from the road, rock alone (offline; not mended yet).
+   10 m before its ramp: from the road, rock alone. The hill was the place's own room, laid flat at
+   the level of its courts. Since, the ground's check asks each view and refuses a ground that shuts
+   one (offline).
 
 **When the ground is to be moved, every tool reads the ground as it will be**: heaps, floors, feet
 and walks. Walk the stones too once they are made: their boxes in place of the gray ones found an
