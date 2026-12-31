@@ -193,6 +193,10 @@ lost, were enough.
   of a cluster lay within 12 cm of a neighbor's; 28% after, which is chance.
 - A plinth is one thick wall. Said as four thin walls it leaks at each corner, and the closing fills
   it with lumps one sees.
+- **The paving of a wall walk takes the wall's own angle**, or the wall is squared to the plan. In
+  one body on the plan's axes it stands out past a wall that runs askew, and the rail set on its
+  edge is then in the wrong place: one degree over 50 m is 87 cm of floor that no picture shows. The
+  walk on the made boxes finds it.
 - **A paving over a void carries itself in every check**: only a picture from below shows it. The
   same for the smooth bed of a broken floor.
 - A room of four sides is four walls with bonded corners; a ring said by its sides is for six or
