@@ -82,7 +82,10 @@ the openings ran offline alone; the camera's rule for thin timbers was proved in
   walked at the end gave 12 faults, and six of the seven could not be laid.
 - **Walk the made pieces, never the plan alone.** The plan of a camp passed; its made wood buried
   the seats, shut a door with a bench and left a slot at each stake. The same walk runs three times:
-  gray, made, in the game.
+  gray, made, in the game. Gray proves the plan; the made boxes alone show a slab that stands out, a
+  rail that stops short, a leaf or a bed in the way. Another plan at no fault had 74 places to fall
+  more than 3 m from once its pieces were made; mended, none, and all its 36 places were still
+  reached (offline).
 - **Every entrance is judged walking, from both sides, with the character's camera and lens**: no
   blur that ends at a plane (an unseen sheet of the sea stands there: scenario-unreal-water,
   `references/engine.md`), no swing of the light (scenario-unreal-atmosphere,
