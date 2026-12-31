@@ -76,6 +76,16 @@ species, size, turn and lean **from each point's own seed**, spawn.
   found. Past 4 cm of air (6 for a wide sward): the plant at half its size, or nothing. Where the
   rock falls away on every side past it, it is a rounded top, which holds no soil: nothing. Once
   laid, count the edges in the air and refuse over 5 %.
+- **On a slope of earth, a mat lies along its ground.** Turf mats 1.2 m wide, stood level as an
+  upright plant is, hung 29 to 33 cm at their downhill rim on slopes of 31 to 34 degrees: ruled
+  strips with a black gap under each (E). A plant much wider than it is high takes the ground's own
+  up, and leans at random by no more than its rim bears (2 cm there). Mats over 3 cm in the air: 85
+  to 100 in 100 before, 2 to 21 after (O; the most beside a brook); on a slope of 34 degrees no gap
+  is left (E).
+- **A rule proved offline is read once in the graph it makes.** That mend was right in its check and
+  did nothing in the engine: the step ran from a copy of its inputs that held no plant's size, so no
+  layer was known as a mat. Open one graph after the first run, and let a step that finds no size
+  stop.
 - **A volume reads the Landscape under its middle, and that one alone.** One volume a map square.
 - A world made of referenced maps must have no PCG world actor of its own: it takes the place of
   theirs and nothing grows (E).

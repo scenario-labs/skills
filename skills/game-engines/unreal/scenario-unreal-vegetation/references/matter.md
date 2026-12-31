@@ -161,7 +161,10 @@ those over 9.5 cm.
    ten. A worn dome asks 0.04 of its length, a loaf 0.05, an angular block 0.16 to 0.20. **One that
    asks over 0.22 has no underside to lie on**: a wedge of a slab stands on its rim whatever is
    done. Another piece. In PCG: deal the points between the pieces first, then sink each branch by
-   its own share.
+   its own share. **A loose rock of a meter or more is asked at its rim**, at eight points, where it
+   stands and as it is turned: never at its middle. It is let down until the ground is under all
+   eight; past 0.6 of its height nothing of it would show, and it is not laid (C). Rocks over 5 cm
+   in the air, on one tile: 44 and 57 in 100 of two layers before, 1 at most after (O).
 4. A small stone goes in by a third of its height, one over 20 cm by a tenth or more. One that is
    gathered keeps at least two thirds in sight.
 5. **What refuses it**: draw some 240 stones of each layer by its own words on the ground as laid.

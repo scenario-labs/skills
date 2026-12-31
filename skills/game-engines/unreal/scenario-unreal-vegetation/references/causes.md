@@ -141,6 +141,9 @@ Three traps:
 
 - **A tree laid by a command of its own is unknown to the ground.** It stood on white chips (E).
   Every trunk, however laid, goes into one list that the ground reads: species, place, crown, years.
+- **A river's bed and the sea's never share one zone.** What a country says of its shore is then
+  said of every brook: one ran in the beach's rippled sand (E). Each has its own name, and a brook
+  wears the stones it carries (the mend is written, not seen).
 - **A zone painted by "distance to any water"** gave thirty meters of beach to a brook, and no grass
   was asked there: a mown sheet with a ruled edge (E). Shore zones come from the ground's own
   answer.
