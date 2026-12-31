@@ -247,7 +247,8 @@ def main():
 	args = [a for a in args if not a.startswith("--")]
 	level = said.get("--level", "/Game/Rocks/L_Plot")
 	if len(args) == 2 and args[0] == "make":
-		return make(args[1], level, said.get("--rock"), said.get("--pictures"), overwrite)
+		make(args[1], level, said.get("--rock"), said.get("--pictures"), overwrite)
+		return
 	if (len(args), args[:1]) not in ((3, ["eyes"]), (3, ["cost"]), (6, ["look"])):
 		raise SystemExit(__doc__)
 	high = None

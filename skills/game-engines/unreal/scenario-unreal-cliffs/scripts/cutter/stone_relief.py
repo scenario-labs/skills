@@ -151,7 +151,6 @@ def slate(c, p, at, more, n_v, h):
 	block = hashed(seed, seed * 0, s0 + 9)
 	broken = step(k["sound"] - 0.16, k["sound"] + 0.2, 0.5 + 0.75 * noise3(at, k["size_m"], s0 + 4, 3) + 0.34 * (block - 0.5) + 1.2 * np.clip(edge, 0, 0.2))
 	move, fell, lifted = np.zeros(len(at), F), np.zeros(len(at), F), np.zeros(len(at), F)
-	fine = np.zeros(len(at), F)
 	for n, one in enumerate(c["beds"]):
 		hold = 1 - step(0.55, 1.1, h / one["thick"]) if n else 1.0
 		if np.isscalar(hold) or hold.max() > 0:
@@ -164,8 +163,6 @@ def slate(c, p, at, more, n_v, h):
 			move += d
 			fell = np.maximum(fell, (o < 0.24) * much * hold * (1.0 if n < 2 else 0.4))
 			lifted = np.maximum(lifted, (o > 0.86) * much * hold)
-			if n:
-				fine += (1 - np.minimum(inside * 2.2, 1)) * much * hold
 	# joints across the sound faces: hairlines, some open
 	k = c["cracks"]
 	face = np.where(np.abs(n_v[:, 0]) > np.abs(n_v[:, 1]), w, u) + 0.12 * noise3(at, 1.1, s0 + 6, 2)

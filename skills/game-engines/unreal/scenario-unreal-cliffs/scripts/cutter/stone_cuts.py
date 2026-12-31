@@ -179,7 +179,7 @@ def body(p, g, axes, s, k, rng, made, level):
 	if kind in ("block", "chip") and (np.abs(axes @ g) > 0.38).sum() < 2:		# (a face open one way alone loses a scale, never a box: a box punched in it is a post hole)
 		kind, s = "leaf", min(3 * s, 1.6)
 		d, L = d, s * rng.uniform(*k["long"])
-	wall = lambda low, high: rng.uniform(low, high)
+	wall = rng.uniform
 	if kind == "plate":		# (between two planes of the sheets: what comes off a rock that splits. It lies along them exactly, is long down them, and ends torn, on no joint)
 		q = k["plate"]
 		c = axes[0] * (1 if axes[0] @ g >= 0 else -1)

@@ -676,7 +676,8 @@ def main():
 		S.dialled(c)
 		made = importlib.import_module(m["maker"]).mass_of(c, m, a["stem"])
 		tell("the mass:", {"blocks": len(made["blocks"])})
-		return say({**draft(c, made, a["stem"], a["python"]), "seconds": round(stone_relief.time.time() - stone_relief.CLOCK, 1), **held()})
+		say({**draft(c, made, a["stem"], a["python"]), "seconds": round(stone_relief.time.time() - stone_relief.CLOCK, 1), **held()})
+		return
 	D = Drafted(a["stem"])
 	say({"ready": True})
 	for line in sys.stdin:

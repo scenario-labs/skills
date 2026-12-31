@@ -350,7 +350,6 @@ def runs(a, front, read, storeys, family):
 		p = line.spot(np.mean(start) + 4)[:2]
 		d = q - p
 		spots.append(p + d * max(0.0, 1 - 14.0 / np.hypot(*d)))		# (its near side: half a storey before its middle)
-	d = spots[1] - spots[0]
 	head = [read["head_m"] + float(np.array(read["slope"]) @ (q - read["at"])) if "slope" in read else read["head_m"] for q in spots]
 	ties.append(tuple(head))
 	ties = np.array(ties)

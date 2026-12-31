@@ -949,9 +949,11 @@ def made(source, height, table):
 
 def main():
 	if len(sys.argv) == 5 and sys.argv[1] == "make":
-		return made(*sys.argv[2:])
+		made(*sys.argv[2:])
+		return
 	if len(sys.argv) in (6, 7) and sys.argv[1] == "beds":
-		return bedded(*sys.argv[2:])
+		bedded(*sys.argv[2:])
+		return
 	if len(sys.argv) != 5 or sys.argv[1] != "read":
 		sys.exit(__doc__)
 	with open(sys.argv[3], encoding="utf-8") as f:
