@@ -23,18 +23,20 @@ mend marked * was made and not yet seen in the engine.
 
 ## Rivers and what stands in them
 
-| "It looks like..."                   | Cause                                                                                 | Mend                                                        |
-| ------------------------------------ | ------------------------------------------------------------------------------------- | ----------------------------------------------------------- |
-| **The stone was put in after**       | Flow not solved round it                                                              | [River](river.md)                                           |
-| **The bridge stands in glass**       | Pier not read, or read before it was built                                            | Water after buildings; `piers`; its wake is still weak      |
-| **Rock under a pane, before a fall** | Fast smooth water lost its ripples and got nothing for them                           | Streaks drawn along the flow: [river](river.md), "Passages" |
-| **Blue patches along the edge**      | The eye passes the rock's rim to a ground meters down: light's way read as that depth | Cap it at 1.5 times the water's own depth                   |
-| **Marbled paper**                    | Ripples carried through the shear for seconds                                         | They live 0.7 s*                                            |
-| **Combed hair**                      | Foam carried 3 s                                                                      | 1.2 s*; short streaks remain                                |
-| **Stones in rows**                   | Dealt evenly across                                                                   | None in another's wake: [river](river.md)                   |
-| **A canal**                          | The same edge on both sides                                                           | Each side its cause                                         |
-| **Every pool brown**                 | The film of life on the whole bed                                                     | Slack water alone, in patches*                              |
-| **Dead water at evening**            | Small ripples of one height                                                           | One longer wave (not made)                                  |
+| "It looks like..."                       | Cause                                                                                 | Mend                                                                                       |
+| ---------------------------------------- | ------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
+| **The stone was put in after**           | Flow not solved round it                                                              | [River](river.md)                                                                          |
+| **A brook in the sea's sand**            | Its bed is painted with the shore's own zone                                          | A zone of its own, and the stones it carries*: scenario-unreal-vegetation, page `causes`   |
+| **A brook in a trench with ruled sides** | Too few steps for its fall: each reach lies level with its foot                       | A step wherever the bank would stand too high*: [low steps](low-steps.md#a-stair-of-steps) |
+| **The bridge stands in glass**           | Pier not read, or read before it was built                                            | Water after buildings; `piers`; its wake is still weak                                     |
+| **Rock under a pane, before a fall**     | Fast smooth water lost its ripples and got nothing for them                           | Streaks drawn along the flow: [river](river.md), "Passages"                                |
+| **Blue patches along the edge**          | The eye passes the rock's rim to a ground meters down: light's way read as that depth | Cap it at 1.5 times the water's own depth                                                  |
+| **Marbled paper**                        | Ripples carried through the shear for seconds                                         | They live 0.7 s*                                                                           |
+| **Combed hair**                          | Foam carried 3 s                                                                      | 1.2 s*; short streaks remain                                                               |
+| **Stones in rows**                       | Dealt evenly across                                                                   | None in another's wake: [river](river.md)                                                  |
+| **A canal**                              | The same edge on both sides                                                           | Each side its cause                                                                        |
+| **Every pool brown**                     | The film of life on the whole bed                                                     | Slack water alone, in patches*                                                             |
+| **Dead water at evening**                | Small ripples of one height                                                           | One longer wave (not made)                                                                 |
 
 ## Falls and steps
 

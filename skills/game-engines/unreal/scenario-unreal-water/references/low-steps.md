@@ -72,6 +72,9 @@ of five or six, where the step's head meets the ribbon (E).
   and the next lip starts calm.
 - No two alike: one jams on a great block, one is a log, one a ledge of the bed.
 - A slope of over 3% _asks_ for steps: a steep bed with an even slope is a chute.
+- **A step stands where the bank would be higher than its earth holds**, not where a number of steps
+  falls. Too few, and the water lies in a trench: scenario-unreal-cartography, page `rules-water`,
+  W16.
 - **A step of 2 m and more is written as a fall of rock**, as long as its drop / 1.2 at most. 25 of
   them written too long were slides, faces of stretched pebbles at 45 degrees (E).
 
