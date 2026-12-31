@@ -16,13 +16,14 @@ mended here. What is untried is marked so.
    the code asks for its words by name and stops on a missing one. Copy `loose_stones.json` beside
    your masses too. **Planes and wear are free of each other.** A sandstone in level beds is the
    limestone's file with the sandstone's `relief`, `arris_m`, few breaks: no line of code. It is
-   `bedded_sandstone.json`, and the shortest way to most red walls. **Take the limestone's `faces`
-   and `rails` with its beds.** The sandstone went without them. The cutter holds every straight
-   edge under 8 m either way: the longest was 7.7 to 8.0 m in six drafts without, 7.2 to 7.9 with.
-   But the edges past 6 m went from 58 to 43, and on the one story pictured before and after, in
-   gray at 60 m, the sides of the masses read less as boards. Of one story cut to the end, the fine
-   cut drew two edges again, 9.3 and 8.6 m, and mended them itself. The draft says its straight
-   edges only for a rock that has `rails`.
+   `bedded_sandstone.json`, and the shortest way to most red walls. **The limestone's `faces` and
+   `rails` come with its beds.** `bedded_sandstone.json` has both: nothing to add to a copy of it.
+   An earlier version had neither, and was cut both ways. The cutter held the edges it reads under 8
+   m either way (which ones: Ruled, in [engine](engine.md)): the longest was 7.7 to 8.0 m in six
+   drafts without, 7.2 to 7.9 with. But the edges past 6 m went from 58 to 43, and on the one story
+   pictured before and after, in gray at 60 m, the sides of the masses read less as boards. Of one
+   story cut to the end, the fine cut drew two edges again, 9.3 and 8.6 m, and mended them itself.
+   The draft says its straight edges only for a rock that has `rails`.
 3. **The planes first**: the ladder and `joints_deg`, or `planes_deg`. Leave the rest. Draft one
    story, look at 60 m in gray. If the rock is not told apart from the one you copied, nothing
    further will help.
