@@ -204,6 +204,13 @@ Under 8 m it is ground, with outcrops.
      chosen that hung by 20 m beside it. The feet are asked a last time, from the lowest story up,
      once the faces are chosen (O). Read `feet_out` in the counts: none may be left. `foot_cost` is
      what a meter in the air weighs against a twin (0.4 unsaid; 3 where tall pieces are few).
+- **A low piece is asked by its lip, never by its deepest point.** The lowest point of each meter
+  may be in the ground two meters behind a face that hangs. Read the lower edge of the piece's
+  front, on its own mesh, every 25 cm. It hangs where it is over ground a person stands on with a
+  void half a meter deep behind it: counted without that void, every lip a neighbor closes was a
+  fault. Then let the piece down, 1.2 m at most and baring no more than 1 m2, or set a foot stone of
+  the wall's own blocks behind the lip. _Gave_, on three squares: 89, 81 and 111 pieces with a lip
+  in the air, then 12, 7 and 7 (O; the foot stones are not seen yet).
 - **Asked again once the wall is clad** (O). Cladding lays stories too, and seven of them hung on a
   plan whose feet had all been mended. `on_its_foot`: a story that hangs or shows its foot after the
   cladding goes, blocks clothe what it leaves, and all is asked again until none hangs: five went at
@@ -274,9 +281,11 @@ Count it as an eye sees it, never as the plan claims it: from 25, 60 and 200 m b
 35 degrees to each side, from a person's height, against the meshes themselves.
 `scripts/wall_line.py` counts it so for each plan. Fill with the family's blocks at a scale of 0.3
 to 1.6, then ask the eyes again. There, bare rock face went from 1.32 to 0.45% on one square and
-from 1.36 to 0.60% on another, with holes over 1 m2 from 98 to 21 and from 104 to 19. Read the
-pieces' outlines again after each new cut: outlines older than the meshes were one cause of the
-holes.
+from 1.36 to 0.60% on another, with holes over 1 m2 from 98 to 21 and from 104 to 19. **A piece made
+for a low bank never fills a great wall.** High up it reads as courses of bricks, and one course
+stood out over nothing (E). Fill with the wall's own blocks; the bank's pieces are out of its list
+(that mend is not seen yet). Read the pieces' outlines again after each new cut: outlines older than
+the meshes were one cause of the holes.
 
 **Ask the true ground, not the drawn line.** The count above asks each wall's own line: it said
 0.05% on a plan whose hills stood bare. What stands out before the line, goes on over its head, or
@@ -415,7 +424,9 @@ and must be cut.
     the same. With the reach cut short on purpose the test must fail (it did, at 8 m).
   - A plan made again gives back to **every** tile what it had, choking stones too, and not to the
     asked one alone.
-  - If the corner that chances are drawn from is the country's own, a tile added west or south of
-    all others moves it: every wall is made again and its pieces change. Draw them from a spot fixed
-    in the world (not mended there).
+  - **Chances and keys are counted from one spot fixed in the world**, never from the corner of the
+    squares read. Counted from that corner, one square planned alone was another wall than in its
+    country's plan, and none could be read back; since, 28 walls of 39 were.
+  - **Two plans of a wall are compared on the same draws and the same ground, or not at all**: one
+    square had 1,415 or 1,627 m2 of bare rock by the draws alone.
 - Lay once, with everything that waits for it.
