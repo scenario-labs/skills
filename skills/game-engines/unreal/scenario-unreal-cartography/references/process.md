@@ -24,7 +24,8 @@ is enough. Never run as one road: put together from what a trial plot needed. An
   line.
 - Water enters by one edge and leaves by another, with its flow; springs and patches are written too
   ([`layers.md`](layers.md), "Water" and "Patches").
-- No closed hollow (R14), a way back up each wall over the height R27 counts from.
+- No closed hollow (R14), a way back up each wall one can fall from, over the height R27 counts from
+  (R27 says which ask for nothing).
 - Step 8 without the lines that ask for a region. Of [`checks.md`](checks.md) leave out parts 2 and
   4 and, in part 3, Size, Four regions, Town, Way in, Off the story, Resource corners and The
   junction (C). One whose thing the brief asks for stays: a town that was asked is checked. The rest
