@@ -79,6 +79,8 @@ glowing. The brightest thing is the flame, then the ember.
 - In a **framed gable** the masonry stands through the wall: [walls.md](walls.md), "Timber
   frame", 11. In **logs**, the wall settles and the stack does not: leave a slot 3% of the height
   above it, covered by a board fixed to one of the two.
+- **A pier or a stack laid dry beside walls in mortar** has lime 1 to 2 cm behind its faces. Left
+  empty, its open beds read as black slots.
 - Stack and house are separate bodies: no lean of the frame is passed to it.
 
 ## 4. The hole in the roof
