@@ -122,6 +122,11 @@ the openings ran offline alone; the camera's rule for thin timbers was proved in
 - Boxes that only touch leave a slit a walker falls through: lap them.
 - A check that files a piece under the square of its middle calls sound feet bare: measure along the
   face.
+- **On a crest, ask the ground under the whole length of a wall's outer face, never under its ends
+  alone**: a straight wall leaves a curved crest. One curtain hung 25 m over a shelf. Each buttress
+  goes down to its own rock, never to one level for the row: along one row the rock lay between 96.8
+  and 110.5 m. _Counted on the plan: walls that end over their rock, 2 before, 0 after. Not yet seen
+  in pictures._
 - **A check that walks a set with one random generator gives another verdict each run**: each mesh
   draws by a seed from its own name.
 - Two tests that treat back faces unlike each other do not agree: the ray skips them as the engine
