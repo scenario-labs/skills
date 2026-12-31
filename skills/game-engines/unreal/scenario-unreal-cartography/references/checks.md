@@ -338,7 +338,8 @@ took under two. It is worth something only if it says what the whole would say.
   do, not yet run).
 - **While others write, the whole is made from a commit, beside, then put in place in one go or not
   at all.** Map, forms and tools come from that commit. A file that cannot be replaced puts the
-  others back. _Run once:_ 498 s with five jobs writing meanwhile, nothing half written.
+  others back. _Run three times:_ 498 to 561 s; five jobs wrote during the shortest, and nothing was
+  half written.
 - **A waiver for ground already laid ends when that ground is made again.** Held by the word "laid"
   alone, it let new ground pass at 10,500 to 19,600 m of creases a km2 where 6,500 is the limit. Let
   it hold only while the ground is older than the map's last laying.
