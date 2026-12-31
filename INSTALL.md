@@ -72,9 +72,9 @@ Surfaces, skies, and worlds a player can walk through. 14 skills.
 npx skills add scenario-labs/skills --skill scenario scenario-moderation scenario-report scenario-textures scenario-skyboxes scenario-3d-worlds scenario-walkable-room scenario-3d scenario-meshy scenario-image scenario-gemini-image scenario-audio scenario-sonilo scenario-patina
 ```
 
-Working in Unreal Engine, Unity, or Godot? Add the expert tools for it:
+Working in Unreal Engine, Unity, Godot, or three.js? Add the expert tools for it:
 [Unreal Engine](skills/game-engines/unreal/README.md), [Unity](skills/game-engines/unity/README.md),
-[Godot](skills/game-engines/godot/README.md).
+[Godot](skills/game-engines/godot/README.md), [Three.js](skills/game-engines/threejs/README.md).
 
 ### Art Director
 
@@ -180,9 +180,9 @@ Repeatable pipelines the whole team can run. 5 skills.
 npx skills add scenario-labs/skills --skill scenario scenario-moderation scenario-report scenario-workflow-authoring scenario-workflows
 ```
 
-Working in Unreal Engine, Unity, or Godot? Add the expert tools for it:
+Working in Unreal Engine, Unity, Godot, or three.js? Add the expert tools for it:
 [Unreal Engine](skills/game-engines/unreal/README.md), [Unity](skills/game-engines/unity/README.md),
-[Godot](skills/game-engines/godot/README.md).
+[Godot](skills/game-engines/godot/README.md), [Three.js](skills/game-engines/threejs/README.md).
 
 ### Producer
 
@@ -204,7 +204,7 @@ npx skills add scenario-labs/skills --skill scenario scenario-moderation scenari
 Gameplay, UI, animation, performance, and mobile or Web builds, driven inside the engine. These are
 expert tools: each family installs as one set, with its command in the family README:
 [Unreal Engine](skills/game-engines/unreal/README.md), [Unity](skills/game-engines/unity/README.md),
-[Godot](skills/game-engines/godot/README.md).
+[Godot](skills/game-engines/godot/README.md), [Three.js](skills/game-engines/threejs/README.md).
 
 ## By goal
 
@@ -269,4 +269,5 @@ a few other skills take assets made through it by the Scenario skills. Each fami
 set: [ZBrush](skills/dcc/zbrush/README.md), [Blender](skills/dcc/blender/README.md),
 [Maya](skills/dcc/maya/README.md), [Unreal Engine](skills/game-engines/unreal/README.md),
 [Unity](skills/game-engines/unity/README.md), [Godot](skills/game-engines/godot/README.md),
-[After Effects](skills/dcc/after-effects/README.md), [Photoshop](skills/dcc/photoshop/README.md).
+[After Effects](skills/dcc/after-effects/README.md), [Photoshop](skills/dcc/photoshop/README.md),
+[Three.js](skills/game-engines/threejs/README.md).

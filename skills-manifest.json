@@ -104,6 +104,10 @@
     {
       "title": "Expert tools: Photoshop",
       "description": "DCC software. A lead and six specialists that drive Adobe Photoshop 2026 on macOS through ExtendScript and Action Manager jobs, with Scenario models for the generative steps: selection edits and expand, upscale and restore, compositing and skin, key art and store capsules, product mockups, game textures and UI. Each toolkit has a live test suite run in Photoshop 27.11."
+    },
+    {
+      "title": "Expert tools: Three.js",
+      "description": "Web 3D library. A lead and thirteen specialists that build, capture and measure three.js r188 pages in Chrome through Playwright: when to take three.js rather than Blender or a game engine, project structure and React Three Fiber, assets, modeling in code, light and materials, WebGPU and TSL, effects, cameras and post-processing, performance, characters, games, worlds, scroll pages, films. Procedures were run live in Chrome; a line that was not carries [verify]."
     }
   ],
   "skills": [
@@ -2200,6 +2204,118 @@
       "description": "Use when enlarging or repairing an image open in Photoshop with a Scenario model: upscaling a small photo, crop, scan or generated image for print or a larger display, comparing upscalers side by side against Photoshop's own enlargement (Image Size, Preserve Details 2.0) or Generative Upscale, mixing two upscales by mask, restoring a scratched, faded or torn old photo, colorizing a black-and-white photo while keeping it the same photo, or upscaling one changed layer to rejoin the image. Also when an upscale changes a face, smooths skin, invents texture, garbles product text or bands a sky, a restore or colorize comes back shifted or reframed, Auto-Align makes the alignment worse, Difference blend lights up everywhere after a colorize, a padded result lands offset, or an Image Size resample method seems ignored.",
       "group": "Expert tools: Photoshop",
       "path": "skills/dcc/photoshop/scenario-photoshop-upscale-restore",
+      "expert": true,
+      "scenarioAgent": false
+    },
+    {
+      "name": "scenario-threejs-expert",
+      "description": "Use when building, fixing or judging anything made with three.js in the browser, before any other three.js skill, or when choosing between three.js and Blender, Unreal, Unity, Godot or Roblox for a 3D request. Covers a 3D scene, product viewer, configurator, walkable house, 3D map or data view, game, world, landing page or film in three.js, React Three Fiber, WebGL or WebGPU; matching a reference picture; choosing WebGLRenderer or WebGPURenderer; code from memory that breaks on r180 to r188; a black canvas, washed-out colors, a look that says default three.js; capturing, measuring and comparing a page in Chrome. Leads the scenario-threejs-* team and routes to its specialists.",
+      "group": "Expert tools: Three.js",
+      "path": "skills/game-engines/threejs/scenario-threejs-expert",
+      "expert": true,
+      "scenarioAgent": false
+    },
+    {
+      "name": "scenario-threejs-architecture",
+      "description": "Use when a three.js or React Three Fiber project needs structure, delivery or a clean life cycle. Covers starting a project a small team can maintain; splitting a one-file demo, a CodePen or a 2,000-line main.js without changing its picture; folders, one render loop, systems, state, asset manifest; a static site, a component inside another site, one offline HTML file that opens with a double click (file://, base64, Draco, KTX2, CSP); choosing plain three.js or R3F, Next.js, TypeScript, drei, StrictMode, Suspense, frameloop demand; dispose, memory leaks, \"too many active WebGL contexts\", a tab that dies after a few route changes, lost context or GPU device, resize, pixel ratio, hidden tab; Vite hot reload that keeps the camera; lil-gui panel, stats, inspector kept out of production; budgets and picture tests in continuous integration. Also for \"clean up this three.js code\", \"send it as one file\", \"put it in our React site\", \"it works on the server but not from the disk\", or \"every save resets my camera\".",
+      "group": "Expert tools: Three.js",
+      "path": "skills/game-engines/threejs/scenario-threejs-architecture",
+      "expert": true,
+      "scenarioAgent": false
+    },
+    {
+      "name": "scenario-threejs-assets",
+      "description": "Use when a three.js or React Three Fiber page needs 3D models, textures or skies, or loads them badly. Covers what to generate, code or take from a library; a prop, statue, vehicle or creature generated from a picture for the web; a client's FBX, OBJ, USDZ or .blend to turn into a GLB; checking, repairing and shrinking a GLB or glTF; gltf-transform, simplify, decimate, remesh, bake, UV seams, Draco, meshopt, KTX2, Basis, WebP, texture size, color space; GLTFLoader, KTX2Loader, preload, progress bar, low version first, LOD swap, retry, offline, dispose; asset licenses. Also for symptoms such as \"the GLB is 80 MB\", \"the model is too heavy\", a freeze when a model appears, a model that is black, white, glowing, huge, tiny, sunk in the floor or facing the wrong way, a texture torn into shards after simplify, a wheel or door that flies off when turned, getObjectByName that returns undefined, a progress bar stuck at 0, pink squares on a texture, memory that grows at each visit.",
+      "group": "Expert tools: Three.js",
+      "path": "skills/game-engines/threejs/scenario-threejs-assets",
+      "expert": true,
+      "scenarioAgent": false
+    },
+    {
+      "name": "scenario-threejs-characters",
+      "description": "Use when a person, animal or creature must move in three.js. Covers Mixamo, BVH or motion capture clips, retargeting, AnimationMixer, SkinnedMesh, crossfades, walk and run blending, an attack while running, root motion, IK, feet on slopes and stairs, look-at, a weapon or a letter held in one or two hands, scarves, capes, hair and tails that swing, lip sync and blinking with morph targets, wings, quadrupeds, insects, hundreds of skinned characters, and acting in a short scene. Symptoms include feet that slide or sink, a flash of T-pose, arms twisted after a retarget, a mesh that explodes, shrinks or vanishes, hands through the clothes, a sword on the back of the hand, a head or hips that drift away, stiff stops, floaty landings, robotic motion, low fps with many avatars, or a generated character that arrives broken.",
+      "group": "Expert tools: Three.js",
+      "path": "skills/game-engines/threejs/scenario-threejs-characters",
+      "expert": true,
+      "scenarioAgent": false
+    },
+    {
+      "name": "scenario-threejs-film",
+      "description": "Use when a video file has to come out of three.js, such as a short film, launch video, product shot, teaser, title sequence, looping clip, trailer of a game or previs for a video model. Covers rendering a WebGL or WebGPU scene to MP4 frame by frame, ffmpeg, WebCodecs, an export or download button, 16:9 and 9:16 versions, seek(t), motion blur, depth of field, cuts on the beat, music and sound effects, titles and safe areas. Also for symptoms such as \"record the canvas\", a screen recording that stutters, an export that is black, frozen, too slow or crashes after a few hundred frames, flicker or jumps between frames, colors paler than on the page, particles or physics that change at each render, animation out of sync with the sound, wheels or gears that shimmer, a video with a title hidden by the buttons of the app, or a film that is \"just a turntable\".",
+      "group": "Expert tools: Three.js",
+      "path": "skills/game-engines/threejs/scenario-threejs-film",
+      "expert": true,
+      "scenarioAgent": false
+    },
+    {
+      "name": "scenario-threejs-games",
+      "description": "Use when building or fixing a playable game in three.js, such as third person, first person, top down, platformer, racing, arena, survival or a playable ad. Covers the game loop, physics with Rapier or three-mesh-bvh, a character controller, stairs, slopes, moving and one-way platforms, a follow camera that enters walls, keyboard, touch joystick and gamepad, game feel (hit stop, screen shake, knockback, coyote time, jump buffer), enemies that chase, pathfinding, sound that never starts, saves, and a bot that plays the level. Symptoms include a game that runs faster on a 144 Hz screen, jitter, a jump that is sometimes ignored, a hero that slides off a platform or sticks on flat ground, enemies that orbit the player, hits without weight, a few fps with many props, a level that cannot be finished, or \"make it fun\" and \"test my game\".",
+      "group": "Expert tools: Three.js",
+      "path": "skills/game-engines/threejs/scenario-threejs-games",
+      "expert": true,
+      "scenarioAgent": false
+    },
+    {
+      "name": "scenario-threejs-look",
+      "description": "Use when a three.js scene looks flat, gray, plastic, washed out, blown out, too dark or \"like default three.js\", or when light, materials, shadows or color must reach photo quality. Covers product shots, watches, car paint, packshots, portraits and skin, interiors, furniture, cloth, rugs, polished stone, window light, golden hour, overcast, night, toon and ink styles; studio environments, HDRI, softboxes, PMREM, RoomEnvironment; metal that looks black, navy or like gray plastic, blued steel, brass, glass domes, leather; exposure, tone mapping, ACES, AgX, Neutral; a brand hex color that comes out wrong, on WebGLRenderer or WebGPURenderer; shadow acne, stripes, dotted edges, light leaks, floating objects, contact shadows, ambient occlusion on r188; light maps, light probes, baked rooms. Also to measure light, key to fill ratio or clipping, or say why a render looks fake.",
+      "group": "Expert tools: Three.js",
+      "path": "skills/game-engines/threejs/scenario-threejs-look",
+      "expert": true,
+      "scenarioAgent": false
+    },
+    {
+      "name": "scenario-threejs-modeling",
+      "description": "Use when an object, machine, prop, vehicle, building or room has to be modeled in three.js code, often from a reference picture, a photo, a drawing or a floor plan. Covers bevels, lathe and sweep forms, bolts, rivets, gears, hoses, cables between moving parts, vents, gauges, raised or engraved text, scales on a limb, cushions and cloth, moving parts with hinges and limits, exploded views, parts that answer a tap, walls with doors and windows, stairs, a house to walk through, wear, edge highlights and baked occlusion without image files, merging, instancing, export. Also for symptoms such as \"it looks like a toy\", \"looks like plastic\", \"too simple\", \"not enough detail\", \"proportions are off\", \"does not match the picture\", parts that float or overlap, z-fighting, black or inside-out mirrored parts, cracks in walls, a door that passes through its frame, gears that do not mesh, parts lost in a glTF export, or a request for procedural geometry, a cutaway or an assembly animation.",
+      "group": "Expert tools: Three.js",
+      "path": "skills/game-engines/threejs/scenario-threejs-modeling",
+      "expert": true,
+      "scenarioAgent": false
+    },
+    {
+      "name": "scenario-threejs-performance",
+      "description": "Use when a three.js or React Three Fiber page is slow, hot, or freezes. Covers low fps, jank, stutter, a freeze the first time the camera turns or an effect appears, \"smooth on my laptop, slow on phones\", a tab that reloads or a canvas that goes blank on iPhone, a phone that heats up, too many draw calls or triangles, a fan that spins; shader compile stalls, compileAsync that changes nothing, warm-up, loading screen, first picture, LCP; InstancedMesh, BatchedMesh, mergeGeometries, BundleGroup, LOD, culling; many lights, shadow cost, pixel ratio, overdraw, adaptive quality; memory leaks, dispose, texture memory, KTX2, lost WebGL context or WebGPU device; performance budgets, profiling, testing on a real phone, WebGLRenderer or WebGPURenderer slower than expected.",
+      "group": "Expert tools: Three.js",
+      "path": "skills/game-engines/threejs/scenario-threejs-performance",
+      "expert": true,
+      "scenarioAgent": false
+    },
+    {
+      "name": "scenario-threejs-post-cameras",
+      "description": "Use when a three.js scene needs post-processing or a camera that works like a photographer's. Covers bloom, depth of field, bokeh, ambient occlusion, motion blur, film grain, vignette, LUT color grading, EffectComposer and RenderPipeline order, TRAA, TAAU, MSAA, FXAA and SMAA; lens, camera height, framing for 9:16, 16:9 and 21:9, dolly, push in, rack focus, handheld, cuts, shot lists, a film that hands the camera to the visitor, a subject beside a panel, a camera behind a walking character; a mirror or wet floor with post effects; matching the camera of a photo. Also for symptoms such as \"bloom makes everything foggy\", washed out or gray blacks, a halo around the subject, everything out of focus, jagged or crawling edges, ghosting behind moving objects, rain that disappears, bands in a dark sky, a subject cut off on a phone, a camera that jumps or shakes, 3D that does not line up with a photo, or post effects too slow on mobile.",
+      "group": "Expert tools: Three.js",
+      "path": "skills/game-engines/threejs/scenario-threejs-post-cameras",
+      "expert": true,
+      "scenarioAgent": false
+    },
+    {
+      "name": "scenario-threejs-vfx",
+      "description": "Use when a three.js game, film or page needs visual effects, or when they look cheap, muddy, flat or slow. Covers particles, flipbooks, sprite sheets, explosions, fireballs, projectiles, sword trails, slashes, hit sparks, hit flash, spells, magic circles, healing, portals, fire, smoke, dust, embers, water splash, ripples, lightning, shockwaves, screen distortion, decals, scorch and burn marks, dissolve, on WebGLRenderer, WebGPURenderer and TSL. Also for symptoms such as particles that vanish or turn black, smoke with hard edges against the floor, a halo around characters in front of smoke, a trail that twists or pinches, flames like petals, sparks always in front, black dots along edges, a black screen after adding an effects pass, fps that drops when several explosions overlap, a decal that slides on a walking character, a target the player can no longer see, or a request to make combat feel stronger.",
+      "group": "Expert tools: Three.js",
+      "path": "skills/game-engines/threejs/scenario-threejs-vfx",
+      "expert": true,
+      "scenarioAgent": false
+    },
+    {
+      "name": "scenario-threejs-web",
+      "description": "Use when 3D goes inside a web page that sells or tells something with three.js, such as a hero section, landing page, launch page, scroll story, scrollytelling, product viewer, 3D configurator, portfolio, or a site meant to feel like a design award winner. Also when the animation is wrong after scrolling back, the canvas covers text or blocks scrolling on a phone, text over the model is hard to read, the canvas jumps when the address bar hides, the page is blank before the model loads, LCP or CLS is bad, OrbitControls traps the page, several products need one canvas, or a page looks AI-generated or like a template. Covers sticky and fixed canvas, scroll position to camera, posters and stills, page transitions, options in the URL, prefers-reduced-motion, keyboard and screen readers, no WebGL, SEO, and scripts that walk a page and flag hidden text, low contrast and layout shift.",
+      "group": "Expert tools: Three.js",
+      "path": "skills/game-engines/threejs/scenario-threejs-web",
+      "expert": true,
+      "scenarioAgent": false
+    },
+    {
+      "name": "scenario-threejs-webgpu",
+      "description": "Use when a three.js page uses or should move to WebGPURenderer, TSL, node materials or compute shaders. Covers choosing WebGPU or WebGL; porting ShaderMaterial, onBeforeCompile, GLSL, EffectComposer or Points to nodes and RenderPipeline; writing Fn, If, Loop, uniform, instancedArray and compute kernels; GPU particles, flocks, boids, cloth, snow, ripples; the WebGL 2 fallback. Also for symptoms such as \"it works on WebGPU but not on WebGL\", particles stuck in one place, a compute that writes zeros, a black or missing node material, a branch that never changes, NaN colors, \"Fn() was declared but not invoked\", bloom weaker after the port, an upside down vignette, WebGPU slower than WebGL, a long freeze on the first frame, a frozen canvas on iPhone.",
+      "group": "Expert tools: Three.js",
+      "path": "skills/game-engines/threejs/scenario-threejs-webgpu",
+      "expert": true,
+      "scenarioAgent": false
+    },
+    {
+      "name": "scenario-threejs-worlds",
+      "description": "Use when a three.js page needs an outdoor place or a scanned one, such as a landscape, terrain, valley, mountain, cliff, forest, meadow, lake, river, sea, beach, island, village, or a Gaussian splat scene to walk in. Covers heightmaps and erosion, rock faces, grass and wind, trees and leaf cards, water, waves, foam and planar reflection, sky, sun, clouds, fog and haze, time of day, rain, snow, houses, first person walking. Use it when terrain looks like plastic, grass like a carpet, trees like cardboard, when water looks fake, fog is gray, the ground texture repeats, objects float above the ground, or the world looks cheap or empty. Also for PLY, SPZ and generated splat worlds on r188 (GaussianSplat, SplatMesh), with colors too pale, near splats drawn in the wrong order, no shadows, no collision, unknown scale, and for the cost of grass, water, forests and splats on WebGPU and its WebGL 2 fallback.",
+      "group": "Expert tools: Three.js",
+      "path": "skills/game-engines/threejs/scenario-threejs-worlds",
       "expert": true,
       "scenarioAgent": false
     }

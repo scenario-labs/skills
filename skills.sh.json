@@ -407,6 +407,26 @@
         "scenario-photoshop-mockups",
         "scenario-photoshop-upscale-restore"
       ]
+    },
+    {
+      "title": "Expert tools: Three.js",
+      "description": "Web 3D library. A lead and thirteen specialists that build, capture and measure three.js r188 pages in Chrome through Playwright: when to take three.js rather than Blender or a game engine, project structure and React Three Fiber, assets, modeling in code, light and materials, WebGPU and TSL, effects, cameras and post-processing, performance, characters, games, worlds, scroll pages, films. Procedures were run live in Chrome; a line that was not carries [verify].",
+      "skills": [
+        "scenario-threejs-expert",
+        "scenario-threejs-architecture",
+        "scenario-threejs-assets",
+        "scenario-threejs-characters",
+        "scenario-threejs-film",
+        "scenario-threejs-games",
+        "scenario-threejs-look",
+        "scenario-threejs-modeling",
+        "scenario-threejs-performance",
+        "scenario-threejs-post-cameras",
+        "scenario-threejs-vfx",
+        "scenario-threejs-web",
+        "scenario-threejs-webgpu",
+        "scenario-threejs-worlds"
+      ]
     }
   ]
 }

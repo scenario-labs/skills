@@ -1,0 +1,2 @@
+All files come from Poly Haven (https://polyhaven.com), license CC0, no credit required. They were made smaller and compressed.
+compass.glb: Seadogs Compass. walnut_color: Dark Wood. planks_*: Worn Planks. paper_normal: Plywood. workshop.hdr: Artist Workshop.

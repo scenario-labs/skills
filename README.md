@@ -171,10 +171,11 @@ Enterprise plan, an Owner adds the connector for the organization. Skip the expe
 drive software on your computer.
 
 <a id="expert-tools"></a>**Expert tools.** Teams of skills that drive DCC (digital content creation)
-software and game engines installed on your machine, distilled from expert tutorials, conference
-talks, and official documentation. Most need only the application; the Photoshop family and the
-Blender blockout skill also use the Scenario MCP server for their generative steps. Each family
-folder's README records how it was built and how far it was verified.
+software and game engines installed on your machine, or build with three.js in your browser,
+distilled from expert tutorials, conference talks, and official documentation. Most need only the
+application; the Photoshop family and the Blender blockout skill also use the Scenario MCP server
+for their generative steps. Each family folder's README records how it was built and how far it was
+verified.
 
 A family installs as one set, since its specialists import the lead skill's scripts: select its
 "Expert tools" group in the installer menu, or run the command in its family README
@@ -182,7 +183,8 @@ A family installs as one set, since its specialists import the lead skill's scri
 [Maya](skills/dcc/maya/README.md), [Unreal Engine](skills/game-engines/unreal/README.md),
 [Unity](skills/game-engines/unity/README.md), [Godot](skills/game-engines/godot/README.md),
 [Roblox Studio](skills/game-engines/roblox/README.md), [3ds Max](skills/dcc/3dsmax/README.md),
-[After Effects](skills/dcc/after-effects/README.md), [Photoshop](skills/dcc/photoshop/README.md)).
+[After Effects](skills/dcc/after-effects/README.md), [Photoshop](skills/dcc/photoshop/README.md),
+[Three.js](skills/game-engines/threejs/README.md)).
 
 **Scenario for Blender.** The `scenario-blender` skill, for the extension's local MCP server,
 installs from the [extension's repository](https://github.com/scenario-labs/blender-plugin).
@@ -734,6 +736,31 @@ game textures and UI. Each toolkit has a live test suite run in Photoshop 27.11.
 | [scenario-photoshop-key-art](skills/dcc/photoshop/scenario-photoshop-key-art/SKILL.md)                 | Photoshop key art: thumbnails, store capsules, ads and posters at channel sizes, live type that fits, unsafe zones, size-capped export        |
 | [scenario-photoshop-mockups](skills/dcc/photoshop/scenario-photoshop-mockups/SKILL.md)                 | Photoshop mockups: smart-object placeholders fitted to four corners, design swaps, lighting and Displace from the product photo, batch export |
 | [scenario-photoshop-upscale-restore](skills/dcc/photoshop/scenario-photoshop-upscale-restore/SKILL.md) | Photoshop upscale and restore: candidate stacks against Preserve Details, identity and detail gates, aligned restores and colorize            |
+
+### Expert tools: Three.js
+
+Web 3D library. A lead and thirteen specialists that build, capture and measure three.js r188 pages
+in Chrome through Playwright: when to take three.js rather than Blender or a game engine, project
+structure and React Three Fiber, assets, modeling in code, light and materials, WebGPU and TSL,
+effects, cameras and post-processing, performance, characters, games, worlds, scroll pages, films.
+Procedures were run live in Chrome; a line that was not carries [verify].
+
+| Skill                                                                                               | Use it for                                                                                                                                                                                   |
+| --------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [scenario-threejs-expert](skills/game-engines/threejs/scenario-threejs-expert/SKILL.md)             | three.js lead: when to take three.js and when Blender or an engine, passes from a reference picture to proof, a Chrome toolkit that captures, measures and compares, what changed up to r188 |
+| [scenario-threejs-architecture](skills/game-engines/threejs/scenario-threejs-architecture/SKILL.md) | three.js projects: files and lifecycle, cleanup, React Three Fiber, TypeScript, Next.js, one HTML file that opens offline, embeds, development panels, tests in CI                           |
+| [scenario-threejs-assets](skills/game-engines/threejs/scenario-threejs-assets/SKILL.md)             | three.js models: intake of GLB and client files, repair, compression with meshopt or Draco and KTX2, LOD, loading order, progress, hosting and caching                                       |
+| [scenario-threejs-characters](skills/game-engines/threejs/scenario-threejs-characters/SKILL.md)     | three.js characters: retargeting, clip cleanup, blending and states, foot contact, IK, held objects, faces, secondary motion, crowds                                                         |
+| [scenario-threejs-film](skills/game-engines/threejs/scenario-threejs-film/SKILL.md)                 | three.js films: one clock, shots and cuts, motion blur from averaged moments, sound on the cut, frame by frame export to video, guides for video models                                      |
+| [scenario-threejs-games](skills/game-engines/threejs/scenario-threejs-games/SKILL.md)               | three.js games: Rapier or mesh collision, character and vehicle control, input on desktop and phone, enemies, feel, sound, automated playtests                                               |
+| [scenario-threejs-look](skills/game-engines/threejs/scenario-threejs-look/SKILL.md)                 | three.js light, materials and color: studio and interior light, metals, glass, fabric, shadows, tone mapping, brand colors, a light meter and a critique list                                |
+| [scenario-threejs-modeling](skills/game-engines/threejs/scenario-threejs-modeling/SKILL.md)         | three.js geometry in code: objects and mechanisms from one picture, exploded views, buildings and walkable houses from plans, wear, checks for gaps and overlaps                             |
+| [scenario-threejs-performance](skills/game-engines/threejs/scenario-threejs-performance/SKILL.md)   | three.js speed: what limits a frame, draw calls, instancing and batching, hidden costs, memory, stalls, phones, adaptive quality, budgets                                                    |
+| [scenario-threejs-post-cameras](skills/game-engines/threejs/scenario-threejs-post-cameras/SKILL.md) | three.js finish and cameras: occlusion, bloom, depth of field, antialiasing, grading, motion blur, framing for portrait and ultrawide, camera moves, picture matching                        |
+| [scenario-threejs-vfx](skills/game-engines/threejs/scenario-threejs-vfx/SKILL.md)                   | three.js effects: fire, smoke, magic, impacts, trails, lightning, distortion, dissolves, decals, timing and overdraw, in TSL and GLSL                                                        |
+| [scenario-threejs-web](skills/game-engines/threejs/scenario-threejs-web/SKILL.md)                   | three.js on web pages: scroll scenes, several views on one canvas, product shelves, text beside 3D, accessibility, first paint, page checks                                                  |
+| [scenario-threejs-webgpu](skills/game-engines/threejs/scenario-threejs-webgpu/SKILL.md)             | three.js WebGPU and TSL: porting from GLSL, compute for particles, water and grass, storage buffers, node effects, the WebGL 2 fallback                                                      |
+| [scenario-threejs-worlds](skills/game-engines/threejs/scenario-threejs-worlds/SKILL.md)             | three.js landscapes: terrain, forest, grass, water, sky, weather, one wind, distance haze, chunks, Gaussian splat scenes                                                                     |
 
 ## Example prompts
 

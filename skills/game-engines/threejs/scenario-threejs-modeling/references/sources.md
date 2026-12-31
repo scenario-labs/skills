@@ -1,0 +1,25 @@
+# Sources
+
+Read on 2026-12-31. Ideas and facts are credited here. No text or code was copied: forms, parts,
+checks and examples were written and run for this skill on three.js r188. License "n/a" means the
+page was read or watched for facts only.
+
+| Source                                                                                                                                                          | Used for                                                                    | License    |
+| --------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------- | ---------- |
+| three.js r188, source and examples, https://github.com/mrdoob/three.js                                                                                          | Geometry utilities, `ShapeUtils`, batches, exporter, node names             | MIT        |
+| three-mesh-bvh, https://github.com/gkjohnson/three-mesh-bvh                                                                                                     | Rays and distances in the bake and in the checks, collisions of the visitor | MIT        |
+| Rapier 0.21, https://github.com/dimforge/rapier.js                                                                                                              | Compared with the visitor: download, stairs, time per step                  | Apache-2.0 |
+| three-bvh-csg, https://github.com/gkjohnson/three-bvh-csg                                                                                                       | Rules for safe booleans, compared with strips                               | MIT        |
+| Forum, three-bvh-csg thread, https://discourse.threejs.org/t/three-bvh-csg-a-library-for-performing-fast-csg-operations/42713                                   | When a boolean is worth it                                                  | n/a        |
+| three.js issue 29740, https://github.com/mrdoob/three.js/issues/29740                                                                                           | What `BatchedMesh` is for                                                   | n/a        |
+| Forum topic 92284, https://discourse.threejs.org/t/92284                                                                                                        | Decals across seams                                                         | n/a        |
+| Rune Skovbo Johansen, https://blog.runevision.com                                                                                                               | Area-weighted normals on beveled edges                                      | n/a        |
+| Blender Bros, five bevel failures, https://www.youtube.com/watch?v=OEpfVdp4l1c                                                                                  | Bevel width against geometry                                                | n/a        |
+| Blender Bros, why shading breaks, https://www.youtube.com/watch?v=qB1eg3ef5vs                                                                                   | Flatness before weighted normals                                            | n/a        |
+| Abe Leal 3D, trim sheet planning, https://www.youtube.com/watch?v=CsKGqD8GVNY                                                                                   | Levels of detail in a surface                                               | n/a        |
+| Inigo Quilez, rounding, https://www.youtube.com/watch?v=s5NGeUV2EyU                                                                                             | Rounding as an offset                                                       | n/a        |
+| Stylized Station, buildings that build themselves, https://www.youtube.com/watch?v=aqJJ-D7vv38                                                                  | Rules before random numbers                                                 | n/a        |
+| Codrops, procedural kitchen designer, https://tympanus.net/codrops/2025/07/29/exploring-the-process-of-building-a-procedural-3d-kitchen-designer-with-three-js/ | Cabinets from wall lines, module sizes                                      | n/a        |
+| Codrops, endless procedural snake, https://tympanus.net/codrops/2026/02/10/building-an-endless-procedural-snake-with-three-js-and-webgl/                        | Frames along a spine                                                        | n/a        |
+| Felix Turner, hex map, https://felixturner.github.io/hex-map-wfc/article/                                                                                       | Modules that survive a failed step                                          | n/a        |
+| img2threejs, https://github.com/img2threejs/img2threejs                                                                                                         | Choosing geometry, relief or color per visible cue                          | Apache-2.0 |
