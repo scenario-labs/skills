@@ -350,7 +350,10 @@ took under two. It is worth something only if it says what the whole would say.
   stands there, and a check that reads it in silence praises what is gone. Refuse, or say it in the
   first line.
 - **A judge that forgives a small share still gives the worst.** "Holds" for nine tenths says
-  nothing of a few feet that never climb back: print the share, the worst, and its spot.
+  nothing of a few feet that never climb back: print the share, the worst, and its spot. The worst
+  counts every cell, those of the small holes a verdict leaves out as well. _Born from:_ a judge
+  that left out holes of fewer than 9 cells said "holds" over 64 m2 nobody could leave. Mended, 100
+  s at worst, on paper.
 - **"Holds" lasts until a neighbor's form changes.** The ways of a whole front move with it: judge
   both sides again. _Born from:_ a zone that held at one hour, and broke in two places, 43 feet,
   once its other neighbor's form came in.

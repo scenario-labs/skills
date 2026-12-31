@@ -83,6 +83,10 @@ for a rim at 92 m that stood on a ledge at 37 m, with no fault reported.
 the room, never the room's name or its height. A view promised in a text is checked by a line of
 sight on the ground.
 
+**A view opened through rock leaves standing the rock beside it.** _Reason:_ cut down to the rock's
+foot, it leaves a ditch under the edge of the place one looks from, and who falls there stays. _Born
+from:_ three cells of 4 m so, on paper; none once one mass stood again beside the view.
+
 **P4. What is off the story stands off its thread** (a place for a prepared group: 150 m at least
 from the straight lines of the story's places, _project_).
 

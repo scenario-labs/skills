@@ -333,6 +333,11 @@ outline itself, not on the picture: no run stays within 15 m of a straight line 
 The noise makes a polygon's side look alive at a meter a pixel and leaves it a straight strip on the
 world's picture: move a point of the outline, never raise the noise.
 
+**Masses on a flat shelf by the sea take their cause from a land that rose.** The old shore stands
+dry inland: its cliff is the wall behind, its floor the shelf one walks, its stacks stand in the
+grass, its storm beaches are ridges of shingle. Without that cause they read as scattered (47 stacks
+on one shelf, told by data; on paper).
+
 **Where two round bites meet they leave a horn.** Round the points narrower than a width (28 m,
 _project_) and keep the inlets, place by place. Said of a whole shore, it moved six ways back up.
 
@@ -355,7 +360,8 @@ arm of the sea sends the player through certain spots to get from one region to 
   opened once both sides have a relief of their own. _Born from:_ three zones of three, one cut 26 m
   deep. One had 3 closed pockets with a gorge, and 1 with a wall, whose broken brow hid a small
   trench behind its crest; none once a path out was asked there. A mass of rock laid over the trench
-  changed nothing.
+  changed nothing. **So a closed ditch on a border is opened by a gully, where the rain finds the
+  join of the two grounds, and never filled from one side**: the other side's wall stays.
 - **A rock wall ends well short of a neighbor's step**, never close to it: between the two a closed
   trench is left, and who falls in does not leave. Carried right up to the border, it was worse.
 - **A border the tool chose is held against the views.** Said by nobody, a border is walled or cut

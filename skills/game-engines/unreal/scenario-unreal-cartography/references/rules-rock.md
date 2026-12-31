@@ -167,6 +167,8 @@ cut afterwards in a finished ground is lost at the next drawing.
   words.** It never stops the others from being made, and a file that does not say what was refused
   is no pass. An ask goes to the nearest rim walked within reach (140 m there): say both the place
   asked for and the place refused.
+- **A hole against the edge of a place is mended in the relief, never by a way added there**: the
+  way would cut the place. One asked for so was refused, and one mass put back in the form cured it.
 
 **How it is drawn at a meter.** The map gives the line; the drawing makes it true to the ground it
 finds.
