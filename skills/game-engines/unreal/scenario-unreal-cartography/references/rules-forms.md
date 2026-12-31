@@ -121,6 +121,10 @@ plain's back and do not return. _Gave_, with other mends: feet over 120 s from 1
 **A mass meant to stop feet is sheer on every side.** Low, its rounded end and the blocks at its
 foot make a stair, and its whole head is walked: under some 17 m of height there (_project_).
 
+**A shelf over the sea is closed by a crest sheer on both sides, with a spur run down into the
+water.** _Reason:_ a wall along the edge alone lets walkers go round its end. _Gave_, on paper: 195
+feet with no way back, then none.
+
 **Where two valleys meet, one digs the join.** The side valley's floor starts outside the main one's
 half width. _Born from:_ two that both dug there, and went 7 to 10 m too deep.
 
@@ -136,8 +140,9 @@ low.
 
 **A room's frame is never sunk to lower the ground round it**: the ways take their height from the
 frame, and each one near it is dug as a trench. **Rock told inside a room stands on the room's
-floor**, or it sits in a pit. Fill the gaps between blocks and walls that a walker drops into and
-does not leave.
+floor**, never on the range that was there: the old height kept under it made needles of 160 m, and
+a floor lowered round it leaves it in a pit. Fill the gaps between blocks and walls that a walker
+drops into and does not leave.
 
 Where a bed meets a slope, keep true signed distance to its foot and a separate weight. A face fades
 from zero at 1.5 m of rise to one at 4.5 m by smoothstep (_project_), reduced by the fractions

@@ -350,13 +350,20 @@ took under two. It is worth something only if it says what the whole would say.
   stands there, and a check that reads it in silence praises what is gone. Refuse, or say it in the
   first line.
 - **A judge that forgives a small share still gives the worst.** "Holds" for nine tenths says
-  nothing of a few feet that never climb back: print the share, the worst, and its spot. The worst
-  counts every cell, those of the small holes a verdict leaves out as well. _Born from:_ a judge
-  that left out holes of fewer than 9 cells said "holds" over 64 m2 nobody could leave. Mended, 100
-  s at worst, on paper.
+  nothing of a few feet that never climb back: print the share, the worst, and its spot. **A small
+  clump of late feet may be the grain of a coarse drawing; one nobody leaves is not, and is told
+  with its place.** _Born from:_ a judge at 4 m that left out clumps under 64 m2, the feet that
+  never climb back with the merely late ones. It said "holds" over 64 m2 in all, in several small
+  clumps, that nobody could leave. That judge is not mended yet: read the longest way back beside
+  its verdict. The ground was, on paper: 100 s at worst, every cell counted.
 - **"Holds" lasts until a neighbor's form changes.** The ways of a whole front move with it: judge
   both sides again. _Born from:_ a zone that held at one hour, and broke in two places, 43 feet,
-  once its other neighbor's form came in.
+  once its other neighbor's form came in. Two neighbors judged so, each with the other's new form,
+  went from over 300 s at worst to 39 and 108 s, on paper. Late feet at the edge of one window are
+  the neighbor's to confirm before they are mended.
+- **After the last change of form, ask the slope under every group again**: 8 groups stood on slopes
+  once rocks had been added for a view. A scene placed on the map keeps its own radius and 8 m from
+  a tile's edge, or the laying refuses it.
 - **A mend is judged on the whole of both regions, never at its spot.** One gap closed may send the
   fall elsewhere.
 
