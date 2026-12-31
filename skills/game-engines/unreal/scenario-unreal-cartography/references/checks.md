@@ -332,14 +332,18 @@ took under two. It is worth something only if it says what the whole would say.
   name. _Born from:_ refuges with a name and nothing in them, which held the rule of distance. In 21
   regions of 27, none counted any more.
 - **Of two mends that meet, the stronger cause stands, whichever is made first.** One made first,
-  from a weaker cause, takes nothing from a stronger one beside it. Make the regions in one fixed
-  order, and prove two things apart. The number of processes changes nothing: the same bytes with 3
-  and with 8 (done). The order changes no winner: two mends that overlap, made in both orders (to
-  do, not yet run).
+  from a weaker cause, takes nothing from a stronger one beside it. Prove two things apart. The
+  number of processes changes nothing: the same bytes with 3 and with 8 (true there). The order
+  changes no winner: two mends that overlap, made in both orders. _That one was run and is false
+  there_: on a made-up ground two ways back up were asked for A then B, then B then A. The first
+  made won, the grounds differed by up to 31.81 m, and in one order one of the two was not made at
+  all. Until yours passes, keep one fixed order and read every pair that overlaps.
 - **While others write, the whole is made from a commit, beside, then put in place in one go or not
   at all.** Map, forms and tools come from that commit. A file that cannot be replaced puts the
-  others back. _Run three times:_ 498 to 561 s; five jobs wrote during the shortest, and nothing was
+  others back. _Run four times:_ 498 to 633 s; five jobs wrote during the shortest, and nothing was
   half written.
+- **When a mend seems to do nothing, print its masks at the refused spot before raising its
+  strength.** One died on the whole disc of a room: no strength would have been enough.
 - **A waiver for ground already laid ends when that ground is made again.** Held by the word "laid"
   alone, it let new ground pass at 10,500 to 19,600 m of creases a km2 where 6,500 is the limit. Let
   it hold only while the ground is older than the map's last laying.

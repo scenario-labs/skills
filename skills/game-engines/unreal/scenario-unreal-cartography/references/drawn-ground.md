@@ -64,6 +64,11 @@ without it, every court the stair serves counts as out of reach (one castle, two
   by the noise and the straight ends alone: 19,551 m of creases a km2, then 9,901, for a limit of
   6,500. With the heads round as well the tile passes, at 4,757 read on its open turf alone: another
   measure, never set beside the first two.
+- **Where small humps die beside rooms and ways, a longer swell takes over**, or bare planes are
+  left. It is said place by place, and dies on the room's own floor alone, never on its whole disc.
+  _Gave_, at seven places 50 to 75 m round, 28 m from crest to crest, two octaves: true planes 15.2%
+  to 2.1 on one tile, 7.9 to 3.3 on another, for a limit of 6. The 13 ways back up stayed as they
+  were.
 - Then ease the feet into the floors. Steepen the beds of rock by height, so that a scarp follows
   its hillside, and by lengths. Last come the ways' heights read from that ground and the hillside
   led to them, the neighbor's edge met in height and slope.
