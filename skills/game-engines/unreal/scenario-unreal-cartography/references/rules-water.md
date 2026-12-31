@@ -257,8 +257,8 @@ supported ground without filling holes, damming the outlet or exceeding the wall
 original support check at final resolution, including cells a coarse trial would miss.
 
 **The bed under a lake never measures the lake's rim.** Each reach is told from the lake it leaves.
-Told down the whole line, the "never rises again" of the bed carried the low bed of the reach below
-back up under the lake, and undid the rim just raised: 5.63 m of ground under the water at the sill,
+Told down the whole line, a bed that never rises again kept past the sill the low level it has under
+the lake, and undid the rim just raised there: the ground lay 5.63 m under the water at the sill,
 and the tile was refused. Told lake by lake, it generated (in a trial's copy).
 
 Example: with water 90, freeboard 0.05, z = 90.40 and t = 89.98, retain 90.05 when the flank allows
