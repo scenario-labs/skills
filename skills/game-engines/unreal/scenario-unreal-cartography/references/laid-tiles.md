@@ -69,6 +69,12 @@ border (a stream, a wall, a lip of rock). The passage itself, its width and its 
 scenario-unreal-vegetation, page `communities`, which also answers a lawn and what thins along a
 way. Stones laid like dice: its page `matter`.
 
+**An edge has two truths: what is stored, and what stands in the engine.** Two stored grounds may
+agree to 0.0 m while the level still holds one of them as it was laid days before. The new tile is
+laid, no check speaks, and the void shows along its edge (seen in the engine, once). Before a
+laying, ask both of every neighbor. One laid from an older ground is laid with the new tile, in one
+go.
+
 ## What is measured after each zone
 
 Memory of the card at the fullest spot and at the widest view, with **what else was on the card**
