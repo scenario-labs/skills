@@ -79,6 +79,10 @@ the height under the point on the generated ground, and prints all three for the
 was written before this key: its points are printed, not compared. _Born from:_ a viewpoint meant
 for a rim at 92 m that stood on a ledge at 37 m, with no fault reported.
 
+**A viewpoint is chosen by what is seen from it**: the area seen from every spot one can stand on in
+the room, never the room's name or its height. A view promised in a text is checked by a line of
+sight on the ground.
+
 **P4. What is off the story stands off its thread** (a place for a prepared group: 150 m at least
 from the straight lines of the story's places, _project_).
 

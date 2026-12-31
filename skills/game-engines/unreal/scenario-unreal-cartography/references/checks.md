@@ -352,6 +352,11 @@ took under two. It is worth something only if it says what the whole would say.
   first line.
 - **A judge that forgives a small share still gives the worst.** "Holds" for nine tenths says
   nothing of a few feet that never climb back: print the share, the worst, and its spot.
+- **"Holds" lasts until a neighbor's form changes.** The ways of a whole front move with it: judge
+  both sides again. _Born from:_ a zone that held at one hour, and broke in two places, 43 feet,
+  once its other neighbor's form came in.
+- **A mend is judged on the whole of both regions, never at its spot.** One gap closed may send the
+  fall elsewhere.
 
 ## Checks that do not exist
 

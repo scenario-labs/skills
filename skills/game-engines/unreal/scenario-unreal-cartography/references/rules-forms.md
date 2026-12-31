@@ -114,6 +114,13 @@ Recheck springs (W8), resource spacing (P5), ramps (P10) and the next real terra
 **The foot of a range is never told lower than the floor of the hung valley it closes.** _Reason:_ a
 moat stays between the two, and who falls in does not climb out (R14).
 
+**A high plain that ends over a lower country has a crest of its own.** Tell it with the plain on
+one side, and stand it on the older rock where that is higher. _Reason:_ else walkers fall off the
+plain's back and do not return. _Gave_, with other mends: feet over 120 s from 14.7% to 3.3 (R27).
+
+**A mass meant to stop feet is sheer on every side.** Low, its rounded end and the blocks at its
+foot make a stair, and its whole head is walked: under some 17 m of height there (_project_).
+
 **Where two valleys meet, one digs the join.** The side valley's floor starts outside the main one's
 half width. _Born from:_ two that both dug there, and went 7 to 10 m too deep.
 
@@ -126,6 +133,11 @@ that relief went from 10 to 1. Ask it again each time a neighbor adds a room.
 road that serves it runs in a ditch. **A room cut on top of a rock does not raise the country round
 it.** _Reason:_ the cone it makes sends its own way down and up again, and leaves a pocket at the
 low.
+
+**A room's frame is never sunk to lower the ground round it**: the ways take their height from the
+frame, and each one near it is dug as a trench. **Rock told inside a room stands on the room's
+floor**, or it sits in a pit. Fill the gaps between blocks and walls that a walker drops into and
+does not leave.
 
 Where a bed meets a slope, keep true signed distance to its foot and a separate weight. A face fades
 from zero at 1.5 m of rise to one at 4.5 m by smoothstep (_project_), reduced by the fractions

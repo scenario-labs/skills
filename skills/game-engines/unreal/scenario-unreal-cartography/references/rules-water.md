@@ -356,6 +356,8 @@ arm of the sea sends the player through certain spots to get from one region to 
   deep. One had 3 closed pockets with a gorge, and 1 with a wall, whose broken brow hid a small
   trench behind its crest; none once a path out was asked there. A mass of rock laid over the trench
   changed nothing.
+- **A rock wall ends well short of a neighbor's step**, never close to it: between the two a closed
+  trench is left, and who falls in does not leave. Carried right up to the border, it was worse.
 - **A border the tool chose is held against the views.** Said by nobody, a border is walled or cut
   by the tool's own draw: a wall closed the view of a cape named for its two seas. Say the kind of
   each border beside a place whose name promises a view.
