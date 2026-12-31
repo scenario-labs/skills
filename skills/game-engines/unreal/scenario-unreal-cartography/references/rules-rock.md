@@ -205,13 +205,11 @@ finds.
     to the _bare_ ground; the deepest cut and the highest fill are kept, and no passage's side
     covers another's floor. Take them in an order the world gives (from the west, then from the
     south).
-
-- Its _line_, though, reads the ground with those before it in. Read on the bare ground, two paths
-  on one face shut each other.
-- Two that cannot both stand: the first in that order is made, the other is refused in words and
-  breaks its region. The place decides there, not the cause: an author who wants the other moves
-  one.
-
+    - Its _line_, though, reads the ground with those before it in. Read on the bare ground, two
+      paths on one face shut each other.
+    - Two that cannot both stand: the first in that order is made, the other is refused in words and
+      breaks its region. The place decides there, not the cause: an author who wants the other moves
+      one.
 11. **The points the ground was cut by are stored, every one, to the centimeter.** One point in
     three, to the decimeter, drew another ground at a cliff's edge, up to 98.91 m apart; 0.0000
     since.
