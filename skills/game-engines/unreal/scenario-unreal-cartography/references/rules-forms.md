@@ -114,6 +114,14 @@ Recheck springs (W8), resource spacing (P5), ramps (P10) and the next real terra
 **The foot of a range is never told lower than the floor of the hung valley it closes.** _Reason:_ a
 moat stays between the two, and who falls in does not climb out (R14).
 
+**Where two valleys meet, one digs the join.** The side valley's floor starts outside the main one's
+half width. _Born from:_ two that both dug there, and went 7 to 10 m too deep.
+
+**A relief laid over an older one names every room and way inside its outline**, as its own or as
+kept. _Reason:_ what it does not name brings the old ground back round it. _Born from:_ one room a
+neighbor added later: closed pockets of 518, 317 and 274 m2, gone once it was named. Pockets under
+that relief went from 10 to 1. Ask it again each time a neighbor adds a room.
+
 Where a bed meets a slope, keep true signed distance to its foot and a separate weight. A face fades
 from zero at 1.5 m of rise to one at 4.5 m by smoothstep (_project_), reduced by the fractions
 graded as fans or scree cones. Ignore absent faces before choosing the closest foot. Weight the

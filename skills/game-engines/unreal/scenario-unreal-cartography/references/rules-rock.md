@@ -164,7 +164,10 @@ finds.
 2. **Both ends are led on**: the foot to the water or to walked ground, the head to the table.
    _Reason:_ the foot of a coarse map may stand on a bench over the sea, which no swimmer climbs.
 3. **A path along a face goes to the face as drawn**, which the coarse map had meters away. Else it
-   is a trench on one hand and a rampart on the other.
+   is a trench on one hand and a rampart on the other. Its head and the plateau are one walked
+   ground, asked on the generated ground: on the coarse map one ended on a bench 6 m under the
+   plateau and counted as joined. Where there is a choice, a way that rises straight to the edge (a
+   gully, a fallen face) joins by its own form.
 4. **Its sides are the country's rock**: scree at the foot, then beds and joints. Parallel steps of
    one height read as a cake.
 5. **Its floor is a way for every later step**: one mask, one corridor. Else the dressing lays rock
