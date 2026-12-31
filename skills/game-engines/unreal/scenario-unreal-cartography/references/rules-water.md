@@ -256,6 +256,11 @@ influence is zero and h + w r >= H. Keep the ordinary profile everywhere else. T
 supported ground without filling holes, damming the outlet or exceeding the wall grade. Apply the
 original support check at final resolution, including cells a coarse trial would miss.
 
+**The bed under a lake never measures the lake's rim.** Each reach is told from the lake it leaves.
+Told down the whole line, the "never rises again" of the bed carried the low bed of the reach below
+back up under the lake, and undid the rim just raised: 5.63 m of ground under the water at the sill,
+and the tile was refused. Told lake by lake, it generated (in a trial's copy).
+
 Example: with water 90, freeboard 0.05, z = 90.40 and t = 89.98, retain 90.05 when the flank allows
 it. A flat channel, an active ford, a wall capped at 90.03 or ground already at 89.98 receives no
 such protection. Report any remaining unsupported shore.
@@ -322,6 +327,21 @@ ground climbs beside the bed, steeper than its soil holds, without a break.
   says 0 m of a bank all bare. Excuse a face by the piece that covers it.
 - **Refuse the ground** when more than 2% of a river's banks fail, naming river, spot, height and
   angle.
+
+### Steps where the bank asks
+
+**W16. A brook takes a step wherever its bank would stand higher than its earth holds.** A reach is
+one straight water under its lowest bank, so it lies level with its foot. Three steps told for 520 m
+that fall 5% laid each reach up to 5.6 m under its own drawn bed, and the difference was cut as a
+trench at 68 degrees, in the bottom of a good valley.
+
+- Walk down the drawn ground beside the line. A reach goes on while that ground stands over the
+  water by no more than its freeboard and a hand or two; past it, a step. None at a ford (W10).
+- **No least drop at every step.** On level ground forced drops add up to a trench of their own.
+- A reach that crosses a tile's edge is measured on ground both tiles hold, or the two tell two
+  waters.
+- _Gave_, on one generated tile: 397 m of sides too steep and 363 m of trench, then none (not seen
+  in the engine). Others still have 14 to 58 m too steep.
 
 ## Coast and borders
 

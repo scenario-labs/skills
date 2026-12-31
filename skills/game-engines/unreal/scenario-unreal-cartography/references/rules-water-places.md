@@ -11,7 +11,9 @@ section addresses and point to the rules in their working sheets.
 
 [W1 to W10](rules-water.md#water) / [W11 fords](rules-water.md#ford-approaches) /
 [W12 banks](rules-water.md#ordinary-bank-contact) / [W13 lakes](rules-water.md#lake-rim-support) /
-[W14 early checks](rules-water.md#screen-before-generation)
+[W14 early checks](rules-water.md#screen-before-generation) /
+[W15 banks](rules-water.md#a-bank-the-earth-holds) /
+[W16 steps](rules-water.md#steps-where-the-bank-asks)
 
 ## Coast and borders
 

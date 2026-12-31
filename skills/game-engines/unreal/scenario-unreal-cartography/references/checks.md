@@ -354,7 +354,9 @@ took under two. It is worth something only if it says what the whole would say.
   it hold only while the ground is older than the map's last laying.
 - **A check says which ground it read.** When the generator refuses the new one, the old one still
   stands there, and a check that reads it in silence praises what is gone. Refuse, or say it in the
-  first line.
+  first line. The same for a ground **older than the form it judges**: enemies' groups held on it
+  with no fault, and three stood on slopes too steep once the true heights were read. The pictures
+  were new; the heights beside them were not.
 - **A judge that forgives a small share still gives the worst.** "Holds" for nine tenths says
   nothing of a few feet that never climb back: print the share, the worst, and its spot. **A small
   clump of late feet may be the grain of a coarse drawing; one nobody leaves is not, and is told

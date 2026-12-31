@@ -162,6 +162,11 @@ cut afterwards in a finished ground is lost at the next drawing.
   that needs it when the ground is drawn again.
 - **It is placed again at each drawing.** A view or a group of enemies set beside one is looked at
   again after every change of the ground.
+- **Before a wall is set on a border, read what the neighbor's ground does behind it.** If it
+  already falls to that border, the wall leaves a closed trench between the two. Open the border,
+  and lead the floor to the foot of the neighbor's slope. _Born from:_ a wall set before the foot of
+  a neighbor's slope, and a trench nobody climbed out of. With that border open, in a form drawn
+  again whole: back up in 108 s at worst, on paper.
 - The author may ask for one, move one or refuse one, each with its reason. The rule fills the rest.
 - **One asked for that cannot be drawn is written as refused, with why, and breaks its own region in
   words.** It never stops the others from being made, and a file that does not say what was refused

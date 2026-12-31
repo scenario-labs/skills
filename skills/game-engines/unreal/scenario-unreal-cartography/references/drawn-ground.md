@@ -66,6 +66,10 @@ without it, every court the stair serves counts as out of reach (one castle, two
   over a width that wanders (60 m there).
 - **A form writes on its own ground alone**, never over its whole window: one that did cut a
   neighbor's crag off along a ruled line.
+- **A ring told in the world's meters, drawn on a part of the grid, is placed from that part's own
+  corner.** Placed from the whole's, a ledge stood 200 m north of its line, and shut a view; the
+  noise beside it read right. Draw one form on the whole and on a part, and compare the two at the
+  same spots.
 - **Ridged noise is a knife edge in every direction, and a head told by the distance to its edge is
   a roof.** Round both: over 4 m for the noise, 7 and 14 m for the heads there. _Gave_ on one tile,
   by the noise and the straight ends alone: 19,551 m of creases a km2, then 9,901, for a limit of
@@ -76,6 +80,9 @@ without it, every court the stair serves counts as out of reach (one castle, two
   _Gave_, at seven places 50 to 75 m round, 28 m from crest to crest, two octaves: true planes 15.2%
   to 2.1 on one tile, 7.9 to 3.3 on another, for a limit of 6. The 13 ways back up stayed as they
   were.
+- **A smooth ease round a held place makes true planes**, and so does a table's even sheet. Give
+  each long slope of turf a roll of its own, spurs and hollows (5 m there), none on a way, on rock
+  or on what is held. _Gave_ on one generated tile: true planes 19.6% of the slopes, then 3.0.
 - Then ease the feet into the floors. Steepen the beds of rock by height, so that a scarp follows
   its hillside, and by lengths. Last come the ways' heights read from that ground and the hillside
   led to them, the neighbor's edge met in height and slope.

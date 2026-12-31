@@ -75,6 +75,15 @@ laid, no check speaks, and the void shows along its edge (seen in the engine, on
 laying, ask both of every neighbor. One laid from an older ground is laid with the new tile, in one
 go.
 
+- **Each laying remembers the ground it laid**: the heights of its four edges, and a sum of the
+  height map. The stored file is no witness: it is written again.
+- The next laying asks before it starts, and answers each edge in three words: closed, open by so
+  many meters on so many, or **not known, which counts as open**. It refuses to leave one, and names
+  the tiles to add.
+- _Gave_, on the case seen: open by 102.62 m at most over 904 m, where the stored grounds agreed to
+  0.0. Of 15 edges between laid tiles, 7 were closed, 3 open and 5 not known. The first laying that
+  writes its own edges is still to come.
+
 ## What is measured after each zone
 
 Memory of the card at the fullest spot and at the widest view, with **what else was on the card**
