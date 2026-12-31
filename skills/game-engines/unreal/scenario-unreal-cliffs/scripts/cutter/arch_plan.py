@@ -333,7 +333,7 @@ def lattice(rock, a, ask, sections):
 	front = sections[0]["outline"]
 	low, high = min(p[0] for p in front), max(p[0] for p in front)
 	leg = ask.get("legs") or [round(1.5 + 0.38 * span, 1)] * 2
-	steps = [q[0] for p, q in zip(front, front[1:]) if abs(p[0] - q[0]) > 0.4 for q in (p, q)]
+	steps = [end[0] for p, q in zip(front, front[1:]) if abs(p[0] - q[0]) > 0.4 for end in (p, q)]
 	xs = filled(rng, [x + rng.uniform(-0.15, 0.15) * least for x in steps], low - leg[0], high + leg[1], least, most)
 	ys = filled(rng, [], 0.0, deep, min(least * 0.9, deep / 4), min(most * 0.8, deep / 2.4))
 	beds, reach = ask.get("beds"), 0.45 * ask["rise"]

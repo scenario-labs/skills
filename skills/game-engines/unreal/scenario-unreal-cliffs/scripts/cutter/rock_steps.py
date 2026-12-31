@@ -510,6 +510,9 @@ def freed(blocks, k, turns=3, whole_=False):
 				b.update(at=got[0] @ way.T + off, tri=got[1], fresh=np.maximum(got[2], young).astype(F))
 			elif hewn_true(planes, cut + new, k["cell_m"], 6.0, turn)[2] is None:		# (all of it was too thin: it goes. A cut that failed leaves it as it was)
 				b.update(at=b["at"][:0], tri=b["tri"][:0], fresh=b["fresh"][:0])
+		blocks = [b for b in blocks if len(b["tri"])]
+		if not blocks:		# (nothing is left to sound)
+			break
 	return [b for b in blocks if len(b["tri"])]
 
 

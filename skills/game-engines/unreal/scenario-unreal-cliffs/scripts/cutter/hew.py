@@ -137,6 +137,7 @@ def answer(line, log):
 	if line.startswith("REFINE"):
 		print(line.rstrip()[:400], flush=True)
 	log.write(line)
+	return None
 
 
 class Cutter:

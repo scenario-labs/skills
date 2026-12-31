@@ -154,7 +154,7 @@ def torn(at, tri, p):
 	return out
 
 
-def tested(at, tri, rest=None, world=lambda p: np.asarray(p), cell=0.25):
+def tested(at, tri, rest=None, world=np.asarray, cell=0.25):
 	"""TWO TESTS. (a) What hangs: rock with the void under it whose hold on the rest is less than half its own section, at three necks. (b) A shaft: a void open on the skin, less than 0.6 m across both ways and deeper than 1 m; and what is held by nothing at all. at, tri: closed blocks that overlap. rest(low corner, cells, cell): what stands round them and is not theirs, if anything does; world: from their space to the world, for what is said."""
 	from scipy import ndimage as nd
 	at = at.astype(float)
