@@ -23,8 +23,9 @@ natural plant is scenario-unreal-vegetation's; a great natural tree takes its bo
 **Status.** In Unreal Engine 5.9 stood one small tree of two parts, made by a tester from these
 pages, and one oak of 27.5 m, by day, from 2 to 800 m. Bulbs, films and threads were seen on one
 bench, a closed room, never in a whole place. In a player's hands the oak failed twice: he walked
-through its trunk, and its crown rolled in waves. Both are mended and seen again in the running
-game. Not seen: a felling, several giants together. Each page says the rest.
+through its trunk, and its crown rolled in waves. Both are mended: in the running game it stopped
+200 balls of 200 and its crown moved with its neighbors. Not seen: a climb by hand since, a felling,
+several giants together. Each page says the rest.
 
 ## Sculpted trees with procedural crowns
 
@@ -206,23 +207,23 @@ flexible tree, test deformation and shared weights at the forks before relying o
 | Its leaves run, a wave goes through the crown, the foliage is blurred when it moves | [Its wind beside its neighbors](references/giant-in-engine.md#its-crown-rolls-in-waves-its-leaves-run-the-foliage-smears)                  |
 | Its crown is bare from afar, or lines of sky run along its cuts                     | [Leaves](references/giant-in-engine.md#keep-the-leaves-at-a-distance), [cuts](references/giant-in-engine.md#close-the-cuts-between-pieces) |
 
-- Before judging soft bark, move the persistent level viewport to the exact capture pose, invalidate
-  it and let streaming settle there. A temporary capture camera can leave the streaming view far
-  from the tree. Use `ListTextures -CSV` to compare current and maximum sizes of the color, normal
-  and mask textures at the time of the shot. Inspect the playing camera before changing material
-  cost or streaming policy. Leave the normal streaming budget in place.
-- At player height, inspect the stock alone and in the assembly from about 2 m. Check UV seams,
+- Before judging soft bark, move the persistent level viewport to the capture pose, invalidate it
+  and let streaming settle there. A temporary capture camera can leave the streaming view far from
+  the tree. Use `ListTextures -CSV` to compare current and maximum sizes of the color, normal and
+  mask textures at the shot. Inspect the playing camera before changing material cost or streaming
+  policy. Leave the normal streaming budget in place.
+- At player height, inspect the stock alone and in the assembly from 2 m. Check UV seams,
   orientation, material slots, normal maps, channel packing and bark detail. For mineral inlays
   compare front and back before allowing random yaw. Hold the same side for each variant and inspect
   the mask, emissive surface and light on nearby objects separately.
-- At the intended discovery distance, keep camera, focal length, daylight, exposure, seed and
-  streaming state fixed. Watch twig continuity against sky, crown outline, ground contact and
-  transitions as the viewer moves.
+- At the discovery distance, keep camera, focal length, daylight, exposure, seed and streaming state
+  fixed. Watch twig continuity against sky, crown outline, ground contact and transitions as the
+  viewer moves.
 - If bark speckles or branches break up only in the assembled plant, compare **parent export** shape
-  preservation `Voxelize` and `None` with Nanite enabled in both cases. In UE 5.8.4 the assembly can
-  override child Nanite shape preservation. Rebuild the parent and verify the applied setting before
-  judging the images. A stock-only edit may have no effect. Check both solid bark coverage and twig
-  continuity, at the nearest and at the farthest distance that matters. Thin tips can still fragment
-  in either mode. On one bare crown in UE 5.9, `None` drew cleaner lines at 60 m and lost more twigs
-  than `Voxelize` at 190 m.
-- Last, check the plant tilted or removed, and its frame cost. Report what was not checked.
+  preservation `Voxelize` and `None` with Nanite enabled. In UE 5.8.4 the assembly can override
+  child Nanite shape preservation. Rebuild the parent and verify the applied setting before judging.
+  A stock-only edit may have no effect. Check bark coverage and twig continuity at the nearest and
+  farthest distance that matters. Thin tips can fragment in either mode. On one bare crown in UE
+  5.9, `None` drew cleaner lines at 60 m and lost more twigs than `Voxelize` at 190 m.
+- Last, check collision, the plant tilted or removed, and its frame cost. Report what was not
+  checked.

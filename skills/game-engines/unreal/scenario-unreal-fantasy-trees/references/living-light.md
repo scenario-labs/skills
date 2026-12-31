@@ -38,12 +38,17 @@ cells and dims it on the way.
 2. **Seen straight**: each grain is a soft disc where the bent ray passes it, dimmed by
    exp(-(takes + milk) x path).
 3. **Thrown aside once.** Milk in the flesh sends some of it to the eye from beside the clot. No
-   marching: with `miss` the distance by which the ray misses the clot, `tc` how far along it
-   stands, `chord` the length of ray in the body (K, the airlight integral):
+   marching: with `miss` the distance by which the ray misses the clot, `clot` the clot's radius,
+   `soft = sqrt(miss^2 + 0.35 x clot^2)`, `tc` how far along it stands, `chord` the length of ray in
+   the body (K, the airlight integral):
 
-   `light = milk / 4pi x candela x (atan((chord - tc) / miss) + atan(tc / miss)) / miss x exp(-(takes + 0.4 milk) x (tc + miss))`
+   `light = milk / 4pi x candela x (atan((chord - tc) / soft) + atan(tc / soft)) / soft x exp(-(takes + 0.4 milk) x (tc + miss))`
 
-   and 3% of candela / radius^2 for what is thrown again and again. The two numbers 0.4 and 3% are
+   The clot is no point: `soft` gives it its size, so a ray through its middle (`miss` 0) divides by
+   0.59 of its radius, and the two arctangents over `soft` never pass pi / soft, 5.3 / clot. The
+   0.35 is chosen (C).
+
+   Add 3% of candela / radius^2 for what is thrown again and again. The two numbers 0.4 and 3% are
    fitted on the path of light itself (Cycles, a sphere of 33 cm, index 1.36): 8% off in the mean at
    milk 5 a meter, 15 to 40% at 6.5 (O).
 
@@ -134,7 +139,10 @@ rest left to Lumen; then MegaLights. Neither is measured with this clump.
 
 A closed room of the place's own rock, 19 m long, with a pool, stones, moss, one clump. In it, gray
 cards standing at known distances, and beside them small cards of a **known** light (0.05, 0.2, 0.8,
-3.2 cd/m2). A capture is then read in lux by comparison, whatever the tone curve does.
+3.2 cd/m2). Comparing a gray card with the small ones gives its luminance L in cd/m2, whatever the
+tone curve does. That is not yet lux: a matt card of reflectance r receives pi x L / r lux on its
+face (K). Take r from the card's own base color, 0.5 here, so 6.3 x L; no shine on it, and lay it
+the way the lux is asked.
 
 - **Put the sky out, do not only wall it out.** With the sun up over a sealed shell of rock, the
   room stood in amber daylight at the opening an eye has in the dark: 14 stops make a lamp of a leak
