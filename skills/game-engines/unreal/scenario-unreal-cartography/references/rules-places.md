@@ -89,6 +89,11 @@ own cause. _Born from:_ a landmark 1.1 km away, seen from two spots at a shelf's
 foot, it leaves a ditch under the edge of the place one looks from, and who falls there stays. _Born
 from:_ three cells of 4 m so, on paper; none once one mass stood again beside the view.
 
+**A great place's room is wider than its rock, and is not laid flat at the level of its courts.**
+_Reason:_ the flat goes on past the rock and stands before its own entrance. Give each side the
+level of its foot. _Born from:_ a castle's ramp hidden by its own room, 107 to 111 m high before a
+foot at 96 to 100; 92 to 93 m since, and three views from the lane open on the generated ground.
+
 **P4. What is off the story stands off its thread** (a place for a prepared group: 150 m at least
 from the straight lines of the story's places, _project_).
 

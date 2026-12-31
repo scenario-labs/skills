@@ -318,6 +318,12 @@ took under two. It is worth something only if it says what the whole would say.
 - **The same function, on the same window of the world.** A trial with a code of its own proves
   nothing. Prove it once: six regions tried alone and in the whole gave the same verdicts, and nine
   tenths of the ways back up within 4 s.
+- **At a border the trial is a trial, and the whole is the verdict.** The window cuts the neighbors'
+  forms: up to a tenth of their ground was over a meter off in it. Two zones held alone and broke at
+  their border on the whole. So every mend of a border is measured on one whole.
+- **A check says nothing of a ground it could not read.** Refused, missing or made from another
+  drawing, it is NOT READ, and the check fails. _Born from:_ after a refused generation, an answer
+  read on the old ground.
 - **Its neighbors are read as last committed, data and code from the same side.** Code at work asks
   for words that older data has not, and one unfinished region then stops every other trial. The
   first line of the report says which side each came from.
@@ -358,7 +364,9 @@ took under two. It is worth something only if it says what the whole would say.
   is not, at any size. Most of those clumps were cracks of the rock, where one comes to rest between
   two walls. The tile's drawing fills such a crack with stones, so the paper fills it too: under 900
   m2, no higher than its own way out, nothing built and no way or water touched. _Gave_, on paper,
-  over twelve zones: 73 cracks filled, 17,712 m2; 6 wider hollows stay, each with its reason.
+  over twelve zones: 73 cracks filled, 17,712 m2, and 6 wider hollows named. A crack filled may have
+  been somebody's way: every foot is asked once more at the end. With beds and steps cut for the
+  rest, thirteen zones went from 73 places nobody left to none, on one whole.
 - **"Holds" lasts until a neighbor's form changes.** The ways of a whole front move with it: judge
   both sides again. _Born from:_ a zone that held at one hour, and broke in two places, 43 feet,
   once its other neighbor's form came in. Two neighbors judged so, each with the other's new form,

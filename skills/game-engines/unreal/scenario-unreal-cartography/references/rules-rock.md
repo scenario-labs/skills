@@ -217,6 +217,13 @@ finds.
     since.
 12. **No passage moves the ground a building stands on**, nor 8 m round it (_project_). One that
     cannot be made beside it is refused in words.
+13. **A zone whose ground stands keeps the passages it was drawn with.** They are laid first, as
+    stored, before those of 10, and never moved for a new one; the judge still asks them, and one
+    that lost its cause is mended by drawing that zone anew. Three asked by one zone had changed
+    four of its neighbor's and moved its drawn ground by up to 53 m; not a cell since.
+14. **A sheer face is one surface measured from the line of its rim.** Told by steps taken cell by
+    cell, on posts a meter apart, it comes out as thin upright fins. Softer flutes stay on a sheer
+    drop at that step (seen on an offline elevation alone).
 
 _What it gave:_ on four generated tiles the slowest way back went from 236 s and more to between 60
 and 105 s, inside the 120. Nine tenths of the feet: 39 to 77 s, one tile of four still over the 60.
