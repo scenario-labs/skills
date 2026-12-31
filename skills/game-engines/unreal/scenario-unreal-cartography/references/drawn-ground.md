@@ -56,6 +56,13 @@ without it, every court the stair serves counts as out of reach (one castle, two
   valleys follow the grid.
 - Creep too strong for the water gives dunes, too weak gives knives: tune the two on one shaded tile
   under two lights before anything else.
+- **A form never changes on a coordinate**, one form on one side of a number and another past it: it
+  left a step of 10 to 100 m, dead straight. Its end is told by the place's own edge and comes in
+  over a width that wanders (60 m there).
+- **Ridged noise is a knife edge in every direction, and a head told by the distance to its edge is
+  a roof.** Round both: over 4 m for the noise, 7 and 14 m for the heads there. _Gave_ on one tile,
+  by the noise and the straight ends alone: 19,551 m of creases a km2, then 9,901, still over a
+  limit of 6,500.
 - Then ease the feet into the floors. Steepen the beds of rock by height, so that a scarp follows
   its hillside, and by lengths. Last come the ways' heights read from that ground and the hillside
   led to them, the neighbor's edge met in height and slope.

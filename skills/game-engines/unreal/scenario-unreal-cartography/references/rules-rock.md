@@ -161,6 +161,10 @@ cut afterwards in a finished ground is lost at the next drawing.
 - **It is placed again at each drawing.** A view or a group of enemies set beside one is looked at
   again after every change of the ground.
 - The author may ask for one, move one or refuse one, each with its reason. The rule fills the rest.
+- **One asked for that cannot be drawn is written as refused, with why, and breaks its own region in
+  words.** It never stops the others from being made, and a file that does not say what was refused
+  is no pass. An ask goes to the nearest rim walked within reach (140 m there): say both the place
+  asked for and the place refused.
 
 **How it is drawn at a meter.** The map gives the line; the drawing makes it true to the ground it
 finds.

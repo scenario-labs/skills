@@ -166,6 +166,12 @@ or ford. Keep the drop and downstream water fixed. Lower the water between the n
 the drop, then derive the floor. Report a blocked move and recheck the final grade after any move.
 Shallow drops and mouth bars stay in place.
 
+**A brook's reach is cut at its fords.** It lies near level through a ford, for that short stretch
+alone, and its fall comes after. _Reason:_ the generator levels a reach by its lowest bank. _Born
+from:_ one reach that ran on past two fords to the lip of a drop: the water lay 8 m under the two
+ways, and their ramps were cut as boxes 60 m long. Two reaches, with 2.5 m of fall between the fords
+and the lip, mended it.
+
 ### Ford approaches
 
 **W11. A ford must reach the ground on both sides.** A gentle section can run indefinitely into a
@@ -326,6 +332,14 @@ line with a head: each with its cause ([R26](rules-rock.md)). Straightness is me
 outline itself, not on the picture: no run stays within 15 m of a straight line for more than 300 m.
 The noise makes a polygon's side look alive at a meter a pixel and leaves it a straight strip on the
 world's picture: move a point of the outline, never raise the noise.
+
+**Where two round bites meet they leave a horn.** Round the points narrower than a width (28 m,
+_project_) and keep the inlets, place by place. Said of a whole shore, it moved six ways back up.
+
+**A beach is laid from the sea inland, and none where higher dry ground stands between it and its
+sea.** _Born from:_ beaches laid wherever the ground was low near the sea. Behind a brow of 43 to 50
+m one dug a ditch 3 to 4 m above the sea that no sea reached, and 14 of the walkers let fall there
+never came out. The same ground lies at 27 to 40 m since.
 
 **C2. The border of two regions is never a straight line**, and an arm of the sea follows the broad
 shape the world's plan gives it: an arm that runs on a diagonal is not a straight strip. An arm is

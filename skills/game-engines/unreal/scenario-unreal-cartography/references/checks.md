@@ -345,6 +345,8 @@ took under two. It is worth something only if it says what the whole would say.
 - **A check says which ground it read.** When the generator refuses the new one, the old one still
   stands there, and a check that reads it in silence praises what is gone. Refuse, or say it in the
   first line.
+- **A judge that forgives a small share still gives the worst.** "Holds" for nine tenths says
+  nothing of a few feet that never climb back: print the share, the worst, and its spot.
 
 ## Checks that do not exist
 
