@@ -197,7 +197,26 @@ finds.
    shut once generated; after 6 and 7 they hold, at 24 and 34 degrees. The ten of that coast: 24 to
    35 degrees, all walked.
 9. **At the edge of the tiles**, a foot whose way out leaves the last tile is counted apart and
-   said, then judged with the tiles beside. A narrow strip of tiles alone excuses too many.
+   said, then judged with the tiles beside. A narrow strip of tiles alone excuses too many. What is
+   taken from a neighbor goes in before the passages are cut, and the window's edge counts as a way
+   out: else an open valley is filled as a hollow (18,503 m2 there). Whether it is open is then
+   asked of all the zones together ([`drawn-ground.md`](drawn-ground.md)).
+10. **Two that overlap give one ground, whatever order the file has.** Each is known by what it does
+    to the _bare_ ground; the deepest cut and the highest fill are kept, and no passage's side
+    covers another's floor. Take them in an order the world gives (from the west, then from the
+    south).
+
+- Its _line_, though, reads the ground with those before it in. Read on the bare ground, two paths
+  on one face shut each other.
+- Two that cannot both stand: the first in that order is made, the other is refused in words and
+  breaks its region. The place decides there, not the cause: an author who wants the other moves
+  one.
+
+11. **The points the ground was cut by are stored, every one, to the centimeter.** One point in
+    three, to the decimeter, drew another ground at a cliff's edge, up to 98.91 m apart; 0.0000
+    since.
+12. **No passage moves the ground a building stands on**, nor 8 m round it (_project_). One that
+    cannot be made beside it is refused in words.
 
 _What it gave:_ on four generated tiles the slowest way back went from 236 s and more to between 60
 and 105 s, inside the 120. Nine tenths of the feet: 39 to 77 s, one tile of four still over the 60.

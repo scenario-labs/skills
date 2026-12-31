@@ -331,13 +331,12 @@ took under two. It is worth something only if it says what the whole would say.
 - **A thing counts for a rule once it shows what makes it one, by ids that exist**, never by its
   name. _Born from:_ refuges with a name and nothing in them, which held the rule of distance. In 21
   regions of 27, none counted any more.
-- **Of two mends that meet, the stronger cause stands, whichever is made first.** One made first,
-  from a weaker cause, takes nothing from a stronger one beside it. Prove two things apart. The
-  number of processes changes nothing: the same bytes with 3 and with 8 (true there). The order
-  changes no winner: two mends that overlap, made in both orders. _That one was run and is false
-  there_: on a made-up ground two ways back up were asked for A then B, then B then A. The first
-  made won, the grounds differed by up to 31.81 m, and in one order one of the two was not made at
-  all. Until yours passes, keep one fixed order and read every pair that overlaps.
+- **Of two mends that meet, none depends on which is made first.** Prove two things apart. The
+  number of processes changes nothing: the same bytes with 3 and with 8. The order changes nothing:
+  two that overlap, asked for A then B, then B then A, on a small made-up ground. _Born from:_ two
+  ways back up told so differed by up to 31.81 m on the map and 19.27 at the meter, and one of the
+  two was missing or shut. Since the mend (R27, "How it is drawn at a meter", 10): 0.00 m on both,
+  and each one made is climbed, by 13 tests in 5 s.
 - **While others write, the whole is made from a commit, beside, then put in place in one go or not
   at all.** Map, forms and tools come from that commit. A file that cannot be replaced puts the
   others back. _Run four times:_ 498 to 633 s; five jobs wrote during the shortest, and nothing was

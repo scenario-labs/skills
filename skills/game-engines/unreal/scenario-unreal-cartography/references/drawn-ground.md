@@ -29,6 +29,11 @@ square pit.
 - Bring the change back to the fine grid with a smooth spline. A linear one leaves facets.
 - **Hard rock that stands in softer hills is taken off before the water wears the ground, and stood
   in again after.** Worn with them, its walls are rounded into slopes one walks up.
+  - What is told apart so is not held as well: the ground held for 44 m round each rock kept its
+    folds, and in a country of crags that is all of it. _Gave, on the drawing alone_, on six tiles
+    of one limestone country: creases from between 5,178 and 15,574 m a km2 to between 1,770 and
+    5,578, for a limit of 6,500. True planes were still over their limit on three of the six, and
+    none of it has been read on a generated ground.
 - **A hollow made on purpose (a quarry, a swallow hole) gets its floor after the wearing**, as a
   flat under its walls. Before, it silts: about 3.7 m in two pits, and the ways to it ran in a
   trench between two raised lawns.
@@ -59,6 +64,8 @@ without it, every court the stair serves counts as out of reach (one castle, two
 - **A form never changes on a coordinate**, one form on one side of a number and another past it: it
   left a step of 10 to 100 m, dead straight. Its end is told by the place's own edge and comes in
   over a width that wanders (60 m there).
+- **A form writes on its own ground alone**, never over its whole window: one that did cut a
+  neighbor's crag off along a ruled line.
 - **Ridged noise is a knife edge in every direction, and a head told by the distance to its edge is
   a roof.** Round both: over 4 m for the noise, 7 and 14 m for the heads there. _Gave_ on one tile,
   by the noise and the straight ends alone: 19,551 m of creases a km2, then 9,901, for a limit of
@@ -133,7 +140,9 @@ should reveal a country arrives in the middle of a table.
   tile's drawn ground, from its first meter, never on the wide plan's bed: the coast may have come
   nearer since.
 - **The strip shared with a tile that stands already is that tile's**, given way to over some 40 m;
-  never drawn twice.
+  never drawn twice. A zone drawn anew, all its tiles at once, borrows no edge from its own old
+  ones: six then met at 0.000 m, where the old edges stood up to 52 m apart. A tile of another zone
+  still lends its edge.
 - **A lake is dug by one tool only.** The drawing leaves it level ground and a rim, the generator
   digs.
 - **A river is not one slope.** Tell each fall where the drawing has it, clear of an edge between
