@@ -157,11 +157,13 @@ How to have it at a latitude of 45:
 
 A free eye makes every ground the same gray, so two pictures cannot be compared. For comparisons:
 
-1. `r.EyeAdaptation.MethodOverride 3` holds the camera's own exposure. With the default lens (f/4,
+1. `Apply Physical Camera Exposure` must be on (the exposure's settings; it is by default): off,
+   Manual holds EV 0 whatever the lens, and the figures below are false.
+2. `r.EyeAdaptation.MethodOverride 3` holds the camera's own exposure. With the default lens (f/4,
    1/60, ISO 100) that is EV 9.9: about three stops too bright for pale rock in the sun.
-2. The engine has no word for the EV itself, so move the lens: `r.EyeAdaptation.LensAttenuation` =
+3. The engine has no word for the EV itself, so move the lens: `r.EyeAdaptation.LensAttenuation` =
    0.78 x 2^(9.9 - EV). For EV 13: 0.0914.
-3. The hour's exposure bias still adds itself. Set it to 0, or keep it the same in both pictures.
+4. The hour's exposure bias still adds itself. Set it to 0, or keep it the same in both pictures.
 
 For a dark country choose another EV, once.
 

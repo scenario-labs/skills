@@ -1,12 +1,15 @@
 """Where cold air lies and where the crowns close, read from the ground's height map. numpy, scipy, Pillow.
 
-    python hollows.py height.png --cell 0.5 --unit 0.0078125 --zero -256 [--wood wood.png] [--sea 0] [--margin 240] --out ground.json
+    python hollows.py height.png --cell 0.5 --unit 0.0078125 --zero -256 [--wood wood.png] [--sea 0] [--margin 420] --out ground.json [--overwrite]
 
 height.png    16 bits, one sample every --cell metres; metres over the sea = pixel x --unit + --zero. An Unreal landscape of
               scale Z s: --unit s / 12800, --zero (the actor's height in metres) - 32768 x s / 12800; the numbers above are for s 100
 --wood        8 bits, same size: white under closed crowns
 --margin      metres of the picture, on each side, that belong to the neighbours: read, never written. Two squares whose
-              pictures overlap by it agree along their common edge; without it each edge is guessed
+              pictures overlap by it agree along their common edge. The reading goes past round_m by its softening: 420 is
+              enough with the numbers of rules.json, and less than the reading needs is refused, with the number. Left out:
+              a square alone, whose edges are guessed
+--overwrite   write over a file that stands at --out: without it, that is refused
 --axes        xy when a picture's columns run along X (an Unreal export), yx when its rows do
 
 Out: a coarse grid, rows along X, each along Y, first to last on the square's edges. level_m: the floor cold air lies on.
@@ -30,14 +33,19 @@ def picture(path, axes):
 	return a.T if axes == "xy" else a
 
 
+def reach(rule, step):
+	"""Samples read past a spot: the disk of the floor, then its softening (scipy's Gaussian ends at 4 sigma), and one more."""
+	return math.ceil(rule["round_m"] / step) + int(4 * rule["soften_m"] / step + 0.5) + 1
+
+
 def hollows(z, wood, step, margin, rule):
 	"""z, wood: samples every step metres, the margin's cells included."""
-	pad = math.ceil(rule["round_m"] / step)
+	pad, far = reach(rule, step), math.ceil(rule["round_m"] / step)
 	own = len(z) - 2 * margin
 	more = max(pad - margin, 0)
 	z, wood = np.pad(z, more, mode="edge"), np.pad(wood, more)
 	first = margin + more
-	disk = np.hypot(*np.ogrid[-pad:pad + 1, -pad:pad + 1]) <= pad
+	disk = np.hypot(*np.ogrid[-far:far + 1, -far:far + 1]) <= far
 	soft, fine = rule["soften_m"] / step, rule["crowns_soften_m"] / step
 	low = nd.gaussian_filter(nd.percentile_filter(z, rule["floor_share"], footprint=disk, mode="nearest"), soft)
 	high = nd.gaussian_filter(nd.percentile_filter(z, 100 - rule["floor_share"], footprint=disk, mode="nearest"), soft)
@@ -65,16 +73,24 @@ def main():
 	ask.add_argument("--margin", type=float, default=0.0)
 	ask.add_argument("--axes", choices=("xy", "yx"), default="xy")
 	ask.add_argument("--out", required=True)
+	ask.add_argument("--overwrite", action="store_true")
 	a = ask.parse_args()
+	if os.path.exists(a.out) and not a.overwrite:
+		raise SystemExit("%s exists: name another file, or say --overwrite" % a.out)
 	with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "rules.json"), encoding="utf-8") as f:
 		rule = json.load(f)["ground"]
 	k = max(round(rule["read_m"] / a.cell), 1)
-	z = np.maximum(picture(a.height, a.axes)[::k, ::k].astype(np.float32) * a.unit + a.zero, a.sea)
+	beside, wanted = round(a.margin / a.cell), reach(rule, k * a.cell)
+	if a.margin and beside // k < wanted:
+		raise SystemExit("--margin %g is too little: an edge reads %g m of the neighbours. Give the picture that much, or leave --margin out for a square alone" % (a.margin, wanted * k * a.cell))
+	# the samples are counted from the square's own edge, which its neighbour counts from too
+	first = beside % k
+	z = np.maximum(picture(a.height, a.axes)[first::k, first::k].astype(np.float32) * a.unit + a.zero, a.sea)
 	if z.shape[0] != z.shape[1]:
 		raise SystemExit("a square picture is wanted: cut the land in squares")
-	wood = nd.uniform_filter(picture(a.wood, a.axes).astype(np.float32) / 255, k)[::k, ::k] if a.wood else np.zeros_like(z)
-	out = hollows(z, wood, k * a.cell, round(a.margin / (k * a.cell)), rule)
-	with open(a.out, "w", encoding="utf-8", newline="\n") as f:
+	wood = nd.uniform_filter(picture(a.wood, a.axes).astype(np.float32) / 255, k)[first::k, first::k] if a.wood else np.zeros_like(z)
+	out = hollows(z, wood, k * a.cell, beside // k, rule)
+	with open(a.out, "w" if a.overwrite else "x", encoding="utf-8", newline="\n") as f:
 		json.dump(out, f)
 		f.write("\n")
 	print("%d x %d every %g m: floor %.0f to %.0f m, pool %.2f and crowns %.2f on average" % (out["side"], out["side"], out["step_m"], min(out["level_m"]), max(out["level_m"]), np.mean(out["pool"]), np.mean(out["crowns"])))

@@ -33,10 +33,11 @@ A sky actor that ticks, in the game and in the editor's viewport.
 
 Each step: hour and place; the mix; sun and moon; the mist at the eye; the atmosphere; **then** the
 daylight, read through the atmosphere just set; then the fog, the fields, the clouds, the exposure.
-Do nothing when hour, shares and ground have not moved. [air.py](../scripts/air.py) is the
-reference: `mist_at`, `daylight`, `settings` are the functions to write again. Test yours against
-what `set` prints, with `through=` given your engine's transmittance. Its own slab of air is an
-approximation, worst under 10 degrees.
+Do nothing when none of these has moved: the hour, the shares, what the ground file says there,
+**the height of the eye** (by 0.25 m). An eye that climbs at a fixed hour leaves the mist.
+[air.py](../scripts/air.py) is the reference: `mist_at`, `daylight`, `settings` are the functions to
+write again. Test yours against what `set` prints, with `through=` given your engine's
+transmittance. Its own slab of air is an approximation, worst under 10 degrees.
 
 ## Where the numbers go: what is not obvious
 

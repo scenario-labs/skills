@@ -43,16 +43,16 @@ says how.
 
 ## Shape of a mist
 
-| Seen                                          | Cause                                                        | Mend                                                   |
-| --------------------------------------------- | ------------------------------------------------------------ | ------------------------------------------------------ |
-| A ruled line across the picture               | The mist's top at the eye, thinning too fast                 | `half_m` 5 or more; `over_m` lower                     |
-| A line at the ankle, long smears              | A sheet thinner than a slice of the grid                     | Chest height, or nothing                               |
-| No mist at all, no error                      | No ground file for that square; or a dry air; or a flat land | Make the file; log its absence; `damp`; `everywhere`   |
-| Mist on a hilltop                             | The floor read at the lowest point, or set by hand           | `hollows.py`                                           |
-| Mist all day in a dale                        | `all_day` left in                                            | Out: humidity takes it away                            |
-| Mist steps at a border                        | Neighbor's ground not read                                   | `--margin 240`                                         |
-| Brushed metal, odd spheres of white           | **Old fog actors in the map**, laid by code that is gone     | List and count every fog actor before judging a matter |
-| A mist white from inside and black from above | Its share of sun taken at the floor                          | Half a halving under the top at most                   |
+| Seen                                          | Cause                                                                                              | Mend                                                   |
+| --------------------------------------------- | -------------------------------------------------------------------------------------------------- | ------------------------------------------------------ |
+| A ruled line across the picture               | The mist's top at the eye, thinning too fast                                                       | `half_m` 5 or more; `over_m` lower                     |
+| A line at the ankle, long smears              | A sheet thinner than a slice of the grid                                                           | Chest height, or nothing                               |
+| No mist at all, no error                      | No ground file for that square; or a dry air; or a flat land                                       | Make the file; log its absence; `damp`; `everywhere`   |
+| Mist on a hilltop                             | The floor read at the lowest point, or set by hand                                                 | `hollows.py`                                           |
+| Mist all day in a dale                        | `all_day` left in                                                                                  | Out: humidity takes it away                            |
+| Mist steps at a border                        | The neighbor's ground not read as far as the softening goes; or a file made before that ground was | `--margin 420`; make both again                        |
+| Brushed metal, odd spheres of white           | **Old fog actors in the map**, laid by code that is gone                                           | List and count every fog actor before judging a matter |
+| A mist white from inside and black from above | Its share of sun taken at the floor                                                                | Half a halving under the top at most                   |
 
 ## Light
 

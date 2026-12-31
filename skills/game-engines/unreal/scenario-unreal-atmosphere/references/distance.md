@@ -71,7 +71,8 @@ country 0.1, a windy coast 0.15 to 0.3, desert dust 0.4, smoke 1.
 
 ## 5. What an air may not do
 
-`air.py check` refuses it when, at the worst of four hours:
+`air.py check` refuses it when, at the worst hour of the whole day (it looks at every tenth of an
+hour; `table` prints four):
 
 - a thing named in `stands_out` keeps less than 5% of its contrast at its distance;
 - a rock at 300 m keeps less than 85%, unless the air says `closes_view`;

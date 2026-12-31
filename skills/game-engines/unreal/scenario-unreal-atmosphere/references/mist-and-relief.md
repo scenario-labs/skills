@@ -24,11 +24,23 @@ the relief.
 | `crowns`, 0 to 1 | The mask of the wood, softened over 25 m                             | Damp air stays under a closed wood                             |
 
 A square of 1 km2 is about 7 KB, one sample every 63 m, and is read straight between samples in the
-game. **Neighbors must agree along their edge**: give each picture 240 m of the land beside it
-(`--margin`), or the mist steps at every border.
+game. **Neighbors must agree along their edge**: give each picture 420 m of the land beside it
+(`--margin 420`), or the mist steps at every border. An edge reads the 240 m of the floor, then 160
+m more for its softening; the script refuses less.
 
-**A square with no ground file has no mist and no near air, and nothing says so.** Make the game log
-it.
+**In a land laid square by square, the making of these files is a step of the laying, never a
+command to remember.** All four numbers read the ground or the wood of the neighbors, so:
+
+1. Generate every ground of the batch first, then make the files. Made before its neighbor's ground,
+   a square guesses that side: up to 21 m of level were measured.
+2. Make again the file of each standing square beside a new one.
+3. Key the step on the nine grounds, the square's and those round it, and on the script and its
+   rule: when one moves, the file is due. `--overwrite` is for that step; without it a file that
+   stands is refused.
+
+**A square with no ground file has no mist and no near air, and nothing says so.** Left to memory,
+five squares of sixteen had none. Count the files against the squares after each laying, and make
+the game log what it lacks.
 
 ## Give it numbers
 

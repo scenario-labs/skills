@@ -2,7 +2,8 @@
 
     python air.py table [air.json ...]          contrast a dark rock keeps, by hour and distance; the beam; the haze overhead
     python air.py check [air.json ...]          what an air must not do (hide its landmark, wash out what is near); exits 1 on a fault
-    python air.py bake air.json [out.json]      the curves by hour of that air, over the world's: what a sky actor reads
+    python air.py bake air.json [out.json] [--overwrite]    the curves by hour of that air, over the world's: what a sky actor reads.
+                                                A file that stands is written over with --overwrite alone
     python air.py set air.json 6.7 [words]      every number to give each engine component at one hour, with the light of the mist
     python air.py scale 2000 [0.72]             the distance scale that leaves that share of contrast across a valley of so many metres, at noon
 
@@ -27,6 +28,7 @@ FOG_VOLUME = 0.9609  # the volumetric grid reads the same density a little highe
 NEEDED = {"height_m", "damp", "salt", "dust", "ash", "land_albedo", "wind", "stands_out"}
 BOUNDS = {"height_m": (0, 5000), "damp": (0, 1), "salt": (0, 3), "dust": (0, 1), "ash": (0, 1), "haze": (0.1, 2), "high_km": (0, 4), "aloft_km": (0.1, 4), "land_albedo": (0.02, 0.95), "sun_through": (0.1, 1), "air_c": (-60, 55), "wind_from_deg": (0, 360)}
 OTHERS = {"wind", "stands_out", "clouds_km", "clouds", "near", "crowns", "mist", "colour", "closes_view", "own_sky"}
+DAY = tuple(h / 10 for h in range(240))  # check looks at every one: the worst hour is not one of a few
 NEAR_WORDS = {"near": ("per_m", "half_m"), "crowns": ("per_m", "half_m"), "mist": ("per_m", "half_m", "over_m")}
 
 
@@ -318,8 +320,8 @@ def settings(air, hour, pool=0.0, level=0.0, eye=1.7, ground=0.0, crowns=0.0, th
 		("A field laid on the ground", "Returned", [c / (2 * math.pi) for c in day]),
 		("A field laid on the ground", "SunPath", (1 + (RULE["mist_light"]["leaves_the_lobe"] - 1) * lobe_seen(high)) / slope),
 	]
-	if "cloud_cover" in t:
-		rows.insert(-6, ("Cloud material", "Cloud_GlobalCoverage", v("cloud_cover", 0)))
+	# said by every air: the same components are used again, and the last air's cover would stay
+	rows.insert(-6, ("Cloud material", "Cloud_GlobalCoverage", v("cloud_cover", 0) if "cloud_cover" in t else "the parent material's own: put it back"))
 	return rows
 
 
@@ -346,8 +348,15 @@ def faults(air):
 		if word in line and not low <= line[word] <= high:
 			out.append("%s is %s, outside %s to %s" % (word, line[word], low, high))
 	for word, parts in NEAR_WORDS.items():
-		if word in line and not all(part in line[word] for part in parts):
-			out.append("%s wants %s" % (word, ", ".join(parts)))
+		if word not in line:
+			continue
+		if not all(isinstance(line[word].get(part), (int, float)) for part in parts):
+			out.append("%s wants %s, each a number" % (word, ", ".join(parts)))
+			continue
+		if not line[word]["per_m"] >= 0:
+			out.append("%s: per_m is %s: air never stops less than nothing" % (word, line[word]["per_m"]))
+		if not line[word]["half_m"] > 0:
+			out.append("%s: half_m is %s, and must be over 0" % (word, line[word]["half_m"]))
 	if line.get("sun_through", 1) != 1 and line["dust"] + line["ash"]:
 		out.append("sun_through beside dust or ash dims the sun twice: the atmosphere already does it")
 	out += ["%s is held and says not why" % k for k, v in air.get("held", {}).items() if not v.get("why")]
@@ -355,22 +364,21 @@ def faults(air):
 		return out
 	t = whole(air)
 	for thing, km in line["stands_out"]:
-		least = 1.0
-		for h in RULE["seen_at"]:
+		least, when = 1.0, 0.0
+		for h in DAY:
 			share = math.exp(-far_per_km(t, h, line["height_m"])[1] * km)
 			if line.get("mist", {}).get("everywhere"):
 				# the look climbs out of a level mist to the head of a tall thing
 				share *= math.exp(-near_per_m(t, h, crowns=0) * line["mist"]["half_m"] / math.log(2) * 1000 * km / eye["tall_m"])
 			else:
 				share *= math.exp(-near_per_m(t, h, crowns=0, pool=0) * 1000 * km)
-			least = min(least, share)
+			least, when = min((least, when), (share, h))
 		if least < eye["landmark_keeps"]:
-			out.append("%s at %g km keeps %.1f %% of its contrast, under %g" % (thing, km, 100 * least, 100 * eye["landmark_keeps"]))
+			out.append("%s at %g km keeps %.1f %% of its contrast at %g h, under %g" % (thing, km, 100 * least, when, 100 * eye["landmark_keeps"]))
 	if not line.get("closes_view"):
-		for h in RULE["seen_at"]:
-			near = kept(t, h, 300, line["height_m"])
-			if near < eye["near_keeps"]:
-				out.append("at %g h a rock at 300 m keeps %.0f %%, under %g (closes_view: true when that is wanted)" % (h, 100 * near, 100 * eye["near_keeps"]))
+		near, h = min((kept(t, h, 300, line["height_m"]), h) for h in DAY)
+		if near < eye["near_keeps"]:
+			out.append("at %g h a rock at 300 m keeps %.1f %%, under %g (closes_view: true when that is wanted)" % (h, 100 * near, 100 * eye["near_keeps"]))
 	return out
 
 
@@ -383,8 +391,10 @@ def scale(metres, keeps):
 def main(words):
 	do, rest = (words[0], words[1:]) if words else ("", [])
 	if do in ("table", "check"):
-		bad = 0
-		for path in rest or sorted(glob.glob(os.path.join(HERE, "airs", "*.json"))):
+		bad, paths = 0, rest or sorted(glob.glob(os.path.join(HERE, "airs", "*.json")))
+		if not paths:
+			raise SystemExit("no air to read: %s holds no .json, and none was named" % os.path.join(HERE, "airs"))
+		for path in paths:
 			air, name = read(path), os.path.splitext(os.path.basename(path))[0]
 			if do == "table":
 				table(name, air)
@@ -393,10 +403,13 @@ def main(words):
 			bad += len(found)
 			print("%s: %s" % (name, "; ".join(found) or "holds"))
 		return 1 if bad else 0
-	if do == "bake" and rest:
+	if do == "bake" and [w for w in rest if w != "--overwrite"]:
+		over, rest = "--overwrite" in rest, [w for w in rest if w != "--overwrite"]
 		text = json.dumps(whole(read(rest[0])), indent=1)
 		if rest[1:]:
-			with open(rest[1], "w", encoding="utf-8", newline="\n") as f:
+			if os.path.exists(rest[1]) and not over:
+				raise SystemExit("%s exists: name another file, or say --overwrite" % rest[1])
+			with open(rest[1], "w" if over else "x", encoding="utf-8", newline="\n") as f:
 				f.write(text + "\n")
 		else:
 			print(text)
@@ -405,7 +418,7 @@ def main(words):
 		given = dict(w.split("=", 1) for w in rest[2:])
 		given = {k: [float(x) for x in v.split(",")] if k == "through" else float(v) for k, v in given.items()}
 		for part, name, value in settings(read(rest[0]), float(rest[1]), **given):
-			print("%-28s %-46s %s" % (part, name, ", ".join("%.4g" % x for x in value) if isinstance(value, list) else "%.6g" % value))
+			print("%-28s %-46s %s" % (part, name, ", ".join("%.4g" % x for x in value) if isinstance(value, list) else value if isinstance(value, str) else "%.6g" % value))
 		return 0
 	if do == "scale" and rest:
 		print("aerial_distance_scale %.1f" % scale(float(rest[0]), float(rest[1]) if rest[1:] else 0.72))

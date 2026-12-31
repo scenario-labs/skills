@@ -39,7 +39,7 @@ never moves.
 | `colour`        | Red, green, blue a grain of near air sends back. Leave it out: water is white | 0 to 1              | White                                      |
 | `sun_through`   | What a veil the atmosphere does not hold leaves of the sun                    | 0.1 to 1            | 1                                          |
 | `clouds_km`     | Floor and thickness                                                           |                     | 3.2 and 3.5: small fair clouds             |
-| `clouds`        | `cover`: the cloud material's own dial                                        | -0.2 to 0.6         | The material's                             |
+| `clouds`        | `cover`: the cloud material's own dial                                        | -0.2 to 0.6         | The material's; `set` says to put it back  |
 | `closes_view`   | The near may be lost: it is the place's character                             | true                | false                                      |
 
 `mist`: `per_m` is what one meter stops at the mist's top, `over_m` where that top is over the floor
@@ -70,3 +70,6 @@ the sun rise at 6 and set at 20: for other hours move its keys too.
   a low sun.
 - The land's lightness is told to the eye: 0.35 stop for each doubling of `land_albedo` from 0.2. So
   snow stays white and burned land black.
+- The atmosphere's own ground is told the same number, but for 0.2: there it keeps the engine's
+  `GroundAlbedo`, 0.402, under which every recipe at 0.2 was looked at. The step is real, so an
+  ordinary land says 0.2 and never 0.21.
