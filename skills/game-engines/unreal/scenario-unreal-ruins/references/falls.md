@@ -134,6 +134,9 @@ forgot a kind.
   scenario-unreal-stone, 3).
 - **Ways, doors and stairs stay free**, at the profile's widths. A clean lane through a heap has its
   reason: stone piled aside, wheel marks, a cut. Check contact from the low side.
+- **Rubble on a slope is laid on that slope**, stone by stone on the ground as it will be, then
+  asked what holds it, and the way through it is walked again. _Gave_, offline, for some 5,800
+  stones in a breach: 233 hung and 118 barred the way. With those taken out every passage was clear.
 - **An earth wall's fall, by numbers to settle first** (never built; two set-outs on paper): the
   head loses 0.5 to 2.5 cm a year once its coat and roof are gone, **assumed, no page gives a yearly
   rate**; loss grows much faster than the rain's strength (page), so give the great steps to a few
