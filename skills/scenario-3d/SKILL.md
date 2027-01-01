@@ -179,9 +179,9 @@ the chain:
 - **Retexture schemas.** Avoid a setting that rebuilds UVs, which discards the unwrap. Check the
   same `pbr` default (the Tripo texturing member defaulted to PBR at authoring time). When a schema
   is silent on UVs, prefer a member with an explicit keep-existing-UVs setting.
-- **Input caps.** One unwrapper took meshes up to 30,000 faces at authoring time: set the
-  generator's face limit under it (the Tripo multi-view member exposed `faceLimit` and
-  `smartLowPoly`), or remesh down first.
+- **Input caps.** The unwrapping tools took meshes up to about 20,000 faces or 80,000 triangles,
+  depending on the member, at authoring time: set the generator's face limit under it (the Tripo
+  multi-view member exposed `faceLimit` and `smartLowPoly`), or remesh down first.
 - **Checks between steps.** `asset_display` each output. Without a viewer, compare face count, UVs,
   and `dimensions` from `asset_get` between steps, plus the thumbnail asset. `hasUVs` proves UVs
   exist, not a clean layout.
