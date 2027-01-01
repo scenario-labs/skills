@@ -498,6 +498,17 @@ class PartialRunTests(unittest.TestCase):
         self.assertIs(checks["story_h-best-never_payoff_on_screen"], False, out)
         self.assertIs(checks["story_j-payoff-never_payoff_on_screen"], False, out)  # scored on its payoff
         self.assertEqual(code, 1)
+        # a run without storyboard shots plays no beat, so it judges none
+        run_qa(project, "--only", "active")
+        self.assertNotIn("story_h-best-never_payoff_on_screen", self.report(project, "active")["checks"])
+
+    def test_an_end_card_reached_at_the_timeout_still_has_its_text_measured(self):
+        project = new_project(self.tmp, bot=BOT)
+        _, code, out = run_qa(project, "--only", "lang", "--timeout", "2", faults=("clipped_win_text",))
+        checks = self.report(project, "lang")["checks"]
+        for lang in fake_playwright.LANGS:
+            self.assertIs(checks[f"lang_{lang}_text_inside_view"], False, out)
+        self.assertEqual(code, 1)
 
     def test_lang_active_and_fail_runs_respect_speed_flag(self):
         project = new_project(self.tmp)
@@ -507,9 +518,6 @@ class PartialRunTests(unittest.TestCase):
         played = [p for p in fake_playwright.PAGES if p.lang and p.result in ("win", "lose")]
         self.assertEqual(len(played), 2 * len(fake_playwright.LANGS))
         self.assertTrue(all(p.speed == 6.0 for p in played), [p.speed for p in played])
-        # a run without storyboard shots plays no beat, so it judges none
-        run_qa(project, "--only", "active")
-        self.assertNotIn("story_h-best-never_payoff_on_screen", self.report(project, "active")["checks"])
 
     def test_a_named_payoff_is_not_checked_on_the_global_box(self):
         bot = BOT + FAIL + STORY + (

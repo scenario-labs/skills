@@ -435,6 +435,7 @@ def run(browser, mode, shots=False, lang=None, policy_bot=None, lang_shot=None):
         page.evaluate("window.__QA.pause = true")
         page.screenshot(path=str(qa_dir / lang_shot))
         out["end_texts"] = page.evaluate("PA.textRects.map(r => r.s)")
+        out["end_off_view"] = page.evaluate("PA.textOffView ? PA.textOffView() : []")
         out["lang_info"] = page.evaluate(LANG_INFO_JS)
     ctx.close()
     return out
