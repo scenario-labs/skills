@@ -198,8 +198,8 @@ uvx --python 3.12 --from "git+https://github.com/agentskills/agentskills.git#sub
     locally, so `skill_get` cannot fetch it (`pnpm style` checks).
 - A skill that depends entirely on a Scenario plugin for another application lives in that plugin's
   repository, never here ([why](docs/decisions.md#plugin-skills-live-in-the-plugin-repository)).
-  Today: `scenario-blender`, `scenario-photoshop` and `scenario-after-effects`, in the repositories
-  of the Scenario for Blender extension and the Scenario for Photoshop and After Effects plugins.
+  Today: `scenario-blender`, `scenario-photoshop`, `scenario-after-effects` and `scenario-godot`, in
+  the repositories of the Scenario plugins for Blender, Photoshop, After Effects and Godot.
   - A skill that uses the plugin as one channel among others stays here. Each of its files naming
     the plugin's skill links that repository and says `skill_get` cannot fetch it (`pnpm style`
     checks).
