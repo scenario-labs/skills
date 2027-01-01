@@ -1773,6 +1773,14 @@
       "modelFamily": false
     },
     {
+      "name": "scenario-unreal-vegetation",
+      "description": "Use when the ground and plants of an outdoor place must be made or mended in Unreal Engine, in any biome: soil, mud, sand, litter, moss, grass, meadows, woods and their edge, hedges, crops, trees, worn yards, snow or ash on them. Also when the ground looks like a lawn, a carpet, tiles or a blurred photo; when white chips lie under an oak or brown discs round trunks; when leaves look like plastic; when an ugly plant was mended and its place is empty; when small stones float; when trees stand in rows or stop on a line; when roots look stuck on; when far trees go bare; when a street or house sits on a raised tray; when players cannot tell what to pick; when a wood costs too much. Covers why each soil lies where it lies, few pictures dressed for all biomes, plant communities, Procedural Vegetation Editor trees, weather on the ground, built ground, price, checks. For relief use scenario-unreal-cartography; for rock scenario-unreal-cliffs.",
+      "group": "Expert tools: Unreal Engine",
+      "path": "skills/game-engines/unreal/scenario-unreal-vegetation",
+      "expert": true,
+      "scenarioAgent": false
+    },
+    {
       "name": "scenario-unreal-vfx",
       "description": "Use when an Unreal Engine 5.9 (or 5.8) task involves Niagara or Chaos destruction: a Niagara fireball, projectile trail, impact explosion, muzzle flash, spell, smoke, sparks, debris, Niagara fluids or flipbooks; building or editing a Niagara system through Epic's Unreal MCP (NiagaraToolset_System, SetStackInputData, user parameters, stack issues) or Python; \"Niagara is too expensive\", stat NiagaraOverview, Effect Types, pooling, Data Channels, lightweight emitters, VFX scalability; judging an effect's readability, value, color, timing, white blowout or strobing; capturing an effect at fixed ages; or a wall that shatters, geometry collection fracture, Dataflow, damage thresholds, floating chunks, debris cost, Chaos Visual Debugger.",
       "group": "Expert tools: Unreal Engine",

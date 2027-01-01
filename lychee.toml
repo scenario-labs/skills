@@ -31,4 +31,10 @@ exclude = [
   # Conservation and building sources whose bot protection answers automated requests with 403.
   '^https://([a-z]+\.)?historicengland\.org\.uk/',
   '^https://(www\.)?nhbc-standards\.co\.uk/',
+  # A directory of journals and a forest service: bot protection answers automated requests with 403.
+  '^https://doaj\.org/article/',
+  '^https://www\.fs\.usda\.gov/',
+  # Two university libraries that answer a reader and refuse, or keep waiting, the CI runners.
+  '^https://edepot\.wur\.nl/',
+  '^https://stud\.epsilon\.slu\.se/',
 ]

@@ -244,6 +244,7 @@ BRDF
 BRNG
 BSDF
 Badis
+Balaji
 Balatro
 Bammes
 Banerjee
@@ -251,6 +252,7 @@ Bardoux
 Bassel
 Baszucki
 Bergholz
+Betula
 Bharathy
 Biava
 Bieg
@@ -273,8 +275,10 @@ Bram
 Bramwell
 Brejon
 Brejon's
+Brouwer
 Brändström
 Buddleja
+Bujoczek
 Burchett
 Bystedt
 Bystedt's
@@ -331,12 +335,14 @@ DALL-E
 DIRECTX
 DLSS
 DNEG
+DOAJ
 DONTNOD
 DSPAV
 DSUB
 DWAA
 DWAB
 DYLD
+Dalby
 Damak
 Damiaan
 Damjanov
@@ -363,6 +369,7 @@ Dont
 Donzallaz
 Dorenkamp
 Doto
+Dronkers
 Droste
 Drust
 Dubey
@@ -379,12 +386,14 @@ EXIF
 Ebberts
 Eder
 Educk
+Eilbeck
 Einstellungen
 Ekren
 Elad
 Elementza
 Eliptik
 Eloi
+Elsner
 Embree
 Emscripten
 Eran
@@ -442,7 +451,9 @@ Geschwindigkeit
 Geschwindigkeitsbegrenzungen
 Giovannini
 Gleb
+Glime
 Glyn
+Gmihail
 Gobey
 Gobey's
 Godotneers
@@ -471,6 +482,7 @@ HWRT
 Habib
 Hadi
 Hamorei
+Harman
 Harmonix
 Hedera
 Helan
@@ -483,10 +495,12 @@ Hiragino
 Hjalmarsson
 Hjalti
 Hjalti's
+Holmstad
 Holmér
 Honig
 Hoppe
 Hovl
+Hågvar
 Håkan
 Hübschmann
 IKHI
@@ -509,6 +523,7 @@ Insta
 Instancer
 Interp
 Ioan
+Iwatsuki
 Izba
 JHILL
 JNLM
@@ -536,6 +551,7 @@ Kats
 Kawase
 Kbps
 Keeble
+Keegan
 Keelan
 Kefa
 Keman
@@ -668,6 +684,7 @@ Murzak
 Myhre
 Mykaiju
 Myzta
+Mölder
 NFOR
 NGSP
 NHBC
@@ -676,6 +693,7 @@ NURBS
 Nace
 Nachman
 Nadro
+Naik
 Nakama
 Nally
 Nanite
@@ -796,6 +814,7 @@ Prokopenko
 Proulx
 Psolver
 Ptex
+Puletti
 Purkeypile
 Pyblish
 QPTR
@@ -850,6 +869,7 @@ Reza
 Ricey
 Rigify
 Rigify's
+Rinkl
 Rizk
 Robux
 Rojo
@@ -899,6 +919,8 @@ Schutte's
 Sculptris
 Seaut
 Segoe
+Seleb
+Semenkov
 Sensei
 Serhii
 Seumas
@@ -921,6 +943,7 @@ Soderlind
 Sona
 Spannule
 Spannule's
+Spectrophotometric
 Speculars
 Sperid
 Sphynx
@@ -937,6 +960,7 @@ Starkie's
 Staso
 Stef
 Stewiepfing
+Stokland
 Stratton
 Strobing
 Stéphane
@@ -948,8 +972,10 @@ Svetlin
 Swierad
 Sybren
 Sybren's
+Syrio
 Szalapski
 Szuflita
+Söderskog
 TBDR
 TONDA
 Tamas
@@ -976,6 +1002,7 @@ Toonen
 Topo
 Topps
 Toyful
+Trappe
 Trax
 Trezevant
 Trimesh
@@ -990,6 +1017,7 @@ Tuffan
 Tunde
 Turntabler
 Tweener
+Twomey
 Txtr
 Tymon
 UDIM
@@ -1002,12 +1030,15 @@ UPROPERTY
 URPS
 USDCMD
 USDZ
+USFS
+USGS
 UVCS
 UVDOC
 UXML
 Ubisoft
 Udemy
 Ukramedia
+Ulanova
 Uldis
 Ungroup
 Unhide
@@ -1027,6 +1058,7 @@ Urellity
 Uthana
 VRML
 Valheim
+Vandekerkhove
 Vazgriz
 Vecchio
 Veras
@@ -1043,6 +1075,7 @@ Volumetrics
 Volumize
 Vorbis
 Voronoi
+Voss
 Voxelize
 Voylin
 Vsync
@@ -1063,6 +1096,7 @@ Widup
 Willem
 Willenskomer
 Wisconsi
+Witkamp
 Woelfel
 Wojcie
 Worley
@@ -1085,10 +1119,12 @@ ZBRUSH
 ZSCRIPT
 Zack
 Zadd
+Zadrozny
 Zammit
 Zarins
 Zbrush
 Zenva
+Zhang
 Zollinger
 Zonito
 Zplugin
@@ -1451,6 +1487,7 @@ pangle
 pano
 pcall
 pdftoppm
+pendula
 pgrep
 pheomelanin
 phonk
@@ -1620,6 +1657,8 @@ tampo
 tankobon
 tappable
 tardi
+terracette
+terracettes
 texel
 texturer
 tezuka
@@ -1752,6 +1791,7 @@ verts
 vfbl
 vidu
 viggle
+ving
 virtualizes
 viseme
 vivox
