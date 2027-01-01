@@ -40,7 +40,11 @@ page `sources` of scenario-unreal-buildings.
   joints can force pointing away from the wall.
   [Defects in stonework](https://www.designingbuildings.co.uk/wiki/Defects_in_stonework)
 - **Knocks.** A guard stone stands at the corner or foot of gates and walls to prevent damage from
-  wheels. [Guard stone](https://en.wikipedia.org/wiki/Guard_stone)
+  wheels. [Guard stone](https://en.wikipedia.org/wiki/Guard_stone). Its height, its taper, the
+  groove and the setts cut round it: read by eye on four photographs of stones in France and
+  Germany; no page gives a measure.
+- **Cairns, steps cut in rock**: read by eye on photographs (northern fells, a granite and a
+  sandstone flight); no page gives a measure.
 
 ## Masonry that spans
 

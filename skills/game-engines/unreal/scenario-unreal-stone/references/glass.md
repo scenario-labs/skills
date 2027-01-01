@@ -163,13 +163,18 @@ r.LightFunctionAtlas.MaxLightCount=64
 
 ## 8. Cost
 
-|                                                                                   | Measured, 1080p                                                    |
-| --------------------------------------------------------------------------------- | ------------------------------------------------------------------ |
-| Ten windows in the sun, three beams each                                          | 3.1 to 3.4 ms of GPU, 0.33 a window                                |
-| The same, beams chosen by the eye (above)                                         | 1.7 ms in the nave, 1.9 in the aisle, from 3.2 and 3.1 in that run |
-| Of which lights, their shadows' projection, deferred lighting, shadow depths, fog | 0.5 to 0.8, 0.4, 0.3, 0.2, 0.1 to 0.2                              |
-| The glass, shown against hidden                                                   | within the noise                                                   |
-| A window                                                                          | 86,000 to 1.38 M triangles; under a minute to make, no engine      |
-| Twenty windows                                                                    | 13 M triangles, 235 MB; nine pictures 284 MB, once                 |
+|                                                                                   | Measured, 1080p                                                                      |
+| --------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
+| Ten windows in the sun, three beams each                                          | 3.1 to 3.4 ms of GPU, 0.33 a window                                                  |
+| The same, beams chosen by the eye (above)                                         | 1.7 ms in the nave, 1.9 in the aisle, from 3.2 and 3.1 in that run                   |
+| Of which lights, their shadows' projection, deferred lighting, shadow depths, fog | 0.5 to 0.8, 0.4, 0.3, 0.2, 0.1 to 0.2                                                |
+| The glass, shown against hidden                                                   | within the noise                                                                     |
+| A window                                                                          | 86,000 to 1.38 M triangles; under a minute to make, no engine                        |
+| Twenty windows                                                                    | 13 M triangles, 235 MB; nine pictures 284 MB, once                                   |
+| The leads of one hall's plain lights, 15 meshes modeled window by window          | 70 MB; the same 15 made lighter, 30 MB, still the heaviest of its woodwork and leads |
 
 Cap how many burn at once: ten is what was measured.
+
+**Proposed, not yet made: a great plain leaded window as equal panels** between its mullions and its
+bars, plus one head cut to the arch: one mesh for all the panels, laid many times. Leads modeled
+window by window are paid for each. A window that tells a story keeps its own.

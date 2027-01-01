@@ -193,6 +193,10 @@ lost, were enough.
   of a cluster lay within 12 cm of a neighbor's; 28% after, which is chance.
 - A plinth is one thick wall. Said as four thin walls it leaks at each corner, and the closing fills
   it with lumps one sees.
+- **The paving of a wall walk takes the wall's own angle**, or the wall is squared to the plan. In
+  one body on the plan's axes it stands out past a wall that runs askew, and the rail set on its
+  edge is then in the wrong place: one degree over 50 m is 87 cm of floor that no picture shows. The
+  walk on the made boxes finds it.
 - **A paving over a void carries itself in every check**: only a picture from below shows it. The
   same for the smooth bed of a broken floor.
 - A room of four sides is four walls with bonded corners; a ring said by its sides is for six or
@@ -200,6 +204,8 @@ lost, were enough.
 - Two walls in one plane make one of them vanish: stand one a hand back.
 - A core solid over 90 cm hangs beside what carries it, when the check looks for neighbors near a
   stone's middle.
+- **What goes down a cliff is a building of its own, with its own ground level.** Said as one wall
+  with a deep foot, the damp and the dirt of the foot climb to the court above.
 - A box laid in a course that fans out goes through its neighbors: set it half way between its two
   beds.
 
@@ -208,6 +214,11 @@ lost, were enough.
 - Crowns make the outline: here open balustrades with a breach whose lips are torn, pinnacles whole
   or broken with no two at one height, a spire broken at a third. Corbels at the edge of a walk need
   a half arch every 2.5 m, or they hang.
+- **A merlon, or any course set on a finished panel, goes some 7 cm into what carries it.** Set bed
+  to bed, the holding check finds nothing under it and takes the whole crown for hanging.
+- An outside stair is guarded by solid lengths of stone, stepped with the treads. Thin raking bars
+  need a key at both ends: without one each is a loose rod, and the holding check takes them all
+  away.
 - **Steps round a round building** are long blocks on a circle, each joint a radius. Flags cut in a
   ring of many sides stand askew at each corner, with a hole under each step.
 - Floors: flags sunk, tilted or gone with earth and grass, the more so under a fallen vault. Look

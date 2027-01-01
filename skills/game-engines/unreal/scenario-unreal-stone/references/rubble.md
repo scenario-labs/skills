@@ -39,7 +39,8 @@ Until it is judged, real stones.
 - **Then its own grain**: riven or crystalline, its size, way and strength unlike any other stone's,
   rough here, worn smooth there, never finer than the mesh can say.
 - **Arrises worn and chipped** by a radius that wanders, never a bevel of one width. Dressed ones:
-  [squared.md](squared.md), 2.
+  [squared.md](squared.md), 2. A stock cut so was refused as clay: how a stone is broken first is
+  [one-stone.md](one-stone.md).
 - **78 stones in 13 families were enough** for a village: big, flat, field, skew, quoin, voussoir,
   weathering, long, block, small, level, pin, core. The longest is 76 cm. **The stock bounds the
   openings**: with no longer stone there is no lintel, and an opening takes an arch or a timber,
@@ -123,11 +124,11 @@ All of the trunk's page `checks`, with these:
 
 At the player's height, 2 m, 10 m and from the road, in sun and in shade, at two hours, with natural
 rock in the same frame. The matter: [look.md](look.md). A clean lawn up to a wall undoes it: ruts,
-trodden lines, damp and stone chips at the foot, in the ground's own material (page `plot-edges` of
-scenario-unreal-sites). What a severe eye still found on accepted work: run-off too faint past 2 m,
-a few small stones round as pebbles, deep black holes in the faces, dressed stones slightly soft at
-1.5 m, grass on the heads too dark. Walk every way in stone as it was walked in gray: a route that
-passed the plan at a 60 cm step stopped a character on a stair's flank.
+trodden lines, damp and stone chips at the foot, in the ground's own material (page `built-ground`
+of scenario-unreal-vegetation). What a severe eye still found on accepted work: run-off too faint
+past 2 m, a few small stones round as pebbles, deep black holes in the faces, dressed stones
+slightly soft at 1.5 m, grass on the heads too dark. Walk every way in stone as it was walked in
+gray: a route that passed the plan at a 60 cm step stopped a character on a stair's flank.
 
 ## 8. A paving that was walked on
 
@@ -150,6 +151,62 @@ since, on a town, a harbor's square and a bridge.
 - **A new floor draws from its own numbers and still draws those of the old one**, or every stone
   laid after it moves.
 - A shared lichen that knows height alone turns a deck gold: keep it off what is trodden.
+- **Hand it over** in `built.json` as `paving`: `outline`, the outer stones' own edge, and `top_m`,
+  the height of its heads above the map's zero. The ground is cut to it, never it to the ground.
+  Read both from the stones as made: a height said twice is two heights.
+- **Bedded, never set down.** A slab lies in a trench as deep as itself and its bed; it is as thick
+  as it would be under a cart (a hand and more), whatever is seen of it. Its head stands **0 to 3
+  cm** over the earth beside it; 5 to 8 only where that earth was worn away, and the site says so.
+  Past 6 cm unsaid, refuse it: the eye sees steps laid on a lawn. Measure from the **face**, never
+  from the top of the stone's box: a few high points stand 2 cm over a worn face, and an earth cut
+  to them drowns half the slab.
+- **Its years**: most sink by a centimeter, one in seven by 2 to 3.5, and each leans a degree or so:
+  one edge shows a finger of stone, the other goes under the turf by 2 to 10 cm. Where a slab is
+  gone, the hole is a hollow of 4 cm, not a step.
+- **A cart's stone way** is a slab after another under each wheel, end to end, polished, hollowed by
+  a finger at the most (a groove of 5 cm fills with earth and one slab reads as two strips); the
+  horse's path between them is earth, 2 to 3 cm lower. More slabs are gone the farther from the
+  house. No rut in the earth beside a slab that bears the wheel.
 
 One town's streets went from 143 MB and 16.6 M triangles to 88.7 and 11.0: flat stones cost less
 than domes. Weak: moss of one tone over the whole.
+
+## 9. A cairn, and the marks of a way in snow
+
+Built by one man with what lies about. E seen in the engine, O offline only, S from a page or a
+photograph, K known law, C chosen. All O; its signs from photographs of cairns on northern fells
+(S).
+
+**Signs**: a **mass**, nearly as wide at its foot as it is high, its faces leaning in at 70 to 75
+degrees; blocks as frost left them, broad beds and broken corners, the great ones below; joints
+crossed; small stones in every gap; no lime; it stands on bare rock. Two false ones were made first:
+a heap of round stones reads as spilled balls, and flat stones one on another, **one stone wide,
+read as a pile of plates that the first wind takes**, though every bearing in it passed.
+
+**Laid course by course, by what bears**, over a map of the heap's height:
+
+1. **Each course is of one thickness**, 25 cm at the foot and 13 at the head: blocks of all sizes in
+   one ring leave steps nothing can lie on.
+2. **The ring first**, stone against stone, long side inward and head out, six to nine at the foot.
+   Of the stones that fit, the one whose end falls 15 degrees or more from every joint under it.
+   Chosen without that, they stood in columns and the day came through between two.
+3. **Then the heart and the gaps of the ring, the lowest first**, with whatever leaves the least
+   void, small ones last, until nothing goes in: half of its stones are there. None may stick out of
+   the face.
+4. Over the shoulder two side by side, the next two across them; one broad flat stone over all.
+5. A stone sits on the course under it, never on its neighbor's back; tilts of 8 degrees at most.
+
+**Refused**: fewer than three stones abreast below seven tenths of the height; a stone that touches
+on fewer than three sides of six round its middle, or with nearly half a turn that nothing bears;
+the weight over any height falling more than 13 cm beside the stones under it. Then it is built
+again from another number, as he would have. 2 m: a foot of 1.8 m, 90 stones drawn from 31 shapes,
+held at the eleventh building; two minutes on the processor.
+
+**Its years**: lichen on what looks into the weather, little behind; snow in its lee, a drift behind
+it and a scour before it; four or five stones at its foot, half sunk, most of them downwind.
+
+**A way in snow** is marked by small ones, 60 to 80 cm, **three to five stones one on another** (so
+small, a stack may be), or a pole wedged in five: **each seen from the one before** in the weather
+the way is used in, on brows the wind keeps bare, never in a hollow; higher than the snow that lies
+there; the great one only where the way turns or meets another. Who owns it: the ways' file says
+where, the site says why, stone makes it.

@@ -1,4 +1,4 @@
-# Rooms cut in the rock: catacombs, galleries, a well
+# Rooms cut in the rock: catacombs, galleries, a well; a stair in living rock (8)
 
 A room dug out of rock, with dressed stone where masons came after. The site walked in gray first:
 page `grey-walk` of scenario-unreal-sites. The dressed parts: [squared.md](squared.md),
@@ -163,3 +163,55 @@ not the rock of this country. The causes, measured beside the region's own cliff
 **Checks proper to it**: ask each opening in the ground for **seen stone**, not for boxes (a walk
 held over 17 m of black, its boxes came from the plan); a light well's curb is measured from every
 place within a leap, not from its own foot; pieces of the hill stay clear of it.
+
+## 8. A stair cut in living rock
+
+A flight up a crag, no block laid: each tread is the rock, and so is the wall beside it. E seen in
+the engine, O offline only, S from a page or a photograph, K known law, C chosen. All O; its signs
+from photographs of steps cut in granite and sandstone (S).
+
+**Who owns it.** Stone owns the flight; scenario-unreal-cliffs the rock it is cut in; the ways' file
+tells both its line, breadth and riser, once. **How it is asked**: the flight writes a request to
+the rock's planner: a slot a leg (from, to, the wall's side, how far each side, how deep under, how
+high over) where no piece of the rock may stand. The flight brings its own rock **from its broken
+outer edge to a meter behind the wall's foot**, so that the seam lies in the wall's broken part,
+never on a tread. The rock's planner answers with its pieces behind and over it, or says that it
+cannot.
+
+**Refused first: it was felt.** One field for the whole, every edge softened alike, slow noise on
+every face, the pick's strokes as a ripple. What made it granite:
+
+- **A face is a height over its own plane** (tread over x and y, riser over x and z, wall over y and
+  z), and the solid is what lies under all of them: they meet on a hard line, and a stroke costs one
+  picture's work, not a volume's.
+- **No point is shared across an arris**: where two faces turn by more than 30 degrees the point is
+  doubled, each with its own normal. Shared, the light rolls over every edge.
+- **The point's rows are in the mesh** (1 cm of grid): V grooves 0.6 to 1.1 cm deep, 3 to 5 cm
+  apart, broken where he lifted the tool, in panels of 40 to 50 cm, one a stance, each its own way.
+  On risers, on the wall as high as an arm works (70 to 100 cm), on the ends of the treads. A low
+  sun shows them at 2 m; under a high one they are a grain.
+- **Broken by planes** between them: patches of 15 to 20 cm, each its own depth and tilt, a hard
+  step between two. No slow noise over 1 cm.
+- **The nose is lost by shells**, balls of 4 to 13 cm that bite 1 to 3 cm, and one or two great ones
+  that took 5 to 10; few in the middle, where feet wore them out. Not more than 2 cm of upright
+  steps in a riser, or it reads as blocks laid.
+- **Dished where feet went**: 2.6 to 4.4 cm, a little to the wall's side, deepest behind the nose;
+  polished there, darker, no stroke left; the nose round in the dish alone.
+- **The rock's own joints run through step and wall alike**: two families nearly upright, one of
+  beds, a finger wide, wider where their lips spalled. They were there before the stair.
+- **One step in seven broke, and a loose slab lies in its place**, pinned by two small stones.
+- Heights wander by 3 cm, treads by a sixth; none passes what the body climbs (36 cm refused here,
+  the profile's number).
+- Over the arm's reach, and on the open side, nobody cut: the rock's blocks, each at its own depth,
+  their old skin darker than the cut.
+
+**Water's way** is a rough chase a hand wide at the wall's foot, 3 cm deep, on the treads alone;
+from step to step it falls. **Ice is what water left**: in some dishes a clear film to the lip it
+ran over, the stone seen through it; over that lip a white apron of short tongues, no two as long;
+in the chase a skin here and there. Never one breadth and one thickness: that is a tube of putty.
+Its matter is scenario-unreal-water's, page `ice`; the mesh says how white in its red channel.
+
+Checks: risers and treads against the body; the head and foot of the flight against the ground
+within 3 cm; the slot empty of the rock's own pieces. Two legs of 13 and 17 steps, 27 m: 2.7 million
+triangles, one body a leg, a minute on the processor. **Weak**: seen alone its wall is a strip; it
+needs the crag behind and over it to be believed at 30 m.

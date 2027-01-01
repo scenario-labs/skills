@@ -32,6 +32,19 @@ made.
 - **The chamber** stands above the passage (page), reached from the guard's room. The guard's room
   opens into the passage by "a small doorway" (page).
 - Wide enough for a cart: about 2.7 m (usual), and high enough for a rider.
+- **A guard stone at each corner a cart passes** keeps the hub off the jamb. It is a stone of its
+  own, harder than the wall's, tight against the corner or leaning on it, its foot in the paving
+  with the setts cut round it. 0.5 to 0.9 m high in photographs, broader below, faces dressed by
+  planes, the head knocked round. **What carts did is on one side**: one or two long shallow hollows
+  at the height of the hubs (40 to 70 cm; 2 to 3 cm deep, chosen), polished and darker; scores of
+  tires under them, nearly level; flakes off the arris that meets the cart. The wall's side keeps
+  the mason's point.
+- **Never a building block drawn out and set on end.** One stood in a passage, in the engine, like
+  melted wax: a block of a quay, pitted by salt, squeezed to 0.43 of its breadth and drawn to 1.5 of
+  its height, had its pits pulled three and a half times into flutes. A form is drawn out by 1.6 at
+  most between its two axes; past 2.2 the tool says which. Cut at its true size it is a stone again,
+  seen offline only. Where carts come from the other side, cut its twin: a mirror in the laying
+  turns its faces.
 
 ## The town wall
 
