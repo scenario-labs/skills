@@ -46,20 +46,21 @@ Members and limits, read from the schemas at authoring time (3.5 has its own sec
 
 The input combination picks the job:
 
-| Job                                      | Member and inputs                                                |
-| ---------------------------------------- | ---------------------------------------------------------------- |
-| Generate                                 | Qwen Image, `prompt` alone                                       |
-| Edit by instruction                      | Qwen Image `images` or Qwen Edit `referenceImages`, source first |
-| Combine, swap, dress, insert             | the same fields with 2 or more images, each named by its order   |
-| Several changes to one picture           | Qwen Image 3.5, every change in one prompt                       |
-| Combine four to ten references           | Qwen Image 3.5                                                   |
-| Transparent cutout, sprite, icon         | Qwen Image 3.5, Background set to Transparent                    |
-| Edit at a marked spot                    | the source with a red circle or box drawn on it before upload    |
-| Restyle, relight, recolor, change text   | one source plus the instruction and a keep sentence              |
-| Character sheet, new pose, new view      | the character as image 1, a pose image as image 2 when needed    |
-| Camera by numbers                        | Multiangle: `horizontalAngle`, `verticalAngle`, `zoom`           |
-| Split into layers                        | Layered: `image`, `description`, `numLayers`                     |
-| Edit with a trained LoRA or a fixed seed | Qwen Edit only                                                   |
+| Job                                    | Member and inputs                                                |
+| -------------------------------------- | ---------------------------------------------------------------- |
+| Generate                               | Qwen Image, `prompt` alone                                       |
+| Edit by instruction                    | Qwen Image `images` or Qwen Edit `referenceImages`, source first |
+| Combine, swap, dress, insert           | the same fields with 2 or more images, each named by its order   |
+| Several changes to one picture         | Qwen Image 3.5, every change in one prompt                       |
+| Combine four to ten references         | Qwen Image 3.5                                                   |
+| Transparent cutout, sprite, icon       | Qwen Image 3.5, `background: "transparent"`                      |
+| Edit at a marked spot                  | the source with a red circle or box drawn on it before upload    |
+| Restyle, relight, recolor, change text | one source plus the instruction and a keep sentence              |
+| Character sheet, new pose, new view    | the character as image 1, a pose image as image 2 when needed    |
+| Camera by numbers                      | Multiangle: `horizontalAngle`, `verticalAngle`, `zoom`           |
+| Split into layers                      | Layered: `image`, `description`, `numLayers`                     |
+| Edit with a trained LoRA               | Qwen Edit only                                                   |
+| Repeatable take from a fixed seed      | Qwen Image 3.5 or Qwen Edit, `seed`                              |
 
 Start on Qwen Image 3.5: in side-by-side tests on text, a portrait, and editing, one image per
 prompt, it did as well as or better than 3.0 and 3.0 Pro. Those two share one schema, which does not
@@ -74,40 +75,45 @@ the same input. Qwen Edit requires an image.
 
 ## Qwen Image 3.5
 
-Settings here go by their app label. Take 3.5's field names from `model_schema_get`: the Qwen Image
-fields named elsewhere in this skill are those of 3.0 and 3.0 Pro.
+Fields read from the schema at authoring time:
 
-- **Limits**: a prompt of up to 5000 characters, 10 reference images, sizes up to 2688x1536.
+- **Limits**: `prompt` up to 5000 characters, `images` 1 to 10, `numOutputs` 1 to 6.
 - **Several edits**: put every change in one prompt, run on the original. Many edits in a row wear
   down untouched areas, even with Consistent Edit: textured walls and hair start to look
   oversharpened. For a further change, extend the list and rerun from the original.
-- **Consistent Edit**: keeps what the prompt does not mention. It excludes a transparent background.
-- **Background**: Transparent returns a PNG cutout for sprites, icons, and stickers, clean in
-  testing.
-- **Size**: Auto keeps the shape of the reference and is priced as 2K. To draft at 1K, set the size.
-- **Thinking**: off is faster, at the same price.
-- **Price**: each reference adds cost. With several at 2K, 3.0 can cost less: `dry_run` both.
+- **`consistentEdit`**: off by default. `true` keeps what the prompt does not mention. It excludes a
+  transparent background.
+- **`background`**: `transparent` returns a PNG cutout for sprites, icons, and stickers, clean in
+  testing. The default is `auto`.
+- **`size`**: the 3.0 presets plus `auto`, which keeps the reference's shape and is priced as 2K.
+  The default is `1024*1024`.
+- **`promptExtendMode`**: `agent` by default, `direct` on 3.0. Set it when moving a 3.0 call.
+- **`thinking`**: on by default, used only with `promptExtend`. Off is faster, at the same price.
+- **`seed`**: with the same settings, gives a similar image again.
+- **No negative prompt**: write exclusions in `prompt`.
+- **Price**: `images`, `size`, and `numOutputs` carry `cost_impact`. `dry_run=true` after touching
+  any of them.
 
 Check gaze, exact counts, front and back views, and long made-up words. How to prompt around each:
 [references/qwen-image-3-5.md](references/qwen-image-3-5.md).
 
 ## Settings ladder
 
-On any Qwen Image version, draft at a 1K size, then finish at the matching 2K size. The dials below
-are those of 3.0 and 3.0 Pro, which have no quality field.
+On any Qwen Image version, draft at a 1K size, then finish at the matching 2K size.
 
-- There is no seed, so a 2K run is a new take, not a larger copy of a draft. Settle the prompt at 1K
-  with 2 to 4 takes, then choose among 2K takes.
-- `size` accepts presets only. 1K: `1024*1024`, `1344*768`, `1152*864`, `1216*832`, and their
-  portrait twins. 2K: `2048*2048`, `2688*1536`, `2368*1728`, and twins. The 3:2 pair has no 2K twin.
-  `2368*1728` is 1.37 to 1: crop it to 2304 by 1728 for a true 4:3.
+- A 2K run is a new take, not a larger copy of a draft. Settle the prompt at 1K with 2 to 4 takes,
+  then choose among 2K takes.
+- `size` presets, 1K: `1024*1024`, `1344*768`, `1152*864`, `1216*832`, and their portrait twins. 2K:
+  `2048*2048`, `2688*1536`, `2368*1728`, and twins. The 3:2 pair has no 2K twin. `2368*1728` is 1.37
+  to 1: crop it to 2304 by 1728 for a true 4:3.
 - On 3.0 Pro, `size` carries `cost_impact`: up to about 1.5 MP bills as 1K, larger as 2K. On 3.0 it
-  does not. `images` and `numOutputs` carry it on both. `dry_run=true` after touching any of them.
+  does not. `images` and `numOutputs` carry it on both.
 - Raise the size first when hands, faces, held objects, or small text fail.
 
 `promptExtend` is on by default and rewrites the prompt. Leave it on for a short prompt. Turn it off
-when your wording must be used as written: quoted copy, a keep list, numbered image roles. Mode
-`agent` works for text to image only. A rewrite can add a defect: rerun, or use your own prompt.
+when your wording must be used as written: quoted copy, a keep list, numbered image roles. On 3.0
+and 3.0 Pro, mode `agent` works for text to image only. A rewrite can add a defect: rerun, or use
+your own prompt.
 
 On Qwen Edit, `referenceImages`, `numOutputs`, `numInferenceSteps`, and `goFast` carry
 `cost_impact`. Explore with `goFast: true` (8 steps), finish with `goFast: false` at the default
@@ -144,8 +150,8 @@ Read [references/edit-patterns.md](references/edit-patterns.md) before a Multian
 and for marks drawn in place of a mask, a larger canvas, character sheets, or new poses.
 
 Generation: write long, explicit sentences, each element stated once, in this order: subject,
-composition, environment, lighting, details, output. Put exclusions in `negativePrompt`, capped at
-500 characters.
+composition, environment, lighting, details, output. Put exclusions in the prompt as "no ..."
+phrases, or on 3.0 in `negativePrompt`, capped at 500 characters.
 
 ## When to pick this family, when to look elsewhere
 
@@ -180,20 +186,19 @@ Unattended, only inside the task's budget or count; otherwise report both prices
    `model_alibaba-qwen-image-3-5` (a live hit at authoring time: re-discover each session).
 2. `model_schema_get` on the chosen id: the reference field and its cap, the sizes, the defaults.
 3. `upload_asset` the scene (4:3) and the product photo (see the `scenario` skill).
-4. `model_run` on the chosen id with `dry_run=true` and the parameters below. The names are those of
-   3.0: on 3.5, use the ones step 2 returned and drop a setting it does not list (exclusions then go
-   in the prompt).
-   `parameters={"prompt": "Replace the kettle on the counter in image 1 with the teapot from image 2. Keep the teapot's shape, color, and pattern exactly as in image 2, at the size of the kettle. Match the light and shadows of image 1. Keep the counter, the window, the other objects, and the camera unchanged.", "images": ["asset_scene", "asset_product"], "negativePrompt": "extra objects, text, logo", "size": "1152*864", "promptExtend": false, "numOutputs": 2}`.
-   Read `creativeUnitsCost`. Unattended, run only inside a budget or count the task states;
-   otherwise report the price and stop.
+4. `model_run` on the chosen id with `dry_run=true` and
+   `parameters={"prompt": "Replace the kettle on the counter in image 1 with the teapot from image 2. Keep the teapot's shape, color, and pattern exactly as in image 2, at the size of the kettle. Match the light and shadows of image 1. Keep the counter, the window, the other objects, and the camera unchanged. No extra objects, no added text, no logo.", "images": ["asset_scene", "asset_product"], "consistentEdit": true, "size": "1152*864", "promptExtend": false, "numOutputs": 2}`.
+   On 3.0 or 3.0 Pro, drop `consistentEdit` and rely on the keep list in the prompt. Read
+   `creativeUnitsCost`. Unattended, run only inside a budget or count the task states; otherwise
+   report the price and stop.
 5. Run it with `wait=false`, then `jobs_wait` on the job id, re-called with `pending_job_ids` on
    timeout. Never send a second `model_run` for the same take.
 6. `asset_display` the takes next to both sources. Check the product's pattern, its scale, and the
    objects that had to stay.
 7. If a neighbor moved, name it in the lock sentence and rerun. If the product drifted, say what to
    take from image 2 and nothing else.
-8. Final: the same parameters and the original assets at the matching 2K size (`2368*1728` on 3.0),
-   one output, `dry_run=true` first, under the same unattended rule. Run it and `jobs_wait` as in
+8. Final: the same parameters and the original assets at the matching 2K size (`2368*1728`), one
+   output, `dry_run=true` first, under the same unattended rule. Run it and `jobs_wait` as in
    step 5.
 
 ## Check the result
@@ -210,19 +215,20 @@ check only when the brief depends on that property.
 
 - **Reference images by order** (Qwen Image, Qwen Edit): image 1 is the target, the others are named
   sources.
-- **Trained LoRAs and a fixed seed** (Qwen Edit `loras`, `lorasScale`, `seed`): up to 6 trained
-  styles or characters at a set strength, and repeatable comparisons when one thing changes.
-- **Protected areas or a cutout** (Qwen Image 3.5): Consistent Edit or a transparent Background.
+- **Trained LoRAs** (Qwen Edit `loras`, `lorasScale`): up to 6 trained styles or characters at a set
+  strength.
+- **A fixed seed** (Qwen Image 3.5, Qwen Edit): comparisons when one thing changes.
+- **Protected areas or a cutout** (Qwen Image 3.5): `consistentEdit` or a transparent `background`.
 - **Camera by numbers** (Multiangle): the same image from a stated angle, repeatable across a set.
-- **Exclusions and literal wording** (Qwen Image 3.0): `negativePrompt`, `promptExtend` off.
+- **Exclusions and literal wording** (Qwen Image): "no ..." phrases, `promptExtend` off.
 - **Layer split** (Layered): 2 to 8 layers, steered by a caption.
 
 ## Common mistakes
 
-- Sending `referenceImages` to Qwen Image 3.0 or `images` to Qwen Edit, or one image as a bare
-  value: read the schema and pass an array. Layered is the exception, with a single `image`.
-- Carrying `seed`, `loras`, `goFast`, or `width` to Qwen Image 3.0, or `negativePrompt` and `size`
-  to Qwen Edit: the fields do not exist there.
+- Sending `referenceImages` to Qwen Image or `images` to Qwen Edit, or one image as a bare value:
+  read the schema and pass an array. Layered is the exception, with a single `image`.
+- Carrying `loras`, `goFast`, or `width` to Qwen Image, `negativePrompt` to 3.5 or Qwen Edit, or
+  `size` to Qwen Edit: the fields do not exist there.
 - Describing only the change: the whole image is regenerated, so subjects shift and colors move. Add
   the lock sentence. For pixel-exact areas, paste the edited region back over the original.
 - Stacking references on 3.0 or Qwen Edit: faces blend, a person appears twice. Use fewer and chain
