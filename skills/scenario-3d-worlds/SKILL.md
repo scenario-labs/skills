@@ -47,6 +47,10 @@ wants a scene: aiming either at the other's subject is the main failure mode.
 - **Mundus Dev** steps through the scene and fills in what the starting point cannot see. Use it
   whenever the viewer moves. `maxCameraMoves` (1 to 8, default 8) sets how much it completes: fewer
   is faster and less complete.
+- **Dev does not complete everything.** The back of an object standing free in the room can stay
+  missing: a stone basin did in two runs out of two at 8 moves, and asking for a complete basin in
+  the prompt did not help. Look behind the main object before delivery. If it is broken, keep the
+  viewer in front of it or cover it with a mesh (`scenario-3d`), and say so.
 - **Mundus Dev Fast** builds only what the starting point sees. Use it to test an idea, or for a
   view that turns in place.
 - **Mundus Pro** is the quality tier for the view from the start. It takes the most images and
@@ -113,6 +117,10 @@ cheap: best when the camera moved through a static scene with parallax.
 6. `jobs_wait` with the job id, re-called with `pending_job_ids` on timeout.
 7. `asset_display` the splat and move through it, then `asset_download`.
 
+Where `asset_display` returns only a link, set `outputFormat: "ply"` in step 5 before running it,
+then render that file locally from several places, one of them behind the main object. With no way
+to render it, report the splat as not checked.
+
 Unattended, run steps 3 and 5 only inside the budget or count the task states; otherwise report the
 `dry_run` prices and stop.
 
@@ -121,7 +129,8 @@ Unattended, run steps 3 and 5 only inside the budget or count the task states; o
 - Choosing Mundus Pro for a world the viewer walks through because its name sounds best: Dev is the
   tier that fills in hidden areas.
 - Sending a panorama to Mundus Dev without a prompt, or to Pro with one.
-- Judging a splat by its panorama: the panorama can look clean while the splat has gaps.
+- Judging a splat by its panorama or from the starting point: both can look clean while the far side
+  of an object has gaps.
 - Passing `images` and `video` together: mutually exclusive on Marble and Multi-view to Splat.
 - A single equirectangular input without `isPano: true`: Marble reads it as a flat photo.
 - Changing or omitting `seed` between the draft and the upgrade tier: a different world comes back.
