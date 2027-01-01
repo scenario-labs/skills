@@ -11,9 +11,9 @@ license: MIT
 Generate a concept image first, then run image-to-3D: it has a larger catalog and more art direction
 than text-to-3D (`txt23d`). Unattended, bill only inside the task's budget or count, else report the
 price and stop. Per-family contracts live in one skill per model family, named after it. Once a
-member is picked, load the skill whose description names it; none installed: find it with
-`skill_get()`. Walkable scenes and Gaussian splats: `scenario-3d-worlds`. Inside Blender:
-`scenario-blender`, installed from the Scenario for Blender extension's
+member is picked, load the skill whose description names it; none among yours: `skill_get()` lists
+them. Walkable scenes and Gaussian splats: `scenario-3d-worlds`. Inside Blender: `scenario-blender`,
+installed from the Scenario for Blender extension's
 [repository](https://github.com/scenario-labs/blender-plugin), so `skill_get` cannot fetch it.
 Connection and the core loop: the `scenario` skill. If a sibling skill named here is missing from
 your available skills, load it with `skill_get` (Scenario MCP) or ask the user to install it
