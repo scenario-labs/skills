@@ -60,7 +60,8 @@ publicly shareable language only.
   the Scenario for Blender extension's public repository and releases
   (github.com/scenario-labs/blender-plugin) with its `docs/MCP.md` tool reference and handbook at
   blender.scenario.com, and the Scenario for Photoshop plugin's public repository
-  (github.com/scenario-labs/photoshop-plugin) with its `docs/MCP.md` and `docs/spec/MCP.md`.
+  (github.com/scenario-labs/photoshop-plugin) with its `docs/MCP.md` and `docs/spec/MCP.md`, and the
+  Scenario for Godot plugin's public repository (github.com/scenario-labs/godot-plugin).
 - Never reference internal repositories, source file paths, internal hostnames or environments,
   internal project or team names, customer names, real team/project/API identifiers, credentials,
   pricing internals, or unreleased features.
