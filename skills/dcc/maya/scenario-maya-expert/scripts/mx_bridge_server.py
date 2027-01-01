@@ -1,6 +1,6 @@
 """
-mx_bridge_server: runs INSIDE a live GUI Maya session. Opens a loopback-only Python
-commandPort and executes agent code exchanged through files, on Maya's main thread,
+mx_bridge_server: runs INSIDE a live GUI Maya session. Listens on a loopback port that needs
+a session token, and executes agent code exchanged through files, on Maya's main thread,
 inside one undo chunk per call. The client is mx_bridge.py (runs outside Maya).
 
 STATUS: not yet run in Maya (written 2026-09-24, Maya 2027 not installed yet).
@@ -18,13 +18,12 @@ Install, pick one:
        maya.utils.executeDeferred(_mx_bridge_boot)
 Stop when done: mx_bridge_server.stop()
 
-Protocol (why files): the commandPort buffer defaults to 4096 characters (longer commands
-close the connection, longer results are replaced by an error) and Python sent to Maya
-returns the result of a single statement only (Maya 2027 Help: commandPort command;
-Python in Maya, current limitations). So:
+Protocol (why not a commandPort: it has no authentication and runs every command sent to it;
+Maya 2027 Help, commandPort). The port takes no code, only the id of a job file:
   1. the client writes <root>/<id>.py (UTF-8) and optionally <id>.opts.json
-  2. the client sends ONE short line:  _mx_bridge_run("<id>")
-  3. that call queues handle(<id>) with maya.utils.executeDeferred and returns at once;
+  2. the client sends ONE JSON line: {"token": "...", "op": "run", "id": "<id>"}
+     ("info" is the only other op) and gets one JSON line back
+  3. the server queues handle(<id>) with maya.utils.executeDeferred and answers at once;
      handle() writes <id>.running, execs the code in a persistent namespace (cmds, mel,
      om pre-imported) inside the undo chunk "mx:<id>", captures stdout/stderr, reads the
      variable `result`, and writes <id>.json atomically
@@ -40,14 +39,11 @@ Exchange root: $MX_BRIDGE_DIR, else /tmp/mx_bridge_<uid> (same path for Maya and
 whatever TMPDIR each process has), mode 0700, refused if owned by another user.
 
 Security stance (read before starting it):
-  - The port binds 127.0.0.1 (name "127.0.0.1:<port>") [verify with
-    lsof -nP -iTCP:<port> -sTCP:LISTEN that it is not listening on *].
-  - There is NO authentication. Maya's own help: INET command ports need no user
-    identification and run every command, including system(), with the Maya user's
-    permissions. Any local process can send Python to it. Use only on a personal machine,
-    never forward the port, and stop() it when the session ends.
-  - start(unix_socket="/Users/<me>/.mx_bridge.sock") uses a UNIX socket instead, which
-    file permissions can restrict to the user [verify the permissions Maya sets].
+  - The port binds 127.0.0.1 only. Never forward it.
+  - start() writes a new random token to <root>/token-<port>, readable by this user only.
+    A request without it is refused. stop() removes it.
+  - Code comes only from <root>, which only this user can write. Any process of this user
+    can still read the token and run code: stop() when the session ends.
   - Agent code must never open modal UI (confirmDialog, promptDialog, fileDialog2,
     input(), pdb): it blocks Maya's main thread and the bridge. The client refuses it.
 """
@@ -56,12 +52,16 @@ __version__ = "0.1"  # Maya Expert Skills v0.1 (2026-09-24)
 import builtins
 import contextlib
 import functools
+import hmac
 import io
 import json
 import linecache
 import os
 import re
+import socketserver
+import stat
 import sys
+import tempfile
 import threading
 import time
 import traceback
@@ -69,7 +69,12 @@ import traceback
 DEFAULT_PORT = 7001
 SCRIPTS_DIR = os.path.dirname(os.path.abspath(__file__))
 _ID_RE = re.compile(r"^[A-Za-z0-9_\-]{1,80}$")
-_STATE = {"name": None, "root": None, "ns": None, "started": None, "jobs": 0}
+# Kept across importlib.reload, so start() and stop() still find a running server. The state of the
+# version before the token has no "server".
+_STATE = dict({"name": None, "root": None, "ns": None, "started": None, "jobs": 0, "server": None},
+              **globals().get("_STATE", {}))
+MAX_REQUEST = 65536    # bytes of one request line
+READ_TIMEOUT = 30.0    # seconds to receive it
 MAX_CAPTURE = 200000   # characters of stdout/stderr kept per job
 MAX_MESSAGES = 500     # Maya warnings/errors kept per job
 CAPTURED_KINDS = ("warning", "error", "stacktrace")   # prints already come through stdout
@@ -85,13 +90,14 @@ def default_root():
 
 
 def prepare_root(root):
+    """Create the exchange folder, or check that it is a real folder only this user can write."""
+    root = os.path.abspath(root)                # also drops a trailing slash, which lstat would follow
     os.makedirs(root, mode=0o700, exist_ok=True)
-    if hasattr(os, "getuid") and os.stat(root).st_uid != os.getuid():
-        raise RuntimeError("bridge dir %s is owned by another user; refusing" % root)
-    try:
+    if hasattr(os, "getuid"):
+        info = os.lstat(root)
+        if not stat.S_ISDIR(info.st_mode) or info.st_uid != os.getuid():
+            raise RuntimeError("bridge dir %s is a link or belongs to another user; refusing" % root)
         os.chmod(root, 0o700)
-    except OSError:
-        pass
     return root
 
 
@@ -214,7 +220,7 @@ def reset_namespace():
 
 def handle(job_id, root=None, undo=None, echo=True):
     """Execute <root>/<job_id>.py and write <root>/<job_id>.json. Must run on the main
-    thread; callable directly (tests use it under mayapy without a commandPort).
+    thread; callable directly (tests use it under mayapy without the port).
     Returns the record written."""
     if not _ID_RE.match(job_id or ""):
         raise ValueError("bad job id %r" % (job_id,))
@@ -304,10 +310,10 @@ def handle(job_id, root=None, undo=None, echo=True):
     return rec
 
 
-def _mx_bridge_run(job_id, deferred=True, root=None):
-    """The one-line entry point the client sends. Returns a short status string."""
-    if not _ID_RE.match(job_id or ""):
-        return "error:bad-id"
+def submit(job_id, deferred=True, root=None):
+    """Queue a job, or run it and wait. Returns a short status string."""
+    if not isinstance(job_id, str) or not _ID_RE.match(job_id):
+        raise ValueError("bad job id")
     if deferred:
         import maya.utils
         maya.utils.executeDeferred(functools.partial(handle, job_id, root))
@@ -316,12 +322,47 @@ def _mx_bridge_run(job_id, deferred=True, root=None):
     return ("done:" if rec.get("ok") else "error:") + job_id
 
 
-def _mx_bridge_ping():
-    return "pong"
+def answer(request, token):
+    """The reply to one request. Runs on a server thread, so it never calls maya.cmds itself."""
+    given = request.get("token")
+    if not isinstance(given, str) or not given.isascii() or not hmac.compare_digest(given, token):
+        return {"ok": False, "refused": True, "error": "refused: missing or wrong session token"}
+    if request.get("op") == "run":
+        return {"ok": True, "reply": submit(request.get("id"), request.get("deferred", True) is not False)}
+    if request.get("op") == "info":
+        import maya.utils
+        return {"ok": True, "reply": maya.utils.executeInMainThreadWithResult(info)}
+    return {"ok": False, "error": "unknown op"}
 
 
-def _mx_bridge_info():
-    return json.dumps(info())
+class _Handler(socketserver.StreamRequestHandler):
+    timeout = READ_TIMEOUT
+
+    def handle(self):
+        try:
+            reply = answer(json.loads(self.rfile.readline(MAX_REQUEST)), self.server.token)
+        except Exception as exc:
+            reply = {"ok": False, "error": "%s: %s" % (type(exc).__name__, exc)}
+        try:
+            self.wfile.write((json.dumps(reply, default=_jsonable_default) + "\n").encode())
+        except OSError:
+            pass                      # the client left; the job record is on disk
+
+
+class _Server(socketserver.ThreadingTCPServer):
+    daemon_threads = True             # server_close() must not wait for a thread that waits for Maya
+    allow_reuse_address = os.name == "posix"    # on Windows it would let another process share the port
+
+
+def token_path(root, port):
+    return os.path.join(root, "token-%d" % port)
+
+
+def _write_token(root, port, token):
+    fd, tmp = tempfile.mkstemp(dir=root)        # created readable by this user only
+    with os.fdopen(fd, "w") as f:
+        f.write(token)
+    os.replace(tmp, token_path(root, port))
 
 
 def info():
@@ -337,41 +378,53 @@ def info():
     return d
 
 
-def _install_entry_points():
-    import __main__
-    for fn in (_mx_bridge_run, _mx_bridge_ping, _mx_bridge_info):
-        setattr(builtins, fn.__name__, fn)     # resolves whatever namespace the port uses
-        setattr(__main__, fn.__name__, fn)
-
-
-def start(port=DEFAULT_PORT, root=None, host="127.0.0.1", unix_socket=None,
-          buffer_size=16384, echo_output=False):
-    """Open the command port and install the entry points. Returns info()."""
-    import maya.cmds as cmds
+def start(port=DEFAULT_PORT, root=None):
+    """Open the port and write the session token. Returns info()."""
     root = prepare_root(root or default_root())
+    _close()                                    # an earlier start in this session
     if SCRIPTS_DIR not in sys.path:
         sys.path.insert(0, SCRIPTS_DIR)     # so jobs can `import mx_review` etc.
-    name = unix_socket or "%s:%d" % (host, port)
-    open_ports = cmds.commandPort(q=True, listPorts=True) or []
-    if name in open_ports:
-        cmds.commandPort(name=name, close=True)          # stale port from an earlier start
-    cmds.commandPort(name=name, sourceType="python", noreturn=False,
-                     echoOutput=echo_output, bufferSize=buffer_size)
-    _install_entry_points()
-    _STATE.update(name=name, root=root, started=time.strftime("%Y-%m-%d %H:%M:%S"))
+    try:
+        server = _Server(("127.0.0.1", port), _Handler)
+    except OSError as exc:
+        raise RuntimeError("port %d is in use (%s): pass another one to start(port=...) and "
+                           "Bridge(port=...)" % (port, exc))
+    server.token = os.urandom(32).hex()
+    _write_token(root, port, server.token)
+    _STATE.update(server=server, name="127.0.0.1:%d" % port, root=root,
+                  started=time.strftime("%Y-%m-%d %H:%M:%S"))
+    threading.Thread(target=server.serve_forever, kwargs={"poll_interval": 0.1}, name="mx_bridge",
+                     daemon=True).start()
     d = info()
     _write_json_atomic(os.path.join(root, "server.json"), d)
-    print("mx_bridge_server: listening on %s, exchange dir %s (no auth: stop() when done)"
-          % (name, root))
+    print("mx_bridge_server: listening on %s, exchange dir %s (stop() when done)" % (_STATE["name"], root))
     return d
 
 
+def _close_command_port():
+    """Close the commandPort that the version before the token left open in this session."""
+    if _STATE["name"]:
+        import maya.cmds as cmds
+        if _STATE["name"] in (cmds.commandPort(q=True, listPorts=True) or []):
+            cmds.commandPort(name=_STATE["name"], close=True)
+
+
+def _close():
+    server, _STATE["server"] = _STATE["server"], None
+    if server is None:
+        _close_command_port()
+        return
+    server.shutdown()
+    server.server_close()
+    try:
+        os.remove(token_path(_STATE["root"], server.server_address[1]))
+    except OSError:
+        pass    # the server is down, so a token left behind opens nothing, and the next start replaces it
+
+
 def stop():
-    """Close the command port opened by start()."""
-    import maya.cmds as cmds
-    name = _STATE.get("name")
-    if name and name in (cmds.commandPort(q=True, listPorts=True) or []):
-        cmds.commandPort(name=name, close=True)
+    """Close the port opened by start() and remove its token."""
+    _close()
     if _STATE.get("root"):
         d = info()
         d["stopped"] = time.strftime("%Y-%m-%d %H:%M:%S")
@@ -381,7 +434,6 @@ def stop():
 
 
 def status():
-    import maya.cmds as cmds
     d = info()
-    d["open_ports"] = cmds.commandPort(q=True, listPorts=True) or []
+    d["listening"] = _STATE["server"] is not None
     return d

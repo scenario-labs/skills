@@ -54,6 +54,7 @@ result of one statement only; `name=":7001"` is INET "on the local host" [verify
 lsof], a name without a colon is a UNIX socket under /tmp, a name starting with `/` a full socket
 path; no authentication. Third-party bridges report a Maya 2024 echoOutput bug, a security dialog on
 first connection, and no commandPort under maya.standalone (Theodore 2014) (MCP) [verify all three].
+`mx_bridge` uses its own loopback port with a session token instead.
 
 ## 3. Nodes (rigging and utilities)
 
