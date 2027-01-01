@@ -326,8 +326,16 @@ class ArabicShapingAndFontTests(unittest.TestCase):
 
         basic_font = mock.Mock(layout_engine=ImageFont.Layout.BASIC)
         shaped = pillow_render._shape_arabic_if_needed("ب\u200dلا", font=basic_font)
-        self.assertEqual(list(shaped), ["\ufe8e", "\ufee0", "\ufe91"])
+        # arabic-reshaper 3.1 fails here and takes the fallback; 3.2 joins the ligature.
+        self.assertIn(shaped, ("\ufe8e\ufee0\ufe91", "\ufefc\ufe91"))
         self.assertEqual(pillow_render._shape_arabic_if_needed("لا", font=basic_font), "\ufefb")
+
+    def test_reshape_retries_without_ligatures_when_the_reshaper_fails(self):
+        failing = mock.Mock()
+        failing.reshape.side_effect = IndexError("list index out of range")
+        with mock.patch.dict(pillow_render._ARABIC_RESHAPERS, {True: failing}):
+            self.assertEqual(pillow_render._reshape("لا"), "\ufedf\ufe8e")
+        failing.reshape.assert_called_once_with("لا")
 
     def test_basic_layout_warns_once_that_vowel_marks_are_rough(self):
         from PIL import ImageFont
