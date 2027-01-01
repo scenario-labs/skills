@@ -94,6 +94,31 @@ by the ratio of hip heights.
 The limb number looks finished on the second row. The hands are still 14 degrees off, and that is
 what the eye reads on anything held.
 
+### Shoulders
+
+Limb angles say nothing about the collar bones. A capture starts from a T-pose and lowers them about
+30 degrees when the arms come down. On a body that rests with its arms half down, that drop is
+already in the model, and it is applied a second time: shoulder joints 21 cm apart instead of 29, 5
+cm too low, a long neck. `retargetError` reads 1.6 degrees on that clip.
+
+`retarget()` puts the usual place of the collar bones back near the rest pose, keeps their movement
+around it, and leaves the arms where they point. For a clip that comes from somewhere else:
+
+```js
+import { shoulderReport, settleShoulders } from './scripts/retarget.js';
+console.log(shoulderReport(hero, clip)); // { frames, apart, lower, ok }: 1 and 0 are the rest pose. ok: false under 0.93 or a tenth of the shoulder width too low
+const { clip: settled } = settleShoulders(hero, clip); // before openArms(), which would open the arms around the collapsed shoulders
+```
+
+| Six captures on five bodies      | Shoulders apart, rest is 1                                    | Too low   |
+| -------------------------------- | ------------------------------------------------------------- | --------- |
+| Captures, as they are            | 0.75 to 0.93 on a walk, a stop, a lift, a box carried, a skip | 3 to 7 cm |
+| Same, settled                    | 0.94 to 0.99                                                  | 1 to 3 cm |
+| Crawl, arms never along the body | not read, left as it is                                       |           |
+
+`ok: null` means that the arms never hang: look at it. A scarf or a collar hides this fault, so look
+at each new clip from the front, next to the rest pose.
+
 - `SkeletonUtils.retargetClip` with a map only: 110 degrees of mean error on one official pair,
   upside down. With computed offsets: 2.6 to 3.0. Code that already uses it takes
   `localOffsets: offsetsFor(source, target)`.

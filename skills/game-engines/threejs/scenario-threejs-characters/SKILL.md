@@ -53,7 +53,8 @@ Do not pass a step while its gate fails. A later layer never repairs an earlier 
    silently, so the loaded scene cannot tell you. _Gate: no error, and no edge that grows by 10 cm
    with arms up and in a deep squat._
 2. **Retarget.** `retarget()` aligns limbs, then palms, then computes offsets. _Gate:
-   `retargetError` under 4 degrees on average, palms under 5._
+   `retargetError` under 4 degrees on average, palms under 5, `shoulderReport` ok, and the clip seen
+   from the front beside the rest pose._
    [references/arrival-retarget.md](references/arrival-retarget.md)
 3. **Ground.** A correct retarget still slides. Loops: `plantLoop()`, in games too, then `Feet`
    live. Takes: `plantFeet()`, and build steps, wall and bench around the footfalls it returns.
@@ -114,26 +115,27 @@ so on a held clip any correction accumulates: a landing sent the hips 3.8 m unde
 
 ## What goes wrong
 
-| Symptom                                                | Cause                                                             | Fix                                                                                                       |
-| ------------------------------------------------------ | ----------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
-| Fine at rest, tears in motion                          | Weights repaired by the loader                                    | `rigcheck` on the raw file                                                                                |
-| Character collapses to a point                         | `skeleton.pose()` on a rig with a scaled armature                 | `hero.toBind()`                                                                                           |
-| Limbs correct, palms wrong                             | Stance aligned without the roll of the hands                      | `retarget()` with `palms: true`, its default                                                              |
-| Fingers bend backward, sword behind the hand           | Sign of the palm normal                                           | The tip of the thumb must lie on the palm side: `rig.palm()`                                              |
-| Hips or head drift on a pause                          | A correction added to a bone the mixer no longer writes           | `undo()`, `keep()`                                                                                        |
-| Hand jumps when a fade is interrupted                  | `fadeIn` and `fadeOut` restart from fixed weights                 | `Layers.play()`: 4.6 cm instead of 19.5                                                                   |
-| Flash toward the T-pose                                | Weights on a bone add up to less than 1                           | One owner of all weights                                                                                  |
-| Hand jumps when the same attack is triggered twice     | One action holds one time and one weight                          | `Layers.play()` gives the second one its own action: 6.5 cm at most in a frame instead of 22              |
-| Knee snaps sideways when the leg turns                 | Pole taken from the body                                          | Lock the toe bone, not the ankle. Keep the knee axis in the space of the thigh: `kneeAxis()`, `twoBone()` |
-| Character jumps to its starting position for a frame   | Something that samples or restores the rig was called during play | Do it at load: [hands-props](references/hands-props.md)                                                   |
-| Attack misses while running                            | The hips under the chest changed                                  | Torso clip with the chest put back in the character's space                                               |
-| Prop is microscopic or huge                            | The bone carries a scale of 0.01                                  | `attach()`                                                                                                |
-| Second hand floats off the object                      | Both hands solved separately                                      | Second hand last, on a point of the object                                                                |
-| Soles or skin measured in the wrong place after a move | `updateWorldMatrix()` does not refresh `bindMatrixInverse`        | `updateMatrixWorld(true)` before `getVertexPosition()`                                                    |
-| Mesh vanishes at the edge of the view                  | Bounding sphere of the rest pose                                  | Compute it on the clip, or `frustumCulled = false` on the hero                                            |
-| Every thumbnail shows the same pose                    | `WebGPURenderer` updates skeletons once per tick of its own loop  | `strip()`, or `renderer.updateFrame()` before each render                                                 |
-| Stall when a wave of enemies appears                   | New clones skin every vertex in JavaScript                        | `prepare()` and `cloneCharacter()`                                                                        |
-| The motion is right and nobody cares                   | No intention, one speed, no hold                                  | One sentence, beats, holds: [acting](references/acting.md)                                                |
+| Symptom                                                | Cause                                                                         | Fix                                                                                                                 |
+| ------------------------------------------------------ | ----------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| Fine at rest, tears in motion                          | Weights repaired by the loader                                                | `rigcheck` on the raw file                                                                                          |
+| Character collapses to a point                         | `skeleton.pose()` on a rig with a scaled armature                             | `hero.toBind()`                                                                                                     |
+| Bottle shape: sloping shoulders, long neck             | Collar bones lowered twice: a T-pose take on a body whose arms rest half down | `retarget()` with `shoulders: true`, its default; `settleShoulders()` on a clip made elsewhere, before `openArms()` |
+| Limbs correct, palms wrong                             | Stance aligned without the roll of the hands                                  | `retarget()` with `palms: true`, its default                                                                        |
+| Fingers bend backward, sword behind the hand           | Sign of the palm normal                                                       | The tip of the thumb must lie on the palm side: `rig.palm()`                                                        |
+| Hips or head drift on a pause                          | A correction added to a bone the mixer no longer writes                       | `undo()`, `keep()`                                                                                                  |
+| Hand jumps when a fade is interrupted                  | `fadeIn` and `fadeOut` restart from fixed weights                             | `Layers.play()`: 4.6 cm instead of 19.5                                                                             |
+| Flash toward the T-pose                                | Weights on a bone add up to less than 1                                       | One owner of all weights                                                                                            |
+| Hand jumps when the same attack is triggered twice     | One action holds one time and one weight                                      | `Layers.play()` gives the second one its own action: 6.5 cm at most in a frame instead of 22                        |
+| Knee snaps sideways when the leg turns                 | Pole taken from the body                                                      | Lock the toe bone, not the ankle. Keep the knee axis in the space of the thigh: `kneeAxis()`, `twoBone()`           |
+| Character jumps to its starting position for a frame   | Something that samples or restores the rig was called during play             | Do it at load: [hands-props](references/hands-props.md)                                                             |
+| Attack misses while running                            | The hips under the chest changed                                              | Torso clip with the chest put back in the character's space                                                         |
+| Prop is microscopic or huge                            | The bone carries a scale of 0.01                                              | `attach()`                                                                                                          |
+| Second hand floats off the object                      | Both hands solved separately                                                  | Second hand last, on a point of the object                                                                          |
+| Soles or skin measured in the wrong place after a move | `updateWorldMatrix()` does not refresh `bindMatrixInverse`                    | `updateMatrixWorld(true)` before `getVertexPosition()`                                                              |
+| Mesh vanishes at the edge of the view                  | Bounding sphere of the rest pose                                              | Compute it on the clip, or `frustumCulled = false` on the hero                                                      |
+| Every thumbnail shows the same pose                    | `WebGPURenderer` updates skeletons once per tick of its own loop              | `strip()`, or `renderer.updateFrame()` before each render                                                           |
+| Stall when a wave of enemies appears                   | New clones skin every vertex in JavaScript                                    | `prepare()` and `cloneCharacter()`                                                                                  |
+| The motion is right and nobody cares                   | No intention, one speed, no hold                                              | One sentence, beats, holds: [acting](references/acting.md)                                                          |
 
 ## Generated characters
 

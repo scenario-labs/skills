@@ -93,12 +93,12 @@ export function bvhActor({ skeleton, clip }, { unit, pose = 'rest' } = {}) {
   return { root, clip, unit };
 }
 
-// clip on source to clip on target. hips: scale of the hip travel, by default the ratio of hip heights. inPlace drops all horizontal movement, sway included: for a walk or a run, leave it off and use slim() with inPlace 'loop'. fingers: false keeps the target's own hands
+// clip on source to clip on target. hips: scale of the hip travel, by default the ratio of hip heights. inPlace drops all horizontal movement, sway included: for a walk or a run, leave it off and use slim() with inPlace 'loop'. fingers: false keeps the target's own hands. shoulders: false carries the collar bones over as they are
 export function retarget(
   source,
   target,
   clip,
-  { fps = 30, align = true, palms = true, forearmShare, hips, inPlace = false, fingers = false, name } = {},
+  { fps = 30, align = true, palms = true, forearmShare, hips, inPlace = false, fingers = false, shoulders = true, name } = {},
 ) {
   source.restore();
   target.restore();
@@ -140,9 +140,109 @@ export function retarget(
   target.restore();
   const tracks = keys.map((k) => new THREE.QuaternionKeyframeTrack(`${target.bone[k].name}.quaternion`, times, Q[k]));
   tracks.push(new THREE.VectorKeyframeTrack(`${target.bone.hips.name}.position`, times, H));
-  const out = new THREE.AnimationClip(name ?? clip.name, clip.duration, tracks);
+  let out = new THREE.AnimationClip(name ?? clip.name, clip.duration, tracks),
+    settled = null;
+  if (shoulders) ({ clip: out, settled } = settleShoulders(target, out, { fps }));
   out.userData = { ...clip.userData, hipScale: k0 };
-  return { clip: out, turned: stance.turned, rolled: stance.rolled, hipScale: k0 };
+  return { clip: out, turned: stance.turned, rolled: stance.rolled, hipScale: k0, settled };
+}
+
+// 1 for an arm that hangs along the body, 0 for one held level or higher. Read against the trunk, so a person who bends or crawls is not mistaken for one who stands
+const hang = (rig, s) => Math.max(0, -rig.dir(s + 'Arm', s + 'Fore').dot(rig.dir('hips', 'neck')));
+
+// Where the shoulders sit while the arms hang, against the rest pose. apart: distance between the two shoulder joints, 1 is the rest. lower: meters under the base of the neck, rest removed.
+// A take that starts from a T-pose, moved to a body that rests with its arms half down, lowers them twice: 0.72 and 0.05 were measured, and the person looks like a bottle
+export function shoulderReport(rig, clip, { fps = 15 } = {}) {
+  const read = () => {
+    const l = worldPos(rig.bone.lArm),
+      r = worldPos(rig.bone.rArm),
+      n = worldPos(rig.bone.neck),
+      up = n.clone().sub(worldPos(rig.bone.spine2 ?? rig.bone.spine1 ?? rig.bone.spine0)).normalize();
+    return { apart: l.distanceTo(r), lower: n.clone().sub(l.add(r).multiplyScalar(0.5)).dot(up) };
+  };
+  rig.restore();
+  const rest = read(),
+    sum = { apart: 0, lower: 0, n: 0 };
+  sample(rig, clip, fps, () => {
+    if (Math.min(hang(rig, 'l'), hang(rig, 'r')) < 0.8) return;
+    const now = read();
+    sum.apart += now.apart;
+    sum.lower += now.lower;
+    sum.n++;
+  });
+  if (!sum.n) return { frames: 0, apart: null, lower: null, ok: null };
+  const apart = +(sum.apart / sum.n / rest.apart).toFixed(3),
+    lower = +(sum.lower / sum.n - rest.lower).toFixed(3);
+  return { frames: sum.n, apart, lower, ok: apart > 0.93 && lower < 0.1 * rest.apart };
+}
+
+// Puts the usual place of the collar bones back near the rest pose, keeps what they do around it, and leaves the arms where they point.
+// A body already at rest with low arms has little left to lower, a T-pose has more: allowed is that amount, in degrees. Nothing changes when the clip stays within it
+export function settleShoulders(rig, clip, { fps = 30, level = 18, low = 6 } = {}) {
+  const sides = ['l', 'r'].filter((s) => rig.bone[s + 'Clav'] && rig.bone[s + 'Arm'] && rig.bone[s + 'Fore']),
+    settled = {};
+  if (sides.length < 2) return { clip, settled: null };
+  rig.restore();
+  const info = sides.map((s) => {
+    const c = rig.bone[s + 'Clav'],
+      rest = c.quaternion.clone(),
+      // turn about the axis that looks forward, in the frame of the chest: the shoulder goes straight down
+      axis = new THREE.Vector3(0, 0, 1).applyQuaternion(worldQuat(c.parent).invert()),
+      share = 1 - Math.asin(Math.min(1, hang(rig, s))) / (Math.PI / 2);
+    return { s, c, a: rig.bone[s + 'Arm'], rest, axis, allowed: low + (level - low) * share, drop: 3 + 7 * share, sum: new THREE.Vector4(), hung: 0 };
+  });
+  sample(rig, clip, fps, () => {
+    for (const k of info) {
+      const q = k.c.quaternion.clone().multiply(k.rest.clone().invert()),
+        v = new THREE.Vector4(q.x, q.y, q.z, q.w);
+      if (v.w < 0) v.negate();
+      const h = hang(rig, k.s);
+      if (h > 0.8) k.hung++;
+      k.sum.addScaledVector(v, Math.exp(-(((1 - h) / 0.25) ** 2)));
+    }
+  });
+  // arms that never hang in this clip say nothing about where the shoulders rest
+  if (info.some((k) => k.hung < 5)) return { clip, settled: null };
+  let change = false;
+  for (const k of info) {
+    k.sum.normalize();
+    k.usual = new THREE.Quaternion(k.sum.x, k.sum.y, k.sum.z, k.sum.w);
+    const deg = 2 * Math.acos(Math.min(1, k.sum.w)) * DEG;
+    settled[k.s] = +deg.toFixed(1);
+    if (deg > k.allowed) change = true;
+  }
+  if (!change) return { clip, settled: null };
+  const n = Math.round(clip.duration * fps) + 1,
+    times = new Float32Array(n),
+    Q = {};
+  for (const k of info) {
+    Q[k.c.name] = new Float32Array(n * 4);
+    Q[k.a.name] = new Float32Array(n * 4);
+    k.put = new THREE.Quaternion().setFromAxisAngle(k.axis, (k.s === 'l' ? -k.drop : k.drop) / DEG);
+    k.usual.invert();
+  }
+  const write = (b, i) => {
+    const o = b.quaternion,
+      to = Q[b.name];
+    if (i && o.x * to[i * 4 - 4] + o.y * to[i * 4 - 3] + o.z * to[i * 4 - 2] + o.w * to[i * 4 - 1] < 0) o.set(-o.x, -o.y, -o.z, -o.w);
+    o.toArray(to, i * 4);
+  };
+  sample(rig, clip, fps, (i, t) => {
+    times[i] = Math.min(t, clip.duration);
+    for (const k of info) {
+      const arm = worldQuat(k.a),
+        live = k.c.quaternion.clone().multiply(k.rest.clone().invert()).multiply(k.usual);
+      k.c.quaternion.copy(k.put).multiply(live).multiply(k.rest);
+      write(k.c, i);
+      k.c.updateWorldMatrix(false, true);
+      setWorldQuat(k.a, arm);
+      write(k.a, i);
+    }
+  });
+  const out = clip.clone();
+  out.tracks = out.tracks.filter((t) => !Q[t.name.slice(0, t.name.lastIndexOf('.'))] || !t.name.endsWith('.quaternion'));
+  for (const name in Q) out.tracks.push(new THREE.QuaternionKeyframeTrack(`${name}.quaternion`, times, Q[name]));
+  return { clip: out, settled };
 }
 
 // Both characters play their clip together: angle between each limb of one and the other, and between their palms about the forearm. Degrees.
