@@ -1,5 +1,40 @@
 # Changelog
 
+## [0.69.0](https://github.com/scenario-labs/skills/compare/skills-v0.68.0...skills-v0.69.0) (2027-01-01)
+
+
+### ⚠ BREAKING CHANGES
+
+* **scenario-maya-expert:** start() loses host, unix_socket, buffer_size and echo_output, and Bridge() loses host and unix_socket.
+
+### Features
+
+* **scenario-3d-worlds:** teach Sperid Labs Mundus ([#689](https://github.com/scenario-labs/skills/issues/689)) ([f0ed781](https://github.com/scenario-labs/skills/commit/f0ed7819d4fbb29157f65a2dffd55c6e4cfde559))
+* **scenario-hunyuan-3d:** move to Polygen Mesh 3.0 ([#674](https://github.com/scenario-labs/skills/issues/674)) ([ed38dfd](https://github.com/scenario-labs/skills/commit/ed38dfdf9fb2ba5c0cb61d1d5b3118c0761d75e1))
+* **scenario-qwen-image:** cover Qwen Image 3.5 ([#668](https://github.com/scenario-labs/skills/issues/668)) ([3a0fde8](https://github.com/scenario-labs/skills/commit/3a0fde8bd901993152539312cc345754bdc106bb))
+* **tooling:** mark model family skills in the skills manifest ([#694](https://github.com/scenario-labs/skills/issues/694)) ([f311357](https://github.com/scenario-labs/skills/commit/f311357ff3896d274792d884a995c5a2d735d750))
+
+
+### Bug Fixes
+
+* **scenario-comic-creator:** keep book pages inside the book folder ([#661](https://github.com/scenario-labs/skills/issues/661)) ([e873613](https://github.com/scenario-labs/skills/commit/e873613a66c4571f9619fea4b524a8c266913867))
+* **scenario-godot-expert:** remove the community MCP servers ([#696](https://github.com/scenario-labs/skills/issues/696)) ([f024150](https://github.com/scenario-labs/skills/commit/f0241503766c269a4b5b7ba0dcb82079936625ce))
+* **scenario-kinetic-music-video:** accept only clip names, not paths ([#670](https://github.com/scenario-labs/skills/issues/670)) ([7b0868b](https://github.com/scenario-labs/skills/commit/7b0868be56a93afe91e4a60d85f08e8c415f90c8))
+* **scenario-maya-expert:** replace the command port with a token bridge ([#673](https://github.com/scenario-labs/skills/issues/673)) ([3d8f465](https://github.com/scenario-labs/skills/commit/3d8f4652e4b7cfe9c1a46bcb2d9d163b02cedc95))
+* **scenario-playable-ads:** check active and fail lang end cards ([#678](https://github.com/scenario-labs/skills/issues/678)) ([5711de6](https://github.com/scenario-labs/skills/commit/5711de62f1b8c8ba09985f98fd323e1239b22b39))
+* **scenario-roblox-luau:** remove task.wait under pcall in Probe.yields ([#675](https://github.com/scenario-labs/skills/issues/675)) ([c790f3e](https://github.com/scenario-labs/skills/commit/c790f3e47e82c1f037e10d67d42b66251495858c))
+* **scenario-unreal-pipeline-automation:** run packaging without a shell ([#671](https://github.com/scenario-labs/skills/issues/671)) ([52e7af7](https://github.com/scenario-labs/skills/commit/52e7af767581134e2eb37b9140b2e819514a0ae3))
+* **scenario-zbrush-expert:** require a session token on the bridge ([#672](https://github.com/scenario-labs/skills/issues/672)) ([e3d1339](https://github.com/scenario-labs/skills/commit/e3d13395b148360cb96208cb0f88ae0ab147d626))
+* **skills:** point the domain skills to skill_get for family skills ([#695](https://github.com/scenario-labs/skills/issues/695)) ([2348026](https://github.com/scenario-labs/skills/commit/2348026bc7a343c2955e9e1b7c9ec998a20b7596))
+
+
+### Documentation
+
+* **docs:** add a gallery of 67 results and refresh the README ([#659](https://github.com/scenario-labs/skills/issues/659)) ([97d5988](https://github.com/scenario-labs/skills/commit/97d5988ceb54d6d29fce919bb1e3b199cd93c7f8))
+* **docs:** tell AI agents how to install the skills ([#662](https://github.com/scenario-labs/skills/issues/662)) ([f038858](https://github.com/scenario-labs/skills/commit/f038858ae1ab21c97275c66f59aa5993c6d80822))
+* **scenario-happywan-films:** default to one pass, up to 45 seconds ([#690](https://github.com/scenario-labs/skills/issues/690)) ([9e63c48](https://github.com/scenario-labs/skills/commit/9e63c48b79bca67cc0cbe6f9e8ab6283d617b1f6))
+* **skills:** register the Godot plugin's scenario-godot skill ([#697](https://github.com/scenario-labs/skills/issues/697)) ([400c800](https://github.com/scenario-labs/skills/commit/400c8007a9f6033b4ea7162dd3766143c781fda6))
+
 ## [0.68.0](https://github.com/scenario-labs/skills/compare/skills-v0.67.0...skills-v0.68.0) (2026-12-29)
 
 
