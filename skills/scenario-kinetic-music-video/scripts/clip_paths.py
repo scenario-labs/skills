@@ -5,7 +5,7 @@ import sys
 
 
 def clip_dir(name):
-    if name in ('', '.', '..') or any(c in name for c in '/\\:*?['):
+    if name in ('', '.', '..') or any(c in '/\\:*?[' or c < ' ' for c in name):
         sys.exit(f'{name!r} is not a clip name: give the name of one folder under assets/video/, not a path or a pattern')
     return f'assets/video/{name}'
 

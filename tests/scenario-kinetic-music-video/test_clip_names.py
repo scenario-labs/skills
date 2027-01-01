@@ -52,7 +52,7 @@ class ClipNames(unittest.TestCase):
                 self.assertEqual(clip_paths.clip_dir(clip), f"assets/video/{clip}")
 
     def test_anything_else_is_refused(self):
-        for clip in ("../other", "/abs", "a/b", "a\\b", "C:other", "..", ".", "", "*", "take?", "take[1]"):
+        for clip in ("../other", "/abs", "a/b", "a\\b", "C:other", "..", ".", "", "*", "take?", "take[1]", "take\n"):
             with self.subTest(clip=clip), self.assertRaisesRegex(SystemExit, "clip name"):
                 clip_paths.clip_dir(clip)
 
