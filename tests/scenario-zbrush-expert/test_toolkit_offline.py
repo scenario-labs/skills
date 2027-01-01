@@ -197,6 +197,12 @@ class BridgeCli(unittest.TestCase):
     def setUp(self):
         self.tmp = Path(tempfile.mkdtemp(prefix="zb_bridge_test_"))
         self.addCleanup(shutil.rmtree, self.tmp, ignore_errors=True)
+        home = unittest.mock.patch.dict(os.environ, {"HOME": str(self.tmp), "USERPROFILE": str(self.tmp)})
+        home.start()
+        self.addCleanup(home.stop)
+        token = Path(zb_launch.zb_bridge.token_path(self.port))
+        token.parent.mkdir()
+        token.write_text("t0ken")
 
     def cli(self, *argv):
         return subprocess.run(
@@ -212,7 +218,7 @@ class BridgeCli(unittest.TestCase):
         run = self.cli("--port", self.port, "result = 1")
         self.assertEqual(run.returncode, 0, run.stderr)
         reply = json.loads(run.stdout)
-        self.assertEqual(reply["echo"], {"code": "result = 1", "mode": "thread", "timeout": 600})
+        self.assertEqual(reply["echo"], {"token": "t0ken", "code": "result = 1", "mode": "thread", "timeout": 600})
 
     def test_file_code_is_sent_and_file_closed(self):
         script = self.tmp / "job.py"
@@ -220,7 +226,8 @@ class BridgeCli(unittest.TestCase):
         run = self.cli("-f", str(script), "--main", "--port", self.port)
         self.assertEqual(run.returncode, 0, run.stderr)
         reply = json.loads(run.stdout)
-        self.assertEqual(reply["echo"], {"code": 'result = 1 + 2\nname = "é"\n', "mode": "main", "timeout": 600})
+        sent = {"token": "t0ken", "code": 'result = 1 + 2\nname = "é"\n', "mode": "main", "timeout": 600}
+        self.assertEqual(reply["echo"], sent)
         self.assertNotIn("ResourceWarning", run.stderr)
 
     @unittest.skipUnless(os.path.isdir("/dev/fd"), "lists open descriptors through /dev/fd")

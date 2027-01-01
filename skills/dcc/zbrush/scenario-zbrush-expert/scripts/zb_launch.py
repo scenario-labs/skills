@@ -171,6 +171,8 @@ def send(code, mode="main", port=DEFAULT_PORT, timeout=120):
     except ConnectionRefusedError:
         raise ZBError(f"bridge not answering on port {port}: start ZBrush with zb_launch.start() "
                       f"({json.dumps(diagnose(port))[:400]})")
+    except zb_bridge.TokenError as e:
+        raise ZBError(str(e)) from e
     except socket.timeout:
         raise ZBTimeout(f"no reply within {timeout + 5} s. The main thread is busy (long "
                         "operation or a modal dialog). The queued code still runs when the "
