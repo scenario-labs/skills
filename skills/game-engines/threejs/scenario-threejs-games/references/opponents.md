@@ -64,6 +64,12 @@ export function bakeGrid(
     step(a, b) {
       return Math.abs(y[a] - y[b]) <= climb;
     }, // false when one is NaN
+    // A diagonal from a to b: the body slides along one axis, then the other, so both cells beside it must be open from each end.
+    corner(a, b) {
+      const s = Math.floor(a / w) * w + (b % w),
+        t = Math.floor(b / w) * w + (a % w);
+      return grid.step(a, s) && grid.step(s, b) && grid.step(a, t) && grid.step(t, b);
+    },
     nearest(x, z, reach = 6) {
       // closest open cell, for a target inside a wall
       let best = -1,
@@ -92,7 +98,7 @@ export function bakeGrid(
       for (let i = 1; i <= k; i++) {
         const n = grid.index(ax + ((bx - ax) * i) / k, az + ((bz - az) * i) / k);
         if (n === p) continue;
-        if (n < 0 || !grid.step(p, n)) return false;
+        if (n < 0 || !grid.step(p, n) || !grid.corner(p, n)) return false;
         p = n;
       }
       return true;
@@ -163,7 +169,7 @@ export function createField(grid) {
             if (a < 0 || e < 0 || a >= w || e >= d) continue;
             const m = e * w + a;
             if (!grid.step(n, m)) continue;
-            if (q === 14 && !(grid.step(n, j * w + a) && grid.step(n, e * w + i))) continue; // no corner cutting
+            if (q === 14 && !grid.corner(n, m)) continue; // no corner cutting
             if (cost[m] < 0 || cost[m] > c + q) {
               cost[m] = c + q;
               buckets[(c + q) % 15].push(m);
@@ -191,7 +197,7 @@ export function createField(grid) {
           if (a < 0 || e < 0 || a >= w || e >= d) continue;
           const m = e * w + a;
           if (cost[m] < 0 || cost[m] >= bc || !grid.step(n, m)) continue;
-          if (q === 14 && !(grid.step(m, j * w + a) && grid.step(m, e * w + i))) continue; // the rule of build(), or a closed corner stops the walker
+          if (q === 14 && !grid.corner(n, m)) continue; // the rule of build(), or a closed corner stops the walker
           bc = cost[m];
           best = m;
         }

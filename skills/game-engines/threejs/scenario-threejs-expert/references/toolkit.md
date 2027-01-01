@@ -8,9 +8,10 @@ image functions to import), [tj_probe.js](../scripts/tj_probe.js) (runs inside t
 
 ```bash
 npm i -D playwright            # Chrome itself must be installed; no browser download is needed
-node scripts/tj.mjs doctor     # WebGPU, WebGL 2, or software rendering
-node scripts/tj.mjs lint src
-node scripts/tj.mjs capture index.html --out captures/01-blockout --cameras cameras.json --ref reference.png
+TJ=<skills>/scenario-threejs-expert/scripts/tj.mjs   # the full path where the skills are installed
+node "$TJ" doctor              # WebGPU, WebGL 2, or software rendering
+node "$TJ" lint src
+node "$TJ" capture index.html --out captures/01-blockout --cameras cameras.json --ref reference.png
 ```
 
 `PAGE` is a URL, an `.html` file or a folder. For a file, the tool serves its folder; use
@@ -19,10 +20,8 @@ node scripts/tj.mjs capture index.html --out captures/01-blockout --cameras came
 is overwritten: a second run writes `name-2.png`.
 
 The server sends files and builds nothing: the page needs its own import map for `three`. Stay in
-your project and give the full path of the script
-(`node <skills>/scenario-threejs-expert/scripts/tj.mjs lint src`). Do not copy it: the scripts
-import each other. An agent that opens a new shell for each command exports `TJ_PLAYWRIGHT` in each
-command.
+your project and give the full path of the script, as above. Do not copy it: the scripts import each
+other. An agent that opens a new shell for each command exports `TJ_PLAYWRIGHT` in each command.
 
 ## How it sees a page
 
