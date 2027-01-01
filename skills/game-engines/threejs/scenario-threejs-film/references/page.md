@@ -131,6 +131,14 @@ let now = 0; TSL.time.onRenderUpdate( () => now );            // once. Then now 
 
 Compute shaders keep state on the card. Bake them, or restart them at the first frame of the shot.
 
+**Never `await` between the last render and the moment the canvas is read.** A WebGPU canvas is
+empty once its frame is over: one picture in two came out white. Let `seek()` draw and return.
+
+**A realistic person** (`PeopleStage` of `scenario-threejs-characters`) brings its own pipeline,
+film curve and lens, so there is no `createShutterGPU` here: `frameAutoUpdate = false`, then for
+each picture the pose, `renderer.updateFrame( 1 / fps )`, `person.update( camera )`,
+`stage.render()`. The complete page is `references/realistic-walk.md` of that skill.
+
 ## Things that have a memory
 
 | Thing                                 | Make it a function of time                                                                                                         |

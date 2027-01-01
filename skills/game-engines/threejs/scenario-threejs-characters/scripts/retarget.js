@@ -65,6 +65,7 @@ export function alignStance(source, target, { palms = true, forearmShare = 0.5 }
 // unit: meters for one unit of the file, by default the one of meters, inches and centimeters that gives the most human height. pose: 'first' when the rest pose of the file is not one a body can take, and the first frame is
 export function bvhActor({ skeleton, clip }, { unit, pose = 'rest' } = {}) {
   const top = skeleton.bones[0],
+    offset = top.position.clone(),
     body = new THREE.Group(),
     root = new THREE.Group(),
     clean = THREE.PropertyBinding.sanitizeNodeName;
@@ -87,6 +88,17 @@ export function bvhActor({ skeleton, clip }, { unit, pose = 'rest' } = {}) {
   const low = Math.min(...y),
     high = Math.max(...y) - low;
   unit ??= [1, 0.0254, 0.01].reduce((a, b) => (Math.abs(Math.log((high * a) / 1.7)) < Math.abs(Math.log((high * b) / 1.7)) ? a : b));
+  // Some captures write the height of the hips in the channel and again in the offset of the root, and the loader adds the two: the body floats one leg length up.
+  // A channel that already holds a height makes the offset a repeat
+  const travel = clip.tracks.find((t) => t.name === top.name + '.position');
+  if (travel && offset.y > -0.2 * low) {
+    const heights = Array.from({ length: travel.values.length / 3 }, (_, i) => travel.values[i * 3 + 1] - offset.y).sort((a, b) => a - b);
+    if (heights[heights.length >> 1] > -0.25 * low) {
+      travel.values = travel.values.slice();
+      for (let i = 0; i < travel.values.length; i++) travel.values[i] -= offset.getComponent(i % 3);
+      if (pose === 'first') root.getObjectByName(top.name).position.fromArray(travel.values);
+    }
+  }
   top.position.y = -low; // standing on the ground: a height of 0 would scale the travel by infinity
   body.scale.setScalar(unit);
   root.updateWorldMatrix(true, true);
@@ -148,7 +160,7 @@ export function retarget(
 }
 
 // 1 for an arm that hangs along the body, 0 for one held level or higher. Read against the trunk, so a person who bends or crawls is not mistaken for one who stands
-const hang = (rig, s) => Math.max(0, -rig.dir(s + 'Arm', s + 'Fore').dot(rig.dir('hips', 'neck')));
+const hang = (rig, s) => Math.max(0, -rig.dir(s + 'Arm', s + 'Fore').dot(rig.dir('hips', rig.bone.neck ? 'neck' : 'head'))); // some bodies have no neck bone
 
 // Where the shoulders sit while the arms hang, against the rest pose. apart: distance between the two shoulder joints, 1 is the rest. lower: meters under the base of the neck, rest removed.
 // A take that starts from a T-pose, moved to a body that rests with its arms half down, lowers them twice: 0.72 and 0.05 were measured, and the person looks like a bottle
@@ -156,7 +168,7 @@ export function shoulderReport(rig, clip, { fps = 15 } = {}) {
   const read = () => {
     const l = worldPos(rig.bone.lArm),
       r = worldPos(rig.bone.rArm),
-      n = worldPos(rig.bone.neck),
+      n = worldPos(rig.bone.neck ?? rig.bone.head),
       up = n.clone().sub(worldPos(rig.bone.spine2 ?? rig.bone.spine1 ?? rig.bone.spine0)).normalize();
     return { apart: l.distanceTo(r), lower: n.clone().sub(l.add(r).multiplyScalar(0.5)).dot(up) };
   };

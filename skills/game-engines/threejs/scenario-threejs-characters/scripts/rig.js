@@ -51,7 +51,7 @@ function parse(name) {
   return {
     side,
     core: n
-      .replace(/^C_/, '')
+      .replace(/^C_/i, '')
       .replace(/[^a-z0-9]/gi, '')
       .toLowerCase(),
   };
@@ -78,7 +78,7 @@ export function detectBones(root, overrides = {}) {
   for (const s of ['l', 'r']) {
     for (const k in SLOT) B[s + k] = find(s, SLOT[k]);
     B[s + 'Thigh'] = find(s, /^(upleg|thigh|upperleg)\d*$/);
-    B[s + 'Shin'] = find(s, /^(shin|calf|lowerleg)\d*$/);
+    B[s + 'Shin'] = find(s, /^(shin|calf|lowerleg|lowleg)\d*$/);
     const leg = find(s, /^leg$/);
     if (leg) B[s + 'Thigh'] ? (B[s + 'Shin'] ??= leg) : (B[s + 'Thigh'] = leg); // "Leg" is the shin in one convention and the thigh in another
     for (const f of FINGERS) {
@@ -116,8 +116,8 @@ const depth = (o) => {
 };
 
 export class Rig {
-  // root: gltf.scene, or any object that holds the skeleton. Call it once, before any clip has played. turn: rotate the model so that it faces +Z
-  constructor(root, { bones = {}, turn = true } = {}) {
+  // root: gltf.scene, or any object that holds the skeleton. Call it once, before any clip has played. turn: rotate the model so that it faces +Z. bones: names that detection misses, by default the map that the file carries (mhr_person.mjs writes one)
+  constructor(root, { bones = root.userData.bones || {}, turn = true } = {}) {
     this.root = root;
     root.updateWorldMatrix(true, true);
     this.bone = detectBones(root, bones);
@@ -246,12 +246,24 @@ export function angleAbout(a, b, axis) {
     v = b.clone().projectOnPlane(axis);
   return Math.atan2(u.clone().cross(v).dot(axis), u.dot(v));
 }
+// Plays a clip frame by frame and calls each(i, seconds) on the pose. each() may turn bones: they go back to what the mixer wrote before the next frame,
+// because the mixer skips a value that did not change, and a correction on a still bone would then add up
 export function sample(rig, clip, fps, each) {
-  const m = new THREE.AnimationMixer(rig.root);
+  const m = new THREE.AnimationMixer(rig.root),
+    written = rig.order.map((k) => [rig.bone[k], new THREE.Vector3(), new THREE.Quaternion()]);
   m.clipAction(clip).play();
   const n = Math.round(clip.duration * fps) + 1;
   for (let i = 0; i < n; i++) {
+    if (i)
+      for (const [b, p, q] of written) {
+        b.position.copy(p);
+        b.quaternion.copy(q);
+      }
     m.setTime(Math.min(i / fps, clip.duration - 1e-5));
+    for (const [b, p, q] of written) {
+      p.copy(b.position);
+      q.copy(b.quaternion);
+    }
     rig.root.updateWorldMatrix(true, true);
     each(i, i / fps);
   }

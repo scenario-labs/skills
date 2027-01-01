@@ -32,15 +32,15 @@ const ready = plantLoop(hero, walk, { stride: gait(hero, walk).stride }).clip; /
 
 | Loop on another body | Slide, mean and worst, before | After      | Sink     | Knee, degrees per frame |
 | -------------------- | ----------------------------- | ---------- | -------- | ----------------------- |
-| Walk, first library  | 1.3, 1.5 cm                   | 0.11, 0.14 | 1.0 to 0 | 9.6 to 12.6             |
-| Walk, second library | 4.0, 5.6 cm                   | 0.11, 0.21 | 1.6 to 0 | 6.7 to 9.9              |
-| Run, first library   | 0.7, 0.8 cm                   | 0.05, 0.07 | 2.1 to 0 | 13.8 to 14.9            |
-| Run, second library  | 1.1, 1.7 cm                   | 0.01, 0.03 | 1.0 to 0 | 13.1 to 13.7            |
+| Walk, first library  | 1.3, 1.5 cm                   | 0.12, 0.16 | 1.0 to 0 | 9.6 to 9.1              |
+| Walk, second library | 4.0, 5.6 cm                   | 0.11, 0.21 | 1.6 to 0 | 6.7 to 7.5              |
+| Run, first library   | 0.7, 0.8 cm                   | 0.06, 0.07 | 2.1 to 0 | 13.8 to 16.5            |
+| Run, second library  | 1.1, 1.7 cm                   | 0.01, 0.03 | 1.0 to 0 | 13.1 to 13.1            |
 
 Loops cut with `slim(..., { inPlace: 'loop' })`. With the hips pinned (`true`), the first walk
 slides 3.4 cm before correction, and its knee turns 14.6 degrees per frame after it.
 
-15 to 33 ms for each clip, offline or once at load. Do it before `Layers`. `Feet` stays on top for
+12 to 33 ms for each clip, offline or once at load. Do it before `Layers`. `Feet` stays on top for
 stops, turns and slopes: it then corrects millimeters.
 
 **Takes that travel**: films, cutscenes, one take.
@@ -53,8 +53,21 @@ const stairs = plantFeet(hero, moved, { contacts, ground: (x, z) => stepHeight(z
 | 20 second take   | Slide, mean and worst | Sink   | Cost                                                               |
 | ---------------- | --------------------- | ------ | ------------------------------------------------------------------ |
 | Retargeted       | 1.45, 3.15 cm         | 3.4 cm |                                                                    |
-| Planted          | 0.0, 0.0              | 0.0    | Hips 3.6 cm lower at most, knee 18 degrees per frame instead of 13 |
+| Planted          | 0.0, 0.0              | 0.0    | Hips 3.4 cm lower at most, knee 15 degrees per frame instead of 13 |
 | Planted on steps | 0.0, 0.0              | 0.0    | Hips 9.9 cm lower at most                                          |
+
+**No contact found, or too few?** The floor of a capture drifts: soles 7 to 11 cm over the ground on
+one library, and no contact at all with a fixed height. `findContacts` therefore reads each foot
+against its own lowest point within 0.67 s. `{ drift: Infinity }` turns that off, for a take
+recorded on stairs or a climb. `{ speed: 0.4, height: 0.05 }` are the other two limits, in m/s and
+meters.
+
+**A walk that bounces.** `plantFeet` lowers the hips when a leg is too short, and spreads that over
+about one step (`settle: 0.35`). Lowered inside a step, the hips traveled 7.3 cm up and down, for
+4.9 in the capture. Spread: 5.7. People see that as clumsy before they see a foot that slides.
+
+**Flat walk, flat ground.** A walk recorded on a floor and sent up steps lifts its knees like in a
+parade, whatever the numbers say. Use a take recorded on stairs, or flatten the path.
 
 **Build the set around the footfalls.** `plantFeet` returns `plants`: where and when each foot is
 down. Put the edge of each step 34 to 41 cm before the ball of the foot that lands on it, the post

@@ -5,7 +5,8 @@ The asset decides. Without morph targets, nothing below runs. Speech needs the A
 takes the first set it finds and warns when there is none. Eyes must be separate nodes; any axis
 orientation works. Blink, moods and gaze shapes exist only in the ARKit set. A generated character
 arrives as a closed shell: no mouth cavity, no eyes, no shapes. Keep it at medium distance and act
-with the head, or give the close-up to a head made for it.
+with the head, or give the close-up to a head made for it: [realistic people](realistic-people.md)
+says where to get one and how to light its skin and eyes.
 
 ```js
 import { Face, visemesFromWords, loudness } from './scripts/face.js';

@@ -29,8 +29,8 @@ One official example robot fails: 174 of 256 hand vertices have weights that mis
 It has always been drawn slightly wrong. Compressed files must be decompressed first
 (`npx @gltf-transform/cli copy in.glb out.glb`).
 
-Then pose it by hand: arms up, deep squat, twist of 60 degrees. An edge that grows by more than 10
-cm is a weight fault.
+Then pose it on the page, by turning the bones of a `Rig`: arms up, deep squat, twist of 60 degrees.
+An edge that grows by more than 10 cm is a weight fault. No script does this one.
 
 ## One name for each bone
 
@@ -50,7 +50,8 @@ to a point. Use `hero.toBind()`.
 
 `BVHLoader` returns `{ skeleton, clip }`: loose bones, no root, no unit, and hips at height 0 in the
 rest pose. A retarget divides by that height. `bvhActor()` stands the skeleton on the ground, in
-meters.
+meters. Some files hold the height of the hips twice, in the offset of the root and in its channel,
+and `BVHLoader` adds both: a person who walks one meter in the air. `bvhActor()` removes one.
 
 ```js
 import { BVHLoader } from 'three/addons/loaders/BVHLoader.js';
@@ -125,7 +126,11 @@ at each new clip from the front, next to the rest pose.
 - _Gate: mean under 4 degrees, palms under 5, and a strip of source and target side by side._
 - The feet are not preserved by a retarget. Limb angles are right and the soles slide 1.5 to 7 cm:
   go to [feet-ground.md](feet-ground.md).
-- Fingers rarely survive. Many takes hold them still: write poses with `Hands.curl()`.
+- Fingers rarely survive. A BVH often has none, and `palmMeanDeg` is then null: judge the hands by
+  eye. At each frame, after the mixer: `hands.curl('l', RELAXED)`, both from `hands.js`. Flat hands
+  look like a shop dummy.
+- A file can carry its own map of bones in `root.userData.bones`: `Rig` reads it. The people of
+  `mhr_person.mjs` do.
 
 ## Clips ready for the web
 

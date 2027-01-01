@@ -50,10 +50,12 @@ export function soles(rig) {
     const F = rig.bone[s + 'Foot'],
       T = rig.bone[s + 'Toe'],
       pts = [];
+    const foot = new Set([F, T]); // every joint under the ankle: detailed rigs share the sole among five of them
+    F.traverse((o) => foot.add(o));
     for (const m of rig.meshes) {
       const w = m.geometry.attributes.skinWeight,
         j = m.geometry.attributes.skinIndex,
-        ids = [F, T].map((b) => m.skeleton.bones.indexOf(b)),
+        ids = m.skeleton.bones.map((b, i) => (foot.has(b) ? i : -1)).filter((i) => i >= 0),
         v = V();
       for (let i = 0; i < w.count; i++) {
         let sum = 0;
@@ -86,8 +88,9 @@ const solePoints = (rig, S, s) => {
   return { heel: F.localToWorld(S[s].heel.clone()), ball: F.localToWorld(S[s].ball.clone()), tip: T.localToWorld(S[s].tip.clone()) };
 };
 
-// Contact labels for a clip that has none: a point is down when it is slow and low, majority of 5 frames. At 30 fps or more
-export function findContacts(rig, clip, { fps = 60, speed = 0.4, height = 0.05 } = {}) {
+// Contact labels for a clip that has none: a point is down when it is slow and low, majority of 5 frames. At 30 fps or more.
+// Low against the floor of the take, which rises or sinks in many captures (10 cm in 7 s was seen): the lowest that the same point gets within 0.67 s, as long as that is within drift meters of the rest. A take on stairs: drift: Infinity
+export function findContacts(rig, clip, { fps = 60, speed = 0.4, height = 0.05, drift = 0.12 } = {}) {
   const S = soles(rig),
     P = { l: [], r: [] };
   sample(rig, clip, fps, () => {
@@ -99,10 +102,16 @@ export function findContacts(rig, clip, { fps = 60, speed = 0.4, height = 0.05 }
     for (const k of ['heel', 'ball']) {
       const p = P[s].map((x) => x[k]),
         n = p.length,
+        reach = Math.round(fps * 0.67),
+        floor = p.map((_, i) => {
+          let y = Infinity;
+          for (let j = Math.max(0, i - reach); j <= Math.min(n - 1, i + reach); j++) y = Math.min(y, p[j].y);
+          return y - S[s].low > drift ? S[s].low : y;
+        }),
         raw = p.map((x, i) => {
           const a = p[Math.max(0, i - 1)],
             b = p[Math.min(n - 1, i + 1)];
-          return x.y - S[s].low < height && (a.distanceTo(b) * fps) / (Math.min(n - 1, i + 1) - Math.max(0, i - 1)) < speed;
+          return x.y - floor[i] < height && (a.distanceTo(b) * fps) / (Math.min(n - 1, i + 1) - Math.max(0, i - 1)) < speed;
         });
       out[s][k] = raw.map((_, i) => {
         let c = 0,
@@ -125,11 +134,11 @@ export const contactsFrom = ({ fps, contacts: c }) => ({
   r: { heel: [...c[3]].map(Number).map(Boolean), ball: [...c[4]].map(Number).map(Boolean) },
 });
 
-// Rewrites the legs of a clip: each planted foot keeps one place, its sole lies on ground(x, z), swings clear the next step, the hips rise with the feet and drop only when a leg is too short.
+// Rewrites the legs of a clip: each planted foot keeps one place, its sole lies on ground(x, z), swings clear the next step, the hips rise with the feet and come down, slowly, where a leg is too short.
 export function plantFeet(
   rig,
   clip,
-  { contacts, ground = () => 0, fps = 60, clear = 0.02, minPhase = 0.07, flatten = 1, reach = 0.99, lift = 0.1 } = {},
+  { contacts, ground = () => 0, fps = 60, clear = 0.02, minPhase = 0.07, flatten = 1, reach = 0.99, lift = 0.1, settle = 0.35 } = {},
 ) {
   rig.restore();
   const S = soles(rig),
@@ -259,19 +268,25 @@ export function plantFeet(
         }
         cor[i] = p < 0 ? (q < 0 ? V() : cor[q].clone()) : q < 0 ? cor[p].clone() : cor[p].clone().lerp(cor[q], smooth((i - p) / (q - p)));
       }
-    // swinging feet stay above whatever is under them
+    // swinging feet stay above whatever is under them. The margin grows over a tenth of a second from the contact: given at once, the foot jumps and the knee snaps
+    const ramp = on.map((_, i) => {
+      let d = 0;
+      const far = Math.round(fps * 0.1);
+      while (d < far && !on[i - d] && !on[i + d]) d++;
+      return smooth(d / far);
+    });
     const need = fixed.map((f, i) =>
         on[i]
           ? 0
           : Math.max(
               0,
-              ...['heel', 'ball', 'tip'].map((k) => ground(f[k].x + cor[i].x, f[k].z + cor[i].z) + base + clear - f[k].y - cor[i].y),
+              ...['heel', 'ball', 'tip'].map((k) => ground(f[k].x + cor[i].x, f[k].z + cor[i].z) + base + clear * ramp[i] - f[k].y - cor[i].y),
             ),
       ),
       up = box(most(need, Math.round(fps * 0.05)), Math.round(fps * 0.05));
     out[s] = fixed.map((f, i) => ({
       ...f,
-      c: cor[i].setY(cor[i].y + (on[i] ? 0 : Math.max(up[i], need[i]))),
+      c: cor[i].setY(cor[i].y + (on[i] ? 0 : Math.max(up[i] * ramp[i], need[i]))),
       ankle: raw[i][s].ankle.clone().add(cor[i]),
     }));
     out[s].on = on;
@@ -305,7 +320,8 @@ export function plantFeet(
       }
       return d;
     }),
-    low = box(most(drop, Math.round(fps * 0.08)), Math.round(fps * 0.08)).map((d, i) => Math.max(d, 0));
+    // spread over settle seconds on each side, about one step: lowered and raised within a step, the body bounces (7 cm of travel where the capture had 5)
+    low = box(most(drop, Math.round(fps * settle)), Math.round(fps * settle)).map((d) => Math.max(d, 0));
   // write the clip back
   const names = ['hips', ...['l', 'r'].flatMap((s) => ['Thigh', 'Shin', 'Foot', 'Toe'].map((k) => s + k))].filter((k) => rig.bone[k]),
     times = new Float32Array(n),

@@ -49,6 +49,9 @@ Three causes make a face look like plastic or clay: one roughness everywhere, a 
 as plastic, and a shadow edge that goes from skin to gray. In skin, red light travels farther, so
 the edge of the light turns red before it turns dark.
 
+This recipe is for a character at medium distance, on any renderer. For a person who must look real
+in close-up, load `scenario-threejs-characters` and read its `realistic-people.md`.
+
 - **Reflection:** `ior` 1.4, which reflects 2.8% instead of 4%.
 - **Roughness by zone:** 0.55 on the cheeks, 0.08 less on forehead, nose and chin, 0.2 less on lips.
   Zones are balls on the head, in the bind pose. Find a center with a raycast, then

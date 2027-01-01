@@ -164,7 +164,16 @@ export class Face {
       seen = (o) => worldQuat(o).invert().multiply(q); // the axes of the face, in the space of o
     this.front = seen(head);
     if (eyes)
-      this.sockets = [eyes.left, eyes.right].map((e) => ({ e, rest: (e.userData.rest ??= e.quaternion.clone()), axes: seen(e.parent) }));
+      this.sockets = [eyes.left, eyes.right].map((e) => ({
+        e,
+        rest: (e.userData.rest ??= e.quaternion.clone()),
+        place: (e.userData.place ??= e.position.clone()),
+        axes: seen(e.parent),
+        // what an eye gives way when the lid shuts on it: 1 mm between eyes that are 63 mm apart, in the units of its parent
+        back: this.has('eyeBlinkLeft')
+          ? (worldPos(eyes.left).distanceTo(worldPos(eyes.right)) * 0.016) / e.parent.getWorldScale(new THREE.Vector3()).x
+          : 0,
+      }));
   }
   random() {
     this.seed = (this.seed * 16807) % 2147483647;
@@ -177,13 +186,13 @@ export class Face {
     this.cues = cues;
     this.loud = loud;
   }
-  // gaze: world point. The eyes jump there in 50 ms, they never glide. Beyond 25 degrees the head must do the rest (LookAt in hands.js)
+  // gaze: world point. The eyes jump there in 50 ms, they never glide. Beyond 20 degrees to the side and 11 up the head must do the rest (LookAt in hands.js): further, the cornea comes through the lid
   gaze(point) {
     this.head.updateWorldMatrix(true, true);
     const c = worldPos(this.eyes.left).add(worldPos(this.eyes.right)).multiplyScalar(0.5),
       p = point.clone().sub(c).applyQuaternion(worldQuat(this.head).multiply(this.front).invert());
     const was = this.aim.clone();
-    this.aim.set(clamp(Math.atan2(p.x, p.z), -0.44, 0.44), clamp(Math.atan2(p.y, Math.hypot(p.x, p.z)), -0.35, 0.3));
+    this.aim.set(clamp(Math.atan2(p.x, p.z), -0.35, 0.35), clamp(Math.atan2(p.y, Math.hypot(p.x, p.z)), -0.35, 0.2));
     if (was.distanceTo(this.aim) > 0.3) this.blinkAt = this.t;
   } // a wide jump of the eyes comes with a blink
   // audioTime: seconds of the sound being heard (audio.currentTime, or context time minus start time). Leave it out when nobody speaks
@@ -204,13 +213,19 @@ export class Face {
       this.dartAt = this.t + 0.5 + this.random() * 1.6;
     }
     this.look.lerp(this.aim.clone().add(this.dart), 1 - Math.exp(-dt / 0.016));
-    const [x, y] = this.look;
+    // A shut lid is flat and a cornea is not. So the eye comes halfway back to the front and gives way a little, as a real one does.
+    // Without this, a look to the side or up pushed the iris 2 to 4 mm through the lid in the middle of a blink
+    const shut = Math.min(1, lid * 2),
+      x = this.look.x * (1 - shut / 2),
+      y = this.look.y * (1 - shut / 2);
     const turn = new THREE.Quaternion().setFromEuler(new THREE.Euler(-y, x, 0, 'YXZ'));
-    for (const { e, rest, axes } of this.sockets || [])
+    for (const { e, rest, place, axes, back } of this.sockets || []) {
       e.quaternion.copy(axes).multiply(turn).multiply(axes.clone().invert()).multiply(rest); // turned about the axes of the face, not those of the bone
+      if (back) e.position.set(0, 0, -back * shut).applyQuaternion(axes).add(place);
+    }
     const h = clamp(x / 0.5, -1, 1),
       down = clamp(-y / 0.4, 0, 1),
-      up = clamp(y / 0.4, 0, 1);
+      up = clamp(y / 0.4, 0, 1) * (1 - shut); // this shape lifts the lid: it would undo the blink
     add({
       eyeLookInRight: Math.max(0, h),
       eyeLookOutLeft: Math.max(0, h),
@@ -257,8 +272,19 @@ export class Face {
     const k = 1 - Math.exp(-dt / 0.022);
     for (const n in this.now) {
       const g = clamp(v[n] || 0, 0, 1);
-      this.now[n] += (g - this.now[n]) * (n.startsWith('eyeBlink') ? 1 : k);
+      this.now[n] += (g - this.now[n]) * (/^eye(Blink|LookUp)/.test(n) ? 1 : k);
     }
     for (const p of this.parts) p.o.morphTargetInfluences[p.i] = this.now[p.n];
+  }
+  // For a film: play the face once from the first frame, keep save() for every frame, and load() draws any of them on its own
+  save() {
+    return {
+      shapes: this.parts.map((p) => p.o.morphTargetInfluences[p.i]),
+      eyes: (this.sockets || []).map(({ e }) => [e.quaternion.clone(), e.position.clone()]),
+    };
+  }
+  load({ shapes, eyes }) {
+    this.parts.forEach((p, i) => (p.o.morphTargetInfluences[p.i] = shapes[i]));
+    (this.sockets || []).forEach(({ e }, i) => (e.quaternion.copy(eyes[i][0]), e.position.copy(eyes[i][1])));
   }
 }

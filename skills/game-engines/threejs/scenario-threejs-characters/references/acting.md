@@ -61,8 +61,22 @@ One sentence first: who, what they want, what is in the way, what changes. "A ma
 the top, reads the envelope, sees how low the sun is, and runs." Each verb is a beat with its own
 pose and its own shot.
 
-- Ask a motion model for the whole performance in one take, not one clip for each verb. Transitions
-  are where the weight lives.
+**One continuous take, made for that scene.** Three.js plays a performance, it does not act. So the
+movement comes from a capture of someone who does these beats, from an animator, or from a motion
+model that gets the whole scene in one request (`scenario-3d`, several takes, keep the best). Weight
+lives in the transitions.
+
+- Never glue takes inside a shot. Two takes may meet where the camera cuts, or in the fades of a
+  game between loops.
+- Never slow, stretch or reverse a gesture to make it say something else. A woman who waits and
+  lifts her hand, slowed to 0.42, does not read a letter. Built that way from three good captures of
+  one actress, a scene passed every check on feet, knees and contacts, and the first person who saw
+  it called it clumsy.
+- A library take is for what it shows: walk, run, wait, turn, sit.
+- No take for the scene? Change the scene. Show the walk in one take and tell the rest with close
+  shots, or ask for the capture. Say which one you did.
+- Code may add what no take carries: gaze, blink, breath, fingers closed on the real object, cloth,
+  feet planted. Each one small.
 - Hold what must be read. Two seconds on a letter, half a second on a look.
 - Cut on the action, on the same foot. Reset springs and live feet at each cut.
 - Give the character one thing to touch besides the ground: a post, a rail, a letter. One true

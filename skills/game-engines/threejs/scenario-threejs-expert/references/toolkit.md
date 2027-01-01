@@ -18,6 +18,10 @@ node scripts/tj.mjs capture index.html --out captures/01-blockout --cameras came
 `--backend webgl` hides WebGPU, so a page made with `WebGPURenderer` runs on its fallback. Nothing
 is overwritten: a second run writes `name-2.png`.
 
+The server sends files and builds nothing: the page needs its own import map for `three`. Run the
+scripts from the folder of the skill, without copying them: they import each other. An agent that
+opens a new shell for each command exports `TJ_PLAYWRIGHT` in each command.
+
 ## How it sees a page
 
 The probe loads before the page. It finds renderers and scenes through the same events the three.js

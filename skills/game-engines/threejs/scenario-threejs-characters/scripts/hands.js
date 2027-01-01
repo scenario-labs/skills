@@ -12,6 +12,9 @@ const basis = (f, n) => {
   return Q().setFromRotationMatrix(new THREE.Matrix4().makeBasis(x, y, z));
 }; // z along the fingers, y out of the palm
 
+// A hand that does nothing, for curl(): most captures of the body hold no fingers, and the flat hand of the rest pose looks like a mannequin. Each finger closes a little more than the one before
+export const RELAXED = { Index: [14, 20, 10], Middle: [20, 25, 13], Ring: [25, 29, 15], Pinky: [28, 32, 17], Thumb: [4, 10, 12] };
+
 export class Hands {
   constructor(rig) {
     // call it in rest

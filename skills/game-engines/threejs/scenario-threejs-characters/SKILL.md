@@ -1,6 +1,6 @@
 ---
 name: scenario-threejs-characters
-description: Use when a person, animal or creature must move in three.js. Covers Mixamo, BVH or motion capture clips, retargeting, AnimationMixer, SkinnedMesh, crossfades, walk and run blending, an attack while running, root motion, IK, feet on slopes and stairs, look-at, a weapon or a letter held in one or two hands, scarves, capes, hair and tails that swing, lip sync and blinking with morph targets, wings, quadrupeds, insects, hundreds of skinned characters, and acting in a short scene. Symptoms include feet that slide or sink, a flash of T-pose, arms twisted after a retarget, a mesh that explodes, shrinks or vanishes, hands through the clothes, a sword on the back of the hand, a head or hips that drift away, stiff stops, floaty landings, robotic motion, low fps with many avatars, or a generated character that arrives broken.
+description: Use when a person, animal or creature must move in three.js. Covers Mixamo, BVH or motion capture clips, retargeting, AnimationMixer, SkinnedMesh, crossfades, walk and run blending, an attack while running, root motion, IK, feet on slopes and stairs, look-at, a weapon or a letter held in one or two hands, scarves, capes, hair and tails that swing, lip sync and blinking with morph targets, wings, quadrupeds, insects, hundreds of skinned characters, and acting in a short scene. Also for a realistic human in close-up, with real skin, eyes and hair. Symptoms include wax skin, dead eyes, feet that slide or sink, a flash of T-pose, arms twisted after a retarget, a mesh that explodes, shrinks or vanishes, hands through the clothes, a sword on the back of the hand, a head or hips that drift away, stiff stops, floaty landings, robotic motion, low fps with many avatars, or a generated character that arrives broken.
 license: MIT
 ---
 
@@ -20,30 +20,34 @@ them.
 
 ## Decide first
 
-| Question                      | Default                                                                                                                       |
-| ----------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
-| Film, or game?                | In both cases: feet planted once in each clip. Film: arms and hands baked too. Game: `Feet`, `Hands` and `LookAt` live on top |
-| Where do the clips come from? | Walk, run, idle: a library or motion capture. A scene with an intention: one take for the whole performance                   |
-| Which skeleton leads?         | The hero's. Retarget offline, ship clips on the final rig                                                                     |
-| Who moves the capsule?        | The controller (`scenario-threejs-games`). The clip only for a climb, a vault, a finisher                                     |
-| Is the face seen up close?    | Then the file needs separate eyes, and the ARKit shapes, or the 15 visemes for speech alone. If not, frame around it          |
-| How many at once?             | Up to about 10 that act. For more, or past 15 m, baked bones                                                                  |
+| Question                      | Default                                                                                                                                                                                                                                                |
+| ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Film, or game?                | In both cases: feet planted once in each clip. Film: arms and hands baked too. Game: `Feet`, `Hands` and `LookAt` live on top                                                                                                                          |
+| Where do the clips come from? | Walk, run, idle: a library or motion capture. An acted scene: one continuous take made for it. Never takes glued inside a shot, never a gesture slowed to mean something else                                                                          |
+| Which skeleton leads?         | The hero's. Retarget offline, ship clips on the final rig                                                                                                                                                                                              |
+| Who moves the capsule?        | The controller (`scenario-threejs-games`). The clip only for a climb, a vault, a finisher                                                                                                                                                              |
+| Must the person look real?    | `WebGPURenderer`, a file with separate eyes, lids and face shapes, and [realistic-people](references/realistic-people.md) first. A closed shell stays at 3 m and more. To start from a page that works: [realistic-walk](references/realistic-walk.md) |
+| Does the face speak?          | The ARKit shapes, or the 15 visemes for speech alone                                                                                                                                                                                                   |
+| How many at once?             | Up to about 10 that act. For more, or past 15 m, baked bones                                                                                                                                                                                           |
 
 ## Scripts
 
 Browser modules, for `WebGLRenderer` and `WebGPURenderer` alike, except where noted. Copy the folder
 into the project.
 
-| File                                                                               | Gives                                                                                             |
-| ---------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
-| [`rigcheck.mjs`](scripts/rigcheck.mjs), [`npz_to_glb.mjs`](scripts/npz_to_glb.mjs) | Node. Faults in a rigged GLB; motion model arrays to GLB                                          |
-| [`rig.js`](scripts/rig.js), [`retarget.js`](scripts/retarget.js)                   | One name for each bone; a BVH as a character; stance, palms, offsets, error in degrees            |
-| [`feet.js`](scripts/feet.js)                                                       | Contacts, slide report, planted clips, live feet that step, feet on a raft or an elevator         |
-| [`layers.js`](scripts/layers.js)                                                   | States, masks, events, hit pause, root motion, lean, landing                                      |
-| [`hands.js`](scripts/hands.js), [`clash.js`](scripts/clash.js)                     | Look-at, reach, grip, pinch, attach; what goes through what, arms opened                          |
-| [`spring.js`](scripts/spring.js), [`face.js`](scripts/face.js)                     | Scarf, tail, hair with capsules; visemes, blink, gaze                                             |
-| [`creature.js`](scripts/creature.js), [`crowd.js`](scripts/crowd.js)               | Any number of legs, wings; clones, shared poses, baked bones (`BoneCrowd` needs `WebGPURenderer`) |
-| [`strip.js`](scripts/strip.js)                                                     | Contact sheet from a camera that follows                                                          |
+| File                                                                                     | Gives                                                                                                                                               |
+| ---------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [`rigcheck.mjs`](scripts/rigcheck.mjs), [`npz_to_glb.mjs`](scripts/npz_to_glb.mjs)       | Node. Faults in a rigged GLB; motion model arrays to GLB                                                                                            |
+| [`rig.js`](scripts/rig.js), [`retarget.js`](scripts/retarget.js)                         | One name for each bone; a BVH as a character; stance, palms, offsets, error in degrees                                                              |
+| [`feet.js`](scripts/feet.js)                                                             | Contacts, slide report, planted clips, live feet that step, feet on a raft or an elevator                                                           |
+| [`layers.js`](scripts/layers.js)                                                         | States, masks, events, hit pause, root motion, lean, landing                                                                                        |
+| [`hands.js`](scripts/hands.js), [`clash.js`](scripts/clash.js)                           | Look-at, reach, grip, pinch, attach, relaxed fingers; what goes through what, arms opened                                                           |
+| [`spring.js`](scripts/spring.js), [`face.js`](scripts/face.js)                           | Scarf, tail, hair with capsules; visemes, blink, gaze                                                                                               |
+| [`creature.js`](scripts/creature.js), [`crowd.js`](scripts/crowd.js)                     | Any number of legs, wings; clones, shared poses, baked bones (`BoneCrowd` needs `WebGPURenderer`)                                                   |
+| [`people_stage.js`](scripts/people_stage.js), [`dress.js`](scripts/dress.js)             | Realistic person: light under the skin, contact shade, lens, film curve, a sun that follows; the right material on each part. `WebGPURenderer` only |
+| [`skin.js`](scripts/skin.js), [`eyes.js`](scripts/eyes.js), [`hair.js`](scripts/hair.js) | Skin with pores and glowing ears, eyes with depth, hair cards                                                                                       |
+| [`mhr_person.mjs`](scripts/mhr_person.mjs)                                               | Node. A free adult with eyes, lids, hair and 51 face shapes                                                                                         |
+| [`strip.js`](scripts/strip.js)                                                           | Contact sheet from a camera that follows                                                                                                            |
 
 ## Workflow
 
@@ -53,8 +57,9 @@ Do not pass a step while its gate fails. A later layer never repairs an earlier 
    silently, so the loaded scene cannot tell you. _Gate: no error, and no edge that grows by 10 cm
    with arms up and in a deep squat._
 2. **Retarget.** `retarget()` aligns limbs, then palms, then computes offsets. _Gate:
-   `retargetError` under 4 degrees on average, palms under 5, `shoulderReport` ok, and the clip seen
-   from the front beside the rest pose._
+   `retargetError` under 4 degrees on average, palms under 5, `shoulderReport().ok` true, and the
+   clip seen from the front beside the rest pose. `ok: null` means that the arms never hang (a
+   crawl): then the eye alone decides._
    [references/arrival-retarget.md](references/arrival-retarget.md)
 3. **Ground.** A correct retarget still slides. Loops: `plantLoop()`, in games too, then `Feet`
    live. Takes: `plantFeet()`, and build steps, wall and bench around the footfalls it returns.
@@ -71,12 +76,16 @@ Do not pass a step while its gate fails. A later layer never repairs an earlier 
 7. **Springs and face.** _Gate: cloth in the body on fewer than 2% of frames; mute the sound and
    still see the P and the B._ [references/springs.md](references/springs.md),
    [references/faces.md](references/faces.md)
-8. **Acting.** A strip of 8 to 12 frames for each action, side and front. Name the defects with
+8. **Look of a real person.** Photo and render side by side, same light, exposure first. _Gate:
+   someone who did not build it compares the two._
+   [references/realistic-people.md](references/realistic-people.md), complete page in
+   [references/realistic-walk.md](references/realistic-walk.md)
+9. **Acting.** A strip of 8 to 12 frames for each action, side and front. Name the defects with
    their time, correct once or twice. _Gate: contacts, balance, chain, arcs, hands, end._
    [references/acting.md](references/acting.md)
-9. **Creatures and crowds.** Creatures: [references/creatures.md](references/creatures.md). Crowds:
-   [references/crowds.md](references/crowds.md). _Gate: skeleton updates per frame: one for each
-   clone, one for each pose of a `Pool`, none for a `BoneCrowd`._
+10. **Creatures and crowds.** Creatures: [references/creatures.md](references/creatures.md). Crowds:
+    [references/crowds.md](references/crowds.md). _Gate: skeleton updates per frame: one for each
+    clone, one for each pose of a `Pool`, none for a `BoneCrowd`._
 
 ## One frame, in order
 
@@ -115,27 +124,30 @@ so on a held clip any correction accumulates: a landing sent the hips 3.8 m unde
 
 ## What goes wrong
 
-| Symptom                                                | Cause                                                                         | Fix                                                                                                                 |
-| ------------------------------------------------------ | ----------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
-| Fine at rest, tears in motion                          | Weights repaired by the loader                                                | `rigcheck` on the raw file                                                                                          |
-| Character collapses to a point                         | `skeleton.pose()` on a rig with a scaled armature                             | `hero.toBind()`                                                                                                     |
-| Bottle shape: sloping shoulders, long neck             | Collar bones lowered twice: a T-pose take on a body whose arms rest half down | `retarget()` with `shoulders: true`, its default; `settleShoulders()` on a clip made elsewhere, before `openArms()` |
-| Limbs correct, palms wrong                             | Stance aligned without the roll of the hands                                  | `retarget()` with `palms: true`, its default                                                                        |
-| Fingers bend backward, sword behind the hand           | Sign of the palm normal                                                       | The tip of the thumb must lie on the palm side: `rig.palm()`                                                        |
-| Hips or head drift on a pause                          | A correction added to a bone the mixer no longer writes                       | `undo()`, `keep()`                                                                                                  |
-| Hand jumps when a fade is interrupted                  | `fadeIn` and `fadeOut` restart from fixed weights                             | `Layers.play()`: 4.6 cm instead of 19.5                                                                             |
-| Flash toward the T-pose                                | Weights on a bone add up to less than 1                                       | One owner of all weights                                                                                            |
-| Hand jumps when the same attack is triggered twice     | One action holds one time and one weight                                      | `Layers.play()` gives the second one its own action: 6.5 cm at most in a frame instead of 22                        |
-| Knee snaps sideways when the leg turns                 | Pole taken from the body                                                      | Lock the toe bone, not the ankle. Keep the knee axis in the space of the thigh: `kneeAxis()`, `twoBone()`           |
-| Character jumps to its starting position for a frame   | Something that samples or restores the rig was called during play             | Do it at load: [hands-props](references/hands-props.md)                                                             |
-| Attack misses while running                            | The hips under the chest changed                                              | Torso clip with the chest put back in the character's space                                                         |
-| Prop is microscopic or huge                            | The bone carries a scale of 0.01                                              | `attach()`                                                                                                          |
-| Second hand floats off the object                      | Both hands solved separately                                                  | Second hand last, on a point of the object                                                                          |
-| Soles or skin measured in the wrong place after a move | `updateWorldMatrix()` does not refresh `bindMatrixInverse`                    | `updateMatrixWorld(true)` before `getVertexPosition()`                                                              |
-| Mesh vanishes at the edge of the view                  | Bounding sphere of the rest pose                                              | Compute it on the clip, or `frustumCulled = false` on the hero                                                      |
-| Every thumbnail shows the same pose                    | `WebGPURenderer` updates skeletons once per tick of its own loop              | `strip()`, or `renderer.updateFrame()` before each render                                                           |
-| Stall when a wave of enemies appears                   | New clones skin every vertex in JavaScript                                    | `prepare()` and `cloneCharacter()`                                                                                  |
-| The motion is right and nobody cares                   | No intention, one speed, no hold                                              | One sentence, beats, holds: [acting](references/acting.md)                                                          |
+| Symptom                                                | Cause                                                                                 | Fix                                                                                                                 |
+| ------------------------------------------------------ | ------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| Fine at rest, tears in motion                          | Weights repaired by the loader                                                        | `rigcheck` on the raw file                                                                                          |
+| Character collapses to a point                         | `skeleton.pose()` on a rig with a scaled armature                                     | `hero.toBind()`                                                                                                     |
+| Bottle shape: sloping shoulders, long neck             | Collar bones lowered twice: a T-pose take on a body whose arms rest half down         | `retarget()` with `shoulders: true`, its default; `settleShoulders()` on a clip made elsewhere, before `openArms()` |
+| Limbs correct, palms wrong                             | Stance aligned without the roll of the hands                                          | `retarget()` with `palms: true`, its default                                                                        |
+| Fingers bend backward, sword behind the hand           | Sign of the palm normal                                                               | The tip of the thumb must lie on the palm side: `rig.palm()`                                                        |
+| Hips or head drift on a pause                          | A correction added to a bone the mixer no longer writes                               | `undo()`, `keep()`                                                                                                  |
+| Hand jumps when a fade is interrupted                  | `fadeIn` and `fadeOut` restart from fixed weights                                     | `Layers.play()`: 4.6 cm instead of 19.5                                                                             |
+| Flash toward the T-pose                                | Weights on a bone add up to less than 1                                               | One owner of all weights                                                                                            |
+| Hand jumps when the same attack is triggered twice     | One action holds one time and one weight                                              | `Layers.play()` gives the second one its own action: 6.5 cm at most in a frame instead of 22                        |
+| Knee snaps sideways when the leg turns                 | Pole taken from the body                                                              | Lock the toe bone, not the ankle. Keep the knee axis in the space of the thigh: `kneeAxis()`, `twoBone()`           |
+| Character jumps to its starting position for a frame   | Something that samples or restores the rig was called during play                     | Do it at load: [hands-props](references/hands-props.md)                                                             |
+| Attack misses while running                            | The hips under the chest changed                                                      | Torso clip with the chest put back in the character's space                                                         |
+| Prop is microscopic or huge                            | The bone carries a scale of 0.01                                                      | `attach()`                                                                                                          |
+| Second hand floats off the object                      | Both hands solved separately                                                          | Second hand last, on a point of the object                                                                          |
+| Soles or skin measured in the wrong place after a move | `updateWorldMatrix()` does not refresh `bindMatrixInverse`                            | `updateMatrixWorld(true)` before `getVertexPosition()`                                                              |
+| Mesh vanishes at the edge of the view                  | Bounding sphere of the rest pose                                                      | Compute it on the clip, or `frustumCulled = false` on the hero                                                      |
+| Every thumbnail shows the same pose                    | `WebGPURenderer` updates skeletons once per tick of its own loop                      | `strip()`, or `renderer.updateFrame()` before each render                                                           |
+| Stall when a wave of enemies appears                   | New clones skin every vertex in JavaScript                                            | `prepare()` and `cloneCharacter()`                                                                                  |
+| Right numbers, clumsy walk                             | Hips that bounce, knees that snap, flat hands, fixed eyes, a flat walk sent up stairs | [realistic-walk](references/realistic-walk.md)                                                                      |
+| Iris through the shut lid                              | Eyes turned during a blink                                                            | `Face` of this version; by hand: [realistic-people](references/realistic-people.md#5-movement)                      |
+| Skin like wax, dead eyes                               | Overexposed; eyes painted on a closed shell                                           | [realistic-people](references/realistic-people.md)                                                                  |
+| The motion is right and nobody cares                   | No intention, one speed, no hold                                                      | One sentence, beats, holds: [acting](references/acting.md)                                                          |
 
 ## Generated characters
 

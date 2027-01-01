@@ -18,7 +18,7 @@ on a free rig, keep the code independent of the character, and list the generati
    one.
 3. **Rig** with finger bones if it must hold anything. Ask for the exact height.
 4. **Motion**: the whole scene as one take, in plain sentences, one for each beat, several takes.
-   Choose on contacts and on balance.
+   Choose on contacts and on balance. Nothing glued, nothing slowed afterward: [acting](acting.md).
 5. Loose parts (scarf, bag, cape, hat) are made in code or as separate props, so springs can move
    them.
 
@@ -26,17 +26,17 @@ on a free rig, keep the code independent of the character, and list the generati
 
 One adult character in a jacket, 38,251 vertices, 52 bones, and one performance of 20 seconds:
 
-| Found                             | Before                                         | After                                      |
-| --------------------------------- | ---------------------------------------------- | ------------------------------------------ |
-| Download                          | 38 MB                                          | 4.1 MB: textures to 2048 WebP              |
-| Motion format                     | NPZ arrays, no loader reads them               | GLB with contact flags, `npz_to_glb.mjs`   |
-| Rest pose of body and take differ | 25.9 degrees of error                          | 1.4                                        |
-| Palms                             | 22.7 degrees off, 79.6 at worst                | 2.1, 3.1                                   |
-| Feet                              | Slide 1.5 cm, sink 3.4 cm                      | 0.0, 0.0                                   |
-| Hands and forearms in the jacket  | 364 of 615 frames                              | 1 frame, 0.5 cm                            |
-| Fingers in the take               | Do not move                                    | Curls written by hand                      |
-| Supplied walk and run clips       | 104 of 156 tracks constant                     | One key each, with `slim()`. Never removed |
-| Face                              | One closed shell: no eyes, no mouth, no shapes | Not repaired: framed around it             |
+| Found                             | Before                                         | After                                                                                                                                            |
+| --------------------------------- | ---------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Download                          | 38 MB                                          | 4.1 MB: textures to 2048 WebP                                                                                                                    |
+| Motion format                     | NPZ arrays, no loader reads them               | GLB with contact flags, `npz_to_glb.mjs`                                                                                                         |
+| Rest pose of body and take differ | 25.9 degrees of error                          | 1.4                                                                                                                                              |
+| Palms                             | 22.7 degrees off, 79.6 at worst                | 2.1, 3.1                                                                                                                                         |
+| Feet                              | Slide 1.5 cm, sink 3.4 cm                      | 0.0, 0.0                                                                                                                                         |
+| Hands and forearms in the jacket  | 364 of 615 frames                              | 1 frame, 0.5 cm                                                                                                                                  |
+| Fingers in the take               | Do not move                                    | Curls written by hand                                                                                                                            |
+| Supplied walk and run clips       | 104 of 156 tracks constant                     | One key each, with `slim()`. Never removed                                                                                                       |
+| Face                              | One closed shell: no eyes, no mouth, no shapes | From 3 m, framed around it. For a close-up, a head with eyes, lids and 51 shapes under the same clothes: [realistic people](realistic-people.md) |
 
 The weights were clean: `rigcheck` found no error. Shoulders and knees deformed well during a vault.
 The thighs of the trousers fold into each other at the crotch on wide steps, which reads as cloth.
