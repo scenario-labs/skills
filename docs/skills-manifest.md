@@ -34,10 +34,13 @@ not its product name, so a rename of the product breaks no consumer.
 | `scenarioAgent` | `true` when the Scenario agent runs the skill                            |
 | `modelFamily`   | `true` for a model family skill, which teaches one provider family       |
 
-- `expert` and `scenarioAgent` are separate facts. An expert tool drives software on the user's
-  machine and imports its family lead's `scripts/`, so `skill_get` never serves one.
-  `scenario-agent.json` excludes their folders today, which is why every expert tool reads
-  `scenarioAgent: false`.
+- `expert` and `scenarioAgent` are separate facts. An expert tool imports its family lead's
+  `scripts/`, and most drive an application on the user's machine, so `skill_get` never serves one.
+  `scenario-agent.json` excludes every family that needs such an application. The Three.js family
+  reads `scenarioAgent: true`: it needs Node and Chromium, and only the two Python scripts of its
+  assets skill need Blender.
+- `scenarioAgent: true` on an expert tool says the agent may run it, not that it can already load
+  it. A consumer that reads its skills through `skill_get` needs its own way to load that family.
 - `modelFamily` is for a consumer that can list only some of the skills. A host that loads skills
   from an MCP server shows a limited number per server (Claude shows 100), and the core skills
   passed that count at `skills-v0.68.0`. The Scenario MCP server lists the skills that are not model
@@ -56,12 +59,14 @@ not its product name, so a rename of the product breaks no consumer.
   - `model-families.json`, for `modelFamily`.
 - `scenario-agent.json` is the whole rule for `scenarioAgent`, and the generator adds none of its
   own:
-  - `excludedFolders` lists folders whose every skill the Scenario agent does not run: the expert
-    tools, under `skills/dcc` and `skills/game-engines`;
+  - `excludedFolders` lists folders whose every skill the Scenario agent does not run: `skills/dcc`,
+    and each family under `skills/game-engines` that needs an installed engine;
   - `excludedSkills` lists the other skills it does not run, by name;
   - the Scenario agent runs every skill neither list covers, a new one included.
 - When adding a skill:
-  - a new expert-tool family under an excluded folder needs no edit;
+  - a new expert-tool family under `skills/dcc` needs no edit;
+  - a new family under `skills/game-engines` joins `excludedFolders` in the PR that adds it, unless
+    it needs no application on the user's machine;
   - a core skill that needs software on the user's machine joins `excludedSkills` in the PR that
     adds it. Blender is the usual case.
   - Any other exclusion is the call of the team behind the Scenario agent: a skill can be out of its

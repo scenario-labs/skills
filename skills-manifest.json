@@ -2475,7 +2475,7 @@
       "group": "Expert tools: Three.js",
       "path": "skills/game-engines/threejs/scenario-threejs-expert",
       "expert": true,
-      "scenarioAgent": false,
+      "scenarioAgent": true,
       "modelFamily": false
     },
     {
@@ -2484,7 +2484,7 @@
       "group": "Expert tools: Three.js",
       "path": "skills/game-engines/threejs/scenario-threejs-architecture",
       "expert": true,
-      "scenarioAgent": false,
+      "scenarioAgent": true,
       "modelFamily": false
     },
     {
@@ -2493,7 +2493,7 @@
       "group": "Expert tools: Three.js",
       "path": "skills/game-engines/threejs/scenario-threejs-assets",
       "expert": true,
-      "scenarioAgent": false,
+      "scenarioAgent": true,
       "modelFamily": false
     },
     {
@@ -2502,7 +2502,7 @@
       "group": "Expert tools: Three.js",
       "path": "skills/game-engines/threejs/scenario-threejs-characters",
       "expert": true,
-      "scenarioAgent": false,
+      "scenarioAgent": true,
       "modelFamily": false
     },
     {
@@ -2511,7 +2511,7 @@
       "group": "Expert tools: Three.js",
       "path": "skills/game-engines/threejs/scenario-threejs-film",
       "expert": true,
-      "scenarioAgent": false,
+      "scenarioAgent": true,
       "modelFamily": false
     },
     {
@@ -2520,7 +2520,7 @@
       "group": "Expert tools: Three.js",
       "path": "skills/game-engines/threejs/scenario-threejs-games",
       "expert": true,
-      "scenarioAgent": false,
+      "scenarioAgent": true,
       "modelFamily": false
     },
     {
@@ -2529,7 +2529,7 @@
       "group": "Expert tools: Three.js",
       "path": "skills/game-engines/threejs/scenario-threejs-look",
       "expert": true,
-      "scenarioAgent": false,
+      "scenarioAgent": true,
       "modelFamily": false
     },
     {
@@ -2538,7 +2538,7 @@
       "group": "Expert tools: Three.js",
       "path": "skills/game-engines/threejs/scenario-threejs-modeling",
       "expert": true,
-      "scenarioAgent": false,
+      "scenarioAgent": true,
       "modelFamily": false
     },
     {
@@ -2547,7 +2547,7 @@
       "group": "Expert tools: Three.js",
       "path": "skills/game-engines/threejs/scenario-threejs-performance",
       "expert": true,
-      "scenarioAgent": false,
+      "scenarioAgent": true,
       "modelFamily": false
     },
     {
@@ -2556,7 +2556,7 @@
       "group": "Expert tools: Three.js",
       "path": "skills/game-engines/threejs/scenario-threejs-post-cameras",
       "expert": true,
-      "scenarioAgent": false,
+      "scenarioAgent": true,
       "modelFamily": false
     },
     {
@@ -2565,7 +2565,7 @@
       "group": "Expert tools: Three.js",
       "path": "skills/game-engines/threejs/scenario-threejs-vfx",
       "expert": true,
-      "scenarioAgent": false,
+      "scenarioAgent": true,
       "modelFamily": false
     },
     {
@@ -2574,7 +2574,7 @@
       "group": "Expert tools: Three.js",
       "path": "skills/game-engines/threejs/scenario-threejs-web",
       "expert": true,
-      "scenarioAgent": false,
+      "scenarioAgent": true,
       "modelFamily": false
     },
     {
@@ -2583,7 +2583,7 @@
       "group": "Expert tools: Three.js",
       "path": "skills/game-engines/threejs/scenario-threejs-webgpu",
       "expert": true,
-      "scenarioAgent": false,
+      "scenarioAgent": true,
       "modelFamily": false
     },
     {
@@ -2592,7 +2592,7 @@
       "group": "Expert tools: Three.js",
       "path": "skills/game-engines/threejs/scenario-threejs-worlds",
       "expert": true,
-      "scenarioAgent": false,
+      "scenarioAgent": true,
       "modelFamily": false
     }
   ]
