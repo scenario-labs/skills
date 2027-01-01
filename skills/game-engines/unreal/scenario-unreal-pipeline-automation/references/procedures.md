@@ -1050,8 +1050,9 @@ SC=${P4PORT:+-autocheckout} # Perforce: read-only files need a checkout to resav
 python3 "$R/ue_run.py" --project "$PROJ" --commandlet ResavePackages -- -fixupredirects $SC -projectonly >"$OUT/resave.json"
 python3 "$P/ue_pipeline.py" compare-launcher --project "$PROJ" --archive "$OUT/build" \
   --launcher /abs/ci/launcher_buildcookrun.txt >"$OUT/launcher_diff.json" || echo "launcher diff: review $OUT/launcher_diff.json"
-python3 "$P/ue_pipeline.py" package --project "$PROJ" --archive "$OUT/build" --run >"$OUT/uat.log" 2>&1
-python3 "$P/ue_pipeline.py" parse-uat "$OUT/uat.log"
+python3 "$P/ue_pipeline.py" package --project "$PROJ" --archive "$OUT/build" --run >"$OUT/uat.log" 2>&1 || RC=$?
+python3 "$P/ue_pipeline.py" parse-uat "$OUT/uat.log" # red on a failed build, with its errors
+[ "${RC:-0}" = 0 ]
 UE_ROOT="${UE_ROOT:-/Users/Shared/Epic Games/UE_5.9}"
 [ "$TIER" = WEEKEND ] && "$UE_ROOT/Engine/Build/BatchFiles/RunUAT.sh" RunUnreal \
   -project="$PROJ" -platform=Mac -configuration=Development -build=local -test=UE.BootTest
