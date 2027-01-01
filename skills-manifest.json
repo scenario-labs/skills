@@ -1234,7 +1234,7 @@
     },
     {
       "name": "scenario-3d-worlds",
-      "description": "Use when generating navigable 3D worlds or Gaussian splat scenes on Scenario via MCP: text-to-world, image-to-world, a 360 panorama or skybox turned into a walkable splat, multi-view photos or a video walkthrough reconstructed as a splat, or one object photo to splat. Keywords: World Labs Marble 1.1, 1.1 Plus, 1.0 Draft, Hunyuan World, HY World, image-to-skybox, skybox-to-splat, multiview-to-splat, TripoSplat, gaussian splatting, 3DGS, spz, world generation, explorable scene, VR.",
+      "description": "Use when generating explorable 3D worlds, environments or Gaussian splat scenes on Scenario via MCP: text-to-world, image-to-world, a 360 panorama or skybox to splat, photos or a video walkthrough of a place to splat, or one object photo to splat. Keywords: Sperid Labs Mundus Pro, Dev, Dev Fast, World Labs Marble 1.1 and 1.1 Plus, Hunyuan World, HY World, TripoSplat, skybox-to-splat, multiview-to-splat, gaussian splatting, 3DGS, sog, spz, world generation, VR.",
       "group": "3D model families",
       "path": "skills/scenario-3d-worlds",
       "expert": false,
