@@ -1,0 +1,157 @@
+{
+  "doc": "A WALL OF SANDSTONE IN THICK LEVEL BEDS, AS MASSES: six storeys of 36 m: five for the running wall, and bedded_storey_c, with the notch a river cut at its foot, an event that stands once, where the river bends. The rock is rocks/bedded_sandstone.json, asked by its name; no number of it is here. Words of a piece: rock_steps.py (massed), and stone_shells.py for a hollow (hollows).",
+  "rock": "bedded_sandstone",
+  "out": "cut/bedded_wall",
+  "most_triangles": 735000,
+  "foot_m": 3.0,
+  "pieces": [
+    {
+      "name": "bedded_storey_a",
+      "is": "A calm middle between two broken sides, its head gone back in steps",
+      "wide_m": 29.0,
+      "high_m": 36.0,
+      "seed": 2111,
+      "cols": [
+        [8.0, -0.4, 0.0],
+        [12.5, 0.5, 0, "through"],
+        [8.5, -0.7, 1.5]
+      ],
+      "back": [
+        [0, 3.4],
+        [2.0, 2.9],
+        [8.1, 2.6],
+        [8.4, 1.1],
+        [21.2, 0.8],
+        [21.5, -0.6],
+        [32.9, -0.7],
+        [33.2, -1.4],
+        [40, -1.4]
+      ],
+      "masses": { "hollows_100m2": 0.1 }
+    },
+    {
+      "name": "bedded_storey_b",
+      "is": "A cleft from foot to head, a pillar beside it that lost its first bed",
+      "wide_m": 30.0,
+      "high_m": 36.0,
+      "seed": 2237,
+      "cols": [
+        [11.0, -0.2, 0],
+        [3.0, 5.0, 0],
+        [8.0, -1.3, 2.0, "through", { "yaw": -9, "flare": [0.4, 0] }],
+        [8.0, 0.7, 0]
+      ],
+      "back": [
+        [0, 2.0],
+        [8.1, 1.7],
+        [8.4, 0.5],
+        [21.2, 0.3],
+        [21.5, -0.9],
+        [33.2, -1.3],
+        [40, -1.3]
+      ],
+      "stones": [
+        [-0.12, -0.02, 2.4, 9.0, 37.0, 4.0, 14],
+        [-0.11, 0.0, 1.6, 24.0, 37.0, 3.0, -12]
+      ]
+    },
+    {
+      "name": "bedded_storey_c",
+      "is": "The river's: two calm faces, their foot undercut at the level of the water",
+      "wide_m": 28.0,
+      "high_m": 36.0,
+      "seed": 2351,
+      "cols": [
+        [15.0, 0.2, 0, "through"],
+        [13.0, -0.6, 0, "through"]
+      ],
+      "hollows": [
+        {
+          "form": "notch",
+          "at_m": -0.5,
+          "wide_m": 22.0,
+          "high_m": 3.0,
+          "deep_m": 1.5
+        }
+      ],
+      "back": [
+        [0, 2.8],
+        [2.0, 1.6],
+        [8.1, 1.4],
+        [8.4, 0.6],
+        [21.2, 0.4],
+        [21.5, -0.4],
+        [40, -0.4]
+      ],
+      "blank": 0.4,
+      "masses": { "hollows_100m2": 0.1, "flakes_100m2": 0.1 }
+    },
+    {
+      "name": "bedded_storey_d",
+      "is": "A prow whose right half has lost its three upper beds",
+      "wide_m": 29.0,
+      "high_m": 36.0,
+      "seed": 2473,
+      "cols": [
+        [7.0, 1.4, 0],
+        [7.5, -1.4, 0, "through", { "yaw": -16 }],
+        [5.5, -1.0, 8.3, { "yaw": 15 }],
+        [9.0, 1.0, 1.5]
+      ],
+      "back": [
+        [0, 2.4],
+        [8.1, 2.0],
+        [8.4, 0.7],
+        [21.2, 0.4],
+        [21.5, -0.8],
+        [33.2, -1.2],
+        [40, -1.2]
+      ]
+    },
+    {
+      "name": "bedded_storey_e",
+      "is": "Two calm faces of unlike width, the narrow one a step back",
+      "wide_m": 27.0,
+      "high_m": 36.0,
+      "seed": 2591,
+      "cols": [
+        [17.0, -0.3, 0, "through"],
+        [10.0, 0.9, 0, "through"]
+      ],
+      "back": [
+        [0, 3.0],
+        [2.0, 2.2],
+        [8.1, 1.9],
+        [8.4, 0.9],
+        [21.2, 0.6],
+        [21.5, -0.5],
+        [33.2, -1.0],
+        [40, -1.0]
+      ],
+      "blank": 0.3,
+      "masses": { "hollows_100m2": 0.1 }
+    },
+    {
+      "name": "bedded_storey_f",
+      "is": "Three faces going back from left to right, no more than a metre each",
+      "wide_m": 31.0,
+      "high_m": 36.0,
+      "seed": 2707,
+      "cols": [
+        [9.0, -0.9, 0],
+        [12.0, 0.1, 0, "through"],
+        [10.0, 1.0, 0]
+      ],
+      "back": [
+        [0, 2.2],
+        [8.1, 2.0],
+        [8.4, 1.0],
+        [21.2, 0.7],
+        [21.5, -0.6],
+        [33.2, -1.3],
+        [40, -1.3]
+      ],
+      "masses": { "hollows_100m2": 0.1 }
+    }
+  ]
+}

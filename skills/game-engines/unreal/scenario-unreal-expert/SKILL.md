@@ -144,6 +144,7 @@ or `scenario-unreal-world-building` (placement).
 | Brief                              | Chain                                                                                                                                       | Deliverable                            |
 | ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------- |
 | Open world or level                | scenario-unreal-world-building, scenario-unreal-materials (landscape, RVT), scenario-unreal-lighting-rendering, scenario-unreal-performance | streamed level, HLODs, budget report   |
+| Outdoor place: rock                | scenario-unreal-cliffs                                                                                                                      | judged plot                            |
 | Building from a plan               | scenario-unreal-buildings                                                                                                                   | style sheet, plan, checked building    |
 | Sculpted fantasy tree              | scenario-unreal-fantasy-trees (when native PVE growth falls short)                                                                          | fitted crown, test plant               |
 | Regional map or world plan         | scenario-unreal-cartography                                                                                                                 | region sheets, checked map, layers     |
@@ -258,13 +259,11 @@ Domain skills add `scripts/ue_<domain>.py`; they never copy these.
 
 - `references/channels.md`: the channels with rules, the capability matrix, write locks, ports and
   cleanup.
-- `references/mcp-toolsets.md`: the 119 toolsets of 5.9.0 with owner skill, the 5.8 renames, common
-  struct shapes and signatures of the core toolsets. `references/mcp-toolsets-5.8.md`: the same for
-  5.8.3.
+- `references/mcp-toolsets.md`: the toolsets of 5.9.0 (section 2). `references/mcp-toolsets-5.8.md`:
+  the same for 5.8.3.
 - `references/ue-5.9-traps.md`: what 5.9 changed, every older change that breaks remembered code or
   old tutorials, with sources, and the first-run checklist. Load before writing code from memory.
-- `references/toolkit-map.md`: the engine call, command or cvar behind every toolkit function, and
-  the report format.
+- `references/toolkit-map.md`: the mapping and the report format (section 3).
 - [`references/python-reliability.md`](references/python-reliability.md): `unreal` module idioms and
   procedures (subsystems, paths, transactions, saving, get-or-create, marking what you create, the
   write lock and source control, latent work, imports, raw screenshot loop).

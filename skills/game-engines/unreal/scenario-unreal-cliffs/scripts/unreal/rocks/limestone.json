@@ -1,0 +1,97 @@
+{
+  "doc": "A pale limestone in level beds, as it was tuned on one project: cream where it broke lately, ivory where rain washes it, grey where it is old. \"look\": sea_level_m far below is no sea at all; heights are metres over it.",
+  "name": "limestone",
+  "photographs": {
+    "wall": "limestone_living",
+    "fracture": "limestone_broad",
+    "wall_relief": "limestone_blank",
+    "skin": "limestone_grain",
+    "slope": {
+      "coarse": "limestone_scree",
+      "fine": "scree_slate",
+      "earth": "earth_path"
+    }
+  },
+  "take_out": {
+    "shadow_px": 35,
+    "shadow_most": 5,
+    "shadow_share": 0.8,
+    "fracture_px": 30
+  },
+  "life": {
+    "shells": true
+  },
+  "surface": {
+    "tile_m": 1.5,
+    "roughness": [0.55, 1.0],
+    "broad": {
+      "calm": 0.55,
+      "runs": 1.9,
+      "veil": 0.12,
+      "normal": 0.8
+    },
+    "living": {
+      "age": 0.5,
+      "age_spread": 1.15,
+      "bed_tone": 1.0,
+      "iron": 1.0,
+      "honey": 0.6,
+      "film": 0.8,
+      "algae": 0.35,
+      "chroma": 0.7,
+      "skin_contrast": 1.0,
+      "skin_normal": 0.45,
+      "fracture": 1.0,
+      "fracture_normal": 0.9,
+      "fracture_m": 2.3,
+      "moss_place": 1.0,
+      "moss_foot_m": 2.5
+    }
+  },
+  "look": {
+    "sea_level_m": -100.0,
+    "tone_strength": 0.35,
+    "blotch_m": 5.0,
+    "blotch_wide": 3.3,
+    "lichen_gather": 1.6,
+    "lichen_grain": 0.3,
+    "band_ragged_m": 1.8,
+    "wet_tone": 0.38,
+    "top_from_m": 6.0,
+    "top_amount": 0.55,
+    "top_colour": [0.13, 0.15, 0.055],
+    "wet_roughness": 0.45,
+    "lichen_amount": 0.09,
+    "lichen_colour": [0.5, 0.26, 0.035],
+    "pale_lichen_amount": 0.2,
+    "pale_lichen_colour": [0.4, 0.41, 0.34],
+    "pale_lichen_from_m": 4.0,
+    "strata_dip": [0.0, 0.0]
+  },
+  "slope": {
+    "coarse": {
+      "tile_m": 1.7,
+      "colour": [0.28, 0.26, 0.215]
+    },
+    "fine": {
+      "tile_m": 0.9,
+      "colour": [0.225, 0.2, 0.158]
+    },
+    "earth": {
+      "tile_m": 1.9,
+      "colour": [0.115, 0.088, 0.055]
+    },
+    "bands": [
+      [1.1, 1.08, 1.0],
+      [0.82, 0.74, 0.62],
+      [1.0, 0.92, 0.78],
+      [0.72, 0.74, 0.74]
+    ],
+    "band_m": 2.6,
+    "earth_share": 0.42,
+    "cover": 0.3,
+    "cover_colour": [0.13, 0.125, 0.055],
+    "gully": [0.8, 0.78, 0.74],
+    "wet_colour": [0.018, 0.024, 0.022]
+  }
+}

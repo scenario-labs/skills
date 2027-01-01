@@ -1,0 +1,363 @@
+{
+  "doc": "STOREYS, BLOCKS AND A HEAP OF WHITE LIMESTONE AS MASSES: each its shape, its size, its seed. The rock is rocks/white_limestone.json, asked by its name; no number of it is here: a piece says only how much of it broke in this place (masses: hollows, flakes, split, breaks, how far behind it goes; busy, calm: where). Words of a piece: rock_steps.py (massed, fallen).",
+  "rock": "white_limestone",
+  "out": "cut/white_storey",
+  "most_triangles": 750000,
+  "foot_m": 3.0,
+  "pieces": [
+    {
+      "name": "white_storey_a",
+      "is": "A prow: two great faces that meet on a nose a little left of the middle, from head to foot",
+      "wide_m": 27.0,
+      "high_m": 36.0,
+      "seed": 1101,
+      "cols": [
+        [6.5, 0.7, 0],
+        [7.5, -1.5, 0, "through", { "yaw": -23 }],
+        [7, -1.3, 1.5, "through", { "yaw": 21 }],
+        [6, 0.9, 0]
+      ],
+      "scars": [[0.28, 5.0, 9.6, 6.0, 0.8, 0.2]],
+      "masses": { "hollows_100m2": 0.0, "flakes_100m2": 0.2, "split": 0.15 }
+    },
+    {
+      "name": "white_storey_b",
+      "is": "A sheer calm face, parted from head to foot by one great joint",
+      "wide_m": 24.0,
+      "high_m": 34.0,
+      "seed": 1202,
+      "blank": 0.45,
+      "cols": [
+        [13.6, -0.3, 0, "through"],
+        [0.7, 3.2, 0],
+        [9.7, 0.35, 0, "through"]
+      ],
+      "masses": { "hollows_100m2": 0.2, "flakes_100m2": 0.0, "split": 0.2 },
+      "breaks": { "busy": [0.6, 0.76, 7.0], "calm": 0.09 },
+      "swell": 0.24
+    },
+    {
+      "name": "white_storey_c",
+      "is": "A wide cleft from head to foot, a fallen slab wedged across it",
+      "wide_m": 30.0,
+      "high_m": 36.0,
+      "seed": 1303,
+      "cols": [
+        [7, 0.5, 0],
+        [
+          4.9,
+          -0.9,
+          0,
+          "through",
+          { "yaw": 10, "aside": 0.035, "flare": [0, 0.45] }
+        ],
+        [4.2, 6.0, 0],
+        [
+          6.9,
+          -1.5,
+          1.5,
+          "through",
+          { "yaw": -8, "aside": -0.03, "flare": [0.5, 0] }
+        ],
+        [7.6, 0.4, 0]
+      ],
+      "stones": [
+        [-0.13, -0.055, 2.6, 3.5, 37.0, 5.0, 16],
+        [-0.075, -0.01, 4.3, 0.5, 37.0, 4.0, -9],
+        [-0.02, 0.05, 3.3, 8.5, 37.0, 5.0, -20],
+        [-0.115, 0.03, 1.2, 10.8, 13.6, 2.6, 14, 0.28],
+        [-0.1, 0.015, 2.0, 21.0, 23.2, 2.4, -18, -0.34],
+        [-0.12, -0.03, 0.9, 31.6, 37.0, 2.6, 24, 0.22],
+        [-0.055, 0.03, 1.6, 33.0, 37.0, 2.4, -26, -0.3],
+        [-0.02, 0.055, -0.1, 34.6, 37.0, 2.0, 12, 0.15]
+      ],
+      "masses": { "back_m": 6.6, "flakes_100m2": 0.1, "split": 0.4 }
+    },
+    {
+      "name": "white_storey_d",
+      "is": "A pillar half parted from the wall, its head ten metres down, leaning away from it",
+      "wide_m": 21.0,
+      "high_m": 36.0,
+      "seed": 1404,
+      "cols": [
+        [6.6, 0.6, 0],
+        [0.9, 4.6, 0],
+        [5.0, -1.9, 10.4, "through", { "yaw": 12, "aside": 0.035 }],
+        [1.3, 4.6, 0],
+        [7.2, 0.9, 0]
+      ],
+      "stones": [[-0.22, 0.17, 1.7, 0.0, 37.0, 6.0, -5]],
+      "masses": { "flakes_100m2": 0.15 }
+    },
+    {
+      "name": "white_storey_e",
+      "is": "Three columns and a narrow one between them, half their height",
+      "wide_m": 26.0,
+      "high_m": 34.0,
+      "seed": 1505,
+      "cols": [
+        [8, 0.9, 0],
+        [2.6, 6.0, 0],
+        [6.5, -1.7, 0],
+        [9, 0.7, 4.5]
+      ],
+      "scars": [[0.3, 5.5, 4.5, 6.0, 1.3, 0.2]]
+    },
+    {
+      "name": "white_storey_f",
+      "is": "Thin beds gone back one behind the other, like broken stairs, over a thick bed that held",
+      "wide_m": 23.0,
+      "high_m": 26.0,
+      "seed": 1606,
+      "cols": [
+        [7.5, -0.4, 0],
+        [6.5, 0.5, 0],
+        [9, -0.2, 0]
+      ],
+      "back": [
+        [0, 3.6],
+        [1.7, 3.0],
+        [4.2, 2.5],
+        [4.7, 1.9],
+        [9.6, 1.1],
+        [13.5, 0.3],
+        [15, -0.5],
+        [27, -0.5]
+      ],
+      "tiers_m": [4.7, 9.6, 13.5],
+      "parted": true,
+      "masses": {
+        "breaks": 0.9,
+        "back_m": 5.5,
+        "tier_out_m": 0.5,
+        "crown_m": [4.0, 9.0],
+        "hollows_100m2": 0.2,
+        "flakes_100m2": 0.0
+      }
+    },
+    {
+      "name": "white_storey_g",
+      "is": "A face scaled by old falls: three wide scars, each under a bed that held, and an older one, shallow",
+      "wide_m": 28.0,
+      "high_m": 26.0,
+      "seed": 1707,
+      "cols": [
+        [13, -0.2, 0, "through"],
+        [15, 0.2, 1.5, "through"]
+      ],
+      "scars": [
+        [-0.24, 10.0, 4.7, 8.5, 1.1, 0.1],
+        [0.12, 12.0, 1.7, 9.0, 0.8, 0.0],
+        [0.26, 9.0, 13.5, 10.0, 1.3, 0.2],
+        [-0.12, 8.0, 15.5, 7.0, 0.3, 0.0]
+      ],
+      "masses": {
+        "hollows_100m2": 0.0,
+        "flakes_100m2": 0.7,
+        "split": 0.35,
+        "corners": [0.3, 0.6]
+      }
+    },
+    {
+      "name": "white_storey_h",
+      "is": "One thick bed stands out as a brow at a third of the height, over a wall gone back",
+      "wide_m": 25.0,
+      "high_m": 36.0,
+      "seed": 1808,
+      "cols": [
+        [8, 0.4, 0],
+        [9.5, 0.0, 0, "through"],
+        [7.5, 0.5, 0]
+      ],
+      "back": [
+        [0, 0.2],
+        [9.6, 0.0],
+        [14.9, 0.0],
+        [15.6, 1.5],
+        [22, 1.1],
+        [30, 0.2],
+        [37, 0.0]
+      ],
+      "stones": [
+        [-0.36, 0.02, -1.5, 9.7, 14.9, 5.0, -4],
+        [0.01, 0.3, -1.0, 10.4, 14.9, 5.0, 6]
+      ],
+      "masses": { "hollows_100m2": 0.3, "flakes_100m2": 0.25 }
+    },
+    {
+      "name": "white_roof_a",
+      "is": "A roof of three beds, each out over the one under it, their undersides like stairs seen from below",
+      "wide_m": 28.0,
+      "high_m": 36.0,
+      "seed": 1909,
+      "tiers_m": [1.7, 4.7, 9.6, 15.2, 31.0],
+      "cols": [
+        [5, 0.4, 0],
+        [7, 0.3, 0],
+        [5, -0.5, 0],
+        [5.5, 0.2, 0],
+        [5.5, 0.9, 1.5]
+      ],
+      "scars": [[0.03, 14.0, 9.6, 10.0, 2.2, 0.35]],
+      "roof": {
+        "under_m": 9.6,
+        "beds": [
+          [
+            0,
+            1.7,
+            [
+              [-0.5, -0.3, 0.3],
+              [-0.3, 0.2, 3.9],
+              [0.2, 0.5, 1.1]
+            ]
+          ],
+          [
+            1.7,
+            4.7,
+            [
+              [-0.5, -0.36, 0.0],
+              [-0.36, 0.09, 2.7],
+              [0.09, 0.4, 2.2],
+              [0.4, 0.5, -0.2]
+            ]
+          ],
+          [
+            4.7,
+            9.6,
+            [
+              [-0.5, -0.24, -0.3],
+              [-0.24, 0.34, 1.2],
+              [0.34, 0.5, -0.4]
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "name": "white_roof_b",
+      "is": "A roof of one thick bed, half of it fallen: whole to the left, broken back to the right",
+      "wide_m": 25.0,
+      "high_m": 34.0,
+      "seed": 2010,
+      "tiers_m": [4.7, 15.2, 31.0],
+      "cols": [
+        [4, 0.8, 1.5],
+        [8.5, -0.5, 0],
+        [5, 1.3, 0],
+        [7.5, -0.2, 1.5]
+      ],
+      "scars": [[-0.14, 10.0, 4.7, 11.0, 1.9, 0.6]],
+      "roof": {
+        "under_m": 4.7,
+        "beds": [
+          [
+            0,
+            4.7,
+            [
+              [-0.5, -0.42, 0.4],
+              [-0.42, 0.05, 3.2],
+              [0.05, 0.25, 1.4],
+              [0.25, 0.5, -0.4]
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "name": "white_corner_a",
+      "is": "The end of a wall: its edge stands to half the height, and over it the edge has fallen",
+      "wide_m": 30.0,
+      "high_m": 34.0,
+      "seed": 2111,
+      "turn_deg": 85.0,
+      "turn_m": 10.0,
+      "cols": [
+        [10, 0.5, 0],
+        [4.0, 0.3, 1.5],
+        [4.4, -0.9, 13.5, "through"],
+        [3.4, 0.4, 0],
+        [8.2, 0.6, 0]
+      ],
+      "stones": [[-0.06, 0.12, 1.6, 1.7, 16.0, 5.0, 0]]
+    },
+    {
+      "name": "white_block_a",
+      "is": "Two masses, one a head higher",
+      "wide_m": 11.5,
+      "high_m": 12.5,
+      "seed": 2313,
+      "beds": 0.6,
+      "tiers_m": [],
+      "most_triangles": 260000,
+      "cols": [
+        [5, 0.0, 0],
+        [6.5, 0.6, 1.5]
+      ]
+    },
+    {
+      "name": "white_block_b",
+      "is": "One mass with a face turned aside",
+      "wide_m": 9.5,
+      "high_m": 14.0,
+      "seed": 2414,
+      "beds": 0.6,
+      "tiers_m": [],
+      "most_triangles": 260000,
+      "cols": [
+        [5.8, -0.2, 0, "through", { "yaw": -13 }],
+        [3.7, 0.3, 1.3, "through", { "yaw": 16 }]
+      ]
+    },
+    {
+      "name": "white_block_c",
+      "is": "A step: a low bed before a higher one",
+      "wide_m": 13.0,
+      "high_m": 11.0,
+      "seed": 2515,
+      "beds": 0.6,
+      "tiers_m": [4.5],
+      "most_triangles": 260000,
+      "cols": [
+        [5, 0.2, 0],
+        [8, 0.5, 0]
+      ],
+      "back": [
+        [0, 1.0],
+        [4.2, 0.9],
+        [4.8, -0.3],
+        [12, -0.3]
+      ],
+      "masses": { "breaks": 1.0 }
+    },
+    {
+      "name": "white_heap_a",
+      "is": "What fell from the wall, at rest: the great blocks low and far, the small ones high against it",
+      "heap": true,
+      "seed": 2212,
+      "wide_m": 17.0,
+      "carved": 0.5,
+      "most_triangles": 285000,
+      "fallen": {
+        "fans": [
+          [-5.6, 3.6],
+          [-2.6, 6.0],
+          [0.6, 7.0],
+          [3.6, 5.4],
+          [6.4, 2.6]
+        ],
+        "cover_m": 0.4,
+        "sizes_m": [
+          [2.2, 3.2, 14, -1],
+          [1.0, 2.0, 110, -1],
+          [0.7, 1.3, 0, -1],
+          [1.7, 3.0, 9, 0.0],
+          [1.0, 1.8, 40, 0.2],
+          [0.5, 1.0, 130, 0.5],
+          [0.25, 0.6, 330, 0.75]
+        ],
+        "sink_m": 0.2,
+        "fresh": 0.3
+      }
+    }
+  ]
+}

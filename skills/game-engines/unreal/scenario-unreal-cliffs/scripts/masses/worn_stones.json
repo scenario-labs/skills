@@ -1,0 +1,84 @@
+{
+  "doc": "WHAT WATER HAS WORN: one flat cobble, and a few cobbles at rest against one another. One shape each for every rock, which only dresses it: python hew.py <any rock> worn_stones (or worn_stones.cobble_flat). Words: stone_loose.py (tumbled, heaped, worn). Sizes and roundness: a beach's stones are discs, a river's rounder and thicker (Dobkins and Folk 1970); Zingg's disc has b/a over 2/3 and c/b under 2/3.",
+  "rock": "*",
+  "one_for_all": true,
+  "out": "cut/worn_stones",
+  "most_triangles": 12000,
+  "foot_m": 0.0,
+  "blunt": 0.0,
+  "arris_m": null,
+  "joints_lean_deg": 0.0,
+  "relief": "worn",
+  "edge": {
+    "reach": 0.0035,
+    "reach_z": [-0.3, 4.0],
+    "fade_m": 6.0,
+    "far": 0.006,
+    "hidden": 0.03,
+    "step": 0.7
+  },
+  "weather": {
+    "rim": { "thick_m": [0.004, 0.019], "deep_m": 0.0016, "share": 0.7 },
+    "grain": [0.0006, 0.0]
+  },
+  "breaks": {
+    "rounds": [],
+    "joints": { "per_100m2": 0 },
+    "round_m": 0.012,
+    "free_m": 0.02,
+    "least_m3": 0.0002
+  },
+  "pieces": [
+    {
+      "name": "cobble_flat",
+      "is": "a flat worn cobble, a disc, its beds faint on its rim",
+      "seed": 8101,
+      "thrown": true,
+      "wide_m": 0.4,
+      "loose": [
+        {
+          "long_m": 0.3,
+          "worn": {
+            "wide": [0.74, 0.78],
+            "thick": [0.26, 0.29],
+            "sides": [7, 8],
+            "even": 28,
+            "lean": [0.1, 0.45],
+            "round": [6.0, 7.0],
+            "crown": 0.17,
+            "uneven": 0.035
+          }
+        }
+      ]
+    },
+    {
+      "name": "cobble_heap",
+      "is": "seven worn cobbles of 15 to 50 cm at rest against one another",
+      "seed": 8211,
+      "wide_m": 1.2,
+      "most_triangles": 36000,
+      "edge": { "reach": 0.007, "far": 0.01 },
+      "weather": { "rim": { "deep_m": 0.0 } },
+      "loose": [
+        {
+          "heaped": {
+            "sizes_m": [0.47, 0.39, 0.33, 0.29, 0.23, 0.19, 0.16],
+            "tries": 8,
+            "off_ground": 2,
+            "dish_deg": 5.0,
+            "grip": 0.6,
+            "sink_m": 0.05,
+            "wide": [0.68, 0.9],
+            "thick": [0.42, 0.62],
+            "sides": [6, 8],
+            "even": 18,
+            "lean": [0.15, 0.7],
+            "round": [5.0, 7.0],
+            "crown": 0.4,
+            "uneven": 0.035
+          }
+        }
+      ]
+    }
+  ]
+}

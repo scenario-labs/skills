@@ -1,0 +1,132 @@
+{
+  "doc": "A WALL OF COLUMNAR BASALT AS MASSES: each its shape, its size, its seed. The rock is rocks/columnar_basalt.json, asked by its name; no number of it is here. Words of a piece: stone_blocks.py (cols, lost, stands, above), rock_steps.py (fallen).",
+  "rock": "columnar_basalt",
+  "out": "cut/basalt_wall",
+  "most_triangles": 690000,
+  "foot_m": 3.0,
+  "pieces": [
+    {
+      "name": "basalt_storey_a",
+      "most_triangles": 590000,
+      "is": "A colonnade under its entablature, which fans to both sides; stumps of the front row at its foot",
+      "wide_m": 30.0,
+      "high_m": 34.0,
+      "seed": 7101,
+      "cols": [
+        [9.0, -0.4, 1.0],
+        [12.0, 0.5, 0.0],
+        [9.0, -0.6, 2.5]
+      ],
+      "stands": [
+        [-9.0, 6.0, 5.0, 1.6],
+        [-4.5, 2.5, 2.6, 1.3],
+        [9.5, 7.0, 7.5, 1.5],
+        [12.0, 5.0, 3.6, 2.8]
+      ]
+    },
+    {
+      "name": "basalt_storey_b",
+      "most_triangles": 590000,
+      "is": "A bundle fell out from under its roof: the fresh columns stand at the back, a few hang from the roof, stumps are left before them",
+      "wide_m": 30.0,
+      "high_m": 34.0,
+      "seed": 7202,
+      "cols": [
+        [10.0, 0.0, 2.5],
+        [9.0, 0.2, 0.0],
+        [11.0, -0.5, 1.0]
+      ],
+      "lost": [[1.0, 8.5, 2.2, 20.5, 2.6]],
+      "stands": [
+        [-11.0, 5.0, 6.5, 1.7],
+        [11.0, 6.0, 4.0, 2.0]
+      ]
+    },
+    {
+      "name": "basalt_heap_a",
+      "is": "The bundle that fell: its own drums, five to seven sides, lying every way",
+      "heap": true,
+      "seed": 7303,
+      "from": "basalt_storey_b",
+      "hollow": 1,
+      "took": 0.5,
+      "wide_m": 18.0,
+      "most_triangles": 285000,
+      "fallen": {
+        "fans": [
+          [-6.0, 4.5],
+          [-2.8, 7.5],
+          [0.6, 9.0],
+          [3.8, 7.0],
+          [6.8, 4.0]
+        ],
+        "cover_m": 0.4,
+        "sizes_m": [
+          [1.6, 3.0, 0, -1],
+          [1.8, 3.2, 24, 0.05],
+          [1.1, 2.2, 90, 0.3],
+          [0.6, 1.2, 150, 0.5],
+          [0.28, 0.6, 260, 0.7]
+        ],
+        "sink_m": 0.15,
+        "fresh": 0.5
+      }
+    },
+    {
+      "name": "basalt_loose_a",
+      "is": "One drum, sown any way up",
+      "seed": 7403,
+      "thrown": true,
+      "wide_m": 1.6,
+      "most_triangles": 20000,
+      "loose": [{ "block_m": 1.15, "old": 0.0, "fresh": 0.3 }]
+    },
+    {
+      "name": "column_piece",
+      "is": "A length of a column that fell and broke: one end its clean hollow joint, the other torn",
+      "seed": 7511,
+      "thrown": true,
+      "wide_m": 1.4,
+      "most_triangles": 24000,
+      "edge": { "reach": 0.014, "far": 0.02 },
+      "weather": { "facets": [{ "size": 0.5, "deep": 0.006, "least": 0.3 }] },
+      "breaks": {
+        "round_m": 0.012,
+        "rounds": [
+          {
+            "size_m": [0.07, 0.2],
+            "per_100m2": 150,
+            "old": 0.6,
+            "apart": 0.8,
+            "even": 0.0,
+            "kinds": { "block": 0.2, "chip": 0.8 }
+          },
+          {
+            "size_m": [0.03, 0.07],
+            "per_100m2": 350,
+            "old": 0.5,
+            "apart": 0.6,
+            "even": 0.0,
+            "kinds": { "chip": 1.0 }
+          }
+        ]
+      },
+      "loose": [
+        {
+          "long_m": 1.4,
+          "fresh": 0.0,
+          "column": {
+            "wide_m": 0.54,
+            "sides": 6,
+            "even": 0.55,
+            "cup": 0.085,
+            "torn_deg": [16, 38],
+            "band_m": [0.03, 0.15],
+            "band_deep_m": 0.0016,
+            "wavy": 0.03
+          }
+        }
+      ]
+    }
+  ]
+}

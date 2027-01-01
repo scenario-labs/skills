@@ -1,0 +1,462 @@
+{
+  "doc": "THE PHYSICS OF EACH ROCK, true anywhere. Orders of size; what each says and where it was read: the sheets. planes: along what it breaks. stands_deg: slope of a face, least and most. tension_kpa: what the jointed mass bears in tension, an assumption by which a bed's lean is bounded. block_m: what falls, least and most side. edge_cm: radius of an edge. foot_deg: slope of its heap. never: what gives a false rock away. no_form: what it cannot stand as. arch: how this rock bridges an opening (arch_plan.py): its kind, the rock its key wants (span / crown, and a least), the widest asked of it, joints_m how far apart its upright joints stand; assumptions, but for the 88 m of a sandstone arch 1.8 m thick, which is measured.",
+  "wears": {
+    "sea": "notch at the tide, clean foot, caves and inlets on close joints, arch, stack",
+    "river": "undercut outer bank, polished bed, round stones",
+    "glacier": "smooth upstream, torn off downstream, trough, bars, lone boulders",
+    "frost": "splinters, cones under couloirs",
+    "spring": "alcove or cave over a tight bed, wet line, plants",
+    "men": "benches, tool lines, ramps, waste tipped in tongues",
+    "fire": "baked skin near lava, melted drips toward the blast",
+    "wind": "rounded, pitted, sand at the foot"
+  },
+  "forms": {
+    "wall": "a face",
+    "steps": "faces and benches",
+    "hollow": "leans over its own foot",
+    "alcove": "a shallow cave under an arching roof",
+    "notch": "cut at the water's level",
+    "arch": "through a wall, up to 15 m wide",
+    "arch_wide": "over 15 m",
+    "stack": "a tower left alone",
+    "gorge": "two walls that answer each other",
+    "gully": "a joint opened by water",
+    "cave": "a room within",
+    "tube": "a lava tunnel, its trench",
+    "butte": "a table on its slopes",
+    "pit": "dug by men",
+    "bank": "a low face of soft ground",
+    "slab": "a smooth face that leans back",
+    "crest": "a sharp ridge seen from both sides",
+    "bars": "steps of hard rock across a valley",
+    "front": "the end of a flow or of a glacier",
+    "dune": "sand",
+    "heap": "what fell",
+    "shelf": "a level walked at the foot or on the side of a wall"
+  },
+  "rocks": {
+    "slate": {
+      "is": "splits in thin sheets in one steep direction",
+      "planes": [
+        "cleavage: 2 mm to 5 cm, one direction for a whole country",
+        "beds, folded",
+        "joints across, 0.5 to 3 m"
+      ],
+      "stands_deg": [55, 90],
+      "tension_kpa": 200,
+      "weight_kn_m3": 27,
+      "block_m": [0.1, 3],
+      "edge_cm": {
+        "fresh": 0.2,
+        "old": 2
+      },
+      "foot_deg": [32, 38],
+      "fails": [
+        "slides on the sheets when they lean to the void",
+        "topples when they lean into the rock",
+        "wedge between two planes"
+      ],
+      "never": [
+        "round boulders",
+        "thick square blocks",
+        "pits",
+        "cleavage turned from piece to piece"
+      ],
+      "no_form": [],
+      "arch": {
+        "kind": "leaves",
+        "dip_deg": 68,
+        "crown": 2.5,
+        "crown_least_m": 2,
+        "most_m": 14
+      }
+    },
+    "white_limestone": {
+      "is": "thick level beds, hard, washed white",
+      "planes": [
+        "beds level, 0.5 to 6 m, very unequal",
+        "two upright sets about square to one another, 1 to 8 m apart"
+      ],
+      "stands_deg": [80, 90],
+      "tension_kpa": 500,
+      "weight_kn_m3": 25,
+      "block_m": [0.3, 6],
+      "edge_cm": {
+        "fresh": 0.3,
+        "old": 6
+      },
+      "foot_deg": [33, 38],
+      "fails": [
+        "blocks and slabs along the joints once a softer bed has gone",
+        "columns that part and topple"
+      ],
+      "never": [
+        "leaves",
+        "six-sided columns",
+        "scree of flakes",
+        "red from top to foot"
+      ],
+      "no_form": [],
+      "arch": {
+        "kind": "bedded",
+        "beds_m": [0.7, 5.0],
+        "joints_m": [1.1, 8.0],
+        "crown": 8,
+        "crown_least_m": 1.5,
+        "most_m": 65
+      }
+    },
+    "grey_limestone": {
+      "is": "the same rock, old, under lichen and algae",
+      "planes": [
+        "beds level, 0.5 to 6 m, very unequal",
+        "two upright sets about square to one another, 1 to 8 m apart"
+      ],
+      "stands_deg": [75, 90],
+      "tension_kpa": 500,
+      "weight_kn_m3": 25,
+      "block_m": [0.3, 6],
+      "edge_cm": {
+        "fresh": 0.3,
+        "old": 10
+      },
+      "foot_deg": [30, 36],
+      "fails": ["as the white, seldom: most scars are old"],
+      "never": ["leaves", "six-sided columns", "fresh cream everywhere"],
+      "no_form": [],
+      "arch": {
+        "kind": "bedded",
+        "beds_m": [0.7, 5.0],
+        "joints_m": [1.1, 8.0],
+        "crown": 8,
+        "crown_least_m": 1.5,
+        "most_m": 65
+      }
+    },
+    "chalk": {
+      "is": "soft, white, crumbles before it is carved",
+      "planes": [
+        "marl seams and lines of flint, 0.5 to 2 m apart, running far",
+        "upright and steep joints"
+      ],
+      "stands_deg": [70, 90],
+      "tension_kpa": 70,
+      "weight_kn_m3": 17,
+      "block_m": [0.05, 2],
+      "edge_cm": {
+        "fresh": 1,
+        "old": 10
+      },
+      "foot_deg": [30, 37],
+      "fails": [
+        "a whole slice of the face, on a crack behind",
+        "slides on a marl seam"
+      ],
+      "never": [
+        "deep overhang",
+        "stepped roof",
+        "lasting boulders",
+        "sharp old edges"
+      ],
+      "no_form": ["hollow", "arch_wide"]
+    },
+    "reef_limestone": {
+      "is": "grew as one body: no bed",
+      "planes": ["no bed", "few wandering joints, 5 to 30 m apart"],
+      "stands_deg": [70, 90],
+      "tension_kpa": 500,
+      "weight_kn_m3": 24,
+      "block_m": [1, 12],
+      "edge_cm": {
+        "fresh": 2,
+        "old": 20
+      },
+      "foot_deg": [30, 38],
+      "fails": ["the visor over a notch comes down as one lump"],
+      "never": ["a level line across it", "slabs", "small scree"],
+      "no_form": [],
+      "arch": {
+        "kind": "massive",
+        "crown": 8,
+        "crown_least_m": 2,
+        "most_m": 45
+      }
+    },
+    "granite": {
+      "is": "crystals, three sets of joints, worn grain by grain",
+      "planes": [
+        "two upright sets, 2 to 5 m apart",
+        "sheets that follow the ground, centimetres apart at the surface, metres below"
+      ],
+      "stands_deg": [45, 90],
+      "tension_kpa": 800,
+      "weight_kn_m3": 26,
+      "block_m": [0.5, 8],
+      "edge_cm": {
+        "fresh": 0.5,
+        "old": 40
+      },
+      "foot_deg": [33, 38],
+      "fails": [
+        "slabs along the sheets",
+        "cubes, then eggs",
+        "topples of towers"
+      ],
+      "never": [
+        "beds",
+        "thin leaves",
+        "small angular scree",
+        "sharp old edges"
+      ],
+      "no_form": [],
+      "arch": {
+        "kind": "blocks",
+        "slab_m": 3.0,
+        "crown": 5,
+        "crown_least_m": 1.2,
+        "most_m": 16
+      }
+    },
+    "red_beds": {
+      "is": "hard sandstone and soft shale, one over another",
+      "planes": [
+        "beds level, hard 5 to 60 m, soft 3 to 30 m, all unequal",
+        "upright joints 3 to 50 m apart in the sandstone",
+        "cross-beds at 20 to 30 degrees inside a bed: relief, never a break"
+      ],
+      "stands_deg": [30, 90],
+      "tension_kpa": 400,
+      "weight_kn_m3": 23,
+      "block_m": [0.5, 12],
+      "edge_cm": {
+        "fresh": 1,
+        "old": 30
+      },
+      "foot_deg": [30, 37],
+      "fails": [
+        "the soft bed goes, the hard one falls in slabs at the next joint",
+        "shells that leave arches above an alcove"
+      ],
+      "never": [
+        "stripes of one width",
+        "a bench at a random height",
+        "a bed at two levels with no fault",
+        "a heap of the wrong bed's colour"
+      ],
+      "no_form": [],
+      "arch": {
+        "kind": "massive",
+        "crown": 30,
+        "crown_least_m": 1.5,
+        "most_m": 90
+      }
+    },
+    "iron_rock": {
+      "is": "a body of ore at the contact of granite and limestone",
+      "planes": ["joints every way, 0.3 to 2 m"],
+      "stands_deg": [55, 85],
+      "tension_kpa": 500,
+      "weight_kn_m3": 38,
+      "block_m": [0.2, 2],
+      "edge_cm": {
+        "fresh": 1,
+        "old": 8
+      },
+      "foot_deg": [34, 38],
+      "fails": ["blocks along the joints", "benches cut by men"],
+      "never": ["beds", "one red everywhere", "rust above the ore"],
+      "no_form": [],
+      "arch": {
+        "kind": "blocks",
+        "slab_m": 2.0,
+        "crown": 4,
+        "crown_least_m": 1.5,
+        "most_m": 10
+      }
+    },
+    "basalt_columns": {
+      "is": "a thick flow that cooled slowly and cracked in columns",
+      "planes": [
+        "columns of 5 to 7 sides, 0.3 to 2 m wide, square to the surface that cooled",
+        "cross-joints every 0.3 to 2 m",
+        "thin bent ones above"
+      ],
+      "stands_deg": [75, 90],
+      "tension_kpa": 150,
+      "weight_kn_m3": 28,
+      "block_m": [0.3, 4],
+      "edge_cm": {
+        "fresh": 0.5,
+        "old": 4
+      },
+      "foot_deg": [33, 38],
+      "fails": ["topples column by column"],
+      "never": [
+        "columns in ash",
+        "upright columns under a sloping flow",
+        "round boulders inland"
+      ],
+      "no_form": [],
+      "arch": {
+        "kind": "columns",
+        "column_m": 0.9,
+        "crown": 4,
+        "crown_least_m": 2.5,
+        "most_m": 22
+      }
+    },
+    "lava_flows": {
+      "is": "flows piled one on another, with red ash between; or one young flow",
+      "planes": [
+        "sheets of 2 to 15 m with a rubbly top and foot",
+        "red baked ash and scoria between, 0.3 to 3 m",
+        "upright dykes across all"
+      ],
+      "stands_deg": [35, 85],
+      "tension_kpa": 300,
+      "weight_kn_m3": 26,
+      "block_m": [0.2, 5],
+      "edge_cm": {
+        "fresh": 1,
+        "old": 8
+      },
+      "foot_deg": [33, 38],
+      "fails": [
+        "the ash goes, the flow above falls in blocks",
+        "a tube's roof falls in plates"
+      ],
+      "never": [
+        "a black wall with no red bed",
+        "limestone's runnels",
+        "moss on a young flow"
+      ],
+      "no_form": [],
+      "arch": {
+        "kind": "tube",
+        "crown": 6,
+        "crown_least_m": 1.2,
+        "most_m": 20
+      }
+    },
+    "ash_tuff": {
+      "is": "ash, loose or welded",
+      "planes": ["layers of each fall, following the ground", "few joints"],
+      "stands_deg": [30, 85],
+      "tension_kpa": 60,
+      "weight_kn_m3": 15,
+      "block_m": [0.05, 1],
+      "edge_cm": {
+        "fresh": 3,
+        "old": 40
+      },
+      "foot_deg": [28, 34],
+      "fails": ["flutes and cones by rain", "slices off a wet face"],
+      "never": [
+        "columns",
+        "blocks of its own that last",
+        "a tall sheer face in loose ash"
+      ],
+      "no_form": ["arch_wide"]
+    },
+    "volcanic_glass": {
+      "is": "glass: a thick flow, or sand that melted",
+      "planes": ["none: it breaks in shells"],
+      "stands_deg": [30, 80],
+      "tension_kpa": 100,
+      "weight_kn_m3": 24,
+      "block_m": [0.05, 2],
+      "edge_cm": {
+        "fresh": 0.01,
+        "old": 0.5
+      },
+      "foot_deg": [33, 38],
+      "fails": ["shells and splinters"],
+      "never": ["round edges", "beds", "joints in squares"],
+      "no_form": ["arch_wide"]
+    },
+    "ice": {
+      "is": "a glacier's front, or a fall that froze on rock",
+      "planes": [
+        "layers of years, bent",
+        "bands of dirt",
+        "crevasses across the flow near a front"
+      ],
+      "stands_deg": [60, 90],
+      "tension_kpa": 150,
+      "weight_kn_m3": 9,
+      "block_m": [0.3, 8],
+      "edge_cm": {
+        "fresh": 0.3,
+        "old": 15
+      },
+      "foot_deg": [30, 37],
+      "fails": ["towers and slabs fall forward and leave a blue face"],
+      "never": [
+        "a free wall over 50 m with no rock behind",
+        "squares",
+        "moss",
+        "an edge sharp for years"
+      ],
+      "no_form": [],
+      "arch": {
+        "kind": "melted",
+        "crown": 3,
+        "crown_least_m": 2,
+        "most_m": 25
+      }
+    },
+    "clay_till": {
+      "is": "clay, with stones where ice left it",
+      "planes": ["none that hold", "layers of sand that let water out"],
+      "stands_deg": [15, 75],
+      "tension_kpa": 0,
+      "weight_kn_m3": 20,
+      "block_m": [0.02, 1.5],
+      "edge_cm": {
+        "fresh": 3,
+        "old": 100
+      },
+      "foot_deg": [10, 25],
+      "fails": ["slumps in spoons", "runs as mud"],
+      "never": [
+        "overhang",
+        "sharp block",
+        "clean joint",
+        "sheer wall over 10 m"
+      ],
+      "no_form": ["hollow", "arch", "arch_wide", "stack", "cave"]
+    },
+    "peat_mud": {
+      "is": "peat, marsh mud",
+      "planes": ["none; roots hold the top"],
+      "stands_deg": [15, 90],
+      "tension_kpa": 10,
+      "weight_kn_m3": 11,
+      "block_m": [0.1, 1.5],
+      "edge_cm": {
+        "fresh": 3,
+        "old": 30
+      },
+      "foot_deg": [5, 20],
+      "fails": ["blocks and rafts that slide whole", "spoons in mud"],
+      "never": ["over 3 m", "a stone's edge"],
+      "no_form": ["hollow", "arch", "arch_wide", "stack", "cave"]
+    },
+    "sand": {
+      "is": "dunes, bars, banks",
+      "planes": ["none"],
+      "stands_deg": [10, 34],
+      "tension_kpa": 0,
+      "weight_kn_m3": 16,
+      "block_m": [0, 0],
+      "edge_cm": {
+        "fresh": 50,
+        "old": 200
+      },
+      "foot_deg": [30, 34],
+      "fails": ["runs"],
+      "never": ["a crack", "a sheer face that lasts"],
+      "no_form": ["hollow", "arch", "arch_wide", "stack", "cave", "wall"]
+    }
+  }
+}

@@ -1,0 +1,67 @@
+{
+  "doc": "A dark granite, a cold country's: the grey granite's own photographs, told darker. Mica and hornblende make it dark, white feldspar keeps its grain; a break of this winter is twice as pale as an old face; rust bleeds where water seeps; pale crusts on what rain washes. The three colours are a DRY dark granite's, 0.12 to 0.16 of the light, a break 0.26; the film of water 0.055: wet where water comes, never everywhere.",
+  "name": "dark_granite",
+  "photographs": {
+    "wall": "granite_blank",
+    "fracture": "granite_fracture",
+    "skin": "granite_grain"
+  },
+  "take_out": {
+    "fracture_px": 60
+  },
+  "life": {
+    "shells": false
+  },
+  "surface": {
+    "tile_m": 1.5,
+    "roughness": [0.6, 1.0],
+    "broad": {
+      "calm": 0.8,
+      "runs": 2.2,
+      "veil": 0.15,
+      "normal": 0.8
+    },
+    "living": {
+      "age": 0.55,
+      "age_spread": 1.0,
+      "bed_tone": 0.0,
+      "iron": 1.1,
+      "honey": 0.45,
+      "honey_tint": [1.7, 1.05, 0.6],
+      "film": 0.8,
+      "film_colour": [0.055, 0.056, 0.057],
+      "algae": 0.12,
+      "chroma": 0.7,
+      "fresh_colour": [0.26, 0.255, 0.248],
+      "washed_colour": [0.162, 0.16, 0.157],
+      "old_colour": [0.12, 0.121, 0.118],
+      "skin_contrast": 1.15,
+      "skin_normal": 0.6,
+      "fracture": 0.8,
+      "fracture_normal": 1.0,
+      "fracture_m": 2.5
+    }
+  },
+  "look": {
+    "sea_level_m": -100.0,
+    "tone_strength": 0.55,
+    "blotch_m": 7.0,
+    "blotch_wide": 3.3,
+    "lichen_gather": 1.5,
+    "lichen_grain": 0.3,
+    "band_ragged_m": 1.6,
+    "wet_tone": 0.4,
+    "wet_roughness": 0.3,
+    "strata_dip": [0.0, 0.0],
+    "top_from_m": 4.0,
+    "top_amount": 0.3,
+    "top_colour": [0.05, 0.055, 0.035],
+    "lichen_from_m": 2.0,
+    "lichen_to_m": 2000.0,
+    "lichen_amount": 0.035,
+    "lichen_colour": [0.42, 0.25, 0.03],
+    "pale_lichen_amount": 0.17,
+    "pale_lichen_colour": [0.2, 0.215, 0.19],
+    "pale_lichen_from_m": 2.0
+  }
+}

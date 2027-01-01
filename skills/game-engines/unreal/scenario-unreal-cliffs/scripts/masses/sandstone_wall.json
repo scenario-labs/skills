@@ -1,0 +1,512 @@
+{
+  "doc": "A WALL OF MASSIVE SANDSTONE, ONE BED OF 60 m, AS MASSES. The running wall: eight pairs of calm faces between joints, of unequal widths and depths, with nothing the eye remembers (no arch, no stub, no hollow: seen twice it is known again). Four EVENTS, each laid once and where its cause is (wall_line.py, \"forms\"): the arches, the pillars, the prow, the alcove, the last and the pillars with what fell from them. A pair is a head half (on_bed: no foot) that stands on its foot half (ladder_from_m: its beds go on from 30 m under the head); the two share bed_seed, wide_m, cols, shells_at and stubs_at, and are one wall. The rock is rocks/massive_sandstone.json, asked by its name; no number of it is here. shells_at: the scars of this piece, [middle, crown in metres under the bed's head, its width, how many arches one in the other, its own words]. stubs_at: [middle, width, how far out, height as a share of the bed, turned by]. Words of a piece: stone_shells.py (one_bed, hollows).",
+  "rock": "massive_sandstone",
+  "out": "cut/sandstone_wall",
+  "most_triangles": 735000,
+  "foot_m": 3.0,
+  "pieces": [
+    {
+      "name": "sandstone_wall_a_high",
+      "is": "One wide face, and a narrower one set back from it. Its head half: no foot.",
+      "wide_m": 31.0,
+      "high_m": 30.0,
+      "bed_seed": 2111,
+      "bed_m": 60.0,
+      "cols": [
+        [19.5, -0.4, 0, { "yaw": -3, "right": [62, 0.12] }],
+        [11.5, 2.2, 0.9, { "yaw": 5 }]
+      ],
+      "shells": { "per_100m2": 0.05, "span_m": [3.0, 6.5], "nested": 0.4 },
+      "stubs_at": [],
+      "seed": 2111,
+      "on_bed": true
+    },
+    {
+      "name": "sandstone_wall_a_low",
+      "is": "One wide face, and a narrower one set back from it. Its foot half.",
+      "wide_m": 31.0,
+      "high_m": 30.0,
+      "bed_seed": 2111,
+      "bed_m": 60.0,
+      "cols": [
+        [19.5, -0.4, 0, { "yaw": -3, "right": [62, 0.12] }],
+        [11.5, 2.2, 0.9, { "yaw": 5 }]
+      ],
+      "shells": { "per_100m2": 0.05, "span_m": [3.0, 6.5], "nested": 0.4 },
+      "stubs_at": [],
+      "seed": 2112,
+      "ladder_from_m": 30.0
+    },
+    {
+      "name": "sandstone_wall_b_high",
+      "is": "Three faces, the middle one in front. Its head half: no foot.",
+      "wide_m": 27.0,
+      "high_m": 30.0,
+      "bed_seed": 2221,
+      "bed_m": 60.0,
+      "cols": [
+        [6.5, 1.6, 1.2, { "yaw": -6 }],
+        [12.5, -1.1, 0, { "yaw": 2, "left": [58, 0.2], "right": [66, 0.16] }],
+        [8.0, 1.0, 0.5, { "yaw": 9 }]
+      ],
+      "shells": { "per_100m2": 0.05, "span_m": [3.0, 6.5], "nested": 0.4 },
+      "stubs_at": [],
+      "seed": 2221,
+      "on_bed": true
+    },
+    {
+      "name": "sandstone_wall_b_low",
+      "is": "Three faces, the middle one in front. Its foot half.",
+      "wide_m": 27.0,
+      "high_m": 30.0,
+      "bed_seed": 2221,
+      "bed_m": 60.0,
+      "cols": [
+        [6.5, 1.6, 1.2, { "yaw": -6 }],
+        [12.5, -1.1, 0, { "yaw": 2, "left": [58, 0.2], "right": [66, 0.16] }],
+        [8.0, 1.0, 0.5, { "yaw": 9 }]
+      ],
+      "shells": { "per_100m2": 0.05, "span_m": [3.0, 6.5], "nested": 0.4 },
+      "stubs_at": [],
+      "seed": 2222,
+      "ladder_from_m": 30.0
+    },
+    {
+      "name": "sandstone_wall_c_high",
+      "is": "A narrow prism far in between two wide faces. Its head half: no foot.",
+      "wide_m": 34.0,
+      "high_m": 30.0,
+      "bed_seed": 2333,
+      "bed_m": 60.0,
+      "cols": [
+        [11.5, -0.6, 0.6, { "yaw": -7, "right": [52, 0.22] }],
+        [5.5, 3.4, 1.8, { "yaw": 3 }],
+        [17.0, 0.2, 0, { "yaw": 4, "left": [64, 0.1] }]
+      ],
+      "shells": { "per_100m2": 0.05, "span_m": [3.0, 6.5], "nested": 0.4 },
+      "stubs_at": [],
+      "seed": 2333,
+      "on_bed": true
+    },
+    {
+      "name": "sandstone_wall_c_low",
+      "is": "A narrow prism far in between two wide faces. Its foot half.",
+      "wide_m": 34.0,
+      "high_m": 30.0,
+      "bed_seed": 2333,
+      "bed_m": 60.0,
+      "cols": [
+        [11.5, -0.6, 0.6, { "yaw": -7, "right": [52, 0.22] }],
+        [5.5, 3.4, 1.8, { "yaw": 3 }],
+        [17.0, 0.2, 0, { "yaw": 4, "left": [64, 0.1] }]
+      ],
+      "shells": { "per_100m2": 0.05, "span_m": [3.0, 6.5], "nested": 0.4 },
+      "stubs_at": [],
+      "seed": 2334,
+      "ladder_from_m": 30.0
+    },
+    {
+      "name": "sandstone_wall_d_high",
+      "is": "Two faces that turn from each other. Its head half: no foot.",
+      "wide_m": 25.0,
+      "high_m": 30.0,
+      "bed_seed": 2447,
+      "bed_m": 60.0,
+      "cols": [
+        [14.0, 0.3, 0, { "yaw": -8 }],
+        [11.0, -0.5, 1.4, { "yaw": 9, "left": [60, 0.18] }]
+      ],
+      "shells": { "per_100m2": 0.05, "span_m": [3.0, 6.5], "nested": 0.4 },
+      "stubs_at": [],
+      "seed": 2447,
+      "on_bed": true
+    },
+    {
+      "name": "sandstone_wall_d_low",
+      "is": "Two faces that turn from each other. Its foot half.",
+      "wide_m": 25.0,
+      "high_m": 30.0,
+      "bed_seed": 2447,
+      "bed_m": 60.0,
+      "cols": [
+        [14.0, 0.3, 0, { "yaw": -8 }],
+        [11.0, -0.5, 1.4, { "yaw": 9, "left": [60, 0.18] }]
+      ],
+      "shells": { "per_100m2": 0.05, "span_m": [3.0, 6.5], "nested": 0.4 },
+      "stubs_at": [],
+      "seed": 2448,
+      "ladder_from_m": 30.0
+    },
+    {
+      "name": "sandstone_wall_e_high",
+      "is": "Four faces of unequal widths, one of them narrow. Its head half: no foot.",
+      "wide_m": 31.0,
+      "high_m": 30.0,
+      "bed_seed": 2557,
+      "bed_m": 60.0,
+      "cols": [
+        [5.0, 0.4, 2.0, { "yaw": -10 }],
+        [9.5, -1.6, 0, { "yaw": -2, "left": [56, 0.2] }],
+        [3.6, 2.0, 0.7],
+        [12.9, 0.1, 0.4, { "yaw": 6 }]
+      ],
+      "shells": { "per_100m2": 0.05, "span_m": [3.0, 6.5], "nested": 0.4 },
+      "stubs_at": [],
+      "seed": 2557,
+      "on_bed": true
+    },
+    {
+      "name": "sandstone_wall_e_low",
+      "is": "Four faces of unequal widths, one of them narrow. Its foot half.",
+      "wide_m": 31.0,
+      "high_m": 30.0,
+      "bed_seed": 2557,
+      "bed_m": 60.0,
+      "cols": [
+        [5.0, 0.4, 2.0, { "yaw": -10 }],
+        [9.5, -1.6, 0, { "yaw": -2, "left": [56, 0.2] }],
+        [3.6, 2.0, 0.7],
+        [12.9, 0.1, 0.4, { "yaw": 6 }]
+      ],
+      "shells": { "per_100m2": 0.05, "span_m": [3.0, 6.5], "nested": 0.4 },
+      "stubs_at": [],
+      "seed": 2558,
+      "ladder_from_m": 30.0
+    },
+    {
+      "name": "sandstone_wall_f_high",
+      "is": "Two wide faces near flush, a tight joint between them. Its head half: no foot.",
+      "wide_m": 33.0,
+      "high_m": 30.0,
+      "bed_seed": 2677,
+      "bed_m": 60.0,
+      "cols": [
+        [15.0, 0.0, 0, { "yaw": -2 }],
+        [18.0, 0.7, 0.5, { "yaw": 3 }]
+      ],
+      "shells": { "per_100m2": 0.05, "span_m": [3.0, 6.5], "nested": 0.4 },
+      "stubs_at": [],
+      "seed": 2677,
+      "on_bed": true
+    },
+    {
+      "name": "sandstone_wall_f_low",
+      "is": "Two wide faces near flush, a tight joint between them. Its foot half.",
+      "wide_m": 33.0,
+      "high_m": 30.0,
+      "bed_seed": 2677,
+      "bed_m": 60.0,
+      "cols": [
+        [15.0, 0.0, 0, { "yaw": -2 }],
+        [18.0, 0.7, 0.5, { "yaw": 3 }]
+      ],
+      "shells": { "per_100m2": 0.05, "span_m": [3.0, 6.5], "nested": 0.4 },
+      "stubs_at": [],
+      "seed": 2678,
+      "ladder_from_m": 30.0
+    },
+    {
+      "name": "sandstone_wall_g_high",
+      "is": "Three faces that go back one after the other. Its head half: no foot.",
+      "wide_m": 29.0,
+      "high_m": 30.0,
+      "bed_seed": 2789,
+      "bed_m": 60.0,
+      "cols": [
+        [8.5, -1.9, 0, { "yaw": -4, "right": [63, 0.2] }],
+        [9.0, 0.4, 0.8, { "yaw": 2, "right": [55, 0.18] }],
+        [11.5, 2.6, 1.6, { "yaw": -1 }]
+      ],
+      "shells": { "per_100m2": 0.05, "span_m": [3.0, 6.5], "nested": 0.4 },
+      "stubs_at": [],
+      "seed": 2789,
+      "on_bed": true
+    },
+    {
+      "name": "sandstone_wall_g_low",
+      "is": "Three faces that go back one after the other. Its foot half.",
+      "wide_m": 29.0,
+      "high_m": 30.0,
+      "bed_seed": 2789,
+      "bed_m": 60.0,
+      "cols": [
+        [8.5, -1.9, 0, { "yaw": -4, "right": [63, 0.2] }],
+        [9.0, 0.4, 0.8, { "yaw": 2, "right": [55, 0.18] }],
+        [11.5, 2.6, 1.6, { "yaw": -1 }]
+      ],
+      "shells": { "per_100m2": 0.05, "span_m": [3.0, 6.5], "nested": 0.4 },
+      "stubs_at": [],
+      "seed": 2790,
+      "ladder_from_m": 30.0
+    },
+    {
+      "name": "sandstone_wall_h_high",
+      "is": "One calm face over near all its width, a broken side. Its head half: no foot.",
+      "wide_m": 35.0,
+      "high_m": 30.0,
+      "bed_seed": 2903,
+      "bed_m": 60.0,
+      "cols": [
+        [23.5, -0.3, 0, { "yaw": 1, "right": [68, 0.08] }],
+        [4.8, 1.5, 2.6, { "yaw": 8 }],
+        [6.7, 2.9, 0.6, { "yaw": -6 }]
+      ],
+      "shells": { "per_100m2": 0.05, "span_m": [3.0, 6.5], "nested": 0.4 },
+      "stubs_at": [],
+      "seed": 2903,
+      "on_bed": true
+    },
+    {
+      "name": "sandstone_wall_h_low",
+      "is": "One calm face over near all its width, a broken side. Its foot half.",
+      "wide_m": 35.0,
+      "high_m": 30.0,
+      "bed_seed": 2903,
+      "bed_m": 60.0,
+      "cols": [
+        [23.5, -0.3, 0, { "yaw": 1, "right": [68, 0.08] }],
+        [4.8, 1.5, 2.6, { "yaw": 8 }],
+        [6.7, 2.9, 0.6, { "yaw": -6 }]
+      ],
+      "shells": { "per_100m2": 0.05, "span_m": [3.0, 6.5], "nested": 0.4 },
+      "stubs_at": [],
+      "seed": 2904,
+      "ladder_from_m": 30.0
+    },
+    {
+      "name": "sandstone_arches_high",
+      "is": "EVENT. Great arches one in the other on a wide face, a broken prism on each side. Its head half: no foot.",
+      "wide_m": 30.0,
+      "high_m": 30.0,
+      "bed_seed": 1311,
+      "bed_m": 60.0,
+      "cols": [
+        [5.4, -1.8, 2.8, { "yaw": -9, "right": [58, 0.35] }],
+        [16.6, 1.4, 0, { "yaw": 3 }],
+        [8.0, -1.2, 1.2, { "yaw": 10, "left": [48, 0.25], "right": [60, 0.3] }]
+      ],
+      "shells": { "per_100m2": 0.06 },
+      "shells_at": [[-1.6, 26.0, 13.5, 3, { "legs_m": 36.0 }]],
+      "stubs_at": [
+        [-9.6, 5.6, 2.6, 0.34, 12],
+        [6.6, 4.6, 2.4, 0.17, -14]
+      ],
+      "seed": 1311,
+      "on_bed": true
+    },
+    {
+      "name": "sandstone_arches_low",
+      "is": "EVENT. Great arches one in the other on a wide face, a broken prism on each side. Its foot half.",
+      "wide_m": 30.0,
+      "high_m": 30.0,
+      "bed_seed": 1311,
+      "bed_m": 60.0,
+      "cols": [
+        [5.4, -1.8, 2.8, { "yaw": -9, "right": [58, 0.35] }],
+        [16.6, 1.4, 0, { "yaw": 3 }],
+        [8.0, -1.2, 1.2, { "yaw": 10, "left": [48, 0.25], "right": [60, 0.3] }]
+      ],
+      "shells": { "per_100m2": 0.06 },
+      "shells_at": [[-1.6, 26.0, 13.5, 3, { "legs_m": 36.0 }]],
+      "stubs_at": [
+        [-9.6, 5.6, 2.6, 0.34, 12],
+        [6.6, 4.6, 2.4, 0.17, -14]
+      ],
+      "seed": 1312,
+      "ladder_from_m": 30.0
+    },
+    {
+      "name": "sandstone_pillars_high",
+      "is": "EVENT. Two pillars before their wall, a chimney open from foot to head. Its head half: no foot.",
+      "wide_m": 30.0,
+      "high_m": 30.0,
+      "bed_seed": 1423,
+      "bed_m": 60.0,
+      "cols": [
+        [7.0, 0.6, 0, { "yaw": -5 }],
+        [
+          5.2,
+          -2.6,
+          1.9,
+          { "yaw": -12, "left": [50, 0.35], "right": [62, 0.3] }
+        ],
+        [1.6, 4.6, 0],
+        [9.2, -0.4, 0.5, { "yaw": 8, "left": [45, 0.2] }],
+        [7.0, -2.2, 2.6, { "yaw": 11, "left": [56, 0.4] }]
+      ],
+      "shells": { "per_100m2": 0.05 },
+      "stubs_at": [
+        [-9.4, 5.8, 3.0, 0.4, 14],
+        [3.2, 6.4, 2.9, 0.27, -12]
+      ],
+      "seed": 1423,
+      "on_bed": true
+    },
+    {
+      "name": "sandstone_pillars_low",
+      "is": "EVENT. Two pillars before their wall, a chimney open from foot to head. Its foot half.",
+      "wide_m": 30.0,
+      "high_m": 30.0,
+      "bed_seed": 1423,
+      "bed_m": 60.0,
+      "cols": [
+        [7.0, 0.6, 0, { "yaw": -5 }],
+        [
+          5.2,
+          -2.6,
+          1.9,
+          { "yaw": -12, "left": [50, 0.35], "right": [62, 0.3] }
+        ],
+        [1.6, 4.6, 0],
+        [9.2, -0.4, 0.5, { "yaw": 8, "left": [45, 0.2] }],
+        [7.0, -2.2, 2.6, { "yaw": 11, "left": [56, 0.4] }]
+      ],
+      "shells": { "per_100m2": 0.05 },
+      "stubs_at": [
+        [-9.4, 5.8, 3.0, 0.4, 14],
+        [3.2, 6.4, 2.9, 0.27, -12]
+      ],
+      "seed": 1424,
+      "ladder_from_m": 30.0
+    },
+    {
+      "name": "sandstone_prow_high",
+      "is": "EVENT. A prow between two bays, a great prism broken at half its height beside it. Its head half: no foot.",
+      "wide_m": 30.5,
+      "high_m": 30.0,
+      "bed_seed": 1669,
+      "bed_m": 60.0,
+      "cols": [
+        [9.5, 2.2, 1.8, { "yaw": -7 }],
+        [12.0, -2.4, 0, { "yaw": 4, "left": [42, 0.35], "right": [60, 0.3] }],
+        [9.0, 0.7, 3.4, { "yaw": -10 }]
+      ],
+      "stubs_at": [
+        [-9.2, 7.0, 2.8, 0.45, -10],
+        [9.6, 5.4, 2.6, 0.27, 14]
+      ],
+      "seed": 1669,
+      "on_bed": true
+    },
+    {
+      "name": "sandstone_prow_low",
+      "is": "EVENT. A prow between two bays, a great prism broken at half its height beside it. Its foot half.",
+      "wide_m": 30.5,
+      "high_m": 30.0,
+      "bed_seed": 1669,
+      "bed_m": 60.0,
+      "cols": [
+        [9.5, 2.2, 1.8, { "yaw": -7 }],
+        [12.0, -2.4, 0, { "yaw": 4, "left": [42, 0.35], "right": [60, 0.3] }],
+        [9.0, 0.7, 3.4, { "yaw": -10 }]
+      ],
+      "stubs_at": [
+        [-9.2, 7.0, 2.8, 0.45, -10],
+        [9.6, 5.4, 2.6, 0.27, 14]
+      ],
+      "seed": 1670,
+      "ladder_from_m": 30.0
+    },
+    {
+      "name": "sandstone_alcove_high",
+      "is": "EVENT. The alcove: a spring under a low of the rim, over a tight bed. Its head half: no foot.",
+      "wide_m": 36.0,
+      "high_m": 30.0,
+      "bed_seed": 1783,
+      "bed_m": 60.0,
+      "cols": [
+        [7.0, -1.4, 0.8, { "yaw": -8, "right": [58, 0.3] }],
+        [14.0, 0.6, 0.4, { "yaw": 3 }],
+        [9.5, 0.95, 0, { "yaw": 1 }],
+        [5.5, -0.9, 2.6, { "yaw": 10, "left": [50, 0.3] }]
+      ],
+      "shells": { "per_100m2": 0.04 },
+      "prisms": { "chimney": 0.0 },
+      "stubs_at": [[-15.4, 4.4, 1.8, 0.3, 10]],
+      "seed": 1783,
+      "on_bed": true
+    },
+    {
+      "name": "sandstone_alcove_low",
+      "is": "EVENT. The alcove: a spring under a low of the rim, over a tight bed. Its foot half.",
+      "wide_m": 36.0,
+      "high_m": 30.0,
+      "bed_seed": 1783,
+      "bed_m": 60.0,
+      "cols": [
+        [7.0, -1.4, 0.8, { "yaw": -8, "right": [58, 0.3] }],
+        [14.0, 0.6, 0.4, { "yaw": 3 }],
+        [9.5, 0.95, 0, { "yaw": 1 }],
+        [5.5, -0.9, 2.6, { "yaw": 10, "left": [50, 0.3] }]
+      ],
+      "shells": { "per_100m2": 0.04 },
+      "prisms": { "chimney": 0.0 },
+      "stubs_at": [[-15.4, 4.4, 1.8, 0.3, 10]],
+      "seed": 1784,
+      "ladder_from_m": 30.0,
+      "hollows": [
+        {
+          "form": "alcove",
+          "at_m": 0.0,
+          "wide_m": 21.0,
+          "high_m": 14.5,
+          "deep_m": 8.5,
+          "wet": 0.8,
+          "seep_m": 2.2
+        }
+      ]
+    },
+    {
+      "name": "sandstone_alcove_heap",
+      "is": "What fell from the alcove, less what the water took: cut sandstone_alcove_low first",
+      "heap": true,
+      "seed": 512,
+      "from": "sandstone_alcove_low",
+      "took": 0.68,
+      "carved": 0.2,
+      "most_triangles": 285000,
+      "fallen": {
+        "cover_m": 0.4,
+        "sizes_m": [
+          [3.6, 8.0, 12, -1],
+          [2.0, 3.8, 0, -1],
+          [3.4, 7.5, 14, 0.05],
+          [1.6, 3.4, 40, 0.3],
+          [0.5, 1.3, 190, 0.5]
+        ],
+        "sink_m": 0.2,
+        "fresh": 0.4
+      }
+    },
+    {
+      "name": "sandstone_pillars_heap",
+      "is": "A cone under the chimney of the pillars: three great slabs low and far, small ones high",
+      "heap": true,
+      "seed": 2219,
+      "wide_m": 18.0,
+      "carved": 0.4,
+      "most_triangles": 285000,
+      "fallen": {
+        "fans": [
+          [-6.0, 3.2],
+          [-2.4, 6.6],
+          [1.2, 7.4],
+          [4.4, 5.0],
+          [7.0, 2.8]
+        ],
+        "cover_m": 0.4,
+        "sizes_m": [
+          [2.6, 4.6, 12, -1],
+          [1.2, 2.4, 90, -1],
+          [0.8, 1.5, 0, -1],
+          [2.4, 4.2, 8, 0.0],
+          [1.1, 2.0, 40, 0.25],
+          [0.5, 1.1, 130, 0.5],
+          [0.25, 0.6, 260, 0.75]
+        ],
+        "sink_m": 0.2,
+        "fresh": 0.3
+      }
+    }
+  ]
+}

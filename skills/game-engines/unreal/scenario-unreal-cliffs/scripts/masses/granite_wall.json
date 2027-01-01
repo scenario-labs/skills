@@ -1,0 +1,109 @@
+{
+  "doc": "A WALL OF GRANITE AS MASSES: each its shape, its size, its seed. The rock is rocks/granite.json, asked by its name; no number of it is here. looks_deg: the bearing the wall looks to (180 when unsaid): its joints keep their way in the world. Words of a piece: stone_blocks.py (cols, lost, stands), rock_steps.py (fallen).",
+  "rock": "granite",
+  "out": "cut/granite_wall",
+  "most_triangles": 690000,
+  "foot_m": 3.0,
+  "pieces": [
+    {
+      "name": "granite_storey_a",
+      "is": "A great plain buttress beside a deep corner, blocks standing in the corner, a lower shoulder to the left",
+      "wide_m": 30.0,
+      "high_m": 34.0,
+      "seed": 6101,
+      "cols": [
+        [5.5, 1.8, 7.0, { "great": 1.2 }],
+        [3.5, 0.5, 3.0],
+        [11.0, -1.2, 0.0, { "great": 2.4 }],
+        [3.4, 4.6, 2.0, { "great": 1.3 }],
+        [6.6, -0.2, 1.6, { "great": 1.7 }]
+      ],
+      "stands": [[8.5, 4.0, 8.0, 1.6]]
+    },
+    {
+      "name": "granite_storey_b",
+      "is": "A broken corner: a tower went down to a joint half way up, ledges and small blocks climb beside it",
+      "wide_m": 30.0,
+      "high_m": 34.0,
+      "seed": 6202,
+      "cols": [
+        [8.0, -0.8, 0.5, { "great": 1.6 }],
+        [3.4, 3.4, 3.0],
+        [7.0, 0.8, 6.5, { "great": 1.25 }],
+        [4.6, -0.8, 2.0],
+        [7.0, 1.6, 9.0, { "great": 1.2 }]
+      ],
+      "lost": [[1.5, 6.0, 13.0, 40.0, 3.6]],
+      "stands": [[-6.0, 4.0, 5.0, 1.4]]
+    },
+    {
+      "name": "granite_tor_a",
+      "is": "A tor: great blocks left standing on a summit, worn round (\"wear\": the rock's own word)",
+      "wear": "tor",
+      "wide_m": 13.0,
+      "high_m": 9.0,
+      "seed": 6505,
+      "most_triangles": 260000,
+      "cols": [
+        [4.0, 0.8, 3.4, { "great": 1.5 }],
+        [5.2, -0.5, 0.0, { "great": 2.0 }],
+        [3.8, 0.5, 5.2, { "great": 1.4 }]
+      ],
+      "masses": {
+        "brow_m": 0.8,
+        "brow_from_m": 3.0,
+        "lean_deg": 1.0,
+        "relief_m": [0.4, 8.0],
+        "deep_m": 7.0,
+        "young": 0.0,
+        "through": 3,
+        "ends": { "apart_m": [3.0, 5.0], "out_m": [0.0, 0.9], "in_m": 0.8 },
+        "flakes": {
+          "per_100m2": 0.0,
+          "wide_m": [1.4, 6.0],
+          "thick_m": [0.06, 0.4]
+        }
+      }
+    },
+    {
+      "name": "granite_heap_a",
+      "is": "What came down from the broken corner: its own blocks, the great ones low and far",
+      "heap": true,
+      "seed": 6303,
+      "from": "granite_storey_b",
+      "hollow": 1,
+      "took": 0.7,
+      "wide_m": 19.0,
+      "most_triangles": 285000,
+      "fallen": {
+        "fans": [
+          [-6.0, 4.5],
+          [-2.8, 7.5],
+          [0.6, 9.0],
+          [3.8, 7.0],
+          [6.8, 4.0]
+        ],
+        "cover_m": 0.4,
+        "sizes_m": [
+          [2.6, 4.4, 14, -1],
+          [1.2, 2.4, 0, -1],
+          [2.2, 4.0, 14, 0.05],
+          [1.1, 2.3, 45, 0.25],
+          [0.6, 1.2, 130, 0.5],
+          [0.28, 0.65, 330, 0.7]
+        ],
+        "sink_m": 0.2,
+        "fresh": 0.45
+      }
+    },
+    {
+      "name": "granite_loose_a",
+      "is": "A block of 2.6 m, sown any way up",
+      "seed": 6404,
+      "thrown": true,
+      "wide_m": 3.0,
+      "most_triangles": 30000,
+      "loose": [{ "block_m": 2.6, "old": 0.0, "fresh": 0.2 }]
+    }
+  ]
+}

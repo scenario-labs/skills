@@ -1,0 +1,377 @@
+{
+  "doc": "WRITTEN by event_masses.py from the places' own causes: change the place or the rule, never this file. Height 0 of a piece is the floor one walks on; words: rock_steps.py (massed: roof, back, scars; loose), stone_shells.py (hollows).",
+  "rock": "white_limestone",
+  "out": "cut/white_fall",
+  "most_triangles": 750000,
+  "foot_m": 3.0,
+  "stands": {
+    "white_fall": {
+      "fallen": [
+        { "at": [44.5, -37.55], "size_m": 1.67, "turn_deg": 130.0 },
+        { "at": [43.24, -34.91], "size_m": 1.28, "turn_deg": 214.0 },
+        { "at": [43.82, -38.53], "size_m": 0.98, "turn_deg": 24.0 },
+        { "at": [43.38, -37.83], "size_m": 0.8, "turn_deg": 217.0 },
+        { "at": [44.94, -36.56], "size_m": 0.69, "turn_deg": 342.0 },
+        { "at": [45.18, -39.9], "size_m": 0.57, "turn_deg": 5.0 },
+        { "at": [44.94, -39.28], "size_m": 0.44, "turn_deg": 81.0 },
+        { "at": [45.59, -6.03], "size_m": 1.27, "turn_deg": 110.0 },
+        { "at": [44.17, -4.15], "size_m": 1.04, "turn_deg": 191.0 },
+        { "at": [45.14, -7.67], "size_m": 0.88, "turn_deg": 196.0 },
+        { "at": [45.22, -4.8], "size_m": 0.77, "turn_deg": 263.0 },
+        { "at": [45.72, -3.88], "size_m": 0.69, "turn_deg": 266.0 },
+        { "at": [44.47, -5.98], "size_m": 0.56, "turn_deg": 229.0 },
+        { "at": [44.7, -6.55], "size_m": 0.44, "turn_deg": 111.0 }
+      ],
+      "at": [51.5, -22.0, 7.04],
+      "turn_deg": 0.0,
+      "parts": ["white_fall_brow", "white_fall_basin"],
+      "floor_from_m": 4.0,
+      "lip": [
+        [50.1, -24.5, 38.25],
+        [50.1, -19.5, 38.25]
+      ],
+      "behind": {
+        "high_m": 3.51,
+        "deep_m": 4.8,
+        "bears_m": 5.2,
+        "bed_m": 7.3,
+        "floor_m": 7.04,
+        "walk": true,
+        "wide_m": 13.0,
+        "line": [
+          [52.5, -27.8, 7.04],
+          [52.5, -16.2, 7.04]
+        ]
+      },
+      "pool": {
+        "outline": [
+          [50.0, -22.0],
+          [48.79, -17.75],
+          [45.5, -14.64],
+          [41.0, -13.5],
+          [36.5, -14.64],
+          [33.21, -17.75],
+          [32.0, -22.0],
+          [33.21, -26.25],
+          [36.5, -29.36],
+          [41.0, -30.5],
+          [45.5, -29.36],
+          [48.79, -26.25]
+        ],
+        "level_m": 6.84,
+        "deep_m": 1.9
+      },
+      "clear": [
+        [55.5, -26.0],
+        [55.5, -18.0],
+        [43.5, -18.0],
+        [43.5, -26.0]
+      ],
+      "wide_m": 5.0,
+      "form": "fall"
+    },
+    "white_spring": {
+      "fallen": [
+        { "at": [4.15, -64.57], "size_m": 2.88, "turn_deg": 23.0 },
+        { "at": [2.66, -67.76], "size_m": 2.64, "turn_deg": 45.0 },
+        { "at": [6.61, -61.9], "size_m": 2.41, "turn_deg": 83.0 },
+        { "at": [5.18, -69.07], "size_m": 2.12, "turn_deg": 264.0 },
+        { "at": [6.95, -64.94], "size_m": 1.91, "turn_deg": 276.0 },
+        { "at": [6.08, -67.1], "size_m": 1.82, "turn_deg": 234.0 },
+        { "at": [2.44, -73.62], "size_m": 1.58, "turn_deg": 189.0 },
+        { "at": [4.51, -82.77], "size_m": 1.35, "turn_deg": 207.0 },
+        { "at": [2.89, -81.72], "size_m": 1.12, "turn_deg": 82.0 },
+        { "at": [4.45, -84.15], "size_m": 0.96, "turn_deg": 162.0 },
+        { "at": [5.5, -82.55], "size_m": 0.85, "turn_deg": 282.0 },
+        { "at": [5.54, -81.12], "size_m": 0.69, "turn_deg": 318.0 },
+        { "at": [5.37, -81.72], "size_m": 0.54, "turn_deg": 89.0 },
+        { "at": [4.75, -83.58], "size_m": 0.41, "turn_deg": 28.0 },
+        { "at": [15.09, -54.76], "size_m": 1.59, "turn_deg": 108.0 },
+        { "at": [14.59, -56.48], "size_m": 1.37, "turn_deg": 49.0 },
+        { "at": [13.5, -55.9], "size_m": 1.07, "turn_deg": 332.0 },
+        { "at": [12.97, -57.11], "size_m": 0.91, "turn_deg": 152.0 },
+        { "at": [12.33, -55.29], "size_m": 0.73, "turn_deg": 222.0 },
+        { "at": [13.66, -57.22], "size_m": 0.61, "turn_deg": 238.0 },
+        { "at": [14.18, -57.76], "size_m": 0.52, "turn_deg": 242.0 },
+        { "at": [14.23, -58.74], "size_m": 0.45, "turn_deg": 306.0 }
+      ],
+      "floor_from_m": -0.41,
+      "at": [12.0, -70.5, 7.8],
+      "turn_deg": -20.0,
+      "parts": ["white_spring", "white_spring_floor"],
+      "behind": {
+        "high_m": 4.1,
+        "deep_m": 4.8,
+        "bears_m": 5.2,
+        "bed_m": 7.3,
+        "wide_m": 15.0,
+        "floor_m": 7.8,
+        "walk": true
+      },
+      "m3": 124.0,
+      "form": "hollow"
+    }
+  },
+  "pieces": [
+    {
+      "name": "white_fall_brow",
+      "is": "EVENT. The head of a notch a river cut back along a joint: a lip of one bed 10 m long out over a wall gone back by 3.9 m, and the two sides of the notch; behind the water a hollow 3.5 m high under a bed of 7.3 m",
+      "wide_m": 31.0,
+      "high_m": 32.91,
+      "seed": 97856,
+      "most_triangles": 1275262,
+      "cols": [
+        [6.4, -6.03, 0, { "yaw": 13 }],
+        [3.5, -3.77, 0, { "yaw": 8 }],
+        [4.6, 2.79, 9.6, "through", { "yaw": 5 }],
+        [2.9, 2.09, 9.6, "through", { "yaw": 0 }],
+        [4.1, 1.79, 9.6, "through", { "yaw": -7 }],
+        [3.5, -3.3, 0, { "yaw": -9 }],
+        [6.0, -5.41, 0, { "yaw": -14 }]
+      ],
+      "stones": [
+        [-0.21, -0.138, -2.04, 0.0, 1.8, 4.35, -6.0, 0.019],
+        [-0.21, -0.161, 2.07, 0.51, 1.8, 2.55, -3.0, -0.004],
+        [-0.21, -0.145, 4.36, 0.13, 1.8, 2.35, -7.0, 0.026],
+        [-0.21, -0.154, 6.45, 0.0, 1.8, 3.8, -5.0, 0.012],
+        [-0.21, -0.158, 10.01, 0.23, 1.8, 2.86, -3.0, -0.005],
+        [0.144, 0.21, -1.56, 0.15, 1.8, 3.44, -3.0, -0.023],
+        [0.153, 0.21, 1.62, 0.0, 1.8, 2.74, -2.0, 0.021],
+        [0.149, 0.21, 4.12, 0.26, 1.8, 2.33, 1.0, 0.011],
+        [0.135, 0.21, 6.19, 0.0, 1.8, 4.47, -2.0, -0.003],
+        [0.157, 0.21, 10.42, 0.68, 1.8, 3.3, 2.0, -0.016]
+      ],
+      "back": [
+        [0, 0],
+        [9.6, 0],
+        [9.7, 2.0],
+        [45.0, 2.0]
+      ],
+      "roof": {
+        "under_m": 9.6,
+        "square": true,
+        "beds": [
+          [
+            0.0,
+            1.7,
+            [
+              [-0.5, -0.292, -1.43],
+              [-0.292, -0.181, -1.43],
+              [0.181, 0.3, -1.43],
+              [0.3, 0.5, -1.43]
+            ]
+          ],
+          [
+            1.7,
+            4.7,
+            [
+              [-0.5, -0.281, -1.26],
+              [-0.281, -0.158, -0.41],
+              [-0.158, 0.158, 3.45],
+              [0.158, 0.297, 0.1],
+              [0.297, 0.5, -1.25]
+            ]
+          ],
+          [
+            4.7,
+            9.6,
+            [
+              [-0.5, -0.304, -1.76],
+              [-0.304, -0.187, -1.76],
+              [-0.187, -0.025, 3.02],
+              [-0.025, 0.187, 2.37],
+              [0.187, 0.31, -1.76],
+              [0.31, 0.5, -1.76]
+            ]
+          ]
+        ]
+      },
+      "hollows": [
+        {
+          "form": "notch",
+          "at_m": 0.62,
+          "wide_m": 13.0,
+          "high_m": 3.51,
+          "deep_m": 4.8,
+          "wet": 0.7,
+          "ragged": 0.7
+        }
+      ],
+      "scars": [[0.045, 6.4, 24.5, 5.5, 1.7, 0.3]],
+      "stepped": true,
+      "mends": 11,
+      "wings": { "out_m": 5.0, "in_m": [0.55, 2.4] },
+      "worn": true,
+      "walked_m": 4.2,
+      "masses": {
+        "back_m": 8.8,
+        "deep_m": 13.8,
+        "tier_out_m": 0.2,
+        "shoulder": 0.0,
+        "hollows_100m2": 0.1,
+        "flakes_100m2": 0.1,
+        "split": 0.4
+      }
+    },
+    {
+      "name": "white_fall_basin",
+      "is": "EVENT. The basin under it: a level floor behind the water, a worn shelf on each side and a lower one in the water, the sill open; never a ring",
+      "seed": 97857,
+      "wide_m": 23.0,
+      "most_triangles": 420000,
+      "skin_to_m": 3.57,
+      "edge": { "reach_z": [-3.57, 3.0] },
+      "loose": [
+        {
+          "bed": [-3.57, -0.08],
+          "x": [-6.8, 6.4],
+          "y": [-1.1, 9.8],
+          "blocks": 4,
+          "old": 0.3,
+          "bitten": 1.0
+        },
+        {
+          "bed": [-3.57, 0.12],
+          "x": [-11.5, -8.12],
+          "y": [-5.13, -1.0],
+          "blocks": 1,
+          "old": 0.35,
+          "bitten": 1.4
+        },
+        {
+          "bed": [-3.57, -0.05],
+          "x": [-11.5, -7.31],
+          "y": [-8.11, -4.93],
+          "blocks": 1,
+          "old": 0.35,
+          "bitten": 1.4
+        },
+        {
+          "bed": [-3.57, -0.49],
+          "x": [-7.71, -5.5],
+          "y": [-7.14, -5.23],
+          "blocks": 1,
+          "old": 0.5,
+          "bitten": 1.4
+        },
+        {
+          "bed": [-3.57, 0.35],
+          "x": [-11.5, -7.26],
+          "y": [-11.61, -7.91],
+          "blocks": 1,
+          "old": 0.35,
+          "bitten": 1.4
+        },
+        {
+          "bed": [-3.57, 0.35],
+          "x": [-11.5, -7.43],
+          "y": [-12.86, -11.41],
+          "blocks": 1,
+          "old": 0.35,
+          "bitten": 1.4
+        },
+        {
+          "bed": [-3.57, 0.35],
+          "x": [7.21, 11.5],
+          "y": [-5.89, -1.0],
+          "blocks": 1,
+          "old": 0.35,
+          "bitten": 1.4
+        },
+        {
+          "bed": [-3.57, -0.72],
+          "x": [5.06, 7.61],
+          "y": [-4.19, -1.3],
+          "blocks": 1,
+          "old": 0.5,
+          "bitten": 1.4
+        },
+        {
+          "bed": [-3.57, 0.12],
+          "x": [7.18, 11.5],
+          "y": [-9.26, -5.69],
+          "blocks": 1,
+          "old": 0.35,
+          "bitten": 1.4
+        }
+      ]
+    },
+    {
+      "name": "white_spring",
+      "is": "EVENT. A shelter at a wall's foot: 15 m wide and 4.1 m high at its middle. The weak bed at its floor has gone 4.8 m in under a bed of 7.3 m; over it each bed fell less wide and less far than the one under, so its roof is a stair of soles and its ends are that roof come down",
+      "wide_m": 27.0,
+      "high_m": 30.8,
+      "seed": 24833,
+      "cols": [
+        [6.8, 0.2, 0, "through"],
+        [8.1, -0.4, 0],
+        [5.7, 0.3, 0, "through"],
+        [6.4, -0.3, 1.5]
+      ],
+      "hollows": [
+        {
+          "form": "shelter",
+          "at_m": 0.9,
+          "wide_m": 15.0,
+          "high_m": 4.1,
+          "deep_m": 4.8,
+          "wet": 0.6,
+          "stain": 0.4,
+          "ragged": 0.7
+        }
+      ],
+      "scars": [[0.1, 4.5, 24.5, 2.6, 0.9, 0.35]],
+      "stepped": true,
+      "mends": 11,
+      "wings": { "out_m": 5.0, "in_m": [0.55, 2.4] },
+      "walked_m": 0.5,
+      "masses": {
+        "back_m": 8.2,
+        "deep_m": 13.2,
+        "tier_out_m": 0.3,
+        "hollows_100m2": 0.1,
+        "flakes_100m2": 0.1,
+        "split": 0.3
+      }
+    },
+    {
+      "name": "white_spring_floor",
+      "is": "EVENT. The floor of that shelter: the head of the bed under it, and the slabs of its roof where they fell",
+      "seed": 24834,
+      "wide_m": 15.0,
+      "most_triangles": 300000,
+      "loose": [
+        {
+          "bed": [-1.7, -0.02],
+          "x": [-6.1, 7.9],
+          "y": [-1.81, 4.39],
+          "blocks": 4,
+          "old": 0.3,
+          "bitten": 1.0
+        },
+        {
+          "size": [3.51, 2.59, 0.74],
+          "at": [5.89, -1.43, 0.28],
+          "turn": 81.0,
+          "tilt": -4.0,
+          "rises": 0.0,
+          "sides": 4,
+          "breaks": 5,
+          "old": 0.24,
+          "bitten": 0.5
+        },
+        {
+          "size": [2.87, 2.24, 0.49],
+          "at": [0.61, -1.67, 0.19],
+          "turn": 78.0,
+          "tilt": 1.0,
+          "rises": 6.0,
+          "sides": 4,
+          "breaks": 5,
+          "old": 0.22,
+          "bitten": 0.5
+        }
+      ]
+    }
+  ]
+}

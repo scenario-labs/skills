@@ -1,0 +1,375 @@
+{
+  "doc": "SANDSTONE IN THICK LEVEL BEDS: every number of this rock, and nowhere else. The planes of a bedded rock (level beds, upright joints: the maker the white limestone has), the wear, the breaks and the falls of the massive sandstone: planes and wear are free of each other. Its ladder: six beds of 1.6 to 9.7 m, thin partings gone back between them, no thin bed inside a thick one, faces wide between their joints. keeps_rock: its blocks' skins are never shut across their own rock. Asked by: python hew.py bedded_sandstone <mass>.",
+  "none_past_deg": 50,
+  "relief": "grains",
+  "keeps_rock": true,
+  "dip_deg": 0.0,
+  "joints_lean_deg": 2.0,
+  "blunt": 0.0,
+  "edge_doc": "How fine its skin is cut, metres: where a hand reaches, from and to which height, over how far it grows coarse, how coarse high up and where nobody sees.",
+  "edge": {
+    "reach": 0.07,
+    "reach_z": [-0.3, 3.0],
+    "fade_m": 5.0,
+    "far": 0.125,
+    "hidden": 1.2,
+    "step": 0.36
+  },
+  "ladder_doc": "From, to (metres under the head), out, slab, share fallen.",
+  "ladder": [
+    [-4.0, 1.5, -0.4, 5.0, 0.3],
+    [1.5, 2.0, -0.9, 99, 0],
+    [2.0, 7.6, 0.15, 9.0, 0.15],
+    [7.6, 8.3, -0.8, 99, 0],
+    [8.3, 10.5, 0.8, 5.5, 0.25],
+    [10.5, 10.95, -0.45, 99, 0],
+    [10.95, 20.6, 0.0, 99, 0],
+    [20.6, 21.4, -0.75, 99, 0],
+    [21.4, 25.2, 0.9, 7.0, 0.15],
+    [25.2, 25.6, -0.35, 99, 0],
+    [25.6, 32.3, 0.05, 99, 0],
+    [32.3, 33.0, -0.75, 99, 0],
+    [33.0, 60.0, 1.1, 8.0, 0.1]
+  ],
+  "partings_doc": "The same rows: where its thick beds come apart in thin ones once weather is in them. A mass that says \"parted\" shows them, at these levels and no other.",
+  "partings": [],
+  "masses": {
+    "doc": "How deep and how wide it stands between its joints. tiers_m: the beds a column may break at, breaks: how often. joints_m: the levels a hollow or a flake may stop at. corners, slant: how the corners and the sides of a hollow stand. sliver_m: thinner than this, it fell. deep_m: how deep a mass goes behind its face. arris: a mass has lost its arris: turned by turn_deg, this share of its width in (of a width of of_m at most), its face nodding so; second: how often twice. fold: a face wider than over_m is two that meet on a line. shoulder: how often a head has lost its front. spread_m: from joint to joint, what falls from the sole of a bed. faces, rails: how a face loses slabs run by run, and how a line past asks_m is broken (the limestone's words).",
+    "tiers_m": [8.3, 21.4],
+    "breaks": 0.6,
+    "joints_m": [
+      2.0, 7.6, 8.3, 10.5, 10.95, 20.6, 21.4, 25.2, 25.6, 32.3, 33.0
+    ],
+    "hollows_100m2": 0.25,
+    "hollow_m": 4.6,
+    "hollow_deep_m": [0.35, 1.15],
+    "hollows_kept": 0.5,
+    "corners": [0.9, 0.7],
+    "slant": [0.45, 0.95],
+    "slots": 0.5,
+    "slot_m": [0.5, 1.1],
+    "scar_deep": [0.12, 0.45],
+    "sliver_m": 0.3,
+    "flakes_100m2": 0.25,
+    "tier_out_m": 0.55,
+    "shift_m": 1.3,
+    "crown_m": [4.0, 11.0],
+    "crown_gone_m": [0.0, 0.0, 1.5, 2.0, 7.6],
+    "deep_m": 10.0,
+    "back_m": 3.4,
+    "lap_m": 0.4,
+    "yaw_deg": 6.0,
+    "lean_deg": 3.0,
+    "side_lean": 0.08,
+    "side_m": 1.0,
+    "split": 0.6,
+    "shoulder": 0.4,
+    "young": 0.2,
+    "cell_m": 0.7,
+    "head_m": 0.3,
+    "arris": {
+      "turn_deg": [22, 66],
+      "in": [0.05, 0.26],
+      "of_m": 9.0,
+      "nods": [-0.14, 0.22],
+      "second": 0.5
+    },
+    "faces": {
+      "run_m": [1.2, 2.4, 4.2, 6.0],
+      "share": 0.4,
+      "in_m": [0.07, 0.42],
+      "turn_deg": 6.0,
+      "whole": 0.4,
+      "wide_m": 1.6,
+      "aslant": [0.35, 1.7]
+    },
+    "rails": {
+      "asks_m": 6.0,
+      "high_m": [0.9, 2.6],
+      "flake_m": [0.2, 0.9],
+      "beside": 2,
+      "in_m": 1.5,
+      "young": 0.35,
+      "rounds": 16
+    },
+    "fold": {
+      "over_m": 5.0,
+      "turn_deg": [6, 16],
+      "aside": 0.2,
+      "nods": [-0.05, 0.08],
+      "most_out_m": 2.4
+    },
+    "shoulder_m": [0.3, 1.6],
+    "spread_m": [4.0, 11.0],
+    "slab_m": [0.4, 0.9]
+  },
+  "fallen": {
+    "doc": "How it lies once fallen: rest_deg, the slope its heaps rest at; thick slabs, a fifth of them split in two. swell: how much more room what fell takes than what is missing.",
+    "rest_deg": 34.0,
+    "thick": [0.17, 0.3],
+    "wide": [0.45, 0.85],
+    "skew_deg": 24.0,
+    "sides": [4, 6],
+    "edge_deg": [
+      [-6.0, 10.0],
+      [0.0, 32.0]
+    ],
+    "step": [-0.3, 0.3],
+    "split": 0.2,
+    "swell": 1.35,
+    "breaks": {
+      "doc": "As the cliff's, at a stone's own size, over its own: a loose block has lost its corners by pieces of a hand to a forearm, and it is broken all round (busy: a place of the cliff's size left whole stones as if sawn).",
+      "rounds": [
+        {
+          "size_m": [0.4, 1.2],
+          "per_100m2": 90,
+          "old": 0.7,
+          "apart": 0.7,
+          "even": 0.05,
+          "kinds": { "block": 0.7, "chip": 0.3 }
+        },
+        {
+          "size_m": [0.3, 1.0],
+          "per_100m2": 110,
+          "old": 0.6,
+          "apart": 0.8,
+          "even": 1.0,
+          "edges": 0.75,
+          "calm": 0.35,
+          "kinds": { "leaf": 1.0 }
+        },
+        {
+          "size_m": [0.08, 0.3],
+          "per_100m2": 900,
+          "old": 0.4,
+          "apart": 0.55,
+          "even": 0.012,
+          "kinds": { "block": 0.35, "chip": 0.65 }
+        }
+      ],
+      "busy": [0.3, 0.5, 1.2],
+      "calm": 0.5,
+      "joints": {
+        "per_100m2": 8,
+        "long_m": [0.4, 1.4],
+        "deep_m": [0.03, 0.1],
+        "gape_m": [0.004, 0.012]
+      },
+      "relief": { "facets": 0.6 },
+      "leaf_m": [0.006, 0.022],
+      "free_m": 0.06,
+      "round_m": 0.03,
+      "hidden_m": 9.0,
+      "least_m3": 0.01
+    }
+  },
+  "breaks": {
+    "doc": "How it breaks, body by body (stone_cuts.py). rounds, the largest first: size_m from and to, how many on 100 m2, how many are old, how far apart in their own size, even: how much an even face may take (0 for a body: it leaves from an edge, a bed or an open joint; 1 for a scale, that lies on the face), kinds: block (square to its planes), chip (runs out at both ends), leaf (a scale). power: how many by size. busy: where it breaks (noise from, to, metres), calm: what a calm place keeps. deep, long, tilt_deg: a scar's own form in its size. joints_deg: the way its two upright joints look; scatter_deg. seam: the hairlines between two beds of one body. beds: how the ladder is cut (out_m: the lips before the rest; back: how many lengths are drawn back to it; wave_m: how it bends over 10, 1.7 and 0.45 m; gone: how many slots are shut). joints: cracks. leaf_m, warp, grain_m, stairs_m, crease_m: the relief of a break. fine_m: the edge of a cutter's triangles. round_m: how round an old edge is. set_back_m: where one scar crosses two blocks, the second takes it so much deeper: it steps at the joint. square, corner, rim, free_m, torn, oblique: how a scar leaves by a free side. relief: what is left to what moves points, the weather. short_m: breaks no longer than this are struck only within short_within_m of where one stands.",
+    "rounds": [
+      {
+        "size_m": [1.0, 3.2],
+        "per_100m2": 4.0,
+        "old": 0.6,
+        "apart": 0.8,
+        "even": 0.0,
+        "kinds": { "block": 1.0 }
+      },
+      {
+        "kinds": { "stepped": 1.0 },
+        "size_m": [0.9, 4.2],
+        "per_100m2": 7.0,
+        "tall": [0.5, 1.0],
+        "thick_m": [0.05, 0.14],
+        "many": [2, 4],
+        "low_m": 4.5,
+        "high": 0.07,
+        "old": 0.6
+      },
+      {
+        "size_m": [0.6, 2.6],
+        "per_100m2": 1.0,
+        "old": 0.5,
+        "apart": 0.8,
+        "even": 1.0,
+        "edges": 0.6,
+        "calm": 0.35,
+        "kinds": { "leaf": 1.0 }
+      },
+      {
+        "size_m": [0.36, 1.2],
+        "per_100m2": 2.0,
+        "old": 0.5,
+        "apart": 0.8,
+        "even": 1.0,
+        "edges": 0.4,
+        "calm": 0.4,
+        "kinds": { "leaf": 1.0 }
+      },
+      {
+        "size_m": [0.35, 1.1],
+        "per_100m2": 15,
+        "old": 0.4,
+        "apart": 0.5,
+        "even": 0.0,
+        "kinds": { "block": 0.6, "chip": 0.4 }
+      },
+      {
+        "size_m": [0.09, 0.35],
+        "per_100m2": 90,
+        "old": 0.15,
+        "apart": 0.55,
+        "even": 0.0,
+        "kinds": { "block": 0.37, "chip": 0.63 }
+      }
+    ],
+    "power": 2.0,
+    "busy": [0.52, 0.66, 5.5],
+    "calm": 0.12,
+    "deep": [0.12, 0.3],
+    "long": [0.8, 1.7],
+    "tilt_deg": 9.0,
+    "joints_deg": [-79.0, 6.0],
+    "scatter_deg": 10.0,
+    "seams_m": [],
+    "seam": {
+      "long_m": [2.5, 9.0],
+      "deep_m": [0.03, 0.12],
+      "gape_m": [0.006, 0.022],
+      "share": 0.4
+    },
+    "levels_m": [],
+    "leaf_m": [0.008, 0.03],
+    "warp": 0.025,
+    "grain_m": 0.004,
+    "stairs_m": [0.003, 0.01],
+    "crease_m": [0.03, 0.014],
+    "fine_m": [0.018, 0.05],
+    "round_m": 0.04,
+    "set_back_m": 0.08,
+    "fresh": [0.5, 0.95],
+    "faded": [0.05, 0.3],
+    "relief": {
+      "beds": 0.0,
+      "hairline": 0.0,
+      "cracks": 0.0,
+      "pits": 0.0,
+      "chips": 0.0,
+      "facets": 1.0,
+      "runnels": 0.0,
+      "hollows": 1.0,
+      "broad": 0.25
+    },
+    "beds": {
+      "out_m": 0.45,
+      "back": 0.45,
+      "wide": [0.35, 1.45],
+      "wave_m": [0.42, 0.2, 0.07],
+      "gone": 0.42,
+      "shift_m": 0.45,
+      "old": 0.75
+    },
+    "joints": {
+      "per_100m2": 1.2,
+      "long_m": [0.6, 3.5],
+      "deep_m": [0.05, 0.2],
+      "gape_m": [0.006, 0.02],
+      "level": 0.5
+    },
+    "edges": 0.9,
+    "tier_m": 1.5,
+    "square": 0.25,
+    "corner": [0.1, 0.42],
+    "rim": 3,
+    "free_m": 0.22,
+    "torn": 0.33,
+    "oblique": 0.17,
+    "foot": 0.22,
+    "behind_m": 5.0,
+    "hidden_m": 1.8,
+    "angle": 30,
+    "least_m3": 0.25,
+    "short_m": 0.35,
+    "short_within_m": [11.0, 15.0]
+  },
+  "weather": {
+    "doc": "What weather does to it, grain by grain (stone_shells.grained). cross: the layers laid by wind or water; share 0: layers of 2 to 6 cm are the picture's, no mesh holds them. pits: 0, a hole of a hand on a net of 7 to 12 cm is punched. facets: planes that meet along creases where it broke, 3 m across; least: what of them a calm face keeps. Smaller ones (1 m by 0.1, 0.35 by 0.035) were soft dents all over the calm stone at 15 m: a net of 12 cm keeps no edge of theirs.",
+    "size_m": 6.5,
+    "hairline": 0.08,
+    "hair_m": [15.4, 29.0],
+    "facets": [{ "size": 3.0, "deep": 0.2, "least": 0.15 }],
+    "broken": [0.52, 0.66, 7.0],
+    "cracks": { "cell": [4.2, 7.0], "deep": 0.14, "wide": 0.02, "share": 0.6 },
+    "runnels": { "size": 0.55, "long": 0.07, "deep": 0.03 },
+    "pits": { "size": 0.3, "deep": 0.0, "share": 0.0 },
+    "chips": { "size_m": 0.9, "deep": 0.34, "round_m": 0.01 },
+    "hollows": 0.03,
+    "swell": 0.1,
+    "grain": [0.01, 0.006],
+    "tones": {
+      "cream": 0.1,
+      "ochre": 0.5,
+      "run_m": 16.0,
+      "flow": [0.36, 0.5],
+      "dark_runs": 1.0,
+      "roof_ochre": 0.5,
+      "roof_damp": 0.2
+    },
+    "cross": {
+      "share": 0.0,
+      "over_m": 11.0,
+      "sets_m": [1.4, 5.0],
+      "dip_deg": [12, 26],
+      "layers_m": [
+        [0.55, 0.07],
+        [0.2, 0.03]
+      ]
+    }
+  },
+  "broad": {
+    "doc": "The middle relief and the colour of the wall: a picture of 12 m of a real blank face at its true size, each mass wearing its own window of it (rock_steps.py, window). levels: the heights of the picture (percentiles) told as 0 and 1; deep_m between them; lumps: the share of its swellings wider than a metre that goes (a height read from a photograph is dough there). mean: its own mean light.",
+    "of": "rocks/limestone_wall",
+    "plain": [0.1953125, 0.3984375],
+    "tile_m": 12.0,
+    "deep_m": 0.15,
+    "lumps": 0.7,
+    "levels": [2, 98],
+    "mean": 0.57,
+    "stretch_most": 1.4,
+    "under": 0.5
+  },
+  "dials": {
+    "doc": "What a hand sets for another rock: 1 is this rock as it was tuned, 0 is none of it, 2 twice.",
+    "erosion": {
+      "is": 1.0,
+      "doc": "how deep water and frost have cut: runnels, pits, open cracks, broken arrises, and the scars of the broad picture"
+    },
+    "softness": {
+      "is": 1.0,
+      "doc": "how round the rock wears: its lips and arrises blunted (up), its faces breaking in sharp planes (down)"
+    },
+    "sharpness": {
+      "is": 1.0,
+      "doc": "how freshly the rock breaks: how flat its faces are between their edges, how many pieces of the edges fell"
+    },
+    "age": {
+      "is": 1.0,
+      "doc": "how old its matter is: 0 cream and fresh, 1 white, 2 old and grey under lichen (the points' share; the material says its tint and its lichen)"
+    },
+    "water_streaks": {
+      "is": 1.0,
+      "doc": "how many charcoal runs come down from the lips, how dark and how long, and the grey of the faces rain goes over"
+    },
+    "stains": {
+      "is": 1.0,
+      "doc": "the ochre of iron, under the roofs and on a rare fallen stone"
+    },
+    "fallen_rock": {
+      "is": 1.0,
+      "doc": "how many hollows the fallen slabs left in the face; how many heaps lie at its foot is the laying's"
+    }
+  },
+  "bears": { "tension_kpa": 400, "weight_kn_m3": 23 },
+  "arris_m": [0.03, 0.3],
+  "arris_top_m": [2.0, 7.0],
+  "arris_else": 0.06
+}

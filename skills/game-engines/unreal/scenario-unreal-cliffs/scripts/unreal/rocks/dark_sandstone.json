@@ -1,0 +1,128 @@
+{
+  "doc": "The same sandstone, darker, in beds: the same photographs, shorter varnish, bands that follow its beds.",
+  "name": "dark_sandstone",
+  "photographs": {
+    "wall": "canyon_wall",
+    "fracture": "canyon_fracture",
+    "skin": "canyon_skin",
+    "slope": {
+      "coarse": "canyon_scree",
+      "fine": "canyon_shale",
+      "earth": "canyon_sand"
+    }
+  },
+  "take_out": {
+    "shadow_px": 0,
+    "even_px": 500,
+    "fracture_px": 30,
+    "ochre": [0.5, 0.9]
+  },
+  "bring_out": {
+    "grain_px": 6,
+    "to_px": 100,
+    "colour": 2.6,
+    "relief": 3.5,
+    "lips": 0.55
+  },
+  "life": {
+    "shells": false
+  },
+  "surface": {
+    "tile_m": 1.5,
+    "roughness": [0.55, 1.0],
+    "broad": {
+      "calm": 1.0,
+      "runs": 1.4,
+      "veil": 0.12,
+      "normal": 1.0
+    },
+    "living": {
+      "age": 0.62,
+      "age_spread": 0.75,
+      "bed_tone": 0.5,
+      "iron": 0.4,
+      "honey": 0.2,
+      "film": 0.3,
+      "algae": 0.0,
+      "chroma": 0.6,
+      "skin_contrast": 1.2,
+      "skin_normal": 0.6,
+      "fracture": 1.0,
+      "fracture_normal": 1.4,
+      "fracture_m": 2.5,
+      "near_detail": 0.8,
+      "fresh_colour": [0.27, 0.112, 0.086],
+      "washed_colour": [0.18, 0.077, 0.06],
+      "old_colour": [0.125, 0.054, 0.043],
+      "honey_tint": [1.0, 0.86, 0.7],
+      "varnish": 0.75,
+      "varnish_m": 1.0,
+      "varnish_long_m": 15.0,
+      "bands": 0.6,
+      "band_m": 2.4,
+      "band_drift_m": 0.5,
+      "salt": 0.4,
+      "salt_to_m": 2.0,
+      "varnish_colour": [0.042, 0.017, 0.0095],
+      "film_colour": [0.07, 0.03, 0.018],
+      "band_dark": [0.75, 0.66, 0.64],
+      "fracture_gather": 0.7,
+      "bed_warm": [1.05, 0.98, 0.92],
+      "bed_cool": [0.92, 0.95, 0.98],
+      "dirt_tint": [0.42, 0.3, 0.24],
+      "layers": 0.7,
+      "layer_m": 0.024,
+      "layer_sets_m": 1.3,
+      "layer_dip_deg": 15.0,
+      "layer_way_deg": 65.0,
+      "layer_deep_m": 0.012,
+      "scar": 0.85,
+      "scar_from": 0.27,
+      "layer_edge_m": 0.004,
+      "layer_far": 0.8,
+      "chips": 1.0
+    }
+  },
+  "look": {
+    "sea_level_m": -100.0,
+    "tone_strength": 0.35,
+    "blotch_m": 11.0,
+    "blotch_wide": 3.3,
+    "lichen_gather": 1.6,
+    "lichen_grain": 0.3,
+    "band_ragged_m": 1.8,
+    "wet_tone": 0.38,
+    "top_amount": 0.0,
+    "wet_roughness": 0.45,
+    "lichen_amount": 0.0,
+    "pale_lichen_amount": 0.0,
+    "strata_dip": [0.0, 0.0],
+    "tint": [1.0, 1.0, 1.0]
+  },
+  "slope": {
+    "coarse": {
+      "tile_m": 1.7,
+      "colour": [0.22, 0.09, 0.055]
+    },
+    "fine": {
+      "tile_m": 0.9,
+      "colour": [0.15, 0.06, 0.042]
+    },
+    "earth": {
+      "tile_m": 1.9,
+      "colour": [0.28, 0.12, 0.068]
+    },
+    "bands": [
+      [1.05, 1.0, 0.98],
+      [0.8, 0.76, 0.76],
+      [1.0, 0.95, 0.92],
+      [0.88, 0.9, 0.95]
+    ],
+    "band_m": 2.6,
+    "earth_share": 0.8,
+    "cover": 0.0,
+    "cover_colour": [0.2, 0.1, 0.06],
+    "gully": [0.8, 0.78, 0.74],
+    "wet_colour": [0.018, 0.024, 0.022]
+  }
+}
