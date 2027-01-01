@@ -1656,6 +1656,14 @@
       "modelFamily": false
     },
     {
+      "name": "scenario-unreal-atmosphere",
+      "description": "Use when the light, air or weather of an outdoor place must be made or mended in Unreal Engine: sun, hour, sky, clouds, haze, mist in hollows, marsh fog, light shafts, dusty air, snow light, a cave's dark, things that glow, the passage from one region's air to the next; weather over it: rain, storm, falling snow, falling ash. Also when a picture is brown, orange, milky, gray, flat or violet; when snow, foam or chalk reads cream; when mist looks like dirty smoke or draws a ruled line; when far hills stand at arm's length; when every region has the same sky; when fog glows in a room or a cave; when no sunbeam shows; when the sky jumps at a border; when volumetric fog or clouds cost too much. Covers one reference light to judge by, an air as a file of numbers from one sentence, mist laid by the relief, the light in a mist, the engine's settings, the price. For rooms, lamps and indoor exposure use scenario-unreal-buildings; for the relief scenario-unreal-cartography; for rock scenario-unreal-cliffs.",
+      "group": "Expert tools: Unreal Engine",
+      "path": "skills/game-engines/unreal/scenario-unreal-atmosphere",
+      "expert": true,
+      "scenarioAgent": false
+    },
+    {
       "name": "scenario-unreal-buildings",
       "description": "Use when a building for Unreal Engine must be made from data instead of placed by hand, in any style: a house to enter and furnish, a church, tower, bridge, mill, harbor, crypt or ruin. Builds the style sheet from one sentence (Gothic, Tunisian, Japanese) and the project's profile (body, camera, fights or none), draws the plan and rooms, says what bears, checks, keys and lays the pieces, lights the rooms. Also when a room renders black or is lit from nowhere, pieces float, a building is inside out, a player falls at the head of a stair or is trapped, a camera hits every wall, neighbors look copied or do not match, or layings and renders take hours. For stone, vaults, glass, statues use scenario-unreal-stone; for wood, roofs, doors, windows, hearths, ships scenario-unreal-timber; for age, breaks, ruin and growth scenario-unreal-ruins; for streets, plots and a whole site scenario-unreal-sites; for terrain scenario-unreal-cartography.",
       "group": "Expert tools: Unreal Engine",

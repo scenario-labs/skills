@@ -1,0 +1,28 @@
+{
+  "moment": "At dawn the hills are islands: one walks down into the white and comes up out of it",
+  "line": {
+    "height_m": 70,
+    "damp": 0.6,
+    "salt": 0,
+    "dust": 0,
+    "ash": 0,
+    "land_albedo": 0.2,
+    "mist": {
+      "per_m": 0.025,
+      "half_m": 5,
+      "over_m": 1.5
+    },
+    "stands_out": [["the mountain", 6]],
+    "aloft_km": 0.5,
+    "clouds_km": [2.4, 4],
+    "clouds": {
+      "cover": -0.12
+    },
+    "wind": [
+      [0.0, 2.5],
+      [6.0, 1.5],
+      [13.0, 6.5],
+      [20.0, 3.5]
+    ]
+  }
+}

@@ -1,0 +1,61 @@
+{
+  "doc": "One sun, one eye and one size for the whole world: an air never says them. curves: [hour, value] keys, read straight between two and round midnight; a bare number never moves. sun_temperature_k is not the sun's own: it is what the engine is told so that a white thing is white at noon in a camera set for 5,600 K (references/reference-light.md). temperature_colour: the light color of the sun and the moon beside their temperature, for the green alone; with the ozone below nothing is left to add. ozone_per_km: what the ozone takes of red, green and blue at its height, 25 km up in a tent 15 km to each side, by the whole band of each color; the engine's own (0.00065, 0.00188, 0.00009) makes the blue hour purple.",
+  "sun": {
+    "sunrise_hour": 6.0,
+    "sunset_hour": 20.0,
+    "sunrise_bearing_deg": 106.0,
+    "noon_deg": 48.0,
+    "midnight_depth_deg": 32.0,
+    "moon_deg": 36.0,
+    "temperature_colour": [1.0, 1.0, 1.0]
+  },
+  "ozone_per_km": [0.00301, 0.0018, 0.0],
+  "curves": {
+    "sun_lux": 115000.0,
+    "sun_temperature_k": 7380.0,
+    "moon_lux": 3.2,
+    "moon_temperature_k": 7480.0,
+    "sky_light": 1.0,
+    "aerial_distance_scale": [
+      [0.0, 8.0],
+      [5.5, 8.0],
+      [7.5, 8.1],
+      [10.0, 7.8],
+      [13.0, 7.5],
+      [17.0, 8.0],
+      [19.0, 9.0],
+      [21.0, 8.5]
+    ],
+    "mie_anisotropy": 0.8,
+    "fog_scattering": 0.55,
+    "cloud_bottom_km": 3.2,
+    "cloud_height_km": 3.5,
+    "exposure_bias": [
+      [0.0, -0.9],
+      [5.0, -0.8],
+      [6.5, 0.2],
+      [9.0, -0.2],
+      [12.0, -0.35],
+      [16.0, -0.2],
+      [19.5, 0.2],
+      [20.6, -0.6],
+      [21.2, -0.9]
+    ],
+    "exposure_min_ev": [
+      [0.0, -1.5],
+      [5.5, 0.0],
+      [7.0, 6.6],
+      [8.5, 8.2],
+      [10.0, 8.3],
+      [16.0, 8.3],
+      [17.6, 8.0],
+      [19.0, 6.6],
+      [19.9, 3.0],
+      [20.4, -0.5],
+      [21.0, -1.5]
+    ],
+    "exposure_max_ev": 15.5,
+    "exposure_speed_up": 3.0,
+    "exposure_speed_down": 6.0
+  }
+}

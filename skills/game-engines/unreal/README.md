@@ -14,6 +14,7 @@ them. Start with the lead skill, `scenario-unreal-expert`.
 | ------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `scenario-unreal-expert`              | an agent drives Unreal Engine 5.9 (or 5.8) on a Mac for any task: editing a project through Epic's Unreal MCP toolsets (list_toolsets...                 |
 | `scenario-unreal-animation`           | an Unreal Engine 5.9 task (5.8 too) involves characters in motion: "import FBX from Maya" with a skeleton, "retarget animations", IK Rig, IK...          |
+| `scenario-unreal-atmosphere`          | an outdoor place needs its light and air: sky, haze, mist, marsh fog, beams, ash, snow light...                                                          |
 | `scenario-unreal-buildings`           | a building for Unreal Engine must be made from data instead of placed by hand, in any style: a house to enter and furnish, a church, tower, bridge...    |
 | `scenario-unreal-cartography`         | creating or revising maps and natural environments for Unreal Engine, from a single region to an open world: terrain, water, routes, biome borders...    |
 | `scenario-unreal-cinematics`          | making a trailer, cutscene, cinematic or short film in Unreal Engine 5.9 (5.8 too) with Sequencer: shot lists, master and shot sequences...              |
@@ -83,6 +84,8 @@ them. Start with the lead skill, `scenario-unreal-expert`.
   (369 pieces). That test did not cover framed walls, the other roof coverings or frame time; the
   other engine proof is the author's own trial levels and sites. The 5.9.0 pass above does not cover
   it.
+- `scenario-unreal-atmosphere` ships its scripts and twelve airs. Most stood in a game; weather and
+  dark places are pages, with no script.
 
 ## Requirements
 
@@ -98,7 +101,7 @@ console commands, commandlets and UAT.
 ## Install
 
 ```bash
-npx skills add scenario-labs/skills --skill scenario-unreal-expert scenario-unreal-animation scenario-unreal-buildings scenario-unreal-cartography scenario-unreal-cinematics scenario-unreal-fantasy-trees scenario-unreal-gameplay scenario-unreal-lighting-rendering scenario-unreal-materials scenario-unreal-performance scenario-unreal-pipeline-automation scenario-unreal-ruins scenario-unreal-sites scenario-unreal-stone scenario-unreal-timber scenario-unreal-vfx scenario-unreal-world-building
+npx skills add scenario-labs/skills --skill scenario-unreal-expert scenario-unreal-animation scenario-unreal-atmosphere scenario-unreal-buildings scenario-unreal-cartography scenario-unreal-cinematics scenario-unreal-fantasy-trees scenario-unreal-gameplay scenario-unreal-lighting-rendering scenario-unreal-materials scenario-unreal-performance scenario-unreal-pipeline-automation scenario-unreal-ruins scenario-unreal-sites scenario-unreal-stone scenario-unreal-timber scenario-unreal-vfx scenario-unreal-world-building
 ```
 
 The installer puts the skills side by side, which the specialists need: they import the lead skill's

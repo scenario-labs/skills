@@ -1,0 +1,22 @@
+{
+  "moment": "The whole way ahead, read at once: field, wood, tower, and the mountain behind",
+  "line": {
+    "height_m": 50,
+    "damp": 0.5,
+    "salt": 0,
+    "dust": 0,
+    "ash": 0,
+    "land_albedo": 0.2,
+    "stands_out": [
+      ["the town", 2.5],
+      ["the mountain", 6]
+    ],
+    "wind": [
+      [0.0, 2.5],
+      [6.0, 1.5],
+      [13.0, 6.5],
+      [20.0, 3.5]
+    ],
+    "own_sky": true
+  }
+}

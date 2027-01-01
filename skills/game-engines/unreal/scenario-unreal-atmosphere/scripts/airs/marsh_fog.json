@@ -1,0 +1,67 @@
+{
+  "moment": "Clear to the next walkway, then a tower standing on nothing; one climbs, and the whole white country opens",
+  "line": {
+    "height_m": 5,
+    "damp": 1,
+    "salt": 0.5,
+    "dust": 0,
+    "ash": 0,
+    "land_albedo": 0.2,
+    "sun_through": 0.652,
+    "clouds_km": [2.6, 3.5],
+    "closes_view": true,
+    "stands_out": [["a bell tower", 1]],
+    "aloft_km": 1.2,
+    "clouds": {
+      "cover": 0.12
+    },
+    "mist": {
+      "per_m": 0.022,
+      "half_m": 4,
+      "over_m": 1,
+      "all_day": true,
+      "everywhere": true
+    },
+    "colour": [0.9, 0.86, 1.0],
+    "wind": [
+      [0.0, 1.5],
+      [6.0, 1.0],
+      [13.0, 4.5],
+      [20.0, 2.5]
+    ]
+  },
+  "held": {
+    "exposure_bias": {
+      "keys": [
+        [0.0, -0.9],
+        [5.0, -0.8],
+        [6.5, -0.1],
+        [12.0, -0.3],
+        [19.5, -0.1],
+        [20.6, -0.6],
+        [21.2, -0.9]
+      ],
+      "why": "asked darker than nature under the fog, on one project"
+    },
+    "exposure_min_ev": {
+      "keys": [
+        [0.0, -1.5],
+        [5.5, 0.0],
+        [7.0, 7.0],
+        [19.0, 7.0],
+        [19.9, 3.0],
+        [20.4, -0.5],
+        [21.0, -1.5]
+      ],
+      "why": "asked darker than nature under the fog, on one project"
+    },
+    "fog_scattering": {
+      "keys": 0.3,
+      "why": "asked darker than nature under the fog, on one project"
+    },
+    "mist_stops": {
+      "keys": 0.8,
+      "why": "asked darker than nature under the fog, on one project"
+    }
+  }
+}

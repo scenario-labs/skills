@@ -1,0 +1,25 @@
+{
+  "moment": "Every step of the tableland down to the sea, sharp and blue, and a herd's dust under one of them",
+  "line": {
+    "height_m": 120,
+    "damp": 0.2,
+    "salt": 0,
+    "dust": 0,
+    "ash": 0,
+    "land_albedo": 0.2,
+    "stands_out": [
+      ["the standing rock", 2.5],
+      ["the mountain", 8]
+    ],
+    "aloft_km": 0.4,
+    "clouds_km": [7, 1],
+    "haze": 0.2,
+    "high_km": 3.0,
+    "wind": [
+      [0.0, 3.5],
+      [6.0, 2.5],
+      [13.0, 8.5],
+      [20.0, 5.0]
+    ]
+  }
+}
