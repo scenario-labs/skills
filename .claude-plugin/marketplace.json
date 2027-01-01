@@ -479,6 +479,7 @@
         "./skills/game-engines/unreal/scenario-unreal-buildings",
         "./skills/game-engines/unreal/scenario-unreal-cartography",
         "./skills/game-engines/unreal/scenario-unreal-cinematics",
+        "./skills/game-engines/unreal/scenario-unreal-environment",
         "./skills/game-engines/unreal/scenario-unreal-fantasy-trees",
         "./skills/game-engines/unreal/scenario-unreal-gameplay",
         "./skills/game-engines/unreal/scenario-unreal-lighting-rendering",
