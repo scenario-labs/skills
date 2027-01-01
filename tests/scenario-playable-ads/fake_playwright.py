@@ -349,12 +349,18 @@ class Page:
         if expr == "window.PA && PA.textOffView ? PA.textOffView() : []" and "clipped_counter" in FAULTS:
             return ([{"s": str(100000 + int(self.t * 10)), "x": 300, "y": 20, "w": 90, "h": 30, "cut": 30, "cutY": 0}],)
         if expr in ("window.PA && PA.textOffView ? PA.textOffView() : []", "PA.textOffView ? PA.textOffView() : []"):
-            return (clipped,)
+            win_clip = ([{"s": "WIN LONG", "x": 400, "y": 300}]
+                        if "clipped_win_text" in FAULTS and self.lang and self.endcard and self.result == "win"
+                        else [])
+            return (clipped or win_clip,)
         if expr.startswith("window.PA && PA.labelCovers ? {c: PA.labelCovers(), "):
             return ({"c": [], "t": [[str(int(self.t * 10)), 200, 40]]},)  # a HUD clock: a number that moves
         if expr.startswith("({ov: PA.textOverlaps ? PA.textOverlaps() : [], lay: PA.endLayout || null,"):
             hero = box(100, 400, 200, 200) if "hero_on_button" in FAULTS else box(100, 150, 200, 200)
-            return ({"ov": overlap, "off": clipped,
+            win_clip = ([{"s": "WIN LONG", "x": 400, "y": 300}]
+                        if "clipped_win_text" in FAULTS and self.lang and self.endcard and self.result == "win"
+                        else [])
+            return ({"ov": overlap, "off": clipped or win_clip,
                      "lay": {"hero": hero, "stats": box(60, 380, 280, 60), "button": box(80, 520, 240, 80)}},)
         if expr == "PA.bannerRects || []":
             return ([],)
@@ -365,7 +371,12 @@ class Page:
         if expr == "PA.lang":
             return ("en" if "wrong_lang" in FAULTS else self.lang or "en",)
         if expr == "PA.textRects.map(r => r.s)":
-            return (["Play now" if "leaked_default_text" in FAULTS and self.lang != "en" else "x"],)
+            leaked = (
+                "leaked_default_text" in FAULTS
+                or ("leaked_win_text" in FAULTS and self.result == "win")
+                or ("leaked_fail_text" in FAULTS and self.result == "lose")
+            )
+            return (["Play now" if leaked and self.lang != "en" else "x"],)
         if expr.startswith("(() => { const c = PA.cfg || {}, t = c.strings || {}, k = Object.keys(t);"):
             return ({"def": "en", "tables": {"en": {"cta": "Play now"}, "es": {"cta": "Jugar"}}, "ui": {},
                      "cta": "Play now"},)

@@ -72,10 +72,11 @@ Languages, only when `cfg.strings` holds tables:
 
 - `no_missing_strings`: no run emits `missingString`.
 - `lang_<code>_picked`: each language forced by QA is picked. Read `qa/lang_<code>.png` once.
-- `lang_<code>_no_default_language_text`: in a non-default language, the end card draws no word of
-  the default table or of the runtime's English.
-- `lang_<code>_text_inside_view`: no text runs past the screen edge in that language.
-- Both fail when that language's run never reaches its end card.
+- `lang_<code>_no_default_language_text`: in a non-default language, the idle, active (win), and
+  fail end cards draw no word of the default table or of the runtime's English.
+- `lang_<code>_text_inside_view`: no text runs past the screen edge on the opening frame or on the
+  idle, active, and fail end cards.
+- Both fail when any of that language's runs never reaches its end card.
 
 Text and layout:
 
