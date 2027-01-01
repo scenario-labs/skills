@@ -5,10 +5,10 @@ Where water gathers on a roof, and where snow does. How two roofs meet as forms:
 [sources-roofing.md](sources-roofing.md), "Water and snow".
 
 **Status.** Built in gray: the close mitered valley, the mortar fillet, the saddle behind a stack.
-Laid in the engine: lead round a stack. Snow on a roof, on the ground and on small things: made
-offline by one tester (the roof held, small things did not), then laid in the engine on a mill and a
-camp by the rule of the thin edge below. A lead valley between two bodies stands in the engine on a
-town. **Never built, written from sources**: valleys with a board bed as real pieces, swept valleys,
+Laid in the engine: lead round a stack. Snow on a roof and on small things: made offline by one
+tester (the roof held, small things did not), then laid in the engine on a mill and a camp by the
+rule of the thin edge below. A lead valley between two bodies stands in the engine on a town.
+**Never built, written from sources**: valleys with a board bed as real pieces, swept valleys,
 gutters, icicles.
 
 ## 1. A valley as real pieces
@@ -46,9 +46,11 @@ snow.
 ## 2. Gutters
 
 **Most old houses had none**: the eave throws the water clear and the ground takes it. Ask the
-sheet. What is then seen: a line of washed stones or a small ditch under the drip, splash on the
-lowest 30 cm of wall, dry ground behind it. Draw that line under every eave, 0.3 to 0.6 m from the
-wall.
+sheet. Splash then shows on the lowest 30 cm of wall. **Hand over the line of every eave** in
+`built.json` (`eaves`: `line`, `out_m`, `drips`; page `unreal-runs` of scenario-unreal-buildings),
+its edge and not its wall, with its height; `drips` is false where a gutter takes the water, and the
+spout's foot is said instead: what the drops do to the ground there is scenario-unreal-vegetation's,
+page `built-ground`.
 
 Where the style has them:
 
@@ -84,7 +86,15 @@ under 0.8 where a fence, a parapet or a rough edge holds it. So 40 degrees keeps
 **How deep it lies**: depth, upright, = share x ground load / weight. Weight in kN/m3: fresh 1.0,
 settled some hours or days 2.0, old by weeks 2.5 to 3.5, wet 4.0 (the same code). A ground load of
 1.5 kN/m2 on a slope of 27 degrees leaves 0.6 m of settled snow. The ground's own load comes from
-the place, or the sheet says a depth.
+the place, or the sheet says a depth. **Where a place has a `plot.json`, its `cold.snow_cm` is that
+depth**, on level open ground: the roof keeps `snow_cm` x `m`. Of 35 cm, 28 at 27 degrees, 19 at 40,
+9 at 50. The wind is `wind.from_deg`, the same for roof and ground.
+
+**The slope each cover lets it go at** (`none_past_deg`, for the shared function of
+scenario-unreal-vegetation, page `weather`, which paints the thin film; chosen but for the first
+two, seen on a bench): thatch 60, slate 45, in sheets; tile 50, shingle and bark 55, turf 60, boards
+along the slope 45, lead 30, cloth 40; a log's or a beam's top 50. Under a body of snow the film is
+turned off.
 
 **Where the wind puts it**: code cases halve one slope. Windward thin or bare at the ridge and the
 verge, the lee slope full, with a lip curling past the ridge; more against a higher wall, behind a
@@ -104,7 +114,9 @@ steeper than 15 degrees.
    of half the depth. At an eave it stands out 5 to 20 cm and droops.
 5. Bare it round a warm stack for 10 to 30 cm, and over the warm room thinner than over the cold
    one.
-6. Fallen snow lies in a bank under each eave, 0.5 to 1.5 m from the wall, with lumps.
+6. **What slides falls off the eave**: say which slope let go and how much. The bank it makes, and
+   all snow on the ground round the house: scenario-unreal-vegetation, page `weather`, "Deep snow is
+   a body".
 
 **On small things** (sledge, steps, woodpile, block). The depth falls to nothing by the **share of
 neighbors at the same height** within 4 to 5 cm (half on a straight edge, one inside), never by a
@@ -116,29 +128,12 @@ edge is the thing's own line and no cut is ever seen. A brow 6 cm high at the bo
 as cut paper from a meter. Nothing on what is narrower than 4 cm; refuse a cap with nothing under a
 third of it.
 
-**On the ground**: a surface of heights, dense near the house.
+**Still on the house**:
 
-- Mean depth from the sheet, waves of some 10 cm over 6 m, low ridges **along the wind**.
-- **The wall scours**: against the wind a hollow at the foot, down to half the depth, 0.5 to 1 m
-  wide, then a drift, highest about 1 m out (0.2 to 0.4 over the rest); bare corners; to leeward a
-  tongue from each corner, longer than the house is high (usual; the tester made the windward side
-  alone).
-- **The plinth**: 33 cm of snow against 45 cm of stone leave a line of it. Keep it clear by the
-  scour, or say it is buried; never a wall that dives into a clean white line.
-- **On the ground it is the same sheet**: in the shade, in the lee of roofs, deeper where the wind
-  heaps it, passing under the soil at its edge in lobes. What slid from a slope is one drift, not a
-  tiling of patches.
-- **Snow that a matter paints on what looks up stops at each slab that is lost** and reads as
-  squares: turn it off where sheets lie.
-- **Ways are dug and trodden**: 0.7 to 0.9 m wide, down by most of the depth, a rim 5 cm high of
-  lumps, footprints 30 by 12 cm every 0.36 m, 3 to 5 cm deep, soil and chips showing at the door and
-  the chopping block.
-- Dry grass stands through where it is thin. Near the eye the snow needs its own relief of grains
-  and crust: smooth, it read as plaster.
 - **Ice**: a warm roof under deep dry snow melts it, water freezes at the cold eave; icicles hang
-  there, in groups under valleys and gutters, 5 to 80 cm, tapered, ribbed, none from a cold barn.
-  The four causes together or no icicle: deep snow, heat from inside, air well below freezing, a
-  cold eave.
+  there, in groups under valleys and gutters, 5 to 80 cm, none from a cold barn. Their form and
+  their matter: scenario-unreal-water, page `ice`. The four causes together or no icicle: deep snow,
+  heat from inside, air well below freezing, a cold eave.
 - Give it a matter of its own with light passing a little into it, blue only in shade, and sparkle
   only near. A white coat painted on the covering is no snow: it has no depth at the eave.
 - Frame and sag: the timbers of a snowy country are heavier and the slope sags more. Boards or logs

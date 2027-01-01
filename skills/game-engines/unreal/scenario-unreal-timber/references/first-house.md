@@ -69,7 +69,8 @@ the axes of the walls, not their faces.
   floor behind the door. Under a third-person camera a room is judged by its **share of cut views**
   (page `profile` of scenario-unreal-buildings, "What is worked out from it"). Without that page:
   - From each place the body can stand, swing the arm with its ball at 24 yaws and 3 pitches: the
-    view 35 degrees down, 10 down and 15 up if the game gives none, a ball of 0.12 m.
+    view 35 degrees down, 10 down and 15 up if the game gives none, a ball of 0.12 m. That ball is
+    this measure's: the profile's `probe_m` rules.
   - A view is cut under about 0.7 of the arm, shut under about 0.4.
   - **Under a flat ceiling lower than pivot + ball + 0.7 arm x sin 35 the arm that rises is always
     cut**, a third of the views. For an arm of 3.2 m that is 2.9 m with a pivot at 1.5, 2.35 with
@@ -284,5 +285,7 @@ take a picture there, scenario-unreal-pipeline-automation how to import meshes.
 ## 10. Hand over
 
 The two forms, the plan, the member list, the meshes with a list of poses, the five tests' numbers,
-the pictures with their worst fault, what was assumed, which trade was missing, and for each claim:
-in the engine, offline, or estimate.
+its lines of `built.json` from the pieces as made (footprint, floor and foot, doors, eaves, what is
+dry, `smoke_at` if the fire burns: page `unreal-runs` of scenario-unreal-buildings), the pictures
+with their worst fault, what was assumed, which trade was missing, and for each claim: in the
+engine, offline, or estimate.

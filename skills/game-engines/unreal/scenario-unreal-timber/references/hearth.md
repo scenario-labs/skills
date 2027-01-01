@@ -79,6 +79,8 @@ glowing. The brightest thing is the flame, then the ember.
 - In a **framed gable** the masonry stands through the wall: [walls.md](walls.md), "Timber
   frame", 11. In **logs**, the wall settles and the stack does not: leave a slot 3% of the height
   above it, covered by a board fixed to one of the two.
+- **A pier or a stack laid dry beside walls in mortar** has lime 1 to 2 cm behind its faces. Left
+  empty, its open beds read as black slots.
 - Stack and house are separate bodies: no lean of the frame is passed to it.
 
 ## 4. The hole in the roof
@@ -100,6 +102,9 @@ glowing. The brightest thing is the flame, then the ember.
   down. One gradient of height over all timbers, broken by the timbers that shelter others.
 - With a chimney: soot round the mouth, twice as high as wide; the stack's lip dark; a stain on the
   slope under it; snow melted round it.
+- Where the smoke of a fire that burns today comes out is `smoke_at` in `built.json`, a point
+  `[east, north, up]`: the top of the stack or, with no chimney, the smoke hole; never the hearth in
+  the room. The air takes the smoke from there, to the side the wind goes. No fire, no line.
 - In the cold, a thread of smoke is the sign that somebody lives there. The flame in the fire has no
   smoke of its own; the smoke stands above the stack (page `lighting` of scenario-unreal-buildings).
 - Abandoned: the stack stands when the house has fallen, the hearth full of leaves, the clay hood

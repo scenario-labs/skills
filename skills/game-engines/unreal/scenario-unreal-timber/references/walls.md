@@ -133,10 +133,23 @@ to its head: nobody frames a strip. The entry says the least height (`least_abov
    through its roof.
 
 **An opening.** Cut after the wall is raised. "A vertical component ... placed on both sides of each
-window and door" (page): a plank buck that holds the cut ends. The log above is the head; no lintel
-is added. Logs settle as they dry: a gap of about 3% of the opening's height is left over the buck
-under a cover board (usual). The sill goes on the joint of two courses:
-[first-house.md](first-house.md), 3.
+window and door" (page): a post that holds the cut ends. The log above is the head; no lintel is
+added. Logs settle as they dry, and the opening leaves them the room. Built so, offline (forty
+houses and four of a cold place, no fault):
+
+- **The opening goes to the logs, never the logs to the opening.** Whatever height is asked, its
+  foot goes to the log it is nearest and its head under a whole log; the logs between are cut, and
+  no other. The tool says what it moved (5 to 7 cm here). A window set at the height asked had its
+  jamb 10 cm through a log: seen on paper only because the check counts one body in another.
+- **The sill board is let into the log under it** and stands out past the wall; **a post each side
+  takes the cut ends** (8 cm thick, let 5 cm over the round of the logs, chosen), or a cut log
+  rolls; the head board lies on the posts, **not on the log over it**.
+- **Between that head and the log over it is the gap**, up to 1.5 cm in an old house that has
+  settled, 3% of the height in a new one (usual), stuffed with moss. **The board that hides it is
+  nailed to the log and slides over the frame**: nailed to both it splits, or hangs the wall.
+- **Refused**: a log across the clear opening; a jamb or a head through a log; no whole log over it;
+  less than 45 cm of log left between an opening and a corner or the next opening (chosen), a stub
+  no notch holds.
 
 **As real pieces.** Each log is bitten from below by the one it crosses (a saddle notch: a
 displacement on the crossing cylinder, never a boolean), and two walls start half a course apart on

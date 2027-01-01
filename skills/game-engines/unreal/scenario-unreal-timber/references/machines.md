@@ -105,6 +105,11 @@ trestle and needs no crane.
 A bearing check calls every arm "past its support": the maker names the arms apart and prints how
 many and how far, never widens the limit.
 
+**Tell the others**, in `built.json` (page `unreal-runs` of scenario-unreal-buildings): `floor_m`,
+the deck's top; `under_m`, the lowest beam; `foot_m`, each end's; and for each crib or bent that
+stands in water a line of `piers`, its outline at the water's level. `under_m` stands over the
+flood, or the beams are the first thing it takes.
+
 Checks: each log on two others; filling that touches, none through a gap; a cantilever whose tail
 carries weight. Aged: bark gone, silver above the water, black and slimed at its line, the top
 course lost and stones spilt to one side.
