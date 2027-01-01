@@ -1666,7 +1666,7 @@
     },
     {
       "name": "scenario-unreal-cartography",
-      "description": "Use when creating or revising maps and natural environments for Unreal Engine, from a single region to an open world. Covers terrain, water, routes, biome boundaries, settlements, multilingual maps and layer exports. For a city map, use it for the overall setting, footprint and approaches. Streets, plots and the composition of a place: scenario-unreal-sites. Buildings: scenario-unreal-buildings.",
+      "description": "Use when creating or revising maps and natural environments for Unreal Engine, from a single region to an open world. Also when ground is stretched or holed atop a cliff. Covers terrain, its rock and beds, water, routes, ways back up a cliff, biome boundaries, settlements, multilingual maps and layer exports. A city: setting alone. Streets, plots and the composition of a place: scenario-unreal-sites. Buildings: scenario-unreal-buildings. Making a cliff: scenario-unreal-cliffs. The look of soil, snow and plants: scenario-unreal-vegetation.",
       "group": "Expert tools: Unreal Engine",
       "path": "skills/game-engines/unreal/scenario-unreal-cartography",
       "expert": true,

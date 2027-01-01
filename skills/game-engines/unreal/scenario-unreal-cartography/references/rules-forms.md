@@ -1,20 +1,26 @@
-# The rules of landforms: R13 to R23
+# The rules of landforms: R13 to R24
 
 The second half of the relief rules: each kind of form, with its reason and the correction it was
 born from. The method, the relief as a whole (R1 to R12), the heights, and what _project_ means:
-[`rules.md`](rules.md).
+[`rules.md`](rules.md). The rock itself, its forms and the ways back up a wall (R25 to R27):
+[`rules-rock.md`](rules-rock.md).
 
 ## Walls, pockets, massifs, fallen rock
 
-**R13. A wall taller than its rock dresses is tiers, and the tiers are a rock's, never a stair's.**
-This is a rule of the ground the engine is given, written by the tool that turns the map into
-terrain data; the map's outline and height do not move. _Reason:_ rock pieces are seeded on the
-plan, and a face is a band a few meters wide on the plan whatever its height: one row of pieces,
-bare stretched relief above it. So a region says the height one row of its rock covers (a _tier_;
-_project_: 12 to 19 m), and a wall over a tier and a quarter is cut into risers with ledges, the
-lowest riser on the map's line (what lies at the wall's foot does not move) and each one over it a
-ledge further in. _Born from:_ the first render, risers of one height set back by ledges of one
-width, read as a staircase or a ziggurat. What breaks the regularity, each a number a project sets:
+**R13. A wall steps back where its rock is weak, never as a stair.** This is a rule of the ground
+the engine is given, written by the tool that turns the map into terrain data; the map's outline and
+height do not move. A ledge runs on a weak bed the map names ([R25](rules-rock.md)); between two
+ledges the wall is one face. How the rock is laid on a tall face then decides:
+
+- _Walls read whole, story over story_, as scenario-unreal-cliffs lays them: nothing is added. The
+  ground gives one face from ledge to ledge, however high.
+- _Pieces sown a row at a time_: a row covers one height of face (a _tier_; _project_: 12 to 19 m),
+  and what stands over it is bare stretched relief. There, a wall over a tier and a quarter is cut
+  into risers with ledges. The lowest riser keeps the map's line, and each one over it stands a
+  ledge further in. The rest of this rule is for that laying alone.
+
+_Born from:_ the first render, risers of one height set back by ledges of one width, read as a
+staircase or a ziggurat. What breaks the regularity, each a number a project sets:
 
 - _Unequal risers_, drawn from the block's name: short ones (0.5 to 0.65 of a tier) and tall ones
   (0.9 to 1.3), a short one alone or in a pair, each wandering by a tenth along the wall. No riser
@@ -105,6 +111,39 @@ moved coordinates to the grid, ties to even. Keep inputs separate from fitted ri
 check them. Only restore old sketches behind a proven result when the fit gives back every vertex.
 Recheck springs (W8), resource spacing (P5), ramps (P10) and the next real terrain.
 
+**The foot of a range is never told lower than the floor of the hung valley it closes.** _Reason:_ a
+moat stays between the two, and who falls in does not climb out (R14).
+
+**A high plain that ends over a lower country has a crest of its own.** Tell it with the plain on
+one side, and stand it on the older rock where that is higher. _Reason:_ else walkers fall off the
+plain's back and do not return. _Gave_, with other mends: feet over 120 s from 14.7% to 3.3 (R27).
+
+**A mass meant to stop feet is sheer on every side.** Low, its rounded end and the blocks at its
+foot make a stair, and its whole head is walked: under some 17 m of height there (_project_).
+
+**A shelf over the sea is closed by a crest sheer on both sides, with a spur run down into the
+water.** _Reason:_ a wall along the edge alone lets walkers go round its end. _Gave_, on paper: 195
+feet with no way back, then none.
+
+**Where two valleys meet, one digs the join.** The side valley's floor starts outside the main one's
+half width. _Born from:_ two that both dug there, and went 7 to 10 m too deep.
+
+**A relief laid over an older one names every room and way inside its outline**, as its own or as
+kept. _Reason:_ what it does not name brings the old ground back round it. _Born from:_ one room a
+neighbor added later: closed pockets of 518, 317 and 274 m2, gone once it was named. Pockets under
+that relief went from 10 to 1. Ask it again each time a neighbor adds a room.
+
+**A room lower than its country has the country leveled to its floor first.** _Reason:_ else the
+road that serves it runs in a ditch. **A room cut on top of a rock does not raise the country round
+it.** _Reason:_ the cone it makes sends its own way down and up again, and leaves a pocket at the
+low.
+
+**A room's frame is never sunk to lower the ground round it**: the ways take their height from the
+frame, and each one near it is dug as a trench. **Rock told inside a room stands on the room's
+floor**, never on the range that was there: the old height kept under it made needles of 160 m, and
+a floor lowered round it leaves it in a pit. Fill the gaps between blocks and walls that a walker
+drops into and does not leave.
+
 Where a bed meets a slope, keep true signed distance to its foot and a separate weight. A face fades
 from zero at 1.5 m of rise to one at 4.5 m by smoothstep (_project_), reduced by the fractions
 graded as fans or scree cones. Ignore absent faces before choosing the closest foot. Weight the
@@ -117,14 +156,15 @@ a walker climbs, dropping more than a heap of rubble stands), no further out tha
 thinning to nothing at that reach. A rule that gives every wall one apron, or reads a foot where no
 wall stands, strews rubble on flat ground. The ground's check counts the rubble out of any face's
 reach, tile by tile, and it is a fault (25 m2 a tile, _project_). A biome's layer says which pieces
-and how dense, never where. The zone is counted on the regions' ground, never judged on a sample
-plot's view: a plot of tall walls held by eye while the regions, with walls of a few meters and wide
-blocks, had most of it out of reach. _Born from:_ whole zones of fallen rock with no cliff around
-(76% of the zone was out of the reach of any face).
+and how dense, never where. A heap that answers a scar, stone for stone, is the wall's:
+scenario-unreal-cliffs. The zone is counted on the regions' ground, never judged on a sample plot's
+view. A plot of tall walls held by eye; the regions, with walls of a few meters and wide blocks, had
+most of it out of reach. _Born from:_ whole zones of fallen rock with no cliff around (76% of the
+zone was out of the reach of any face).
 
 **R17. A rise in sight: hills are spread with a cause each.** A tableland in steps can hold every
-rule above (levels with their causes, no large flat zone) and still read as one band after another:
-a step lifts the whole country with it and gives a walker nothing to walk towards. A rise is ground
+rule above (levels with their causes, no large flat zone) and still read as one band after another.
+A step lifts the whole country with it and gives a walker nothing to walk towards. A rise is ground
 that stands over its country: 12 m and more over the land's height smoothed over 250 m (_project_),
 which a hill, a massif or a tall table is and a step never is. The check measures on every region
 how far a walker stands from the nearest rise (the middle, nine tenths of the ground, the furthest)
@@ -315,3 +355,39 @@ does not raise the mapped summit.
   exceeding the allowed rise forces an absolute error of at least half the excess at one end. Report
   this conflict. Check water, route grades, isolated ground and shared vertices. Recheck the next
   region when it consumes a changed boundary.
+
+## Families of lines
+
+**R24. A line of nature has a history: no comb.** Beds, cracks, creeks, dunes, ravines and terraces
+come in families, and the first way to draw a family is a sine, a fixed step or parallel strokes.
+_Reason:_ the eye finds a fixed step at once, on a map and from a summit, and calls the whole world
+machine-made. _Born from:_ a first whole drawing in which six zones of twenty-five read as striped.
+
+- Gaps follow a long-tailed law: most are narrow, a few ten times as wide. Never a mean with a small
+  jitter.
+- A band bends, splits, slides along a fault, wears thin and dies. Give each band a _life_ along its
+  length and let the relief follow it.
+- Lines that carry water gather: many small beds into fewer, wider ones, down to one or two mouths.
+  Lines that open (cracks) start far apart, stray from their heading, taper, and stop where they
+  meet another.
+- Blocks are of every size, some joined, some split. A field of equal blocks is a comb in two
+  directions.
+- Two grounds mingle over 80 to 200 m with outliers of each in the other, unless a cliff, a gorge or
+  water parts them. A room is never a disc, nor a road's turn an angle.
+- Last, rain over the whole ground: the same erosion crosses every zone and ties them together.
+- **Chance is seeded from the things of the zone, never read from the window drawn.** An index, a
+  mask or a minimum taken on the window makes a zone drawn alone differ from the same zone in the
+  whole.
+- What people made keeps a geometry, and the geometry is damaged.
+- **A range is not a hedge of teeth.** Two causes, both seen from the lowlands: a crest of one
+  height, and one ravine to every hollow of the foot. Cure the cause, not the noise. Along the
+  crest, summits and saddles far apart, with a line that wanders. At the foot, choose the outlets
+  first, few (one to 300 or 400 m), and let every drop find its way to one of them: small ravines
+  then join on the way down, and wide spurs stand between. More erosion on the old outlets only cut
+  deeper teeth.
+- A massif in the middle of the world takes its own seed, so that mending one range never moves it.
+
+_The check_ compares the relief with itself at every shift and says the strongest answer. Ground of
+pure chance gives about 0.53 in the middle and stays under 0.68 in 98 cases of 100: under that bound
+the number says nothing and the eye decides. Judge the bare relief, without colors, trees or names.
+An even wood hides ravines as surely as fog.
