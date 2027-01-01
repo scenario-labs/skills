@@ -107,9 +107,11 @@ class Bridge(unittest.TestCase):
         printed = ""
         for line in self.host.stdout:
             if line == "done\n":
-                return printed
+                break
             printed += line
-        self.fail("the stand-in Maya exited")
+        else:
+            self.fail("the stand-in Maya exited")
+        return printed
 
     def script_editor(self, line):
         self.host.stdin.write(line + "\n")

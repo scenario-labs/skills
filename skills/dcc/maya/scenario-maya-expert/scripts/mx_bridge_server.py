@@ -419,7 +419,7 @@ def _close():
     try:
         os.remove(token_path(_STATE["root"], server.server_address[1]))
     except OSError:
-        pass
+        pass    # the server is down, so a token left behind opens nothing, and the next start replaces it
 
 
 def stop():
