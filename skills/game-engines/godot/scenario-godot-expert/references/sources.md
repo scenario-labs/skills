@@ -37,20 +37,18 @@ a public record). Godot versions are those shown in the source. Researched 2026-
 
 ## Documentation and repositories
 
-| Source                                      | URL                                                                                          | Used for                                                                                          |
-| ------------------------------------------- | -------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
-| Godot docs: Command line tutorial           | https://docs.godotengine.org/en/stable/tutorials/editor/command_line_tutorial.html           | flags, export paths, `--recovery-mode` (note: `--upwards` is not in 4.7.2)                        |
-| Godot docs: Running code in the editor      | https://docs.godotengine.org/en/stable/tutorials/plugins/running_code_in_the_editor.html     | `@tool`, `owner`, static variables, undo                                                          |
-| Godot docs: Making plugins                  | https://docs.godotengine.org/en/stable/tutorials/plugins/editor/making_plugins.html          | plugin scaffold, Plugins tab, `add_dock`                                                          |
-| Godot docs: Import plugins                  | https://docs.godotengine.org/en/stable/tutorials/plugins/editor/import_plugins.html          | import plugin gotchas                                                                             |
-| Godot docs: Exporting for dedicated servers | https://docs.godotengine.org/en/stable/tutorials/export/exporting_for_dedicated_servers.html | server export, `flush_stdout_on_print`                                                            |
-| godot-ci README                             | https://github.com/abarichello/godot-ci                                                      | CI image structure (README dated in parts)                                                        |
-| hybridindie/godot-mcp README                | https://github.com/hybridindie/godot-mcp (PyPI `godot-editor-mcp`)                           | toolsets, safety classes, bridge; probed over stdio 2026-10-02 (package 4.0.1, server 2026.09.30) |
-| tugcantopaloglu/godot-mcp README            | https://github.com/tugcantopaloglu/godot-mcp                                                 | headless and runtime tools, autoload false positive, port 9090                                    |
-| GUT                                         | https://github.com/bitwes/Gut (release 9.7.1 for Godot 4.7.x)                                | test runner shipped by `install_gut`                                                              |
-| Godot builds                                | https://github.com/godotengine/godot-builds/releases/tag/4.7.2-stable                        | export templates and `SHA512-SUMS.txt` used by `install_templates`                                |
-| Version deltas                              | `sources/godot-version-deltas.md` in the research repo (4.7.2 binary checks, 2026-10-02)     | 4.7 traps, CLI table, top 30 mistakes                                                             |
-| Baseline answers                            | `tests/baseline/answers_G*.md` (Opus 5.5 without skills, 2026-10-02)                         | where a generalist is generic, outdated or not executable                                         |
+| Source                                      | URL                                                                                          | Used for                                                                   |
+| ------------------------------------------- | -------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------- |
+| Godot docs: Command line tutorial           | https://docs.godotengine.org/en/stable/tutorials/editor/command_line_tutorial.html           | flags, export paths, `--recovery-mode` (note: `--upwards` is not in 4.7.2) |
+| Godot docs: Running code in the editor      | https://docs.godotengine.org/en/stable/tutorials/plugins/running_code_in_the_editor.html     | `@tool`, `owner`, static variables, undo                                   |
+| Godot docs: Making plugins                  | https://docs.godotengine.org/en/stable/tutorials/plugins/editor/making_plugins.html          | plugin scaffold, Plugins tab, `add_dock`                                   |
+| Godot docs: Import plugins                  | https://docs.godotengine.org/en/stable/tutorials/plugins/editor/import_plugins.html          | import plugin gotchas                                                      |
+| Godot docs: Exporting for dedicated servers | https://docs.godotengine.org/en/stable/tutorials/export/exporting_for_dedicated_servers.html | server export, `flush_stdout_on_print`                                     |
+| godot-ci README                             | https://github.com/abarichello/godot-ci                                                      | CI image structure (README dated in parts)                                 |
+| GUT                                         | https://github.com/bitwes/Gut (release 9.7.1 for Godot 4.7.x)                                | test runner shipped by `install_gut`                                       |
+| Godot builds                                | https://github.com/godotengine/godot-builds/releases/tag/4.7.2-stable                        | export templates and `SHA512-SUMS.txt` used by `install_templates`         |
+| Version deltas                              | `sources/godot-version-deltas.md` in the research repo (4.7.2 binary checks, 2026-10-02)     | 4.7 traps, CLI table, top 30 mistakes                                      |
+| Baseline answers                            | `tests/baseline/answers_G*.md` (Opus 5.5 without skills, 2026-10-02)                         | where a generalist is generic, outdated or not executable                  |
 
 ## Revision history
 

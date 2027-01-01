@@ -1,6 +1,6 @@
 ---
 name: scenario-godot-expert
-description: "Use when an agent drives Godot 4.7 on macOS or Windows for any task: headless --script jobs, --import, --check-only, command-line exports, GUT tests, windowed screenshots, the headless editor (-e) or an MCP server into a running editor; when a run hangs or fails silently, a capture is black, Godot 3 code breaks in 4.x, 'Identifier not found', export templates are missing; or when a Godot brief (2D, 3D, shaders, VFX, UI, multiplayer, export) must go to the right scenario-godot-* specialist."
+description: "Use when an agent drives Godot 4.7 on macOS or Windows for any task: headless --script jobs, --import, --check-only, command-line exports, GUT tests, windowed screenshots, the headless editor (-e), or a project open in the user's editor; when a run hangs or fails silently, a capture is black, Godot 3 code breaks in 4.x, 'Identifier not found', export templates are missing; or when a Godot brief (2D, 3D, shaders, VFX, UI, multiplayer, export) must go to the right scenario-godot-* specialist."
 license: MIT
 ---
 
@@ -31,8 +31,8 @@ offline, all pass; [`references/procedures.md`](references/procedures.md)).
 2. **One writer per project.** A GUI editor holding a project keeps its own copy of the open scenes,
    so its next save can overwrite a headless edit [added]; merged `.tscn` files can fail to parse
    (Lilith Duncan, CAJ_iIedx_I [00:01:36]). The toolkit refuses a project a GUI Godot has open; work
-   through that editor (MCP) or ask the user to close it. Never close a Godot or Blender process you
-   did not start [added].
+   through that editor (Execution channels) or ask the user to close it. Never close a Godot or
+   Blender process you did not start [added].
 3. **Milliseconds against a budget, on the target.** Measure before optimizing (Dan Does Dev,
    s2C2RO_WMh0 [00:07:12]); profile on the real device class, thermals included (Ian Bolton,
    WrjaUNAXYqk [00:09:35]). Headless frame time is loop time, not game cost; windowed frame time on
@@ -56,21 +56,23 @@ offline, all pass; [`references/procedures.md`](references/procedures.md)).
    through `EditorUndoRedoManager` (Queble, nW7YtSSJzbQ [00:04:41]).
 8. **Be honest about visual editors.** VisualShader, AnimationTree, the TileSet and theme editors,
    and the particle inspector are visual; the agent writes `.gdshader`, `.tres`/`.tscn` text, or
-   builds the resource in code, and names the GUI path for a human. Pick an MCP by feedback
-   fidelity, not tool count (Fennara [00:09:22]).
+   builds the resource in code, and names the GUI path for a human.
 
 ## Execution channels
 
-| Channel                                                               | Use for                                                       | Cost (measured here)                                                                      | Rules                                                                                                                     |
-| --------------------------------------------------------------------- | ------------------------------------------------------------- | ----------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
-| **Headless job** [`gd_run.run_script`](scripts/gd_run.py)             | logic, data, audits, scene building, imports, tests, exports  | 0.2 s for a small job; `--import` about 2 s                                               | default channel; watchdog ends a hung job (exit 124)                                                                      |
-| **Windowed job** `capture_scene`, `capture_sequence`, `profile_scene` | anything that must render: screenshots, sequences, GPU time   | about 1 s for 4 views warm; first capture in a fresh project 10.8 s, a 5 s profile 29.6 s | 160x90 window, SubViewport at the requested size, focus handed back (2 restores per run observed); `GD_MAX_WINDOWED` 2    |
-| **Headless editor** `run_script(editor=True)`                         | EditorInterface: open, edit and save scenes; EditorFileSystem | 1.1 s                                                                                     | wait 2 frames before editor calls; without `-e` EditorInterface calls fail (observed)                                     |
-| **GUI editor + MCP** (hybridindie `godot-editor-mcp`)                 | the user's open editor: live tree, selection, undoable edits  | stdio probe 0.9 s, 23 tools exposed by default                                            | only when the user has the editor open; project-local `.mcp.json` only ([`gd_live.write_mcp_config`](scripts/gd_live.py)) |
-| **Running game + MCP** (tugcantopaloglu)                              | drive a running game (input, eval)                            | not run here                                                                              | clone, `npm run build`, a game autoload on port 9090                                                                      |
+| Channel                                                               | Use for                                                       | Cost (measured here)                                                                      | Rules                                                                                                                  |
+| --------------------------------------------------------------------- | ------------------------------------------------------------- | ----------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| **Headless job** [`gd_run.run_script`](scripts/gd_run.py)             | logic, data, audits, scene building, imports, tests, exports  | 0.2 s for a small job; `--import` about 2 s                                               | default channel; watchdog ends a hung job (exit 124)                                                                   |
+| **Windowed job** `capture_scene`, `capture_sequence`, `profile_scene` | anything that must render: screenshots, sequences, GPU time   | about 1 s for 4 views warm; first capture in a fresh project 10.8 s, a 5 s profile 29.6 s | 160x90 window, SubViewport at the requested size, focus handed back (2 restores per run observed); `GD_MAX_WINDOWED` 2 |
+| **Headless editor** `run_script(editor=True)`                         | EditorInterface: open, edit and save scenes; EditorFileSystem | 1.1 s                                                                                     | wait 2 frames before editor calls; without `-e` EditorInterface calls fail (observed)                                  |
+| **The user's GUI editor**                                             | the open scene: live tree, selection, undoable edits          | not run here                                                                              | only through a Godot MCP server already among your tools; confirm each edit with a headless job after a save           |
 
-`gd_live.channels(P)` reports what is possible now. Prefer the headless channels; add an MCP for
-live scene inspection.
+[`gd_live.channels(P)`](scripts/gd_live.py) reports what is possible now. Prefer the headless
+channels.
+
+Never install, configure or launch a Godot MCP server unless the user names it: each is third-party
+code running as the user. Use one the user already connected. Without one, ask the user to save and
+close the editor, then run headless; unattended, report it and stop.
 
 ## Establish first
 
@@ -197,7 +199,7 @@ bars, matching the engine on 15 cases (L20); in your own job read a `make_viewpo
 | scenario-godot-gameplay            | state machines, inventory, dialogue, save and load, navigation, AI, procedural generation, input          |
 | scenario-godot-audio               | buses, effects, spatial audio, adaptive music, SFX variation                                              |
 | scenario-godot-multiplayer         | high-level multiplayer, RPCs, authority, spawner and synchronizer, lobbies, dedicated servers             |
-| scenario-godot-pipeline-automation | CLI and CI, editor plugins, GUT and gdUnit4, import plugins, GDExtension, MCP workflows                   |
+| scenario-godot-pipeline-automation | CLI and CI, editor plugins, GUT and gdUnit4, import plugins, GDExtension                                  |
 | scenario-godot-performance-export  | profiler, monitors, stutter, mobile, web, desktop and Steam export, signing                               |
 
 A cross-cutting item has one owner: shader stutter and web threading go to

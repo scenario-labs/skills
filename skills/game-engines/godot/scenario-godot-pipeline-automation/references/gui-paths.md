@@ -22,7 +22,6 @@ the 4.7 editor; paths not opened in a GUI session here are marked [docs].
 | gdUnit4 run                                    | GdUnit dock (bottom panel) > Run; right-click a test folder > Run Tests; right-click a function > Create Test [Sch 00:10:38]                           | `gp.run_gdunit4`                                                     |
 | GUT run                                        | GUT bottom panel > Run All                                                                                                                             | `gd_run.run_tests(framework="gut")`                                  |
 | GDExtension docs and reload                    | Restart the editor after replacing a library (Project > Reload Current Project)                                                                        | `--import` writes `extension_list.cfg`; restart Godot                |
-| MCP server                                     | Client configuration (outside Godot); hybridindie's addon adds a dock                                                                                  | `gp.mcp_stdio` with a project-local build                            |
 | Version control conflicts in scenes            | none in core; instance sub-scenes so related data stays together (Lilith Duncan, CAJ_iIedx_I [00:10:32])                                               | load every `.tscn` after a merge                                     |
 
 Shortcuts on macOS use Cmd where Windows and Linux use Ctrl.

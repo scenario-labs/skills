@@ -117,7 +117,7 @@ to P17 in [`references/procedures.md`](references/procedures.md).
 - Language: GDScript by default; C# needs the .NET build plus the SDK (check for a `.csproj`; note
   in [`references/expert-notes.md`](references/expert-notes.md)).
 - Save needs (slots, autosave, versioning, cloud), devices (pads, rebinding), and whether a GUI
-  editor has the project open (then use scenario-godot-expert's MCP channel).
+  editor has the project open (then follow scenario-godot-expert's execution channels).
 
 Defaults when nobody says otherwise: typed GDScript, the layered layout, a signals-only `Events`
 autoload, Resources for definitions, JSON saves at version 2, input built from the table, and GUT

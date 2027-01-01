@@ -71,16 +71,16 @@ stdin from `/dev/null`, a wall-clock kill at `timeout` (only of the process it s
 
 ### gd_review, gd_stat, gd_live
 
-| Function                                                                                                                                                                                                                                                                              | Returns, notes                                                                                                                                                                                                                                                                                                        |
-| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `gd_review.image_checks(path, sample=256)`                                                                                                                                                                                                                                            | `width, height, mean_luma, std_luma, clipped, crushed, centre_luma, surround_luma, centre_contrast, unique_colors, alpha_mean, histogram, flags, ok`; flags `all_black, all_white, uniform, mostly_clipped, mostly_crushed, transparent, low_contrast_centre`; `ok` false on the first four that mean an empty render |
-| `gd_review.compare(a, b, sample=256)`                                                                                                                                                                                                                                                 | `mean_abs_luma_diff, changed_fraction, max_channel_diff, identical`                                                                                                                                                                                                                                                   |
-| `gd_review.contact_sheet(paths, out, cols=4, thumb=400, labels=True)`                                                                                                                                                                                                                 | PNG grid (Pillow, else ImageMagick `montage`)                                                                                                                                                                                                                                                                         |
-| `gd_review.godot3_flags(root, exts=(".gd", ".gdshader", ".shader"), skip=("addons/",))`                                                                                                                                                                                               | `[{file, line, found, fix, text}]` for 24 Godot 3 and early 4.x patterns                                                                                                                                                                                                                                              |
-| `gd_stat.parse_godot_log(text)`                                                                                                                                                                                                                                                       | `agent_result, parse_errors, script_errors, shader_errors, engine_errors, warnings, leaks, prints, counts` (entries `kind, message, detail, func, file, line`)                                                                                                                                                        |
-| `gd_stat.frame_stats(frames_ms)`, `budget_check(frames_ms, target_ms, percentile=95.0, max_hitch_ratio=0.01)`                                                                                                                                                                         | n, mean, p50, p95, p99, max, hitches (frames above 2x the median [added]); `ok, value_ms, hitch_ratio, stats`                                                                                                                                                                                                         |
-| `gd_stat.read_monitor_csv(path)`, `parse_junit(path)`, `parse_gut_output(text)`, `parse_export_log(text)`, `has_errors(parsed)`                                                                                                                                                       | columns as float lists (NaN for blanks); JUnit totals; GUT totals; export errors                                                                                                                                                                                                                                      |
-| `gd_live.channels(project=None)`, `screenshot_game(...)`, `open_editor(project, wait=False)`, `mcp_servers()`, `mcp_config(server, project=None, clone=None)`, `write_mcp_config(project, server, clone=None)`, `mcp_probe(server="hybridindie", timeout=120, clone=None, call=None)` | what can run now; windowed capture; GUI editor (only on request); MCP descriptions; project-local `.mcp.json`; stdio probe that stops the server it started                                                                                                                                                           |
+| Function                                                                                                                        | Returns, notes                                                                                                                                                                                                                                                                                                        |
+| ------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `gd_review.image_checks(path, sample=256)`                                                                                      | `width, height, mean_luma, std_luma, clipped, crushed, centre_luma, surround_luma, centre_contrast, unique_colors, alpha_mean, histogram, flags, ok`; flags `all_black, all_white, uniform, mostly_clipped, mostly_crushed, transparent, low_contrast_centre`; `ok` false on the first four that mean an empty render |
+| `gd_review.compare(a, b, sample=256)`                                                                                           | `mean_abs_luma_diff, changed_fraction, max_channel_diff, identical`                                                                                                                                                                                                                                                   |
+| `gd_review.contact_sheet(paths, out, cols=4, thumb=400, labels=True)`                                                           | PNG grid (Pillow, else ImageMagick `montage`)                                                                                                                                                                                                                                                                         |
+| `gd_review.godot3_flags(root, exts=(".gd", ".gdshader", ".shader"), skip=("addons/",))`                                         | `[{file, line, found, fix, text}]` for 24 Godot 3 and early 4.x patterns                                                                                                                                                                                                                                              |
+| `gd_stat.parse_godot_log(text)`                                                                                                 | `agent_result, parse_errors, script_errors, shader_errors, engine_errors, warnings, leaks, prints, counts` (entries `kind, message, detail, func, file, line`)                                                                                                                                                        |
+| `gd_stat.frame_stats(frames_ms)`, `budget_check(frames_ms, target_ms, percentile=95.0, max_hitch_ratio=0.01)`                   | n, mean, p50, p95, p99, max, hitches (frames above 2x the median [added]); `ok, value_ms, hitch_ratio, stats`                                                                                                                                                                                                         |
+| `gd_stat.read_monitor_csv(path)`, `parse_junit(path)`, `parse_gut_output(text)`, `parse_export_log(text)`, `has_errors(parsed)` | columns as float lists (NaN for blanks); JUnit totals; GUT totals; export errors                                                                                                                                                                                                                                      |
+| `gd_live.channels(project=None)`, `screenshot_game(...)`, `open_editor(project, wait=False)`                                    | what can run now; windowed capture; GUI editor (only on request)                                                                                                                                                                                                                                                      |
 
 ### AgentKit (GDScript, `res://addons/agentkit/`)
 
@@ -379,27 +379,24 @@ pass**, peak 2, 5.3 s total.
 try:
     gd_run.run_script(P, "jobs/x.gd")
 except gd_run.GodotBusy as e:
-    ...   # use the editor (MCP) or ask the user to close it; never close it yourself
+    ...   # use the editor (P15) or ask the user to close it; never close it yourself
 ```
 
 **Run 2026-10-02: pass**: a windowed Godot started by the test on the project was detected by PID
 and `GodotBusy` raised; the test's own process then exited by itself.
 
-## P15. MCP into the editor (L15)
+## P15. Work in the user's open editor
 
-```python
-gd_live.mcp_probe("hybridindie", call=("godot_get_server_info", {}))   # uvx, stdio, nothing installed globally
-gd_live.write_mcp_config(P, "hybridindie")                              # <P>/.mcp.json only
-```
+Only through a Godot MCP server the user already connected, found among your tools. Otherwise ask
+the user to save and close the editor, then run headless; unattended, report it and stop.
 
-Live editor bridge: install the addon zip from the hybridindie release into `addons/godot_mcp`,
-enable it, open the GUI editor (only when the user asks: it takes focus), then
-`godot_get_server_info` > `godot_list_toolsets` > inspection tools >
-`godot_enable_toolset("scene_edit")` > `dry_run` > edit > `save_scene` (automation docs digest).
-After any MCP write to settings, `audit(P, "project")` and diff `project.godot`. **Run 2026-10-02:
-pass** for the stdio server (initialized in 1.6 s, server 2026.09.30, package 4.0.1, 23 tools,
-`godot_get_server_info` answered). Not run: the editor bridge (needs a GUI editor, which takes
-focus) and tugcantopaloglu (needs a clone, an npm build and a game autoload).
+1. Read the open scene and the selection first.
+2. Make one edit, through undo when the server offers it, then have the scene saved.
+3. Confirm the result from the saved file with a headless job (`load_scene`, `check_all`), never
+   from the server's reply or the editor's Output panel.
+4. After any write to project settings, run `audit(P, "project")` and diff `project.godot`.
+
+Not run here.
 
 ## P16. Debug overlays in a capture (L19)
 
@@ -460,7 +457,6 @@ evidence `tests/live_evidence/godot-expert/live_20261002-204955.json`. `test_too
 One earlier full run (20:48) failed L19 because L18 had added rooms to the shared clone's
 `main.tscn`, hiding the trigger; L19 now uses its own clone (a test-order bug, not a toolkit bug).
 
-Not run here, and why: the hybridindie editor bridge and any GUI-editor step (the GUI editor takes
-focus; only the stdio server was probed); tugcantopaloglu (needs a git clone, an npm build and a
-game autoload); gdUnit4 (GUT is the one framework installed, per "do not install both"); signing,
-notarization, Android and iOS builds, device runs and store uploads (accounts, devices).
+Not run here, and why: any GUI-editor step (the GUI editor takes focus); gdUnit4 (GUT is the one
+framework installed, per "do not install both"); signing, notarization, Android and iOS builds,
+device runs and store uploads (accounts, devices).
