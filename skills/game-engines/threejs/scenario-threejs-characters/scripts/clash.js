@@ -1,6 +1,6 @@
 // clash.js: does one part of the body pass through another? Skins the mesh on the CPU, labels each vertex with its body part, and measures how deep a part goes behind the surface of another. Then opens the arms by what is missing.
 import * as THREE from 'three';
-import { UP, worldPos, worldQuat, setWorldQuat, sample } from './rig.js';
+import { worldPos, worldQuat, setWorldQuat, sample } from './rig.js';
 
 const GROUP = {
   lHand: 'lHand',

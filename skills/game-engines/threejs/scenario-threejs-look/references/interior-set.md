@@ -207,12 +207,15 @@ cloth is stored without its color, so a new dye also changes the rug and the wal
 bounce baked in color, a blue sofa keeps the orange glow of the first one.
 
 ```js
-// once, in Node or in a build page: meshes in place, the wall of the window with real openings
+// a DirectionalLight, not the spot of windowLight(): the window wall with real openings cuts the patch of sun
+const sun = new THREE.DirectionalLight('#ffedd2', 5); sun.position.set(-4.6, 3.1, 2.6); sun.target.position.set(0.1, 0.35, 0.1); scene.add(sun, sun.target);
+// once, in Node or in a build page: meshes in place
 const { bytes, coarse } = await bakeStill(THREE, MeshBVH, { meshes, walls: [floor, backWall, windowWall], blockers: meshes.filter((m) => m !== rug), cards, room: 0.1, environmentIntensity: 1.08, sun, sunSize: 0.012, dyed: sofaParts });
 // in the page: the same meshes in the same order
 if (!applyStill(THREE, meshes, bytes)) throw new Error('the scene changed: bake again');
 for (const m of materials) stillLit(THREE, m, { dye: boucle, sun: m !== plaster && m !== concrete }); // those two keep the shadow map, for a crisp edge
-for (const o of meshes) { o.receiveShadow = [floor, backWall].includes(o); } sun.shadow.autoUpdate = false; sun.shadow.needsUpdate = true;
+for (const o of meshes) { o.receiveShadow = [floor, backWall].includes(o); }
+sun.castShadow = true; fitShadow(THREE, sun, box, { softness: 0.02, mapSize: 3072 }); sun.shadow.autoUpdate = false; sun.shadow.needsUpdate = true;
 ```
 
 - **Vertices hold the light.** One every 5 cm on walls and floors, rings along a table leg. `coarse`

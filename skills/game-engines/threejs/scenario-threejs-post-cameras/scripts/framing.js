@@ -1,7 +1,7 @@
 // framing.js: put a subject exactly inside a window of the frame, in any aspect ratio. Works with WebGLRenderer, WebGPURenderer and in Node.
 // A window is { l, r, b, t } in -1..1: the part of the frame the subject may use. A panel over the lower quarter: b = -0.5.
 // Set camera.aspect first, and call again on every resize.
-import { MathUtils, Matrix4, Raycaster, Vector3, WebGPUCoordinateSystem } from 'three';
+import { MathUtils, Matrix3, Matrix4, Raycaster, Vector3, WebGPUCoordinateSystem } from 'three';
 
 export const SAFE = { l: - 0.86, r: 0.86, b: - 0.86, t: 0.86 };
 const { degToRad, radToDeg } = MathUtils;
@@ -114,9 +114,9 @@ export function proveOrbit( camera, points, f, tries = 400 ) {
 // Sets the limits of OrbitControls so that the camera never reaches a wall: turns outward from the view now on screen, at the greatest distance, for every height that the controls allow.
 // walls: meshes of the walls, the ceiling, the floor and what stands as high as the lens. margin: meters kept free, measured square to the wall. Call it once the opening view, maxDistance and the polar limits are set, and again when one of them changes.
 export function orbitRoom( controls, walls, { margin = 0.3, step = 0.02 } = {} ) {
-	const camera = controls.object, C = controls.target, ray = new Raycaster(), dir = new Vector3(), n = new Vector3(), start = Math.atan2( camera.position.x - C.x, camera.position.z - C.z ), low = Math.max( 0.01, controls.minPolarAngle ), high = Math.min( Math.PI - 0.01, controls.maxPolarAngle ), rows = Math.max( 1, Math.ceil( ( high - low ) / 0.05 ) );
+	const camera = controls.object, C = controls.target, ray = new Raycaster(), dir = new Vector3(), n = new Vector3(), toWorld = new Matrix3(), start = Math.atan2( camera.position.x - C.x, camera.position.z - C.z ), low = Math.max( 0.01, controls.minPolarAngle ), high = Math.min( Math.PI - 0.01, controls.maxPolarAngle ), rows = Math.max( 1, Math.ceil( ( high - low ) / 0.05 ) );
 	ray.layers.enableAll(); for ( const w of walls ) w.updateWorldMatrix( true, true );
-	const free = ( a ) => { let d = Infinity, by = null; for ( let i = 0; i <= rows; i ++ ) { ray.set( C, dir.setFromSphericalCoords( 1, low + ( high - low ) * i / rows, a ) ); const hit = ray.intersectObjects( walls, true )[ 0 ]; if ( ! hit ) continue; const slope = Math.abs( n.copy( hit.face.normal ).transformDirection( hit.object.matrixWorld ).dot( dir ) ), own = hit.distance - margin / Math.max( slope, 0.05 ); if ( own < d ) { d = own; by = hit.object.name || 'a wall'; } } return { d, by }; };
+	const free = ( a ) => { let d = Infinity, by = null; for ( let i = 0; i <= rows; i ++ ) { ray.set( C, dir.setFromSphericalCoords( 1, low + ( high - low ) * i / rows, a ) ); const hit = ray.intersectObjects( walls, true )[ 0 ]; if ( ! hit ) continue; const slope = Math.abs( n.copy( hit.face.normal ).applyNormalMatrix( toWorld.getNormalMatrix( hit.object.matrixWorld ) ).dot( dir ) ), own = hit.distance - margin / Math.max( slope, 0.05 ); if ( own < d ) { d = own; by = hit.object.name || 'a wall'; } } return { d, by }; };
 	const first = free( start ), asked = controls.maxDistance, distance = Math.min( asked, first.d ); if ( ! ( distance > controls.minDistance ) || distance === Infinity ) throw new Error( distance === Infinity ? 'orbitRoom: no wall around the target and no maxDistance' : `orbitRoom: ${ first.by } is ${ first.d.toFixed( 2 ) } m away in the opening direction. Move the target or lower minDistance` );
 	const end = ( side ) => { let a = 0; while ( a + step < Math.PI ) { const f = free( start + side * ( a + step ) ); if ( f.d < distance ) return { a, by: f.by }; a += step; } return { a: Math.PI, by: null }; }, l = end( - 1 ), r = end( 1 ), all = ! l.by && ! r.by;
 	controls.maxDistance = distance; controls.minAzimuthAngle = all ? - Infinity : start - l.a; controls.maxAzimuthAngle = all ? Infinity : start + r.a; controls.enablePan = false; controls.update();

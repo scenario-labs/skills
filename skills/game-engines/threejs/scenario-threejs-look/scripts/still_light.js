@@ -23,6 +23,7 @@ function cardRays(THREE, cards, total) {
 // sun: a DirectionalLight. Give the wall it shines through its real openings, as a mesh. sunSize: angular radius, 0.005 outdoors, 0.02 through a curtain.
 // dyed: meshes whose color can change in the page. Their bounce is stored without color.
 export async function bakeStill(THREE, MeshBVH, { meshes, walls = [], blockers = meshes.filter((m) => !m.isInstancedMesh || m.count * (m.geometry.index?.count ?? 0) < 3e6), cards, room = 0.004, environmentIntensity = 1, sun = null, sunSize = 0.01, dyed = [], rays = 130, bounceRays = 110, bounces = 2, onProgress = null }) {
+  if (sun && !sun.isDirectionalLight) throw new Error(`bakeStill: sun is a ${sun.type}. Give a DirectionalLight, the same one in the page: stillLit() shades no other kind`);
   const first = new Map(), V = new THREE.Vector3(), N = new THREE.Vector3(), M = new THREE.Matrix4(), NM = new THREE.Matrix3(); let np = 0; for (const m of meshes) { m.updateWorldMatrix(true, false); first.set(m, np); np += sizeOf(m); }
   const pos = new Float32Array(np * 3), nor = new Float32Array(np * 3), near = new Float32Array(np), leaf = new Uint8Array(np), fan = new Uint8Array(np), isDyed = new Uint8Array(np), alb = new Float32Array(np * 3), E0 = new Float32Array(np * 3), A = new Float32Array(np * 3), B = new Float32Array(np), S = new Float32Array(np), coarse = [];
   for (const m of meshes) {
