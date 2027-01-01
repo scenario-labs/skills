@@ -23,7 +23,7 @@ const UNTESTED = [
   /^[^/]+\.md$/,
   /^(docs|resources|\.agents|\.claude-plugin|\.codex|\.cursor|\.vscode)\//,
   /^\.github\/(?!workflows\/ci\.yml$)/,
-  /^(skills\.sh|skills-manifest|skills-lock|scenario-agent|cspell|release-please-config|\.release-please-manifest)\.json$/,
+  /^(skills\.sh|skills-manifest|skills-lock|scenario-agent|model-families|cspell|release-please-config|\.release-please-manifest)\.json$/,
   /^(project-words|version)\.txt$/,
   /^(LICENSE|lychee\.toml|ruff\.toml|\.coderabbit\.yaml|\.editorconfig|\.git-blame-ignore-revs|\.prettierignore|\.prettierrc\.json)$/,
 ];

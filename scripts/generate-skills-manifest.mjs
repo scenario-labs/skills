@@ -9,6 +9,9 @@
 //   Scenario app, runs the skill: every skill except those scenario-agent.json
 //   excludes, by folder or by name. No rule about that agent lives in this
 //   script, so scenario-agent.json reads as the whole answer
+// - `modelFamily` says whether the skill teaches one provider family: every
+//   skill of a grouping model-families.json names. A consumer that can list
+//   only some skills reads it to tell those guides from the task skills
 // Never edit the manifest by hand; edit its sources and run
 // `pnpm skills-manifest`. By default regenerates the file in place and, for the
 // pre-commit hook, its staged copy from the staged sources. --check verifies
@@ -29,6 +32,7 @@ process.chdir(path.join(path.dirname(fileURLToPath(import.meta.url)), ".."));
 const MANIFEST_PATH = "skills-manifest.json";
 const GROUPINGS_PATH = "skills.sh.json";
 const AGENT_PATH = "scenario-agent.json";
+const FAMILIES_PATH = "model-families.json";
 // Raise it when a field is removed or changes meaning, never for a new field.
 const SCHEMA_VERSION = 1;
 
@@ -53,20 +57,32 @@ function render(label, read, skills) {
       `${label}${GROUPINGS_PATH}: groupings must be a non-empty array (see pnpm groupings)`,
     );
   }
-  const agent = json(AGENT_PATH);
-  const listOf = (key) => {
-    const list = agent?.[key];
+  const listOf = (file, source, key) => {
+    const list = source?.[key];
     if (!Array.isArray(list) || list.some((item) => typeof item !== "string")) {
-      bail(`${label}${AGENT_PATH}: ${key} must be an array of strings`);
+      bail(`${label}${file}: ${key} must be an array of strings`);
     }
     const twice = list.find((item, index) => list.indexOf(item) !== index);
     if (twice !== undefined) {
-      bail(`${label}${AGENT_PATH}: "${twice}" is listed twice in ${key}`);
+      bail(`${label}${file}: "${twice}" is listed twice in ${key}`);
     }
     return list;
   };
-  const excludedFolders = listOf("excludedFolders");
-  const excludedSkills = listOf("excludedSkills");
+  const agent = json(AGENT_PATH);
+  const excludedFolders = listOf(AGENT_PATH, agent, "excludedFolders");
+  const excludedSkills = listOf(AGENT_PATH, agent, "excludedSkills");
+  const familyGroupings = listOf(
+    FAMILIES_PATH,
+    json(FAMILIES_PATH),
+    "groupings",
+  );
+  for (const title of familyGroupings) {
+    if (!groupings.some((group) => group?.title === title)) {
+      bail(
+        `${label}${FAMILIES_PATH}: "${title}" is no grouping of ${GROUPINGS_PATH}`,
+      );
+    }
+  }
 
   const dirOf = new Map(
     skills.map((skill) => [skill.name, skill.dir.split(path.sep).join("/")]),
@@ -132,6 +148,12 @@ function render(label, read, skills) {
           `${label}${GROUPINGS_PATH}: "${name}" is listed twice (see pnpm groupings)`,
         );
       }
+      const modelFamily = familyGroupings.includes(title);
+      if (modelFamily && isExpert(dir)) {
+        bail(
+          `${label}${FAMILIES_PATH}: grouping "${title}" holds the expert tool "${name}", which is no model family skill`,
+        );
+      }
       entries.set(name, {
         name,
         description: frontmatterOf(dir).description,
@@ -140,6 +162,7 @@ function render(label, read, skills) {
         expert: isExpert(dir),
         scenarioAgent:
           folderOf(dir) === undefined && !excludedSkills.includes(name),
+        modelFamily,
       });
     }
   }
@@ -229,11 +252,12 @@ if (inGit) {
   const staged = readStaged([
     GROUPINGS_PATH,
     AGENT_PATH,
+    FAMILIES_PATH,
     MANIFEST_PATH,
     ...skills.map((skill) => `${skill.dir}/SKILL.md`),
   ]);
   // Skipping here would pass a commit whose manifest nothing can regenerate.
-  for (const file of [GROUPINGS_PATH, AGENT_PATH]) {
+  for (const file of [GROUPINGS_PATH, AGENT_PATH, FAMILIES_PATH]) {
     if (!staged.has(file)) {
       bail(
         `${file} is not in the index, so the commit would lack a source of ${MANIFEST_PATH}; run git add ${file}`,
