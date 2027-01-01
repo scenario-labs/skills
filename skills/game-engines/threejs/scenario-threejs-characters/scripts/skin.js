@@ -132,7 +132,7 @@ export function skinFrom(source, { pores: repeats = 30, pore = 0.16, relief = 1,
     base = source.roughnessMap ? texture(source.roughnessMap, uv()).g.mul(source.roughness) : float(source.roughness),
     rough = max(base.add(rougher), floor).add(coarse.z.oneMinus().mul(0.12).mul(strength));
   m.roughnessNode = rough.pow(4).add(lost).pow(0.25).clamp(0.2, 1);
-  if (tint) m.colorNode = texture(source.map).mul(vec4(uniform(tint), 1));
+  if (tint) m.colorNode = vec4(uniform(source.color).mul(uniform(tint)), source.opacity).mul(source.map ? texture(source.map, uv()) : 1);
   return m;
 }
 
@@ -159,8 +159,8 @@ export function thickness(geometry, deepest = 0.03, scale = 1) {
   const max = deepest / scale,
     position = geometry.attributes.position,
     normal = geometry.attributes.normal,
-    index = geometry.index.array,
     count = position.count,
+    index = geometry.index ? geometry.index.array : Uint32Array.from({ length: count }, (_, i) => i), // a file may come without an index
     cell = max / 5,
     box = new THREE.Box3().setFromBufferAttribute(position),
     low = box.min,

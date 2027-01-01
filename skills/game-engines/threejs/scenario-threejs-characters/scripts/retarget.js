@@ -61,9 +61,9 @@ export function alignStance(source, target, { palms = true, forearmShare = 0.5 }
   return { pose: target.snapshot(), turned, rolled };
 }
 
-// What BVHLoader returns, { skeleton, clip }, made into a character that new Rig() reads: { root, clip, unit }. The file has no unit and its hips at height 0.
+// What BVHLoader returns, { skeleton, clip }, made into a character that new Rig() reads: { root, clip, unit, twice }. The file has no unit and its hips at height 0.
 // unit: meters for one unit of the file, by default the one of meters, inches and centimeters that gives the most human height. pose: 'first' when the rest pose of the file is not one a body can take, and the first frame is
-export function bvhActor({ skeleton, clip }, { unit, pose = 'rest' } = {}) {
+export function bvhActor({ skeleton, clip }, { unit, pose = 'rest', twice } = {}) {
   const top = skeleton.bones[0],
     offset = top.position.clone(),
     body = new THREE.Group(),
@@ -89,20 +89,22 @@ export function bvhActor({ skeleton, clip }, { unit, pose = 'rest' } = {}) {
     high = Math.max(...y) - low;
   unit ??= [1, 0.0254, 0.01].reduce((a, b) => (Math.abs(Math.log((high * a) / 1.7)) < Math.abs(Math.log((high * b) / 1.7)) ? a : b));
   // Some captures write the height of the hips in the channel and again in the offset of the root, and the loader adds the two: the body floats one leg length up.
-  // A channel that already holds a height makes the offset a repeat
+  // A channel that already holds a height makes the offset a repeat. It is a guess: a take on a platform half a leg high looks the same. Say twice: false for that one
   const travel = clip.tracks.find((t) => t.name === top.name + '.position');
-  if (travel && offset.y > -0.2 * low) {
+  if (!travel) twice = false;
+  if (twice === undefined) {
     const heights = Array.from({ length: travel.values.length / 3 }, (_, i) => travel.values[i * 3 + 1] - offset.y).sort((a, b) => a - b);
-    if (heights[heights.length >> 1] > -0.25 * low) {
-      travel.values = travel.values.slice();
-      for (let i = 0; i < travel.values.length; i++) travel.values[i] -= offset.getComponent(i % 3);
-      if (pose === 'first') root.getObjectByName(top.name).position.fromArray(travel.values);
-    }
+    twice = offset.y > -0.2 * low && heights[heights.length >> 1] > -0.25 * low;
+  }
+  if (twice) {
+    travel.values = travel.values.slice();
+    for (let i = 0; i < travel.values.length; i++) travel.values[i] -= offset.getComponent(i % 3);
+    if (pose === 'first') root.getObjectByName(top.name).position.fromArray(travel.values);
   }
   top.position.y = -low; // standing on the ground: a height of 0 would scale the travel by infinity
   body.scale.setScalar(unit);
   root.updateWorldMatrix(true, true);
-  return { root, clip, unit };
+  return { root, clip, unit, twice };
 }
 
 // clip on source to clip on target. hips: scale of the hip travel, by default the ratio of hip heights. inPlace drops all horizontal movement, sway included: for a walk or a run, leave it off and use slim() with inPlace 'loop'. fingers: false keeps the target's own hands. shoulders: false carries the collar bones over as they are

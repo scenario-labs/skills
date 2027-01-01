@@ -77,7 +77,9 @@ holder.rotation.y = -Math.atan2(b.x - a.x, b.z - a.z);
 holder.position.copy(V(a.x, 0, a.z).applyAxisAngle(V(0, 1, 0), holder.rotation.y)).negate();
 holder.add(root);
 scene.add(holder);
-const person = dress(root, [sun]), hands = new Hands(hero), eye = (s) => root.getObjectByName(`eye_${s}_pivot`);
+const EYES = { L: 'eye_L_pivot', R: 'eye_R_pivot' }; // the two nodes that turn, as your file names them
+const person = dress(root, [sun]), hands = new Hands(hero), eye = (s) => root.getObjectByName(EYES[s]);
+if (!eye('L') || !eye('R')) throw new Error(`No node ${EYES.L} or ${EYES.R} in this file: correct EYES`);
 if (person.missing.length) console.warn('no material for', person.missing);
 const face = new Face(root, { head: hero.bone.head, eyes: { left: eye('L'), right: eye('R') }, seed: 23, blinkEvery: [1.6, 3.4] });
 face.mood = { eyeSquintLeft: 0.18, eyeSquintRight: 0.14, browInnerUp: 0.16, mouthSmileLeft: 0.13, mouthSmileRight: 0.11 }; // small and not symmetrical
@@ -179,9 +181,10 @@ Each line comes from a first take that looked clumsy or fake.
 1. Read `window.REPORT`. _Gate: `error.meanDeg` under 4, `shoulders.ok` true, slide under 1 cm on
    average, `knee` under 10 degrees per frame._ `palmMeanDeg` is null for a capture without fingers:
    look at the hands. Soft clothes may keep frames in `clothes`: look at the deepest one.
-2. Set `TJ_PLAYWRIGHT` in the same command, then run `film.mjs` from the folder of
-   `scenario-threejs-film`, without copying it: `stills walk.html --per-shot 4`. _Gate: lit face,
-   both eyes alive, hands at rest, soles flat on the ground._
+2. From your project:
+   `TJ_PLAYWRIGHT=<folder with Playwright> node <skills>/scenario-threejs-film/scripts/film.mjs stills walk.html --per-shot 4`.
+   The script stays in its skill, the page is a path from where you are. _Gate: lit face, both eyes
+   alive, hands at rest, soles flat on the ground._
 3. `render`, `join`, then `check film.mp4 --film <dir>/film.json`. Watch it once at normal speed
    before you show it: a contact sheet hides clumsy movement.
 

@@ -18,9 +18,11 @@ node scripts/tj.mjs capture index.html --out captures/01-blockout --cameras came
 `--backend webgl` hides WebGPU, so a page made with `WebGPURenderer` runs on its fallback. Nothing
 is overwritten: a second run writes `name-2.png`.
 
-The server sends files and builds nothing: the page needs its own import map for `three`. Run the
-scripts from the folder of the skill, without copying them: they import each other. An agent that
-opens a new shell for each command exports `TJ_PLAYWRIGHT` in each command.
+The server sends files and builds nothing: the page needs its own import map for `three`. Stay in
+your project and give the full path of the script
+(`node <skills>/scenario-threejs-expert/scripts/tj.mjs lint src`). Do not copy it: the scripts
+import each other. An agent that opens a new shell for each command exports `TJ_PLAYWRIGHT` in each
+command.
 
 ## How it sees a page
 

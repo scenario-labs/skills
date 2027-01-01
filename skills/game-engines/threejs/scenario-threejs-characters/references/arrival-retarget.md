@@ -51,12 +51,14 @@ to a point. Use `hero.toBind()`.
 `BVHLoader` returns `{ skeleton, clip }`: loose bones, no root, no unit, and hips at height 0 in the
 rest pose. A retarget divides by that height. `bvhActor()` stands the skeleton on the ground, in
 meters. Some files hold the height of the hips twice, in the offset of the root and in its channel,
-and `BVHLoader` adds both: a person who walks one meter in the air. `bvhActor()` removes one.
+and `BVHLoader` adds both: a person who walks one meter in the air. `bvhActor()` removes one, and
+returns `twice: true` when it did. It is a guess from the heights: for a take on a platform, where
+nobody floats, pass `{ twice: false }`.
 
 ```js
 import { BVHLoader } from 'three/addons/loaders/BVHLoader.js';
 import { bvhActor } from './scripts/retarget.js';
-const take = bvhActor(await new BVHLoader().loadAsync('take.bvh')); // { root, clip, unit }. { pose: 'first' } when the rest pose is not one a body can take
+const take = bvhActor(await new BVHLoader().loadAsync('take.bvh')); // { root, clip, unit, twice }. { pose: 'first' } when the rest pose is not one a body can take
 const dancer = new Rig(take.root);                                  // then retarget(dancer, hero, take.clip)
 ```
 

@@ -50,6 +50,7 @@ export function dress(root, lights = [], { names = {}, skin = {}, eyes = {}, hai
       mesh.geometry.computeBoundingBox();
       const [mass, ends] = hairMaterials(hair.atlas || mesh.material.map, { center: mesh.geometry.boundingBox.getCenter(new THREE.Vector3()), ...hair }),
         second = mesh.clone();
+      second.morphTargetInfluences = mesh.morphTargetInfluences; // one list for both layers, or a beard leaves its ends behind when the jaw opens
       mesh.material = mass;
       second.material = ends;
       second.castShadow = false;
