@@ -66,9 +66,9 @@ Every procedure was also run live in Godot 4.7.2. Start with the lead skill,
   mode) was found wrong by a live check.
 - Not run: installs on phones, store uploads, Apple signing and notarization, Gradle AAB and
   bundletool, `xcodebuild` (Xcode lacked the iOS platform component), a .NET (C#) Godot build,
-  Steam, Nakama, Colyseus, netfox and WebRTC P2P, the GUI-only editor steps (including MCP servers
-  that open an editor window), godot-cpp and Rust builds, GitHub Actions on a runner, and real
-  Scenario generation (synthetic assets stood in). Each skill lists what it could not run.
+  Steam, Nakama, Colyseus, netfox and WebRTC P2P, the GUI-only editor steps, godot-cpp and Rust
+  builds, GitHub Actions on a runner, and real Scenario generation (synthetic assets stood in). Each
+  skill lists what it could not run.
 
 ## Requirements
 
@@ -84,7 +84,7 @@ Every procedure was also run live in Godot 4.7.2. Start with the lead skill,
 - GUT and gdUnit4 are downloaded on demand by the toolkit.
 
 The lead skill `scenario-godot-expert` explains the execution channels: `godot --headless` jobs,
-windowed capture runs, an editor MCP server, and GUT or gdUnit4 tests.
+windowed capture runs, the user's open editor, and GUT or gdUnit4 tests.
 
 ## Install
 
@@ -107,6 +107,16 @@ sibling-install line in each `SKILL.md`, file paths in each `SKILL.md` turned in
 spelling in the prose. To fit the 2500-word cap, the lead skill's toolkit signature block was
 replaced by a link to the same API in `references/procedures.md` section 1, and its Godot 4.7 traps
 and macOS notes moved unchanged to `references/traps.md`.
+
+The original set up three community Godot MCP servers and launched two of them. They were removed,
+so the live counts above include two checks that no longer ship (the lead's L15 and the pipeline
+skill's MCP test). Why:
+
+- They were third-party code run as the user, two of them unpinned (`uvx` with a `latest` addon zip,
+  and a clone with no commit).
+- The headless jobs already build, edit and check scenes. The two cases they could not cover, the
+  user's open editor and a running game, were never run here.
+- The skills now use a Godot MCP server only when the user already connected or named one.
 
 Inside references, code comments and revision notes, "v0.1" and "0.1" name the internal build round;
 Python scripts still expose `__version__ = "0.1"`, an internal marker, not this repository's

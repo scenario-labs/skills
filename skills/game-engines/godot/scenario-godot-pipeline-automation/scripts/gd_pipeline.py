@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""gd_pipeline: batch asset import, gdUnit4, CI workflow and MCP helpers for Godot 4.7.2 (scenario-godot-pipeline-automation 0.1).
+"""gd_pipeline: batch asset import, gdUnit4 and CI workflow helpers for Godot 4.7.2 (scenario-godot-pipeline-automation 0.1).
 
 System python3, standard library only. Builds on the scenario-godot-expert toolkit (gd_env, gd_run, gd_review, gd_stat):
 it never starts Godot itself, every Godot run goes through gd_run (GD_MAX slots, project lock, watchdog).
@@ -14,7 +14,6 @@ it never starts Godot itself, every Godot run goes through gd_run (GD_MAX slots,
     write_workflow(project_root, project_subdir=".", godot="4.7.2", presets=("Linux",)) -> Path
     lint_workflow(path) -> dict                               actionlint through uvx (actionlint-py), offline after first fetch
     check_urls(urls) -> dict                                  HEAD each URL the workflow downloads
-    mcp_stdio(cmd, calls, env=None, cwd=None, timeout=120, hold_project=None) -> dict
 """
 from __future__ import annotations
 
@@ -313,84 +312,6 @@ def check_urls(urls, timeout: float = 30) -> dict:
         except Exception as exc:  # noqa: BLE001
             out[u] = {"status": getattr(exc, "code", None), "error": str(exc)[:200]}
     return {"ok": all(v.get("status") == 200 for v in out.values()), "urls": out}
-
-
-# ---------------------------------------------------------------- MCP over stdio (project-local)
-
-def mcp_stdio(cmd: list[str], calls: list[tuple[str, dict]], env: dict | None = None, cwd=None, timeout: float = 120,
-              hold_project=None) -> dict:
-    """Start an MCP server over stdio, initialize, list tools, run `calls`, stop it (only the process this
-    started). hold_project: hold that project's gd_run lock and a GD_MAX slot while the server may run Godot."""
-    import contextlib
-    full_env = dict(os.environ)
-    full_env.update(env or {})
-    ctx = gd_run.godot_slot(hold_project) if hold_project else contextlib.nullcontext()
-    out: dict = {"cmd": cmd, "calls": []}
-    t0 = time.time()
-    with ctx:
-        proc = subprocess.Popen(cmd, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True,
-                                env=full_env, cwd=str(cwd) if cwd else None)
-        import queue
-        import threading
-        q: "queue.Queue[str]" = queue.Queue()
-        err_lines: list[str] = []
-        # reader threads: a blocking readline() would ignore the timeout, and a full stderr pipe deadlocks
-        threading.Thread(target=lambda: [q.put(l) for l in proc.stdout], daemon=True).start()
-        threading.Thread(target=lambda: [err_lines.append(l) for l in proc.stderr], daemon=True).start()
-
-        def send(msg):
-            proc.stdin.write(json.dumps(msg) + "\n")
-            proc.stdin.flush()
-
-        def wait_id(i, t):
-            end = time.time() + t
-            while time.time() < end:
-                try:
-                    line = q.get(timeout=0.2)
-                except queue.Empty:
-                    if proc.poll() is not None:
-                        return None
-                    continue
-                try:
-                    m = json.loads(line)
-                except json.JSONDecodeError:
-                    continue
-                if m.get("id") == i:
-                    return m
-            return None
-        try:
-            send({"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {"protocolVersion": "2025-06-18", "capabilities": {},
-                                                                                   "clientInfo": {"name": "gd_pipeline", "version": "0.1"}}})
-            init = wait_id(1, timeout)
-            out["initialized"] = bool(init and "result" in init)
-            out["server_info"] = (init or {}).get("result", {}).get("serverInfo")
-            send({"jsonrpc": "2.0", "method": "notifications/initialized"})
-            send({"jsonrpc": "2.0", "id": 2, "method": "tools/list"})
-            tl = wait_id(2, 60)
-            tools = [t["name"] for t in (tl or {}).get("result", {}).get("tools", [])]
-            out["tool_count"] = len(tools)
-            out["tools"] = tools
-            for k, (name, args) in enumerate(calls):
-                t1 = time.time()
-                send({"jsonrpc": "2.0", "id": 10 + k, "method": "tools/call", "params": {"name": name, "arguments": args}})
-                resp = wait_id(10 + k, timeout)
-                res = (resp or {}).get("result") or (resp or {}).get("error")
-                text = ""
-                if isinstance(res, dict):
-                    text = "\n".join(c.get("text", "") for c in res.get("content", []) if isinstance(c, dict))
-                out["calls"].append({"name": name, "args": args, "seconds": round(time.time() - t1, 2),
-                                     "is_error": bool(isinstance(res, dict) and res.get("isError")), "text": text[:4000],
-                                     "raw": None if text else res})
-        finally:
-            proc.terminate()
-            try:
-                proc.wait(timeout=10)
-            except subprocess.TimeoutExpired:
-                proc.kill()
-    out["seconds"] = round(time.time() - t0, 1)
-    out["stderr_tail"] = "".join(err_lines)[-2000:]
-    out["ok"] = out.get("initialized", False) and out.get("tool_count", 0) > 0
-    return out
 
 
 if __name__ == "__main__":

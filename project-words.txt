@@ -1641,8 +1641,6 @@ tripo
 tris
 tscn
 tsutomu
-tugcantopaloglu
-tugcantopaloglu's
 tweens
 tycache
 ubershaders

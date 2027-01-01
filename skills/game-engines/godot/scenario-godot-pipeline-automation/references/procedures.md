@@ -305,31 +305,6 @@ project with the new extension crashed at shutdown in 2 of 3 runs (after importi
 then loaded fine); later imports 0 of 9. Not yet run: godot-cpp with scons, and Rust gdext (scons
 and cargo are not installed; no global installs were made).
 
-## 13. A community MCP server, project-local
-
-Server: Coding-Solo/godot-mcp (MIT), commit `1209744f`, cloned to
-`tests/projects/godot-pipeline-automation/_mcp/godot-mcp`, `npm ci --ignore-scripts`, built with its
-own `tsc` and `node scripts/build.js`. No MCP client configuration was touched.
-
-```python
-r = gp.mcp_stdio(["node", "<_mcp>/godot-mcp/build/index.js"],
-                 [("get_godot_version", {}), ("get_project_info", {"projectPath": str(P)}),
-                  ("create_scene", {"projectPath": str(P), "scenePath": "scenes/mcp_room.tscn", "rootNodeType": "Node3D"}),
-                  ("add_node", {"projectPath": str(P), "scenePath": "scenes/mcp_room.tscn", "parentNodePath": "root",
-                                "nodeType": "MeshInstance3D", "nodeName": "Crate"}),
-                  ("save_scene", {"projectPath": str(P), "scenePath": "scenes/mcp_room.tscn"})],
-                 env={"GODOT_PATH": gd_env.find_godot()}, timeout=120, hold_project=P)
-```
-
-`mcp_stdio` reads stdout and stderr on threads (a blocking `readline()` ignored the timeout), holds
-the project lock and a `GD_MAX` slot, and stops only the process it started.
-
-Test: `test_mcp_live.py`. Evidence: `mcp_20261002-214045.json`. Run in Godot 4.7.2 on 2026-10-02:
-pass. 14 tools listed; version `4.7.2.stable.official.ed1daf0bf`; project info; the created scene
-loaded in Godot with a `MeshInstance3D` child named Crate; 1.1 s for the whole session. Not called:
-`launch_editor`, `run_project`, `get_debug_output`, `stop_project` (they open the editor or a game
-window). The tugcantopaloglu fork and hybridindie/godot-mcp were not run.
-
 ## 14. Parse check of everything shipped
 
 Test: `test_parse_check.py`. Run in Godot 4.7.2 on 2026-10-02: pass, 0 errors in 15 files (6 kit, 2

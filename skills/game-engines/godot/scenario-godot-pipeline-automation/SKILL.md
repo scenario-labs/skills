@@ -1,6 +1,6 @@
 ---
 name: scenario-godot-pipeline-automation
-description: "Use when Godot 4.7 work must run without a mouse or at scale: batch import of hundreds of GLB props or an AI image-to-3D art drop, naming rules, import presets and post-import scripts, editor plugins, EditorScript and @tool, EditorImportPlugin, GUT or gdUnit4 tests in CI, a GitHub Actions export workflow, GDExtension basics, or a Godot MCP server; also when --import is slow, textures stay uncompressed, tests pass locally but CI fails, or an export ships test folders."
+description: "Use when Godot 4.7 work must run without a mouse or at scale: batch import of hundreds of GLB props or an AI image-to-3D art drop, naming rules, import presets and post-import scripts, editor plugins, EditorScript and @tool, EditorImportPlugin, GUT or gdUnit4 tests in CI, a GitHub Actions export workflow, or GDExtension basics; also when --import is slow, textures stay uncompressed, tests pass locally but CI fails, or an export ships test folders."
 license: MIT
 ---
 
@@ -11,8 +11,8 @@ Target: Godot 4.7.2.stable, macOS Apple Silicon, gdUnit4 6.2.1.
 Expert level here means every step a human would click is a command that CI can run twice with the
 same result, and every result is checked by a test that has been seen failing. The tools engineer
 owns the path from an art drop or a commit to a tested export: ingest, import, editor tooling,
-tests, CI, native extensions and agent channels. If a sibling skill named here is missing from your
-available skills, load it with `skill_get` (Scenario MCP) or ask the user to install it
+tests, CI and native extensions. If a sibling skill named here is missing from your available
+skills, load it with `skill_get` (Scenario MCP) or ask the user to install it
 (https://github.com/scenario-labs/skills#install); unattended, proceed from tool schemas and flag
 the gap.
 
@@ -21,10 +21,10 @@ the gap.
 module [`scripts/agentkit/pipeline/`](scripts/agentkit/pipeline/); it never starts Godot itself,
 every run goes through `gd_run`.
 
-**Status (2026-10-02):** 43 live checks in 9 test files, the round-2 checks (procedures 15) and 8
-offline tests, all pass, on a 200-GLB art drop that includes 12 real image-to-3D files
-([`references/procedures.md`](references/procedures.md)). Not run: the workflow on GitHub runners,
-godot-cpp and Rust builds (no scons or cargo here).
+**Status (2026-10-02):** 43 live checks in 9 test files (one covered an MCP helper since removed),
+the round-2 checks (procedures 15) and 8 offline tests, all pass, on a 200-GLB art drop that
+includes 12 real image-to-3D files ([`references/procedures.md`](references/procedures.md)). Not
+run: the workflow on GitHub runners, godot-cpp and Rust builds (no scons or cargo here).
 
 ## Stance (the expert delta)
 
@@ -56,8 +56,7 @@ godot-cpp and Rust builds (no scons or cargo here).
    exclude dev folders from every preset.
 7. **Headless output is the truth for agents** (Fennara, 2vSYP7GyA5U [00:02:51]). Output-panel
    scrapers report errors for lines no longer on disk, and the panel does not list every project
-   error [00:06:20]: re-run headless before believing either. MCP servers add scene edits and
-   screenshots, never error truth; call only their headless tools on a shared machine [added].
+   error [00:06:20]: re-run headless before believing either.
 8. **Test behavior through signals, with bounded waits.** Godotneers and Mike Schulze (gdUnit4's
    author) assert on signals and public results, never private state; call `monitor_signals()`
    before the action, since a signal emitted earlier is missed (CreugthdgJ0 [00:36:34]); every wait
@@ -146,12 +145,6 @@ a format-version bump reimports through `reimport_files()`.
 `--import`, then `ClassDB.class_exists` and one bound call. Production uses godot-cpp with a renamed
 `entry_symbol` (Snopek [00:13:22]); not yet run (no scons here). GATE: class registered, method
 answers, no load errors.
-
-**12. Agent channels.** For live scene inspection, clone and build one MCP server in the project's
-tooling folder, pass `GODOT_PATH` in its environment only, and call it through
-`gp.mcp_stdio(..., hold_project=P)` (shares the `GD_MAX` lock). Never call tools that launch the
-editor or game on a shared machine. GATE: tools listed, one headless edit verified by loading the
-result through `gd_run`.
 
 ## Numbers
 

@@ -144,27 +144,14 @@ Credentials and URLs are in `sources.md`. Marks: **[observed]** means seen in Go
 
 - **Edit autoload values live to confirm a hypothesis before editing code;** "Always Switch to
   Remote Scene Tree". Bacon and Games, P7AQLUU3xKk [00:03:16, 00:05:36]. Agent equivalent: a job
-  that reads the value, or an MCP into the running game.
+  that reads the value.
 - **Visible collision shapes and navigation:** Debug menu (Bacon and Games [00:15:06]); headless
   agents pass `--debug-collisions` or `--debug-navigation` to a windowed capture run (both listed in
   `godot --help` 4.7.2 [observed]).
 - **`-d` waits on stdin at the first runtime error:** never in unattended runs. deltas section 17.
 
-## 8. MCP servers (READMEs, 2026-10)
+## 8. Checks that mislead
 
-- **hybridindie/godot-mcp:** Python server (PyPI `godot-editor-mcp`) plus an addon that dials out to
-  the server over WebSocket; 193 tools in toolsets, only core and inspection exposed by default
-  "because a large exposed surface degrades tool selection"; mutating tools take `dry_run`,
-  destructive ones `confirm`; one editor per bridge ("Replaced by another editor"); screenshots need
-  a non-headless editor. README. [observed: `uvx --from godot-editor-mcp godot-editor-mcp` over
-  stdio initialized in 0.9 s, server 2026.09.30 (package 4.0.1), 23 tools, `godot_get_server_info`
-  answered; the editor bridge itself was not run because it needs a GUI editor].
-- **tugcantopaloglu/godot-mcp:** Node server, 157 tools all exposed, headless scene operations and
-  `game_*` runtime tools through a TCP autoload on port 9090; `validate_script` moved off
-  `--check-only` to a SceneTree load because autoload references gave false errors; an earlier
-  `manage_input_map` wrote duplicate keys into `project.godot`. README. Lessons: diff
-  `project.godot` after any MCP settings write [added]; its port 9090 collides with hybridindie's
-  HTTP default. Not run here (needs a clone, `npm run build` and a game autoload).
 - **The autoload false positive is real:** `--check-only` on a script that reads an autoload logs
   "Compile Error: Identifier not found: GameState" [observed, L16]; an in-process load (`check_all`)
   passes.
