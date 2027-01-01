@@ -194,6 +194,9 @@ installs from the [plugin's repository](https://github.com/scenario-labs/photosh
 server, installs from the
 [plugin's repository](https://github.com/scenario-labs/after-effects-plugin).
 
+**Scenario for Godot.** The `scenario-godot` skill, for the plugin's dock, installs from the
+[plugin's repository](https://github.com/scenario-labs/godot-plugin).
+
 **Pick, or install one skill.**
 
 ```bash
