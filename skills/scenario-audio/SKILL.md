@@ -53,8 +53,8 @@ scope (`team_id`, `project_id`): see the `scenario` skill.
   to report, not a member to keep hunting for: deliver the speech file and name the missing half.
 
 Per-family contracts live in one skill per model family, named after it (`scenario-ace-step` for
-ACE-Step). Once a member is picked, match its name against the skill descriptions you have and load
-that one family skill, never several to compare.
+ACE-Step). Once a member is picked, load the one family skill whose description names it, never
+several to compare. When none of your skills names it, `skill_get()` (Scenario MCP) lists them all.
 
 ## Worked example: a game sound effect
 
