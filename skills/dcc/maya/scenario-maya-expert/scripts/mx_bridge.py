@@ -132,7 +132,7 @@ def lint(code, allow_modal=False, allow_scene_replace=False):
 class Bridge(object):
     def __init__(self, port=DEFAULT_PORT, root=None, timeout=300.0, start_timeout=30.0, connect_timeout=5.0):
         self.port = port
-        self.root = root or default_root()
+        self.root = os.path.abspath(root or default_root())     # as prepare_root() makes it
         self.timeout, self.start_timeout, self.connect_timeout = timeout, start_timeout, connect_timeout
 
     # ----------------------------------------------------------------- socket layer
@@ -288,6 +288,8 @@ class Bridge(object):
             return {"ok": False, "error": str(exc)}
         if info is None:
             return {"ok": False, "error": "no reply: Maya's main thread is busy or a modal dialog is open"}
+        if not isinstance(info, dict):
+            return {"ok": False, "error": "port %s is not the Maya bridge (%r)" % (self.port, info)}
         return dict(info, ok=True)
 
 

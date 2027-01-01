@@ -15,6 +15,7 @@ import tempfile
 import threading
 import time
 import unittest
+import unittest.mock
 from pathlib import Path
 
 SCRIPTS = Path(__file__).resolve().parents[2] / "skills" / "dcc" / "maya" / "scenario-maya-expert" / "scripts"
@@ -147,11 +148,11 @@ class Bridge(unittest.TestCase):
 
     def test_a_request_without_the_token_runs_nothing(self):
         job, marker = self.job()
-        for extra in ({}, {"token": ""}, {"token": "guess"}, {"token": "é"}, {"token": None}, {"token": 1}):
+        for extra in ({}, {"token": ""}, {"token": "guess"}, {"token": "é"}, {"token": "\ud800"}, {"token": None}, {"token": 1}):
             for op in ("run", "info"):
                 with self.subTest(op=op, **extra):
                     reply = self.raw(json.dumps({"op": op, "id": job, **extra}))
-                    self.assertFalse(reply["ok"])
+                    self.assertTrue(reply["refused"])
                     self.assertIn("token", reply["error"])
                     self.assertNotIn(str(self.root), json.dumps(reply))
         self.assertTrue(self.bridge.ping()["ok"])  # a full main-thread turn: a queued job would have run
@@ -240,6 +241,16 @@ class Bridge(unittest.TestCase):
                 self.assertFalse(rec["ok"])
                 self.assertIn("not the Maya bridge", rec["error"])
                 self.assertLess(time.time() - t0, 3)
+
+    def test_info_from_another_service_is_an_error_record(self):
+        with unittest.mock.patch.object(mx_bridge.Bridge, "request", return_value=42):
+            info = self.bridge.info()
+        self.assertFalse(info["ok"])
+        self.assertIn("not the Maya bridge", info["error"])
+
+    def test_an_exchange_path_through_a_missing_folder_works(self):
+        root = self.root.parent / "missing" / ".." / self.root.name
+        self.assertEqual(mx_bridge.Bridge(port=self.port, root=str(root), timeout=15).run("result = 1")["result"], 1)
 
     def test_stop_closes_the_port_and_removes_the_token(self):
         self.script_editor("server.stop()")

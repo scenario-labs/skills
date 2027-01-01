@@ -325,7 +325,7 @@ def submit(job_id, deferred=True, root=None):
 def answer(request, token):
     """The reply to one request. Runs on a server thread, so it never calls maya.cmds itself."""
     given = request.get("token")
-    if not isinstance(given, str) or not hmac.compare_digest(given.encode(), token.encode()):
+    if not isinstance(given, str) or not given.isascii() or not hmac.compare_digest(given, token):
         return {"ok": False, "refused": True, "error": "refused: missing or wrong session token"}
     if request.get("op") == "run":
         return {"ok": True, "reply": submit(request.get("id"), request.get("deferred", True) is not False)}
