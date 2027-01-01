@@ -1,8 +1,9 @@
 """Union a hue-based chroma key with the clip's matte for flat color-cyc clips (keeps floor shadows as background).
 usage: python tools/fixmatte.py <clip> ; backs up originals to m_vision/"""
 import sys, os, glob, numpy as np, cv2
+from clip_paths import clip_dir
 if len(sys.argv) < 2: sys.exit(__doc__)
-clip = sys.argv[1]; WHITE = '--white' in sys.argv; d = f'assets/video/{clip}'; os.makedirs(f'{d}/m_vision', exist_ok=True)
+clip = sys.argv[1]; WHITE = '--white' in sys.argv; d = clip_dir(clip); os.makedirs(f'{d}/m_vision', exist_ok=True)
 fs = sorted(glob.glob(f'{d}/f_*.jpg'))
 im0 = cv2.imread(fs[0]).astype(np.float32) / 255
 h, w = im0.shape[:2]

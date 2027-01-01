@@ -2,9 +2,10 @@
 usage: python tools/prep_video.py in.mp4 clipname [--fps 30] [--width 1280] [--pose]
 writes assets/video/<clip>/f_00001.jpg..., meta.json {fps,n,w,h,dur,ext}, and optional pose.json (33 landmarks/frame, normalized)."""
 import os, json, shutil, subprocess, argparse
+from clip_paths import clip_dir
 ap = argparse.ArgumentParser(); ap.add_argument('src'); ap.add_argument('clip'); ap.add_argument('--fps', type=float, default=30); ap.add_argument('--width', type=int, default=1280); ap.add_argument('--pose', action='store_true')
 a = ap.parse_args()
-out = f'assets/video/{a.clip}'; os.makedirs(out, exist_ok=True)
+out = clip_dir(a.clip); os.makedirs(out, exist_ok=True)
 # Re-prepping replaces the take: drop its frames, mattes and matte backups so nothing stale is reused.
 for f in os.listdir(out):
     if f.startswith(('f_', 'm_')) and os.path.isfile(os.path.join(out, f)): os.remove(os.path.join(out, f))

@@ -2,6 +2,7 @@
 Each frame: {"pose": [[x,y,vis]*33] | null (MediaPipe, video UV, y down), "box": [x0,y0,x1,y1] matte bbox (UV), "c": [cx,cy] matte centroid, "a": matte area 0..1, "top": [x,y] highest matte point}
 usage: python tools/track.py <clip>"""
 import sys, os, json, numpy as np, cv2
+from clip_paths import clip_dir
 
 
 def load_json(path):
@@ -15,7 +16,7 @@ def save_json(obj, path, **kw):
 
 
 if len(sys.argv) < 2: sys.exit(__doc__)
-clip = sys.argv[1]; d = f'assets/video/{clip}'; meta = load_json(f'{d}/meta.json')
+clip = sys.argv[1]; d = clip_dir(clip); meta = load_json(f'{d}/meta.json')
 from mp_tasks import image, pose_landmarker
 
 pose = pose_landmarker(min_pose_detection_confidence=0.4)
