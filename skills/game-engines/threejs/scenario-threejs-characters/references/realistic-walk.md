@@ -73,6 +73,7 @@ scene.add(sun, sun.target, ground);
 
 // 3. The person walks toward +Z
 const steps = [...planted.plants.l, ...planted.plants.r].sort((a, b) => a.from - b.from), a = steps[0], b = steps.at(-1), holder = new THREE.Group();
+if (!a) throw new Error('No foot contact found: the floor of this take is too far from the rest. Try findContacts(hero, moved, { drift: Infinity })');
 holder.rotation.y = -Math.atan2(b.x - a.x, b.z - a.z);
 holder.position.copy(V(a.x, 0, a.z).applyAxisAngle(V(0, 1, 0), holder.rotation.y)).negate();
 holder.add(root);
