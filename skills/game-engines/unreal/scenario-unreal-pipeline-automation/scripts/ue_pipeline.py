@@ -64,6 +64,7 @@ import os
 import re
 import shlex
 import shutil
+import subprocess
 import sys
 import time
 import traceback
@@ -2459,11 +2460,12 @@ def _main(argv):
     s = sub.add_parser("diff")
     s.add_argument("old")
     s.add_argument("new")
-    k = sub.add_parser("package", help="print the BuildCookRun command and its problems")
+    k = sub.add_parser("package", help="print the BuildCookRun command and its problems, or run it")
     k.add_argument("--project", required=True)
     k.add_argument("--archive", required=True)
     k.add_argument("--config", default="Development")
     k.add_argument("--platform", default="Mac")
+    k.add_argument("--run", action="store_true", help="run it without a shell and return its exit code (2: not started, see stderr)")
     sub.add_parser("problems", help="static checks on a BuildCookRun argv: problems <args...>")
     c = sub.add_parser("compare-launcher", help="our BuildCookRun line vs the Project Launcher's")
     c.add_argument("--project", required=True)
@@ -2498,10 +2500,16 @@ def _main(argv):
         return 0
     if a.cmd == "package":
         cmd = package_command(os.path.abspath(a.project), os.path.abspath(a.archive), a.platform, a.config)
-        print(shell_line(cmd))
-        for x in buildcookrun_problems(cmd):
-            print(x)
-        return 0
+        problems = buildcookrun_problems(cmd)
+        if not a.run:
+            print(shell_line(cmd))
+        for x in problems:
+            print(x, file=sys.stderr if a.run else sys.stdout, flush=True)
+        if not a.run:
+            return 0
+        if any(x.startswith("error:") for x in problems):
+            return 2
+        return subprocess.run(cmd).returncode
     if a.cmd == "compare-launcher":
         cmd = package_command(os.path.abspath(a.project), os.path.abspath(a.archive), a.platform, a.config)
         with open(a.launcher, "r", encoding="utf-8", errors="replace") as f:
