@@ -1,6 +1,12 @@
 {
   "$comment": "What the Scenario agent, the one built into the Scenario app, does not run: every skill under excludedFolders, plus each of excludedSkills. It runs every other skill. Feeds the scenarioAgent field of skills-manifest.json: see docs/skills-manifest.md.",
-  "excludedFolders": ["skills/dcc", "skills/game-engines"],
+  "excludedFolders": [
+    "skills/dcc",
+    "skills/game-engines/godot",
+    "skills/game-engines/roblox",
+    "skills/game-engines/unity",
+    "skills/game-engines/unreal"
+  ],
   "excludedSkills": [
     "scenario",
     "scenario-admin-analytics",

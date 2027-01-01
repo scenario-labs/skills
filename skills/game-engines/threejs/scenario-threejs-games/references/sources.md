@@ -1,0 +1,34 @@
+# Sources
+
+Read in December 2026. Ideas and facts are credited here. No code or text was copied from community
+projects.
+
+| Source                                                                                                                                                | Used for                                                                       | License      |
+| ----------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------ | ------------ |
+| three.js r188 source and examples, https://github.com/mrdoob/three.js                                                                                 | `Timer`, `RapierHelper`, the official controller, terrain and vehicle examples | MIT          |
+| Rapier JavaScript guide, https://rapier.rs/docs/user_guides/javascript/character_controller                                                           | Controller, colliders, determinism, continuous collision                       | Apache-2.0   |
+| three-mesh-bvh, Garrett Johnson, https://github.com/gkjohnson/three-mesh-bvh                                                                          | Shapecast against a capsule, fast picking                                      | MIT          |
+| Fix Your Timestep, Glenn Fiedler, https://gafferongames.com/post/fix_your_timestep/                                                                   | Constant tick, accumulator, blending                                           | Article      |
+| Game Programming Patterns, Robert Nystrom, https://gameprogrammingpatterns.com/game-loop.html                                                         | Loop variants                                                                  | Article      |
+| Celeste and Forgiveness, Maddy Thorson, https://maddymakesgames.com/articles/celeste_and_forgiveness/                                                 | The list of forgiveness features given to the player                           | Article      |
+| Juice It or Lose It, Martin Jonasson and Petri Purho, https://www.youtube.com/watch?v=Fy0aCDmgnxg                                                     | Layers of feedback and their order                                             | Video        |
+| navcat, Isaac Mason, https://github.com/isaac-mason/navcat                                                                                            | Navigation mesh without wasm                                                   | MIT          |
+| recast-navigation-js, Isaac Mason, https://github.com/isaac-mason/recast-navigation-js                                                                | Navigation mesh during play, crowds                                            | MIT          |
+| CoACD, https://github.com/SarahWeiii/CoACD                                                                                                            | Convex parts for concave props                                                 | MIT          |
+| 3D chess with three.js, https://tympanus.net/codrops/2026/12/16/3d-chess-game-threejs-webgpu/                                                         | A game with a probe for tests, sound before contact                            | Article      |
+| Sixty Frames for the Record, https://tympanus.net/codrops/2026/08/22/sixty-frames-for-the-record-a-three-js-game-seven-fly-throughs-and-a-wall-of-crt | Pools, lights that never change `visible`, worst frame over average            | Article      |
+| Shopify skate game, https://shopify.engineering/bfcm-skate-game                                                                                       | A web game built for many devices                                              | Article      |
+| Cloth posters in WebGPU, https://tympanus.net/codrops/2026/11/17/cloth-posters-webgpu/                                                                | Limiting the input that drives a simulation                                    | Article      |
+| Slow Roads, https://web.dev/case-studies/slow-roads                                                                                                   | Collision as a distance to a line                                              | Article      |
+| Building a browser racing game, https://buildingbetter.tech/p/i-built-a-browser-racing-game-in                                                        | Directing the look of a racing game                                            | Article      |
+| The same game in Godot and three.js, https://www.youtube.com/watch?v=L5R5DiKt15Y                                                                      | Bugs that green tests missed                                                   | Video        |
+| A tree game built twice, https://www.youtube.com/watch?v=ZhfV_7u0VSU                                                                                  | Identical snapshots as proof of a port                                         | Video        |
+| Third person controller in React Three Fiber, https://www.youtube.com/watch?v=yjpGVIe_Gy8                                                             | Follow camera, level sizes                                                     | Video        |
+| Autoplay guide, https://developer.mozilla.org/en-US/docs/Web/Media/Guides/Autoplay                                                                    | Sound after a gesture                                                          | CC BY-SA 2.5 |
+| Game audio, https://web.dev/articles/webaudio-games                                                                                                   | Mixing, pools of voices                                                        | Article      |
+| CrazyGames requirements, https://docs.crazygames.com/requirements/technical/                                                                          | Download weight, sound after an interruption                                   | Article      |
+| nipplejs, https://github.com/yoannmoinet/nipplejs                                                                                                     | Sizes of a touch stick                                                         | MIT          |
+| Playwright clock, https://playwright.dev/docs/clock                                                                                                   | Time under control in tests                                                    | Apache-2.0   |
+
+Test subject: a small game made for this skill, entirely in code. A lighthouse keeper collects oil
+on a rocky islet, crosses on a raft, fights a giant crab and lights the lamp before a ship arrives.

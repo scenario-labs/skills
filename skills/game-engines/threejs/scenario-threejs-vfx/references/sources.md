@@ -1,0 +1,30 @@
+# Sources
+
+Read on 2026-12-31. Ideas and facts are credited here. No code or text was copied from community
+projects.
+
+| Source                                                                                                                                                                    | Used for                                                                    | License       |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------- | ------------- |
+| three.js r188 source, examples and manual, https://github.com/mrdoob/three.js                                                                                             | Every API name and behavior                                                 | MIT           |
+| League of Legends effects style guide, Jin Ho Yang and Jason Keyser, https://www.vfxapprentice.com/blog/10-league-of-legends-vfx-design-tips                              | Primary shape, peak early, no white before the impact                       | Article       |
+| Effects as game design tools, Antonio Gil Herrera, https://gamedeveloper.com/design/vfx-as-game-design-tools-the-ludology-of-vfx-in-god-of-war-ragnarok-and-halo-infinite | What each property tells the player, logarithmic growth                     | Article       |
+| Fire in the Vulcan demo, GPU Gems chapter 6, https://developer.nvidia.com/gpugems/gpugems/part-i-natural-effects/chapter-6-fire-vulcan-demo                               | One blend state, half-size smoke, dark in the flame                         | Book chapter  |
+| The effects of Diablo, talk by Julian Love, as summed up on the JangaFX blog                                                                                              | Alpha composite for all layers                                              | Talk          |
+| Recreating Hold Person, Jessica Lecours, https://www.youtube.com/watch?v=KkwqVooP3Ew                                                                                      | Layer by layer method, dark behind the light                                | Video         |
+| Anatomy of a slash, onetupthree, https://www.youtube.com/watch?v=QyI8ZS-G9nw                                                                                              | Slash as a mesh, order of its layers                                        | Video         |
+| Procedural lightning, Game Dev Buddies, https://www.youtube.com/watch?v=6_WaLlwi8jY                                                                                       | Midpoint displacement, flicker of branches                                  | Video         |
+| Several shockwaves in one pass, Barney Codes, https://www.youtube.com/watch?v=shEsJX0Bmm0                                                                                 | Sum of offsets, finished waves without influence                            | Video         |
+| D-buffer decals, PrismaticaDev, https://www.youtube.com/watch?v=gHQtV4JCsfU                                                                                               | The surface answers the mark                                                | Video         |
+| Water depth, Ben Cloward, https://www.youtube.com/watch?v=pfKpo43gibE                                                                                                     | Guards for refraction                                                       | Video         |
+| Hit decals on skinned meshes, Tom Looman, tomlooman.com                                                                                                                   | Burns stored on the bind pose                                               | Article       |
+| Hit stop, flash and shake, uhiyama-lab.com                                                                                                                                | Frames of hit stop, real time for shake                                     | Article       |
+| Lightning in the browser, ui-skills                                                                                                                                       | Leader and return strokes                                                   | Article       |
+| Drawing lines is hard, Matt DesLauriers, mattdesl.svbtle.com                                                                                                              | Base of every ribbon                                                        | Article       |
+| The Spark, Ethan Chiu, https://tympanus.net/codrops/2026/12/22/the-spark                                                                                                  | Shared pools, one number drives an event                                    | Article       |
+| Gommage effect, Thibault Introvigne, https://tympanus.net/codrops/2026/01/28/webgpu-gommage-effect-dissolving-msdf-text-into-dust-and-petals-with-three-js-tsl/           | Range of the noise in a dissolve                                            | Article       |
+| GPU-driven particles, Alex Goldring, https://discourse.threejs.org/t/gpu-driven-particle-system/94233                                                                     | Cost of one system per effect                                               | Forum         |
+| Arm GPU best practices, https://documentation-service.arm.com/static/67a62b17091bfc3e0a947695                                                                             | Transparency on phones                                                      | Documentation |
+| Photosensitivity, WCAG 2.3.1, https://www.w3.org/WAI/WCAG22/Understanding/three-flashes-or-below-threshold.html                                                           | Three flashes per second, and the area under which the limit does not apply | W3C           |
+
+Fluid bake, projectile field, crown, ripples, join, probe and readability test were written and
+measured for this skill.

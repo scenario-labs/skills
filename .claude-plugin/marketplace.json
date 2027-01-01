@@ -615,6 +615,28 @@
         "./skills/dcc/photoshop/scenario-photoshop-mockups",
         "./skills/dcc/photoshop/scenario-photoshop-upscale-restore"
       ]
+    },
+    {
+      "name": "27-expert-tools-three-js",
+      "description": "Web 3D library. A lead and thirteen specialists that build, capture and measure three.js r188 pages in Chrome through Playwright: when to take three.js rather than Blender or a game engine, project structure and React Three Fiber, assets, modeling in code, light and materials, WebGPU and TSL, effects, cameras and post-processing, performance, characters, games, worlds, scroll pages, films. Procedures were run live in Chrome; a line that was not carries [verify].",
+      "source": "./",
+      "strict": false,
+      "skills": [
+        "./skills/game-engines/threejs/scenario-threejs-expert",
+        "./skills/game-engines/threejs/scenario-threejs-architecture",
+        "./skills/game-engines/threejs/scenario-threejs-assets",
+        "./skills/game-engines/threejs/scenario-threejs-characters",
+        "./skills/game-engines/threejs/scenario-threejs-film",
+        "./skills/game-engines/threejs/scenario-threejs-games",
+        "./skills/game-engines/threejs/scenario-threejs-look",
+        "./skills/game-engines/threejs/scenario-threejs-modeling",
+        "./skills/game-engines/threejs/scenario-threejs-performance",
+        "./skills/game-engines/threejs/scenario-threejs-post-cameras",
+        "./skills/game-engines/threejs/scenario-threejs-vfx",
+        "./skills/game-engines/threejs/scenario-threejs-web",
+        "./skills/game-engines/threejs/scenario-threejs-webgpu",
+        "./skills/game-engines/threejs/scenario-threejs-worlds"
+      ]
     }
   ]
 }

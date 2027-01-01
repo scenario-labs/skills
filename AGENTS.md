@@ -295,9 +295,9 @@ steps, procedure, or pipeline.
 ## Expert tools
 
 `skills/dcc/` (ZBrush, Blender, Maya, 3ds Max, After Effects, Photoshop) and `skills/game-engines/`
-(Unreal Engine, Unity, Godot, Roblox Studio) hold teams of skills, ported from Emmanuel de Maistre's
-expert-skill build projects. They drive applications installed on the user's machine through their
-Python, bridges, MCP servers, and command lines.
+(Unreal Engine, Unity, Godot, Roblox Studio, three.js) hold teams of skills, ported from Emmanuel de
+Maistre's expert-skill build projects. They drive applications installed on the user's machine
+through their Python, bridges, MCP servers, and command lines.
 
 - Each family is a lead `scenario-<app>-expert` plus specialists named `scenario-<app>-<topic>`. The
   specialists import the lead's `scripts/`, so a family installs as one set.
@@ -308,8 +308,8 @@ Python, bridges, MCP servers, and command lines.
   [docs/expert-tools.md](docs/expert-tools.md). The authoring contract applies there with
   differences: no MCP rules, longer descriptions and bodies, family-level tests instead of a suite
   per skill, and the expert groupings last.
-- A family or skill that calls Scenario models (Photoshop, the Blender blockout skill) follows the
-  Scenario MCP rules for those steps.
+- A family or skill that calls Scenario models (Photoshop, three.js, the Blender blockout skill)
+  follows the Scenario MCP rules for those steps.
 
 ## Authoring aids
 
