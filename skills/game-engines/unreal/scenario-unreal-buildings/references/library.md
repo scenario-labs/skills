@@ -102,6 +102,16 @@ already made is passed to every later picture: it holds the family's matter toge
 - **A family is proven on one before it is made in number.** One chair passes at 2 m before the
   other variants are asked for.
 - A piece that fails is made again from a corrected request. It is never patched by hand.
+- **A picture holds the matter, never the place.** Grain, veins, the wear of the hand go in it. A
+  height, a side or a season does not: a water line, damp at the foot, moss, lichen on what faces
+  the sky, a run under a sill, snow, a cast shade. Those are read from where the piece stands, by
+  its matter ([`surfaces.md`](surfaces.md)). Painted in, they follow the piece: a bridge carried its
+  water line to each river it was laid over, ruled from end to end and at the wrong height.
+
+**No building is in the library.** It holds stones, timbers, surfaces, furniture. A house, a bridge
+or a quay is a plan, made again for each place from that place's stock: scenario-unreal-sites, page
+`purpose`, 6. An old model of a whole building in one mesh is refused near the eye, however well it
+looks alone.
 
 The gates of a piece are code that reads the mesh file alone. No engine is needed.
 
@@ -201,6 +211,10 @@ cost.
 
 ## Traps
 
+- **An old way left under a common word.** A mason's method had built good bridges for weeks; the
+  word `bridge` of a place's file still laid a model of the first days, and the next place that
+  asked for a bridge got it. The day a way is replaced, its word is turned to the new one, or
+  refused with the name of the new one. One need, one word, one way.
 - **Generating for one building.** The library becomes a pile of one-offs and no two rooms match.
 - **Matching by name.** `oak_table` and `table_oak` are both made. Match on kind, matter and size.
 - **Registering without measuring.** The furnishing rule then lays a table through a wall.

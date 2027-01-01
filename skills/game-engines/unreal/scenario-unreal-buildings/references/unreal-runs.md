@@ -118,6 +118,19 @@ can go to waiting, and a queue of long tasks leaves no slot to correct a mistake
   3). The first picture of a bay, from both sides, is the engine's own proof.
 - **Sharp edges share no point.** A body whose points are all shared averages its normals and rounds
   each arris over centimeters: split the points where two planes meet.
+- **A pivot moves at import, and the axes may turn.** One importer set the pivot at the middle of
+  the foot. Read the foot and the facing on the imported mesh, on all three axes; never place a
+  piece at the spot it was modeled round.
+- **The yaw follows how the points came in.** A place is laid with X = 100 x north and Y = 100 x
+  east (page `grey-walk` of scenario-unreal-sites, 1): east 10, north 20 is X 2000, Y 1000. Every
+  skill of this family lays so. A site laid with X = 100 x east and Y = -100 x north, where the same
+  spot is X 1000, Y -2000, is as true but stands a quarter from it. Never mix the two in one world:
+  turn that site to these axes (new X = -Y, new Y = X, yaw + 90) before a building is laid in it. A
+  mesh whose own `(x, y)` were swapped to `(y, x)` takes the yaw `-turn_deg`. One drawn with z up
+  and written to glTF or OBJ by a usual exporter comes in with its y negated instead: it takes
+  `90 - turn_deg`. The two stand alike to the centimeter (worked out on an L of two arms). Read
+  which one yours is on that L, once for each importer; the wrong one stands a quarter from its
+  rock.
 - **Say how much Nanite may simplify.** An import had halved the triangles of carved rock before
   anybody looked; the count after the import is read beside the count sent.
 - **One mesh a part.** Each wall, each deck, the stair, the hearth, the frame and each roof slope is
@@ -145,6 +158,9 @@ different in them:
 | The key is the data, the place, the ground and a **method number** raised by hand when what is laid changes     | A key on the text of the code laid everything again for a line said otherwise                                   |
 | Save a building when it is laid, and stamp it; while the stamp holds, do not open it                            | Three buildings kept in 0.4 s, no actor loaded                                                                  |
 
+- **What makes or plans keys on its code; what lays keys on its method number.** Both faults were
+  paid for: a plan's key that forgot its scripts left an old wall standing, a laying's key that held
+  them laid everything again.
 - **Make before the lock**: a laying of 4,331 s had been the making of 23 buildings inside the
   editor. No mesh was built in them.
 - **A laying needs no renderer, a material does.** Under `-nullrhi`, meshes, instances, collision
@@ -179,19 +195,50 @@ different in them:
   and count them against those asked: one building that a list did not name was left out in silence,
   and a run started with no step played another step. A material made again may be told nowhere:
   look at the hour of its file.
+- **Take off by tag and by class, never by a tag alone, and never a Landscape.** Tags share letters:
+  a painted layer of the ground had in its tag the name of a building's plants, and a whole laying
+  took two grounds away.
 - **Test the taking off as well as the laying**: a building said not laid must leave the map with
   its plants, glass and boxes. Until it has been run, say that it has not.
 - Keep the eyes of a picture with the picture, in a file: views kept nowhere could not be taken
   again.
 - A copied building keeps the order of its files' dates, or its pictures show what is never laid.
 
+## What is told to the others: `built.json`
+
+Ground, snow, water and air read what **stands**, never the plan. So one file a place is written
+after the last piece is made, broken and aged, and again when one moves. Meters on the map, up from
+its zero; `axes`: `[east, north, up]`. A tool can write all of it from the pieces alone: fill each
+with points a hand apart and ask the columns over the ground (O: doors to 0.15 m, eaves to 0.1 m).
+
+| Field                     | Is                                                                                                                                                                                                                                    | From                                           |
+| ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------- |
+| `id`, `footprint`, `feet` | The outline of what touches the ground, turned as it stands; of what spans, its outline from above, and `feet` for what touches. Slabs one walks on are not in it; a wall round a court is cut open, so that the court is no building | The lowest pieces, not the walls' middle lines |
+| `floor_m`, `foot_m`       | Top of the floor or of a deck; the lowest and the highest underside of what is in the ground                                                                                                                                          | Floor and footing pieces                       |
+| `under_m`                 | The lowest underside of what spans: a deck, a gallery                                                                                                                                                                                 | Beams, or an arch's crown                      |
+| `doors`                   | `at` (the middle of the sill, its top), `looks_deg` (a bearing, outward), `width_m`                                                                                                                                                   | The door's own frame                           |
+| `eaves`                   | `line` (the edge, not the wall; its third number is its height), `out_m` past the wall, `drips`                                                                                                                                       | scenario-unreal-timber                         |
+| `covers`                  | `true`: dry under all of it, out to the eaves; `false`; or the outlines that are dry                                                                                                                                                  | Rays up, from what is left of the roof         |
+| `piers`                   | `outline` where the water cuts it, `foot_m`, `nose_deg` (the bearing its point looks to)                                                                                                                                              | scenario-unreal-stone, scenario-unreal-timber  |
+| `paving`                  | `outline`, `top_m`, one line a tread of 6 cm where it climbs; `held` and `why` for a step, a curb, a quay's edge                                                                                                                      | scenario-unreal-stone                          |
+| `heaps`                   | `outline` of the last stones, `top_m`, `of`, `from`                                                                                                                                                                                   | scenario-unreal-ruins                          |
+| `smoke_at`                | Where the smoke of a fire that burns today leaves the building: the top of its stack or, with no stack, the hole in the roof. Never the hearth inside. Left out, no fire burns                                                        | scenario-unreal-timber                         |
+
+- **From the plan's frame** (x along the front, y inward): the front looks to the bearing
+  `180 - turn_deg`, and a direction `d` of the plan to `90 - d - turn_deg`.
+- From a piece as laid: north = X / 100, east = Y / 100 (X 2000, Y 1000 is east 10, north 20). Read
+  the pieces, or the poses given to them.
+- Hold it: the foot is under the ground at **every** corner, the floor over it at each door; a door
+  of the plan that fell or was walled up is not in the file.
+
 ## Cost of a frame
 
 - **On a quiet machine alone, never beside a render or another job**: the figure is false (making
   times doubled beside an editor and two trials). Say in the run's name that it measures cost.
 - Shown, hidden, shown, hidden, on a warm game, after the shaders have compiled; medians and the
-  99th hundredth; the gap between two unchanged laps is the noise, and nothing under it is a result.
-  Judge a lever on the same stills before and after.
+  99th hundredth. Each state is measured between two unchanged ones: their gap is the noise, and
+  nothing under it is a result. Judge a lever on the same stills before and after.
+- **The profiler's own window is off**: left open, it was drawn in every frame, 2.1 ms.
 - A camera that moves, as well as one that stands: a moving one draws shadow pages again.
 - Read a lap by its stretches, not by its median alone: another program on the card makes every pass
   grow at once, those whose work never changes too.

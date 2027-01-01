@@ -30,6 +30,10 @@ openings. A light is added only where a room judged at noon, dusk and night asks
   `shadows`, as the table below says.
 - **A hearth and its smoke are two fires.** The flame in the fire box has no smoke. The smoke is
   another kind, above the stack. One kind for both filled the room with smoke.
+- **A lamp in steam or smoke** (a bath, a wash house, a kitchen) is lit here as any lamp; what one
+  sees of it, its halo, its reach and its warmth through the steam, is the air's:
+  scenario-unreal-atmosphere, page `dark-places`. Never a painted halo, never a brighter lamp to
+  pierce it.
 - **Two or three lamps a room cast a shadow**, the profile says how many: fifteen took 7.9 ms of a
   frame of 16.9 in one great hall.
 - **One exposure a place, said once, with its floor.** A picture taken a stop darker than the game's
@@ -53,8 +57,7 @@ sun comes in.
 | A well open to the sky, black at its foot      | The hole cut in the Landscape was no hole for the rays: Lumen met a lid of ground. The shaft had no exposure of its own either | `r.RayTracing.Geometry.Landscape.VertexMask=1`: the foot went from 10 to 24 of 255 with nothing else changed, at no cost seen. Then a box of air with its own exposure: 95                            |
 | A hall under a church, washed by colored light | The windows overhead threw their beams and shadows into the rock                                                               | **What burns overhead and is not seen from a room in the rock goes out** for an eye in that room: here any lamp whose lowest light is 5 m over the eye. 22.1 to 19.7 ms on the card, the same picture |
 | A white ball in the dark                       | A window outside, seen by an eye made to the dark                                                                              | Less bloom in that room, and a ceiling to its exposure                                                                                                                                                |
-| A sheet of milk on a pool                      | The water's scattering is lit by a sun and a sky that no rock shuts out                                                        | Hardly any scattering in a pool under the ground                                                                                                                                                      |
-| Water over the rim of its basin                | The waves of open water lift it by 50 cm                                                                                       | No wave offset in a basin                                                                                                                                                                             |
+| A pool like milk, or over its rim              | The water's own light and waves                                                                                                | scenario-unreal-water, page `still-water`                                                                                                                                                             |
 | A room pale at its door                        | A lamp for the day of 1,000,000 lumens                                                                                         | Some 28,000, and the exposure held                                                                                                                                                                    |
 
 - **A day by an opening is a rectangle light** of the opening's size, dimmed by the hour, inside the

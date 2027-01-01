@@ -86,6 +86,12 @@ sample of sixty lines, a look at 1.5 to 80 m, then its line in the table of
   decision. A concept, an import that succeeded or a sample alone closes no missing view.
 - A bay at 2 m shows a seam or a soft finish. It says nothing of backs, of a whole approach or of
   the next instance.
+- **Sun and shade, at two hours**: a low sun shows relief and lies about color, full shade shows
+  blotches. A photograph of a true building of that style stands beside the picture, at the same
+  distance.
+- **The distances are the profile's `eyes_m`, and nowhere else**: a figure on another page is an
+  example.
+- A picture is opened only when a decision hangs on it.
 - A still proves neither a stair's feel nor a solid contact.
 
 ## 6. Numbers of the drawn houses (5.8.4, one machine: orders of magnitude)
@@ -118,6 +124,8 @@ What real pieces cost: the trades' pages and [unreal-runs](unreal-runs.md).
 - **From scenario-unreal-sites:** a brief or a plan a building, its plot, job, age, ruin, what is
   kept clear. **From scenario-unreal-materials:** the master material contract. **From
   scenario-textures, scenario-patina-retexture, scenario-3d:** surfaces and furniture meshes.
+- **To the ground, water, snow and air round it:** `built.json`, from the pieces as made
+  ([unreal-runs](unreal-runs.md)).
 - **To placement:** plot or landmark, footprint, keyed parts. **To
   scenario-unreal-lighting-rendering:** the lights with their units, the rooms to judge by hour.
   **To scenario-unreal-performance:** meshes, triangles, shadowed lights and frame rate a building.

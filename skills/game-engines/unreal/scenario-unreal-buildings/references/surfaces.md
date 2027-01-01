@@ -25,7 +25,7 @@ while each keeps a different mapping method.
   - damp climbs the foot of the walls, more outside than inside;
   - soot blackens round the mouth of a hearth, and climbs twice as far as it spreads;
   - feet polish the floor between doors, the stair and what is used; grime stays along the walls;
-  - moss takes a roof at its eave, to the north and in shade; the ridge weathers dark;
+  - a roof's ridge weathers dark; its moss: page `roofs` of scenario-unreal-ruins;
   - each beam, each quoin, each board has its own tone.
 
 ## Adding a surface
@@ -122,21 +122,19 @@ cap of metal. The stone is not made again, and one word of the data takes the la
 
 ## The line of still water
 
-A building that stands in water, or stood in it, carries **one level line on every matter**. In the
-engine on a tower and a hall in a lagoon.
+A building that stands in **still** water, or stood in it, carries **one level line on every
+matter**. In the engine on a tower and a hall in a lagoon.
+
+**What water leaves, and how high, is told by scenario-unreal-water**: still water and its bands,
+page `still-water`; a river, which leaves no such line, page `river`; the sea, page `sea-and-shore`.
+On a dry wall nothing is level: damp climbs by each stone's own thirst and stops at its joints.
 
 - It is **a height the matter reads**: the pixel's absolute height less the water's, the way its
   face looks up, one noise. Written once as a function that stone, wood, reed and bronze all call.
   It is neither in the vertices (one mesh stands at many heights) nor in the instance (which knows a
   piece's two ends, not a line across it).
-- From below: silt on what looks up and weed on the sides; a green band just over the water (40 cm
-  here); a pale line of old storms (1.2 m); dry over that. The noise thins a band; an edge moves by
-  a centimeter at most, for water is level.
-- **Nothing tilts it**: a wall that leans keeps a level line.
 - A region that says no line has none, and its matters are not compiled again.
-- What is under water shows by the water's own numbers: page `ground-water-seen` of
-  scenario-unreal-cartography. Milk over drowned stones was a sheet of ground mist 30 cm thick, not
-  the water.
+- What is under water shows by the liquid's own numbers: page `another-liquid` there.
 
 ## A matter reads the numbers of its own family
 

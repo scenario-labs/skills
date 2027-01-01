@@ -107,20 +107,23 @@ twice.
   engine's `Pawn` collision preset ([`sources.md`](sources.md)).
 - **The driver is the game's own code.** A small part of the game reads the route from a file named
   on its command line, one point a line. On every tick it calls the pawn's `AddMovementInput` toward
-  the next point, as a held key does, and the character's own movement does the rest. The jump is
-  the character's `Jump`. No script sets the body's place along the way.
+  the next point, as a held key does, and the character's own movement does the rest. No script sets
+  the body's place along the way.
 - **The run is a game process**: the editor's binary started on the project and its map with
   `-game`, or a packaged build ([`sources.md`](sources.md)). A play-in-editor session reaches the
   same pawn too: an editor script starts it and calls `add_movement_input` on every tick. One house
   was walked so in 5.9.0 on macOS, under `-nullrhi`.
 - **No ray is cast along the way.** One line trace down, on the `WorldStatic` channel, sets the body
   on the floor at the start.
-- **A point is taken within 1.8 m, at any height.** So the run writes the height of the feet at each
-  point: the capsule's place less its half height. Only that height says which floor was walked.
-- **A point is written 1.8 m beyond the place to pass**, along the way walked: the body turns before
-  it reaches a point. A stair is taken from a point in line with it, toward one far past its head.
-- **A body with no headway for a second jumps and steps aside.** Held for 40 s, the walk ends and
-  says where.
+- **A point is taken within 65 cm in plan and on its own floor.** The run writes the height of the
+  feet at each point, the capsule's place less its half height, and holds it to the plan's floor
+  under the body: 60 cm told one floor from another on one walk. The first walks took a point within
+  1.8 m at any height, and a wrong floor could pass.
+- **A point is written well over 65 cm beyond the place to pass**, along the way walked: the body
+  turns before it reaches a point. A stair is taken from a point in line with it, toward one far
+  past its head.
+- **A jump is a stop.** A body with no headway stops there, and the run says where. A driver that
+  jumps or steps aside to see the rest of the route counts each one as a stop.
 
 ## Measure the movement
 

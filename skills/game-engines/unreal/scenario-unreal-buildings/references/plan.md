@@ -32,6 +32,8 @@ word marked `[not yet built]` is refused by name.
   building. `z` is up, 0 at the ground floor.
 - The origin is the front left outer corner.
 - A direction is in degrees from `+x` toward `+y`: 90 looks to the back, 270 to the front.
+- On the map the site says `at`, the middle of the footprint, and `turn_deg`: move the origin by
+  half the front and half the depth, turn, then lay (page `grey-walk` of scenario-unreal-sites, 1).
 
 ## Fields
 
@@ -131,7 +133,7 @@ code, on the character class's default object. From Editor Python that object is
 the first three. The spring arm is a component the class adds: read it on that component
 `[not yet built]`.
 
-The draft's body is 0.34 m in radius and 1.8 m tall and steps up 0.4 m, behind a camera arm of 3.2
+The draft's body is 0.34 m in radius and 1.8 m tall and steps up 0.45 m, behind a camera arm of 3.2
 m. A project's own character replaces these figures: they are a start, never a guess to keep. The
 step of the rules is never more than the character's own.
 

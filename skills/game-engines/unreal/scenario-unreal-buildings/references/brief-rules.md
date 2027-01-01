@@ -50,7 +50,7 @@ not their rules.
 
 - **A region's wall stone is the region's own rock.** It is taken from the same family of surfaces
   as the region's outcrops and boulders. A wall never wears a stone the land around it does not
-  show.
+  show, unless `imports` names it and says where it comes from.
 - **A people is a manner tied to a kind of place:** a town, a farm, a camp, a ruin. Manners are
   never mixed inside one place: the player reads who built what at a glance. A people with no
   preference builds in the region's order.
