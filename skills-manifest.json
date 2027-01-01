@@ -39,7 +39,7 @@
     },
     {
       "title": "Workflows and apps",
-      "description": "Discover, run, build, and publish Scenario workflows (apps), and migrate graphs from Weavy, ComfyUI, or other node editors."
+      "description": "Discover, run, build, and publish Scenario workflows (apps), migrate graphs from Weavy, ComfyUI, or other node editors, and build Artifacts that look like a page of the app."
     },
     {
       "title": "Troubleshooting",
@@ -655,6 +655,14 @@
       "expert": false,
       "scenarioAgent": false,
       "modelFamily": false
+    },
+    {
+      "name": "scenario-artifact-ui",
+      "description": "Use when building, restyling, or reviewing a Scenario Artifact, a custom tool page the agent builds in the Scenario app (app.scenario.com/artifacts), so it looks and works like a page of the app: writing a build prompt or change request, the left panel, step cards, the main button with its CU price, empty, loading and error states, the result viewer, dropdowns, wording, or a check before sharing it. Keywords: Artifact, UI, UX, layout, design system.",
+      "group": "Workflows and apps",
+      "path": "skills/scenario-artifact-ui",
+      "expert": false,
+      "scenarioAgent": true
     },
     {
       "name": "scenario-moderation",
