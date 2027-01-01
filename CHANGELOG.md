@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.0.0](https://github.com/scenario-labs/skills/compare/skills-v0.69.0...skills-v1.0.0) (2027-01-01)
+
+
+### Features
+
+* **skills:** add the Three.js expert tools ([#691](https://github.com/scenario-labs/skills/issues/691)) ([d098d78](https://github.com/scenario-labs/skills/commit/d098d78d969ad42b8bcbebe1434aa5aee139d7a3))
+
 ## [0.69.0](https://github.com/scenario-labs/skills/compare/skills-v0.68.0...skills-v0.69.0) (2027-01-01)
 
 
