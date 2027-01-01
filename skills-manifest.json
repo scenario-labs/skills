@@ -1782,6 +1782,14 @@
       "modelFamily": false
     },
     {
+      "name": "scenario-unreal-water",
+      "description": "Use when any liquid of an outdoor place must be made or mended in Unreal Engine 5.9: a river, brook, rapids, low steps, a waterfall, pool, lake, spring, the sea and its shore, ice, a frozen fall, a hot spring, or lava, tar, mud, a milky or glowing water by changing one file. Also when water looks false: like plastic, jelly, paint or a flat sheet; a fall like a veil, straws or plaster; foam like spilt milk or marbled paper; a stone or a bridge pier that the current ignores; a stream with no depth or a blurred bed; one straight line where river meets sea; a sea that stops; a lake that heaves; mist on a tiny step; ice like blue glass or white plastic, icicles in a comb, steam like smoke; or when water costs too much. Covers discharge, bed, surface, falls, foam, still water, waves, ice, heat, other liquids, engine, price, checks. A river's place on the map is scenario-unreal-cartography; a fall's rock scenario-unreal-cliffs; puddles, mud, wet sand scenario-unreal-vegetation; rain scenario-unreal-atmosphere.",
+      "group": "Expert tools: Unreal Engine",
+      "path": "skills/game-engines/unreal/scenario-unreal-water",
+      "expert": true,
+      "scenarioAgent": false
+    },
+    {
       "name": "scenario-unreal-world-building",
       "description": "Use when building or fixing an Unreal Engine 5.9 or 5.8 level or open world: World Partition, OFPA, Data Layers, Level Instances, Packed Level Actors, HLOD, landscape size, heightmap import or clipping, edit layers, terrain material rules, foliage and grass, a PCG forest or rock scatter, runtime GPU grass, Nanite and tessellation choices, modular kits, a river or village, streaming pop-in, cells not loading, landscape black spots, \"PCG shows nothing in the editor\", a world too heavy to hand to lighting, or repeated geometry (pillars, posts, fences, walls with gates) that must come out with the right count and positions, built as instanced meshes and audited from the level, by Python or through Epic's MCP scene, actor, primitive and PCG toolsets.",
       "group": "Expert tools: Unreal Engine",

@@ -490,6 +490,7 @@
         "./skills/game-engines/unreal/scenario-unreal-stone",
         "./skills/game-engines/unreal/scenario-unreal-timber",
         "./skills/game-engines/unreal/scenario-unreal-vfx",
+        "./skills/game-engines/unreal/scenario-unreal-water",
         "./skills/game-engines/unreal/scenario-unreal-world-building"
       ]
     },
