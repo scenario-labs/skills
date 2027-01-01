@@ -104,8 +104,8 @@ With no prompt and no seed, the picture decides the mesh. Prepare it before any 
 ## Mesh tools and the size chain
 
 For a textured low-poly prop, go straight from the low-poly mesh to Texture 3.6: it makes its own
-UVs. The UV tools have face ceilings below the Hy3D floor, and serve when the layout itself is the
-deliverable.
+UVs. The UV tools serve when the layout itself is the deliverable: UV 3.0 stops below the Hy3D
+floor, Tripo Smart UV at 80,000 triangles.
 
 - From an image, start with Polygen Flash 3.0. From an existing dense mesh, reduce with Polygen Mesh
   3.0.
@@ -228,8 +228,8 @@ current generation when `recommend` returns it.
 - Hy3D 3.6 at its 40,000 floor for a mobile prop: Polygen Flash 3.0 reaches the budget directly.
 - A `Geometry` run, then a `Normal` run to "add the texture": the second run builds another mesh.
 - Texture settings or `enablePbr` on a mesh that goes to Polygen Mesh next: it returns a bare mesh.
-- A UV tool straight on a Hy3D mesh: the generators start at 40,000 faces, UV 3.0 stops at about
-  20,000.
+- UV 3.0 straight on a Hy3D mesh: the generators start at 40,000 faces, UV 3.0 stops at about
+  20,000. Up to 80,000 triangles, Tripo Smart UV takes the mesh as it is.
 - A UV run before Texture 3.6: Texture 3.6 makes its own UVs, and the OBJ from UV 3.0 failed in it.
 - `aoStrength` with the front view alone: it needs a second view.
 - A whole character in one run when hands or the face matter: fingers fuse and faces drift from the
