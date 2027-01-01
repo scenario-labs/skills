@@ -154,7 +154,7 @@ Recovery rules, in the order the runner applies them:
 2. Timeout, then ZBrush answers within `grace_s`: outcome `timeout_recovered`; the late operation
    still ran, so the file is failed and the next file starts from a new tool.
 3. Timeout and no answer: outcome `hang`; evidence saved (diagnose, screenshot when unlocked, OS
-   windows); ZBrush restarted with `zb_launch.stop(force=True)` then `start()` (owned sessions
+   windows); ZBrush restarted with `zb_launch.stop(force=True, discard=True)` then `start()` (owned sessions
    only); a plugin step or a step with a fallback is marked blocked; the file is retried once with
    the fallback.
 4. The same step hangs on two files and has no fallback: `BatchAbort`. Restart refused (not owned)

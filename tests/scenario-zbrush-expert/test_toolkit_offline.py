@@ -253,5 +253,50 @@ class BridgeCli(unittest.TestCase):
         self.assertEqual(run.stdout, "")
 
 
+
+class Stop(unittest.TestCase):
+    """stop() must not discard unsaved work unless told to (#664)."""
+
+    def _patched(self):
+        return unittest.mock.patch.multiple(
+            zb_launch,
+            is_running=unittest.mock.MagicMock(side_effect=[True, False, False]),
+            screen_locked=lambda: False,
+            send=unittest.mock.MagicMock(return_value={"out": "stopped"}),
+            call=unittest.mock.MagicMock(return_value={"saved": "head_v001.ztl"}),
+            _wait_exit=lambda seconds: True,
+            homepage_running=lambda: False,
+        )
+
+    def test_bare_stop_refuses_and_touches_nothing(self):
+        with self._patched(), \
+                unittest.mock.patch.object(zb_launch.subprocess, "run") as run, \
+                unittest.mock.patch.object(zb_launch.os, "kill") as kill:
+            with self.assertRaisesRegex(zb_launch.ZBError, "refuses to quit"):
+                zb_launch.stop()
+            zb_launch.send.assert_not_called()
+            zb_launch.call.assert_not_called()
+            run.assert_not_called()
+            kill.assert_not_called()
+
+    def test_explicit_discard_quits(self):
+        with self._patched(), \
+                unittest.mock.patch.object(zb_launch.subprocess, "run") as run:
+            rep = zb_launch.stop(discard=True)
+            self.assertTrue(rep["quit_sent"])
+            self.assertEqual(rep["exit"], "clean")
+            zb_launch.call.assert_not_called()
+            run.assert_called_once()
+
+    def test_save_to_saves_then_quits(self):
+        with self._patched(), \
+                unittest.mock.patch.object(zb_launch.subprocess, "run"):
+            rep = zb_launch.stop(save_to="/abs/out/head.ztl")
+            zb_launch.call.assert_called_once_with(
+                "zb_ops", "save_ztl", "/abs/out/head.ztl",
+                port=zb_launch.DEFAULT_PORT, timeout=60)
+            self.assertEqual(rep["saved"], {"saved": "head_v001.ztl"})
+            self.assertTrue(rep["quit_sent"])
+
 if __name__ == "__main__":
     unittest.main()

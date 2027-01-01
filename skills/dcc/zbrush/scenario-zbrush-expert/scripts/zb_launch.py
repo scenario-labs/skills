@@ -17,7 +17,7 @@ working directory are left as found, toolkit modules are popped after use, and a
 a requested module is set aside so the call runs the file on disk (Maxon Style Guide). Not yet
 run in ZBrush; offline tests exec the generated code in-process and check the state after.
 
-    python3 zb_launch.py start|ping|status|stop [--save /abs/x.ztl]|run -c "result = 1"
+    python3 zb_launch.py start|ping|status|stop [--save /abs/x.ztl|--discard]|run -c "result = 1"
 
 Proven (2026-09-24, README "Agent bridge"): the launch line (ZBRUSH_PLUGIN_PATH plus
 ZB_BRIDGE_AUTOSERVE=1 on the ZBrush binary), main-mode calls, `stop` ending the serve loop,
@@ -480,14 +480,21 @@ def _wait_exit(seconds):
     return not is_running()
 
 
-def stop(save_to=None, port=DEFAULT_PORT, timeout=60, force=True):
-    """Save (optional), stop the serve loop, quit ZBrush.
+def stop(save_to=None, port=DEFAULT_PORT, timeout=60, force=True, discard=False):
+    """Save, stop the serve loop, quit ZBrush.
 
+    Refuses (ZBError, ZBrush left running) unless save_to is given or discard=True says
+    explicitly that unsaved work may be thrown away: quitting answers "No" to the save
+    dialog, so a bare stop() would silently discard it.
     save_to: a .ZTL path; saved with zb_ops.save_ztl (versioned: never overwrites). If the
     save fails, ZBrush is left running (no work is thrown away) and the error is returned.
     Quit: AppleScript quit, then System Events clicks "No" in the save-changes dialog when
     the screen is unlocked (UI scripting needs an unlocked session [added]); when locked or
-    still running, SIGTERM, then SIGKILL if force (only after the save succeeded)."""
+    still running, SIGTERM, then SIGKILL if force (only after the save succeeded, or when
+    discard=True made the loss explicit)."""
+    if not save_to and not discard:
+        raise ZBError("stop() refuses to quit ZBrush without saving: pass save_to=<path>.ztl "
+                      "to save first, or discard=True to throw unsaved work away on purpose")
     rep = {"was_running": is_running(), "screen_locked": screen_locked()}
     if not rep["was_running"]:
         return rep
@@ -547,6 +554,8 @@ def _cli(argv=None):
     ap.add_argument("--port", type=int, default=DEFAULT_PORT)
     ap.add_argument("--timeout", type=int, default=120)
     ap.add_argument("--save")
+    ap.add_argument("--discard", action="store_true",
+                    help="with stop: quit without saving, discarding unsaved work")
     ap.add_argument("-c", "--code")
     ap.add_argument("--json")
     ns = ap.parse_args(argv)
@@ -558,7 +567,7 @@ def _cli(argv=None):
         elif ns.cmd == "status":
             res = status(ns.port)
         elif ns.cmd == "stop":
-            res = stop(ns.save, ns.port)
+            res = stop(ns.save, ns.port, discard=ns.discard)
         else:
             res = run(ns.code, port=ns.port, timeout=ns.timeout, full=True)
         ok = True

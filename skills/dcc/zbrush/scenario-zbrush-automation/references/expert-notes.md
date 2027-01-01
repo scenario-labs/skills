@@ -197,7 +197,7 @@ own inference.
 | SubTool Rename, New Folder                        | text prompt                         | name at creation, top-SubTool trick                                        |
 | Del All, Delete, Merge Down                       | confirmation note                   | avoid; key-held macro with consent                                         |
 | GoZ first press, GoZ return with new topology     | app chooser, reprojection prompt    | `.GoZ` by path; import as a new SubTool and Project All                    |
-| Quit with unsaved work                            | save prompt                         | `zb_launch.stop` answers No when unlocked, else SIGTERM                    |
+| Quit with unsaved work                            | save prompt                         | `zb_launch.stop(discard=True)` answers No when unlocked, else SIGTERM; bare `stop()` refuses                    |
 
 ## 10. ZScript to Python (for reading macros and forum answers)
 
