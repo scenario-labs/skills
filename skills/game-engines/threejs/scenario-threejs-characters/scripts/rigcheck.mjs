@@ -146,6 +146,10 @@ export function check(g) {
     return done();
   }
   const { world, parent } = worlds(json);
+  if (json.skins.some((s) => s.inverseBindMatrices !== undefined && !accessor(g, s.inverseBindMatrices))) {
+    errors.push('bind matrices not read: compressed. Nothing was checked. Decompress first');
+    return done();
+  }
   const binds = json.skins.map((s) => {
     const a = accessor(g, s.inverseBindMatrices);
     return s.joints.map((_, k) => inverse(a ? matrixAt(a, k) : IDENTITY));
@@ -200,7 +204,7 @@ export function check(g) {
         X = accessor(g, A.POSITION),
         W1 = accessor(g, A.WEIGHTS_1);
       if (!J || !W || !X) {
-        warnings.push(`${tag}: compressed, weights not read. Decompress first`);
+        errors.push(`${tag}: weights not read, compressed or missing. Decompress first`);
         return;
       }
       const n = { negative: 0, outside: 0, none: 0, off: 0, dropped: 0, twice: 0 },
@@ -343,7 +347,8 @@ export function selftest(file) {
         for (let c = 0; c < 4; c++) if (J.get(v, c) === k && W.get(v, c) >= 0.5) o.push(v);
       return o;
     };
-    damage({ g, json, skin, J, W, bind, joint, owned });
+    const none = damage({ g, json, skin, J, W, bind, joint, owned, signed: json.accessors[p.attributes.WEIGHTS_0].componentType === 5126 });
+    if (none) return { label, skipped: true, message: none };
     const r = check(g),
       hit = [...r.errors, ...r.warnings].find((m) => want.test(m));
     return { label, found: !!hit, message: hit || r.errors[0] || 'nothing reported' };
@@ -362,10 +367,9 @@ export function selftest(file) {
           J.set(v, c, 0);
         }
     }),
-    plant('one negative weight', /negative/, ({ g, json, W }) => {
+    plant('one negative weight', /negative/, ({ W, signed }) => {
+      if (!signed) return 'weights are whole numbers without a sign, this fault cannot exist';
       if (W.get(0, 0) >= 0) W.set(0, 0, -0.5);
-      void g;
-      void json;
     }),
     plant('forearm bind turned 180 degrees', /turned over/, ({ bind, joint }) => {
       const k = joint(FOREARM),
@@ -414,12 +418,13 @@ if (process.argv[1] && fs.realpathSync(process.argv[1]).endsWith('rigcheck.mjs')
   let bad = false;
   for (const f of files) {
     if (args.includes('--selftest')) {
-      const r = selftest(f);
-      for (const t of r) console.log(`${t.found ? 'found ' : 'MISSED'} ${t.label}: ${t.message}`);
+      const r = selftest(f),
+        tried = r.filter((t) => !t.skipped);
+      for (const t of r) console.log(`${t.skipped ? 'n/a   ' : t.found ? 'found ' : 'MISSED'} ${t.label}: ${t.message}`);
       console.log(
-        `${path.basename(f)}: ${r.filter((t) => t.found).length} of ${r.length} planted faults found; the file itself: ${check(readGLB(f)).errors.length} errors`,
+        `${path.basename(f)}: ${tried.filter((t) => t.found).length} of ${tried.length} planted faults found; the file itself: ${check(readGLB(f)).errors.length} errors`,
       );
-      bad ||= r.some((t) => !t.found);
+      bad ||= tried.some((t) => !t.found);
       continue;
     }
     const r = check(readGLB(f));

@@ -9,7 +9,7 @@ visitor, 34 KB. A build constant removes it:
 // vite.config.js
 define: { __PANEL__: JSON.stringify(command === 'serve' || has('panel')) },
 // main.js
-if (__PANEL__) await (await import('./dev/panel.js')).createPanel(app);
+if (__PANEL__) panel = await (await import('./dev/panel.js')).createPanel(app); // panel?.dispose() when the page stops
 ```
 
 `vite build` sees `if (false)` and drops the file with all it imports. For an art director who needs
@@ -24,8 +24,8 @@ node "$E/scripts/tj.mjs" offline dist-single/index.html --absent "lil-gui,profil
 
 What `dev/panel.js` gives:
 
-- One slider for each number of `params.js`, one folder for each group. No wiring: systems read
-  `params` in `update`.
+- One slider for each number of `params.js`, one folder for each group. The view is left out: the
+  stage reads it once, at the start. No wiring: systems read `params` in `update`.
 - "copy values" copies the whole object to the clipboard, ready for `params.js`. A look tuned on
   screen and lost at the next page load is the usual accident.
 - Add two or three named looks, and one key that swaps before and after: a change is judged on the
@@ -67,9 +67,9 @@ node "$E/scripts/tj.mjs" offline dist-single/index.html --absent "lil-gui,profil
 `--software` makes Chrome draw on the processor. Slow, about 40 seconds for four stills of the Wave
 Box, but exact: two runs gave the same picture, 0 levels of difference.
 
-- Make the reference with the same flag:
-  `same_picture.mjs freeze dist/index.html --software --out ref/software`. Against pictures from a
-  graphics card, 2.4% of the pixels differ, all on edges.
+- Make the reference with the same flag, cameras and times:
+  `same_picture.mjs freeze dist/index.html --root . --cameras cameras.json --at 3 --software --out ref/software`.
+  Against pictures from a graphics card, 2.4% of the pixels differ, all on edges.
 - Keep the reference in the repository, and make it again on purpose, in its own commit, when the
   look changes.
 - This covers WebGL only. Compare WebGPU on a machine with a card before each release.

@@ -9,6 +9,7 @@ included.
 ```js
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
 import { KTX2Loader } from 'three/addons/loaders/KTX2Loader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { createAssets, prepare, release } from './asset_loader.js';
@@ -19,9 +20,10 @@ const clock = () => window.__TJ?.now?.() ?? performance.now();
 
 export async function show( { renderer, scene, camera, light: LIGHT, full: FULL, manifest, bar, say, retry, eachFrame } ) {
 
-	// One KTX2 loader for the page: each one starts its own workers.
-	const ktx2 = new KTX2Loader().setWorkerLimit( 2 ).detectSupport( renderer );
-	const loader = new GLTFLoader().setMeshoptDecoder( MeshoptDecoder ).setKTX2Loader( ktx2 );
+	// One loader of each kind for the page: each one starts its own workers. Their own manager lets asset_loader.js cancel a decoder that stalls.
+	const decoders = new THREE.LoadingManager(), draco = new DRACOLoader( decoders );
+	const ktx2 = new KTX2Loader( decoders ).setWorkerLimit( 2 ).detectSupport( renderer );
+	const loader = new GLTFLoader().setMeshoptDecoder( MeshoptDecoder ).setDRACOLoader( draco ).setKTX2Loader( ktx2 );
 	const assets = createAssets( { loader, files: manifest.files, onProgress: ( p ) => { bar.value = p.ratio; } } );
 
 	// 1. The light tier alone, its shaders linked, then the first picture. Both files are named first: the bar never goes back.
@@ -61,10 +63,13 @@ export async function show( { renderer, scene, camera, light: LIGHT, full: FULL,
 
 	}
 	retry.onclick = detail; await detail();
-	return { assets, ktx2 };
+	return { assets, ktx2, draco };
 
 }
 ```
+
+The Draco decoder is asked for only by a file that uses it. Without `setDRACOLoader()`, such a file
+fails with "No DRACOLoader instance provided".
 
 With `WebGPURenderer`: `await renderer.init()` first, import `three/webgpu`, and pass `{ TSL }` as
 third argument of `dither` with `import * as TSL from 'three/tsl'`.
@@ -173,17 +178,18 @@ in `scenario-threejs-performance`.
 
 ## Errors that stay silent
 
-| What happens                                                  | What three.js does                                           | What `asset_loader.js` does                                                                           |
-| ------------------------------------------------------------- | ------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------- |
-| The KTX2 decoder cannot be fetched, or one image is broken    | `GLTFLoader` returns the model, white, with one console line | Checks every texture, and fails the load                                                              |
-| The same, then a second try                                   | `KTX2Loader` keeps the failed promise: every retry fails     | Clears it, asks again                                                                                 |
-| The host answers a missing file with its own page, status 200 | JSON error far from the cause                                | Sees `text/html`, stops, says so                                                                      |
-| The connection stalls, no error                               | Waits forever                                                | Stops after 15 s without a byte, asks again                                                           |
-| Server busy, 5xx, 408, 429, short file                        | One failure is final                                         | Four more tries, 0.4 s then double                                                                    |
-| Offline during the download                                   | Fails                                                        | Waits for `online`, starts again                                                                      |
-| 404                                                           | Fails                                                        | Fails at once: the light tier stays, with a retry button                                              |
-| Compressed answer                                             | `onProgress` has no usable total                             | Counts against the sizes of the manifest                                                              |
-| A file the manifest does not list                             |                                                              | Warns once: the bar jumps to full, and a truncated file is not detected. A base path in front is fine |
+| What happens                                                  | What three.js does                                                        | What `asset_loader.js` does                                                                                                               |
+| ------------------------------------------------------------- | ------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| The KTX2 decoder cannot be fetched, or one image is broken    | `GLTFLoader` returns the model, white, with one console line              | Checks every texture, and fails the load                                                                                                  |
+| The same, then a second try                                   | `KTX2Loader` and `DRACOLoader` keep the failed promise: every retry fails | Clears it, asks again                                                                                                                     |
+| A decoder stalls, no error                                    | Waits forever, with the model already there                               | Cancels it 30 s after the model came, asks again. Give the decoders their own `LoadingManager`, as above                                  |
+| The host answers a missing file with its own page, status 200 | JSON error far from the cause                                             | Sees `text/html`, stops, says so                                                                                                          |
+| The connection stalls, no error                               | Waits forever                                                             | Stops after 15 s without a byte, asks again                                                                                               |
+| Server busy, 5xx, 408, 429, short file                        | One failure is final                                                      | Four more tries, 0.4 s then double, or the server's `Retry-After` when it is longer. Over 30 s: stops, says so, and the button takes over |
+| Offline during the download                                   | Fails                                                                     | Waits for `online`, starts again                                                                                                          |
+| 404                                                           | Fails                                                                     | Fails at once: the light tier stays, with a retry button                                                                                  |
+| Compressed answer                                             | `onProgress` has no usable total                                          | Counts against the sizes of the manifest                                                                                                  |
+| A file the manifest does not list                             |                                                                           | Warns once: the bar jumps to full, and a truncated file is not detected. A base path in front is fine                                     |
 
 Each row was provoked in a test. The page ended complete, or with its light tier and the button.
 
@@ -192,22 +198,28 @@ Each row was provoked in a test. The page ended complete, or with its light tier
 `asset_sw.js` at the root of the site serves models and textures from its cache first, page and
 scripts from the network first. File names must change with their content: `horse.3f2a91.glb`. On
 the test page the second visit asked for no model, and a third one with no network at all was
-complete. When `CACHE` changes name, old files go. A web page that arrives under the name of a model
-is never kept.
+complete. When the number in `CACHE` changes, old files go. A web page that arrives under the name
+of a model is never kept.
+
+**Fill in `PUBLIC` first.** The worker keeps only what that list names: `index.html`, `assets.json`,
+and the folders `assets/`, `models/` and `textures/` at the start. List what every visitor receives
+identically. A cache belongs to the browser, not to the person: a page or a model that depends on an
+account would reach the next one who signs in. An answer marked `private` or `no-store` is never
+kept. Then load twice, cut the network and reload: what is missing is not in the list.
 
 Without a service worker, hashed names and one year of
 `Cache-Control: public, max-age=31536000, immutable` give the second visit, not the offline one.
 
 ## Host
 
-| Point                   | Do                                                                                                                                                                                              |
-| ----------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Types                   | `model/gltf-binary`, `image/ktx2`, `application/wasm`                                                                                                                                           |
-| Brotli or gzip          | On `.glb` without inner images, `.gltf`, `.wasm`, `.js`. It gains almost nothing on a GLB full of textures                                                                                      |
-| CDN                     | Many do not know `.glb`, `.ktx2`, `.hdr`: neither cached nor compressed until a rule says so                                                                                                    |
-| Decoders                | From your own site. Since r185 the loaders find them next to three.js, and Vite emits them                                                                                                      |
-| Files on another domain | It must answer with `Access-Control-Allow-Origin`. Without it the page says "Failed to fetch", and the loader tries five times. For the offline copy, add the domain to `FROM` in `asset_sw.js` |
-| Check                   | `curl -sI -H "Accept-Encoding: br" URL`: type, `content-encoding`, `cache-control`                                                                                                              |
+| Point                   | Do                                                                                                                                                                                                 |
+| ----------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Types                   | `model/gltf-binary`, `image/ktx2`, `application/wasm`                                                                                                                                              |
+| Brotli or gzip          | On `.glb` without inner images, `.gltf`, `.wasm`, `.js`. It gains almost nothing on a GLB full of textures                                                                                         |
+| CDN                     | Many do not know `.glb`, `.ktx2`, `.hdr`: neither cached nor compressed until a rule says so                                                                                                       |
+| Decoders                | From your own site. Since r185 the loaders find them next to three.js, and Vite emits them                                                                                                         |
+| Files on another domain | It must answer with `Access-Control-Allow-Origin`. Without it the page says "Failed to fetch", and the loader tries five times. For the offline copy, add its address to `PUBLIC` in `asset_sw.js` |
+| Check                   | `curl -sI -H "Accept-Encoding: br" URL`: type, `content-encoding`, `cache-control`                                                                                                                 |
 
 ## Environments
 

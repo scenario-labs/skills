@@ -25,7 +25,7 @@ export function run(game, bot, limit) {
   for (let n = 0; n < limit && game.g.status === 'playing'; n++) {
     const input = typeof bot === 'function' ? bot(game.g) : bot[n];
     if (!input) break;
-    log.push(input); game.tick(input); game.g.events.length = 0;
+    log.push({ ...input }); game.tick(input); game.g.events.length = 0; // a copy: a bot may write in the same object every tick
   }
   return log;
 }
@@ -47,20 +47,20 @@ function hash(values) { // positions, speeds, health, score, tick
 
 ## What the runner checks
 
-| Check       | How                                                 | Fails when                                          |
-| ----------- | --------------------------------------------------- | --------------------------------------------------- |
-| contract    | Reads the object                                    | A function, a field or a losing bot is missing      |
-| ending      | Each bot on 5 seeds                                 | A different ending, or a different reason           |
-| no end      | Same                                                | The game still runs after 4 minutes of play         |
-| replay      | Records a win, plays another game, plays the record | The hashes differ                                   |
-| unreachable | Main bot on every seed                              | It wins fewer than 90%                              |
-| stuck       | Walking input without movement for 90 ticks         | Any seed                                            |
-| fall        | 40 s random walks without danger                    | The hero leaves the world                           |
-| softlock    | After each walk, the main bot takes over            | It cannot win from there                            |
-| restart     | 20 restarts, memory and colliders compared          | Any count grew                                      |
-| controls    | Real key or real thumb                              | The hero does not move, or a 5 ms tap makes no jump |
-| stall       | The page blocked for 1.2 s                          | More than 30 ticks follow                           |
-| console     | Throughout                                          | Any error                                           |
+| Check       | How                                                 | Fails when                                                                                                |
+| ----------- | --------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
+| contract    | Reads the object                                    | A function, a field or a losing bot is missing. On a page, also `start`, `draw`, `renderer` or `controls` |
+| ending      | Each bot on 5 seeds                                 | A different ending, or a different reason                                                                 |
+| no end      | Same                                                | The game still runs after 4 minutes of play                                                               |
+| replay      | Records a win, plays another game, plays the record | The hashes differ                                                                                         |
+| unreachable | Main bot on every seed                              | It wins fewer than 90%                                                                                    |
+| stuck       | Walking input without movement for 90 ticks         | Any seed                                                                                                  |
+| fall        | 40 s random walks without danger                    | The hero leaves the world                                                                                 |
+| softlock    | After each walk, the main bot takes over            | It cannot win from there                                                                                  |
+| restart     | 20 restarts, memory and colliders compared          | Any count grew                                                                                            |
+| controls    | Real key or real thumb                              | The hero does not move, or a 5 ms tap makes no jump                                                       |
+| stall       | The page blocked for 1.2 s                          | More than 30 ticks follow                                                                                 |
+| console     | Throughout                                          | Any error                                                                                                 |
 
 A game breaks in known ways. Seven of them were put into the test game on purpose, and each one was
 caught:

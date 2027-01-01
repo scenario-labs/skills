@@ -21,15 +21,19 @@ export class Hands {
     for (const s of ['l', 'r']) {
       const H = rig.bone[s + 'Hand'],
         tip = rig.bone[s + 'Middle1'] || rig.bone[s + 'Index1'],
-        f = worldPos(tip).sub(worldPos(H)).normalize(),
-        n = rig.palm(s) || V(0, -1, 0),
-        left = V().subVectors(rig.rest.p.lArm, rig.rest.p.rArm).setY(0).normalize();
+        f = tip ? worldPos(tip).sub(worldPos(H)).normalize() : rig.dir(s + 'Fore'), // no finger bones: the hand goes on along the forearm
+        n = rig.palm(s) || V(s === 'l' ? -0.001 : 0.001, -1, 0).applyQuaternion(rig.facing()), // down in T-pose, toward the thigh when the arm hangs
+        // axis that bends the elbow forward. From the arm itself: in T-pose, the line between the shoulders is parallel to it
+        bend = rig
+          .dir(s + 'Arm')
+          .cross(V(0, 0, 1).applyQuaternion(rig.facing()))
+          .normalize();
       this.h[s] = {
         fwd: f,
         palm: n,
         frame: basis(f, n).invert().multiply(worldQuat(H)),
-        palmLength: worldPos(tip).distanceTo(worldPos(H)),
-        elbow: left.negate().applyQuaternion(worldQuat(rig.bone[s + 'Arm']).invert()),
+        palmLength: tip ? worldPos(tip).distanceTo(worldPos(H)) : 0,
+        elbow: bend.applyQuaternion(worldQuat(rig.bone[s + 'Arm']).invert()),
         fingers: this.fingers(s),
         foreRest: rig.bone[s + 'Fore'].quaternion.clone(),
         twistAxis: rig.bone[s + 'Hand'].position.clone().normalize(),

@@ -47,6 +47,7 @@ renderer.toneMapping = T.NoToneMapping;                        // the scan is al
 renderer.setSize(innerWidth, innerHeight); document.body.append(renderer.domElement);
 await renderer.init();
 const scene = new T.Scene(), camera = new T.PerspectiveCamera(62, innerWidth / innerHeight, 0.05, 400);
+addEventListener('resize', () => { renderer.setSize(innerWidth, innerHeight); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); });
 scene.background = new T.Color(0xe9dccb);                      // the color of its sky near the horizon
 
 const { geometry } = prepare(await new GaussianSplatPLYLoader().loadAsync('world.ply'), { up: -1, eye: 1.65, budget: 1.5e6 });   // yours
@@ -215,6 +216,7 @@ renderer.toneMapping = T.NoToneMapping;
 renderer.setSize(innerWidth, innerHeight); document.body.append(renderer.domElement);
 await renderer.init();
 const scene = new T.Scene(), camera = new T.PerspectiveCamera(50, innerWidth / innerHeight, 0.05, 400);
+addEventListener('resize', () => { renderer.setSize(innerWidth, innerHeight); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); });
 scene.background = new T.Color(0xcfd8e2);
 
 const load = (file) => new GaussianSplatPLYLoader().loadAsync(file);

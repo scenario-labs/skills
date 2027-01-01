@@ -10,7 +10,8 @@ const HELP = `node port_pair.mjs OLD.html NEW.html --root DIR --out DIR
   [--backends auto,webgl] [--settle 1] [--size 1280x720] [--max 0.002] [--max2 0.1] [--tol 8]
 Reports, per case and backend: over2 and over8 (share of pixels that differ by more than 2 and 8 levels), filled (over8 that is left after
 removing one pixel around every edge: a wrong area, where silhouettes and grain vanish), shift (mean new minus old, R G B), and the worst area.
-Exit code 2 when filled is above --max, when over2 is above --max2 (a faint error over a wide area: a flipped gradient, a color space), when a page logs an error, or when a frame is one flat color.`;
+Exit code 2 when filled is above --max, when over2 is above --max2 (a faint error over a wide area: a flipped gradient, a color space), when a page logs an error or is not ready in time, or when a frame is one flat color.
+Nothing is overwritten: a second run in the same folder writes name-2.png.`;
 const argv = process.argv.slice(2), pos = [], opt = { case: [] };
 for (let i = 0; i < argv.length; i++) { const a = argv[i]; if (!a.startsWith('--')) { pos.push(a); continue; } const k = a.slice(2); if (!['root', 'out', 'case', 'backends', 'settle', 'size', 'max', 'max2', 'tol'].includes(k)) { console.error(`unknown option ${a}\n\n${HELP}`); process.exit(1); } if (k === 'case') opt.case.push(argv[++i]); else opt[k] = argv[++i]; }
 if (pos.length < 2 || !opt.out) { console.error(HELP); process.exit(1); }
@@ -18,12 +19,16 @@ const here = path.dirname(fileURLToPath(import.meta.url)), lib = process.env.TJ_
 if (!fs.existsSync(lib)) { console.error(`tj_lib.mjs not found at ${lib}: install the skill scenario-threejs-expert next to this one, or set TJ_LIB`); process.exit(1); }
 const L = await import(pathToFileURL(lib).href);
 const max = Number(opt.max ?? 0.002), max2 = Number(opt.max2 ?? 0.1), tol = Number(opt.tol ?? 8), settle = Number(opt.settle ?? 1), [w, h] = (opt.size || '1280x720').split('x').map(Number), dir = path.resolve(opt.out); fs.mkdirSync(dir, { recursive: true });
+const free = (name) => { let f = path.join(dir, name + '.png'), i = 2; while (fs.existsSync(f)) f = path.join(dir, `${name}-${i++}.png`); return f; };
 const cases = (opt.case.length ? opt.case : ['page:']).map((c) => { const i = c.indexOf(':'); return { name: c.slice(0, i).replace(/[^\w-]/g, '_') || 'page', params: Object.fromEntries(new URLSearchParams(c.slice(i + 1))) }; });
 
 const b = await L.browser({}), oldPage = await L.target(pos[0], { root: opt.root }), newPage = await L.target(pos[1], { root: opt.root }), rows = [], sheet = [], bad = [];
 async function still(t, file, backend, params) {
   const pg = await L.openPage(b, t.url, { profile: 'shot', size: { width: w, height: h }, hold: true, seed: 1, backend, params }), st = await L.ready(pg);
-  await pg.page.evaluate((n) => window.__TJ.step(n, 0.001), settle); await pg.page.screenshot({ path: file }); await pg.close(); return { backend: st.backend, errors: [...new Set(pg.log.errors)].slice(0, 4) };
+  await pg.page.evaluate((n) => window.__TJ.step(n, 0.001), settle); await pg.page.screenshot({ path: file }); const inPage = await pg.page.evaluate(() => window.__TJ.status().errors); await pg.close();
+  // two loading screens are alike: a page that is not ready fails, whatever the pictures say
+  const late = st.how === 'timeout' ? ['not ready in time: the picture shows an unfinished page'] : st.how === 'rejected' ? [`failed to load: ${st.readyError}`] : [];
+  return { backend: st.backend || backend, ready: st.how, errors: [...new Set([...late, ...pg.log.errors, ...inPage.map((e) => e.split('\n')[0])])].slice(0, 4) };
 }
 const url = (f) => 'data:image/png;base64,' + fs.readFileSync(f).toString('base64');
 async function compare(a, c, out) {
@@ -41,12 +46,12 @@ async function compare(a, c, out) {
 }
 try {
   for (const c of cases) {
-    const a = path.join(dir, `${c.name}_old.png`), first = await still(oldPage, a, 'auto', c.params); sheet.push({ file: a, label: `${c.name}: old, ${first.backend}` }); first.errors.forEach((e) => bad.push(`${c.name} old: ${e}`));
+    const a = free(`${c.name}_old`), first = await still(oldPage, a, 'auto', c.params); sheet.push({ file: a, label: `${c.name}: old, ${first.backend}` }); first.errors.forEach((e) => bad.push(`${c.name} old: ${e}`));
     for (const k of (opt.backends || 'auto,webgl').split(',')) {
-      const f = path.join(dir, `${c.name}_new_${k}.png`), r = await still(newPage, f, k, c.params), d = path.join(dir, `${c.name}_diff_${k}.png`), m = await compare(a, f, d); rows.push({ case: c.name, backend: r.backend, ...m, errors: r.errors }); sheet.push({ file: f, label: `${c.name}: new, ${r.backend}` }, { file: d, label: `difference x8, filled ${m.filled}` });
+      const f = free(`${c.name}_new_${k}`), r = await still(newPage, f, k, c.params), d = free(`${c.name}_diff_${k}`), m = await compare(a, f, d); rows.push({ case: c.name, backend: r.backend, ready: r.ready, ...m, errors: r.errors }); sheet.push({ file: f, label: `${c.name}: new, ${r.backend}` }, { file: d, label: `difference x8, filled ${m.filled}` });
       r.errors.forEach((e) => bad.push(`${c.name} ${r.backend}: ${e}`)); if (m.error) bad.push(`${c.name}: ${m.error}`); if (m.flat) bad.push(`${c.name} ${r.backend}: the ${m.flat} frame is one flat color`); if (m.filled > max) bad.push(`${c.name} ${r.backend}: ${(m.filled * 100).toFixed(2)}% of the frame is a wrong area (limit ${max * 100}%), worst at ${m.worst.x},${m.worst.y}`); else if (m.over2 > max2) bad.push(`${c.name} ${r.backend}: ${(m.over2 * 100).toFixed(1)}% of the frame is off by a few levels (limit ${max2 * 100}%), mean shift ${m.shift.join(', ')}: look at the difference image`);
     }
   }
-  const per = 1 + (opt.backends || 'auto,webgl').split(',').length * 2, s = await L.sheet(b, path.join(dir, 'pairs.png'), sheet, { cols: per, tile: 320 });
+  const per = 1 + (opt.backends || 'auto,webgl').split(',').length * 2, s = await L.sheet(b, free('pairs'), sheet, { cols: per, tile: 320 });
   console.log(JSON.stringify({ old: pos[0], new: pos[1], rows, sheet: s, gate: { pass: !bad.length, failed: bad } }, null, 1)); process.exitCode = bad.length ? 2 : 0;
 } finally { await b.close(); oldPage.close(); newPage.close(); }

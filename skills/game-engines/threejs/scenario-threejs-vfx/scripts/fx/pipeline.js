@@ -58,14 +58,20 @@ export function createFxPipeline(renderer, scene, camera, { heavyScale = 0.5, sh
   let out = picture;
   if (glow) out = picture.add(bloom(picture, glow, glowRadius, glowFrom));
   pipe.outputNode = out;
-  // the small pass must clear to alpha 0: setClearColor( x ) alone sets alpha 1, and the empty small picture then hides the main one
+  // the small pass, and only that one, clears to transparent black. With alpha 1 the empty small picture hides the main one; with a color it is added to it
+  const clear = new T.Color(),
+    draw = small.updateBefore;
+  small.updateBefore = function (frame) {
+    renderer.getClearColor(clear);
+    const alpha = renderer.getClearAlpha();
+    renderer.setClearColor(0, 0);
+    draw.call(this, frame);
+    renderer.setClearColor(clear, alpha);
+  };
   const render = () => {
     near.value = camera.near;
     far.value = camera.far;
-    const was = renderer.getClearAlpha();
-    renderer.setClearAlpha(0);
     pipe.render();
-    renderer.setClearAlpha(was);
   };
   return { heavy, depth, main, small, render, pipe };
 }

@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import http from 'node:http';
 import path from 'node:path';
 import zlib from 'node:zlib';
+import { pipeline } from 'node:stream';
 import { createRequire } from 'node:module';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
@@ -30,6 +31,7 @@ export async function serve(root, { port = 0, isolate = false } = {}) {
   root = fs.realpathSync(path.resolve(root)); const packed = new Map();
   const srv = http.createServer((q, s) => {
     let f; try { f = path.join(root, decodeURIComponent(new URL(q.url, 'http://x').pathname)); } catch { s.writeHead(400); return s.end(); }
+    const broken = () => { if (s.headersSent) return s.destroy(); s.writeHead(500); s.end('cannot read the file'); }; // unreadable, or gone since the test: answer, and keep serving
     if (f !== root && !f.startsWith(root + path.sep)) { s.writeHead(403); return s.end(); }
     if (fs.existsSync(f) && fs.statSync(f).isDirectory()) f = path.join(f, 'index.html');
     if (!fs.existsSync(f)) { s.writeHead(404); return s.end('not found'); }
@@ -37,10 +39,10 @@ export async function serve(root, { port = 0, isolate = false } = {}) {
     if (isolate) { h['cross-origin-opener-policy'] = 'same-origin'; h['cross-origin-embedder-policy'] = 'require-corp'; }
     // text and WebAssembly travel compressed, as on any host; models and textures do not, unless the host is told to
     if (/\bbr\b/.test(q.headers['accept-encoding'] || '') && /\.(?:html|m?js|css|json|gltf|svg|wasm)$/i.test(f)) {
-      const m = fs.statSync(f).mtimeMs, k = packed.get(f), body = k && k.m === m ? k.body : zlib.brotliCompressSync(fs.readFileSync(f), { params: { [zlib.constants.BROTLI_PARAM_QUALITY]: 5 } });
-      packed.set(f, { m, body }); s.writeHead(200, { ...h, 'content-encoding': 'br', 'content-length': body.length }); return s.end(body);
+      let body; try { const m = fs.statSync(f).mtimeMs, k = packed.get(f); body = k && k.m === m ? k.body : zlib.brotliCompressSync(fs.readFileSync(f), { params: { [zlib.constants.BROTLI_PARAM_QUALITY]: 5 } }); packed.set(f, { m, body }); } catch { return broken(); }
+      s.writeHead(200, { ...h, 'content-encoding': 'br', 'content-length': body.length }); return s.end(body);
     }
-    s.writeHead(200, h); fs.createReadStream(f).pipe(s);
+    const file = fs.createReadStream(f); file.once('error', broken); file.once('open', () => { s.writeHead(200, h); pipeline(file, s, () => {}); });
   });
   await new Promise((ok, no) => { srv.once('error', no); srv.listen(port, '127.0.0.1', ok); });
   return { url: `http://127.0.0.1:${srv.address().port}/`, close: () => srv.close() };

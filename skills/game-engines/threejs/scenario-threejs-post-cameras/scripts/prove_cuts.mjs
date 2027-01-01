@@ -12,7 +12,8 @@ const [ width, height ] = opt( 'size', '1280x720' ).split( 'x' ).map( Number ), 
 const t = await L.target( what, { root: opt( 'root' ) } ), b = await L.browser(), pg = await L.openPage( b, t.url, { size: { width, height }, dpr: 1, backend: opt( 'backend', 'auto' ), params } ), page = pg.page, pc = ( v ) => ( v * 100 ).toFixed( 2 ) + '%';
 const quit = async ( code ) => { await b.close(); t.close?.(); process.exit( code ); };
 await page.waitForFunction( 'window.__TJ_FILM', null, { timeout: 90000 } ).catch( async () => { console.error( 'the page has no window.__TJ_FILM: call exposeFilm()', pg.log.errors.slice( 0, 3 ) ); await quit( 1 ); } );
-const info = await page.evaluate( () => ( { renderer: __TJ_FILM.renderer, cuts: __TJ_FILM.cuts, thin: __TJ_FILM.thin || [] } ) ); console.log( 'renderer:', info.renderer );
+const info = await page.evaluate( () => ( { renderer: __TJ_FILM.renderer, cuts: __TJ_FILM.cuts || [], thin: __TJ_FILM.thin || [] } ) ); console.log( 'renderer:', info.renderer );
+if ( ! info.cuts.length && ! info.thin.length ) { console.error( 'window.__TJ_FILM lists no cuts and no thin lines: nothing to prove. Give exposeFilm() cuts, thin, or both' ); await quit( 1 ); }
 const shot = async ( name, label ) => { const file = path.join( out, name + '.png' ); await page.screenshot( { path: file } ); sheet.push( { file, label } ); return file; };
 for ( const c of info.cuts ) {
 	const n = 'cut_' + String( c ).replace( '.', '_' ); await page.evaluate( ( c ) => __TJ_FILM.cold( c ), c ); const cold = await shot( n + '_cold', `${ c } s: cold start` );

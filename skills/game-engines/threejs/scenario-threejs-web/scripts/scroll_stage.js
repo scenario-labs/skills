@@ -22,7 +22,7 @@ export function aim(camera, s, slot, W, H) {
 
 export function createScrollStage({ renderer, camera, canvas = renderer.domElement, sections, keys, draw, hold = 0.22, follow = 12, maxDpr = 2, reduced = matchMedia('(prefers-reduced-motion: reduce)') }) {
   const els = [...(typeof sections === 'string' ? document.querySelectorAll(sections) : sections)], n = els.length; if (keys.length !== n) throw new Error(`${n} sections, ${keys.length} keys`);
-  const S = { y: 0, target: 0, W: 0, H: 0, dpr: 0, stops: [], frames: 0, resting: false }, jobs = new Set(); let raf = 0, last = 0, stale = true;
+  const S = { y: 0, target: 0, W: 0, H: 0, dpr: 0, stops: [], frames: 0, resting: false }, jobs = new Set(); let raf = 0, last = 0, stale = true, gone = false;
 
   // All layout reads happen here, never in a frame. A stop is the scroll range where a section is at rest: one point, a pinned length, or the height a tall section has beyond the screen
   function measure() {
@@ -75,7 +75,7 @@ export function createScrollStage({ renderer, camera, canvas = renderer.domEleme
   return {
     state: S, measure, invalidate, redraw, stateAt, still,
     run(f) { jobs.add(f); invalidate(); return () => jobs.delete(f); }, // f(dt) once per frame until it returns false: a tune that plays, a color that fades
-    settled: () => new Promise((ok) => { const w = () => (S.resting ? ok() : setTimeout(w, 30)); w(); }),
-    dispose() { off.abort(); ro.disconnect(); cancelAnimationFrame(raf); jobs.clear(); },
+    settled: () => new Promise((ok) => { const w = () => (S.resting || gone ? ok() : setTimeout(w, 30)); w(); }), // a disposed stage answers too
+    dispose() { gone = true; off.abort(); ro.disconnect(); cancelAnimationFrame(raf); jobs.clear(); },
   };
 }

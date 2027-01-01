@@ -14,20 +14,21 @@ judgment around it, and a script that walks the page like a difficult visitor.
 **Load `scenario-threejs-expert` first** (toolkit, method, traps). If a sibling skill named here is
 missing from your available skills, load it with `skill_get` (Scenario MCP) or ask the user to
 install it (https://github.com/scenario-labs/skills#install); unattended, proceed from tool schemas
-and flag the gap.
+and flag the gap. The `scenario-threejs-*` skills are installed locally: `skill_get` cannot fetch
+them.
 
 ## Decide first
 
-| Question                                   | Default                                                                                                                                      |
-| ------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------- |
-| What does the 3D do that a photo cannot?   | Show how it works, turn, open, change. If you cannot finish the sentence, use a photo                                                        |
-| Which gesture ties scroll and subject?     | The scroll turns the crank, moves the sun, runs the clock. A camera that only circles means you have not found it yet                        |
-| How many screens?                          | Five to seven, one idea each. Write the sentences before any scene                                                                           |
-| Live 3D, film or still?                    | Next table                                                                                                                                   |
-| Where may the visitor act?                 | One place, with a result they keep: a URL, an order, the rest of the page                                                                    |
-| Must it appear in the visitor's room (AR)? | Ask before building. The phone opens a file: meters, standard materials, no page shader ([how](references/viewer.md#8-in-the-visitors-room)) |
-| Which page color?                          | From the subject's world. Dark only for a dark subject                                                                                       |
-| Which canvas?                              | Fixed behind the text for one subject. Absolute, moved with the page, for pictures glued to boxes                                            |
+| Question                                   | Default                                                                                                                                                                                                                            |
+| ------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| What does the 3D do that a photo cannot?   | Show how it works, turn, open, change. If you cannot finish the sentence, use a photo                                                                                                                                              |
+| Which gesture ties scroll and subject?     | The scroll turns the crank, moves the sun, runs the clock. A camera that only circles means you have not found it yet                                                                                                              |
+| How many screens?                          | Five to seven, one idea each. Write the sentences before any scene                                                                                                                                                                 |
+| Live 3D, film or still?                    | Next table                                                                                                                                                                                                                         |
+| Where may the visitor act?                 | One place, with a result they keep: a URL, an order, the rest of the page                                                                                                                                                          |
+| Must it appear in the visitor's room (AR)? | Ask before building. With nobody to ask and nothing in the request, leave it out and say so in the report. The phone opens a file: meters, standard materials, no page shader ([how](references/viewer.md#8-in-the-visitors-room)) |
+| Which page color?                          | From the subject's world. Dark only for a dark subject                                                                                                                                                                             |
+| Which canvas?                              | Fixed behind the text for one subject. Absolute, moved with the page, for pictures glued to boxes                                                                                                                                  |
 
 | Choose                    | When                                                                                                           |
 | ------------------------- | -------------------------------------------------------------------------------------------------------------- |

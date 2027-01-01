@@ -10,18 +10,19 @@ node scripts/world_check.mjs lake.html --root . --backend webgl --param mood=rai
 ```
 
 It needs `scenario-threejs-expert` beside this skill, or `TJ_LIB` set to its `tj_lib.mjs`. It prints
-JSON and exits with 2 when a gate fails.
+JSON and exits with 2 when a gate fails. A check that misses what it needs, such as `walk` without a
+walker, counts as a fault too: leave it out with `--only`.
 
-| Check     | Fails when                                                                                                                                                                             |
-| --------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `support` | A foot is over 2 cm above the lowest ground under it, or deeper than its `sink`. A `dry` thing is in water, on the path, in a building. A `wet` thing has under half its feet in water |
-| `ground`  | More than 2% of the drawn ground is over 3 cm away from `height()`. It renders the ground from above and compares                                                                      |
-| `horizon` | On foot, the land stops under the horizon in some direction: a hole at the end of the world                                                                                            |
-| `tiling`  | A repeat shows, from 30 m above or at eye height. It compares the ground with itself shifted, by up to 6 m                                                                             |
-| `walk`    | One of 40 random walks leaves the ground, enters a wall or the water, or climbs over one meter on a slope 7 degrees above its own limit                                                |
+| Check     | Fails when                                                                                                                                                                                                                                         |
+| --------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `support` | A foot is over 2 cm above the lowest ground under it, or deeper than its `sink`. A `dry` thing is in water, on the path, in a building. A `wet` thing has under half its feet in water. A kind named in `floats`, `dry` or `wet` is not in `items` |
+| `ground`  | More than 2% of the drawn ground is over 3 cm away from `height()`. It renders the ground from above and compares                                                                                                                                  |
+| `horizon` | On foot, the land stops under the horizon in some direction: a hole at the end of the world                                                                                                                                                        |
+| `tiling`  | A repeat shows, from 30 m above or at eye height. It compares the ground with itself shifted, by up to 6 m                                                                                                                                         |
+| `walk`    | One of 40 random walks leaves the ground, enters a wall or the water, or climbs over one meter on a slope 7 degrees above its own limit                                                                                                            |
 
-`tone` never fails, it warns. It captures each view (the first three, or `--views`) and reads the
-brightness of the whole picture: darkest 2%, middle, lightest 2%, spread.
+`tone` never fails on a picture, it warns. It captures each view (the first three, or `--views`) and
+reads the brightness of the whole picture: darkest 2%, middle, lightest 2%, spread.
 
 | Warning                                 | When                                                      |
 | --------------------------------------- | --------------------------------------------------------- |
@@ -60,7 +61,7 @@ window.__TJ_APP = {
     ground: [groundMesh],                  // what is drawn as ground
     isPath: (x, z) => pathDist(x, z) < 0.6,
     isBuilding: (x, z) => houseDist(x, z) < 0,
-    items: { trees: [{ x, z, y, r: 0.2, trunk: 0.3 }], stones: stones.items },   // y: lowest point, r: radius of the foot
+    items: { trees: [{ x, z, y, r: 0.2, trunk: 0.3 }], stones: stones.items, jettyPosts: [{ x, z, y, r: 0.1 }] },   // y: lowest point, r: radius of the foot
     floats: ['trees', 'stones'],           // kinds that must touch the ground. All when left out
     dry: ['trees'],                        // kinds that stay out of water, path and buildings
     wet: ['jettyPosts'],                   // kinds that stand in the water

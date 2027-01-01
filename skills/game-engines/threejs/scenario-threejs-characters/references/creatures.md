@@ -51,8 +51,9 @@ changed by hand needs the same change in `customDepthMaterial`, or the shadow st
 ```js
 const fold = poseFrom([[shoulder, elbow, [0.3, 0.3, -0.9]], [elbow, wrist, [0.1, -0.12, 0.98]]]); // closed wing, written as directions
 const wings = new Wings([{ s: 1, shoulder, elbow, wrist, fingers, fold: { shoulder: fold[0], elbow: fold[1], wrist: wrist.quaternion.clone(), fingers: closedFingers } }], { span: 5.9 });
-wings.update(dt, { open, flap, cup, effort });   // cup: pulled forward, to brake
-root.position.y += wings.heave * 0.06;           // the body rises while the wings go down
+let altitude = root.position.y;                  // the flight path moves this one
+wings.update(dt, { open, flap, cup, effort });   // each frame. cup: pulled forward, to brake
+root.position.y = altitude + wings.heave * 0.06; // the body rises while the wings go down. Set, never +=: the animal would drift
 ```
 
 - Frequency = 5.2 / span^0.75, kept between 0.7 and 9 Hz. A span of 0.9 m gives 5.6 beats a second,

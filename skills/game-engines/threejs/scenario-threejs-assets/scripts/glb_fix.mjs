@@ -32,13 +32,17 @@ const corners = (p) => { const ix = p.getIndices(), n = ix ? ix.getCount() : p.g
 const setCorners = (doc, F, p, list) => { const big = p.getAttribute('POSITION').getCount() > 65535; p.setIndices(doc.createAccessor().setType('SCALAR').setArray(big ? new Uint32Array(list) : new Uint16Array(list)).setBuffer(doc.getRoot().listBuffers()[0])); F.compactPrimitive(p); };
 // A mesh without a primitive is not valid glTF: the named node stays, its mesh goes.
 const dropPart = (root, p) => { for (const m of root.listMeshes()) if (m.listPrimitives().includes(p)) { m.removePrimitive(p); if (!m.listPrimitives().length) m.dispose(); } };
-function samePlace(p, tol) { const pos = p.getAttribute('POSITION'), ids = new Map(), out = new Int32Array(pos.getCount()), e = []; for (let i = 0; i < out.length; i++) { pos.getElement(i, e); const k = `${Math.round(e[0] / tol)},${Math.round(e[1] / tol)},${Math.round(e[2] / tol)}`; let id = ids.get(k); if (id === undefined) ids.set(k, (id = ids.size)); out[i] = id; } return out; }
+// also: [accessor, step] pairs on which two vertices must agree as well.
+function samePlace(p, tol, also = []) { const pos = p.getAttribute('POSITION'), ids = new Map(), out = new Int32Array(pos.getCount()), e = []; for (let i = 0; i < out.length; i++) { pos.getElement(i, e); let k = `${Math.round(e[0] / tol)},${Math.round(e[1] / tol)},${Math.round(e[2] / tol)}`; for (const [A, step] of also) k += `|${A.getElement(i, []).map((v) => Math.round(v / step))}`; let id = ids.get(k); if (id === undefined) ids.set(k, (id = ids.size)); out[i] = id; } return out; }
 const spread = (p) => { const pos = p.getAttribute('POSITION'), a = pos.getMin([]), b = pos.getMax([]); return Math.hypot(...b.map((v, i) => v - a[i])) || 1e-9; };
+
+// Bones and morph targets: two triangles that lie on each other at rest can part when the model moves.
+const bends = (p, tol) => [...p.listSemantics().filter((s) => /^(JOINTS|WEIGHTS)_/.test(s)).map((s) => [p.getAttribute(s), s[0] === 'J' ? 1 : 1e-3]), ...p.listTargets().map((t) => [t.getAttribute('POSITION'), tol]).filter(([A]) => A)];
 
 function doubles(doc, F) {
   let same = 0, back = 0;
   for (const p of triangleParts(doc.getRoot())) {
-    const { n, at } = corners(p), id = samePlace(p, spread(p) * 1e-5), seen = new Map(), keep = []; let two = false;
+    const { n, at } = corners(p), tol = spread(p) * 1e-5, id = samePlace(p, tol, bends(p, tol)), seen = new Map(), keep = []; let two = false;
     for (let i = 0; i < n; i += 3) {
       const t = [at(i), at(i + 1), at(i + 2)], [a, b, c] = t.map((v) => id[v]); if (a === b || b === c || a === c) continue;
       const key = [a, b, c].sort((x, y) => x - y).join(), turn = (a < b) + (b < c) + (c < a) === 2 ? 1 : -1, first = seen.get(key);
@@ -74,6 +78,7 @@ async function hidden(doc, F, b, views = 400, size = 2048) {
     }
   });
   const v = await viewer(); let out; try { out = Buffer.from(await v.call('seen', Buffer.from(new Float32Array(P).buffer).toString('base64'), Buffer.from(new Uint8Array(clear)).toString('base64'), views, size), 'base64'); } finally { await v.close(); }
+  if (v.errors.length) throw new Error(`the browser reported an error, so nothing was removed: ${v.errors[0]}`);
   const seen = new Uint8Array(ids.size); own.forEach((_, t) => { if (out[t]) for (let k = 0; k < 3; k++) seen[key[t * 3 + k]] = 1; });
   // one mesh used by several nodes: a triangle goes only when it is hidden in every copy
   const uses = new Map(), dead = new Map(), count = (M, p, i) => { let k = M.get(p); if (!k) M.set(p, (k = new Map())); k.set(i, (k.get(i) || 0) + 1); };
@@ -104,7 +109,7 @@ async function resize(root, S, text, log) {
   for (const t of root.listTextures()) {
     const side = plain || sides.get(t); if (!side) continue;
     const [w, h] = t.getSize() || [0, 0], type = t.getMimeType().replace('image/', ''); if (!w) continue; if (/ktx2/.test(type)) { if (Math.max(w, h) > side) log.push(`NOT resized, already KTX2: ${t.getName() || w + 'x' + h}. Start from the PNG, JPEG or WebP source`); continue; } const k = Math.min(1, side / Math.max(w, h)), W = Math.max(4, Math.round((w * k) / 4) * 4), H = Math.max(4, Math.round((h * k) / 4) * 4); if (W === w && H === h) continue;
-    const s = S(t.getImage()).resize(W, H, { fit: 'fill', kernel: 'lanczos3' }), out = type === 'jpeg' ? s.jpeg({ quality: 95, chromaSubsampling: '4:4:4' }) : type === 'webp' ? s.webp({ lossless: true }) : s.png(); t.setImage(new Uint8Array(await out.toBuffer())); log.push(`${t.getName() || 'texture'}: ${w}x${h} becomes ${W}x${H}`);
+    const s = S(t.getImage()).resize(W, H, { fit: 'fill', kernel: 'lanczos3' }), out = type === 'jpeg' ? s.jpeg({ quality: 95, chromaSubsampling: '4:4:4' }) : type === 'webp' ? s.webp({ lossless: true }) : type === 'avif' ? s.avif({ lossless: true }) : s.png(); t.setImage(new Uint8Array(await out.toBuffer())); log.push(`${t.getName() || 'texture'}: ${w}x${h} becomes ${W}x${H}`);
   }
 }
 
@@ -116,21 +121,30 @@ function place(doc, F, { height, yaw = 0, pivot, name = 'intake' }) {
   for (const n of scene.listChildren()) { scene.removeChild(n); g.addChild(n); } scene.addChild(g); return `parent node "${name}": scale ${s.toFixed(4)}, turned ${yaw} degrees, pivot ${pivot || 'kept'}`;
 }
 
+// What belongs to the mesh goes with it to its new node: morph weights, the clips that drive them, instances.
+const channelsOf = (doc, n) => doc.getRoot().listAnimations().flatMap((a) => a.listChannels()).filter((c) => c.getTargetNode() === n);
+function carry(doc, n, child) {
+  const X = 'EXT_mesh_gpu_instancing'; child.setMesh(n.getMesh()).setWeights(n.getWeights()).setExtension(X, n.getExtension(X)); n.setMesh(null).setWeights([]).setExtension(X, null);
+  for (const c of channelsOf(doc, n)) if (c.getTargetPath() === 'weights') c.setTargetNode(child); return child;
+}
+
 // Moves the origin of a node, not what it shows: its geometry and its children go back by the same step.
 function partPivot(doc, F, text) {
   const done = []; for (const item of text.split(';')) {
     const cut = item.lastIndexOf(':'), name = item.slice(0, cut), at = item.slice(cut + 1).split(',').map(Number), n = doc.getRoot().listNodes().find((x) => x.getName() === name); if (!n || at.length !== 3 || at.some((v) => !Number.isFinite(v))) throw new Usage(`--part-pivot: "${item}". Use "Name:X,Y,Z", with a name of the file`);
-    if (doc.getRoot().listAnimations().some((c) => c.listChannels().some((k) => k.getTargetNode() === n && k.getTargetPath() !== 'weights'))) throw new Usage(`--part-pivot: a clip moves "${name}", change its pivot where the clip was made`);
+    if (n.getSkin() || doc.getRoot().listSkins().some((s) => s.listJoints().includes(n))) throw new Usage(`--part-pivot: "${name}" is a skinned mesh or a bone, change its pivot where it was made`);
+    if (channelsOf(doc, n).some((k) => k.getTargetPath() !== 'weights')) throw new Usage(`--part-pivot: a clip moves "${name}", change its pivot where the clip was made`);
     const [t, r, k] = [n.getTranslation(), n.getRotation(), n.getScale()], up = n.getParentNode(); if (up) up.removeChild(n); n.setTranslation([0, 0, 0]).setRotation([0, 0, 0, 1]).setScale([1, 1, 1]); const b = F.getBounds(n); if (up) up.addChild(n);
     const c = b.min.map((v, i) => v + (b.max[i] - v) * at[i]), [x, y, z, w] = r, v = c.map((q, i) => q * k[i]), u = [y * v[2] - z * v[1] + w * v[0], z * v[0] - x * v[2] + w * v[1], x * v[1] - y * v[0] + w * v[2]], turned = [v[0] + 2 * (y * u[2] - z * u[1]), v[1] + 2 * (z * u[0] - x * u[2]), v[2] + 2 * (x * u[1] - y * u[0])];
-    for (const child of n.listChildren()) child.setTranslation(child.getTranslation().map((q, i) => q - c[i]));
-    if (n.getMesh()) { n.addChild(doc.createNode().setMesh(n.getMesh()).setTranslation(c.map((q) => -q))); n.setMesh(null); }
+    // A clip writes over the translation of its node: such a child goes under a node that holds the step back.
+    const held = doc.createNode().setTranslation(c.map((q) => -q)); for (const child of n.listChildren()) if (channelsOf(doc, child).some((k) => k.getTargetPath() === 'translation')) held.addChild(child); else child.setTranslation(child.getTranslation().map((q, i) => q - c[i]));
+    if (n.getMesh()) carry(doc, n, held); if (held.getMesh() || held.listChildren().length) n.addChild(held); else held.dispose();
     n.setTranslation(t.map((q, i) => q + turned[i])).setRotation(r).setScale(k); done.push(name);
   }
   return `pivot moved inside: ${done.join(', ')}`;
 }
 function hinges(doc) {
-  let n = 0; for (const x of doc.getRoot().listNodes()) if (x.getMesh() && x.getName() && !x.getSkin()) { x.addChild(doc.createNode('').setMesh(x.getMesh())); x.setMesh(null); n++; }
+  let n = 0; for (const x of doc.getRoot().listNodes()) if (x.getMesh() && x.getName() && !x.getSkin()) { x.addChild(carry(doc, x, doc.createNode(''))); n++; }
   return `${n} named parts keep their pivot through meshopt`;
 }
 

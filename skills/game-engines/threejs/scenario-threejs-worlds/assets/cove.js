@@ -136,6 +136,11 @@ for (let i = 0; i < 3; i++) {
   draw();
   await new Promise(requestAnimationFrame);
 }
+addEventListener('resize', () => {
+  r.setSize(innerWidth, innerHeight);
+  cam.aspect = innerWidth / innerHeight;
+  cam.updateProjectionMatrix();
+});
 if (!Q.get('hold'))
   r.setAnimationLoop((t) => {
     if (!window.__TJ_HOLD) U.time.value = t / 1000;

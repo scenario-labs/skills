@@ -268,7 +268,8 @@ triangles.
 | `MARK_spawn`, `MARK_goal`, `MARK_patrol_01`, any other `MARK_*` | A place and a heading. An empty, its front along -Y in Blender |
 
 ```bash
-node scripts/level_json.mjs level.glb   # level.json for the simulation. Exit code 1: no spawn, unknown shape, sheared box, compressed file
+node scripts/level_json.mjs level.glb           # level.json for the simulation. Exit code 1: no spawn, unknown shape, sheared box, compressed file
+node scripts/level_json.mjs level.glb --force   # after the next export: replaces the level.json already there
 ```
 
 ```js

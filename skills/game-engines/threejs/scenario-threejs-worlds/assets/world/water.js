@@ -260,9 +260,11 @@ export function makeWater(
   o.renderOrder = 5;
   if (ref) o.add(ref.target);
   o.mirror = ref;
+  const lens = new T.Vector3();
   o.update = (cam) => {
-    center.value.set(cam.position.x, cam.position.z);
-    ref?.target.position.set(cam.position.x, 0, cam.position.z - 20);
+    cam.getWorldPosition(lens);
+    center.value.set(lens.x, lens.z);
+    ref?.target.position.set(lens.x, 0, lens.z - 20);
   };
   return o;
 }

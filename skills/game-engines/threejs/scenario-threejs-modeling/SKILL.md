@@ -13,7 +13,8 @@ proportions against the picture, contacts between parts, collisions over the who
 Load `scenario-threejs-expert` first: toolkit, method and general traps. If a sibling skill named
 here is missing from your available skills, load it with `skill_get` (Scenario MCP) or ask the user
 to install it (https://github.com/scenario-labs/skills#install); unattended, proceed from tool
-schemas and flag the gap.
+schemas and flag the gap. The `scenario-threejs-*` skills are installed locally: `skill_get` cannot
+fetch them.
 
 This skill ships a kit, `assets/*.js`, and checks, `scripts/model.mjs`. Copy the kit into the
 project instead of writing bolts again. All facts are for r188.
@@ -122,7 +123,7 @@ Four habits carry most of the quality:
 
 ```bash
 node "$M/scripts/model.mjs" fit points.json --out camera.json
-node "$M/scripts/model.mjs" overlay reference.png capture.png --out overlay.png --job points.json --camera camera.json
+node "$M/scripts/model.mjs" overlay reference.png capture.png --out overlay.png --job points.json --camera camera.json   # the "file" that fit printed
 node "$M/scripts/model.mjs" check index.html --root . --ground 0
 node "$M/scripts/model.mjs" motion index.html --root . --steps 60
 node "$M/scripts/model.mjs" density index.html --root . --view ref

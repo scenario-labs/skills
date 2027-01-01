@@ -5,8 +5,12 @@ const f = (v, n = 3) => +v.toFixed(n);
 
 // Does an object stand on the scanned floor? The lowest point in each quarter of its footprint, against the floor under it. object: a mesh or a group, or { geometry, part, cut } for a part of a joined scan. cut: the height up to which its own ground was cut away.
 export function contact(object, floor, { gap = 0.015, sink = 0.03 } = {}) {
-  const feet = footing(object, floor).map((p) => p && { x: f(p.x, 2), z: f(p.z, 2), gap: f(p.gap) });
-  return { ok: feet.every((p) => p && p.gap <= gap && p.gap >= -sink), feet, limits: { gap, sink } };
+  const feet = footing(object, floor); // judged as measured, rounded for the report only
+  return {
+    ok: feet.every((p) => p && p.gap <= gap && p.gap >= -sink),
+    feet: feet.map((p) => p && { x: f(p.x, 2), z: f(p.z, 2), gap: f(p.gap, 4) }),
+    limits: { gap, sink },
+  };
 }
 
 // Can a visitor enter an object, or come to where the scan has no ground? Random walks, then straight runs at every object and at the edge, at 60 and at 10 frames per second.

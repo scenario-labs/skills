@@ -17,7 +17,7 @@ function init(width, height) {
 }
 
 async function load(url) {
-  if (current) scene.remove(current.scene);
+  if (current) { scene.remove(current.scene); for (const t of allTextures()) { t.dispose(); t.source.data?.close?.(); } current.scene.traverse((o) => { if (!o.isMesh) return; o.geometry.dispose(); o.material.dispose(); o.skeleton?.dispose(); }); }
   current = await loader.loadAsync(url); scene.add(current.scene); current.scene.updateMatrixWorld(true);
   let triangles = 0, draws = 0, gpu = 0; const tex = new Set();
   current.scene.traverse((o) => { if (!o.isMesh) return; draws++; const g = o.geometry; triangles += (g.index ? g.index.count : g.attributes.position.count) / 3; for (const v of Object.values(o.material)) if (v?.isTexture) tex.add(v.source); if (o.material.map) o.material.map.anisotropy = 8; });
@@ -34,8 +34,9 @@ function shot({ box, dir, fill = 1, at = [0.5, 0.5, 0.5], flat = false }) {
   for (let i = 0; i < 8; i++) { const c = new THREE.Vector3(i & 1 ? hi.x : lo.x, i & 2 ? hi.y : lo.y, i & 4 ? hi.z : lo.z).sub(centre).applyQuaternion(q); fit = Math.max(fit, c.z + (Math.max(Math.abs(c.x), Math.abs(c.y)) * 1.04) / tan); }
   const d = Math.max(fit * fill, r * 0.4); camera.position.copy(target).addScaledVector(v, d); camera.near = d * 0.02; camera.far = d + r * 6; camera.updateProjectionMatrix();
   key.position.copy(target).add(new THREE.Vector3(0.6, 1, 0.8).applyAxisAngle(new THREE.Vector3(0, 1, 0), Math.atan2(v.x, v.z) - 0.6).multiplyScalar(r * 3)); key.target.position.copy(target); key.target.updateMatrixWorld();
-  const saved = new Map(); if (flat) current.scene.traverse((o) => { if (o.isMesh) { saved.set(o, o.material); o.material = new THREE.MeshBasicMaterial({ map: o.material.map, color: o.material.color, toneMapped: false }); } });
-  renderer.render(scene, camera); for (const [o, m] of saved) o.material = m; return renderer.domElement.toDataURL('image/png').split(',')[1];
+  // only the light goes: what is cut out, seen from behind or tinted per vertex stays
+  const saved = new Map(); if (flat) current.scene.traverse((o) => { if (o.isMesh) { const { map, color, side, alphaTest, transparent, opacity, depthWrite, vertexColors } = o.material; saved.set(o, o.material); o.material = new THREE.MeshBasicMaterial({ map, color, side, alphaTest, transparent, opacity, depthWrite, vertexColors, toneMapped: false }); } });
+  renderer.render(scene, camera); for (const [o, m] of saved) { o.material.dispose(); o.material = m; } return renderer.domElement.toDataURL('image/png').split(',')[1];
 }
 
 // Turns one named part by degrees, to see whether its pivot is still where it was. GLTFLoader changes names: spaces to _, and no . : / [ ].

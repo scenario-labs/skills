@@ -26,8 +26,9 @@ in Lab. A point counts as visible when the difference is 12 or more (`--min`).
 | `contrast` | Average change of color where the effect is, in Lab                        | 15 or more, by day too                                        |
 | `white`    | Share of the effect that is pure white                                     | Under 3%, and only at the impact                              |
 
-Only `kept` decides the exit code: 0 pass, 1 fail, 2 error. Run it on the brightest and on the
-darkest set.
+Only `kept` decides the exit code: 0 pass, 1 fail, 2 error. A time at which the target is off
+screen, or does not separate from the set even without the effect, is an error. Run it on the
+brightest and on the darkest set.
 
 Values from the test fight, lowest over the 5 times:
 
@@ -47,7 +48,7 @@ delay the smoke, shorten the fire, then make it smaller.
 The page gives the script what it needs. Test build only.
 
 ```js
-import { createProbe } from 'fx/probe.js';
+import { createProbe } from './fx/probe.js'; // scripts/fx, copied beside this file
 const probe = createProbe({ renderer, scene, camera, target: enemy, effects: [...effectMeshes, pipe.heavy],
   quiet: () => { lights.pool.forEach(({ l }) => (l.intensity = 0)); skin.flash.value = 0; shocks.count.value = 0; } });
 

@@ -163,6 +163,8 @@ of the film. So the visitor's first frame is the next frame of the film.
 - **Back to the film:** near the start of the interrupted shot, the camera slides there and the shot
   starts again. Farther than `near` (4 m), or with something in between, it cuts to the next shot.
 - The same touch that stops the film also turns the view.
+- When the page drops the film, or builds it again: `director.dispose(); visitor.dispose();`.
+  Without it, the old listeners go on.
 - `idle: 0` keeps the visitor's camera for good. `director.take()` and `director.giveBack()` are for
   a button.
 - For the visitor, the lens stops down to f/11, because visitors choose what they look at. Pass

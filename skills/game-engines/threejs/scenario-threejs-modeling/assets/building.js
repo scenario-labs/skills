@@ -10,6 +10,7 @@ export const scaleOf = (known, a, b) => known / Math.hypot(b[0] - a[0], b[1] - a
 // ---------------------------------------------------------------- walls
 // opening: { x: center along the wall, w, y: sill, h: total height, arch: rise of the arch or 0 }
 export function openingLoop(o, seg = 20) {
+  seg = 2 * Math.max(2, Math.ceil(seg / 2)); // even: wall() needs a point at the top of the arch
   const a = o.x - o.w / 2, b = o.x + o.w / 2, top = o.y + o.h; if (!o.arch) return [[a, o.y], [b, o.y], [b, top], [a, top]];
   const s = o.w / 2, r = (s * s + o.arch * o.arch) / (2 * o.arch), h = Math.asin(Math.min(1, s / r)), p = [[a, o.y], [b, o.y]]; for (let i = 0; i <= seg; i++) { const t = h - (2 * h * i) / seg; p.push([o.x + Math.sin(t) * r, top - r + Math.cos(t) * r]); } return p;
 }

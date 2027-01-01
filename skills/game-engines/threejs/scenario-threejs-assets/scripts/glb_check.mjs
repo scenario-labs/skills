@@ -42,7 +42,8 @@ function readHeader(file, add) {
     json = JSON.parse(raw.subarray(20, 20 + raw.readUInt32LE(12)).toString('utf8'));
   } else json = JSON.parse(raw.toString('utf8'));
   const odd = (json.extensionsRequired || []).filter((e) => !KNOWN.test(e)); if (odd.length) add('REJECT', 'extension', `GLTFLoader r188 does not read ${odd.join(', ')} by itself`, 'convert the file, or register the plugin');
-  return { json, bytes: raw.length, glb };
+  const files = new Set([...(json.buffers || []), ...(json.images || [])].map((x) => x.uri).filter((u) => u && !/^data:/i.test(u))); // a .gltf keeps its data beside it
+  return { json, bytes: [...files].reduce((s, u) => s + fs.statSync(path.join(path.dirname(file), decodeURIComponent(u))).size, raw.length) };
 }
 
 // One list of triangles in world space. Skinned meshes stand in their bind pose.
@@ -65,7 +66,7 @@ function gather(nodes, F, add) {
       for (let i = 0; i + 2 < count; i += 3) { const t = [0, 1, 2].map((k) => base + (index ? index.getScalar(i + k) : i + k)); if (flip) t.reverse(); G.P.push(...t); G.owner.push(G.prims.length); }
       triangles += Math.floor(count / 3); vertices += pos.getCount(); morphs = Math.max(morphs, p.listTargets().length); if (!p.getAttribute('NORMAL')) G.noNormal++; if (skin && p.getAttribute('JOINTS_1')) G.heavy++;
       const sets = new Set(), extended = !!mat && mat.listExtensions().length > 0; if (mat) for (const slot of ['BaseColor', 'Normal', 'MetallicRoughness', 'Occlusion', 'Emissive']) if (mat[`get${slot}Texture`]()) sets.add(mat[`get${slot}TextureInfo`]().getTexCoord());
-      const uv = sets.size ? p.getAttribute(`TEXCOORD_${[...sets][0]}`) : null; if (sets.size && !uv) G.noUV++;
+      const uv = sets.size ? p.getAttribute(`TEXCOORD_${[...sets][0]}`) : null; if ([...sets].some((k) => !p.getAttribute(`TEXCOORD_${k}`))) G.noUV++;
       for (const sem of p.listSemantics()) {
         const A = p.getAttribute(sem), bytes = A.getByteLength(), t = /^TEXCOORD_(\d)$/.exec(sem);
         if (t && !sets.has(+t[1]) && !extended) waste(sem, bytes); if (sem === 'TANGENT' && !(mat && (mat.getNormalTexture() || extended))) waste(sem, bytes); if (/^(JOINTS|WEIGHTS)_/.test(sem) && !skin) waste(sem, bytes);
@@ -199,11 +200,13 @@ async function materials(root, G, T, B, F, limits, add) {
     const [w, h] = t.getSize() || [0, 0], q = uses.get(t), slots = q ? [...q.slots].join('+') : 'other', raw = (w * h * 16) / 3, ktx = /ktx2/.test(t.getMimeType()), img = t.getImage(), name = t.getName() || t.getURI() || slots; gpu += ktx ? raw / 4 : raw; packed += raw / 4;
     const e = { name, size: [w, h], type: t.getMimeType().replace('image/', ''), slots, fileMB: MB(img?.byteLength || 0), gpuMiB: MiB(ktx ? raw / 4 : raw) }; list.push(e);
     if (img && !ktx) try {
-      const st = await S(img).stats(), c = st.channels, rgb = c.slice(0, 3), id = `${w}x${h}|${c.map((x) => `${x.mean.toFixed(4)},${x.stdev.toFixed(4)}`)}`; e.mean = c.map((x) => round(x.mean, 0));
+      const st = await S(img).stats(), c = st.channels, rgb = c.length < 3 ? [c[0], c[0], c[0]] : c.slice(0, 3), id = `${w}x${h}|${c.map((x) => `${x.mean.toFixed(4)},${x.stdev.toFixed(4)}`)}`; e.mean = c.map((x) => round(x.mean, 0));
       if (rgb.every((x) => x.stdev < 1.5) && Math.max(w, h) > 16) add('FIX', 'flat-texture', `"${name}" (${slots}) is one flat value on ${w}x${h}`, 'glb_fix.mjs --flat');
       if (q?.slots.has('normal') && (rgb[2].mean < 170 || Math.abs(rgb[0].mean - 128) > 25 || Math.abs(rgb[1].mean - 128) > 25)) add('FIX', 'normal-map', `"${name}" does not average to the blue of a normal map (${e.mean.slice(0, 3).join(', ')})`, 'wrong map in the slot, or object space normals');
       for (const m of q?.mats || []) if (m.getBaseColorTexture() === t && m.getAlphaMode() !== 'OPAQUE' && m.getBaseColorFactor()[3] === 1) { const { clear, half } = await alphaShare(S, img); if (clear + half === 0) add('FIX', 'alpha', `"${m.getName()}" is ${m.getAlphaMode()} but its texture has no transparent pixel: sorting faults`, 'glb_fix.mjs --alpha'); else if (m.getAlphaMode() === 'BLEND' && half < 0.02) add('FIX', 'alpha', `"${m.getName()}" is BLEND on a cut-out`, 'glb_fix.mjs --alpha turns it into MASK'); }
-      if (seen.has(id)) add('FIX', 'same-texture', `"${name}" is the same picture as "${seen.get(id)}"`, 'gltf-transform dedup'); else seen.set(id, name);
+      // equal averages only name a candidate, a mirrored picture has them too: the pixels decide
+      const pixels = (x) => S(x).raw().toBuffer(), like = seen.get(id) || []; let twin = null; for (const o of like) if ((await pixels(o.img)).equals(await pixels(img))) { twin = o; break; }
+      if (twin) add('FIX', 'same-texture', `"${name}" is the same picture as "${twin.name}"`, 'gltf-transform dedup'); else seen.set(id, [...like, { name, img }]);
     } catch (x) { add('REJECT', 'image', `"${name}" cannot be decoded: ${String(x.message).slice(0, 80)}`, 'ask for the file again'); }
     if (Math.max(w, h) > limits.side) add('FIX', 'texture-size', `"${name}" (${slots}) is ${w}x${h}: ${e.gpuMiB} MiB on the GPU, budget side ${limits.side}`, `glb_fix.mjs --resize ${limits.side}`);
     if (w % 4 || h % 4) add('FIX', 'not-multiple-4', `"${name}" is ${w}x${h}: block compression needs multiples of 4`, 'glb_fix.mjs --resize 2048');
@@ -215,9 +218,16 @@ async function materials(root, G, T, B, F, limits, add) {
   if (sharpest !== null) { F.texelsPerPx = round(sharpest, 2); if (sharpest > 3) add('NOTE', 'texels', `${round(sharpest, 1)} color texels per pixel with the model 1,000 pixels large`, 'halve the texture side'); if (sharpest < 0.5) add('NOTE', 'texels', `${round(sharpest, 2)} color texels per pixel with the model 1,000 pixels large: blurry up close`, 'keep the camera away, or ask for a larger texture'); }
   Object.assign(F, { textures: list, gpuMiB: MiB(gpu), gpuCompressedMiB: MiB(packed), doubleSided: two.length });
 }
-export async function alphaShare(S, img) { const { data, info } = await S(img).resize(512, 512, { fit: 'inside', kernel: 'nearest' }).ensureAlpha().raw().toBuffer({ resolveWithObject: true }); let clear = 0, half = 0; for (let i = 3; i < data.length; i += 4) if (data[i] < 5) clear++; else if (data[i] < 250) half++; const n = info.width * info.height; return { clear: clear / n, half: half / n }; }
+// Every texel: glb_fix.mjs makes a material opaque on this answer, and a reduced copy can miss thin gaps.
+export async function alphaShare(S, img) { const a = await S(img).ensureAlpha().extractChannel(3).raw().toBuffer(); let clear = 0, half = 0; for (const v of a) if (v < 5) clear++; else if (v < 250) half++; return { clear: clear / a.length, half: half / a.length }; }
 
-const isDead = (clip) => !clip.listChannels().some((c) => { const v = c.getSampler()?.getOutput(); if (!v) return false; const a = v.getElement(0, []); for (let i = 1; i < v.getCount(); i++) if (v.getElement(i, []).some((x, k) => Math.abs(x - a[k]) > 1e-4)) return true; return false; });
+// A constant track still counts when it holds its node away from its place in the file: a pose. q and -q are the same rotation.
+const isDead = (clip) => !clip.listChannels().some((c) => {
+  const v = c.getSampler()?.getOutput(), n = c.getTargetNode(), to = c.getTargetPath(); if (!v) return false; const a = v.getElement(0, []), off = (b, s = 1) => b.some((x, k) => Math.abs(x - s * a[k]) > 1e-4);
+  for (let i = 1; i < v.getCount(); i++) if (off(v.getElement(i, []))) return true; if (!n) return false;
+  if (to === 'weights') { const w = n.getWeights().length ? n.getWeights() : n.getMesh()?.getWeights() || []; return (w.length ? w : [0]).some((x) => Math.abs(x - a[0]) > 1e-4); }
+  const rest = { translation: n.getTranslation(), rotation: n.getRotation(), scale: n.getScale() }[to]; return !!rest && off(rest) && !(to === 'rotation' && !off(rest, -1));
+});
 
 export async function check(file, { use = 'single', height = null } = {}) {
   const limits = USES[use], out = { file: path.basename(file), use, issues: [], facts: {} }, F = out.facts, add = (level, code, text, fix) => out.issues.push({ level, code, text, fix });
@@ -225,7 +235,7 @@ export async function check(file, { use = 'single', height = null } = {}) {
   let head, doc; try { head = readHeader(file, add); doc = await (await io()).read(file); } catch (e) { if (e instanceof Usage) throw e; add('REJECT', 'unreadable', String(e.message || e).split('\n')[0], 'ask for the file again'); return done(); }
   const root = doc.getRoot(), scene = mainScene(doc); if (!scene) { add('REJECT', 'no-scene', 'no scene in the file', 'export again'); return done(); }
   const images = root.listTextures().reduce((s, t) => s + (t.getImage()?.byteLength || 0), 0), nodes = []; scene.traverse((n) => nodes.push(n));
-  Object.assign(F, { fileMB: MB(head.bytes + (head.glb ? 0 : images)), imagesMB: MB(images), extensions: head.json.extensionsUsed || [], nodes: nodes.length, named: nodes.filter((n) => n.getName()).length, clips: root.listAnimations().length, skins: root.listSkins().length, materials: root.listMaterials().length });
+  Object.assign(F, { fileMB: MB(head.bytes), imagesMB: MB(images), extensions: head.json.extensionsUsed || [], nodes: nodes.length, named: nodes.filter((n) => n.getName()).length, clips: root.listAnimations().length, skins: root.listSkins().length, materials: root.listMaterials().length });
   const G = gather(nodes, F, add); if (!F.triangles) { add('REJECT', 'empty', 'no triangles in the default scene', 'export again'); return done(); }
   partPivots(nodes, add); const B = placement(G, F, height, add), T = topology(G, B, F, add); await visibility(G, T, B, F, root.listMaterials().some((m) => m.getDoubleSided()), add); facing(G, T, B, F, add); budget(T, B, F, use, limits, add); await materials(root, G, T, B, F, limits, add);
   if (G.unused.size) { const bytes = [...G.unused.values()].reduce((a, b) => a + b, 0); add(bytes > 2e5 ? 'FIX' : 'NOTE', 'unused', `vertex data nothing reads: ${[...G.unused].map(([k, v]) => `${k} ${MB(v)} MB`).join(', ')}`, 'glb_fix.mjs --unused'); }
@@ -240,11 +250,12 @@ export async function check(file, { use = 'single', height = null } = {}) {
 
 // Names and pivots between two versions of one model. meshopt and quantize move the origin of a named mesh to the middle of the part, without a word.
 export async function against(before, after) {
-  const IO = await io(), map = async (f) => new Map((await IO.read(f)).getRoot().listNodes().filter((n) => n.getName()).map((n) => [n.getName(), n])), a = await map(before), b = await map(after), lost = [], moved = []; let kept = 0;
-  for (const [name, n] of a) {
-    const m = b.get(name); if (!m) { lost.push(name); continue; }
-    const p = n.getWorldTranslation(), q = m.getWorldTranslation(), s = n.getWorldScale(), t = m.getWorldScale(), d = Math.hypot(...p.map((v, i) => v - q[i])), k = Math.max(...s.map((v, i) => Math.abs(t[i] / v - 1)));
-    if (d > 1e-3 || k > 1e-3) moved.push({ name, meters: round(d), scale: round(k, 2) }); else kept++;
+  const IO = await io(), map = async (f) => { const m = new Map(); for (const n of (await IO.read(f)).getRoot().listNodes()) if (n.getName()) m.set(n.getName(), [...(m.get(n.getName()) || []), n]); return m; }, a = await map(before), b = await map(after), lost = [], moved = []; let kept = 0;
+  const gap = (n, m) => { const p = n.getWorldTranslation(), q = m.getWorldTranslation(), s = n.getWorldScale(), t = m.getWorldScale(), d = Math.hypot(...p.map((v, i) => v - q[i])), k = Math.max(...s.map((v, i) => Math.abs(t[i] / v - 1))); return { d, k, same: !(d > 1e-3 || k > 1e-3) }; };
+  // glTF allows several nodes of one name. Those still in place are paired first, each of the others with the nearest one left.
+  for (const [name, list] of a) {
+    const left = [...(b.get(name) || [])], rest = list.filter((n) => { const i = left.findIndex((m) => gap(n, m).same); if (i < 0) return true; left.splice(i, 1); kept++; return false; });
+    for (const n of rest) { if (!left.length) { lost.push(name); continue; } const g = left.map((m) => gap(n, m)), i = g.reduce((best, x, j) => (x.d < g[best].d ? j : best), 0); moved.push({ name, meters: round(g[i].d), scale: round(g[i].k, 2) }); left.splice(i, 1); }
   }
   return { kept, lost, moved: moved.sort((x, y) => y.meters - x.meters) };
 }

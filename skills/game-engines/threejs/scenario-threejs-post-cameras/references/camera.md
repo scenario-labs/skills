@@ -108,7 +108,7 @@ export function orbitBesidePanel( camera, controls, hero, canvas, panel, { mm = 
 	const points = hull( hero, Infinity ), fit = () => {
 		const c = canvas.getBoundingClientRect(), p = panel.getBoundingClientRect(), w = c.width, h = c.height, left = p.left - c.left, right = c.right - p.right, top = p.top - c.top, bottom = c.bottom - p.bottom;
 		const free = [ { x: 0, y: 0, w: left, h }, { x: w - right, y: 0, w: right, h }, { x: 0, y: 0, w, h: top }, { x: 0, y: h - bottom, w, h: bottom } ].reduce( ( a, b ) => ( b.w * b.h > a.w * a.h ? b : a ) );
-		const f = orbitFrame( points, { width: w, height: h, free, mm, polar, ...( azimuth && { azimuth } ) } ); applyOrbitFrame( camera, controls, f );
+		const f = orbitFrame( points, { width: w, height: h, free, mm, polar, near: camera.near, ...( azimuth && { azimuth } ) } ); applyOrbitFrame( camera, controls, f );
 		return { ...f, ...proveOrbit( camera, points, f ) };                      // spill: pixels outside the free zone. It must be 0 or less
 	};
 	addEventListener( 'resize', fit ); return fit;

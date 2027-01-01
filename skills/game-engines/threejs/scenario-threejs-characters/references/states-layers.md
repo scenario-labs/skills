@@ -51,6 +51,8 @@ function travel(body, t0, t1) {                         // body: what the capsul
   against a wall it is 0 and the legs stop.
 - **Enter the falling state after 0.1 s without ground**, or the legs flicker on every stair
   `[verify]`.
+- **An interrupted act goes silent.** Once `play()` replaces it, it fades out and returns no more
+  events: a slash cut by a dodge does not hit.
 - **Events are crossed, not compared.** Fire when the time passes the mark between two frames.
   `time === 0.66` is never true, and `time > 0.66` fires on every frame.
 - **Weights add up to 1 on each bone.** Under 1, the mixer fills the rest with the bind pose: that

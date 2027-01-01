@@ -77,8 +77,9 @@ new chain:
 import * as THREE from 'three/webgpu';
 
 export function focusTwin( chain, glass ) {
+	const pre = chain.passes.find( ( p ) => p.name === 'pre-pass' ); if ( ! pre ) { glass.material.depthWrite = true; return null; }   // no pre-pass: the lens reads the depth of the picture, and the glass writes its own there
 	const twin = new THREE.Mesh( glass.geometry, new THREE.MeshBasicNodeMaterial() ); twin.layers.set( 1 ); glass.add( twin );   // the camera does not show layer 1
-	const seen = new THREE.Layers(); seen.enable( 1 ); chain.passes.find( ( p ) => p.name === 'pre-pass' ).setLayers( seen );     // layers 0 and 1
+	const seen = new THREE.Layers(); seen.enable( 1 ); pre.setLayers( seen );                                    // layers 0 and 1
 	return twin;                                                             // no castShadow on it
 }
 ```

@@ -2,8 +2,8 @@
 // A page that keeps an Assembly in __TJ_APP.assembly gives better answers: joints are known, so parts that jam can be told from parts that are fixed together.
 window.__MODEL = {
   roots() { const S = window.__TJ && window.__TJ.S; return S && S.main && S.main.scene ? [S.main.scene] : []; },
-  parts({ subject = null, skip = [], scene = false } = {}) {
-    const A = window.__TJ_APP && window.__TJ_APP.assembly, bad = (n) => skip.some((s) => n.startsWith(s)); if (A && A.list && !scene) return A.list().filter((p) => !bad(p.name) && (!subject || p.name.startsWith(subject))).map((p) => ({ ...p, matrix: p.matrix || p.rest, via: 'mesh' }));
+  parts({ subject = null, skip = [], scene = false, shut = false } = {}) { // shut: an Assembly is read closed, whatever its opening on screen
+    const A = window.__TJ_APP && window.__TJ_APP.assembly, bad = (n) => skip.some((s) => n.startsWith(s)); if (A && A.list && !scene) return A.list(shut ? 0 : undefined).filter((p) => !bad(p.name) && (!subject || p.name.startsWith(subject))).map((p) => ({ ...p, matrix: p.matrix || p.rest, via: 'mesh' }));
     const out = [], count = new Map(), name = (o) => { const n = o.name || (o.parent && o.parent.name ? `${o.parent.name}/${o.type}` : o.type), k = (count.get(n) || 0) + 1; count.set(n, k); return k > 1 ? `${n} ${k}` : n; };
     const side = (m) => { const l = [].concat(m); return l.some((x) => x.side === 2) ? 'double' : l.every((x) => x.side === 1) ? 'back' : 'front'; }, clear = (m) => [].concat(m).some((x) => x.transmission > 0 || (x.transparent && x.opacity < 0.7));
     const visit = (o, on) => {

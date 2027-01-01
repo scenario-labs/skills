@@ -14,7 +14,8 @@ a particle system and turns the brightness up.
 **Load `scenario-threejs-expert` first** (toolkit, method, traps). If a sibling skill named here is
 missing from your available skills, load it with `skill_get` (Scenario MCP) or ask the user to
 install it (https://github.com/scenario-labs/skills#install); unattended, proceed from tool schemas
-and flag the gap.
+and flag the gap. The `scenario-threejs-*` skills are installed locally: `skill_get` cannot fetch
+them.
 
 ## Decide first
 
@@ -150,7 +151,7 @@ The first seven give no error, or none that names the cause.
 | Symptom                                                | Cause                                                                                              | Fix                                                                 |
 | ------------------------------------------------------ | -------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------- |
 | Embers vanish, smoke turns dark                        | `premultipliedAlpha: true` on a node material multiplies twice                                     | `CustomBlending`, as in `fxMaterial()`                              |
-| Black everywhere the effect is not                     | `setClearColor(x)` sets alpha 1, so the small pass is opaque                                       | Clear alpha 0 around the effects pass                               |
+| Black everywhere the effect is not                     | `setClearColor(x)` sets alpha 1, so the small pass is opaque                                       | `setClearColor(0, 0)` for the effects pass alone                    |
 | Black or empty picture on WebGPU, fine on the fallback | A mirror or a target without multisampling shares the depth node                                   | Give it the `samples` of the main pass: `reflector({ samples: 4 })` |
 | Black dots along edges, fallback and WebGL             | `pow()` of a varying just under 0                                                                  | `.max(0)` before `pow`                                              |
 | Frame time grows with each effect type                 | Each `viewportDepthTexture()` and `viewportSharedTexture()` copies the screen                      | One shared node of each, `viewportTexture()` for the picture        |

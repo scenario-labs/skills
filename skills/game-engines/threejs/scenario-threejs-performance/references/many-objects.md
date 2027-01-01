@@ -67,7 +67,7 @@ function look(material) {
     if (/^(uuid|id|name|version|color|userData|_listeners)$/.test(key)) continue;
     const v = material[key];
     if (v === null || v === undefined || typeof v === 'function') continue;
-    if (v.isTexture) out.push(`${key}:${v.source.uuid},${v.channel},${v.wrapS},${v.wrapT},${v.flipY},${v.colorSpace},${v.offset.toArray()},${v.repeat.toArray()},${v.rotation}`);
+    if (v.isTexture) out.push(`${key}:${[v.source.uuid, v.channel, v.mapping, v.wrapS, v.wrapT, v.magFilter, v.minFilter, v.anisotropy, v.generateMipmaps, v.format, v.internalFormat, v.type, v.colorSpace, v.flipY, v.premultiplyAlpha, v.matrixAutoUpdate ? [...v.offset, ...v.repeat, ...v.center, v.rotation] : v.matrix.toArray()]}`);
     else if (v.isNode) out.push(`${key}:${v.uuid}`);
     else if (v.isColor) out.push(`${key}:${v.r},${v.g},${v.b}`);
     else if (v.toArray) out.push(`${key}:${v.toArray()}`);
@@ -94,6 +94,7 @@ export function collapse(THREE, root, { zoneOf = () => 0, minInstances = 3, keep
   const toRoot = root.matrixWorld.clone().invert(), looks = new Map(), groups = new Map(), left = {}, center = new THREE.Vector3();
   const skip = (why, n = 1) => { left[why] = (left[why] || 0) + n; };
   const shape = (g, withColor) => Object.keys(g.attributes).filter((k) => k !== 'color' || withColor).sort().map((k) => k + g.attributes[k].itemSize).join() + !!g.index;
+  const cut = (g) => g.drawRange.start > 0 || g.drawRange.count < (g.index || g.attributes.position).count;
   let before = 0;
 
   root.traverseVisible((o) => {
@@ -121,7 +122,7 @@ export function collapse(THREE, root, { zoneOf = () => 0, minInstances = 3, keep
     mesh.castShadow = model.castShadow; mesh.receiveShadow = model.receiveShadow;
     mesh.renderOrder = model.renderOrder; mesh.layers.mask = model.layers.mask;
     mesh.userData.zone = zone;
-    mesh.userData.sources = sources.map(({ o }) => ({ name: o.name, userData: o.userData }));  // picking: sources[hit.instanceId]
+    mesh.userData.sources = sources.map(({ o }) => ({ name: o.name, userData: o.userData }));  // picking: sourceOf(hit)
     mesh.matrixAutoUpdate = false;
     made.push(mesh); gone.push(...sources);
   };
@@ -129,6 +130,7 @@ export function collapse(THREE, root, { zoneOf = () => 0, minInstances = 3, keep
     const material = group.model.material.clone(), rest = new Map();
     if (material.color) material.color.set(0xffffff);                                            // the color moves to each instance
     for (const [geometry, list] of group.byGeometry) {
+      if (list.length < minInstances && cut(geometry)) { list.forEach(({ o }) => { o.userData.zone = group.zone; }); skip('drawRange: merging would show the hidden part', list.length); continue; }
       if (list.length < minInstances) { const k = shape(geometry, material.vertexColors); rest.set(k, [...(rest.get(k) || []), ...list]); continue; }
       const mesh = new THREE.InstancedMesh(geometry, material, list.length);
       list.forEach(({ o, m }, i) => { mesh.setMatrixAt(i, m); if (o.material.color) mesh.setColorAt(i, o.material.color); });
@@ -143,13 +145,20 @@ export function collapse(THREE, root, { zoneOf = () => 0, minInstances = 3, keep
         const a = g.attributes.color; for (let i = 0; i < n; i++) a.setXYZ(i, a.getX(i) * c.r, a.getY(i) * c.g, a.getZ(i) * c.b);   // material color times vertex color
         return g;
       });
-      const merged = material.clone(); merged.vertexColors = true;
-      finish(new THREE.Mesh(mergeGeometries(pieces), merged), group, list);
+      const merged = material.clone(), mesh = new THREE.Mesh(mergeGeometries(pieces), merged); merged.vertexColors = true;
+      let end = 0; mesh.userData.ends = pieces.map((g) => (end += (g.index || g.attributes.position).count / 3));   // last triangle of each source, plus one
+      finish(mesh, group, list);
     }
   }
   for (const { o } of gone) { for (const child of [...o.children]) o.parent.attach(child); o.removeFromParent(); }  // children move up first
   root.add(...made);
   return { before, after: before - gone.length + made.length, instanced: made.filter((m) => m.isInstancedMesh).length, merged: made.filter((m) => !m.isInstancedMesh).length, left };
+}
+
+// name and userData of the original under a raycast hit: an instance, a piece of a merged mesh, or an object that was left alone
+export function sourceOf(hit) {
+  const { sources, ends } = hit.object.userData;
+  return sources ? sources[hit.instanceId ?? ends.findIndex((end) => hit.faceIndex < end)] : hit.object;
 }
 ```
 
@@ -158,8 +167,8 @@ const report = collapse(THREE, city, { zoneOf: (center) => Math.floor(center.z /
 console.log(report);   // { before: 17464, after: 400, instanced: 322, merged: 21, left: { 'alone of its kind': 57 } }
 ```
 
-Picking afterwards: `hit.object.userData.sources[hit.instanceId]` gives the name and `userData` of
-the original.
+Picking afterwards: `sourceOf(hit)` gives the name and `userData` of the original. A merged mesh has
+no `instanceId`, so the module keeps the triangle count of each piece and reads `hit.faceIndex`.
 
 The addon `SceneOptimizer.toBatchedMesh()` looks like the same thing. On r188 it returns a mesh with
 `castShadow` and `receiveShadow` off, so the shadows leave without a message. Set them again after

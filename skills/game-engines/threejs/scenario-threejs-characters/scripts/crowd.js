@@ -51,7 +51,7 @@ export class Pool {
         c.bindMode = THREE.DetachedBindMode;
         c.bind(o.skeleton, o.bindMatrix);
         c.boundingSphere = o.boundingSphere?.clone() ?? null;
-        c.applyMatrix4(M);
+        c.applyMatrix4(new THREE.Matrix4().multiplyMatrices(M, o.bindMatrix)); // detached skinning undoes the bind matrix: put it back, an FBX file has one
         c.castShadow = c.receiveShadow = shadows;
         this.group.add(c);
       }
@@ -134,7 +134,7 @@ export class BoneCrowd {
       B = new Float32Array(n * 4);
     people.forEach((p, i) => {
       A.set([p.x, p.y || 0, p.z, p.yaw || 0], i * 4);
-      B.set([(p.phase || 0) * baked.frames, p.rate || 1, p.scale || 1, 0], i * 4);
+      B.set([(p.phase || 0) * baked.frames, p.rate ?? 1, p.scale || 1, 0], i * 4);
     });
     const place = instancedBufferAttribute(new THREE.InstancedBufferAttribute(A, 4)),
       how = instancedBufferAttribute(new THREE.InstancedBufferAttribute(B, 4)),

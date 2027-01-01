@@ -22,12 +22,16 @@ node $F render film/index.html --out out/wide --size 960x540 --samples 3 --crf 1
 node $F render film/index.html --out out/w --size 1920x1080 --samples film           # again until "done": true
 node $F render film/index.html --out out/t --size 1080x1920 --samples film
 node $F join out/w --to out/film_16x9.mp4 --sound out/mix.wav
+node $F join out/t --to out/film_9x16.mp4 --sound out/mix.wav
 node $F check out/film_16x9.mp4 out/film_9x16.mp4 --film out/w/film.json --fx out/fx.wav
 node $F deliver out/film_16x9.mp4 --to out/film_16x9_web.mp4
 ```
 
-- `render` works in pieces of 60 frames at most, cut at the shots. It stops after `--budget` seconds
-  and resumes at the next call.
+- `render` works in pieces of 60 frames at most, cut at the shots. It stops after `--budget`
+  seconds, in the middle of a piece when the page is slow, and resumes at the next call.
+  `framesLeft` goes down each time.
+- One folder holds one look. Another size, `--samples`, `--params` or `--backend` needs another
+  `--out`.
 - `--redo plunge` renders one shot again. Pieces from different versions of the page are reported.
 - A page error stops the render. A missing texture would otherwise give a clean file with a wrong
   picture.

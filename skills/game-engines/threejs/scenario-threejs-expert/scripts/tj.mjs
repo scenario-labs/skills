@@ -62,13 +62,15 @@ const run = {
       const { pg, st } = await open(b, t, { profile: opt.profile || 'shot', size, dpr: opt.dpr && +opt.dpr, hold: true, seed: num(opt.seed, 1) }); Object.assign(out, { three: st.revisions, backend: st.backend, ready: st.how });
       let views = { app: null }; const vp = pg.page.viewportSize();
       if (opt.cameras) views = JSON.parse(fs.readFileSync(opt.cameras, 'utf8')); else if (opt.orbit || opt.focus) { const bo = await pg.page.evaluate((n) => window.__TJ.bounds(n), opt.focus || null); if (!bo) throw new Error('no bounds: check --focus NAME'); out.bounds = bo; views = orbitViews(bo, num(opt.orbit, 6), 35, vp.width / vp.height); } else if (st.cameras && st.cameras.length) views = { app: null, ...Object.fromEntries(st.cameras.map((n) => [n, { named: n }])) }; // kept in the page: a camera may be a function
+      if (!Object.keys(views).length) throw new Error(opt.cameras ? `no camera in ${opt.cameras}: { "hero": { "position": [x, y, z], "target": [x, y, z], "fov": 35 } }` : 'no view to capture: --orbit takes 1 to 8');
       let now = 0, from = 0; if (opt.event) { from = await pg.page.evaluate((n) => { const e = window.__TJ_APP && window.__TJ_APP.events; return e ? e[n] : undefined; }, opt.event); if (!Number.isFinite(from)) throw new Error(`no event ${opt.event}: set window.__TJ_APP.events = { ${opt.event}: seconds }`); out.event = { name: opt.event, at: from }; }
-      for (const rel of list(opt.at, ['0']).map(Number)) {
+      const times = list(opt.at, ['0']).map(Number); if (!st.hasSeek && times.some((x, i) => i && x < times[i - 1])) throw new Error('--at goes back in time and this page only runs forward: give the times in rising order, or set window.__TJ_APP.seek');
+      for (const rel of times) {
         const at = Math.max(0, +(from + rel).toFixed(4));
         if (st.hasSeek) await pg.page.evaluate((x) => window.__TJ.seek(x), at); else if (at > now) await pg.page.evaluate((n) => window.__TJ.step(n), Math.round((at - now) * 60)); now = at;
         for (const [name, v] of Object.entries(views)) {
           await pg.page.evaluate(async (x) => { if (!x || !x.named) return window.__TJ.view(x); const c = window.__TJ_APP.cameras[x.named]; if (typeof c !== 'function') return window.__TJ.view(c); window.__TJ.view(null); const r = await c(); if (r && r.position) window.__TJ.view(r); }, v); await pg.page.evaluate((n) => window.__TJ.step(n, 0.001), num(opt.settle, 12)); // a function moves the camera itself, or returns { position, target, fov }
-          const f = free(path.join(dir, `${name}${list(opt.at, ['0']).length > 1 ? `_t${at}` : ''}.png`)); await L.shoot(pg.page, f); out.shots.push({ view: name, at, file: f, camera: await pg.page.evaluate(() => window.__TJ.camera()) });
+          const f = free(path.join(dir, `${name}${times.length > 1 ? `_t${at}` : ''}.png`)); await L.shoot(pg.page, f); out.shots.push({ view: name, at, file: f, camera: await pg.page.evaluate(() => window.__TJ.camera()) });
         }
       }
       const stats = await L.imageStats(b, out.shots.map((s) => s.file)); out.shots.forEach((s, i) => { const { file, ...r } = stats[i]; Object.assign(s, { image: r }); });
@@ -93,7 +95,7 @@ const run = {
           const r = { profile, backend: st.backend, three: st.revisions, cpuSlowdown: L.PROFILES[profile].cpu }, bytes = Object.entries(pg.log.bytes);
           r.load = {
             firstDrawMs: Math.round(await E(() => window.__TJ.firstDraw())), firstPictureMs: await E(() => window.__TJ.firstPicture()), readyMs: Math.round(await E(() => performance.now())), ready: st.how, ...(await E(() => window.__TJ.vitals())),
-            transferMB: +(bytes.reduce((x, [, v]) => x + v, 0) / 1048576).toFixed(2), byType: Object.fromEntries(bytes.map(([k, v]) => [k, +(v / 1048576).toFixed(2)])), requests: pg.log.requests, external: [...new Set(pg.log.external)].slice(0, 5),
+            transferMB: +(bytes.reduce((x, [, v]) => x + v, 0) / 1048576).toFixed(2), byType: Object.fromEntries(bytes.map(([k, v]) => [k, +(v / 1048576).toFixed(2)])), requests: pg.log.requests, external: [...new Set(pg.log.external)].slice(0, 5), externalCount: new Set(pg.log.external).size, // five examples, and the full count
           };
           r.start = await E(() => window.__TJ.paced()); await E(() => window.__TJ.clear());
           const h0 = await E(() => window.__TJ.memory()), idle = num(opt.seconds, 4) * 500; await pg.page.waitForTimeout(idle); const hm = await E(() => window.__TJ.memory()); await pg.page.waitForTimeout(idle);
@@ -124,7 +126,7 @@ const run = {
           const f = r.frame, lim = { ...(budget.all || {}), ...(budget[profile] || {}) };
           const val = {
             sustainedMs: f.sustainedMs, serialMs: f.serialMs, cpuMs: f.cpuMs, gpuMs: f.gpuMs, frameP95Ms: r.paced.p95Ms, drawCalls: f.drawCalls, triangles: f.triangles, textureMB: r.memory.textureMB, canvasMB: r.memory.canvasMB,
-            transferMB: r.load.transferMB, firstDrawMs: r.load.firstDrawMs, firstPictureMs: r.load.firstPictureMs, readyMs: r.load.readyMs, lcpMs: r.load.lcpMs, blockedMs: r.load.blockedMs, megapixels: r.pixels.megapixels, external: r.load.external.length,
+            transferMB: r.load.transferMB, firstDrawMs: r.load.firstDrawMs, firstPictureMs: r.load.firstPictureMs, readyMs: r.load.readyMs, lcpMs: r.load.lcpMs, blockedMs: r.load.blockedMs, megapixels: r.pixels.megapixels, external: r.load.externalCount,
             hitchMs: r.turn && r.turn.hitchMs, turnExtraMs: r.turn && r.turn.extraMs, revealMs: r.reveal && r.reveal.hitchMs,
           };
           const TIMES = ['sustainedMs', 'serialMs', 'cpuMs', 'gpuMs', 'frameP95Ms', 'hitchMs', 'turnExtraMs', 'revealMs'], late = (m) => (f.busyMachine ? doubt.push(`${profile}: ${m}`) : fail(m));
@@ -161,8 +163,8 @@ const run = {
   async flicker() {
     need(1, 'PAGE'); const dir = path.resolve(opt.out || 'captures'); fs.mkdirSync(dir, { recursive: true }); const b = await L.browser(opt), t = await L.target(pos[0], opt);
     try {
-      const { pg, st } = await open(b, t, { profile: opt.profile || 'shot', size, dpr: opt.dpr && +opt.dpr, hold: true, seed: 1 }); await pg.page.evaluate(() => window.__TJ.step(30)); const c = await pg.page.evaluate(() => window.__TJ.camera()), n = num(opt.frames, 12), d = num(opt.drift, 0.002), files = [];
-      for (let i = 0; i < n; i++) { const a = d * i, [x, y, z] = c.direction, dir2 = [x * Math.cos(a) + z * Math.sin(a), y, -x * Math.sin(a) + z * Math.cos(a)]; await pg.page.evaluate((v) => window.__TJ.view(v), { position: c.position, target: c.position.map((p, k) => p + dir2[k]) }); await pg.page.evaluate((f) => window.__TJ.step(1, f), opt.moving ? 1000 / 60 : 0.001); const f = path.join(dir, `flicker_${String(i).padStart(2, '0')}.png`); await L.shoot(pg.page, f); files.push(f); }
+      const { pg, st } = await open(b, t, { profile: opt.profile || 'shot', size, dpr: opt.dpr && +opt.dpr, hold: true, seed: 1 }); await pg.page.evaluate(() => window.__TJ.step(30)); const c = await pg.page.evaluate(() => window.__TJ.camera()), n = num(opt.frames, 12), d = num(opt.drift, 0.002), files = []; if (!(n >= 3)) throw new Error('--frames takes 3 or more: a flicker is a change that comes back');
+      for (let i = 0; i < n; i++) { const a = d * i, [x, y, z] = c.direction, dir2 = [x * Math.cos(a) + z * Math.sin(a), y, -x * Math.sin(a) + z * Math.cos(a)]; await pg.page.evaluate((v) => window.__TJ.view(v), { position: c.position, target: c.position.map((p, k) => p + dir2[k]) }); await pg.page.evaluate((f) => window.__TJ.step(1, f), opt.moving ? 1000 / 60 : 0.001); const f = free(path.join(dir, `flicker_${String(i).padStart(2, '0')}.png`)); await L.shoot(pg.page, f); files.push(f); }
       await pg.close(); const map = free(path.join(dir, 'flicker_map.png')), m = await L.flicker(b, files, map), bad = m.flickeringShare > num(opt.max, 0.01) ? [`${(m.flickeringShare * 100).toFixed(1)}% of pixels flicker (limit ${num(opt.max, 0.01) * 100}%): look at the red areas of the map`] : []; print(gate({ page: pos[0], backend: st.backend, map, ...m }, bad)); return bad.length || unready.size ? 2 : 0;
     } finally { await b.close(); t.close(); }
   },
@@ -177,7 +179,7 @@ const run = {
     need(1, 'PAGE'); const dir = path.resolve(opt.out || 'captures'); fs.mkdirSync(dir, { recursive: true }); const b = await L.browser(opt), t = await L.target(pos[0], opt), at = list(opt.at, ['0', '1', '2']).map(Number), out = { page: pos[0], times: [] }, bad = [];
     try {
       const { pg, st } = await open(b, t, { profile: 'shot', size, hold: true, seed: 1 }); if (!st.hasSeek) throw new Error('the page exposes no seek: set window.__TJ_APP = { ready: true, seek(t) { ... } }');
-      const shot = async (x, n) => { await pg.page.evaluate((v) => window.__TJ.seek(v), x); await pg.page.evaluate(() => window.__TJ.step(1, 0.001)); const f = path.join(dir, `seek_${n}_${x}.png`); await L.shoot(pg.page, f); return f; };
+      const shot = async (x, n) => { await pg.page.evaluate((v) => window.__TJ.seek(v), x); await pg.page.evaluate(() => window.__TJ.step(1, 0.001)); const f = free(path.join(dir, `seek_${n}_${x}.png`)); await L.shoot(pg.page, f); return f; };
       await shot(at[0], 'warm'); const A = {}, B = {}; for (const x of at) A[x] = await shot(x, 'a'); for (const x of [...at].reverse()) B[x] = await shot(x, 'b'); await pg.close();
       for (const x of at) { const d = await L.difference(b, A[x], B[x], 2); out.times.push({ at: x, ...d }); if (d.error || d.changedShare > 0.0005) bad.push(`t=${x}: the picture depends on what was rendered before (${(100 * (d.changedShare || 1)).toFixed(2)}% of pixels differ)`); } print(gate(out, bad)); return bad.length || unready.size ? 2 : 0;
     } finally { await b.close(); t.close(); }

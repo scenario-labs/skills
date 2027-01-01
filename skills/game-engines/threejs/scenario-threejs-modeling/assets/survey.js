@@ -19,7 +19,7 @@ export function planMap(pairs, { kind = pairs.length >= 4 ? 'photo' : 'scan' } =
   else if (pairs.length === 3 || kind === 'scan') { const x = gauss(U.map(([u, v]) => [u, v, 1]), M.map((m) => m[0])), y = gauss(U.map(([u, v]) => [u, v, 1]), M.map((m) => m[1])); h = x && y && [...x, ...y, 0, 0]; }
   else { h = gauss(U.flatMap(([u, v], i) => [[u, v, 1, 0, 0, 0, -u * M[i][0], -v * M[i][0]], [0, 0, 0, u, v, 1, -u * M[i][1], -v * M[i][1]]]), M.flat()); }
   if (!h) throw new Error('planMap: the points lie on one line. Take corners of a rectangle');
-  if (h[0] * h[4] - h[1] * h[3] > 0) throw new Error('planMap: this plan would come out mirrored. Pixels go down the page, plan y goes up: the lowest point on the page has the smallest y');
+  if (h[0] * (h[4] - h[5] * h[7]) - h[1] * (h[3] - h[5] * h[6]) + h[2] * (h[3] * h[7] - h[4] * h[6]) > 0) throw new Error('planMap: this plan would come out mirrored. Pixels go down the page, plan y goes up: the lowest point on the page has the smallest y');
   const to = ([x, y]) => { const u = (x - c[0]) * k, v = (y - c[1]) * k, w = h[6] * u + h[7] * v + 1; return [(h[0] * u + h[1] * v + h[2]) / w, (h[3] * u + h[4] * v + h[5]) / w]; };
   to.misses = pairs.map((p) => { const q = to(p.px); return +(hyp(q[0] - p.m[0], q[1] - p.m[1]) * 1000).toFixed(1); });
   to.check = (dims, { limit = 0.01 } = {}) => {

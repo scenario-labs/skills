@@ -44,8 +44,9 @@ const EXT = new Set(['.js', '.mjs', '.cjs', '.jsx', '.ts', '.tsx', '.html', '.vu
 const SKIP = new Set(['node_modules', '.git', 'dist', 'build', 'vendor', '.next', 'coverage', 'archive', 'versions']);
 
 const walk = (p, out = []) => { const s = fs.statSync(p); if (s.isFile()) out.push(p); else for (const n of fs.readdirSync(p)) { if (SKIP.has(n) || n.startsWith('.')) continue; const f = path.join(p, n), t = fs.statSync(f); if (t.isDirectory()) walk(f, out); else if (EXT.has(path.extname(n)) && t.size < 1.5e6 && !/\.min\./.test(n)) out.push(f); } return out; };
-// blank out comments, keep line numbers; strings stay because shaders live in them
-const strip = (s) => s.replace(/\/\*[\s\S]*?\*\//g, (m) => m.replace(/[^\n]/g, ' ')).replace(/(^|[^:'"`\\/])\/\/[^\n]*/g, (m, a) => a + ' '.repeat(m.length - a.length));
+// blank out comments, keep line numbers. Strings are matched first and stay: './models/*.glb' opens no comment. A template keeps its shader and loses the comments inside it
+const blank = (m) => m.replace(/[^\n]/g, ' '), bare = (s) => s.replace(/\/\*[\s\S]*?\*\//g, blank).replace(/(?<![:'"`\\])\/\/[^\n]*/g, blank);
+const strip = (s) => s.replace(/('(?:\\.|[^'\\\n])*'|"(?:\\.|[^"\\\n])*")|`(?:\\[\s\S]|[^`\\])*`|\/\*[\s\S]*?\*\/|(?<![:\\])\/\/[^\n]*/g, (m, text) => text || (m[0] === '`' ? bare(m) : blank(m)));
 
 // anchors kept in a variable, or searched with indexOf: const read = 'float depth = ...'; chunk.indexOf(read)
 function anchors(src) {
@@ -56,10 +57,10 @@ function anchors(src) {
 }
 
 export function lint(root, { three } = {}) {
-  const files = walk(root), findings = []; let chunks = null; const base = fs.statSync(root).isDirectory() ? root : path.dirname(root);
+  const files = walk(root), findings = []; let chunks = null, scanned = 0; const base = fs.statSync(root).isDirectory() ? root : path.dirname(root);
   const shaderText = () => { if (chunks !== null) return chunks; chunks = ''; const read = (f) => fs.readFileSync(f, 'utf8').replace(/\\n/g, '\n').replace(/\\t/g, '\t'); if (three) return (chunks = read(path.join(three, 'build/three.module.js'))); for (let d = base; ; d = path.dirname(d)) { const f = path.join(d, 'node_modules/three/build/three.module.js'); if (fs.existsSync(f)) { chunks = read(f); break; } if (path.dirname(d) === d) break; } return chunks; };
   for (const f of files) {
-    const raw = fs.readFileSync(f, 'utf8'); if (!/three|THREE|gl_FragColor|tsl/.test(raw)) continue; const src = strip(raw), lines = src.split('\n'), rel = path.relative(base, f) || path.basename(f);
+    const raw = fs.readFileSync(f, 'utf8'); if (!/three|THREE|gl_FragColor|tsl/.test(raw)) continue; scanned++; const src = strip(raw), lines = src.split('\n'), rel = path.relative(base, f) || path.basename(f);
     lines.forEach((l, i) => { for (const [rule, severity, re, effect, fix] of RULES) if (re.test(l)) findings.push({ severity, rule, where: `${rel}:${i + 1}`, effect, fix }); });
     if (/onBeforeCompile|ShaderChunk/.test(src)) for (const m of [...src.matchAll(PATCH), ...anchors(src)]) {
       const at = `${rel}:${src.slice(0, m.index).split('\n').length}`, lib = shaderText(), anchor = m[2].replace(/\\n/g, '\n').replace(/\\t/g, '\t');
@@ -70,5 +71,5 @@ export function lint(root, { three } = {}) {
     if (/WebGPURenderer/.test(src)) { const k = lines.findIndex((l) => /new (?:THREE\.)?(?:Raw)?ShaderMaterial\(|onBeforeCompile\s*=|new EffectComposer\(/.test(l)); if (k >= 0) findings.push({ severity: 'error', rule: 'webgl-only-with-webgpu', where: `${rel}:${k + 1}`, effect: 'ShaderMaterial, onBeforeCompile and EffectComposer do not run on WebGPURenderer, on either backend', fix: 'node materials (TSL) and RenderPipeline' }); }
   }
   const e = findings.filter((x) => x.severity === 'error'); const rank = { error: 0, warn: 1, info: 2 }; findings.sort((a, b) => rank[a.severity] - rank[b.severity]);
-  return { files: files.length, three: three || 'node_modules next to or above the source', anchorsChecked: !!chunks, findings: findings.slice(0, 200), total: findings.length, gate: { pass: e.length === 0, failed: [...new Set(e.map((x) => x.rule))] } };
+  return { files: files.length, scanned, three: three || 'node_modules next to or above the source', anchorsChecked: !!chunks, findings: findings.slice(0, 200), total: findings.length, gate: scanned ? { pass: e.length === 0, failed: [...new Set(e.map((x) => x.rule))] } : { pass: false, failed: ['no-files-scanned'], why: `${files.length} source files found, none of them uses three.js: check the path` } };
 }

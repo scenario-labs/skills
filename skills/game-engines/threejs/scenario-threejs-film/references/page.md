@@ -149,9 +149,9 @@ Compute shaders keep state on the card. Bake them, or restart them at the first 
 const fall = bake( { duration: 6, tick: 1 / 120, size: count * 7, quats: bodies.map( ( _, i ) => i * 7 + 3 ),
 	start: () => createBodies( rng( 5 ) ), step: ( state, dt ) => stepBodies( state, dt ),
 	read: ( state, data, o ) => state.forEach( ( b, i ) => { data.set( [ b.x, b.y, b.z, b.qx, b.qy, b.qz, b.qw ], o + i * 7 ); } ) } );
-const now = fall.at( t );            // same numbers, whatever was asked before
+const pose = fall.at( t );           // same numbers, whatever was asked before
 
-// Trails with afterImage(). Building the node again is the only public way to empty its history.
+// Trails with afterImage(). Building the node again is the only public way to empty its history. `now` is the clock of TSL.time, declared above.
 let trail = null;
 const fresh = () => { trail?.dispose(); trail = afterImage( scenePass.getTextureNode(), .9 ); pipeline.outputNode = trail; pipeline.needsUpdate = true; };
 const show = replay( { time: film, reset: fresh, draw: ( f ) => { now = f / film.fps; renderer.updateFrame( 1 / film.fps ); place( f / film.fps ); pipeline.render(); } } );

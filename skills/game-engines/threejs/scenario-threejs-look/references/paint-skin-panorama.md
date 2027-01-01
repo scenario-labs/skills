@@ -127,9 +127,10 @@ export async function sunlitPanorama({ THREE, scene }, url, { turn = 0, level = 
 }
 ```
 
-Then move the sun along its own direction, `sun.position.multiplyScalar(3 * size)`, call
-`fitShadow()`, and run the meter. Correct with `level`, which keeps the ratio of the place. A file
-in 8 bits, or one whose sun is clipped, gives a weak key or none: read `sun.intensity`.
+`sun` is `null` for an overcast sky: leave the next step out and run the meter. Otherwise move the
+sun along its own direction, `sun.position.multiplyScalar(3 * size)`, call `fitShadow()`, and run
+the meter. Correct with `level`, which keeps the ratio of the place. A file in 8 bits, or one whose
+sun is clipped, gives a weak key or none: read `sun.intensity`.
 
 ## Area lights
 

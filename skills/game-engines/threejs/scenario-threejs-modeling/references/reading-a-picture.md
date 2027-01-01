@@ -109,6 +109,9 @@ node "$M/scripts/model.mjs" fit job.json --out camera.json
 node "$M/scripts/model.mjs" overlay reference.png capture.png --out overlay.png --job job.json --camera camera.json --box 0.2,0.03,0.8,0.97
 ```
 
+`--camera` takes the `file` that `fit` printed. It is `camera-2.json` when `camera.json` was there
+already: no command overwrites a file.
+
 It writes four pictures: reference, capture, both in stripes, both as outlines. With the job file it
 also marks every named point.
 

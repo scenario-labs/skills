@@ -5,7 +5,7 @@
 //   node film_sound.mjs peak hit.wav                   where the effect lands inside its file
 //   node film_sound.mjs mix plan.json out.wav          place, duck, fade, two-pass loudness; "stem": "fx.wav" in the plan also writes the effects alone, for film.mjs check --fx
 import { spawnSync } from 'node:child_process';
-import { readFileSync, writeFileSync, existsSync } from 'node:fs';
+import { readFileSync, writeFileSync, existsSync, realpathSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -64,8 +64,9 @@ export const beats = (t) => { const out = []; for (let x = t.first; x < t.second
 //   "effects": [ { "file": "hit.wav", "on": 8.25, "gain": -6, "duck": 4, "pan": -0.2, "lowpass": 900 } ] }
 // "on" is the time of the CONTACT in the picture: the attack of the file, measured, lands there.
 // "align": "peak" uses the loudest moment instead, for a whoosh or a riser that leads to the event. Gains are in dB.
-export function mix(planFile, out) {
-  const P = JSON.parse(readFileSync(planFile, 'utf8')), base = dirname(resolve(planFile)), at = (f) => resolve(base, f), N = Math.round(P.duration * RATE), bus = [new Float32Array(N), new Float32Array(N)], fx = [new Float32Array(N), new Float32Array(N)], duck = new Float32Array(N), placed = [];
+// The stem is named by the plan, not by the caller: an existing file there is replaced only with force.
+export function mix(planFile, out, { force = false } = {}) {
+  const P = JSON.parse(readFileSync(planFile, 'utf8')), base = dirname(resolve(planFile)), at = (f) => resolve(base, f), N = Math.round(P.duration * RATE), bus = [new Float32Array(N), new Float32Array(N)], fx = [new Float32Array(N), new Float32Array(N)], duck = new Float32Array(N), placed = []; if (P.stem && existsSync(at(P.stem)) && !force) throw new Error(at(P.stem) + ' ("stem" in the plan) exists; add --force to replace it');
   const add = (dst, c, i0) => {
     const a = decode(at(c.file)), g = 10 ** ((c.gain ?? 0) / 20), pan = c.pan ?? 0, gl = g * Math.min(1, 1 - pan), gr = g * Math.min(1, 1 + pan), n = a.length >> 1, s0 = Math.round((c.from ?? 0) * RATE), end = c.to != null ? Math.round(c.to * RATE) : Infinity, k = c.lowpass ? 1 - Math.exp(-2 * Math.PI * c.lowpass / RATE) : 1;
     let len = Math.min(c.loop ? Infinity : n - s0, N - i0, end - i0), l = 0, r = 0;
@@ -97,10 +98,10 @@ export function loudness(file) {
   return { lufs: v(/I:\s+(-?[\d.]+) LUFS/), range: v(/LRA:\s+(-?[\d.]+) LU/), peak: v(/Peak:\s+(-?[\d.]+) dBFS/) };
 }
 
-if (process.argv[1] && fileURLToPath(import.meta.url) === resolve(process.argv[1])) {
+if (process.argv[1] && fileURLToPath(import.meta.url) === realpathSync(process.argv[1])) {
   const [cmd, file, out] = process.argv.slice(2), opt = (k, d) => { const i = process.argv.indexOf('--' + k); return i < 0 ? d : process.argv[i + 1]; };
   if (cmd === 'track' && file) { const t = track(file, { bpm: +opt('bpm', 0) }); delete t.onsets; const b = beats(t); console.log(JSON.stringify({ ...t, level: undefined, beat: +t.beat.toFixed(4), beats: b.length })); t.level.forEach((v, i) => console.log((i / 2).toFixed(1).padStart(6), String(v).padStart(6), '#'.repeat(Math.max(0, Math.round((v + 60) / 1.2))))); }
   else if (cmd === 'peak' && file) console.log(JSON.stringify(peak(file)));
-  else if (cmd === 'mix' && file && out) { if (existsSync(out) && !process.argv.includes('--force')) { console.error(out + ' exists; add --force to replace it'); process.exit(2); } console.log(JSON.stringify(mix(file, out), null, 1)); }
-  else console.log(readFileSync(fileURLToPath(import.meta.url), 'utf8').split('\n').filter((l) => l.startsWith('//')).slice(0, 6).join('\n'));
+  else if (cmd === 'mix' && file && out) { const force = process.argv.includes('--force'); if (existsSync(out) && !force) { console.error(out + ' exists; add --force to replace it'); process.exit(2); } try { console.log(JSON.stringify(mix(file, out, { force }), null, 1)); } catch (e) { console.error(String(e.message || e)); process.exit(2); } }
+  else { console.log(readFileSync(fileURLToPath(import.meta.url), 'utf8').split('\n').filter((l) => l.startsWith('//')).slice(0, 6).join('\n')); if (cmd && !/^(-h|--help|help)$/.test(cmd)) process.exitCode = 2; }
 }

@@ -34,14 +34,14 @@ The module below therefore:
 - lowers after two slow windows in a row, never on one slow frame;
 - ignores gaps above 250 ms, which are hidden tabs and loading;
 - raises once in a session, after ten calm windows, and never returns to a level that failed;
-- goes back to the first level when the lowest one gained nothing. Then the limit is not pixels, or
-  the browser caps the rate, as a power saving mode does.
+- goes back to the level where the slide began when the lowest one gained nothing. Then the limit is
+  not pixels, or the browser caps the rate, as a power saving mode does.
 
 ```js
 // adaptive.js: lower the quality when frames are late, raise it once at most, then leave it alone.
 // levels: best first, for example [{ dpr: 2 }, { dpr: 1.5 }, { dpr: 1.25 }]. apply(level, index) changes everything of a level in one go.
 export function adaptiveQuality({ levels, apply, start = 0, budgetMs = 1000 / 60, windowFrames = 60, slowWindows = 2, calmWindows = 10, quietMs = 1000, onChange = () => {} }) {
-  let level = start, last = 0, quiet = 0, slow = 0, calm = 0, raises = 1, banned = -1, firstSlow = 0, done = false, buf = [];
+  let level = start, last = 0, quiet = 0, slow = 0, calm = 0, raises = 1, banned = -1, from = start, fromMs = 0, done = false, buf = [];
   const log = [];
   const go = (next, now, why) => { level = next; slow = calm = 0; buf = []; quiet = now + quietMs; apply(levels[level], level); log.push({ level, why }); onChange(level, why); };
   apply(levels[level], level);
@@ -56,10 +56,11 @@ export function adaptiveQuality({ levels, apply, start = 0, budgetMs = 1000 / 60
       const s = buf.sort((a, b) => a - b), median = s[s.length >> 1], p90 = s[Math.floor(s.length * 0.9)]; buf = [];
       slow = median > budgetMs * 1.2 ? slow + 1 : 0;
       calm = p90 < budgetMs * 1.1 ? calm + 1 : 0;
+      if (!slow) fromMs = 0;                                       // this level holds: a later slide is judged from here, not from the start
       if (slow >= slowWindows) {
-        firstSlow ||= median;
+        if (!fromMs) { fromMs = median; from = level; }
         if (level < levels.length - 1) { if (raises === 0) banned = level; go(level + 1, now, `late: ${median.toFixed(1)} ms`); }
-        else if (median > firstSlow * 0.9 && level > start) { done = true; go(start, now, 'no gain: the limit is not pixels, or the browser caps the rate'); }
+        else if (median > fromMs * 0.9 && level > from) { done = true; go(from, now, 'no gain: the limit is not pixels, or the browser caps the rate'); }
         else done = true;
       } else if (calm >= calmWindows && level > 0 && raises > 0 && level - 1 !== banned) { raises = 0; go(level - 1, now, 'room to spare'); }
     },

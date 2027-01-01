@@ -44,7 +44,7 @@ export function refine( c, points, { center = false, iterations = 60 } = {} ) {
 	for ( let it = 0; it < iterations; it ++ ) {
 		const J = []; for ( let j = 0; j < n; j ++ ) { const d = Array( n ).fill( 0 ), h = j < 3 ? 1e-5 : 1e-6; d[ j ] = h; const q = flat( step( c, d ) ); if ( ! q ) return null; J.push( q.map( ( v, i ) => ( v - e[ i ] ) / h ) ); }
 		const A = J.map( ( a ) => J.map( ( b ) => a.reduce( ( s, v, i ) => s + v * b[ i ], 0 ) ) ), g = J.map( ( a ) => - a.reduce( ( s, v, i ) => s + v * e[ i ], 0 ) ); let moved = false;
-		for ( let t = 0; t < 12 && ! moved; t ++ ) { const d = solve( A.map( ( r, i ) => r.map( ( v, j ) => i === j ? v * ( 1 + L ) + 1e-12 : v ) ), g ); if ( d ) { const k = step( c, d ), q = flat( k ), Q = sq( q ); if ( Q < E ) { moved = E - Q > 1e-14; c = k; e = q; E = Q; L = Math.max( 1e-9, L / 5 ); break; } } L *= 4; }
+		for ( let t = 0; t < 12; t ++ ) { const d = solve( A.map( ( r, i ) => r.map( ( v, j ) => i === j ? v * ( 1 + L ) + 1e-12 : v ) ), g ); if ( d ) { const k = step( c, d ), q = flat( k ), Q = sq( q ); if ( Q < E ) { moved = E - Q > 1e-14; c = k; e = q; E = Q; L = Math.max( 1e-9, L / 5 ); break; } } L *= 4; }
 		if ( ! moved ) break;
 	}
 	return { ...c, rms: Math.sqrt( E / points.length ) };
@@ -59,9 +59,9 @@ export function fromPoints( points, w, h, { pp = [ w / 2, h / 2 ], center = fals
 	return best && center ? refine( best, points, { center: true, iterations: 200 } ) : best;
 }
 // Everything at once, with the reasons not to trust the answer.
-export function solveCamera( { width: w, height: h, points, linesX, linesZ, center } ) {
+export function solveCamera( { width: w, height: h, points = [], linesX, linesZ, center } ) {
 	const warnings = [], free = center === 'solve'; let c = null;
-	if ( linesX?.length > 1 && linesZ?.length > 1 && ! free ) { c = fromVanishing( { linesX, linesZ, points, width: w, height: h } ); if ( ! c ) warnings.push( 'the edges give no lens: nearly frontal view, or edges that are not at right angles' ); else if ( points.length >= 4 ) c = refine( c, points ); }
+	if ( linesX?.length > 1 && linesZ?.length > 1 && points.length > 1 && ! free ) { c = fromVanishing( { linesX, linesZ, points, width: w, height: h } ); if ( ! c ) warnings.push( 'the edges give no lens: nearly frontal view, or edges that are not at right angles' ); else if ( points.length >= 4 ) c = refine( c, points ); }
 	if ( points.length >= ( free ? 8 : 6 ) ) { const k = fromPoints( points, w, h, { center: free } ); if ( k && ( ! c || k.rms < c.rms * 0.98 ) ) c = k; }
 	if ( ! c ) return { warnings: [ ...warnings, `not solved: give 6 points or more (${ free ? 'cropped: 8' : 'or 2 edges per direction and 2 points' })` ] };
 	const each = residuals( c, points ).map( ( r ) => + Math.hypot( ...r ).toFixed( 2 ) ), worst = each.indexOf( Math.max( ...each ) ), limit = Math.max( 2, w / 960 );

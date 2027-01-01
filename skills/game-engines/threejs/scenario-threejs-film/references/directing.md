@@ -137,7 +137,8 @@ Write one timeline and two camera tables. A crop loses the hero; a tall frame ha
   under water.
 - Duck the music by 3 to 5 dB for 0.5 to 1 s under the hit that matters.
 - If a click is lost under the tail of the sound before it, shorten the tail first.
-- `mix plan.json out.wav` levels to -14 LUFS with a true peak under -1 dBTP, in two passes.
+- `mix plan.json out.wav` levels to -14 LUFS with a true peak under -1 dBTP, in two passes. A new
+  mix over an old one, stem included, needs `--force`.
 
 ```json
 { "duration": 36, "lufs": -14, "peak": -1, "stem": "fx.wav",

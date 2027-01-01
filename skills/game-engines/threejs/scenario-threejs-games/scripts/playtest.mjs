@@ -7,7 +7,8 @@
 //   run( bot | log, limit )     plays that many ticks at full speed without drawing, returns the inputs it used
 //   bots                        { finish: { expect: 'won' }, stand: { expect: 'lost', reason: 'crushed' }, wander: { expect: null }, ... }
 //   controls                    { forward: 'KeyW', jump: 'Space' }       page only: keys pressed for real
-//   start( seed ), draw(), renderer, live( bot | null )                  page only
+//   start( seed ), draw(), renderer                                      page only: restarts, memory
+//   live( bot | null ), loop                                             page only, if you have them
 import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -30,6 +31,15 @@ const o = {
   limit: +opt('limit', 60 * 240),
   walkTicks: 60 * 40,
 };
+for (const [k, least] of [
+  ['seeds', 1],
+  ['walks', 0],
+  ['limit', 1],
+])
+  if (!Number.isSafeInteger(o[k]) || o[k] < least) {
+    console.error(`--${k} must be a whole number, ${least} or more: a check that runs zero times proves nothing`);
+    process.exit(1);
+  }
 
 // Runs in Node or in the page: no outside names in here. `part` keeps each call short.
 function suite(G, o, part) {
@@ -140,8 +150,10 @@ if (what.endsWith('.mjs')) {
     G = await m.createPlaytest();
   for (const p of PARTS) if (!take(suite(G, o, p)) && p === 'contract') break;
 } else {
-  const lib = process.env.TJ_LIB ?? new URL('../../scenario-threejs-expert/scripts/tj_lib.mjs', import.meta.url).pathname,
-    L = await import(pathToFileURL(decodeURIComponent(lib)).href);
+  const lib = process.env.TJ_LIB
+      ? pathToFileURL(process.env.TJ_LIB)
+      : new URL('../../scenario-threejs-expert/scripts/tj_lib.mjs', import.meta.url),
+    L = await import(lib.href);
   const profile = opt('profile', 'desktop'),
     params = { test: 1 };
   argv.forEach((a, i) => {
@@ -175,7 +187,21 @@ if (what.endsWith('.mjs')) {
         );
         if (!take(r) && p === 'contract') break;
       }
-      // what only a page can prove: restarts that leave nothing behind, real keys, real time, a long stall
+      // what only a page can prove: restarts that leave nothing behind, real keys, real time, a long stall. A hook that is missing is a check that did not run
+      result.failed.push(
+        ...(
+          await page.evaluate((phone) => {
+            const G = window.__GAME,
+              hooks = {
+                'start()': typeof G.start === 'function',
+                'draw()': typeof G.draw === 'function',
+                renderer: !!G.renderer?.info?.memory,
+                controls: !!G.controls && (phone || typeof G.controls.forward === 'string'),
+              };
+            return Object.keys(hooks).filter((k) => !hooks[k]);
+          }, profile === 'phone')
+        ).map((k) => `contract: ${k} is missing on the page`),
+      );
       const leak = await page.evaluate(() => {
         const G = window.__GAME,
           m = () => ({ ...(G.renderer?.info.memory ?? {}), colliders: G.state().colliders });
@@ -204,7 +230,7 @@ if (what.endsWith('.mjs')) {
         G.loop?.start();
         return G.controls ?? null;
       });
-      if (c) {
+      if (c && (c.forward || profile === 'phone')) {
         const at = () => page.evaluate(() => ({ ...window.__GAME.state().pos, tick: window.__GAME.state().tick }));
         let p0 = await at();
         if (profile !== 'phone') {

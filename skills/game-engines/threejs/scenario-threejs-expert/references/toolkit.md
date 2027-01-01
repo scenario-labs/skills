@@ -44,7 +44,8 @@ strip around that moment.
 
 Name the root of your subject and pass `--focus NAME`. Without it `--orbit` frames everything except
 meshes named floor, ground, sky, sea, terrain, water, backdrop, or marked `userData.backdrop`.
-Without `ready`, the tool waits for the first drawn frame and for the network to go quiet.
+Without `ready`, the tool waits for the first drawn frame and for the network to go quiet. Without
+`seek`, a page only runs forward: give the times of `--at` in rising order.
 
 A budget file, with `all` and one block per profile. Keys: `sustainedMs`, `serialMs`, `cpuMs`,
 `gpuMs`, `frameP95Ms`, `drawCalls`, `triangles`, `textureMB`, `transferMB`, `firstDrawMs`,
@@ -76,7 +77,7 @@ A cameras file:
 | `paced.medianMs`, `worstMs`, `over50`           | What the display delivers. Headless Chrome stays near 60 fps, so a good median hides the margin. The worst frame does not lie                                                                                                                                                    |
 | `frame.drawCalls`, `triangles`, `renderPasses`  | One complete frame, all passes, shadows included                                                                                                                                                                                                                                 |
 | `load.firstDrawMs`, `firstPictureMs`, `readyMs` | First draw call, even of an almost empty scene. First useful picture, when the page calls `performance.mark('first-picture')`. Complete picture                                                                                                                                  |
-| `load.transferMB`, `external`                   | Bytes on the wire: text and WebAssembly are compressed by the test server, models and textures are not. Any request to another host                                                                                                                                              |
+| `load.transferMB`, `external`, `externalCount`  | Bytes on the wire: text and WebAssembly are compressed by the test server, models and textures are not. Five of the addresses on other hosts, and how many there are: the budget key `external` limits the count                                                                 |
 | `turn.hitchMs`, `extraMs`                       | Worst frame and total time of the first full turn, minus the second. Above 30 ms or 300 ms respectively, something is prepared only when it first comes into view                                                                                                                |
 | `reveal.hitchMs`                                | Freeze when objects that start with `visible = false` are first shown. The gate fails above 100 ms                                                                                                                                                                               |
 | `frame.bundledMeshes`                           | Meshes drawn from render bundles. They are missing from the draw call and triangle counts                                                                                                                                                                                        |
@@ -112,8 +113,9 @@ The `phone` profile is 412 by 915 CSS pixels at a device pixel ratio of 2.625, w
 machine. It finds missing viewport tags, wrong layouts and heavy scripts. It does not prove a frame
 rate on a phone. Workers are not slowed: multiply their time yourself.
 
-Exit codes: 0 passed, 1 the tool could not run, 2 a gate failed, 3 only timings failed and the
-machine was busy (`gate.notJudged`): run again before you change the page.
+Exit codes: 0 passed, 1 the tool could not run, 2 a gate failed (`lint` included, when no file it
+found uses three.js), 3 only timings failed and the machine was busy (`gate.notJudged`): run again
+before you change the page.
 
 `offline FILE.html` opens the file from the disk with the network cut. Use it for every single-file
 delivery: a page that works on a server can fail there. `--absent "lil-gui,stats-gl"` fails when a

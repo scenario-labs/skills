@@ -13,6 +13,12 @@ const named = (kind, list) => new Proxy(list, {
   },
 });
 
+function release(thing) {
+  if (thing.isTexture) thing.dispose();
+  // a picture inside a GLB is an ImageBitmap: only close() gives its memory back
+  else thing.traverse(({ material }) => { for (const key in material) material[key]?.isTexture && material[key].source.data?.close?.(); });
+}
+
 /** files: { models: { name: url }, textures: { name: url }, environments: { name: url }, fonts: { family: url } } */
 export async function loadAssets(files, renderer, onProgress) {
   const manager = new LoadingManager();
@@ -22,20 +28,26 @@ export async function loadAssets(files, renderer, onProgress) {
   const gltf = new GLTFLoader(manager).setDRACOLoader(draco).setKTX2Loader(ktx2);
   const hdr = new HDRLoader(manager);
 
-  const each = async (list = {}, load) => Object.fromEntries(await Promise.all(
-    Object.entries(list).map(async ([name, file]) => [name, await load(file, name)])));
+  const arrived = [], jobs = [];
+  let failed = false;
+  const keep = (thing) => { if (failed) release(thing); else arrived.push(thing); return thing; };
+  const each = async (list = {}, load) => Object.fromEntries(await Promise.all(Object.entries(list).map(async ([name, file]) => {
+    const job = load(file, name);
+    jobs.push(job);
+    return [name, await job];
+  })));
   try {
     const [models, textures, environments] = await Promise.all([
-      each(files.models, async (url) => (await gltf.loadAsync(url)).scene),
+      each(files.models, async (url) => keep((await gltf.loadAsync(url)).scene)),
       each(files.textures, async (url, name) => {
-        const texture = await ktx2.loadAsync(url); // the file says itself whether it holds colors or data
+        const texture = keep(await ktx2.loadAsync(url)); // the file says itself whether it holds colors or data
         const { width, height } = texture.image;
         if (width % 4 || height % 4) throw new Error(`${name}: ${width} x ${height}. WebGPU refuses compressed pictures whose sides are not multiples of 4`);
         texture.wrapS = texture.wrapT = RepeatWrapping;
         return texture;
       }),
       each(files.environments, async (url) => {
-        const texture = await hdr.loadAsync(url);
+        const texture = keep(await hdr.loadAsync(url));
         texture.mapping = EquirectangularReflectionMapping;
         return texture;
       }),
@@ -45,14 +57,13 @@ export async function loadAssets(files, renderer, onProgress) {
       models: named('model', models),
       textures: named('texture', textures),
       environments: named('environment', environments),
-      dispose() {
-        for (const texture of [...Object.values(textures), ...Object.values(environments)]) texture.dispose();
-        // a picture inside a GLB is an ImageBitmap: only close() gives its memory back
-        for (const model of Object.values(models)) model.traverse(({ material }) => { for (const key in material) material[key]?.isTexture && material[key].source.data?.close?.(); });
-      },
+      dispose() { arrived.forEach(release); },
     };
+  } catch (error) { // one file failed: release the others, those still on their way when they arrive
+    failed = true;
+    arrived.forEach(release);
+    throw error;
   } finally {
-    draco.dispose(); // the decoders and their workers have done their work
-    ktx2.dispose();
+    Promise.allSettled(jobs).then(() => { draco.dispose(); ktx2.dispose(); }); // the decoders and their workers have done their work
   }
 }

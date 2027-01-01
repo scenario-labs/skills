@@ -12,7 +12,8 @@ order of work, the tools that show what was really drawn, and the r188 facts tha
 
 If a sibling skill named here is missing from your available skills, load it with `skill_get`
 (Scenario MCP) or ask the user to install it (https://github.com/scenario-labs/skills#install);
-unattended, proceed from tool schemas and flag the gap.
+unattended, proceed from tool schemas and flag the gap. The `scenario-threejs-*` skills are
+installed locally: `skill_get` cannot fetch them.
 
 ## Is three.js the right tool?
 
@@ -187,8 +188,8 @@ and `node_modules/three/examples/jsm`. A CDN link carries a pinned version, neve
 Every generated asset comes from Scenario MCP. Load the matching skill, let `recommend` pick with
 quality first, and look for newer models before the first run of a type. Read `model_schema_get`,
 price with `dry_run`, run, then `jobs_wait` until nothing is pending. On `no_match`, stop and say
-so. With nobody there to approve a paid run, generate what the request covers and list it in the
-report.
+so. Unattended, start a paid run only inside a budget or a count that the task states. Without one,
+stop before the run: report the price, go on with code and stand-ins, and list what to generate.
 
 | Need                                         | Skill                                                           |
 | -------------------------------------------- | --------------------------------------------------------------- |

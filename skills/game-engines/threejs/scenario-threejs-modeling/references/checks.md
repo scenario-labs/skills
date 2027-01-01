@@ -34,6 +34,8 @@ JSON. Exit code 2 means an error was found.
   scene. Name the meshes, or the findings are hard to read.
 - Better: `window.__TJ_APP.assembly`, an `Assembly`. Then joints are known. Parts that jam are told
   apart from parts that are fixed together, and `apart` can be tested.
+- An `Assembly` is read in its present pose and place, where the page put it. `check` reads it shut,
+  even when the page shows it apart. `density` reads what the camera sees.
 - For `motion`: `window.__TJ_APP.motion( t )`, t from 0 to 1, starting at rest. Or `seek( seconds )`
   with `--seconds`.
 - For `density --view NAME`: `window.__TJ_APP.cameras.NAME()`.

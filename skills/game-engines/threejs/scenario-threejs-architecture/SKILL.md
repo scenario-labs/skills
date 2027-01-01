@@ -13,7 +13,8 @@ and whether somebody opened the delivery the way its user will.
 Load `scenario-threejs-expert` first: toolkit, method and general traps. If a sibling skill named
 here is missing from your available skills, load it with `skill_get` (Scenario MCP) or ask the user
 to install it (https://github.com/scenario-labs/skills#install); unattended, proceed from tool
-schemas and flag the gap.
+schemas and flag the gap. The `scenario-threejs-*` skills are installed locally: `skill_get` cannot
+fetch them.
 
 All facts are for r188, measured in Chrome. `$W` is the folder of this skill, `$E` the folder of
 `scenario-threejs-expert`.
@@ -43,7 +44,8 @@ from this table. If a request is hard to fit, something sits in the wrong row.
 | Framework, event bus, entity system?  | None                                      | Past about 15 systems, first group them in folders                                                      |
 
 Ask one more thing before starting: which browser and which network the user has. That matters more
-than the code does.
+than the code does. With nobody to ask, assume current browsers and an ordinary connection, and
+write the assumption in the report.
 
 ## 3. The shape
 
@@ -96,7 +98,7 @@ One cut, one proof, one saved folder. Never two cuts in one proof.
 ```bash
 node "$W/scripts/same_picture.mjs" freeze demo/index.html --cameras cameras.json --at 0,3.7 --out ref/start
 node "$W/scripts/same_picture.mjs" check ref/start dist/index.html --cameras cameras.json --at 0,3.7 --out out/cut-3
-node "$W/scripts/same_picture.mjs" check ref/start dist/index.html --click "#mood;415,445" --hide "#ui" --at 2 --out out/clicked
+node "$W/scripts/same_picture.mjs" check demo/index.html dist/index.html --click "#mood;415,445" --hide "#ui" --at 2 --out out/clicked
 ```
 
 Why a good cut can still fail, and the compression commands:

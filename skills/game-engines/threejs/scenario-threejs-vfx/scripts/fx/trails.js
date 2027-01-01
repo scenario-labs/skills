@@ -135,7 +135,8 @@ export function createRibbon(
   const dir = new T.Vector3(),
     eye = new T.Vector3(),
     side = new T.Vector3(),
-    prev = new T.Vector3();
+    prev = new T.Vector3(),
+    lens = new T.Vector3();
   // keep the PREVIOUS position when the point has moved by one spacing, or turned by 25 degrees: no cut corner, no swimming
   function push(p, now = fxTime.value) {
     if (last) {
@@ -160,10 +161,11 @@ export function createRibbon(
     }
     let arc = 0;
     prev.set(0, 0, 0);
+    camera.getWorldPosition(lens); // camera.position is local: wrong when the camera rides on something
     const sides = [];
     for (let j = n - 1; j >= 0; j--) {
       dir.subVectors(all[Math.max(0, j - 1)].p, all[Math.min(n - 1, j + 1)].p);
-      side.crossVectors(dir, eye.subVectors(camera.position, all[j].p));
+      side.crossVectors(dir, eye.subVectors(lens, all[j].p));
       if (side.lengthSq() < 1e-8) side.copy(prev);
       side.normalize();
       if (side.dot(prev) < 0) side.negate();

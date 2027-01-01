@@ -1,7 +1,7 @@
 // framing.js: put a subject exactly inside a window of the frame, in any aspect ratio. Works with WebGLRenderer, WebGPURenderer and in Node.
 // A window is { l, r, b, t } in -1..1: the part of the frame the subject may use. A panel over the lower quarter: b = -0.5.
 // Set camera.aspect first, and call again on every resize.
-import { MathUtils, Vector3 } from 'three';
+import { MathUtils, Matrix4, Vector3, WebGPUCoordinateSystem } from 'three';
 
 export const SAFE = { l: - 0.86, r: 0.86, b: - 0.86, t: 0.86 };
 const { degToRad, radToDeg } = MathUtils;
@@ -15,19 +15,23 @@ export function corners( box ) {
 
 // The outermost vertices of a geometry in 128 directions, found once per geometry: the tip of a spear, the top of a head.
 const DIRECTIONS = Array.from( { length: 128 }, ( _, i ) => { const y = 1 - ( 2 * i + 1 ) / 128, r = Math.sqrt( 1 - y * y ), a = i * 2.399963; return [ r * Math.cos( a ), y, r * Math.sin( a ) ]; } ), known = new WeakMap();
-function tips( position ) {
-	const old = known.get( position ); if ( old && old.version === position.version ) return old.list;
-	const best = DIRECTIONS.map( () => [ - Infinity, 0 ] ); for ( let i = 0; i < position.count; i ++ ) { const x = position.getX( i ), y = position.getY( i ), z = position.getZ( i ); for ( let k = 0; k < 128; k ++ ) { const d = DIRECTIONS[ k ], v = x * d[ 0 ] + y * d[ 1 ] + z * d[ 2 ]; if ( v > best[ k ][ 0 ] ) { best[ k ][ 0 ] = v; best[ k ][ 1 ] = i; } } }
-	const list = [ ...new Set( best.map( ( b ) => b[ 1 ] ) ) ]; known.set( position, { version: position.version, list } ); return list;
+function tips( position, from = 0, to = position.count ) {
+	let old = known.get( position ); if ( ! old || old.version !== position.version ) known.set( position, old = { version: position.version, lists: {} } ); if ( old.lists[ from ] ) return old.lists[ from ];
+	const best = DIRECTIONS.map( () => [ - Infinity, from ] ); for ( let i = from; i < to; i ++ ) { const x = position.getX( i ), y = position.getY( i ), z = position.getZ( i ); for ( let k = 0; k < 128; k ++ ) { const d = DIRECTIONS[ k ], v = x * d[ 0 ] + y * d[ 1 ] + z * d[ 2 ]; if ( v > best[ k ][ 0 ] ) { best[ k ][ 0 ] = v; best[ k ][ 1 ] = i; } } }
+	return old.lists[ from ] = [ ...new Set( best.map( ( b ) => b[ 1 ] ) ) ];
 }
 
-// World positions of a subject: the outermost vertices of each mesh, and about max others. hull( object, Infinity ) gives every vertex.
+// World positions of a subject: the outermost vertices of each mesh, and about max others. hull( object, Infinity ) gives every vertex. Each copy of an InstancedMesh or a BatchedMesh counts as a mesh.
 // Better than box corners: the box of a turned object is wider than the object.
 export function hull( object, max = 300 ) {
-	const out = [], meshes = []; object.updateWorldMatrix( true, true ); object.traverseVisible( ( o ) => { if ( o.isMesh ) meshes.push( o ); } );
-	for ( const o of meshes ) {
-		const p = o.geometry.attributes.position, step = Math.max( 1, Math.floor( p.count * meshes.length / max ) ), pick = new Set( step > 1 ? tips( p ) : [] ); for ( let i = 0; i < p.count; i += step ) pick.add( i );
-		for ( const i of pick ) out.push( o.getVertexPosition( i, new Vector3() ).applyMatrix4( o.matrixWorld ) );   // getVertexPosition follows skinning and morphs
+	const out = [], meshes = [], copy = ( o, i, from, to ) => { const m = new Matrix4(); o.getMatrixAt( i, m ); if ( Math.abs( m.determinant() ) > 1e-18 ) meshes.push( [ o, m.premultiply( o.matrixWorld ), from, to ] ); };   // a copy scaled to 0 is hidden
+	object.updateWorldMatrix( true, true ); object.traverseVisible( ( o ) => { if ( ! o.isMesh ) return; const n = o.geometry.attributes.position.count;
+		if ( o.isInstancedMesh ) for ( let i = 0; i < o.count; i ++ ) copy( o, i, 0, n );
+		else if ( o.isBatchedMesh ) for ( let i = 0, k = 0; k < o.instanceCount && i < o.maxInstanceCount; i ++ ) { let g; try { g = o.getGeometryIdAt( i ); } catch { continue; } k ++; if ( ! o.getVisibleAt( i ) ) continue; const { vertexStart: s, vertexCount: c } = o.getGeometryRangeAt( g ); copy( o, i, s, s + c ); }   // a deleted copy throws
+		else meshes.push( [ o, o.matrixWorld, 0, n ] ); } );
+	for ( const [ o, matrix, from, to ] of meshes ) {
+		const p = o.geometry.attributes.position, step = Math.max( 1, Math.floor( ( to - from ) * meshes.length / max ) ), pick = new Set( step > 1 ? tips( p, from, to ) : [] ); for ( let i = from; i < to; i += step ) pick.add( i );
+		for ( const i of pick ) out.push( o.getVertexPosition( i, new Vector3() ).applyMatrix4( matrix ) );   // getVertexPosition follows skinning and morphs
 	}
 	return out;
 }
@@ -50,9 +54,9 @@ export function frameMove( camera, points, win = SAFE ) {
 				return ( x + y ) / 2;
 			} };
 	};
-	const X = solve( 0, win.l, win.r, tx ), Y = solve( 1, win.b, win.t, ty ), d = Math.max( X.d, Y.d );
+	const X = solve( 0, win.l, win.r, tx ), Y = solve( 1, win.b, win.t, ty ), close = camera.near * 1.01 - least( q.map( ( p ) => p[ 2 ] ) ), d = Math.max( X.d, Y.d, close );   // close: nearer, the near plane would cut a small subject. Lower camera.near for a jewel
 	camera.position.copy( o ).addScaledVector( r, X.at( d ) ).addScaledVector( u, Y.at( d ) ).addScaledVector( f, - d ); camera.updateMatrixWorld();
-	return { distance: d, limitedBy: X.d > Y.d ? 'width' : 'height' };
+	return { distance: d, limitedBy: d === close ? 'near' : X.d > Y.d ? 'width' : 'height' };
 }
 
 // Keeps the camera where it is, changes the lens and the aim. Use it when the perspective must not change.
@@ -77,19 +81,19 @@ export function fovFor( fov, baseAspect, aspect, maxFov = 60 ) {
 
 // What the frame shows of some points: their extent in -1..1, the share of the frame height, and whether all of them are inside a window.
 export function measure( camera, points, win = SAFE ) {
-	const p = points.map( ( v ) => v.clone().project( camera ) ), X = p.map( ( v ) => v.x ), Y = p.map( ( v ) => v.y );
+	const p = points.map( ( v ) => v.clone().project( camera ) ), X = p.map( ( v ) => v.x ), Y = p.map( ( v ) => v.y ), low = camera.coordinateSystem === WebGPUCoordinateSystem || camera.reversedDepth ? 0 : - 1;   // depth runs from 0 to 1 on WebGPU and when it is reversed, from -1 to 1 on WebGL
 	const e = { l: least( X ), r: most( X ), b: least( Y ), t: most( Y ) }, k = 1e-3;
-	return { ...e, height: ( e.t - e.b ) / 2, inside: e.l >= win.l - k && e.r <= win.r + k && e.b >= win.b - k && e.t <= win.t + k && p.every( ( v ) => v.z > - 1 && v.z < 1 ) };
+	return { ...e, height: ( e.t - e.b ) / 2, inside: e.l >= win.l - k && e.r <= win.r + k && e.b >= win.b - k && e.t <= win.t + k && p.every( ( v ) => v.z > low && v.z < 1 ) };
 }
 
 // ---- one distance for every angle the visitor can reach, with a zone of the screen kept free ----
-// mm: the lens as setLens() counts it, or fov in degrees. free: the rectangle of the canvas that the subject may use, in CSS pixels: { x, y, w, h }. margin: share of that rectangle left empty on each side.
+// mm: the lens as setLens() counts it, or fov in degrees. free: the rectangle of the canvas that the subject may use, in CSS pixels: { x, y, w, h }. margin: share of that rectangle left empty on each side. near: camera.near, so that a small subject is not cut.
 // The picture is shifted with setViewOffset, never the camera turned: the subject turns around the middle of the free zone, and the perspective stays right.
-export function orbitFrame( points, { width, height, free = { x: 0, y: 0, w: width, h: height }, mm = null, fov = mm ? radToDeg( 2 * Math.atan( 18 / Math.max( 1, width / height ) / mm ) ) : 30, margin = 0.06, center = null, polar = [ 0.9, 1.5 ], azimuth = [ - Math.PI, Math.PI ], step = 0.05 } ) {
+export function orbitFrame( points, { width, height, free = { x: 0, y: 0, w: width, h: height }, mm = null, fov = mm ? radToDeg( 2 * Math.atan( 18 / Math.max( 1, width / height ) / mm ) ) : 30, margin = 0.06, center = null, polar = [ 0.9, 1.5 ], azimuth = [ - Math.PI, Math.PI ], step = 0.05, near = 0 } ) {
 	const ty = Math.tan( degToRad( fov ) / 2 ), tx = ty * width / height, hx = free.w / width * ( 1 - 2 * margin ) * tx, hy = free.h / height * ( 1 - 2 * margin ) * ty, mid = points.reduce( ( b, p ) => [ b[ 0 ].min( p ), b[ 1 ].max( p ) ], [ points[ 0 ].clone(), points[ 0 ].clone() ] ), C = center ? new Vector3( ...center ) : mid[ 0 ].add( mid[ 1 ] ).multiplyScalar( 0.5 );
-	let distance = 0, worst = null; const n = Math.ceil( ( azimuth[ 1 ] - azimuth[ 0 ] ) / step ), m = Math.max( 1, Math.ceil( ( polar[ 1 ] - polar[ 0 ] ) / step ) ), q = points.map( ( p ) => p.clone().sub( C ) );
+	let distance = 0, worst = null; const n = Math.max( 1, Math.ceil( ( azimuth[ 1 ] - azimuth[ 0 ] ) / step ) ), m = Math.max( 1, Math.ceil( ( polar[ 1 ] - polar[ 0 ] ) / step ) ), q = points.map( ( p ) => p.clone().sub( C ) );
 	for ( let j = 0; j <= m; j ++ ) for ( let i = 0; i <= n; i ++ ) { const a = azimuth[ 0 ] + ( azimuth[ 1 ] - azimuth[ 0 ] ) * i / n, p = polar[ 0 ] + ( polar[ 1 ] - polar[ 0 ] ) * j / m, sa = Math.sin( a ), ca = Math.cos( a ), sp = Math.sin( p ), cp = Math.cos( p );
-		for ( const v of q ) { const near = v.x * sp * sa + v.y * cp + v.z * sp * ca, x = Math.abs( v.x * ca - v.z * sa ), y = Math.abs( - v.x * cp * sa + v.y * sp - v.z * cp * ca ), d = near + Math.max( x / hx, y / hy ); if ( d > distance ) { distance = d; worst = { azimuth: a, polar: p, by: x / hx > y / hy ? 'width' : 'height' }; } } }   // a point fits when it is at most hx or hy times its depth off the axis: the distance follows in one line
+		for ( const v of q ) { const toward = v.x * sp * sa + v.y * cp + v.z * sp * ca, x = Math.abs( v.x * ca - v.z * sa ), y = Math.abs( - v.x * cp * sa + v.y * sp - v.z * cp * ca ), d = toward + Math.max( x / hx, y / hy, near * 1.01 ); if ( d > distance ) { distance = d; worst = { azimuth: a, polar: p, by: near * 1.01 > Math.max( x / hx, y / hy ) ? 'near' : x / hx > y / hy ? 'width' : 'height' }; } } }   // a point fits when it is at most hx or hy times its depth off the axis: the distance follows in one line
 	return { center: C, distance: distance * ( 1 + step * step / 8 ), fov, width, height, free, polar, azimuth, worst, offset: [ width / 2 - ( free.x + free.w / 2 ), height / 2 - ( free.y + free.h / 2 ) ] };
 }
 // Puts it on the camera and on the OrbitControls. The visitor may move away, not closer, and may not pan. Run both functions again on every resize.

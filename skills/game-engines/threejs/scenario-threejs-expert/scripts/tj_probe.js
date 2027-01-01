@@ -105,7 +105,10 @@
   const sync = async (r) => {
     const gl = glOf(r);
     if (gl) { gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4)); return; }
-    if (r.backend && r.backend.device) await Promise.race([r.backend.device.queue.onSubmittedWorkDone(), wait(30000).then(() => { S.errors.push('the GPU did not finish within 30 s'); })]);
+    if (r.backend && r.backend.device) {
+      let timer; const late = new Promise((ok) => { timer = setTimeout(() => { S.errors.push('the GPU did not finish within 30 s'); ok(); }, 30000); });
+      try { await Promise.race([r.backend.device.queue.onSubmittedWorkDone(), late]); } finally { clearTimeout(timer); }
+    }
   };
   const wait = (ms) => new Promise((ok) => setTimeout(ok, ms));
   // a pause without the 4 ms floor of setTimeout
@@ -250,12 +253,12 @@
     clear() { S.frames.length = 0; },
     // true cost of a frame, free of the display cap: run app frames back to back and wait for the GPU each time
     async cost(n = 40) {
-      if (!S.main) return null; const r = S.main.renderer, cpu = [], gpu = [], serial = [], rend = []; let drawn = 0; this.hold(); S.pumping = true;
+      if (!S.main) return null; const r = S.main.renderer, cpu = [], gpu = [], serial = [], rend = [], was = clock.held; let drawn = 0; this.hold(); S.pumping = true;
       try {
         for (let i = 0; i < n; i++) { clock.t += 1000 / 60; const a = real.now(); const f = run(clock.t); await sync(r); serial.push(real.now() - a); cpu.push(f.cpu); rend.push(f.render); if (f.renders) drawn++; if (i % 10 === 9) await wait(0); }
         const timed = []; for (let i = 0; i < n; i++) { clock.t += 1000 / 60; try { timed.push(gpuTimed(r, () => run(clock.t))); } catch { timed.push(null); } await sync(r); }
         gpu.push(...(await Promise.all(timed)).slice(n >> 2));
-      } finally { S.pumping = false; this.release(); }
+      } finally { S.pumping = false; if (!was) this.release(); }
       const st = await this.steady(), sustainedMs = st.best, c = med(cpu), g = med(gpu), draw = med(rend);
       const bound = sustainedMs < 3 ? 'nothing (under 3 ms)' : c >= sustainedMs * 0.7 ? 'main thread' : 'to separate';
       const perFrame = await this.calls(), l = S.last; return { sustainedMs: r2(sustainedMs), sustainedTries: st.tries, busyMachine: Math.max(...st.tries) > 1.5 && st.spread > 1.5, framesDrawn: drawn, bound, cpuMs: r2(c), renderMs: r2(draw), appMs: r2(Math.max(0, c - draw)), cpuP95: r2(q(cpu, 0.95)), gpuMs: r2(g), serialMs: r2(med(serial)), ...(bundled(S.main.scene) ? { bundledMeshes: bundled(S.main.scene) } : {}), drawCalls: l.calls, triangles: Math.round(l.tris), renderPasses: l.renders, screenCopies: l.copies || 0, depthCopies: l.depthCopies || 0, perFrame };
@@ -319,9 +322,9 @@
     },
     // hitch test: turn the camera a full circle twice. The first turn compiles and uploads what was never on screen, the second shows the normal cost.
     async turn(steps = 24) {
-      if (!S.main) return null; const c = S.main.camera, r = S.main.renderer, V = c.position.constructor; c.updateWorldMatrix(true, false); const p = new V().setFromMatrixPosition(c.matrixWorld), d = new V(); c.getWorldDirection(d); const yaw = Math.atan2(d.x, d.z), pitch = Math.asin(Math.max(-0.95, Math.min(0.95, d.y))), old = S.override, laps = [[], []];
+      if (!S.main) return null; const c = S.main.camera, r = S.main.renderer, V = c.position.constructor; c.updateWorldMatrix(true, false); const p = new V().setFromMatrixPosition(c.matrixWorld), d = new V(); c.getWorldDirection(d); const yaw = Math.atan2(d.x, d.z), pitch = Math.asin(Math.max(-0.95, Math.min(0.95, d.y))), old = S.override, was = clock.held, laps = [[], []];
       this.hold(); S.pumping = true;
-      try { for (const lap of laps) for (let i = 1; i <= steps; i++) { const a = yaw + (i / steps) * Math.PI * 2, k = Math.cos(pitch); S.override = { position: p.toArray(), target: [p.x + Math.sin(a) * k, p.y + Math.sin(pitch), p.z + Math.cos(a) * k] }; clock.t += 1000 / 60; const t = real.now(); run(clock.t); await sync(r); lap.push(real.now() - t); if (i % 6 === 0) await wait(0); } } finally { S.pumping = false; S.override = old; this.release(); }
+      try { for (const lap of laps) for (let i = 1; i <= steps; i++) { const a = yaw + (i / steps) * Math.PI * 2, k = Math.cos(pitch); S.override = { position: p.toArray(), target: [p.x + Math.sin(a) * k, p.y + Math.sin(pitch), p.z + Math.cos(a) * k] }; clock.t += 1000 / 60; const t = real.now(); run(clock.t); await sync(r); lap.push(real.now() - t); if (i % 6 === 0) await wait(0); } } finally { S.pumping = false; S.override = old; if (!was) this.release(); }
       return { firstTurnWorstMs: r2(q(laps[0], 1)), secondTurnWorstMs: r2(q(laps[1], 1)), hitchMs: r2(Math.max(0, q(laps[0], 1) - q(laps[1], 1))), extraMs: r2(Math.max(0, laps[0].reduce((x, y) => x + y, 0) - laps[1].reduce((x, y) => x + y, 0))) };
     },
     memory() {

@@ -55,7 +55,7 @@ six sides for that.
 | `metal-default`          | FIX           | Almost black without an environment         | `--metal`                                           |
 | `emissive-copy`          | FIX           | The whole thing glows, washed out           | `--glow`                                            |
 | `alpha`                  | FIX           | Leaves or hair sorted wrong, slow           | `--alpha`: opaque, or cut-out                       |
-| `double-sided`           | FIX if closed | Twice the shading                           | `--single-sided`                                    |
+| `double-sided`           | FIX if closed | Twice the shading                           | `--single-sided`. Not on leaves or cloth            |
 | `transmission`           | FIX           | Scene drawn twice, a freeze when it arrives | `--glass`, except for a hero in view from the start |
 | `flat-texture`           | FIX           | 21 MiB to store one number                  | `--flat`                                            |
 | `normal-map`             | FIX           | Shading like crumpled foil                  | Remove, or bake a real one                          |

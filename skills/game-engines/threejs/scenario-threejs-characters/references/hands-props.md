@@ -3,10 +3,10 @@
 Order in a frame: clips, feet, look-at, hands, then springs. The look-at moves the chest and the
 chest moves the arms, so hands come after it.
 
-**Prepare at load, use in play.** `new Hands`, `new LookAt`, `new Feet`, `pinch`, `grip`,
-`reaction`, `bodyColliders`, `slim` and `rootMotion` read the rig in its rest pose: they put the
-character back at its starting position. Called in the middle of a game, they show it there for one
-frame.
+**Prepare at load, use in play.** `new Hands`, `new LookAt`, `new Feet`, `new Clash`, `pinch`,
+`grip`, `reaction`, `bodyColliders`, `slim` and `rootMotion` read the rig in its rest pose: they put
+the character back at its starting position. Called in the middle of a game, they show it there for
+one frame.
 
 ## Look-at
 
@@ -85,6 +85,7 @@ smoothed over time, left one frame at 0.5 cm.
 
 - Run it after every change, on every frame. The second hand may have to go back on the object after
   the arms open.
-- `new Clash(hero).pose().inside(points)` tests cloth, a wall or a prop against the body.
+- Cloth, a wall or a prop against the body: `const clash = new Clash(hero)` once, at load. Then
+  `clash.pose().inside(points)` on each frame to test: it reads the pose on screen.
 - It compares with the nearest vertex normal. Near the lining of a hem it reports cloth that is
   outside: look at each frame it lists before correcting.

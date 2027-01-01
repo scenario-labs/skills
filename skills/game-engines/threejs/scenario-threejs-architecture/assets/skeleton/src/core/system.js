@@ -12,7 +12,13 @@ export function createSystem(make, shared) {
 
 // advance(dt) changes the state and says whether anything still moves; seek(t) sets the state of a given second
 export function createWorldFrom(makers, shared, { state, advance, seek }) {
-  const { scene } = shared, systems = makers.map((make) => createSystem(make, shared));
+  const { scene } = shared, systems = [];
+  try {
+    for (const make of makers) systems.push(createSystem(make, shared));
+  } catch (error) { // one system failed: release those before it
+    for (const system of systems) system.dispose();
+    throw error;
+  }
   scene.add(...systems.map((system) => system.root));
   const pose = (dt) => { for (const system of systems) system.update?.(state, dt); };
   pose(0);

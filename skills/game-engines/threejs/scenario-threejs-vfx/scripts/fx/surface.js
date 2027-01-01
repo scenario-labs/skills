@@ -12,15 +12,23 @@ export function fxSurface(root, { noise, burns = 6, edge = [1, 0.42, 0.08], from
     gone = uniform(0),
     span = uniform(new T.Vector2(0, 2)),
     heat = uniform(1),
-    hits = Array.from({ length: burns }, () => new T.Vector4(0, 0, 0, 0)),
-    H = uniformArray(hits, 'vec4'),
     used = uniform(0, 'int'),
     uEdge = uniform(new T.Vector3(...edge)),
-    meshes = [];
-  root.traverse((o) => {
-    if (!o.isMesh) return;
-    meshes.push(o);
-    const m = (o.material = o.material.clone().isNodeMaterial ? o.material.clone() : new T.MeshStandardNodeMaterial().copy(o.material));
+    meshes = [],
+    spaces = new Map(), // one list of burns per bind space
+    home = new Map(); // mesh to its list
+  // The parts of one skinned body share their bind space, so a mark runs across their seams. Two crates with the same geometry do not: each keeps its own marks
+  const spaceOf = (o) => {
+    const s = o.isSkinnedMesh && o.skeleton,
+      key = (s ? s.bones[0].uuid : '') + (s ? s.boneInverses[0] : o.matrixWorld).elements.map((v) => Math.round(v * 1e4));
+    if (!spaces.has(key)) {
+      const hits = Array.from({ length: burns }, () => new T.Vector4(1e6, 1e6, 1e6, 1)); // far away: no mark
+      spaces.set(key, { hits, H: uniformArray(hits, 'vec4') });
+    }
+    return spaces.get(key);
+  };
+  const patch = (source, H) => {
+    const m = source.isNodeMaterial ? source.clone() : new T.MeshStandardNodeMaterial().copy(source);
     // burns: distance measured on the bind pose (positionGeometry), so the mark follows the skin through every pose
     const bind = varying(positionGeometry),
       burn = Fn(() => {
@@ -70,6 +78,15 @@ export function fxSurface(root, { noise, burns = 6, edge = [1, 0.42, 0.08], from
       .add(fireColor(burn.y.mul(heat).mul(0.75)))
       .add(uEdge.mul(lit.pow(2).mul(4.5).add(lit.mul(1.1))));
     m.maskNode = left.greaterThan(0); // the shadow pass reads it too. A Discard() in colorNode or fragmentNode would leave the whole shadow on the floor
+    return m;
+  };
+  root.updateWorldMatrix(true, true);
+  root.traverse((o) => {
+    if (!o.isMesh) return;
+    const space = spaceOf(o);
+    meshes.push(o);
+    home.set(o, space);
+    o.material = Array.isArray(o.material) ? o.material.map((m) => patch(m, space.H)) : patch(o.material, space.H);
   });
   const v = new T.Vector3();
   let turn = 0; // the oldest burn gives its place to the new one
@@ -99,7 +116,8 @@ export function fxSurface(root, { noise, burns = 6, edge = [1, 0.42, 0.08], from
       const k = turn++ % burns,
         s = mesh.geometry.boundingBox || (mesh.geometry.computeBoundingBox(), mesh.geometry.boundingBox),
         tall = s.max.y - s.min.y;
-      hits[k].set(v.x, v.y, v.z, (radius * tall) / (span.value.y - span.value.x));
+      for (const { hits } of spaces.values()) hits[k].set(1e6, 1e6, 1e6, 1);
+      home.get(mesh).hits[k].set(v.x, v.y, v.z, (radius * tall) / (span.value.y - span.value.x));
       used.value = Math.min(burns, used.value + 1);
       return Math.sqrt(best);
     },

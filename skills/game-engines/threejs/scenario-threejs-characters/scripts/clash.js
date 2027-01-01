@@ -305,7 +305,7 @@ export function openArms(
       M.compose(worldPos(h), worldQuat(h), one);
       return held[s].flatMap((p) => v.copy(p).applyMatrix4(M).toArray());
     };
-  let c = clip;
+  let c;
   const n = Math.round(clip.duration * fps) + 1,
     add = { l: new Array(n).fill(0), r: new Array(n).fill(0) },
     names = ['lArm', 'rArm'].map((k) => rig.bone[k].name + '.quaternion');
@@ -322,12 +322,15 @@ export function openArms(
     if (axis.lengthSq() > 0.5)
       setWorldQuat(rig.bone[s + 'Arm'], new THREE.Quaternion().setFromAxisAngle(axis, a).multiply(worldQuat(rig.bone[s + 'Arm'])));
   };
-  const run = (each) =>
-    sample(rig, clip, fps, (i, t) => {
-      for (const s of ['l', 'r']) if (add[s][i] > 1e-4) apply(s, add[s][i]);
-      rig.root.updateWorldMatrix(true, true);
-      each(i, t);
-    });
+  const arms = [rig.bone.lArm, rig.bone.rArm],
+    run = (each) =>
+      sample(rig, clip, fps, (i, t) => {
+        const own = arms.map((b) => b.quaternion.clone());
+        for (const s of ['l', 'r']) if (add[s][i] > 1e-4) apply(s, add[s][i]);
+        rig.root.updateWorldMatrix(true, true);
+        each(i, t);
+        arms.forEach((b, k) => b.quaternion.copy(own[k])); // the mixer writes a bone only when its value changed: on a held arm, corrections would add up
+      });
   for (let k = 0; k < rounds; k++) {
     const need = { l: new Array(n).fill(0), r: new Array(n).fill(0) };
     let worst = 0;

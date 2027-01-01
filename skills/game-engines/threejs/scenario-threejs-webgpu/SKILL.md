@@ -13,7 +13,8 @@ is proved on both, by picture and by number.
 Load `scenario-threejs-expert` first: toolkit, method and general traps. If a sibling skill named
 here is missing from your available skills, load it with `skill_get` (Scenario MCP) or ask the user
 to install it (https://github.com/scenario-labs/skills#install); unattended, proceed from tool
-schemas and flag the gap.
+schemas and flag the gap. The `scenario-threejs-*` skills are installed locally: `skill_get` cannot
+fetch them.
 
 All facts are for r188. "Fallback" always means `WebGPURenderer` on WebGL 2, not `WebGLRenderer`.
 
@@ -105,7 +106,8 @@ node "$E/scripts/tj.mjs" measure index.html --root . --backend webgl
 ```
 
 - `port_pair.mjs` needs the toolkit of `scenario-threejs-expert` beside this skill, or `TJ_LIB` set
-  to its `tj_lib.mjs`. It writes both stills, the difference times 8, and one sheet. Open the sheet.
+  to its `tj_lib.mjs`. It writes both stills, the difference times 8, and one sheet, under new names
+  at each run. Open the sheet it names.
 - Read `filled` first: the share of the frame that is wrong as an area, once thin lines are removed.
   Then `over2`: a faint error over a wide area. A flipped vignette gave 0.02% and 20%.
 - `tsl_check.mjs` reads text, so it cannot know everything. It found all 30 mistakes planted in test

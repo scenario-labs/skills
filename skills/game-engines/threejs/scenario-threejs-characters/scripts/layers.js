@@ -220,7 +220,7 @@ export class Layers {
     for (const x of acts) {
       const t0 = x.t;
       x.t = Math.min(x.to, x.t + dt * x.rate);
-      for (const [at, name] of this.events[x.name] || []) if (t0 < at && x.t >= at) this.fired.push(name);
+      if (x === this.act) for (const [at, name] of this.events[x.name] || []) if (t0 < at && x.t >= at) this.fired.push(name); // an act that was replaced fades in silence
       const ends = x !== this.act || x.t >= x.to - x.out * x.rate;
       x.w = clamp(x.w + (ends ? -dt / x.out : dt / x.fade), 0, 1);
       const w = x.w * x.w * (3 - 2 * x.w),

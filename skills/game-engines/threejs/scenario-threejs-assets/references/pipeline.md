@@ -79,12 +79,15 @@ prettier.
 ## 2. Repair
 
 ```bash
-node "$S/glb_fix.mjs" raw.glb 1_fixed.glb --safe --single-sided --height 1.45 --pivot below --name horse
+node "$S/glb_fix.mjs" raw.glb 1_fixed.glb --safe --height 1.45 --pivot below --name horse
 ```
 
 `--safe` groups the seven repairs that need no visual check. Then, one at a time, with a look after
 each:
 
+- `--single-sided` when `double-sided` stands under FIX in the check of `1_fixed.glb`: the mesh is
+  closed. It acts on every material, so leaves, cloth and paper lose their back. Look from behind
+  and from below.
 - `--hidden` when the thing never opens and is seen from outside. A generated mech lost 56,686 of
   181,196 triangles, and no pixel changed in six views.
 - `--crumbs` for debris only. On the same mech the "crumbs" were its bolts and rivets.

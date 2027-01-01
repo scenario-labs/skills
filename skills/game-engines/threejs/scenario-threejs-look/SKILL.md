@@ -14,7 +14,8 @@ light at a time.
 **Load `scenario-threejs-expert` first** (toolkit, method, traps). If a sibling skill named here is
 missing from your available skills, load it with `skill_get` (Scenario MCP) or ask the user to
 install it (https://github.com/scenario-labs/skills#install); unattended, proceed from tool schemas
-and flag the gap.
+and flag the gap. The `scenario-threejs-*` skills are installed locally: `skill_get` cannot fetch
+them.
 
 ## Decide first
 
@@ -41,8 +42,9 @@ It drives the page through the lead skill's toolkit and works on both renderers,
 on a bundled React page. It hides the subject, renders a gray ball of reflectance 0.18, and turns
 the lights on one by one. Set `TJ_HOME` if the lead skill is elsewhere.
 
-**Exit code 2** means a brand color that is off, a console error or stripes. Everything else is in
-`findings`: empty that list or explain each line. `--strict` makes them fail too.
+**Exit code 2** means a brand color that is off, a console error, stripes, or a shadow that could
+not be measured. Everything else is in `findings`: empty that list or explain each line. `--strict`
+makes them fail too.
 
 | Field                                     | Meaning                                                                  | Aim                                                                           |
 | ----------------------------------------- | ------------------------------------------------------------------------ | ----------------------------------------------------------------------------- |

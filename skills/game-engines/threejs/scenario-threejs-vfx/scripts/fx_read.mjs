@@ -25,7 +25,7 @@ async function judge([maskUrl, bareUrl, fullUrl, min]) {
   const mean = (F, s) => s.reduce((t, i) => t + F[i], 0) / s.length, dE = (q, [a, o]) => Math.hypot(...q.map((F) => mean(F, a) - mean(F, o)));
   let seen = 0, kept = 0; for (const p of pts) if (dE(bare, p) >= min) { seen++; if (dE(full, p) >= min) kept++; }
   let n = 0, sum = 0, white = 0, over = 0, burnt = 0; for (let i = 0; i < m.length; i++) { if (m[i] && full[0][i] > 97) burnt++; const d = Math.hypot(...full.map((F, c) => F[i] - bare[c][i])); if (d < 6) continue; n++; sum += d; if (full[0][i] > 97) white++; if (m[i]) over++; }
-  return { outline: pts.length, bare: pts.length ? seen / pts.length : 0, kept: seen ? kept / seen : 1, covers: area ? over / area : 0, burnt: area ? burnt / area : 0, screen: n / m.length, contrast: n ? sum / n : 0, white: n ? white / n : 0 };
+  return { outline: pts.length, seen, bare: pts.length ? seen / pts.length : 0, kept: seen ? kept / seen : 0, covers: area ? over / area : 0, burnt: area ? burnt / area : 0, screen: n / m.length, contrast: n ? sum / n : 0, white: n ? white / n : 0 };
 }
 let code = 0;
 try {
@@ -39,7 +39,9 @@ try {
     if (out) { fs.mkdirSync(out, { recursive: true }); for (const [k, u] of Object.entries({ mask, bare, full })) { const f = path.join(out, `${event || 't'}_${dt}_${k}.png`); if (!fs.existsSync(f)) fs.writeFileSync(f, Buffer.from(u.split(',')[1], 'base64')); } } }
   const pc = (v) => (v * 100).toFixed(0).padStart(4) + '%', fail = []; console.log('   time  kept  covers  burnt  screen  contrast  white' + (rows[0].layers ? '  layers mean/worst' : ''));
   for (const r of rows) console.log(r.at.toFixed(3).padStart(7), pc(r.kept), ' ' + pc(r.covers), ' ' + pc(r.burnt), ' ' + pc(r.screen), r.contrast.toFixed(0).padStart(8), ' ' + pc(r.white), r.layers ? `   ${r.layers.mean} / ${r.layers.max}` : '');
-  if (rows.every((r) => r.outline < 20)) throw new Error('the target was not found in the mask: is it on screen, and does fx.mask() draw it in white?');
+  const at = (l) => l.map((r) => r.at).join(', ') + ' s', lost = rows.filter((r) => r.outline < 20), blank = rows.filter((r) => r.outline >= 20 && r.seen < 20); // a time without a measure is an error, never a pass
+  if (lost.length) throw new Error(`the target was not found in the mask at ${at(lost)}: is it on screen, and does fx.mask() draw it in white?`);
+  if (blank.length) throw new Error(`without any effect the target does not separate from the set at ${at(blank)}, so nothing can be compared. Fix the light or the set first`);
   if (rows[0].bare < .6) console.log(`note: without any effect only ${pc(rows[0].bare).trim()} of the outline separates from the set. Fix the light or the set first`);
   let from = null; for (const r of rows) { if (r.kept < .5) { from ??= r.at; if (r.at - from > .05) { fail.push(`under 50% from ${from} to ${r.at} s`); from = 1e9; } } else from = null; if (event && r.at >= .1 && r.kept < .7) fail.push(`${pc(r.kept).trim()} at +${r.at} s, 70% wanted`); }
   if (pg.log.errors.length) fail.push('page error: ' + pg.log.errors[0].slice(0, 160)); console.log(fail.length ? 'FAIL ' + [...new Set(fail)].join('; ') : 'PASS'); code = fail.length ? 1 : 0;

@@ -88,7 +88,7 @@ different, just before it is drawn.
 // shelf.js
 import * as THREE from 'three';
 import { createSlotViews, turntable } from './slot_views.js';
-import { ease } from './scroll_stage.js';
+import { aim, ease } from './scroll_stage.js';
 import { createSubject } from './subject.js'; // yours: { scene, pose({ lid }), setWood(id) }
 
 const $ = (q) => document.querySelector(q), REST = { az: -24, el: 47, dist: .95, at: [-.008, .024, 0], fov: 11.6, lid: 0 };
@@ -97,7 +97,7 @@ renderer.toneMapping = THREE.NeutralToneMapping; renderer.shadowMap.enabled = tr
 const { scene, pose, setWood } = await createSubject(renderer); await renderer.compileAsync(scene, camera);
 
 const NAMES = { walnut: 'Walnut', pear: 'Pear', ash: 'Black ash' }, views = Object.keys(NAMES).map((id) => ({ id, slot: null, key: { ...REST } }));
-const query = () => { const id = new URLSearchParams(location.search).get('box'); return NAMES[id] ? id : null; }; // an address is input: check it
+const query = () => { const id = new URLSearchParams(location.search).get('box'); return Object.hasOwn(NAMES, id) ? id : null; }; // an address is input: check it
 let open = query(), lid = 0, lidTo = 0, posed = null;
 function prepare(view, key) { setWood(view.id); if (posed !== key.lid) { posed = key.lid; pose({ lid: ease(key.lid) }); renderer.shadowMap.needsUpdate = true; } }
 
@@ -214,8 +214,24 @@ const ray = new THREE.Raycaster(), hidden = (at) => { const d = at.clone().sub(c
 - Price, stock and what can be combined come from the server. The page never invents them.
 - When the visitor changes the product inside a scroll page, the change is part of the state
   everywhere: the hero shows their choice too.
-- One picture per choice is enough for a list or a phone with no WebGL. Make them with
-  `web.mjs stills page.html?wood=pear`.
+- One picture per choice is enough for a list or a phone with no WebGL. On a page with
+  `createScrollStage`, make them with `web.mjs stills page.html?wood=pear`. The shelf has no
+  sections, so it takes its own:
+
+```js
+// at the end of shelf.js: SHELF.still('pear') gives a transparent square, 1.6 times the slot like .still in style.css
+SHELF.still = (id, size = 700) => {
+  const view = views.find((v) => v.id === id), q = size / 1.6; renderer.setScissorTest(false); renderer.setPixelRatio(1); renderer.setSize(size, size, false);
+  aim(camera, view.key, { cx: size / 2, cy: size / 2, w: q, h: q }, size, size); prepare(view, view.key); renderer.clear(); renderer.render(scene, camera);
+  const done = new Promise((ok) => canvas.toBlob(ok, 'image/webp', .86)); stage.measure(); return done; // toBlob reads the pixels before the next draw
+};
+```
+
+Then in the console of the page, on the list, one download for each view:
+
+```js
+for (const id of ['walnut', 'pear', 'ash']) Object.assign(document.createElement('a'), { href: URL.createObjectURL(await SHELF.still(id)), download: `${id}.webp` }).click();
+```
 
 ## 5. Colors that stay true
 
@@ -267,8 +283,9 @@ paint.
 
 ## 8. In the visitor's room
 
-Ask whether it is wanted before building, because it determines the asset. The system viewer of the
-phone opens a file. The page, its light and its shaders stay behind.
+Ask whether it is wanted before building, because it determines the asset. With nobody to ask and
+nothing in the request, leave it out and say so in the report. The system viewer of the phone opens
+a file. The page, its light and its shaders stay behind.
 
 |      | iPhone, Quick Look                                             | Android, Scene Viewer                                                       |
 | ---- | -------------------------------------------------------------- | --------------------------------------------------------------------------- |

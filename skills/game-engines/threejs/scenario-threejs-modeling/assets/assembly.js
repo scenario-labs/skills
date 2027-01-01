@@ -93,8 +93,12 @@ export class Assembly {
     const root = new Group(), node = new Map(); root.name = 'assembly'; for (const j of this.joints.values()) { const g = new Group(), o = j.parent ? this.joints.get(j.parent).origin : new Vector3(); g.name = j.name; g.position.copy(j.origin).sub(o); g.userData = { type: j.type, axis: j.axis.toArray(), limits: j.limits }; (j.parent ? node.get(j.parent) : root).add(g); node.set(j.name, g); }
     for (const p of this.parts) p.at.forEach((m, i) => { const q = new Mesh(p.geometry, p.exportMaterial || new THREE.MeshStandardMaterial()), o = p.joint ? this.joints.get(p.joint).origin : new Vector3(); q.name = p.at.length > 1 ? `${p.name} ${i + 1}` : p.name; new Matrix4().makeTranslation(-o.x, -o.y, -o.z).multiply(m).decompose(q.position, q.quaternion, q.scale); (p.joint ? node.get(p.joint) : root).add(q); }); return root;
   }
-  // What the checks read: one entry per physical part
-  list() { return this.parts.flatMap((p) => p.at.map((m, i) => ({ name: p.at.length > 1 ? `${p.name} ${i + 1}` : p.name, geometry: p.geometry, rest: m, joint: p.joint, axis: p.joint ? this.joints.get(p.joint) : null, soft: p.soft, clear: p.clear || p.glass, side: 'front' }))); }
+  // What the checks read: one entry per physical part. matrix and axis: where it stands now in the world, with the pose, the opening and the place of the root. rest: where it was modeled. list( 0 ): as if the machine were shut
+  list(open = this.open) {
+    const was = this.open; this.open = open; this.root?.updateWorldMatrix(true, false);
+    const out = this.parts.flatMap((p) => p.at.map((rest, i) => { const matrix = this.matrixOf(p, i), j = this.joints.get(p.joint); if (this.root) matrix.premultiply(this.root.matrixWorld); const D = j && matrix.clone().multiply(rest.clone().invert()); /* what moved the part moved its axis */ return { name: p.at.length > 1 ? `${p.name} ${i + 1}` : p.name, geometry: p.geometry, matrix, rest, joint: p.joint, axis: j ? { type: j.type, origin: j.origin.clone().applyMatrix4(D), axis: j.axis.clone().transformDirection(D) } : null, soft: p.soft, clear: p.clear || p.glass, side: 'front' }; }));
+    this.open = was; return out;
+  }
   // The whole motion as matrices, for the collision check: poses( 60, ( t, a ) => a.setPose( { hinge: t * 110 } ) ). The first pose must be the rest pose.
   poses(steps, drive) { const was = { ...this.values }, out = []; for (let s = 0; s <= steps; s++) { drive(s / steps, this); out.push({ t: s / steps, matrices: this.parts.flatMap((p) => p.at.map((m) => (p.joint ? this.joints.get(p.joint).matrix.clone().multiply(m) : m.clone()))) }); } Object.assign(this.values, was); this.setPose(); return out; }
   count() { return this.parts.reduce((s, p) => s + p.at.length, 0); }

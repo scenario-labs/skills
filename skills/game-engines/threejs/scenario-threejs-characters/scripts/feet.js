@@ -187,10 +187,12 @@ export function plantFeet(
     const fixed = raw.map((f, i) => {
       const r = f[s],
         yawed = V().subVectors(r.ball, r.heel).setY(0).normalize(),
-        restFwd = V()
-          .subVectors(rig.rest.p[s + 'Toe'] || rig.rest.p[s + 'Foot'], rig.rest.p[s + 'Foot'])
-          .setY(0)
-          .normalize(),
+        restFwd = rig.rest.p[s + 'Toe']
+          ? V()
+              .subVectors(rig.rest.p[s + 'Toe'], rig.rest.p[s + 'Foot'])
+              .setY(0)
+              .normalize()
+          : V().set(0, 0, 1).applyQuaternion(rig.facing()), // no toe bone: the way the character faces, as in soles()
         level = Q()
           .setFromUnitVectors(restFwd, yawed)
           .multiply(rig.rest.q[s + 'Foot']),
@@ -479,7 +481,8 @@ export class Feet {
   }
   // after a teleport, a cut or a seek
   reset() {
-    for (const f of this.f) Object.assign(f, { on: false, hold: false, step: null, age: 9, last: null, out: null, outQ: null, g: null });
+    for (const f of this.f)
+      Object.assign(f, { on: false, stood: false, hold: false, step: null, age: 9, last: null, out: null, outQ: null, g: null });
     this.drop = 0;
     this.shift = V();
     this.rest = 9;

@@ -41,8 +41,10 @@ export async function measureHere({ renderer, scene, camera, frame, resize = nul
     for (let i = 0; i < n; i++) { spent = 0; newFrame(renderer); const a = now(); frame(now()); cpu.push(now() - a); inRender.push(spent); await gpuDone(renderer); if (i % 5 === 4) await wait(); }
     const full = await sustained(renderer, frame, n);
     size(dpr / 2); await wait(200); const small = await sustained(renderer, frame, n); size(dpr); await wait(200);
-    const old = new Map(); scene.traverse((o) => { if (o.geometry && !old.has(o.geometry)) old.set(o.geometry, { ...o.geometry.drawRange }); });
-    old.forEach((_, g) => g.setDrawRange(0, 3)); const calls = await sustained(renderer, frame, n); old.forEach((d, g) => g.setDrawRange(d.start, d.count));
+    const old = new Map(); scene.traverse(({ geometry: g }) => { if (g && !old.has(g)) old.set(g, { ...g.drawRange, groups: g.groups.map((x) => [x, x.start, x.count]) }); });
+    // same draws, one triangle each: with several materials, every group that was drawn keeps its own draw
+    const single = (on) => old.forEach((r, g) => { for (const [x, start, count] of r.groups) { const drawn = Math.min(start + count, r.start + r.count) >= Math.max(start, r.start); x.start = !on ? start : drawn ? 0 : Infinity; x.count = on ? 3 : count; } g.setDrawRange(on ? 0 : r.start, on ? 3 : r.count); });
+    single(true); const calls = await sustained(renderer, frame, n); single(false);
     let plain = null; if (unlit) { const was = scene.overrideMaterial; scene.overrideMaterial = unlit; one(); await gpuDone(renderer); plain = await sustained(renderer, frame, n); scene.overrideMaterial = was; one(); await gpuDone(renderer); }
     const main = at(cpu, 0.5), draw = at(inRender, 0.5);
     Object.assign(out, { sustainedMs: r1(full.best), sustainedTries: full.tries, busyDevice: full.busy, cpuMs: r1(main), renderMs: r1(draw), ownCodeMs: r1(Math.max(0, main - draw)), halfResolutionMs: r1(small.best), oneTriangleMs: r1(calls.best), unlitMs: plain && r1(plain.best) });
@@ -72,9 +74,10 @@ export function hold(frame, renderer, minutes = 5, show = () => {}) {
 export function perfPanel(page) {
   const box = document.createElement('div'); box.style.cssText = 'position:fixed;left:8px;right:8px;bottom:8px;max-height:60vh;overflow:auto;z-index:99999;padding:12px;border-radius:10px;background:#fff;color:#111;font:14px/1.45 ui-monospace,monospace;white-space:pre-wrap;box-shadow:0 2px 18px #0006';
   const text = document.createElement('div'), bar = document.createElement('div'); let last = null; text.textContent = 'Ready. Close other tabs, unplug the phone, then measure.';
-  const button = (label, f) => { const b = document.createElement('button'); b.textContent = label; b.style.cssText = 'font:600 15px system-ui;padding:10px 14px;margin:8px 8px 0 0;border:1px solid #888;border-radius:8px;background:#f2f2f2;color:#111'; b.onclick = f; bar.append(b); };
+  const button = (label, f) => { const b = document.createElement('button'); b.textContent = label; b.style.cssText = 'font:600 15px system-ui;padding:10px 14px;margin:8px 8px 0 0;border:1px solid #888;border-radius:8px;background:#f2f2f2;color:#111'; b.onclick = f; bar.append(b); return b; };
   const show = (o) => { last = o; text.textContent = JSON.stringify(o, null, 1); console.log('PERF ' + JSON.stringify(o)); window.__PERF = o; };
-  const run = async (f) => { page.renderer.setAnimationLoop(null); text.textContent = 'Measuring. Do not touch the screen.'; await wait(300); try { show(await f()); } catch (e) { show({ error: String(e) }); } page.renderer.setAnimationLoop(page.frame); };
-  button('Measure', () => run(() => measureHere(page))); button('Hold 5 min', () => run(() => hold(page.frame, page.renderer, 5, (rows) => { text.textContent = JSON.stringify(rows.slice(-6), null, 1); })));
+  // one run at a time: a second one would take the animation loop of the first, which would then never end
+  const run = async (f) => { runs.forEach((b) => { b.disabled = true; }); try { page.renderer.setAnimationLoop(null); text.textContent = 'Measuring. Do not touch the screen.'; await wait(300); show(await f()); } catch (e) { show({ error: String(e) }); } finally { page.renderer.setAnimationLoop(page.frame); runs.forEach((b) => { b.disabled = false; }); } };
+  const runs = [button('Measure', () => run(() => measureHere(page))), button('Hold 5 min', () => run(() => hold(page.frame, page.renderer, 5, (rows) => { text.textContent = JSON.stringify(rows.slice(-6), null, 1); })))];
   button('Copy', () => navigator.clipboard && navigator.clipboard.writeText(JSON.stringify(last))); box.append(text, bar); document.body.append(box);
 }

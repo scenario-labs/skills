@@ -1,9 +1,10 @@
 #!/usr/bin/env node
 // Level of a game from a GLB: colliders and marks by name, written to the JSON that the simulation reads. No dependency.
-// node level_json.mjs level.glb [level.json]     exit code 1 when something would be wrong without a message
+// node level_json.mjs level.glb [level.json] [--force]     exit code 1 when something would be wrong without a message. --force replaces a file that is already there
 // COL_box_*  COL_ball_*  COL_cylinder_*  COL_hull_*  COL_mesh_*   colliders. "oneway" in the name: solid only from above. "nocam": the camera ignores it
 // MARK_spawn  MARK_patrol_01  MARK_goal ...                      places: an empty, front along +Z of the GLB
 import fs from 'node:fs';
+import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 
 const ARRAY = { 5120: ['Int8', 1], 5121: ['Uint8', 1], 5122: ['Int16', 2], 5123: ['Uint16', 2], 5125: ['Uint32', 4], 5126: ['Float32', 4] };
@@ -81,7 +82,7 @@ export function level(file) {
     errors = [],
     warnings = [],
     solids = [],
-    marks = {},
+    marks = Object.create(null), // names come from the file: MARK_constructor is a name like any other
     world = [];
   const go = (i, m) => {
     world[i] = mul(m, local(N[i]));
@@ -94,7 +95,7 @@ export function level(file) {
     const name = n.name || '',
       m = world[i];
     if (/^MARK_/i.test(name)) {
-      const kind = name.slice(5).replace(/[ ._-]*\d+([ ._-]*\d+)*$/, '');
+      const kind = name.slice(5).replace(/(?<![ ._\d-])[ ._\d-]*\d$/, '');
       (marks[kind] ??= []).push({ name, x: round(m[12]), y: round(m[13]), z: round(m[14]), heading: round(Math.atan2(m[8], m[10])) });
       return;
     }
@@ -174,10 +175,12 @@ export function level(file) {
   return { level: { solids, marks }, errors, warnings };
 }
 
-if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
-  const [file, out = file?.replace(/\.glb$/i, '.json')] = process.argv.slice(2);
-  if (!file) {
-    console.error('usage: node level_json.mjs level.glb [level.json]');
+if (process.argv[1] && import.meta.url === pathToFileURL(fs.realpathSync(process.argv[1])).href) {
+  const args = process.argv.slice(2),
+    force = args.includes('--force'),
+    [file, out = file?.replace(/(\.glb)?$/i, '.json')] = args.filter((a) => a !== '--force');
+  if (!file || path.resolve(out) === path.resolve(file)) {
+    console.error('usage: node level_json.mjs level.glb [level.json] [--force]');
     process.exit(2);
   }
   const { level: data, errors, warnings } = level(file);
@@ -191,6 +194,12 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
       .join(', ') || 'none';
   console.log(`colliders: ${list(count)}\nmarks: ${list(Object.fromEntries(Object.entries(data.marks).map(([k, a]) => [k, a.length])))}`);
   if (errors.length) process.exit(1);
-  fs.writeFileSync(out, JSON.stringify(data));
+  try {
+    fs.writeFileSync(out, JSON.stringify(data), { flag: force ? 'w' : 'wx' });
+  } catch (e) {
+    if (e.code !== 'EEXIST') throw e;
+    console.log(`ERROR    ${out} is already there and was not changed. Add --force to replace it, or give another name`);
+    process.exit(1);
+  }
   console.log(`${out}: ${(fs.statSync(out).size / 1024).toFixed(0)} KB`);
 }

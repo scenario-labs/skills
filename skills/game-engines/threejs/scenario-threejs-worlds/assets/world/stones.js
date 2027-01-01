@@ -61,16 +61,18 @@ export function makeStones(land, material, { clusters = [], scatter = 0, area = 
   );
   const fr = new T.Frustum(),
     pm = new T.Matrix4(),
-    sp = new T.Sphere();
+    sp = new T.Sphere(),
+    lens = new T.Vector3();
   const moved = watch();
   g.update = (cam) => {
     if (!moved(cam)) return;
     pm.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse);
     fr.setFromProjectionMatrix(pm, cam.coordinateSystem, cam.reversedDepth);
+    cam.getWorldPosition(lens);
     L.forEach((list, v) => {
       const n = [0, 0, 0];
       for (const q of list) {
-        const d = q.p.distanceTo(cam.position);
+        const d = q.p.distanceTo(lens);
         sp.center.copy(q.p);
         sp.radius = q.s * 1.5 + (d < 60 ? 4 : 0);
         if (d > 420 * q.s + 30 || !fr.intersectsSphere(sp)) continue;

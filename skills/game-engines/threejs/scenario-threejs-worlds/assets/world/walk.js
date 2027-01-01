@@ -118,7 +118,8 @@ export class Walker {
 }
 // a walk along a line, as a pure function of time: the same second gives the same picture. look: [{ s, at: [x, y, z] }], what the walker looks at after s meters
 export function stroll(land, points, { from = 0, speed = STRIDE, look = [], ahead = 7 } = {}) {
-  const L = [0];
+  const L = [0],
+    SOFT = 0.8; // corners are rounded over this many meters each side, so the last point is reached that much later
   for (let i = 1; i < points.length; i++) L.push(L[i - 1] + Math.hypot(points[i][0] - points[i - 1][0], points[i][1] - points[i - 1][1]));
   const total = L.at(-1),
     at = (s) => {
@@ -139,21 +140,26 @@ export function stroll(land, points, { from = 0, speed = STRIDE, look = [], ahea
       return [x / 9, z / 9];
     },
     A = new T.Vector3(),
-    B = new T.Vector3();
+    B = new T.Vector3(),
+    left = Math.max(0, total + SOFT - from) / speed, // seconds at full speed. The first 1.5 s gain speed and cost 0.75 s
+    [ex, ez] = at(total),
+    [bx, bz] = at(total - 1),
+    el = Math.hypot(ex - bx, ez - bz) || 1;
   return {
     total,
-    duration: total / speed,
+    duration: left < 0.75 ? Math.sqrt(3 * left) : left + 0.75, // the walker then stands on the last point
     pose(cam, t) {
       const ease = Math.min(1, t / 1.5),
         s = from + speed * (t < 1.5 ? (t * t) / 3 : t - 0.75),
-        [x, z] = soft(s, 0.8),
-        [ax, az] = soft(s + ahead, 3);
+        [x, z] = soft(s, SOFT),
+        [ax, az] = soft(s + ahead, 3),
+        near = Math.max(0, 1 - Math.hypot(ax - x, az - z)) / el; // at the end of the line the point ahead comes under the feet: keep it one meter in front
       let y = 0;
       for (let k = -3; k <= 3; k++) {
-        const [a, b] = soft(s + k * 0.12, 0.8);
+        const [a, b] = soft(s + k * 0.12, SOFT);
         y += land.heightAt(a, b) / 7;
       }
-      A.set(ax, y + EYE * 0.92 + (land.heightAt(ax, az) - y) * 0.6, az);
+      A.set(ax + (ex - bx) * near, y + EYE * 0.92 + (land.heightAt(ax, az) - y) * 0.6, az + (ez - bz) * near);
       let w = 0;
       for (let i = 0; i < look.length; i++) {
         const q = look[i],

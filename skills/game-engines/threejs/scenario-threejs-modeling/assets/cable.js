@@ -23,8 +23,10 @@ export class Cable {
       for (let i = 0; i <= M; i++) { const t = i / M, u = 1 - t, u2 = u * u, t2 = t * t, c = [u2 * u2 * u, 5 * u2 * u2 * t, 10 * u2 * u * t2, 10 * u2 * t2 * t, 5 * u * t2 * t2, t2 * t2 * t], k = i * 4; for (let j = 0; j < 3; j++) F[k + j] = c[0] * K[j] + c[1] * K[3 + j] + c[2] * K[6 + j] + c[3] * K[9 + j] + c[4] * K[12 + j] + c[5] * K[15 + j]; if (i) sum += Math.hypot(F[k] - F[k - 4], F[k + 1] - F[k - 3], F[k + 2] - F[k - 2]); F[k + 3] = sum; }
       return sum;
     };
-    let [lo, hi] = curve(0) > L ? [-1, 0] : [0, 3]; for (let i = 0; i < 26; i++) { const q = (lo + hi) / 2; if (curve(q) > L) hi = q; else lo = q; } const all = curve(lo);
-    for (let i = 0, k = 0; i <= this.steps; i++) { const s = (all * i) / this.steps; while (k < M - 1 && F[k * 4 + 7] < s) k++; const o = k * 4, t = Math.min(1, (s - F[o + 3]) / (F[o + 7] - F[o + 3] || 1)); for (let j = 0; j < 3; j++) P[i * 3 + j] = F[o + j] + (F[o + 4 + j] - F[o + j]) * t; } // rings at equal steps: the pattern does not slide
+    const lay = (q) => { // the rings on that curve, at equal steps: the pattern does not slide. The length is measured on the rings: they cut the corner of a tight bend
+      const all = curve(q); let sum = 0; for (let i = 0, k = 0; i <= this.steps; i++) { const s = (all * i) / this.steps; while (k < M - 1 && F[k * 4 + 7] < s) k++; const o = k * 4, t = Math.min(1, (s - F[o + 3]) / (F[o + 7] - F[o + 3] || 1)); for (let j = 0; j < 3; j++) P[i * 3 + j] = F[o + j] + (F[o + 4 + j] - F[o + j]) * t; if (i) sum += Math.hypot(P[i * 3] - P[i * 3 - 3], P[i * 3 + 1] - P[i * 3 - 2], P[i * 3 + 2] - P[i * 3 - 1]); } return sum;
+    };
+    let [lo, hi] = lay(0) > L ? [-1, 0] : [0, 3]; for (let i = 0; i < 26; i++) { const q = (lo + hi) / 2; if (lay(q) > L) hi = q; else lo = q; } lay(lo);
     this.bend = Infinity; for (let i = 1; i < this.steps; i++) { T.fromArray(P, i * 3); A.fromArray(P, i * 3 - 3).sub(T).negate(); B.fromArray(P, i * 3 + 3).sub(T); const f = A.angleTo(B); if (f > 1e-6) this.bend = Math.min(this.bend, L / this.steps / f); }
     this.skin(); return this;
   }

@@ -1014,6 +1014,7 @@ export class Forest {
     const fr = (this.fr ??= new T.Frustum()),
       pm = (this.pm ??= new T.Matrix4()),
       sp = (this.sp ??= new T.Sphere()),
+      eye = cam.getWorldPosition((this.at ??= new T.Vector3())),
       L = this.levels,
       w = (d) => d * 0.06,
       FA = this.far.geometry.attributes;
@@ -1026,7 +1027,7 @@ export class Forest {
         c = [0, 0, 0],
         real = s.real.map(() => 0);
       for (const t of s.spots) {
-        const d = Math.hypot(t.x - cam.position.x, t.y - cam.position.y, t.z - cam.position.z),
+        const d = Math.hypot(t.x - eye.x, t.y - eye.y, t.z - eye.z),
           H = s.k.H * t.s;
         sp.center.set(t.x, t.y + H * 0.5, t.z);
         sp.radius = H * 0.56 + (d < L[2] ? H * 0.9 : 0);
@@ -1054,7 +1055,7 @@ export class Forest {
                 .multiplyScalar(t.s)
                 .applyAxisAngle(UP, t.yaw)
                 .add(t);
-              if (this.v.distanceTo(cam.position) > this.lens * 1.13) continue;
+              if (this.v.distanceTo(eye) > this.lens * 1.13) continue;
               const p = o.clone().addScaledVector(dir, b.len),
                 day = s.k.day?.(p) ?? clamp(0.16 + (0.62 * b.len) / Math.max(0.4, s.k.H * s.k.sp.spread * 0.9) + 0.34 * b.t ** 1.5);
               A.m0.setXYZW(i, o.x, o.y, o.z, b.t);

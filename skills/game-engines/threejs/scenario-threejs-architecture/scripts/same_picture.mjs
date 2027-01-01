@@ -28,8 +28,14 @@ const libFile = process.env.TJ_LIB || path.join(import.meta.dirname, '../../scen
 if (!fs.existsSync(libFile)) { console.error(`toolkit not found at ${libFile}: install scenario-threejs-expert beside this skill, or set TJ_LIB`); process.exit(1); }
 const L = await import(pathToFileURL(libFile).href);
 
+const stop = (why) => { console.error(why); process.exit(1); }; // before any picture: a gate must not pass on what it cannot read
+const num = (k, d, hi) => { const v = opt[k] === undefined ? d : opt[k].trim() ? Number(opt[k]) : NaN; if (!(v >= 0 && v <= hi)) stop(`--${k} "${opt[k]}" is not a number from 0 to ${hi}`); return v; };
 const pairs = (l) => Object.fromEntries(l.map((p) => [p.slice(0, p.indexOf('=')), p.slice(p.indexOf('=') + 1)])), n = (v, d) => (v === undefined ? d : Number(v));
-const size = opt.size ? { width: +opt.size.split('x')[0], height: +opt.size.split('x')[1] } : undefined, tol = n(opt.tol, 2), max = n(opt.max, 0), times = (opt.at || '0').split(',').map(Number), clicks = (opt.click || '').split(';').map((c) => c.trim()).filter(Boolean);
+const size = opt.size ? { width: +opt.size.split('x')[0], height: +opt.size.split('x')[1] } : undefined, tol = num('tol', 2, 255), max = num('max', 0, 1), times = (opt.at || '0').split(',').map(Number), clicks = (opt.click || '').split(';').map((c) => c.trim()).filter(Boolean);
+if (!times.every(Number.isFinite)) stop(`--at "${opt.at}" is not a list of seconds`);
+let views = { app: null }; try { if (opt.cameras) views = JSON.parse(fs.readFileSync(opt.cameras, 'utf8')); } catch (e) { stop(`${opt.cameras}: ${e.message}`); }
+if (!Object.keys(views).length) stop(`${opt.cameras} names no camera`);
+for (const v of Object.keys(views)) if (/[\\/]/.test(v)) stop(`camera "${v}": a name becomes a file name, so no slash in it`);
 const free = (d) => { let o = d, i = 2; while (fs.existsSync(o)) o = `${d}-${i++}`; fs.mkdirSync(o, { recursive: true }); return o; }, out = free(path.resolve(opt.out));
 
 async function launch() {
@@ -45,12 +51,15 @@ async function settled(b, pg) {
 }
 
 async function shoot(b, what, dir, params) {
-  if (fs.existsSync(path.join(what, 'frozen.json'))) return { dir: what, ...JSON.parse(fs.readFileSync(path.join(what, 'frozen.json'), 'utf8')) };
+  if (fs.existsSync(path.join(what, 'frozen.json'))) {
+    const old = JSON.parse(fs.readFileSync(path.join(what, 'frozen.json'), 'utf8')); if (!old.shots?.length) throw new Error(`${what} holds no picture: freeze it again`);
+    if (old.shots.some((s) => path.basename(s.file) !== s.file)) throw new Error(`${what}/frozen.json names a file outside its folder`); return { dir: what, ...old };
+  }
   fs.mkdirSync(dir, { recursive: true }); const t = await L.target(what, { root: opt.root }), pg = await L.openPage(b, t.url, { hold: true, seed: n(opt.seed, 1), size, backend: opt.backend || 'auto', params });
   try {
     const st = await L.ready(pg), rec = { page: what, backend: st.backend, ready: st.how, shots: [], problems: [] };
     if (st.how === 'timeout' || st.how === 'rejected') throw new Error(`${what} never became ready: ${st.readyError || pg.log.errors[0] || pg.log.failed[0] || 'no draw call'}`);
-    const views = opt.cameras ? JSON.parse(fs.readFileSync(opt.cameras, 'utf8')) : { app: null }; let now = 0;
+    let now = 0;
     for (const c of clicks) {
       const [x, y] = c.split(',').map(Number);
       if (Number.isFinite(x) && Number.isFinite(y)) { await pg.page.mouse.move(x, y); await pg.page.evaluate(() => window.__TJ.step(2)); await pg.page.mouse.click(x, y); } else await pg.page.click(c, { timeout: 5000 });
@@ -79,7 +88,7 @@ async function pixels(b, one, two, tol, file) {
     if (A.width !== B.width || A.height !== B.height) return { error: `sizes differ: ${A.width}x${A.height} and ${B.width}x${B.height}` };
     const w = A.width, h = A.height, c = document.getElementById('c'); c.width = w; c.height = h; const x = c.getContext('2d'), im = x.createImageData(w, h); let mx = 0, bad = 0, sum = 0, x0 = w, y0 = h, x1 = -1, y1 = -1;
     for (let i = 0; i < A.data.length; i += 4) { let e = 0; for (let j = 0; j < 3; j++) { const d = Math.abs(A.data[i + j] - B.data[i + j]); im.data[i + j] = Math.min(255, d * 8); if (d > e) e = d; } im.data[i + 3] = 255; sum += e; if (e > mx) mx = e; if (e > tol) { bad++; const p = i / 4, X = p % w, Y = (p / w) | 0; x0 = Math.min(x0, X); x1 = Math.max(x1, X); y0 = Math.min(y0, Y); y1 = Math.max(y1, Y); } }
-    x.putImageData(im, 0, 0); return { maxLevel: mx, meanLevel: +(sum / (w * h)).toFixed(3), changedPixels: bad, changedShare: +(bad / (w * h)).toFixed(7), ...(bad ? { where: [x0, y0, x1, y1] } : {}) };
+    x.putImageData(im, 0, 0); return { maxLevel: mx, meanLevel: +(sum / (w * h)).toFixed(3), changedPixels: bad, changedShare: bad / (w * h), ...(bad ? { where: [x0, y0, x1, y1] } : {}) };
   }, [one.toString('base64'), two.toString('base64'), tol]);
   if (file && r.changedPixels) { await pad.locator('#c').screenshot({ path: file }); r.map = file; }
   return r;
@@ -93,7 +102,7 @@ try {
     const A = await shoot(b, pos[0], path.join(out, 'before'), common), B = await shoot(b, pos[1], path.join(out, 'after'), { ...common, ...pairs(opt['param-after']) }), res = { before: { page: pos[0], backend: A.backend, geometries: A.geometries, textures: A.textures, external: A.external }, after: { page: pos[1], backend: B.backend, geometries: B.geometries, textures: B.textures, external: B.external }, shots: [] }, bad = [...B.problems];
     for (const s of A.shots) {
       const o = B.shots.find((q) => q.file === s.file); if (!o) { bad.push(`${s.file}: missing after the change`); continue; }
-      const d = await pixels(b, fs.readFileSync(path.join(A.dir, s.file)), fs.readFileSync(path.join(B.dir, s.file)), tol, path.join(out, `diff_${s.file}`)), row = { shot: s.file.replace('.png', ''), ...d, drawCalls: [s.drawCalls, o.drawCalls], triangles: [s.triangles, o.triangles] }; res.shots.push(row);
+      const d = await pixels(b, fs.readFileSync(path.join(A.dir, s.file)), fs.readFileSync(path.join(B.dir, s.file)), tol, path.join(out, `diff_${s.file}`)), row = { shot: s.file.replace('.png', ''), ...d, ...(d.error ? {} : { changedShare: +d.changedShare.toPrecision(4) }), drawCalls: [s.drawCalls, o.drawCalls], triangles: [s.triangles, o.triangles] }; res.shots.push(row);
       if (d.error || d.changedShare > max) bad.push(`${row.shot}: ${d.error || `${d.changedPixels} pixels differ by more than ${tol} levels (${+(d.changedShare * 100).toFixed(4)}%), largest ${d.maxLevel}`}`);
     }
     res.worst = { maxLevel: Math.max(...res.shots.map((s) => s.maxLevel ?? 255)), changedShare: Math.max(...res.shots.map((s) => s.changedShare ?? 1)) }; res.gate = { pass: !bad.length, failed: bad }; fs.writeFileSync(path.join(out, 'result.json'), JSON.stringify(res, null, 1)); console.log(JSON.stringify(res, null, 1)); code = bad.length ? 2 : 0;

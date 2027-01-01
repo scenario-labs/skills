@@ -48,18 +48,21 @@ light kept at 0 because a material reads its shadow, below.
 
 `zones` are `Box3`, front to back. Each object is on layer zone + 1. The picture stays the same as
 long as every zone box holds its objects. The module sorts point lights with a finite `distance`. A
-lamp without one, the sun, the sky light and the spots are given to every zone, at full price.
+lamp without one, the sun, the sky light and the spots are given to every zone, at full price. The
+place of a lamp is read once: name the lamps that travel with `moves`, and they are given to every
+zone too. Lit transparent things stay on layer 0: the last pass gets the lamps that reach them.
 
 ```js
 // light-zones.js: WebGLRenderer computes every light in every lit pixel. A lane or a corridor is drawn zone by zone, each zone
 // with the lights that reach it, so the picture stays the same. Every point light needs a finite `distance`.
 // Layers: 1 to 30 = zones (set them on your objects), 0 = the rest, drawn last: sky, transparent things. 31 stays empty.
 // Every other light (sun, sky light, spots, a point light without a range) is given to all zones. Any background is kept.
-export function lightZones(THREE, { scene, zones, margin = 0.7 }) {
+// Places are read once, here. moves: (light) => true for a lamp that travels: it is given to all zones too.
+export function lightZones(THREE, { scene, zones, margin = 0.7, moves = () => false }) {
   const lights = [], everywhere = [], p = new THREE.Vector3(), view = new THREE.Frustum(), p4 = new THREE.Matrix4(); let most = 0;
   const roomy = zones.map((box) => box.clone().expandByScalar(margin));                            // what sticks out of its box is still drawn
   scene.updateMatrixWorld(true);
-  scene.traverse((o) => { if (o.isLight) (o.isPointLight && o.distance > 0 ? lights : everywhere).push(o); });
+  scene.traverse((o) => { if (o.isLight) (o.isPointLight && o.distance > 0 && !moves(o) ? lights : everywhere).push(o); });
   const reach = zones.map((box) => lights.filter((l) => box.distanceToPoint(p.setFromMatrixPosition(l.matrixWorld)) < l.distance + margin));
   reach.forEach((list) => { most = Math.max(most, list.length); });
   lights.forEach((l) => l.layers.disableAll());
@@ -67,11 +70,14 @@ export function lightZones(THREE, { scene, zones, margin = 0.7 }) {
     list.forEach((l) => l.layers.enable(z + 1));
     for (let i = list.length; i < most; i++) { const dark = new THREE.PointLight(0, 0, 0.01); dark.layers.set(z + 1); scene.add(dark); }  // same count, same programs
   });
-  // a lit object left on layer 0 gets no zone light and turns dark without a message: name it
-  const unzoned = []; scene.traverse((o) => { if (o.isMesh && o.layers.isEnabled(0) && o.material.lights !== false && !o.material.isMeshBasicMaterial && !o.material.transparent) unzoned.push(o.name || o.uuid); });
+  // lit glass stays on layer 0, drawn last: the lamps that reach it light that pass too. An opaque lit object left there gets no zone light and turns dark without a message: name it
+  const unzoned = [], glass = [], lit = (m) => m.lights !== false && !m.isMeshBasicMaterial;
+  scene.traverse((o) => { if (!o.isMesh || !o.layers.isEnabled(0)) return; const m = [o.material].flat().filter(lit); if (m.some((x) => x.transparent)) glass.push(new THREE.Box3().setFromObject(o)); if (m.some((x) => !x.transparent)) unzoned.push(o.name || o.uuid); });
+  lights.forEach((l) => { if (glass.some((box) => box.distanceToPoint(p.setFromMatrixPosition(l.matrixWorld)) < l.distance)) l.layers.enable(0); });
   if (unzoned.length) console.warn(`lightZones: ${unzoned.length} lit objects have no zone and lose the lamps: ${unzoned.slice(0, 5)}`);
-  const live = everywhere.filter((l) => l.castShadow && l.shadow.autoUpdate);                      // a map that you froze stays frozen
-  everywhere.forEach((l) => { l.layers.enableAll(); if (l.castShadow) { l.shadow.camera.layers.enableAll(); l.shadow.autoUpdate = false; } });
+  const casting = [...everywhere, ...lights].filter((l) => l.castShadow), live = casting.filter((l) => l.shadow.autoUpdate);   // a map that you froze stays frozen
+  everywhere.forEach((l) => l.layers.enableAll());
+  casting.forEach((l) => { l.shadow.camera.layers.enableAll(); l.shadow.autoUpdate = false; });    // casters of every zone, or a shadow stops at the border of its zone
   return {
     most, total: lights.length, unzoned,
     render(renderer, camera, { order = zones.map((_, i) => i), shadows = true, all = false } = {}) {            // all: for the warm-up, zones behind the camera included
@@ -98,8 +104,8 @@ renderer.setAnimationLoop(() => zoner.render(renderer, camera));
 
 It costs one scene traversal per zone, on the main thread, one more for a `scene.background`, and
 more draws, since instances are split by zone. Use 6 to 12 zones, not 60. When the processor is the
-limit, on a phone for example, use fewer. A lit object left on layer 0 loses the lamps and turns
-dark: the module names it in the console.
+limit, on a phone for example, use fewer. An opaque lit object left on layer 0 loses the lamps and
+turns dark: the module names it in the console.
 
 ## Shadows
 

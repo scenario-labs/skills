@@ -24,7 +24,7 @@ run(import.meta, async (argv) => {
   for (const p of parts) if (!p.getIndices().getCount()) { const m = root.listMeshes().find((x) => x.listPrimitives().includes(p)); m.removePrimitive(p); if (!m.listPrimitives().length) m.dispose(); } // every shell of a small part may go
   let white = null;
   for (const m of root.listMaterials()) {
-    const orm = m.getMetallicRoughnessTexture(); if (orm && !/ktx2/.test(orm.getMimeType())) { const c = (await S(orm.getImage()).stats()).channels; m.setRoughnessFactor((m.getRoughnessFactor() * c[1].mean) / 255).setMetallicFactor((m.getMetallicFactor() * c[2].mean) / 255); }
+    const orm = m.getMetallicRoughnessTexture(); if (orm && !/ktx2/.test(orm.getMimeType())) { const c = (await S(orm.getImage()).stats()).channels, gray = c.length < 3; m.setRoughnessFactor((m.getRoughnessFactor() * c[gray ? 0 : 1].mean) / 255).setMetallicFactor((m.getMetallicFactor() * c[gray ? 0 : 2].mean) / 255); } // a gray PNG has one channel
     if (m.getEmissiveTexture()) m.setEmissiveFactor([0, 0, 0]); // without its map the whole model would glow
     if (!relief) m.setNormalTexture(null); m.setOcclusionTexture(null).setMetallicRoughnessTexture(null).setEmissiveTexture(null).setDoubleSided(false); for (const e of m.listExtensions()) m.setExtension(e.extensionName, null);
     if (!m.getBaseColorTexture()) { white ||= doc.createTexture('white').setMimeType('image/png').setImage(new Uint8Array(await S({ create: { width: 4, height: 4, channels: 3, background: '#fff' } }).png().toBuffer())); m.setBaseColorTexture(white); }

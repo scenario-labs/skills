@@ -147,19 +147,20 @@ scene has nothing to do there. Two mistakes, both seen in a build with Next.js 1
 
 ```jsx
 'use client';
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 export function WaveBox({ changes }) {
-  const host = useRef(null);
+  const host = useRef(null), [failed, setFailed] = useState(null);
   useEffect(() => {
     const stop = new AbortController(), element = host.current;
     let box;
     const address = '/wave-box/index.js'; // in a variable: the bundler must leave it alone
     import(/* webpackIgnore: true */ /* turbopackIgnore: true */ address)
       .then(({ show }) => (stop.signal.aborted ? null : show(element, changes, { signal: stop.signal })))
-      .then((made) => { box = made; }, (error) => { if (error.name !== 'AbortError') throw error; });
+      .then((made) => { box = made; }, (error) => { if (!stop.signal.aborted) setFailed(error); });
     return () => { stop.abort(); box?.dispose(); };
   }, []);
+  if (failed) throw failed; // to the nearest error boundary
   return <div ref={host} style={{ position: 'relative', height: 600 }} />;
 }
 ```

@@ -445,9 +445,11 @@ export class Land {
         o.updateMatrix();
         g.add(o);
       }
+    const lens = new T.Vector3();
     g.update = (cam) => {
+      cam.getWorldPosition(lens);
       for (const o of g.children) {
-        const d = Math.max(0, o.userData.c.distanceTo(cam.position) - 23),
+        const d = Math.max(0, o.userData.c.distanceTo(lens) - 23),
           l = reach.findIndex((r) => d < r);
         o.geometry = G[l < 0 ? 3 : l];
       }
@@ -592,15 +594,16 @@ export async function layerArrays(list, base) {
         return [s[(s.length * 0.03) | 0], s[(s.length * 0.97) | 0]];
       },
       [rl, rh] = range(r),
-      [hl, hh] = range(h);
+      [hl, hh] = range(h),
+      part = (v, a, b) => (b > a ? clamp((v - a) / (b - a)) : 0.5); // a map of one value has no range: the middle
     for (let k = 0; k < n * n * 4; k += 4) {
       A[o + k] = d[k];
       A[o + k + 1] = d[k + 1];
       A[o + k + 2] = d[k + 2];
-      A[o + k + 3] = clamp((h[k] - hl) / (hh - hl)) * 255;
+      A[o + k + 3] = part(h[k], hl, hh) * 255;
       B[o + k] = m[k];
       B[o + k + 1] = m[k + 1];
-      B[o + k + 2] = lerp(r0, r1, clamp((r[k] - rl) / (rh - rl))) * 255;
+      B[o + k + 2] = lerp(r0, r1, part(r[k], rl, rh)) * 255;
       B[o + k + 3] = 255;
     }
   }

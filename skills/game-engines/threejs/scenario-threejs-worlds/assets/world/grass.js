@@ -341,6 +341,7 @@ export function makeGrass(
   const fr = new T.Frustum(),
     pm = new T.Matrix4(),
     box = new T.Box3(),
+    lens = new T.Vector3(),
     far = LEVELS.at(-1).far;
   const moved = watch();
   g.update = (cam) => {
@@ -348,8 +349,9 @@ export function makeGrass(
     pm.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse);
     fr.setFromProjectionMatrix(pm, cam.coordinateSystem, cam.reversedDepth);
     for (const s of sets) s.n = 0;
-    const cx = cam.position.x,
-      cz = cam.position.z,
+    cam.getWorldPosition(lens); // cam.position is local: wrong when the camera rides on something
+    const cx = lens.x,
+      cz = lens.z,
       i0 = Math.floor((cx - far) / TS),
       i1 = Math.floor((cx + far) / TS),
       j0 = Math.floor((cz - far) / TS),
@@ -541,7 +543,8 @@ export function makeShrubs(
     })),
     fr = new T.Frustum(),
     pm = new T.Matrix4(),
-    sp = new T.Sphere();
+    sp = new T.Sphere(),
+    lens = new T.Vector3();
   g.items = L0;
   const moved = watch();
   g.update = (cam) => {
@@ -549,8 +552,9 @@ export function makeShrubs(
     pm.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse);
     fr.setFromProjectionMatrix(pm, cam.coordinateSystem, cam.reversedDepth);
     for (const s of sets) s.n = 0;
+    cam.getWorldPosition(lens);
     for (const p of L0) {
-      const d = Math.hypot(p.x - cam.position.x, p.y - cam.position.y, p.z - cam.position.z);
+      const d = Math.hypot(p.x - lens.x, p.y - lens.y, p.z - lens.z);
       if (d > far) continue;
       sp.center.set(p.x, p.y + 0.3, p.z);
       sp.radius = p.s * 0.8 + (d < near ? 0.8 : 0);

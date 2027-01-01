@@ -90,8 +90,11 @@ export async function viewer({ width = 900, height = 900, backend = 'webgl' } = 
     s.writeHead(200, { 'content-type': TYPES[path.extname(f).toLowerCase()] || 'application/octet-stream', 'cache-control': 'no-store' }); fs.createReadStream(f).pipe(s);
   });
   await new Promise((ok) => srv.listen(0, '127.0.0.1', ok));
-  const b = await lib.browser(), p = await b.newPage({ viewport: { width, height }, deviceScaleFactor: 1 }), errors = [];
-  p.on('pageerror', (e) => errors.push(String(e))); p.on('console', (m) => { if (m.type() === 'error') errors.push(m.text().slice(0, 200)); });
-  await p.goto(`http://127.0.0.1:${srv.address().port}/`); await p.waitForFunction(() => window.GLB, null, { timeout: 30000 });
-  return { errors, call: (name, ...a) => p.evaluate(([n, x]) => window.GLB[n](...x), [name, a]), url: (f) => `/model/${files.push(path.resolve(f)) - 1}/${encodeURIComponent(path.basename(f))}`, close: async () => { await b.close(); srv.close(); } };
+  let b; const errors = [];
+  try {
+    b = await lib.browser(); const p = await b.newPage({ viewport: { width, height }, deviceScaleFactor: 1 });
+    p.on('pageerror', (e) => errors.push(String(e))); p.on('console', (m) => { if (m.type() === 'error') errors.push(m.text().slice(0, 200)); });
+    await p.goto(`http://127.0.0.1:${srv.address().port}/`); await p.waitForFunction(() => window.GLB, null, { timeout: 30000 });
+    return { errors, call: (name, ...a) => p.evaluate(([n, x]) => window.GLB[n](...x), [name, a]), url: (f) => `/model/${files.push(path.resolve(f)) - 1}/${encodeURIComponent(path.basename(f))}`, close: async () => { await b.close(); srv.close(); } };
+  } catch (e) { await b?.close().catch(() => {}); srv.close(); srv.closeAllConnections(); throw e; } // the caller got no close(): an open server would keep the command running
 }

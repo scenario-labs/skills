@@ -84,7 +84,7 @@ export function visemesFromWords(words, { sounds = {} } = {}) {
   words.forEach(({ word, start, end }, k) => {
     let w = word.toLowerCase().replace(/[^a-z]/g, ''),
       list = [];
-    if (sounds[w]) list = sounds[w].split(' ');
+    if (Object.hasOwn(sounds, w) && sounds[w]) list = sounds[w].split(' ');
     else {
       if (w.length > 2 && w.endsWith('e') && /[aiou][^aeiou]e$/.test(w)) w = w.slice(0, -1);
       if (w === 'i') list = ['aa', 'I'];
@@ -221,7 +221,7 @@ export class Face {
       eyeLookUpLeft: up,
       eyeLookUpRight: up,
     }); // lids follow the eyeball
-    for (const k in this.mood) this.value[k] = lerp(this.value[k] || 0, this.mood[k], 1 - Math.exp(-7 * dt));
+    for (const k in { ...this.value, ...this.mood }) this.value[k] = lerp(this.value[k] || 0, this.mood[k] ?? 0, 1 - Math.exp(-7 * dt)); // a shape taken out of the mood goes back to 0
     add(this.value);
     this.mouth = 0;
     if (this.cues && audioTime !== undefined) {

@@ -8,5 +8,5 @@ export const TIERS = {
 export function pickQuality(search = location.search) {
   const asked = new URLSearchParams(search).get('quality');
   const weak = matchMedia('(pointer: coarse)').matches || (navigator.hardwareConcurrency ?? 8) <= 4;
-  return TIERS[asked] ?? (weak ? TIERS.low : TIERS.high);
+  return Object.hasOwn(TIERS, asked) ? TIERS[asked] : weak ? TIERS.low : TIERS.high;
 }

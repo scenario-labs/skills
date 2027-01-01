@@ -94,8 +94,11 @@ addEventListener( 'resize', () => { camera.aspect = innerWidth / innerHeight; re
   turn, before the first frame. The caliper has its own material and stays sharp.
 - A canvas over a page: the chain writes alpha 1, so the page behind it disappears. For a
   transparent canvas, use `finish( ..., { page } )` of `scenario-threejs-look`.
-- `overlay` takes a second `Scene`. Give it additive materials with `depthWrite: false`. Widen each
-  streak with its own circle of confusion, or rain stays sharp in front of a soft street.
+- `overlay` takes a second `Scene`. Give it additive materials with `depthWrite: false`. It is
+  tested against the depth of the pre-pass, or of the picture when there is no pre-pass, so what is
+  behind a wall stays hidden. The first frame after a start or a resize has no depth yet: draw two
+  before a capture. Widen each streak with its own circle of confusion, or rain stays sharp in front
+  of a soft street.
 
 ### Export frame by frame
 
@@ -207,8 +210,8 @@ export function createChain( renderer, scene, camera, {
 	if ( wheels ) { u.wheels = wheels.map( () => ( { center: uniform( new THREE.Vector3() ), axis: uniform( new THREE.Vector3( 1, 0, 0 ) ), sweep: uniform( 0 ) } ) ); u.project = uniform( new THREE.Matrix4() ); u.unproject = uniform( new THREE.Matrix4() ); c = nodes.spin = rtt( spinBlur( texture( c ), depth, pre.getTextureNode( 'spin' ), wheels, u ) ); nodes.spin.name = 'spin'; }
 	// 5. the lens
 	if ( DOF ) { u.focus = uniform( DOF.focus ); u.power = uniform( 0 ); u.disc = uniform( 1 ); u.texel = uniform( new THREE.Vector2() ); u.near = uniform( camera.near ); u.far = uniform( camera.far ); c = lens( c, depth || main.getTextureNode( 'depth' ), u, nodes ); }
-	// rain and sparks: tested against the depth of the pre-pass, added after the temporal pass, which would erase them
-	if ( overlay ) { const o = pass( overlay, camera, { samples: 0, ...( pre ? { depthTexture: pre.getTexture( 'depth' ), autoClearDepth: false } : {} ) } ); o.name = 'overlay'; o.setResolutionScale( scale ); passes.push( o ); c = vec4( c.rgb.add( o.getTextureNode().rgb ), 1 ); }
+	// rain and sparks: tested against the depth of the pre-pass, or of the picture when there is no pre-pass, added after the temporal pass, which would erase them
+	if ( overlay ) { const o = pass( overlay, camera, { samples: ! pre && aa === 'msaa' && renderer.backend.isWebGPUBackend ? 4 : 0, depthTexture: ( pre || main ).getTexture( 'depth' ), autoClearDepth: false } ); o.name = 'overlay'; o.setResolutionScale( scale ); passes.push( o ); c = vec4( c.rgb.add( o.getTextureNode().rgb ), 1 ); }
 	// 6. the shutter. velocity is in -1..1 with y up: half of it, y flipped, is an offset in the picture
 	if ( motion ) {
 		u.blur = uniform( 0 ); const still = texture( c ), n = motion.samples;

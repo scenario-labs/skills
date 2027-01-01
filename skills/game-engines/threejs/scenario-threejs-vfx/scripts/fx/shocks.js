@@ -52,7 +52,8 @@ export function createShocks(camera, { max: count = 12 } = {}) {
             d = length(out).toVar(); // closest approach of the view ray to the center: a sphere seen from any side, at any distance
           const q = d.sub(a.w).div(b.x),
             front = exp(q.mul(q).mul(-4)).mul(smoothstep(0, 0.3, d)),
-            clear = smoothstep(along.sub(a.w).sub(0.3), along.sub(a.w).add(0.3), far); // what stands in front of the sphere is not bent
+            clear = smoothstep(along.sub(a.w).sub(0.3), along.sub(a.w).add(0.3), far) // what stands in front of the sphere is not bent
+              .mul(smoothstep(a.w.add(0.01).negate(), 0, along)); // nor is anything by a sphere that stands behind the camera
           const k = front.mul(q.negate().mul(1.6).add(0.4)).mul(b.y).mul(clear);
           sum.addAssign(
             vec3(

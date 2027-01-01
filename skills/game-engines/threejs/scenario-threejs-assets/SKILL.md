@@ -13,7 +13,8 @@ sees it. The file is half of the work. The other half is the first frame that sh
 **Load `scenario-threejs-expert` first** (toolkit, method, traps). If a sibling skill named here is
 missing from your available skills, load it with `skill_get` (Scenario MCP) or ask the user to
 install it (https://github.com/scenario-labs/skills#install); unattended, proceed from tool schemas
-and flag the gap.
+and flag the gap. The `scenario-threejs-*` skills are installed locally: `skill_get` cannot fetch
+them.
 
 ## Decide first
 
@@ -71,12 +72,13 @@ opened, back and underside included. Reject wrong anatomy here: no later step re
 
 ```bash
 node "$S/glb_check.mjs" raw.glb --use single --height 1.45        # 0 PASS, 1 FIX, 2 REJECT
-node "$S/glb_fix.mjs" raw.glb 1_fixed.glb --safe --single-sided --height 1.45 --pivot below --name horse
+node "$S/glb_fix.mjs" raw.glb 1_fixed.glb --safe --height 1.45 --pivot below --name horse
 ```
 
-Then the repairs that need an eye: `--hidden`, `--crumbs`, `--yaw`, `--part-pivot`, `--lights`.
-Every code with its symptom: [references/defects.md](references/defects.md). _Gate:_ no REJECT left.
-What remains under FIX is triangles, textures or bytes.
+Then the repairs that need an eye: `--single-sided` (closed shapes only: a leaf or a cloth loses its
+back), `--hidden`, `--crumbs`, `--yaw`, `--part-pivot`, `--lights`. Every code with its symptom:
+[references/defects.md](references/defects.md). _Gate:_ no REJECT left. What remains under FIX is
+triangles, textures or bytes.
 
 **4. Reduce, by the seam rule.** Read `UV seams` on the repaired source.
 

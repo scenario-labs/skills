@@ -19,8 +19,8 @@ join.
 
 ```js
 import { WebGLRenderer, Color } from 'three';
-import { fxNoise } from 'fx/noise.js';
-import { clock, createSheetGL, createCometsGL, createFxPipelineGL } from 'fx/fx_gl.js';
+import { fxNoise } from './fx/noise.js'; // scripts/fx, copied beside this file
+import { clock, createSheetGL, createCometsGL, createFxPipelineGL } from './fx/fx_gl.js';
 
 const pipe = createFxPipelineGL(renderer, scene, camera), noise = fxNoise(); // renderer: antialias false, the main target has 4 samples
 const boom = createSheetGL(pipe.heavy, { map, info, noise, pipe, sun: new Color(2.6, 1.9, 1.3), sky: new Color(0.5, 0.6, 0.8), order: 12 });

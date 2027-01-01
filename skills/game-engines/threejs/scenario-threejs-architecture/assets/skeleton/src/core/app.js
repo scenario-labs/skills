@@ -10,16 +10,19 @@ import { createInput } from './input.js';
  */
 export async function mount(host, { world: module, params, quality, signal, onProgress, onHover }) {
   let stage = await createStage(host, params, quality, { onLost: rebuild });
-  let assets, world = null, input = null, dead = false;
+  let assets, state, world = null, input = null, dead = false;
   try {
     assets = await loadAssets(module.files, stage.renderer, onProgress);
     signal?.throwIfAborted();
-  } catch (error) {
+    state = module.createState(params);
+    open(); // a warm-up of programs and textures belongs here, between build() and stage.show()
+  } catch (error) { // the caller gets no app to dispose: leave nothing behind
+    dead = true;
+    close();
     assets?.dispose();
     await stage.dispose();
     throw error;
   }
-  const state = module.createState(params);
 
   function build(next) {
     close();
@@ -37,7 +40,7 @@ export async function mount(host, { world: module, params, quality, signal, onPr
   function close() {
     if (!world) return;
     stage.show(null);
-    input.dispose();
+    input?.dispose();
     world.dispose(); // the function of the version that built it
     world = null;
   }
@@ -48,13 +51,14 @@ export async function mount(host, { world: module, params, quality, signal, onPr
     const position = stage.camera.position.clone(), target = stage.controls.target.clone();
     close();
     await stage.dispose();
+    if (dead) return; // the host closed the app in the meantime
     stage = await createStage(host, params, quality, { onLost: rebuild });
+    if (dead) return stage.dispose();
     stage.camera.position.copy(position);
     stage.controls.target.copy(target);
     open();
   }
 
-  open(); // a warm-up of programs and textures belongs here, between build() and stage.show()
   return {
     params, state, open, close, rebuild,
     get stage() { return stage; },

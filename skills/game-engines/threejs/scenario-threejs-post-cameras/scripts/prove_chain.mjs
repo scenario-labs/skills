@@ -13,6 +13,7 @@ const [ width, height ] = opt( 'size', '1280x720' ).split( 'x' ).map( Number ), 
 const t = await L.target( what, { root: opt( 'root' ) } ), b = await L.browser(), pg = await L.openPage( b, t.url, { size: { width, height }, dpr: 1, backend: opt( 'backend', 'auto' ), params } ), page = pg.page;
 await page.waitForFunction( 'window.__TJ_POST', null, { timeout: 90000 } ).catch( () => { console.error( 'the page has no window.__TJ_POST', pg.log.errors.slice( 0, 3 ) ); process.exit( 1 ); } );
 const lab = await b.newPage(), effects = await page.evaluate( () => window.__TJ_POST.effects ), shot = async ( name ) => { const f = path.join( out, name + '.png' ); await page.screenshot( { path: f } ); return f; }, set = ( n, on ) => page.evaluate( ( [ n, on ] ) => window.__TJ_POST.set( n, on ), [ n, on ] ), frame = ( x ) => page.evaluate( ( x ) => window.__TJ_POST.frame( x ), x ), url = ( f ) => 'data:image/png;base64,' + fs.readFileSync( f ).toString( 'base64' );
+if ( ! Array.isArray( effects ) || ! effects.length ) { console.error( 'window.__TJ_POST.effects lists no effect: nothing to prove' ); await b.close(); t.close?.(); process.exit( 1 ); }
 // numbers on one picture, or on two: `with` minus `without`
 const read = ( a, c ) => lab.evaluate( async ( [ a, c ] ) => {
 	const px = async ( u ) => { const i = new Image(); i.src = u; await i.decode(); const k = new OffscreenCanvas( i.width, i.height ).getContext( '2d' ); k.drawImage( i, 0, 0 ); return k.getImageData( 0, 0, i.width, i.height ); }, A = await px( a ), W = A.width, H = A.height, d = A.data, lum = ( v, i ) => 0.2126 * v[ i ] + 0.7152 * v[ i + 1 ] + 0.0722 * v[ i + 2 ];
@@ -37,5 +38,5 @@ for ( const at of times ) {
 		console.log( `  ${ e.padEnd( 10 ) } changes ${ ( m.changed * 100 ).toFixed( 1 ).padStart( 5 ) }% of the pixels, mean ${ ( m.light * 100 ).toFixed( 1 ).padStart( 5 ) }%, blacks ${ m.dark.toFixed( 0 ).padStart( 3 ) }  ${ notes.join( ', ' ) }` ); sheet.push( { file: f, label: `t ${ at }: ${ e } off` }, { file: g, label: `what ${ e } does, x6` } );
 	}
 }
-await L.sheet( b, path.join( out, 'proof.png' ), sheet.slice( 1 ), { cols: 4, tile: 400 } ); fs.writeFileSync( path.join( out, 'proof.json' ), JSON.stringify( { page: what, renderer, size: [ width, height ], limits: LIMITS, report, failed: bad, errors: pg.log.errors }, null, 1 ) );
+await L.sheet( b, path.join( out, 'proof.png' ), sheet, { cols: 4, tile: 400 } ); fs.writeFileSync( path.join( out, 'proof.json' ), JSON.stringify( { page: what, renderer, size: [ width, height ], limits: LIMITS, report, failed: bad, errors: pg.log.errors }, null, 1 ) );
 console.log( bad.length ? 'FAILED\n  ' + bad.join( '\n  ' ) : 'within the limits', '\n' + path.join( out, 'proof.png' ) ); if ( pg.log.errors.length ) console.log( 'page errors', pg.log.errors.slice( 0, 3 ) ); await b.close(); t.close?.(); process.exit( bad.length || pg.log.errors.length ? 2 : 0 );

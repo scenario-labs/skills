@@ -132,7 +132,7 @@ export class Walker {
         l.out.copy(l.at);
         bend = rate > 0 ? ease((p / g.duty - 0.7) / 0.3) * 0.45 : 0;
       } else {
-        const s = air > 0.5 ? 1 : (p - g.duty) / (1 - g.duty),
+        const s = air >= 0.5 ? 1 : (p - g.duty) / (1 - g.duty),
           to = home
             .clone()
             .addScaledVector(fwd, (speed * g.duty * cycle) / 2)
@@ -142,7 +142,7 @@ export class Walker {
         l.out.y = lerp(l.from.y, to.y, ease(s * 1.2)) + Math.sin(Math.PI * Math.pow(s, 0.8)) * this.lift;
         bend = lerp(0.45, -0.12, ease(s * 1.3)) * (1 - ease((s - 0.75) / 0.25));
       }
-      if (air > 0.5) {
+      if (air >= 0.5) {
         l.from.copy(home).setY(l.out.y);
         l.out.x = home.x;
         l.out.z = home.z;

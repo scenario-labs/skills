@@ -61,8 +61,9 @@ node scripts/bake_fx.mjs smoke     --out public/fx-sheets/smoke.png
 node scripts/bake_fx.mjs dust      --out public/fx-sheets/dust.png
 ```
 
-It takes about one minute per sheet and needs no package. Its `check` must say `emptyLast: true`. A
-`touchesBorder` of 3 to 8 pixels stayed invisible.
+It takes about one minute per sheet and needs no package. Its `check` must say `emptyLast: true`,
+except for the flame, which loops and says `null`. `touchesBorder` counts the frames in which matter
+reaches the border of the frame: 3 to 8 frames out of 64 stayed invisible.
 
 - Blend two frames. Without it, 64 frames over 0.8 s look like a slideshow.
 - Break the repeat: mirror one half of the puffs, give each a `seed`, bend the lookup with noise
@@ -120,8 +121,9 @@ depth of the main pass.
 - **There is no depth test in that pass.** A puff behind a wall disappears through `soft()` alone.
   So give it a fade.
 - **Clear alpha.** `renderer.setClearColor(x)` sets alpha 1. The small pass then clears to opaque
-  and hides the picture: black everywhere without an effect. The pipeline sets the alpha to 0 around
-  its draw. Do the same in your own.
+  and hides the picture: black everywhere without an effect. A color with alpha 0 is not enough
+  either: on WebGPU with `alpha: false`, r188 adds it to the whole picture. The pipeline clears its
+  small pass, and only that one, with `setClearColor(0, 0)`. Do the same in your own.
 - **Order.** `renderOrder` sorts inside one scene. The small pass is drawn over the finished main
   picture, so its smoke covers every spark, trail and bolt, even the nearer ones. `embers: true` in
   the kit moves the sparks into that pass. They are then softer, and never thinner than 2.6 screen
@@ -204,10 +206,11 @@ the path jumps 11 times per second and the brightness does not. Give it no lamp,
 value it returns.
 
 **Flashes and safety.** The W3C limit is three flashes in any second, unless the flashing area stays
-under a quarter of any 10 degrees of view: about 341 x 256 pixels on a 1024 x 768 screen. A flash is
-a change of 10% of full brightness and back. A bolt lights the whole screen and uses all three. So:
-one bolt per second for the whole game, or `count` 1. `kit.setFlashes(0.25)` lowers lamps, waves and
-strokes together. The kit starts there when the system asks for reduced motion.
+under a quarter of any 10 degrees of view. On a 1024 x 768 screen, 10 degrees are a field of 341 x
+256 pixels, so the limit is 21,824 flashing pixels in any such field. A flash is a change of 10% of
+full brightness and back. A bolt lights the whole screen and uses all three. So: one bolt per second
+for the whole game, or `count` 1. `kit.setFlashes(0.25)` lowers lamps, waves and strokes together.
+The kit starts there when the system asks for reduced motion.
 
 ## Splash
 

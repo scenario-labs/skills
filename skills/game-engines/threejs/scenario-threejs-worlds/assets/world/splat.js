@@ -221,7 +221,7 @@ export function sortFromInside(o, near = 0.15, every = 5) {
 }
 
 // The scan as something that casts: small solids on one splat in `every`, on a layer that no camera of the page sees.
-// part: one part of a joined geometry. swell: how far a solid reaches past its splat, so that a wall lets no light through. floor: leaves out what lies on the ground, which would shade the feet of everything.
+// part: one part of a joined geometry. swell: how far a solid reaches past its splat, so that a wall lets no light through. floor: leaves out what lies on the ground, which would shade the feet of everything. seen: (x, y, z) => false leaves a splat out.
 export function solids(geometry, { every = 12, layer = 2, floor = null, above = 0.15, swell = 1.3, size = [0.015, 0.25], part = null, seen = null } = {}) {
   const P = geometry.attributes.position.array,
     C = geometry.attributes.covariance.array,
@@ -260,7 +260,6 @@ export function scanShade(geometry, light, { reach = 60, map = 2048, layer = 2, 
     s = far.shadow,
     c = s.camera,
     v = new T.Vector3(),
-    q = new T.Vector3(),
     aim = () => {
       light.updateWorldMatrix(true, false);
       light.target.updateWorldMatrix(true, false);
@@ -280,18 +279,7 @@ export function scanShade(geometry, light, { reach = 60, map = 2048, layer = 2, 
   s.autoUpdate = false;
   s.needsUpdate = true;
   aim();
-  c.position.copy(far.position);
-  c.lookAt(far.target.position);
-  c.updateMatrixWorld();
-  const inv = c.matrixWorld.clone().invert(),
-    o = solids(geometry, {
-      layer,
-      seen: (x, y, z) => {
-        q.set(x, y, z).applyMatrix4(inv);
-        return q.x > c.left - 0.3 && q.x < c.right + 0.3 && q.y > c.bottom - 0.3 && q.y < c.top + 0.3 && -q.z > c.near && -q.z < c.far;
-      },
-      ...rest,
-    });
+  const o = solids(geometry, { layer, ...rest }); // all of them, also outside the frame of today: the lamp may move
   light.shadow.shadowNode = lampShade(light).mul(S.shadow(far, s));
   o.shadow = s;
   o.redraw = () => {
@@ -694,8 +682,11 @@ export class SplatFloor {
       [0, 1, (1 - f) * g],
       [1, 1, f * g],
     ]) {
-      const h = this.H[(j + q) * this.n + i + p];
-      if (h === h) {
+      const c = i + p,
+        r = j + q;
+      if (c < 0 || r < 0 || c >= this.n || r >= this.n) continue;
+      const h = this.H[r * this.n + c];
+      if (Number.isFinite(h)) {
         a += h * k;
         w += k;
       }

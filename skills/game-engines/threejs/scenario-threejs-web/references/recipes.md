@@ -260,7 +260,9 @@ Seek only when the last seek has finished, or requests pile up:
 
 ```js
 let want = 0; const step = () => { if (!video.seeking && Math.abs(video.currentTime - want) > 1 / 60) video.currentTime = want; };
-video.addEventListener('seeked', step); addEventListener('scroll', () => { want = progress() * video.duration; step(); }, { passive: true }); // progress(): 0 to 1, from the position of the section
+const follow = () => { want = progress() * video.duration; step(); }; // progress(): 0 to 1, from the position of the section
+video.addEventListener('seeked', step); addEventListener('scroll', follow, { passive: true });
+video.addEventListener('loadedmetadata', follow); if (video.readyState) follow(); // a page opened in the middle, or scrolled before the film had a duration
 ```
 
 ## 10. A page that already has Lenis or ScrollTrigger

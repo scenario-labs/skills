@@ -386,10 +386,9 @@ export function check(g, tol = 1e-5) {
   const P = g.attributes.position, N = g.attributes.normal, X = g.index, n = X ? X.count : P.count, ix = (i) => (X ? X.getX(i) : i), edges = new Map(), id = weldIds(P, tol);
   const a = new Vector3(), b = new Vector3(), c = new Vector3(), m = new Vector3(); let bad = 0, thin = 0, nan = 0, volume = 0, open = 0;
   for (let i = 0; i < n; i += 3) {
-    const I = [ix(i), ix(i + 1), ix(i + 2)], K = I.map((v) => id[v]); a.fromBufferAttribute(P, I[0]); b.fromBufferAttribute(P, I[1]); c.fromBufferAttribute(P, I[2]);
-    volume += a.dot(m.crossVectors(b, c)) / 6; b.sub(a); c.sub(a); m.subVectors(c, b); const side = Math.max(b.length(), c.length(), m.length()); a.crossVectors(b, c); const l = a.length();
-    if (!(l > side * 5e-5)) thin++; // under 0.05 mm high: nobody sees it
-    else for (const q of I) { m.fromBufferAttribute(N, q); if (Number.isNaN(m.x + m.y + m.z)) nan++; if (m.dot(a) / l < 0.2) bad++; }
+    const I = [ix(i), ix(i + 1), ix(i + 2)], K = I.map((v) => id[v]); a.fromBufferAttribute(P, I[0]); b.fromBufferAttribute(P, I[1]); c.fromBufferAttribute(P, I[2]); for (const v of [a, b, c]) if (Number.isNaN(v.x + v.y + v.z)) nan++;
+    volume += a.dot(m.crossVectors(b, c)) / 6; b.sub(a); c.sub(a); m.subVectors(c, b); const side = Math.max(b.length(), c.length(), m.length()); a.crossVectors(b, c); const l = a.length(), flat = !(l > side * 5e-5); if (flat) thin++; // under 0.05 mm high: nobody sees it
+    for (const q of I) { m.fromBufferAttribute(N, q); if (Number.isNaN(m.x + m.y + m.z)) nan++; if (!flat && m.dot(a) / l < 0.2) bad++; }
     if (K[0] === K[1] || K[1] === K[2] || K[0] === K[2]) continue;
     for (let e = 0; e < 3; e++) { const h = `${K[e]}>${K[(e + 1) % 3]}`; edges.set(h, (edges.get(h) || 0) + 1); }
   }

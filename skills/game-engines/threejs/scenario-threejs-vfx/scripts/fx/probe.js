@@ -1,12 +1,26 @@
 // probe.js: what a readability or an overdraw check needs from the page. Test build only.
 import * as T from 'three/webgpu';
+import { vec4 } from 'three/tsl';
 import { fxCount } from './core.js';
 
 // effects: every mesh, group or extra scene that belongs to effects. quiet(): zero what is not a mesh (effect lights, flash, shockwaves), called before the draw
 export function createProbe({ renderer, scene, camera, target, effects, quiet = () => {} }) {
   const white = new T.MeshBasicNodeMaterial({ color: 0xffffff }),
     black = new T.MeshBasicNodeMaterial({ color: 0 }),
+    none = new T.MeshBasicNodeMaterial({ visible: false }), // a mesh, or a group of its geometry, that is not drawn
+    cut = new WeakMap(),
     was = new Map();
+  const each = (m, f) => (Array.isArray(m) ? m.map(f) : f(m)); // one material, or one per geometry group
+  // leaves, grids, a body that dissolves: a material with holes keeps them in the mask
+  const flat = (m, inside) => {
+    if (m.fragmentNode || !(m.alphaTest > 0 || m.alphaHash || m.alphaTestNode || m.maskNode)) return inside ? white : black;
+    if (!cut.has(m))
+      cut.set(
+        m,
+        [0, 1].map((v) => Object.assign(m.clone(), { outputNode: vec4(v, v, v, 1), transparent: false, alphaToCoverage: false })),
+      );
+    return cut.get(m)[inside ? 1 : 0];
+  };
   let on = true,
     clear = [new T.Color(), 1];
   const keep = () => {
@@ -34,23 +48,16 @@ export function createProbe({ renderer, scene, camera, target, effects, quiet = 
     hide();
     scene.traverse((o) => {
       if (!o.isMesh || !o.visible) return;
-      if (o.material.transparent && !inside.has(o)) {
-        kept.push([o, o.material, true]);
-        o.visible = false;
-        return;
-      }
+      const own = inside.has(o);
       kept.push([o, o.material]);
-      o.material = inside.has(o) ? white : black;
+      o.material = each(o.material, (m) => (m.transparent && !own ? none : flat(m, own)));
     });
     keep();
     scene.background = null;
     renderer.toneMapping = T.NoToneMapping;
     renderer.setClearColor(0, 1);
     renderer.render(scene, camera);
-    for (const [o, m, gone] of kept) {
-      o.material = m;
-      if (gone) o.visible = true;
-    }
+    for (const [o, m] of kept) o.material = m;
     scene.background = bg;
     renderer.toneMapping = tone;
     giveBack();
@@ -64,10 +71,9 @@ export function createProbe({ renderer, scene, camera, target, effects, quiet = 
       inFx = new Set();
     effects.forEach((e) => e.traverse((o) => inFx.add(o)));
     scene.traverse((o) => {
-      if (o.isMesh && (!inFx.has(o) || !o.material.transparent)) /* solid chips are not layers */ {
-        seen.set(o, o.visible);
-        o.visible = false;
-      }
+      if (!o.isMesh) return;
+      seen.set(o, o.material);
+      o.material = each(o.material, (m) => (inFx.has(o) && m.transparent ? m : none)); // solid chips are not layers
     });
     const auto = renderer.autoClear,
       tone = renderer.toneMapping;
@@ -87,7 +93,7 @@ export function createProbe({ renderer, scene, camera, target, effects, quiet = 
     fxCount.value = 0;
     giveBack();
     scene.background = bg;
-    for (const [o, v] of seen) o.visible = v;
+    for (const [o, m] of seen) o.material = m;
     const d = await renderer.readRenderTargetPixelsAsync(rt, 0, 0, w, h),
       half = (x) => {
         const e = (x >> 10) & 31,

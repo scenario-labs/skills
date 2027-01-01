@@ -10,9 +10,13 @@ const wait = ( ms ) => new Promise( ( ok ) => setTimeout( ok, ms ) );
 const nextFrame = () => new Promise( ( ok ) => requestAnimationFrame( ok ) );
 const online = () => navigator.onLine !== false ? wait( 0 ) : new Promise( ( ok ) => addEventListener( 'online', ok, { once: true } ) );
 
-// loader: a GLTFLoader with its decoders set. files: { path: { bytes } } from the manifest, because a compressed answer hides its real length.
+// Seconds the server asks to wait before another request: a number or a date. 0 when it says nothing.
+const askedWait = ( r ) => { const v = r.headers.get( 'retry-after' ); return v ? Math.max( 0, /^\d+$/.test( v.trim() ) ? + v : ( Date.parse( v ) - Date.now() ) / 1000 ) || 0 : 0; };
+
+// loader: a GLTFLoader with its decoders set. Give the decoders a LoadingManager of their own: one that never arrives is then cancelled and asked again.
+// longestWait: seconds. A server that asks for more ends the load with its message, and the page offers the retry. files: { path: { bytes } } from the manifest, because a compressed answer hides its real length.
 // '/shop/models/horse.glb' finds the entry 'models/horse.glb'. A file that is not listed gives a false bar and no check of its length: one warning.
-export function createAssets( { loader, files = {}, onProgress = () => {}, retries = 4, stallSeconds = 15 } ) {
+export function createAssets( { loader, files = {}, onProgress = () => {}, retries = 4, stallSeconds = 15, longestWait = 30 } ) {
 
 	const seen = new Map();
 	const report = () => {
@@ -32,18 +36,19 @@ export function createAssets( { loader, files = {}, onProgress = () => {}, retri
 
 	async function download( url, priority ) {
 
-		const f = track( url ), stop = new AbortController(); let timer;
+		const f = track( url ), stop = new AbortController(); let timer, got = 0; // got: this request alone. Two loads of one file share f
 		const beat = () => { clearTimeout( timer ); timer = setTimeout( () => stop.abort( new Error( `no data for ${ stallSeconds } s: ${ url }` ) ), stallSeconds * 1000 ); };
 		f.loaded = 0; beat();
 		try {
 
 			const r = await fetch( url, { priority, signal: stop.signal } ), type = r.headers.get( 'content-type' ) || '';
 			// A missing file on a single page host often answers 200 with the HTML of the app: asking again never helps.
-			if ( ! r.ok || type.startsWith( 'text/html' ) ) throw Object.assign( new Error( `${ r.ok ? 'got a web page instead of' : r.status + ' for' } ${ url }` ), { final: r.ok || ( r.status < 500 && r.status !== 408 && r.status !== 429 ) } );
+			const after = askedWait( r ), late = after > longestWait ? `: the server asks to wait ${ Math.ceil( after ) } s` : '';
+			if ( ! r.ok || type.startsWith( 'text/html' ) ) throw Object.assign( new Error( `${ r.ok ? 'got a web page instead of' : r.status + ' for' } ${ url }${ late }` ), { after, final: r.ok || !! late || ( r.status < 500 && r.status !== 408 && r.status !== 429 ) } );
 			const reader = r.body.getReader(), parts = [];
-			for ( ;; ) { const { done, value } = await reader.read(); if ( done ) break; parts.push( value ); f.loaded += value.length; beat(); report(); }
-			if ( f.bytes && f.loaded !== f.bytes ) throw new Error( `${ url }: ${ f.loaded } bytes instead of ${ f.bytes }` );
-			f.bytes = f.loaded; return await new Blob( parts ).arrayBuffer();
+			for ( ;; ) { const { done, value } = await reader.read(); if ( done ) break; parts.push( value ); got += value.length; f.loaded = Math.max( f.loaded, got ); beat(); report(); }
+			if ( f.bytes && got !== f.bytes ) throw new Error( `${ url }: ${ got } bytes instead of ${ f.bytes }` );
+			f.bytes = got; return await new Blob( parts ).arrayBuffer();
 
 		} finally { clearTimeout( timer ); }
 
@@ -55,11 +60,28 @@ export function createAssets( { loader, files = {}, onProgress = () => {}, retri
 
 			if ( e.final || k >= retries ) throw e;
 			console.warn( `${ e.message }. Try ${ k + 2 } of ${ retries + 1 }` );
-			if ( navigator.onLine === false ) { await online(); k = - 1; } else await wait( 400 * 2 ** k );
+			if ( navigator.onLine === false ) { await online(); k = - 1; } else await wait( Math.max( 400 * 2 ** k, ( e.after || 0 ) * 1000 ) );
 
 		}
 
 	}
+
+	// Decoders that were asked for and are not there: still on their way, or failed. three.js remembers a failed one, and waits for a stalled one for good.
+	const missing = () => [ [ loader.ktx2Loader, 'transcoderPending' ], [ loader.dracoLoader, 'decoderPending' ] ].filter( ( [ l, key ] ) => l?.[ key ] && ! l.workerSourceURL );
+
+	// Model and textures out of the bytes. A decoder has twice stallSeconds after the file itself: it is far smaller.
+	const parse = ( data, base ) => new Promise( ( ok, no ) => {
+
+		const timer = setTimeout( () => {
+
+			const late = missing(); if ( ! late.length ) return;
+			for ( const [ l ] of late ) if ( l.manager !== loader.manager ) l.manager.abort();
+			no( new Error( `no decoder after ${ 2 * stallSeconds } s` ) );
+
+		}, 2000 * stallSeconds );
+		( async () => { const gltf = await loader.parseAsync( data, base ); return { gltf, pictures: await Promise.all( ( gltf.parser.json.textures || [] ).map( ( _, i ) => gltf.parser.getDependency( 'texture', i ) ) ) }; } )().then( ok, no ).finally( () => clearTimeout( timer ) );
+
+	} );
 
 	return {
 		get,
@@ -71,11 +93,15 @@ export function createAssets( { loader, files = {}, onProgress = () => {}, retri
 			const data = await get( url, options );
 			for ( let k = 0; ; k ++ ) {
 
-				const gltf = await loader.parseAsync( data, url.slice( 0, url.lastIndexOf( '/' ) + 1 ) ), pictures = await Promise.all( ( gltf.parser.json.textures || [] ).map( ( _, i ) => gltf.parser.getDependency( 'texture', i ) ) );
-				if ( pictures.every( Boolean ) ) return gltf;
-				release( gltf.scene ); if ( k >= retries ) throw new Error( `${ url }: ${ pictures.filter( ( t ) => ! t ).length } texture(s) could not be decoded` );
-				if ( loader.ktx2Loader ) loader.ktx2Loader.transcoderPending = null; // a failed transcoder download is remembered as failed
-				console.warn( `${ url }: textures missing. Try ${ k + 2 } of ${ retries + 1 }` ); if ( navigator.onLine === false ) await online(); else await wait( 400 * 2 ** k );
+				let why; try {
+
+					const { gltf, pictures } = await parse( data, url.slice( 0, url.lastIndexOf( '/' ) + 1 ) ); if ( pictures.every( Boolean ) ) return gltf;
+					release( gltf.scene ); why = `${ pictures.filter( ( t ) => ! t ).length } texture(s) could not be decoded`;
+
+				} catch ( e ) { if ( ! missing().length ) throw e; why = e.message; } // a broken file stays broken, a decoder can still come
+				for ( const [ l, key ] of missing() ) l[ key ] = null;
+				if ( k >= retries ) throw new Error( `${ url }: ${ why }` );
+				console.warn( `${ url }: ${ why }. Try ${ k + 2 } of ${ retries + 1 }` ); if ( navigator.onLine === false ) await online(); else await wait( 400 * 2 ** k );
 
 			}
 

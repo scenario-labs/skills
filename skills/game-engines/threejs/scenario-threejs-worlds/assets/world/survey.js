@@ -34,6 +34,7 @@ async function png(buf, v) {
     bpp = (channels * bits) / 8,
     row = w * bpp,
     data = new Float32Array(w * h);
+  if (a.length < h * (row + 1)) throw new Error(`PNG cut short: ${a.length} bytes of heights, ${h * (row + 1)} expected`);
   // each row was stored as differences with its neighbors: add them back
   for (let j = 0; j < h; j++) {
     const s = j * (row + 1) + 1,
@@ -69,6 +70,7 @@ export function survey({ width, height, data }, { cell, scale = 1, base = 0, lev
       low = Math.min(low, h);
       high = Math.max(high, h);
     }
+  if (!Number.isFinite(low)) throw new Error('survey: no measured height in the file. Check nodata');
   const at = (i, j) => {
       const h = data[clamp(j, 0, height - 1) * width + clamp(i, 0, width - 1)];
       return h === nodata || h !== h ? low : h;

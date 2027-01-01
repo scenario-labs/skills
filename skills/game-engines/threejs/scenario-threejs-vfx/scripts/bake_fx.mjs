@@ -82,9 +82,9 @@ function step(t, frame) {
     // open sides: matter that reaches the border is taken away before it can be cut by the frame
     for (let z = 0; z < NZ; z++) for (let y = 0; y < NY; y++) for (let x = 0; x < NX; x++) { const m = Math.min(x, NX - 1 - x, z, NZ - 1 - z, NY - 1 - y, P.floor ? 99 : y); if (m < 6) { const i = z * SZ + y * SY + x, q = m / 6; d[i] *= .55 + .45 * q; T[i] *= .55 + .45 * q; } } }
 }
-const t0 = Date.now(), n = opt.frames; let looped = 0;
+const t0 = Date.now(), n = opt.frames;
 if (KIND === 'flame') { const warm = 40, over = Math.round(n / 3); for (let i = 0; i < warm + n + over; i++) { step(i, i); if (i >= warm) shots.push(shoot()); }
-  for (let i = 0; i < over; i++) { const a = shots[i], b = shots[n + i], q = smooth(0, 1, (i + .5) / over); for (let k = 0; k < a.length; k++) a[k] = b[k] * (1 - q) + a[k] * q; } shots.length = n; looped = over; }
+  for (let i = 0; i < over; i++) { const a = shots[i], b = shots[n + i], q = smooth(0, 1, (i + .5) / over); for (let k = 0; k < a.length; k++) a[k] = b[k] * (1 - q) + a[k] * q; } shots.length = n; }
 else { start(); for (let i = 0; i < n; i++) { shots.push(shoot()); step(i, i); } // last quarter: thin parts go first, then the core, so the sheet ends empty without a gray fade
   for (let i = 0; i < n; i++) { const q = smooth(.62, 1, i / (n - 1)); if (q > 0) for (let k = 0; k < shots[i].length; k += 3) shots[i][k] = clamp((shots[i][k] - q) / Math.max(.05, 1 - q), 0, 1) * (1 - q * q); } }
 
@@ -93,7 +93,7 @@ shots.forEach((o, f) => { const X = (f % cols) * W, Y = (f / cols | 0) * H; let 
 for (let y = SH - 1; y >= 0; y--) { const r = y * (SW * 3 + 1); raw[r] = 1; for (let x = SW * 3; x > 3; x--) raw[r + x] = (raw[r + x] - raw[r + x - 3]) & 255; } // PNG filter "sub"
 const crcT = Array.from({ length: 256 }, (_, i) => { for (let k = 0; k < 8; k++) i = i & 1 ? 0xedb88320 ^ (i >>> 1) : i >>> 1; return i >>> 0; }), crc = (b) => { let c = ~0; for (const x of b) c = crcT[(c ^ x) & 255] ^ (c >>> 8); return ~c >>> 0; }, chunk = (t, b) => { const o = Buffer.alloc(12 + b.length); o.writeUInt32BE(b.length); o.write(t, 4); b.copy(o, 8); o.writeUInt32BE(crc(o.subarray(4, 8 + b.length)), 8 + b.length); return o; };
 const head = Buffer.alloc(13); head.writeUInt32BE(SW); head.writeUInt32BE(SH, 4); head[8] = 8; head[9] = 2;
-let out = opt.out.replace(/\.png$/, ''); for (let i = 2; existsSync(out + '.png'); i++) out = opt.out.replace(/\.png$/, '') + '-' + i; mkdirSync(path.dirname(path.resolve(out)), { recursive: true });
+let out = opt.out.replace(/\.png$/, ''); for (let i = 2; existsSync(out + '.png') || existsSync(out + '.json'); i++) out = opt.out.replace(/\.png$/, '') + '-' + i; mkdirSync(path.dirname(path.resolve(out)), { recursive: true });
 const png = Buffer.concat([Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]), chunk('IHDR', head), chunk('IDAT', deflateSync(raw, { level: 9 })), chunk('IEND', Buffer.alloc(0))]);
 const meta = { kind: KIND, frames: n, cols, rows, frame: [W, H], sheet: [SW, SH], loop: KIND === 'flame', stands: P.floor ? 'bottom edge' : 'center', channels: { r: 'opacity', g: 'light from above', b: 'heat' }, seed: opt.seed, grid: [NX, NY, NZ], check, kB: Math.round(png.length / 1024), seconds: +((Date.now() - t0) / 1000).toFixed(1) };
-writeFileSync(out + '.png', png); writeFileSync(out + '.json', JSON.stringify(meta, null, 1)); console.log(JSON.stringify({ file: out + '.png', ...meta }));
+writeFileSync(out + '.png', png, { flag: 'wx' }); writeFileSync(out + '.json', JSON.stringify(meta, null, 1), { flag: 'wx' }); console.log(JSON.stringify({ file: out + '.png', ...meta }));

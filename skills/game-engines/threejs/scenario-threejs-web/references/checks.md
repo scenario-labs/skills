@@ -42,6 +42,7 @@ comparisons. Raise `--every` when a long page takes too much time.
 | `walk`   | not the same picture                                                              | Compared after: the way up, jumps, a wheel flick, End, Home, a reload in the middle, each anchor |
 | `walk`   | layout shift, page height that changes                                            | Browser entries, and the height at each stop                                                     |
 | `first`  | no poster, late paint, long task, over 1% of pixels between poster and live frame | Slowed phone profile, then five sizes                                                            |
+| all      | the stage never rests                                                             | `STAGE.settled()` gave no answer in 10 s. Flagged once, then a fixed wait                        |
 | `access` | drawing at rest                                                                   | Frames in 3 s without touching anything                                                          |
 | `access` | text missing, errors, missing stills                                              | Runs without scripts, then without WebGL                                                         |
 | `access` | swipe that does not scroll                                                        | A real touch gesture on every picture that a finger can reach                                    |

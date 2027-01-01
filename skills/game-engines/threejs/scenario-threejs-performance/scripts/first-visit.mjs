@@ -32,19 +32,23 @@ function newShaders(salt) {                                     // runs in the p
   }
 }
 
-const target = await L.target(page, opt), rows = [], [width, height] = (opt.size || '').split('x').map(Number), url = new URL(target.url);
+let failed = null; const target = await L.target(page, opt), rows = [], [width, height] = (opt.size || '').split('x').map(Number), url = new URL(target.url);
 for (const [k, v] of Object.entries(params)) url.searchParams.set(k, v);
 for (let k = 0; k < Number(opt.repeats || 2); k++) for (const fresh of [true, false]) {
+  if (failed) break;
   const browser = await L.browser(opt); try {
     const pg = await L.openPage(browser, 'about:blank', { profile: opt.profile || 'desktop', throttle: true, backend: opt.backend, ...(width ? { size: { width, height } } : {}) });
     if (fresh) await pg.page.addInitScript(newShaders, 1000 + Math.random() * 1e6);
-    const t0 = Date.now(); await pg.page.goto(url.href); await L.ready(pg, { timeout: 180000 }); const readyMs = Date.now() - t0; await pg.page.waitForTimeout(500);
+    const t0 = Date.now(); await pg.page.goto(url.href); const st = await L.ready(pg, { timeout: 180000 }), readyMs = Date.now() - t0;
+    if (st.how === 'rejected' || st.how === 'timeout') { failed = st.readyError ? `the page failed to load: ${st.readyError}` : 'the page is not ready after 180 s. Set window.__TJ_APP.ready to true, or to a promise, when it is'; continue; }
+    await pg.page.waitForTimeout(500);
     const r = await pg.page.evaluate(async () => { const J = window.__TJ, turn = await J.turn(), show = await J.reveal(); return { worstFrameOfFirstTurnMs: turn.firstTurnWorstMs, secondTurnMs: turn.secondTurnWorstMs, revealMs: show ? show.hitchMs : 0, shaders: window.__newShaders || 0 }; });
     const { shaders: renewed, ...rest } = r; rows.push({ shaders: fresh ? 'new' : 'known', readyMs, ...rest, ...(fresh ? { newShaders: renewed } : {}) });
   } finally { await browser.close(); }
 }
-target.close();
-const best = (key) => Math.min(...rows.filter((r) => r.shaders === 'new').map((r) => r[key])), freezeMs = Math.max(0, best('worstFrameOfFirstTurnMs') - best('secondTurnMs'), best('revealMs'));
+target.close(); if (failed) { console.error(`first-visit: ${failed}`); process.exit(1); }
+const first = rows.filter((r) => r.shaders === 'new'), best = (key) => Math.min(...first.map((r) => r[key]));
+const freezeMs = Math.min(...first.map((r) => Math.max(0, r.worstFrameOfFirstTurnMs - r.secondTurnMs, r.revealMs)));   // each visit on its own: the best parts of two visits are no visit
 const out = { page, freezeMs: Math.round(freezeMs * 10) / 10, readyMs: best('readyMs'), runs: rows, gate: { pass: freezeMs <= Number(opt.max || 50), failed: freezeMs > Number(opt.max || 50) ? [`a first visitor waits ${Math.round(freezeMs)} ms in one frame: see references/warm-up.md`] : [] } };
 if (rows.some((r) => r.shaders === 'new' && !r.newShaders)) out.gate = { pass: false, failed: ['no shader could be renewed on this page: the result is not a first visit'] };
 console.log(JSON.stringify(out, null, 1)); process.exit(out.gate.pass ? 0 : 2);

@@ -31,27 +31,30 @@ export async function strip({ renderer, scene, seek, times, views, width = 220, 
   out.height = height * views.length * lines;
   g.font = '13px sans-serif';
   g.fillStyle = '#fff';
-  renderer.setPixelRatio(1);
-  renderer.setSize(width * 2, height * 2, false);
-  for (let i = 0; i < times.length; i++) {
-    await seek(times[i]);
-    scene.updateMatrixWorld(true);
-    for (let r = 0; r < views.length; r++) {
-      const v = views[r](times[i]),
-        x = (i % columns) * width,
-        y = (Math.floor(i / columns) * views.length + r) * height;
-      camera.position.copy(v.position);
-      camera.lookAt(v.target);
-      camera.fov = v.fov;
-      camera.updateProjectionMatrix();
-      // WebGPURenderer updates skeletons once for each tick of its frame counter, and only its own loop ticks it: without this every picture shows the first pose
-      renderer.updateFrame?.();
-      renderer.render(scene, camera);
-      g.drawImage(renderer.domElement, x, y, width, height);
-      g.fillText(times[i].toFixed(2), x + 6, y + 16);
+  try {
+    renderer.setPixelRatio(1);
+    renderer.setSize(width * 2, height * 2, false);
+    for (let i = 0; i < times.length; i++) {
+      await seek(times[i]);
+      scene.updateMatrixWorld(true);
+      for (let r = 0; r < views.length; r++) {
+        const v = views[r](times[i]),
+          x = (i % columns) * width,
+          y = (Math.floor(i / columns) * views.length + r) * height;
+        camera.position.copy(v.position);
+        camera.lookAt(v.target);
+        camera.fov = v.fov;
+        camera.updateProjectionMatrix();
+        // WebGPURenderer updates skeletons once for each tick of its frame counter, and only its own loop ticks it: without this every picture shows the first pose
+        renderer.updateFrame?.();
+        renderer.render(scene, camera);
+        g.drawImage(renderer.domElement, x, y, width, height);
+        g.fillText(times[i].toFixed(2), x + 6, y + 16);
+      }
     }
-  }
-  renderer.setPixelRatio(ratio);
-  renderer.setSize(size.x, size.y, false);
+  } finally {
+    renderer.setPixelRatio(ratio);
+    renderer.setSize(size.x, size.y, false);
+  } // also when seek() fails
   return out;
 }

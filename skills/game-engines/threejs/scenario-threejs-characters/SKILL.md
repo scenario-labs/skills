@@ -15,7 +15,8 @@ shows the motion.
 **Load `scenario-threejs-expert` first** (toolkit, method, traps). If a sibling skill named here is
 missing from your available skills, load it with `skill_get` (Scenario MCP) or ask the user to
 install it (https://github.com/scenario-labs/skills#install); unattended, proceed from tool schemas
-and flag the gap.
+and flag the gap. The `scenario-threejs-*` skills are installed locally: `skill_get` cannot fetch
+them.
 
 ## Decide first
 
@@ -73,8 +74,8 @@ Do not pass a step while its gate fails. A later layer never repairs an earlier 
    their time, correct once or twice. _Gate: contacts, balance, chain, arcs, hands, end._
    [references/acting.md](references/acting.md)
 9. **Creatures and crowds.** Creatures: [references/creatures.md](references/creatures.md). Crowds:
-   [references/crowds.md](references/crowds.md). _Gate: skeleton updates per frame equal the number
-   of living characters._
+   [references/crowds.md](references/crowds.md). _Gate: skeleton updates per frame: one for each
+   clone, one for each pose of a `Pool`, none for a `BoneCrowd`._
 
 ## One frame, in order
 

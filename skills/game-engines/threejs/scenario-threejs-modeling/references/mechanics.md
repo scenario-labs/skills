@@ -174,10 +174,11 @@ diagonal). It prints the parts, the depth in mm, and the time when it happens.
 ## 6. Cables, hoses, ropes
 
 A cable between two moving parts has a fixed length and sags. `assets/cable.js` updates it on every
-frame in the same buffers: no new geometry, about 0.15 ms, length kept within 0.3%. It imports
+frame in the same buffers: no new geometry, about 0.2 ms, length kept within 0.3%. It imports
 nothing from the kit.
 
 ```js
+import * as THREE from 'three';
 import { Cable } from './kit/cable.js';
 
 export function hoseBetween( A, from, to, { length, r, material, tip = [ 0, 0, 0 ], out = [ 0, 1, 0 ] } ) { // from, to: names of the two fittings. tip, out: where the hose leaves a fitting and in which direction, in the local space of the fitting's geometry

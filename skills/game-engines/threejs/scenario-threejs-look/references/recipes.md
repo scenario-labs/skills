@@ -198,7 +198,7 @@ export function night(ctx, lamps, { cast = 1 } = {}) { // finish: bloom 0.35, vi
     light.position.set(x, y, z); bulb.position.copy(light.position); scene.add(light, bulb); // every light in a night scene has a visible source
     if (i < cast) { light.updateMatrixWorld(); fitShadow(THREE, light, box, { softness: 0.06, mapSize: 1024, near: 0.12 }); light.shadow.normalBias = 0.03; }
   }
-  subject.traverse((o) => { if (o.isMesh && o.material.emissiveMap) o.material.emissiveIntensity = 3; });
+  subject.traverse((o) => { if (o.isMesh) for (const m of [o.material].flat()) if (m.emissiveMap) m.emissiveIntensity = 3; });
   return keyLight(ctx, { color: 0x9dbbff, intensity: 1.1, elevation: 42, azimuth: 75, softness: 0.1, normalBias: 0.02 });
 }
 ```
@@ -212,11 +212,11 @@ import { float, toonOutlinePass } from 'three/tsl';
 
 export function toon(ctx, { ramp = [70, 150, 255], outline = 0.0022 } = {}) {
   const { THREE, renderer, scene, camera, subject } = ctx, steps = new THREE.DataTexture(new Uint8Array(ramp), ramp.length, 1, THREE.RedFormat); steps.needsUpdate = true; // nearest filtering is the default of DataTexture
-  const made = new Map(); subject.traverse((o) => {
-    if (!o.isMesh) return; const m = o.material;
+  const made = new Map(), flat = (m) => {
     if (!made.has(m)) made.set(m, new THREE.MeshToonNodeMaterial({ color: m.color, map: m.map, gradientMap: steps, transparent: m.transparent, opacity: m.opacity, side: m.side, alphaTest: m.alphaTest, vertexColors: m.vertexColors }));
-    o.material = made.get(m);
-  });
+    return made.get(m);
+  };
+  subject.traverse((o) => { if (o.isMesh) o.material = Array.isArray(o.material) ? o.material.map(flat) : flat(o.material); });
   scene.background = new THREE.Color(0xf3e3c8); scene.add(new THREE.AmbientLight(0xc9d4ff, 1.1)); renderer.toneMapping = THREE.NoToneMapping;
   keyLight(ctx, { color: 0xfff1d8, intensity: 2.6, elevation: 42, azimuth: -48, softness: 0.03, normalBias: 0.02 });
   const pipeline = new THREE.RenderPipeline(renderer); pipeline.outputNode = toonOutlinePass(scene, camera, color(0x2a1e2e), float(outline), float(1)); return () => pipeline.render();
@@ -281,15 +281,18 @@ function meanColor(THREE, material) {
 // room: static meshes with their own materials, without the glass. direct: the lights that stay live. Instanced and skinned meshes are ignored by the bake.
 export async function bakeLightMap({ THREE, renderer, scene }, room, direct, { size = 1024, samples = 256 } = {}) {
   const [{ LightMapper }, { RayTracedRadiosity, rayTracedRadiosityIrradiance }, { unwrapUVs }, { SeamStitchGenerator }, { GutterFillGenerator }] = await Promise.all(['lighting/LightMapper', 'lighting/RayTracedRadiosity', 'utils/unwrapUVs', 'utils/SeamStitchGenerator', 'utils/GutterFillGenerator'].map((f) => import(`three/addons/${f}.js`)));
-  const meshes = []; room.traverse((o) => o.isMesh && meshes.push(o)); const materials = [...new Set(meshes.map((m) => m.material))], keep = materials.map((m) => m.color.clone());
-  const atlas = unwrapUVs(room, { resolution: size, padding: 3 }); materials.forEach((m) => m.color.copy(meanColor(THREE, m)));
-  const glass = new Set(); scene.traverse((o) => { if (o.isMesh) for (const m of [].concat(o.material)) if (m.visible && (m.transparent || m.transmission > 0)) glass.add(m); }); glass.forEach((m) => { m.visible = false; }); // the ray tracer has no glass, only walls
-  const radiosity = new RayTracedRadiosity({ rays: 8, cacheSize: 256 }); radiosity.update(renderer, scene); glass.forEach((m) => { m.visible = true; });
-  const mapper = new LightMapper(renderer, atlas.resolution, rayTracedRadiosityIrradiance(radiosity)); mapper.addObjects(meshes);
-  for (let i = 0; i < samples; i += 4) { mapper.update(4); await new Promise((done) => setTimeout(done)); } // 64 samples left blotches on plaster, 256 did not
-  const stitch = new SeamStitchGenerator(renderer), target = (o) => new THREE.RenderTarget(1, 1, { type: THREE.HalfFloatType, depthBuffer: false, ...o }); stitch.setGeometry(room);
-  const map = new GutterFillGenerator(renderer).generate(stitch.generate(mapper.texture, target()).texture, target({ generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter })).texture;
-  materials.forEach((m, i) => { m.color.copy(keep[i]); m.lightMapNode = texture(map); m.lightsNode = lights(direct); m.needsUpdate = true; }); return map;
+  const meshes = []; room.traverse((o) => o.isMesh && meshes.push(o)); const materials = [...new Set(meshes.flatMap((m) => m.material))], keep = materials.map((m) => m.color.clone());
+  const atlas = unwrapUVs(room, { resolution: size, padding: 3 }), glass = new Set();
+  try {
+    materials.forEach((m) => m.color.copy(meanColor(THREE, m)));
+    scene.traverse((o) => { if (o.isMesh) for (const m of [].concat(o.material)) if (m.visible && (m.transparent || m.transmission > 0)) glass.add(m); }); glass.forEach((m) => { m.visible = false; }); // the ray tracer has no glass, only walls
+    const radiosity = new RayTracedRadiosity({ rays: 8, cacheSize: 256 }); radiosity.update(renderer, scene); glass.forEach((m) => { m.visible = true; });
+    const mapper = new LightMapper(renderer, atlas.resolution, rayTracedRadiosityIrradiance(radiosity)); mapper.addObjects(meshes);
+    for (let i = 0; i < samples; i += 4) { mapper.update(4); await new Promise((done) => setTimeout(done)); } // 64 samples left blotches on plaster, 256 did not
+    const stitch = new SeamStitchGenerator(renderer), target = (o) => new THREE.RenderTarget(1, 1, { type: THREE.HalfFloatType, depthBuffer: false, ...o }); stitch.setGeometry(room);
+    const map = new GutterFillGenerator(renderer).generate(stitch.generate(mapper.texture, target()).texture, target({ generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter })).texture;
+    materials.forEach((m) => { m.lightMapNode = texture(map); m.lightsNode = lights(direct); m.needsUpdate = true; }); return map;
+  } finally { glass.forEach((m) => { m.visible = true; }); materials.forEach((m, i) => m.color.copy(keep[i])); } // also when a map cannot be read: the room keeps its colors, and its glass
 }
 
 // Any backend. size: the room, plus 2 cm. A surface outside the grid's box gets no light at all and turns black.
@@ -303,7 +306,7 @@ export function roomReflections({ THREE, renderer, scene }, room, { center, size
   const target = new THREE.CubeRenderTarget(256, { type: THREE.HalfFloatType, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter }), camera = new THREE.CubeCamera(0.05, 30, target);
   const tone = renderer.toneMapping; renderer.toneMapping = THREE.NoToneMapping; camera.position.copy(eye); scene.add(camera); camera.update(renderer, scene); renderer.toneMapping = tone; target.texture.mapping = THREE.CubeReflectionMapping;
   const ray = getParallaxCorrectNormal(reflectVector, vec3(size.x, size.y, size.z), vec3(center.x, center.y, center.z)), seen = new Set();
-  room.traverse((o) => { if (!o.isMesh || seen.has(o.material)) return; const m = o.material; seen.add(m);
+  room.traverse((o) => { if (o.isMesh) for (const m of [o.material].flat()) seen.add(m); }); seen.forEach((m) => {
     if (m.metalness > 0.5) m.envNode = pmremTexture(target.texture, ray);
     else { m.envNode = vec3(0); if (m.roughness < 0.6) m.emissiveNode = pmremTexture(target.texture, ray, roughness).rgb.mul(normalView.dot(positionViewDirection).clamp().oneMinus().pow(5).mul(roughness.oneMinus().max(0.04).sub(0.04)).add(0.04)); }
     m.needsUpdate = true; });
@@ -312,8 +315,9 @@ export function roomReflections({ THREE, renderer, scene }, room, { center, size
 ```
 
 Order: `bakeLightMap` or `probeGrid`, then hide the props, `roomReflections`, show the props. With
-the grid, set `lightsNode = lights([...direct, grid])` on the room so that props do not get both
-grid and capture.
+the grid, give each side its own list: `lightsNode = lights([...direct, grid])` on the materials of
+the room, `lightsNode = lights(direct)` on those of the props. A grid is a light of the scene, so a
+prop without a list adds it to the diffuse light of the capture.
 
 The light map is one atlas of 1,024 px, baked at load. The grid version is lighter in the corners
 and loses contact shadows: AO matters more there.

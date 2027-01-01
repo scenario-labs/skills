@@ -14,8 +14,8 @@ function star(points, outer, inner) {
 // A moon and paper stars on threads. They swing a little while the machine runs.
 export function createSky({ root, params, materials }) {
   const random = rng(11), swings = [];
-  const lit = (color, strength) => Object.assign(materials.paper(color).clone(), { emissive: materials.paper(color).color, emissiveIntensity: strength });
-  const stars = lit('#ffe2a0', params.glow.stars), glow = lit('#fff0cc', params.glow.moon);
+  const lit = (color) => Object.assign(materials.paper(color).clone(), { emissive: materials.paper(color).color });
+  const stars = lit('#ffe2a0'), glow = lit('#fff0cc');
   const thread = new CylinderGeometry(0.0004, 0.0004, 1, 5).translate(0, 0.5, 0), small = plate(star(5, 0.0085, 0.0038), 0.0014, 0.0005);
 
   function hang(mesh, x, y, z, amount) {
@@ -38,5 +38,11 @@ export function createSky({ root, params, materials }) {
     if (Math.abs(x - 0.135) > 0.058) hang(solid(small, stars), x, y, z, 0.09); // not through the moon
   }
 
-  return { update({ angle }) { for (const { group, amount, phase } of swings) group.rotation.z = Math.sin(angle * 0.7 + phase) * amount; } };
+  return {
+    update({ angle }) {
+      stars.emissiveIntensity = params.glow.stars;
+      glow.emissiveIntensity = params.glow.moon;
+      for (const { group, amount, phase } of swings) group.rotation.z = Math.sin(angle * 0.7 + phase) * amount;
+    },
+  };
 }

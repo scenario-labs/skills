@@ -53,7 +53,8 @@ PNG, or a raw file of floats or 16-bit integers.
 ```js
 import { readHeights, survey } from './world/survey.js';
 const file = await readHeights('valley.png');                          // { width, height, data, bits }. Raw: readHeights(url, { width, height, type: 'float32' })
-const dem = survey(file, { cell: 5, scale: 900 / 65535, level: 100 }); // meters between samples, meters per unit, height of the water
+const MIN = 0, MAX = 900, NODATA = null;                                // yours: meters at 0 and at 65535, and the value that means "not measured"
+const dem = survey(file, { cell: 5, scale: (MAX - MIN) / 65535, base: MIN, level: 100, nodata: NODATA }); // meters between samples, meters per unit, height of the value 0, height of the water
 console.log(file.bits, dem.low, dem.high, dem.size);                   // compare with the map before building anything
 const place = { center: [0, -60], coarse: dem, fine: (x, z) => dem(x, z) + 0.12 * fbm(x / 3, z / 3, 3), masks, erosion: { drops: 0 } };
 ```
@@ -62,6 +63,7 @@ Walker, plants, water and checks then read the survey through `land`, like any o
 
 - Ask for five facts with the file: meters between samples, heights of the lowest and highest value,
   height of the water, which side is north, the value for "not measured" (`nodata`).
+- A raw file in meters takes `scale: 1` and `base: 0`, the defaults.
 - The first row is north, -z. The middle of the file is at `center`.
 - No erosion: the place was eroded already. Add roughness only under the size of a sample, 10 to 20
   cm.

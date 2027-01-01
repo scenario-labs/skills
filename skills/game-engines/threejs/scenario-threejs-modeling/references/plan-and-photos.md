@@ -90,9 +90,12 @@ export const chain = settle( [
 
 ```bash
 node "$M/scripts/model.mjs" lens photo.jpg                       # focal length, angle, size, date, location, heading, start of the job
-node "$M/scripts/model.mjs" fit job.json --out camera.json
-node "$M/scripts/model.mjs" flatten photo.jpg --camera camera.json --out flat.jpg
+node "$M/scripts/model.mjs" fit job.json --out camera.json         # prints "file": the name it wrote
+node "$M/scripts/model.mjs" flatten photo.jpg --camera camera.json --out flat.jpg   # --camera: that name
 ```
+
+No command overwrites a file. When `camera.json` exists, `fit` writes `camera-2.json`. Give the
+`file` it printed to `flatten`, to `overlay` and to the page.
 
 ```json
 {

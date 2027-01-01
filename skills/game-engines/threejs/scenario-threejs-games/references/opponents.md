@@ -185,15 +185,15 @@ export function createField(grid) {
           j = (n - i) / w;
         let best = -1,
           bc = cost[n];
-        for (const [dx, dz] of near) {
+        for (const [dx, dz, q] of near) {
           const a = i + dx,
             e = j + dz;
           if (a < 0 || e < 0 || a >= w || e >= d) continue;
           const m = e * w + a;
-          if (cost[m] >= 0 && cost[m] < bc && grid.step(n, m)) {
-            bc = cost[m];
-            best = m;
-          }
+          if (cost[m] < 0 || cost[m] >= bc || !grid.step(n, m)) continue;
+          if (q === 14 && !(grid.step(m, j * w + a) && grid.step(m, e * w + i))) continue; // the rule of build(), or a closed corner stops the walker
+          bc = cost[m];
+          best = m;
         }
         if (best < 0) break;
         n = best;

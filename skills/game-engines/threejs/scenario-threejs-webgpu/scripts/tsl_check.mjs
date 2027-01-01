@@ -167,7 +167,7 @@ export function check(source, file = 'source.js') {
 }
 
 const HELP = `node tsl_check.mjs FILE|DIR... [--json] [--ignore rule,rule] [--no-fallback]
-Reads .js .mjs .ts .tsx .jsx .html. Levels: error, warning, fallback (works on WebGPU, fails on the WebGL 2 fallback). Exit code 2 = an error was found.
+Reads .js .mjs .ts .tsx .jsx .html. Levels: error, warning, fallback (works on WebGPU, fails on the WebGL 2 fallback). Exit code 2 = an error was found, or no source file at all.
 A line that ends with "tsl-ok" in a comment is skipped.
 ${Object.entries(RULES).map(([k, r]) => `  ${k.padEnd(21)} ${r[0].padEnd(9)} ${r[1]}`).join('\n')}`;
 function filesOf(p) { const s = fs.statSync(p); if (s.isFile()) return [p]; return fs.readdirSync(p, { withFileTypes: true }).flatMap((e) => (/^(node_modules|dist|build|\.git|\.next)$/.test(e.name) ? [] : e.isDirectory() ? filesOf(path.join(p, e.name)) : /\.(m?js|tsx?|jsx|html?)$/.test(e.name) && !/\.min\.js$/.test(e.name) ? [path.join(p, e.name)] : [])); }
@@ -175,5 +175,6 @@ if (process.argv[1] && fs.realpathSync(process.argv[1]) === fs.realpathSync(file
   const args = process.argv.slice(2), at = args.indexOf('--ignore'), ignore = new Set(at >= 0 ? args.splice(at, 2)[1].split(',') : []), json = args.includes('--json'), noFallback = args.includes('--no-fallback'), roots = args.filter((a) => !a.startsWith('--')); if (!roots.length) { console.error(HELP); process.exit(1); }
   const files = roots.flatMap(filesOf), all = []; let withTsl = 0; for (const f of files) { const s = fs.readFileSync(f, 'utf8'), lines = s.split('\n'); if (/three\/tsl|three\.tsl|TSL/.test(s)) withTsl++; all.push(...check(s, f).filter((r) => !ignore.has(r.rule) && !(noFallback && r.level === 'fallback') && !/tsl-ok/.test(lines[r.line - 1] || ''))); }
   if (json) console.log(JSON.stringify({ files: files.length, withTsl, findings: all }, null, 1)); else { for (const r of all) console.log(`${r.file}:${r.line} ${r.level} ${r.rule}${r.detail ? ` (${r.detail})` : ''}: ${r.message}. ${r.fix}`); console.log(`${files.length} files, ${withTsl} with TSL, ${all.length} findings: ${['error', 'warning', 'fallback'].map((l) => `${all.filter((r) => r.level === l).length} ${l}`).join(', ')}`); }
-  process.exitCode = all.some((r) => r.level === 'error') ? 2 : 0;
+  if (!files.length) console.error(`no source file in ${roots.join(', ')}: nothing was checked`);
+  process.exitCode = !files.length || all.some((r) => r.level === 'error') ? 2 : 0;
 }
