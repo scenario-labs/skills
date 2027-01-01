@@ -9,9 +9,9 @@ window.__MODEL = {
     const visit = (o, on) => {
       on = on && o.visible; if (!on || bad(o.name || '')) return; const M = o.material;
       if (o.isMesh && o.geometry && o.geometry.attributes.position && ![].concat(M).every((m) => m.visible === false || (m.depthWrite === false && m.transparent))) {
-        const n = name(o), base = { geometry: o.geometry, side: side(M), clear: clear(M), skinned: !!o.isSkinnedMesh };
-        if (o.isInstancedMesh) for (let i = 0; i < o.count; i++) { const m = o.matrixWorld.clone(); o.getMatrixAt(i, m); m.premultiply(o.matrixWorld); if (Math.abs(m.determinant()) > 1e-18) out.push({ ...base, name: `${n} ${i + 1}`, matrix: m, via: 'instance' }); }
-        else if (o.isBatchedMesh) { for (let i = 0, k = 0; k < o.instanceCount && i < o.maxInstanceCount; i++) { let g; try { g = o.getGeometryIdAt(i); } catch { continue; } k++; if (!o.getVisibleAt(i)) continue; const m = o.matrixWorld.clone(); o.getMatrixAt(i, m); m.premultiply(o.matrixWorld); out.push({ ...base, name: `${n} ${i + 1}`, matrix: m, via: 'batch', range: o.getGeometryRangeAt(g) }); } }
+        const n = name(o), given = o.userData && o.userData.names, called = (i) => (given && given[i]) || `${n} ${i + 1}`, base = { geometry: o.geometry, side: side(M), clear: clear(M), skinned: !!o.isSkinnedMesh };
+        if (o.isInstancedMesh) for (let i = 0; i < o.count; i++) { const m = o.matrixWorld.clone(); o.getMatrixAt(i, m); m.premultiply(o.matrixWorld); if (Math.abs(m.determinant()) > 1e-18) out.push({ ...base, name: called(i), matrix: m, via: 'instance' }); }
+        else if (o.isBatchedMesh) { for (let i = 0, k = 0; k < o.instanceCount && i < o.maxInstanceCount; i++) { let g; try { g = o.getGeometryIdAt(i); } catch { continue; } k++; if (!o.getVisibleAt(i)) continue; const m = o.matrixWorld.clone(); o.getMatrixAt(i, m); m.premultiply(o.matrixWorld); out.push({ ...base, name: called(i), matrix: m, via: 'batch', range: o.getGeometryRangeAt(g) }); } }
         else out.push({ ...base, name: n, matrix: o.matrixWorld.clone(), via: 'mesh', object: o });
       } for (const c of o.children) visit(c, on);
     };
@@ -25,6 +25,12 @@ window.__MODEL = {
         geo.set(key, { id: geo.size, position: b64(flat(G.attributes.position, lo, hi)), normal: G.attributes.normal ? b64(flat(G.attributes.normal, lo, hi)) : null, index: b64(I) }); }
       const a = p.axis; return { name: p.name, g: geo.get(key).id, m: p.matrix.elements.slice(), ...(p.joint !== undefined ? { joint: p.joint || null } : {}), axis: a ? { type: a.type, origin: a.origin.toArray(), axis: a.axis.toArray() } : null, soft: !!p.soft, clear: !!p.clear, side: p.side || 'front', via: p.via, skinned: !!p.skinned }; });
     return { parts, geometries: [...geo.values()], declared: !!(window.__TJ_APP && window.__TJ_APP.assembly && !o.scene) };
+  },
+  // Matrices at each step of the opening. An Assembly is read from its rules, any other page from __TJ_APP.explode( t ), t from 0 to 1
+  async opening({ steps = 60, ...o }) {
+    const T = window.__TJ_APP || {}, A = o.scene ? null : T.assembly; if (!(A && A.stages) && !T.explode) throw new Error('nothing opens here: declare __TJ_APP.assembly with its explode() rules, or __TJ_APP.explode( t )');
+    const go = async (t) => { if (!(A && A.stages)) { await T.explode(t); if (window.__TJ.step) await window.__TJ.step(2); } }, read = (t) => (A && A.stages ? A.list(t).filter((p) => !(o.skip || []).some((s) => p.name.startsWith(s)) && (!o.subject || p.name.startsWith(o.subject))) : this.parts(o)), out = []; await go(0); const first = this.pack({ ...o, shut: true });
+    for (let s = 0; s <= steps; s++) { await go(s / steps); const L = read(s / steps); if (L.length !== first.parts.length) throw new Error(`the number of visible parts changes during the opening (${first.parts.length}, then ${L.length}): keep them visible for this check`); out.push({ t: s / steps, m: L.flatMap((p) => p.matrix.elements.slice()) }); } await go(0); return { ...first, poses: out, stages: A && A.stages ? { count: A.stages, overlap: A.overlap } : null };
   },
   // Matrices at each step of the motion. __TJ_APP.motion( t ), t from 0 to 1, or __TJ_APP.seek( seconds )
   async poses({ steps = 60, seconds = 0, ...o }) {

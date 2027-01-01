@@ -35,7 +35,7 @@ export function weave(THREE, kind, { size = 1024, seed = 1 } = {}) {
   const color = new Uint8Array(n * n * 4).fill(255), slope = new Uint8Array(n * n * 4).fill(255), lift = new Uint8Array(n * n * 4).fill(255); let lo = Infinity, hi = -Infinity; for (const h of H) { lo = Math.min(lo, h); hi = Math.max(hi, h); }
   each((x, y, i) => { const o = 1 - hollow * Math.min(1, Math.max(0, 0.42 + (mean[i] - H[i]) / deep * 0.5)) ** 1.3, v = 255 * Math.min(1, tone[i] * o); color[i * 4] = color[i * 4 + 1] = color[i * 4 + 2] = v; lift[i * 4] = lift[i * 4 + 1] = lift[i * 4 + 2] = 255 * (H[i] - lo) / (hi - lo);
     const dx = (H[y * n + mod(x - 1)] - H[y * n + mod(x + 1)]) / (2 * px), dy = (H[mod(y - 1) * n + x] - H[mod(y + 1) * n + x]) / (2 * px), l = Math.hypot(dx, dy, 1); slope[i * 4] = 127.5 + 127.5 * dx / l; slope[i * 4 + 1] = 127.5 + 127.5 * dy / l; slope[i * 4 + 2] = 127.5 + 127.5 / l; });
-  const texture = (d) => { const t = new THREE.DataTexture(d, n, n); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.setScalar(1 / tile); t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = 8; t.needsUpdate = true; return t; };
+  const texture = (d) => { const t = new THREE.DataTexture(d, n, n); t.userData.linear = true; /* multiplies material.color in linear light: no color space, and tj audit reads this mark */ t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.setScalar(1 / tile); t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = 8; t.needsUpdate = true; return t; };
   const { pale } = WEAVES[kind]; // a pale yarn lights its own hollows: same drawing, less depth
   return { kind, map: texture(color), pale: pale && texture(color.map((v) => 255 * (v / 255) ** pale)), normalMap: texture(slope), height: texture(lift) };
 }
@@ -52,7 +52,7 @@ export function fuzz(THREE, mesh, w, { count = 3, height = 0.0026 } = {}) {
 // Wool pile: the instanced tufts of a rug. A yarn of three strands, twisted. light: true for a phone, without the relief
 export function pileWool(THREE, hex, { light = false } = {}) {
   const n = 64, d = new Uint8Array(n * n * 4).fill(255), b = new Uint8Array(n * n * 4).fill(255), h = (x, y) => Math.abs(Math.sin(Math.PI * (3 * x / n + 2 * y / n))) ** 0.7; for (let y = 0, i = 0; y < n; y++) for (let x = 0; x < n; x++, i += 4) { d[i] = d[i + 1] = d[i + 2] = 255 * (0.8 + 0.2 * h(x, y)); const s = 3 * (h(x - 1, y) - h(x + 1, y)), t = 3 * (h(x, y - 1) - h(x, y + 1)), l = Math.hypot(s, t, 1); b[i] = 127.5 + 127.5 * s / l; b[i + 1] = 127.5 + 127.5 * t / l; b[i + 2] = 127.5 + 127.5 / l; }
-  const [map, normalMap] = [d, b].map((q) => { const t = new THREE.DataTexture(q, n, n); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.needsUpdate = true; return t; });
+  const [map, normalMap] = [d, b].map((q) => { const t = new THREE.DataTexture(q, n, n); t.userData.linear = true; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.needsUpdate = true; return t; });
   return new THREE.MeshPhysicalMaterial({ color: hex, map, normalMap: light ? null : normalMap, roughness: 1, sheen: 1, sheenRoughness: 0.9, sheenColor: new THREE.Color(0.1, 0.097, 0.09), vertexColors: true });
 }
 

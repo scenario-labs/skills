@@ -19,14 +19,14 @@ them.
 
 ## Decide first
 
-| Question                     | Default                                                                                                                                       |
-| ---------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
-| Which picture must it match? | A reference photo. Name its key direction, its ratio and its darkest area before writing a light                                              |
-| Is there a brand color?      | Get the hex, and whether it is a flat logo, a page background or a lit material                                                               |
-| Which renderer?              | Light map bakes and masks need `WebGPURenderer`. AO runs on both. `WebGLRenderer` is enough for a product on a page                           |
-| Does the camera move?        | Fixed or a small orbit: aim cards at faces. Full orbit: cards on all sides                                                                    |
-| Which look?                  | Product, character, outdoor, toon, ink, room: its block in [recipes.md](references/recipes.md)                                                |
-| Which hard material?         | Sofa, rug, stone table: [interior-set.md](references/interior-set.md). Car, face: [paint-skin-panorama.md](references/paint-skin-panorama.md) |
+| Question                     | Default                                                                                                                                                                                |
+| ---------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Which picture must it match? | A reference photo. Name its key direction, its ratio and its darkest area before writing a light                                                                                       |
+| Is there a brand color?      | Get the hex, and whether it is a flat logo, a page background or a lit material                                                                                                        |
+| Which renderer?              | Light map bakes and masks need `WebGPURenderer`. AO runs on both. `WebGLRenderer` is enough for a product on a page, and for a room where nothing moves, with `scripts/still_light.js` |
+| Does the camera move?        | Fixed or a small orbit: aim cards at faces. Full orbit: cards on all sides                                                                                                             |
+| Which look?                  | Product, character, outdoor, toon, ink, room: its block in [recipes.md](references/recipes.md)                                                                                         |
+| Which hard material?         | Sofa, rug, stone table, indoor tree: [interior-set.md](references/interior-set.md). Car, face: [paint-skin-panorama.md](references/paint-skin-panorama.md)                             |
 
 ## The meter
 
@@ -133,24 +133,27 @@ Materials, shadow widths, costs: [references/numbers.md](references/numbers.md).
 
 ## What goes wrong
 
-| Symptom                                                      | Cause                                                                                     | Fix                                                                                                 |
-| ------------------------------------------------------------ | ----------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
-| Everything looks like gray plastic                           | White room environment, one roughness everywhere                                          | Dark studio with cards; roughness per part                                                          |
-| Dark steel turns navy, black or marbled                      | Neutral takes up to 0.04 from each channel, so tints and clouds grow in shade             | `wornMetal()`: one near-gray base, broad variation in roughness only                                |
-| Car paint like anodized metal, skin like plastic             | One lobe, one roughness                                                                   | `carPaint()`, `skinMaterial()`                                                                      |
-| Dyed cloth goes gray on its top faces, or looks like plastic | Pale sheen on a dark dye, no hollows in the color                                         | `cloth()`, then `--views all`                                                                       |
-| Rug like a crust or like rice                                | Open tufts, dark holes, curls too large                                                   | `pile()`, closed curls of 11 mm                                                                     |
-| A vase floats on a polished table                            | An environment map cannot show it                                                         | `mirrorTop()`                                                                                       |
-| Noon sun in a living room                                    | Plain spot or directional light                                                           | `windowLight()`: panes, leaves, edges softer with distance                                          |
-| A lamp globe like a paper disc, or with a wrong shadow       | Flat emissive color; the globe does not cast                                              | `globeLamp()`                                                                                       |
-| A glass dome burns white, or turns black on a page color     | Its edges mirror the cards; the canvas adds encoded colors; additive alpha hides the page | `domeGlass()`, not `reflectionGlass()`                                                              |
-| The object floats on a page color                            | `ShadowMaterial` draws the key shadow only                                                | `contactShade()`                                                                                    |
-| A gray shape with a straight edge on the floor               | A backdrop casts, or the far plane cuts the shadow                                        | `castShadow = false` outside the subject; `fitShadow()`                                             |
-| Fine stripes on every lit surface                            | Imported meshes are `DoubleSide`                                                          | `FrontSide` on closed meshes, before any bias                                                       |
-| Shadow edge made of dots                                     | `shadow.radius` above 2                                                                   | Smaller `mapSize`, radius 1 to 2                                                                    |
-| Bright lines in the corners of a room                        | Walls cast with their inner face                                                          | Walls overlap or are mitered, `shadowSide = FrontSide` on walls and ceiling, sun `normalBias` 0.004 |
-| A glowing ball hangs in the air                              | A light was given a visible bulb, but no lamp                                             | Every visible source sits in a lamp, a window or a flame. Hide the bulb of a light that only helps  |
-| Script changes a light, picture or shadow stays              | `WebGPURenderer` updates lights once per frame, a shadow map once per camera and frame    | Wait for two animation frames                                                                       |
+| Symptom                                                        | Cause                                                                                     | Fix                                                                                                 |
+| -------------------------------------------------------------- | ----------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
+| Everything looks like gray plastic                             | White room environment, one roughness everywhere                                          | Dark studio with cards; roughness per part                                                          |
+| Dark steel turns navy, black or marbled                        | Neutral takes up to 0.04 from each channel, so tints and clouds grow in shade             | `wornMetal()`: one near-gray base, broad variation in roughness only                                |
+| Car paint like anodized metal, skin like plastic               | One lobe, one roughness                                                                   | `carPaint()`, `skinMaterial()`                                                                      |
+| Dyed cloth goes gray on its top faces, or looks like plastic   | Pale sheen on a dark dye, no hollows in the color                                         | `cloth()`, then `--views all`                                                                       |
+| Rug like a crust or like rice                                  | Open tufts, dark holes, curls too large                                                   | `pile()`, closed curls of 11 mm                                                                     |
+| A vase floats on a polished table                              | An environment map cannot show it                                                         | `mirrorTop()`                                                                                       |
+| Noon sun in a living room                                      | Plain spot or directional light                                                           | `windowLight()`: panes, leaves, edges softer with distance                                          |
+| A lamp globe like a paper disc, or with a wrong shadow         | Flat emissive color; the globe does not cast                                              | `globeLamp()`                                                                                       |
+| A glass dome burns white, or turns black on a page color       | Its edges mirror the cards; the canvas adds encoded colors; additive alpha hides the page | `domeGlass()`, not `reflectionGlass()`                                                              |
+| The object floats on a page color                              | `ShadowMaterial` draws the key shadow only                                                | `contactShade()`                                                                                    |
+| Upright round metal is one flat gray on a page color           | It mirrors the page, just under the horizon                                               | `roundCards()` in the studio                                                                        |
+| A furnished room without bounce, as if each object stood alone | The environment passes through furniture and carries no color from it                     | [`scripts/still_light.js`](scripts/still_light.js), once                                            |
+| A plant like plastic                                           | Few large green leaves, thick smooth stems                                                | [`scripts/potted_tree.js`](scripts/potted_tree.js)                                                  |
+| A gray shape with a straight edge on the floor                 | A backdrop casts, or the far plane cuts the shadow                                        | `castShadow = false` outside the subject; `fitShadow()`                                             |
+| Fine stripes on every lit surface                              | Imported meshes are `DoubleSide`                                                          | `FrontSide` on closed meshes, before any bias                                                       |
+| Shadow edge made of dots                                       | `shadow.radius` above 2                                                                   | Smaller `mapSize`, radius 1 to 2                                                                    |
+| Bright lines in the corners of a room                          | Walls cast with their inner face                                                          | Walls overlap or are mitered, `shadowSide = FrontSide` on walls and ceiling, sun `normalBias` 0.004 |
+| A glowing ball hangs in the air                                | A light was given a visible bulb, but no lamp                                             | Every visible source sits in a lamp, a window or a flame. Hide the bulb of a light that only helps  |
+| Script changes a light, picture or shadow stays                | `WebGPURenderer` updates lights once per frame, a shadow map once per camera and frame    | Wait for two animation frames                                                                       |
 
 ## Generated assets
 

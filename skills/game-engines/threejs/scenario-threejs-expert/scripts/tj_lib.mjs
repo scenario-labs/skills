@@ -74,7 +74,7 @@ export async function openPage(b, url, { profile = 'shot', size, dpr, backend = 
   if (size) p.viewport = size; if (dpr) p.deviceScaleFactor = dpr;
   const { cpu, net, ...ctxOpts } = p; if (offline) ctxOpts.offline = true; const ctx = await b.newContext(ctxOpts); const page = await ctx.newPage();
   const log = { errors: [], warnings: [], failed: [], bytes: {}, requests: 0, open: 0, external: [] };
-  page.on('console', (m) => { const t = m.text().slice(0, 400), src = (m.location() || {}).url || ''; if (/favicon\.ico/.test(src)) return; if (m.type() === 'error') log.errors.push(t); else if (m.type() === 'warning') log.warnings.push(t); });
+  page.on('console', (m) => { const t = m.text().slice(0, 400), src = (m.location() || {}).url || ''; if (/favicon\.ico/.test(src)) return; if (m.type() === 'error') log.errors.push(/^Failed to load resource/.test(t) && src ? `${t} ${src.slice(0, 160)}` : t); /* the message does not name the file */ else if (m.type() === 'warning') log.warnings.push(t); });
   page.on('pageerror', (e) => log.errors.push(String(e).slice(0, 400)));
   page.on('request', () => { log.open++; }); page.on('requestfinished', () => { log.open--; }); page.on('requestfailed', () => { log.open--; });
   page.on('requestfailed', (r) => log.failed.push(`${r.url().slice(0, 160)} ${(r.failure() || {}).errorText || ''}`));
@@ -107,12 +107,8 @@ const dataUrl = (f) => `data:${MIME[path.extname(f).toLowerCase()] || 'image/png
 
 // Numbers on images, computed in the browser so no image library is needed.
 // A picture of the page with its CSS fades finished: a loading screen caught halfway washes out the whole capture. Endless animations stay as they are.
-export async function shoot(page, path) {
-  await page.evaluate(async () => {
-    for (let i = 0; i < 3; i++) { for (const a of document.getAnimations()) { try { a.finish(); } catch { /* endless */ } } await new Promise((r) => setTimeout(r, 0)); }
-  });
-  return page.screenshot({ path });
-}
+export const endFades = (page) => page.evaluate(async () => { for (let i = 0; i < 3; i++) { for (const a of document.getAnimations()) { try { a.finish(); } catch { /* endless */ } } await new Promise((r) => setTimeout(r, 0)); } });
+export async function shoot(page, path) { await endFades(page); return page.screenshot({ path }); }
 
 export async function imageStats(b, files) {
   const page = await b.newPage(); const out = [];
@@ -120,8 +116,8 @@ export async function imageStats(b, files) {
     const i = new Image(); i.src = u; await i.decode(); const w = 160, h = Math.max(1, Math.round(160 * i.height / i.width)), c = new OffscreenCanvas(w, h), x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(i, 0, 0, w, h);
     const d = x.getImageData(0, 0, w, h).data, L = [], bins = new Set(); let sat = 0, clip = 0, crush = 0, mag = 0;
     for (let k = 0; k < d.length; k += 4) { const [r, g, bl] = [d[k], d[k + 1], d[k + 2]], mx = Math.max(r, g, bl), mn = Math.min(r, g, bl); L.push(0.2126 * r + 0.7152 * g + 0.0722 * bl); sat += mx ? (mx - mn) / mx : 0; if (mn > 250) clip++; if (mx < 6) crush++; if (r > 200 && bl > 200 && g < 60) mag++; bins.add(((r >> 4) << 8) | ((g >> 4) << 4) | (bl >> 4)); }
-    const n = L.length, mean = L.reduce((a, v) => a + v, 0) / n, sd = Math.sqrt(L.reduce((a, v) => a + (v - mean) ** 2, 0) / n), s = [...L].sort((a, v) => a - v);
-    return { width: i.width, height: i.height, mean: +mean.toFixed(1), contrast: +sd.toFixed(1), p5: +s[Math.floor(n * 0.05)].toFixed(0), p95: +s[Math.floor(n * 0.95)].toFixed(0), saturation: +(sat / n).toFixed(3), clippedWhite: +(clip / n).toFixed(4), crushedBlack: +(crush / n).toFixed(4), magenta: +(mag / n).toFixed(4), colors: bins.size };
+    let edge = 0; for (let y = 1; y < h; y++) for (let k = 1; k < w; k++) { const q = y * w + k; edge += Math.abs(L[q] - L[q - 1]) + Math.abs(L[q] - L[q - w]); } const n = L.length, mean = L.reduce((a, v) => a + v, 0) / n, sd = Math.sqrt(L.reduce((a, v) => a + (v - mean) ** 2, 0) / n), s = [...L].sort((a, v) => a - v);
+    return { width: i.width, height: i.height, mean: +mean.toFixed(1), contrast: +sd.toFixed(1), detail: +(edge / n).toFixed(2), p5: +s[Math.floor(n * 0.05)].toFixed(0), p95: +s[Math.floor(n * 0.95)].toFixed(0), saturation: +(sat / n).toFixed(3), clippedWhite: +(clip / n).toFixed(4), crushedBlack: +(crush / n).toFixed(4), magenta: +(mag / n).toFixed(4), colors: bins.size };
   }, dataUrl(f))) });
   await page.close();
   for (const o of out) { o.flags = []; if (o.contrast < 2 || o.colors < 4) o.flags.push('blank'); if (o.mean < 8) o.flags.push('near-black'); if (o.mean > 245) o.flags.push('near-white'); if (o.clippedWhite > 0.05) o.flags.push('blown-highlights'); if (o.crushedBlack > 0.4) o.flags.push('crushed-blacks'); if (o.magenta > 0.02) o.flags.push('magenta (missing texture or shader?)'); if (o.p95 - o.p5 < 40 && o.contrast >= 2) o.flags.push('flat-values'); }

@@ -13,17 +13,43 @@ budgets: `scenario-threejs-performance`.
 
 ## 1. Choose per state
 
-| State                                                 | Draw                                           | Why                                    |
-| ----------------------------------------------------- | ---------------------------------------------- | -------------------------------------- |
-| Closed, moving as a machine                           | One merged mesh per joint and material         | 546 parts of the bell became 23 meshes |
-| Exploded, picked, labeled                             | One mesh per part, `InstancedMesh` for repeats | Each moves alone                       |
-| Never comes apart                                     | One mesh per material                          | Nothing to gain from parts             |
-| Thousands of different static pieces, `WebGLRenderer` | `BatchedMesh`                                  | Few calls                              |
+| State                                                 | Draw                                           | Why                                           |
+| ----------------------------------------------------- | ---------------------------------------------- | --------------------------------------------- |
+| Closed, moving as a machine                           | One merged mesh per joint and material         | 546 parts of the bell became 23 meshes        |
+| Exploded, picked, labeled                             | One mesh per part, `InstancedMesh` for repeats | Each moves alone                              |
+| The same with hundreds of parts, `WebGLRenderer`      | `A.build( material, { batch: true } )`         | One `BatchedMesh` per material, shut and open |
+| Never comes apart                                     | One mesh per material                          | Nothing to gain from parts                    |
+| Thousands of different static pieces, `WebGLRenderer` | `BatchedMesh`                                  | Few calls                                     |
 
 `Assembly.build()` makes both sets. The second is built at its first use. That first use freezes the
 page: on a hatch of 33 parts, 700 ms on the WebGL 2 fallback, 77 on WebGPU, 22 on `WebGLRenderer`.
 `await A.prepare( renderer, scene, camera )` behind the loading screen brings it to 0 to 3 ms.
 Measure it with `model.mjs open`: [touch-and-steps.md](touch-and-steps.md).
+
+### Hundreds of parts to click, in one batch
+
+```js
+import { acceleratedRaycast, computeBatchedBoundsTree } from 'three-mesh-bvh';
+scene.add( A.build( material, { batch: true } ) ); A.update( 0 );
+THREE.Mesh.prototype.raycast = THREE.BatchedMesh.prototype.raycast = acceleratedRaycast; // both: a batch tests its parts through a hidden Mesh, and with one missing every pick returns nothing
+THREE.BatchedMesh.prototype.computeBoundsTree = computeBatchedBoundsTree;
+A.root.traverse( ( o ) => { if ( o.isBatchedMesh ) o.computeBoundsTree(); } );
+let lit = null; export function touch( raycaster ) { raycaster.firstHitOnly = true; const hit = A.pick( raycaster ); if ( lit ) A.tint( lit ); lit = hit && hit.part.name; if ( lit ) A.tint( lit, new THREE.Color( 1.9, 1.5, 1 ) ); return hit; } // above 1: brighter than its paint
+```
+
+An armored limb of 152 parts: 3 calls per frame with the shadow pass and the floor, shut or open,
+the same picks as with separate meshes, 0.03 ms each. Without `Assembly`, the same rules:
+
+- Share geometries: one `addGeometry()` per shape, one `addInstance()` per copy. All need the same
+  attributes and an index.
+- `setColorAt( id, white )` for every instance before the first frame. The first color changes the
+  shader, and the first click would freeze the page.
+- `sortObjects`, `perObjectFrustumCulled` and `frustumCulled` to false: otherwise the list of draws
+  is written again each frame.
+- After `setMatrixAt()`, null `boundingSphere` and `boundingBox`. `hit.batchId` names the part: keep
+  a list `batchId` to part.
+- One material for the whole batch. So color, metalness and roughness go in vertex attributes, as
+  `surface.js` does.
 
 ## 2. Measured on one machine
 

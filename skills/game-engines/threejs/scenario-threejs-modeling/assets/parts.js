@@ -195,6 +195,14 @@ export function onLimb(curve, { radius, size, rows = [0], pack = 1, stagger = 0.
   rows.forEach((deg, k) => { let s = from * L + size(from) * 0.5 * pack + (k % 2) * stagger * size(from) * pack, i = 0; while (s < to * L) { const t = s / L, d = size(t); if (s + d * 0.5 * pack > to * L) break; const f = F[Math.round(t * 600)], a = deg * RAD, N = f.n.clone().multiplyScalar(Math.cos(a)).addScaledVector(f.b, Math.sin(a)), T = f.t.clone(), X = new Vector3().crossVectors(N, T), Q = new Matrix4().makeRotationAxis(X, lean * RAD); N.applyMatrix4(Q); T.applyMatrix4(Q); out.push({ matrix: new Matrix4().makeBasis(X.clone().multiplyScalar(d), N.clone().multiplyScalar(d), T.clone().multiplyScalar(d)).setPosition(f.p.clone().addScaledVector(f.n, Math.cos(a) * (radius(t) - sink)).addScaledVector(f.b, Math.sin(a) * (radius(t) - sink))), t, size: d, row: k, index: i++ }); s += d * pack; } });
   return out; // model the part at diameter 1, +Y away from the limb, +Z toward its tip
 }
+// Links of a limb that bends and tapers: armor plates, vertebrae, bellows, segments of a tail. length and gap are in radii, so the links shrink with the limb. hollow: the most a limb may turn under one link, radians. Where it turns more, the link gets shorter and its neighbors do not pile up in the hollow.
+// Returns { from, to (meters along the curve), r, size, joint, origin, axis, out }. joint: a matrix in the middle of the gap before the link, +Y away from the limb, +Z toward its tip. origin and axis go to Assembly.joint(). out: away from the limb, for the exploded view. The skin of each link: onto( plate( ... ), curve, { radius, from } ).
+export function links(curve, { radius, length = 1.7, gap = 0.3, from = 0, to = 1, up = null, hollow = 0.6, min = 0.5 } = {}) {
+  const L = curve.getLength(), N = 600, F = framesOn(curve, N, { up }), at = (s) => F[Math.round(Math.min(1, Math.max(0, s / L)) * N)], out = []; let s = from * L;
+  const turn = (a, b) => { let k = 0; for (let i = Math.round((a / L) * N); i < Math.min(N, Math.round((b / L) * N)); i++) k += F[i].t.angleTo(F[i + 1].t); return k; };
+  while (s < to * L) { const r = radius(s / L), g = r * gap, a = s + g; let l = r * length; while (l > r * min && turn(a, a + l) > hollow) l *= 0.9; if (a + l > to * L) break; const f = at(s + g / 2), m = at(a + l / 2); out.push({ from: a, to: a + l, r: radius((a + l / 2) / L), size: l, joint: new Matrix4().makeBasis(f.b.clone().negate(), f.n, f.t).setPosition(f.p), origin: f.p.toArray(), axis: f.b.toArray(), out: m.n.clone() }); s = a + l; }
+  return out;
+}
 
 // ================================================================ soft covers
 // Padded part: box with a crown on both faces and round corners, its seam cord, both measured. w x h in XY, thickness d along Z. crown: how much the middle rises

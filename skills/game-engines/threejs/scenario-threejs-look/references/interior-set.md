@@ -5,16 +5,18 @@ A sofa, a rug, a low stone table and a lamp against a wall, lit through a window
 (cushions, pillows, blanket, rug) come from `upholstery.js` in `scenario-threejs-modeling`. All of
 it runs on `WebGLRenderer`, on `WebGPURenderer` and on its WebGL 2 fallback, and nothing is loaded.
 
-| Function                                                      | Gives                                                                         |
-| ------------------------------------------------------------- | ----------------------------------------------------------------------------- |
-| `weave(THREE, kind)`                                          | One square of `boucle`, `wool`, `linen` or `velvet`, as relief without color  |
-| `cloth(THREE, weave, hex, options)`                           | A material in that dye. `material.userData.dye('#8c4a2f')` changes it at once |
-| `fuzz(THREE, mesh, weave)`                                    | Loops on the outline, for a view at 40 cm                                     |
-| `pileWool(THREE, hex)`                                        | The yarn of the rug                                                           |
-| `stone(THREE, options)`, `mirrorTop(ctx, geometry, material)` | Veined stone; a top that mirrors what stands on it                            |
-| `windowLight(ctx, options)`, `gobo()`                         | Sun through panes and leaves, with its shadow                                 |
-| `globeLamp(ctx, options)`                                     | An opal glass globe with its light                                            |
-| `bakePlane(ctx, mesh)`                                        | Wall or floor drawn once, for a still scene                                   |
+| Function                                                                     | Gives                                                                                                      |
+| ---------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| `weave(THREE, kind)`                                                         | One square of `boucle`, `wool`, `linen` or `velvet`, as relief without color                               |
+| `cloth(THREE, weave, hex, options)`                                          | A material in that dye. `material.userData.dye('#8c4a2f')` changes it at once                              |
+| `fuzz(THREE, mesh, weave)`                                                   | Loops on the outline, for a view at 40 cm                                                                  |
+| `pileWool(THREE, hex)`                                                       | The yarn of the rug                                                                                        |
+| `stone(THREE, options)`, `mirrorTop(ctx, geometry, material)`                | Veined stone; a top that mirrors what stands on it                                                         |
+| `windowLight(ctx, options)`, `gobo()`                                        | Sun through panes and leaves, with its shadow                                                              |
+| `globeLamp(ctx, options)`                                                    | An opal glass globe with its light                                                                         |
+| `bakePlane(ctx, mesh)`                                                       | Wall or floor drawn once, for a still scene                                                                |
+| `bakeStill()`, `stillLit()` of [`still_light.js`](../scripts/still_light.js) | Sun, shade and colored bounce computed once, see [a room where nothing moves](#a-room-where-nothing-moves) |
+| `pottedTree(THREE)` of [`potted_tree.js`](../scripts/potted_tree.js)         | An olive tree in its pot, 1.85 m                                                                           |
 
 ## Cloth: why it turns to plastic or bleaches
 
@@ -43,7 +45,9 @@ node scripts/look.mjs meter page.html --at 0.3,0.62,0.45 --radius 0.09 --brand "
 `faces.lightest.pale` is the colorless light laid over the dye. Above 0.06 the cloth looks bleached,
 and `findings` names the color and the worst camera. `--views` reads the cameras of
 `window.__TJ_APP.cameras`. A face in the sun may be lighter than the hex, as long as `pale` stays
-low. The name is a mesh or a material.
+low. The name is a mesh or a material. The gate reads the opening view, or the one of `--view`. The
+others are listed in `notJudged` with brightness apart from color: a face in shade is darker and
+keeps its color, and only "the color itself is off" is a fault.
 
 **Approved color or photograph.** The defaults keep a hex: median within 4 of `#1f4e5a`, 3.2 of
 `#c8b99f` and 2.4 of `#8c4a2f` (CIEDE2000, main camera, Neutral at 1.22). In a photograph, a pile
@@ -61,8 +65,11 @@ it under one meter only. At 4 m it raises contrast and makes the cloth look dirt
 `pile()` gives closed curls, in one instanced draw. Sizes, costs and the phone version are in
 `upholstery.md` of the modeling skill. For the light:
 
-- `pileWool()` is single-sided, rough, with 0.1 of pale sheen. Under a bright patch, keep the hex
-  near `#e6d8c6`: a white wool is the first thing in the picture to burn out.
+- `pileWool()` is single-sided, rough, with 0.1 of pale sheen. **A pale rug is darker in a
+  photograph than it seems.** One that everyone calls cream read `#bfac99` where the sun falls. Here
+  `#e6d8c6` gives `#d3c0a7` there, too light and too yellow, and `#d0c2b6` gives `#c3b09c`. Read the
+  sunny part of the photograph, run `meter --brand "rug=#bfac99"`, and compare it with
+  `faces.lightest.median`.
 - Curls receive shadows and cast none. The backing casts shadows.
 - Put the rug on layer 1, with `camera.layers.enable(1)`. The mirror of the table then skips it: 2.3
   million triangles less.
@@ -128,6 +135,10 @@ behind it, and more colored at the rim. `globeLamp()` does this with one term on
 5. **Sun.** `windowLight()`, then the meter.
 6. **Cloth**, checked on every large face.
 7. **Mirror, rug, lamp**, in this order.
+8. **Limits of the camera.** A visitor who turns around the sofa leaves through a wall. Once the
+   opening view, `maxDistance` and the height limits are set: `orbitRoom(controls, set.walls)`, in
+   `scripts/framing.js` of `scenario-threejs-post-cameras`. Then `tj.mjs capture page.html --ends`,
+   and open the picture of each end.
 
 Meter, gray ball of 9 cm above the seat, at `[0.3, 0.62, 0.45]`: 0.156, key to fill 1.6, environment
 62%, sun 38%. In the patch on the wall, the sun leads. A higher ratio is possible, and costs detail
@@ -137,7 +148,7 @@ in the shade of a dark cloth.
 import { studioEnvironment } from './studio.js';
 import { weave, cloth, pileWool, stone, mirrorTop, windowLight, globeLamp } from './interior.js';
 
-// forms: what seating() of upholstery.md returns. Returns { dye, resize }: dye( hex ) changes the sofa
+// forms: what seating() of upholstery.md returns. Returns { dye, resize, walls }: dye( hex ) changes the sofa, walls are for orbitRoom()
 export async function furnitureSet(ctx, forms, { dye = '#1f4e5a', phone = false } = {}) {
   const { THREE, renderer, scene, camera } = ctx, size = phone ? 512 : 1024, P = (o) => new THREE.MeshPhysicalMaterial(o), set = new THREE.Group(); scene.add(set); camera.layers.enable(1);
   Object.assign(renderer, { toneMapping: THREE.NeutralToneMapping, toneMappingExposure: 1.22 }); renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap;
@@ -154,7 +165,7 @@ export async function furnitureSet(ctx, forms, { dye = '#1f4e5a', phone = false 
   const vase = [[0, 0], [0.05, 0.004], [0.08, 0.05], [0.088, 0.09], [0.075, 0.135], [0.034, 0.17], [0.028, 0.185], [0.034, 0.2], [0.025, 0.188], [0.022, 0.17]].map((p) => new THREE.Vector2(...p));
   add(new THREE.LatheGeometry(new THREE.SplineCurve(vase).getPoints(80), 80), P({ color: '#c9b99f', roughness: 0.65 }), 'vase').position.set(-0.18, 0.3725, 1.22);
   // rug: on layer 1, so the mirror skips it
-  const rug = new THREE.InstancedMesh(forms.rug.tuft, pileWool(THREE, '#e6d8c6', { light: phone }), forms.rug.count); rug.name = 'rug'; rug.instanceMatrix.array.set(forms.rug.matrices); rug.instanceColor = new THREE.InstancedBufferAttribute(forms.rug.colors, 3);
+  const rug = new THREE.InstancedMesh(forms.rug.tuft, pileWool(THREE, '#d0c2b6', { light: phone }), forms.rug.count); rug.name = 'rug'; rug.instanceMatrix.array.set(forms.rug.matrices); rug.instanceColor = new THREE.InstancedBufferAttribute(forms.rug.colors, 3);
   const backing = new THREE.Mesh(forms.rug.ground, P({ color: '#a89c8b', roughness: 1 })); backing.castShadow = true; for (const o of [rug, backing]) { o.receiveShadow = true; o.position.set(...forms.rugAt); o.layers.set(1); scene.add(o); }
   // room
   const room = new THREE.Group(); scene.add(room); const plaster = P({ color: '#d2c8bb', roughness: 0.95 });
@@ -172,7 +183,7 @@ export async function furnitureSet(ctx, forms, { dye = '#1f4e5a', phone = false 
   const sun = windowLight(ctx, { from: [-5.2, 3.5, 4.5], to: [-0.1, 0.55, -0.1], box, room: new THREE.Box3(new THREE.Vector3(-4, 0, -1.4), new THREE.Vector3(4, 3.4, 5.6)), intensity: 165, mapSize: phone ? 1536 : 3072 });
   Object.assign(sun.shadow, { normalBias: 0.004, bias: -0.0002 }); for (const l of phone ? [sun] : [sun, lamp.light]) { l.shadow.autoUpdate = false; l.shadow.needsUpdate = true; } // nothing moves: one shadow map, once
   camera.fov = 27; camera.position.set(-0.5, 1.3, 5.35); camera.lookAt(0.08, 0.52, 0.1); camera.updateProjectionMatrix();
-  return { dye: boucle.userData.dye, resize: () => face?.resize?.() };
+  return { dye: boucle.userData.dye, resize: () => face?.resize?.(), walls: room.children };
 }
 ```
 
@@ -188,13 +199,44 @@ already darkens the cushions, and `contactShade()` in [materials.md](materials.m
 
 Shadow maps are drawn once and are not counted.
 
+## A room where nothing moves
+
+Live, the studio shines through the furniture and no light comes back from the floor. `bakeStill()`
+computes both once, per vertex and per instance, and the shader reads one value. The bounce of the
+cloth is stored without its color, so a new dye also changes the rug and the wall beside it. With a
+bounce baked in color, a blue sofa keeps the orange glow of the first one.
+
+```js
+// once, in Node or in a build page: meshes in place, the wall of the window with real openings
+const { bytes, coarse } = await bakeStill(THREE, MeshBVH, { meshes, walls: [floor, backWall, windowWall], blockers: meshes.filter((m) => m !== rug), cards, room: 0.1, environmentIntensity: 1.08, sun, sunSize: 0.012, dyed: sofaParts });
+// in the page: the same meshes in the same order
+if (!applyStill(THREE, meshes, bytes)) throw new Error('the scene changed: bake again');
+for (const m of materials) stillLit(THREE, m, { dye: boucle, sun: m !== plaster && m !== concrete }); // those two keep the shadow map, for a crisp edge
+for (const o of meshes) { o.receiveShadow = [floor, backWall].includes(o); } sun.shadow.autoUpdate = false; sun.shadow.needsUpdate = true;
+```
+
+- **Vertices hold the light.** One every 5 cm on walls and floors, rings along a table leg. `coarse`
+  lists the meshes that have too few.
+- **No other occlusion.** Leave out `shade()`, `contactShade()` and AO, or the hollows darken twice.
+- Here: 188,000 points, 57,000 of them rug curls, 130 seconds in Node on one core, 0.9 MB before
+  compression. The page draws one shadow map, on its first frame.
+- It is for `WebGLRenderer`. On `WebGPURenderer`, use the light map of [recipes.md](recipes.md).
+
+## Indoor tree
+
+At 5 m a tree is a cloud of fine muted leaves with light through it. `pottedTree()` gives 6,800
+leaves of 4.6 cm in four grayed olive tones, on wood that thins from 1 cm to 1 mm: 117,000
+triangles, 4 draws, 0.1 second. Put it beside the window, so that its shadow reaches the wall.
+Change `colors` and `leaf` for another species, `crown` and `height` for the room.
+
 ## What gives it away
 
-| Seen                                       | Fix                                                                               |
-| ------------------------------------------ | --------------------------------------------------------------------------------- |
-| Tops of the sofa grayer than its front     | `veil` down, then check `faces`                                                   |
-| Vase or books float on the table           | `mirrorTop()`, and `receiveShadow` on the face                                    |
-| Rug white where the sun falls              | Darker wool before a weaker sun                                                   |
-| Light everywhere, no patch on the wall     | Environment under 65% of the light on the seat                                    |
-| Furniture without shadow on the first take | `renderer.shadowMap.enabled`, `castShadow` on each part, `box` that holds the set |
-| Two soft shadows in different directions   | One sun. The lamp stays under 2% on the furniture                                 |
+| Seen                                                       | Fix                                                                               |
+| ---------------------------------------------------------- | --------------------------------------------------------------------------------- |
+| Tops of the sofa grayer than its front                     | `veil` down, then check `faces`                                                   |
+| Vase or books float on the table                           | `mirrorTop()`, and `receiveShadow` on the face                                    |
+| Rug white where the sun falls                              | Darker wool before a weaker sun                                                   |
+| Behind a wall, or a blank picture, at one end of the orbit | `orbitRoom()`, then `capture --ends`                                              |
+| Light everywhere, no patch on the wall                     | Environment under 65% of the light on the seat                                    |
+| Furniture without shadow on the first take                 | `renderer.shadowMap.enabled`, `castShadow` on each part, `box` that holds the set |
+| Two soft shadows in different directions                   | One sun. The lamp stays under 2% on the furniture                                 |

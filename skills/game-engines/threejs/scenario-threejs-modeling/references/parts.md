@@ -31,16 +31,25 @@ Load this when writing geometry. Copy the folder `assets/` into the project and 
 
 ## 2. Forms
 
-| Call                                              | Use                                                                                 | Watch                                                   |
-| ------------------------------------------------- | ----------------------------------------------------------------------------------- | ------------------------------------------------------- |
-| `plate( outline, { holes, depth, bevel, band } )` | Anything cut from sheet or bar                                                      | Bevel smaller than any corner radius and notch          |
-| `turned( profile, { bevel, seg, closed } )`       | Anything made on a lathe. Profile = `[ radius, y ]`, third value rounds that corner | `closed: true` for a ring                               |
-| `block( w, h, d, bevel )`                         | Bars, beams, feet                                                                   | Four sides beveled plus both faces                      |
-| `sweep( curve, { section, size, closed, caps } )` | Tubes, rails, cables, horns: `size` may be a function                               | Section smaller than the tightest bend                  |
-| `piped( points, r )`                              | Path of a pipe: straight runs and arcs                                              | Give it to `sweep`                                      |
-| `wrap( plate, R )`                                | A flat plate rolled round a cylinder, holes included                                | Cut long shells in real sheets, joined at riveted seams |
-| `mirrored( g, axis )`                             | Left from right, faces turned                                                       | Never a negative scale                                  |
-| `weightedNormals( g )`                            | Normals of a joined or imported hard shape                                          | Lower `cut` when small faces must stay flat             |
+| Call                                                  | Use                                                                                 | Watch                                                                                                                                                                           |
+| ----------------------------------------------------- | ----------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `plate( outline, { holes, depth, bevel, band } )`     | Anything cut from sheet or bar                                                      | Bevel smaller than any corner radius and notch                                                                                                                                  |
+| `turned( profile, { bevel, seg, closed, step } )`     | Anything made on a lathe. Profile = `[ radius, y ]`, third value rounds that corner | `closed: true` for a ring. `step: 0.01` on a shaft or a column that gets baked occlusion: without it the only rows are at the ends, and one shadow smears over the whole length |
+| `block( w, h, d, bevel )`                             | Bars, beams, feet                                                                   | Four sides beveled plus both faces                                                                                                                                              |
+| `sweep( curve, { section, size, closed, caps } )`     | Tubes, rails, cables, horns: `size` may be a function                               | Section smaller than the tightest bend                                                                                                                                          |
+| `piped( points, r )`                                  | Path of a pipe: straight runs and arcs                                              | Give it to `sweep`                                                                                                                                                              |
+| `wrap( plate, R )`                                    | A flat plate rolled round a cylinder, holes included                                | Cut long shells in real sheets, joined at riveted seams                                                                                                                         |
+| `onto( plate, curve, { radius, from, turn, flare } )` | The same plate bent onto a limb that curves and tapers: armor, straps, borders      | `radius( t )` is what it sits on, such as the collar under it                                                                                                                   |
+| `grained( g, axis )`                                  | UVs laid so that wood grain follows the length of the part                          | See below                                                                                                                                                                       |
+| `mirrored( g, axis )`                                 | Left from right, faces turned                                                       | Never a negative scale                                                                                                                                                          |
+| `weightedNormals( g )`                                | Normals of a joined or imported hard shape                                          | Lower `cut` when small faces must stay flat                                                                                                                                     |
+
+**Wood grain.** Most pictures of wood have the grain along v. `plate` and `block` lay the map flat
+on x and y, and `sweep` runs u along its curve, so half of the parts get their grain across. Call
+`grained( g )` on each board before it is placed: the grain follows the longest side. For a swept
+part: `grained( g, 'curve' )`. Third value: another place on the picture for each board. _Check:_
+one still with all the boards, grain along each of them. With `surface.js`, which needs no UVs, pass
+`grain: 'x' | 'y' | 'z'` instead.
 
 Outlines: `rect`, `disc`, `ngon`, `arc`, then `fillet( points, r )`. A point `[ x, y, r ]` has its
 own radius.
@@ -65,16 +74,43 @@ The comment above each function gives its axis and its options.
 They return points or matrices, never meshes. Give the list to
 `Assembly.part( name, geometry, { at: list } )`, and it becomes one instanced draw.
 
-| Call                                            | Puts copies                                              |
-| ----------------------------------------------- | -------------------------------------------------------- |
-| `ring( n, r )`                                  | On a circle: `[ x, y, angle ]`                           |
-| `around( radius, y, n )`                        | Around a turned body, axis along the slope               |
-| `along( curve, n, { up } )`                     | Along a path                                             |
-| `onLimb( curve, { radius, size, rows, pack } )` | Suckers, scales or studs on a limb that bends and tapers |
-| `seat( point, normal, turn )`                   | One part on any surface                                  |
+| Call                                            | Puts copies                                                                              |
+| ----------------------------------------------- | ---------------------------------------------------------------------------------------- |
+| `ring( n, r )`                                  | On a circle: `[ x, y, angle ]`                                                           |
+| `around( radius, y, n )`                        | Around a turned body, axis along the slope                                               |
+| `along( curve, n, { up } )`                     | Along a path                                                                             |
+| `onLimb( curve, { radius, size, rows, pack } )` | Suckers, scales or studs on a limb that bends and tapers                                 |
+| `links( curve, { radius, length, gap } )`       | Segments of a limb: armor, vertebrae, bellows. Returns the place, size and joint of each |
+| `seat( point, normal, turn )`                   | One part on any surface                                                                  |
 
 `onLimb` steps by the size of the part, so scales shrink with the limb and keep the same overlap. A
 fixed step leaves holes at one end and a pile at the other.
+
+**An armored limb.** Each plate bends with the limb. A straight tube per segment looks like a row of
+thimbles, and a cable drawn straight from joint to joint leaves the arm.
+
+```js
+import * as THREE from 'three';
+import { plate, rect, fillet, onto, sweep, framesOn, disc } from './kit/forms.js';
+import { links } from './kit/parts.js';
+
+export function armored( A, curve, radius, up ) { // radius( t ), t from 0 to 1. up: where the back of the limb looks at its start, such as [ 0, 1, 0 ]
+  const L = curve.getLength(), F = framesOn( curve, 240, { up } ), list = links( curve, { radius, length: 1.1, gap: 0.26, up } );
+  const line = ( deg, k ) => new THREE.CatmullRomCurve3( F.filter( ( _, i ) => i % 6 === 0 ).map( ( f, i, all ) => { const a = deg * Math.PI / 180, r = radius( i / ( all.length - 1 ) ) * k; return f.p.clone().addScaledVector( f.n, Math.cos( a ) * r ).addScaledVector( f.b, Math.sin( a ) * r ); } ) ); // stays at one angle around the limb
+  A.part( 'core', sweep( curve, { section: disc( 1, 0, 0, 20 ), size: ( t ) => radius( t ) * 0.52, steps: 120, up } ) );
+  for ( const [ i, deg ] of [ 130, 180, 230 ].entries() ) A.part( `cable ${ i + 1 }`, sweep( line( deg, 0.68 ), { section: disc( 1, 0, 0, 10 ), size: ( t ) => radius( t ) * 0.135, steps: 120 } ) );
+  for ( const [ i, k ] of list.entries() ) for ( const [ name, w, turn ] of [ [ 'back', 2.7, 0 ], [ 'left', 0.95, 110 ], [ 'right', 0.95, - 110 ] ] ) {
+    const g = plate( fillet( rect( k.r * w, k.size ), k.r * 0.16 ), { depth: k.r * 0.15, bevel: k.r * 0.03 } );
+    A.part( `link ${ i + 1 }/${ name }`, onto( g, curve, { radius: ( t ) => radius( t ) * 0.845, from: k.from, up, turn, flare: k.r * 0.1 } ) );
+    A.explode( 1, `link ${ i + 1 }/${ name }`, turn ? k.axis.map( ( v ) => v * Math.sign( turn ) * 0.16 ) : k.out.clone().multiplyScalar( 0.16 ).toArray() ); // side plates leave along the axis of the bend
+  }
+  return list; // k.joint carries a collar or a pivot, k.origin and k.axis go to A.joint()
+}
+```
+
+The same `up` goes to every call, or the plates turn away from the cables. `links` shortens a link
+where the limb turns more than `hollow`, 0.6 radian. The curve itself, from a picture: section 3 of
+[reading-a-picture.md](reading-a-picture.md).
 
 ## 5. A panel in twenty lines
 

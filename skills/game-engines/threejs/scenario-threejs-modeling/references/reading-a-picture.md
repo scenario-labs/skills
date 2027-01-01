@@ -103,6 +103,34 @@ node "$M/scripts/model.mjs" fit job.json --out camera.json
 - A real place, with plans and several photos: [plan-and-photos.md](plan-and-photos.md).
 - The found camera becomes the first view of the page. Every later capture is taken from it.
 
+### A curved arm, hose or branch: from a traced line to a curve in space
+
+A pixel gives a direction and no distance. A plane gives the distance: most arms, hoses and branches
+lie close to one vertical plane.
+
+1. Zoom on the limb and mark 8 to 15 points along its center line, in pixels of the full picture.
+   Mark the two outlines at four or five of them: half their distance is the radius there.
+2. Take one point that you know, such as the collar it leaves from. Guess the heading of the plane
+   from what the limb covers and from its foreshortening.
+3. Throw the line on that plane. If the limb lies on the ground, pass `rest`: the heading is
+   corrected until the lowest point touches.
+
+```js
+import * as THREE from 'three';
+import { traced } from './kit/survey.js';
+
+export function limbFrom( camera, px, image, { at, heading, rest = null } ) { // camera after applyFit(). at: [ x, y, z ] of the collar. heading: degrees from +Z toward +X, seen from above. rest: radius of the limb, when it lies on y = 0
+  const line = traced( camera, px, image, { at, heading, rest } );
+  const P = line.points.map( ( p ) => new THREE.Vector3( ...p ) ), soft = P.map( ( p, i ) => i && i < P.length - 1 ? p.clone().multiplyScalar( 4 ).add( P[ i - 1 ] ).add( P[ i + 1 ] ).divideScalar( 6 ) : p ); // a hand that marks points trembles
+  return { curve: new THREE.CatmullRomCurve3( soft, false, 'centripetal' ), heading: line.heading, perPixel: line.perPixel };
+}
+```
+
+4. Read `perPixel`, the error in meters for one pixel. Above 1% of the object, the plane is seen
+   from its edge: read the limb in another view.
+5. _Gate:_ the overlay in section 4, on the limb alone, before any armor goes on it. From there:
+   `links()` and `onto()`, section 4 of [parts.md](parts.md).
+
 ## 4. The overlay gate
 
 ```bash

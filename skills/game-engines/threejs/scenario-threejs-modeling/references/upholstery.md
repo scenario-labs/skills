@@ -12,36 +12,45 @@ swells between them, and gives way under what rests on it.
 A part is `{ geometry, sdf }`. The `sdf` gives the distance to the surface, so parts can press on
 one another and shade one another.
 
-| Function                      | Makes                                                  | What makes it look real                                                                 |
-| ----------------------------- | ------------------------------------------------------ | --------------------------------------------------------------------------------------- |
-| `cushion()`                   | Seat, back, arm, plinth, mattress                      | `crown` swells a face 1 to 4 cm, `dents` where somebody sat, `seams` with small gathers |
-| `pillow()`                    | Loose pillow, two covers sewn at the rim               | `pinch` draws the sides in and leaves the corners out; `chop` is the dent of a hand     |
-| `settle()`                    | Presses a part flat against what it rests on           | Contact without a gap and without crossing                                              |
-| `throwOver()`                 | A blanket that falls over parts, with fringe           | `gather` 0.6 to 0.7 makes the folds: a cloth laid at full width has none                |
-| `bend()`                      | A curved sofa from a straight one                      | The whole piece shares one center                                                       |
-| `shade()`                     | Contact shade in vertex colors                         | Dark lines between cushions, on every renderer, without a pass                          |
-| `pile()`                      | A rug of tight curls, one instanced draw               | Thick rounded edge, flattened paths, legs that sink in                                  |
-| `tube()`, `put()`, `smooth()` | Threads and piping; placement; normals across UV seams |                                                                                         |
+| Function                      | Makes                                                               | What makes it look real                                                                                           |
+| ----------------------------- | ------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| `cushion()`                   | Seat, back, arm, plinth, mattress                                   | `crown` swells a face 1 to 4 cm, `dents` where somebody sat, `seams` with small gathers                           |
+| `pillow()`                    | Loose pillow, two covers sewn at the rim                            | `pinch` draws the sides in, 0.05 at most; `corner` keeps the corners round and soft; `chop` is the dent of a hand |
+| `settle()`                    | Presses a part flat against what it rests on                        | Contact without crossing                                                                                          |
+| `rest()`                      | Lets a loose pillow fall and lean until it is held, then settles it | It never hovers. It throws when nothing holds it                                                                  |
+| `hard()`                      | The distance of a rail, slat, board, arm                            | Cloth gives way to it, never the reverse                                                                          |
+| `piping()`                    | A cord along the seams of a cushion                                 | Laid on the folds as they are, so none buries it                                                                  |
+| `throwOver()`                 | A blanket that falls over parts, with fringe                        | `gather` 0.6 to 0.7 makes the folds: a cloth laid at full width has none                                          |
+| `bend()`                      | A curved sofa from a straight one                                   | The whole piece shares one center                                                                                 |
+| `shade()`                     | Contact shade in vertex colors                                      | Dark lines between cushions, on every renderer, without a pass                                                    |
+| `pile()`                      | A rug of tight curls, one instanced draw                            | Thick rounded edge, flattened paths, legs that sink in                                                            |
+| `tube()`, `put()`, `smooth()` | Threads and piping; placement; normals across UV seams              |                                                                                                                   |
 
 ## Order of work
 
 1. **Sizes first.** Seat 0.40 to 0.48 m high and 0.80 m deep, arm 0.55 to 0.62 m high, back 0.80 to
    0.90 m. Coffee table 0.35 to 0.40 m. Pillows 0.40 to 0.55 m.
-2. **Fixed parts**, straight, with `put()`. Neighbors that touch get `stops`: a plane where the
+2. **The frame, if it shows.** For each rail, slat and board: `put( hard( { w, h, d } ), at )`, with
+   the size and place of its mesh. Cushions settle on this list. Without it a rail cuts through the
+   seat with a jagged line.
+3. **Fixed parts**, straight, with `put()`. Neighbors that touch get `stops`: a plane where the
    cushion goes flat. Two swollen faces side by side always cross without it.
-3. **Backs, then pillows.** Lean each one, place it 1 to 3 cm too deep, then `settle()` it on what
-   is already there. The last one rests on the others.
-4. **Blanket.** `throwOver()` drops it from above the arm. Give it every part it may touch, pillows
+4. **Backs, then pillows.** Place a back 1 to 3 cm too deep, then `settle()` it. Lean a loose
+   pillow, place it a little too high and too far forward, then `rest()` it on all that is already
+   there.
+5. **Cords.** `piping( part, 0.0045, { others: frame } )` after the last `settle()` of that part,
+   with `pucker: 0.002` on the cushion. The result is `part.cord`: one more mesh.
+6. **Blanket.** `throwOver()` drops it from above the arm. Give it every part it may touch, pillows
    included.
-5. **`shade()`** every part against the others, still straight, threads of the fringe too. `cloth()`
-   reads vertex colors: a mesh without them is black on `WebGLRenderer`.
-6. **`bend()` last**, all parts with the same radius. A bend never makes two parts cross.
-7. **Rug.** Give `pile()` everything that stands on it as `solids`, in the rug's own coordinates.
+7. **`shade()`** every part against the others, still straight, cords and threads of the fringe too.
+   `cloth()` reads vertex colors: a mesh without them is black on `WebGLRenderer`.
+8. **`bend()` last**, all parts with the same radius. A bend never makes two parts cross.
+9. **Rug.** Give `pile()` everything that stands on it as `solids`, in the rug's own coordinates.
 
 ```js
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { cushion, pillow, put, settle, throwOver, bend, shade, pile } from './upholstery.js';
+import { cushion, pillow, put, settle, rest, throwOver, bend, shade, pile } from './upholstery.js';
 
 // Curved two-seater, two pillows, a blanket over the right arm, a rug. radius: from the sofa to the center of its curve
 export function seating({ radius = 3.1, phone = false } = {}) {
@@ -53,13 +62,13 @@ export function seating({ radius = 3.1, phone = false } = {}) {
     const arm = put(cushion({ w: 0.27, h: 0.53, d: 1.02, r: 0.085, crown: { 'y+': 0.012, 'z+': 0.012 }, seams: [['z', 0.425]], stops: [['x', -s * 0.1335, -s]], seed: 12 + s }), [s * 0.915, 0.32, -0.02]);
     fixed.push(seat, back, arm);
   }
-  const square = settle(put(pillow({ w: 0.5, h: 0.5, t: 0.18, chop: 0.02, seed: 3 }), [-0.45, 0.725, -0.06], [-22, 14, 3]), fixed);
-  const long = settle(put(pillow({ w: 0.6, h: 0.31, t: 0.16, pinch: 0.035, seed: 9 }), [0.36, 0.605, 0], [-24, -5, 2]), fixed);
+  const square = rest(put(pillow({ w: 0.5, h: 0.5, t: 0.18, chop: 0.02, seed: 3 }), [-0.45, 0.76, -0.03], [-22, 14, 3]), fixed);
+  const long = rest(put(pillow({ w: 0.6, h: 0.31, t: 0.16, pinch: 0.035, seed: 9 }), [0.36, 0.64, 0.03], [-24, -5, 2]), fixed);
   const blanket = throwOver([...fixed, long], { w: 1, l: 0.95, at: [1.03, 0.8, 0.04], turn: 5, gather: 0.6, pleats: 5, floorAt: 0.03, seed: 5 }), all = [...fixed, square, long];
   for (const p of all) shade(p.geometry, all.filter((o) => o !== p), { floorAt: 0 });
   shade(blanket.geometry, fixed, { reach: 0.1, strength: 0.6, floorAt: 0 }); for (const t of blanket.threads) shade(t, fixed, { reach: 0.05, strength: 0.4 });
   const post = (x, z, r, h) => ({ geometry: new THREE.CylinderGeometry(r, r, h, 48).translate(x, h / 2, z), sdf: ([a, b, c]) => Math.max(Math.hypot(a - x, c - z) - r, b - h) });
-  const feet = [[-0.86, 0.38], [0.86, 0.38], [-0.86, -0.42], [0.86, -0.42], [0, 0.36]].map(([x, z]) => post(x, z, 0.026, 0.062));
+  const feet = [[-0.86, 0.38], [0.86, 0.38], [-0.86, -0.42], [0.86, -0.42], [0, 0.36]].map(([x, z]) => post(x, z, 0.026, 0.055));
   for (const p of [...all, blanket, ...feet]) bend(p, radius);
   const fringe = mergeGeometries(blanket.threads.map((g) => { g = g.clone(); g.userData = {}; return g; })); // one draw for all the threads
   const at = [0, 0, 1.02], onRug = (p) => ({ sdf: ([x, y, z]) => p.sdf([x + at[0], y + at[1], z + at[2]]) });
@@ -69,15 +78,31 @@ export function seating({ radius = 3.1, phone = false } = {}) {
 }
 ```
 
+An open frame, two seats on it, corded, and a pillow that leans on them:
+
+```js
+import { cushion, pillow, put, hard, settle, rest, piping } from './upholstery.js';
+
+export function onFrame( frame ) { // frame: [ { w, h, d, at: [ x, y, z ], turn: [ rx, ry, rz ] } ], the same numbers as the meshes
+  const rails = frame.map( ( b ) => put( hard( b ), b.at, b.turn ) ), seats = [ - 1, 1 ].map( ( s ) => {
+    const c = put( cushion( { w: 0.775, h: 0.145, d: 0.72, r: 0.035, crown: { 'y+': 0.026 }, seams: [ [ 'y', 0.0375 ], [ 'y', - 0.0375 ] ], pucker: 0.002, stops: [ [ 'x', - s * 0.3875, - s ] ], seed: 3 + s } ), [ s * 0.3885, 0.358, 0 ] );
+    return piping( settle( c, rails, { gap: 0.002 } ), 0.0045, { others: rails } );
+  } );
+  const loose = rest( put( pillow( { w: 0.46, h: 0.46, t: 0.17, piping: 0.004 } ), [ - 0.5, 0.78, 0 ], [ - 24, 16, 4 ] ), [ ...rails, ...seats ] );
+  return { seats, loose }; // draw part.geometry and part.cord
+}
+```
+
 ## Rug: size of the curl
 
 The eye reads the size of the curl before anything else.
 
-| Yarn                                                                 | Reads as                                          |
-| -------------------------------------------------------------------- | ------------------------------------------------- |
-| Open tufts with tips                                                 | Shredded leaves, with bare holes and a spiky edge |
-| Curls longer than 2 cm                                               | Rice or pasta                                     |
-| Closed curls every 11.5 mm, 21 mm high, yarn 9 mm thick at the crest | Wool                                              |
+| Yarn                                                                 | Reads as                                                              |
+| -------------------------------------------------------------------- | --------------------------------------------------------------------- |
+| Open tufts with tips                                                 | Shredded leaves, with bare holes and a spiky edge                     |
+| Curls or single yarns longer than 2.4 cm                             | Spikes, rice or pasta, and a border that breaks into pieces           |
+| Closed curls every 11.5 mm, 21 mm high, yarn 9 mm thick at the crest | Wool                                                                  |
+| The same curls with `lock: 0.07`                                     | A shaggy rug, from 2 m and more. Never enlarge the curl for that look |
 
 - **Closed curl.** The yarn goes over and back into the backing: no end is seen, so nothing is
   pointed.
@@ -97,6 +122,10 @@ everywhere.
 
 ## Checks
 
+- **Hard parts in cushions.**
+  `model.mjs check index.html --cushion seat --cushion pillow --soft cord --soft blanket`, each the
+  start of a mesh name. A hard part more than 2 mm inside is an error, and so is a pillow that
+  hovers.
 - **Crossings.** Test each edge of one part against the triangles of the others, with
   `three-mesh-bvh`. The count is 0. A blanket solved with coarser `cells` falls differently: 0.024
   went into a pillow where 0.016 did not.

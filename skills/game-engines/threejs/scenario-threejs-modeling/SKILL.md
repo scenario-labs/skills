@@ -54,7 +54,8 @@ Do not start a step before its gate has passed. Detail on wrong proportions is t
 4. **Medium forms:** flanges, brackets, frames, pipes, seams. This level is the one most often
    missing. _Gate:_ overlay again. In gray, without color, the object is recognized by anyone.
 5. **Mechanics.** Joints, limits and interlocks, before the small parts. _Gate:_ `model.mjs motion`
-   reports no collision. See [references/mechanics.md](references/mechanics.md).
+   reports no collision, and `motion --open` none while the model opens: lift a part first, then
+   move it out. See [references/mechanics.md](references/mechanics.md).
 6. **Small forms:** fasteners, text, hoses, gauges, welds. _Gate:_ `model.mjs check` has no error.
    `model.mjs density` names no blank area you cannot defend.
 7. **Edges, wear, occlusion.** Only then color. _Gate:_ a close-up at full size beside the same crop
@@ -69,17 +70,17 @@ There is no score to reach. The numbers catch what the eye skips, and the eye ju
 
 ## 3. The kit
 
-| File                                                           | Holds                                                                                                                       |
-| -------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
-| [`forms.js`](assets/forms.js)                                  | `plate`, `turned`, `block`, `sweep`, `wrap`, `mirrored`, `check`. Exact normals, UVs in meters, an `edge` weight            |
-| [`parts.js`](assets/parts.js)                                  | Fasteners, gears and racks, wheels, hoses, chains, vents, gauges, text without a font, cushions, cloth, arrays along things |
-| [`assembly.js`](assets/assembly.js)                            | Named parts, joints, limits, interlocks, exploded view, picking, export                                                     |
-| [`cable.js`](assets/cable.js)                                  | A rope or hose of constant length between moving parts, or on a drum                                                        |
-| [`building.js`](assets/building.js)                            | Walls with openings, gables, frames, doors, straight and turned stairs, a check of each room                                |
-| [`visit.js`](assets/visit.js)                                  | A visitor on foot: walls, stairs, doors, mouse, keys, touch, and a walk tested by code                                      |
-| [`survey.js`](assets/survey.js)                                | Plan pixels to meters, dimensions that disagree, sun and north, measurements on screen                                      |
-| [`upholstery.js`](scripts/upholstery.js)                       | Sofa, cushions, thrown blanket, pile rug: [references/upholstery.md](references/upholstery.md)                              |
-| [`surface.js`](assets/surface.js), [`bake.js`](assets/bake.js) | One worn material for all parts, seeds, occlusion                                                                           |
+| File                                                           | Holds                                                                                                                                                                              |
+| -------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [`forms.js`](assets/forms.js)                                  | `plate`, `turned`, `block`, `sweep`, `wrap`, `onto` (a plate bent on a limb), `grained` (wood along the part), `mirrored`, `check`. Exact normals, UVs in meters, an `edge` weight |
+| [`parts.js`](assets/parts.js)                                  | Fasteners, gears and racks, wheels, hoses, chains, vents, gauges, text without a font, cushions, cloth, arrays along things, armor `links` along a limb                            |
+| [`assembly.js`](assets/assembly.js)                            | Named parts, joints, limits, interlocks, exploded view, picking, export. `batch: true` for hundreds of parts to click                                                              |
+| [`cable.js`](assets/cable.js)                                  | A rope or hose of constant length between moving parts, or on a drum                                                                                                               |
+| [`building.js`](assets/building.js)                            | Walls with openings, gables, frames, doors, straight and turned stairs, a check of each room                                                                                       |
+| [`visit.js`](assets/visit.js)                                  | A visitor on foot: walls, stairs, doors, mouse, keys, touch, and a walk tested by code                                                                                             |
+| [`survey.js`](assets/survey.js)                                | Plan pixels to meters, dimensions that disagree, sun and north, measurements on screen, a line traced in a picture turned into a 3D curve                                          |
+| [`upholstery.js`](scripts/upholstery.js)                       | Sofa, cushions on a hard frame, piping, loose pillows, thrown blanket, pile rug: [references/upholstery.md](references/upholstery.md)                                              |
+| [`surface.js`](assets/surface.js), [`bake.js`](assets/bake.js) | One worn material for all parts, seeds, occlusion                                                                                                                                  |
 
 ```js
 import * as THREE from 'three';
@@ -126,15 +127,17 @@ node "$M/scripts/model.mjs" fit points.json --out camera.json
 node "$M/scripts/model.mjs" overlay reference.png capture.png --out overlay.png --job points.json --camera camera.json   # the "file" that fit printed
 node "$M/scripts/model.mjs" check index.html --root . --ground 0
 node "$M/scripts/model.mjs" motion index.html --root . --steps 60
+node "$M/scripts/model.mjs" motion index.html --root . --steps 60 --open   # the exploded view while it opens
 node "$M/scripts/model.mjs" density index.html --root . --view ref
 node "$M/scripts/model.mjs" touch index.html --root .
 node "$M/scripts/model.mjs" open index.html --root .
 ```
 
 - `check` finds floating parts, gaps, parts carried by nothing, faces inside out, cracks, faces in
-  one plane, copies, thin shells, parts under the ground, and parts that jam.
+  one plane, copies, thin shells, parts under the ground, and parts that jam. `--cushion NAME` adds
+  hard parts that cut a cushion.
 - `touch` taps every part of the real page and compares the names, at each step, both ways. `open`
-  measures the first opening. Page and gates:
+  only times the first opening. Page and gates:
   [references/touch-and-steps.md](references/touch-and-steps.md).
 - It was tested with planted defects: 242 of 244 found, not counting overlaps. On three clean models
   it raised no false error. **Overlap is its weak side: 9 of 18.** Use sections and the exploded
@@ -169,20 +172,22 @@ command is [model.mjs](scripts/model.mjs), with [collect.js](scripts/collect.js)
 
 Silent failures first.
 
-| Seen                                                             | Cause                                                   | Fix                                                            |
-| ---------------------------------------------------------------- | ------------------------------------------------------- | -------------------------------------------------------------- |
-| Mirrored part dark or see-through, only when instanced or merged | Negative scale: right on a `Mesh`, inside out elsewhere | `mirrored( geometry )`                                         |
-| Parts missing in the glTF, no message                            | The exporter writes one part of a `BatchedMesh`         | `A.exportRoot()`, separate meshes                              |
-| A batch and still one call per part                              | `WebGPURenderer` draws each geometry apart              | Identical shapes in a row, `sortObjects = false`, or instances |
-| The wrong copy is picked                                         | Bounds older than the move                              | Null `boundingSphere` and `boundingBox`                        |
-| Hairline cracks around windows or letters                        | `ShapeUtils` drops collinear points                     | `faces()` in the kit                                           |
-| Exploded parts keep a shadow                                     | Baked occlusion of a neighbor that left                 | Lower `userData.shade` as the view opens                       |
-| Looks like a toy                                                 | Large and small forms, no medium ones                   | Flanges, frames, brackets, seams                               |
-| Looks like plastic                                               | No edge light, one roughness                            | Bevels in pixels, wear, occlusion                              |
-| Paint worn off whole faces                                       | No support band beside the bevel                        | `band`, and lower `wear`                                       |
-| Matches from the front only                                      | Judged by one overlay                                   | Views from every side                                          |
-| Skids or feet never match the picture                            | A generated picture mixes perspectives                  | Fit the main body, low weight for the rest                     |
-| Average color difference does not improve                        | It barely moves while the object changes                | Named points, overlay, eye                                     |
+| Seen                                                             | Cause                                                   | Fix                                                             |
+| ---------------------------------------------------------------- | ------------------------------------------------------- | --------------------------------------------------------------- |
+| Mirrored part dark or see-through, only when instanced or merged | Negative scale: right on a `Mesh`, inside out elsewhere | `mirrored( geometry )`                                          |
+| Parts missing in the glTF, no message                            | The exporter writes one part of a `BatchedMesh`         | `A.exportRoot()`, separate meshes                               |
+| A batch and still one call per part                              | `WebGPURenderer` draws each geometry apart              | Identical shapes in a row, `sortObjects = false`, or instances  |
+| The wrong copy is picked                                         | Bounds older than the move                              | Null `boundingSphere` and `boundingBox`                         |
+| Hairline cracks around windows or letters                        | `ShapeUtils` drops collinear points                     | `faces()` in the kit                                            |
+| Parts cross while the model opens                                | One diagonal move, or two stages that overlap           | A list of moves in `explode()`, then `motion --open`            |
+| A rail shows through the seat                                    | Cushion built without its frame                         | `hard()`, `settle()`: [upholstery.md](references/upholstery.md) |
+| Exploded parts keep a shadow                                     | Baked occlusion of a neighbor that left                 | Lower `userData.shade` as the view opens                        |
+| Looks like a toy                                                 | Large and small forms, no medium ones                   | Flanges, frames, brackets, seams                                |
+| Looks like plastic                                               | No edge light, one roughness                            | Bevels in pixels, wear, occlusion                               |
+| Paint worn off whole faces                                       | No support band beside the bevel                        | `band`, and lower `wear`                                        |
+| Matches from the front only                                      | Judged by one overlay                                   | Views from every side                                           |
+| Skids or feet never match the picture                            | A generated picture mixes perspectives                  | Fit the main body, low weight for the rest                      |
+| Average color difference does not improve                        | It barely moves while the object changes                | Named points, overlay, eye                                      |
 
 Many parts, calls and export: [references/keeping-it-light.md](references/keeping-it-light.md).
 

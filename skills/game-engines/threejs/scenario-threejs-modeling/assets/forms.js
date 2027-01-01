@@ -160,8 +160,10 @@ function supports(pts, band, closed) {
   return o;
 }
 // closed: the profile is a ring (tube, washer) and never touches the axis. start and length cut a sector, in radians, from +Z toward +X.
-export function turned(profile, { seg = 0, bevel = 0, bseg = 2, crease = 30, closed = false, start = 0, length = Math.PI * 2, band = 0.004 } = {}) {
+// step: longest distance between two rows, meters. A shaft has vertices at its ends only, so a value baked per vertex (occlusion) runs from one end to the other. 0 adds no row.
+export function turned(profile, { seg = 0, bevel = 0, bseg = 2, crease = 30, closed = false, start = 0, length = Math.PI * 2, band = 0.004, step = 0 } = {}) {
   let pts = bevel > 0 || profile.some((p) => p[2] > 0) ? fillet(profile, bevel, { seg: bseg, closed }) : profile;
+  if (step > 0) pts = pts.flatMap((p, i) => { const q = pts[(i + 1) % pts.length], k = i === pts.length - 1 && !closed ? 1 : Math.ceil(Math.hypot(q[0] - p[0], q[1] - p[1]) / step - 1e-6); return [p, ...Array.from({ length: Math.max(0, k - 1) }, (_, j) => [p[0] + ((q[0] - p[0]) * (j + 1)) / k, p[1] + ((q[1] - p[1]) * (j + 1)) / k])]; });
   if (band > 0) pts = supports(pts, band, closed);
   const c = columns(pts, closed, crease), g = new Build(), R = Math.max(...pts.map((p) => p[0])), id = [], full = length > 6.28;
   const n = seg || Math.max(full ? 16 : 2, Math.ceil(((disc(R).length * length) / (Math.PI * 2)) / (full ? 4 : 1)) * (full ? 4 : 1));
@@ -347,6 +349,28 @@ export function wrap(g, R, step = Math.sqrt(0.0032 * R)) { // default step: 0.4 
     P.setXYZ(i, s * r, P.getY(i), c * r); N.setXYZ(i, nx * c + nz * s, N.getY(i), nz * c - nx * s);
   }
   return o;
+}
+
+// The same flat part bent onto a limb that curves and tapers: armor, borders, straps, name bands. y runs along the curve and starts at `from` (meters), x goes around, z is the height above the skin.
+// radius( t ): the limb, t from 0 to 1. up: where the middle of the part looks. turn: degrees around the limb. flare: meters that the far end stands off, so that it covers the next plate. Keep the width under 6 x radius.
+export function onto(g, curve, { radius, from = 0, up = null, turn = 0, flare = 0, step = 0 } = {}) {
+  g.computeBoundingBox(); const { min, max } = g.boundingBox, L = curve.getLength(), N = 600, F = framesOn(curve, N, { up }), R = (s) => radius(Math.min(1, Math.max(0, s / L))), len = max.y - min.y, r0 = R(from + len / 2), d = step || Math.min(Math.sqrt(0.0032 * r0), r0 * 0.22), cuts = (a, b, n) => Array.from({ length: Math.max(0, n - 1) }, (_, i) => a + ((b - a) * (i + 1)) / n);
+  const o = slice(slice(g, 'x', cuts(min.x, max.x, Math.ceil((max.x - min.x) / d))), 'y', cuts(min.y, max.y, Math.ceil(len / (r0 * 0.35)))), P = o.attributes.position, M = o.attributes.normal, mix = (k, i, q) => F[i][k].clone().lerp(F[i + 1][k], q);
+  const place = (x, y, z) => { const s = from + y - min.y, f = Math.min(1, Math.max(0, s / L)) * N, i = Math.min(N - 1, Math.floor(f)), q = f - i, a = x / r0 + turn * RAD, h = R(s) + z + flare * ((y - min.y) / (len || 1)) ** 2; return mix('p', i, q).addScaledVector(mix('n', i, q).normalize(), Math.cos(a) * h).addScaledVector(mix('b', i, q).normalize(), Math.sin(a) * h); };
+  const e = r0 * 0.01, v = [0, 1, 2].map(() => new Vector3()), n = new Vector3(), c = new Vector3();
+  for (let i = 0; i < P.count; i++) {
+    const p = [P.getX(i), P.getY(i), P.getZ(i)]; for (let k = 0; k < 3; k++) { const a = p.slice(), b = p.slice(); a[k] -= e; b[k] += e; v[k].copy(place(...b)).sub(place(...a)); }
+    n.set(0, 0, 0); for (let k = 0; k < 3; k++) n.addScaledVector(c.crossVectors(v[(k + 1) % 3], v[(k + 2) % 3]), M.getComponent(i, k)); n.normalize(); const q = place(...p); P.setXYZ(i, q.x, q.y, q.z); M.setXYZ(i, n.x, n.y, n.z); // the normal follows the bend exactly
+  }
+  o.boundingBox = o.boundingSphere = null; return o;
+}
+
+// ---------------------------------------------------------------- wood and other maps with a direction
+// Lays the UVs of one part so that the grain of a wood map (drawn along v, as most wood pictures are) follows its length. axis: 'x', 'y', 'z', or null for the longest side. 'curve': the part comes from sweep(), whose u runs along the curve. from: meters, another place on the board for each part.
+export function grained(g, axis = null, from = 0) {
+  const P = g.attributes.position, U = g.attributes.uv; if (axis === 'curve') { for (let i = 0; i < U.count; i++) U.setXY(i, U.getY(i) + from, U.getX(i)); return g; }
+  g.computeBoundingBox(); const s = g.boundingBox.getSize(new Vector3()).toArray(), a = axis ? 'xyz'.indexOf(axis) : s.indexOf(Math.max(...s)), b = (a + 1) % 3, c = (a + 2) % 3; // 0.8: the two sides across the grain share one direction of the map, with no seam and no stretched bevel
+  for (let i = 0; i < U.count; i++) U.setXY(i, P.getComponent(i, b) * 0.8 + P.getComponent(i, c) + from * 0.37, P.getComponent(i, a) + from); return g;
 }
 
 // ---------------------------------------------------------------- normals for geometry that comes from elsewhere (CSG, ExtrudeGeometry, a generated mesh)

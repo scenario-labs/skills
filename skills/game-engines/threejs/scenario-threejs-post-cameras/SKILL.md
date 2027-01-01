@@ -45,7 +45,8 @@ the proof.
 3. **Frame every format** with `frameMove` of [`scripts/framing.js`](scripts/framing.js). _Gate:_
    `measure()` on `hull( hero, Infinity )`, every vertex, says `inside: true` in each, and each
    capture was opened. If a visitor turns around it, or a panel covers a part: `orbitFrame()`, and
-   `proveOrbit()` gives a spill of 0 or less.
+   `proveOrbit()` gives a spill of 0 or less. In a room: `orbitRoom()`, then
+   `tj.mjs capture --ends`, and no end is behind a wall.
 4. **Write the shot list as data.** Intention, lens, move, seconds, focus:
    [references/sequence.md](references/sequence.md) has five shots, the player, and the handover to
    the visitor and back. _Gate:_ `checkSequence()` and `checkFrames()` of

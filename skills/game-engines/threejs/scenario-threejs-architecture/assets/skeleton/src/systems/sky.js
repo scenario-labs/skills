@@ -1,4 +1,4 @@
-import { CylinderGeometry, Group, MeshStandardMaterial, Shape } from 'three';
+import { CylinderGeometry, Group, Shape } from 'three';
 import { rng } from '../core/math.js';
 import { plate, solid } from '../shapes.js';
 

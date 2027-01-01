@@ -113,6 +113,7 @@ Details, page contract and limits: [references/toolkit.md](references/toolkit.md
 | `lint DIR`                                                     | Find outdated APIs, and calls that fail silently, before opening a browser                                |
 | `capture PAGE --out DIR --cameras cams.json --ref ref.png`     | Take the same stills each pass, with a contact sheet and a side-by-side                                   |
 | `capture PAGE --orbit 8`                                       | See an object from all sides, back and top included                                                       |
+| `capture PAGE --ends`                                          | Drag to every limit of the visitor's camera: in a room, neither end is inside or behind a wall            |
 | `measure PAGE --profiles desktop,laptop,phone --budget b.json` | Frame cost and what limits it, draw calls, textures, load, stalls on the first turn and on hidden objects |
 | `offline FILE.html`                                            | A single file opened from the disk with the network cut: requests that left it, errors, picture           |
 | `audit PAGE`                                                   | Color space, shadows, instancing, depth range, texture sizes                                              |
@@ -138,7 +139,8 @@ Run the four checks, open the images, then report.
 
 1. `lint`: no error. A warning is fixed or explained.
 2. `capture` with the reference cameras: open the side-by-side at full size, then one close-up of
-   the most difficult part and one view from an angle nobody asked for.
+   the most difficult part and one view from an angle nobody asked for. If the visitor can turn the
+   camera, add `--ends`.
 3. `measure` against the budget on each device profile. The phone profile throttles the processor
    but does not imitate a phone GPU. Say so, and ask for a real phone when it matters.
 4. `backends` when the page uses `WebGPURenderer`.

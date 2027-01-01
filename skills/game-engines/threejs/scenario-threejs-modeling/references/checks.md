@@ -17,6 +17,7 @@ Load this before running `scripts/model.mjs`, or when a finding looks wrong.
 # $M: folder of this skill. The toolkit of scenario-threejs-expert must be beside it, or set TJ_HOME to its scripts folder
 node "$M/scripts/model.mjs" check index.html --root . --ground 0
 node "$M/scripts/model.mjs" motion index.html --root . --steps 60
+node "$M/scripts/model.mjs" motion index.html --root . --steps 60 --open             # parts that cross while the exploded view opens
 node "$M/scripts/model.mjs" density index.html --root . --view ref
 node "$M/scripts/model.mjs" touch index.html --root .                               # a tap on each part, each step both ways, languages
 node "$M/scripts/model.mjs" open index.html --root .                                # the freeze of the first opening
@@ -38,6 +39,8 @@ JSON. Exit code 2 means an error was found.
   even when the page shows it apart. `density` reads what the camera sees.
 - For `motion`: `window.__TJ_APP.motion( t )`, t from 0 to 1, starting at rest. Or `seek( seconds )`
   with `--seconds`.
+- For `motion --open`: an `Assembly` with its `explode()` rules, or `window.__TJ_APP.explode( t )`.
+  Parts stay visible during the opening. Names inside a batch: `batch.userData.names`.
 - For `density --view NAME`: `window.__TJ_APP.cameras.NAME()`.
 - For `touch`: `window.__TJ_APP.visitor`. For `open`: `window.__TJ_APP.explode( t )`, t from 0 to 1.
   Both: [touch-and-steps.md](touch-and-steps.md).
@@ -61,10 +64,12 @@ Limits follow the size of the object, with a floor and a cap. The report prints 
 | `thin`             | warning | More than 60% of it is thinner than 0.05 to 0.5 mm, or a one-sided sheet seen from both sides |
 | `overlap`          | note    | Two parts fixed together share space. Often right: a weld, a shank. Read it with `--all`      |
 | `hidden`           | note    | A part wholly inside another                                                                  |
-| `collision`        | error   | From `motion`: parts, depth, time                                                             |
+| `cut`              | error   | With `--cushion NAME`: a hard part more than 2 mm inside a cushion                            |
+| `collision`        | error   | From `motion`: parts, depth, time. With `--open`, the stage too                               |
 
 `--anchor NAME` declares what hangs from outside the model. `--allow A,B` accepts a pair.
-`--soft NAME` marks cloth, hoses and chains.
+`--soft NAME` marks cloth, hoses and chains: their overlaps are not reported. `--cushion NAME` marks
+seats and pillows: they may touch anything and nothing may cut them.
 
 ## 4. How far to trust them
 

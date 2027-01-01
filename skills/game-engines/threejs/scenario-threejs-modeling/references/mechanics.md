@@ -95,8 +95,9 @@ export function hatch() {
   }
 
   // first rule = first thing taken off. Rules add up
-  A.explode( 0, 'train/handwheel', [ 0, 0, 0.3 ] ).explode( 1, 'guide', [ 0, 0, 0.2 ] ).explode( 2, 'bolt left', [ - 0.2, 0, 0.1 ] ).explode( 2, 'bolt right', [ 0.2, 0, 0.1 ] );
-  A.explode( 3, 'train/pinion', [ 0, 0, 0.16 ] ).explode( 4, 'hinge/pin', [ 0, 0.35, 0 ] ).explode( 5, /^(door|train|hinge\/(door|strap)|guide|bolt)/, [ 0, 0, 0.25 ] );
+  A.explode( 0, 'train/handwheel', [ 0, 0, 0.3 ] ).explode( 1, 'train/pinion', [ 0, 0, 0.16 ] ).explode( 1, 'strike left', [ - 0.1, 0, 0 ] ).explode( 1, 'strike right', [ 0.1, 0, 0 ] );
+  A.explode( 2, /^(guide|bolt)/, [ 0, 0, 0.1 ] ).explode( 3, 'guide left', [ - 0.24, 0, 0 ] ).explode( 3, 'guide right', [ 0.24, 0, 0 ] ).explode( 4, 'hinge/pin', [ 0, 0.14, 0 ] );
+  A.explode( 5, /^(door|train|hinge\/(door|strap)|guide|bolt)/, [ 0, 0, 0.25 ] );
   return A;
 }
 export const motion = ( A, t ) => { // turn the wheel first, then swing the door
@@ -117,6 +118,15 @@ straps. `check` reports such parts as `apart`: they move with a joint, and nothi
 An exploded view is a table of rules, read like a disassembly manual.
 
 - Stage 0 leaves first. A part may leave only when nothing in front of it is still there.
+- **Lift first, then out.** A part that sits in a cradle, behind a bar or between two plates gets a
+  list of moves, done one after the other:
+  `A.explode( 2, 'drive/shaft', [ [ 0, 0.07, 0 ], [ 0, 0, 0.26 ] ] )`. One diagonal move cuts the
+  corner through its support. Two stages can too: each starts before the former ends, by
+  `A.overlap`, 0.35.
+- What encloses a part leaves with it or before it: a guide with its bar, the strike before the
+  bolt.
+- On a limb that bends, plates in the hollow leave sideways, along the axis of the bend. Toward the
+  center they meet.
 - Move along the axis the part was fitted on: a bolt along its shank, a gear along its shaft, a dome
   along the axis of the shell.
 - A rule on a prefix moves a whole sub-assembly. A second rule on a longer prefix takes it apart.
@@ -154,13 +164,21 @@ An exploded view is a table of rules, read like a disassembly manual.
 ## 5. Collision check
 
 ```bash
-node "$M/scripts/model.mjs" motion index.html --root . --steps 60
+node "$M/scripts/model.mjs" motion index.html --root . --steps 60          # the machine at work
+node "$M/scripts/model.mjs" motion index.html --root . --steps 60 --open   # the exploded view while it opens
 ```
 
 It reads the matrices of every step, then tests each pair that moves against another. A pair counts
 when it goes deeper than 1.25 times its depth at rest, plus the tolerance (0.02% of the object's
 diagonal). It prints the parts, the depth in mm, and the time when it happens.
 
+- **Run `--open` after each change of the `explode()` rules.** Stills of the open and the shut model
+  never show what crosses in between. Each line gives the moment and the stage of the rule to
+  correct. Order of repair: a list of moves, an earlier stage for what stands in the way, then
+  another direction. `model.mjs open` is another test: it only times the first opening.
+- Without an `Assembly`, `--open` calls `__TJ_APP.explode( t )` and reads the meshes,
+  `InstancedMesh` and `BatchedMesh` copies at each step. Name the copies of a batch, or the report
+  says `batch 212`: `batch.userData.names = [ 'arm 1/plate 3', ... ]`, one per instance.
 - Run the motion that the page plays, then the motion a visitor could cause: every joint to both
   ends, in the worst order.
 - Plant a fault on purpose once: let the door open with the bolts out. If the check stays silent,

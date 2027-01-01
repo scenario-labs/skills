@@ -15,6 +15,11 @@ An object on a pale page mirrors that page. In a dark studio, every upright meta
 under the horizon, finds nothing, and turns black. So the page is a card too, large, 0.8 m below the
 capture point.
 
+Upright **round** metal has the opposite fault. It mirrors the same thin band from every side, so
+with the page alone it is one flat gray. Add `roundCards()`, with the height of the camera in
+degrees: a drum then goes from near black to near white across its width. Arms and pipes that lie
+down keep the look of the first studio.
+
 ```js
 import { studioEnvironment, fitShadow } from 'studio';
 
@@ -28,11 +33,20 @@ export const PAGE_CARDS = [
   { name: 'page', w: 11.8, h: 11.8, at: [0, -0.8, 0], v: 0.5, soft: 0.2, tint: WARM }, // what upright plates mirror
 ];
 
+// Upright round metal mirrors one thin band of the studio, as far under the horizon as the camera stands above it: there is only page there, one flat tone.
+// So dark flags and a few bright lines stand in that band, nearer than the page. elevation: degrees of the camera over the horizon, seen from the subject
+export function roundCards(elevation = 12) {
+  const D = Math.PI / 180, r = 1.5, y = -r * Math.tan(elevation * D), card = (name, az, wide, h, up, more) => ({ name, w: wide * D * r, h, at: [r * Math.sin(az * D), y + up, r * Math.cos(az * D)], look: [0, y + up, 0], ...more });
+  return [...[[-88, 16], [-58, 24], [-34, 9], [-9, 17], [19, 11], [50, 26], [84, 18], [118, 20], [152, 14], [184, 22], [214, 12], [246, 20]].map(([az, wide]) => card('flag', az, wide, 0.65, 0, { v: 0.085, tint: 0xe6ebf0 })),
+    ...[[-23, 5, 7], [32, 4, 8], [-128, 5, 6], [168, 4, 6]].map(([az, wide, v]) => card('line', az, wide, 1.6, 0.45, { v, soft: 0.5, tint: az < 0 ? COOL : 0xfff6ea }))];
+}
+
 // Sets the curve, the studio and the key. The renderer needs { alpha: true } and shadowMap.enabled. The page color is CSS, or the page option of finish()
-export function pageStudio({ THREE, renderer, scene, subject }, hex) {
+// cards: [...PAGE_CARDS, ...roundCards(12)] when the subject has upright round metal: a boiler, a pan, a pipe, a column
+export function pageStudio({ THREE, renderer, scene, subject }, hex, cards = PAGE_CARDS) {
   renderer.toneMapping = THREE.NeutralToneMapping; renderer.toneMappingExposure = 1.22;
   scene.background = null; renderer.setClearColor(0x000000, 0); document.body.style.background = hex;
-  scene.environment = studioEnvironment(THREE, renderer, PAGE_CARDS, { size: 512, room: 0.12 }); scene.environmentIntensity = 0.8;
+  scene.environment = studioEnvironment(THREE, renderer, cards, { size: 512, room: 0.12 }); scene.environmentIntensity = 0.8;
   const box = new THREE.Box3().setFromObject(subject), center = box.getCenter(new THREE.Vector3()), size = box.getSize(new THREE.Vector3()).length();
   const key = new THREE.DirectionalLight(0xfff6ec, 2); key.name = 'key'; key.target.position.copy(center);
   key.position.set(-0.41, 0.74, 0.47).multiplyScalar(size * 2).add(center); scene.add(key, key.target); key.updateMatrixWorld(); key.target.updateMatrixWorld();
@@ -86,8 +100,8 @@ export function wornMetal(THREE, { film, bare, rough = 0.34, grain = 0.25, patch
     for (let c = 0; c < 3; c++) color[i * 4 + c] = 255 * Math.min(1, (F[c] * k * (1 - m) + B[c] * m) / top[c]);
     data[i * 4 + 1] = 255 * Math.min(1, Math.max(0.06, rough * (1 + grain * 0.8 * g + patches * (broad(y, x) - 0.5)) + 0.06 * m)); // roughness is the green channel
   }
-  const texture = (d) => { const t = new THREE.DataTexture(d, n, n); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.setScalar(unit / tile); t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = 8; t.needsUpdate = true; return t; };
-  return new THREE.MeshPhysicalMaterial({ color: new THREE.Color().fromArray(top), map: texture(color), roughnessMap: texture(data), roughness: 1, metalness: 1 }); // the map holds linear values, so its color space stays NoColorSpace
+  const texture = (d) => { const t = new THREE.DataTexture(d, n, n); t.userData.linear = true; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.setScalar(unit / tile); t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = 8; t.needsUpdate = true; return t; };
+  return new THREE.MeshPhysicalMaterial({ color: new THREE.Color().fromArray(top), map: texture(color), roughnessMap: texture(data), roughness: 1, metalness: 1 }); // the map holds linear values, so its color space stays NoColorSpace. userData.linear says so to tj audit
 }
 
 export const WORN = {
@@ -180,7 +194,10 @@ is a milky veil: lower `lamp`, then look for a second sheet of glass.
 
 `ShadowMaterial` draws the shadow of the key and nothing else. The light of the room casts no shade,
 so the object looks as if it rests on nothing. This function draws the shadow of 256 directions into
-one texture, once, and lays it on the floor. It costs one textured plane per frame afterward.
+one texture, once, and lays it on the floor. It costs one textured plane per frame afterward. It
+works the same for a body on legs or arms: soft, darkest under each contact, light between them. The
+shade is black at low opacity, so it keeps the hue of the page. Do not tint it brown and do not
+strengthen it: both read as a stain.
 
 ```js
 // Bake once, with the subject in place. ground: height of the floor. strength: 0.55 when the canvas lies on a CSS color, 0.85 with finish(..., { page })
@@ -197,21 +214,22 @@ export function contactShade({ THREE, renderer, scene }, subject, { ground = 0, 
   light.target.position.copy(c); light.castShadow = true; light.shadow.mapSize.setScalar(512); light.shadow.radius = 3;
   Object.assign(light.shadow.camera, { left: -R, right: R, top: R, bottom: -R, near: 0.01 * R, far: 2 * R + 2 * R / sin }); light.shadow.camera.updateProjectionMatrix();
   bake.add(floor, light, light.target); bake.children.push(subject); bake.overrideMaterial = floor.material; // the subject is borrowed: it keeps its parent and its place
-  const was = { target: renderer.getRenderTarget(), color: renderer.getClearColor(new THREE.Color()), alpha: renderer.getClearAlpha(), auto: renderer.autoClearColor, on: renderer.shadowMap.enabled };
-  renderer.shadowMap.enabled = true; renderer.setClearColor(0x000000, 0); renderer.setRenderTarget(target);
+  const was = { target: renderer.getRenderTarget(), color: renderer.getClearColor(new THREE.Color()), alpha: renderer.getClearAlpha(), auto: renderer.autoClearColor, on: renderer.shadowMap.enabled, each: renderer.shadowMap.autoUpdate };
+  renderer.shadowMap.enabled = true; renderer.shadowMap.autoUpdate = true; // a page that freezes its shadows still needs one map per ray here
+  renderer.setClearColor(0x000000, 0); renderer.setRenderTarget(target);
   for (let i = 0; i < rays; i++) {
     const y = Math.sqrt(sin * sin + (1 - sin * sin) * (i + 0.5) / rays), q = Math.sqrt(1 - y * y), a = i * 2.399963;
     light.position.set(Math.cos(a) * q, y, Math.sin(a) * q).multiplyScalar(2 * R).add(c);
     renderer.render(bake, eye.clone()); renderer.autoClearColor = false; // a new camera per ray: WebGPURenderer draws a shadow map once per camera and frame
   }
-  renderer.setRenderTarget(was.target); renderer.setClearColor(was.color, was.alpha); renderer.autoClearColor = was.auto; renderer.shadowMap.enabled = was.on; light.dispose(); floor.material.dispose();
+  renderer.setRenderTarget(was.target); renderer.setClearColor(was.color, was.alpha); renderer.autoClearColor = was.auto; renderer.shadowMap.enabled = was.on; renderer.shadowMap.autoUpdate = was.each; light.dispose(); floor.material.dispose();
   const shade = new THREE.Mesh(sheet, new THREE.MeshBasicMaterial({ color: 0x000000, alphaMap: target.texture, opacity: strength, transparent: true, depthWrite: false, toneMapped: false }));
   shade.position.set(c.x, ground, c.z); shade.renderOrder = -2; shade.name = 'contact shade'; scene.add(shade); return shade;
 }
 
 // The three together. On WebGPURenderer, end with draw = finish(renderer, scene, camera, { radius, page: hex })
-export function onPaper(ctx, hex, { ground = 0, linear = false } = {}) {
-  const { THREE, scene, subject } = ctx, key = pageStudio(ctx, hex), shade = contactShade(ctx, subject, { ground, strength: linear ? 0.85 : 0.55 });
+export function onPaper(ctx, hex, { ground = 0, linear = false, cards } = {}) {
+  const { THREE, scene, subject } = ctx, key = pageStudio(ctx, hex, cards), shade = contactShade(ctx, subject, { ground, strength: linear ? 0.85 : 0.55 });
   const floor = new THREE.Mesh(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), new THREE.ShadowMaterial({ opacity: linear ? 0.36 : 0.2 }));
   floor.scale.setScalar(new THREE.Box3().setFromObject(subject).getSize(new THREE.Vector3()).length() * 6); floor.position.y = ground; floor.receiveShadow = true; floor.renderOrder = -1; floor.name = 'key shadow'; scene.add(floor);
   return { key, shade, floor };

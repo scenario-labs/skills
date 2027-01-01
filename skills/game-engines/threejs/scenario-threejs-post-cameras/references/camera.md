@@ -116,6 +116,22 @@ export function orbitBesidePanel( camera, controls, hero, canvas, panel, { mm = 
 // const fit = orbitBesidePanel( camera, controls, car, renderer.domElement, document.querySelector( '#panel' ) ); console.log( fit() );
 ```
 
+**In a room**, the walls decide. `orbitRoom()` turns outward from the opening view, for every height
+that the controls allow, and stops both ends 30 cm before a wall. If the opening view itself is too
+close to one, it lowers `maxDistance` and says so.
+
+```js room
+import { orbitRoom } from './framing.js';
+// after the opening view. walls: the meshes of the walls, the ceiling and the floor, one-sided or not
+export function stayInRoom( controls, walls, { far = 5.5, polar = [ 1.0, 1.5 ] } = {} ) {
+	Object.assign( controls, { maxDistance: far, minPolarAngle: polar[ 0 ], maxPolarAngle: polar[ 1 ] } ); return orbitRoom( controls, walls );   // { distance, azimuth, stoppedBy }
+}
+```
+
+A shorter `far` gives a wider turn. In a set with one side wall at 5.3 m, a distance of 7.6 m and 60
+degrees each way put both ends behind a wall. At 5.6 m the same room allows 118 degrees in all. Then
+take the pictures at the limits with the lead skill: `tj.mjs capture page.html --ends`.
+
 The same check for a list of formats, without a browser:
 
 ```js formats

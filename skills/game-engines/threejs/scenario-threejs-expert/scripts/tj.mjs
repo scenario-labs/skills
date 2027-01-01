@@ -12,6 +12,7 @@ const HELP = `node tj.mjs <command>
   serve   DIR [--port N] [--isolate]  static server (correct MIME types, no cache)
   capture PAGE --out DIR              stills from fixed cameras at fixed times, checked, with a contact sheet
           [--cameras FILE.json | --orbit N | --focus NAME] [--at 0,1.5] [--event NAME: --at counts from __TJ_APP.events.NAME] [--settle N] [--seed N] [--size WxH] [--ref IMAGE]
+          [--ends] then zoom out and drag the camera to every limit, as a visitor does: the corners of its reach, or 8 pictures around when nothing stops it
   measure PAGE [--profiles desktop,laptop,phone] [--seconds N] [--budget FILE.json] [--out FILE.json]
           [--loss] take the WebGL context away and give it back  [--cycles N] leak test through __TJ_APP.unmount() and mount()
           [--toggle NAME] cost of one named object: the frame with and without it, in turns
@@ -27,7 +28,7 @@ Shared: --backend auto|webgl (webgl hides WebGPU so WebGPURenderer uses its fall
         --headed, --dpr N, --profile NAME, --timeout SECONDS (first draw), --limit SECONDS (whole command, 240). PAGE is a URL, an .html file or a folder. Every command prints JSON; exit code 2 = a gate failed.`;
 
 const argv = process.argv.slice(2), cmd = argv[0], pos = [], opt = { param: [] };
-for (let i = 1; i < argv.length; i++) { const a = argv[i]; if (!a.startsWith('--')) { pos.push(a); continue; } const k = a.slice(2); if (['headed', 'isolate', 'moving', 'loss'].includes(k)) opt[k] = true; else if (k === 'param') opt.param.push(argv[++i]); else opt[k] = argv[++i]; }
+for (let i = 1; i < argv.length; i++) { const a = argv[i]; if (!a.startsWith('--')) { pos.push(a); continue; } const k = a.slice(2); if (['headed', 'isolate', 'moving', 'loss', 'ends'].includes(k)) opt[k] = true; else if (k === 'param') opt.param.push(argv[++i]); else opt[k] = argv[++i]; }
 const KNOWN = [...new Set([...HELP.matchAll(/--([a-z][a-z0-9]*)/g)].map((m) => m[1])), 'moving', 'max'], odd = Object.keys(opt).filter((k) => !KNOWN.includes(k));
 if (odd.length) { console.error(`unknown option --${odd.join(', --')}. Known: ${KNOWN.map((k) => '--' + k).join(' ')}`); process.exit(1); }
 const num = (v, d) => (v === undefined ? d : Number(v)), list = (v, d) => (v === undefined ? d : v.split(',')), print = (o) => console.log(JSON.stringify(o, null, 1));
@@ -46,6 +47,18 @@ async function open(b, t, o) {
 function orbitViews(b, n, fov = 35, aspect = 16 / 9) {
   const [x, y, z] = b.center, half = Math.min(fov, 2 * Math.atan(Math.tan((fov * Math.PI) / 360) * aspect) * 180 / Math.PI) * Math.PI / 360, d = (b.radius / Math.sin(half)) * 1.02, at = (az, el) => ({ position: [x + d * Math.sin(az) * Math.cos(el), y + d * Math.sin(el), z + d * Math.cos(az) * Math.cos(el)], target: [x, y, z], fov });
   const v = { front: at(0, 0.06), right: at(Math.PI / 2, 0.06), back: at(Math.PI, 0.06), left: at(-Math.PI / 2, 0.06), threequarter: at(Math.PI / 5, 0.38), low: at(-Math.PI / 5, -0.12), top: at(0.001, 1.5), rear34: at(Math.PI * 1.2, 0.35) }; return Object.fromEntries(Object.entries(v).slice(0, n));
+}
+// Where a visitor can take the camera, with the real mouse: zoomed out, then dragged until it stops. shot(name) takes the picture. Returns the turn on each side in degrees, 360 when nothing stops it
+async function dragToEnds(pg, vp, shot) {
+  const E = (f, a) => pg.page.evaluate(f, a), m = pg.page.mouse, go = (n) => E((k) => window.__TJ.step(k), n), deg = (x) => Math.round(x * 180 / Math.PI); await E(() => window.__TJ.view(null)); await go(2);
+  const at = await E(([w, h]) => { const c = window.__TJ.S.main.renderer.domElement, k = [0.5, 0.4, 0.6, 0.3, 0.7, 0.2, 0.8]; for (const y of k) for (const x of k) if (document.elementFromPoint(w * x, h * y) === c) return [w * x, h * y]; return [w / 2, h / 2]; }, [vp.width, vp.height]); // a place that no panel covers
+  const eye = async () => { const { position: p, direction: d } = await E(() => window.__TJ.camera()); return { p, az: Math.atan2(-d[0], -d[2]), el: Math.asin(Math.max(-1, Math.min(1, -d[1]))) }; }, room = Math.min(at[0], vp.width - at[0]) * 0.9, tall = Math.min(at[1], vp.height - at[1]) * 0.9;
+  const drag = async (x, y) => { const a = await eye(); await m.move(...at); await m.down(); await m.move(at[0] + x, at[1] + y, { steps: 4 }); await m.up(); let b = a; for (let i = 0; i < 12; i++) { await go(10); const c = await eye(), still = Math.hypot(...c.p.map((v, k) => v - b.p[k])) < 1e-3 * Math.hypot(...c.p); b = c; if (i && still) break; } let d = b.az - a.az; d -= 2 * Math.PI * Math.round(d / (2 * Math.PI)); return { az: d, el: b.el - a.el }; };
+  const push = async (x, y) => { let sum = 0; for (let i = 0; i < 60; i++) { const d = await drag(x, y), v = x ? d.az : d.el; sum += v; if (Math.abs(v) < 0.01 || Math.abs(sum) >= 2 * Math.PI) break; } return sum; }; // until it stops, or once around
+  const dx = Math.min(room, vp.height / 8), dy = Math.min(tall, vp.height / 8); await shot('ends_opening'); await m.move(...at); for (let i = 0; i < 10; i++) { await m.wheel(0, 100); await go(2); } await go(30); await E(() => scrollTo(0, 0));
+  const first = await push(dx, 0); if (Math.abs(first) < 0.01) { const back = await push(-dx, 0); if (Math.abs(back) < 0.01) return null; }
+  if (Math.abs(first) >= 2 * Math.PI) { for (let i = 0; i < 8; i++) { await shot(`around_${i * 45}`); let t = 0; for (let k = 0; k < 20 && t < 0.72; k++) t += Math.abs((await drag(dx, 0)).az); } await push(0, dy); await shot('end_high'); await push(0, -dy); await shot('end_low'); return { turn: 360 }; }
+  await push(0, dy); await shot('end_left_high'); await push(0, -dy); await shot('end_left_low'); const turn = await push(-dx, 0); await shot('end_right_low'); await push(0, dy); await shot('end_right_high'); return { turn: deg(Math.abs(turn)) };
 }
 const gate = (o, checks) => { checks = [...unready, ...checks]; o.gate = { pass: checks.length === 0, failed: checks }; return o; };
 
@@ -73,11 +86,14 @@ const run = {
           const f = free(path.join(dir, `${name}${times.length > 1 ? `_t${at}` : ''}.png`)); await L.shoot(pg.page, f); out.shots.push({ view: name, at, file: f, camera: await pg.page.evaluate(() => window.__TJ.camera()) });
         }
       }
+      if (opt.ends) { const { pg: p } = await open(b, t, { profile: opt.profile || 'shot', size, dpr: opt.dpr && +opt.dpr, hold: true, seed: num(opt.seed, 1) }); /* a fresh page: the visitor starts from the opening view */ await p.page.addStyleTag({ content: 'body *{visibility:hidden!important}canvas{visibility:visible!important}' });
+        out.ends = await dragToEnds(p, vp, async (name) => { const f = free(path.join(dir, `${name}.png`)); await L.shoot(p.page, f); out.shots.push({ view: name, at: 0, file: f, camera: await p.page.evaluate(() => window.__TJ.camera()) }); }); pg.log.errors.push(...p.log.errors.filter((e) => !pg.log.errors.includes(e))); await p.close(); }
       const stats = await L.imageStats(b, out.shots.map((s) => s.file)); out.shots.forEach((s, i) => { const { file, ...r } = stats[i]; Object.assign(s, { image: r }); });
       if (out.shots.length > 1) out.sheet = await L.sheet(b, free(path.join(dir, 'sheet.png')), out.shots.map((s) => ({ file: s.file, label: `${s.view} t=${s.at}` })));
       if (opt.ref) out.compare = { file: free(path.join(dir, 'compare.png')), ...(await L.compare(b, opt.ref, out.shots[0].file, free(path.join(dir, 'compare.png')))) };
       out.console = { errors: pg.log.errors, warnings: [...new Set(pg.log.warnings)].slice(0, 10), failed: pg.log.failed }; await pg.close();
-      const bad = []; out.shots.forEach((s) => s.image.flags.filter((f) => /blank|near-|magenta/.test(f)).forEach((f) => bad.push(`${s.view}: ${f}`))); const seen = new Map(); for (const s of out.shots) { if (s.view === 'app' || !s.camera) continue; const k = JSON.stringify([s.at, s.camera], (_, v) => (typeof v === 'number' ? Math.round(v * 1e4) : v)), o = seen.get(k); if (o) bad.push(`${s.view} is the same camera as ${o}`); else seen.set(k, s.view); }
+      const bad = []; out.shots.forEach((s) => s.image.flags.filter((f) => /blank|near-|magenta/.test(f)).forEach((f) => bad.push(`${s.view}: ${f}`))); const seen = new Map(); for (const s of out.shots) { if (['app', 'ends_opening'].includes(s.view) || !s.camera) continue; const k = JSON.stringify([s.at, s.camera], (_, v) => (typeof v === 'number' ? Math.round(v * 1e4) : v)), o = seen.get(k); if (o) bad.push(`${s.view} is the same camera as ${o}`); else seen.set(k, s.view); }
+      if (opt.ends) { if (!out.ends) bad.push('--ends: a drag does not turn the camera'); const o = out.shots.find((s) => s.view === 'ends_opening'); for (const s of out.shots) if (/^(end|around)_/.test(s.view) && s.image.detail < 0.3 * o.image.detail) bad.push(`${s.view}: almost nothing is left in the picture (${Math.round(100 * s.image.detail / o.image.detail)} % of the detail of the opening view). The camera stands against a wall or behind it: limit the orbit`); }
       if (out.console.errors.length) bad.push(`${out.console.errors.length} console errors`); if (out.console.failed.length) bad.push(`${out.console.failed.length} failed requests`); print(gate(out, bad)); return bad.length || unready.size ? 2 : 0;
     } finally { await b.close(); t.close(); }
   },

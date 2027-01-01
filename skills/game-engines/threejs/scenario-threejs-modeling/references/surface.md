@@ -25,6 +25,11 @@ vertices:
 | `base`    | Color, and occlusion in w                                          | `dress()`, `occlusion()`                  |
 | `surf`    | Metalness, roughness, kind, wear                                   | `dress()`                                 |
 
+**For a machine, use this material rather than `wornMetal()` of `scenario-threejs-look`** when the
+parts are painted or mixed, come apart or are drawn in one batch: it needs no UVs, one material
+covers every part, and wear follows the edges. Take `wornMetal()` for a few polished or blued steel
+parts matched to a photo: it is an image, needs UVs in meters, and one material per metal.
+
 With position and normal that makes six vertex buffers. WebGPU allows eight by default, so pack
 before adding.
 
@@ -84,7 +89,8 @@ Kinds: `paint`, `enamel`, `machine`, `steel`, `iron`, `brass`, `copper`, `wood` 
 - `occlusion()` lets every part see every other and writes one value per vertex. Reach: 10 to 18% of
   the object. 24 to 32 rays are enough.
 - It is per vertex, so a large face needs rows inside: 7 cm on a floor, 30 cm on a wall. Without
-  them, the dark of its corners spreads over the whole face.
+  them, the dark of its corners spreads over the whole face. A shaft or column too:
+  `turned( profile, { step: 0.01 } )`.
 - Keep it off dials, text and glass with `receive: false`.
 - Run it at build time and ship the bytes: `packOcclusion()` gives one byte per vertex,
   `applyOcclusion()` refuses a file whose length does not match. The bell with its workshop: 559 KB

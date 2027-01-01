@@ -71,6 +71,18 @@ export function applyFit(camera, c) {
   if (c.viewOffset) camera.setViewOffset(...c.viewOffset); else camera.clearViewOffset(); camera.updateProjectionMatrix(); camera.updateMatrixWorld(); return camera;
 }
 
+// ---------------------------------------------------------------- a line read in the picture, thrown back into space
+// One picture gives a direction for each pixel and no distance. A plane gives it: arms, hoses, branches and rails lie close to one. camera: the solved camera (applyFit). px: points along the center line, in pixels of the picture [ w, h ].
+// at: a point of the plane that you know, such as the collar the hose comes from. heading: degrees of the plane seen from above, from +Z toward +X. rest: height of the lowest point when the line lies on something (its radius above the ground): the heading is then turned, by 30 degrees at most, until it does.
+// Returns { points: [ [ x, y, z ] ], heading, low, perPixel }. perPixel: meters that one pixel of error moves the worst point. Above 1 % of the object the plane is seen too much from its edge: turn it, or read the line in another view.
+export function traced(camera, px, [w, h], { at, heading, rest = null }) {
+  camera.updateMatrixWorld(); const eye = camera.position.clone().setFromMatrixPosition(camera.matrixWorld), dirs = (o) => px.map(([x, y]) => eye.clone().set(((x + o) / w) * 2 - 1, 1 - (y / h) * 2, 0.5).unproject(camera).sub(eye).normalize()), A = dirs(0), B = dirs(1);
+  const cast = (D, deg) => { const a = deg * RAD, n = [Math.cos(a), 0, -Math.sin(a)], k = (at[0] - eye.x) * n[0] + (at[2] - eye.z) * n[2]; return D.map((d) => { const t = k / (d.x * n[0] + d.z * n[2]); return t > 0 && t < 1e4 ? [eye.x + d.x * t, eye.y + d.y * t, eye.z + d.z * t] : null; }); }, low = (P) => (P.some((p) => !p) ? Infinity : Math.min(...P.map((p) => p[1])));
+  let best = heading; if (rest !== null) { let miss = Infinity; for (let k = 0; k <= 600; k++) { const deg = heading + (k % 2 ? 0.05 : -0.05) * k, q = Math.abs(low(cast(A, deg)) - rest); if (q < miss - 1e-5) { miss = q; best = deg; } } }
+  const P = cast(A, best), Q = cast(B, best); if (P.some((p) => !p)) throw new Error(`traced: at heading ${best} the plane does not meet every line of sight. Turn the heading`);
+  return { points: P, heading: +best.toFixed(2), low: low(P), perPixel: Math.max(...P.map((p, i) => (Q[i] ? Math.hypot(p[0] - Q[i][0], p[1] - Q[i][1], p[2] - Q[i][2]) : Infinity))) };
+}
+
 // ---------------------------------------------------------------- a measure on screen
 // hit: what a Raycaster returned. From the face that was clicked, straight across to the next one. Returns { meters, from, to, names } or null. Say the source of the number beside it.
 export function across(raycaster, hit, objects, far = 60) {

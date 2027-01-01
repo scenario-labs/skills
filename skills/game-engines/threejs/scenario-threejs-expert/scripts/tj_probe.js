@@ -183,7 +183,7 @@
     });
     for (const [t, w] of texs) {
       const [x, y] = size(t); f.textures++; f.textureBytes += vram(t);
-      if (COLOR_SLOTS.includes(w.slot) && t.colorSpace !== 'srgb' && t.type === 1009 && !t.isRenderTargetTexture) add('error', 'color-texture-not-srgb', `${w.mat}.${w.slot}`, `colorSpace is "${t.colorSpace}": colors come out washed; set THREE.SRGBColorSpace`);
+      if (COLOR_SLOTS.includes(w.slot) && t.colorSpace !== 'srgb' && t.type === 1009 && !t.isRenderTargetTexture && !(t.userData && t.userData.linear)) add('error', 'color-texture-not-srgb', `${w.mat}.${w.slot}`, `colorSpace is "${t.colorSpace}": colors come out washed; set THREE.SRGBColorSpace. Only a map whose values were computed as linear multipliers of material.color keeps it: declare it with texture.userData.linear = true`);
       if (DATA_SLOTS.includes(w.slot) && t.colorSpace === 'srgb') add('error', 'data-texture-srgb', `${w.mat}.${w.slot}`, 'data map flagged sRGB: values are bent; use NoColorSpace');
       if (Math.max(x, y) > 2048) add('warn', 'texture-over-2k', `${w.mat}.${w.slot}`, `${x}x${y}, about ${(vram(t) / 1048576).toFixed(0)} MB on the GPU`);
       if (!t.isCompressedTexture && x * y >= 1024 * 1024 && !t.isRenderTargetTexture && !t.isDataTexture) w.big = true;
