@@ -11,8 +11,8 @@ first are partly built. The history of section 3 opened every site of this metho
   what lacked was not things to do, it was things built and high.
 - **The pace.** Time between two discoveries, times the traveler's speed, is a distance. Example:
   one point of interest every 40 s at 10 m/s is 400 m. Both numbers are the project's.
-- **The ground**: flats by size, edges, ways in and their slope, water, wind. Say what was read on
-  the ground and what was not.
+- **The ground**: flats by size, edges, rock (section 4), ways in and their slope, water, wind. Say
+  what was read on the ground and what was not.
 - **What is seen from where**: the share of the ways from which each place shows. On bare ground it
   flatters: trees hid a church from its own road.
 - **What stands or is on its way already**, or it is planned twice.
@@ -68,7 +68,29 @@ answers.
 text; then finer joints for the powerful, rough work for the mine. That family is the style sheet's
 (`matters`, `ornament`).
 
-## 4. Hold the region together
+## 4. Ask the ground what it offers
+
+**A place asks the ground what it offers before it asks for a form.** Go round it once and write
+what the rock already gives:
+
+- **Shelter**: a wall that stops the wind, a hollow where a fire was lit. Who used it first?
+- **View**: a brow one looks out from, and what is seen from its foot.
+- **Obstacle**: a wall that turns the road, and so says where the gate is.
+- **Way**: a gully, a bench, a fallen side. The stair of the place follows it, or guards it.
+- **An end seen from afar**: a stack, an arch, a head of rock on the skyline.
+
+When the ground has none of them, move the place first. If the form is still wanted, ask the map for
+its cause: a river moved, a headland narrowed (scenario-unreal-cartography). Which forms a wall
+allows is read by scenario-unreal-cliffs. A form set down to suit a building looks put down.
+
+**A great form is an event of its region**, one or two and no more. It is seen early and reached
+late. It has a name, a way to it, and something to gain there that no other place gives; or it is
+scenery, and says so.
+
+This order is reasoned from the faults of one project. No site was yet composed from its first line
+by it.
+
+## 5. Hold the region together
 
 - **Unlike silhouettes**: spire, wheel, sails, half a dome, a torn tower. A second circle of stones
   is dropped.
@@ -77,3 +99,31 @@ text; then finer joints for the powerful, rough work for the mine. That family i
   its joints; in a marsh things stand in water. Never the same settlement in another texture.
 - Carry the reasoning to the next region, never the site.
 - What the map must change is a list for whoever owns the ground.
+
+## 6. One work alone: a bridge, a landing, a well, a stair to the water
+
+**A work is made for its ground. Carry the reasoning to another place, never the building.** A quay
+borrowed whole from one place and set down in another failed on every line below at once: other
+rock, a deck a high step over the land, no way onto it, earth heaped under it to make it fit. It
+passed the checks, for each of its stones was held.
+
+Six answers, a line of data each, before any stone:
+
+| Ask                                      | It decides                                                                                        | It is refused when                                                                                                                       |
+| ---------------------------------------- | ------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| Who built it, for what traffic           | The size: two houses want a landing for a boat or two, a market wants a quay                      | It would serve ten times the people who live there                                                                                       |
+| What way comes to it, and goes on        | Its spot, its line, its width                                                                     | The way stops short of it or passes beside it; or nothing lies beyond a work made to be crossed (a well, a landing may be the way's end) |
+| At what level it meets the ground        | The deck, the threshold: flush with the way, or steps the plan names                              | One must climb onto it with no step, or the ground was raised to reach it                                                                |
+| What the water does there                | Calm reach, depth, flood, scour at the foot                                                       | It stands on a rapid, its arch opens on dry sand, sand is heaped on its face                                                             |
+| Which stone, from where                  | The place's own rock; another only if a row says who paid the carriage                            | Its stone is seen nowhere else in the view                                                                                               |
+| How old, mended when, used by whom today | One part of another age where its years ask for a repair, the wear on the line of feet and wheels | It is old and all of one age, new and already mended, or worn where nobody passes                                                        |
+
+- **The work goes to the ground.** When they disagree move the work, then change its plan. Heap or
+  cut the ground last, by a bank the plan names and something holds.
+- **It ends in the ground on every side where nobody embarks or falls**: its ends die in the bank,
+  its back is earth to the level of the deck.
+- **Two works that share a spot are settled together**: a bridge and a rapid, a landing and the
+  mouth of a stream.
+
+_Status: drawn from a bridge and a quay refused by eye. A bridge and a landing made from these
+answers stood on one plot in the engine and were accepted._

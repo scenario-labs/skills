@@ -1,5 +1,7 @@
 {
-  "about": "The shape of a site's plan. A form filled in by hand to show the fields: it was never laid. Meters of the site: x east, y north, z up from its datum. turn_deg is counterclockwise seen from above. Unreal's +y is south when x is east: negate y and turn_deg before comparing with the engine or spawning.",
+  "about": "The shape of a site's plan. A form filled in by hand to show the fields: it was never laid. Metres. at: the middle of size_m, the front's length then the depth; at turn 0 the front looks south. origin: where the site's zero stands on the map, [east, north]; null: no map yet. To the engine: X = 100 x north, Y = 100 x east, Z = 100 x (datum_m + up), yaw = -turn_deg. traffic: 0 nobody to 1 all day; by: feet, carts or beasts.",
+  "axes": "[east, north, up], turn_deg counterclockwise from above",
+  "origin": null,
   "id": "ferry_hamlet",
   "profile": "profile.json",
   "style": "style.json",
@@ -42,7 +44,10 @@
     {
       "id": "road_to_slip",
       "kind": "main",
-      "points": [
+      "by": "carts",
+      "traffic": 0.5,
+      "width_m": 3.2,
+      "line": [
         [-30, 12, 3.0],
         [-4, 8, 0.3],
         [10, 3, 0.0],
@@ -53,11 +58,26 @@
       "id": "over_the_store",
       "kind": "narrow",
       "meant": "for the curious: the loft, down by the fallen gable",
-      "points": [
+      "by": "feet",
+      "traffic": 0.1,
+      "width_m": 2.2,
+      "line": [
         [12, 2, 0.0],
         [16, 0, 2.6],
         [24, -6, 0.2]
       ]
+    }
+  ],
+  "yards": [
+    {
+      "of": "ferry_house",
+      "outline": [
+        [-5, 3],
+        [5, 3],
+        [6, 9],
+        [-4, 10]
+      ],
+      "traffic": 0.6
     }
   ],
   "fights": [],
@@ -89,6 +109,19 @@
     }
   ],
   "discovery": "from the store's loft, the drowned end of the slip runs on under the clear water",
-  "ground_asked": ["the road's last 20 m worn to two ruts"],
+  "ground_asked": [
+    {
+      "what": "bed",
+      "outline": [
+        [9, -7],
+        [24, -8],
+        [24, 1],
+        [9, 1]
+      ],
+      "level_m": -1.2,
+      "held_by": "the store's own uphill wall",
+      "why": "the store's lower floor opens level on the slip"
+    }
+  ],
   "proposals": ["everything: no person asked for this place"]
 }
