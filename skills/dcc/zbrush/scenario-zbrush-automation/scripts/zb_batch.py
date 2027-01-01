@@ -268,7 +268,7 @@ class BridgeSession:
         if self.restarts >= self.max_restarts:
             raise BatchAbort(f"{reason}; {self.restarts} restarts already (max {self.max_restarts})")
         self.restarts += 1
-        stop = zb_launch.stop(save_to=None, port=self.port, force=True)
+        stop = zb_launch.stop(save_to=None, port=self.port, force=True, discard=True)  # owned session
         self.log.append({"t": time.time(), "event": "stop", "reason": reason, "result": stop})
         if stop.get("running_after"):
             raise BatchAbort(f"{reason}; ZBrush did not quit: {stop}")
@@ -279,7 +279,7 @@ class BridgeSession:
 
     def close(self):
         if self.owned and zb_launch.is_running():
-            return zb_launch.stop(save_to=None, port=self.port, force=True)
+            return zb_launch.stop(save_to=None, port=self.port, force=True, discard=True)  # owned session
         return None
 
 
@@ -939,7 +939,7 @@ def run_script_job(job_path, result_path, timeout=1800, scene=None, startup_time
             while time.time() < end and proc.poll() is None:
                 time.sleep(poll)
             if proc.poll() is None:
-                (quit_fn or (lambda: zb_launch.stop(save_to=None, force=True)))()
+                (quit_fn or (lambda: zb_launch.stop(save_to=None, force=True, discard=True)))()  # spawned by this job
                 ended = "asked_to_quit"
             else:
                 ended = "self_after_finish"

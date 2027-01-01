@@ -184,7 +184,7 @@ sheet = zb_review.review("/abs/out/stage1")["sheet"]          # look at it
 obj = zl.call("zb_ops", "export_obj", "/abs/out/stage1.obj")
 print(zb_audit.verdict(zb_audit.audit(obj["path"]), "sculpt"))
 zl.call("zb_ops", "save_ztl", "/abs/out/head.ztl")            # head_v001.ztl
-zl.stop()
+zl.stop(save_to="/abs/out/head.ztl")  # bare stop() refuses: save, or discard=True on purpose
 ```
 
 ## 7. Top 2026 traps
