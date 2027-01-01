@@ -65,6 +65,12 @@ function repo(t) {
       JSON.stringify({ excludedFolders, excludedSkills }),
     );
   agent();
+  const families = (groupings = []) =>
+    writeFileSync(
+      join(root, "model-families.json"),
+      JSON.stringify({ groupings }),
+    );
+  families();
   const git = (...args) =>
     execFileSync(
       "git",
@@ -87,6 +93,7 @@ function repo(t) {
     "skills",
     "skills.sh.json",
     "scenario-agent.json",
+    "model-families.json",
     "scripts",
   );
   assert.equal(generate().status, 0);
@@ -96,6 +103,7 @@ function repo(t) {
     skill,
     groupings,
     agent,
+    families,
     git,
     generate,
     manifest,
@@ -126,6 +134,7 @@ test("every skill appears once, in grouping order, with its frontmatter", (t) =>
         path: `skills/${CORE}`,
         expert: false,
         scenarioAgent: true,
+        modelFamily: false,
       },
       {
         name: EXCLUDED,
@@ -134,6 +143,7 @@ test("every skill appears once, in grouping order, with its frontmatter", (t) =>
         path: `skills/${EXCLUDED}`,
         expert: false,
         scenarioAgent: false,
+        modelFamily: false,
       },
       {
         name: EXPERT,
@@ -142,6 +152,7 @@ test("every skill appears once, in grouping order, with its frontmatter", (t) =>
         path: EXPERT_DIR,
         expert: true,
         scenarioAgent: false,
+        modelFamily: false,
       },
     ],
   });
@@ -235,6 +246,44 @@ test("scenario-agent.json names real folders and skills, once each", (t) => {
   );
 });
 
+test("model-families.json marks every skill of the groupings it names", (t) => {
+  const { families, generate, manifest } = repo(t);
+  families(["Core"]);
+  assert.equal(generate().status, 0);
+  assert.deepEqual(
+    manifest().skills.map((skill) => [skill.name, skill.modelFamily]),
+    [
+      [CORE, true],
+      [EXCLUDED, true],
+      [EXPERT, false],
+    ],
+  );
+});
+
+test("model-families.json names real groupings of core skills, once each", (t) => {
+  const { root, families, generate } = repo(t);
+  families(["Gone"]);
+  failsWith(
+    generate(),
+    /model-families\.json: "Gone" is no grouping of skills\.sh\.json/,
+  );
+  families(["Core", "Core"]);
+  failsWith(
+    generate(),
+    /model-families\.json: "Core" is listed twice in groupings/,
+  );
+  families(["Expert tools: ZBrush"]);
+  failsWith(
+    generate(),
+    /model-families\.json: grouping "Expert tools: ZBrush" holds the expert tool "scenario-zbrush-automation"/,
+  );
+  writeFileSync(join(root, "model-families.json"), "{}");
+  failsWith(
+    generate(),
+    /model-families\.json: groupings must be an array of strings/,
+  );
+});
+
 test("a skill outside every grouping fails", (t) => {
   const { groupings, generate } = repo(t);
   groupings([CORE]);
@@ -267,6 +316,15 @@ test("a source missing from the index fails instead of skipping the staged copy"
   failsWith(
     generate(),
     /scenario-agent\.json is not in the index.*run git add scenario-agent\.json/,
+  );
+});
+
+test("model-families.json missing from the index fails too", (t) => {
+  const { git, generate } = repo(t);
+  git("rm", "-q", "--cached", "model-families.json");
+  failsWith(
+    generate(),
+    /model-families\.json is not in the index.*run git add model-families\.json/,
   );
 });
 

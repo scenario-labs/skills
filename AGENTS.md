@@ -382,6 +382,8 @@ Python, bridges, MCP servers, and command lines.
 - An expert skill joins its family README's install command.
 - A core skill the agent built into the Scenario app cannot run joins `scenario-agent.json`
   ([docs/skills-manifest.md](docs/skills-manifest.md)).
+- A new grouping of model family skills joins `model-families.json` (same page). A skill added to a
+  grouping already listed there needs no edit.
 - How skills.sh, the installer picker, and the install commands work:
   [docs/listing-and-install.md](docs/listing-and-install.md).
 
