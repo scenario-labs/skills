@@ -29,7 +29,7 @@ time):
 | ------------------------------ | ----------------------- | ------------------------------------------ |
 | A text idea                    | Mundus Dev              | `prompt`                                   |
 | 1 to 4 images of one place     | Mundus Dev              | `referenceImages`, optional `prompt`       |
-| 5 to 10 images of one place    | Mundus Pro              | `referenceImages`, optional `prompt`       |
+| 5 to 10 images, seen in place  | Mundus Pro              | `referenceImages`, optional `prompt`       |
 | A 360 panorama, viewer moves   | Mundus Dev              | `panorama` and a `prompt` saying its scene |
 | A 360 panorama, seen in place  | Mundus Pro              | `panorama` alone, no `prompt`              |
 | A world plus a 4K or 8K skybox | Mundus Pro              | `prompt` or `referenceImages`, `width`     |
@@ -62,6 +62,9 @@ Rules the three share, and where they differ:
 - A panorama is equirectangular, twice as wide as high. Dev and Dev Fast take 2048 to 8192 px wide.
 - Text and image runs also return the 360 panorama they built from. A panorama run may return the
   splat alone. Tell the assets apart with `asset_get`, never by position or count.
+- `seed` on Dev and Dev Fast repeats a world only with `enablePromptExpansion: false`: left unset, a
+  text-only prompt is rewritten on every run. With `panorama`, neither field is used. Pro has
+  neither.
 - `outputFormat` on Dev and Dev Fast: `sog` (default, compressed for the web) or `ply`. Pro has no
   such field and returns SOG with the PLY as the original file.
 - The scene is static, with no collision mesh: an engine needs its own floor and walls to walk on.
@@ -97,7 +100,7 @@ cheap: best when the camera moved through a static scene with parallax.
    authoring time: re-discover each session).
 2. `model_schema_get` on both ids: fields, caps and defaults before anything else.
 3. Draft: `model_run` on Dev Fast with `dry_run=true`, then for real, and
-   `parameters={"prompt": "Interior of a round mountain observatory in the morning, clear neutral daylight through the open dome slit. A white and brass telescope on a stone pier in the center, curved oak shelves, a chalkboard, an iron spiral stair, slate floor.", "seed": 1234}`.
+   `parameters={"prompt": "Interior of a round mountain observatory in the morning, clear neutral daylight through the open dome slit. A white and brass telescope on a stone pier in the center, curved oak shelves, a chalkboard, an iron spiral stair, slate floor.", "enablePromptExpansion": false, "seed": 1234}`.
    For a concept image, `upload_asset` it first (see the `scenario` skill) and pass its id in
    `referenceImages`, an array even for one image.
 4. `asset_display` the panorama and the splat. Fix the prompt and repeat on Dev Fast until the
