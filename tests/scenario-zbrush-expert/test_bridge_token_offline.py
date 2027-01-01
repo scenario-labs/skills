@@ -81,11 +81,11 @@ class Token(unittest.TestCase):
 
     def test_code_without_the_token_never_runs(self):
         self.start_server()
-        for extra in ({}, {"token": ""}, {"token": "guess"}, {"token": "é"}, {"token": None}, {"token": 1}):
+        for extra in ({}, {"token": ""}, {"token": "guess"}, {"token": "é"}, {"token": "\ud800"}, {"token": None}, {"token": 1}):
             for mode in ("main", "thread"):
                 with self.subTest(mode=mode, **extra):
                     reply = self.raw(code=self.touch(), mode=mode, timeout=5, **extra)
-                    self.assertFalse(reply["ok"])
+                    self.assertTrue(reply["refused"])
                     self.assertIn("token", reply["error"])
                     self.assertFalse(self.marker.exists())
         self.assertEqual(zb_bridge.send("result = 1", "main", self.port, 10)["result"], "1")  # still serving

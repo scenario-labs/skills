@@ -50,7 +50,7 @@ def write_token():
 
 def authorized(req):
     token = req.get("token")
-    return isinstance(token, str) and hmac.compare_digest(token.encode(), TOKEN.encode())
+    return isinstance(token, str) and token.isascii() and hmac.compare_digest(token, TOKEN)
 
 
 def run_code(code):
