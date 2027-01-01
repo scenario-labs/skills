@@ -2,11 +2,13 @@
 
 It covers wall segments, instance counts, loading World Partition actors before a count, the PCG
 volume size and builder arguments, the import rules for existing assets and skipped mesh work, the
-pipeline rows, presets that already exist, the job's preset action and the forced save of
-re-parented instances. It needs no Unreal Editor.
+pipeline rows, presets that already exist, the job's preset action, the forced save of re-parented
+instances and the package command line. It needs no Unreal Editor.
 """
 
+import contextlib
 import inspect
+import io
 import json
 import math
 import os
@@ -496,6 +498,48 @@ class SaveOnlyTheProjectMap(unittest.TestCase):
                 out, save = self.create(True, open_map)
                 self.assertIn("not saved", out)
                 save.assert_not_called()
+
+
+@unittest.skipUnless(os.name == "posix", "the stand-in RunUAT is a shell script")
+class PackageRun(unittest.TestCase):
+    """`package --run` starts RunUAT itself, so no shell reads the project or archive path."""
+
+    def package(self, code, *flags, stderr=None):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        root = pathlib.Path(tmp.name).resolve()
+        uat = root / "Run UAT.sh"
+        uat.write_text(f'#!/bin/sh\nprintf "%s\\n" "$@" > "{root}/argv"\nexit {code}\n', encoding="utf-8")
+        uat.chmod(0o755)
+        project, archive = root / "My Game.uproject", root / "a b; touch $HOME `x`"
+        with mock.patch.object(ue_pipeline, "_engine", return_value={"uat": str(uat)}), \
+                contextlib.redirect_stdout(io.StringIO()) as out, \
+                contextlib.redirect_stderr(stderr or io.StringIO()):
+            exit_code = ue_pipeline._main(["package", "--project", str(project), "--archive", str(archive), *flags])
+        argv = (root / "argv").read_text(encoding="utf-8").splitlines() if (root / "argv").exists() else None
+        return exit_code, argv, project, archive, out.getvalue()
+
+    def test_arguments_arrive_as_written(self):
+        exit_code, argv, project, archive, _ = self.package(0, "--run")
+        self.assertEqual(exit_code, 0)
+        self.assertEqual(argv[0], "BuildCookRun")
+        self.assertIn(f"-project={project}", argv)
+        self.assertIn(f"-archivedirectory={archive}", argv)
+
+    def test_exit_code_is_the_tool_s(self):
+        self.assertEqual(self.package(6, "--run")[0], 6)
+
+    def test_a_command_with_an_error_never_starts(self):
+        err = io.StringIO()
+        exit_code, argv, *_ = self.package(0, "--run", "--platform", "MacNoEditor", stderr=err)
+        self.assertNotEqual(exit_code, 0)
+        self.assertIsNone(argv)
+        self.assertIn("error:", err.getvalue())
+
+    def test_without_run_it_only_prints(self):
+        exit_code, argv, _, _, out = self.package(6)
+        self.assertEqual((exit_code, argv), (0, None))
+        self.assertIn("BuildCookRun", out)
 
 
 if __name__ == "__main__":

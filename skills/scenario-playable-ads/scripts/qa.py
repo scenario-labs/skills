@@ -54,7 +54,8 @@ v4 checks: every built file carries a build stamp (PA.build) naming its network;
 step once (load, viewable, first_touch, win, endcard on the active run, and midway when the round outlasts
 cfg.analytics.midwayAt; near_fail on the fail run;
 idle_timeout with no first_touch on the untouched run; cta with its source on the CTA runs; Meta's logGameLoad);
-no run emits missingString; with cfg.strings, each language loads and renders (qa/lang_<code>.png); ironsource
+no run emits missingString; with cfg.strings, each language loads and renders (qa/lang_<code>.png,
+qa/lang_<code>_end.png, and qa/lang_<code>_{active,fail}_end.png); ironsource
 (fake DAPI) and chartboost (fake MRAID) get the same cta and gate checks as the MRAID targets.
 v7 checks: on those strict targets the pill also waits for one real move (cta_<net>_pill_waits_for_first_move);
 no text runs past the screen edge in play, on the end card or in any language (text_inside_view_*); a game that
@@ -89,9 +90,14 @@ _src = [p for d in ("src", "assets/web", "runtime") for p in (root / d).rglob("*
 if _web.exists() and _src and max(p.stat().st_mtime for p in _src) > _web.stat().st_mtime + 1:
     print(f"WARNING: {max(_src, key=lambda p: p.stat().st_mtime).relative_to(root)} is newer than dist/: "
           "this QA tests the previous build. Run build.py first and check that it succeeded.")
-spec = importlib.util.spec_from_file_location("qa_bot", root / "qa_bot.py")
-bot = importlib.util.module_from_spec(spec)
-spec.loader.exec_module(bot)
+def load_bot():
+    spec = importlib.util.spec_from_file_location("qa_bot", root / "qa_bot.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+bot = load_bot()
 only = set(args.only.split(","))
 
 PORTRAIT = {"width": 405, "height": 720}
@@ -277,12 +283,13 @@ def sim_time(page):
     return page.evaluate("PA.realTime")
 
 
-def run(browser, mode, shots=False):
-    ctx, page, log = open_page(browser)
+def run(browser, mode, shots=False, lang=None, policy_bot=None, lang_shot=None):
+    ctx, page, log = open_page(browser, lang=lang)
     vw, vh = PORTRAIT["width"], PORTRAIT["height"]
     origin = (vw * 0.5, vh * 0.78)
     pressed = False
     once = {"done": False}
+    active_bot = policy_bot or bot
 
     def touch_once(snap, t):
         # one tap on the play area, then hands off: the 2.5 s hint returns and the 10 s idle timeout ends the ad
@@ -290,8 +297,8 @@ def run(browser, mode, shots=False):
             once["done"] = True
             return {"tap_rel": (0.5, 0.55)}
         return None
-    policy = {"active": getattr(bot, "active", None), "fail": getattr(bot, "fail", None),
-              "hold": getattr(bot, "hold", None), "touch_idle": touch_once}.get(mode)
+    policy = {"active": getattr(active_bot, "active", None), "fail": getattr(active_bot, "fail", None),
+              "hold": getattr(active_bot, "hold", None), "touch_idle": touch_once}.get(mode)
     taken, board = set(), (list(getattr(bot, "STORYBOARD_IDLE" if mode == "idle" else "STORYBOARD", []))
                            if shots else [])
     pending, best_scores = {}, {}          # v5: "best" storyboard frames still being chosen
@@ -424,6 +431,12 @@ def run(browser, mode, shots=False):
            "label_covers": covers, "hud_samples": huds, "banner_on_payoff": banner_hits,
            "text_off_view": offview, "end_off_view": (end_sample or {}).get("off"),
            "payoff_keys": sorted(pkeys)}
+    if lang_shot and end is not None:
+        page.evaluate("window.__QA.pause = true")
+        page.screenshot(path=str(qa_dir / lang_shot))
+        out["end_texts"] = page.evaluate("PA.textRects.map(r => r.s)")
+        out["end_off_view"] = page.evaluate("PA.textOffView ? PA.textOffView() : []")
+        out["lang_info"] = page.evaluate(LANG_INFO_JS)
     ctx.close()
     return out
 
@@ -548,8 +561,34 @@ def gate_check(browser, net):
             "errors": log["errors"], "requests": [u for u in log["requests"] if u not in allowed_external(net)]}
 
 
+LANG_INFO_JS = """(() => { const c = PA.cfg || {}, t = c.strings || {}, k = Object.keys(t);
+  const def = c.defaultLang && t[c.defaultLang] ? c.defaultLang : k[0];
+  const ui = {}; Object.keys(PA.UI_STRINGS || {}).forEach(key => ui[key] = [PA.UI_STRINGS[key].en, PA.ui(key)]);
+  return {def: def, tables: t, ui: ui, cta: PA.ctaLabel()}; })()"""
+
+
+def _lang_leaks(lang, drawn, info):
+    leaks, seen = [], set()
+    if info.get("def") and lang != info["def"]:
+        dt, lt = info["tables"].get(info["def"], {}), info["tables"].get(lang, {})
+        for s_ in sorted(set(drawn)):
+            for key, val in dt.items():
+                if isinstance(val, str) and "{" not in val and s_ == val and lt.get(key) != val:
+                    item = (s_, key)
+                    if item not in seen:
+                        seen.add(item)
+                        leaks.append({"text": s_, "key": key})
+            for key, (en, here) in info.get("ui", {}).items():
+                if s_ == en and here != en:
+                    item = (s_, "runtime:" + key)
+                    if item not in seen:
+                        seen.add(item)
+                        leaks.append({"text": s_, "key": "runtime:" + key})
+    return leaks
+
+
 def lang_check(browser, lang):
-    """v4: one language loads, is picked, and draws its text without a missing key (qa/lang_<code>.png)."""
+    """v4: one language loads, is picked, and draws its text on the idle, active, and fail end cards."""
     ctx, page, log = open_page(browser, lang=lang, speed=2)
     page.wait_for_timeout(1500)
     picked = page.evaluate("PA.lang")
@@ -559,7 +598,7 @@ def lang_check(browser, lang):
     page.evaluate("window.__QA.pause = false")
     # v5: let the untouched run reach its end card and read every word drawn there: a word from the default
     # language (or the runtime's English) in another language's cell is a leak (v4 showed "Replay" in French)
-    drawn, info = [], {}
+    drawn, info, end_errors = [], {}, []
     try:
         page.wait_for_function("window.__events.some(e => e.name === 'endcard')", timeout=60000)
         page.wait_for_timeout(700)
@@ -567,27 +606,27 @@ def lang_check(browser, lang):
         page.screenshot(path=str(qa_dir / f"lang_{lang}_end.png"))
         drawn = page.evaluate("PA.textRects.map(r => r.s)")
         off += page.evaluate("PA.textOffView ? PA.textOffView() : []")
-        info = page.evaluate("""(() => { const c = PA.cfg || {}, t = c.strings || {}, k = Object.keys(t);
-          const def = c.defaultLang && t[c.defaultLang] ? c.defaultLang : k[0];
-          const ui = {}; Object.keys(PA.UI_STRINGS || {}).forEach(key => ui[key] = [PA.UI_STRINGS[key].en, PA.ui(key)]);
-          return {def: def, tables: t, ui: ui, cta: PA.ctaLabel()}; })()""")
+        info = page.evaluate(LANG_INFO_JS)
     except Exception as e:  # no end card in time: reported by the idle checks, not here
-        info = {"error": str(e)[:200]}
-    leaks = []
-    if info.get("def") and lang != info["def"]:
-        dt, lt = info["tables"].get(info["def"], {}), info["tables"].get(lang, {})
-        for s_ in set(drawn):
-            for key, val in dt.items():
-                if isinstance(val, str) and "{" not in val and s_ == val and lt.get(key) != val:
-                    leaks.append({"text": s_, "key": key})
-            for key, (en, here) in info.get("ui", {}).items():
-                if s_ == en and here != en:
-                    leaks.append({"text": s_, "key": "runtime:" + key})
-    out = {"picked": picked, "events": events(page), "errors": log["errors"], "requests": log["requests"],
-           "end_texts": sorted(set(drawn)), "default_text_leaks": leaks, "text_off_view": off,
-           "end_error": info.get("error")}
+        end_errors.append(str(e)[:200])
+    evs, errs, reqs = list(events(page)), list(log["errors"]), list(log["requests"])
     ctx.close()
-    return out
+    for mode in ("active", "fail"):
+        if not hasattr(bot, mode):
+            continue
+        r = run(browser, mode, lang=lang, policy_bot=load_bot(), lang_shot=f"lang_{lang}_{mode}_end.png")
+        evs += r["events"]
+        errs += r["errors"]
+        reqs += r["requests"]
+        off += r.get("end_off_view") or []
+        drawn += r.get("end_texts") or []
+        info = info or r.get("lang_info") or {}
+        if r["endcard_at"] is None:
+            end_errors.append(f"{mode}: no end card reached")
+    leaks = _lang_leaks(lang, drawn, info)
+    return {"picked": picked, "events": evs, "errors": errs, "requests": reqs,
+            "end_texts": sorted(set(drawn)), "default_text_leaks": leaks, "text_off_view": off,
+            "end_error": "; ".join(end_errors) or None}
 
 
 def hook_check(browser):

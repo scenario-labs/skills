@@ -60,7 +60,8 @@ publicly shareable language only.
   the Scenario for Blender extension's public repository and releases
   (github.com/scenario-labs/blender-plugin) with its `docs/MCP.md` tool reference and handbook at
   blender.scenario.com, and the Scenario for Photoshop plugin's public repository
-  (github.com/scenario-labs/photoshop-plugin) with its `docs/MCP.md` and `docs/spec/MCP.md`.
+  (github.com/scenario-labs/photoshop-plugin) with its `docs/MCP.md` and `docs/spec/MCP.md`, and the
+  Scenario for Godot plugin's public repository (github.com/scenario-labs/godot-plugin).
 - Never reference internal repositories, source file paths, internal hostnames or environments,
   internal project or team names, customer names, real team/project/API identifiers, credentials,
   pricing internals, or unreleased features.
@@ -198,8 +199,8 @@ uvx --python 3.12 --from "git+https://github.com/agentskills/agentskills.git#sub
     locally, so `skill_get` cannot fetch it (`pnpm style` checks).
 - A skill that depends entirely on a Scenario plugin for another application lives in that plugin's
   repository, never here ([why](docs/decisions.md#plugin-skills-live-in-the-plugin-repository)).
-  Today: `scenario-blender`, `scenario-photoshop` and `scenario-after-effects`, in the repositories
-  of the Scenario for Blender extension and the Scenario for Photoshop and After Effects plugins.
+  Today: `scenario-blender`, `scenario-photoshop`, `scenario-after-effects` and `scenario-godot`, in
+  the repositories of the Scenario plugins for Blender, Photoshop, After Effects and Godot.
   - A skill that uses the plugin as one channel among others stays here. Each of its files naming
     the plugin's skill links that repository and says `skill_get` cannot fetch it (`pnpm style`
     checks).
@@ -382,6 +383,8 @@ through their Python, bridges, MCP servers, and command lines.
 - An expert skill joins its family README's install command.
 - A core skill the agent built into the Scenario app cannot run joins `scenario-agent.json`
   ([docs/skills-manifest.md](docs/skills-manifest.md)).
+- A new grouping of model family skills joins `model-families.json` (same page). A skill added to a
+  grouping already listed there needs no edit.
 - How skills.sh, the installer picker, and the install commands work:
   [docs/listing-and-install.md](docs/listing-and-install.md).
 

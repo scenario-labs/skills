@@ -196,6 +196,9 @@ installs from the [plugin's repository](https://github.com/scenario-labs/photosh
 server, installs from the
 [plugin's repository](https://github.com/scenario-labs/after-effects-plugin).
 
+**Scenario for Godot.** The `scenario-godot` skill, for the plugin's dock, installs from the
+[plugin's repository](https://github.com/scenario-labs/godot-plugin).
+
 **Pick, or install one skill.**
 
 ```bash
@@ -433,7 +436,7 @@ differ per member.
 | [scenario-muse-image](skills/scenario-muse-image/SKILL.md)                 | Meta Muse images: in-image text, instruction edits, add or remove objects, relight and restyle, 1 to 10 references, character sheets                                                                                                                 |
 | [scenario-phota](skills/scenario-phota/SKILL.md)                           | Phota photos: photoreal people from text, instruction edits with up to ten images, identity-keeping enhancement, 1K or 4K output                                                                                                                     |
 | [scenario-pruna-image](skills/scenario-pruna-image/SKILL.md)               | Pruna P-Image: fast drafts at a free pixel size, edits and composites from up to 10 images, exact in-image text, try-on                                                                                                                              |
-| [scenario-qwen-image](skills/scenario-qwen-image/SKILL.md)                 | Qwen images: numbered reference edits, add, remove, recolor, relight, restyle, in-image text, camera angles set by numbers, layer splits                                                                                                             |
+| [scenario-qwen-image](skills/scenario-qwen-image/SKILL.md)                 | Qwen images: numbered reference edits, transparent cutouts, add, remove, recolor, relight, restyle, in-image text, camera angles set by numbers, layer splits                                                                                        |
 | [scenario-recraft](skills/scenario-recraft/SKILL.md)                       | Recraft images and vectors: editable SVG logos and icons, exact in-image text, RGB palette steering, seeded drafts, raster tracing                                                                                                                   |
 | [scenario-retro-diffusion](skills/scenario-retro-diffusion/SKILL.md)       | Retro Diffusion pixel art: sprites, icons, tilesets and backgrounds at real pixel size, transparency, palettes, walk and VFX animations                                                                                                              |
 | [scenario-riverflow](skills/scenario-riverflow/SKILL.md)                   | Riverflow images: brand and packaging labels in your own typeface, up to ten references, transparent backgrounds, thinking levels                                                                                                                    |
@@ -500,7 +503,7 @@ explorable worlds and splats.
 | [scenario-meshy](skills/scenario-meshy/SKILL.md)           | Meshy 3D: generate from image, multi-view, or text, then retexture, remesh, UV unwrap, rig, or animate bipeds and quadrupeds; texture precedence, polycount traps                       |
 | [scenario-rodin](skills/scenario-rodin/SKILL.md)           | Rodin 3D: member selection (image-to-3D, text-to-3D, Fast lanes, Bang! mesh splitting, rigging, PolyGen retopology), full versus Fast parameter dialects, topology and tier traps, cost |
 | [scenario-sparc3d](skills/scenario-sparc3d/SKILL.md)       | Sparc3D image-to-3D: ordered multi-view input, mesh vs textured output, per-member resolution spellings, face budgets, long-job waits                                                   |
-| [scenario-3d-worlds](skills/scenario-3d-worlds/SKILL.md)   | 3D worlds and splats: member choice by input (text, image, pano, multi-view, video, object), Marble draft-then-upgrade seed reuse, HY World skybox-to-splat pipeline, long-job patience |
+| [scenario-3d-worlds](skills/scenario-3d-worlds/SKILL.md)   | 3D worlds and splats: member choice by input (text, image, pano, multi-view, video, object), Mundus draft-to-complete-world chain, Marble seed reuse, HY World pipeline                 |
 | [scenario-3d-builder](skills/scenario-3d-builder/SKILL.md) | Scenario 3D builders: models with named parts, bones and clips from text or images, edits of a GLB or FBX by instruction, rigging by instruction                                        |
 | [scenario-hunyuan-3d](skills/scenario-hunyuan-3d/SKILL.md) | Hunyuan 3D: image or multi-view to textured mesh, low poly to a triangle budget, retopology, UV unwrap, part splits, texture from a reference image                                     |
 | [scenario-tripo](skills/scenario-tripo/SKILL.md)           | Tripo 3D: image, multi-view or text to 3D, low poly to a face budget, quads, retexture, retopology, UV unwrap, part splits                                                              |
@@ -563,7 +566,7 @@ lighting and rendering, pipeline scripting.
 
 | Skill                                                                                         | Use it for                                                                                                                                                   |
 | --------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| [scenario-maya-expert](skills/dcc/maya/scenario-maya-expert/SKILL.md)                         | Maya lead: maya.cmds and OpenMaya 2.0, mayapy batch jobs, a commandPort or MCP bridge into a live Maya, scene validation, Maya 2027 traps                    |
+| [scenario-maya-expert](skills/dcc/maya/scenario-maya-expert/SKILL.md)                         | Maya lead: maya.cmds and OpenMaya 2.0, mayapy batch jobs, a token-checked bridge into a live Maya, scene validation, Maya 2027 traps                         |
 | [scenario-maya-animation](skills/dcc/maya/scenario-maya-animation/SKILL.md)                   | Maya animation: cycles, jumps, heavy lifts, acting and lip sync, stepped blocking to spline and polish, Graph Editor, layers, mocap cleanup, game clips      |
 | [scenario-maya-deformation](skills/dcc/maya/scenario-maya-deformation/SKILL.md)               | Skinning in Maya: binding and weight painting, Skin Tools or ngSkinTools layers, fixing pinching and volume loss, weights for Unreal or Unity                |
 | [scenario-maya-fx](skills/dcc/maya/scenario-maya-fx/SKILL.md)                                 | Maya FX: nCloth and Nucleus, nParticles, Bifrost smoke, fire, liquids, and MPM, MASH scattering                                                              |
@@ -634,7 +637,7 @@ export, pipeline automation. Every procedure was run live in Godot 4.7.2.
 
 | Skill                                                                                                       | Use it for                                                                                                                                                     |
 | ----------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [scenario-godot-expert](skills/game-engines/godot/scenario-godot-expert/SKILL.md)                           | Godot lead: headless --script jobs, --import and --check-only, windowed captures, GUT tests, command-line exports, MCP into an editor, proof by capture        |
+| [scenario-godot-expert](skills/game-engines/godot/scenario-godot-expert/SKILL.md)                           | Godot lead: headless --script jobs, --import and --check-only, windowed captures, GUT tests, command-line exports, proof by capture                            |
 | [scenario-godot-2d](skills/game-engines/godot/scenario-godot-2d/SKILL.md)                                   | Godot 2D: platformer and top-down controllers, TileMapLayer and terrains, pixel-perfect stretch and cameras, 2D lights, y-sort, parallax, AI-generated sprites |
 | [scenario-godot-3d-world](skills/game-engines/godot/scenario-godot-3d-world/SKILL.md)                       | Godot 3D levels: third-person and FPS controllers, CSG blockout, GridMap, terrain, MultiMesh scatter, streaming, Jolt physics, GLB imports                     |
 | [scenario-godot-animation](skills/game-engines/godot/scenario-godot-animation/SKILL.md)                     | Godot animation: AnimationPlayer and RESET, AnimationTree state machines and blend spaces in code, Mixamo retargeting, root motion, IK, cutscenes              |

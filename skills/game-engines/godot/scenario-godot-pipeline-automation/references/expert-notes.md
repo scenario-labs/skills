@@ -137,7 +137,7 @@ CI reports: gdUnit4. Do not install both [digest].
 - Rust gdext needs `crate-type = ["cdylib"]` [00:05:05]; its 2023 syntax is outdated (digest). Not
   run here.
 
-## Agents and MCP
+## Agents
 
 **Fennara (2vSYP7GyA5U, builds one of the servers he ranks)**
 
@@ -149,15 +149,6 @@ CI reports: gdUnit4. Do not install both [digest].
 
 - No Godot MCP at all: the agent runs the Godot binary and reads the console [00:13:45]; give it the
   app path, a `PLAN.md` it keeps current, ask for automatic behavior [00:08:02 to 00:14:17].
-
-**hybridindie/godot-mcp and tugcantopaloglu/godot-mcp READMEs**
-
-- hybridindie gates 193 tools into toolsets because a large exposed surface degrades tool selection;
-  tugcantopaloglu exposes 157 with no safety classes; both split headless subprocess tools from live
-  editor or game tools.
-- [added] Coding-Solo/godot-mcp (the upstream of tugcantopaloglu's fork) worked project-locally: 14
-  tools, headless scene edits verified by loading the result in Godot. Its `launch_editor` and
-  `run_project` open windows.
 
 ## Image-to-3D files [added]
 

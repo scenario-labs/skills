@@ -1,11 +1,13 @@
 # Skills manifest
 
-Two files at the repository root, with different readers:
+Three files at the repository root, with different readers:
 
 - `skills-manifest.json` is generated, and it is the one file a consumer reads. It lists every skill
   with what a catalog needs, so no consumer walks the tree with its own rules.
 - `scenario-agent.json` is edited by hand, and only the generator reads it. It says which skills the
   Scenario agent does not run, which becomes each entry's `scenarioAgent` field.
+- `model-families.json` is edited by hand, and only the generator reads it. It names the groupings
+  whose skills are model family skills, which becomes each entry's `modelFamily` field.
 
 The Scenario agent is the agent built into the Scenario app. The file and the field carry its role,
 not its product name, so a rename of the product breaks no consumer.
@@ -30,11 +32,17 @@ not its product name, so a rename of the product breaks no consumer.
 | `path`          | The skill folder, from the repository root, with forward slashes         |
 | `expert`        | `true` for an expert tool, under `skills/dcc/` or `skills/game-engines/` |
 | `scenarioAgent` | `true` when the Scenario agent runs the skill                            |
+| `modelFamily`   | `true` for a model family skill, which teaches one provider family       |
 
 - `expert` and `scenarioAgent` are separate facts. An expert tool drives software on the user's
   machine and imports its family lead's `scripts/`, so `skill_get` never serves one.
   `scenario-agent.json` excludes their folders today, which is why every expert tool reads
   `scenarioAgent: false`.
+- `modelFamily` is for a consumer that can list only some of the skills. A host that loads skills
+  from an MCP server shows a limited number per server (Claude shows 100), and the core skills
+  passed that count at `skills-v0.68.0`. The Scenario MCP server lists the skills that are not model
+  family skills, and serves the model family skills by name. An entry without the field, in a
+  release older than it, is not a model family skill to a consumer.
 
 ## Generating it
 
@@ -44,7 +52,8 @@ not its product name, so a rename of the product breaks no consumer.
 - It has three sources:
   - each skill's SKILL.md frontmatter, for `name` and `description`;
   - `skills.sh.json`, for `groups`, `group`, and the order;
-  - `scenario-agent.json`, for `scenarioAgent`.
+  - `scenario-agent.json`, for `scenarioAgent`;
+  - `model-families.json`, for `modelFamily`.
 - `scenario-agent.json` is the whole rule for `scenarioAgent`, and the generator adds none of its
   own:
   - `excludedFolders` lists folders whose every skill the Scenario agent does not run: the expert
@@ -59,3 +68,11 @@ not its product name, so a rename of the product breaks no consumer.
     reach for a reason its text does not show.
 - The generator fails on a folder holding no skill, a name that is no skill, a skill an excluded
   folder already covers, and a duplicate.
+- `model-families.json` is the whole rule for `modelFamily`: its `groupings` lists `skills.sh.json`
+  grouping titles, and every skill of a listed grouping is a model family skill. The grouping file
+  cannot carry the flag itself, since skills.sh reads only `title`, `description` and `skills` there
+  and `pnpm groupings` refuses any other key.
+  - A new model family skill joins one of the listed groupings and needs no other edit.
+  - A new grouping of model family skills joins `groupings`, and a renamed one is renamed there in
+    the same PR: the generator fails on a title that is no grouping, and on a listed grouping that
+    holds an expert tool.

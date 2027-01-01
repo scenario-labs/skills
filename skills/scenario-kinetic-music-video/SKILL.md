@@ -242,7 +242,7 @@ Skip this for a graphics-only video, apart from any stills or 3D props. Otherwis
   showcase moments (logo, end card) get time.
 - **Photosensitivity.** At most 3 full-frame flashes per second, end card included (WCAG flashes:
   pairs of opposing luminance changes).
-- **Watch it yourself** before calling it done, then take a second look at the first 3 seconds.
+- **Watch it yourself** before calling it done, then watch the first 3 seconds again.
 
 ## Files in this skill
 
@@ -262,7 +262,7 @@ Skip this for a graphics-only video, apart from any stills or 3D props. Otherwis
 - Footage prep: [prep_clip.sh](scripts/prep_clip.sh), [prep_video.py](scripts/prep_video.py),
   [matte.swift](scripts/matte.swift), [fixmatte.py](scripts/fixmatte.py),
   [matte_keyed.py](scripts/matte_keyed.py), [track.py](scripts/track.py),
-  [mp_tasks.py](scripts/mp_tasks.py)
+  [clip_paths.py](scripts/clip_paths.py), [mp_tasks.py](scripts/mp_tasks.py)
 - Sync checks: [lipsync_check.py](scripts/lipsync_check.py),
   [dance_sync_check.py](scripts/dance_sync_check.py), [av_sync_check.py](scripts/av_sync_check.py)
 - Dynamism: [dynamism_check.py](scripts/dynamism_check.py),

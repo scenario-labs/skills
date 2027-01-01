@@ -364,5 +364,17 @@ class PlaceSlot(unittest.TestCase):
         self.assertTrue(self.lockable(0))
 
 
+class ProbeYields(unittest.TestCase):
+    def test_probe_yields_avoids_task_wait_and_taskWaitInsidePcall(self):
+        probe_path = FAMILY / "scenario-roblox-luau/scripts/agentkit/luau/Probe.luau"
+        source = probe_path.read_text(encoding="utf-8")
+        self.assertNotIn("taskWaitInsidePcall", source)
+
+        start = source.index("function Probe.yields()")
+        end = source.index("\nend\n", start)
+        body = source[start:end]
+        self.assertNotIn("task.wait", body)
+
+
 if __name__ == "__main__":
     unittest.main()

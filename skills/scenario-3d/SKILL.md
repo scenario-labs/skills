@@ -11,9 +11,9 @@ license: MIT
 Generate a concept image first, then run image-to-3D: it has a larger catalog and more art direction
 than text-to-3D (`txt23d`). Unattended, bill only inside the task's budget or count, else report the
 price and stop. Per-family contracts live in one skill per model family, named after it. Once a
-member is picked, load the skill whose description names it; none installed: find it with
-`skill_get()`. Walkable scenes and Gaussian splats: `scenario-3d-worlds`. Inside Blender:
-`scenario-blender`, installed from the Scenario for Blender extension's
+member is picked, load the skill whose description names it; none among yours: `skill_get()` lists
+them. Walkable scenes and Gaussian splats: `scenario-3d-worlds`. Inside Blender: `scenario-blender`,
+installed from the Scenario for Blender extension's
 [repository](https://github.com/scenario-labs/blender-plugin), so `skill_get` cannot fetch it.
 Connection and the core loop: the `scenario` skill. If a sibling skill named here is missing from
 your available skills, load it with `skill_get` (Scenario MCP) or ask the user to install it
@@ -179,9 +179,9 @@ the chain:
 - **Retexture schemas.** Avoid a setting that rebuilds UVs, which discards the unwrap. Check the
   same `pbr` default (the Tripo texturing member defaulted to PBR at authoring time). When a schema
   is silent on UVs, prefer a member with an explicit keep-existing-UVs setting.
-- **Input caps.** One unwrapper took meshes up to 30,000 faces at authoring time: set the
-  generator's face limit under it (the Tripo multi-view member exposed `faceLimit` and
-  `smartLowPoly`), or remesh down first.
+- **Input caps.** The unwrapping tools took meshes up to about 20,000 faces or 80,000 triangles,
+  depending on the member, at authoring time: set the generator's face limit under it (the Tripo
+  multi-view member exposed `faceLimit` and `smartLowPoly`), or remesh down first.
 - **Checks between steps.** `asset_display` each output. Without a viewer, compare face count, UVs,
   and `dimensions` from `asset_get` between steps, plus the thumbnail asset. `hasUVs` proves UVs
   exist, not a clean layout.

@@ -57,9 +57,10 @@ The template game shows the pattern with English, French, Spanish and Arabic.
 
 - `lang_<code>_picked`: the page opened with that language forced picks it;
 - `no_missing_strings`: no run emits `missingString`;
-- `lang_<code>_no_default_language_text`: the end card draws no word of the default table or of the
-  runtime's English;
-- `lang_<code>_text_inside_view`: no text runs past the screen edge.
+- `lang_<code>_no_default_language_text`: the idle, active (win), and fail end cards draw no word of
+  the default table or of the runtime's English;
+- `lang_<code>_text_inside_view`: no text runs past the screen edge on the opening frame or on the
+  idle, active, and fail end cards.
 
-Read each `qa/lang_<code>.png` and `qa/lang_<code>_end.png` once: the checks see overflow, not an
-awkward line break.
+Read each `qa/lang_<code>.png`, `qa/lang_<code>_end.png`, `qa/lang_<code>_active_end.png`, and
+`qa/lang_<code>_fail_end.png` once: the checks see overflow, not an awkward line break.

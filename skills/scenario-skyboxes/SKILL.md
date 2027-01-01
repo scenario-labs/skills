@@ -72,10 +72,10 @@ Engine format notes: Skybox Flux outputs equirectangular panoramas; keep the def
 (1536x768 at authoring time) and read the real dimensions off the returned asset rather than
 assuming them. Skybox GPT's catalog lists equirectangular 2:1 plus cubemap strip 6:1 and cubemap
 cross 4:3 layouts, but its schema exposes only width and height, so confirm the layout contract with
-`model_schema_get` before relying on a cubemap layout. Beyond flat backdrops, the same search
-surfaces `model_hunyuan-world-skybox-to-splat`, and a separate search (query="world") finds the
-Marble world models; both turn a finished panorama into a navigable 3D Gaussian splat scene, the
-pipeline the `scenario-3d-worlds` skill teaches end to end.
+`model_schema_get` before relying on a cubemap layout. Beyond flat backdrops, `search` with
+query="world" finds the models that turn a finished panorama into an explorable 3D Gaussian splat
+scene (Sperid Labs Mundus, Marble, Hy World); the `scenario-3d-worlds` skill teaches which to pick
+and how.
 
 ## Common mistakes
 

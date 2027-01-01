@@ -191,6 +191,7 @@ const PLUGIN_SKILLS = {
   "scenario-photoshop": "https://github.com/scenario-labs/photoshop-plugin",
   "scenario-after-effects":
     "https://github.com/scenario-labs/after-effects-plugin",
+  "scenario-godot": "https://github.com/scenario-labs/godot-plugin",
 };
 // Every markdown file a skill ships is read, not SKILL.md alone: an agent can
 // meet the name in a reference. A plugin's MCP server can share its skill's

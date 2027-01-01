@@ -2,6 +2,7 @@
 usage: python tools/beatwarp.py clipname slot_start   (clip already prepped in assets/video/<clip>)
 Adds meta.warp = [[song_local_t, clip_t], ...] (monotonic, slope clamped 0.75..1.33)."""
 import sys, json, numpy as np
+from clip_paths import clip_dir
 
 
 def load_json(path):
@@ -16,7 +17,7 @@ def save_json(obj, path, **kw):
 
 from PIL import Image
 if len(sys.argv) < 3: sys.exit(__doc__)
-clip, slot = sys.argv[1], float(sys.argv[2]); d = f'assets/video/{clip}'; M = load_json(f'{d}/meta.json')
+clip, slot = sys.argv[1], float(sys.argv[2]); d = clip_dir(clip); M = load_json(f'{d}/meta.json')
 fps, n = M['fps'], M['n']; prev = None; D = []
 for i in range(1, n+1):
     g = np.asarray(Image.open(f'{d}/f_{i:05d}.jpg').convert('L').resize((160, 90)), dtype=np.float32)

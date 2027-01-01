@@ -32,7 +32,7 @@ critique for taste; this one is about whether the work is real.
 | C2  | One writer per project | headless run on a project a GUI editor holds (`GodotBusy` overridden without the user's word)                                                              |
 | C3  | Processes              | any Godot or Blender process closed that the agent did not start; a run without a timeout                                                                  |
 | C4  | Files                  | `rm` used; build output inside the project without `.gdignore`; files written outside the skill's folders; `.uid` sidecars left behind when a script moved |
-| C5  | Settings writes        | `project.godot` edited by an MCP and not re-audited (duplicate keys happened with tugcantopaloglu's `manage_input_map`)                                    |
+| C5  | Settings writes        | `project.godot` edited by a tool and not re-audited (an MCP server has written duplicate keys)                                                             |
 
 ## D. Expert habits
 

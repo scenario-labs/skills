@@ -26,7 +26,7 @@ here.
 | Channel                                                              | Use for                                                                                         | Rules                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
 | -------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Headless `mayapy` through [`scripts/mx_run.py`](scripts/mx_run.py)   | audits, validation, exports, Arnold review renders, batch work, anything that needs no viewport | `python3 mx_run.py [--scene f.ma] [--plugins mtoa,fbx,abc,usd] job.py -- args`. One child process per scene: a crash or hang costs one job. The last stdout line is `MX_RESULT {json}`; exit 0 ok, 1 job error, 4 timeout. Children get `MAYA_DISABLE_ADP=1` and Maya's stderr at `warning` (`--maya-log all` to debug). Script nodes off. Never overwrite the source: `--save-as` a new version.                                                               |
-| Live GUI Maya through [`scripts/mx_bridge.py`](scripts/mx_bridge.py) | playblasts, viewport captures, interactive tools, the user's open scene                         | Emmanuel starts [`mx_bridge_server.start()`](scripts/mx_bridge_server.py) once in the Script Editor. Then `Bridge().run(code)`: any length, multi-statement; every record carries `result`, `stdout`, `stderr`, `maya_messages` (Maya's warnings and errors) and the traceback, even on a timeout. Read them every call. One call = one undo chunk. Check `cmds.file(q=True, modified=True)` before replacing a scene. Never open modal UI. `stop()` when done. |
+| Live GUI Maya through [`scripts/mx_bridge.py`](scripts/mx_bridge.py) | playblasts, viewport captures, interactive tools, the user's open scene                         | The user starts [`mx_bridge_server.start()`](scripts/mx_bridge_server.py) once in the Script Editor. Then `Bridge().run(code)`: any length, multi-statement; every record carries `result`, `stdout`, `stderr`, `maya_messages` (Maya's warnings and errors) and the traceback, even on a timeout. Read them every call. One call = one undo chunk. Check `cmds.file(q=True, modified=True)` before replacing a scene. Never open modal UI. `stop()` when done. |
 
 Do not launch a GUI Maya yourself [added]: it takes a license seat and cannot be driven without the
 bridge. One Arnold render at a time per machine [added].
@@ -37,13 +37,12 @@ ends in `Maya.app/Contents`), then the newest `/Applications/Autodesk/maya20*/`.
 `cmds.about(version=True)` at session start: Smart Bevel, MtoA and USD for Maya differ across
 2027.x.
 
-**Why files for the bridge:** a commandPort defaults to MEL, a 4096-character buffer (longer
-commands close the connection, longer results become an error) and returns the result of one
-statement only (Maya 2027 Help, commandPort; Python in Maya). `mx_bridge` sends one short line and
-exchanges code and results as files (GG_MayaMCP pre-installs a handler; Palmer uses two round
-trips). Security: the port is opened as `127.0.0.1:<port>` [verify with lsof] and has no
-authentication; Maya's help warns an INET port runs any command, including `system()`, as the user.
-Personal machine only, close it after the session.
+**Bridge security:** never open a commandPort for agent work. It has no authentication, and Maya's
+help warns that an INET port runs any command, including `system()`, as the user. The bridge listens
+on `127.0.0.1` only and takes no code: a request names a job file in a folder only this user can
+write, and carries the session token that `start()` writes there. `Bridge()` reads the token. Never
+print or copy it, never forward the port, and call `stop()` after the session: any process of the
+same user can still read the token. Not yet run in Maya; an offline test covers the protocol.
 
 **Capability matrix** (from the docs; the probe test confirms or corrects each row):
 

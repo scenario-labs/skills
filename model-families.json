@@ -1,0 +1,9 @@
+{
+  "$comment": "The skills.sh.json groupings whose skills are model family skills, each teaching one provider family (AGENTS.md, Scope and surface). Feeds the modelFamily field of skills-manifest.json: see docs/skills-manifest.md.",
+  "groupings": [
+    "Image model families",
+    "Video model families",
+    "Audio model families",
+    "3D model families"
+  ]
+}

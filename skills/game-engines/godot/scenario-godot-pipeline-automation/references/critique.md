@@ -51,15 +51,15 @@ Score each line 0 (missing), 1 (partly), 2 (done and evidenced). Ship at 2 on ev
 
 ## Editor tooling, extensions, agents
 
-| Check                                         | Evidence                                                   |
-| --------------------------------------------- | ---------------------------------------------------------- |
-| Editor edits undoable                         | undo and redo restore the scene in a test                  |
-| New nodes saved                               | `owner` set; saved `.tscn` contains them                   |
-| Custom importer fails cleanly on bad input    | readable error line, `valid=false` in the sidecar          |
-| Format version bump reimports                 | `importer_version` read back after `reimport_files()`      |
-| Extension smoke test                          | `ClassDB.class_exists` and one bound call after `--import` |
-| MCP server project-local, headless tools only | no client config edited; GUI tools listed as not called    |
-| Godot runs hold the shared lock               | every run through `gd_run` or inside `godot_slot`          |
+| Check                                                              | Evidence                                                     |
+| ------------------------------------------------------------------ | ------------------------------------------------------------ |
+| Editor edits undoable                                              | undo and redo restore the scene in a test                    |
+| New nodes saved                                                    | `owner` set; saved `.tscn` contains them                     |
+| Custom importer fails cleanly on bad input                         | readable error line, `valid=false` in the sidecar            |
+| Format version bump reimports                                      | `importer_version` read back after `reimport_files()`        |
+| Extension smoke test                                               | `ClassDB.class_exists` and one bound call after `--import`   |
+| No Godot MCP server installed or launched unless the user named it | the user's open editor handled as scenario-godot-expert says |
+| Godot runs hold the shared lock                                    | every run through `gd_run` or inside `godot_slot`            |
 
 ## Report
 
