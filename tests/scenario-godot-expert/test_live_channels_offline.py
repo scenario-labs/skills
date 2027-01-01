@@ -1,4 +1,4 @@
-"""gd_live and gd_pipeline without Godot: channels() answers, and no script starts an MCP server.
+"""gd_live without Godot: channels() answers, and no script in the family sets up an MCP server.
 
 The family once launched community Godot MCP servers, third-party code run as the user. They were
 removed (skills/game-engines/godot/README.md says why), and this keeps them out.

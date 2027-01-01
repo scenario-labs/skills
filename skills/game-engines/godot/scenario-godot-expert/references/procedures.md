@@ -1,8 +1,9 @@
 # scenario-godot-expert: toolkit API and procedures
 
-Every procedure here ran in Godot 4.7.2.stable.official.ed1daf0bf (standard build, Metal, Apple M5
-Max, macOS 26.5.1) on 2026-10-02. Live tests: `tests/code/godot-expert/test_toolkit_live.py` (L1 to
-L23; `--only L4,L10`, `--skip-windowed`); offline tests:
+Every procedure here except P15 ran in Godot 4.7.2.stable.official.ed1daf0bf (standard build, Metal,
+Apple M5 Max, macOS 26.5.1) on 2026-10-02. Live tests:
+`tests/code/godot-expert/test_toolkit_live.py` (L1 to L23, where L15 probed an MCP server and no
+longer ships; `--only L4,L10`, `--skip-windowed`); offline tests:
 `tests/code/godot-expert/test_toolkit_offline.py` (17 tests). Export builds go to the system temp
 folder (`GD_TEST_BUILDS` overrides), never into the repo. Numbers below come from the full run of
 2026-10-02 20:39 (evidence `tests/live_evidence/godot-expert/live_20261002-203914.json`) and L18 at
@@ -387,16 +388,29 @@ and `GodotBusy` raised; the test's own process then exited by itself.
 
 ## P15. Work in the user's open editor
 
-Only through a Godot MCP server the user already connected, found among your tools. Otherwise ask
-the user to save and close the editor, then run headless; unattended, report it and stop.
+Only through a Godot MCP server the user already connected, or named and asked for. Otherwise ask
+which scene is open, then ask the user to save and close the editor, and run headless; unattended,
+report it and stop.
 
 1. Read the open scene and the selection first.
-2. Make one edit, through undo when the server offers it, then have the scene saved.
-3. Confirm the result from the saved file with a headless job (`load_scene`, `check_all`), never
-   from the server's reply or the editor's Output panel.
-4. After any write to project settings, run `audit(P, "project")` and diff `project.godot`.
+2. Make one edit, through undo when the server offers it, after a dry run when it offers that. Never
+   call a tool that starts or closes the editor or the game unless the user asks. Then have the
+   scene saved.
+3. Check the saved files on a copy, never from the server's reply or the editor's Output panel. The
+   toolkit refuses `P` itself while the editor is open (`GodotBusy`), whatever the job.
 
-Not run here.
+```python
+C = gd_env.clone_tree(P, SCRATCH / "check")     # a new path outside the project
+gd_env.isolate_user_dir(C)                      # its own user://, in the copy only
+gd_run.check_all(C)
+gd_run.audit(C, "project")                      # after any write to project settings
+gd_run.capture_scene(C, "res://main.tscn", out="captures/after.png")
+```
+
+4. After a write to project settings, also diff the real `project.godot`.
+
+Not run here: the server steps. The copy route ran on Godot 4.7.2 (2027-01-01, macOS, the open
+editor simulated): `P` was refused, and the three calls passed on the copy.
 
 ## P16. Debug overlays in a capture (L19)
 

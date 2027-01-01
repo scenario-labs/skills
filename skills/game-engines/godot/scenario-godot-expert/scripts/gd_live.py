@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
 """gd_live: the live channels (what can run now, a capture of the game, the user's GUI editor).
 
-System python3, standard library only. Nothing here edits ~/.claude, installs globally, or closes a
-process it did not start.
+System python3, standard library only. Nothing here installs anything or closes a process it did
+not start.
 
 Channels, most reliable first (see SKILL.md "Execution channels"):
   1. headless jobs (gd_run.run_script)          ground truth for errors, data, tests, exports
   2. windowed jobs (gd_run.capture_scene, ...)  anything that must be rendered: screenshots, GPU timing
   3. headless editor (run_script(editor=True))  EditorInterface work: open, edit, save scenes, reimport
-  4. the user's GUI editor                      only through an MCP server the user already connected
+  4. the user's GUI editor                      only through an MCP server the user connected or named
 
     channels(project=None) -> dict
     screenshot_game(project, scene=None, out="captures/live.png", size=(1280, 720), **kw) -> dict

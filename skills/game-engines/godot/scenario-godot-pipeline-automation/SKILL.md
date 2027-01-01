@@ -21,10 +21,10 @@ the gap.
 module [`scripts/agentkit/pipeline/`](scripts/agentkit/pipeline/); it never starts Godot itself,
 every run goes through `gd_run`.
 
-**Status (2026-10-02):** 43 live checks in 9 test files, the round-2 checks (procedures 15) and 8
-offline tests, all pass, on a 200-GLB art drop that includes 12 real image-to-3D files
-([`references/procedures.md`](references/procedures.md)). Not run: the workflow on GitHub runners,
-godot-cpp and Rust builds (no scons or cargo here).
+**Status (2026-10-02):** 43 live checks in 9 test files (one covered an MCP helper since removed),
+the round-2 checks (procedures 15) and 8 offline tests, all pass, on a 200-GLB art drop that
+includes 12 real image-to-3D files ([`references/procedures.md`](references/procedures.md)). Not
+run: the workflow on GitHub runners, godot-cpp and Rust builds (no scons or cargo here).
 
 ## Stance (the expert delta)
 

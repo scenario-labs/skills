@@ -108,14 +108,15 @@ spelling in the prose. To fit the 2500-word cap, the lead skill's toolkit signat
 replaced by a link to the same API in `references/procedures.md` section 1, and its Godot 4.7 traps
 and macOS notes moved unchanged to `references/traps.md`.
 
-The original set up and launched three community Godot MCP servers. They were removed, so the live
-counts above include two checks that no longer ship (the lead's L15 and the pipeline skill's MCP
-test). Why:
+The original set up three community Godot MCP servers and launched two of them. They were removed,
+so the live counts above include two checks that no longer ship (the lead's L15 and the pipeline
+skill's MCP test). Why:
 
-- They were third-party code run as the user, one of them unpinned (`uvx` and a `latest` addon zip).
+- They were third-party code run as the user, two of them unpinned (`uvx` with a `latest` addon zip,
+  and a clone with no commit).
 - The headless jobs already build, edit and check scenes. The two cases they could not cover, the
   user's open editor and a running game, were never run here.
-- The skills now use a Godot MCP server only when the user already connected one.
+- The skills now use a Godot MCP server only when the user already connected or named one.
 
 Inside references, code comments and revision notes, "v0.1" and "0.1" name the internal build round;
 Python scripts still expose `__version__ = "0.1"`, an internal marker, not this repository's
