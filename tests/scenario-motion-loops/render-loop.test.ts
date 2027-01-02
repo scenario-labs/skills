@@ -60,6 +60,40 @@ function clip(name: string, speed: number, frames: number, tagged = true) {
   return file;
 }
 
+// Encodes a 320x180 24 fps BT.709 H.264 clip with one uniform gray level per frame.
+function grayClip(name: string, levels: number[]) {
+  const file = path.join(tmp, name);
+  const frameBytes = 320 * 180;
+  const raw = Buffer.concat(levels.map((v) => Buffer.alloc(frameBytes, v)));
+  const r = spawnSync(
+    "ffmpeg",
+    [
+      "-v",
+      "error",
+      "-f",
+      "rawvideo",
+      "-pix_fmt",
+      "gray",
+      "-s",
+      "320x180",
+      "-r",
+      "24",
+      "-i",
+      "-",
+      "-vf",
+      "format=yuv420p,setparams=colorspace=bt709:color_primaries=bt709:color_trc=bt709:range=tv",
+      "-c:v",
+      "libx264",
+      "-crf",
+      "16",
+      file,
+    ],
+    { input: raw, encoding: "utf8" },
+  );
+  expect(r.status, r.stderr).toBe(0);
+  return file;
+}
+
 describe("render-loop.mjs arguments", () => {
   it("prints usage on --help", () => {
     const r = run(["--help"]);
@@ -148,6 +182,30 @@ describe("render-loop.mjs --qa", () => {
     const r = run(["--qa", clip("duplicate.mp4", 0.5, 49)]);
     expect(r.out).toMatch(/DUPLICATE FRAME\?/);
     expect(r.code).toBe(1);
+  }, 30000);
+
+  it("includes the fifth step after the loop point in the seam reference", () => {
+    // Steps around the seam stay ~20 except frame 5 -> 6 (~220); the 50-level seam step passes
+    // only when that fifth post-seam step is part of the reference window.
+    const levels = [
+      150,
+      175,
+      195,
+      215,
+      235,
+      255,
+      35,
+      ...Array.from({ length: 35 }, (_, i) => (i % 2 === 0 ? 15 : 35)),
+      100,
+      120,
+      140,
+      160,
+      180,
+      200,
+    ];
+    const r = run(["--qa", grayClip("fast-post-seam.mp4", levels)]);
+    expect(r.out).toMatch(/vs up to 2\d\d\.\d\d around it -> ok/);
+    expect(r.code).toBe(0);
   }, 30000);
 });
 

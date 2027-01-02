@@ -150,7 +150,7 @@ function qa(file) {
   const n = Number(s.nb_read_frames);
   if (!(n >= 12)) die(`${file}: too few frames to check (${n})`);
   const ring = [];
-  for (let i = -6; i <= 5; i++) ring.push((i + n) % n);
+  for (let i = -6; i <= 6; i++) ring.push((i + n) % n);
   const fr = grayFrames(
     file,
     s.width,
